@@ -7,6 +7,7 @@ import json
 import re
 
 from . import bounty, chainleash
+from .common import BEDROCK
 from .reichskleider import save
 from .javaleben import Leben
 
@@ -15,6 +16,7 @@ STEP = 59
 J = "entity/realm/"
 #: Klassen, die übersetzt werden (die Datei heißt wie die Klasse)
 RULERS = ["ruler/RulerAttack", "ruler/RulerLook", "ruler/RealmLordEntity", "ruler/RulerOrders", "ruler/RulerArts", "ruler/LordArts", "ruler/RulerAttacks", "ruler/WarRavenEntity", "ruler/ThrownScytheEntity"]
+TROOPS = ["troop/TroopOrder", "troop/TroopStyle", "troop/TroopAct", "troop/TroopArts", "troop/Engagement", "troop/TroopFighter", "troop/TroopWays", "troop/TroopCommand"]
 
 API = """
 class Object
@@ -38,6 +40,10 @@ class AABB
   inflate move expandTowards : AABB
   intersects contains : boolean
   getCenter : Vec3
+  clip : Optional<Vec3>
+class IntOpenHashSet
+  add contains remove isEmpty : boolean
+  clear : void
 class RandomSource
   nextInt : int
   nextFloat : float
@@ -107,6 +113,10 @@ class Optional<T>
   isPresent isEmpty : boolean
   get : T
   ifPresent(Consumer<T>) : void
+class Iterator<T>
+  hasNext : boolean
+  next : T
+  remove : void
 class Entry<K, V>
   getKey : K
   getValue : V
@@ -151,6 +161,8 @@ class LivingEntity < Entity
   getHealth getMaxHealth : float
   setHealth setLastHurtMob stopUsingItem setSprinting : void
   hurtServer addEffect isBlocking isUsingItem isDeadOrDying hasLineOfSight hasEffect removeAllEffects removeEffect doHurtTarget killedEntity : boolean
+  heal knockback : void
+  getSecondsToDisableBlocking : float
   getMainHandItem getItemBySlot getUseItem getItemBlockingWith : ItemStack
   getTicksUsingItem : int
   getAttribute : AttributeInstance
@@ -184,6 +196,7 @@ class Projectile < Entity
   setOwner shoot : void
 class AbstractArrow < Projectile
   .pickup : Pickup
+  .yRotO .xRotO : float
   setBaseDamage : void
 class Arrow < AbstractArrow
 class Pickup
@@ -214,6 +227,8 @@ class ServerLevel
   getRandom : RandomSource
   getPlayerByUUID : Player
   getCurrentDifficultyAt : Object
+  getDifficulty : Difficulty
+  getFluidState : FluidState
 
 static Mth
   clamp : num
@@ -282,6 +297,7 @@ class Move
 class WarriorRole
   .FOOTMAN .ARCHER .CROSSBOWMAN .KNIGHT .CAPTAIN .LORD .PIKEMAN .GREATSWORD .HALBERDIER .BERSERKER .LONGBOWMAN .PAVISIER .FIREPOT .HEALER .DRUMMER .BANNERMAN .BATTLEMAGE .ASSASSIN .GUARD .DRAGONHUNTER .LANCER .HORSE_ARCHER .SCOUT .HOUND .CHARIOT : WarriorRole
   id : String
+  values : WarriorRole[]
   attack health speed : double
   beast archer crossbow ranged support mounted patrols : boolean
 class RealmWarriorEntity < Mob
@@ -293,9 +309,32 @@ class RealmWarriorEntity < Mob
   setRealm setPost sound : void
   sidesWith isIntruder hasYielded holdsPost holdsGround : boolean
   customServerAiStep lordTick : void
+  fighter : TroopFighter
+  aboard mayReach hasPlanted shootsFire isLoaded isSneaking isAlert drives isSpying : boolean
+  showAct setLoaded setSneaking setCharging plantPavise takePavise dismounted lightArrows : void
 class RealmEnvoyEntity < Mob
 class SoldierEntity < Mob
   getOwnerId : UUID
+class DragonEntity < Mob
+  isFlying : boolean
+class GladiatorNetEntity < Projectile
+  .SPEED : double
+  loose : GladiatorNetEntity
+  launch : void
+static DefaultRandomPos
+  getPosAway : Vec3
+static SpellProjectile
+  shoot : void
+class SpellProjectile.Kind
+  .FIREBOLT : SpellProjectile.Kind
+class FluidState
+  isEmpty : boolean
+class Difficulty
+  .PEACEFUL .EASY .NORMAL .HARD : Difficulty
+class TroopTimes
+  of : Table
+static FirePotEntity
+  toss : void
 class RavenEntity < Mob
   setFlying flyTo : void
   isFlying : boolean
@@ -309,7 +348,7 @@ class SpellFxEntity < Entity
   spawn : SpellFxEntity
   ringRadius : double
 class SpellFxEntity.Kind
-  .CIRCLE .QUAKE .FISSURE .RING .NOVA .CONE .BEAM : SpellFxEntity.Kind
+  .CIRCLE .QUAKE .FISSURE .RING .NOVA .CONE .BEAM .ARC .ECHO : SpellFxEntity.Kind
 class RulerEntities
   .WAR_RAVEN : Supplier<EntityType<WarRavenEntity>>
   .THROWN_SCYTHE : Supplier<EntityType<ThrownScytheEntity>>
@@ -360,12 +399,16 @@ SKIP = {
 }
 #: Woher die übersetzten Klassen ihre Umgebung haben (bp/scripts/war/reich/…)
 PLACES = {
-    "mc": "J Vec3 BlockPos AABB Direction Mth RandomSource Axis Component SoundSource MobEffectInstance BlockParticleOption ScreenShakePayload DamageTypeTags DamageTypes SynchedEntityData",
+    "mc": "J Vec3 BlockPos AABB Direction Mth RandomSource Axis Component SoundSource MobEffectInstance BlockParticleOption ScreenShakePayload DamageTypeTags DamageTypes SynchedEntityData "
+          "IntOpenHashSet Difficulty",
     "beings": "Entity LivingEntity Mob Player ServerPlayer SoldierEntity ArmorStand Enemy OwnableEntity Projectile AbstractArrow Arrow ItemStack BowItem CrossbowItem StairBlock SpellFxEntity "
               "SpellFxEntity_Kind ServerLevel ModNetwork Pickup RemovalReason",
-    "realm": "Realm Realm_Kind DyeColor RulerHead RulerTimes",
+    "realm": "Realm Realm_Kind DyeColor RulerHead RulerTimes TroopTimes",
+    "ranks": "WarriorRole",
     "warrior": "RealmWarriorEntity RealmEnvoyEntity",
-    "summon": "WarriorRole ModEntities RulerEntities RavenEntity ThrownWeaponEntity ThrowingWeaponItem_Kind Reign CommonHooks RealmWar",
+    "summon": "ModEntities RulerEntities RavenEntity ThrownWeaponEntity ThrowingWeaponItem_Kind Reign CommonHooks RealmWar GladiatorNetEntity SpellProjectile SpellProjectile_Kind DefaultRandomPos "
+              "DragonEntity",
+    "props": "FirePotEntity",
     "dynasty": "Dynasty Jail",
 }
 
@@ -381,8 +424,12 @@ def constants(ctx, leben) -> str:
         "DataComponents": lambda n: f'{{ id: "{n}" }}', "EntitySpawnReason": lambda n: f'"{n}"',
     }
     by_hand = {name for names in PLACES.values() for name in names.split()}
+    known = (BEDROCK / "bp/scripts/war/reich/mc.js").read_text(encoding="utf-8")
     for holder, names in sorted(leben.used.items()):
         if holder in by_hand:
+            row = re.search(rf"^export const {holder} = \{{(.*)\}};$", known, re.M)
+            if row and (missing := sorted(n for n in names if not re.search(rf"\b{n}:", row[1]))):
+                raise ValueError(f"{holder} in mc.js fehlt: {missing}")
             continue
         if holder == "ModSounds":
             if missing := sorted(n for n in names if n not in ours):
@@ -409,10 +456,11 @@ def imports(body: str, places: dict, used) -> list:
 
 
 def fight(ctx) -> None:
-    leben = Leben(sources(ctx, RULERS), API, skip=SKIP)
-    body = leben.module([n.split("/")[-1] for n in RULERS])
-    head = f"// Erzeugt von tools/kaw/reichskampf.py aus der Java-Mod ({', '.join(n.split('/')[-1] for n in RULERS)}). Nicht von Hand ändern.\n"
-    ctx.write("bp", "scripts/war/reich/generated/rulers.js", head + "\n".join(imports(body, PLACES, leben.used)) + "\n" + body + "\n")
+    leben = Leben(sources(ctx, RULERS + TROOPS), API, skip=SKIP)
+    for file, names in (("rulers", RULERS), ("troops", TROOPS)):
+        body = leben.module([n.split("/")[-1] for n in names])
+        head = f"// Erzeugt von tools/kaw/reichskampf.py aus der Java-Mod ({', '.join(n.split('/')[-1] for n in names)}). Nicht von Hand ändern.\n"
+        ctx.write("bp", f"scripts/war/reich/generated/{file}.js", head + "\n".join(imports(body, PLACES, leben.used)) + "\n" + body + "\n")
     ctx.write("bp", "scripts/war/reich/generated/names.js", constants(ctx, leben))
 
 
@@ -448,13 +496,44 @@ def lord(ctx) -> None:
     chainleash.run(ctx, ["realm_lord"], "variable.look == 0 ? 1.2 : 1.08")
 
 
+#: Bewegungen, zu denen es mehr zu sagen gibt: Kampfart -> Eigenschaften, die das Ressourcenpaket nur dort liest
+MORE = {"xbow": ("geladen",), "knives": ("leise",), "rider": ("trab",), "riderbow": ("trab",)}
+
+
+def troops(ctx) -> None:
+    """Die Krieger aller Rollen: Zahlen aus der Java-Mod, Eigenschaften für das Ressourcenpaket (reiche.py). Wie sie kämpfen und gehen, tun die Scripts (reich/trooper.js)."""
+    table = json.loads(re.search(r"export const ROLES = (\{.*?\});\n", (ctx.bp / "scripts/data/reiche.js").read_text(encoding="utf-8"), re.S)[1])
+    base = json.loads((ctx.bp / "entities/realm_footman.json").read_text(encoding="utf-8"))
+    for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around", "minecraft:movement.basic", "minecraft:navigation.walk", "minecraft:jump.static",
+                 "minecraft:attack"):
+        base["minecraft:entity"]["components"].pop(name, None)
+    for role, own in table.items():
+        if "health" not in own:
+            continue
+        name, data = f"realm_{role}", json.loads(json.dumps(base))
+        entity, extra = data["minecraft:entity"], [*MORE.get(own["moves"], ())] + (["gestellt"] if role == "pavisier" else ["lenkt", "trab"] if role == "footman" else [])
+        ranges = {"zug": (0, 140), "gang": (0, 3), "neck": (-75, 75), "wut": (0, 1), "wappen": (0, 19), "tracht": (0, 15), "kopf": (0, 629), "leute": (0, 11),
+                  "geladen": (0, 1), "gestellt": (0, 1), "leise": (0, 1), "trab": (0, 2), "lenkt": (0, 1)}
+        entity["description"] = {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True,
+                                 "properties": {f"kingdomsatwar:{k}": whole(*ranges[k]) for k in [*list(ranges)[:8], *extra]}}
+        life = round(own["health"] * 2)
+        entity["components"] |= {
+            "minecraft:type_family": {"family": ["kaw", name, "kaw_realm", "mob"]}, "minecraft:health": {"value": life, "max": life}, "minecraft:movement": {"value": own["speed"]},
+            "minecraft:knockback_resistance": {"value": own["stand"]}, "minecraft:loot": {"table": f"loot_tables/entities/{name}.json"},
+            "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {int(own['xp'])} : 0"}}
+        entity["component_groups"] = {**entity.get("component_groups", {}), **FLOATS["component_groups"]}
+        entity["events"] = {**entity.get("events", {}), **FLOATS["events"]}
+        ctx.write("bp", f"entities/{name}.json", data)
+        ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
+
+
 def prop(name, size, families=(), health=None, more=None, properties=None) -> dict:
     """Etwas, das nur Scripts bewegen: ohne Schwere, ohne Verstand, nie gespeichert."""
     return {"format_version": "1.26.50", "minecraft:entity": {
         "description": {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True, **({"properties": properties} if properties else {})},
         "components": {
             "minecraft:type_family": {"family": ["kaw", name, *families]}, "minecraft:collision_box": {"width": size[0], "height": size[1]}, "minecraft:physics": {"has_gravity": False},
-            "minecraft:health": {"value": health or 1, "max": health or 1}, "minecraft:transient": {},
+            "minecraft:health": {"value": health or 1, "max": health or 1}, **({} if "minecraft:persistent" in (more or {}) else {"minecraft:transient": {}}),
             "minecraft:conditional_bandwidth_optimization": {}, **(more or {})}}}
 
 
@@ -472,7 +551,13 @@ def props(ctx) -> None:
     ctx.write("rp", "entity/war_raven.entity.json", raven)
     ctx.write("bp", "entities/thrown_scythe.json", prop("thrown_scythe", (0.4, 0.4), ("inanimate",), 1, UNTOUCHABLE))
     scythe(ctx)
-    for name in ("war_raven", "thrown_scythe"):
+    ctx.write("bp", "entities/pavise.json", prop("pavise", (0.9, 1.5), ("inanimate",), 36, {
+        "minecraft:physics": {}, "minecraft:is_collidable": {}, "minecraft:knockback_resistance": {"value": 1}, "minecraft:persistent": {},
+        "minecraft:damage_sensor": {"triggers": [{"cause": c, "deals_damage": "no"} for c in ("fall", "drowning", "suffocation", "freezing", "magic", "wither")]}}, {"kingdomsatwar:wappen": whole(0, 19)}))
+    pot = json.loads((ctx.bp / "entities/monster_shot.json").read_text(encoding="utf-8"))
+    pot["minecraft:entity"]["description"] = {"identifier": "kingdomsatwar:fire_pot", "is_spawnable": False, "is_summonable": True}
+    ctx.write("bp", "entities/fire_pot.json", pot)
+    for name in ("war_raven", "thrown_scythe", "pavise", "fire_pot"):
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
 
 
@@ -598,5 +683,6 @@ def heads(ctx, schau, pack) -> None:
 def run(ctx):
     fight(ctx)
     lord(ctx)
+    troops(ctx)
     props(ctx)
     portraits(ctx)

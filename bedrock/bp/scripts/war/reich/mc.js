@@ -35,6 +35,11 @@ export const J = {
     for (const value of [...set]) if (test(value)) set.delete(value);
     return set.size < before;
   },
+  /** Wie java.util.Iterator über eine Liste, auch zum Streichen. */
+  iterator(list) {
+    let i = 0;
+    return { hasNext: () => i < list.length, next: () => list[i++], remove: () => void list.splice(--i, 1) };
+  },
   minBy: (list, compare) => best(list, -1, compare), maxBy: (list, compare) => best(list, 1, compare),
   minOf: list => best(list, -1, (a, b) => a - b), maxOf: list => best(list, 1, (a, b) => a - b),
 };
@@ -227,6 +232,22 @@ export class AABB {
   contains(p) {
     return p.x >= this.minX && p.x < this.maxX && p.y >= this.minY && p.y < this.maxY && p.z >= this.minZ && p.z < this.maxZ;
   }
+  /** Wo die Strecke von `from` nach `to` hineinführt. */
+  clip(from, to) {
+    let enter = 0, leave = 1;
+    for (const [a, b, low, high] of [[from.x, to.x, this.minX, this.maxX], [from.y, to.y, this.minY, this.maxY], [from.z, to.z, this.minZ, this.maxZ]]) {
+      const d = b - a;
+      if (Math.abs(d) < 1e-9) {
+        if (a < low || a > high) return optional(null);
+        continue;
+      }
+      const s = (low - a) / d, t = (high - a) / d;
+      enter = Math.max(enter, Math.min(s, t));
+      leave = Math.min(leave, Math.max(s, t));
+      if (enter > leave) return optional(null);
+    }
+    return optional(new Vec3(from.x + (to.x - from.x) * enter, from.y + (to.y - from.y) * enter, from.z + (to.z - from.z) * enter));
+  }
   intersects(o) {
     return this.minX < o.maxX && this.maxX > o.minX && this.minY < o.maxY && this.maxY > o.minY && this.minZ < o.maxZ && this.maxZ > o.minZ;
   }
@@ -322,7 +343,7 @@ export class DamageSource {
 }
 /** Etiketten für Schaden: welche Ursachen von Bedrock dazugehören. */
 const tag = (...causes) => ({ causes: new Set(causes) });
-export const DamageTypeTags = { BYPASSES_INVULNERABILITY: tag("void", "selfDestruct"), IS_FIRE: tag("fire", "fireTick", "lava", "campfire", "soulCampfire", "magma"), IS_PROJECTILE: tag("projectile"), IS_EXPLOSION: tag("entityExplosion", "blockExplosion"), IS_FALL: tag("fall"), BYPASSES_ARMOR: tag("magic", "wither", "drowning", "suffocation", "starve", "void", "fall") };
+export const DamageTypeTags = { BYPASSES_INVULNERABILITY: tag("void", "selfDestruct"), BYPASSES_SHIELD: tag("magic", "wither", "drowning", "suffocation", "starve", "void", "fall", "sonicBoom"), IS_FIRE: tag("fire", "fireTick", "lava", "campfire", "soulCampfire", "magma"), IS_PROJECTILE: tag("projectile"), IS_EXPLOSION: tag("entityExplosion", "blockExplosion"), IS_FALL: tag("fall"), BYPASSES_ARMOR: tag("magic", "wither", "drowning", "suffocation", "starve", "void", "fall") };
 export const DamageTypes = { FALL: tag("fall", "stalagmite"), IN_WALL: tag("suffocation"), DROWN: tag("drowning"), MAGIC: tag("magic") };
 
 /** Feste Werte eines Wesens, die sich im Kampf ändern dürfen. */
@@ -363,3 +384,21 @@ export class SynchedEntityData {
   }
 }
 export { Direction as default };
+/** Eine Menge von Zahlen, die sagt, ob eine neu war. */
+export class IntOpenHashSet extends Set {
+  add(value) {
+    if (this.has(value)) return false;
+    super.add(value);
+    return true;
+  }
+  contains(value) {
+    return this.has(value);
+  }
+  remove(value) {
+    return this.delete(value);
+  }
+  isEmpty() {
+    return this.size === 0;
+  }
+}
+export const Difficulty = { PEACEFUL: "Peaceful", EASY: "Easy", NORMAL: "Normal", HARD: "Hard" };

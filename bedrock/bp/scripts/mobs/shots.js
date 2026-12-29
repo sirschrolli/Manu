@@ -47,6 +47,7 @@ export const SHOTS = {
   THORN: { look: 15, gravity: 0.03, color: 0x5a7a2a, sound: ["block.cactus_flower.break", 1, 1.2] },
   KNIFE: { look: 25, gravity: 0.03, color: 0xc8c8d0, sound: ["item.trident.hit", 0.7, 1.5], land: "item.trident.hit_ground" },
   ICE: { look: 18, gravity: 0.04, color: 0xcfeeff, glow: true, sound: ["random.glass", 1.2, 0.7] },
+  POT: { entity: "kingdomsatwar:fire_pot", gravity: 0.05, color: 0xff8a2a, glow: true, sound: ["DECORATED_POT_SHATTER", 1.2, 0.95] },
   SHARD: { entity: "kingdomsatwar:warden_shard", gravity: 0, inertia: 1, color: 0xc8a0ff, glow: true, sound: ["kingdomsatwar:entity.warden_shard.hit", 1, 1.05], hit: v => slow(v, 30, 1), returns: true },
 };
 export const gravity = kind => SHOTS[kind].gravity ?? 0.04;

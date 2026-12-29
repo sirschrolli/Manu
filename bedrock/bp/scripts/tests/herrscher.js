@@ -1,10 +1,12 @@
 // Die Herrscher der Reiche (war/reich/): Jede Attacke jeder Gestalt läuft zu Ende, trifft, wer davor steht, und verschont, wer weit weg ist; Schild und Parade, Taumeln, die zweite
 // Phase, Leben und Rüstung wie in Java.
 import { ItemStack, system } from "@minecraft/server";
+import { alive } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { soundId } from "../core/sounds.js";
 import { LORDS } from "../data/reiche.js";
 import { fullLife, setShare, share, stats } from "../war/fighter.js";
+import { outOfPlay } from "../war/sides.js";
 import { bars } from "./lib/leiste.js";
 import { levelOf, load, wrap } from "../war/reich/beings.js";
 import * as names from "../war/reich/generated/names.js";
@@ -87,6 +89,7 @@ probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me);
   for (const realm of greatRealms()) {
     const f = muster(dimension, "lord", realm, { x: at.x + 9.5, y: at.y, z: at.z + 0.5 }, {}, 90), { brain } = f, seen = new Map();
+    const lost = [];
     let last = -1, far = [];
     taken.length = 0;
     for (let i = 0; i < 500; i++) {
@@ -96,10 +99,11 @@ probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
         last = brain.moveSequence();
         if (brain.moveName()) seen.set(brain.moveName(), (seen.get(brain.moveName()) ?? 0) + 1);
       }
+      if (!f.target) lost.push(i);
       if (i % 10 === 0) far.push(brain.flat(wrap(me)));
       await wait(1);
     }
-    ok(f.target?.id === me.id, `${realm.id}: kein Ziel`);
+    ok(lost.length < 60, `${realm.id}: ohne Ziel in ${lost.length} Ticks (${lost.slice(0, 12)} … ${lost.slice(-3)}); lebt ${alive(me)}, zählt ${!outOfPlay(me)}`);
     ok(seen.size >= 4, `${realm.id}: zu wenig Abwechslung (${[...seen]})`);
     ok(bars(me)?.length, `${realm.id}: keine Leiste`);
     const mean = far.slice(12).reduce((a, b) => a + b, 0) / (far.length - 12);

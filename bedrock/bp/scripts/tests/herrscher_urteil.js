@@ -25,7 +25,8 @@ probe("Herrscher: Urteil", async ({ ok, equal, player, dimension, at, wait }) =>
   pretendDevice(me, "KeyboardAndMouse");
   /** Schlägt ihn, bis er kniet (Deckung und Ausweichen aus). */
   const beat = async realm => {
-    const f = muster(dimension, "lord", realm, { x: at.x + 3.2, y: at.y, z: at.z + 0.5 }, {}, 90);
+    // (mit einem Posten: Wer keinen hat, zieht nach der Begnadigung ab)
+    const f = muster(dimension, "lord", realm, { x: at.x + 3.2, y: at.y, z: at.z + 0.5 }, { p: [at.x + 3, at.y, at.z] }, 90);
     await wait(3);
     f.target = me;
     for (let i = 0; i < 40 && !f.brain.fate(); i++) {
@@ -56,8 +57,10 @@ probe("Herrscher: Urteil", async ({ ok, equal, player, dimension, at, wait }) =>
   equal(share(f), before, "am Knienden prallt der Schlag ab");
   ok(["kingdoms/ruler_eisenmark", "kingdoms/four_crowns"].every(id => feats.includes(id)), `Fortschritte: ${feats}`);
   await choose(f, "pardon");
-  equal([f.brain.fate(), throneOf(harald.id).fate, !!pactIf(harald.id, me.id)?.tributary, atWar(harald.id, me.id), isLordless(harald.id)], [0, "pardoned", true, false, false], "begnadigt: Frieden und Tribut");
-  await wait(60);
+  equal([throneOf(harald.id).fate, !!pactIf(harald.id, me.id)?.tributary, atWar(harald.id, me.id), isLordless(harald.id)], ["pardoned", true, false, false], "begnadigt: Frieden und Tribut");
+  for (let i = 0; i < 200 && f.brain.fate(); i++) await wait(1);
+  equal([f.brain.fate(), f.entity.isValid], [0, true], "er verneigt sich und ist wieder frei");
+  await wait(5);
   ok(share(f) > 0.4 && !f.target, `er steht wieder auf (${share(f).toFixed(2)})`);
   Object.assign(throneOf(harald.id), { plan: "oath", due: 1 });
   hasten(harald);

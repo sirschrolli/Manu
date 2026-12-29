@@ -1,6 +1,6 @@
 // Reiche und ihre Häupter für die aus Java übersetzten Klassen: `Realm`, `Realm.Kind`, `DyeColor`, `RulerHead`, `RulerTimes` – dahinter stehen realms.js und die Tabelle der
 // Bewegungen (data/reiche.js). Dazu, wie ein Herrscher der kleineren Reiche aussieht (in Java client/renderer/ruler/LordTraits).
-import { DESIGNS, LORDS } from "../../data/reiche.js";
+import { DESIGNS, LORDS, MOVES } from "../../data/reiche.js";
 import { Dice } from "../../world/random.js";
 import { barColor, fullName, healthFactor, has, pauseFactor, aimFactor, realmOf, shortName } from "../realm/realms.js";
 import { heir } from "../realm/names.js";
@@ -177,6 +177,9 @@ export class Table {
 }
 const tables = new Map(Object.entries(LORDS).map(([look, { clips }]) => [look, new Table(clips)]));
 export const RulerTimes = { of: look => tables.get(look) };
+/** Kampfart -> die Bewegungen der Truppen */
+const arts = new Map(Object.entries(MOVES).map(([kind, { clips }]) => [kind, new Table(clips)]));
+export const TroopTimes = { of: kind => arts.get(kind) };
 
 // ------------------------------------------------------------------------------------------------ Aussehen
 const FEMALE = /^f/, OLD = { m5: 2, m6: 1, m7: 1, f3: 1 };

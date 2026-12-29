@@ -7,6 +7,7 @@ import { castleOf, engage, intrudes, keep } from "../realm/warriors.js";
 import { realmOf } from "../realm/realms.js";
 import { Mob, act, form, wrap } from "./beings.js";
 import { AttributeInstance, BlockPos } from "./mc.js";
+import { roleOf } from "./ranks.js";
 import { Realm } from "./realm.js";
 
 export class RealmWarriorEntity extends Mob {
@@ -16,10 +17,17 @@ export class RealmWarriorEntity extends Mob {
     this.f = f;
   }
   get role$() {
-    return this.f.role;
+    return roleOf(this.f.role.id);
   }
   role() {
-    return this.f.role;
+    return roleOf(this.f.role.id);
+  }
+  /** Seine Kampfkunst (trooper.js); die Herrscher haben ihre eigene. */
+  fighter() {
+    return null;
+  }
+  hasYielded() {
+    return !!this.f.yields;
   }
   realm() {
     return Realm.of(this.f.realm);
@@ -99,7 +107,7 @@ export class RealmWarriorEntity extends Mob {
 form((e, kind) => {
   if (!kind.realm) return undefined;
   const f = fighterOf(e);
-  return f?.brain ?? (f?.w ? new RealmWarriorEntity(e, f) : new RealmWarriorEntity(e, { entity: e, w: {}, role: {}, realm: undefined, side: {} }));
+  return f?.brain ?? f?.man ?? (f?.w ? new RealmWarriorEntity(e, f) : new RealmWarriorEntity(e, { entity: e, w: {}, role: { id: "footman" }, realm: undefined, side: {} }));
 });
 export class RealmEnvoyEntity {
   static [Symbol.hasInstance](body) {

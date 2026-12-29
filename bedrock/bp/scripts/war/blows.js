@@ -168,6 +168,20 @@ export function shoot(f, target, { type = "minecraft:arrow", amount, speed, spre
   shots.set(arrow.id, { ...more, amount, by: f, way });
   return arrow;
 }
+/** Ein Pfeil, der genau so losfliegt (die Truppen der Reiche rechnen seine Bahn selbst aus: reich/trooper.js). */
+export function loose(f, from, v, { amount, ...more } = {}) {
+  let arrow;
+  try {
+    arrow = f.entity.dimension.spawnEntity("minecraft:arrow", from);
+  } catch {
+    return undefined;                                                      // vor ihm endet das geladene Land
+  }
+  const projectile = arrow.getComponent("minecraft:projectile"), far = Math.hypot(v.x, v.y, v.z) || 1;
+  projectile.owner = f.entity;
+  projectile.shoot(v, { uncertainty: 0 });
+  shots.set(arrow.id, { ...more, amount, by: f, way: { x: v.x / far, y: v.y / far, z: v.z / far } });
+  return arrow;
+}
 /** Was ein Geschoss außer seinem Schaden noch tut: Es brennt, es stößt zurück – und es dringt durch den Getroffenen in die, die in derselben Linie hinter ihm stehen
  *  (gerechnet, nicht mit einem neuen Geschoss geschossen: So trifft es auch den, der dicht dahinter steht). */
 function follow(target, shot) {

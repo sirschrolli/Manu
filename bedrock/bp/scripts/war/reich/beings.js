@@ -8,7 +8,7 @@
 // Orte, Schwung und Leben werden je Tick höchstens einmal gefragt. Wer selbst denkt, bewegt sich wie in Java: Sein Schwung (`setDeltaMovement`) gilt genau für diesen Tick
 // (march.js trägt ihn, wenn er nur läuft).
 import { system, world } from "@minecraft/server";
-import { shake, wave, circle, fissure, disc } from "../../boss/core/fx.js";
+import { arc, shake, wave, circle, fissure, disc } from "../../boss/core/fx.js";
 import { caught, give, impulse } from "../../boss/core/foes.js";
 import { alive, besides, hurt } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
@@ -203,6 +203,13 @@ export class ServerLevel {
   getCurrentDifficultyAt() {
     return undefined;
   }
+  getDifficulty() {
+    return world.getDifficulty();
+  }
+  getFluidState(pos) {
+    const block = this.blockAt(pos);
+    return { isEmpty: () => !block?.isLiquid };
+  }
   /** Wie dort: `count` 0 heißt ein einzelnes mit der Bewegung (dx, dy, dz) mal `speed`. */
   sendParticles(type, x, y, z, count, dx, dy, dz, speed) {
     const at = { x, y, z }, more = type.block ? { block: type.block } : type.color !== undefined ? { color: type.color, size: type.size } : {};
@@ -240,7 +247,6 @@ export class Entity {
   /** `a`: ein Wesen von Bedrock – oder die Art, wenn es erst noch erscheint (`enter`). */
   constructor(a, level) {
     this._read = this._swung = this._turned = -1;
-    this.tickCount = 0;
     this.random = luck;
     this._at = Vec3.ZERO;
     this._dm = Vec3.ZERO;
@@ -257,8 +263,16 @@ export class Entity {
     this._kind = kindOf(e);
     this._born = now();
   }
+  /** Wer selbst denkt, zählt seine Ticks (`tick`); für alle anderen läuft die Uhr der Welt. */
+  get tickCount() {
+    return this._ticks ?? now();
+  }
+  set tickCount(value) {
+    this._ticks = value;
+  }
   /** Er erscheint. */
   _enter(level) {
+    this._ticks ??= 0;
     const e = level.dimension.spawnEntity(this._type.id, this._at, { initialRotation: this._yaw });
     this._attach(e);
     this._level = level;
@@ -522,6 +536,7 @@ export class Entity {
 }
 const SOURCES = { mobAttack: by => new DamageSource(by), playerAttack: by => new DamageSource(by), thrown: (shot, by) => new DamageSource(by, shot, "projectile"), indirectMagic: (shot, by) => new DamageSource(by, shot, "magic"), magic: () => new DamageSource(null, null, "magic"), inFire: () => new DamageSource(null, null, "fire") };
 
+const STEADY = { id: "KNOCKBACK_RESISTANCE" }, AXE = /_axe$/;
 /** Er sieht ihn: gemerkt für vier Ticks. */
 function lineOf(from, to) {
   const t = now(), seen = (from._sights ??= new Map()).get(to.id);
@@ -566,6 +581,16 @@ export class LivingEntity extends Entity {
     if (!alive(e)) return false;
     if (whole && !this._guards(source)) return besides(e, amount, by, source.cause === "projectile" ? "entityAttack" : source.cause);
     return hurt(e, amount, by, source.cause);
+  }
+  /** Wie dort: zurück, weg von der Stelle, zu der (x, z) zeigt, und ein wenig hoch. */
+  knockback(strength, x, z) {
+    const long = Math.hypot(x, z), power = strength * (1 - (this.getAttributeValue(STEADY) ?? 0));
+    if (long < 1e-4 || power <= 0) return;
+    this.push(-x / long * power, this.onGround() ? Math.min(0.4, power) : 0, -z / long * power);
+  }
+  /** So lange (Sekunden) reißt seine Waffe einen Schild herunter: Das können nur Äxte. */
+  getSecondsToDisableBlocking() {
+    return AXE.test(this.getMainHandItem().id) ? 5 : 0;
   }
   /** Fängt sein Schild diesen Treffer ab? */
   _guards() {
@@ -962,7 +987,15 @@ export class Arrow extends AbstractArrow {
     super(ARROW, level);
     this._at = new Vec3(x, y, z);
   }
+  /** (die Pfeile der Truppen schießt trooper.js: `release(pfeil)` -> hat er ihn übernommen?) */
+  static release() {
+    return false;
+  }
+  setDeltaMovement(v) {
+    this._dm = v;
+  }
   _enter(level) {
+    if (Arrow.release(this)) return true;
     const e = level.dimension.spawnEntity("minecraft:arrow", this._at), shot = e.getComponent("minecraft:projectile");
     if (this.owner?.e?.isValid) shot.owner = this.owner.e;
     shot.shoot(this._dm);
@@ -976,7 +1009,7 @@ const ARROW = new EntityType("minecraft:arrow", Arrow);
 // ------------------------------------------------------------------------------------------------ Zauberbilder
 /** Was am Boden geschieht: Warnkreise, Erdwellen, Risse – mit denselben Zeiten wie dort. Kein Wesen, nur ein Bild und seine Uhr. */
 const shows = new Set();
-export const SpellFxEntity_Kind = { CIRCLE: "circle", QUAKE: "quake", FISSURE: "fissure", SHOCKWAVE: "wave" };
+export const SpellFxEntity_Kind = { CIRCLE: "circle", QUAKE: "quake", FISSURE: "fissure", SHOCKWAVE: "wave", ARC: "arc", ECHO: "wave" };
 export class SpellFxEntity {
   constructor(level, kind, at, color, life, size) {
     Object.assign(this, { world: level, form: kind, at, color, life: Math.max(1, life), size, tickCount: 0, extra: 0 });
@@ -1014,6 +1047,7 @@ export class SpellFxEntity {
     shows.add(this);
     if (form === "circle") act(() => circle(dimension, at, size, life, { color }));
     else if (form === "fissure") act(() => fissure(dimension, at, to ?? at, life, { color: color || 0x2a2320, width: size, late: extra, ground: p => groundY(dimension, p, 1.5, 4) }));
+    else if (form === "arc") act(() => [0, 2].forEach(later => system.runTimeout(() => arc(dimension, at, to ?? at, { color, size, ticks: life }), later)));
     else if (form === "wave") act(() => wave(dimension, at, size, size + extra * life, life, { color }));
     return this;
   }

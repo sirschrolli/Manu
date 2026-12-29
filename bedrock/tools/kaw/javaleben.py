@@ -356,6 +356,8 @@ class Leben(Translator):
             args = [self.wrap(*pick2(self.typed(a, None)), 3) for a in n.args]
             self.asked[t.name].add(f"new/{len(args)}")
             return f"new {self.api[t.name].js}({', '.join(args)})", t, 20
+        if t.name == "WeakHashMap":
+            return "new WeakMap()", T("Map", t.args), 20
         if t.name in ("LinkedHashSet", "HashSet") and n.args and self.expr(n.args[0])[1].name in LISTS | SETS:
             return f"new Set({self.expr(n.args[0])[0]})", t, 20
         if t.name.endswith("Exception"):
@@ -452,6 +454,8 @@ class Leben(Translator):
                 self.fail(n, f".{n.name}() an Unbekanntem ({code})")
             if not t.dims and not (t.name in FUNCTIONS and n.name == FUNCTIONS[t.name][0]):
                 info = self.classes.get(t.name)
+                if n.name == "equals" and info and not self.own_method(info, "equals"):      # (Aufzählungen und Klassen ohne eigenes: dasselbe Ding)
+                    return f"{self.wrap(code, prec, 11)} === {self.wrap(*pick2(self.expr(n.args[0])), 11)}", BOOL, 10
                 if info and not self.own_method(info, n.name) and self.outer_parent(info):
                     found = self.foreign(n, self.wrap(code, prec, 18), T(self.outer_parent(info)))
                     if found:
@@ -512,7 +516,7 @@ class Leben(Translator):
         if name == "removeIf" and t.name in SETS:
             return f"J.removeIfSet({code}, {fn('Predicate')})", BOOL, 20
         if name == "iterator":
-            self.fail(n, "iterator()")
+            return f"J.iterator({code})", T("Iterator", [element]), 20
         if name in ("mapToDouble", "mapToInt"):
             return f"[...{code}].map({fn('ToDoubleFunction')})", T("List", [DOUBLE if name == "mapToDouble" else INT]), 20
         if name in ("sum",):

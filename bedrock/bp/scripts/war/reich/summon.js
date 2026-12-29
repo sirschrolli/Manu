@@ -1,13 +1,11 @@
 // Was die Herrscher aufbieten: Wachen, Raben, Morwens geworfene Sense, Messer – und die Namen, unter denen die aus Java übersetzten Klassen danach fragen.
-import { ROLES } from "../realm/roles.js";
+import { standNear } from "../../core/walk.js";
+import { shoot, snare } from "../../mobs/shots.js";
 import { muster } from "../realm/warriors.js";
 import { WEAKNESS, sabotaged } from "../realm/state.js";
-import { AbstractArrow, EntityType, Mob, wrap } from "./beings.js";
+import { AbstractArrow, EntityType, Mob, Projectile, act, wrap } from "./beings.js";
 import { Vec3 } from "./mc.js";
 import { ThrownScytheEntity, WarRavenEntity } from "./generated/rulers.js";
-
-/** Die Rollen heißen in Java wie hier, nur groß geschrieben. */
-export const WarriorRole = Object.fromEntries(Object.keys(ROLES).map(id => [id.toUpperCase(), ROLES[id]]));
 
 /** Ein Krieger, der gleich erscheint: Erst mit `addFreshEntity` steht er wirklich da. */
 class Recruit {
@@ -30,7 +28,7 @@ class Recruit {
     this.body?.setTarget(target);
   }
   _enter(level) {
-    const f = muster(level.dimension, this.role.id, this.realm.r, this.at, { ...this.duty, ...this.lord?.() }, this.yaw);
+    const f = muster(level.dimension, this.role.id(), this.realm.r, this.at, { ...this.duty, ...this.lord?.() }, this.yaw);
     this.body = f && wrap(f.entity);
     return !!f;
   }
@@ -95,6 +93,55 @@ export class ThrownWeaponEntity extends AbstractArrow {
     return true;
   }
 }
+/** Ein Netz: Wen es trifft, den hält es eine Weile fest; daneben zerfällt es (mobs/shots.js). */
+export class GladiatorNetEntity extends Projectile {
+  static SPEED = 1.15;
+  constructor(level, owner) {
+    super(new EntityType("monster_shot", GladiatorNetEntity), level);
+    this.owner = owner;
+  }
+  loose() {
+    return this;
+  }
+  launch(from, to) {
+    const way = to.subtract(from), ticks = way.length() / GladiatorNetEntity.SPEED;
+    this._at = from;
+    this._dm = way.normalize().scale(GladiatorNetEntity.SPEED).add(0, 0.035 * ticks * 0.5, 0);
+  }
+  _enter() {
+    const { e } = this.owner;
+    act(() => e.isValid && shoot(e, "NET", this._at, this._dm, 2, { hit: victim => snare(victim, 60) }));
+    return true;
+  }
+}
+/** Der Feuerball des Kampfmagiers: Er fliegt geradeaus und setzt in Brand, wen er trifft – keine Blöcke. */
+export const SpellProjectile_Kind = { FIREBOLT: "SPARK" };
+export const SpellProjectile = {
+  shoot(level, owner, kind, from, way, speed, damage) {
+    const v = way.normalize().scale(speed);
+    act(() => owner.e.isValid && shoot(owner.e, kind, from, v, damage, { gravity: 0, inertia: 1, hit: victim => victim.setOnFire(4, true) }));
+  },
+};
+/** Ein Platz, der von dieser Stelle wegführt (Java würfelt zehnmal; hier genügen vier Richtungen). */
+export const DefaultRandomPos = {
+  getPosAway(mob, far, high, from) {
+    const p = mob._p, away = Math.atan2(p.z - from.z, p.x - from.x);
+    for (let i = 0; i < 4; i++) {
+      const a = away + (Math.random() - 0.5) * (1.1 + i * 0.5), d = far * (0.55 + Math.random() * 0.45), spot = standNear(mob.e.dimension, { x: p.x + Math.cos(a) * d, y: p.y, z: p.z + Math.sin(a) * d }, { to: 2, up: high, down: high });
+      if (spot) return Vec3.of(spot);
+    }
+    return null;
+  },
+};
+export class DragonEntity {
+  static [Symbol.hasInstance](body) {
+    return !!body?._kind?.dragon;
+  }
+}
+Mob.prototype.isFlying = function () {
+  return !!this._kind.dragon && !this.e.isOnGround;
+};
+
 export const ThrowingWeaponItem_Kind = { KNIFE: "knife", AXE: "axe", JAVELIN: "javelin", BOLA: "bola" };
 
 export const Reign = { sabotage: (level, realm) => (sabotaged(realm.id()) ? WEAKNESS : 1) };

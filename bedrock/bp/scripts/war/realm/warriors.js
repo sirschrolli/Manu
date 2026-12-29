@@ -1,17 +1,18 @@
 // Die Krieger der Reiche: Fußknechte und der Hauptmann gehen im Hof umher, Schützen stehen auf dem Wehrgang, Ritter und Herrscher im Thronsaal. Wen sie für
 // einen Eindringling halten, den stellen sie gemeinsam; über ihre Burg hinaus verfolgen sie niemanden. Dieselben Leute ziehen als Heerhaufen gegen Siedlungen
 // (raids.js), halten Wache auf den Grenztürmen (towers.js) und folgen als Waffenhilfe einem Verbündeten. Zahlen wie in WarriorRole und RealmWarriorEntity.
+// Hier steht, wen sie für einen Feind halten und wohin sie gehören. Wie sie kämpfen, wissen sie selbst: `f.man` (reich/trooper.js), der Herrscher `f.brain` (reich/lord.js).
 //
 // Was einer tut, steht am Wesen (Eigenschaft „kaw:warrior“): { r: Reich, v: Gesicht, c: Burg (Kennung des Bauwerks), p: Posten [x, y, z], y: Blickrichtung,
 //   raid, goal: [x, y, z], tower: [x, y, z], hunt: { home, prey, until }, lord: Waffenhilfe für diesen Spieler, until, m und mt: wer gegen den Herrscher
 //   kämpft und seit wann (lordfight.js) }
-import { system, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { MAX_PARTY, PER_ALLY } from "../../boss/core/party.js";
-import { look, pose } from "../../core/body.js";
 import { emit } from "../../core/bus.js";
 import { alive, culprit } from "../../core/combat.js";
 import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
+import { mountBelow } from "../../core/riding.js";
 import { read, write } from "../../core/store.js";
 import { actionbar, t, tell } from "../../core/text.js";
 import { chance } from "../../core/vec.js";
@@ -20,10 +21,10 @@ import { groundAt, isFirm, isNatural } from "../../world/ground.js";
 import { placeById } from "../../world/places.js";
 import { ATTACK } from "../../data/war.js";
 import { accompany, finale } from "../../boss/core/music.js";
-import { arm, hands, sees, vantage } from "../blows.js";
+import { sees, vantage } from "../blows.js";
 import { bears } from "../army/brain.js";
-import { fight } from "../fight.js";
-import { FIGHT, bar, everyFighter, fighterOf, fighters, hunters, isBarred, mend, rethink, share, wake } from "../fighter.js";
+import { mount, saddleUp } from "../army/steed.js";
+import { FIGHT, everyFighter, fighterOf, fighters, hunters, isBarred, mend, rethink, setShare, share, wake } from "../fighter.js";
 import { go, halt, pace, place, turn, yawOf } from "../march.js";
 import { foesOf } from "../scene.js";
 import { allied, foeRule, kindOf, outOfPlay } from "../sides.js";
@@ -33,20 +34,19 @@ import { whiteFlag } from "./flag.js";
 import { lordBar } from "./lordbar.js";
 import { atRest } from "../reich/dynasty.js";
 import { crown } from "../reich/lord.js";
+import { train } from "../reich/trooper.js";
 import { ROLES, WARRIORS } from "./roles.js";
-import { aimFactor, fullName, greatRealms, healthFactor, pauseFactor, realmAt, realmOf, shortName } from "./realms.js";
+import { fullName, greatRealms, healthFactor, realmAt, realmOf, shortName } from "./realms.js";
 import { alarm, atWar, isConquered, losses } from "./state.js";
 import { giveParole } from "./parole.js";
 
 const S = "kingdomsatwar:", KEY = "kaw:warrior";
 export { ROLES, WARRIORS };
-/** Farben des Waffenrocks: erst die großen Reiche, dann die der kleinen (tools/kaw/war.py, LIVERIES). */
+/** Farben des Waffenrocks der Turnierritter und auf den Bildern des Gesandten: erst die großen Reiche, dann die der kleinen (tools/kaw/war.py, LIVERIES). */
 export const LIVERY = ["eisenmark", "rabenstein", "dornfels", "silberau", "black", "blue", "green", "purple", "red", "white", "yellow"];
 export const liveryOf = realm => Math.max(0, LIVERY.indexOf(realm.great ? realm.id : realm.dye));
 
 const CASTLE = 44, LEASH = 70, SHOTS = 26, WATCH = 48;
-/** Wie die Schützen der Reiche schießen: so weit, wie sie sehen, mit Bogen etwas ungenauer als ein Soldat, und mit den Pausen aus Java (20 bis 34, 25 bis 44 Ticks). */
-const BOWMEN = { bow: 4, bolt: 6, range: SHOTS, spread: 4, rest: [20, 14], relax: [25, 19] };
 
 // ------------------------------------------------------------------------------------------------ Körper
 const castles = new Map();
@@ -74,7 +74,7 @@ function adopt(entity) {
   }
   const realm = realmOf(w.r);
   if (!realm) return undefined;
-  return { w, role, realm, side: sideFor(w), mind, hands: -1, shot: { ...BOWMEN, aim: aimFactor(realm), pause: pauseFactor(realm) }, type: role };
+  return { w, role, realm, side: sideFor(w), type: role };
 }
 /** Merkt sich am Wesen, was sich an seinem Auftrag geändert hat. */
 export function keep(f) {
@@ -94,19 +94,16 @@ function stats(f) {
   const { role } = f;
   return { health: role.health * HARD * healthFactor(f.realm), armor: role.armor, tough: role.tough, stand: role.stand, attack: role.attack + (role.ranged ? 0 : ATTACK[role.main] ?? 0) };
 }
-function dress(f) {
-  const { entity, realm, role, w } = f, face = Math.min(w.v ?? 0, 2);
-  entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3 + face);
-  if (role.id !== "captain" && role.faces > 1) look(entity, Math.min(face, role.faces - 1));
-  arm(entity, "main", role.main);
-  if (role.shielded) arm(entity, "off", realm.shield);
-}
-
 /** Stellt einen Krieger auf; `duty`: seine Angaben (siehe oben), ohne das Reich. */
 export function muster(dimension, role, realm, at, duty = {}, yaw = 0) {
   const entity = dimension.spawnEntity(`${S}realm_${role}`, at, { initialRotation: yaw, initialPersistence: true });
   write(entity, KEY, { r: realm.id, v: Math.floor(Math.random() * ROLES[role].faces), ...duty });
-  return rethink(entity);
+  const f = rethink(entity);
+  if (f && ROLES[role].mounted) {
+    const horse = saddleUp(dimension, at, { yaw, face: f.w.v });
+    if (mount(entity, horse)) f.mount = horse;
+  }
+  return f;
 }
 export function vanish(f) {
   const { entity } = f;
@@ -167,15 +164,7 @@ function pick(f, now) {
   for (let i = 0; i < list.length && i < 4; i++) if (alive(list[i][1].e) && views(f, list[i][1].e)) return list[i][1];
   return undefined;
 }
-const near = (f, at, radius) => foesOf(f.side, f.entity.dimension, at, hostile).filter(seen => seen.e.isValid && Math.hypot(seen.p.x - at.x, seen.p.y - at.y, seen.p.z - at.z) <= radius && alive(seen.e));
-function giveUp(f, shut = false) {
-  if (f.target) f.ignore = { id: f.target.id, until: system.currentTick + 160 };
-  if (f.target?.isValid && shut) bar(f, f.target);
-  f.target = undefined;
-  halt(f);
-  hands(f, 0);
-}
-const mind = { near, giveUp, holds: f => f.role.posted && !f.w.raid && !f.w.lord && !f.w.hunt };
+const mind = { holds: f => f.role.posted && !f.w.raid && !f.w.lord && !f.w.hunt };
 
 /** Nimmt sich jemanden vor – und ruft die Seinen (in der Burg läutet dann die Glocke). */
 export function engage(f, target, quiet = false) {
@@ -232,7 +221,6 @@ export function think(f, now) {
       f.unseen = views(f, target) ? 0 : f.unseen + 1;
       if (f.unseen > 5 || strays(f, target)) f.target = undefined;
     }
-    if (!f.target && !f.brain) hands(f, 0);
   }
   if (!f.target) {
     const found = pick(f, now);
@@ -243,10 +231,36 @@ export function think(f, now) {
     // (wie er kämpft, denkt er selbst, jeden Tick: reich/lord.js)
     return f.target || f.brain.busy ? undefined : idle(f, now);
   }
-  if (f.target) return fight(f, now);
-  hands(f, 0);
+  // (wie er kämpft, denkt er selbst, jeden Tick: reich/trooper.js)
+  if (f.target || !f.man || f.man._dying) return FIGHT;
+  if (role.mounted && !rides(f, now)) return undefined;
+  if (f.man.fighter().acting() || f.man.fighter().ordered() || f.man.rests(!!watchedBy(entity.dimension, entity.location, 32))) return FIGHT;
   return idle(f, now);
 }
+/** Der Reiter und sein Ross: Beim Laden finden sie sich wieder. Hat er keines mehr, kämpft er zu Fuß weiter (`afoot`). */
+function rides(f, now) {
+  if (f.mount?.isValid && alive(f.mount)) return true;
+  f.mount = mountBelow(f.entity);
+  if (f.mount?.isValid) return true;
+  if (now - (f.lame ??= now) > 30) afoot(f);
+  return false;
+}
+/** Aus dem Sattel: der Lanzenreiter als Ritter, der berittene Schütze als Bogenschütze, mit dem, was ihm an Kraft blieb. */
+export function afoot(f) {
+  const { entity, realm, role, w, target } = f, { r: _, v, ...duty } = w, at = entity.location, part = share(f);
+  const g = muster(entity.dimension, role.id === "lancer" ? "knight" : "archer", realm, at, { v, ...duty }, entity.getRotation().y);
+  if (!g) return undefined;
+  setShare(g, part);
+  f.dead = true;
+  entity.remove();
+  for (const fn of swaps) fn(f, g);
+  g.man.setLoaded(true);
+  if (target?.isValid) engage(g, target, true);
+  g.man.fighter().stagger(g.man.level());
+  return g;
+}
+/** Wer Listen führt, trägt den neuen für den alten ein: `fn(alt, neu)`. */
+export const swaps = [];
 /** Zu weit fort – oder er ist jetzt willkommen (weiße Fahne, Vertrag, seine Farben). */
 function strays(f, target) {
   const { w, realm } = f, p = target.location, q = f.entity.location;
@@ -347,7 +361,6 @@ const playerBehind = attacker => (attacker?.typeId === "minecraft:player" ? atta
  *  geändert werden – was daraus folgt, geschieht im nächsten Augenblick.) */
 function shielding(f, hit) {
   if (f.yields) return void (hit.cancel = true);
-
   const player = playerBehind(hit.attacker), { realm } = f;
   if (!player || player.getGameMode() === "Creative" || f.w.lord || isConquered(realm.id)) return undefined;
   const flag = whiteFlag(player.id);
@@ -374,7 +387,10 @@ export function announceWar(player, realm, news) {
 function last(f, hit) {
   if (f.brain) return void f.brain._last(hit);
   const player = playerBehind(hit.attacker), odds = YIELDS[f.role.id];
-  if (!player || !odds || f.w.lord || !chance(odds * (rumoured(f.realm, player.id) ? 2 : 1))) return;
+  if (!player || !odds || f.w.lord || f.man._dying || !chance(odds * (rumoured(f.realm, player.id) ? 2 : 1))) {
+    if (!f.man._dying) system.run(() => f.entity.isValid && sound(f.entity.dimension, "kingdomsatwar:entity.soldier.death", f.entity.location));
+    return void f.man._last(hit);
+  }
   hit.cancel = true;
   f.yields = system.currentTick + 60;
   f.target = undefined;
@@ -385,11 +401,8 @@ export function yieldTo(f, player) {
   f.yields = system.currentTick + 60;
   f.target = undefined;
   halt(f);
-  hands(f, 0);
-  arm(entity, "main");
-  arm(entity, "off");
   entity.setRotation({ x: 0, y: yawOf(p, player.location) });
-  pose(entity, "kneel", true);
+  f.man._yield();
   const name = giveParole(player, realm, f.role.id);
   tell(player, "§6", t("diplomacy.kingdomsatwar.yields", { rawtext: [t(`diplomacy.kingdomsatwar.rank.${f.role.id}`), { text: ` ${name}` }] }, fullName(realm)));
   emit("feat", { player, id: "kingdoms/parole" });
@@ -406,6 +419,7 @@ export const falls = [];
 
 function hurt(f, hit) {
   const { entity } = f, foe = hit.attacker;
+  f.man?._hurt();
   sound(entity.dimension, "kingdomsatwar:entity.soldier.hurt", entity.location, { pitch: (0.94 + Math.random() * 0.1) * (f.brain ? 0.8 : 1) });
   if (!foe?.isValid || foe.id === f.id || f.yields) return;
   const from = fighterOf(foe);
@@ -413,14 +427,18 @@ function hurt(f, hit) {
   if (!f.target || foe.id !== f.target.id && chance(0.35)) engage(f, foe);
 }
 function die(f, event) {
-  const { entity, realm, role } = f, at = entity.location;
-  sound(entity.dimension, "kingdomsatwar:entity.soldier.death", at);
-  const by = playerBehind(event.damageSource.damagingEntity);
+  const { entity, realm, role } = f, by = playerBehind(event.damageSource.damagingEntity);
+  if (!f.man?._dying) sound(entity.dimension, "kingdomsatwar:entity.soldier.death", entity.location);
+  else if (by) drop(f);
   const killer = culprit(event.damageSource);
   for (const fn of deaths) fn(f, by, killer);
   if (role.id === "lord") finale(entity);
   fell(f);
   if (by) announceWar(by, realm, declareWar(realm, by.id));
+}
+/** Selten bleibt seine Waffe liegen (Java: fünf von hundert, wenn ein Spieler ihn besiegt). */
+function drop({ entity, role, realm }) {
+  for (const id of [role.main, role.shielded && realm.shield]) if (id && chance(0.05)) entity.dimension.spawnItem(new ItemStack(id), entity.location);
 }
 /** Was andere wissen müssen, wenn einer fällt (der Herrscher!): `fn(krieger, spieler, täter)` – der Täter kann auch ein Soldat sein */
 export const deaths = [];
@@ -428,21 +446,14 @@ export const deaths = [];
 fighters(WARRIORS, {
   adopt, stats, think, hurt, die, last, guard: shielding,
   start(f) {
-    if (f.role.id !== "lord") {
-      dress(f);
-      hands(f, 0);
-      return;
-    }
+    if (f.role.id !== "lord") return void train(f);
     crown(f);
     // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)
     accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
   },
-  /** Weicht der Herrscher aus, wehrt er ab? */
+  /** Weicht er aus, wehrt er ab? */
   glance(f, hit) {
-    if (f.brain && !f.brain._struck(hit)) hit.cancel = true;
-  },
-  blocked(f) {
-    sound(f.entity.dimension, "item.shield.block", f.entity.location, { volume: 1, pitch: 0.8 + Math.random() * 0.4 });
+    if (f.man?._dying || !(f.brain ?? f.man)?._struck(hit)) hit.cancel = true;
   },
 });
 

@@ -58,6 +58,8 @@ class Being {
     if (name === "type_family") { const family = this.typeId === "minecraft:player" ? ["player"] : this.mind?.components["minecraft:type_family"]?.family ?? []; return { getTypeFamilies: () => family, hasTypeFamily: f => family.includes(f) }; }
     if (name === "equippable") return { getEquipment: slot => this.gear?.[slot], setEquipment: (slot, item) => ((this.gear ??= {})[slot] = item), getEquipmentSlot: () => ({ hasItem: () => false }) };
     if (name === "projectile" && (this.mind?.components["minecraft:projectile"] || this.typeId === "minecraft:arrow")) return this.shot ??= { owner: undefined, shoot: v => (free("Schuss"), (this.v = { ...sane(v, "shoot") })) };
+    if (name === "riding") return this.under?.isValid ? { entityRidingOn: this.under } : undefined;
+    if (name === "rideable") return this.mind?.components["minecraft:rideable"] || Object.values(this.mind?.component_groups ?? {}).some(g => g["minecraft:rideable"]) ? { getRiders: () => (this.on ??= []).filter(e => e.isValid), addRider: e => (free("addRider"), (this.on ??= []).push(e), (e.under = this), true), ejectRider: e => (this.on = (this.on ?? []).filter(x => x !== e), (e.under = undefined)), ejectRiders: () => ((this.on ?? []).forEach(e => (e.under = undefined)), (this.on = [])) } : undefined;
     if (name === "inventory") return { container: this.bag ??= new Bag(this.typeId === "minecraft:player" ? 36 : 27) };
     if (name === "movement") return { currentValue: 0.3, setCurrentValue() {} };
     return undefined;
@@ -140,6 +142,11 @@ const world = new Proxy({
 
 function physics() {
   for (const e of all.values()) {
+    if (e.under?.isValid) {
+      e.location = { x: e.under.location.x, y: e.under.location.y + 1.2, z: e.under.location.z };
+      e.v = { x: 0, y: 0, z: 0 };
+      continue;
+    }
     const v = e.v, ground = e.location.y <= FLOOR + 0.001 && v.y <= 0;
     e.location = { x: e.location.x + v.x, y: Math.max(e.gravity || e.location.y >= FLOOR ? FLOOR : -99, e.location.y + v.y), z: e.location.z + v.z };
     if (e.typeId === "minecraft:arrow" && e.location.y <= FLOOR) { v.x = v.z = v.y = 0; continue; }
