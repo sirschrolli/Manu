@@ -4,6 +4,8 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 3** (29.12., 16:55; Commit 9f9af40f, Lauf 52551702037, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau3.jar`): Mannschaften lenken Rammbock und Belagerungsturm um Hindernisse herum (`siege/SiegeRoute`), Stufen am Hang halten den Widder nicht mehr auf, Geräte
+  wälzen Gestrüpp nieder; die Gäste des Kriegsrats stehen in der Halle statt in der Wand; ein doppelter Erfolgstitel ist weg.
 - **Java 2.0 Vorschau 2** (29.12., 10:08; Commit 37c414cb, Lauf 52485391869, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau2.jar`), mit Bild 4 (die vier Throne) und Bild 5 (die Eier). Neu: Spawn-Eier für alle 25 Rollen (`registry/RealmEggs`, Bilder aus
   `tools/items_eggs_realm.py`; Eier und `/summon` gehen die vier Reiche der Reihe nach durch), 45 Erfolge (Gruppen `hosts` und `host`, `kingdoms/ruler_*`, `four_crowns`), der Gesandte in 3D (`EnvoyRenderer`, Bewegungen `court`), ein frisch geladener Herrscher
   sitzt sofort. **Gemessen** (Szene `truppen_tempo`, langsame Maschine ohne Grafikkarte): Server 1 ms je Tick ohne Heer, 5 ms bei 40, 6 ms bei 80, 11 ms bei 150 Kriegern (Grenze 50 ms); Bild 28 → 16 → 14 → 10 je Sekunde, davon drei Viertel die in Software gerechnete
