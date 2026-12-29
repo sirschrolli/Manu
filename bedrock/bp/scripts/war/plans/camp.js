@@ -1,12 +1,13 @@
 // Das Heerlager vor der Siedlung (Java: war/WarCamp, seit 2.0): eine Palisade, Zelte in den Farben der Verbündeten, ein großes Feuer und vier Stapel Vorräte. Jeder verbrannte oder
 // zerschlagene Stapel kostet das Heer Leute; wer die Wachen schlägt und alle Vorräte vernichtet, hat den Krieg verhindert. Das Lager merkt sich, was vorher da war: Ist der Krieg vorbei
 // und niemand mehr in der Nähe, sieht das Land wieder aus wie zuvor.
-import { BlockPermutation } from "@minecraft/server";
+import { BlockPermutation, system } from "@minecraft/server";
 import { particle, sound } from "../../core/fx.js";
 import { book } from "../../core/store.js";
 import { every, job, report } from "../../core/time.js";
 import { ground } from "../../story/ambush.js";
 import { groundAt, isFirm, isSoft } from "../../world/ground.js";
+import { NotNow, withLoaded } from "../../world/load.js";
 import { townHere, townRadius } from "../links.js";
 import { bannerAt, poleTo } from "../realm/banners.js";
 import { lessonOf } from "../realm/lessons.js";
@@ -40,16 +41,45 @@ function rough(center) {
   }
   return high - low;
 }
-/** Ein ebener, freier Platz vor der Siedlung, auf der Seite, von der sie kommen – oder keiner. (Weiter als das geladene Land kann niemand sehen: Auf einem Realm sind das gut sechzig Blöcke.) */
-export function site(war, town) {
-  const base = war.sides[0] ?? 0, [bx, , bz] = war.banner, radius = townRadius(town);
+/** Ein ebener, freier Platz in diesem Kasten, so nah wie möglich an seiner Mitte – oder keiner. */
+async function site({ x0, z0, x1, z1 }) {
+  const cx = (x0 + x1) >> 1, cz = (z0 + z1) >> 1, spots = [];
+  for (let dx = -18; dx <= 18; dx += 6) for (let dz = -18; dz <= 18; dz += 6) spots.push({ x: cx + dx, z: cz + dz, far: Math.hypot(dx, dz) });
   let best, flattest = 6;
-  for (const distance of [radius + 42, radius + 58, radius + 30, radius + 22]) for (const off of [0, 15, -15, 30, -30, 45, -45, 65, -65, 90, -90]) {
-    const a = (base + off) * Math.PI / 180, at = { x: Math.round(bx + Math.cos(a) * distance), z: Math.round(bz + Math.sin(a) * distance) }, now = rough(at);
+  for (const at of spots.sort((a, b) => a.far - b.far)) {
+    const now = rough(at);
     if (now < flattest) [flattest, best] = [now, top(at)];
     if (flattest <= 2) return best;
+    await system.waitTicks(1);
   }
   return best;
+}
+/**
+ * Sucht vor der Siedlung einen Platz, zuerst auf der Seite, von der sie kommen, und schlägt dort das Lager auf. So weit draußen ist das Land meist nicht geladen (auf einem Realm reicht
+ * es gut sechzig Blöcke weit): Es wird geholt und danach wieder freigegeben. `done(mitte)` – oder ohne, wenn es nirgends geht.
+ */
+export async function pitch(war, town, recruit, done) {
+  if (busy.has(war.id)) return;
+  busy.add(war.id);
+  const [bx, , bz] = war.banner, far = townRadius(town) + 46;
+  let found;
+  try {
+    for (const turn of [0, 50, -50, 100, -100, 160]) {
+      const a = ((war.sides[0] ?? 0) + turn) * Math.PI / 180, x = Math.round(bx + Math.cos(a) * far), z = Math.round(bz + Math.sin(a) * far), box = { x0: x - 34, z0: z - 34, x1: x + 34, z1: z + 34 };
+      found = await withLoaded(overworld(), box, async () => {
+        const at = await site(box);
+        if (at) await build(war, at, recruit);
+        return at;
+      }, "lager");
+      if (found) break;
+    }
+  } catch (error) {
+    if (!(error instanceof NotNow)) report("Heerlager", error);
+  }
+  busy.delete(war.id);
+  delete war.building;
+  save();
+  if (wars().includes(war)) done(found);
 }
 
 // ------------------------------------------------------------------------------------------------ Bauen
@@ -190,11 +220,10 @@ function supplies(site, { x, y, z }) {
   stock(x, y, z);
 }
 /** Schlägt das Lager auf und stellt die Wachen auf. `recruit(krieg, rolle, reich, stelle, ziel)` */
-export function build(war, center, recruit) {
+const build = (war, center, recruit) => new Promise(done => {
   const at = { x: center.x, y: center.y, z: center.z }, gate = Math.atan2(war.banner[2] - at.z, war.banner[0] - at.x);
   Object.assign(war, { camp: [at.x, at.y, at.z], supplies: [], building: true });
   const place = new Site(war, at);
-  busy.add(war.id);
   job((function* () {
     try {
       yield* palisade(place, gate);
@@ -235,12 +264,13 @@ export function build(war, center, recruit) {
     } finally {
       store.touch();
     }
-    yield* guards(war, gate, recruit);
-    delete war.building;
-    busy.delete(war.id);
-    save();
+    try {
+      yield* guards(war, gate, recruit);
+    } finally {
+      done();
+    }
   })(), "Heerlager");
-}
+});
 /** Die Wachen: zwei am Tor, die anderen gehen um (nie auf einem Dach, im Feuer oder in einem Zelt). */
 function* guards(war, gate, recruit) {
   const [cx, , cz] = war.camp, { d } = store.data[war.id] ?? { d: [] }, built = new Set(), roles = troop(realmOf(war.allies[0]), GUARDS, 2, lessonOf(war.player));
@@ -257,17 +287,14 @@ function* guards(war, gate, recruit) {
     yield;
   }
 }
-/** Lager, an denen gerade gebaut wird. (Ging die Welt mittendrin zu, bleibt es, wie es ist: Nur die Wachen kommen noch.) */
+/** Lager, an denen gerade gebaut wird. Ging die Welt mittendrin zu, bleibt es, wie es ist (und ohne Platz sucht es noch einmal: `true`). */
 const busy = new Set();
-export function finish(war, recruit) {
-  if (!war.building || busy.has(war.id) || !loaded(war.camp)) return;
-  busy.add(war.id);
-  job((function* () {
-    if (!war.men.length) yield* guards(war, Math.atan2(war.banner[2] - war.camp[2], war.banner[0] - war.camp[0]), recruit);
-    delete war.building;
-    busy.delete(war.id);
-    save();
-  })(), "Heerlager");
+export function resume(war) {
+  if (!war.building || busy.has(war.id)) return false;
+  if (!war.camp) return true;
+  delete war.building;
+  save();
+  return false;
 }
 
 // ------------------------------------------------------------------------------------------------ Vorräte, Abbruch
@@ -295,29 +322,34 @@ export function strike(war) {
   delete war.building;
   war.supplies = [];
 }
-/** Stellt das Land wieder her, wo gerade niemand hinsieht. Was jemand inzwischen verändert hat, bleibt. `atOnce`: gleich und überall (Proben). Gibt zurück, wie viele Blöcke noch fehlen. */
-export function restore(atOnce = false) {
-  let missing = 0;
+/** Stellt das Land wieder her, wo gerade niemand hinsieht. Was jemand inzwischen verändert hat, bleibt. Gibt zurück, wie viele Blöcke noch fehlen (`atOnce`: überall, für Proben). */
+let clearing = false;
+export async function restore(atOnce = false) {
+  if (clearing) return -1;
   for (const [id, own] of Object.entries(store.data)) {
-    if (!own.ruin) {
-      if (!wars().some(war => war.id === id)) own.ruin = 1;                 // (sein Krieg ist schon vergessen)
-      continue;
+    if (!wars().some(war => war.id === id)) own.ruin = 1;                   // (sein Krieg ist schon vergessen)
+    const { c, d, p } = own, seen = () => !atOnce && near(middle(c), 40 + RADIUS).length > 0;
+    if (!own.ruin || seen()) continue;
+    clearing = true;
+    try {
+      await withLoaded(overworld(), { x0: c[0] - RADIUS - 2, z0: c[2] - RADIUS - 2, x1: c[0] + RADIUS + 2, z1: c[2] + RADIUS + 2 }, async () => {
+        for (let n = 1; d.length && !seen(); n++) {
+          const [dx, dy, dz, before, now] = d.splice(-5), block = overworld().getBlock({ x: c[0] + dx, y: c[1] + dy, z: c[2] + dz });
+          if (block?.typeId === p[now][0]) block.setPermutation(perm(...p[before]));
+          if (n % 25 === 0) await system.waitTicks(1);
+        }
+      }, "lager");
+      if (!d.length) delete store.data[id];
+    } catch (error) {
+      if (!(error instanceof NotNow)) report("Heerlager abbauen", error);
+    } finally {
+      clearing = false;
+      store.touch();
     }
-    const { c, d, p } = own;
-    if (!loaded(c) || !atOnce && near(middle(c), 40 + RADIUS).length) {
-      missing += d.length / 5;
-      continue;
-    }
-    for (let budget = atOnce ? Infinity : 160; budget > 0 && d.length; budget--) {
-      const [dx, dy, dz, before, now] = d.splice(-5), block = overworld().getBlock({ x: c[0] + dx, y: c[1] + dy, z: c[2] + dz });
-      if (block?.typeId === p[now][0]) block.setPermutation(perm(...p[before]));
-    }
-    missing += d.length / 5;
-    if (!d.length) delete store.data[id];
-    store.touch();
+    if (!atOnce) break;
   }
-  return missing;
+  return Object.values(store.data).reduce((sum, own) => sum + (own.ruin ? own.d.length / 5 : 0), 0);
 }
-every(100, () => void restore(), "Heerlager abbauen");
+every(200, () => void (Object.keys(store.data).length && restore()), "Heerlager abbauen");
 /** Die Blöcke des Lagers (für Proben: nur wie viele). */
 export const blocksOf = war => (store.data[war.id]?.d.length ?? 0) / 5;

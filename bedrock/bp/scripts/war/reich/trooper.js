@@ -176,7 +176,8 @@ export class Trooper extends RealmWarriorEntity {
     this._put("gestellt", 1);
   }
   takePavise() {
-    this._planted?.discard();
+    if (!this._planted) return;
+    this._planted.discard();
     this._planted = undefined;
     this._put("gestellt", 0);
   }

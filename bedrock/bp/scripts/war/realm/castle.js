@@ -19,14 +19,15 @@ import { chance, rand, randInt } from "../../core/vec.js";
 import { scatter } from "../../dungeon/loot.js";
 import { unpack } from "../../items/stack.js";
 import { placesNear } from "../../world/places.js";
-import { everyFighter } from "../fighter.js";
+import { everyFighter, setShare, share } from "../fighter.js";
 import { BANNERS, bannerAt, bannerStack, isWall, rehang } from "./banners.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
 import { colored, has, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
 import { awaited, seated } from "../reich/dynasty.js";
 import { spoils } from "../reich/lord.js";
-import { castleOf, deaths, muster, vanish, warriorsOf } from "./warriors.js";
+import { post } from "./muster.js";
+import { castleOf, chores, deaths, keep, muster, vanish, warriorsOf } from "./warriors.js";
 import { conquer, conqueror, entry, isConquered, isLordless, losses, peek, sabotaged, save } from "./state.js";
 
 const UNSEEN = 72, RELIEF = 1200, GUARD = 16;
@@ -46,7 +47,29 @@ on("person_placed", ({ entity, place, details }) => {
   }
   // schwach besetzte Reiche: an jedem dritten einfachen Posten steht niemand
   if (place.kind === "realm_castle" && role !== "lord" && !hasPost(place, realm, p)) return void entity.remove();
-  write(entity, "kaw:warrior", { r: realm.id, v: details.variant ?? 0, p, y: details.yaw, ...(place.kind === "realm_castle" ? { c: place.id } : { tower: [Math.floor(place.x), Math.floor(place.y), Math.floor(place.z)] }) });
+  const duty = { p, y: details.yaw, ...(place.kind === "realm_castle" ? { c: place.id, era: ERA } : { tower: [Math.floor(place.x), Math.floor(place.y), Math.floor(place.z)] }) };
+  // (der Bauplan kennt nur Fußknechte, Schützen und Ritter: Welche Truppe den Posten wirklich besetzt, entscheidet das Reich)
+  const wanted = place.kind === "realm_castle" && role !== "lord" ? post(realm, role) : role;
+  if (wanted === role) return void write(entity, "kaw:warrior", { r: realm.id, v: details.variant ?? 0, ...duty });
+  const at = entity.location, yaw = entity.getRotation().y;
+  entity.remove();
+  muster(place.dimension, wanted, realm, at, duty, yaw);
+});
+/** Burgleute aus der Zeit vor 2.0 überlassen ihren Posten vielleicht einem der neuen Krieger, damit auch die Burgen bestehender Welten die Truppen ihres Reichs haben. */
+const ERA = 2;
+chores.push(f => {
+  const { w, role, realm, entity } = f;
+  if (w.era === ERA || !w.c || !w.p || role.id === "lord" || w.raid || w.lord || f.target || f.yields || entity.nameTag) return false;
+  w.era = ERA;
+  keep(f);
+  const wanted = post(realm, role.id), part = share(f);
+  if (wanted === role.id) return false;
+  const { r: _, v, ...duty } = w, g = muster(entity.dimension, wanted, realm, entity.location, duty, entity.getRotation().y);
+  if (!g) return false;
+  setShare(g, part);
+  f.dead = true;
+  entity.remove();
+  return true;
 });
 /** Die Posten der Besatzung in der Welt: [{ role, p, yaw }] */
 export const postsOf = (place, realm) => garrisonOf(realm).map(([id, x, y, z, , details]) => {
@@ -130,7 +153,7 @@ export function relieve(place, realm, now = gameTime(), force = false) {
   for (const { role, p, yaw } of postsOf(place, realm)) {
     if (came >= due || !(e.lost > 0)) break;
     if (role === "lord" || taken.some(q => q && same(p, q)) || !place.dimension.isChunkLoaded({ x: p[0], y: p[1], z: p[2] })) continue;
-    muster(place.dimension, role, realm, { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 }, { c: place.id, p, y: yaw }, yaw ?? 0);
+    muster(place.dimension, post(realm, role), realm, { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 }, { c: place.id, p, y: yaw, era: ERA }, yaw ?? 0);
     losses(realm.id, -1);
     came++;
   }

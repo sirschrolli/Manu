@@ -23,7 +23,7 @@ import { barColor, realmOf, realmsAround, ruler, seatOf } from "../realm/realms.
 import { atWar, isConquered, isLordless, losses, pactIf } from "../realm/state.js";
 import { BOUNTY, COUNCIL, KING, threatOf } from "../realm/threat.js";
 import { chores, falls, keep, muster, swaps, vanish } from "../realm/warriors.js";
-import { build, burnt, finish, site, strike } from "./camp.js";
+import { burnt, pitch as erect, resume, strike } from "./camp.js";
 import { adjourn, convene, whereabouts } from "./council.js";
 import { hunt, wanted } from "./bounty.js";
 import { BAR_RANGE, DAY, HEARD, LETTER, OVER, PRESENT, W, apart, audience, block, book$, clock, details, hostileTo, leader, loaded, middle, mod, names, near, overworld, present, ring, ringSpot, save, say, townOfWar, until, wars } from "./common.js";
@@ -174,7 +174,7 @@ function scouts(war, town) {
   const now = gameTime(), hour = clock(), player = present(war, PRESENT), radius = townRadius(town), center = middle(war.banner);
   if (!war.scoutsOut && player && hour > 800 && hour < 10500 && now - war.since > 600) {
     for (let i = 0; i < 3; i++) {
-      const at = ring(war.banner, Math.random() * 360, Math.min(60, radius + 26)) ?? ring(war.banner, Math.random() * 360, radius + 12);
+      const at = ring(war.banner, Math.random() * 360, Math.min(58, radius + 26)) ?? ring(war.banner, Math.random() * 360, 40);
       if (at && recruit(war, "scout", realmOf(war.allies[i % war.allies.length]), at, block(at), { spy: 1 })) war.scoutsOut = true;
     }
     if (war.scoutsOut) save();
@@ -194,7 +194,7 @@ function scouts(war, town) {
       const q = close.location, d = Math.hypot(p.x - q.x, p.z - q.z) || 1, to = ground(overworld(), p.x + (p.x - q.x) / d * 22, p.z + (p.z - q.z) / d * 22);
       if (to) goTo(f, to);
     } else if (Math.random() < 1 / 14) {
-      const angle = Math.atan2(p.z - center.z, p.x - center.x) * 180 / Math.PI + 25 + Math.random() * 30, to = ring(war.banner, angle, radius + 8 + Math.random() * 16);
+      const angle = Math.atan2(p.z - center.z, p.x - center.x) * 180 / Math.PI + 25 + Math.random() * 30, to = ring(war.banner, angle, Math.min(58, radius + 8 + Math.random() * 16));
       if (to) goTo(f, to);
     }
   }
@@ -238,21 +238,21 @@ function council(war) {
 function pitch(war, town) {
   const now = gameTime();
   men(war).forEach(f => f.entity.remove());
-  war.men = [];
-  const at = site(war, town);
-  Object.assign(war, { stage: "camp", since: now, due: now + until(23200) });
+  Object.assign(war, { men: [], stage: "camp", since: now, due: now + until(23200), building: true });
   if (war.due - now < 5000) war.due += DAY;
-  if (at) {
-    const [bx, by, bz] = war.banner;
-    build(war, at, recruit);
-    say(war, "§c", W("camp", towards(at.x - bx, at.z - bz), war.name, Math.round(Math.hypot(at.x - bx, at.y - by, at.z - bz))));
-  } else say(war, "§c", W("camp.hidden", war.name));
   save();
+  encamp(war, town);
 }
+/** Das Lager entsteht (camp.js); steht es, erfährt es der Spieler – findet sich kein Platz, lagern sie, wo niemand sie sieht. */
+const encamp = (war, town) => void erect(war, town, recruit, at => {
+  const [bx, by, bz] = war.banner;
+  if (at) say(war, "§c", W("camp", towards(at.x - bx, at.z - bz), war.name, Math.round(Math.hypot(at.x - bx, at.y - by, at.z - bz))));
+  else say(war, "§c", W("camp.hidden", war.name));
+});
 function camp(war, town) {
   const now = gameTime();
   bar(war);
-  finish(war, recruit);
+  if (resume(war)) encamp(war, town);
   if (war.camp && !war.building) {
     const burned = burnt(war);
     if (burned) {

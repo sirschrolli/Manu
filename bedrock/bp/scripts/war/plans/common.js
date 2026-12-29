@@ -59,7 +59,7 @@ export function audience(war) {
 }
 export const say = (war, color, ...parts) => audience(war).forEach(p => tell(p, color, ...parts));
 
-const listed = parts => join(...parts.flatMap((part, i) => [i && (i === parts.length - 1 ? W("and") : ", "), part]));
+const listed = parts => join(...parts.flatMap((part, i) => [i > 0 && (i === parts.length - 1 ? W("and") : ", "), part]));
 /** „Eisenmark, Rabenstein und Dornfels“ */
 export const names = ids => listed(ids.map(id => shortName(realmOf(id))));
 /** Was der Plan verrät: wie viele, woher, wann. */
