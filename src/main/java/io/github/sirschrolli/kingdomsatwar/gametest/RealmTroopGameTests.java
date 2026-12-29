@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity;
@@ -79,6 +80,9 @@ final class RealmTroopGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BEFORE =
             ModGameTests.TEST_FUNCTIONS.register("realm_troop_old_world", () -> RealmTroopGameTests::oldWorld);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ENVOY =
+            ModGameTests.TEST_FUNCTIONS.register("realm_envoy_manners", () -> RealmTroopGameTests::envoy);
+
     private RealmTroopGameTests() {}
 
     static void init() {}
@@ -97,6 +101,7 @@ final class RealmTroopGameTests {
         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
         TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
         TownGameTests.own(event, BEFORE, "realm_troop_old_world", 100);
+        TownGameTests.own(event, ENVOY, "realm_envoy_manners", 2400);
     }
 
     // =====================================================================================
@@ -237,6 +242,48 @@ final class RealmTroopGameTests {
                         helper.succeed();
                     });
                 });
+    }
+
+    // =====================================================================================
+    // Der Gesandte
+    // =====================================================================================
+
+    /** Er verneigt sich vor dem, der hereinkommt, redet mit dem, der ihn anspricht, liest, wenn niemand etwas will, und erschrickt, wenn man ihn schlägt. */
+    private static void envoy(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        Vec3 at = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
+        RealmEnvoyEntity envoy = io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.COMMAND);
+        envoy.setRealm(Realm.SILBERAU);
+        envoy.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
+        envoy.setHome(BlockPos.containing(at));
+        level.addFreshEntity(envoy);
+        net.minecraft.server.level.ServerPlayer guest = helper.makeMockServerPlayerInLevel();
+        guest.getAbilities().instabuild = false;
+        guest.snapTo(at.x, at.y, at.z + 3.0, 180.0f, 0.0f);
+        Set<Integer> seen = new TreeSet<>();
+        int[] step = new int[1];
+        helper.onEachTick(() -> seen.add(envoy.gesture()));
+        helper.succeedWhen(() -> {
+            if (step[0] == 0) {
+                helper.assertTrue(seen.contains(RealmEnvoyEntity.BOWS), "er begrüßt niemanden");
+                helper.assertTrue(envoy.gesture() == RealmEnvoyEntity.NONE, "er verneigt sich noch");
+                seen.clear();
+                envoy.interact(guest, net.minecraft.world.InteractionHand.MAIN_HAND, envoy.position());
+                helper.assertTrue(envoy.gesture() >= RealmEnvoyEntity.TALKS && envoy.gesture() < RealmEnvoyEntity.READS, "er sagt nichts, wenn man ihn anspricht");
+                step[0] = 1;
+            }
+            if (step[0] == 1) {
+                helper.assertTrue(seen.size() >= 3 && !seen.contains(RealmEnvoyEntity.BOWS), "er redet nicht weiter: " + seen);
+                guest.snapTo(at.x, at.y, at.z + 16.0, 180.0f, 0.0f);
+                step[0] = 2;
+            }
+            helper.assertTrue(seen.contains(RealmEnvoyEntity.READS), "er liest nie in seiner Urkunde: " + seen);
+            envoy.hurtServer(level, level.damageSources().generic(), 1.0f);
+            helper.assertTrue(envoy.gesture() == RealmEnvoyEntity.STARTLED, "er erschrickt nicht");
+            envoy.discard();
+            guest.discard();
+        });
     }
 
     // =====================================================================================

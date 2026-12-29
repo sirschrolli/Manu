@@ -497,7 +497,9 @@ public class RealmLordEntity extends RealmWarriorEntity {
                 this.rank();
             }
         }
-        if (this.calm > SIT_AFTER && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
+        // (wer gerade erst geladen wurde, sitzt fast sofort: So findet ihn, wer in den Saal kommt, auf dem Thron)
+        boolean rested = this.calm > SIT_AFTER || this.tickCount < 1200 && this.calm > 20;
+        if (rested && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
             this.seatTried = level.getGameTime();
             if (this.sitDown(level)) {
                 return;

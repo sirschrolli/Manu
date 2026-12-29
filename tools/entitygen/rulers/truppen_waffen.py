@@ -383,6 +383,24 @@ def weapons(k) -> None:
     octa(m, q, -1.0, 1.0, 0.95, "linen_cap")
     box(m, b, -0.9, 0.9, 0.3, 3.6, -1.0, -0.86, "linen_cap")
 
+    # ---- Die Urkunde des Gesandten: gerollt mit Band und Siegel (_d0), aufgerollt zum Lesen (_d1)
+    k.piece("wp_charter")
+    b = k.on("weapon_r")
+    q = k.sub(b, "d0")
+    octa(m, q, -4.4, 3.6, 0.82, "paper")
+    for y in (-4.75, 3.3):
+        octa(m, q, y, y + 0.65, 0.98, "paper_edge")
+    octa(m, q, -1.9, -1.2, 0.95, "sash")
+    p = k.sub(q, "siegel", (0, -1.5, -0.9), (0, 0, 0))
+    box(m, p, -0.3, 0.3, 0, 2.5, -0.12, 0.04, "sash")
+    box(m, p, -0.75, 0.75, 2.2, 3.7, -0.36, 0.1, "wax")
+    q = k.sub(b, "d1")
+    box(m, q, -0.3, 6.5, -7.6, 1.0, -0.06, 0.06, "writing")
+    for y in (-7.8, 1.1):
+        p = k.sub(q, "o" if y < 0 else "u", (3.1, y, 0), (0, 0, 90))
+        octa(m, p, -3.9, 3.9, 0.55, "paper_edge")
+    box(m, q, 4.3, 5.7, -0.3, 1.1, -0.22, 0.22, "wax")
+
     # ---- Trommel und Schlägel
     k.piece("wp_drum")
     b = k.on("hips", pivot=(0.8, 1.2, -6.4), rotation=(24, 0, -14))

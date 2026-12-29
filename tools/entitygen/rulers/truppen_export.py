@@ -27,7 +27,7 @@ TIPS = {
     "axes": (("weapon_r", (0, -9.0, -4.4), (0, -15.6, -4.6), True), ("weapon_l", (0, -9.0, -4.4), (0, -15.6, -4.6), True)), "bow": (("weapon_l", (0, 0, 0), (0, -14, 0), False),),
     "xbow": (("weapon_r", (0, 0, 0), (0, 8.4, 0), False),), "pot": (("weapon_l", (0, 0, 0), (0, -2, 0), False),), "heal": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "drum": (("weapon_r", (0, 0, 0), (0, -9, 0), False),),
     "banner": (("weapon_r", (0, -38, 0), (0, -43.4, 0), False),), "staff": (("weapon_r", (0, -18, 0), (0, -24.6, 0), False),), "knives": (("weapon_r", (0, -3.4, 0), (0, -12.4, 0), True), ("weapon_l", (0, -3.4, 0), (0, -12.4, 0), True)),
-    "reins": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
+    "reins": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "court": (("weapon_r", (0, 0, 0), (0, -4, 0), False),), "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
 }
 #: was weht (nur was eine Rolle trägt, wird gerechnet)
 CHAINS = (
@@ -42,9 +42,10 @@ CHAINS = (
 FLAGS = {
     "banner": (Chain("weapon_r", ("flag1", "flag2", "flag3"), (6.9, 6.9, 6.2), (-70, 70), (-24, 24), 0.015, 0.16, 0.8, wind=1.6),),
     "rider": (Chain("weapon_r", ("pennon1", "pennon2"), (4.3, 5.4), (-80, 80), (-40, 40), 0.02, 0.14, 0.5, wind=1.4),),
+    "court": (Chain("head", ("h_chaperon_head_band1", "h_chaperon_head_band1_2"), (4.8, 4.8), (-30, 40), (-4, 34), 0.05, 0.16, 1.1),),
 }
 #: was sich an ihm bewegt und deshalb beim Prüfen der Waffen nicht zählt
-LOOSE = ("c_cape1", "c_half_chest", "hair_", "beard_", "x_plume", "x_feather", "flag1", "pennon1", "k_quiver", "k_pack", "k_pots", "k_pavise", "k_horn", "k_sheath", "k_hilt", "k_bag", "k_net", "k_bolts", "k_knives")
+LOOSE = ("h_chaperon_head_band1", "c_cape1", "c_half_chest", "hair_", "beard_", "x_plume", "x_feather", "flag1", "pennon1", "k_quiver", "k_pack", "k_pots", "k_pavise", "k_horn", "k_sheath", "k_hilt", "k_bag", "k_net", "k_bolts", "k_knives")
 SOLVER = 1
 CACHE = Path.home() / ".cache/kingdomsatwar/truppen"
 

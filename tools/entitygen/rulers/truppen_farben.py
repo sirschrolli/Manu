@@ -333,6 +333,26 @@ def crest_flag(shift: float, torn: bool = False):
     return crest(-5.0, 5.0, -shift, 20.0 - shift, base=0.50, fold=0.13, width=2.6, faces=("front", "back"), under=P.cloth("field", 0.42), local=True)
 
 
+def links(ctx: Ctx):
+    """Glieder einer goldenen Kette: breites Glied, schmale Lücke."""
+    i = ctx.t % 2
+    return tone(ctx.pal["trim"], (0.66 if ctx.face == "front" else 0.5) - 0.26 * i)
+
+
+def writing(ctx: Ctx):
+    """Eine Urkunde: Zeilen in Tinte auf Pergament, oben eine rote Zierzeile, unten bleibt Platz für das Siegel."""
+    base = 0.76 + 0.05 * (hash01(ctx.u, ctx.v, 211) - 0.5)
+    if ctx.face != "front" and ctx.face != "back":
+        return tone(ctx.pal["linen"], 0.56)
+    x, y, w, h = ctx.s, ctx.t, ctx.w, ctx.h
+    if 1 <= x < w - 1 and 1 <= y < h - 3:
+        if y == 1:
+            return tone(ctx.pal["blood"], 0.5) if hash01(x, y, 213) < 0.8 else tone(ctx.pal["linen"], base)
+        if y % 2 == 1 and hash01(x, y, 212) < 0.74:
+            return tone(ctx.pal["hide"], 0.30)
+    return tone(ctx.pal["linen"], base)
+
+
 def materials() -> dict:
     s = "steel"
     pl = lambda b=0.5, **kw: P.plate(s, None, b, **{**dict(rnd=0.2, worn=0.5), **kw})  # noqa: E731
@@ -351,6 +371,10 @@ def materials() -> dict:
         "ruffle": P.cloth("linen", 0.74, 0.26, 0.9), "fur": FUR, "fur_dark": P.fur("fur", None, 0.34, length=1.6, seed=74), "trim_plate": P.plate("trim", None, 0.58, rnd=0.2, worn=0.4), "gem": P.gem("gem"),
         "robe": P.cloth("cloth", 0.44, 0.14, 2.2), "robe_front": P.cloth("field", 0.50, 0.08, 2.0, hem=(("lr", 0.5, "trim", 0.6),)), "robe_low": P.cloth("cloth", 0.42, 0.16, 2.2),
         "robe_hem": P.cloth("cloth", 0.40, 0.16, 2.2, hem=(("b", 1.0, "field", 0.5), ("b", 1.5, "trim", 0.58))), "robe_cuff": P.cloth("cloth", 0.46, 0.14, 1.6, hem=(("b", 1.0, "field", 0.52),)),
+        # (der Gesandte: Samt in der zweiten Farbe seines Reichs, der Überrock in der ersten)
+        "velvet": P.cloth("charge", 0.40, 0.10, 2.6), "velvet_low": P.cloth("charge", 0.38, 0.12, 2.6, hem=(("b", 0.5, "trim", 0.6),)), "coat": P.cloth("field", 0.44, 0.13, 2.6),
+        "coat_low": P.cloth("field", 0.42, 0.15, 2.6), "links": links, "roll": P.cloth("field", 0.52, 0.18, 1.3), "band_end": P.cloth("field", 0.48, 0.14, 1.5, hem=(("b", 1.0, "trim", 0.6),)),
+        "paper": P.cloth("linen", 0.74, 0.05, 3.0), "paper_edge": P.cloth("linen", 0.60, 0.05, 2.0), "writing": writing, "wax": P.plate("blood", None, 0.55, rnd=0.2, worn=0.3),
         "mantle": P.cloth("field", 0.46, 0.13, 2.0, hem=(("b", 0.5, "trim", 0.6),)), "mantle_neck": P.cloth("field", 0.40, 0.10, 1.6), "apron": lea("hide", 0.44, stitch="lrtb"), "apron_low": lea("hide", 0.40, stitch="lrb"),
         "dark": coat("dark", 0.46), "dark_wrap": lea("dark", 0.60, stitch="tb"), "dark_hem": ragged("dark", 0.44), "dark_boot": lea("dark", 0.36), "dark_hood": P.cloth("dark", 0.50, 0.12, 2.0),
         "cowl": ragged("dark", 0.52, 0.8), "mask": P.cloth("field", 0.36, 0.14, 1.2), "scales": scales, "tooth": tooth, "horn": horn,

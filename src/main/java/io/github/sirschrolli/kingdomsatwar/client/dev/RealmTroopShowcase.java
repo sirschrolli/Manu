@@ -151,6 +151,46 @@ final class RealmTroopShowcase {
         }
     }
 
+    /** Die Gesandten der vier großen Reiche nebeneinander: wie sie stehen, sich verneigen, mit den Händen reden, vorlesen und erschrecken. */
+    static void envoys(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        List<Realm> realms = List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU);
+        int[] ids = new int[4];
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (int i = 0; i < 4; i++) {
+                var envoy = io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.COMMAND);
+                envoy.setRealm(realms.get(i));
+                RulerShowcase.place(level, envoy, new Vec3(OX + i * 2.0 - 3.0, stage.y, OZ), 0.0f, true);
+                envoy.setCustomNameVisible(false);
+                ids[i] = envoy.getId();
+            }
+        }));
+        int[][] scenes = {{0, 0}, {1, 20}, {2, 20}, {3, 17}, {4, 16}, {5, 45}, {6, 8}};
+        steps.add(RulerShowcase.at(stage, 0.5, 2.0, 6.4, 0.0, 1.1, 0.0));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(800));
+        for (int[] scene : scenes) {
+            steps.add(Step.server(level -> {
+                for (int id : ids) {
+                    if (level.getEntity(id) instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity envoy) {
+                        envoy.gesture(scene[0]);
+                    }
+                }
+            }));
+            steps.add(Step.waitTicks(Math.max(2, scene[1])));
+            steps.add(Step.screenshot("hof_" + scene[0]));
+            steps.add(Step.waitTicks(20));
+        }
+        for (int i = 0; i < 4; i++) {
+            double x = i * 2.0 - 3.0;
+            steps.add(RulerShowcase.at(stage, x + 1.1, 2.0, 2.5, x, 1.25, 0.0));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot("hof_nah_" + realms.get(i).id()));
+        }
+    }
+
     /** Die Streitwagen: alle vier Gespanne, von allen Seiten, steigend, in voller Fahrt und zerbrochen. */
     static void chariots(Deque<Step> steps) {
         Stage stage = new Stage();

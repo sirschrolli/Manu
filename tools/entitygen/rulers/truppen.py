@@ -169,6 +169,28 @@ def torsos(k: Kit) -> None:
     box(m, b, -3.8, 3.8, -4.9, 0.6, -2.3, 2.3, "robe")
     box(m, b, -1.05, 1.05, -4.9, 0.7, -2.6, -2.2, "robe_front")
 
+    # ---- Gesandter: Samtwams mit Goldknöpfen und Halskrause, darüber der offene Überrock mit Pelzbesatz, auf der Brust die Amtskette
+    k.piece("t_court")
+    b = k.on("chest")
+    box(m, b, -3.95, 3.95, -7.0, 0.15, -2.3, 2.3, "velvet")
+    box(m, b, -2.7, 2.7, -8.2, -6.9, -2.5, 2.4, "ruffle")
+    box(m, b, -4.55, 4.55, -7.3, 0.3, 2.1, 2.85, "coat")
+    box(m, b, -4.3, 4.3, -8.0, -6.3, 1.5, 3.3, "fur")
+    mirror(lambda s, sx: (sbox(m, b, sx, 2.2, 4.6, -7.4, 0.3, -2.8, 2.6, "coat"), sbox(m, b, sx, 1.55, 2.75, -7.6, 0.35, -3.25, -2.3, "fur"),
+                          sbox(m, b, sx, 1.8, 4.75, -8.05, -6.9, -2.9, 2.9, "fur")))
+    q = k.small(b, "knoepfe")
+    for i in range(5):
+        box(m, q, -0.26, 0.26, -5.9 + 1.25 * i, -5.36 + 1.25 * i, -2.6, -2.2, "trim_plate")
+    q = k.sub(b, "kette", (0, -6.6, -3.0), (4, 0, 0))                                          # die Amtskette, unten das Zeichen seines Amts
+    mirror(lambda s, sx: (m.bone(f"{q}_{s}", q, pivot=(2.3 * sx, 0, -0.15), rotation=(0, 0, 27 * sx)), box(m, f"{q}_{s}", -0.32, 0.32, 0, 4.9, -0.2, 0.2, "links")))
+    p = k.sub(q, "zeichen", (0, 4.9, -0.2), (0, 0, 45))
+    box(m, p, -0.85, 0.85, -0.85, 0.85, -0.25, 0.25, "trim_plate")
+    box(m, p, -0.42, 0.42, -0.42, 0.42, -0.5, -0.1, "gem")
+    b = k.on("belly")
+    box(m, b, -3.75, 3.75, -4.9, 0.6, -2.2, 2.2, "velvet")
+    box(m, b, -4.25, 4.25, -4.9, 0.6, 2.0, 2.7, "coat")
+    mirror(lambda s, sx: (sbox(m, b, sx, 2.2, 4.3, -4.9, 0.6, -2.65, 2.5, "coat"), sbox(m, b, sx, 1.65, 2.75, -4.9, 0.6, -3.05, -2.2, "fur")))
+
     # ---- Feuertopfwerfer: dicke Schürze (über dem Wams)
     k.piece("t_apron")
     b = k.on("chest")
@@ -276,6 +298,21 @@ def skirts(k: Kit) -> None:
         box(m, b, -0.36, 0.36, -0.5, 5.9, -2.9, 2.9, "robe_low")
         q = k.sub(b, "2", (0, 5.7, 0), (0, 0, 2 * sx))
         box(m, q, -0.35, 0.35, 0, 5.2, -3.0, 3.0, "robe_hem")
+    k.piece("s_court")                                                                       # vorn offen: der Schoß des Wamses, darüber der lange Rock mit Pelzkanten
+    box(m, k.on("skirt_f"), -2.9, 2.9, -0.4, 2.7, -0.3, 0.3, "velvet_low")
+    box(m, k.on("skirt_b"), -3.5, 3.5, -0.4, 5.3, -0.36, 0.36, "coat")
+    b = k.on("skirt_b2")
+    box(m, b, -3.65, 3.65, 0, 4.6, -0.38, 0.38, "coat_low")
+    box(m, b, -3.75, 3.75, 4.2, 5.4, -0.5, 0.5, "fur")
+    for s, sx in (("r", -1), ("l", 1)):
+        b = k.on(f"tasset_{s}")
+        box(m, b, -0.4, 0.4, -0.6, 5.9, -2.8, 2.9, "coat")
+        box(m, b, -0.55, 0.55, -0.6, 5.9, -3.4, -2.4, "fur")
+        q = k.sub(b, "2", (0, 5.7, 0), (0, 0, 2 * sx))
+        box(m, q, -0.38, 0.38, 0, 4.2, -2.8, 3.0, "coat_low")
+        box(m, q, -0.52, 0.52, 0, 4.4, -3.4, -2.4, "fur")
+        box(m, q, -0.52, 0.52, 3.8, 5.0, -3.4, 3.1, "fur")
+
     k.piece("s_dark")
     for part in ("skirt_f", "skirt_b"):
         b = k.on(part)
@@ -363,6 +400,15 @@ def arms(k: Kit) -> None:
         box(m, f, -2.15, 2.15, -0.8, 2.4, -2.15, 2.3, "robe")
         box(m, f, -2.5, 2.5, 2.1, 4.9, -2.4, 3.1, "robe_cuff")
     both("a_robe", robed)
+
+    def courtly(s, sx):                                                                      # der Gesandte: bauschige Ärmel, Pelz am Ellenbogen, weiße Manschetten
+        a, f = sleeve(s, "velvet", "velvet", -0.04)
+        box(m, a, -2.65, 2.65, -1.8, 1.9, -2.65, 2.65, "coat")
+        box(m, a, -2.5, 2.5, 1.7, 3.4, -2.5, 2.5, "coat_low")
+        box(m, a, -2.75, 2.75, 3.1, 4.3, -2.75, 2.75, "fur")
+        box(m, f, -2.1, 2.1, 3.0, 3.8, -2.1, 2.1, "puff_band")
+        box(m, f, -2.05, 2.05, 3.7, 5.2, -2.05, 2.05, "ruffle")
+    both("a_court", courtly)
 
     def darkened(s, sx):
         a, f = sleeve(s, "dark", "dark", -0.1)
@@ -655,6 +701,28 @@ def helmets(k: Kit) -> None:
     box(m, b, -3.0, 3.0, -3.1, -2.4, -3.0, 3.0, "beret")
     for x, z, w, d in ((-6.1, -1.6, 1.0, 1.9), (-6.2, 1.4, 1.1, 1.8), (-2.2, -5.7, 1.8, 0.9), (1.6, -5.6, 1.8, 0.9), (5.9, 0.2, 0.9, 1.9)):       # Bäusche am Rand
         box(m, b, x - w * 0.5 if abs(x) > 4 else x - w, x + w * 0.5 if abs(x) > 4 else x + w, -1.45, -0.25, z - d if abs(x) > 4 else z - d * 0.5, z + d if abs(x) > 4 else z + d * 0.5, "beret_slash")
+
+    # ---- Sendelbinde des Gesandten: ein dicker Wulst rings um den Kopf, das Tuch fällt nach links, das Band hängt über die rechte Schulter
+    k.piece("h_chaperon")
+    b = k.on("head", pivot=(0, -7.3, 0), rotation=(-6, 0, 5))
+    box(m, b, -3.7, 3.7, -1.9, 0.3, -3.7, 3.7, "beret")
+    for i in range(8):
+        a = 45.0 * i
+        q = k.sub(b, f"w{i}", (0, -0.75, 0), (0, a, 0))
+        box(m, q, -2.15, 2.15, -0.95 - 0.06 * (i % 2), 0.95 + 0.06 * (i % 2), -5.35 - 0.1 * (i % 2), -3.75, "roll")
+    q = k.sub(b, "tuch", (2.4, -1.6, -0.3), (0, 0, -10))
+    box(m, q, -3.6, 2.6, -1.3, 0.5, -3.2, 3.2, "beret")
+    box(m, q, -2.4, 1.6, -2.1, -1.0, -2.5, 2.5, "beret")
+    p = k.sub(q, "2", (2.3, -0.5, 0), (0, 0, 58))
+    box(m, p, -0.3, 3.4, -0.7, 0.8, -2.7, 2.7, "beret")
+    box(m, p, 2.9, 4.5, -0.5, 0.6, -2.2, 2.2, "beret")
+    p = k.on("head", "_band1", pivot=(-4.75, -7.2, 1.5))
+    box(m, p, -0.35, 0.35, -0.3, 5.0, -1.15, 1.15, "roll")
+    p = k.sub(p, "2", (0, 4.8, 0))
+    box(m, p, -0.32, 0.32, 0, 4.9, -1.1, 1.1, "band_end")
+    q = k.sub(b, "nadel", (1.9, -0.8, -5.45), (90, 0, 0))
+    octa(m, q, -0.1, 0.45, 0.95, "trim_plate")
+    octa(m, q, 0.4, 0.8, 0.5, "gem", False)
 
     # ---- Wolfshaube des Berserkers
     k.piece("h_wolf")
@@ -1016,6 +1084,8 @@ ROLES = {
     "dragonhunter": dict(wear=("t_scale", "b_belt", "s_strips", "a_scale", "p_scale", "l_knee", "g_glove", "h_dragon", "wp_arbalest", "k_net", "k_bolts"), pick=(), moves="xbow"),
     "lancer": dict(wear=("t_plate", "b_belt", "s_mail", "a_plate", "l_plate", "p_plate", "g_steel", "h_sallet", "wp_lance"), pick=(("x_plume", ""), ("c_half", "")), moves="rider"),
     "horse_archer": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "p_cap", "g_glove", "h_nasal", "wp_bow", "k_quiver"), pick=(("c_half", ""),), moves="riderbow"),
+    # der Gesandte neben dem Thron: kein Krieger (RealmEnvoyEntity), aber aus demselben Kleiderschrank
+    "envoy": dict(wear=("t_court", "b_sash", "s_court", "a_court", "l_hose", "n_hands", "h_chaperon", "wp_charter"), pick=(), moves="court"),
     "scout": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "g_glove", "h_hood", "wp_shortsword", "wp_horn", "k_horn", "k_pack"), pick=(("c_half", ""),), moves="scout"),
 }
 #: Wer auf dem Streitwagen die Zügel nimmt (Kampfart „reins“): Er trägt, was er immer trägt, nur keine Waffe in der Hand
@@ -1023,7 +1093,7 @@ DRIVERS = ("footman", "archer", "longbowman")
 #: die Helme der Leibgarde je Haus (die kleineren Reiche: h_guard mit Federbusch)
 GUARDS = {"eisenmark": ("h_tower", "p_fur"), "rabenstein": ("h_raven", "p_feather"), "dornfels": ("h_sun",), "silberau": ("h_swan",), "": ("h_guard", "x_plume")}
 #: unter diesen Kopfbedeckungen ist vom Haar oben nichts zu sehen – oder gar nichts
-COVERS_TOP = ("h_beret", "h_drum", "h_wolf", "h_morion")
+COVERS_TOP = ("h_beret", "h_drum", "h_wolf", "h_morion", "h_chaperon")
 COVERS_HAIR = ("h_hood", "h_mage", "h_kettle", "h_nasal", "h_sallet", "h_hound", "h_captain", "h_mask", "h_coif", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan", "h_guard")
 #: diese verdecken das ganze Gesicht (kein Bart, der herausschaut)
 COVERS_FACE = ("h_hound", "h_mask", "h_tower", "h_raven", "h_sun", "h_guard", "h_sallet")

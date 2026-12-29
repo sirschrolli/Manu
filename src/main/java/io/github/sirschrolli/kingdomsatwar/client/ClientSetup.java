@@ -275,7 +275,7 @@ public final class ClientSetup {
                         new io.github.sirschrolli.kingdomsatwar.client.renderer.biome.RavenModel(context.bakeLayer(ModModelLayers.RAVEN)), 0.3f,
                         KingdomsAtWar.id("textures/entity/raven/raven.png"), KingdomsAtWar.id("textures/entity/raven/raven.png")));
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get(),
-                io.github.sirschrolli.kingdomsatwar.client.renderer.RealmEnvoyRenderer::new);
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.EnvoyRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
         // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)

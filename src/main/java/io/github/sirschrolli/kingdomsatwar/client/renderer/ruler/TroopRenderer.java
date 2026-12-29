@@ -61,6 +61,15 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         });
     }
 
+    /** Der Kleiderschrank und die Leute, auch für andere, die sich daraus anziehen (der Gesandte). */
+    static TroopModel gear(EntityRendererProvider.Context context) {
+        return models(context).gear;
+    }
+
+    static TroopModel folk(EntityRendererProvider.Context context) {
+        return models(context).folk;
+    }
+
     private static Models models(EntityRendererProvider.Context context) {
         return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true),
                 new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), false)));

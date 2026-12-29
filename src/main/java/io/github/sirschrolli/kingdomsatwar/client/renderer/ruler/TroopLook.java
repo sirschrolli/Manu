@@ -21,24 +21,30 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     static final int VARIETY = 96;
 
     /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide). */
-    private record Key(WarriorRole role, boolean reins, String guard, int number) {}
+    private record Key(String role, boolean reins, String guard, int number) {}
 
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
 
     public static TroopLook of(WarriorRole role, Realm realm, int number) {
         String guard = role != WarriorRole.GUARD ? "-" : TroopData.GUARDS.containsKey(realm.id()) ? realm.id() : "";
-        return KNOWN.computeIfAbsent(new Key(role, false, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
+    }
+
+    /** Der Gesandte neben dem Thron: Samt, Pelz und Amtskette aus demselben Kleiderschrank. */
+    public static TroopLook envoy(int number) {
+        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
     }
 
     /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
     public static TroopLook driver(WarriorRole role, int number) {
-        return KNOWN.computeIfAbsent(new Key(role, true, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
     }
 
     private static TroopLook dress(Key key) {
-        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role.id(), TroopData.ROLES.get("footman"));
+        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role, TroopData.ROLES.get("footman"));
+        boolean berserker = key.role.equals(WarriorRole.BERSERKER.id());
         String moves = key.reins ? "reins" : outfit.moves();
-        Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.id().hashCode() * 31L);
+        Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.hashCode() * 31L);
         random.nextInt();
         List<String> wear = new ArrayList<>(outfit.wear());
         for (List<String> row : outfit.pick()) {
@@ -63,12 +69,12 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             }
         }
         // ---- wer steckt darin?
-        boolean female = key.role != WarriorRole.BERSERKER && random.nextInt(4) == 0;
+        boolean female = !berserker && random.nextInt(4) == 0;
         List<String> faces = TroopData.FACES.entrySet().stream().filter(e -> e.getValue().female() == female).map(Map.Entry::getKey).toList();
         String face = faces.get(random.nextInt(faces.size()));
-        String hair = key.role == WarriorRole.BERSERKER ? random.nextInt(3) == 0 ? "bald" : "wild"
+        String hair = berserker ? random.nextInt(3) == 0 ? "bald" : "wild"
                 : female ? random.nextBoolean() ? "tail" : random.nextBoolean() ? "long" : "curls" : List.of("short", "short", "short", "tail", "long", "curls", "bald").get(random.nextInt(7));
-        String beard = female || random.nextInt(100) < (key.role == WarriorRole.BERSERKER ? 6 : 42) ? null : TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size()));
+        String beard = female || random.nextInt(100) < (berserker ? 6 : 42) ? null : TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size()));
         List<String> folk = new ArrayList<>(List.of("n_neck"));
         for (String piece : wear) {
             if (TroopData.FOLK.containsKey(piece)) {
@@ -117,7 +123,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         boolean[] out = new boolean[motion.chains.length];
         for (int i = 0; i < out.length; i++) {
             String bone = motion.chains[i].links()[0].bone();
-            out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("c_cape") && wear.contains("c_cape")
+            out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("h_chaperon") && wear.contains("h_chaperon") || bone.startsWith("c_cape") && wear.contains("c_cape")
                     || bone.startsWith("c_half") && wear.contains("c_half") || bone.startsWith("long") && folk.contains("hair_long")
                     || bone.startsWith("tail") && folk.contains("hair_tail") || bone.startsWith("mane") && folk.contains("hair_wild")
                     || bone.startsWith("beard_long") && folk.contains("beard_long");

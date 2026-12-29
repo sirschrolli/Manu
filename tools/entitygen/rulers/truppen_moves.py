@@ -804,8 +804,72 @@ def reins() -> list[Clip]:
     return out + body(S)
 
 
+# =============================================================================================
+# Der Gesandte: kein Krieger
+# =============================================================================================
+
+def court() -> list[Clip]:
+    """Er steht aufrecht neben dem Thron, die gerollte Urkunde vor der Brust, die Linke auf dem Rücken; er verneigt sich, redet mit den Händen und liest vor."""
+    S = Rig(hip=(0.3, 0.0, 0.2), hipr=(-1, 6, 0), belly=(-1, 2, 0), chest=(-2, 3, 0), look=(1, -3, 0), rh=(-3.6, 8.6, -7.6), rup=(0.50, -0.83, -0.24), redge=(-0.20, 0.16, -0.97), relb=(-0.9, 0.5, 0.3),
+            lhold=0.0, lh=(5.6, 11.6, 4.8), lup=(-0.80, 0.10, 0.59), ledge=(0, 1, 0), lelb=(0.95, 0.2, 0.4), fr=(-2.0, -0.7, 20, 0, 0), fl=(2.1, 0.9, 14, 0, 0))
+    march = S.but(lh=(7.8, 12.0, -1.0), lup=(0, -0.15, -0.99), lelb=(0.8, 0.3, 0.7))
+    out = walks(S, march, S, width=1.8)
+    open_l = dict(lup=(0.35, 0.10, -0.93), ledge=(0.2, 0.97, 0.1), lelb=(0.9, 0.6, 0.3))      # die offene Hand, Fläche nach oben
+
+    c = Clip("verneigt", S)
+    c.to(8, S.but(hip=(0.4, -0.1, 0.6), chest=(-6, 9, 0), look=(-4, -6, 0), lh=(8.8, 2.4, -6.4), lup=(0.4, -0.5, -0.77), lelb=(0.95, 0.4, 0.1)), "out")
+    low = S.but(hip=(0, 2.4, 3.2), hipr=(20, 8, 0), belly=(16, 0, 0), chest=(20, 5, 0), look=(24, 0, 0), rh=(-4.0, 11.4, -9.0), rup=(0.55, -0.62, -0.56), lh=(10.4, 11.4, -2.6), lup=(0.86, 0.30, -0.40), lelb=(0.7, -0.2, 0.7),
+                fr=(-2.2, 5.0, 26, 0, 0), fl=(2.4, -2.4, 6, 0, 0))
+    c.to(10, low).hold(10).to(12, S.but(look=(-2, 0, 0))).to(5, S)
+    out.append(c)
+
+    c = Clip("spricht_a", S)                                                                 # „Seht her“: die offene Hand, dreimal im Takt seiner Rede
+    g = S.but(chest=(0, -6, 0), look=(2, 4, 2), lh=(7.0, 3.4, -10.4), **open_l)
+    c.to(9, g).to(6, g.but(lh=(7.0, 5.8, -10.6), look=(5, 3, 0))).to(6, g.but(lh=(8.8, 2.4, -9.8), chest=(-1, -10, 0))).to(7, g.but(lh=(7.8, 5.6, -10.4), look=(5, 0, -3))).to(7, g.but(lh=(11.2, 2.0, -7.4), chest=(-3, -16, 0), look=(0, 8, 3)))
+    c.hold(8).to(11, S)
+    out.append(c)
+
+    c = Clip("spricht_b", S)                                                                 # er tippt auf die Urkunde: So steht es geschrieben
+    t0 = S.but(rh=(-2.6, 7.4, -9.0), rup=(0.30, -0.93, -0.20), look=(10, 6, 0), lh=(3.6, 5.0, -10.4), lup=(-0.80, 0.20, -0.56), ledge=(0.1, 0.95, 0.3), lelb=(0.9, 0.5, 0.2))
+    c.to(9, t0)
+    for _ in range(3):
+        c.to(3, t0.but(lh=(4.8, 4.4, -10.6), look=(8, 6, 0))).to(2.4, t0, "in")
+    c.to(8, S.but(chest=(-1, -8, 0), look=(0, 2, 0), lh=(6.4, 3.0, -9.6), lup=(0.10, -0.42, -0.90), lelb=(0.9, 0.5, 0.2))).hold(6).to(11, S)
+    out.append(c)
+
+    c = Clip("spricht_c", S)                                                                 # beide Hände auseinander: Was soll man machen?
+    g = S.but(hip=(0, 0.1, 0.4), chest=(-3, 0, 0), look=(2, 0, 7), rh=(-8.4, 7.4, -6.2), rup=(-0.42, -0.60, -0.68), lh=(8.4, 7.2, -6.4), **open_l)
+    c.to(9, g).to(7, g.but(rh=(-9.4, 6.0, -5.4), lh=(9.6, 5.8, -5.6), look=(-3, 0, -6), chest=(-5, 0, 0))).hold(6).to(7, g.but(look=(3, -6, 0))).to(11, S)
+    out.append(c)
+
+    c = Clip("liest", S)                                                                     # er rollt die Urkunde auf, liest und rollt sie wieder zusammen
+    near = S.but(rh=(-1.8, 7.0, -9.0), rup=(0.10, -0.97, -0.22), redge=(0, 0.22, -0.97), look=(16, 0, 0), lh=(2.6, 6.6, -9.4), lup=(-0.10, -0.97, -0.22), ledge=(0, 0.22, -0.97), lelb=(0.9, 0.5, 0.2))
+    wide = near.but(rh=(-3.6, 5.4, -9.6), rup=(0.0, -0.95, -0.31), redge=(0, 0.31, -0.95), lh=(3.6, 5.4, -9.6), lup=(0.0, -0.95, -0.31), ledge=(0, 0.31, -0.95), look=(18, 5, 0), chest=(1, 0, 0))
+    c.to(10, near)
+    a = c.t
+    c.to(7, wide)
+    for i in range(4):
+        c.to(9, wide.but(look=(17 + 1.5 * i, -6, 0))).to(5, wide.but(look=(18 + 1.5 * i, 6, 0)))
+    c.to(7, wide.but(look=(2, 0, 0), rh=(-3.6, 6.0, -9.4), lh=(3.6, 6.0, -9.4))).hold(9)
+    c.to(7, near)
+    b = c.t
+    c.to(11, S)
+    c.shown("wp_charter_weapon_r_d1", a + 1.5, b - 1.0).hidden("wp_charter_weapon_r_d0", a + 1.5, b - 1.0)
+    out.append(c)
+
+    c = Clip("erschrickt", S)                                                                # jemand greift ihn an: Hände hoch, weg
+    up = S.but(hip=(0, 1.6, 2.6), hipr=(-10, 14, 0), belly=(-6, 4, 0), chest=(-10, 10, 0), look=(-6, -14, 6), rh=(-6.6, -0.8, -7.4), rup=(-0.30, -0.95, 0.0), relb=(-0.9, 0.7, 0.2), lh=(6.8, -1.6, -7.8), lup=(0.2, -0.95, -0.2),
+               ledge=(0, 0.2, -0.97), lelb=(0.9, 0.7, 0.2), fr=(-2.6, 4.6, 24, 0, 0), fl=(2.6, 0.4, 8, 0, 0))
+    c.to(4, up, "out", go=-6)
+    for i in range(3):
+        c.to(3.5, up.but(look=(-4, 12 if i % 2 else -14, -4), rh=(-6.8, 0.2, -7.2), lh=(7.0, -0.6, -7.6))).to(3.5, up)
+    c.to(9, S)
+    out.append(c)
+    return [c for c in out if c.name not in ("steht2", "geht2", "weicht2", "links2", "rechts2")] + [c for c in body(S, weight=0.8, knee=dict(rh=(-4.0, 12.6, -8.6), lh=(4.0, 12.6, -8.6))) if c.name in ("taumelt", "faellt", "faellt2")]
+
+
 SETS = {"sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
-        "rider": rider, "riderbow": riderbow, "reins": reins}
+        "rider": rider, "riderbow": riderbow, "reins": reins, "court": court}
 #: Kampfarten im Sattel: Der Boden liegt tiefer
 MOUNTED = ("rider", "riderbow")
 #: so tief darf die Waffe in den Boden (Einheiten)

@@ -799,6 +799,10 @@
    "t_robe_chest",
    "t_robe_belly"
   ],
+  "t_court": [
+   "t_court_chest",
+   "t_court_belly"
+  ],
   "t_apron": [
    "t_apron_chest",
    "t_apron_belly"
@@ -850,6 +854,13 @@
    "s_robe_skirt_b2",
    "s_robe_tasset_r",
    "s_robe_tasset_l"
+  ],
+  "s_court": [
+   "s_court_skirt_f",
+   "s_court_skirt_b",
+   "s_court_skirt_b2",
+   "s_court_tasset_r",
+   "s_court_tasset_l"
   ],
   "s_dark": [
    "s_dark_skirt_f",
@@ -912,6 +923,12 @@
    "a_robe_forearm_r",
    "a_robe_arm_l",
    "a_robe_forearm_l"
+  ],
+  "a_court": [
+   "a_court_arm_r",
+   "a_court_forearm_r",
+   "a_court_arm_l",
+   "a_court_forearm_l"
   ],
   "a_dark": [
    "a_dark_arm_r",
@@ -1041,6 +1058,10 @@
   ],
   "h_beret": [
    "h_beret_head"
+  ],
+  "h_chaperon": [
+   "h_chaperon_head",
+   "h_chaperon_head_band1"
   ],
   "h_wolf": [
    "h_wolf_head"
@@ -1180,6 +1201,9 @@
    "wp_remedy_weapon_r",
    "wp_remedy_weapon_l"
   ],
+  "wp_charter": [
+   "wp_charter_weapon_r"
+  ],
   "wp_drum": [
    "wp_drum_hips",
    "wp_drum_chest",
@@ -1278,6 +1302,7 @@
   "t_jerkin_chest_strap_f",
   "t_brig_chest_f",
   "t_plate_chest_f",
+  "t_court_chest_knoepfe",
   "t_scale_chest_f",
   "b_belt_hips_f",
   "b_sash_hips_knot_f",
@@ -1329,6 +1354,8 @@
   "wp_bow_weapon_l_d2",
   "wp_bow_weapon_l_d3",
   "wp_bow_weapon_l_d4",
+  "wp_charter_weapon_r_d0",
+  "wp_charter_weapon_r_d1",
   "wp_crossbow_weapon_r_d0",
   "wp_crossbow_weapon_r_d1",
   "wp_crossbow_weapon_r_d2",
@@ -1804,6 +1831,20 @@
    ],
    "moves": "riderbow"
   },
+  "envoy": {
+   "wear": [
+    "t_court",
+    "b_sash",
+    "s_court",
+    "a_court",
+    "l_hose",
+    "n_hands",
+    "h_chaperon",
+    "wp_charter"
+   ],
+   "pick": [],
+   "moves": "court"
+  },
   "scout": {
    "wear": [
     "t_jerkin",
@@ -1851,7 +1892,8 @@
   "h_beret",
   "h_drum",
   "h_wolf",
-  "h_morion"
+  "h_morion",
+  "h_chaperon"
  ],
  "coversHair": [
   "h_hood",
