@@ -4,15 +4,17 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Bedrock-Addon 1.0.15** (29.12., 1:44; Commit 2143ce5e, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten). Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges.
+  Überprüfe alles und mache es besser!!!“ Zehn Helfer haben alle Gebiete mit Java verglichen (`M_*.md`), dazu kommt alles aus Java 1.1.2 bis 1.1.4 (`craft/smith.js`, `core/credit.js`, `mobs/beasts/lairs.js`, `war/fuse.js`, die drei Truhentabellen). Um 20:41 hat er alle Helfer
+  gestoppt: **nicht von selbst wieder starten.** Geprüft: Gesamtläufe vA und vC (Samen 7, vC: 891 Proben, 14.861 Prüfungen gut), vB (Samen 4711), jedes Rot nachgesehen, danach die letzten Änderungen gezielt; Formeln 430 von 430; Umzug von 1.0.14 auf beiden Samen je 139 gut; `check.py` nur die sieben bekannten Punkte.
 - **Java 1.1.4** (29.12., 0:29; Commit 52678669, Lauf 52406214737, 1389 Spieltests): Mimiken nur noch in Bauwerken (`MimicLairs`), keine Zähne an der geschlossenen Truhe, Soldaten, Söldner und Belagerungswaffen gegen Creeper (`DodgeFuseGoal`, auch die Krieger der Reiche
   weichen der Lunte), Zaubertafeln in Truhen nur noch mit 0,0001 % (`ModChestLootProvider.tablets`; „Nur Zaubertafeln“, Runensteine bleiben). Seine Worte dazu, 0:21: „Das mit den Zaubertafeln soll in der Java sein“; in Bedrock ist es genauso, das habe ich ihm geschrieben.
-- **Java 1.1.3** (28.12., 23:03; Commit 063c642f) und **1.1.2** (28.12., 21:53; Commit 6a91b05d): Schmiedeamboss, Erfahrung für alle, die mitkämpfen (`hero/KillCredit`), Aufräumen nach dem Vergleich mit Bedrock.
-- **Bedrock 1.0.14** (28.12., 16:49; Commit 113edf64, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten): der Siedlungsrand zum Bauplan wie in Java 1.1.1.
+- Davor: Java 1.1.3 (28.12., 23:03; 063c642f), Java 1.1.2 (28.12., 21:53; 6a91b05d), Bedrock 1.0.14 (28.12., 16:49; 113edf64).
 
-## Woran gerade gearbeitet wird: Bedrock-Addon 1.0.15
-Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges. Überprüfe alles und mache es besser!!!“ Zehn Helfer (Zweige agent/m-*) haben alle Gebiete mit Java verglichen;
-ihre fertigen Commits sind vollständig im Hauptzweig. Um 20:41 hat er alle Helfer gestoppt: **nicht von selbst wieder starten.** Dazu kommt alles aus Java 1.1.2 bis 1.1.4 (`craft/smith.js`, `core/credit.js`, `mobs/beasts/lairs.js`, `war/fuse.js`, die drei Truhentabellen).
-Gesamtläufe: vA (Samen 7) und vB (Samen 4711) jedes Rot nachgesehen, danach die Änderungen von 1.1.4 gezielt auf beiden Samen (mm, mn), zuletzt vC (Samen 7, alles). Dann `ausliefern.sh 1.0.15 bau`, `formeln`, `umzug`, `bereit`, schicken, `festhalten`.
+## Beim letzten Durchgang gelernt
+- **Truhen mit Beutetabelle** (`setType("air")`): Das Spiel würfelt die Beute beim Abräumen aus und schüttet sie auf den Boden, auch wenn das Script sie vorher leert. Nur die Befehle `setblock … replace` und `fill … replace` räumen still ab (gemessen auf 1.26.71).
+- **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
+- **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Was danach kommt
 1. Meldet er einen Fehler: sofort beheben.
