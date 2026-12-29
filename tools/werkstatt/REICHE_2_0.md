@@ -75,8 +75,7 @@ jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts stec
 
 **Fertig – das Aussehen** (`bedrock/tools/kaw/reichsleute.py`, `reichskleider.py`, `reiche.py`, Schritt 58): acht Gestalten der Herrscher, 22 Rollen, der Gesandte: Modelle, Farben, alle Bewegungen, Überblendung, Leuchtspuren der Klingen. Nur das Ressourcenpaket und
 `scripts/data/reiche.js`. Ansehen: `(bash /tmp/vs/reich_bauen.sh &)` baut nur diesen Schritt nach `/home/claude/werk/bau/reich`, dann `wesen_schau.py` (Gerätenachbau).
-**Vorsicht:** Solange die Wesen im Verhaltenspaket und die Scripts fehlen, taugt ein voller Bau aus dem Hauptzweig nicht als Auslieferung (die Krieger hätten keine Tracht). Muss 1.0.15 vorher noch ausgebessert werden: aus Commit `f85cc7c5` bauen oder in `reiche.py` und
-`reichskampf.py` das `STEP` auskommentieren.
+**Vorsicht:** Bis alle Proben grün sind, taugt ein voller Bau aus dem Hauptzweig nicht als Auslieferung. Muss 1.0.15 vorher noch ausgebessert werden: aus Commit `f85cc7c5` bauen.
 
 **Eigenschaften, die das Ressourcenpaket liest** (alle `kingdomsatwar:…`): Herrscher `realm_lord`: `gestalt` 0–7, `zug` 0–140 (Nummer der Bewegung, 71–140 dieselben in der zweiten Reihe – abwechselnd setzen, dann beginnt auch dieselbe Bewegung neu; 0 = keine), `bruch` 0/1
 (zweite Phase), `gang` 0–3, `neck` −75–75, dazu bei den kleineren `gesicht`, `haar`, `bart`, `helm`, `rang`, `satz`, `wappen`. Truppen und Gesandter: `zug`, `gang`, `neck`, `wut` (Kampfhaltung), `wappen`, `tracht`, `kopf`, `leute` (die drei stehen je Person in
@@ -88,3 +87,14 @@ jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts stec
 - **B2 Truppen:** neue Wesen für alle Rollen, Beute, `TroopFighter/Ways/Command/Arts/Act`, `Engagement`, Kriegshund, Streitwagen, Setzschild, Feuertopf.
 - **B3 Kriege:** `WarPlans`, `WarCamp`, `WarCouncil`, `Threat`, `Muster`, `WarLessons`, `BountyHunters`.
 Danach voller Bau, `check.py`, Proben in der Cloud, Umzug von 1.0.15, Auslieferung.
+
+**Stand 29.12., 14 Uhr:** B1 bis B3 sind geschrieben und kämpfen auf dem Server in der Cloud (30 Mann kosten 2 ms je Tick).
+- **Tiere:** `reichstiere.py` tastet die Java-Modelle ab (`modellspiel.py`: übersetzt eine Klasse aus `client/model/creature/` nach JavaScript und lässt `setupAnim` in Node laufen), Verhalten in `war/reich/beast.js`, `hound.js`, `chariot.js`.
+- **Kriege:** `war/plans/` (`wars.js` Ablauf, höchstens `FIELD` = 48 Mann zugleich; `camp.js` Lager, holt sich sein Land selbst; `council.js`, `bounty.js`, `common.js` mit dem Buch `kaw:wars`), `realm/muster.js`, `realm/lessons.js`, `realm/threat.js`.
+  Ausprobieren: Spielleiter-Buch, Seite „Geplanter Krieg der Reiche“.
+- **3D-Haut für alle Leute:** `relief.py` (Schritt 85, nur im vollen Bau: braucht die Wesen, wie ihre eigenen Schritte sie hinterlassen). Zum Ansehen genügt ein Teilbau mit
+  `--nur entities,gangart,heads,mitgift,schimmer,gesten,badges,war,tourney,bounty,relief,sichtkasten` über einem fertigen Paket.
+- **Probewelt ohne Server:** `tools/werkstatt/spiel.mjs PAKET PROBE.mjs` (Blöcke, Truhen, Tageszeit, Bücher; prüft Blockzustände). **Schneller Teilbau:** `KAW_SCHNELL=1` lässt die 160 Köpfe der Bossleisten weg – nie für eine Auslieferung.
+- **Gelernt:** Eine Buchseite fasst 256 Zeichen, bei einer Nachricht zählen ihre Bausteine mit (`written()` in `events/words.js` schreibt sie aus). `minecraft:pushable` gibt es im neuen Format nicht mehr (nur `pushable_by_entity` und `pushable_by_block`).
+  Schleifen mit `anim_time_update` genau auf die Länge der Bewegung springen an den Anfang zurück. Eine Siedlung ohne Banner vergeht, sobald ihr Land geladen ist (Proben!).
+- **Proben:** `truppen`, `herrscher`, `herrscher_urteil`, `kriegsplan`; Update-Probe mit Kriegern von vor 2.0 (`strecke/nachlass/hinterlassen.js`, Schritt „krieger“).

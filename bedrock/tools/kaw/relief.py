@@ -234,6 +234,8 @@ def run(ctx) -> None:
     skins, controllers, made, people = Skins(ctx), {}, {}, 0
     for file in sorted((ctx.rp / "render_controllers").glob("*.json")):
         controllers |= json.loads(file.read_text(encoding="utf-8"))["render_controllers"]
+    if any(key.startswith("controller.render.kaw.relief.") for key in controllers):
+        return ctx.report("schon im Grundpaket (allein lässt sich die 3D-Haut nicht neu bauen: Sie braucht die Wesen, wie ihre eigenen Schritte sie hinterlassen)")
     ctx.write("rp", "models/entity/relief_leer.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
         "identifier": EMPTY, "texture_width": 64, "texture_height": 64}, "bones": [{"name": "root", "pivot": [0, 24, 0]}]}]})
     models = {}
