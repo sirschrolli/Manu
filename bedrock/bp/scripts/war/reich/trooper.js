@@ -4,6 +4,7 @@
 // Solange er einen Gegner hat, einem Befehl folgt oder etwas ausführt, denkt er jeden Tick. Sonst ruht er, und warriors.js schickt ihn auf seinen Posten, mit dem Haufen oder zu dem,
 // dem er folgt; dort fragt ihn `rests` nebenbei, ob er etwas zu tun hat (spannen, Verwundete versorgen, Ausschau halten).
 import { system } from "@minecraft/server";
+import { emit } from "../../core/bus.js";
 import { fallen, finish } from "../../core/combat.js";
 import { groundY } from "../../core/ray.js";
 import { soon } from "../../core/time.js";
@@ -245,7 +246,10 @@ export class Trooper extends RealmWarriorEntity {
     const by = wrap(hit.attacker), shot = hit.projectile?.isValid ? new Projectile(hit.projectile) : undefined;
     const source = new DamageSource(by, shot ?? by, hit.cause, hit.projectile?.isValid ? Vec3.of(hit.projectile.location) : undefined), { _art: art } = this;
     return striking(() => {
-      if (art.defends(this.level(), source, hit.amount)) return false;
+      if (art.defends(this.level(), source, hit.amount)) {
+        if (hit.attacker) act(() => emit("parried", { target: this.e, attacker: hit.attacker }));
+        return false;
+      }
       this._wound = { source, amount: hit.amount, at: now() };
       hit.amount *= art.exposed();
       return true;

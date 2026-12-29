@@ -6,11 +6,13 @@ bekommt dazu ein Kernmodell ohne die aufgemalte Schicht. Aus der Nähe zeichnet 
 import hashlib
 import json
 import os
+import re
 import shutil
 
 import numpy as np
 from PIL import Image
 
+from . import molang
 from .rig import cube
 
 STEP = 85          # nach allem, was Gestalten zeichnet, vor den Sichtkästen
@@ -98,7 +100,7 @@ def block(all_sides, side, i0, j0, i1, j1, h, size, cut=()) -> dict:
     for name, (di, dj), cells, rim in (("l", (-1, 0), [(i0, j) for j in range(j0, j1)], i0 == 0), ("r", (1, 0), [(i1 - 1, j) for j in range(j0, j1)], i1 == side.cols),
                                        ("t", (0, -1), [(i, j0) for i in range(i0, i1)], j0 == 0), ("b", (0, 1), [(i, j1 - 1) for i in range(i0, i1)], j1 == side.rows)):
         beside = [across(all_sides, side, i, j, di, dj) for i, j in cells] if rim else [side.high[j + dj, i + di] for i, j in cells]
-        edges[name] = h if rim and max(beside) > 0 else 0
+        edges[name] = h - 0.03 if rim and max(beside) > 0 else 0                             # (einen Hauch weniger: sonst flimmert die Wand in der Fläche der Nachbarseite)
         walls[name] = min(beside) < h - 1e-6 or name in cut
     a0, a1, b0, b1 = i0 - edges["l"], i1 + edges["r"], j0 - edges["t"], j1 + edges["b"]
     p = lambda a, b, c: side.point(a, b, c)  # noqa: E731
@@ -138,8 +140,9 @@ class Skins:
     def __init__(self, ctx):
         self.ctx, self.known, self.count = ctx, {}, 0
 
-    def of(self, texture, bones, sash=False) -> str | None:
-        """Das Reliefmodell zu diesem Bild auf diesem Gerippe; `None`: Nichts steht hervor. `sash`: ein Abzeichen, das über allem liegt."""
+    def of(self, texture, bones, sash=False, hood=False) -> str | None:
+        """Das Reliefmodell zu diesem Bild auf diesem Gerippe; `None`: Nichts steht hervor. `sash`: ein Abzeichen, das über allem liegt; `hood`: Unter der Gugel bleibt der Leib
+        flach (sie liegt eng an) – dort steht die aufgemalte Schicht im Reliefmodell."""
         file = self.ctx.rp / f"{texture}.png"
         if not file.is_file():
             return None
@@ -153,6 +156,9 @@ class Skins:
         for limb, (*_, names, pivot) in LIMBS.items():
             bone = next((n for n in names if n in bones), None)
             if not bone:
+                continue
+            if hood and limb == "body":
+                parts[bone] = [c for c in bones[bone].get("cubes", ()) if outer(c)]
                 continue
             faces, shin = sides(high, limb, sash), SHINS.get(limb)
             spans = [(bone, 0, KNEE), (shin, KNEE, 12)] if shin in bones else [(bone, 0, 12)]
@@ -214,6 +220,13 @@ def pictures(controller, textures) -> tuple | None:
     return expression, [textures.get(x[8:]) for x in controller["arrays"]["textures"][array]]
 
 
+def hooded(controller, expression, look) -> bool:
+    """Trägt er mit diesem Aussehen eine Gugel?"""
+    own = re.fullmatch(r"query\.property\('([\w:]+)'\)", expression)
+    test = next((part["hood"] for part in controller.get("part_visibility", ()) if "hood" in part), None)
+    return test is True or bool(own and test and molang.run(test, {}, {"property": lambda name: look if name == own[1] else 0, "any": lambda value, *among: value in among}))
+
+
 def run(ctx) -> None:
     if keep := os.environ.get("KAW_RELIEF_ROH"):                                             # (zur Fehlersuche: das Ressourcenpaket, wie es an dieser Stelle des Baus aussieht)
         for part in ("entity", "render_controllers", "models/entity"):
@@ -223,26 +236,28 @@ def run(ctx) -> None:
         controllers |= json.loads(file.read_text(encoding="utf-8"))["render_controllers"]
     ctx.write("rp", "models/entity/relief_leer.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
         "identifier": EMPTY, "texture_width": 64, "texture_height": 64}, "bones": [{"name": "root", "pivot": [0, 24, 0]}]}]})
+    models = {}
+    for name in PEOPLE:
+        for file in (ctx.rp / "models/entity").glob(f"{name}*.geo.json"):
+            models |= {model["description"]["identifier"]: model for model in json.loads(file.read_text(encoding="utf-8"))["minecraft:geometry"]}
     for name in PEOPLE:
         file = ctx.rp / f"entity/{name}.entity.json"
         if not file.is_file():
             continue
         client = json.loads(file.read_text(encoding="utf-8"))
         look = client["minecraft:client_entity"]["description"]
-        models = {key: ctx.rp / f"models/entity/{geo.removeprefix('geometry.kaw.')}.geo.json" for key, geo in look["geometry"].items()}
         entries, some = [], False
         for entry in look["render_controllers"]:
             key, condition = (entry, None) if isinstance(entry, str) else next(iter(entry.items()))
             controller = controllers.get(key)
             shape = (controller or {}).get("geometry", "")
-            source = models.get(shape.removeprefix("Geometry.")) if shape.startswith("Geometry.") else None
-            found = pictures(controller, look["textures"]) if source and source.is_file() else None
-            model = json.loads(source.read_text(encoding="utf-8"))["minecraft:geometry"][0] if found else None
-            if not found or sum(outer(c) for b in model["bones"] for c in b.get("cubes", ())) < 3:
+            model = models.get(look["geometry"].get(shape[9:])) if shape.startswith("Geometry.") else None
+            found = pictures(controller, look["textures"]) if model else None
+            if not found or key != RANK and sum(outer(c) for b in model["bones"] for c in b.get("cubes", ())) < 3:
                 entries.append(entry)
                 continue
             bones = {b["name"]: b for b in model["bones"]}
-            shapes = [picture and skins.of(picture, bones, sash=key == RANK) for picture in found[1]]
+            shapes = [picture and skins.of(picture, bones, key == RANK, hooded(controller, found[0], look)) for look, picture in enumerate(found[1])]
             if not any(shapes):
                 entries.append(entry)
                 continue

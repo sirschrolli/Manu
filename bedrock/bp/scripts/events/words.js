@@ -35,3 +35,13 @@ export const bar = (share, full, empty = "§8", length = 12) => {
 
 /** Ein Name in der Sprache dieses Spielers (deutsch oder englisch) – für das, was über Köpfen und an Gegenständen steht: Das übersetzt das Spiel nicht. */
 export const spoken = (key, player) => NAMES[key]?.[(player?.clientSystemInfo?.locale ?? "de").startsWith("de") ? 0 : 1] ?? "";
+/** Eine Nachricht, ausgeschrieben in der Sprache dieses Spielers (die Texte dazu stehen in data/events.js) – für Bücher: Eine Seite fasst 256 Zeichen, und bei einer Nachricht zählen
+ *  ihre Bausteine mit. */
+export function written(message, player) {
+  if (typeof message === "string") return message;
+  if (message.text !== undefined) return String(message.text);
+  if (message.rawtext) return message.rawtext.map(part => written(part, player)).join("");
+  const given = message.with ?? [], args = (Array.isArray(given) ? given : given.rawtext ?? []).map(part => written(part, player));
+  let next = 0;
+  return (spoken(message.translate, player) || message.translate).replace(/%%|%(?:(\d+)\$)?s/g, (all, n) => (all === "%%" ? "%" : args[n ? n - 1 : next++] ?? ""));
+}

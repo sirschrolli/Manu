@@ -11,14 +11,15 @@ import { standNear } from "../../core/walk.js";
 import { gameTime } from "../../core/clock.js";
 import { roomFor } from "../fighter.js";
 import { sideOf } from "../sides.js";
+import { favourites } from "./muster.js";
 import { has, shortName } from "./realms.js";
 import { alarms, chores, engage, keep, muster, vanish } from "./warriors.js";
 
 const COOLDOWN = 6000, HUNT = 2400;
-/** Wer auf Streife geht: ein Bergfried schickt zwei, eine Burg drei, größere vier; ein großes Heer einen mehr. */
+/** Wer auf Streife geht: ein Bergfried schickt zwei, eine Burg drei, größere vier; ein großes Heer einen mehr. Eine Lieblingstruppe des Reichs ist dabei und ein Späher mit seinem Horn. */
 export function patrol(realm) {
-  const n = ({ keep: 2, castle: 3 }[realm.seat] ?? 4) + (has(realm, "host") ? 1 : 0), rest = ["archer", "footman", has(realm, "marksmen") ? "archer" : "crossbowman", "footman"];
-  return [has(realm, "cavalry") ? "knight" : "footman", ...Array.from({ length: n - 1 }, (_, i) => rest[i % 4])];
+  const n = ({ keep: 2, castle: 3 }[realm.seat] ?? 4) + (has(realm, "host") ? 1 : 0), rest = [has(realm, "marksmen") ? "longbowman" : "archer", favourites(realm)[0], "scout", "crossbowman"];
+  return [has(realm, "cavalry") ? "lancer" : "footman", ...Array.from({ length: n - 1 }, (_, i) => rest[i % 4])];
 }
 export function sendPatrol(f, target) {
   const [x, y, z] = f.w.tower, { dimension } = f.entity, out = [];

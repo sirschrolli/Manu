@@ -10,7 +10,7 @@ import { sound, soundTo } from "../../core/fx.js";
 import { join, t, tell, title } from "../../core/text.js";
 import { every, job } from "../../core/time.js";
 import { ground } from "../../story/ambush.js";
-import { spoken } from "../../events/words.js";
+import { spoken, written } from "../../events/words.js";
 import { everyFighter, fighterOf, mend, share } from "../fighter.js";
 import { dragonsDefend, ownTownOf, townPlunder, townRadius, townStore } from "../links.js";
 import { field, lead, nameOf, returned } from "../reich/dynasty.js";
@@ -216,7 +216,7 @@ function letter(war, at, player) {
   if (war.known & LETTER) return;
   war.known |= LETTER;
   const stack = new ItemStack("minecraft:writable_book"), pages = stack.getComponent("minecraft:book");
-  pages.setContents([W("letter.page1", ruler(leader(war)), player.name), W("letter.page2", names(war.allies), details(war))]);
+  pages.setContents([W("letter.page1", ruler(leader(war)), player.name), W("letter.page2", names(war.allies), details(war))].map(page => written(page, player).slice(0, 256)));
   pages.signBook("Kriegsbrief", "Späher");
   stack.nameTag = `§r§f${spoken("war.kingdomsatwar.letter", player)}`;
   overworld().spawnItem(stack, { x: at.x, y: at.y + 0.6, z: at.z });

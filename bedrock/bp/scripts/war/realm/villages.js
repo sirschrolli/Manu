@@ -7,6 +7,7 @@ import { actionbar, t } from "../../core/text.js";
 import { every } from "../../core/time.js";
 import { placesNear } from "../../world/places.js";
 import { marketRight } from "../links.js";
+import { field } from "../reich/dynasty.js";
 import { armsOf, bannerAt, isOld, poleTo, rehang } from "./banners.js";
 import { discount } from "./diplomacy.js";
 import { landAt } from "./land.js";
@@ -28,7 +29,10 @@ export function ownership(player, at) {
 export function villagePrice(player, at) {
   const { land, mine, realm, state } = ownership(player, at);
   if (land) return mine ? OWN + marketRight(land) : 0;
-  return !realm || state === "conquered" ? 0 : state === "yours" ? OWN : state === "war" ? -MARKUP : villageDiscount(realm) + discount(realm, player.id);
+  if (!realm || state === "conquered") return 0;
+  if (state === "yours") return OWN;
+  if (field.blockaded(realm.id, player.id)) return -2 * MARKUP;                              // (die Handelssperre der Verbündeten, plans/wars.js)
+  return state === "war" ? -MARKUP : villageDiscount(realm) + discount(realm, player.id);
 }
 answer("trade_discount", ({ player, trader }) => {
   if (trader.dimension.id !== OVER || !trader.getComponent("minecraft:type_family")?.hasTypeFamily("kaw_villager")) return undefined;

@@ -381,7 +381,10 @@ def lights(ctx):
 
 def names(ctx):
     """Namen, die über Köpfen oder an Gegenständen stehen: Das Spiel übersetzt sie nicht, darum bekommt jedes Script beide Fassungen (deutsch, englisch)."""
-    keys = [f"entity.{MOD}.village_ghost.{name}" for name in GHOSTS] + [f"item.{MOD}.map.expedition.{n}" for n in (2, 3, 4)] + [f"book.{MOD}.expedition.{n}.title" for n in (1, 2, 3, 4)] + [f"war.{MOD}.letter"]
+    keys = [f"entity.{MOD}.village_ghost.{name}" for name in GHOSTS] + [f"item.{MOD}.map.expedition.{n}" for n in (2, 3, 4)] + [f"book.{MOD}.expedition.{n}.title" for n in (1, 2, 3, 4)]
+    # der Brief eines Spähers wird ausgeschrieben (`written`): seine Seiten, das Heer, die Himmelsrichtungen, die Reiche und ihre Herrscher
+    letter = re.compile(rf"war\.{MOD}\.(letter|letter\.page\d|details|and)|reign\.{MOD}\.compass\.\w+|realm\.{MOD}\.(ruler_name|title\.\w+\.\w|epithet\.\w+\.\w|\w+\.(short|ruler))")
+    keys += [key for key in ctx.java_lang["de_DE"] if letter.fullmatch(key)]
     return {key: [ctx.name(key), ctx.name(key, "en_US")] for key in keys}
 
 

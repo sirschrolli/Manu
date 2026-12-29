@@ -31,7 +31,7 @@ import { allied, foeRule, kindOf, outOfPlay } from "../sides.js";
 import { fooled, fools } from "./disguise.js";
 import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js";
 import { whiteFlag } from "./flag.js";
-import { lordBar } from "./lordbar.js";
+import { RANGE, lordBar } from "./lordbar.js";
 import { atRest, field } from "../reich/dynasty.js";
 import { enliven } from "../reich/beings.js";
 import { Chariot } from "../reich/chariot.js";
@@ -475,8 +475,8 @@ fighters(WARRIORS, {
     if (f.role.beast) return void enliven((f.man = new (f.role.id === "hound" ? Hound : Chariot)(f.entity, f)));
     if (f.role.id !== "lord") return void train(f);
     crown(f);
-    // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)
-    accompany(f.entity, { theme: "warrior", range: 28, share: () => share(f), active: () => !!f.target && !f.yields });
+    // Wer den Herrscher eines Reichs stellt, hört „Krone und Klinge“, solange dessen Leiste steht (lordbar.js)
+    accompany(f.entity, { theme: "royal", range: RANGE, share: () => share(f), active: () => !!f.gauge && !f.gauge.closed });
   },
   /** Weicht er aus, wehrt er ab? */
   glance(f, hit) {

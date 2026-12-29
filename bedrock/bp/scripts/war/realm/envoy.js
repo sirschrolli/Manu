@@ -21,6 +21,7 @@ import { enlist, today } from "../army/roster.js";
 import { FOLLOW } from "../army/types.js";
 import { AID_TIME, DAY, agree, aidSize, envoyAttacked, losses, options, ransom, standing } from "./diplomacy.js";
 import { showEnvoy } from "./envoyview.js";
+import { favourites } from "./muster.js";
 import { parolesOf, takeParoles } from "./parole.js";
 import { colored, fullName, has, realmOf, ruler, shortName } from "./realms.js";
 import { entry, isConquered, isLordless, pactIf, peek, prisoners, prisonersIf, save } from "./state.js";
@@ -190,7 +191,7 @@ export function release(player, me, dimension, at) {
 }
 /** Die Waffenhilfe: ein paar Krieger, die einen Tag lang folgen. */
 export function sendAid(player, realm, dimension, at, yaw = 0) {
-  const roles = ["footman", has(realm, "cavalry") ? "knight" : "footman", has(realm, "marksmen") ? "archer" : "crossbowman", "archer"], n = aidSize(realm), out = [];
+  const roles = ["footman", has(realm, "cavalry") ? "lancer" : favourites(realm)[0], has(realm, "marksmen") ? "longbowman" : "crossbowman", "healer"], n = aidSize(realm), out = [];
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, spot = standNear(dimension, { x: at.x + Math.cos(a) * 1.8, y: at.y, z: at.z + Math.sin(a) * 1.8 }, { to: 3 }) ?? at;
     out.push(muster(dimension, roles[i % 4], realm, spot, { lord: player.id, until: gameTime() + AID_TIME }, yaw));

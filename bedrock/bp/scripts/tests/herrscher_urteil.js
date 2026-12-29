@@ -103,7 +103,7 @@ probe("Herrscher: Urteil", async ({ ok, equal, player, dimension, at, wait }) =>
   equal(offered(f.entity), false, "Lösegeld erst nach einem Tag");
   f.brain.devJailedAt(gameTime() - 24001);
   const worth = ransom(f.entity), purse = total(me);
-  answers(me, [0, "gui.kingdomsatwar.jail.ransom"]);
+  answers(me, [0, "realm.kingdomsatwar.dornfels.ruler", "gui.kingdomsatwar.jail.ransom"]);
   await openLedger(me, dimension, ledger);
   await wait(3);
   equal([total(me) - purse, f.entity.isValid, throneOf(kasimir.id).fate, throneOf(kasimir.id).vacant], [worth, false, "reigns", true], "Lösegeld");

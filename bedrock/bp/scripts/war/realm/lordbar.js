@@ -1,4 +1,4 @@
-// Die Leiste des Herrschers: Solange er kämpft, sehen ihn die Spieler bis 28 Blöcke weit oben am Bildschirm, mit dem Wappen und in den Farben seines Reichs
+// Die Leiste des Herrschers: Solange er kämpft, sehen ihn die Spieler bis 40 Blöcke weit oben am Bildschirm, mit dem Wappen und in den Farben seines Reichs
 // (Bilder: tools/kaw/lordbars.py; gerechnet und geschickt wird sie wie die der Bosse, boss/core/gauge.js). Der Edelstein sitzt dort, wo seine Rüstung bricht; danach
 // zeigt das Medaillon ihn ohne sie. Unter dem Balken steht, wie fest er noch steht: Ist sie leer, taumelt er.
 import { openGauge } from "../../boss/core/gauge.js";
@@ -9,7 +9,8 @@ import { alive } from "../../core/combat.js";
 import { share } from "../fighter.js";
 
 /** So weit sieht man sie (Blöcke), und so lange bleibt sie stehen, wenn er sein Ziel kurz verliert; ein Treffer aus dem Hinterhalt zählt so lange als Kampf (Ticks). */
-const RANGE = 28, LINGER = 60, STRUCK = 100;
+export const RANGE = 40;
+const LINGER = 60, STRUCK = 100;
 
 /** Name des Herrschers wie in Java: Titel, Vorname, Beiname. */
 function called(realm, { first, epithet, female }, german) {

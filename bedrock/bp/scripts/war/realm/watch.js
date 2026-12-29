@@ -2,7 +2,7 @@
 // desto schneller schöpfen sie Verdacht; wer zuschlägt, ist sofort enttarnt. Und die eigenen Wachen melden Eindringlinge im Land ihrer Siedlung – hängt eine
 // Glocke in der Nähe, läuten sie Sturm. Höchstens einmal je Minute und Siedlung.
 import { BlockVolume } from "@minecraft/server";
-import { emit } from "../../core/bus.js";
+import { emit, on } from "../../core/bus.js";
 import { gameTime } from "../../core/clock.js";
 import { afterDamage } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
@@ -28,7 +28,9 @@ import { atWar } from "./state.js";
 import { deaths, engage, intrudes } from "./warriors.js";
 
 // ------------------------------------------------------------------------------------------------ Verkleidet unter Wachen
-const EYES = { knight: 2, captain: 2, lord: 3 }, ALARM = 24;
+const EYES = { knight: 2, captain: 2, lord: 3, hound: 3 }, ALARM = 24;
+/** So weit riecht ihn ein Hund, auch ohne ihn zu sehen – außer er hat ihn heute gefüttert. */
+const NOSE = 8;
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const plays = player => !["Creative", "Spectator"].includes(player.getGameMode());
 /** Die Wache, die ihn am genauesten ansieht: { f, eye, throne } */
@@ -37,8 +39,8 @@ export function eyesOn(player) {
   const at = player.location;
   for (const f of everyFighter()) {
     if (!f.w || f.yields || f.w.lord || !f.entity.isValid || f.entity.dimension.id !== player.dimension.id) continue;
-    const d = far(f.entity.location, at);
-    if (d > NEAR || !fools(player, f.realm) || !sees(f.entity, player)) continue;
+    const d = far(f.entity.location, at), nose = f.role.id === "hound";
+    if (d > (nose ? NOSE : NEAR) || !fools(player, f.realm) || (nose ? f.man?.befriended?.(player.id) : !sees(f.entity, player))) continue;
     if ((EYES[f.role.id] ?? 1) > eye) {
       eye = EYES[f.role.id] ?? 1;
       best = f;
@@ -74,10 +76,13 @@ every(20, () => {
     if ((tabard > 1 || cloak > 1 || masked.has(player.id)) && plays(player)) inspect(player);
   }
 }, "Verkleidung");
-afterDamage("Enttarnt", ({ target, attacker }) => {
-  const f = attacker?.typeId === "minecraft:player" && fighterOf(target);
+/** Er hat nach einem der Ihren geschlagen – auch, wenn der den Hieb abgefangen hat. */
+function struck({ target, attacker }) {
+  const f = attacker?.isValid && attacker.typeId === "minecraft:player" && target.isValid && fighterOf(target);
   if (f?.w && !f.w.lord && wears(attacker, f.realm) && !burnt(attacker, f.realm)) expose(attacker, f.realm);
-});
+}
+afterDamage("Enttarnt", struck);
+on("parried", struck);
 
 // Der Hauptmann trägt das Banner seines Reichs: Wer ihn besiegt, nimmt es mit – die Farbe für einen falschen Waffenrock
 deaths.push((f, by) => {

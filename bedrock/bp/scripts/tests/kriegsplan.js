@@ -138,7 +138,7 @@ probe("Krieg: Lager und Sturm", async ({ ok, equal, player, dimension, wait }) =
       if (id && id !== "minecraft:air") kinds[id] = (kinds[id] ?? 0) + 1;
     }
     say("im Lager", men.map(f => f.role.id).join(","), kinds);
-    ok(men.length >= 12 && kinds["kingdomsatwar:eisenmark_banner"] >= 2 && kinds["kingdomsatwar:tent"] >= 8, "es fehlt etwas im Lager");
+    ok(men.length >= 12 && kinds["kingdomsatwar:eisenmark_banner"] && kinds["kingdomsatwar:rabenstein_banner"] && kinds["kingdomsatwar:tent"] >= 8, "es fehlt etwas im Lager");
     const chest = dimension.getBlock({ x: war.supplies[0][0], y: war.supplies[0][1], z: war.supplies[0][2] })?.getComponent("minecraft:inventory")?.container;
     ok(chest && chest.emptySlotsCount < chest.size, "das Vorratsfass ist leer");
     const before = war.total;
@@ -151,7 +151,7 @@ probe("Krieg: Lager und Sturm", async ({ ok, equal, player, dimension, wait }) =
   // ---- der Sturm
   world.setTimeOfDay(23500);
   hurry(war);
-  await wait(45);
+  for (let i = 0; i < 100 && war.stage !== "assault"; i++) await wait(2);
   equal([war.stage, war.attempt], ["assault", 1], "der Angriff beginnt");
   Object.assign(load, { ticks: 0, ms: 0, most: 0, count: 0 });
   taken.length = 0;
@@ -244,7 +244,8 @@ probe("Krieg: Rat der Herrscher", async ({ ok, equal, player, dimension, wait })
   me.setGameMode("Spectator");
   me.teleport(hall);
   await wait(20);
-  const town = newTown(me, dimension, { x: Math.floor(hall.x), y: Math.floor(hall.y), z: Math.floor(hall.z) }, "Probstadt");
+  // (weit fort: Wo kein Banner steht, vergeht eine Siedlung, sobald ihr Land geladen ist)
+  const town = newTown(me, dimension, { x: Math.floor(hall.x) + 900, y: Math.floor(hall.y), z: Math.floor(hall.z) }, "Probstadt");
   makeEnemy(realm.id, me.id);
   makeEnemy("eisenmark", me.id);
   makeEnemy("dornfels", me.id);

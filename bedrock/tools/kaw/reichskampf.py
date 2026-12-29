@@ -554,7 +554,7 @@ def beasts(ctx, table, base) -> None:
     seats = [{"position": [0.28, 0.96, -1.03], "min_rider_count": 0, "max_rider_count": 2}, {"position": [-0.28, 0.96, -1.36], "min_rider_count": 1, "max_rider_count": 2}]
     more = {"hound": ((0.85, 1.1), 6, {}), "chariot": ((2.5, 2.1), 2, {
         "minecraft:rideable": {"seat_count": 2, "family_types": ["kaw_realm"], "interact_text": "", "pull_in_entities": False, "seats": seats}, "minecraft:knockback_resistance": {"value": 1},
-        "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}})}
+        "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1}, "minecraft:pushable_by_entity": None, "minecraft:pushable_by_block": None})}
     for role, (size, acts, extra) in more.items():
         own, name, data = table[role], f"realm_{role}", json.loads(json.dumps(base))
         entity, life = data["minecraft:entity"], round(own["health"] * 2)
@@ -564,6 +564,7 @@ def beasts(ctx, table, base) -> None:
             "minecraft:type_family": {"family": ["kaw", name, "kaw_realm", "mob"]}, "minecraft:health": {"value": life, "max": life}, "minecraft:movement": {"value": own["speed"]},
             "minecraft:collision_box": {"width": size[0], "height": size[1]}, "minecraft:knockback_resistance": {"value": own["stand"]}, "minecraft:loot": {"table": f"loot_tables/entities/{name}.json"},
             "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {int(own['xp'])} : 0"}, **extra}
+        entity["components"] = {key: value for key, value in entity["components"].items() if value is not None}
         ctx.write("bp", f"entities/{name}.json", data)
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
 
