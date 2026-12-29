@@ -225,6 +225,9 @@ const STIR = {
   },
 };
 const STEP = 5, standing = new Map();
+/** Kennung -> in welcher Welt er beim letzten Blick war. (Das Ereignis des Spiels dazu kommt oft erst Sekunden nach der Ankunft: Wer da schon im nächsten Riss stand, kam nicht hindurch,
+ *  bis er einmal hinaustrat.) */
+const lately = new Map();
 /** Geht mit jemandem hindurch. Ist gerade kein Platz zum Laden (viele sind unterwegs), versucht es das Tor von selbst noch einmal. */
 async function pass(player, go, at, axis) {
   try {
@@ -239,14 +242,17 @@ async function pass(player, go, at, axis) {
 every(STEP, () => {
   for (const player of everyone()) {
     if (!player.isValid || !alive(player) || player.getGameMode() === "Spectator") continue;
-    const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) };
-    const found = [0, 1].map(up => see(player.dimension, { ...at, y: at.y + up })).find(b => b && VEILS[b.typeId]), before = standing.get(player.id);
+    const { x, y, z } = player.location, at = { x: Math.floor(x), y: Math.floor(y + 0.1), z: Math.floor(z) }, { id: here } = player.dimension, blocks = [0, 1].map(up => see(player.dimension, { ...at, y: at.y + up }));
+    if (!blocks.some(Boolean)) continue;                                   // (das Land um ihn ist noch nicht da)
+    const arrived = lately.has(player.id) && lately.get(player.id) !== here, found = blocks.find(b => b && VEILS[b.typeId]), before = standing.get(player.id);
+    lately.set(player.id, here);
     if (!found) {
       if (before) standing.delete(player.id), !travelling(player) && shimmer(player);
       continue;
     }
     // wer gerade erst ankam, muss den Schleier zuerst verlassen
-    if (before?.done || travelling(player)) continue;
+    if (arrived) standing.set(player.id, { done: true });
+    if (arrived || before?.done || travelling(player)) continue;
     const ticks = (before?.ticks ?? 0) + STEP, [wait, go, light] = VEILS[found.typeId];
     if (!before) soundTo(player, ...(ENTER[light]?.() ?? ["PORTAL_TRIGGER", { volume: 0.4, pitch: 1.4 }])), shimmer(player, light);
     STIR[light]?.(player.dimension, player.location);
@@ -258,11 +264,11 @@ every(STEP, () => {
     pass(player, go, { ...found.location }, found.permutation.getState("kaw:axis") ?? "x");
   }
 }, "Tore");
-world.afterEvents.playerDimensionChange.subscribe(({ player }) => {
-  standing.set(player.id, { done: true });
-  shimmer(player);
+world.afterEvents.playerDimensionChange.subscribe(({ player }) => shimmer(player));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  standing.delete(playerId);
+  lately.delete(playerId);
 });
-world.afterEvents.playerLeave.subscribe(({ playerId }) => standing.delete(playerId));
 
 // ------------------------------------------------------------------------------------------------------------ Öffnen und Schließen
 const center = (bottom, kind) => ({ x: bottom.x + 0.5, y: bottom.y + riftHeight(kind) / 2 + 0.5, z: bottom.z + 0.5 });
