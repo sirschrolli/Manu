@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Muster;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
@@ -125,18 +126,16 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     private long fireArrows;
     /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
     private boolean spying;
+    /** Seit wann es die Krieger so gibt (steht in der Welt; fehlt die Zahl, stammt er aus der Zeit vor 2.0). */
+    private static final int ERA = 2;
+    private boolean fromBefore;
     /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
     private double confine = Double.MAX_VALUE;
 
     public RealmWarriorEntity(EntityType<? extends RealmWarriorEntity> type, Level level, WarriorRole role) {
         super(type, level);
         this.role = role;
-        this.setBase(Attributes.MAX_HEALTH, role.health());
-        this.setBase(Attributes.ARMOR, role.armor());
-        this.setBase(Attributes.ARMOR_TOUGHNESS, role.toughness());
-        this.setBase(Attributes.ATTACK_DAMAGE, role.attack());
-        this.setBase(Attributes.MOVEMENT_SPEED, role.speed());
-        this.setBase(Attributes.KNOCKBACK_RESISTANCE, role.knockback());
+        this.stats();
         this.setHealth(this.getMaxHealth());
         this.xpReward = role.xp();
         if (this.navigation instanceof GroundPathNavigation ground) {
@@ -157,6 +156,29 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         if (role == WarriorRole.LORD) {
             this.setDropChance(EquipmentSlot.MAINHAND, 1.0f);
         }
+    }
+
+    /** Leben, Rüstung, Kraft und Tempo nach seiner Rolle. */
+    private void stats() {
+        this.setBase(Attributes.MAX_HEALTH, this.role.health());
+        this.setBase(Attributes.ARMOR, this.role.armor());
+        this.setBase(Attributes.ARMOR_TOUGHNESS, this.role.toughness());
+        this.setBase(Attributes.ATTACK_DAMAGE, this.role.attack());
+        this.setBase(Attributes.MOVEMENT_SPEED, this.role.speed());
+        this.setBase(Attributes.KNOCKBACK_RESISTANCE, this.role.knockback());
+    }
+
+    /**
+     * Er wurde vor 2.0 aufgestellt: Seine Werte von damals stehen in der Welt und gälten sonst für immer. Er bekommt die von heute (verwundet
+     * bleibt verwundet) und macht, sobald er sich regt, auf der Burg vielleicht einem der neuen Krieger Platz ({@link Muster#renew}).
+     */
+    private void refit() {
+        if (this.role != WarriorRole.LORD) {
+            float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
+            this.stats();
+            this.setHealth(share >= 0.999f ? this.getMaxHealth() : Math.max(1.0f, share * this.getMaxHealth()));
+        }
+        this.fromBefore = true;
     }
 
     private void setBase(Holder<Attribute> attribute, double value) {
@@ -672,6 +694,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
+        output.putInt("Era", this.fromBefore ? 0 : ERA);
         output.putString("Realm", this.realm().id());
         output.putInt("Variant", this.variant());
         output.storeNullable("Pavise", net.minecraft.core.UUIDUtil.CODEC, this.pavise);
@@ -708,6 +731,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        if (input.getIntOr("Era", 0) < ERA) {
+            this.refit();
+        }
         this.setRealm(Realm.byId(input.getStringOr("Realm", Realm.EISENMARK.id())));
         this.setVariant(input.getIntOr("Variant", 0));
         this.pavise = input.read("Pavise", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
@@ -949,6 +975,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                 this.discard();
             }
             return;
+        }
+        if (this.fromBefore) {
+            this.fromBefore = false;
+            if (Muster.renew(level, this)) {
+                return;
+            }
         }
         if (this.escortOf != null && this.tickCount % 20 == 7) {
             this.escortTick(level);

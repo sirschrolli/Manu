@@ -24,10 +24,15 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -71,6 +76,8 @@ final class RealmTroopGameTests {
             ModGameTests.TEST_FUNCTIONS.register("realm_troop_hound", () -> RealmTroopGameTests::hound);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARIOT =
             ModGameTests.TEST_FUNCTIONS.register("realm_troop_chariot", () -> RealmTroopGameTests::chariot);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BEFORE =
+            ModGameTests.TEST_FUNCTIONS.register("realm_troop_old_world", () -> RealmTroopGameTests::oldWorld);
 
     private RealmTroopGameTests() {}
 
@@ -89,6 +96,7 @@ final class RealmTroopGameTests {
         TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
         TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
+        TownGameTests.own(event, BEFORE, "realm_troop_old_world", 100);
     }
 
     // =====================================================================================
@@ -229,6 +237,57 @@ final class RealmTroopGameTests {
                         helper.succeed();
                     });
                 });
+    }
+
+    // =====================================================================================
+    // Welten von früher
+    // =====================================================================================
+
+    /** Burgwachen, wie sie 1.1.4 in die Welt schrieb: Sie bekommen die Werte von heute, und auf manchen Posten stehen gleich neue Truppen. */
+    private static void oldWorld(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
+        BlockPos castle = BlockPos.containing(stand.add(10.0, 0.0, 0.0));
+        Set<BlockPos> posts = new HashSet<>();
+        for (int i = 0; i < 16; i++) {
+            Vec3 at = stand.add(i % 4 * 2.0, 0.0, i / 4 * 2.0 - 4.0);
+            RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.MOB_SUMMONED);
+            man.setRealm(Realm.RABENSTEIN);
+            turn(man, at, 0.0f);
+            man.setPost(BlockPos.containing(at), castle);
+            man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
+            man.setPersistenceRequired();
+            posts.add(BlockPos.containing(at));
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            man.saveWithoutId(out);
+            CompoundTag tag = out.buildResult();
+            tag.remove("Era");
+            for (var entry : tag.getListOrEmpty("attributes")) {
+                if (entry instanceof CompoundTag attribute && attribute.getStringOr("id", "").equals("minecraft:max_health")) {
+                    attribute.putDouble("base", 30.0);
+                }
+            }
+            tag.putFloat("Health", 30.0f);
+            RealmWarriorEntity old = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.LOAD);
+            old.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+            helper.assertTrue(Math.abs(old.getMaxHealth() - WarriorRole.FOOTMAN.health()) < 0.01 && old.getHealth() == old.getMaxHealth(),
+                    "ein alter Fußknecht hat " + old.getHealth() + " von " + old.getMaxHealth() + " Leben");
+            helper.assertTrue(old.realm() == Realm.RABENSTEIN && posts.contains(old.post()), "er vergisst sein Reich oder seinen Posten");
+            old.setUUID(java.util.UUID.randomUUID());
+            level.addFreshEntity(old);
+        }
+        helper.runAfterDelay(20, () -> {
+            List<RealmWarriorEntity> men = level.getEntitiesOfClass(RealmWarriorEntity.class, new net.minecraft.world.phys.AABB(stand, stand).inflate(20.0), w -> w.isAlive());
+            Set<WarriorRole> roles = new HashSet<>();
+            for (RealmWarriorEntity man : men) {
+                roles.add(man.role());
+                helper.assertTrue(man.realm() == Realm.RABENSTEIN && posts.contains(man.post()) && castle.equals(man.castle()), man.role().id() + " steht ohne Posten da");
+            }
+            helper.assertValueEqual(men.size(), 16, "Wachen nach dem Laden");
+            helper.assertTrue(roles.size() >= 2, "auf der alten Burg stehen nur " + roles);
+            helper.succeed();
+        });
     }
 
     // =====================================================================================

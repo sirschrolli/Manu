@@ -1,11 +1,16 @@
 package io.github.sirschrolli.kingdomsatwar.war;
 
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -188,6 +193,34 @@ public final class Muster {
             case KNIGHT -> roll < 45 ? WarriorRole.KNIGHT : WarriorRole.GUARD;
             default -> wanted;
         };
+    }
+
+    /**
+     * Ein Burgmann aus der Zeit vor 2.0 überlässt seinen Posten vielleicht einem der neuen Krieger (wie bei einer frisch gebauten Burg), damit
+     * auch die Burgen bestehender Welten die Truppen ihres Reichs haben. {@code true}: Er ist abgelöst.
+     */
+    public static boolean renew(ServerLevel level, RealmWarriorEntity old) {
+        BlockPos post = old.post();
+        if (post == null || old.castle() == null || old.raid() != null || old.watch() != null || old.escortOf() != null || old.hasYielded() || old.isSpying()
+                || old.hasCustomName() || old.getTarget() != null) {
+            return false;
+        }
+        WarriorRole role = post(old.realm(), old.role().id(), old.getRandom());
+        RealmWarriorEntity warrior = role == old.role() ? null : ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.CONVERSION);
+        if (warrior == null) {
+            return false;
+        }
+        warrior.setRealm(old.realm());
+        warrior.snapTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), 0.0f);
+        warrior.setYHeadRot(old.getYRot());
+        warrior.setYBodyRot(old.getYRot());
+        warrior.setPost(post, old.castle());
+        warrior.finalizeSpawn(level, level.getCurrentDifficultyAt(post), EntitySpawnReason.CONVERSION, null);
+        warrior.setPersistenceRequired();
+        warrior.setHealth(Math.max(1.0f, warrior.getMaxHealth() * old.getHealth() / old.getMaxHealth()));
+        old.discard();
+        level.addFreshEntity(warrior);
+        return true;
     }
 
     /** Wie viele Leute ein Heerhaufen hat: 7 beim ersten, dann immer mehr; große Siedlungen und große Heere locken mehr an. */
