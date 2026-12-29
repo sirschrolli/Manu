@@ -199,16 +199,21 @@ every(1, () => {
   for (const [id, { player, tick }] of swung) if (!player.isValid || system.currentTick - tick > PARRY || strikeBack(player, 3)) swung.delete(id);
 }, "Zurückschlagen");
 
-/** Nach zehn Sekunden ist jeder Flug vorbei. */
+/**
+ * Nach zehn Sekunden ist jeder Flug vorbei. Ein Wesen, das beim Einschlag von selbst vergeht (`remove_on_hit`), ist schon fort, ehe das Spiel den Treffer meldet: So lange bleibt es gemerkt.
+ * (Sonst vergaß diese Runde jeden zweiten Feuertopf, und er traf, ohne etwas zu tun. Alle übrigen Geschosse hier bleiben, bis dieses Script sie entfernt.)
+ */
+const REPORTED = 3;
 every(2, () => {
+  const now = system.currentTick;
   for (const [id, entry] of flying) {
     const { shot } = entry;
-    if (!shot.isValid || system.currentTick - entry.born > 200) {
+    if (!shot.isValid) {
+      if (now - (entry.lost ??= now) > REPORTED) flying.delete(id);
+    } else if (now - entry.born > 200) {
       flying.delete(id);
-      if (shot.isValid) shot.remove();
-      continue;
-    }
-    entry.fly?.(shot, entry);
+      shot.remove();
+    } else entry.fly?.(shot, entry);
   }
 }, "Geschosse");
 

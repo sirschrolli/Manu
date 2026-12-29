@@ -607,8 +607,11 @@ def props(ctx) -> None:
     ctx.write("bp", "entities/pavise.json", prop("pavise", (0.9, 1.5), ("inanimate",), 36, {
         "minecraft:physics": {}, "minecraft:is_collidable": {}, "minecraft:knockback_resistance": {"value": 1}, "minecraft:persistent": {},
         "minecraft:damage_sensor": {"triggers": [{"cause": c, "deals_damage": "no"} for c in ("fall", "drowning", "suffocation", "freezing", "magic", "wither")]}}, {"kingdomsatwar:wappen": whole(0, 19)}))
-    pot = json.loads((ctx.bp / "entities/monster_shot.json").read_text(encoding="utf-8"))
+    # (nach der Vorlage von Hand: Die erzeugte hat noch „remove_on_hit“, und dann ist der Topf schon fort, ehe das Spiel den Treffer meldet)
+    pot = json.loads((BEDROCK / "bp/entities/monster_shot.json").read_text(encoding="utf-8"))
     pot["minecraft:entity"]["description"] = {"identifier": "kingdomsatwar:fire_pot", "is_spawnable": False, "is_summonable": True}
+    flight = pot["minecraft:entity"]["components"]["minecraft:projectile"]
+    flight["gravity"], flight["ignored_entities"] = 0.05, ["kingdomsatwar:fire_pot", *flight["ignored_entities"]]
     ctx.write("bp", "entities/fire_pot.json", pot)
     for name in ("war_raven", "thrown_scythe", "pavise", "fire_pot"):
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")

@@ -38,6 +38,8 @@ export const KINDS = {
 export const defineShot = (name, kind) => void (KINDS[name] = { size: 1, radius: 2.5, seconds: 0, trail: "glow", ...kind });
 
 const flying = new Map();
+/** So viele Ticks, nachdem ein Geschoss fort ist, meldet das Spiel spätestens, wo es einschlug. */
+const REPORTED = 2;
 
 export function shoot(boss, name, from, dir, speed, damage, more = {}) {
   const kind = KINDS[name], d = unit(dir);
@@ -51,7 +53,7 @@ function launch(shot, from) {
     const entity = boss.dimension.spawnEntity(id, from), looks = LOOKS[id.split(":")[1]];
     const look = typeof kind.look === "number" ? kind.look : looks?.findIndex(keys => keys.includes(shot.look ?? kind.look ?? name)) ?? -1;
     if (look > 0) entity.setProperty("kingdomsatwar:look", look);
-    Object.assign(shot, { entity, id: entity.id, at: from, odd: flying.size % 4, flight: undefined });
+    Object.assign(shot, { entity, id: entity.id, at: from, odd: flying.size % 4, flight: undefined, gone: 0 });
     const flight = entity.getComponent("minecraft:projectile");
     if (flight) flight.owner = boss.entity;
     if (!shot.steered && flight) {                        // sonst führt es das Script selbst
@@ -153,8 +155,10 @@ every(1, () => {
       continue;
     }
     const at = where(entity);
-    if (!at) {                                          // eingeschlagen, ohne dass wir das Ereignis bekamen
-      explode(shot, shot.at);
+    if (!at) {
+      // Eingeschlagen: Wo, meldet das Spiel erst einen Augenblick später (`landed`). Kommt nichts, zählt die Stelle, an der wir es zuletzt sahen. (Bis 1.0.16 zählte immer sie: Ein schnelles Geschoss
+      // zerplatzte damit bis zu anderthalb Blöcke vor seinem Opfer und tat ihm weniger als in Java)
+      if (shot.steered || ++shot.gone > REPORTED) explode(shot, shot.at);
       continue;
     }
     if (!kind.rolls) shot.at = at;                      // es fliegt mit der Bewegung des Spiels, so gleitet es auf jedem Bildschirm
