@@ -234,7 +234,8 @@ probe("tiefe_plaetze", async ({ ok, equal, player, dimension, at, wait }) => {
 
 // Die ganze Kette, wie im Spiel: Zwei Freunde gehen tief unten durch einen Gang mit einem Knick, beide sind fällig – es kommt ein Kobold, nicht zwei, und danach ist für beide Ruhe
 probe("tiefe_zu_zweit", async ({ ok, equal, player, dimension, at, wait }) => {
-  const { x, z } = at, y = 32, count = type => dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 }).length;
+  // (nur wer in den Gängen steht, zählt: In echten Höhlen darunter dürfen Kobolde auch von selbst erscheinen)
+  const { x, z } = at, y = 32, count = type => dimension.getEntities({ type, location: { x, y, z }, maxDistance: 60 }).filter(e => Math.abs(e.location.y - y) < 4 && Math.abs(e.location.x - x) < 24 && e.location.z > z - 5 && e.location.z < z + 29).length;
   fill(dimension, [x - 24, y - 2, z - 4], [x + 24, y + 4, z + 28], "stone");
   fill(dimension, [x - 20, y, z], [x + 20, y + 1, z], "air");
   fill(dimension, [x + 20, y, z], [x + 20, y + 1, z + 24], "air");

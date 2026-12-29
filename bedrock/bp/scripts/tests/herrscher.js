@@ -107,7 +107,9 @@ probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
     ok(seen.size >= 4, `${realm.id}: zu wenig Abwechslung (${[...seen]})`);
     ok(bars(me)?.length, `${realm.id}: keine Leiste`);
     const mean = far.slice(12).reduce((a, b) => a + b, 0) / (far.length - 12);
-    ok(mean < 8, `${realm.id}: hält sich fern (${mean.toFixed(1)})`);       // (Haralds Schild stößt ihn oft weit fort)
+    // (Haralds Schild stößt den Spieler oft weit fort: Der Schnitt sagt wenig, wohl aber, wie oft er nah bei ihm ist)
+    const near = far.slice(12).filter(d => d < 5).length / (far.length - 12);
+    ok(near > 0.25 && mean < 14, `${realm.id}: hält sich fern (${mean.toFixed(1)}, nah ${Math.round(near * 100)} %)`);
     console.warn(`[KAW] ${realm.id} in 25 s: ${[...seen].map(([k, n]) => `${k}×${n}`).join(", ")}; ${taken.length} Treffer, ${taken.reduce((a, t) => a + t.n, 0).toFixed(0)} Schaden, Abstand ${mean.toFixed(1)}`);
     // die zweite Phase
     setShare(f, 0.45);

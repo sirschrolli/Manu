@@ -12,7 +12,8 @@ probe("Lampenlicht", async ({ ok, equal, player, dimension, at, wait }) => {
   const set = (id, x, y, z) => dimension.setBlockType({ x: at.x + x, y: at.y + y, z: at.z + z }, id), cell = (x, y, z) => ({ x: at.x + x + 0.5, y: at.y + y, z: at.z + z + 0.5 });
   const fill = (from, to, id) => dimension.runCommand(`fill ${from.map((n, i) => n + [at.x, at.y, at.z][i]).join(" ")} ${to.map((n, i) => n + [at.x, at.y, at.z][i]).join(" ")} ${id}`);
   world.setTimeOfDay(18000);
-  fill([-20, 0, -20], [20, 12, 20], "air");                              // (was eine andere Probe stehen ließ, leuchtet vielleicht noch)
+  // (was eine andere Probe stehen ließ, leuchtet vielleicht noch, auch unter der Platte)
+  for (const x of [-36, -12, 12]) for (const z of [-36, -12, 12]) for (const [low, high] of [[0, 14], [-16, -2]]) fill([x, low, z], [x + 24, high, z + 24], "air");
   await wait(20);
 
   // Eine Fackel strahlt 14: dreizehn Schritte weit, und nur bis zum neunten ist es heller als der Nachthimmel
