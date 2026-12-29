@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
  * eigene Musik.
  */
 public final class BattleThemes {
-    /** Die sechs Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
-    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior", "royal");
+    /** Die fünf Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
+    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior");
     /** Unter diesem Anteil seines Lebens kämpft der Boss in Stufe 2. */
     public static final float STAGE_TWO = 0.5f;
     /** Verschwindet die Leiste unter diesem Anteil, ist der Boss gefallen: der Siegesklang. */
@@ -32,14 +32,11 @@ public final class BattleThemes {
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
         put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
-        put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",
                 "soul_shepherd", "void_keeper", "wild_huntsman");
         put(MINI_BOSSES, "magic", "rune_warden", "sea_witch");
-        // seit 2.0: die Herrscher der kleineren Reiche nach ihrem Rang (ihre Leiste trägt ihren Namen)
-        put(MINI_BOSSES, "royal", "ruler_barony", "ruler_county", "ruler_march", "ruler_principality", "ruler_duchy", "ruler_kingdom");
         put(MINI_BOSSES, "warrior", "brass_sentinel", "clockmaker", "gorrak", "hour_warden", "spider_knight");
     }
 

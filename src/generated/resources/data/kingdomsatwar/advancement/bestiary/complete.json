@@ -40,9 +40,6 @@
     "great": {
       "trigger": "minecraft:impossible"
     },
-    "hosts": {
-      "trigger": "minecraft:impossible"
-    },
     "keepers": {
       "trigger": "minecraft:impossible"
     },
@@ -123,9 +120,6 @@
     ],
     [
       "outlaws"
-    ],
-    [
-      "hosts"
     ],
     [
       "nether"

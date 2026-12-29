@@ -37,7 +37,6 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
 
     public CitizenRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-        this.addLayer(new SkinReliefLayer<>(this));
         this.items = context.getItemModelResolver();
     }
 
@@ -94,7 +93,6 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
             state.lacking.clear();
             state.lackingText = null;
         }
-        SkinReliefLayer.dress(state);
     }
 
     /** Der Name des Fehlenden: bei den Bildern der Baustoffe der Baustoff („Holz“, nicht „Eichenstamm“), sonst der Block. */

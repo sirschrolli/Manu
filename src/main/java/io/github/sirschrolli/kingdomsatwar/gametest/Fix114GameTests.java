@@ -96,14 +96,17 @@ final class Fix114GameTests {
     // Mimiken
     // =====================================================================================
 
+    /** Die Beute der Truhen hier (nicht die der Kammern mit einem Spawner: Die gehören zu keinem Bauwerk). */
+    static final net.minecraft.resources.ResourceKey<LootTable> LOOT = BuiltInLootTables.STRONGHOLD_CORRIDOR;
+
     private static ChestBlockEntity chest(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_ALL);
         ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(pos);
-        chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON, 7L);
+        chest.setLootTable(LOOT, 7L);
         return chest;
     }
 
-    private static ChestBlockEntity chest(ServerLevel level, BlockPos pos) {
+    static ChestBlockEntity chest(ServerLevel level, BlockPos pos) {
         return chest(level, pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
     }
 
@@ -112,7 +115,7 @@ final class Fix114GameTests {
         return MimicLairs.lurk(level, chest, 1.0) == null && untouched(level, chest);
     }
 
-    private static boolean untouched(ServerLevel level, ChestBlockEntity chest) {
+    static boolean untouched(ServerLevel level, ChestBlockEntity chest) {
         return level.getBlockEntity(chest.getBlockPos()) == chest && level.getBlockState(chest.getBlockPos()).is(Blocks.CHEST);
     }
 
@@ -141,7 +144,7 @@ final class Fix114GameTests {
                     "sie steht nicht als Truhe dort, wo die Truhe stand, sondern bei " + mimic[0].blockPosition() + " statt " + at);
             helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic[0].getYRot() - Direction.EAST.toYRot())) < 1.0f,
                     "sie schaut nicht wie die Truhe (" + mimic[0].getYRot() + " Grad)");
-            helper.assertTrue(mimic[0].belly() == BuiltInLootTables.SIMPLE_DUNGEON && !mimic[0].removeWhenFarAway(1.0E6),
+            helper.assertTrue(mimic[0].belly() == LOOT && !mimic[0].removeWhenFarAway(1.0E6),
                     "sie hat die Beute der Truhe nicht oder verschwindet mit ihr");
             ChestBlockEntity next = chest(level, at.offset(4, 0, 0));
             helper.assertTrue(MimicLairs.lurk(level, next, 6.0) == null && untouched(level, next), "neben einer Mimik lauert gleich die nächste");
@@ -174,7 +177,7 @@ final class Fix114GameTests {
             helper.assertTrue(MimicLairs.lurk(level, chest(level, other), 6.0) != null, "aus der zweiten Truhe wird keine Mimik");
             level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
         }).thenIdle(4).thenExecute(() -> {
-            back[0] = level.getBlockEntity(other) instanceof ChestBlockEntity chest && chest.getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON
+            back[0] = level.getBlockEntity(other) instanceof ChestBlockEntity chest && chest.getLootTable() == LOOT
                     && level.getBlockState(other).getValue(ChestBlock.FACING) == Direction.EAST;
             level.getServer().setDifficulty(before, true);
             Fix11WesenGameTests.leave(player);
@@ -183,7 +186,7 @@ final class Fix114GameTests {
     }
 
     /** Die Stellen {@code places} liegen in einem Bauwerk der Art {@code structure}. */
-    private static void mark(ServerLevel level, Structure structure, BlockPos... places) {
+    static void mark(ServerLevel level, Structure structure, BlockPos... places) {
         ChunkPos home = ChunkPos.containing(places[0]);
         List<StructurePiece> pieces = new ArrayList<>();
         for (BlockPos at : places) {
@@ -193,7 +196,7 @@ final class Fix114GameTests {
         level.getChunkAt(places[0]).setStartForStructure(structure, new StructureStart(structure, home, 0, new PiecesContainer(pieces)));
     }
 
-    private static void unmark(ServerLevel level, Structure structure, BlockPos... places) {
+    static void unmark(ServerLevel level, Structure structure, BlockPos... places) {
         level.getChunkAt(places[0]).setStartForStructure(structure, StructureStart.INVALID_START);
         for (BlockPos at : places) {
             var chunk = level.getChunkAt(at);
@@ -231,7 +234,7 @@ final class Fix114GameTests {
                 }
             }
         }
-        helper.assertTrue(lair != null && plain != null && hits > 80 && hits < 165, "statt jeder achten Truhe trifft es " + hits + " von 960");
+        helper.assertTrue(lair != null && plain != null && hits > 190 && hits < 290, "statt jeder vierten Truhe trifft es " + hits + " von 960");
         BlockPos[] both = {lair, plain};
         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         Structure village = structures.getValue(ModStructures.VAMPIRE_VILLAGE);

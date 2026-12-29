@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -101,8 +100,6 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
     private Leashable.@Nullable LeashData leashData;
     /** Hängt sie gerade an einer Leine (dann lenkt das Zugtier, nicht der Schütze)? */
     private boolean towed;
-    /** So viele Ticks will sie schon voran und kommt nicht vom Fleck. */
-    private int held;
     /** Der Schuss ist ausgelöst und fliegt in diesem Spieltick los (−1: nichts unterwegs). */
     private long releaseAt = -1L;
     private @Nullable LivingEntity releaseShooter;
@@ -392,19 +389,12 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         double along = v.x * fwd.x + v.z * fwd.z;
         double want = drive * this.siege.speed() * (0.5 + 0.5 * this.healthFraction());
         along += (want - along) * (this.onGround() ? 0.25 : 0.05);
-        if (Math.abs(along) > 0.005 && this.tickCount % 4 == 0) {
-            SiegeImpacts.crushBrush(level, this, along > 0.0 ? fwd : fwd.reverse());
-        }
         if (along > 0.0 && this.headBlocked(level, along)) {
             along = 0.0;   // der Widderkopf liegt am Tor an
         }
         double vy = this.onGround() ? Math.max(v.y, 0.0) - 0.08 : v.y - 0.08;
         this.setDeltaMovement(fwd.x * along, vy, fwd.z * along);
-        Vec3 before = this.position();
         this.move(MoverType.SELF, this.getDeltaMovement());
-        if (drive > 0.0 && this.onGround()) {
-            this.held = this.position().subtract(before).horizontalDistance() < 0.01 ? this.held + 1 : 0;
-        }
         Vec3 after = this.getDeltaMovement();
         double friction = this.onGround() ? (drive == 0.0 ? 0.5 : 0.92) : 0.98;
         this.setDeltaMovement(after.x * friction, after.y * 0.98, after.z * friction);
@@ -424,22 +414,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
             BlockPos pos = BlockPos.containing(tip);
             BlockState state = level.getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(level, pos);
-            // Eine Stufe am Hang ist kein Tor: Früher blieb der Rammbock vor jeder stehen, weil der Kopf unten schon anstieß, ehe die Räder hinaufkamen
-            if (!shape.isEmpty() && (h > 1.0 || shape.max(Direction.Axis.Y) > 1.0) && shape.bounds().move(pos).inflate(0.05).contains(tip)) {
+            if (!shape.isEmpty() && shape.bounds().move(pos).inflate(0.05).contains(tip)) {
                 return true;
             }
         }
         return false;
-    }
-
-    /** So viele Ticks will die Mannschaft schon voran und kommt nicht vom Fleck. */
-    int held() {
-        return this.held;
-    }
-
-    /** Sie versucht es anders. */
-    void release() {
-        this.held = 0;
     }
 
     public void turnToward(float yaw, float rate) {

@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /** Was das Modell eines Bürgers oder Dorfbewohners für ein Bild braucht. */
-public class CitizenRenderState extends HumanoidRenderState implements ReliefState {
+public class CitizenRenderState extends HumanoidRenderState {
     public @Nullable Identifier texture;
     /** Ein Vampir aus dem Vampirdorf (seit 2.1): seine Augen glühen rot ({@code null}: keine leuchtenden Augen). */
     public @Nullable Identifier glow;
@@ -37,16 +37,4 @@ public class CitizenRenderState extends HumanoidRenderState implements ReliefSta
     public final net.minecraft.client.renderer.item.ItemStackRenderState lacking = new net.minecraft.client.renderer.item.ItemStackRenderState();
     /** … und darunter „Fehlt: Stein“ ({@code null}: zu weit weg oder nichts fehlt). */
     public net.minecraft.network.chat.@Nullable Component lackingText;
-    /** Seit 2.0: Diese Glieder stehen als Relief hervor (Bitmaske, siehe {@link ReliefState}; setzt {@link SkinReliefLayer#dress}). */
-    public int relief;
-
-    @Override
-    public @Nullable Identifier reliefTexture() {
-        return this.texture;
-    }
-
-    @Override
-    public int relief() {
-        return this.relief;
-    }
 }

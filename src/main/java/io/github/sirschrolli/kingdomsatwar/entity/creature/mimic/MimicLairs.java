@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,35 +23,44 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Wo Mimiken lauern: nur in Bauwerken, und nur dort, wo ohnehin eine Truhe steht (gewünscht am 28.12.2026, damit sie nicht so auffallen; von 1.1
- * bis 1.1.3 stand mitunter mitten in einer Höhle eine Truhe). Kommt jemand in die Nähe eines Bauwerks, wird jede achte noch volle Beutetruhe darin zur Mimik; welche, sagt ihr Ort, und nie, während jemand hinsieht oder danebensteht. Sie
- * gleicht der Truhe, die dort stand, und trägt deren Beute im Bauch: Die fällt, wenn sie stirbt, und liegt in ihr, wenn man sie zähmt.
+ * bis 1.1.3 stand mitunter mitten in einer Höhle eine Truhe). Kommt jemand in die Nähe eines Bauwerks, wird jede vierte noch volle Beutetruhe darin
+ * zur Mimik (bis 1.1.5 jede achte); welche, sagt ihr Ort, und nie, während jemand hinsieht oder danebensteht. Sie gleicht der Truhe, die dort
+ * stand, und trägt deren Beute im Bauch: Die fällt, wenn sie stirbt, und liegt in ihr, wenn man sie zähmt.
  *
- * <p>In Dörfern und Burgen, wo Leute wohnen, und in den Horten der Bosse sind Truhen nur Truhen. In den Dungeons entscheidet
- * {@code DungeonBaneEvents}.
+ * <p>In Dörfern und Burgen, wo Leute wohnen, in den Horten der Bosse und in allem, was selbst eine Höhle ist, sind Truhen nur Truhen. In den
+ * Dungeons entscheidet {@code DungeonBaneEvents}.
+ *
+ * <p>Seit 1.1.6 (29.12.2026: „Die Mimiken in der Java spawnen immer noch in Höhlen“) räumt {@link #onJoin} auf: Die aus den Höhlen von 1.1 bis
+ * 1.1.3 waren in den Welten gespeichert und standen dort weiter.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class MimicLairs {
-    /** Jede so vielte volle Truhe eines Bauwerks ist keine. */
-    public static final int ODDS = 8;
-    /** In diesem Umkreis darf keine zweite wilde Mimik sein. */
-    public static final double CROWD = 24.0;
+    /** Jede so vielte volle Truhe eines Bauwerks ist keine (bis 1.1.5 jede achte; alle, die es damals traf, trifft es weiter). */
+    public static final int ODDS = 4;
+    /** In diesem Umkreis darf keine zweite wilde Mimik sein (bis 1.1.5: 24). */
+    public static final double CROWD = 16.0;
     /** So weit rund um einen Spieler wird nachgesehen (Chunks), und so nahe (Blöcke) darf dabei niemand an der Truhe sein. */
     private static final int CHUNKS = 3;
     private static final double NEAR = 8.0;
     /** Hier wohnen Leute, oder hier wartet ein Boss (dazu alle Dörfer und Drachenhorte, siehe {@link #honest}). */
     private static final Set<String> HONEST = Set.of("umbrer_village", "sea_village", "fae_market", "realm_castle", "realm_tower", "sea_dragon", "seal_circle",
             "trial_arena", "world_eater_hoard", "void_throne", "kraken_maw", "error_zone", "mirror");
+    /** Bauwerke, die selbst Höhlen, Grotten oder Gruben sind: Hier stünde sie doch wieder in einer Höhle. */
+    private static final Set<String> CAVES = Set.of("crystal_grotto", "frost_grotto", "brood_grotto", "witch_grotto", "smuggler_cove", "troll_den",
+            "cyclops_isle", "crystal_mine", "gold_mine", "giant_bones", "volcano");
 
     private MimicLairs() {}
 
@@ -66,6 +76,17 @@ public final class MimicLairs {
         }
     }
 
+    /**
+     * Was von den Mimiken aus den Höhlen von 1.1 bis 1.1.3 noch in der Welt gespeichert ist, kommt gar nicht erst wieder hinein: wild, aus keiner
+     * Truhe, von niemandem hingestellt, benannt oder festgehalten.
+     */
+    @SubscribeEvent
+    static void onJoin(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity() instanceof Mimic mimic && !event.getLevel().isClientSide() && mimic.leftover()) {
+            event.setCanceled(true);
+        }
+    }
+
     /** Sieht die Truhen rund um {@code player} durch: Aus denen, die es treffen soll, werden Mimiken. */
     public static void search(ServerLevel level, ServerPlayer player) {
         int cx = player.chunkPosition().x();
@@ -78,7 +99,9 @@ public final class MimicLairs {
                     continue;
                 }
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
-                    if (entity instanceof ChestBlockEntity chest && chest.getLootTable() != null && chosen(level, chest.getBlockPos())) {
+                    // (die Kammern mit einem Spawner mitten in den Höhlen sind keine Bauwerke, auch wenn eines sie streift)
+                    if (entity instanceof ChestBlockEntity chest && chest.getLootTable() != null && chest.getLootTable() != BuiltInLootTables.SIMPLE_DUNGEON
+                            && chosen(level, chest.getBlockPos())) {
                         found.add(chest);
                     }
                 }
@@ -98,13 +121,26 @@ public final class MimicLairs {
 
     /** Gehört die Stelle zu einem Bauwerk, in dem eine Mimik lauern darf? */
     public static boolean within(ServerLevel level, BlockPos pos) {
-        return level.structureManager().getStructureWithPieceAt(pos, structure -> !honest(structure)).isValid();
+        boolean dark = level.getBrightness(LightLayer.SKY, pos) == 0;
+        return level.structureManager().getStructureWithPieceAt(pos, structure -> !honest(name(structure), dark)).isValid();
     }
 
-    /** Leute oder ein Boss: Hier ist jede Truhe eine Truhe. */
-    private static boolean honest(Holder<Structure> structure) {
-        String name = structure.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
-        return name.startsWith("village_") || name.endsWith("_dragon_lair") || HONEST.contains(name);
+    /** Gehört die Stelle zu irgendeinem Bauwerk? */
+    static boolean anywhere(ServerLevel level, BlockPos pos) {
+        return level.structureManager().getStructureWithPieceAt(pos, structure -> true).isValid();
+    }
+
+    private static String name(Holder<Structure> structure) {
+        return structure.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+    }
+
+    /**
+     * Leute, ein Boss oder eine Höhle: Im Bauwerk {@code name} ist jede Truhe eine Truhe. {@code dark}: Kein Licht vom Himmel fällt dorthin; ein
+     * zerfallenes Portal steht dann in einer Höhle.
+     */
+    public static boolean honest(String name, boolean dark) {
+        return name.startsWith("village_") || name.endsWith("_dragon_lair") || HONEST.contains(name) || CAVES.contains(name)
+                || dark && name.startsWith("ruined_portal");
     }
 
     /**
@@ -128,8 +164,8 @@ public final class MimicLairs {
                 && level.getEntitiesOfClass(Mimic.class, new AABB(pos).inflate(crowd), m -> !m.isTame()).isEmpty();
     }
 
-    /** Bekäme es jemand mit, wenn aus der Truhe dort eben eine andere wird? */
-    private static boolean noticed(ServerLevel level, BlockPos pos) {
+    /** Bekäme es jemand mit, wenn aus der Truhe dort eben eine andere wird (oder eine Mimik von dort verschwindet)? */
+    static boolean noticed(ServerLevel level, BlockPos pos) {
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator() && player.blockPosition().closerThan(pos, 64.0)
                     && (player.blockPosition().closerThan(pos, NEAR) || seen(player, pos))) {

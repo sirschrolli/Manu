@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /** Was das Modell von Soldaten und Banditen für ein Bild braucht. */
-public class KingdomHumanoidRenderState extends HumanoidRenderState implements ReliefState {
+public class KingdomHumanoidRenderState extends HumanoidRenderState {
     public @Nullable Identifier texture;
     /** Fortschritt der Gesten (0 = keine). */
     public float salute;
@@ -21,22 +21,9 @@ public class KingdomHumanoidRenderState extends HumanoidRenderState implements R
     public boolean cape;
     public boolean plume;
     public boolean quiver;
-    /** Seit 2.0: Die zweite Hautschicht steht als Relief hervor (aus der Nähe, siehe {@link SkinReliefLayer}). */
-    public boolean relief;
     /** Rang des Soldaten (0 Rekrut, 1 Veteran, 2 Elite): Schärpe und Abzeichen. */
     public int rank;
     /** Wie weit der Umhang nach hinten weht (Grad) und wie er flattert. */
     public float capeLean;
     public float capeFlap;
-
-    @Override
-    public @Nullable Identifier reliefTexture() {
-        return this.texture;
-    }
-
-    /** Beim Knien sind die Beine geteilt: Dort bleibt es flach. */
-    @Override
-    public int relief() {
-        return !this.relief ? 0 : this.kneel > 0.0f ? ALL & ~LEGS : ALL;
-    }
 }

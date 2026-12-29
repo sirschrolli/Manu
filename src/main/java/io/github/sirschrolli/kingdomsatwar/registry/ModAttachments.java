@@ -97,16 +97,6 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.State.CODEC.fieldOf("raids")).build());
 
-    /** Die geplanten Kriege der Reiche (seit 2.0, an der Oberwelt). */
-    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarState>> WARS = ATTACHMENTS.register("wars",
-            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarState::new)
-                    .serialize(io.github.sirschrolli.kingdomsatwar.war.WarState.CODEC.fieldOf("wars")).build());
-
-    /** Was die Reiche aus den Kämpfen mit den Spielern gelernt haben (seit 2.0, an der Oberwelt). */
-    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book>> WAR_LESSONS = ATTACHMENTS.register("war_lessons",
-            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book::new)
-                    .serialize(io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book.CODEC.fieldOf("players")).build());
-
     /** Die laufenden Kämpfe in der Arkanen Sphäre (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.arena.ArenaFights>> ARENA_FIGHTS = ATTACHMENTS.register(
             "arena_fights", () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.arena.ArenaFights::new)

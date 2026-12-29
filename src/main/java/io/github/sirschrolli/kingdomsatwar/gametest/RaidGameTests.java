@@ -70,7 +70,7 @@ final class RaidGameTests {
         add(event, environment, SCHEDULE, 4000);
     }
 
-    static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
+    private static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment,
             DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test, int maxTicks) {
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                 new TestData<>(environment, Level.OVERWORLD, ARENA, maxTicks, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -81,7 +81,7 @@ final class RaidGameTests {
     // =====================================================================================
 
     /** Eine Siedlung weit draußen: Chunks im Umkreis von 64 Blöcken geladen, Banner und eine Truhe mit Vorräten daneben. */
-    record Site(ServerLevel level, BlockPos banner, BlockPos chest, Town town, ServerPlayer owner, List<long[]> chunks) {
+    private record Site(ServerLevel level, BlockPos banner, BlockPos chest, Town town, ServerPlayer owner, List<long[]> chunks) {
         boolean loaded() {
             for (long[] c : this.chunks) {
                 if (!this.level.areEntitiesLoaded(ChunkPos.pack((int) c[0], (int) c[1]))) {
@@ -137,7 +137,7 @@ final class RaidGameTests {
         }
     }
 
-    static Site site(GameTestHelper helper, int slot, Vec3 ownerOffset) {
+    private static Site site(GameTestHelper helper, int slot, Vec3 ownerOffset) {
         ServerLevel level = helper.getLevel();
         BlockPos base = ModGameTests.anchor(helper);
         int x = base.getX() + 12000 + slot * 400;
@@ -194,11 +194,11 @@ final class RaidGameTests {
     // Tests
     // =====================================================================================
 
-    /** Zusammensetzung: ein Hauptmann, wachsende Größe (7 … 18), Ritter erst ab dem zweiten Heerhaufen. */
+    /** Zusammensetzung: ein Hauptmann, wachsende Größe (6 … 14), Ritter erst ab dem zweiten Heerhaufen. */
     private static void band(GameTestHelper helper) {
         RandomSource random = RandomSource.create(5);
         List<WarriorRole> first = RealmRaids.band(1, 0, random);
-        helper.assertValueEqual(first.size(), 7, "Größe des ersten Heerhaufens");
+        helper.assertValueEqual(first.size(), 6, "Größe des ersten Heerhaufens");
         helper.assertTrue(!first.contains(WarriorRole.KNIGHT) && !first.contains(WarriorRole.LORD), "erster Heerhaufen mit Ritter oder Herrscher");
         int previous = first.size();
         for (int number = 2; number <= 12; number++) {

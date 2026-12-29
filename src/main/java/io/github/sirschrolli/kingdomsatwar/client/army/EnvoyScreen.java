@@ -12,7 +12,6 @@ import io.github.sirschrolli.kingdomsatwar.network.EnvoyActionPayload;
 import io.github.sirschrolli.kingdomsatwar.network.OpenEnvoyPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
-import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -188,8 +187,7 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
         super.extractRenderState(g, mouseX, mouseY, a);
         int x0 = this.left;
         int y0 = this.top;
-        RulerHead head = RulerHead.byKey(this.view.realm());                                // (seit 2.0 kann es auch ein Erbe sein)
-        Realm realm = head.realm();
+        Realm realm = Realm.byId(this.view.realm());
         ItemStack banner = this.minecraft.level == null ? new ItemStack(Items.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE))
                 : realm.banner(this.minecraft.level.registryAccess());
         Component title = Component.translatable("gui.kingdomsatwar.envoy.title.realm", realm.shortName().copy().withStyle(ChatFormatting.BOLD));
@@ -217,7 +215,7 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
         int ix = x0 + INFO_X;
         int iy = y0 + PORTRAIT_Y;
         Parchment.fitted(g, this.font, realm.displayName().copy().withStyle(ChatFormatting.BOLD), ix, iy + 1, INFO_W, ArmyWidgets.LABEL);
-        Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.envoy.ruler", head.name()), ix, iy + 12, INFO_W, ArmyWidgets.MUTED);
+        Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.envoy.ruler", realm.ruler()), ix, iy + 12, INFO_W, ArmyWidgets.MUTED);
         Component traits = Component.empty().append(realm.strength().displayName().copy().withColor(ArmyWidgets.GOOD))
                 .append(Component.literal(" · ").withColor(ArmyWidgets.MUTED))
                 .append(realm.weakness().displayName().copy().withColor(ArmyWidgets.BAD));

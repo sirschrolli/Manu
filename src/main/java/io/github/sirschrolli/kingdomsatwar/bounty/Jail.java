@@ -7,7 +7,6 @@ import io.github.sirschrolli.kingdomsatwar.block.jail.PrisonBunkBlock;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
-import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.network.JailLedgerPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
@@ -72,24 +71,11 @@ public final class Jail {
         ServerLevel level = player.level();
         List<BanditEntity> led = level.getEntitiesOfClass(BanditEntity.class, player.getBoundingBox().inflate(LEAD_RANGE),
                 b -> b.isAlive() && b.captive() == BanditEntity.BOUND && b.getLeashHolder() == player);
-        List<RealmLordEntity> lords = level.getEntitiesOfClass(RealmLordEntity.class, player.getBoundingBox().inflate(LEAD_RANGE),
-                l -> l.isAlive() && l.fate() == RealmLordEntity.BOUND && l.getLeashHolder() == player);
-        if (led.isEmpty() && lords.isEmpty()) {
+        if (led.isEmpty()) {
             return 0;
         }
         List<BlockPos> bunks = freeBunks(level, ledger);
         int jailed = 0;
-        for (RealmLordEntity lord : lords) {
-            if (jailed >= bunks.size()) {
-                player.sendSystemMessage(Component.translatable("jail.kingdomsatwar.full").withStyle(ChatFormatting.RED));
-                break;
-            }
-            if (imprison(level, lord, ledger, bunks.get(jailed))) {
-                jailed++;
-                player.sendSystemMessage(Component.translatable("jail.kingdomsatwar.jailed.lord", lord.getDisplayName()).withStyle(ChatFormatting.GOLD));
-                Achievements.grant(player, "kingdoms/royal_jail");
-            }
-        }
         for (BanditEntity bandit : led) {
             if (jailed >= bunks.size()) {
                 player.sendSystemMessage(Component.translatable("jail.kingdomsatwar.full").withStyle(ChatFormatting.RED));
@@ -123,30 +109,8 @@ public final class Jail {
         return true;
     }
 
-    /** Seit 2.0: ein gefangener Herrscher – auf die Pritsche wie jeder andere. */
-    public static boolean imprison(ServerLevel level, RealmLordEntity lord, BlockPos ledger, BlockPos bunk) {
-        BlockState state = level.getBlockState(bunk);
-        if (!(state.getBlock() instanceof PrisonBunkBlock block)) {
-            return false;
-        }
-        lord.imprison(level, ledger);
-        lord.snapTo(bunk.getX() + 0.5, bunk.getY() + 0.6, bunk.getZ() + 0.5, lord.getYRot(), 0.0f);
-        if (!SeatEntity.sit(level, bunk, block.seatHeight(), state.getValue(SeatBlock.FACING), lord)) {
-            KingdomsAtWar.LOGGER.warn("[Kerker] {} kam nicht auf die Pritsche bei {}", lord, bunk);
-        }
-        return true;
-    }
-
-    /** Die Herrscher, die im Kerker des Pults bei {@code ledger} einsitzen. */
-    public static List<RealmLordEntity> lords(ServerLevel level, BlockPos ledger) {
-        List<RealmLordEntity> list = new ArrayList<>(level.getEntitiesOfClass(RealmLordEntity.class, new AABB(ledger).inflate(RANGE, HEIGHT, RANGE),
-                l -> l.isAlive() && l.fate() == RealmLordEntity.JAILED));
-        list.sort(Comparator.comparingLong(RealmLordEntity::jailedAt).thenComparingInt(RealmLordEntity::getId));
-        return list;
-    }
-
     /** Wer im Kerker aufgestanden ist (die Welt wurde neu geladen …), setzt sich wieder auf eine freie Pritsche gleich daneben. */
-    public static void reseat(ServerLevel level, net.minecraft.world.entity.Mob bandit) {
+    public static void reseat(ServerLevel level, BanditEntity bandit) {
         for (BlockPos pos : BlockPos.betweenClosed(bandit.blockPosition().offset(-1, -1, -1), bandit.blockPosition().offset(1, 1, 1))) {
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof PrisonBunkBlock block && !SeatEntity.isOccupied(level, pos)) {

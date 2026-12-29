@@ -594,7 +594,10 @@ vorn, Abnutzung, drei Nutzungen, Pause), `basilisk_statue` (Haltung und Gestalt,
 verschwinden die wilden in `aiStep`, die zahmen bleiben – darum kein `notInPeaceful`): 40 Leben, Biss 6, Rüstung 6, Tempo 0,3,
 Rückstoßfestigkeit 0,5, 12 Erfahrung. **Als Truhe** (`DATA_DISGUISED`, Vorgabe): `isImmobile` (keine Gedanken), `canBeCollidedWith`
 (fest wie ein Block), nicht zu schieben, kein Laut; `settle()` stellt sie in die Mitte ihres Blocks, nach einer der vier Seiten, Deckel
-zu (beim Erscheinen in `finalizeSpawn`, ohne Ziel nach `REST_TICKS` = 160, zahm auf Befehl). `lurk`: ein Spieler (nicht Kreativ oder
+zu (beim Erscheinen in `finalizeSpawn`, ohne Ziel nach `REST_TICKS` = 160, zahm auf Befehl). **Ihr Platz** (seit 1.1.6, `home` und
+`homeYaw`): wo die Truhe stand, die sie war (`lie`). `rest`: Ohne Ziel geht sie zu Fuß dorthin und setzt sich erst dort (eine aus dem Ei hat
+keinen Platz und setzt sich, wo sie ist); findet sie in `STRAY_TICKS` = 200 nicht hin, steht sie dort, sobald niemand sie und den Platz sieht
+(`MimicLairs.noticed`); ist er verbaut, nimmt sie den nächsten freien in drei Blöcken. Durch Portale geht sie nicht. `lurk`: ein Spieler (nicht Kreativ oder
 Zuschauer) näher als 1,9 Blöcke und auf gleicher Höhe, `LURE_TICKS` = 40 lang → `wake()` (Truhe auf, Brüllen) und `snap` (Biss aus dem
 Stand, Meldung `message.kingdomsatwar.dungeon.mimic`); ebenso ein Rechtsklick ohne Gold und jeder Treffer. `betray`: alle 220–480 Ticks,
 wenn jemand in zehn Blöcken ist, `EVENT_PEEK` (der Deckel hebt sich auf 0,08 – die Zungenspitze schaut heraus) und `entity.mimic.creak`;
@@ -608,16 +611,21 @@ und `entity.mimic.munch`; wild mit `TAME_CHANCE` (1 zu 3) zahm (`EventHooks.onAn
 `wake`); ein Fremder, der hineingreift, wird gebissen (danach setzt sie sich nach 40 Ticks wieder hin). **Beute**: wild `entities/mimic`
 (3–8 Goldkörner, 2–5 Silbermünzen, ein Goldbarren zur Hälfte, ein Edelstein zu einem Fünftel); `belly` (die Beutetafel einer
 verfluchten Truhe mit ihrem Samen) wird stattdessen als Truhenbeute gewürfelt (Ort, der Sieger mit seinem Glück); zahm nur `pack`.
-Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`. **Wo** (seit 1.1.4): von selbst nirgends (`checkMimicSpawnRules` lässt nur Spawner
-zu). `MimicLairs` sieht alle zwei Sekunden die Truhen in drei Chunks um jeden Spieler durch und macht aus jeder achten vollen (`chosen`,
-nach Ort und Welt) eine Mimik (`Mimic.lie`: gleiche Stelle, gleiche Seite, Beutetafel und Samen im Bauch) – nur in den Bauteilen eines
-Bauwerks (nicht in Dörfern, Burgen, Drachen- und Bosshorten), nur aus einer einzelnen, trockenen, die aufginge, keine zweite in 24 Blöcken,
-nie vor jemandes Augen oder näher als acht Blöcke. Im Frieden steht dort wieder die Truhe (`restore`), gezähmt liegt ihre Beute im `pack`
-(`unpack`). **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
+Gespeichert: `Disguised`, `Belly`, `BellySeed`, `Pack`, `Home`, `HomeYaw`. **Wo** (seit 1.1.4): von selbst nirgends (`checkMimicSpawnRules` lässt nur Spawner
+zu). `MimicLairs` sieht alle zwei Sekunden die Truhen in drei Chunks um jeden Spieler durch und macht aus jeder vierten vollen (`chosen`,
+nach Ort und Welt; bis 1.1.5 jede achte) eine Mimik (`Mimic.lie`: gleiche Stelle, gleiche Seite, Beutetafel und Samen im Bauch) – nur in den
+Bauteilen eines Bauwerks (nicht in Dörfern, Burgen, Drachen- und Bosshorten, seit 1.1.6 auch nicht in dem, was selbst eine Höhle ist: `honest`,
+`CAVES`, ein zerfallenes Portal ohne Himmelslicht), nicht aus der Truhe einer Spawnerkammer (`SIMPLE_DUNGEON`), nur aus einer einzelnen,
+trockenen, die aufginge, keine zweite in 16 Blöcken (bis 1.1.5: 24), nie vor jemandes Augen oder näher als acht Blöcke. Im Frieden steht an
+ihrem Platz wieder die Truhe (`restore`), gezähmt liegt ihre Beute im `pack` (`unpack`). **Alte Welten** (seit 1.1.6): Die Mimiken, die von 1.1
+bis 1.1.3 in Höhlen erschienen, sind dort gespeichert. `MimicLairs.onJoin` lässt sie beim Laden nicht mehr hinein (`leftover`: wild, aus keiner
+Truhe, nicht `isPersistenceRequired`, nicht benannt, nicht festgehalten; aus Ei, Befehl oder Werfer bleibt eine darum jetzt für immer). Die aus
+1.1.4 und 1.1.5 kennen ihren Platz nicht (`adopt`): Im Bauwerk oder Dungeon ist es der, an dem sie stehen; in einer Grotte werden sie wieder die
+Truhe; außerhalb jedes Bauwerks sind sie jemandem nachgerannt und verschwinden. **Der Fluch** `dungeon/DungeonBaneEvents.chest`:
 Truhenmonster lässt die volle Truhe (jede dritte nach `mimic(pos)`) nicht mehr nur zubeißen – `Mimic.rise` nimmt ihr Beutetafel und
 Samen, leert und entfernt sie, setzt die Mimik nach derselben Seite an ihre Stelle (bleibt, `setPersistenceRequired`), weckt sie und
 lässt sie zuschnappen; Text `dungeon.kingdomsatwar.bane.mimics` „Jede dritte Truhe ist eine Mimik.“ (Truhen, die vor 3.4.1 schon gebissen
-haben, bleiben zahm). **Das Bild** `client/renderer/creature/MimicRenderer`: Die Truhe ist `ChestModel` von Minecraft (`ModelLayers.CHEST`)
+haben, bleiben zahm). Ohne den Fluch trifft es jede sechste (`stray`; von 1.1 bis 1.1.5 jede zwölfte). **Das Bild** `client/renderer/creature/MimicRenderer`: Die Truhe ist `ChestModel` von Minecraft (`ModelLayers.CHEST`)
 mit dem Sprite `Sheets.CHEST_REGULAR` (zu Weihnachten `CHEST_CHRISTMAS`, wie `ChestRenderer.xmasTextures`), als Ebene `ChestShell` in
 der Lage des Leibs (`body`, Modellraum → Truhe: `translate(-0,5, 1,5, 0,5)`, 180° um X), mit derselben Deckelöffnung und dem
 Treffer-Aufleuchten; Schatten nach den Beinen (als Truhe keiner); die Augen leuchten (`EyesLayer`, nur bei offenem Deckel).
@@ -632,7 +640,9 @@ Klänge `tools/audio/creature_sounds.py` (Gurgeln, Zuschnappen, Brüllen, Schmer
 ausgerichtet, fest; wer neben ihr steht, den beißt sie nach zwei Sekunden), `mimic_bite` (Rechtsklick ohne Gold: Biss, wach, kein
 Öffnen), `mimic_rest` (ohne Ziel wieder Truhe, ausgerichtet), `mimic_tame` (Gold statt Biss, zahm, Erfolg, ihr Herr sieht hinein, wartet
 als Truhe, beißt Fremde), `mimic_loot` (aus der Truhe eine Mimik mit deren Beute, die sie im Tod hergibt; die zahme nur ihr Inneres);
-dazu `dungeon_bane_chests` (die verfluchte Truhe wird zur Mimik mit der Beute). Vorführung: `mimik`.
+dazu `dungeon_bane_chests` (die verfluchte Truhe wird zur Mimik mit der Beute), `fix114_mimic_chest`, `fix114_mimic_places`,
+`fix116_mimic_leftover` (alte beim Laden fort, hingestellte, benannte, zahme und die aus einer Truhe bleiben), `fix116_mimic_home` (zu Fuß zurück,
+eingesperrt ungesehen, verbaut daneben), `fix116_mimic_stray` (aus 1.1.4: Bauwerk, Grotte, Höhle), `fix116_mimic_caves`. Vorführung: `mimik`.
 
 ## Die Kobolde (3.4.2)
 

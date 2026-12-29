@@ -197,7 +197,7 @@ public class KrakenTentacleEntity extends Entity {
         level.sendParticles(ParticleTypes.SQUID_INK, this.getX(), this.getY() + 3.0, this.getZ(), 40, 0.6, 1.8, 0.6, 0.06);
         level.sendParticles(ParticleTypes.SPLASH, this.getX(), this.center.y + 0.9, this.getZ(), 50, 0.8, 0.3, 0.8, 0.4);
         if (this.owner != null && level.getEntity(this.owner) instanceof KrakenEntity kraken && kraken.isAlive()) {
-            kraken.damageCooldownTime = 0;
+            kraken.setInvulnerableTime(0);
             kraken.hurtServer(level, source, amount * 0.5f);
         }
         return true;

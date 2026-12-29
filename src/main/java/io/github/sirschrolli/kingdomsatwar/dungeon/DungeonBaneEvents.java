@@ -235,9 +235,9 @@ public final class DungeonBaneEvents {
         return Math.floorMod(pos.getX() * 7 + pos.getY() * 13 + pos.getZ() * 31, 3) == 0;
     }
 
-    /** Davon jede vierte, also jede zwölfte Truhe, ist seit 1.1 auch in Dungeons ohne den Fluch eine Mimik. */
+    /** Davon jede zweite, also jede sechste Truhe, ist auch in Dungeons ohne den Fluch eine Mimik (von 1.1 bis 1.1.5 jede vierte, also jede zwölfte). */
     public static boolean stray(BlockPos pos) {
-        return mimic(pos) && Math.floorMod(pos.getX() * 11 + pos.getY() * 5 + pos.getZ() * 17, 4) == 0;
+        return mimic(pos) && Math.floorMod(pos.getX() * 11 + pos.getY() * 5 + pos.getZ() * 17, 2) == 0;
     }
 
     /**
@@ -435,7 +435,7 @@ public final class DungeonBaneEvents {
                 chest(event, player, bane);
             }
         }
-        // seit 1.1 steht auch ohne den Fluch mitunter eine Mimik unter den Truhen: jede zwölfte
+        // seit 1.1 steht auch ohne den Fluch mitunter eine Mimik unter den Truhen: jede sechste
         if (!banes.contains(DungeonBane.MIMICS) && !banes.contains(DungeonBane.MIMIC_HUNTER) && stray(event.getPos()) && !player.isCreative()
                 && !player.isSpectator() && DungeonWorlds.of(player.level().getServer()).at(player) != null) {
             chest(event, player, DungeonBane.MIMICS);

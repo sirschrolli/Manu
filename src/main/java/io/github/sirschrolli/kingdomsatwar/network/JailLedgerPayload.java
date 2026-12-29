@@ -31,14 +31,9 @@ public record JailLedgerPayload(BlockPos ledger, List<Prisoner> prisoners) imple
     public static final int ARCHER = 1;
     /** Hauptmann einer Bande. */
     public static final int CAPTAIN = 2;
-    /** Seit 2.0: ein besiegter Herrscher. */
-    public static final int LORD = 3;
 
-    /**
-     * Ein Gefangener: Wesen-Nummer (für die Entscheidung), Name, Art und Gesicht, Tage, Lösegeld, Kopfgeld, ob das Angebot da ist – und bei
-     * einem Herrscher, wer er ist (siehe {@link io.github.sirschrolli.kingdomsatwar.war.RulerHead#key}; sonst leer).
-     */
-    public record Prisoner(int id, Component name, int kind, int face, int days, int ransom, int bounty, boolean offered, String lord) {
+    /** Ein Gefangener: Wesen-Nummer (für die Entscheidung), Name, Art und Gesicht, Tage, Lösegeld, Kopfgeld, ob das Angebot da ist. */
+    public record Prisoner(int id, Component name, int kind, int face, int days, int ransom, int bounty, boolean offered) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Prisoner> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Prisoner::id,
                 ComponentSerialization.STREAM_CODEC, Prisoner::name,
@@ -48,7 +43,6 @@ public record JailLedgerPayload(BlockPos ledger, List<Prisoner> prisoners) imple
                 ByteBufCodecs.VAR_INT, Prisoner::ransom,
                 ByteBufCodecs.VAR_INT, Prisoner::bounty,
                 ByteBufCodecs.BOOL, Prisoner::offered,
-                ByteBufCodecs.STRING_UTF8, Prisoner::lord,
                 Prisoner::new);
     }
 
@@ -60,12 +54,6 @@ public record JailLedgerPayload(BlockPos ledger, List<Prisoner> prisoners) imple
     /** Wer im Kerker des Pults bei {@code ledger} einsitzt, wie es jetzt steht. */
     public static JailLedgerPayload of(ServerLevel level, BlockPos ledger) {
         List<Prisoner> prisoners = new ArrayList<>();
-        // seit 2.0: zuerst die hohen Herren
-        for (io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity lord : Jail.lords(level, ledger)) {
-            int days = (int) Math.max(0L, (level.getGameTime() - lord.jailedAt()) / Jail.OFFER_DELAY);
-            prisoners.add(new Prisoner(lord.getId(), lord.getDisplayName(), LORD, 0, days, io.github.sirschrolli.kingdomsatwar.war.Dynasty.ransom(lord.realm()),
-                    io.github.sirschrolli.kingdomsatwar.war.Dynasty.bounty(lord.realm()), days > 0, lord.head().key()));
-        }
         for (BanditEntity bandit : Jail.prisoners(level, ledger)) {
             if (prisoners.size() >= MAX) {
                 break;
@@ -73,7 +61,7 @@ public record JailLedgerPayload(BlockPos ledger, List<Prisoner> prisoners) imple
             int kind = bandit instanceof BanditCaptain ? CAPTAIN : bandit.isArcher() ? ARCHER : BANDIT;
             int days = (int) Math.max(0L, (level.getGameTime() - bandit.jailedAt()) / Jail.OFFER_DELAY);
             prisoners.add(new Prisoner(bandit.getId(), bandit.getDisplayName(), kind, bandit.getVariant(), days, Jail.ransom(level, bandit),
-                    Jail.bounty(level, bandit), Jail.offered(level, bandit), ""));
+                    Jail.bounty(level, bandit), Jail.offered(level, bandit)));
         }
         return new JailLedgerPayload(ledger, prisoners);
     }

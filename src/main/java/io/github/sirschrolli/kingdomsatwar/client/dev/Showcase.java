@@ -136,25 +136,6 @@ final class Showcase {
                 case "fortschritte_streifen" -> AdvancementShowcase.strips(steps);
                 case "begleiter" -> CompanionShowcase.companions(steps);
                 case "raid" -> RaidShowcase.raid(steps);
-                case "herrscher" -> RulerShowcase.portraits(steps);
-                case "herrscher_kampf" -> RulerShowcase.attacks(steps);
-                case "herrscher_klein" -> RulerShowcase.lesser(steps);
-                case "herrscher_klein_kampf" -> RulerShowcase.lesserAttacks(steps);
-                case "herrscher_leisten" -> RulerShowcase.bars(steps);
-                case "herrscher_urteil" -> RulerShowcase.verdict(steps);
-                case "herrscher_thron" -> RulerShowcase.throne(steps);
-                case "herrscher_film" -> RulerShowcase.film(steps);
-                case "truppen" -> RealmTroopShowcase.portraits(steps);
-                case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
-                case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
-                case "truppen_tempo" -> RealmTroopShowcase.pace(steps);
-                case "hunde" -> RealmTroopShowcase.hounds(steps);
-                case "wagen" -> RealmTroopShowcase.chariots(steps);
-                case "leute" -> RealmTroopShowcase.folk(steps);
-                case "hof" -> RealmTroopShowcase.envoys(steps);
-                case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
-                case "krieg" -> WarPlanShowcase.war(steps);
-                case "rat" -> WarPlanShowcase.council(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
                 case "architect" -> ArchitectShowcase.architect(steps);
@@ -220,8 +201,6 @@ final class Showcase {
                 case "questreihen" -> QuestChainShowcase.chains(steps);
                 case "castleworld" -> CastleShowcase.castleWorld(steps);
                 case "conquest" -> CastleShowcase.conquest(steps);
-                case "burgkampf" -> CastleFightShowcase.fight(steps);
-                case "thronsaal" -> CastleFightShowcase.halls(steps);
                 case "crystals" -> HeroShowcase.crystals(steps);
                 case "character" -> HeroShowcase.character(steps);
                 case "vampir" -> VampireShowcase.vampire(steps);
@@ -248,7 +227,6 @@ final class Showcase {
                 case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
                 case "kuecheklick" -> KitchenShowcase.clickTest(steps);  // seit 1.0 Beta 11: echte Klicks in der Küche
                 case "beta11" -> Beta11Showcase.show(steps);             // seit 1.0 Beta 11: Zubehör, Meteoreisen, Rezepte, Stufe 0
-                case "rezeptbuch" -> RecipeBookShowcase.book(steps);     // seit 1.1.5: „Reparatur abschreiben“ im Rezeptbuch
                 case "griff" -> GripShowcase.grip(steps);                // seit 1.0 Beta 12: wie jeder Gegenstand in der Hand liegt
                 case "griffprobe" -> GripShowcase.probe(steps);          // seit 1.0 Beta 12: Versuche mit Puppen
                 case "griff_f5" -> GripShowcase.thirdPerson(steps);      // seit 1.0 Beta 12: lange Waffen mit F5 und von der Seite

@@ -90,7 +90,6 @@ public final class ModGameEvents {
                 .then(sealCommand())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmWar.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
-                .then(io.github.sirschrolli.kingdomsatwar.war.WarCommand.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
                 .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
                 .then(io.github.sirschrolli.kingdomsatwar.hero.HeroLevel.command())

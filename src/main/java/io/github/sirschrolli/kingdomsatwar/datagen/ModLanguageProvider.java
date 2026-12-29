@@ -33,8 +33,6 @@ public class ModLanguageProvider extends LanguageProvider {
         VillageLang.register(this::text);
         QuestLang.register(this::text);
         WarLang.register(this::text);
-        RulerLang.register(this::text);
-        TroopLang.register(this::text);
         ArchitectLang.register(this::text);
         SiegeLang.register(this::text);
         HeroLang.register(this::text);
@@ -3026,7 +3024,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add(warriors.get(io.github.sirschrolli.kingdomsatwar.war.WarriorRole.KNIGHT).get(), pick("Castle Knight", "Burgritter"));
         add(warriors.get(io.github.sirschrolli.kingdomsatwar.war.WarriorRole.CAPTAIN).get(), pick("Castle Captain", "Burghauptmann"));
         add(warriors.get(io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LORD).get(), pick("Ruler", "Herrscher"));
-
         text("entity.kingdomsatwar.realm_warrior.of", "%2$s %1$s", "%1$s von %2$s");
         add(ModEntities.BANDIT_ARCHER.get(), pick("Bandit Archer", "Banditen-Bogenschütze"));
         item(ModItems.BANDIT_SPAWN_EGG, "Bandit Spawn Egg", "Banditen-Spawn-Ei");

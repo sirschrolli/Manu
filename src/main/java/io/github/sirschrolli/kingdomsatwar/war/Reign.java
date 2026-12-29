@@ -783,7 +783,7 @@ public final class Reign {
             case CAUGHT -> {
                 boolean already = state.atWar(realm, spy.sender());
                 lines.add(Component.translatable(already ? "reign.kingdomsatwar.spy.caught_war" : "reign.kingdomsatwar.spy.caught",
-                        realm.displayName(), state.ruler(realm)).withStyle(ChatFormatting.RED));
+                        realm.displayName(), realm.ruler()).withStyle(ChatFormatting.RED));
                 Diplomacy.war(overworld, realm, spy.sender());
             }
         }

@@ -333,33 +333,6 @@ public final class SiegeImpacts {
         return true;
     }
 
-    /** Laub, Bambus, Kakteen und Gestrüpp: Das hält kein Belagerungsgerät auf. */
-    static boolean isBrush(BlockState state) {
-        return state.is(BlockTags.LEAVES) || state.is(Blocks.BAMBOO) || state.is(Blocks.BAMBOO_SAPLING) || state.is(Blocks.CACTUS) || state.is(Blocks.AZALEA)
-                || state.is(Blocks.FLOWERING_AZALEA) || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.COCOA);
-    }
-
-    /** Ein Belagerungsgerät wälzt nieder, was ihm an Gestrüpp im Weg steht – nur nicht in Siedlungen und wo nichts zu Bruch gehen darf. */
-    static void crushBrush(ServerLevel level, SiegeWeaponEntity weapon, Vec3 dir) {
-        // (beim Rammbock auch, was der Kopf vor sich hat)
-        AABB front = weapon.getBoundingBox().expandTowards(dir.scale(weapon.siege() == SiegeType.RAM ? 1.6 : 0.4)).deflate(0.05);
-        List<BlockPos> found = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(front.minX, front.minY, front.minZ), BlockPos.containing(front.maxX, front.maxY, front.maxZ))) {
-            if (isBrush(level.getBlockState(pos))) {
-                found.add(pos.immutable());
-            }
-        }
-        if (found.isEmpty() || !blockDamageAllowed(level, weapon.position())) {
-            return;
-        }
-        Protection protection = Protection.at(level, weapon.position());
-        for (BlockPos pos : found) {
-            if (!protection.covers(pos)) {
-                level.destroyBlock(pos, false, weapon);
-            }
-        }
-    }
-
     /** Ist der Block zerstörbar (nicht unzerbrechlich, nicht zu fest, nicht geschützt)? */
     static boolean breakable(ServerLevel level, BlockPos pos, BlockState state, float maxResistance) {
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0f || state.is(ModTags.Blocks.SIEGE_PROOF)

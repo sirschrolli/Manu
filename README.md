@@ -26,6 +26,15 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Mit Cheats lässt sich ein Krieg sofort ausprobieren: `/kaw krieg rat`, `lager`, `angriff`, `weiter` oder `stop` (du brauchst eine Siedlung mit Banner).
 > Auch deine Soldaten und Bürger, die Dorfbewohner, Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
 
+> **1.1.6 – Keine Mimik mehr in Höhlen, dafür mehr in Bauwerken.** Gemeldet: „Die Mimiken spawnen immer noch in Höhlen! Die sollen nur häufiger
+> in Strukturen spawnen.“ Neue kamen dort seit 1.1.4 nicht mehr dazu, aber die **alten** aus 1.1 bis 1.1.3 sind in der Welt gespeichert und
+> standen weiter da. Sie **verschwinden jetzt von selbst**, sobald ihre Gegend geladen wird. Außerdem setzte sich eine Mimik, die jemandem aus
+> einem Bauwerk in eine Höhle nachgerannt war, dort als Truhe hin; jetzt **geht sie an ihren Platz zurück**. Und in Bauwerken, die selbst Höhlen
+> sind (Kristallgrotte, Trollhöhle, Schmugglerhöhle und andere), ist jede Truhe echt. Dafür lauern sie überall sonst **doppelt so oft**: etwa
+> **jede vierte volle Truhe** eines Bauwerks statt jeder achten, in den Dungeons jede sechste statt jeder zwölften. Eine aus dem Spawn-Ei bleibt
+> jetzt stehen, bis jemand sie besiegt oder zähmt. Über die Mimiken entscheidet der **Server**: Dort muss die neue Fassung laufen.
+> 1.1 bis 1.1.6 vertragen sich miteinander. Alle **1394 Spieltests** bestanden.
+
 > **1.1.5 – Das Rezeptbuch nimmt das richtige Buch.** Gemeldet mit einem Video: Das **Rezeptbuch** zeigte „Verzaubertes Buch: Reparatur“ als
 > machbar, sobald irgendein verzaubertes Buch im Inventar lag, und legte dann etwa eines mit **Schutz III** ins Feld – heraus kam nichts.
 > Minecraft achtet dort nur auf den Gegenstand, nicht darauf, was im Buch steht. Jetzt gilt das Rezept erst als machbar, wenn du wirklich ein
@@ -1653,7 +1662,7 @@ Buch mit „Reparatur“ darüber und auf die sieben übrigen Felder Erfahrungsf
 erste bleibt dir. Auf dem Buch darf nichts anderes stehen; das Rezeptbuch legt seit 1.1.5 von selbst das richtige hinein.
 
 **Kobolde, Mimiken, Tiere.** **Kobolde** rennen vor jedem davon, statt hinterherzuschleichen, und man trifft sie viel öfter. Auch die
-**Mimik** ist nicht mehr selten; seit 1.1.4 lauert sie nur noch in Bauwerken. **Zähmen** ist bei allen Tieren deutlich schwerer: Jeder Versuch bringt dich näher heran, aber es braucht Geduld und Futter.
+**Mimik** ist nicht mehr selten; seit 1.1.4 lauert sie nur noch in Bauwerken, seit 1.1.6 dort in jeder vierten vollen Truhe. **Zähmen** ist bei allen Tieren deutlich schwerer: Jeder Versuch bringt dich näher heran, aber es braucht Geduld und Futter.
 **Spawner** rufen ihre Monster auch bei Licht. **Blutmondsplitter** sind viel seltener.
 
 **Zauberstäbe.** Alle Stäbe fangen wieder bei null an (ihre Zauber behalten sie) und lernen nur noch, wenn du sie gebrauchst: **5**
@@ -3620,13 +3629,14 @@ weit weg liegen. `dungeon` findet wie bisher den nächsten Eingang gleich welche
 
 ### Neu in 3.4.1: Die Mimik
 
-**Eine Truhe, die beißt.** In Bauwerken ist etwa jede achte volle Truhe keine (seit 1.1.4; vorher standen sie in dunklen Höhlen, wo keine
-sein sollte). In Dörfern, in den Burgen der Reiche und bei Drachen und Bossen ist jede Truhe echt. Die Mimik sieht aus wie jede andere – es
+**Eine Truhe, die beißt.** In Bauwerken ist etwa jede vierte volle Truhe keine (seit 1.1.6; von 1.1.4 an jede achte, und davor standen sie in
+dunklen Höhlen, wo keine sein sollte). In Dörfern, in den Burgen der Reiche, bei Drachen und Bossen und in Bauwerken, die selbst Höhlen sind
+(etwa der Kristallgrotte oder der Trollhöhle), ist jede Truhe echt. Die Mimik sieht aus wie jede andere – es
 ist die Truhe von Minecraft selbst, mit ihrem Holz, ihrem Schloss und ihrem Deckel, genau in die Mitte des Blocks gestellt, fest wie ein
 Block und ohne Schatten. Wer sie öffnen will oder zwei Sekunden neben ihr stehen bleibt, dem fliegt der Deckel entgegen: Darunter sitzen
 zwei Reihen gelblicher Zähne, eine lange Zunge hängt heraus, und unter dem Deckel glühen zwei gelbe Augen mit Schlitzpupillen. Sie
-schnappt zu, stellt sich auf vier krumme Beine und rennt ihm nach. Findet sie eine Weile niemanden mehr, setzt sie sich wieder hin und
-ist eine Truhe wie zuvor.
+schnappt zu, stellt sich auf vier krumme Beine und rennt ihm nach. Findet sie eine Weile niemanden mehr, geht sie an ihren Platz zurück und
+ist dort eine Truhe wie zuvor.
 
 **Woran man sie erkennt.** Fast an nichts. Nur ab und zu hebt sich ihr Deckel mit leisem Knarren einen Spalt, und die Zungenspitze
 schaut heraus. Wer den **Talisman der Wahrheit** aus den Dungeons trägt, sieht es außerdem immer wieder zwischen Deckel und Kasten rot
@@ -3634,7 +3644,8 @@ schimmern. Besiegt gibt sie her, was sie im Bauch hat: die Beute der Truhe, die 
 Silbermünzen, oft einen Goldbarren, selten einen Edelstein.)
 
 **In den Dungeons.** Der Fluch **Truhenmonster** hat ein neues Gesicht: Jede dritte volle Truhe ist eine Mimik. Sie springt auf, wenn man
-sie öffnen will, beißt zu und rennt einem nach – und die Beute der Truhe gibt sie erst her, wenn sie besiegt ist.
+sie öffnen will, beißt zu und rennt einem nach – und die Beute der Truhe gibt sie erst her, wenn sie besiegt ist. Ohne den Fluch ist es jede
+sechste (von 1.1 bis 1.1.5 jede zwölfte).
 
 **Truhe auf Beinen.** Wer **Goldbarren** in der Hand hält, den beißt sie nicht: Sie frisst das Gold (jeder Barren ein Drittel Aussicht),
 und irgendwann frisst sie einem aus der Hand. Dann gehört sie einem: Sie folgt auf ihren Beinen, trägt 27 Gegenstände (Rechtsklick

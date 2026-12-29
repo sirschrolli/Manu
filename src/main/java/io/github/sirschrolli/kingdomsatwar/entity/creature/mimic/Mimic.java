@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature.mimic;
 
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
 import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents;
 import io.github.sirschrolli.kingdomsatwar.registry.Legends;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -77,9 +78,9 @@ import org.jspecify.annotations.Nullable;
  * Die Mimik (seit 3.4.1): eine Truhe, die beißt. Sie steht still wie jede andere Truhe, in einem Bauwerk genau dort, wo eine stand
  * ({@link MimicLairs}; bis 1.1.3 auch in Höhlen), und in Dungeons wird jede dritte Truhe, die das Truhenmonster verflucht hat, zu einer. Wer sie öffnen will oder zu lange neben ihr steht, den beißt sie:
  * Der Deckel springt auf, darunter Zähne, eine lange Zunge und zwei gelbe Augen, und auf vier krummen Beinen rennt sie ihm nach. Findet
- * sie eine Weile niemanden mehr, setzt sie sich wieder hin, genau ausgerichtet, und ist wieder eine Truhe. Verraten tut sie sich nur
- * selten: Ab und zu hebt sich ihr Deckel einen Spalt mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen
- * Deckel und Kasten rot schimmern.
+ * sie eine Weile niemanden mehr, kehrt sie an ihren Platz zurück (seit 1.1.6; vorher setzte sie sich hin, wo sie gerade war, auch mitten in
+ * einer Höhle), genau ausgerichtet, und ist wieder eine Truhe. Verraten tut sie sich nur selten: Ab und zu hebt sich ihr Deckel einen Spalt
+ * mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen Deckel und Kasten rot schimmern.
  *
  * <p>Wer mit Gold in der Hand kommt, den beißt sie nicht: Sie frisst es (seit 1.1 im Mittel neun Goldbarren), und ist sie satt, wird
  * sie zahm. Dann folgt sie als Truhe auf Beinen, trägt 27 Gegenstände (Rechtsklick), wartet auf Schleichen und Rechtsklick als Truhe
@@ -91,8 +92,10 @@ public class Mimic extends TamableAnimal {
     public static final byte EVENT_MUNCH = 125;
     /** So lange (Ticks) muss jemand neben ihr stehen, bis sie zuschnappt. */
     public static final int LURE_TICKS = 40;
-    /** So lange (Ticks) ohne Ziel, dann setzt sie sich wieder als Truhe hin. */
+    /** So lange (Ticks) ohne Ziel, dann setzt sie sich wieder als Truhe hin – an ihrem Platz, wenn sie einen hat. */
     public static final int REST_TICKS = 160;
+    /** So lange (Ticks) sucht sie den Weg zu ihrem Platz; danach steht sie dort, sobald niemand hinsieht. */
+    public static final int STRAY_TICKS = 200;
     /** Jeder Goldbarren: bis 1.0 eins zu so vielen, dass sie zahm wird; seit 1.1 rechnet {@code Taming} daraus (im Mittel neun Barren). */
     public static final int TAME_CHANCE = 3;
     /** So viele Plätze hat sie in sich. */
@@ -136,6 +139,9 @@ public class Mimic extends TamableAnimal {
     /** Die Beute der Truhe, die sie war (aus einem verfluchten Dungeon): Die gibt sie her, wenn sie stirbt. */
     private @Nullable ResourceKey<LootTable> belly;
     private long bellySeed;
+    /** Ihr Platz: wo die Truhe stand, die sie ist, und nach welcher Seite sie sah. Nur dort ist sie eine Truhe (aus einem Ei: keiner). */
+    private @Nullable BlockPos home;
+    private float homeYaw;
     // im Client: wie weit der Deckel offen ist (0..1,15) und wie weit die Beine draußen sind (0..1)
     private float lid;
     private float lidO;
@@ -226,6 +232,10 @@ public class Mimic extends TamableAnimal {
         return this.belly;
     }
 
+    public @Nullable BlockPos home() {
+        return this.home;
+    }
+
     // ------------------------------------------------------------------ als Truhe
 
     /** Als Truhe rührt sie sich nicht (und denkt nicht). */
@@ -305,7 +315,7 @@ public class Mimic extends TamableAnimal {
         if (this.calm > 0) {
             this.calm--;
         }
-        if (!this.isTame() && level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (!this.isTame() && (level.getDifficulty() == Difficulty.PEACEFUL || this.belly != null && this.home == null && !this.adopt(level))) {
             this.restore(level);
             this.discard();
             return;
@@ -322,12 +332,99 @@ public class Mimic extends TamableAnimal {
         if (target != null && target.isAlive()) {
             this.idle = 0;
         } else if (!this.isTame()) {
-            if (++this.idle >= REST_TICKS && (this.onGround() || this.isNoAi()) && !this.isInWater()) {
-                this.settle();
+            if (++this.idle >= REST_TICKS) {
+                this.rest(level);
             }
-        } else if (this.isOrderedToSit() && ++this.idle >= 40 && (this.onGround() || this.isNoAi()) && !this.isInWater()) {
+        } else if (this.isOrderedToSit() && ++this.idle >= 40 && this.stands()) {
             this.settle();                                  // (sie sollte warten – nach dem Biss setzt sie sich wieder als Truhe hin)
         }
+    }
+
+    /** Steht sie auf dem Trockenen und auf festem Boden? */
+    private boolean stands() {
+        return (this.onGround() || this.isNoAi()) && !this.isInWater();
+    }
+
+    /**
+     * Niemand mehr da, dem sie nachrennt. Hat sie einen Platz, geht sie dorthin zurück und ist erst dort wieder eine Truhe; findet sie nicht hin,
+     * steht sie dort, sobald niemand sie und den Platz sieht. Hat sie keinen (aus einem Ei oder Spawner), setzt sie sich hin, wo sie ist.
+     */
+    private void rest(ServerLevel level) {
+        if (this.home == null) {
+            if (this.stands()) {
+                this.settle();
+            }
+            return;
+        }
+        int late = this.idle - REST_TICKS;
+        if (late % 20 == 0 && level.isLoaded(this.home) && !fits(level, this.home)) {
+            // (dort hat inzwischen jemand gebaut oder gegraben: gleich daneben)
+            BlockPos beside = null;
+            for (BlockPos pos : BlockPos.withinManhattan(this.home, 3)) {
+                if (Math.abs(pos.getY() - this.home.getY()) <= 1 && fits(level, pos)) {
+                    beside = pos.immutable();
+                    break;
+                }
+            }
+            if (beside == null) {
+                return;
+            }
+            this.home = beside;
+        }
+        Vec3 place = Vec3.atBottomCenterOf(this.home);
+        if (this.stands() && this.position().distanceToSqr(place) < 1.0) {
+            this.settleHome(place);
+        } else if (late % 20 == 0) {
+            if (late >= STRAY_TICKS && level.isLoaded(this.home) && !MimicLairs.noticed(level, this.blockPosition()) && !MimicLairs.noticed(level, this.home)) {
+                this.settleHome(place);
+            } else {
+                this.getNavigation().moveTo(this.getNavigation().createPath(this.home, 0), 1.0);
+            }
+        }
+    }
+
+    private void settleHome(Vec3 place) {
+        this.snapTo(place.x, place.y, place.z, this.homeYaw, 0.0f);
+        this.settle();
+    }
+
+    /** Könnte bei {@code pos} eine Truhe stehen: nichts im Weg, kein Wasser, fester Boden? */
+    private static boolean fits(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty()
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+    }
+
+    /**
+     * Aus einer Welt von 1.1.4 oder 1.1.5: Sie weiß noch nicht, wo ihre Truhe stand. In einem Bauwerk oder Dungeon ist es dort, wo sie jetzt ist.
+     * Steht sie in einem, in dem es keine Mimiken mehr gibt, wird sie wieder die Truhe; ist sie jemandem in eine Höhle nachgerannt und dort sitzen
+     * geblieben, verschwindet sie ({@code false}).
+     */
+    private boolean adopt(ServerLevel level) {
+        BlockPos pos = this.blockPosition();
+        if (MimicLairs.within(level, pos) || DungeonWorlds.of(level.getServer()).at(this) != null) {
+            this.home = pos;
+            this.homeYaw = Math.round(this.getYRot() / 90.0f) * 90.0f;
+            return true;
+        }
+        if (!MimicLairs.anywhere(level, pos)) {
+            this.belly = null;
+        }
+        return false;
+    }
+
+    /**
+     * Ein Rest aus den Höhlen von 1.1 bis 1.1.3 (oder aus einem Spawner): wild, aus keiner Truhe, von niemandem hingestellt, benannt oder festgehalten –
+     * und leer (was jemand einer anvertraut hat, geht nie verloren)?
+     */
+    boolean leftover() {
+        return !this.isTame() && this.belly == null && !this.isPersistenceRequired() && !this.hasCustomName() && !this.isPassenger()
+                && this.getLeashData() == null && this.pack.isEmpty();
+    }
+
+    /** Eine wilde, die einen Platz hat, geht durch kein Portal. */
+    @Override
+    public boolean canUsePortal(boolean ignorePassenger) {
+        return (this.isTame() || this.home == null) && super.canUsePortal(ignorePassenger);
     }
 
     /** Wer zu lange neben ihr steht (zwei Sekunden), den beißt sie. */
@@ -459,6 +556,7 @@ public class Mimic extends TamableAnimal {
         }
         if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
             this.tame(player);
+            this.home = null;
             this.setOrderedToSit(false);
             this.wake();
             this.setTarget(null);
@@ -496,6 +594,9 @@ public class Mimic extends TamableAnimal {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
         this.setYRot(90.0f * this.random.nextInt(4));
         this.settle();
+        if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.DISPENSER) {
+            this.setPersistenceRequired();                  // (die hat jemand mit Absicht hingestellt: Sie bleibt, siehe leftover)
+        }
         return data;
     }
 
@@ -531,6 +632,8 @@ public class Mimic extends TamableAnimal {
         chest.clearContent();
         level.removeBlock(pos, false);
         float yaw = facing.toYRot();
+        mimic.home = pos.immutable();
+        mimic.homeYaw = yaw;
         mimic.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
         mimic.setYBodyRot(yaw);
         mimic.setYHeadRot(yaw);
@@ -540,13 +643,15 @@ public class Mimic extends TamableAnimal {
         return mimic;
     }
 
-    /** Im friedlichen Spiel gibt es sie nicht: Dann steht dort wieder die Truhe, die sie war, mit ihrer Beute. */
+    /** Im friedlichen Spiel gibt es sie nicht: Dann steht an ihrem Platz wieder die Truhe, die sie war, mit ihrer Beute. */
     private void restore(ServerLevel level) {
-        BlockPos pos = this.blockPosition();
+        boolean back = this.home != null && level.isLoaded(this.home);
+        BlockPos pos = back ? this.home : this.blockPosition();
         if (this.belly == null || !level.getBlockState(pos).canBeReplaced()) {
             return;
         }
-        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.fromYRot(this.yBodyRot)), Block.UPDATE_ALL);
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.fromYRot(back ? this.homeYaw : this.yBodyRot)),
+                Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
             chest.setLootTable(this.belly, this.bellySeed);
         }
@@ -706,6 +811,10 @@ public class Mimic extends TamableAnimal {
             output.store("Belly", LootTable.KEY_CODEC, this.belly);
             output.putLong("BellySeed", this.bellySeed);
         }
+        if (this.home != null) {
+            output.store("Home", BlockPos.CODEC, this.home);
+            output.putFloat("HomeYaw", this.homeYaw);
+        }
         ContainerHelper.saveAllItems(output.child("Pack"), this.pack.getItems());
     }
 
@@ -715,6 +824,8 @@ public class Mimic extends TamableAnimal {
         this.setDisguised(input.getBooleanOr("Disguised", true));
         this.belly = input.read("Belly", LootTable.KEY_CODEC).orElse(null);
         this.bellySeed = input.getLongOr("BellySeed", 0L);
+        this.home = input.read("Home", BlockPos.CODEC).orElse(null);
+        this.homeYaw = input.getFloatOr("HomeYaw", 0.0f);
         this.pack.clearContent();
         input.child("Pack").ifPresent(pack -> ContainerHelper.loadAllItems(pack, this.pack.getItems()));
     }

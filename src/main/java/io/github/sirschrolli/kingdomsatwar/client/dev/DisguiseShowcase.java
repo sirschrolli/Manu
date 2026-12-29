@@ -60,7 +60,7 @@ final class DisguiseShowcase {
 
     private DisguiseShowcase() {}
 
-    static final class Stage {
+    private static final class Stage {
         /** Mitte der Burg (Hof auf y = 0, man steht auf y = 1; nicht gedreht: eigene Koordinaten = Welt). */
         volatile BlockPos center;
         volatile BlockPos table;
@@ -238,7 +238,7 @@ final class DisguiseShowcase {
      * Der Platz: Rasen; im Norden die Stammburg von Rabenstein mit ihrer Besatzung, davor ein Schneidertisch. Der Spieler trägt
      * Wappenrock und Umhang in den Farben von Rabenstein.
      */
-    static void build(ServerLevel level, Stage stage) {
+    private static void build(ServerLevel level, Stage stage) {
         ServerPlayer player = player(level);
         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, player.blockPosition());
         for (Entity old : level.getEntitiesOfClass(Entity.class, new AABB(at).inflate(160.0), e -> !(e instanceof Player))) {

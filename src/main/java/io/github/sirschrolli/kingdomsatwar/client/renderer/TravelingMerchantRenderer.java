@@ -21,7 +21,6 @@ public class TravelingMerchantRenderer extends HumanoidMobRenderer<TravelingMerc
 
     public TravelingMerchantRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     @Override
@@ -38,7 +37,6 @@ public class TravelingMerchantRenderer extends HumanoidMobRenderer<TravelingMerc
         state.working = false;
         state.hammer = false;
         state.ready = 0.0f;
-        SkinReliefLayer.dress(state);
     }
 
     @Override

@@ -651,8 +651,8 @@ public final class Diplomacy {
     public static int sendAid(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, Realm realm) {
         int count = aidSize(realm);
         List<WarriorRole> roles = new ArrayList<>(List.of(WarriorRole.FOOTMAN,
-                realm.has(Realm.Trait.CAVALRY) ? WarriorRole.LANCER : Muster.favourites(realm).getFirst(),
-                realm.has(Realm.Trait.MARKSMEN) ? WarriorRole.LONGBOWMAN : WarriorRole.CROSSBOWMAN, WarriorRole.HEALER, WarriorRole.HALBERDIER, WarriorRole.ARCHER));
+                realm.has(Realm.Trait.CAVALRY) ? WarriorRole.KNIGHT : WarriorRole.FOOTMAN,
+                realm.has(Realm.Trait.MARKSMEN) ? WarriorRole.ARCHER : WarriorRole.CROSSBOWMAN, WarriorRole.ARCHER));
         long until = level.getGameTime() + AID_TIME;
         int sent = 0;
         for (int i = 0; i < count; i++) {

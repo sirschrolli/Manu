@@ -145,10 +145,9 @@ public final class RealmTowers {
             size++;
         }
         List<WarriorRole> out = new ArrayList<>();
-        out.add(realm.has(Realm.Trait.CAVALRY) ? WarriorRole.LANCER : WarriorRole.FOOTMAN);
-        // seit 2.0 geht ein Späher mit (er bläst ins Horn), dazu eine Lieblingstruppe des Reichs
-        WarriorRole liked = Muster.favourites(realm).getFirst();
-        WarriorRole[] rest = {realm.has(Realm.Trait.MARKSMEN) ? WarriorRole.LONGBOWMAN : WarriorRole.ARCHER, liked, WarriorRole.SCOUT, WarriorRole.CROSSBOWMAN};
+        out.add(realm.has(Realm.Trait.CAVALRY) ? WarriorRole.KNIGHT : WarriorRole.FOOTMAN);
+        WarriorRole[] rest = {WarriorRole.ARCHER, WarriorRole.FOOTMAN, realm.has(Realm.Trait.MARKSMEN) ? WarriorRole.ARCHER : WarriorRole.CROSSBOWMAN,
+                WarriorRole.FOOTMAN};
         for (int i = 0; out.size() < size; i++) {
             out.add(rest[i % rest.length]);
         }

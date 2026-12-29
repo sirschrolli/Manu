@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "kingdomsatwar:item/realm_drummer_spawn_egg"
-  }
-}

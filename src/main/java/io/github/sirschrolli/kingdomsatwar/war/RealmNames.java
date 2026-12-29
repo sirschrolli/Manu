@@ -111,34 +111,6 @@ public final class RealmNames {
         return new Spec(kind, seat, strength, weakness, field, charge, border, color(field), layers, names);
     }
 
-    private static final java.util.Map<String, Names> HEIRS = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** Der {@code reign}-te Erbe eines Reichs (seit 2.0): ein anderer Vorname und ein anderer Beiname als sein Vorgänger. */
-    static Names heir(Realm realm, int reign) {
-        return HEIRS.computeIfAbsent(realm.id() + "#" + reign, key -> findHeir(realm, reign));
-    }
-
-    private static Names findHeir(Realm realm, int reign) {
-        Names names = realm.names();
-        long check = realm.great() ? realm.ordinal() * 77_317L + 11L : realm.seed() * 31L + realm.cellX() * 7_919L + realm.cellZ();
-        String before = names == null ? "" : names.epithet();
-        String first = names == null ? "" : names.first();
-        for (int i = 1; i <= reign; i++) {
-            Random random = new Random((check + i * 0x9E37L) * 0x9E3779B97F4A7C15L ^ 0x48454952L);
-            boolean female = random.nextInt(3) == 0;
-            String name;
-            String epithet;
-            do {
-                name = female ? WOMEN[random.nextInt(WOMEN.length)] : MEN[random.nextInt(MEN.length)];
-                epithet = EPITHETS[random.nextInt(EPITHETS.length)];
-            } while (name.equals(first) || epithet.equals(before) || epithet.equals("old"));
-            first = name;
-            before = epithet;
-            names = new Names(names == null ? "" : names.place(), name, female, epithet);
-        }
-        return names;
-    }
-
     private static Realm.Kind kind(Realm.Seat seat, Random random) {
         int r = random.nextInt(10);
         return switch (seat) {
