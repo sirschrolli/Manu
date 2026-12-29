@@ -999,7 +999,7 @@ ROLES = {
     "greatsword": dict(wear=("t_slash", "b_sash", "a_puff", "l_puff", "g_glove", "h_beret", "x_feathers", "wp_greatsword"), pick=(("p_left", ""),), moves="great"),
     "halberdier": dict(wear=("t_brig", "b_belt", "s_coat", "a_mail", "l_knee", "g_glove", "h_sallet", "wp_halberd"), pick=(("p_left", "p_cap"),), moves="halberd"),
     "berserker": dict(wear=("t_pelt", "n_chest", "n_arms", "b_wide", "s_fur", "a_wraps", "l_fur", "n_hands", "wp_axes"), pick=(("h_wolf", ""),), moves="axes"),
-    "longbowman": dict(wear=("t_jerkin", "b_belt", "s_coat", "a_quilt", "l_hose", "g_glove", "wp_longbow", "k_quiver"), pick=(("h_kettle", "h_hood", "h_nasal"),), moves="longbow"),
+    "longbowman": dict(wear=("t_jerkin", "b_belt", "s_coat", "a_quilt", "l_hose", "g_glove", "wp_longbow", "k_quiver"), pick=(("h_kettle", "h_hood", "h_nasal"),), moves="bow"),
     "pavisier": dict(wear=("t_brig", "b_belt", "s_mail", "a_mail", "l_knee", "g_glove", "wp_crossbow", "k_bolts", "p_cap"), pick=(("h_sallet", "h_kettle"),), moves="xbow"),
     "firepot": dict(wear=("t_jerkin", "t_apron", "b_belt", "s_apron", "s_strips", "a_shirt", "l_hose", "g_glove", "wp_pot", "k_pots"), pick=(("h_hood", ""),), moves="pot"),
     "healer": dict(wear=("t_robe", "b_rope", "s_robe", "a_robe", "l_robe", "n_hands", "h_coif", "k_bag", "wp_remedy"), pick=(), moves="heal"),
