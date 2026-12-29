@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -30,6 +31,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
@@ -108,7 +110,7 @@ public final class MimicLairs {
             }
         }
         for (ChestBlockEntity chest : found) {
-            if (ready(level, chest, CROWD) && within(level, chest.getBlockPos())) {
+            if (ready(level, chest, CROWD) && within(level, chest.getBlockPos()) && !rock(level, chest.getBlockPos())) {
                 Mimic.lie(level, chest.getBlockPos().immutable(), chest);
             }
         }
@@ -123,6 +125,34 @@ public final class MimicLairs {
     public static boolean within(ServerLevel level, BlockPos pos) {
         boolean dark = level.getBrightness(LightLayer.SKY, pos) == 0;
         return level.structureManager().getStructureWithPieceAt(pos, structure -> !honest(name(structure), dark)).isValid();
+    }
+
+    /**
+     * Steht die Truhe im Dunkeln auf gewachsenem Boden, und ist auch ringsum fast alles gewachsen (seit 1.1.7)? Dann sieht es dort aus wie in einer
+     * Höhle, selbst wenn die Stelle zu einem Bauwerk gehört – so in den kleinen Erzkammern neben der Zwergenhalle.
+     */
+    public static boolean rock(ServerLevel level, BlockPos pos) {
+        if (level.getBrightness(LightLayer.SKY, pos) > 0 || !grown(level.getBlockState(pos.below()))) {
+            return false;
+        }
+        int solid = 0;
+        int grown = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 3, 3))) {
+            BlockState state = level.getBlockState(p);
+            if (!p.equals(pos) && !state.getCollisionShape(level, p).isEmpty()) {
+                solid++;
+                grown += grown(state) ? 1 : 0;
+            }
+        }
+        return grown * 100 >= solid * 85;
+    }
+
+    /** Was von selbst im Fels steckt: Stein, Erde, Sand, Kies, Erz und was sonst in Höhlen wächst. */
+    private static boolean grown(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER) || state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD)
+                || state.is(Tags.Blocks.GRAVELS) || state.is(Tags.Blocks.SANDS) || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.END_STONES)
+                || state.is(Blocks.CALCITE) || state.is(Blocks.SMOOTH_BASALT) || state.is(Blocks.AMETHYST_BLOCK) || state.is(Blocks.DRIPSTONE_BLOCK)
+                || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.SCULK) || state.is(Blocks.MAGMA_BLOCK);
     }
 
     /** Gehört die Stelle zu irgendeinem Bauwerk? */

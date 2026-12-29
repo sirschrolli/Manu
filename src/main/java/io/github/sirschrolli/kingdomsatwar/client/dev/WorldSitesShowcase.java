@@ -37,6 +37,10 @@ final class WorldSitesShowcase {
             survey(steps, 48);
             return;
         }
+        if (only.equals("mimiken")) {
+            MimicCensus.count(steps);
+            return;
+        }
         if (only.startsWith("lab_")) {
             lab(steps, only.substring(4));
             return;

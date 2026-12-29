@@ -5,6 +5,12 @@ final class LobbyLang {
     private LobbyLang() {}
 
     static void register(HeroLang.Text text) {
+        // seit 1.1.7: Auf dem Server läuft eine andere Fassung als hier
+        String v = "message.kingdomsatwar.version.";
+        text.add(v + "server_old", "Kingdoms at War: This server still runs an older version than yours (%s). New things and fixes only apply here once your file is on the server, too.",
+                "Kingdoms at War: Auf diesem Server liegt noch eine ältere Fassung als bei dir (%s). Neues und Behobenes gilt hier erst, wenn deine Datei auch auf dem Server liegt.");
+        text.add(v + "differs", "Kingdoms at War: This server runs %1$s, you have %2$s. It is best if everyone uses the same file.",
+                "Kingdoms at War: Auf diesem Server läuft %1$s, bei dir %2$s. Am besten haben alle dieselbe Datei.");
         // die Frage in der eigenen Welt …
         String s = "gui.kingdomsatwar.start.";
         text.add(s + "title", "How do you want to play?", "Wie möchtest du spielen?");

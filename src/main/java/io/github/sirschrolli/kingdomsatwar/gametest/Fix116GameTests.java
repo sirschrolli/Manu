@@ -59,7 +59,7 @@ final class Fix116GameTests {
         TownGameTests.own(event, LEFTOVER, "fix116_mimic_leftover", 200);
         TownGameTests.own(event, HOME, "fix116_mimic_home", 3600);
         TownGameTests.own(event, STRAY, "fix116_mimic_stray", 200);
-        TownGameTests.own(event, CAVES, "fix116_mimic_caves", 100);
+        TownGameTests.own(event, CAVES, "fix116_mimic_caves", 400);
     }
 
     /** Eine, wie sie aus {@code reason} in die Welt kommt. */
@@ -244,6 +244,29 @@ final class Fix116GameTests {
         }
         helper.assertTrue(MimicLairs.honest("ruined_portal_mountain", true) && !MimicLairs.honest("ruined_portal_mountain", false),
                 "ein Portal in einer Höhle gilt nicht als Höhle, oder eines im Freien schon");
-        helper.succeed();
+        // eine Kammer im Fels sieht aus wie eine Höhle, eine gemauerte nicht (seit 1.1.7)
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        int y = TownGameTests.ground(helper);
+        BlockPos raw = new BlockPos(10, y + 3, 10);
+        BlockPos walled = new BlockPos(30, y + 3, 10);
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = -3; dy <= 6; dy++) {
+                for (int dz = -6; dz <= 6; dz++) {
+                    boolean air = Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && dy >= 0 && dy <= 2;
+                    helper.setBlock(raw.offset(dx, dy, dz), air ? Blocks.AIR : Blocks.DEEPSLATE);
+                    helper.setBlock(walled.offset(dx, dy, dz), air ? Blocks.AIR : Blocks.STONE_BRICKS);
+                }
+            }
+        }
+        // (das Licht rechnet der Server nebenher)
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(ModGameTests.awaitLoading(
+                level.getBrightness(net.minecraft.world.level.LightLayer.SKY, helper.absolutePos(raw)) == 0
+                        && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, helper.absolutePos(walled)) == 0), "in den Kammern ist es noch hell")
+        ).thenExecute(() -> {
+            helper.assertTrue(MimicLairs.rock(level, helper.absolutePos(raw)), "eine Kammer im Fels gilt nicht als Höhle");
+            helper.assertTrue(!MimicLairs.rock(level, helper.absolutePos(walled)), "eine gemauerte Kammer gilt als Höhle");
+            helper.assertTrue(!MimicLairs.rock(level, helper.absolutePos(new BlockPos(20, y, 30))), "auch unter freiem Himmel gilt der Boden als Höhle");
+        }).thenSucceed();
     }
 }

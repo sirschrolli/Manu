@@ -147,6 +147,8 @@ public final class ModNetwork {
         toClient(registrar, LobbyPayload.TYPE, LobbyPayload.STREAM_CODEC);
         // seit 1.1.1: der Siedlungsrand zum Bauplan. Freiwillig – wer noch 1.1 spielt, kann weiter mitspielen und sieht ihn nur nicht
         toClient(registrar.optional(), TownEdgePayload.TYPE, TownEdgePayload.STREAM_CODEC);
+        // seit 1.1.7: welche Fassung auf dem Server läuft. Ebenso freiwillig
+        toClient(registrar.optional(), ServerVersionPayload.TYPE, ServerVersionPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,
