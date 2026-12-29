@@ -87,6 +87,9 @@ probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) 
 
 probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => {
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me);
+  // (eine Brüstung aus Barrieren: Haralds Sturmlauf trüge ihn sonst manchmal über den Rand der Platte in die Tiefe)
+  const [w, e, n, s] = [-15, 15, -15, 15];
+  for (const [a, b] of [[[w, n], [e, n]], [[w, s], [e, s]], [[w, n], [w, s]], [[e, n], [e, s]]]) dimension.runCommand(`fill ${Math.floor(at.x) + a[0]} ${at.y} ${Math.floor(at.z) + a[1]} ${Math.floor(at.x) + b[0]} ${at.y + 7} ${Math.floor(at.z) + b[1]} barrier`);
   for (const realm of greatRealms()) {
     const f = muster(dimension, "lord", realm, { x: at.x + 9.5, y: at.y, z: at.z + 0.5 }, {}, 90), { brain } = f, seen = new Map();
     const lost = [];

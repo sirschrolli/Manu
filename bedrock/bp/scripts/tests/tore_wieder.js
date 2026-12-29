@@ -6,7 +6,7 @@ import { isFirm } from "../world/ground.js";
 import { withLoaded } from "../world/load.js";
 import { work } from "../world/pace.js";
 import { CELL, enter, PLANNED, settle, strike } from "../world/places.js";
-import { landing, travel } from "../worlds/arrive.js";
+import { landing, travel, travelling, watchTravel } from "../worlds/arrive.js";
 import { allGates } from "../worlds/gates.js";
 import { faeGate, rift } from "../worlds/masonry.js";
 import { realmOf } from "../worlds/realms.js";
@@ -18,8 +18,15 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), show = ({ x, y, z }) =>
 
 /** Stellt jemanden in einen Schleier und wartet, bis er drüben ist: wo er ankommt */
 async function through(me, veil, to) {
+  const from = system.currentTick, steps = [], seen = p => [0, 1].map(up => me.dimension.getBlock({ x: p.x, y: p.y + up, z: p.z })?.typeId ?? "nichts geladen");
+  watchTravel((who, step) => steps.push(`${step} ${system.currentTick - from}`));
   me.teleport(veil, { dimension: me.dimension });
-  for (let i = 0; i < 1600 && me.dimension.id !== to; i++) await system.waitTicks(1);
+  for (let i = 0; i < 1600 && me.dimension.id !== to; i++) {
+    await system.waitTicks(1);
+    if (i === 5) steps.push(`steht bei ${show(me.location)} in ${seen(me.location)}`);
+  }
+  watchTravel(undefined);
+  if (me.dimension.id !== to) console.warn(`[KAW] MESS Tor: nicht hindurch (${show(veil)} → ${to}): ${steps.join(", ")}; jetzt bei ${show(me.location)} in ${seen(me.location)}, unterwegs ${travelling(me)}`);
   await system.waitTicks(30);
   return { ...me.location, there: me.dimension.id === to };
 }

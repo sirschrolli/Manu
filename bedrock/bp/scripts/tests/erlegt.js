@@ -3,6 +3,9 @@
 import { find } from "../progress/catalogue.js";
 import { count, has } from "../progress/store.js";
 import { matches } from "../story/quests.js";
+import { world } from "@minecraft/server";
+import { alive } from "../core/combat.js";
+import { isDown } from "../story/downed.js";
 import { probe } from "./lib/probe.js";
 
 probe("erlegt", async ({ equal, player, dimension, at, wait }) => {
@@ -44,8 +47,9 @@ probe("erlegt", async ({ equal, player, dimension, at, wait }) => {
   lurker.addEffect("slowness", 600, { amplifier: 250, showParticles: false });
   await wait(40);
   const before = seen("vindicator");
-  me.applyDamage(1000, { cause: "entityAttack", damagingEntity: lurker });
+  const hit = me.applyDamage(1000, { cause: "entityAttack", damagingEntity: lurker });
   await wait(10);
+  if (!seen("vindicator")) console.warn(`[KAW] MESS erlegt: getroffen ${hit}, lebt ${alive(me)}, Leben ${me.getComponent("minecraft:health")?.currentValue}, am Boden ${isDown(me)}, ${me.getGameMode()}, Schläger da ${lurker.isValid}, Leute ${world.getAllPlayers().map(p => p.name)}`);
   equal([before, seen("vindicator")], [false, true], "hinter dem Rücken, dann von ihm umgebracht: gesehen?");
   lurker.remove();
   await act("respawn");
