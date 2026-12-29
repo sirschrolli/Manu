@@ -49,6 +49,8 @@ import { bodyOfMan } from "../../war/army/men.js";
 import { menOf } from "../../war/army/roster.js";
 import { openArmy } from "../../war/army/windows.js";
 import { gangs } from "../../war/bounty/gangs.js";
+import { FAMILIES } from "../../data/combat.js";
+import { fightOf } from "../../mobs/fight.js";
 import { fullLife, share } from "../../war/fighter.js";
 import { standing } from "../../war/realm/diplomacy.js";
 import { openMap } from "../../war/realm/map.js";
@@ -240,6 +242,19 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
     priest.applyDamage(1000, { cause: "entityAttack", damagingEntity: bert });
     await wait(5);
     ok(priest.isValid && priest.getComponent("minecraft:health").currentValue === 20, "und niemand kann ihm mehr etwas anhaben");
+  }
+  if (was.zombies) {
+    const herd = was.zombies.map(([id, share, most], i) => ({ mob: world.getEntity(id), share, most, i })), life = mob => mob.getComponent("minecraft:health"), short$ = n => Math.round(n * 100) / 100;
+    if (ok(herd.every(({ mob }) => mob?.isValid), `alle Zombies sind noch da (${herd.map(({ mob }) => !!mob?.isValid)})`)) {
+      const now = herd.map(({ mob, share, most }) => [mob.nameTag, short$(share), most, "->", short$(life(mob).currentValue / life(mob).effectiveMax), life(mob).effectiveMax, fightOf(mob)?.style.move,
+        mob.getProperty("kingdomsatwar:look") ?? null]);
+      say(`Zombies ${JSON.stringify(now)}`);
+      equal(herd.map(({ mob }) => mob.nameTag), herd.map(({ i }) => `Rest ${i}`), "Zombies: ihre Namen");
+      ok(herd.every(({ mob, most, i }) => life(mob).effectiveMax >= most * (i === 5 ? 0.99 : 1.9)), "Zombies: doppelt so viel Leben (das Kind: so viel wie eben)");
+      ok(herd.every(({ mob, share }) => Math.abs(life(mob).currentValue / life(mob).effectiveMax - share) < 0.12), "Zombies: Wer verwundet war, ist es zum selben Anteil");
+      ok(herd.every(({ mob }) => FAMILIES.UNTOTE.pool.includes(fightOf(mob)?.style.move)), "Zombies: Jeder kann eine ihrer eigenen Attacken");
+      ok(herd[0].mob.runCommand("testfor @s[hasitem={item=iron_helmet,location=slot.armor.head}]").successCount === 1, "Zombies: der Helm sitzt noch");
+    }
   }
   const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
   ok(egg?.typeId === `${MOD}fire_dragon_egg` && canIncubate(egg), `das Drachenei brütet noch (${egg?.typeId})`);

@@ -4,7 +4,7 @@
 import { BlockPermutation, Difficulty, ItemStack, world } from "@minecraft/server";
 import { homeOf, judge, rise, wake } from "../companions/beasts/mimic.js";
 import { petOf, tame } from "../companions/pets.js";
-import { chosen, lurk, ODDS, search } from "../mobs/beasts/lairs.js";
+import { chosen, lurk, rock, ODDS, search } from "../mobs/beasts/lairs.js";
 import { SITES } from "../world/generated/sites.js";
 import { raise } from "../world/build.js";
 import { CELL, enter, entryAt, STANDING, strike } from "../world/places.js";
@@ -233,6 +233,22 @@ probe("mimik_frueher", async ({ ok, equal, player, dimension, at, wait }) => {
     if (before) enter("overworld", cx, cz, before);
   }
 }, { seconds: 60 });
+
+// Eine Kammer im blanken Fels sieht aus wie eine Höhle: Dort bleibt die Truhe eine Truhe (Java: MimicLairs.rock). In einem gemauerten Raum und unter freiem Himmel nicht
+probe("mimik_fels", async ({ equal, dimension, at, wait }) => {
+  const here = { x: at.x, y: at.y + 3, z: at.z }, fill = (r, up, down, id) => dimension.runCommand(`fill ${here.x - r} ${here.y - down} ${here.z - r} ${here.x + r} ${here.y + up} ${here.z + r} ${id}`), seen = [];
+  for (const [wall, floor, open] of [["stone", "deepslate"], ["iron_ore", "stone"], ["stone_bricks", "stone"], ["stone", "stone_bricks"], ["stone", "stone", true]]) {
+    fill(5, 6, 3, wall);
+    fill(4, 0, 1, floor);
+    fill(1, 2, 0, "air");
+    if (open) fill(1, 6, 0, "air");
+    dimension.runCommand(`setblock ${here.x} ${here.y} ${here.z} chest`);
+    await wait(30);
+    seen.push(rock(dimension, here));
+  }
+  equal(seen, [true, true, false, false, false], "Fels");
+  fill(5, 6, 3, "air");
+});
 
 // Eine echte Truhe mit Beutetabelle, wie der Bauhof sie setzt: Wird sie zur Mimik, fällt nichts von ihrer Beute zu Boden, und beim Erschlagen kommt sie einmal
 probe("mimik_echt", async ({ ok, equal, player, dimension, at, wait }) => {

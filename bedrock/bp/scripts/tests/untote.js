@@ -9,7 +9,7 @@ import { holds, reaching } from "../mobs/untote/hands.js";
 import { isBound } from "../mobs/untote/bound.js";
 import { isFloored } from "../mobs/untote/floored.js";
 import { lying } from "../mobs/untote/limbs.js";
-import { ARM_L, ARM_R, HEAD, LEGS, zombieOf } from "../mobs/untote/body.js";
+import { ARM_L, ARM_R, HEAD, LEGS, hunt, zombieOf } from "../mobs/untote/body.js";
 import { probe } from "./lib/probe.js";
 
 const KINDS = ["zombie", "husk", "drowned", "zombie_villager_v2", "zombie_pigman"], M = id => `minecraft:${id}`;
@@ -72,7 +72,7 @@ probe("Zombies: Leben, Gestalt, Tempo", async t => {
       const one = dimension.spawnEntity(M(id), { x: at.x - 8.5, y: at.y, z: at.z - 8.5 });
       await wait(3);
       const child = one.hasComponent("minecraft:is_baby");
-      if (child) ok(life(one) === 40 || life(one) === 46, `${id}: ein Kind hat ${life(one)} Leben`);
+      if (child) ok(life(one) === 40 || life(one) === 48, `${id}: ein Kind hat ${life(one)} Leben`);           // (ein Anführer: 46, in Schritten von vier)
       seen.push([one.getProperty("kingdomsatwar:look") ?? null, child ? "Kind" : "", fightOf(one).style.move]);
       one.remove();
     }
@@ -82,7 +82,7 @@ probe("Zombies: Leben, Gestalt, Tempo", async t => {
   // Tempo: drei Viertel von 2,28 Blöcken je Sekunde
   const { me } = await hero(t, "Untot1", { x: at.x + 13.5, y: at.y, z: at.z + 0.5 });
   const paces = {};
-  for (const [what, change] of [["geht", () => undefined], ["kriecht", z => z.lose(LEGS)], ["gerufen", z => z.answer(me, 600)]]) {
+  for (const [what, change] of [["geht", () => undefined], ["kriecht", z => z.lose(LEGS)], ["gerufen", z => (hunt(me, 600), z.answer(me, 600))]]) {
     const { mob, z } = await calm(t, "zombie", { x: at.x - 12.5, y: at.y, z: at.z + 0.5 });
     change(z);
     let from, since;
@@ -335,7 +335,7 @@ probe("Zombies: Treffer und Tod", async t => {
   for (let i = 0; i < 26; i++) {
     const { mob, z } = await calm(t, "zombie", { x: at.x - 13 + i, y: at.y, z: at.z - 9.5 });
     if (i % 5 === 4) z.lose(LEGS);
-    strike(mob, 90);
+    strike(mob, 100);                                                             // (ein Anführer hat 92)
     await wait(2);
     const end = Object.keys(CLIPS).find(k => CLIPS[k][0] === zug(mob));
     kinds[end] = (kinds[end] ?? 0) + 1;
@@ -383,7 +383,7 @@ probe("Zombies: Kinder, Dreizack, Sonne", async t => {
   const child = dimension.spawnEntity("minecraft:zombie", { x: spot.x + 6, y: spot.y, z: spot.z }, { spawnEvent: "minecraft:as_baby" });
   await wait(4);
   const f = fightOf(child), z = zombieOf(f);
-  ok([40, 46].includes(life(child)), `Kind: ${life(child)} Leben`);
+  ok([40, 48].includes(life(child)), `Kind: ${life(child)} Leben`);
   child.applyDamage(28, { cause: "entityAttack", damagingEntity: me });
   await wait(3);
   equal([child.getProperty("kingdomsatwar:lost"), z.stiff, z.ready], [0, 0, false], "Kind: abgefallen, taumelt, kann");

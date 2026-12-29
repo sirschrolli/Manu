@@ -261,6 +261,22 @@ async function main() {
   // ---------------------------------------------------------------------------------------------- Mitten in etwas: ein Boss, ein Dungeon, ein Ei, ein Brief
   // (Bis 1.0.4 war ein Priester sterblich und namenlos)
   await step("priester", () => dimension.spawnEntity(`${MOD}priest`, { x: YARD.x - 8.5, y: 120, z: YARD.z - 5.5 }, { initialPersistence: true }).id);
+  // (Seit 2.0 haben Zombies doppelt so viel Leben, eigene Attacken, Gelenke und eine Gestalt: Die von früher bekommen alles, sobald ihre Gegend lädt)
+  await step("zombies", async () => {
+    const x = YARD.x, z = YARD.z + 33;
+    dimension.runCommand(`fill ${x - 5} 120 ${z - 4} ${x + 5} 124 ${z + 4} stone hollow`);
+    const herd = [["zombie", "minecraft:as_adult"], ["husk", "minecraft:as_adult"], ["drowned", "minecraft:as_adult"], ["zombie_villager_v2"], ["zombie_pigman", "spawn_adult"], ["zombie", "minecraft:as_baby"],
+      ["zombie", "minecraft:as_adult"]].map(([id, spawnEvent], i) => {
+      const mob = dimension.spawnEntity(`minecraft:${id}`, { x: x - 2.5 + i, y: 121, z: z + 0.5 }, { initialPersistence: true, ...(spawnEvent ? { spawnEvent } : {}) });
+      mob.nameTag = `Rest ${i}`;
+      return mob;
+    });
+    await wait(12);
+    const life = mob => mob.getComponent("minecraft:health"), hurt = herd.at(-1);
+    herd[0].runCommand("replaceitem entity @s slot.armor.head 0 iron_helmet");
+    life(hurt).setCurrentValue(life(hurt).effectiveMax / 2);
+    return herd.map(mob => [mob.id, life(mob).currentValue / life(mob).effectiveMax, life(mob).effectiveMax]);
+  });
   await step("ei", () => {
     const egg = dimension.getBlock({ x: YARD.x + 9, y: 120, z: YARD.z - 6 });
     egg.south().setType("minecraft:lit_pumpkin");

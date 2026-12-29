@@ -44,6 +44,29 @@ export function lurk(dimension, at, loot, crowd = CROWD) {
   return lie(dimension, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, yaw, loot);
 }
 
+/** Was von selbst im Fels steckt oder in Höhlen wächst; und wodurch man hindurchgeht (zählt nicht mit). */
+const GROWN = /^minecraft:((cobbled_)?deepslate|stone|granite|diorite|andesite|tuff|calcite|smooth_basalt|basalt|blackstone|netherrack|end_stone|dirt|coarse_dirt|grass_block|podzol|mycelium|dirt_with_roots|mud|muddy_mangrove_roots|moss_block|pale_moss_block|clay|gravel|sand|red_sand|suspicious_\w+|sculk|magma|amethyst_block|budding_amethyst|dripstone_block)$|_ore$/;
+const THIN = /air$|water$|lava$|torch|rail$|(short|tall|sea)_?grass|fern|flower|sapling|mushroom$|web$|vine|lichen|button|lever|sign$|pressure_plate|fire$|wire|string|carpet|snow_layer|dripleaf|sprouts|roots$|fungus|kelp|petals|litter/;
+/**
+ * Steht die Truhe im Dunkeln auf gewachsenem Boden, und ist auch ringsum fast alles gewachsen (seit Java 1.1.7)? Dann sieht es dort aus wie in einer Höhle, selbst wenn die Stelle zu einem
+ * Bauwerk gehört – so in den kleinen Erzkammern neben der Zwergenhalle.
+ */
+export function rock(dimension, { x, y, z }) {
+  if (dimension.getSkyLightLevel({ x, y, z }) > 0 || !GROWN.test(dimension.getBlock({ x, y: y - 1, z })?.typeId ?? "")) return false;
+  let solid = 0, grown = 0;
+  for (let dx = -3; dx <= 3; dx++) {
+    for (let dz = -3; dz <= 3; dz++) {
+      for (let dy = -1; dy <= 3; dy++) {
+        const id = dx || dy || dz ? dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz })?.typeId : undefined;
+        if (!id || THIN.test(id)) continue;
+        solid++;
+        if (GROWN.test(id)) grown++;
+      }
+    }
+  }
+  return grown * 100 >= solid * 85;
+}
+
 /** Die Bauwerke rund um einen Ort, deren Truhen noch nicht alle entschieden sind. */
 function* undecided(dimension, { x, z }) {
   const name = worldOf(dimension), cell = v => Math.floor(v / CELL);
@@ -67,7 +90,8 @@ export function search({ dimension, location }) {
     const listed = !chests.length ? [] : entry.m ?? (entry.w?.length ? [] : chests.filter(chosen).map(({ x, y, z, loot }) => [x, y, z, loot]));
     // (`entry.f`: In diesen Chunks steht vom Bauwerk vielleicht noch nicht alles, anchors.js)
     const waits = ([x, , z]) => raw && (raw === 1 || raw.includes(`${x >> 4},${z >> 4}`)) || Math.max(Math.abs(x - location.x), Math.abs(z - location.z)) > REACH;
-    const left = listed.filter(chest => waits(chest) || lurk(dimension, { x: chest[0], y: chest[1], z: chest[2] }, chest[3]) === undefined);
+    const bait = ([x, y, z, loot]) => (dimension.getBlock({ x, y, z }) && rock(dimension, { x, y, z }) ? false : lurk(dimension, { x, y, z }, loot));
+    const left = listed.filter(chest => waits(chest) || bait(chest) === undefined);
     if (entry.m && left.length === entry.m.length) continue;
     entry.m = left.length ? left : 0;
     place.save();

@@ -395,7 +395,7 @@ def _any(names, number) -> str:
 
 
 START = [f"variable.{name} = {value};" for name, value in (("zug0", 0), ("zeit", 0), ("tat", 0), ("schritt", 0), ("weg", 0), ("blick", 0), ("geht", 0), ("renn", 0), ("kr", 0), ("re", 0),
-                                                           ("wa", 0), ("sw", 0), ("ziel", 0), ("ruck", 0), ("rs", 1), ("rk", 0), ("rz", 0), ("weh", 0), ("ruest", 0), ("rh", 0), ("rb", 0), ("rl", 0),
+                                                           ("wa", 0), ("sw", 0), ("ziel", 0), ("ruck", 0), ("rs", 1), ("rk", 0), ("rz", 0), ("ra", 0), ("rw", 1), ("weh", 0), ("ruest", 0), ("rh", 0), ("rb", 0), ("rl", 0),
                                                            ("rf", 0))] + ["variable.los = math.random_integer(0, 3);", "variable.keim = math.random(0, 900);"]
 
 #: Rüstungen von Minecraft: Gegenstand, Bild der oberen und der unteren Schicht (nur genannt, nicht mitgeliefert)

@@ -170,7 +170,7 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   // Härte: doppeltes Leben; ein Verwundeter heilt erst nach fünf Sekunden Ruhe
   const hurt = await bring("minecraft:zombie", 12, 12, {});
   hurt.mob.getComponent("minecraft:movement").setCurrentValue(0);
-  ok(hurt.health.effectiveMax === 40 || hurt.health.effectiveMax === 48, `Leben eines Wiedergängers: ${hurt.health.effectiveMax}`);      // (Anführer: 46, in Schritten von vier)
+  ok(hurt.health.effectiveMax === 80 || hurt.health.effectiveMax === 92, `Leben eines Wiedergängers: ${hurt.health.effectiveMax}`);      // (seit 2.0; Anführer: 92)
   hurt.mob.applyDamage(10);
   await wait(4);
   const wounded = hurt.health.currentValue;
@@ -179,7 +179,8 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   const walk = mad.speed();
   mad.mob.applyDamage(mad.health.currentValue * 0.6);
   await wait(3);
-  ok(mad.fight.frenzied && Math.abs(mad.speed() / walk - 1.3) < 0.02 && Math.abs(mad.fight.power - 1.35) < 0.01, `Raserei: ${mad.fight.frenzied}, Tempo ×${round(mad.speed() / walk)}, Kraft ${mad.fight.power}`);
+  // (Zombies bleiben auch in Raserei langsam: Für sie zählt nur die Hälfte)
+  ok(mad.fight.frenzied && Math.abs(mad.speed() / walk - 1.15) < 0.02 && Math.abs(mad.fight.power - 1.35) < 0.01, `Raserei: ${mad.fight.frenzied}, Tempo ×${round(mad.speed() / walk)}, Kraft ${mad.fight.power}`);
   mad.mob.remove();
   // Kampfschrei: Artgenossen werden schneller und stärker
   const crier = await bring("minecraft:vindicator", 8, 0, { temper: "ANFUEHRER" });
@@ -209,11 +210,11 @@ probe("Temperamente", async ({ ok, player, dimension, at, wait }) => {
   crier.mob.remove();
   me.teleport(spot);
   // Umklammern: Wer kräftig zuschlägt, kommt frei
-  const holder = await bring("minecraft:zombie", 1.6, 0, {});
+  const holder = await bring("kingdomsatwar:thorn_wight", 1.6, 0, {});
   holder.fight.start(ARTS.GRAB, me);
   await wait(16);
   const held = !!me.getEffect("slowness");
-  holder.mob.applyDamage(8);
+  holder.mob.applyDamage(holder.health.effectiveMax * 0.3);
   await wait(4);
   ok(held && holder.fight.phase !== "act", `Umklammern: gehalten ${held}, danach ${holder.fight.phase}`);
   holder.mob.remove();

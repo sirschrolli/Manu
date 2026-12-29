@@ -385,6 +385,11 @@ def run(ctx):
                     if set(pace) & set(chain):
                         steady.append(bedrock(name))
                 break
+    # Der Export kennt die Zombies noch mit dem Leben von Minecraft: Seit 2.0 haben sie ihr eigenes
+    life = float(re.search(r"double HEALTH = ([\d.]+)", source("entity/creature/zombie/ZombieMotor.java")).group(1))
+    for name, family in member.items():
+        if family == "UNTOTE":
+            enemies[name][0] = life
     for family in table.values():
         for kind in {*family["pool"], *family.get("ranged", [])}:
             assert kind in kinds, kind

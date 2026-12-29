@@ -6,6 +6,7 @@ import { alive, fallen, finish, health } from "../../core/combat.js";
 import { onDamage } from "../../core/damage.js";
 import { particle } from "../../core/fx.js";
 import { late, waiting } from "../../core/lag.js";
+import { dismount, mountBelow } from "../../core/riding.js";
 import { read, write } from "../../core/store.js";
 import { every, guard, later, report, soon } from "../../core/time.js";
 import { chance, facing, flat, norm, pick, sub, yawTo } from "../../core/vec.js";
@@ -35,8 +36,9 @@ const PREY = "kaw_beute";
 const AT_ONCE = new Set(["void", "override", "selfDestruct", "none"]);
 export const IDS = Object.keys(SKINS);
 const VILLAGER = "minecraft:zombie_villager_v2", PIGLIN = "minecraft:zombie_pigman";
-const VOICES = { "minecraft:zombie": "mob.zombie", "minecraft:husk": "mob.husk", "minecraft:drowned": "mob.drowned", [VILLAGER]: "mob.zombie_villager", [PIGLIN]: "mob.zombiepig" };
-const ENDS = { [PIGLIN]: "zpigdeath" }, GROANS = { "minecraft:husk": "ambient", [PIGLIN]: "zpig" };
+/** Kennung -> [Stöhnen, Todesschrei] */
+const VOICES = { "minecraft:zombie": ["mob.zombie.say", "mob.zombie.death"], "minecraft:husk": ["mob.husk.ambient", "mob.husk.death"], "minecraft:drowned": ["mob.drowned.say", "mob.drowned.death"],
+  [VILLAGER]: ["mob.zombie_villager.say", "mob.zombie_villager.death"], [PIGLIN]: ["mob.zombiepig.zpig", "mob.zombiepig.zpigdeath"] };
 
 const zombies = new Map(), busy = new Set();
 export const zombieOf = f => f.data.zombie;
@@ -44,7 +46,6 @@ export const isPiglin = mob => mob.typeId === PIGLIN;
 
 const turn = angle => ((angle % 360) + 540) % 360 - 180;
 const isPlayer = entity => entity?.typeId === "minecraft:player";
-const riding = mob => mob.getComponent("minecraft:riding")?.entityRidingOn;
 /** Was ihm einmal abfällt, steht von Geburt an fest. */
 function fateOf(id) {
   let h = 0x811c9dc5;
@@ -115,7 +116,7 @@ export class Zombie {
   /** Steht er auf eigenen Beinen am Boden und hat die Hände frei für eine seiner Attacken? */
   get ready() {
     const { mob } = this;
-    return !this.child && !this.crawls && !this.dying && system.currentTick >= this.stiff && mob.isOnGround && !mob.isInWater && !riding(mob);
+    return !this.child && !this.crawls && !this.dying && system.currentTick >= this.stiff && mob.isOnGround && !mob.isInWater && !mountBelow(mob);
   }
   /** Die Nummer seines Bilds (an allem, was ihm abfällt, und an seinen Händen). */
   get skin() {
@@ -154,7 +155,7 @@ export class Zombie {
     if (this.mob.isValid) this.mob.setProperty(ZUG, 0);
   }
   groan(volume = 1, pitch = 1) {
-    snd(this.mob, `${VOICES[this.mob.typeId]}.${GROANS[this.mob.typeId] ?? "say"}`, volume, pitch * (0.94 + Math.random() * 0.12));
+    snd(this.mob, VOICES[this.mob.typeId][0], volume, pitch * (0.94 + Math.random() * 0.12));
   }
 
   /** Jeder Tick, solange etwas an ihm geschieht; falsch: nichts mehr. */
@@ -196,13 +197,13 @@ export class Zombie {
     if (armed && right) return "hieb";
     const r = Math.random();
     if (r < 0.24) return "biss";
-    if (r < 0.44 && left && right && !riding(this.mob)) return "doppelhieb";
+    if (r < 0.44 && left && right && !mountBelow(this.mob)) return "doppelhieb";
     return right && (!left || chance(0.5)) ? "hieb" : "hieb_l";
   }
   swing(now) {
     const { mob, prey: { victim, amount, at, late: wait } } = this;
     if (!victim.isValid || !valid(victim)) return void (this.prey = undefined);
-    if (now === at - 4 && mob.isOnGround && !riding(mob) && flat(mob.location, victim.location) > 1.1) {
+    if (now === at - 4 && mob.isOnGround && !mountBelow(mob) && flat(mob.location, victim.location) > 1.1) {
       // er wirft sich in den Schlag
       const way = norm({ ...sub(victim.location, mob.location), y: 0 }), speed = this.crawls ? 0.1 : 0.16;
       mob.applyImpulse({ x: way.x * speed, y: 0, z: way.z * speed });
@@ -233,7 +234,7 @@ export class Zombie {
     const { mob, f } = this, now = system.currentTick;
     if (!(hit.amount > 0) || this.child || this.dying || !mob.isValid || !alive(mob)) return;
     const from = sourceOf(hit);
-    if (this.sheds(hit, from) || hit.amount < STAGGER_AT || !from || now < this.rest || this.crawls || f.phase !== "idle" || riding(mob)) return;
+    if (this.sheds(hit, from) || hit.amount < STAGGER_AT || !from || now < this.rest || this.crawls || f.phase !== "idle" || mountBelow(mob)) return;
     this.rest = now + REST;
     this.stiffen(STIFF);
     const side = this.side(from), aside = Math.abs(side);
@@ -254,7 +255,7 @@ export class Zombie {
   /** Fällt etwas ab? Jedem zweiten ein Arm, knapp jedem zweiten die Beine – wem, steht fest (`fate`). Eine Explosion reißt sie immer ab. */
   sheds(hit, from) {
     const { mob, f, fate } = this, life = health(mob), share = life.currentValue / life.effectiveMax, torn = blast(hit);
-    if (!this.crawls && !riding(mob) && (share < LEGS_BELOW && (fate >>> 16 & 255) < 118 || torn && share < 0.75)) {
+    if (!this.crawls && !mountBelow(mob) && (share < LEGS_BELOW && (fate >>> 16 & 255) < 118 || torn && share < 0.75)) {
       if (f.phase !== "idle") f.stop(true);
       this.lose(LEGS, from);
       return true;
@@ -278,7 +279,7 @@ export class Zombie {
     let away = from ? norm({ ...sub(mob.location, from), y: 0 }) : { x: 0, z: 0 };
     if (!away.x && !away.z) away = facing(mob.getRotation().y + 180);
     if (part === LEGS) {
-      riding(mob)?.getComponent("minecraft:rideable")?.ejectRider(mob);
+      dismount(mob);
       mob.triggerEvent("kaw:kriecht");
       pace(mob, "Kriecht", CRAWL);
       this.play("beine_ab");
@@ -354,7 +355,7 @@ export class Zombie {
     f.stop(true);
     write(mob, FALLING, 1);
     health(mob)?.setCurrentValue(1);
-    riding(mob)?.getComponent("minecraft:rideable")?.ejectRider(mob);
+    dismount(mob);
     mob.extinguishFire(false);
     this.yaw = mob.getRotation().y;
     mob.triggerEvent("kaw:tot");
@@ -367,7 +368,7 @@ export class Zombie {
     this.play(end);
     this.ends += LIES;
     this.marks = [...(CLIPS[end][2].fall ?? [])];
-    snd(mob, `${VOICES[mob.typeId]}.${ENDS[mob.typeId] ?? "death"}`, 1, 0.8 + Math.random() * 0.4);
+    snd(mob, VOICES[mob.typeId][1], 1, 0.8 + Math.random() * 0.4);
     if (from) {
       const away = norm({ ...sub(mob.location, from), y: 0 });
       fling(mob, away.x * 0.3, 0.2, away.z * 0.3);
@@ -417,8 +418,8 @@ beast(IDS, {
     return undefined;
   },
   instead(f, victim, hit) {
-    // Mit einem Speer nimmt er Anlauf wie bei Minecraft: Diesen Stoß führt das Spiel selbst
-    if (f.mob.getProperty("kingdomsatwar:spear")) return false;
+    // Mit einem Speer nimmt er Anlauf wie bei Minecraft: Diesen Stoß führt das Spiel selbst. Und was ein Script in seinem Namen austeilt, ist kein Hieb
+    if (hit.scripted || f.mob.getProperty("kingdomsatwar:spear")) return false;
     const amount = plain(victim, hit.amount) * (HITS[f.mob.typeId] ?? 1);
     soon(() => zombieOf(f).blow(victim, amount), "Zombie holt aus");
     return true;

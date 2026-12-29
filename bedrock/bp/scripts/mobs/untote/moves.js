@@ -3,6 +3,7 @@
 import { dist, flat, lerp } from "../../core/vec.js";
 import { effect } from "../../core/combat.js";
 import { particle, rgb } from "../../core/fx.js";
+import { mountBelow } from "../../core/riding.js";
 import { BILE, CLIPS, WAYS } from "../../data/untote.js";
 import { MOVES } from "../../data/combat.js";
 import { arts } from "../fight.js";
@@ -131,7 +132,7 @@ arts({
 
   // Hände aus dem Boden: Er rammt die Arme in die Erde. Unter dem Opfer bröckelt der Boden, dann greifen Hände nach den Füßen und halten fest
   GRAVE_HANDS: performed("erdhaende", {
-    ready: f => f.target.isOnGround && !f.target.getComponent("minecraft:riding"),
+    ready: f => f.target.isOnGround && !mountBelow(f.target),
     act(f, t) {
       const { mob, target } = f, at = ahead(f, 0.6, 0);
       if (t === 0) {

@@ -1,4 +1,4 @@
-// Witterung (mobs/scent.js): Die Monster von Minecraft bemerken einen Spieler aus doppelter Entfernung und gehen ihm entgegen – sofern sie ihn sehen.
+// Witterung (mobs/scent.js; Zombies: tools/kaw/untote_minds.py): Die Monster von Minecraft bemerken einen Spieler aus doppelter Entfernung und gehen ihm entgegen – sofern sie ihn sehen.
 import { world } from "@minecraft/server";
 import { fightOf } from "../mobs/fight.js";
 import { walking } from "../mobs/scent.js";
@@ -43,7 +43,9 @@ probe("Witterung", async ({ ok, player, dimension, wait }) => {
           least = Math.min(least, Math.hypot(mob.location.x - me.location.x, mob.location.z - me.location.z));
         }
         lines.push(`${kind} ${far}${thing && ` ${thing}`}: bis ${least.toFixed(1)}${led ? ", geführt" : ""}`);
-        ok(comes ? led && least < Math.min(17, far - 8) || led && kind === "zombie" && least < 24 : !led || thing === "Graben" && least > 14, `${lines.at(-1)} (soll ${comes ? "kommen" : "bleiben"})`);
+        // (Zombies wittern seit 2.0 von selbst so weit und finden ihren Weg allein; sie sind nur langsam)
+        const well = kind === "zombie" ? (comes ? least < far - 12 : least > far - 8) && !led : comes ? led && least < Math.min(17, far - 8) : !led || thing === "Graben" && least > 14;
+        ok(well, `${lines.at(-1)} (soll ${comes ? "kommen" : "bleiben"})`);
         if (mob.isValid) mob.remove();
         for (const e of dimension.getEntities({ location: me.location, maxDistance: 60, excludeTypes: ["minecraft:player"] })) if (Math.abs(e.location.y - y) < 8) e.remove();
       }

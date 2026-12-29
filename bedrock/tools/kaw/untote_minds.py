@@ -100,9 +100,10 @@ def seeks(near=None, far=35, wet=False, extra=(), forget=17, **more) -> dict:
         {"filters": all_of(other("baby_turtle"), other(False, "in_water")), "max_dist": far}]}
 
 
-def body(families, equip=2, look=8, burns=True, table=None) -> dict:
-    """Was alle Zombies von Natur aus sind und tun."""
+def body(families, equip=2, look=8, burns=True, table=None, far=48) -> dict:
+    """Was alle Zombies von Natur aus sind und tun. `far`: So weit folgen sie einer Beute (ohne das zögern sie bei weiten Zielen: Von selbst sucht das Spiel keinen so langen Weg)."""
     return {
+        "minecraft:follow_range": {"value": far, "max": far},
         "minecraft:type_family": {"family": families}, "minecraft:health": {"value": HEALTH, "max": HEALTH}, "minecraft:collision_box": {"width": 0.6, "height": 1.9},
         "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True}, "minecraft:physics": {}, "minecraft:nameable": {},
         "minecraft:pushable_by_entity": {}, "minecraft:pushable_by_block": {}, "minecraft:can_climb": {}, "minecraft:jump.static": {}, "minecraft:conditional_bandwidth_optimization": {},
@@ -262,7 +263,7 @@ def drowned() -> dict:
         "minecraft:has_target": {**on_foot, **swap(["minecraft:hunter_mode"], ["minecraft:wander_mode"])}, "minecraft:lost_target": {**on_foot, **swap(["minecraft:wander_mode"], ["minecraft:hunter_mode"])},
         "minecraft:switch_to_melee": swap(["minecraft:melee_mode"], ["minecraft:ranged_mode"]), "minecraft:switch_to_ranged": swap(["minecraft:ranged_mode"], ["minecraft:melee_mode"]),
         "minecraft:start_transforming_into_zombie": swap([freeze], [wakes]), "minecraft:stop_transforming": swap([wakes], [freeze]), **becomes(big, big, small, freeze)}
-    own = {**body(families, equip=3, table="drowned"), "minecraft:movement": {"value": WALK}, "minecraft:underwater_movement": {"value": 0.06}, "minecraft:movement.generic": {}, "minecraft:rotation_locked_to_vehicle": {},
+    own = {**body(families, equip=3, table="drowned", far=24), "minecraft:movement": {"value": WALK}, "minecraft:underwater_movement": {"value": 0.06}, "minecraft:movement.generic": {}, "minecraft:rotation_locked_to_vehicle": {},
            "minecraft:shareables": wishes([("trident", 0), ("nautilus_shell", 1)]), **way(False, using_door_annotation=True), "minecraft:offspring": {"offspring_pairs": {"minecraft:drowned": "minecraft:drowned"}},
            "minecraft:on_target_acquired": {"event": "minecraft:has_target", "target": "self"}, "minecraft:on_target_escape": {"event": "minecraft:lost_target", "target": "self"},
            "minecraft:ambient_sound_interval": {"event_name": "ambient", "event_names": [{"event_name": "ambient.in.water", "condition": "query.head_is_in_water"}], "value": 8.0, "range": 16.0},
