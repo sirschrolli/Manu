@@ -1,9 +1,11 @@
-# Stand 29.12.2026, nachts – Bedrock-Addon 1.0.15 und Java 1.1.4
+# Stand 29.12.2026, morgens – Java 2.0 Vorschau 1, davor Java 1.1.4 und Bedrock-Addon 1.0.15
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 1** (29.12., 9:01; Commit 537cec5f, Lauf 52475330863, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau1.jar`): die Reiche – Herrscher, Urteil, 22 Truppen, Kriegshunde, Streitwagen, geplante Kriege, 3D-Haut, `/kaw krieg`. Dazu Film 5 und drei Bilder
+  (`/home/claude/werk/ausgabe/reiche/`). Er soll sie mit einer Kopie seiner Welt ausprobieren. **Offen: sein Urteil über Waffen, Bewegungen und Schwierigkeit** (zuletzt 3:14: „eine 6/10, ich will eine 10/10“; seitdem alles überarbeitet).
 - **Bedrock-Addon 1.0.15** (29.12., 1:44; Commit 2143ce5e, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten). Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges.
   Überprüfe alles und mache es besser!!!“ Zehn Helfer haben alle Gebiete mit Java verglichen (`M_*.md`), dazu kommt alles aus Java 1.1.2 bis 1.1.4 (`craft/smith.js`, `core/credit.js`, `mobs/beasts/lairs.js`, `war/fuse.js`, die drei Truhentabellen). Um 20:41 hat er alle Helfer
   gestoppt: **nicht von selbst wieder starten.** Geprüft: Gesamtläufe vA und vC (Samen 7, vC: 891 Proben, 14.861 Prüfungen gut), vB (Samen 4711), jedes Rot nachgesehen, danach die letzten Änderungen gezielt; Formeln 430 von 430; Umzug von 1.0.14 auf beiden Samen je 139 gut; `check.py` nur die sieben bekannten Punkte.
@@ -17,7 +19,8 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
-**Stand steht am Ende von `REICHE_2_0.md`.** Nächster Schritt: GitHub grün, `mod_version` auf 2.0.0-vorschau1, JAR holen und als „Java 2.0 Vorschau 1“ direkt in den Chat (mit Bildern; er soll sie mit einer Kopie seiner Welt ausprobieren).
+**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 ist geschickt. Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
+(Gestalten und Bewegungen aus `src/main/resources/assets/kingdomsatwar/ruler/*.moves` und `troop/*.geo` umrechnen, Kampf und Kriege als Scripts).
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 
 ## Was danach kommt
