@@ -50,8 +50,9 @@ export function lurk(dimension, at, loot, crowd = CROWD) {
   const above = block.above(), below = block.below();
   if (block.typeId !== CHEST || !untouched(block) || above && firm(above, "Down") && firm(above, "Up") || below && !firm(below, "Up")) return false;
   if (noticed(dimension, at) || crowded(dimension, at, crowd)) return undefined;
-  const yaw = YAW[block.permutation.getState("minecraft:cardinal_direction")] ?? 0;
-  block.setType("minecraft:air");
+  const yaw = YAW[block.permutation.getState("minecraft:cardinal_direction")] ?? 0, { x, y, z } = block.location;
+  // (`setType` schüttete ihre Beute vor aller Augen auf den Boden, selbst wenn man sie vorher leert: Das Spiel zieht sie erst beim Abräumen. Der Befehl räumt sie still fort)
+  if (!dimension.runCommand(`setblock ${x} ${y} ${z} air replace`).successCount) return undefined;
   return lie(dimension, { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, yaw, loot);
 }
 
