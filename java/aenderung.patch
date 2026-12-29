@@ -70,6 +70,28 @@ index 72f79738..a6f8818d 100644
              } else {
                  event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.TroopRenderer::new);
              }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DisguiseShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DisguiseShowcase.java
+index 97544ae2..007c1c86 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DisguiseShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DisguiseShowcase.java
+@@ -60,7 +60,7 @@ final class DisguiseShowcase {
+ 
+     private DisguiseShowcase() {}
+ 
+-    private static final class Stage {
++    static final class Stage {
+         /** Mitte der Burg (Hof auf y = 0, man steht auf y = 1; nicht gedreht: eigene Koordinaten = Welt). */
+         volatile BlockPos center;
+         volatile BlockPos table;
+@@ -238,7 +238,7 @@ final class DisguiseShowcase {
+      * Der Platz: Rasen; im Norden die Stammburg von Rabenstein mit ihrer Besatzung, davor ein Schneidertisch. Der Spieler trägt
+      * Wappenrock und Umhang in den Farben von Rabenstein.
+      */
+-    private static void build(ServerLevel level, Stage stage) {
++    static void build(ServerLevel level, Stage stage) {
+         ServerPlayer player = player(level);
+         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, player.blockPosition());
+         for (Entity old : level.getEntitiesOfClass(Entity.class, new AABB(at).inflate(160.0), e -> !(e instanceof Player))) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 index e78a27a1..2d8193fa 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
@@ -134,18 +156,20 @@ index e78a27a1..2d8193fa 100644
      // Angriffe
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index e0ad2361..a198d703 100644
+index e0ad2361..0f20ee03 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -147,6 +147,8 @@ final class Showcase {
+@@ -147,7 +147,10 @@ final class Showcase {
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                  case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
 +                case "hunde" -> RealmTroopShowcase.hounds(steps);
 +                case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde" -> WarFilmShowcase.scene(steps, scene);
                  case "krieg" -> WarPlanShowcase.war(steps);
++                case "rat" -> WarPlanShowcase.council(steps);
                  case "troops" -> TroopShowcase.troops(steps);
                  case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
+                 case "architect" -> ArchitectShowcase.architect(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarFilmShowcase.java
 new file mode 100644
 index 00000000..201364f1
@@ -519,7 +543,7 @@ index 00000000..201364f1
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
-index 5153485d..568d4460 100644
+index 5153485d..f1dba048 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
 @@ -110,15 +110,17 @@ final class WarPlanShowcase {
@@ -558,7 +582,7 @@ index 5153485d..568d4460 100644
          steps.add(force(war, Stage.ASSAULT));
          steps.add(Step.until(() -> war[0] != null, 400));
          steps.add(Step.hud(true));
-@@ -140,19 +149,30 @@ final class WarPlanShowcase {
+@@ -140,19 +149,80 @@ final class WarPlanShowcase {
          steps.add(Step.waitTicks(10));
          steps.add(Step.screenshot("angriff_2"));
          steps.add(Step.until(() -> near(war, 14.0), 1000));
@@ -587,6 +611,56 @@ index 5153485d..568d4460 100644
 +            Vec3 dir = new Vec3(Math.cos(a), 0.0, Math.sin(a));
 +            return new Vec3[] {center.add(dir.scale(distance)).add(0.0, height, 0.0), center.add(dir.scale(-3.0)).add(0.0, 1.8, 0.0)};
 +        });
++    }
++
++    /** Der Rat der Herrscher im Thronsaal von Rabenstein (die Burg steht dort, wo das Spiel sie sucht). */
++    static void council(Deque<Step> steps) {
++        DisguiseShowcase.Stage castle = new DisguiseShowcase.Stage();
++        net.minecraft.world.level.ChunkPos[] seat = {null};
++        War[] war = {null};
++        BlockPos[] throne = {null};
++        steps.add(Step.hud(false));
++        for (String command : new String[] {"time set 6000", "gamerule spawn_monsters false", "gamerule max_block_modifications 4000000", "gamemode creative"}) {
++            steps.add(Step.command(command));
++        }
++        steps.add(Step.server(level -> seat[0] = io.github.sirschrolli.kingdomsatwar.war.RealmWar.seatChunk(level, Realm.RABENSTEIN)));
++        steps.add(Step.until(() -> seat[0] != null, 400));
++        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(
++                "tp @s " + seat[0].getMiddleBlockX() + " 120 " + (seat[0].getMiddleBlockZ() + 60) + " 180 20")));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.server(level -> {
++            DisguiseShowcase.build(level, castle);
++            var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
++                    .getValue(io.github.sirschrolli.kingdomsatwar.registry.ModStructures.REALM_CASTLE_STRUCTURE);
++            var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(Realm.RABENSTEIN, castle.center, Rotation.NONE, 377L,
++                    io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastleStyle.Climate.TEMPERATE);
++            level.getChunkAt(castle.center).setStartForStructure(structure, new net.minecraft.world.level.levelgen.structure.StructureStart(structure,
++                    net.minecraft.world.level.ChunkPos.containing(castle.center), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(piece))));
++            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
++            BlockPos banner = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, castle.center.offset(0, 0, 104));
++            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.NORTH);
++            level.setBlock(banner, lower, Block.UPDATE_ALL);
++            level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
++            TownManager.placeBanner(player, level, banner);
++            Town town = Towns.of(level.getServer()).byOwner(player.getUUID());
++            throne[0] = piece.world(piece.plan().throne());
++            war[0] = WarPlans.force(level, player.getUUID(), town, List.of(Realm.RABENSTEIN, Realm.EISENMARK, Realm.DORNFELS, Realm.SILBERAU), Stage.COUNCIL, 200);
++            WarPlans.delay(level, war[0], 4000L);
++        }));
++        steps.add(Step.until(() -> war[0] != null, 1200));
++        steps.add(view(minecraft -> new Vec3[] {Vec3.atBottomCenterOf(throne[0]).add(4.5, 3.4, 11.5), Vec3.atBottomCenterOf(throne[0]).add(0.0, 1.3, 2.5)}));
++        steps.add(Step.waitTicks(120));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.hud(true));
++        for (int i = 0; i < 4; i++) {
++            double[] eye = new double[][] {{4.5, 3.4, 11.5}, {-3.2, 2.2, 8.8}, {0.0, 2.1, 9.5}, {5.2, 2.6, 1.0}}[i];
++            double[] at = new double[][] {{0.0, 1.3, 2.5}, {0.6, 1.4, 3.0}, {0.0, 1.5, 1.0}, {-0.6, 1.2, 4.6}}[i];
++            steps.add(view(minecraft -> new Vec3[] {Vec3.atBottomCenterOf(throne[0]).add(eye[0], eye[1], eye[2]), Vec3.atBottomCenterOf(throne[0]).add(at[0], at[1], at[2])}));
++            steps.add(Step.waitTicks(60));
++            steps.add(Step.screenshot("rat_" + (i + 1)));
++        }
++        steps.add(Step.server(level -> WarPlans.dismiss(level, war[0])));
 +    }
 +
      private static Step force(War[] war, Stage stage) {
@@ -1225,7 +1299,7 @@ index 54eed57a..109dc483 100644
          text.add("entity.kingdomsatwar.fire_pool", "Burning Oil", "Brennendes Öl");
          text.add("entity.kingdomsatwar.pavise", "Pavise", "Setzschild");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
-index 88a71b5a..dd94406a 100644
+index 88a71b5a..74c1ec01 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
 @@ -143,7 +143,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
@@ -1237,7 +1311,17 @@ index 88a71b5a..dd94406a 100644
                  : new io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter(this);
          if (this.fighter != null) {
              this.goalSelector.addGoal(3, new FightGoal(this.fighter));
-@@ -1334,7 +1334,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+@@ -1035,6 +1035,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+         }
+         // seit 2.0: Er fängt Schläge ab, und wer taumelt, den trifft es härter
+         if (this.isAlive() && this.fighter.defends(level, source, amount)) {
++            if (source.getEntity() instanceof ServerPlayer player) {
++                io.github.sirschrolli.kingdomsatwar.war.Disguise.struck(player, this);
++            }
+             return false;
+         }
+         boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
+@@ -1334,7 +1337,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                  this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_AXE));
              }
              case SCOUT -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
@@ -1797,7 +1881,7 @@ index da637341..c236d762 100644
              for (RealmWarriorEntity man : this.men) {
                  if (man.getTarget() == null) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
-index ac03b01a..7b880bff 100644
+index ac03b01a..5ca47e2f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
 @@ -181,15 +181,21 @@ public final class TroopFighter {
@@ -1835,6 +1919,16 @@ index ac03b01a..7b880bff 100644
          this.ways.tick(level, target);
          if (this.command != null) {
              this.command.tick(level, target);
+@@ -973,7 +982,8 @@ public final class TroopFighter {
+             }
+             return true;
+         }
+-        if (this.busy() || this.style.guard() <= 0.0f || this.me.tickCount - this.lastGuard < GUARD_REST || !(source.getEntity() instanceof LivingEntity attacker)
++        // (wer nichts Böses ahnt, hat die Waffe nicht oben: Der erste Hieb sitzt)
++        if (this.target() == null || this.busy() || this.style.guard() <= 0.0f || this.me.tickCount - this.lastGuard < GUARD_REST || !(source.getEntity() instanceof LivingEntity attacker)
+                 || !this.fromFront(source, 0.3) || direct.distanceToSqr(this.me) > 40.0) {
+             return false;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java
 index cf10e778..a1988138 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopStyle.java
@@ -2062,7 +2156,7 @@ index a4c4c990..dea3a307 100644
                      (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity(entityType, level, role),
                      MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Disguise.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Disguise.java
-index 94e24ff1..57fa95d5 100644
+index 94e24ff1..94c0f4c7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Disguise.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Disguise.java
 @@ -44,6 +44,8 @@ public final class Disguise {
@@ -2096,6 +2190,23 @@ index 94e24ff1..57fa95d5 100644
                  default -> 1;
              };
              if (eye > gain) {
+@@ -217,8 +223,14 @@ public final class Disguise {
+     /** Wer einen der Ihren angreift, ist enttarnt. */
+     @SubscribeEvent
+     static void onDamage(LivingDamageEvent.Post event) {
+-        if (event.getEntity() instanceof RealmWarriorEntity warrior && event.getSource().getEntity() instanceof ServerPlayer player
+-                && player.level() instanceof ServerLevel level && wears(level, player, warrior.realm()) && !burnt(level, player, warrior.realm())) {
++        if (event.getEntity() instanceof RealmWarriorEntity warrior && event.getSource().getEntity() instanceof ServerPlayer player) {
++            struck(player, warrior);
++        }
++    }
++
++    /** Er hat nach einem der Ihren geschlagen (seit 2.0 auch, wenn der den Schlag abgefangen hat). */
++    public static void struck(ServerPlayer player, RealmWarriorEntity warrior) {
++        if (player.level() instanceof ServerLevel level && wears(level, player, warrior.realm()) && !burnt(level, player, warrior.realm())) {
+             unmask(level, player, warrior.realm());
+         }
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 index a9cfdc71..2431fa15 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
@@ -2420,6 +2531,23 @@ index ca52c1ee..72d8e07d 100644
          if (put(level, war, top, realm.standingBanner().defaultBlockState().setValue(BannerBlock.ROTATION, net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(yaw)))) {
              RealmVillages.paint(level, top, realm.banner(level.registryAccess()));
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+index 8dc95931..08fc152d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+@@ -980,6 +980,12 @@ public final class WarPlans {
+         cancel(level, war);
+     }
+ 
++    /** Bis zur nächsten Stufe dauert es noch so lange (Ticks). */
++    public static void delay(ServerLevel level, War war, long ticks) {
++        war.due = level.getGameTime() + ticks;
++        save(level);
++    }
++
+     /** Die nächste Stufe beginnt, sobald es geht. */
+     public static void hurry(ServerLevel level, War war) {
+         war.due = level.getGameTime();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarriorRole.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarriorRole.java
 index ad72d339..efb8406b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarriorRole.java
