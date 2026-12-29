@@ -6,7 +6,7 @@ import { marketBonus } from "../town/reign.js";
 import { guests } from "../town/board.js";
 import { reignEntries } from "../town/windows.js";
 import { chests, containerAt, stirred } from "../town/storage.js";
-import { defend, enemyRule } from "../companions/dragon/war.js";
+import { defend, enemyRule, warDragons } from "../companions/dragon/war.js";
 import { bond } from "../companions/bond.js";
 
 const works = fn => typeof fn === "function";
@@ -78,5 +78,7 @@ export const marketRight = safe(marketBonus, 0);
 // ------------------------------------------------------------------------------------------------ Drachen
 export const dragonsDefend = safe(defend, 0);
 export const dragonFoes = safe(enemyRule);
+/** Wie viele kampfbereite Drachen eines Spielers sind bei ihm? */
+export const dragonsNear = player => safe(warDragons, [])(player.dimension, player.id, player.location, 128).length;
 /** Dieses Tier gehört ab jetzt dem Spieler und steht im Buch seiner Gefährten (`2`: Es streift umher). */
 export const giveBeast = safe((entity, player) => bond(entity, player, 2));

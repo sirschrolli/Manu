@@ -145,7 +145,7 @@ export function enthrone(place, realm) {
   if (!awaited(realm)) return undefined;
   const { p, yaw } = postsOf(place, realm).find(({ role }) => role === "lord") ?? {};
   if (!p || !place.dimension.isChunkLoaded({ x: p[0], y: p[1], z: p[2] })) return undefined;
-  for (const f of warriorsOf(realm.id, g => g.role.id === "lord" && !g.w.raid && g.brain.fate() === 0)) f.entity.remove();
+  for (const f of warriorsOf(realm.id, g => g.role.id === "lord" && !g.w.raid && !g.w.guest && g.brain.fate() === 0)) f.entity.remove();
   const f = muster(place.dimension, "lord", realm, { x: p[0] + 0.5, y: p[1], z: p[2] + 0.5 }, { c: place.id, p, y: yaw }, yaw ?? 0);
   if (f) seated(realm);
   return f;
@@ -227,7 +227,7 @@ export const defenders = (place, realm) => warriorsOf(realm.id, f => {
   const s = place.anchor("standard"), p = f.entity.location;
   return !f.yields && alive(f.entity) && Math.hypot(p.x - s.x, p.z - s.z) <= GUARD && Math.abs(p.y - s.y) <= 7;
 });
-const lordOf = (place, realm) => warriorsOf(realm.id, f => f.role.id === "lord" && alive(f.entity))[0];
+const lordOf = (place, realm) => warriorsOf(realm.id, f => f.role.id === "lord" && !f.w.guest && alive(f.entity))[0];
 
 /** Was der Eroberung noch im Weg steht: { text, show: [Krieger, die aufleuchten] } – oder nichts. */
 export function obstacle(place, realm, player) {

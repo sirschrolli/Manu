@@ -3,14 +3,14 @@
 //
 // Solange er einen Gegner hat, einem Befehl folgt oder etwas ausführt, denkt er jeden Tick. Sonst ruht er, und warriors.js schickt ihn auf seinen Posten, mit dem Haufen oder zu dem,
 // dem er folgt; dort fragt ihn `rests` nebenbei, ob er etwas zu tun hat (spannen, Verwundete versorgen, Ausschau halten).
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { fallen, finish } from "../../core/combat.js";
 import { groundY } from "../../core/ray.js";
 import { soon } from "../../core/time.js";
 import { ATTACK } from "../../data/war.js";
 import { ROLES as LOOKS, DESIGNS } from "../../data/reiche.js";
 import { loose, shotOf } from "../blows.js";
-import { fullLife, setShare, share, stats } from "../fighter.js";
+import { fullLife, setShare, share } from "../fighter.js";
 import { halt } from "../march.js";
 import { afoot } from "../realm/warriors.js";
 import { Arrow, Player, Projectile, act, enliven, stands, striking, wrap } from "./beings.js";
@@ -223,7 +223,7 @@ export class Trooper extends RealmWarriorEntity {
     if (this.hasPlanted()) this.takePavise();
     if (role.crossbow && !this.isLoaded()) return near ? art.start$2(level, "laedt") : (this.setLoaded(true), false);
     if (role.id === "healer") return art.ways.tend(level, null);
-    if (role.id === "scout" && near && !f$moves(this.f) && Math.random() < 0.1) art.gesture("spaeht");
+    if (role.id === "scout" && near && !this.f.move && Math.random() < 0.1) art.gesture("spaeht");
     return false;
   }
 
@@ -289,7 +289,6 @@ export class Trooper extends RealmWarriorEntity {
     return y === undefined ? at : new Vec3(at.x, y, at.z);
   }
 }
-const f$moves = f => !!f.move;
 
 /** Wer auf seinem eigenen Bild schon außer Reichweite ist, wird nicht getroffen (über einen Realm hinkt der Server hinterher). */
 const canStrike = TroopFighter.prototype.canStrike;
@@ -305,7 +304,9 @@ TroopFighter.prototype.ground = function (at) {
 Arrow.release = arrow => {
   const me = arrow.owner;
   if (!(me instanceof Trooper) || !me.e.isValid) return false;
-  arrow.shot = loose(me.f, arrow._at, arrow._dm, { amount: arrow.damage * Math.max(0.6, arrow._dm.length()) });
+  // (steht sein Setzschild vor ihm, beginnt der Bolzen erst dahinter: Hier finge ihn der eigene Schild ab)
+  const v = arrow._dm, at = me.hasPlanted() ? arrow._at.add(v.normalize().scale(1.8)) : arrow._at;
+  arrow.shot = loose(me.f, at, v, { amount: arrow.damage * Math.max(0.6, v.length()) });
   return true;
 };
 Arrow.prototype.igniteForSeconds = function (seconds) {
@@ -322,4 +323,4 @@ export function train(f) {
   enliven(man);
   return man;
 }
-void world, stats;
+

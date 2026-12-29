@@ -214,8 +214,10 @@ export function handedOver(player, lord) {
 export const Jail = { reseat: (level, lord) => lord.lieDown() };
 
 // ------------------------------------------------------------------------------------------------ Rückkehr, Erben, gebrochene Schwüre
-/** Was die Heerhaufen dazu wissen (realm/raids.js trägt sich ein): `start(reich, spieler, siedlung)` -> zieht einer los?, `hurry(reich, spieler)`: bald, `against(siedlung)`, `led(reich)`. */
-export const field = { start: () => undefined, hurry() {}, against: () => undefined, led: () => false };
+/** Was die Heerhaufen dazu wissen (realm/raids.js trägt sich ein): `start(reich, spieler, siedlung)` -> zieht einer los?, `hurry(reich, spieler)`: bald, `against(siedlung)`, `led(reich)` – und die
+ *  geplanten Kriege (plans/wars.js): `quarry(haufen)` -> gegen welchen Spieler, `planned(siedlung)`: wird schon ein großer Krieg vorbereitet?, `marching(reich)`: Ist sein Herrscher selbst im Feld?,
+ *  `blockaded(reich, spieler)`: Sperrt es ihm den Handel? */
+export const field = { start: () => undefined, hurry() {}, against: () => undefined, led: () => false, quarry: () => undefined, planned: () => false, marching: () => false, blockaded: () => false };
 
 /** Die Krone geht an den Rückkehrer (stärker) oder an den Erben. */
 function crown(throne) {
@@ -283,12 +285,19 @@ export function leads(realm) {
   if (!throne?.campaign) return false;
   throne.campaign = false;
   if (!isConquered(realm.id)) {
-    const home = warriorsOf(realm.id, f => f.role.id === "lord" && !f.w.raid && f.brain.fate() === 0);
+    const home = warriorsOf(realm.id, f => f.role.id === "lord" && !f.w.raid && !f.w.guest && f.brain.fate() === 0);
     home.forEach(f => f.entity.remove());                                  // er geht eben selbst aus dem Tor
     if (!home.length) throne.vacant = true;                                // der auf dem Thron ist nicht geladen: Er macht Platz, sobald seine Burg geladen wird
   }
   save();
   return true;
+}
+/** Im geplanten Krieg führt er die letzte Kolonne: Geht er mit? */
+export function lead(realm) {
+  const throne = throneOf(realm.id);
+  if (isConquered(realm.id) || isLordless(realm.id) || throne.fate !== "reigns") return false;
+  throne.campaign = true;
+  return leads(realm);
 }
 /** Der Heerhaufen, den er selbst anführte, ist vorbei. Wurde er nicht besiegt, kehrt er heim – oder versucht es später noch einmal. */
 export function returned(realm) {
@@ -301,7 +310,7 @@ export function returned(realm) {
 /** Soll auf diesem Thron jemand Platz nehmen? (Ein Zurückgekehrter, ein Erbe – oder einer, der inzwischen stärker wurde.) */
 export function awaited(realm) {
   const throne = throneIf(realm.id);
-  return !!throne?.vacant && !isConquered(realm.id) && !isLordless(realm.id) && !field.led(realm);
+  return !!throne?.vacant && !isConquered(realm.id) && !isLordless(realm.id) && !field.led(realm) && !field.marching(realm);
 }
 export function seated(realm) {
   throneOf(realm.id).vacant = false;

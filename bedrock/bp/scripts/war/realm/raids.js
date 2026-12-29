@@ -1,6 +1,7 @@
 // Heerhaufen: Liegt ein Spieler mit einem Reich im Krieg, schickt es alle paar Tage Krieger gegen seine Siedlung – aber nur, wenn er selbst dort ist. Sie
 // sammeln sich auf der Seite, auf der ihre Burg liegt, stoßen ins Horn und ziehen zum Stadtbanner. Sind sie geschlagen, liegt ihre Kriegskasse im Lager; bewacht
-// das Banner niemand mehr, plündern sie es und ziehen ab. Jeder Heerhaufen eines Reichs ist größer als der vorige; große kommen in Wellen (Handys!).
+// das Banner niemand mehr, plündern sie es und ziehen ab. Jeder Heerhaufen eines Reichs ist größer als der vorige; große kommen in Wellen (Handys!). Wer mitzieht, sagt muster.js; die
+// großen, von mehreren Reichen geplanten Kriege stehen in plans/.
 import { ItemStack, system, world } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { alive } from "../../core/combat.js";
@@ -16,30 +17,34 @@ import { ground as dry } from "../../story/ambush.js";
 import { allTowns, dragonFoes, dragonsDefend, ownTownOf, townPlunder, townStore, townTier } from "../links.js";
 import { everyFighter, fighterOf, roomFor } from "../fighter.js";
 import { enemies } from "./lords.js";
-import { barColor, has, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
+import { lessonOf } from "./lessons.js";
+import { bandSize, favourites, troop } from "./muster.js";
+import { barColor, raidFactor, realmOf, seatOf, shortName } from "./realms.js";
 import { atWar, isConquered, wars } from "./state.js";
-import { field, leads as leadsHimself, returned } from "../reich/dynasty.js";
-import { chores, falls, keep, muster, vanish, warriorsOf } from "./warriors.js";
+import { LEND, threatOf } from "./threat.js";
+import { hostileTo } from "../plans/common.js";
+import { field, leads as leadsHimself, returned, throneOf } from "../reich/dynasty.js";
+import { chores, falls, keep, muster, vanish } from "./warriors.js";
 import { rules } from "../siege/impacts.js";
 
 /** So viele Tage liegen mindestens zwischen zwei Heerhaufen desselben Reichs. */
 const interval = worldOption("raidIntervalDays", { order: 60, value: 3, choices: [1, 2, 3, 4, 5, 7, 10, 14, 21, 30] });
 const DAY = 24000, PRESENT = 96, MUSTER = 44, PLUNDER = 10, DEFEND = 18, QUIET = 300, GIVE_UP = 14400, RETREAT = 1000, SIGHT = 160;
-export const MAX_BAND = 14, WAVE = 9;
-/** feuds: { "Reich|Spieler": { last, count } }, raids: [{ id, realm, player, town, banner, muster, started, number, total, dead, waiting: [Rollen], quiet, home }] */
+export const MAX_BAND = 18, WAVE = 12;
+/** feuds: { "Reich|Spieler": { last, count } }, raids: [{ id, realm, player, town, banner, muster, started, number, total, dead, waiting: [Rollen, geliehene als „Rolle|Reich“], quiet, home }] */
 const store = book("kaw:raids", () => ({ feuds: {}, raids: [], next: 1 }));
 export const raids = () => store.data.raids;
 export const raidOn = town => raids().find(raid => raid.town === town.id);
 
-/** Wer mitzieht: immer ein Hauptmann; dazu Fußknechte und Schützen, ab dem zweiten Mal auch Ritter. */
-export function band(realm, number, tier, roll = () => Math.floor(Math.random() * 100)) {
-  const bonus = ({ keep: -2, castle: -1 }[realm.seat] ?? 0) + (has(realm, "host") ? 3 : 0), most = MAX_BAND + (has(realm, "host") ? 3 : 0), cavalry = has(realm, "cavalry");
-  const n = Math.max(5, Math.min(most, 5 + number + tier + bonus)), knights = cavalry ? 24 : 12, archers = has(realm, "marksmen") ? 28 : has(realm, "poor_aim") ? 10 : 18, out = ["captain"];
-  while (out.length < n) {
-    const r = roll();
-    out.push((number >= 2 || cavalry) && r < knights ? "knight" : r < knights + archers ? "archer" : r < knights + archers + 14 ? "crossbowman" : "footman");
-  }
-  return out;
+/** Wer mitzieht: immer ein Hauptmann vorneweg; der Rest nach dem Geschmack des Reichs und nach dem, was es aus früheren Kämpfen gelernt hat. Sieben beim ersten Mal, dann immer mehr. */
+export const band = (realm, number, tier, lesson, random) => troop(realm, bandSize(realm, number, tier, MAX_BAND), number, lesson, random);
+/** Fürchten die Reiche den Spieler, leiht ihnen ein anderes ein paar Leute – in seinen eigenen Farben. */
+function lent(realm, player, town) {
+  const friends = hostileTo(player.id).filter(other => other.id !== realm.id);
+  if (!friends.length || threatOf(player, town) < LEND) return [];
+  const friend = friends[Math.floor(Math.random() * friends.length)], liked = favourites(friend);
+  tell(player, "§c", t("war.kingdomsatwar.lent", shortName(friend), shortName(realm)));
+  return [liked[0], liked[1 % liked.length], "footman", "archer"].map(role => `${role}|${friend.id}`);
 }
 /** Fester, trockener Boden in dieser Spalte – oder nichts. */
 export function ground(dimension, x, z) {
@@ -79,7 +84,7 @@ export function march(realm, player, town, { roles } = {}) {
   const id = `${realm.id}|${player.id}`, feud = (store.data.feuds[id] ??= { last: 0, count: 0 });
   feud.count++;
   feud.last = gameTime();
-  const list = roles ?? band(realm, feud.count, townTier(town) ?? 0);
+  const list = roles ?? [...band(realm, feud.count, townTier(town) ?? 0, lessonOf(player.id)), ...lent(realm, player, town)];
   if (leadsHimself(realm)) list.unshift("lord");                          // der Zurückgekehrte, der Erbe: Er führt sein Heer selbst an
   const raid = { id: `raid${store.data.next++}`, realm: realm.id, player: player.id, town: town.id, name: town.name, dim: town.dim, banner: town.banner, muster: [Math.floor(at.x), Math.floor(at.y), Math.floor(at.z)], started: gameTime(), number: feud.count,
     total: list.length, dead: 0, waiting: list, quiet: 0, led: list[0] === "lord" || undefined };
@@ -98,7 +103,8 @@ function wave(raid) {
   for (let i = 0; i < n; i++) {
     // (daneben kann ein Dach, ein Mast, ein Abgrund sein: Dann lieber genau am Sammelplatz)
     const beside = ground(dimension, x + Math.floor(Math.random() * 7) - 3, z + Math.floor(Math.random() * 7) - 3), spot = beside && Math.abs(beside.y - y) <= 3 ? beside : { x: x + 0.5, y, z: z + 0.5 }, yaw = Math.atan2(spot.x - raid.banner[0], raid.banner[2] - spot.z) * 180 / Math.PI;
-    muster(dimension, raid.waiting.shift(), realm, spot, { raid: raid.id, goal: raid.banner }, yaw);
+    const [role, other] = raid.waiting.shift().split("|");
+    muster(dimension, role, other && realmOf(other) || realm, spot, { raid: raid.id, goal: raid.banner }, yaw);
   }
   if (n) store.touch();
 }
@@ -114,7 +120,7 @@ function announce(raid, realm) {
   emit("raid", { phase: "start", players: everyone().filter(p => p.id === raid.player) });
 }
 
-const present = raid => warriorsOf(raid.realm, f => f.w.raid === raid.id && !f.yields);
+const present = raid => [...everyFighter()].filter(f => f.w?.raid === raid.id && f.entity.isValid && !f.yields);
 const near = raid => everyone().filter(p => p.dimension.id === raid.dim && Math.hypot(p.location.x - raid.banner[0], p.location.z - raid.banner[2]) < SIGHT);
 /** … und wem er gilt, der erfährt davon auch in der Ferne. */
 const say = (raid, ...parts) => everyone().filter(p => p.dimension.id === raid.dim && (p.id === raid.player || near(raid).some(other => other.id === p.id))).forEach(p => tell(p, ...parts));
@@ -221,8 +227,9 @@ every(20, () => {
   }
 }, "Heerhaufen");
 
+const { quarry } = field;
 Object.assign(field, {
-  start: march, against: raidOn, led: realm => raids().some(raid => raid.realm === realm.id && raid.led),
+  start: march, against: raidOn, led: realm => raids().some(raid => raid.realm === realm.id && raid.led), quarry: id => raids().find(raid => raid.id === id)?.player ?? quarry(id),
   /** Er sinnt auf Rache: Sein Heer kommt, sobald der Spieler das nächste Mal daheim ist. */
   hurry(realm, player) {
     const feud = (store.data.feuds[`${realm.id}|${player}`] ??= { last: 0, count: 0 });
@@ -248,12 +255,12 @@ every(100, () => {
   if (rules().raids === false) return;
   for (const player of everyone()) {
     const town = ownTownOf(player.id);
-    if (!town?.up || town.dim !== "minecraft:overworld" || player.dimension.id !== town.dim || raidOn(town) || Math.hypot(player.location.x - town.banner[0], player.location.z - town.banner[2]) > PRESENT) continue;
+    if (!town?.up || town.dim !== "minecraft:overworld" || player.dimension.id !== town.dim || raidOn(town) || field.planned(town.id) || Math.hypot(player.location.x - town.banner[0], player.location.z - town.banner[2]) > PRESENT) continue;
     const now = gameTime();
     let due;
     for (const id of wars(player.id)) {
       const realm = realmOf(id);
-      if (!realm || isConquered(id)) continue;
+      if (!realm || isConquered(id) || throneOf(id).fate === "captive") continue;                                // (solange er ihren Herrscher gefangen hält, wagen sie nichts)
       const feud = (store.data.feuds[`${id}|${player.id}`] ??= { last: now, count: 0 });      // der erste kommt frühestens nach einer vollen Frist
       if (now - feud.last >= interval() * DAY * raidFactor(realm) && (!due || feud.last < due.last)) due = { realm, last: feud.last };
     }

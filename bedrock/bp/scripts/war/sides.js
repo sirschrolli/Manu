@@ -92,7 +92,7 @@ export function allied(a, b) {
   if (a.escort && b.lord) return lordsAllied(a.escort, b.lord);
   if (b.escort && a.lord) return lordsAllied(b.escort, a.lord);
   if (a.lord && b.lord) return lordsAllied(a.lord, b.lord);
-  if (a.realm && b.realm) return a.realm === b.realm;
+  if (a.realm && b.realm) return a.realm === b.realm || !!a.raid && a.raid !== "patrol" && a.raid === b.raid;      // (Verbündete in einem geplanten Krieg, Geliehene in einem Heerhaufen)
   if (a.bandit && b.bandit) return true;
   return !!a.guard && !!b.guard;
 }

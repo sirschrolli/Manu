@@ -509,6 +509,9 @@ def troops(scene) -> dict:
         sheet = sheets[layer] = Sheet()
         for role, wear in worn.items():
             figures[data["roles"][role]["moves"], source[layer]].fill(sheet, mask, wear["bones"])
+        for bone, moves in PROPS.values():
+            if layer != "leute":
+                figures[moves, "gear"].fill(sheet, mask, {bone})
         sheet.pack()
     # ---- Bilder
     common = {}
@@ -521,6 +524,7 @@ def troops(scene) -> dict:
     for n, (skin, hair, eye) in enumerate(data["people"]):
         common[f"l{n}"] = save(ctx, f"textures/kaw/entity/reich/leute_{n}", sheets["leute"].cut(coded["folk"].paint({"skin": skin, "hair": hair, "eye": eye}), masks["leute"]), 128)
     kits = [n if n < GREAT else GREAT + kit_for(info[d], n) for n, d in enumerate(DESIGNS)]
+    props(scene, figures, sheets, common, kits)
     # ---- Bewegungen, je Kampfart einmal
     played = {}
     for moves, motion in motions.items():
@@ -589,6 +593,54 @@ def troops(scene) -> dict:
         client(scene, name, look, play)
         people[role] = {"moves": moves, "radix": wear["radix"], "looks": [pack(wear["radix"], *look_) for look_ in wear["looks"]], **stats.get(role, {})}
     return {"MOVES": out, "ROLES": people, "DESIGNS": list(DESIGNS)}
+
+
+#: Was die Truppen ins Feld stellen und werfen (TroopPropRenderer): Wesen -> (Knochen in ihrer Hand, Kampfart)
+PROPS = {"pavise": ("wp_pavise_root", "xbow"), "fire_pot": ("wp_pot_weapon_r", "pot")}
+
+
+def props(scene, figures, sheets, common, kits) -> None:
+    """Der Setzschild im Feld, leicht nach hinten geneigt (trifft ihn etwas, wackelt er), und der Feuertopf, der sich im Flug überschlägt."""
+    ctx = scene.ctx
+    moves = {"pavise": {"steht": {"rotation": [f"-7 + math.sin(query.anim_time * 2400) * math.min(query.hurt_time, 8) * 0.75", 0, 0]}},
+             "fire_pot": {"steht": {"rotation": ["query.life_time * 480", 0, 0], "position": [0, 2.7, 0]}}}
+    for name, (root, kind) in PROPS.items():
+        layers = []
+        for layer in ("rest", "stoff"):
+            figure = figures[kind, "gear"]
+            inside = {b["name"] for b, _ in figure.bones if root in figure.line(b["name"])}
+            file, full = figure.geometry(f"geometry.kaw.{name}_{layer}", sheets[layer], {root}, figure.around({root}), (3, 3, 1))
+            if not full:
+                continue
+            geometry = file["minecraft:geometry"][0]
+            pivot = next(b["pivot"] for b in geometry["bones"] if b["name"] == root)
+            moved = lambda at: [rnd(a - b, 4) for a, b in zip(at, pivot)]  # noqa: B023, E731
+            bones = [{"name": "steht", "pivot": [0, 0, 0]}]
+            for bone in geometry["bones"]:
+                if bone["name"] not in inside:
+                    continue
+                bone = {**bone, "pivot": moved(bone["pivot"])}
+                if bone.get("cubes"):
+                    bone["cubes"] = [{**c, "origin": moved(c["origin"]), **({"pivot": moved(c["pivot"])} if "pivot" in c else {})} for c in bone["cubes"]]
+                if bone["name"] == root:
+                    bone.pop("rotation", None)
+                    bone["parent"] = "steht"
+                bones.append(bone)
+            geometry["bones"] = bones
+            ctx.write("rp", f"models/entity/{name}_{layer}.geo.json", file)
+            layers.append(layer)
+        textures = {"rest": [f"r{k}" for k in kits], "stoff": [f"s{n}" for n in range(len(DESIGNS))]}
+        used = sorted({t for layer in layers for t in (textures[layer] if name == "pavise" else textures[layer][:1])})
+        pick = P("wappen") if name == "pavise" else "0"
+        for layer in layers:
+            scene.renders[f"controller.render.kaw.reich.{name}_{layer}"] = {
+                "arrays": {"textures": {"Array.bild": [f"Texture.{t}" for t in (textures[layer] if name == "pavise" else textures[layer][:1])]}}, "geometry": f"Geometry.{layer}",
+                "materials": [{"*": "Material.default"}], "textures": [f"Array.bild[{pick}]"]}
+        ctx.write("rp", f"animations/{name}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.kaw.{name}": {"loop": True, "bones": moves[name]}}})
+        ctx.write("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+            "identifier": f"kingdomsatwar:{name}", "materials": {"default": "entity_alphatest"}, "textures": {t: common[t] for t in used},
+            "geometry": {layer: f"geometry.kaw.{name}_{layer}" for layer in layers}, "animations": {"steht": f"animation.kaw.{name}"}, "scripts": {"animate": ["steht"]},
+            "render_controllers": [f"controller.render.kaw.reich.{name}_{layer}" for layer in layers]}}})
 
 
 def pack(radix, picks, face, hair, beard, cap, people) -> list:

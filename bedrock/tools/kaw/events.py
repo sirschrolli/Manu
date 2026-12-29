@@ -381,7 +381,7 @@ def lights(ctx):
 
 def names(ctx):
     """Namen, die über Köpfen oder an Gegenständen stehen: Das Spiel übersetzt sie nicht, darum bekommt jedes Script beide Fassungen (deutsch, englisch)."""
-    keys = [f"entity.{MOD}.village_ghost.{name}" for name in GHOSTS] + [f"item.{MOD}.map.expedition.{n}" for n in (2, 3, 4)] + [f"book.{MOD}.expedition.{n}.title" for n in (1, 2, 3, 4)]
+    keys = [f"entity.{MOD}.village_ghost.{name}" for name in GHOSTS] + [f"item.{MOD}.map.expedition.{n}" for n in (2, 3, 4)] + [f"book.{MOD}.expedition.{n}.title" for n in (1, 2, 3, 4)] + [f"war.{MOD}.letter"]
     return {key: [ctx.name(key), ctx.name(key, "en_US")] for key in keys}
 
 

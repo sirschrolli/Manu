@@ -35,9 +35,14 @@ const calledOf = entity => (royal(entity) ? lordName(royal(entity)) : nameOf(ent
 /** Wer in diesem Kerker einsitzt, der Älteste zuerst. */
 export const prisoners = (dimension, ledger) => [...BANDITS.flatMap(id => all(id)), ...royals(dimension, BEHIND_BARS)].filter(e => e.dimension.id === dimension.id && alive(e) && locked(e) && Math.abs(e.location.x - ledger.x) <= RANGE + 1 && Math.abs(e.location.z - ledger.z) <= RANGE + 1 && Math.abs(e.location.y - ledger.y) <= HEIGHT + 1)
   .sort((a, b) => heldSince(a) - heldSince(b));
+/** Auf welcher Pritsche einer sitzt (ein Herrscher merkt es sich selbst: reich/lord.js). */
+const bunkOf = entity => {
+  const [x, y, z] = royal(entity)?._bunk ?? [];
+  return x === undefined ? captiveOf(entity)?.bunk ?? {} : { x, y, z };
+};
 /** Die freien Pritschen, die nächste zuerst. */
 export function freeBunks(dimension, ledger) {
-  const from = { x: ledger.x - RANGE, y: ledger.y - HEIGHT, z: ledger.z - RANGE }, to = { x: ledger.x + RANGE, y: ledger.y + HEIGHT, z: ledger.z + RANGE }, held = prisoners(dimension, ledger).map(e => captiveOf(e).bunk);
+  const from = { x: ledger.x - RANGE, y: ledger.y - HEIGHT, z: ledger.z - RANGE }, to = { x: ledger.x + RANGE, y: ledger.y + HEIGHT, z: ledger.z + RANGE }, held = prisoners(dimension, ledger).map(bunkOf);
   const found = [...dimension.getBlocks(new BlockVolume(from, to), { includeTypes: [BUNK] }, true).getBlockLocationIterator()].map(({ x, y, z }) => ({ x, y, z }));
   return found.filter(at => !held.some(bunk => same(bunk, at)) && !dimension.getEntities({ type: "kingdomsatwar:seat", location: { x: at.x + 0.5, y: at.y + 0.3, z: at.z + 0.5 }, maxDistance: 0.9 }).length)
     .sort((a, b) => Math.hypot(a.x - ledger.x, a.y - ledger.y, a.z - ledger.z) - Math.hypot(b.x - ledger.x, b.y - ledger.y, b.z - ledger.z));

@@ -16,7 +16,7 @@ const dummy = name => new Proxy(function () {}, {
 const sane = (v, what) => { for (const k of ["x", "y", "z"]) if (typeof v?.[k] !== "number" || !Number.isFinite(v[k])) throw new TypeError(`${what}: ${k} ist ${v?.[k]}`); return v; };
 
 // ------------------------------------------------------------------------------------------------ Zeit
-const timers = new Map(); let number = 0;
+const timers = new Map(), sun = { off: 6000 }; let number = 0;
 const system = {
   currentTick: 1000,
   runInterval(fn, every = 1) { timers.set(++number, { fn, every, at: system.currentTick + every }); return number; },
@@ -61,6 +61,7 @@ class Being {
     if (name === "riding") return this.under?.isValid ? { entityRidingOn: this.under } : undefined;
     if (name === "rideable") return this.mind?.components["minecraft:rideable"] || Object.values(this.mind?.component_groups ?? {}).some(g => g["minecraft:rideable"]) ? { getRiders: () => (this.on ??= []).filter(e => e.isValid), addRider: e => (free("addRider"), (this.on ??= []).push(e), (e.under = this), true), ejectRider: e => (this.on = (this.on ?? []).filter(x => x !== e), (e.under = undefined)), ejectRiders: () => ((this.on ?? []).forEach(e => (e.under = undefined)), (this.on = [])) } : undefined;
     if (name === "inventory") return { container: this.bag ??= new Bag(this.typeId === "minecraft:player" ? 36 : 27) };
+    if (name === "item") return this.stack && { itemStack: this.stack };
     if (name === "movement") return { currentValue: 0.3, setCurrentValue() {} };
     return undefined;
   }
@@ -112,7 +113,23 @@ class Being {
 }
 // ------------------------------------------------------------------------------------------------ Welt
 const FLOOR = 120, walls = new Map(), cell = (x, y, z) => `${x},${y},${z}`;
-const block = (x, y, z, dimension) => { const typeId = walls.get(cell(x, y, z)) ?? (y < FLOOR ? "minecraft:stone" : "minecraft:air"); return { x, y, z, location: { x, y, z }, typeId, dimension, isAir: typeId === "minecraft:air", isLiquid: false, isValid: true, permutation: { getState: k => ({ weirdo_direction: 3, upside_down_bit: false })[k], matches: () => false, type: { id: typeId } }, center: () => ({ x: x + 0.5, y: y + 0.5, z: z + 0.5 }), getComponent: () => undefined, below: (n = 1) => block(x, y - n, z, dimension), above: (n = 1) => block(x, y + n, z, dimension) }; };
+const KNOWN = new Map(), META = "/home/claude/mojang/bedrock-samples/metadata/vanilladata_modules/mojang-blocks.json";
+if (fs.existsSync(META)) { const { data_items, block_properties } = JSON.parse(fs.readFileSync(META, "utf8")), values = Object.fromEntries(block_properties.map(p => [p.name, p.values.map(v => v.value)])); for (const b of data_items) KNOWN.set(b.name, Object.fromEntries(b.properties.map(p => [p.name, values[p.name]]))); }
+for (const f of fs.existsSync(path.join(pack, "bp/blocks")) ? fs.readdirSync(path.join(pack, "bp/blocks")) : []) { const { description: d } = JSON.parse(fs.readFileSync(path.join(pack, "bp/blocks", f), "utf8"))["minecraft:block"], states = {}; for (const [k, v] of Object.entries(d.states ?? {})) states[k] = Array.isArray(v) ? v : Array.from({ length: v.values.max - v.values.min + 1 }, (_, i) => i + v.values.min);
+  for (const [k, v] of Object.entries(d.traits ?? {})) for (const one of v.enabled_states ?? []) states[one] = /direction|facing/.test(one) ? ["north", "south", "east", "west", "up", "down"] : undefined; if (d.traits?.["minecraft:multi_block"]) states["minecraft:multi_block_part"] = [0, 1, 2, 3]; KNOWN.set(d.identifier, states); }
+/** Ein Block mit seinen Zuständen – geprüft wie im Spiel: Was es nicht gibt, wirft. */
+class Permutation {
+  constructor(id, states = {}) { this.id = id.includes(":") ? id : `minecraft:${id}`; const own = KNOWN.get(this.id); if (KNOWN.size && !own) throw new Error(`Block ${this.id} gibt es nicht`);
+    for (const [k, v] of Object.entries(states)) { if (own && !(k in own)) throw new Error(`Block ${this.id}: Zustand ${k} gibt es nicht (${Object.keys(own)})`); if (own?.[k] && !own[k].includes(v)) throw new Error(`Block ${this.id}: ${k} = ${v} gibt es nicht (${own[k]})`); }
+    this.states = { ...Object.fromEntries(Object.entries(own ?? {}).map(([k, v]) => [k, v?.[0]])), ...states }; }
+  static resolve(id, states) { return new Permutation(id, states); }
+  get type() { return { id: this.id }; } getState(k) { return this.states[k]; } getAllStates() { return { ...this.states }; } withState(k, v) { return new Permutation(this.id, { ...this.states, [k]: v }); } matches(id, states = {}) { return this.id === id && Object.entries(states).every(([k, v]) => this.states[k] === v); }
+}
+const STONE = new Permutation("minecraft:stone"), AIR = new Permutation("minecraft:air"), GRASS = new Permutation("minecraft:grass_block"), chests = new Map();
+const block = (x, y, z, dimension) => ({ x, y, z, location: { x, y, z }, dimension, isValid: true, isLiquid: false, isWaterlogged: false, get permutation() { return walls.get(cell(x, y, z)) ?? (y < FLOOR - 1 ? STONE : y < FLOOR ? GRASS : AIR); }, get typeId() { return this.permutation.id; }, get type() { return this.permutation.type; }, get isAir() { return this.typeId === "minecraft:air"; },
+  setPermutation(p) { free("setPermutation"); if (!(p instanceof Permutation)) throw new TypeError("setPermutation"); walls.set(cell(x, y, z), p); chests.delete(cell(x, y, z)); }, setType(id) { this.setPermutation(new Permutation(id)); }, center: () => ({ x: x + 0.5, y: y + 0.5, z: z + 0.5 }), bottomCenter: () => ({ x: x + 0.5, y, z: z + 0.5 }),
+  getComponent(name) { if (!/inventory$/.test(name) || !/chest$|barrel$/.test(this.typeId)) return undefined; const k = cell(x, y, z); if (!chests.has(k)) chests.set(k, new Bag(27)); return { container: chests.get(k) }; }, getItemStack: () => new ItemStack(walls.get(cell(x, y, z))?.id ?? "minecraft:stone"), below: (n = 1) => block(x, y - n, z, dimension), above: (n = 1) => block(x, y + n, z, dimension),
+  offset: d => block(x + d.x, y + d.y, z + d.z, dimension), north: (n = 1) => block(x, y, z - n, dimension), south: (n = 1) => block(x, y, z + n, dimension), east: (n = 1) => block(x + n, y, z, dimension), west: (n = 1) => block(x - n, y, z, dimension) });
 class Dimension {
   constructor(id) { this.id = id; this.heightRange = { min: -64, max: 320 }; this.sounds = []; }
   getBlock(p) { sane(p, "getBlock"); return block(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), this); }
@@ -122,22 +139,23 @@ class Dimension {
     for (let d = 0; d <= maxDistance; d += 0.05) { const p = { x: from.x + dir.x * d, y: from.y + dir.y * d, z: from.z + dir.z * d }, b = this.getBlock(p); if (!b.isAir) { const q = last ?? p; const face = last && Math.floor(q.y) !== b.y ? (dir.y < 0 ? "Up" : "Down") : Math.floor(q.x) !== b.x ? (dir.x < 0 ? "East" : "West") : dir.z < 0 ? "South" : "North"; const f = { x: p.x - b.x, y: p.y - b.y, z: p.z - b.z }; if (face === "Up") f.y = 0; return { block: b, face, faceLocation: f }; } last = p; }
     return undefined;
   }
-  getBlockBelow(p) { return this.getBlock({ ...p, y: Math.min(p.y, FLOOR) - 1 }); } getTopmostBlock({ x, z }) { return this.getBlock({ x, y: FLOOR - 1, z }); } isChunkLoaded() { return true; } getSkyLightLevel() { return 15; } getLightLevel() { return 15; }
-  setBlockType(p, id) { const k = cell(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z)); if (id === "minecraft:air") walls.delete(k); else walls.set(k, id); }
+  getBlockBelow(p) { return this.getBlock({ ...p, y: Math.min(p.y, FLOOR) - 1 }); } getTopmostBlock({ x, z }, from = FLOOR + 60) { let y = Math.min(from, FLOOR + 60); while (y > FLOOR - 1 && this.getBlock({ x, y, z }).isAir) y--; return this.getBlock({ x, y, z }); } isChunkLoaded() { return true; } getSkyLightLevel() { return 15; } getLightLevel() { return 15; }
+  setBlockType(p, id) { this.getBlock(p).setType(id); } setBlockPermutation(p, permutation) { this.getBlock(p).setPermutation(permutation); }
   getEntities({ location, maxDistance = Infinity, minDistance = 0, type, families, excludeTypes = [], excludeFamilies = [] } = {}) {
     if (location) sane(location, "getEntities");
     return [...all.values()].filter(e => e.dimension === this && e.isValid && !(e.dead && e.typeId === "minecraft:player") && (!type || e.typeId === type || `minecraft:${type}` === e.typeId) && !excludeTypes.includes(e.typeId) && !(location && (d => d > maxDistance || d < minDistance)(Math.hypot(e.location.x - location.x, e.location.y - location.y, e.location.z - location.z))) && (families ?? []).every(f => e.getComponent("type_family").hasTypeFamily(f)) && !excludeFamilies.some(f => e.getComponent("type_family").hasTypeFamily(f)));
   }
   getPlayers(q) { return this.getEntities({ ...q, type: "minecraft:player" }); }
   spawnEntity(id, at, o = {}) { free("spawnEntity"); const full = String(id).split("<")[0]; if (full.startsWith("kingdomsatwar:") && !mindOf(full)) throw new Error(`Wesen ${full} gibt es nicht`); const e = new Being(full, at, this); if (typeof o.initialRotation === "number") e.rot.y = o.initialRotation; later.push(() => after.entitySpawn.fire({ entity: e, cause: "Spawned" })); return e; }
-  spawnItem(stack, at) { free("spawnItem"); return new Being("minecraft:item", at, this); }
+  spawnItem(stack, at) { free("spawnItem"); return Object.assign(new Being("minecraft:item", at, this), { stack }); }
   spawnParticle(id, at) { free(`spawnParticle ${id}`); sane(at, `Teilchen ${id}`); if (typeof id !== "string") throw new TypeError(`Teilchen ${id}`); }
-  playSound(id, at, o) { free("playSound"); sane(at, `Klang ${id}`); if (typeof id !== "string" || !id) throw new TypeError(`Klang ${id}`); this.sounds.push(id); } runCommand() { free("runCommand"); return { successCount: 0 }; } getWeather() { return "Clear"; } getBiome() { return { id: "minecraft:plains" }; }
+  playSound(id, at, o) { free("playSound"); sane(at, `Klang ${id}`); if (typeof id !== "string" || !id) throw new TypeError(`Klang ${id}`); this.sounds.push(id); } runCommand(text) { free("runCommand"); const loot = /^loot insert (\S+) (\S+) (\S+) loot "(.*)"$/.exec(text); if (!loot) return { successCount: 0 };
+    const bag = this.getBlock({ x: +loot[1], y: +loot[2], z: +loot[3] }).getComponent("inventory")?.container; if (!bag) throw new Error(`Keine Truhe: ${text}`); if (!fs.existsSync(path.join(pack, "bp/loot_tables", `${loot[4]}.json`))) throw new Error(`Beutetabelle ${loot[4]} gibt es nicht`); bag.addItem(new ItemStack("minecraft:bread", 3)); return { successCount: 1 }; } getWeather() { return "Clear"; } getBiome() { return { id: "minecraft:plains" }; }
 }
 const dimensions = new Map(["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].map(id => [id, new Dimension(id)])), saved = {};
 const world = new Proxy({
   afterEvents: after, beforeEvents: before, getDimension: id => dimensions.get(id.includes(":") ? id : `minecraft:${id}`) ?? (dimensions.set(id, new Dimension(id)), dimensions.get(id)), getPlayers: () => [...all.values()].filter(e => e.typeId === "minecraft:player"), getAllPlayers: () => [...all.values()].filter(e => e.typeId === "minecraft:player"),
-  getEntity: id => { const e = all.get(id); return e?.isValid ? e : undefined; }, getDynamicProperty: k => saved[k], setDynamicProperty: (k, v) => { if (v === undefined) delete saved[k]; else saved[k] = v; }, getDynamicPropertyIds: () => Object.keys(saved), getDynamicPropertyTotalByteCount: () => 0, getAbsoluteTime: () => system.currentTick, getTimeOfDay: () => 6000, getDay: () => 1, getDifficulty: () => "Hard", seed: "7", isHardcore: false, sendMessage() {}, scoreboard: dummy("scoreboard"), gameRules: {}, structureManager: dummy("structureManager"), tickingAreaManager: dummy("tickingAreaManager"), getLootTableManager: () => dummy("loot"), getMoonPhase: () => 0,
+  getEntity: id => { const e = all.get(id); return e?.isValid ? e : undefined; }, getDynamicProperty: k => saved[k], setDynamicProperty: (k, v) => { if (v === undefined) delete saved[k]; else saved[k] = v; }, getDynamicPropertyIds: () => Object.keys(saved), getDynamicPropertyTotalByteCount: () => 0, getAbsoluteTime: () => system.currentTick + sun.off, setAbsoluteTime: t => void (sun.off = t - system.currentTick), setTimeOfDay: t => { const day = Math.floor((system.currentTick + sun.off) / 24000); sun.off = day * 24000 + t - system.currentTick; if (system.currentTick + sun.off < 0) sun.off += 24000; }, getTimeOfDay: () => ((system.currentTick + sun.off) % 24000 + 24000) % 24000, getDay: () => 1, getDifficulty: () => "Hard", seed: "7", isHardcore: false, sendMessage() {}, scoreboard: dummy("scoreboard"), gameRules: {}, structureManager: dummy("structureManager"), tickingAreaManager: dummy("tickingAreaManager"), getLootTableManager: () => dummy("loot"), getMoonPhase: () => 0,
 }, { get: (o, k) => (k in o ? o[k] : dummy(`world.${String(k)}`)) });
 
 function physics() {
@@ -167,9 +185,9 @@ const errors = new Map();
 const note = text => { const line = String(text?.stack ?? text); errors.set(line, (errors.get(line) ?? 0) + 1); };
 const loud = console.error; console.error = (...a) => note(a.join(" "));
 const enums = { Difficulty: { Peaceful: "Peaceful", Easy: "Easy", Normal: "Normal", Hard: "Hard" }, GameMode: { Survival: "Survival", Creative: "Creative", Spectator: "Spectator", Adventure: "Adventure" }, EntityDamageCause: new Proxy({}, { get: (_, k) => k }), EquipmentSlot: new Proxy({}, { get: (_, k) => k }) };
-class ItemStack { constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; } getComponent(name) { return /durability/.test(name) ? (this.wear ??= { maxDurability: 500, damage: 0 }) : /enchantable/.test(name) ? { getEnchantment: () => undefined, getEnchantments: () => [], addEnchantment() {}, addEnchantments() {} } : undefined; } hasComponent() { return false; } getDynamicProperty() {} setDynamicProperty() {} getLore() { return []; } setLore() {} clone() { return new ItemStack(this.typeId, this.amount); } }
+class ItemStack { constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; } getComponent(name) { return /durability/.test(name) ? (this.wear ??= { maxDurability: 500, damage: 0 }) : /enchantable/.test(name) ? { getEnchantment: () => undefined, getEnchantments: () => [], addEnchantment() {}, addEnchantments() {} } : /book/.test(name) && /book$/.test(this.typeId) ? (this.pages ??= { setContents(pages) { if (!Array.isArray(pages) || pages.length > 50) throw new TypeError("Buch"); this.contents = pages; }, signBook(title, author) { if (typeof title !== "string" || title.length > 16) throw new RangeError(`Titel ${title}`); this.title = title; this.author = author; } }) : undefined; } hasComponent() { return false; } getDynamicProperty() {} setDynamicProperty() {} getLore() { return []; } setLore() {} clone() { return new ItemStack(this.typeId, this.amount); } }
 class MolangVariableMap { setFloat(k, v) { if (!Number.isFinite(v)) throw new TypeError(`Teilchen ${k} = ${v}`); } setVector3(k, v) { sane(v, k); } setColorRGB() {} setColorRGBA() {} setSpeedAndDirection() {} }
-globalThis.__game = { system, world, ...enums, ItemStack, MolangVariableMap }; globalThis.__dummy = dummy;
+globalThis.__game = { system, world, ...enums, ItemStack, MolangVariableMap, BlockPermutation: Permutation }; globalThis.__dummy = dummy;
 fs.mkdirSync("/tmp/vs/laden", { recursive: true });
 fs.writeFileSync("/tmp/vs/laden/spiel_names.json", JSON.stringify(Object.fromEntries(Object.entries(names).map(([k, v]) => [k, [...v]]))));
 const hook = `import fs from "node:fs";const N=JSON.parse(fs.readFileSync("/tmp/vs/laden/spiel_names.json"));
@@ -181,7 +199,7 @@ process.on("unhandledRejection", note);
 const dimension = world.getDimension("overworld");
 const player = (at, name = "Probe") => { const p = new Being("minecraft:player", at, dimension); p.name = name; p.life.effectiveMax = p.life.currentValue = 20; later.push(() => after.playerSpawn.fire({ player: p, initialSpawn: true })); return p; };
 const probe = (await import(pathToFileURL(path.resolve(process.argv[3])).href)).default;
-await probe({ tick, dimension, player, spawn: (id, at) => dimension.spawnEntity(id, at), load: file => import(pathToFileURL(path.join(root, file)).href), system, world, errors, all, wall: (x, y, z, id = "minecraft:stone") => walls.set(cell(x, y, z), id), args: process.argv.slice(4), loaded: () => after.worldLoad.fire({}) });
+await probe({ tick, dimension, player, spawn: (id, at) => dimension.spawnEntity(id, at), load: file => import(pathToFileURL(path.join(root, file)).href), system, world, errors, all, wall: (x, y, z, id = "minecraft:stone") => walls.set(cell(x, y, z), new Permutation(id)), blocks: walls, args: process.argv.slice(4), loaded: () => after.worldLoad.fire({}) });
 const shown = [...errors].sort((a, b) => b[1] - a[1]).slice(0, Number(process.env.MOST ?? 14));
 for (const [text, n] of shown) console.log(`FEHLER ×${n}: ${text.split("\n").slice(0, Number(process.env.TIEF ?? 6)).join("\n   ").replaceAll(`file://${root}/`, "").slice(0, 900)}`);
 process.exit(errors.size ? 1 : 0);

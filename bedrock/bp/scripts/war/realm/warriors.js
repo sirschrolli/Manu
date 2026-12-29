@@ -32,7 +32,7 @@ import { fooled, fools } from "./disguise.js";
 import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js";
 import { whiteFlag } from "./flag.js";
 import { lordBar } from "./lordbar.js";
-import { atRest } from "../reich/dynasty.js";
+import { atRest, field } from "../reich/dynasty.js";
 import { crown } from "../reich/lord.js";
 import { train } from "../reich/trooper.js";
 import { ROLES, WARRIORS } from "./roles.js";
@@ -132,7 +132,8 @@ function hostile(side, seen) {
     fooled(e, realm);
     return false;
   }
-  if (side.raid || side.tower) return war;
+  // (geliehene Leute kämpfen gegen den, gegen den der Heerhaufen zieht, auch wenn ihr eigenes Reich nicht im Krieg mit ihm liegt)
+  if (side.raid || side.tower) return war || !!side.raid && field.quarry(side.raid) === lord;
   if (side.wild) return true;
   const c = castleOf(side.c);
   if (!c) return war;
@@ -195,9 +196,16 @@ export const alarms = [];
 // ------------------------------------------------------------------------------------------------ Denken
 /** Weitere Aufgaben je Krieger (Turmwache, Heerhaufen): `fn(krieger, jetzt)`, einmal je Sekunde. */
 export const chores = [];
+/** Ein Spieler hat die Hand gegen einen Gast im Rat der Herrscher erhoben: `fn(krieger, spieler)` (plans/council.js). */
+export const insults = [];
 export function think(f, now) {
   const { entity, w, role } = f;
   if (f.yields) return now >= f.yields ? void vanish(f) : 10;
+  if (w.guest) {                                                           // er berät, er kämpft nicht
+    for (const fn of chores) if (fn(f, now)) return undefined;
+    f.target = undefined;
+    return 20;
+  }
   if (f.brain?.fate()) {                                                   // besiegt: Er kniet, geht an der Kette, sitzt im Kerker (reich/dynasty.js)
     f.target = undefined;
     lordBar(f, now);
@@ -222,7 +230,8 @@ export function think(f, now) {
       if (f.unseen > 5 || strays(f, target)) f.target = undefined;
     }
   }
-  if (!f.target) {
+  // (ein Späher geht jedem Kampf aus dem Weg, solange ihn niemand angreift)
+  if (!f.target && !w.spy) {
     const found = pick(f, now);
     if (found) engage(f, found.e);
   }
@@ -407,14 +416,15 @@ export function yieldTo(f, player) {
   tell(player, "§6", t("diplomacy.kingdomsatwar.yields", { rawtext: [t(`diplomacy.kingdomsatwar.rank.${f.role.id}`), { text: ` ${name}` }] }, fullName(realm)));
   emit("feat", { player, id: "kingdoms/parole" });
   sound(entity.dimension, "armor.equip_iron", p, { volume: 1, pitch: 0.7 });
-  fell(f);
+  fell(f, player);
   announceWar(player, realm, declareWar(realm, player.id));
 }
 /** Er zählt zu den Verlusten (nicht die Turmwache: ihr Turm schweigt fortan – und der Heerhaufen führt eigene Listen). */
-function fell(f) {
-  for (const fn of falls) fn(f);
+function fell(f, by) {
+  for (const fn of falls) fn(f, by);
   if (!f.w.raid && !f.w.tower && !f.w.lord && f.w.c) losses(f.realm.id, 1);
 }
+/** `fn(krieger, spieler)`: Einer ist gefallen oder hat sich ergeben. */
 export const falls = [];
 
 function hurt(f, hit) {
@@ -422,6 +432,10 @@ function hurt(f, hit) {
   f.man?._hurt();
   sound(entity.dimension, "kingdomsatwar:entity.soldier.hurt", entity.location, { pitch: (0.94 + Math.random() * 0.1) * (f.brain ? 0.8 : 1) });
   if (!foe?.isValid || foe.id === f.id || f.yields) return;
+  if (f.w.spy) {                                                           // ertappt: Jetzt wehrt er sich
+    delete f.w.spy;
+    keep(f);
+  }
   const from = fighterOf(foe);
   if (from?.w && from.side.realm === f.side.realm || allied(f.side, from?.side ?? {})) return;
   if (!f.target || foe.id !== f.target.id && chance(0.35)) engage(f, foe);
@@ -433,7 +447,7 @@ function die(f, event) {
   const killer = culprit(event.damageSource);
   for (const fn of deaths) fn(f, by, killer);
   if (role.id === "lord") finale(entity);
-  fell(f);
+  fell(f, by);
   if (by) announceWar(by, realm, declareWar(realm, by.id));
 }
 /** Selten bleibt seine Waffe liegen (Java: fünf von hundert, wenn ein Spieler ihn besiegt). */
@@ -453,7 +467,10 @@ fighters(WARRIORS, {
   },
   /** Weicht er aus, wehrt er ab? */
   glance(f, hit) {
-    if (f.man?._dying || !(f.brain ?? f.man)?._struck(hit)) hit.cancel = true;
+    if (f.w.guest) {
+      hit.cancel = true;
+      for (const fn of insults) fn(f, playerBehind(hit.attacker));
+    } else if (f.man?._dying || !(f.brain ?? f.man)?._struck(hit)) hit.cancel = true;
   },
 });
 

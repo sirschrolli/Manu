@@ -13,8 +13,8 @@ import { read, write } from "../../core/store.js";
 import { join, lines, t, tell } from "../../core/text.js";
 import { dist } from "../../core/vec.js";
 import { standNear, stopWalk, walkTo } from "../../core/walk.js";
-import { arm, gesture } from "../blows.js";
 import { yawOf } from "../march.js";
+import { chat, gesture, glance, idle, robe, startle } from "../reich/court.js";
 import { touch } from "../touch.js";
 import { embody } from "../army/men.js";
 import { enlist, today } from "../army/roster.js";
@@ -24,7 +24,7 @@ import { showEnvoy } from "./envoyview.js";
 import { parolesOf, takeParoles } from "./parole.js";
 import { colored, fullName, has, realmOf, ruler, shortName } from "./realms.js";
 import { entry, isConquered, isLordless, pactIf, peek, prisoners, prisonersIf, save } from "./state.js";
-import { liveryOf, muster } from "./warriors.js";
+import { muster } from "./warriors.js";
 
 const ENVOY = "kingdomsatwar:realm_envoy", KEY = "kaw:envoy", TALK = 8;
 export const envoysOf = realmId => all(ENVOY).filter(e => read(e, KEY, {}).r === realmId);
@@ -55,24 +55,33 @@ export function ensureEnvoy(place, realm, now = gameTime()) {
 }
 /** Namensschilder kann das Spiel nicht übersetzen. */
 const PLACES = { eisenmark: "Eisenmark", rabenstein: "Rabenstein", dornfels: "Dornfels", silberau: "Silberau" };
-function dress(entity, realm) {
-  entity.setProperty("kingdomsatwar:livery", liveryOf(realm) * 3);
+function dress(entity, realm, own = read(entity, KEY, {})) {
+  // (seit 2.0 hat jeder sein eigenes Gesicht; wer von früher ist, bekommt jetzt eines)
+  if (own.v === undefined) write(entity, KEY, { ...own, v: (own.v = Math.floor(Math.random() * 96)) });
+  robe(entity, realm, own.v);
   entity.nameTag = `Gesandter von ${realm.names?.place ?? PLACES[realm.id]}`;
-  arm(entity, "main", "kingdomsatwar:charter");
 }
+const robed = new Set();
 // Er steht an seinem Platz, sieht den an, der kommt, und geht zurück, wenn man ihn fortgeschoben hat
+let turn = 0;
 kind(ENVOY, {
-  every: 40,
+  every: 5,
   tick(entity) {
     const own = read(entity, KEY, undefined), realm = own && realmOf(own.r);
     if (!realm) return;
-    if (entity.getProperty("kingdomsatwar:livery") !== liveryOf(realm) * 3 || !entity.nameTag) dress(entity, realm);
+    if (!robed.has(entity.id)) {                                           // (einmal, seit er geladen ist)
+      if (robed.size > 200) robed.clear();
+      robed.add(entity.id);
+      dress(entity, realm, own);
+    }
     if (!own.p) return;
     const home = { x: own.p[0] + 0.5, y: own.p[1], z: own.p[2] + 0.5 };
-    if (dist(entity.location, home) > 1.6) return void walkTo(entity, home, { reach: 0.6 });
+    if (dist(entity.location, home) > 1.6) return void (turn++ % 8 || walkTo(entity, home, { reach: 0.6 }));
     stopWalk(entity);
-    const guest = entity.dimension.getPlayers({ location: entity.location, maxDistance: 6, closest: 1 })[0];
-    entity.setRotation({ x: 0, y: guest ? yawOf(entity.location, guest.location) : own.y ?? 0 });
+    const guest = entity.dimension.getPlayers({ location: entity.location, maxDistance: 6, closest: 1 })[0], want = guest ? yawOf(entity.location, guest.location) : own.y ?? 0;
+    if (Math.abs(((want - entity.getRotation().y) % 360 + 540) % 360 - 180) > 30) entity.setRotation({ x: 0, y: want });
+    glance(entity, guest);
+    idle(entity, guest);
   },
   die(entity) {
     const realm = realmBy(entity);
@@ -82,6 +91,7 @@ kind(ENVOY, {
   },
 });
 afterDamage("Gesandter", ({ target, attacker }) => {
+  if (target.typeId === ENVOY && alive(target)) startle(target);
   if (target.typeId !== ENVOY || attacker?.typeId !== "minecraft:player" || attacker.getGameMode() === "Creative") return;
   const realm = realmBy(target);
   if (realm && envoyAttacked(realm, attacker.id)) tell(attacker, "§c", t("diplomacy.kingdomsatwar.envoy_attacked", fullName(realm)));
@@ -162,7 +172,7 @@ export function accept(player, envoy, realm, offer) {
   else {
     sound(envoy.dimension, "entity.villager.work_cartographer", at, { volume: 1, pitch: 0.9 });
     sound(envoy.dimension, "random.levelup", at, { volume: 0.6, pitch: 1.3 });
-    gesture(envoy, "bow", 0.2);
+    gesture(envoy, "verneigt");
     emit("feat", { player, id: "kingdoms/envoy" });
     if (offer === "alliance") emit("feat", { player, id: "kingdoms/alliance" });
     emit("realm_treaty", { player, realm: realm.id, treaty: offer });
@@ -191,5 +201,6 @@ export function sendAid(player, realm, dimension, at, yaw = 0) {
 
 touch([ENVOY], ({ entity, player }) => {
   sound(entity.dimension, "kingdomsatwar:entity.human_male.ambient", entity.location, { volume: 0.7, pitch: 0.92 });
+  chat(entity, player);
   return openEnvoy(player, entity);
 });

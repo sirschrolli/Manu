@@ -507,15 +507,22 @@ def troops(ctx) -> None:
     for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around", "minecraft:movement.basic", "minecraft:navigation.walk", "minecraft:jump.static",
                  "minecraft:attack"):
         base["minecraft:entity"]["components"].pop(name, None)
+    ranges = {"zug": (0, 140), "gang": (0, 3), "neck": (-75, 75), "wut": (0, 1), "wappen": (0, 19), "tracht": (0, 15), "kopf": (0, 629), "leute": (0, 11),
+              "geladen": (0, 1), "gestellt": (0, 1), "leise": (0, 1), "trab": (0, 2), "lenkt": (0, 1)}
+    described = lambda name, extra=(): {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True,  # noqa: E731
+                                        "properties": {f"kingdomsatwar:{k}": whole(*ranges[k]) for k in [*list(ranges)[:8], *extra]}}
+    # der Gesandte kämpft nicht: Er behält, was er konnte, und bekommt nur die neue Gestalt (reich/court.js)
+    envoy = json.loads((ctx.bp / "entities/realm_envoy.json").read_text(encoding="utf-8"))
+    envoy["minecraft:entity"]["description"] = {**envoy["minecraft:entity"]["description"], **described("realm_envoy")}
+    for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around"):
+        envoy["minecraft:entity"]["components"].pop(name, None)
+    ctx.write("bp", "entities/realm_envoy.json", envoy)
     for role, own in table.items():
         if "health" not in own:
             continue
         name, data = f"realm_{role}", json.loads(json.dumps(base))
         entity, extra = data["minecraft:entity"], [*MORE.get(own["moves"], ())] + (["gestellt"] if role == "pavisier" else ["lenkt", "trab"] if role == "footman" else [])
-        ranges = {"zug": (0, 140), "gang": (0, 3), "neck": (-75, 75), "wut": (0, 1), "wappen": (0, 19), "tracht": (0, 15), "kopf": (0, 629), "leute": (0, 11),
-                  "geladen": (0, 1), "gestellt": (0, 1), "leise": (0, 1), "trab": (0, 2), "lenkt": (0, 1)}
-        entity["description"] = {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True,
-                                 "properties": {f"kingdomsatwar:{k}": whole(*ranges[k]) for k in [*list(ranges)[:8], *extra]}}
+        entity["description"] = described(name, extra)
         life = round(own["health"] * 2)
         entity["components"] |= {
             "minecraft:type_family": {"family": ["kaw", name, "kaw_realm", "mob"]}, "minecraft:health": {"value": life, "max": life}, "minecraft:movement": {"value": own["speed"]},
