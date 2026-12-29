@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieAct;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieClip;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.zombie.Drowned;
@@ -51,6 +52,7 @@ final class ZombieAnimator {
     private ZombieAct seen = ZombieAct.NONE;
     private @Nullable ZombieClip clip;
     private float began;
+    private boolean swung;
 
     ZombieAnimator(Zombie zombie) {
         this.seed = zombie.getUUID().hashCode();
@@ -89,6 +91,7 @@ final class ZombieAnimator {
         }
         ZombieBody body = ZombieMotor.body(zombie);
         this.act(zombie, partialTicks, fresh);
+        this.knock(zombie, state, body);
         Ground was = this.ground;
         boolean dead = zombie.deathTime > 0;
         if (!dead || fresh) {
@@ -168,6 +171,18 @@ final class ZombieAnimator {
         } else if (this.clip != null && this.time - this.began >= this.clip.ticks) {
             this.end(fresh);
         }
+    }
+
+    /** Minecraft lässt ihn ausholen, ohne dass es jemandem gilt (er schlägt eine Tür ein): derselbe Hieb wie sonst. */
+    private void knock(Zombie zombie, LivingEntityRenderState state, ZombieBody body) {
+        boolean swings = state instanceof HumanoidRenderState humanoid && humanoid.swingAnimation > 0.0f;
+        if (swings && !this.swung && this.clip == null && zombie.deathTime == 0) {
+            this.freeze(4.0f);
+            boolean right = !body.lacks(ZombieBody.RIGHT_ARM);
+            this.clip = body.lacks(ZombieBody.LEGS) ? right ? ZombieClip.KRIECHT_HIEB : ZombieClip.KRIECHT_HIEB_L : right ? ZombieClip.HIEB : ZombieClip.HIEB_L;
+            this.began = this.time;
+        }
+        this.swung = swings;
     }
 
     private void end(boolean fresh) {
