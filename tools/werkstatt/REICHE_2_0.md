@@ -106,3 +106,13 @@ Danach voller Bau, `check.py`, Proben in der Cloud, Umzug von 1.0.15, Auslieferu
   stur geradeaus. Dazu hielt der Widderkopf jede Stufe am Hang für ein Tor. Proben: „Belagerung: Der Rammbock findet herum“, `siege_ram_route`.
 - **Der Lenker des Streitwagens** hielt in Bedrock Schwert und Schild statt der Zügel (`lenkt` in `reiche.py`, `roles` und `drives`).
 - **Speicher der Skripte mit den Reichen** (`speicher_rest,speicher,waechst,dauerlauf`): belegt anfangs 60 MB (1.0.14: 52), nach 17 Minuten 78 MB (76), gewarnt wird ab 100, geschlossen bei 250. In den Gesamtläufen warnt er gelegentlich, weil dort die Proben selbst noch mitzählen.
+
+**Stand 29.12., abends – letzte Prüfungen von 1.0.16.** Gesamtläufe vG (Samen 7), vH (Samen 4711) und vI (Samen 7, dritter Bau): 901 Proben, 14.948 Prüfungen gut, kein einziger Scriptfehler. Jedes Rot nachgesehen; fünf davon waren echt und sind behoben:
+- **Amboss und Schneidebrett** (`core/lag.js` `astrayBy`, `craft/smith.js`, `craft/games.js`): Nach drei Läufen setzt der Server den Zeiger am Rand neu an. Kam ein Schlag gleich danach an, galt er als daneben, obwohl er auf dem Bild des Spielers saß (bei fünf Ticks Weg
+  jeder fünfte beim dritten Durchgang), und die Schätzung des Wegs geriet ins Rutschen. Probe `verzug_geduldig`, Gegenprobe mit den alten Dateien rot.
+- **Feuertopf, Flammenwand und Blitz** (`war/reich/trooper.js` `spot$`, `props.js` `mayStrike`): Ob ein Spieler auf seinem Bild noch in Reichweite war, wurde vom Werfer aus gemessen, mit dem Arm eines Hiebs. Dazu verging der Topf beim Einschlag von selbst (`remove_on_hit`) und war
+  vergessen, ehe das Spiel den Treffer meldete. Probe „Truppen: Feuertopf“.
+- **Geschosse der Bosse** (`boss/core/shots.js`) zerplatzten immer dort, wo sie einen Tick vorher waren. **Merksatz:** Was `remove_on_hit` trägt, ist schon fort, wenn die Runden der Scripts laufen; der Treffer kommt erst danach. Wer solche Wesen in einer Liste führt, wartet zwei, drei Ticks.
+- **Käfige** (`mobs/cages.js`): Jede hundertste Spinne bringt ein Skelett auf dem Rücken mit; daraus lernte ein Käfig, dass in ihm Skelette sitzen.
+- **Risse** (`worlds/gates.js`): Wer gleich nach der Ankunft in den nächsten trat, kam manchmal nicht hindurch.
+**Merksatz für Proben:** `build.py --proben` nennt DATEIEN (`truppen,verzug`), nicht die Namen der Proben; stimmt keiner, läuft der Server die ganze Zeit leer.
