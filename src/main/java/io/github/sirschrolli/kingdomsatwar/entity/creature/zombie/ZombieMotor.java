@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.creature.zombie;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import net.minecraft.core.Holder;

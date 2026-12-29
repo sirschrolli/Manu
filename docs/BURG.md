@@ -2869,6 +2869,9 @@ Angriffe (Borstling und Bandit mit Armbrust eigene: Salve, Zielschuss, Kampfschr
 Angriffen einen mit genau einem passenden (einer der bisherigen, sonst ausgewürfelt; Temperament und Tempo bleiben) und speichert ihn.
 `Combat.setStyle` (Tests, Vorführungen) bleibt frei.
 
+**Seit 2.0** hat die Familie `UNTOTE` (alle Zombies) nur noch fünf Angriffe, die sonst niemand kann: Umwerfen, Galle, Armwurf, Hände aus
+dem Boden, die Horde rufen (`entity/combat/moves/ZombieMoves`). Körper, Bewegungen und Bauplan: `tools/werkstatt/ZOMBIES_2_0.md`.
+
 **Zwölf neue Angriffe** (an `MoveKind` angehängt – die Nummer geht übers Netz –, 43 insgesamt):
 
 | Angriff | Klasse | Haltung | Wesentliches |

@@ -26,6 +26,17 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Mit Cheats lässt sich ein Krieg sofort ausprobieren: `/kaw krieg rat`, `lager`, `angriff`, `weiter` oder `stop` (du brauchst eine Siedlung mit Banner).
 > Auch deine Soldaten und Bürger, die Dorfbewohner, Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
 
+> **2.0 Vorschau 4 – Die Zombies.** Gewünscht: „Ich möchte, dass die Zombies neue Animationen haben, dadurch auch langsamer sind, aber mehr Leben
+> haben; zudem sollen nur Zombies eigene Attacken haben.“ **Wiedergänger, Mumien, Wasserleichen, untote Dorfbewohner und Moderborstlinge** bewegen
+> sich ganz neu: Sie schlurfen mit einem nachschleifenden Bein, zucken und rucken, knicken in Knien, Ellbogen und Taille ein und holen sichtbar aus,
+> bevor sie treffen – wer rechtzeitig zurückweicht, den verfehlen sie. Sie gehen etwa **drei Viertel** so schnell wie bisher und haben **80 Leben**
+> (40 Herzen; Kinder halb so viel). **Attacken, die nur sie können**, jeder Zombie eine davon:
+> **Umwerfen** (er lässt sich auf dich fallen, und du liegst gut eine Sekunde am Boden), **Galle spucken** (die Pfütze ätzt und bremst),
+> **Arm abreißen und werfen** (danach hat er nur noch einen und lernt etwas anderes), **Hände aus dem Boden** (sie halten dich fest, bis du sie
+> zerschlägst) und **die Horde rufen** (alle Zombies ringsum kommen, und sie haben es eilig).
+> Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
+> verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
+
 > **1.1.6 – Keine Mimik mehr in Höhlen, dafür mehr in Bauwerken.** Gemeldet: „Die Mimiken spawnen immer noch in Höhlen! Die sollen nur häufiger
 > in Strukturen spawnen.“ Neue kamen dort seit 1.1.4 nicht mehr dazu, aber die **alten** aus 1.1 bis 1.1.3 sind in der Welt gespeichert und
 > standen weiter da. Sie **verschwinden jetzt von selbst**, sobald ihre Gegend geladen wird. Außerdem setzte sich eine Mimik, die jemandem aus
