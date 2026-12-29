@@ -106,6 +106,9 @@ def main():
     preview = "--preview" in sys.argv
     if "--only" in sys.argv:                 # nur diese Modelle neu erzeugen, z. B. --only IronSentinelGeometry,SnowmanGeometry
         ONLY.update(sys.argv[sys.argv.index("--only") + 1].split(","))
+    # die Herrscher der Reiche (2.0): Gestalt, Texturen beider Phasen, Bewegungen (alle zusammen: --only Rulers)
+    from entitygen.rulers import export as rulers
+    rulers.run(ONLY, JAVA, PACKAGE, TEX, ROOT / "src/main/resources", ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar")
     write_model(dragon, "DragonGeometry", "Geometrie des Drachen-Modells (ausgewachsene Größe).", "dragon",
                 dragon.PALETTES, preview)
     write_model(dragon_armor, "DragonArmorGeometry",

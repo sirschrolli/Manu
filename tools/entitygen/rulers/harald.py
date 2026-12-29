@@ -295,16 +295,16 @@ def build() -> Model:
     # ================================================================== der Turmschild (am Riegel gehalten; −y oben, −z außen)
     m.bone("shield", "weapon_l", pivot=(0, 0, 0))
     box(m, "shield", -2.6, 2.6, -0.5, 0.5, -0.5, 0.5, "grip")
-    mirror(lambda s, sx: sbox(m, "shield", sx, 2.0, 3.0, -0.9, 0.9, -2.6, 0.4, "iron_bar"))
-    box(m, "shield", -4.0, 4.0, -11, 10, -3.6, -2.4, "shield")
-    box(m, "shield", -4.3, 4.3, -12, -10.4, -4.0, -2.1, "shield_rim")
-    box(m, "shield", -4.3, 4.3, 9.4, 11.0, -4.0, -2.1, "shield_rim")
+    mirror(lambda s, sx: sbox(m, "shield", sx, 2.0, 3.0, -0.9, 0.9, -3.7, 0.4, "iron_bar"))
+    box(m, "shield", -4.0, 4.0, -11, 10, -4.7, -3.5, "shield")
+    box(m, "shield", -4.3, 4.3, -12, -10.4, -5.1, -3.2, "shield_rim")
+    box(m, "shield", -4.3, 4.3, 9.4, 11.0, -5.1, -3.2, "shield_rim")
     for x in (-4.3, -1.2, 1.9):
-        box(m, "shield", x, x + 2.4, -14.0, -11.9, -3.95, -2.2, "merlon_big")
-    relief(m, "shield", TOWER, {"X": "silver_relief", "o": ("silver_dark", 0.15)}, (0, -4.4, -3.6), px=0.66, depth=0.4)
-    relief(m, "shield", GRATE, {"X": ("iron_bar", 0.3), "v": ("iron_bar", 0.25)}, (0, 5.2, -3.6), px=0.52, depth=0.3)
+        box(m, "shield", x, x + 2.4, -14.0, -11.9, -5.05, -3.3, "merlon_big")
+    relief(m, "shield", TOWER, {"X": "silver_relief", "o": ("silver_dark", 0.15)}, (0, -4.4, -4.7), px=0.66, depth=0.4)
+    relief(m, "shield", GRATE, {"X": ("iron_bar", 0.3), "v": ("iron_bar", 0.25)}, (0, 5.2, -4.7), px=0.52, depth=0.3)
     mirror(lambda s, sx: (
-        m.bone(f"shield_{s}", "shield", pivot=(3.9 * sx, 0, -3.1), rotation=(0, -24 * sx, 0)),
+        m.bone(f"shield_{s}", "shield", pivot=(3.9 * sx, 0, -4.2), rotation=(0, -24 * sx, 0)),
         sbox(m, f"shield_{s}", sx, 0, 3.7, -10.6, 9.6, -0.5, 0.6, "shield"),
         sbox(m, f"shield_{s}", sx, -0.1, 4.1, -11.6, -10.1, -0.9, 0.9, "shield_rim"),
         sbox(m, f"shield_{s}", sx, -0.1, 4.1, 9.0, 10.5, -0.9, 0.9, "shield_rim"),

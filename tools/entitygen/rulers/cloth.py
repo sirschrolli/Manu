@@ -1,0 +1,119 @@
+"""
+Was an den Herrschern weht und schwingt (seit 2.0): Umhang, Haar, Bart, Zöpfe. Jede Kette ist eine Reihe von Knochen, an deren Enden
+gedachte Gewichte hängen – sie bleiben zurück, wenn er losläuft, schwingen aus, wenn er steht, und fallen senkrecht, wie er sich auch
+neigt. Grenzen je Kette halten sie aus dem Leib heraus. Das Spiel rechnet genau so (RulerCloth.java); hier dient es der Vorschau und
+später den Bewegungen der Bedrock-Fassung.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..stage import euler
+from .rig import PIVOTS
+
+
+@dataclass
+class Chain:
+    parent: str                                  # Knochen, an dem sie hängt
+    bones: tuple                                 # von oben nach unten
+    lengths: tuple                               # Länge jedes Glieds
+    pitch: tuple = (-3.0, 80.0)                  # erlaubte Neigung je Glied gegen die Ruhelage (+ = nach hinten)
+    roll: tuple = (-22.0, 22.0)
+    stiff: float = 0.06                          # wie sehr sie zur Ruhelage zurückwill
+    drag: float = 0.10                           # Luftwiderstand
+    gravity: float = 1.0
+    wind: float = 0.5
+
+
+#: je Herrscher: was weht
+CHAINS = {
+    "harald": (
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 8.2, 5.8), (-2, 70), (-16, 16), 0.05, 0.11),
+        Chain("head", ("hair1", "hair2"), (4.4, 4.2), (-6, 45), (-16, 16), 0.22, 0.14),
+        Chain("head", ("beard1", "beard2", "braid"), (3.0, 1.8, 3.9), (-60, 6), (-24, 24), 0.24, 0.14),
+        Chain("head", ("lock_r",), (3.4,), (-40, 30), (-14, 26), 0.2, 0.14), Chain("head", ("lock_l",), (3.4,), (-40, 30), (-26, 14), 0.2, 0.14),
+        Chain("pelt", ("paw",), (5.0,), (-50, 4), (-26, 26), 0.14, 0.12),
+    ),
+    "morwen": (
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.4, 6.0), (-2, 75), (-18, 18), 0.04, 0.12, wind=0.8),
+        Chain("chest", ("torn_cape", "torn_cape2"), (6.8, 5.2), (-2, 80), (-24, 24), 0.03, 0.12, wind=1.0),
+        Chain("head", ("hair_tied", "hair_tied2"), (5.8, 5.0), (-4, 50), (-18, 18), 0.12, 0.13),
+        Chain("head", ("hair_loose", "hair_loose2"), (5.6, 5.4), (-4, 70), (-26, 26), 0.06, 0.12, wind=0.9),
+        Chain("head", ("lock_r",), (8.0,), (-50, 24), (-14, 26), 0.14, 0.13), Chain("head", ("lock_l",), (8.0,), (-50, 24), (-26, 14), 0.14, 0.13),
+    ),
+    "kasimir": (
+        Chain("chest", ("cape1", "cape2", "cape3"), (7.8, 7.2, 4.2), (-2, 78), (-20, 20), 0.045, 0.11),
+        Chain("head", ("hair1",), (2.6,), (-6, 40), (-14, 14), 0.25, 0.15),
+        Chain("head", ("curl_r",), (2.4,), (-26, 26), (-10, 24), 0.25, 0.15), Chain("head", ("curl_l",), (2.4,), (-26, 26), (-24, 10), 0.25, 0.15),
+        Chain("hips", ("sash_end",), (7.0,), (-70, 12), (-26, 26), 0.05, 0.11),
+    ),
+    "ansgar": (
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.2, 5.0), (-2, 78), (-18, 18), 0.04, 0.12, wind=0.7),
+        Chain("head", ("ponytail", "ponytail2"), (5.4, 4.6), (-10, 60), (-28, 28), 0.10, 0.12),
+        Chain("head", ("hair_free", "hair_free2"), (3.8, 3.8), (-4, 60), (-22, 22), 0.10, 0.12),
+        Chain("head", ("lock_r",), (4.2,), (-50, 26), (-14, 24), 0.18, 0.13), Chain("head", ("lock_l",), (4.2,), (-50, 26), (-24, 14), 0.18, 0.13),
+    ),
+}
+
+GRAVITY = 16 * 14.0                              # Einheiten je Sekunde²
+
+
+class Cloth:
+    def __init__(self, model, chains):
+        self.model, self.chains = model, chains
+        self.state: dict = {}
+        self.time = 0.0
+
+    def step(self, world: dict, dt: float, shift=(0.0, 0.0, 0.0)) -> dict:
+        """``world``: Knochen → (Drehung, Ort) im Modell; ``shift``: wo der Kämpfer steht (Einheiten). Gibt die neuen Drehungen zurück."""
+        out = {}
+        shift = np.asarray(shift, dtype=float)
+        self.time += dt
+        for ci, c in enumerate(self.chains):
+            if c.parent not in world or c.bones[0] not in self.model.bones:
+                continue
+            pr, pp = world[c.parent]
+            pp = pp + shift
+            pts = self.state.get(ci)
+            fresh = pts is None
+            if fresh:
+                pts = []
+            r, base = pr, pp
+            new = []
+            for i, (b, ln) in enumerate(zip(c.bones, c.lengths)):
+                bone = self.model.bones[b]
+                base = base + r @ np.array(bone.pivot)
+                rest = euler(*bone.rotation)
+                rr = r @ rest
+                if fresh:
+                    q = base + rr @ np.array([0, ln, 0.0])
+                    old = q
+                else:
+                    q0, old0 = pts[i]
+                    v = (q0 - old0) * (1 - c.drag) ** (dt * 40)
+                    t = self.time
+                    gust = np.array([math.sin(t * 1.7 + ci + i * 0.7), 0.0, math.sin(t * 2.3 + ci * 1.3 + i * 0.5)]) * c.wind * 16 * 1.2
+                    q = q0 + v + (np.array([0, GRAVITY * c.gravity, 0]) + gust) * dt * dt
+                    old = q0
+                d = q - base
+                n = np.linalg.norm(d)
+                d = d / n if n > 1e-6 else rr[:, 1]
+                lo = rr.T @ d
+                px = math.degrees(math.asin(max(-1.0, min(1.0, lo[2]))))
+                rz = math.degrees(math.atan2(-lo[0], lo[1]))
+                if abs(rz) > 90:                                        # nach oben geklappt
+                    rz = math.copysign(180 - abs(rz), rz)
+                    px = math.copysign(180 - abs(px), px) if abs(px) > 1e-6 else 180.0
+                k = 1 - (1 - c.stiff) ** (dt * 40)
+                px, rz = px * (1 - k), rz * (1 - k)
+                px, rz = max(c.pitch[0], min(c.pitch[1], px)), max(c.roll[0], min(c.roll[1], rz))
+                m = rest @ euler(px, 0, rz)
+                r = r @ m
+                q = base + r @ np.array([0, ln, 0.0])
+                new.append((q, old))
+                out[b] = (m, None)
+            self.state[ci] = new
+        return out

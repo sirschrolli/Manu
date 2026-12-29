@@ -1,0 +1,282 @@
+"""
+Bringt die Herrscher in die Mod (seit 2.0): Geometrie (Java), Texturen beider Phasen (mit eingebackenen Fugenschatten), die
+ausgerechneten Bewegungen als kleine Datei je Herrscher (assets/kingdomsatwar/ruler/<name>.moves, gelesen von RulerMotion) und die
+Zeiten der Treffer für den Server (RulerTimes.java, erzeugt).
+"""
+from __future__ import annotations
+
+import importlib
+import struct
+from pathlib import Path
+
+import numpy as np
+
+from ..geometry import Model
+from ..paint import paint_model
+from ..stage import bake, occlusion
+from . import cloth
+from .moves import RATE
+from .rig import DRIVEN, MOVED, PIVOTS, quat
+
+#: Name → (Klasse, Beschreibung)
+RULERS = {
+    "harald": ("HaraldGeometry", "Geometrie von König Harald dem Grauen (2.0): das Gerüst der Herrscher (siehe tools/entitygen/rulers), dazu Harnisch, "
+               "Wolfspelz mit Kopf (pelt, wolf, paw), Zinnenkrone (crown), Bart und Haar, Umhang, Kriegshammer (hammer) und Turmschild (shield)."),
+    "morwen": ("MorwenGeometry", "Geometrie der Herzogin Morwen (2.0): das Gerüst der Herrscher, dazu Mieder, geschlitztes Kleid, Federmantel (mantle, fan…), "
+               "Umhang aus Schwungfedern, Reif mit Schwingen (crown) und die Rabensense (scythe, raven, blade0…6)."),
+    "kasimir": ("KasimirGeometry", "Geometrie des Fürsten Kasimir (2.0): das Gerüst der Herrscher, dazu vergoldeter Harnisch mit Sonnengesicht, Puffärmel, halber "
+                "Umhang, Strahlenkrone (crown, halo) und die Doppelklinge (blade_a, blade_b; in der zweiten Phase blade_c links)."),
+    "ansgar": ("AnsgarGeometry", "Geometrie des Grafen Ansgar (2.0): das Gerüst der Herrscher, dazu Halbharnisch mit Schwan, Federkragen (ruff), Schwanenflügel an "
+               "Reif und Schulter, Umhang aus Gefieder und zwei Silberklingen (sword_r, sword_l)."),
+}
+#: Leuchtspuren der Waffen: (Knochen, Anfang, Spitze, Phasen als Bits)
+TRAILS = {
+    "harald": (("weapon_r", (0, -14.5, -6), (0, -22, -6), 3),),
+    "morwen": (("weapon_r", (0, -18.5, -5), (0, -12.5, -25), 3),),
+    "kasimir": (("weapon_r", (0, -9, 0), (0, -28.5, 0), 3), ("weapon_r", (0, 9, 0), (0, 28.5, 0), 1), ("weapon_l", (0, -9, 0), (0, -28.5, 0), 2)),
+    "ansgar": (("weapon_r", (0, -5, 0), (0, -23.5, 0.8), 3), ("weapon_l", (0, -5, 0), (0, -21.5, 0.8), 3)),
+}
+GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)}
+
+
+def module(name: str):
+    return importlib.import_module(f"entitygen.rulers.{name}")
+
+
+def clips(name: str):
+    return importlib.import_module(f"entitygen.rulers.{name}_moves").clips()
+
+
+def model(name: str) -> Model:
+    m = module(name).build()
+    m.pack()
+    m.resolve_coplanar()
+    return m
+
+
+def textures(name: str, m: Model, target: Path) -> None:
+    mod = module(name)
+    target.mkdir(parents=True, exist_ok=True)
+    for broken in (False, True):
+        v = name + ("_broken" if broken else "")
+        img, glow = paint_model(m, mod.materials(v), mod.PALETTES[v], seed=100, params={"variant": v, "res": m.tex_res, "broken": broken})
+        ao = occlusion(m, None, groups=GROUPS, reach=5.0, hidden=mod.WHOLE if broken else mod.BROKEN)
+        bake(img, ao).save(target / f"{v}.png", optimize=True)
+        if glow.getbbox() is not None and not broken:
+            glow.save(target / f"{name}_glow.png", optimize=True)
+
+
+class Out:
+    def __init__(self):
+        self.b = bytearray()
+
+    def utf(self, s: str):
+        e = s.encode("utf-8")
+        self.b += struct.pack(">H", len(e)) + e
+
+    def byte(self, v: int):
+        self.b += struct.pack(">b", v)
+
+    def short(self, *v):
+        self.b += struct.pack(f">{len(v)}h", *(max(-32768, min(32767, int(round(x)))) for x in v))
+
+    def flt(self, *v):
+        self.b += struct.pack(f">{len(v)}f", *(float(x) for x in v))
+
+
+def moves(name: str, m: Model, all_clips) -> bytes:
+    mod = module(name)
+    o = Out()
+    o.b += struct.pack(">i", 0x4B524C32)
+    o.utf(name)
+    index = {b: i for i, b in enumerate(DRIVEN)}
+    o.byte(len(DRIVEN))
+    for b in DRIVEN:
+        parent, pivot = PIVOTS[b]
+        o.utf(b)
+        o.byte(-1 if parent is None else index[parent])
+        o.flt(*pivot)
+        o.byte(MOVED.index(b) if b in MOVED else -1)
+    for names in (mod.WHOLE, mod.BROKEN):
+        o.byte(len(names))
+        for n in names:
+            o.utf(n)
+    o.byte(len(TRAILS[name]))
+    for bone, a, t, mask in TRAILS[name]:
+        o.byte(index[bone])
+        o.flt(*a, *t)
+        o.byte(mask)
+    chains = cloth.CHAINS[name]
+    o.byte(len(chains))
+    for c in chains:
+        # hängt sie an einem Knochen, der nicht gesteuert ist, zählt der nächste gesteuerte darüber (die Lage dazwischen ist fest)
+        parent, extra = c.parent, np.zeros(3)
+        while parent not in index:
+            extra = extra + np.array(m.bones[parent].pivot)
+            parent = m.bones[parent].parent.name
+        o.byte(index[parent])
+        gone, only = _under(m, c.bones[0], mod.WHOLE), _under(m, c.bones[0], mod.BROKEN)
+        o.byte(1 if gone else 2 if only else 3)
+        o.byte(len(c.bones))
+        for i, (b, ln) in enumerate(zip(c.bones, c.lengths)):
+            bone = m.bones[b]
+            o.utf(b)
+            o.flt(*(np.array(bone.pivot) + (extra if i == 0 else 0)), *bone.rotation, ln)
+        o.flt(*c.pitch, *c.roll, c.stiff, c.drag, c.gravity, c.wind)
+    o.short(len(all_clips))
+    for c in all_clips:
+        poses = c.poses()
+        o.utf(c.name)
+        o.flt(c.t)
+        o.byte(1 if c.loop else 0)
+        o.flt(getattr(c, "stride", 0.0))
+        o.short(len(poses))
+        o.byte(len(c.hide))
+        for t0, t1, bone in c.hide:
+            o.utf(bone)
+            o.flt(t0, t1)
+        for b in DRIVEN:
+            q = np.array([quat(p[b][0]) for p in poses])
+            for i in range(1, len(q)):
+                if q[i] @ q[i - 1] < 0:
+                    q[i] = -q[i]
+            still = bool(np.all(np.abs(q - q[0]) < 2e-4))
+            o.byte(0 if still else 1)
+            o.short(*((q[:1] if still else q) * 32767).reshape(-1))
+        for b in MOVED:
+            v = np.array([np.zeros(3) if p[b][1] is None else np.asarray(p[b][1], dtype=float) for p in poses])
+            still = bool(np.all(np.abs(v - v[0]) < 2e-3))
+            o.byte(0 if still else 1)
+            o.short(*((v[:1] if still else v) * 512).reshape(-1))
+    return bytes(o.b)
+
+
+def _under(m: Model, bone: str, names) -> bool:
+    b = m.bones[bone]
+    while b is not None:
+        if b.name in names:
+            return True
+        b = b.parent
+    return False
+
+
+def _f(v: float) -> str:
+    s = f"{v:.3f}".rstrip("0").rstrip(".")
+    return ("0" if s in ("-0", "") else s) + "F"
+
+
+def times(all_moves: dict) -> str:
+    """RulerTimes.java: was der Server über die Bewegungen wissen muss."""
+    body = []
+    for name, cs in all_moves.items():
+        rows = []
+        for c in cs:
+            marks = ", ".join(f'"{k}", new float[] {{{", ".join(_f(x) for x in v)}}}' for k, v in sorted(c.marks.items()))
+            adv = [] if c.loop else c.advance
+            if adv and max(abs(a) for a in adv) < 1e-3:
+                adv = []
+            stride = getattr(c, "stride", 0.0)
+            rows.append(f'                new Move("{c.name}", {_f(c.t)}, {str(c.loop).lower()}, {_f(stride)}, Map.of({marks}), new float[] {{{", ".join(_f(a) for a in adv)}}})')
+        body.append(f'    private static List<Move> {name}() {{\n        return List.of(\n' + ",\n".join(rows) + ");\n    }")
+    puts = "\n".join(f'        ALL.put("{n}", index({n}()));' for n in all_moves)
+    lists = "\n\n".join(body)
+    return f"""package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Die Zeiten der Bewegungen der Herrscher (seit 2.0), für den Server: wie lange jede dauert, wann sie trifft und wie weit sie ihn dabei
+ * vorwärts trägt. Die Bewegungen selbst (für das Bild) stehen in assets/kingdomsatwar/ruler.
+ *
+ * <p>ERZEUGT von tools/generate_entities.py (tools/entitygen/rulers/export.py) – nicht von Hand ändern.
+ */
+public final class RulerTimes {{
+    /**
+     * Eine Bewegung. {{@code marks}}: Augenblicke in Ticks ("hit" Treffer, "dash" Satz, "jump" Absprung, "order" Befehl, "break" die Rüstung
+     * bricht …); {{@code advance}}: Weg nach vorn in Blöcken am Ende jedes Ticks (leer: bleibt stehen); {{@code stride}}: Blöcke je Doppelschritt.
+     */
+    public record Move(String name, float ticks, boolean loop, float stride, Map<String, float[]> marks, float[] advance) {{
+        private static final float[] NONE = {{}};
+
+        public float[] at(String mark) {{
+            return this.marks.getOrDefault(mark, NONE);
+        }}
+
+        public int length() {{
+            return (int) Math.ceil(this.ticks);
+        }}
+
+        /** Weg nach vorn (Blöcke) in diesem Tick (0 = erster). */
+        public float step(int tick) {{
+            return tick >= 0 && tick + 1 < this.advance.length ? this.advance[tick + 1] - this.advance[tick] : 0.0F;
+        }}
+    }}
+
+    /** Die Bewegungen eines Herrschers: nach Nummer (für die Übertragung) und nach Name. */
+    public record Table(List<Move> moves, Map<String, Integer> index) {{
+        public int number(String name) {{
+            return this.index.getOrDefault(name, -1);
+        }}
+
+        public Move get(String name) {{
+            int i = this.number(name);
+            if (i < 0) {{
+                throw new IllegalArgumentException("unbekannte Bewegung: " + name);
+            }}
+            return this.moves.get(i);
+        }}
+
+        public boolean has(String name) {{
+            return this.index.containsKey(name);
+        }}
+    }}
+
+    private static final Map<String, Table> ALL = new LinkedHashMap<>();
+
+    static {{
+{puts}
+    }}
+
+    private RulerTimes() {{}}
+
+    public static Table of(String ruler) {{
+        return ALL.get(ruler);
+    }}
+
+    public static java.util.Set<String> rulers() {{
+        return ALL.keySet();
+    }}
+
+    private static Table index(List<Move> moves) {{
+        Map<String, Integer> index = new LinkedHashMap<>();
+        for (int i = 0; i < moves.size(); i++) {{
+            index.put(moves.get(i).name(), i);
+        }}
+        return new Table(moves, index);
+    }}
+
+{lists}
+}}
+"""
+
+
+def run(only: set[str], java_geom: Path, package: str, textures_dir: Path, resources: Path, java_root: Path) -> None:
+    wanted = [n for n, (cls, _) in RULERS.items() if not only or cls in only or "Rulers" in only]
+    if not wanted and "RulerTimes" not in only:
+        return
+    all_moves = {n: clips(n) for n in RULERS}
+    for n in wanted:
+        cls, doc = RULERS[n]
+        m = model(n)
+        (java_geom / f"{cls}.java").write_text(m.java_class(package, cls, doc), encoding="utf-8")
+        textures(n, m, textures_dir / "ruler")
+        target = resources / "assets/kingdomsatwar/ruler"
+        target.mkdir(parents=True, exist_ok=True)
+        data = moves(n, m, all_moves[n])
+        (target / f"{n}.moves").write_bytes(data)
+        print(f"{cls}: {len(m.all_cubes())} Quader, {len(all_moves[n])} Bewegungen, {len(data) // 1024} kB")
+    t = java_root / "entity/realm/ruler"
+    t.mkdir(parents=True, exist_ok=True)
+    (t / "RulerTimes.java").write_text(times(all_moves), encoding="utf-8")

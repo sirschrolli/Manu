@@ -1,0 +1,52 @@
+"""Was jeder Herrscher kann, jeder auf seine Art: taumeln, niederknien, wieder aufstehen, fallen, auf dem Thron sitzen, sich erheben."""
+from __future__ import annotations
+
+from .moves import Clip, breathe
+from .rig import Rig
+
+
+def common(S: Rig, T: Rig, knee: dict, sit: dict, bar: bool = False, sit_bar: bool | None = None, grace: float = 1.0) -> list[Clip]:
+    """``S``/``T``: Kampfhaltung in der ersten und zweiten Phase; ``knee``, ``sit``: wie er dabei die Waffe hält (Felder von Rig)."""
+    out = []
+    free = dict(lhold=0.0)
+    # taumeln: zurück, dann vornüber, wieder fangen
+    c = Clip("taumelt", T)
+    c.to(5, T.but(hip=(1.2, 1.8, 2.2), hipr=(-10, 24, 6), belly=(-8, 6, 0), chest=(-14, 14, 6), look=(-14, 16, 8), rh=(-9.4, 6.4, -1.0), rup=(-0.7, -0.6, 0.4), lh=(9.6, 7.0, 1.0),
+                  lup=(0.4, -0.5, -0.75), fr=(-3.6, 6.0, 30, 0, 0), fl=(3.0, 0.6, 10, 0, 0), **free), "out", go=-9)
+    c.to(8, T.but(hip=(-1.0, 3.6, 1.0), hipr=(18, 0, -5), belly=(10, 0, 0), chest=(16, -4, -4), look=(30, -8, -6), rh=(-7.4, 12.2, -4.0), rup=(-0.35, 0.35, -0.87), redge=(0, -0.9, -0.4),
+                  lh=(6.4, 12.4, -4.0), lup=(0.3, 0.3, -0.9), fr=(-4.0, 4.4, 26, 0, 0), fl=(3.2, -2.2, 10, 0, 0), **free), go=-5)
+    c.hold(9, c._here().but(hip=(0.8, 3.2, 0.8), look=(24, 4, 4))).to(10, T)
+    out.append(c)
+    # knien
+    k = T.but(**{**dict(hip=(0, 8.8, 0.6), hipr=(10, 0, 0), belly=(6, 0, 0), chest=(10, 0, 0), look=(30, 0, 0), relb=(-1, 0.3, 0.2), lelb=(1, 0.3, 0.2), fr=(-2.8, 7.4, 8, 58, 0),
+                      fl=(3.0, -4.6, 6, 0, 0)), **knee})
+    mid = k.but(hip=(0, 3.0, 0.6), hipr=(9, 0, 0), chest=(9, 0, 0), look=(22, 0, 0), rh=tuple(v - d for v, d in zip(k.rh, (0.6, 2.4, 0.0))), fr=(-3.2, 5.4, 16, 30, 0), fl=(3.0, -4.4, 6, 0, 0))
+    c = Clip("kniet_nieder", T)
+    c.to(12, mid).to(12, k)
+    out.append(c)
+    out.append(breathe("kniet", k, 56, amp=1.4 * grace, weapon=0.0, weight=0.2))
+    c = Clip("steht_auf", k)
+    c.to(14, mid.but(look=(4, 0, 0))).to(14, T)
+    out.append(c)
+    # fallen: getroffen zurück, auf die Knie, vornüber
+    c = Clip("faellt", T)
+    c.to(7, T.but(hip=(0.6, 1.6, 2.4), hipr=(-10, 10, 4), belly=(-8, 0, 0), chest=(-16, 6, 4), look=(-24, 8, 4), rh=(-8.8, 8.6, -2.0), rup=(-0.6, 0.2, -0.76), lh=(8.6, 8.0, -1.0), lup=(0.5, 0.2, -0.8),
+                  fr=(-3.4, 4.8, 28, 0, 0), **free), "out", go=-5)
+    c.to(9, T.but(hip=(0, 9.0, 1.0), hipr=(12, 0, 0), belly=(8, 0, 0), chest=(16, 0, 0), look=(38, 0, 0), rh=(-8.0, 16.4, -4.6), rup=(-0.35, 0.36, -0.86), redge=(0, -0.9, -0.4), lh=(7.2, 15.8, -4.0),
+                  lup=(0.35, 0.36, -0.86), ledge=(0, -0.9, -0.4), fr=(-2.8, 7.0, 8, 58, 0), fl=(3.0, 6.2, 8, 58, 0), **free))
+    c.hold(8)
+    c.to(9, Rig(hip=(0, 11.8, -8.0), hipr=(82, 0, 4), belly=(4, 0, 0), chest=(4, 0, 0), look=(84, 16, 0), rh=(-9.6, 21.4, -17.0), rup=(-0.45, 0.06, -0.9), redge=(0.9, 0, -0.4), lh=(8.8, 21.8, -17.0),
+                lup=(0.45, 0.05, -0.9), ledge=(-0.9, 0, -0.4), fr=(-2.8, 6.8, 10, 78, 0), fl=(3.0, 6.4, 12, 78, 0)), "in")
+    c.shake(6, 0.7).hold(10)
+    out.append(c)
+    # auf dem Thron
+    b = bar if sit_bar is None else sit_bar
+    s = S.but(**{**dict(hip=(0, 5.6, 0.8), hipr=(-4, 0, 0), belly=(0, 0, 0), chest=(1, 4, 0), look=(4, -6, 0), relb=(-1, 0.4, 0.4), lelb=(1, 0.4, 0.4), fr=(-3.0, -6.4, 12, 0, 0),
+                      fl=(3.0, -5.4, 10, 0, 0)), **sit})
+    out.append(breathe("sitzt", s, 80, bar=b, amp=1.2 * grace, weapon=0.0, weight=0.2))
+    c = Clip("erhebt", s, b)
+    c.to(12, s.but(hip=(0, 5.0, -2.4), hipr=(24, 0, 0), belly=(6, 0, 0), chest=(8, 0, 0), look=(4, 0, 0), rh=tuple(v + d for v, d in zip(s.rh, (0.4, 0.6, -2.0)))))
+    c.to(12, s.but(hip=(0, 0.6, -1.0), hipr=(2, 4, 0), chest=(-4, 4, 0), look=(2, 0, 0), rh=tuple(v + d for v, d in zip(s.rh, (0.4, -3.0, -2.0))), fr=(-3.0, 0.8, 20, 0, 0), fl=(2.8, -3.0, 8, 0, 0)))
+    c.to(12, S)
+    out.append(c)
+    return out
