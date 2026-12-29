@@ -19,6 +19,12 @@ probe("gegendfarben", async ({ ok, equal, player, wait }) => {
     await ask("travel", { player: me, to: realm.id, at: { x: 40, y: 90, z: 40 } });
     const { x: mx, z: mz } = me.location, { dimension } = me;
     for (let i = 0; i < 90 && ![[100, 0], [-100, 0], [0, 100], [0, -100]].every(([a, b]) => settled(realm, mx + a, mz + b)); i++) await wait(20);
+    // (Land, das eine andere Probe schon gebaut hat, muss er erst wieder ausrechnen: Bis dahin kennt „land“ die Gegend nicht)
+    for (let i = 0, missing = 1; i < 80 && missing; i++) {
+      missing = 0;
+      for (let a = -120; a <= 120; a += 20) for (let c = -120; c <= 120; c += 20) if (!ask("land", { dimension: realm.id, x: mx + a, y: 90, z: mz + c })) missing++;
+      if (missing) await wait(5);
+    }
     await withLoaded(dimension, { x0: mx - 110, z0: mz - 110, x1: mx + 110, z1: mz + 110 }, async () => {
       for (let a = -108; a <= 108; a += 3) {
         for (let c = -108; c <= 108; c += 3) {
