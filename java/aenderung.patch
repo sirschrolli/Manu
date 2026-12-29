@@ -1265,7 +1265,7 @@ index 74c1ec01..5324f334 100644
                      || target != null && target.isAlive() && (!RealmWarriorEntity.this.holdsPost() || RealmWarriorEntity.this.distanceToSqr(target) < 48.0 * 48.0);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarChariotEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarChariotEntity.java
 new file mode 100644
-index 00000000..6722a12b
+index 00000000..593bce74
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarChariotEntity.java
 @@ -0,0 +1,602 @@
@@ -1623,7 +1623,7 @@ index 00000000..6722a12b
 +            // die Hufe werfen ihn zur Seite, die Sensen reißen ihn mit
 +            Vec3 push = hooves ? forward.scale(0.7).add(side.scale((beside >= 0.0 ? 1.0 : -1.0) * 0.8)) : forward.scale(0.45);
 +            victim.push(push.x * this.pace * 1.7, hurt ? 0.28 : 0.10, push.z * this.pace * 1.7);
-+            victim.hurtMarked = true;
++            victim.needsSync = true;
 +            if (hurt) {
 +                level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.5), victim.getZ(), 8, 0.3, 0.3, 0.3, 0.2);
 +                this.playSound(scythe ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.RAVAGER_ATTACK, 1.0f, scythe ? 0.8f : 1.1f);
