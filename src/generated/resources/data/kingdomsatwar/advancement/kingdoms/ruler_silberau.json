@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_lord",
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ruler_silberau.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:silver_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ruler_silberau.title"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

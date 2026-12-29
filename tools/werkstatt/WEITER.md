@@ -1,9 +1,13 @@
-# Stand 29.12.2026, morgens – Java 2.0 Vorschau 1, davor Java 1.1.4 und Bedrock-Addon 1.0.15
+# Stand 29.12.2026, vormittags – Java 2.0 Vorschau 2, davor Java 1.1.4 und Bedrock-Addon 1.0.15
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 2** (29.12., 10:08; Commit 37c414cb, Lauf 52485391869, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau2.jar`), mit Bild 4 (die vier Throne) und Bild 5 (die Eier). Neu: Spawn-Eier für alle 25 Rollen (`registry/RealmEggs`, Bilder aus
+  `tools/items_eggs_realm.py`; Eier und `/summon` gehen die vier Reiche der Reihe nach durch), 45 Erfolge (Gruppen `hosts` und `host`, `kingdoms/ruler_*`, `four_crowns`), der Gesandte in 3D (`EnvoyRenderer`, Bewegungen `court`), ein frisch geladener Herrscher
+  sitzt sofort. **Gemessen** (Szene `truppen_tempo`, langsame Maschine ohne Grafikkarte): Server 1 ms je Tick ohne Heer, 5 ms bei 40, 6 ms bei 80, 11 ms bei 150 Kriegern (Grenze 50 ms); Bild 28 → 16 → 14 → 10 je Sekunde, davon drei Viertel die in Software gerechnete
+  Grafik, je Krieger 0,13 ms Rechenzeit. Auf einem echten PC nicht gemessen.
 - **Java 2.0 Vorschau 1** (29.12., 9:01; Commit 537cec5f, Lauf 52475330863, alle Spieltests grün; `kingdomsatwar-2.0.0-vorschau1.jar`): die Reiche – Herrscher, Urteil, 22 Truppen, Kriegshunde, Streitwagen, geplante Kriege, 3D-Haut, `/kaw krieg`. Dazu Film 5 und drei Bilder
   (`/home/claude/werk/ausgabe/reiche/`). Er soll sie mit einer Kopie seiner Welt ausprobieren. **Offen: sein Urteil über Waffen, Bewegungen und Schwierigkeit** (zuletzt 3:14: „eine 6/10, ich will eine 10/10“; seitdem alles überarbeitet).
 - **Bedrock-Addon 1.0.15** (29.12., 1:44; Commit 2143ce5e, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten). Sein Wunsch vom 28.12., 18:11: „Edie minispiele in der Bedrock und Java sind unterschiedlich die sollen gleich sein. Zudem fehlt in der Bedrock noch einiges.
@@ -19,7 +23,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
-**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 ist geschickt. Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
+**Stand steht am Ende von `REICHE_2_0.md`.** Vorschau 1 und 2 sind geschickt. **Begonnen: das Gegenstück für Bedrock** (Bibliothek `bedrock/tools/kaw/reichsleute.py`, noch ohne `STEP`, also im Bau nicht wirksam; Plan am Ende von `REICHE_2_0.md`). Als Nächstes: auf seine Rückmeldung eingehen; dann die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0; danach alles Neue für Bedrock
 (Gestalten und Bewegungen aus `src/main/resources/assets/kingdomsatwar/ruler/*.moves` und `troop/*.geo` umrechnen, Kampf und Kriege als Scripts).
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 

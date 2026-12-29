@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_realm_assassin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_bannerman": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_battlemage": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_berserker": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_chariot": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_dragonhunter": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_drummer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_firepot": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_greatsword": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_guard": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_halberdier": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_healer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_horse_archer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_lancer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_longbowman": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_pavisier": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_pikeman": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_scout": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.hosts.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:realm_bannerman_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.hosts.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_realm_pikeman"
+    ],
+    [
+      "seen_realm_halberdier"
+    ],
+    [
+      "seen_realm_longbowman"
+    ],
+    [
+      "seen_realm_guard"
+    ],
+    [
+      "seen_realm_bannerman"
+    ],
+    [
+      "seen_realm_drummer"
+    ],
+    [
+      "seen_realm_healer"
+    ],
+    [
+      "seen_realm_hound"
+    ],
+    [
+      "seen_realm_greatsword"
+    ],
+    [
+      "seen_realm_berserker"
+    ],
+    [
+      "seen_realm_pavisier"
+    ],
+    [
+      "seen_realm_firepot"
+    ],
+    [
+      "seen_realm_battlemage"
+    ],
+    [
+      "seen_realm_assassin"
+    ],
+    [
+      "seen_realm_dragonhunter"
+    ],
+    [
+      "seen_realm_lancer"
+    ],
+    [
+      "seen_realm_horse_archer"
+    ],
+    [
+      "seen_realm_scout"
+    ],
+    [
+      "seen_realm_chariot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

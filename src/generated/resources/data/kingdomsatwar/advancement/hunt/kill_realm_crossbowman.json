@@ -16,7 +16,7 @@
       ]
     },
     "icon": {
-      "id": "minecraft:crossbow"
+      "id": "kingdomsatwar:realm_crossbowman_spawn_egg"
     },
     "title": {
       "translate": "advancements.kingdomsatwar.kill.title",
