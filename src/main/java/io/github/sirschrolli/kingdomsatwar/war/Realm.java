@@ -431,10 +431,19 @@ public final class Realm implements StringRepresentable {
         if (this.names == null) {
             return Component.translatable("realm.kingdomsatwar." + this.id + ".ruler");
         }
-        String sex = this.names.female() ? "f" : "m";
+        return rulerName(this.kind, this.names);
+    }
+
+    static Component rulerName(Kind kind, RealmNames.Names names) {
+        String sex = names.female() ? "f" : "m";
         return Component.translatable("realm.kingdomsatwar.ruler_name",
-                Component.translatable("realm.kingdomsatwar.title." + this.kind.id() + "." + sex), this.names.first(),
-                Component.translatable("realm.kingdomsatwar.epithet." + this.names.epithet() + "." + sex));
+                Component.translatable("realm.kingdomsatwar.title." + kind.id() + "." + sex), names.first(),
+                Component.translatable("realm.kingdomsatwar.epithet." + names.epithet() + "." + sex));
+    }
+
+    /** Die Namen eines erzeugten Reichs (bei den vier großen {@code null}). */
+    RealmNames.@Nullable Names names() {
+        return this.names;
     }
 
     /** Der Beiname des Herrschers (bei den großen Reichen {@code null}) – nach ihm richtet sich auch, wie er kämpft. */
@@ -442,9 +451,9 @@ public final class Realm implements StringRepresentable {
         return this.names == null ? null : this.names.epithet();
     }
 
-    /** Die Schichten des Wappens der kleineren Reiche. */
+    /** Die Schichten des Wappens (bei den großen Reichen ihr eigenes Zeichen und die Bordüre). */
     public List<Layer> layers() {
-        return this.layers;
+        return this.emblem == null ? this.layers : List.of(new Layer(this.emblem(), this.charge), new Layer(BannerPatterns.BORDER, this.border));
     }
 
     /** Ist der Herrscher eine Frau? */

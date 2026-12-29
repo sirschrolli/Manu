@@ -497,9 +497,14 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     @Override
     protected Component getTypeName() {
         if (this.role == WarriorRole.LORD) {
-            return this.realm().ruler();
+            return this.rulerName();
         }
         return Component.translatable("entity.kingdomsatwar.realm_warrior.of", super.getTypeName(), this.realm().shortName());
+    }
+
+    /** Name des Herrschers (seit 2.0 kann es auch ein Erbe sein). */
+    public Component rulerName() {
+        return this.realm().ruler();
     }
 
 
@@ -536,6 +541,10 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
     private boolean intruder(LivingEntity target) {
         if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null) {
+            return false;
+        }
+        // seit 2.0: Kniet ihr Herrscher, ruhen die Waffen, bis das Urteil gesprochen ist
+        if (this.level() instanceof ServerLevel hushed && RealmState.of(hushed).hushed(this.realm(), hushed.getGameTime())) {
             return false;
         }
         // seit 3.0.2: wer unter der weißen Fahne kommt oder einen Vertrag mit dem Reich hat, ist willkommen
@@ -702,6 +711,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         // seit 3.0.2: wer willkommen ist (weiße Fahne, Vertrag), den lassen sie wieder in Ruhe
         if (this.tickCount % 10 == 3 && this.getTarget() instanceof Player wanted
                 && io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), wanted)) {
+            this.setTarget(null);
+        }
+        if (this.getTarget() != null && this.tickCount % 5 == 1 && RealmState.of(level).hushed(this.realm(), level.getGameTime())) {
             this.setTarget(null);
         }
         LivingEntity target = this.getTarget();
@@ -1067,7 +1079,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             if (this.role == WarriorRole.LORD) {
                 state.lordFallen(this.realm());
                 state.save(level);
-                Component message = Component.translatable("realm.kingdomsatwar.lord_fallen", this.realm().ruler(), this.realm().shortName())
+                Component message = Component.translatable("realm.kingdomsatwar.lord_fallen", this.rulerName(), this.realm().shortName())
                         .withStyle(net.minecraft.ChatFormatting.GOLD);
                 Component hint = Component.translatable("realm.kingdomsatwar.lord_fallen.hint").withStyle(net.minecraft.ChatFormatting.YELLOW);
                 for (ServerPlayer player : level.players()) {

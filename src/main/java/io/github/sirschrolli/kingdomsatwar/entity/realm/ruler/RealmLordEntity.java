@@ -7,9 +7,11 @@ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Dynasty;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
 import io.github.sirschrolli.kingdomsatwar.war.Reign;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
 import java.util.ArrayList;
@@ -38,6 +40,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -84,6 +87,30 @@ public class RealmLordEntity extends RealmWarriorEntity {
     private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
     /** Standfestigkeit in Hundertsteln (für die Bossleiste). */
     private static final EntityDataAccessor<Byte> DATA_POISE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
+    /** Der wievielte seiner Familie er ist (0: der erste). */
+    private static final EntityDataAccessor<Byte> DATA_REIGN = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
+    /** Wie es um ihn steht: {@link #FREE} … {@link #JAILED}. */
+    private static final EntityDataAccessor<Byte> DATA_FATE = SynchedEntityData.defineId(RealmLordEntity.class, EntityDataSerializers.BYTE);
+    /** Er herrscht und kämpft. */
+    public static final int FREE = 0;
+    /** Besiegt: Er kniet und wartet auf sein Urteil. */
+    public static final int KNEELS = 1;
+    /** Begnadigt: Er steht auf und verneigt sich. */
+    public static final int SPARED = 2;
+    /** Abgesetzt: Er steht auf und geht fort. */
+    public static final int LEAVES = 3;
+    /** Gefesselt, an der Kette dessen, der ihn führt. */
+    public static final int BOUND = 4;
+    /** Im Kerker, auf seiner Pritsche. */
+    public static final int JAILED = 5;
+    /** So lange (Ticks) wartet er auf sein Urteil, ehe er sich davonmacht. */
+    public static final int PATIENCE = 3600;
+    /** So lange (Ticks) bleibt ein Gefesselter ohne Kette stehen. */
+    private static final int LOOSE = 2400;
+    /** Kehrt er zurück, hat er so viel mehr Leben und schlägt so viel härter zu (je Rückkehr, höchstens dreimal). */
+    private static final double GRUDGE_LIFE = 0.15;
+    private static final float GRUDGE_MIGHT = 0.08f;
+    public static final int MAX_GRUDGE = 3;
     /** Unter diesem Anteil der Lebenskraft bricht die Rüstung. */
     public static final float BREAK_AT = 0.5f;
     /** So lange (Ticks) dauert sein Sterben. */
@@ -154,12 +181,23 @@ public class RealmLordEntity extends RealmWarriorEntity {
     // Befehle
     private long orderAt;
     private int guardsCalled;
+    // wer er ist (gemerkt; ohne Anfangswert, weil schon der Bau des Wesens danach fragt)
+    private @Nullable RulerHead head;
+    private RulerLook look;
+    // besiegt (siehe Dynasty)
+    private int fateTicks;
+    private int alone;
+    private int grudge;
+    private @Nullable UUID victor;
+    private @Nullable BlockPos ledger;
+    private long jailedAt;
     /** Für Tests: nur wer so nah ist, wird getroffen. */
     private double confine = Double.MAX_VALUE;
     private int clientMoveStart;
 
     public RealmLordEntity(EntityType<? extends RealmWarriorEntity> type, Level level) {
         super(type, level, WarriorRole.LORD);
+        this.goalSelector.addGoal(0, new FateGoal());
         this.rank();
         this.setHealth(this.getMaxHealth());
     }
@@ -174,10 +212,40 @@ public class RealmLordEntity extends RealmWarriorEntity {
         builder.define(DATA_MOVE, 0);
         builder.define(DATA_PHASE, (byte) 1);
         builder.define(DATA_POISE, (byte) 100);
+        builder.define(DATA_REIGN, (byte) 0);
+        builder.define(DATA_FATE, (byte) FREE);
+    }
+
+    /** Wer er ist: der erste Herrscher seines Reichs oder ein Erbe. */
+    public RulerHead head() {
+        Realm realm = this.realm();
+        int reign = this.entityData.get(DATA_REIGN);
+        if (this.head == null || this.head.realm() != realm || this.head.reign() != reign) {
+            this.head = new RulerHead(realm, reign);
+            this.look = this.head.look();
+        }
+        return this.head;
     }
 
     public RulerLook look() {
-        return RulerLook.of(this.realm());
+        this.head();
+        return this.look;
+    }
+
+    @Override
+    public Component rulerName() {
+        return this.head().name();
+    }
+
+    /** Der wievielte Herrscher er ist und wie oft er schon stärker zurückkam. */
+    public void setHead(int reign, int grudge) {
+        this.entityData.set(DATA_REIGN, (byte) Mth.clamp(reign, 0, RulerHead.LAST));
+        this.grudge = Mth.clamp(grudge, 0, MAX_GRUDGE);
+        this.rank();
+    }
+
+    public int grudge() {
+        return this.grudge;
     }
 
     @Override
@@ -189,7 +257,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
     /** Leben, Rüstung und Standfestigkeit nach seinem Rang (verwundet bleibt verwundet). */
     private void rank() {
         AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
-        double life = RulerLook.life(this.realm().kind());
+        double life = RulerLook.life(this.realm().kind()) * (1.0 + GRUDGE_LIFE * this.grudge);
         if (health != null && health.getBaseValue() != life) {
             float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
             health.setBaseValue(life);
@@ -200,9 +268,9 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.base(Attributes.ARMOR_TOUGHNESS, whole ? TOUGHNESS : 0.0);
         this.base(Attributes.KNOCKBACK_RESISTANCE, 0.95);
         if (this.bar != null) {
-            RulerLook look = this.look();
-            this.bar.setName(this.realm().great() ? Component.translatable("boss.kingdomsatwar.ruler_" + look.id())
-                    : Component.translatable("boss.kingdomsatwar.ruler_" + this.realm().kind().id() + ".named", this.realm().ruler()));
+            RulerHead head = this.head();
+            this.bar.setName(head.great() ? Component.translatable("boss.kingdomsatwar.ruler_" + head.look().id())
+                    : Component.translatable("boss.kingdomsatwar.ruler_" + this.realm().kind().id() + ".named", head.name()));
             this.bar.setColor(this.realm().barColor());
         }
     }
@@ -274,7 +342,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             this.setDeltaMovement(Vec3.ZERO);
             return;
         }
-        super.travel(this.move != null ? Vec3.ZERO : input);
+        super.travel(this.move != null && this.fate() != BOUND ? Vec3.ZERO : input);
     }
 
     @Override
@@ -1099,7 +1167,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
      */
     public boolean strike(ServerLevel level, LivingEntity victim, float damage, Vec3 away, double knock, double lift) {
         boolean heavy = this.attack != null && this.attack.isHeavy();
-        float amount = damage * RulerLook.might(this.realm().kind()) * Reign.sabotage(level, this.realm());
+        float amount = damage * RulerLook.might(this.realm().kind()) * (1.0f + GRUDGE_MIGHT * this.grudge) * Reign.sabotage(level, this.realm());
         if (victim instanceof Player player && player.isBlocking() && this.facedBy(player)) {
             if (player.getTicksUsingItem() <= PARRY_WINDOW) {
                 this.parried(level, player);
@@ -1169,7 +1237,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurtServer(level, source, amount);
         }
-        if (this.plays("bruch") || this.plays("erhebt") && this.moveTick < 20 || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALL)) {
+        if (this.fate() != FREE || this.plays("bruch") || this.plays("erhebt") && this.moveTick < 20 || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALL)) {
             return false;
         }
         boolean arrow = source.getDirectEntity() instanceof Projectile;
@@ -1183,7 +1251,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             amount *= STAGGER_WEAKNESS;
         }
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && !this.isDeadOrDying()) {
+        if (hurt && !this.isDeadOrDying() && this.fate() == FREE) {
             this.hits = this.tickCount - this.lastHit > 45 ? 1 : this.hits + 1;
             this.lastHit = this.tickCount;
             if (arrow) {
@@ -1217,6 +1285,279 @@ public class RealmLordEntity extends RealmWarriorEntity {
 
     public void guardsCalled(int count) {
         this.guardsCalled = count;
+    }
+
+    // =====================================================================================
+    // Besiegt (seit 2.0): Er kniet und wartet auf sein Urteil
+    // =====================================================================================
+
+    /** Wie es um ihn steht: {@link #FREE} … {@link #JAILED}. */
+    public int fate() {
+        return this.entityData.get(DATA_FATE);
+    }
+
+    private void fate(int fate) {
+        this.entityData.set(DATA_FATE, (byte) fate);
+        this.fateTicks = 0;
+        this.alone = 0;
+    }
+
+    /** Wer ihn besiegt hat (oder {@code null}). */
+    public @Nullable UUID victor() {
+        return this.victor;
+    }
+
+    public long jailedAt() {
+        return this.jailedAt;
+    }
+
+    /** Für Tests: wann er eingekerkert wurde (Spielzeit). */
+    public void devJailedAt(long time) {
+        this.jailedAt = time;
+    }
+
+    /**
+     * Wer ihm den letzten Hieb versetzt, tötet ihn nicht: Er sinkt in die Knie und überlässt dem Sieger das Urteil – wenn ein Spieler (oder
+     * seine Leute) ihn besiegt hat. Fällt er anders, ist er tot, und seine Familie weiß, wen sie dafür hasst.
+     */
+    @Override
+    public void die(DamageSource source) {
+        if (this.level() instanceof ServerLevel level && !this.isRemoved() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            ServerPlayer player = Dynasty.victor(level, this, source);
+            if (player != null) {
+                this.kneel(level, player, source);
+                return;
+            }
+        }
+        super.die(source);
+        if (this.level() instanceof ServerLevel level) {
+            Dynasty.slain(level, this);
+        }
+    }
+
+    /** Er gibt sich geschlagen: Beute und Ruhm wie bei einem Gefallenen, aber er lebt. */
+    public void kneel(ServerLevel level, ServerPlayer player, @Nullable DamageSource source) {
+        this.setHealth(Math.max(1.0f, this.getMaxHealth() * 0.02f));
+        if (this.seated) {
+            this.seated = false;
+        }
+        this.setNoGravity(false);
+        this.navigation.stop();
+        this.setDeltaMovement(0.0, Math.min(0.0, this.getDeltaMovement().y), 0.0);
+        this.victor = player.getUUID();
+        if (source != null) {
+            // alles, was sonst am Tod eines Gegners hängt: Ansehen, Fortschritte, Gruppen, Heldenerfahrung – und die Beute
+            net.neoforged.neoforge.common.CommonHooks.onLivingDeath(this, source);
+            LivingEntity killer = this.getKillCredit();
+            if (killer != null) {
+                killer.awardKillScore(this, source);
+            }
+            this.dropAllDeathLoot(level, source);
+        }
+        this.fate(KNEELS);
+        super.setTarget(null);
+        this.setPersistenceRequired();
+        this.extinguishFire();
+        this.removeAllEffects();
+        this.bar.removeAllPlayers();
+        this.rest();
+        this.play(this.isBroken() ? "kniet_nieder" : "taumelt");
+        this.sound(ModSounds.ROBBER_KNIGHT_FALL.get(), 1.6f, 1.05f);
+        Dynasty.beaten(level, this, player);
+    }
+
+    /** Das Urteil ist gesprochen (siehe {@link Dynasty#judge}). */
+    public void spared() {
+        this.fate(SPARED);
+        this.play("steht_auf");
+    }
+
+    public void dismissed() {
+        this.fate(LEAVES);
+        this.play("steht_auf");
+    }
+
+    /** Er wird gefesselt und an die Kette von {@code player} gelegt. */
+    public void bind(ServerLevel level, ServerPlayer player) {
+        this.victor = player.getUUID();
+        this.fate(BOUND);
+        this.play("gebunden");
+        this.setLeashedTo(player, true);
+        this.sound(SoundEvents.CHAIN_PLACE, 1.2f, 0.9f);
+    }
+
+    /** Er kommt in den Kerker (die Kette ab); wo, bestimmt {@link io.github.sirschrolli.kingdomsatwar.bounty.Jail}. */
+    public void imprison(ServerLevel level, BlockPos ledger) {
+        this.fate(JAILED);
+        this.ledger = ledger.immutable();
+        this.jailedAt = level.getGameTime();
+        this.removeLeash();
+        this.navigation.stop();
+        this.play("gebunden_sitzt");
+    }
+
+    /** Er ist fort: Staub, sonst nichts. */
+    public void leave(ServerLevel level) {
+        this.stopRiding();
+        level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 24, 0.4, 0.8, 0.4, 0.02);
+        this.discard();
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        if (this.fate() == FREE) {
+            super.customServerAiStep(level);
+        } else {
+            this.tickFate(level);
+        }
+    }
+
+    private void tickFate(ServerLevel level) {
+        int t = this.fateTicks++;
+        super.setTarget(null);
+        if (this.tickCount % 20 == 0) {
+            this.bar.removeAllPlayers();
+        }
+        if (this.move != null) {
+            boolean over = !this.move.loop() && ++this.moveTick >= this.move.length();
+            if (!over && !this.move.loop()) {
+                this.navigation.stop();
+                return;
+            }
+        }
+        switch (this.fate()) {
+            case KNEELS -> {
+                this.navigation.stop();
+                if (this.plays("taumelt")) {
+                    this.play("kniet_nieder");
+                } else if (!this.plays("kniet")) {
+                    this.play("kniet");
+                }
+                ServerPlayer watcher = (ServerPlayer) level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), 48.0, p -> !p.isSpectator() && p.isAlive());
+                this.alone = watcher == null ? this.alone + 1 : 0;
+                if (watcher != null) {
+                    this.turnTo(watcher.position(), 2.0f);
+                }
+                if (t > PATIENCE || this.alone > 400) {
+                    Dynasty.escaped(level, this);
+                }
+            }
+            case SPARED -> {
+                if (this.plays("steht_auf")) {
+                    this.play("verneigt");
+                } else {
+                    this.fate(FREE);
+                    this.rest();
+                    this.pause = 40;
+                    this.setHealth(this.getMaxHealth() * 0.5f);
+                    if (this.post() == null || this.raid() != null) {
+                        this.leave(level);                                                  // er kam mit einem Heer: Er zieht heim
+                    }
+                }
+            }
+            case LEAVES -> {
+                if (this.move != null) {
+                    this.rest();
+                }
+                ServerPlayer near = (ServerPlayer) level.getNearestPlayer(this, 24.0);
+                if (this.navigation.isDone() && near != null) {
+                    Vec3 away = this.position().add(this.position().subtract(near.position()).multiply(1.0, 0.0, 1.0).normalize().scale(10.0));
+                    this.navigation.moveTo(away.x, away.y, away.z, 0.75);
+                }
+                if (t > 130) {
+                    this.leave(level);
+                }
+            }
+            case BOUND -> {
+                boolean walks = Mth.square(this.getX() - this.xo) + Mth.square(this.getZ() - this.zo) > 4.0e-4;
+                String clip = walks ? "gebunden_geht" : "gebunden";
+                if (!this.plays(clip) && t % 5 == 0) {
+                    this.play(clip);
+                }
+                if (this.isLeashed()) {
+                    this.alone = 0;
+                } else {
+                    this.navigation.stop();
+                    if (++this.alone > LOOSE) {
+                        Dynasty.escaped(level, this);
+                    }
+                }
+            }
+            case JAILED -> {
+                this.navigation.stop();
+                if (!this.plays("gebunden_sitzt")) {
+                    this.play("gebunden_sitzt");
+                }
+                if (!this.isPassenger() && t % 20 == 5) {
+                    io.github.sirschrolli.kingdomsatwar.bounty.Jail.reseat(level, this);
+                }
+            }
+            default -> this.fate(FREE);
+        }
+    }
+
+    /** Solange über ihn entschieden wird (oder er gefangen ist), tut er nichts von selbst. */
+    private final class FateGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        FateGoal() {
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return RealmLordEntity.this.fate() != FREE;
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(this.fate() == FREE ? target : null);
+    }
+
+    /** Ein Besiegter ist für niemanden mehr ein Gegner. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return this.fate() == FREE && super.canBeSeenAsEnemy();
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return this.fate() == BOUND;
+    }
+
+    @Override
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, this.getEyeHeight() * 0.55, this.getBbWidth() * 0.5);
+    }
+
+    @Override
+    public void dropLeash() {
+        if (this.fate() == BOUND) {
+            this.removeLeash();
+        } else {
+            super.dropLeash();
+        }
+    }
+
+    /** Kniet er, öffnet ein Klick das Urteil; einen Gefesselten nimmt man mit einem Klick (ohne Leine) wieder an die Kette. */
+    @Override
+    public net.minecraft.world.InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (this.fate() == KNEELS && this.isAlive()) {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) {
+                Dynasty.ask(server, this);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (this.fate() == BOUND && this.isAlive() && !this.isLeashed()) {
+            if (this.level() instanceof ServerLevel) {
+                this.setLeashedTo(player, true);
+                this.sound(SoundEvents.CHAIN_HIT, 0.8f, 1.2f);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (this.fate() != FREE) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        return super.interact(player, hand, location);
     }
 
     // =====================================================================================
@@ -1292,6 +1633,16 @@ public class RealmLordEntity extends RealmWarriorEntity {
         super.addAdditionalSaveData(output);
         output.putInt("RulerPhase", this.phase());
         output.putInt("GuardsCalled", this.guardsCalled);
+        output.putInt("Reign", this.entityData.get(DATA_REIGN));
+        output.putInt("Grudge", this.grudge);
+        int fate = this.fate();
+        output.putInt("Fate", fate == SPARED ? FREE : fate);                                // wer gerade begnadigt aufsteht, ist nach dem Laden wieder der Alte
+        if (fate != FREE) {
+            output.putInt("FateTicks", this.fateTicks);
+            output.putLong("JailedAt", this.jailedAt);
+            output.storeNullable("Victor", net.minecraft.core.UUIDUtil.CODEC, this.victor);
+            output.storeNullable("Ledger", BlockPos.CODEC, this.ledger);
+        }
     }
 
     @Override
@@ -1300,6 +1651,14 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.entityData.set(DATA_PHASE, (byte) Mth.clamp(input.getIntOr("RulerPhase", 1), 1, 2));
         this.guardsCalled = input.getIntOr("GuardsCalled", 0);
         this.setNoGravity(false);
-        this.rank();
+        this.setHead(input.getIntOr("Reign", 0), input.getIntOr("Grudge", 0));
+        int fate = Mth.clamp(input.getIntOr("Fate", FREE), FREE, JAILED);
+        if (fate != FREE) {
+            this.fate(fate);
+            this.fateTicks = input.getIntOr("FateTicks", 0);
+            this.jailedAt = input.getLongOr("JailedAt", 0L);
+            this.victor = input.read("Victor", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+            this.ledger = input.read("Ledger", BlockPos.CODEC).orElse(null);
+        }
     }
 }

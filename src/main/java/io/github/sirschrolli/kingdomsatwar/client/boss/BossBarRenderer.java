@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -135,7 +136,7 @@ public final class BossBarRenderer {
     /** Welcher Herrscher zu einer Leiste gehört und wie sie darum aussieht. */
     private static final class Court {
         @Nullable RealmLordEntity lord;
-        @Nullable Realm realm;
+        @Nullable RulerHead head;
         LordBars.@Nullable Look look;
         @Nullable Style style;
     }
@@ -446,10 +447,10 @@ public final class BossBarRenderer {
         Court court = null;
         if (key != null && key.startsWith(RULER)) {
             court = court(id, key.substring(RULER.length()), name);
-            if (style == null && court.realm != null) {
+            if (style == null && court.head != null) {
                 style = court.style;
                 if (style == null) {
-                    return !LordBars.late(court.realm);                    // sie entsteht gerade erst: so lange noch nichts zeigen
+                    return !LordBars.late(court.head);                    // sie entsteht gerade erst: so lange noch nichts zeigen
                 }
             }
         }
@@ -720,14 +721,14 @@ public final class BossBarRenderer {
         Component wanted = name.getContents() instanceof TranslatableContents t && t.getArgs().length > 0 && t.getArgs()[0] instanceof Component c ? c : null;
         RealmLordEntity lord = RulerRenderer.nearest(key, wanted);
         court.lord = lord;
-        Realm realm = lord != null ? lord.realm() : DEV_REALMS.getOrDefault(id, court.realm);
-        if (realm != null && (court.realm == null || !court.realm.id().equals(realm.id()))) {
+        RulerHead head = lord != null ? lord.head() : DEV_REALMS.containsKey(id) ? RulerHead.first(DEV_REALMS.get(id)) : court.head;
+        if (head != null && !head.equals(court.head)) {
             court.style = null;
             court.look = null;
         }
-        court.realm = realm;
-        if (realm != null && !realm.great()) {
-            LordBars.Look look = LordBars.get(realm);
+        court.head = head;
+        if (head != null && !head.great()) {
+            LordBars.Look look = LordBars.get(head);
             if (look != court.look) {
                 court.look = look;
                 court.style = look == null ? null : new Style(look.texture(), look.name(), LORD_PHASES, lordMotes(look));

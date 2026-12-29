@@ -42,6 +42,7 @@ DYES = {
     "purple": _r("#12071f", "#240e3d", "#3d1b5b", "#5a2d87", "#784aaa", "#9d73c8", "#c8a9e2"),
     "yellow": _r("#3c2406", "#6c440c", "#9e6b16", "#cd9623", "#eabb3d", "#f7d971", "#fff1b8"),
     "white": _r("#5b5f68", "#848992", "#abb0b8", "#ccd0d6", "#e5e8eb", "#f5f6f8", "#ffffff"),
+    "orange": _r("#2e1204", "#5a260a", "#8a3f12", "#bb5f1f", "#dd8438", "#f1ad6b", "#fcdcb8"),   # (nur die Erben von Dornfels)
 }
 #: Zierrat: Krone, Kanten, Schnallen
 TRIMS = {

@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvent;
 
@@ -53,10 +54,15 @@ public enum RulerLook {
         this.pitch = pitch;
     }
 
-    /** Die Gestalt des Herrschers eines Reichs. */
+    /** Die Gestalt des ersten Herrschers eines Reichs. */
     public static RulerLook of(Realm realm) {
-        if (realm.great()) {
-            return switch (realm.id()) {
+        return of(RulerHead.first(realm));
+    }
+
+    /** Die Gestalt eines Herrschers (auch der Erben der vier großen: Sie kämpfen wie die Herrscher der kleineren Reiche). */
+    public static RulerLook of(RulerHead head) {
+        if (head.great()) {
+            return switch (head.realm().id()) {
                 case "rabenstein" -> MORWEN;
                 case "dornfels" -> KASIMIR;
                 case "silberau" -> ANSGAR;
@@ -64,7 +70,7 @@ public enum RulerLook {
             };
         }
         // die kleineren Reiche: wie einer kämpft, sagt sein Beiname
-        String epithet = realm.epithet();
+        String epithet = head.epithet();
         return switch (epithet == null ? "" : epithet) {
             case "bold", "iron", "grim", "great", "red" -> BRUTE;
             case "young", "splendid", "quiet", "fair", "proud" -> FENCER;

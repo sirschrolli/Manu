@@ -328,6 +328,68 @@ final class RulerShowcase {
     }
 
     // =====================================================================================
+    // Das Urteil
+    // =====================================================================================
+
+    private static net.minecraft.server.level.ServerPlayer me(ServerLevel level) {
+        return level.getServer().getPlayerList().getPlayers().getFirst();
+    }
+
+    /** Besiegt: Er kniet, das Fenster mit den drei Urteilen, an der Kette, auf der Pritsche – für einen großen und zwei kleinere Herrscher. */
+    static void verdict(Deque<Step> steps) {
+        Stage stage = new Stage();
+        prepare(steps, stage);
+        List<Realm> three = List.of(realm(RulerLook.HARALD), realms(RulerLook.KNIGHT, 6).get(4), realms(RulerLook.FENCER, 6).get(1));
+        for (int n = 0; n < three.size(); n++) {
+            Realm realm = three.get(n);
+            String name = "urteil_" + n + "_";
+            steps.add(Step.command("gamemode creative"));
+            steps.add(Step.server(level -> {
+                clear(level, stage);
+                RealmLordEntity lord = lord(level, stage, realm, 0.0, 0.0, 0.0f, false);
+                lord.forcePhase(2);
+                stage.lord = lord.getId();
+                lord.kneel(level, me(level), null);
+            }));
+            steps.add(at(stage, 1.4, 1.75, 4.6, 0.0, 1.0, 0.0));
+            steps.add(Step.waitTicks(70));
+            steps.add(Step.screenshot(name + "kniet"));
+            steps.add(Step.once(minecraft -> {
+                minecraft.options.guiScale().set(3);
+                minecraft.resizeGui();
+                minecraft.gui.setScreen(new io.github.sirschrolli.kingdomsatwar.client.army.VerdictScreen(
+                        new io.github.sirschrolli.kingdomsatwar.network.OpenVerdictPayload(stage.lord, realm.id(), 0, false, 27, 300)));
+            }));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "fenster"));
+            steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+            steps.add(Step.server(level -> {
+                if (level.getEntity(stage.lord) instanceof RealmLordEntity lord) {
+                    lord.bind(level, me(level));
+                }
+            }));
+            steps.add(at(stage, 1.0, 1.75, 3.2, 0.0, 1.0, 0.0));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(name + "gefesselt"));
+            steps.add(at(stage, 3.0, 1.75, 9.5, 0.0, 1.0, 0.0));
+            steps.add(Step.waitTicks(14));
+            steps.add(Step.screenshot(name + "geht"));
+            steps.add(Step.server(level -> {
+                BlockPos bunk = new BlockPos(OX + 6, stage.y, OZ - 4);
+                level.setBlockAndUpdate(bunk, io.github.sirschrolli.kingdomsatwar.registry.Jails.PRISON_BUNK.get().defaultBlockState()
+                        .setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, Direction.SOUTH));
+                if (level.getEntity(stage.lord) instanceof RealmLordEntity lord) {
+                    io.github.sirschrolli.kingdomsatwar.bounty.Jail.imprison(level, lord, bunk.east(3), bunk);
+                }
+            }));
+            steps.add(at(stage, 7.4, 1.75, 0.0, 6.0, 0.8, -4.0));
+            steps.add(Step.waitTicks(40));
+            steps.add(Step.screenshot(name + "sitzt"));
+        }
+        steps.add(Step.command("gamemode spectator"));
+    }
+
+    // =====================================================================================
     // Attacken
     // =====================================================================================
 

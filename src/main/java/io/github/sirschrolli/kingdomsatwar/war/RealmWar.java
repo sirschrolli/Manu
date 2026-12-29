@@ -180,6 +180,7 @@ public final class RealmWar {
             RealmCastlePiece piece = castle(level, realm);
             if (piece != null) {
                 remember(level, piece);
+                Dynasty.enthrone(level, piece);                                             // seit 2.0: Rückkehrer und Erben
                 reinforce(level, piece);
                 payTribute(level, piece);
                 Diplomacy.ensureEnvoy(level, piece);
@@ -343,11 +344,11 @@ public final class RealmWar {
         } else if (state.isLordFallen(realm)) {
             sub = Component.translatable("realm.kingdomsatwar.discover.leaderless").withStyle(ChatFormatting.GRAY);
         } else {
-            sub = Component.translatable("realm.kingdomsatwar.discover.ruler", realm.ruler()).withStyle(ChatFormatting.GRAY);
+            sub = Component.translatable("realm.kingdomsatwar.discover.ruler", state.ruler(realm)).withStyle(ChatFormatting.GRAY);
         }
         player.connection.send(new ClientboundSetSubtitleTextPacket(sub));
         if (!conquered) {
-            player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.discover.hint", realm.displayName(), realm.ruler())
+            player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.discover.hint", realm.displayName(), state.ruler(realm))
                     .withStyle(ChatFormatting.GRAY));
             player.sendSystemMessage(traits(realm));
             // seit 3.0.2: wie man verhandelt
@@ -537,8 +538,10 @@ public final class RealmWar {
                     : "realm.kingdomsatwar.conquer.taken", realm.shortName());
         }
         if (!state.isLordFallen(realm)) {
-            if (lord(level, piece) != null || !level.hasChunkAt(piece.world(piece.plan().throne()))) {
-                return Component.translatable("realm.kingdomsatwar.conquer.lord_alive", realm.ruler()).withStyle(ChatFormatting.RED);
+            // (seit 2.0: Ein Erbe oder Zurückgekehrter setzt sich spätestens jetzt auf seinen Thron – und wer mit seinem Heer fort ist, lebt)
+            if (lord(level, piece) != null || !level.hasChunkAt(piece.world(piece.plan().throne())) || Dynasty.enthrone(level, piece) != null
+                    || state.throne(realm).vacant || RealmRaids.led(level, realm)) {
+                return Component.translatable("realm.kingdomsatwar.conquer.lord_alive", state.ruler(realm)).withStyle(ChatFormatting.RED);
             }
             // der Herrscher ist verschwunden, ohne zu fallen (etwa auf friedlicher Schwierigkeit) – dann gilt er als gefallen
             state.lordFallen(realm);
@@ -851,7 +854,7 @@ public final class RealmWar {
                     new io.github.sirschrolli.kingdomsatwar.command.KawPlaces.Spot(center, false, null));
             String status = state.isConquered(realm) ? "conquered" : state.isLordFallen(realm) ? "leaderless" : "ruled";
             Component line = Component.translatable("command.kingdomsatwar.realms.entry", realm.displayName(), where,
-                    Component.translatable("command.kingdomsatwar.realms." + status, realm.ruler()), state.fallen(realm));
+                    Component.translatable("command.kingdomsatwar.realms." + status, state.ruler(realm)), state.fallen(realm));
             source.sendSuccess(() -> line, false);
         }
         return 1;

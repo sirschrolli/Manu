@@ -3,7 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.bounty;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.BanditRenderer;
 import io.github.sirschrolli.kingdomsatwar.network.JailActionPayload;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.LordBars;
 import io.github.sirschrolli.kingdomsatwar.network.JailLedgerPayload;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -123,7 +125,11 @@ public class JailLedgerScreen extends Screen {
             case JailLedgerPayload.ARCHER -> BanditRenderer.texture(true, prisoner.face());
             default -> BanditRenderer.texture(false, prisoner.face());
         };
-        WantedArt.portrait(g, skin, x + 4, y + 3, 22);
+        if (prisoner.kind() == JailLedgerPayload.LORD) {
+            lord(g, RulerHead.byKey(prisoner.lord()), x + 3, y + 2);
+        } else {
+            WantedArt.portrait(g, skin, x + 4, y + 3, 22);
+        }
         WantedArt.text(g, this.font, prisoner.name(), x + 32, y + 3, WantedArt.INK, this.scale(prisoner.name(), PAGE_W - 36, 0.8f));
         Component days = switch (prisoner.days()) {
             case 0 -> Component.translatable("gui.kingdomsatwar.jail.today");
@@ -143,6 +149,18 @@ public class JailLedgerScreen extends Screen {
         WantedArt.coins(g, this.font, x + 102 - width / 2, y + 26, prisoner.bounty(), 0.7f);
         if (prisoner.kind() == JailLedgerPayload.CAPTAIN) {
             WantedArt.stamp(g, this.font, Component.translatable("gui.kingdomsatwar.jail.captain"), x + PAGE_W - 18, y + 9, WantedArt.RED, 0.6f);
+        }
+        if (prisoner.kind() == JailLedgerPayload.LORD) {
+            WantedArt.stamp(g, this.font, Component.translatable("gui.kingdomsatwar.jail.lord"), x + PAGE_W - 18, y + 11, WantedArt.RED, 0.6f);
+        }
+    }
+
+    /** Seit 2.0: das Bildnis eines Herrschers (ohne Rüstung) aus seiner Bossleiste. */
+    private static void lord(GuiGraphicsExtractor g, RulerHead head, int x, int y) {
+        LordBars.Look look = head.great() ? null : LordBars.get(head);
+        Identifier texture = head.great() ? KingdomsAtWar.id("textures/gui/boss_bar/ruler_" + head.look().id() + ".png") : look == null ? null : look.texture();
+        if (texture != null) {
+            g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0f, 192.0f, 24, 24, 64, 64, 256, 256);
         }
     }
 

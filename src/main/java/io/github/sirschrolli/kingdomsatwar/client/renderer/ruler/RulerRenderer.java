@@ -110,8 +110,8 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
         RealmLordEntity best = null;
         double near = Double.MAX_VALUE;
         for (RealmLordEntity lord : SEEN) {
-            if (lord.isRemoved() || lord.level() != minecraft.level || !key.equals(lord.realm().great() ? lord.look().id() : lord.realm().kind().id())
-                    || name != null && !name.equals(lord.realm().ruler())) {
+            if (lord.isRemoved() || lord.level() != minecraft.level || !key.equals(lord.head().great() ? lord.look().id() : lord.realm().kind().id())
+                    || name != null && !name.equals(lord.rulerName())) {
                 continue;
             }
             double d = lord.distanceToSqr(minecraft.player);
@@ -157,7 +157,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
             state.hidden = Set.of();
             state.trail = trailColor(look);
         } else {
-            LordTraits traits = LordTraits.of(lord.realm());
+            LordTraits traits = LordTraits.of(lord.head());
             state.texture = LordTextures.get(traits, state.broken);
             state.hidden = traits.hidden(state.broken);
             state.trail = ARGB.srgbLerp(0.30f, 0xFFFFFFFF, 0xFF000000 | traits.bright(0.8f)) & 0xFFFFFF;

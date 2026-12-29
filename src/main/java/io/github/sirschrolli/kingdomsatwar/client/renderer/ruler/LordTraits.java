@@ -4,8 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -107,6 +107,7 @@ public final class LordTraits {
     /** Die Herrscher, die man in dieser Welt schon sah. */
     private static final Map<String, LordTraits> KNOWN = new HashMap<>();
 
+    private final RulerHead head;
     private final Realm realm;
     private final String look;
     private final String face;
@@ -118,22 +119,24 @@ public final class LordTraits {
     private final Set<String> hidden;
     private final Set<String> hiddenBroken;
 
-    /** Die Eigenschaften des Herrschers dieses Reichs. */
-    public static LordTraits of(Realm realm) {
-        return KNOWN.computeIfAbsent(realm.id(), id -> new LordTraits(realm));
+    /** Die Eigenschaften dieses Herrschers (oder Erben). */
+    public static LordTraits of(RulerHead head) {
+        return KNOWN.computeIfAbsent(head.key(), id -> new LordTraits(head));
     }
 
     static void clear() {
         KNOWN.clear();
     }
 
-    private LordTraits(Realm realm) {
+    private LordTraits(RulerHead head) {
+        Realm realm = head.realm();
+        this.head = head;
         this.realm = realm;
-        this.look = RulerLook.of(realm).id();
+        this.look = head.look().id();
         Choice choice = CHOICES.get(this.look);
-        Random random = new Random(realm.seed() * 0x9E3779B97F4A7C15L ^ 0x4C4F5244L);
-        String epithet = String.valueOf(realm.epithet());
-        boolean female = realm.femaleRuler();
+        Random random = new Random(head.seed() * 0x9E3779B97F4A7C15L ^ 0x4C4F5244L);
+        String epithet = String.valueOf(head.epithet());
+        boolean female = head.female();
         // ---- das Alter: der Beiname weiß es besser
         int old = switch (epithet) {
             case "old" -> 2;
@@ -233,6 +236,11 @@ public final class LordTraits {
 
     public Realm realm() {
         return this.realm;
+    }
+
+    /** Kennung dieses Herrschers. */
+    public String key() {
+        return this.head.key();
     }
 
     /** Die Gestalt (knight, brute, fencer, fox). */

@@ -19,6 +19,7 @@ from ..geometry import Model
 from ..paint import paint_model
 from ..stage import bake, occlusion
 from . import cloth, lords, mehr_moves, waffen
+from .common_moves import captive
 from .moves import RATE
 from .rig import DRIVEN, MOVED, PIVOTS, quat
 
@@ -83,7 +84,7 @@ SECOND = {
     "fox": ("doppelzahn", "genickstich", "messerwurf", "wirbelklinge", "sprungschnitt"),
 }
 #: was jeder erst nach dem Bruch der Rüstung tut (oder erleidet)
-LATE = ("taumelt", "kniet_nieder", "kniet", "steht_auf", "faellt", "siegt")
+LATE = ("taumelt", "kniet_nieder", "kniet", "steht_auf", "faellt", "siegt", "verneigt", "gebunden", "gebunden_geht", "gebunden_sitzt")
 
 
 def second(name: str, clip: str) -> bool:
@@ -100,8 +101,9 @@ def clips(name: str) -> list:
     else:
         out = mod.clips() + getattr(mehr_moves, name)(mod.S, mod.T) + mehr_moves.gestures(name, mod.S, mod.T, heavy)
         out += mehr_moves.reactions(mod.S, mod.T, heavy, 1.6 if heavy else 1.0, 0.0 if heavy else 34.0)
+    out += captive(name, mod.T)
     for c in out:
-        c.ground = 8.0 if c.name in ("sitzt", "erhebt") else GROUND.get(name, {}).get(c.name, 0.15)      # auf dem Thron liegt der Boden tiefer
+        c.ground = 8.0 if c.name in ("sitzt", "erhebt", "gebunden_sitzt") else GROUND.get(name, {}).get(c.name, 0.15)      # auf dem Thron liegt der Boden tiefer
     return out
 
 

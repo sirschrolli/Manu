@@ -45,6 +45,14 @@ public record JailActionPayload(BlockPos ledger, int prisoner, boolean ransom) i
                 Jail.handOver(player, bandit);
             }
         }
+        if (player.level().getEntity(payload.prisoner()) instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity lord
+                && Jail.lords(player.level(), ledger).contains(lord)) {
+            if (!payload.ransom()) {
+                io.github.sirschrolli.kingdomsatwar.war.Dynasty.handedOver(player.level(), player, lord);
+            } else if (player.level().getGameTime() - lord.jailedAt() >= Jail.OFFER_DELAY) {
+                io.github.sirschrolli.kingdomsatwar.war.Dynasty.ransomed(player.level(), player, lord);
+            }
+        }
         ModNetwork.send(player, JailLedgerPayload.of(player.level(), ledger));
     }
 }

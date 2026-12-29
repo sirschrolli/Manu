@@ -56,14 +56,14 @@ public final class LordTextures {
         if (entry.texture == null && entry.work.isDone()) {
             NativeImage image = entry.work.join();
             entry.texture = KingdomsAtWar.id("dynamic/lord_" + counter++);
-            Minecraft.getInstance().getTextureManager().register(entry.texture, new DynamicTexture(() -> "kingdomsatwar lord " + traits.realm().id(), image));
+            Minecraft.getInstance().getTextureManager().register(entry.texture, new DynamicTexture(() -> "kingdomsatwar lord " + traits.key(), image));
             trim();
         }
         return entry.texture;
     }
 
     private static Entry entry(LordTraits traits, boolean broken) {
-        return KNOWN.computeIfAbsent(new Key(traits.realm().id(), broken), key -> {
+        return KNOWN.computeIfAbsent(new Key(traits.key(), broken), key -> {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, traits, broken), Util.backgroundExecutor()));
         });

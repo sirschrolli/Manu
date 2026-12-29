@@ -141,6 +141,7 @@ final class Showcase {
                 case "herrscher_klein" -> RulerShowcase.lesser(steps);
                 case "herrscher_klein_kampf" -> RulerShowcase.lesserAttacks(steps);
                 case "herrscher_leisten" -> RulerShowcase.bars(steps);
+                case "herrscher_urteil" -> RulerShowcase.verdict(steps);
                 case "herrscher_thron" -> RulerShowcase.throne(steps);
                 case "herrscher_film" -> RulerShowcase.film(steps);
                 case "troops" -> TroopShowcase.troops(steps);

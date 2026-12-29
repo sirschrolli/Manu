@@ -489,6 +489,18 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
                 .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
                 .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
+        // das Urteil über einen besiegten Herrscher (2.0)
+        node("kingdoms/mercy", "kingdoms/realm_lord", vanilla(Items.WRITABLE_BOOK)).when("mercy", p -> granted())
+                .text("Mercy Before Justice", "Gnade vor Recht", "Pardon a defeated ruler", "Begnadige einen besiegten Herrscher");
+        node("kingdoms/depose", "kingdoms/realm_lord", vanilla(Items.GOLDEN_HELMET)).when("depose", p -> granted())
+                .text("Off With the Crown", "Krone ab", "Depose a defeated ruler", "Setz einen besiegten Herrscher ab");
+        node("kingdoms/royal_captive", "kingdoms/realm_lord", () -> io.github.sirschrolli.kingdomsatwar.registry.Jails.SHACKLES.get()).goal().when("captive", p -> granted())
+                .text("A Distinguished Guest", "Hoher Besuch", "Take a defeated ruler captive", "Nimm einen besiegten Herrscher gefangen");
+        node("kingdoms/royal_jail", "kingdoms/royal_captive", () -> io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER.get()).challenge().when("jail", p -> granted())
+                .text("The Royal Suite", "Das Fürstenzimmer", "Bring a captive ruler to a jail", "Bring einen gefangenen Herrscher in einen Kerker");
+        node("kingdoms/once_more", "kingdoms/depose", ModItems.GEMSTONE_CROWN).challenge().when("again", p -> granted())
+                .text("Once More, Your Majesty", "Noch einmal, Majestät", "Defeat a ruler who came back for revenge – or the heir who came instead",
+                        "Besiege einen Herrscher, der zurückgekehrt ist, um sich zu rächen – oder den Erben, der an seiner Stelle kam");
         // Land und Grenzen (3.0.1)
         node("kingdoms/border_stone", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get())
                 .when("border", p -> granted())

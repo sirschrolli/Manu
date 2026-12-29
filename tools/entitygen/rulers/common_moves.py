@@ -1,8 +1,29 @@
 """Was jeder Herrscher kann, jeder auf seine Art: taumeln, niederknien, wieder aufstehen, fallen, auf dem Thron sitzen, sich erheben."""
 from __future__ import annotations
 
-from .moves import Clip, breathe
+from .moves import Clip, breathe, gait
 from .rig import Rig
+
+
+def captive(name: str, T: Rig) -> list[Clip]:
+    """Der Besiegte (seit 2.0): Er verneigt sich vor dem, der ihn begnadigt; gefesselt steht, geht und sitzt er ohne Waffen, die Handgelenke
+    vor dem Leib gebunden, den Kopf gesenkt."""
+    heavy, wide = {"harald": (1.25, 3.0), "brute": (1.25, 3.2), "knight": (1.1, 2.4)}.get(name, (1.0, 1.7))
+    c = Clip("verneigt", T)
+    c.to(12, T.but(hip=(0, 0.9, 0.4), hipr=(6, 4, 0), belly=(8, 0, 0), chest=(16, 0, 0), look=(26, 0, 0), rh=(-9.4, 8.4, -4.0), lhold=0.0, lh=(3.0, 4.6, -8.4), lup=(-0.9, -0.3, -0.3), ledge=(0, 0.2, -0.98),
+                   lelb=(0.9, 0.5, 0.2), fr=(-2.0, 1.2, 14, 0, 0), fl=(2.0, -1.2, 8, 0, 0)))
+    c.hold(12).to(12, T)
+    out = [c]
+    tied = Rig(hip=(0, 0.6, 0.3), hipr=(3, 0, 0), belly=(4, 0, 0), chest=(7, 0, 0), look=(16, 0, 0), rh=(-1.5, 10.6, -5.2), rup=(0.30, -0.10, -0.95), redge=(0.2, 0.95, -0.1), relb=(-0.9, 0.2, 0.5),
+               lh=(1.5, 10.6, -5.2), lup=(-0.30, -0.10, -0.95), ledge=(-0.2, 0.95, -0.1), lelb=(0.9, 0.2, 0.5), fr=(-wide * 0.9, 0.6, 14, 0, 0), fl=(wide * 0.9, -0.6, 10, 0, 0))
+    out.append(breathe("gebunden", tied, 64, amp=1.2, weapon=0.0, weight=0.4))
+    out.append(gait("gebunden_geht", tied.but(hipr=(5, 0, 0), look=(12, 0, 0)), 22 * heavy, 23, width=wide * 0.75, lift=1.8, bob=0.7, sway=0.9 * heavy, roll=2.8 * heavy, twist=4, lean=2, carry=0.1))
+    out.append(breathe("gebunden_sitzt", tied.but(hip=(0, 0.8, 1.0), hipr=(6, 0, 0), belly=(10, 0, 0), chest=(14, 0, 0), look=(20, 0, 0), rh=(-1.5, 11.0, -7.4), lh=(1.5, 11.0, -7.4),
+                                                  fr=(-3.0, -10.4, 10, 0, 8.4), fl=(3.0, -10.4, 8, 0, 8.4)), 70, amp=1.4, weapon=0.0, weight=0.3))
+    for d in out[1:]:
+        for bone in ("weapon_r", "weapon_l", "shield"):
+            d.hidden(bone, 0.0, 99999.0)
+    return out
 
 
 def common(S: Rig, T: Rig, knee: dict, sit: dict, bar: bool = False, sit_bar: bool | None = None, grace: float = 1.0, droop: dict | None = None,

@@ -232,6 +232,11 @@ def _jumps(x: np.ndarray, loop: bool) -> np.ndarray:
     return np.diff(np.concatenate([x, x[:1]]) if loop else x, axis=0)
 
 
+def _left(bone: str) -> bool:
+    """Gehört dieser verborgene Knochen zur linken Hand?"""
+    return bone in ("shield", "shield_c") or bone.endswith("_l")
+
+
 def clear(clip, states: list, pose_of, probe: Probe, ground: float = 0.15, tolerance: float = 0.28, rounds: int = 42, hides=(), log=None) -> tuple[list, float]:
     """
     Räumt die Waffen aus dem Körper. Gesucht ist für jedes Bild ein Versatz der Fäuste und eine kleine Drehung der Waffen, so klein und so
@@ -260,7 +265,7 @@ def clear(clip, states: list, pose_of, probe: Probe, ground: float = 0.15, toler
                 s[q] = quat(_turn(c[3:] / LEVER) @ matrix(s[q]))
         return s
 
-    shown = [{w: not any(f / 2.0 >= t0 and f / 2.0 < t1 and (bone in ("shield", "shield_c")) == (w == "weapon_l") for t0, t1, bone in hides) for w in KEYS} for f in range(n)]
+    shown = [{w: not any(f / 2.0 >= t0 and f / 2.0 < t1 and _left(bone) == (w == "weapon_l") for t0, t1, bone in hides) for w in KEYS} for f in range(n)]
 
     def look(f: int, v: np.ndarray) -> list:
         """Alle Berührungen dieses Bildes als Halbebenen: (Tiefe, Richtung in den zwölf Zahlen, Waffe)."""
@@ -425,7 +430,7 @@ def report(name: str, only=()):
             total += 1
             res = pr.measure(pose, float(states[f]["lhold"][0]) > 0.5)
             t = f / 2.0
-            res = {w: h for w, h in res.items() if not any(t >= t0 and t < t1 and (bone in ("shield", "shield_c")) == w.endswith("_l") for t0, t1, bone in hides)}
+            res = {w: h for w, h in res.items() if not any(t >= t0 and t < t1 and _left(bone) == w.endswith("_l") for t0, t1, bone in hides)}
             n += any(h[0] > TOLERANCE for h in res.values())
             for w, hit in res.items():
                 if hit[0] > max(TOLERANCE, worst[0]):

@@ -139,7 +139,11 @@ public final class RulerTimes {
                 new Move("getroffen_vorn2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("getroffen_hinten2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("getroffen_links2", 10F, false, 0F, Map.of(), new float[] {}),
-                new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}));
+                new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 27.5F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> morwen() {
@@ -207,7 +211,11 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 22F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> kasimir() {
@@ -273,7 +281,11 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 22F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> ansgar() {
@@ -342,7 +354,11 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 22F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> knight() {
@@ -403,7 +419,11 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 24.2F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> brute() {
@@ -457,7 +477,11 @@ public final class RulerTimes {
                 new Move("getroffen_vorn2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("getroffen_hinten2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("getroffen_links2", 10F, false, 0F, Map.of(), new float[] {}),
-                new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}));
+                new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 27.5F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> fencer() {
@@ -520,7 +544,11 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 22F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 
     private static List<Move> fox() {
@@ -580,6 +608,10 @@ public final class RulerTimes {
                 new Move("getroffen_rechts2", 10F, false, 0F, Map.of(), new float[] {}),
                 new Move("ausweichen_l2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
                 new Move("ausweichen_r2", 14F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
-                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}));
+                new Move("ausweichen_h2", 15F, false, 0F, Map.of("dash", new float[] {0F}), new float[] {}),
+                new Move("verneigt", 36F, false, 0F, Map.of(), new float[] {}),
+                new Move("gebunden", 64F, true, 0F, Map.of(), new float[] {}),
+                new Move("gebunden_geht", 22F, true, 1.438F, Map.of(), new float[] {}),
+                new Move("gebunden_sitzt", 70F, true, 0F, Map.of(), new float[] {}));
     }
 }

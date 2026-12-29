@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -16,6 +17,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -59,36 +61,36 @@ public final class LordBars {
     private LordBars() {}
 
     /** Die Leiste für den Herrscher dieses Reichs – {@code null}, solange sie noch entsteht. */
-    public static @Nullable Look get(Realm realm) {
-        Entry entry = entry(realm);
+    public static @Nullable Look get(RulerHead head) {
+        Entry entry = entry(head);
         if (entry.look == null && entry.work.isDone() && !entry.work.isCompletedExceptionally()) {
-            LordTraits traits = LordTraits.of(realm);
+            LordTraits traits = LordTraits.of(head);
             Identifier texture = KingdomsAtWar.id("dynamic/lord_bar_" + counter++);
-            Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "kingdomsatwar lord bar " + realm.id(), entry.work.join()));
-            entry.look = new Look(traits.look(), texture, traits.bright(0.9f), traits.bright(0.95f), traits.bright(0.6f), traits.color("gem", 0.75f));
+            Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "kingdomsatwar lord bar " + head.key(), entry.work.join()));
+            entry.look = new Look(traits.look(), texture, ARGB.srgbLerp(0.4f, 0xFF000000 | traits.bright(1.0f), 0xFFFFFFFF) & 0xFFFFFF, traits.bright(0.95f), traits.bright(0.6f), traits.color("gem", 0.75f));
             trim();
         }
         return entry.look;
     }
 
     /** Dauert es zu lange (oder ging etwas schief)? Dann lieber die gewöhnliche Leiste als gar keine. */
-    public static boolean late(Realm realm) {
-        Entry entry = entry(realm);
+    public static boolean late(RulerHead head) {
+        Entry entry = entry(head);
         return entry.work.isCompletedExceptionally() || Util.getMillis() - entry.since > 4000L;
     }
 
-    private static Entry entry(Realm realm) {
-        return KNOWN.computeIfAbsent(realm.id(), key -> {
+    private static Entry entry(RulerHead head) {
+        return KNOWN.computeIfAbsent(head.key(), key -> {
             Minecraft minecraft = Minecraft.getInstance();
             ResourceManager resources = minecraft.getResourceManager();
-            LordTraits traits = LordTraits.of(realm);
+            LordTraits traits = LordTraits.of(head);
             RulerMotion motion = RulerMotion.of(traits.look());
             // ein eigener Knochenbaum: Der andere Faden hat ihn für sich
             ModelPart parts = minecraft.getEntityModels().bakeLayer(ModModelLayers.ruler(traits.look()));
             return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, traits, motion, parts), Util.backgroundExecutor())
                     .whenComplete((image, error) -> {
                         if (error != null) {
-                            KingdomsAtWar.LOGGER.error("Bossleiste von {} misslang", realm.id(), error);
+                            KingdomsAtWar.LOGGER.error("Bossleiste von {} misslang", key, error);
                         }
                     }));
         });
