@@ -144,6 +144,9 @@ final class Showcase {
                 case "herrscher_urteil" -> RulerShowcase.verdict(steps);
                 case "herrscher_thron" -> RulerShowcase.throne(steps);
                 case "herrscher_film" -> RulerShowcase.film(steps);
+                case "truppen" -> RealmTroopShowcase.portraits(steps);
+                case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
+                case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
                 case "architect" -> ArchitectShowcase.architect(steps);

@@ -297,8 +297,13 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         return this.fireArrows > this.level().getGameTime();
     }
 
-    /** Bleibt er zum Kämpfen, wo er steht (Schützen und Werfer auf der Mauer und dem Turm)? */
+    /** Bleibt er zum Kämpfen, wo er steht (Schützen und Werfer auf der Mauer und dem Turm, und wer in der Reihe steht)? */
     public boolean holdsGround() {
+        return this.holdsPost() || this.fighter != null && this.fighter.ordered();
+    }
+
+    /** Schützen und Werfer auf der Mauer und dem Turm verlassen ihren Posten nie. */
+    public boolean holdsPost() {
         return this.post != null && this.role.ranged() && !this.role.mounted();
     }
 
@@ -716,7 +721,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
 
     /** Wie weit sich der Krieger vom Posten löst, um zu kämpfen. */
     private double engageRadius() {
-        return this.role == WarriorRole.KNIGHT || this.role == WarriorRole.LORD || this.role == WarriorRole.GUARD ? 14.0 : this.holdsGround() ? 4.0 : 40.0;
+        return this.role == WarriorRole.KNIGHT || this.role == WarriorRole.LORD || this.role == WarriorRole.GUARD ? 14.0 : this.holdsPost() ? 4.0 : 40.0;
     }
 
     /**
@@ -1381,7 +1386,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         @Override
         public boolean canUse() {
             LivingEntity target = RealmWarriorEntity.this.getTarget();
-            return this.fighter.busy() || target != null && target.isAlive() && (!RealmWarriorEntity.this.holdsGround() || RealmWarriorEntity.this.distanceToSqr(target) < 48.0 * 48.0);
+            return this.fighter.busy() || this.fighter.ordered()
+                    || target != null && target.isAlive() && (!RealmWarriorEntity.this.holdsPost() || RealmWarriorEntity.this.distanceToSqr(target) < 48.0 * 48.0);
         }
 
         @Override
@@ -1408,7 +1414,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         @Override
         public void tick() {
             LivingEntity target = RealmWarriorEntity.this.getTarget();
-            if (target != null && target.isAlive() && RealmWarriorEntity.this.level() instanceof ServerLevel level) {
+            if (!(RealmWarriorEntity.this.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (this.fighter.ordered()) {
+                this.fighter.obey(level);
+            } else if (target != null && target.isAlive()) {
                 this.fighter.fight(level, target);
             }
         }

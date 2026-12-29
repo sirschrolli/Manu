@@ -1086,7 +1086,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             return false;
         }
         if (entity instanceof RealmWarriorEntity warrior) {
-            return warrior.realm() != this.realm();
+            return !this.sidesWith(warrior);
         }
         if (entity instanceof Player player) {
             return !player.isCreative() && !player.isSpectator()

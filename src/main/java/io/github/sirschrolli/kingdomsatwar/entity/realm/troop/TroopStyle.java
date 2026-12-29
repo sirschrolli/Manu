@@ -34,35 +34,38 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
         SKIRMISHER
     }
 
-    private static final Map<WarriorRole, TroopStyle> ALL = new EnumMap<>(WarriorRole.class);
+    private static final Map<WarriorRole, TroopStyle> ALL;
 
     static {
-        put(WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 1.0f, 0.5f);
-        put(WarriorRole.KNIGHT, "sword", Way.LINE, 1.95, 1.12, 0.52f, 36.0f, 0.9f, 0.9f);
-        put(WarriorRole.CAPTAIN, "long", Way.LINE, 2.25, 1.15, 0.42f, 46.0f, 0.8f, 1.0f);
-        put(WarriorRole.PIKEMAN, "pike", Way.LINE, 3.5, 1.05, 0.0f, 18.0f, 1.05f, 0.6f);
-        put(WarriorRole.GREATSWORD, "great", Way.LINE, 2.8, 1.15, 0.28f, 32.0f, 1.0f, 0.9f);
-        put(WarriorRole.HALBERDIER, "halberd", Way.LINE, 2.55, 1.1, 0.30f, 26.0f, 1.0f, 0.7f);
-        put(WarriorRole.GUARD, "halberd", Way.LINE, 2.55, 1.15, 0.45f, 48.0f, 0.85f, 1.0f);
-        put(WarriorRole.BERSERKER, "axes", Way.LINE, 1.6, 1.25, 0.12f, 44.0f, 0.75f, 1.0f);
-        put(WarriorRole.SCOUT, "scout", Way.LINE, 1.7, 1.2, 0.35f, 12.0f, 1.0f, 0.2f);
-        put(WarriorRole.ASSASSIN, "knives", Way.SNEAK, 1.45, 1.2, 0.35f, 16.0f, 0.9f, 0.5f);
-        put(WarriorRole.ARCHER, "bow", Way.SHOOTER, 14.0, 1.1, 0.0f, 12.0f, 1.0f, 0.4f);
-        put(WarriorRole.LONGBOWMAN, "bow", Way.SHOOTER, 20.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
-        put(WarriorRole.CROSSBOWMAN, "xbow", Way.SHOOTER, 14.0, 1.1, 0.0f, 16.0f, 1.0f, 0.5f);
-        put(WarriorRole.PAVISIER, "xbow", Way.SHOOTER, 15.0, 1.05, 0.0f, 18.0f, 1.0f, 0.6f);
-        put(WarriorRole.DRAGONHUNTER, "xbow", Way.SHOOTER, 16.0, 1.15, 0.0f, 28.0f, 0.9f, 1.0f);
-        put(WarriorRole.FIREPOT, "pot", Way.THROWER, 10.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
-        put(WarriorRole.BATTLEMAGE, "staff", Way.THROWER, 12.0, 1.1, 0.0f, 20.0f, 1.0f, 0.7f);
-        put(WarriorRole.HEALER, "heal", Way.SUPPORT, 9.0, 1.2, 0.0f, 12.0f, 1.0f, 0.3f);
-        put(WarriorRole.DRUMMER, "drum", Way.SUPPORT, 9.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
-        put(WarriorRole.BANNERMAN, "banner", Way.SUPPORT, 4.5, 1.1, 0.0f, 30.0f, 1.0f, 1.0f);
-        put(WarriorRole.LANCER, "rider", Way.RIDER, 3.2, 1.2, 0.0f, 40.0f, 1.0f, 0.9f);
-        put(WarriorRole.HORSE_ARCHER, "riderbow", Way.SKIRMISHER, 12.0, 1.2, 0.0f, 20.0f, 1.0f, 0.6f);
+        Map<WarriorRole, TroopStyle> all = new EnumMap<>(WarriorRole.class);
+        put(all, WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 1.0f, 0.5f);
+        put(all, WarriorRole.KNIGHT, "sword", Way.LINE, 1.95, 1.12, 0.52f, 36.0f, 0.9f, 0.9f);
+        put(all, WarriorRole.CAPTAIN, "long", Way.LINE, 2.25, 1.15, 0.42f, 46.0f, 0.8f, 1.0f);
+        put(all, WarriorRole.PIKEMAN, "pike", Way.LINE, 3.5, 1.05, 0.0f, 18.0f, 1.05f, 0.6f);
+        put(all, WarriorRole.GREATSWORD, "great", Way.LINE, 2.8, 1.15, 0.28f, 32.0f, 1.0f, 0.9f);
+        put(all, WarriorRole.HALBERDIER, "halberd", Way.LINE, 2.55, 1.1, 0.30f, 26.0f, 1.0f, 0.7f);
+        put(all, WarriorRole.GUARD, "halberd", Way.LINE, 2.55, 1.15, 0.45f, 48.0f, 0.85f, 1.0f);
+        put(all, WarriorRole.BERSERKER, "axes", Way.LINE, 1.6, 1.25, 0.12f, 44.0f, 0.75f, 1.0f);
+        put(all, WarriorRole.SCOUT, "scout", Way.LINE, 1.7, 1.2, 0.35f, 12.0f, 1.0f, 0.2f);
+        put(all, WarriorRole.ASSASSIN, "knives", Way.SNEAK, 1.45, 1.2, 0.35f, 16.0f, 0.9f, 0.5f);
+        put(all, WarriorRole.ARCHER, "bow", Way.SHOOTER, 14.0, 1.1, 0.0f, 12.0f, 1.0f, 0.4f);
+        put(all, WarriorRole.LONGBOWMAN, "bow", Way.SHOOTER, 20.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
+        put(all, WarriorRole.CROSSBOWMAN, "xbow", Way.SHOOTER, 14.0, 1.1, 0.0f, 16.0f, 1.0f, 0.5f);
+        put(all, WarriorRole.PAVISIER, "xbow", Way.SHOOTER, 15.0, 1.05, 0.0f, 18.0f, 1.0f, 0.6f);
+        put(all, WarriorRole.DRAGONHUNTER, "xbow", Way.SHOOTER, 16.0, 1.15, 0.0f, 28.0f, 0.9f, 1.0f);
+        put(all, WarriorRole.FIREPOT, "pot", Way.THROWER, 10.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
+        put(all, WarriorRole.BATTLEMAGE, "staff", Way.THROWER, 12.0, 1.1, 0.0f, 20.0f, 1.0f, 0.7f);
+        put(all, WarriorRole.HEALER, "heal", Way.SUPPORT, 9.0, 1.2, 0.0f, 12.0f, 1.0f, 0.3f);
+        put(all, WarriorRole.DRUMMER, "drum", Way.SUPPORT, 9.0, 1.1, 0.0f, 14.0f, 1.0f, 0.4f);
+        put(all, WarriorRole.BANNERMAN, "banner", Way.SUPPORT, 4.5, 1.1, 0.0f, 30.0f, 1.0f, 1.0f);
+        put(all, WarriorRole.LANCER, "rider", Way.RIDER, 3.2, 1.2, 0.0f, 40.0f, 1.0f, 0.9f);
+        put(all, WarriorRole.HORSE_ARCHER, "riderbow", Way.SKIRMISHER, 12.0, 1.2, 0.0f, 20.0f, 1.0f, 0.6f);
+        ALL = Map.copyOf(all);
     }
 
-    private static void put(WarriorRole role, String kind, Way way, double distance, double run, float guard, float poise, float tempo, float courage) {
-        ALL.put(role, new TroopStyle(kind, way, distance, run, guard, poise, tempo, courage));
+    private static void put(Map<WarriorRole, TroopStyle> all, WarriorRole role, String kind, Way way, double distance, double run, float guard, float poise, float tempo,
+            float courage) {
+        all.put(role, new TroopStyle(kind, way, distance, run, guard, poise, tempo, courage));
     }
 
     /** Wie {@code role} kämpft (die Herrscher haben ihre eigene Art, siehe RealmLordEntity). */

@@ -29,10 +29,6 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return KNOWN.computeIfAbsent(new Key(role, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
     }
 
-    /** Nur dieses eine Stück (der Setzschild, der im Boden steht). */
-    static boolean[] only(String piece) {
-        return flags(TroopData.GEAR_BONES, TroopData.GEAR, List.of(piece), Set.of());
-    }
 
     private static TroopLook dress(Key key) {
         TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role.id(), TroopData.ROLES.get("footman"));

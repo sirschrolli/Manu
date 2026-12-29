@@ -44,22 +44,22 @@ import net.minecraft.world.phys.Vec3;
  */
 final class RulerShowcase {
     private static final String TAG = "kaw_ruler_stage";
-    private static final int OX = 0;
-    private static final int OZ = 3200;
+    static final int OX = 0;
+    static final int OZ = 3200;
 
     private static final List<RulerLook> GREAT = List.of(RulerLook.HARALD, RulerLook.MORWEN, RulerLook.KASIMIR, RulerLook.ANSGAR);
     private static final List<RulerLook> LESSER = List.of(RulerLook.KNIGHT, RulerLook.BRUTE, RulerLook.FENCER, RulerLook.FOX);
 
     private RulerShowcase() {}
 
-    private static final class Stage {
+    static final class Stage {
         int y;
         int lord = -1;
         int foe = -1;
         boolean ready;
     }
 
-    private static void prepare(Deque<Step> steps, Stage stage) {
+    static void prepare(Deque<Step> steps, Stage stage) {
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
             minecraft.options.renderDistance().set(8);
@@ -115,7 +115,7 @@ final class RulerShowcase {
     }
 
     /** {@code count} erzeugte Reiche, deren Herrscher so kämpfen: möglichst jeder Rang einmal, Männer und Frauen, verschiedene Farben. */
-    private static List<Realm> realms(RulerLook look, int count) {
+    static List<Realm> realms(RulerLook look, int count) {
         List<Realm> out = new ArrayList<>();
         for (int round = 0; round < 3 && out.size() < count; round++) {
             for (int i = 0; i < 6000 && out.size() < count; i++) {
@@ -141,7 +141,7 @@ final class RulerShowcase {
         return lord;
     }
 
-    private static void place(ServerLevel level, Mob mob, Vec3 at, float yaw, boolean still) {
+    static void place(ServerLevel level, Mob mob, Vec3 at, float yaw, boolean still) {
         mob.setNoAi(still);
         mob.setPersistenceRequired();
         mob.addTag(TAG);
@@ -151,7 +151,7 @@ final class RulerShowcase {
         level.addFreshEntity(mob);
     }
 
-    private static void clear(ServerLevel level, Stage stage) {
+    static void clear(ServerLevel level, Stage stage) {
         AABB box = new AABB(OX - 60, stage.y - 10, OZ - 60, OX + 60, stage.y + 60, OZ + 60);
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
             e.discard();
@@ -160,11 +160,11 @@ final class RulerShowcase {
         stage.foe = -1;
     }
 
-    private static Step at(Stage stage, double x, double y, double z, double tx, double ty, double tz) {
+    static Step at(Stage stage, double x, double y, double z, double tx, double ty, double tz) {
         return Step.once(minecraft -> look(minecraft, new Vec3(OX + x, stage.y + y, OZ + z), new Vec3(OX + tx, stage.y + ty, OZ + tz)));
     }
 
-    private static void look(Minecraft minecraft, Vec3 eye, Vec3 target) {
+    static void look(Minecraft minecraft, Vec3 eye, Vec3 target) {
         Vec3 look = target.subtract(eye);
         float yaw = (float) (-Math.atan2(look.x, look.z) * 180.0 / Math.PI);
         float pitch = (float) (-Math.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * 180.0 / Math.PI);
@@ -172,7 +172,7 @@ final class RulerShowcase {
     }
 
     /** Die Welt läuft {@code ticks} Ticks, einen nach dem anderen (jeder wird gezeichnet); bei den genannten Ticks entsteht ein Bild. */
-    private static Step stepwise(int ticks, Map<Integer, String> shots, Consumer<Minecraft> before) {
+    static Step stepwise(int ticks, Map<Integer, String> shots, Consumer<Minecraft> before) {
         int[] state = new int[3];
         return (minecraft, t) -> {
             switch (state[1]) {

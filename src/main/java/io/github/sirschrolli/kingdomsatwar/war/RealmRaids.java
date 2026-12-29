@@ -753,6 +753,19 @@ public final class RealmRaids {
         lost(level, warrior);
     }
 
+    /** Ein Reiter des Heerhaufens ist aus dem Sattel und kämpft als {@code man} zu Fuß weiter (seit 2.0). */
+    public static void replaced(ServerLevel level, RealmWarriorEntity rider, RealmWarriorEntity man) {
+        State state = state(level);
+        for (Raid raid : state.raids) {
+            int at = raid.raiders.indexOf(rider.getUUID());
+            if (at >= 0 && raid.id.equals(rider.raid())) {
+                raid.raiders.set(at, man.getUUID());
+                save(level, state);
+                return;
+            }
+        }
+    }
+
     private static void lost(ServerLevel level, RealmWarriorEntity warrior) {
         if (warrior.raid() == null) {
             return;

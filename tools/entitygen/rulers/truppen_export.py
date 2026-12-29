@@ -93,12 +93,27 @@ def _free_one(job: tuple) -> tuple:
     states = c.states()
     hides = [h for h in c.hide if not h[2].startswith("+") and not h[2].endswith("_d0")]
     file = CACHE / f"{SOLVER}_{export._key(states, pr, c.ground, hides, c.loop)}.npz"
-    if not file.exists():
-        new, rest = d.clear(c, states, lambda s: {k: v for k, v in c.pose(s, False).items() if k != "_world"}, pr, ground=c.ground, hides=hides, rounds=30)
+
+    def solve(start, rounds, out):
+        new, rest = d.clear(c, start, lambda s: {k: v for k, v in c.pose(s, False).items() if k != "_world"}, pr, ground=c.ground, hides=hides, rounds=rounds)
         CACHE.mkdir(parents=True, exist_ok=True)
-        part = file.with_suffix(f".{os.getpid()}.npz")
+        part = out.with_suffix(f".{os.getpid()}.npz")
         np.savez_compressed(part, rest=rest, **{k: np.array([s[k] for s in new]) for k in ("rh", "rq", "lh", "lq")})
-        os.replace(part, file)
+        os.replace(part, out)
+    if not file.exists():
+        solve(states, 30, file)
+    # hängt noch etwas fest, geht es von dort aus noch einmal weiter, mit mehr Geduld
+    first = np.load(file)
+    if float(first["rest"]) > 0.4 and not os.environ.get("NUR_EINMAL"):
+        again = file.with_name(file.stem + "_b.npz")
+        if not again.exists():
+            start = [dict(s) for s in states]
+            for f, s in enumerate(start):
+                for k in ("rh", "rq", "lh", "lq"):
+                    s[k] = first[k][f]
+            solve(start, 90, again)
+        if float(np.load(again)["rest"]) < float(first["rest"]):
+            file = again
     return kind, index, str(file)
 
 

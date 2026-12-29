@@ -106,15 +106,153 @@ public final class TroopFighter {
     private long banner;
     private long roused;
     final TroopWays ways;
+    /** Der Kopf eines Hauptmanns ({@code null}: er führt niemanden) und der Befehl, dem er selbst folgt. */
+    private final @Nullable TroopCommand command;
+    private @Nullable TroopOrder order;
+    private long flankedAt = Long.MIN_VALUE / 2;
 
     public TroopFighter(RealmWarriorEntity me) {
         this.me = me;
         this.style = TroopStyle.of(me.role());
         this.moves = TroopTimes.of(this.style.kind());
-        this.acts = TroopArts.of(me.role());
+        this.acts = TroopArts.arts(me.role());
         this.ready = new long[this.acts.size()];
         this.poise = this.style.poise();
         this.ways = new TroopWays(this);
+        this.command = me.role() == WarriorRole.CAPTAIN ? new TroopCommand(this) : null;
+    }
+
+    public @Nullable TroopCommand command() {
+        return this.command;
+    }
+
+    // =====================================================================================
+    // Befehle
+    // =====================================================================================
+
+    public @Nullable TroopOrder order() {
+        return this.order;
+    }
+
+    /** Der Hauptmann befiehlt ({@code null}: Jeder kämpft, wie er will). */
+    public void order(@Nullable TroopOrder order) {
+        if (order == null && this.plays("schildwall")) {
+            this.rest();
+        }
+        if (this.order != null && this.order.kind() == TroopOrder.Kind.FLANK && order == null) {
+            this.flankedAt = this.me.level().getGameTime();
+        }
+        this.order = order;
+    }
+
+    /** Ist er gerade erst von der Seite angeritten (oder angeschlichen)? Dann schickt ihn der Hauptmann nicht gleich noch einmal. */
+    boolean flanked() {
+        return this.me.level().getGameTime() - this.flankedAt < 300;
+    }
+
+    /** Folgt er gerade einem Befehl, der ihn an einen Ort schickt? */
+    public boolean ordered() {
+        return this.order != null;
+    }
+
+    /** Einmal je Tick, solange ein Befehl gilt. */
+    public void obey(ServerLevel level) {
+        TroopOrder order = this.order;
+        LivingEntity target = this.target();
+        if (order == null) {
+            return;
+        }
+        if (this.pause > 0) {
+            this.pause--;
+        }
+        double off = this.me.position().subtract(order.place()).horizontalDistance();
+        boolean near = target != null && this.flat(target) < this.style.distance() + 1.0;
+        switch (order.kind()) {
+            case FORM, VOLLEY -> {
+                if (level.getGameTime() > order.until() + 20) {
+                    this.order(null);
+                    return;
+                }
+                if (this.busy() && !this.plays("schildwall")) {
+                    return;
+                }
+                if (order.wall() && this.knows("schildwall") && !this.plays("schildwall") && off < 3.0 && this.pause <= 0) {
+                    this.start(level, "schildwall");
+                }
+                if (off > 0.7) {
+                    if (--this.repath <= 0 || this.me.getNavigation().isDone()) {
+                        this.repath = 7;
+                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, off > 4.0 ? this.style.run() : 0.72);
+                    }
+                } else {
+                    this.me.getNavigation().stop();
+                }
+                if (off < 1.6) {
+                    this.turnTo(this.me.position().add(facing(order.yaw())), 14.0f);
+                }
+                if (near && this.pause <= 0 && this.seen > 0 && this.thinks()) {
+                    // aus der Reihe heraus zustechen, ohne sie zu verlassen
+                    String jab = this.plays("schildwall") ? "wallstich" : this.style.kind().equals("pike") ? "stoss" : null;
+                    if (jab != null) {
+                        this.start(level, jab);
+                    } else if (this.style.way() == TroopStyle.Way.LINE) {
+                        TroopAct next = this.choose(level, this.judge(level, target, this.flat(target)));
+                        if (next != null) {
+                            this.start(level, next);
+                        }
+                    }
+                } else if (target != null && !this.busy() && off < 2.0) {
+                    if (this.style.way() == TroopStyle.Way.SHOOTER) {
+                        this.ways.shoot(level, target);
+                    } else if (this.style.way() == TroopStyle.Way.THROWER && this.flat(target) < 18.0) {
+                        this.ways.lob(level, target);
+                    } else if (this.me.role() == WarriorRole.DRUMMER || this.me.role() == WarriorRole.BANNERMAN) {
+                        this.ways.play(level);
+                    }
+                }
+            }
+            case FLANK -> {
+                if (target == null || level.getGameTime() > order.until() || off < 3.0 || this.flat(target) < 5.0 && this.angleTo(target) < 70.0f) {
+                    this.order(null);
+                    return;
+                }
+                if (!this.busy() && (--this.repath <= 0 || this.me.getNavigation().isDone())) {
+                    this.repath = 10;
+                    if (!this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, this.style.run() * 1.1)) {
+                        this.order(null);
+                    }
+                }
+            }
+            case RETREAT -> {
+                if (level.getGameTime() > order.until()) {
+                    this.order(null);
+                    return;
+                }
+                if (this.busy()) {
+                    return;
+                }
+                if (off > 1.6) {
+                    if (--this.repath <= 0 || this.me.getNavigation().isDone()) {
+                        this.repath = 10;
+                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, this.style.run() * 1.12);
+                    }
+                } else {
+                    this.me.getNavigation().stop();
+                    this.turnTo(this.me.position().add(facing(order.yaw())), 12.0f);
+                    if (this.me.role() == WarriorRole.HEALER) {
+                        this.ways.tend(level, target);
+                    }
+                    if (near) {
+                        this.order(null);                                                   // man lässt ihn nicht in Ruhe: Er wehrt sich
+                    }
+                }
+            }
+        }
+    }
+
+    private static Vec3 facing(float yaw) {
+        float a = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(a) * 4.0, 0.0, Mth.cos(a) * 4.0);
     }
 
     public RealmWarriorEntity warrior() {
@@ -227,6 +365,12 @@ public final class TroopFighter {
             this.hits = 0;
         }
         this.ways.tick(level, target);
+        if (this.command != null) {
+            this.command.tick(level, target);
+        }
+        if (this.order != null && target == null && this.order.kind() != TroopOrder.Kind.RETREAT) {
+            this.order(null);
+        }
         if (this.move != null) {
             this.tickLeap();
             this.tickMove(level, target);
@@ -729,11 +873,12 @@ public final class TroopFighter {
         if (act != null && act.flurry) {
             victim.damageCooldownTime = 0;
         }
-        boolean hurt = victim.hurtServer(level, this.me.damageSources().mobAttack(this.me), amount);
+        DamageSource source = this.me.damageSources().mobAttack(this.me);
+        boolean hurt = victim.hurtServer(level, source, amount);
         if (hurt) {
             this.me.setLastHurtMob(victim);
             if (knock > 0.0) {
-                victim.knockback(knock, -away.x, -away.z);
+                victim.knockback(knock, -away.x, -away.z, source, amount);
             }
             if (lift > 0.0) {
                 victim.push(0.0, lift, 0.0);
@@ -766,7 +911,7 @@ public final class TroopFighter {
             this.gesture("getroffen_vorn");
             this.pause = 16;
         }
-        this.me.knockback(0.35, player.getX() - this.me.getX(), player.getZ() - this.me.getZ());
+        this.me.knockback(0.35, player.getX() - this.me.getX(), player.getZ() - this.me.getZ(), this.me.damageSources().playerAttack(player), 1.0f);
     }
 
     // =====================================================================================

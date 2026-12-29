@@ -28,11 +28,12 @@ import org.jspecify.annotations.Nullable;
  * Berserker reißen Schilde herunter, Meuchler stechen in den Rücken.
  */
 public final class TroopArts {
-    private static final Map<WarriorRole, List<TroopAct>> ALL = new EnumMap<>(WarriorRole.class);
+    private static final Map<WarriorRole, List<TroopAct>> ALL;
 
     static {
+        Map<WarriorRole, List<TroopAct>> all = new EnumMap<>(WarriorRole.class);
         for (WarriorRole role : WarriorRole.values()) {
-            ALL.put(role, switch (TroopStyle.of(role).kind()) {
+            all.put(role, switch (TroopStyle.of(role).kind()) {
                 case "sword" -> sword();
                 case "long" -> longsword();
                 case "great" -> greatsword();
@@ -53,11 +54,12 @@ public final class TroopArts {
                 default -> List.of();
             });
         }
+        ALL = Map.copyOf(all);
     }
 
     private TroopArts() {}
 
-    public static List<TroopAct> of(WarriorRole role) {
+    public static List<TroopAct> arts(WarriorRole role) {
         return ALL.get(role);
     }
 
@@ -94,7 +96,7 @@ public final class TroopArts {
                 of("wall").range(1.5, 18.0).weight(9).rest(80, 0).free().mobile().soft().hold(34).track(34, 14)
                         .when(s -> s.shooting() && s.distance() > 3.5 || s.struck() >= 3 && s.distance() < 4.0)
                         .follow("konter", 0.35f, 9).follow("stich", 0.3f, 18),
-                of("schildwall").weight(0).free().hold(100000).rest(0, 0),
+                of("schildwall").weight(0).free().mobile().hold(100000).rest(0, 0).track(0, 0.0f),
                 of("wallstich").weight(0).free().rest(0, 12).on("hit", (f, level, i) -> f.thrust(level, i, 0.5, 0.9f, 0.2, 1)));
     }
 
@@ -406,7 +408,7 @@ public final class TroopArts {
         return List.of(
                 of("wirft").range(4.5, 17.0).weight(10).rest(60, 34).free().track(18, 12)
                         .on("light", (f, level, i) -> f.sound(SoundEvents.FLINTANDSTEEL_USE, 0.8f, 1.0f)).on("throw", (f, level, i) -> f.ways.pot(level)),
-                of("schlaegt").range(0.0, 1.8).weight(10).rest(24, 14).hit(1.0f, 55.0f, 0.7));
+                of("schlaegt").range(0.0, 1.8).weight(10).rest(24, 14).hit(0.8f, 55.0f, 0.7));
     }
 
     private static List<TroopAct> heal() {
@@ -435,7 +437,7 @@ public final class TroopArts {
                 of("spannt_hoch").weight(0).rest(0, 0).free().hold(80).track(80, 14).each((f, level, t) -> f.ways.aim(level, t, true)),
                 of("schiesst").weight(0).rest(0, longbow ? 30 : 20).free().mobile().track(2, 20).on("shoot", (f, level, i) -> f.ways.arrow(level, false)),
                 of("schiesst_hoch").weight(0).rest(0, longbow ? 34 : 26).free().track(2, 14).on("shoot", (f, level, i) -> f.ways.arrow(level, true)),
-                of("schlaegt").range(0.0, 2.1).weight(10).rest(40, 14).hit(1.0f, 60.0f, 0.8));
+                of("schlaegt").range(0.0, 2.1).weight(10).rest(40, 14).hit(0.6f, 60.0f, 0.8));
     }
 
     private static List<TroopAct> crossbow() {
@@ -444,7 +446,7 @@ public final class TroopArts {
                 of("laedt").weight(0).rest(0, 10).free().mobile().track(0, 0.0f).on("click", (f, level, i) -> f.ways.cocked(level)),
                 of("stellt").weight(0).rest(600, 4).free().on("plant", (f, level, i) -> f.ways.plant(level)),
                 of("duckt").weight(0).rest(0, 0).free().soft().hold(30),
-                of("kolben").range(0.0, 1.9).weight(10).rest(36, 14).hit(1.0f, 55.0f, 0.8));
+                of("kolben").range(0.0, 1.9).weight(10).rest(36, 14).hit(0.55f, 55.0f, 0.8));
     }
 
     // =====================================================================================

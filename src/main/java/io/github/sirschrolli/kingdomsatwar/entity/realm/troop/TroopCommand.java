@@ -1,0 +1,407 @@
+package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
+
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Der Kopf eines Hauptmanns (seit 2.0): Sieht er den Feind von weitem, lässt er seine Leute antreten – vorn die Schilde, dahinter die Spieße,
+ * dann die Schützen, ganz hinten Trommler und Heiler –, schickt Reiter, Berserker und Meuchler um den Feind herum und lässt die Schützen
+ * gemeinsam schießen. Dann rückt die ganze Reihe vor und stürmt aus der Nähe los. Fällt die Hälfte seiner Leute, bricht er ab, sammelt sie
+ * weiter hinten, lässt die Verwundeten versorgen und kommt noch einmal – mit einem anderen Plan.
+ */
+public final class TroopCommand {
+    /** So viele Leute braucht es für eine Aufstellung. */
+    private static final int ENOUGH = 5;
+    private static final double SIGHT = 26.0;
+    /** Aus dieser Entfernung stürmen sie los. */
+    private static final double RUSH = 7.5;
+
+    public enum Plan {
+        /** Jeder kämpft für sich. */
+        NONE,
+        /** Antreten. */
+        FORM,
+        /** Vorrücken. */
+        ADVANCE,
+        /** Sturm. */
+        CHARGE,
+        /** Zurück und sammeln. */
+        RETREAT
+    }
+
+    private final TroopFighter f;
+    private final RealmWarriorEntity me;
+    private Plan plan = Plan.NONE;
+    private int ticks;
+    private Vec3 anchor = Vec3.ZERO;
+    private float yaw;
+    private List<RealmWarriorEntity> men = List.of();
+    private int strength;
+    private int tries;
+    private long volleyAt;
+    /** Beim zweiten Versuch greift er anders an: über die Flanken statt durch die Mitte (oder umgekehrt). */
+    private boolean wide;
+
+    TroopCommand(TroopFighter fighter) {
+        this.f = fighter;
+        this.me = fighter.me;
+    }
+
+    public Plan plan() {
+        return this.plan;
+    }
+
+    public List<RealmWarriorEntity> men() {
+        return this.men;
+    }
+
+    /** Führt er (und kein anderer Hauptmann in der Nähe)? */
+    private boolean leads(ServerLevel level) {
+        for (RealmWarriorEntity other : this.f.comrades(level, 16.0)) {
+            if (other != this.me && other.role() == WarriorRole.CAPTAIN && other.getTarget() != null && other.getId() < this.me.getId()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void tick(ServerLevel level, @Nullable LivingEntity target) {
+        if (target == null || this.me.hasYielded()) {
+            if (this.plan != Plan.NONE) {
+                this.dismiss();
+            }
+            return;
+        }
+        this.ticks++;
+        if (this.me.tickCount % 10 != 4) {
+            return;
+        }
+        this.muster(level, target);
+        if (this.plan != Plan.NONE && !this.leads(level)) {
+            this.dismiss();
+            return;
+        }
+        double distance = this.f.flat(target);
+        switch (this.plan) {
+            case NONE -> {
+                if (this.men.size() >= ENOUGH && distance > 13.0 && distance < 42.0 && this.leads(level) && this.level(level, target)) {
+                    this.strength = Math.max(this.strength, this.men.size());
+                    this.form(level, target);
+                } else if (this.men.size() >= ENOUGH && distance <= 13.0 && this.leads(level)) {
+                    this.strength = Math.max(this.strength, this.men.size());
+                    this.charge(level, target);
+                }
+            }
+            case FORM -> {
+                if (this.pressed(target)) {
+                    this.charge(level, target);
+                } else {
+                    this.line(level, target);
+                    this.volley(level, target);
+                    if (this.ticks > 60 && this.settled() > 0.7f || this.ticks > 150) {
+                        this.plan = Plan.ADVANCE;
+                        this.ticks = 0;
+                        this.f.start(level, "befehl");
+                    }
+                }
+            }
+            case ADVANCE -> {
+                Vec3 way = target.position().subtract(this.anchor).multiply(1.0, 0.0, 1.0);
+                if (this.pressed(target) || way.length() < RUSH || this.ticks > 260) {
+                    this.charge(level, target);
+                } else {
+                    // im Gleichschritt: Die Reihe geht nur weiter, wenn die Leute nachkommen
+                    if (this.settled() > 0.55f) {
+                        this.anchor = this.anchor.add(way.normalize().scale(1.25));
+                    }
+                    this.line(level, target);
+                    this.volley(level, target);
+                }
+            }
+            case CHARGE -> {
+                boolean beaten = this.strength >= ENOUGH && this.men.size() + 1 <= Math.max(2, Math.round(this.strength * 0.45f));
+                if (this.ticks > 80 && this.tries < 2 && (beaten || this.me.getHealth() < this.me.getMaxHealth() * 0.28f && this.men.size() >= 2)) {
+                    this.retreat(level, target);
+                } else if (this.ticks > 260 && distance > 18.0 && this.men.size() >= ENOUGH && this.level(level, target)) {
+                    this.form(level, target);
+                }
+            }
+            case RETREAT -> {
+                if (this.ticks > 220 || this.ticks > 100 && this.settled() > 0.8f && this.healthy() > 0.7f) {
+                    this.tries++;
+                    this.wide = !this.wide;
+                    this.strength = this.men.size();
+                    if (this.men.size() >= 3 && distance > 11.0 && this.level(level, target)) {
+                        this.form(level, target);
+                    } else {
+                        this.charge(level, target);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Wer hört auf ihn? Alle in der Nähe, die frei sind: keine Posten auf der Mauer, nicht der Herrscher. */
+    private void muster(ServerLevel level, LivingEntity target) {
+        this.men = new ArrayList<>(this.f.comrades(level, SIGHT));
+        this.men.removeIf(man -> man == this.me || man.fighter() == null || man.role() == WarriorRole.LORD || man.role() == WarriorRole.CAPTAIN || man.holdsPost()
+                || man.escortOf() != null != (this.me.escortOf() != null));
+        if (this.plan != Plan.NONE) {
+            for (RealmWarriorEntity man : this.men) {
+                if (man.getTarget() == null) {
+                    man.setTarget(target);
+                }
+            }
+        }
+    }
+
+    /** Steht ihnen schon jemand auf den Füßen? */
+    private boolean pressed(LivingEntity target) {
+        if (this.f.flat(target) < 6.0) {
+            return true;
+        }
+        for (RealmWarriorEntity man : this.men) {
+            if (man.distanceToSqr(target) < 5.0 * 5.0 && !TroopStyle.of(man.role()).way().equals(TroopStyle.Way.RIDER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** So viele (0 bis 1) stehen auf ihrem Platz. */
+    private float settled() {
+        int count = 0;
+        int there = 0;
+        for (RealmWarriorEntity man : this.men) {
+            TroopOrder order = man.fighter() == null ? null : man.fighter().order();
+            if (order != null && order.kind() != TroopOrder.Kind.FLANK) {
+                count++;
+                if (man.position().subtract(order.place()).horizontalDistanceSqr() < 2.6) {
+                    there++;
+                }
+            }
+        }
+        return count == 0 ? 1.0f : there / (float) count;
+    }
+
+    private float healthy() {
+        float sum = this.me.getHealth() / this.me.getMaxHealth();
+        for (RealmWarriorEntity man : this.men) {
+            sum += man.getHealth() / man.getMaxHealth();
+        }
+        return sum / (this.men.size() + 1);
+    }
+
+    /** Ist hier Platz für eine Reihe? (Auf einer Treppe oder im Gang stürmen sie gleich.) */
+    private boolean level(ServerLevel level, LivingEntity target) {
+        Vec3 to = this.f.toward(target.position());
+        Vec3 side = new Vec3(-to.z, 0.0, to.x);
+        int good = 0;
+        for (int i = -3; i <= 3; i++) {
+            Vec3 at = this.me.position().add(side.scale(i * 1.4)).add(to.scale(1.5));
+            Vec3 ground = this.f.ground(at);
+            BlockPos pos = BlockPos.containing(ground.x, ground.y + 0.1, ground.z);
+            if (Math.abs(ground.y - this.me.getY()) < 1.6 && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                    && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty() && level.getFluidState(pos).isEmpty()) {
+                good++;
+            }
+        }
+        return good >= 5;
+    }
+
+    private void form(ServerLevel level, LivingEntity target) {
+        this.plan = Plan.FORM;
+        this.ticks = 0;
+        Vec3 to = this.f.toward(target.position());
+        double distance = this.f.flat(target);
+        this.anchor = this.me.position().add(to.scale(distance > 24.0 ? 4.0 : 1.5));
+        this.volleyAt = level.getGameTime() + 50;
+        this.f.sound(ModSounds.SOLDIER_WARCRY.get(), 1.5f, 0.8f);
+        this.f.start(level, "befehl");
+        this.line(level, target);
+    }
+
+    /** Jedem seinen Platz: vorn die Schilde, dahinter die Spieße, die schweren Waffen an den Flügeln, die Schützen, zuletzt die Helfer. */
+    private void line(ServerLevel level, LivingEntity target) {
+        Vec3 to = target.position().subtract(this.anchor).multiply(1.0, 0.0, 1.0);
+        if (to.lengthSqr() < 1.0) {
+            return;
+        }
+        to = to.normalize();
+        this.yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f;
+        List<RealmWarriorEntity> shields = new ArrayList<>();
+        List<RealmWarriorEntity> pikes = new ArrayList<>();
+        List<RealmWarriorEntity> heavy = new ArrayList<>();
+        List<RealmWarriorEntity> bows = new ArrayList<>();
+        List<RealmWarriorEntity> rear = new ArrayList<>();
+        List<RealmWarriorEntity> wings = new ArrayList<>();
+        for (RealmWarriorEntity man : this.men) {
+            switch (man.role()) {
+                case FOOTMAN, KNIGHT -> shields.add(man);
+                case PIKEMAN -> pikes.add(man);
+                case HALBERDIER, GREATSWORD, GUARD -> heavy.add(man);
+                case ARCHER, LONGBOWMAN, CROSSBOWMAN, PAVISIER, DRAGONHUNTER -> bows.add(man);
+                case LANCER, HORSE_ARCHER, BERSERKER, ASSASSIN, SCOUT -> wings.add(man);
+                default -> rear.add(man);
+            }
+        }
+        if (this.wide) {
+            wings.addAll(heavy);
+            heavy.clear();
+        }
+        // ohne Schildträger stehen die Hellebarden vorn
+        List<RealmWarriorEntity> front = new ArrayList<>(shields);
+        if (front.size() < 3) {
+            front.addAll(heavy);
+        } else {
+            // die schweren Waffen an die Enden der vorderen Reihe
+            for (int i = 0; i < heavy.size(); i++) {
+                front.add(i % 2 == 0 ? 0 : front.size(), heavy.get(i));
+            }
+        }
+        this.row(front, to, 0.0, 1.15, true);
+        this.row(pikes, to, 1.35, 1.15, false);
+        this.row(bows, to, 3.8, 1.5, false);
+        this.row(rear, to, 6.2, 1.8, false);
+        this.place(this.me, this.anchor.subtract(to.scale(2.5)), false);
+        long until = this.me.level().getGameTime() + 60;
+        for (int i = 0; i < wings.size(); i++) {
+            RealmWarriorEntity man = wings.get(i);
+            TroopFighter fighter = man.fighter();
+            if (fighter != null && (fighter.order() == null || fighter.order().kind() != TroopOrder.Kind.FLANK) && !fighter.flanked()) {
+                double side = i % 2 == 0 ? 1.0 : -1.0;
+                Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(side);
+                Vec3 spot = this.f.ground(target.position().add(across.scale(11.0 + i)).add(to.scale(man.role() == WarriorRole.ASSASSIN ? 7.0 : 2.0)));
+                fighter.order(new TroopOrder(TroopOrder.Kind.FLANK, spot, this.yaw, until + 100, false));
+            }
+        }
+    }
+
+    private void row(List<RealmWarriorEntity> men, Vec3 to, double back, double gap, boolean wall) {
+        if (men.isEmpty()) {
+            return;
+        }
+        // möglichst jeder da, wo er schon steht: nach der Seite geordnet, so kreuzen sich die Wege nicht
+        Vec3 side = new Vec3(-to.z, 0.0, to.x);
+        men.sort(Comparator.comparingDouble(man -> man.position().subtract(this.anchor).dot(side)));
+        int wide = 11;
+        for (int i = 0; i < men.size(); i++) {
+            int line = i / wide;
+            int inLine = Math.min(wide, men.size() - line * wide);
+            double off = (i % wide - (inLine - 1) * 0.5) * gap;
+            this.place(men.get(i), this.anchor.add(side.scale(off)).subtract(to.scale(back + line * 1.2)), wall && line == 0);
+        }
+    }
+
+    private void place(RealmWarriorEntity man, Vec3 at, boolean wall) {
+        TroopFighter fighter = man.fighter();
+        if (fighter == null) {
+            return;
+        }
+        TroopOrder now = fighter.order();
+        if (now != null && now.kind() == TroopOrder.Kind.VOLLEY && now.until() > man.level().getGameTime()) {
+            return;                                                                         // er wartet mit gespannter Sehne auf das Zeichen
+        }
+        fighter.order(new TroopOrder(TroopOrder.Kind.FORM, this.f.ground(at), this.yaw, man.level().getGameTime() + 60, wall));
+    }
+
+    /** Alle Schützen spannen zugleich und lassen auf sein Zeichen los. */
+    private void volley(ServerLevel level, LivingEntity target) {
+        long now = level.getGameTime();
+        if (now < this.volleyAt || this.anchor.distanceTo(target.position()) < 10.0 || !level.canSeeSky(target.blockPosition().above(2))) {
+            return;
+        }
+        int count = 0;
+        for (RealmWarriorEntity man : this.men) {
+            TroopFighter fighter = man.fighter();
+            if (fighter != null && man.role().archer() && !man.role().mounted() && fighter.order() != null && fighter.ways.readyToVolley(level)) {
+                fighter.order(new TroopOrder(TroopOrder.Kind.VOLLEY, man.position(), this.yaw, now + 32, false));
+                count++;
+            }
+        }
+        if (count > 0) {
+            this.volleyAt = now + 110;
+            this.f.start(level, "befehl");
+        }
+    }
+
+    /** „Zum Angriff!“ – ab jetzt kämpft jeder, wie er kann. */
+    private void charge(ServerLevel level, LivingEntity target) {
+        boolean formed = this.plan == Plan.FORM || this.plan == Plan.ADVANCE;
+        this.plan = Plan.CHARGE;
+        this.ticks = 0;
+        long until = level.getGameTime() + 160;
+        for (RealmWarriorEntity man : this.men) {
+            TroopFighter fighter = man.fighter();
+            if (fighter != null) {
+                if (fighter.order() != null && fighter.order().kind() != TroopOrder.Kind.FLANK) {
+                    fighter.order(null);
+                }
+                if (formed) {
+                    fighter.rouse(until);
+                }
+                if (man.getTarget() == null) {
+                    man.setTarget(target);
+                }
+            }
+        }
+        this.f.order(null);
+        if (formed) {
+            this.f.sound(ModSounds.SOLDIER_WARCRY.get(), 2.0f, 0.75f);
+        }
+    }
+
+    /** Zurück, außer Reichweite: Dort sammeln sie sich. */
+    private void retreat(ServerLevel level, LivingEntity target) {
+        this.plan = Plan.RETREAT;
+        this.ticks = 0;
+        Vec3 away = this.f.toward(target.position()).scale(-1.0);
+        BlockPos home = this.me.post();
+        if (home != null) {
+            Vec3 to = Vec3.atBottomCenterOf(home).subtract(this.me.position()).multiply(1.0, 0.0, 1.0);
+            if (to.length() > 6.0 && to.normalize().dot(away) > -0.2) {
+                away = to.normalize();
+            }
+        }
+        this.anchor = this.f.ground(this.me.position().add(away.scale(20.0)));
+        this.yaw = (float) (Mth.atan2(-away.z, -away.x) * Mth.RAD_TO_DEG) - 90.0f;
+        this.f.sound(ModSounds.ROBBER_KNIGHT_HORN.get(), 2.0f, 0.75f);
+        long until = level.getGameTime() + 220;
+        int i = 0;
+        for (RealmWarriorEntity man : this.men) {
+            if (man.fighter() != null && man.role() != WarriorRole.BERSERKER) {
+                double a = i++ * 2.4;
+                Vec3 at = this.f.ground(this.anchor.add(Math.cos(a) * Math.sqrt(i) * 1.1, 0.0, Math.sin(a) * Math.sqrt(i) * 1.1));
+                man.fighter().order(new TroopOrder(TroopOrder.Kind.RETREAT, at, this.yaw, until, false));
+            }
+        }
+        this.f.order(new TroopOrder(TroopOrder.Kind.RETREAT, this.anchor, this.yaw, until, false));
+    }
+
+    /** Kein Feind mehr (oder kein Hauptmann mehr): Die Befehle gelten nicht länger. */
+    void dismiss() {
+        this.plan = Plan.NONE;
+        this.ticks = 0;
+        for (RealmWarriorEntity man : this.men) {
+            if (man.fighter() != null) {
+                man.fighter().order(null);
+            }
+        }
+        this.f.order(null);
+        if (this.me.getTarget() == null) {
+            this.tries = 0;
+            this.strength = 0;
+            this.wide = false;
+        }
+    }
+}

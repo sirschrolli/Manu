@@ -33,6 +33,8 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
     /** Bis hierher (Blöcke) sieht man Schnallen und Pfeile im Köcher, bis dort wehen Umhänge und blitzen Klingen. */
     private static final double FINE = 20.0;
     private static final double SWAYS = 40.0;
+    /** So viel höher (Blöcke) als seine Füße sitzt ein Reiter im Sattel: Dort liegt der Ursprung seiner Haltungen. */
+    private static final float SEAT = 0.7f;
 
     /** Die beiden Modelle; alle Krieger teilen sie sich. */
     private record Models(TroopModel gear, TroopModel folk) {}
@@ -100,17 +102,20 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         RulerAnimator.Input in = state.input;
         Vec3 at = entity.getPosition(partialTicks);
         in.time = entity.tickCount + partialTicks;
+        state.sitting = entity.isPassenger();
         in.x = at.x;
-        in.y = at.y;
+        in.y = at.y + (state.sitting ? SEAT : 0.0);
         in.z = at.z;
-        in.dx = entity.getX() - entity.xo;
-        in.dz = entity.getZ() - entity.zo;
+        net.minecraft.world.entity.Entity mover = state.sitting ? entity.getVehicle() : entity;
+        in.dx = mover == null ? 0.0 : mover.getX() - mover.xo;
+        in.dz = mover == null ? 0.0 : mover.getZ() - mover.zo;
         in.bodyYaw = state.bodyRot;
         in.headYaw = state.yRot;
         in.headPitch = state.xRot;
         in.scale = state.scale;
         in.broken = entity.isAlert();
         in.eases = true;
+        in.gait = entity.isSneaking() ? "schleicht" : null;
         in.move = state.move;
         in.moveStart = entity.deathTime > 0 ? -1 : entity.actSequence();
         in.moveTime = state.moveTime;
@@ -138,10 +143,15 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         if (state.gear == null || state.folk == null) {
             return;                                                                         // seine Farben werden gerade erst gemischt
         }
+        poseStack.pushPose();
+        if (state.sitting) {
+            poseStack.translate(0.0f, SEAT, 0.0f);
+        }
         super.submit(state, poseStack, collector, camera);
         if (!state.isInvisible) {
             RulerRenderer.trails(state.trails, state.trail, poseStack, collector);
         }
+        poseStack.popPose();
     }
 
     /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */

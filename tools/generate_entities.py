@@ -109,6 +109,10 @@ def main():
     # die Herrscher der Reiche (2.0): Gestalt, Texturen beider Phasen, Bewegungen (alle zusammen: --only Rulers)
     from entitygen.rulers import export as rulers
     rulers.run(ONLY, JAVA, PACKAGE, TEX, ROOT / "src/main/resources", ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar")
+    # die Truppen der Reiche (2.0): Kleiderschrank, Leute, Waffen und Bewegungen (--only Truppen)
+    if not ONLY or "Truppen" in ONLY:
+        from entitygen.rulers import truppen_export
+        truppen_export.run(TEX, ROOT / "src/main/resources")
     write_model(dragon, "DragonGeometry", "Geometrie des Drachen-Modells (ausgewachsene Größe).", "dragon",
                 dragon.PALETTES, preview)
     write_model(dragon_armor, "DragonArmorGeometry",

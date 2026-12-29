@@ -187,6 +187,8 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.STONE_FIST, io.github.sirschrolli.kingdomsatwar.client.model.geom.StoneFistGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.THORN_VINE, io.github.sirschrolli.kingdomsatwar.client.model.geom.ThornVineGeometry::createLayer);
         // die vier großen Herrscher der Reiche (seit 2.0)
+        event.registerLayerDefinition(ModModelLayers.TROOP_GEAR, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::gear);
+        event.registerLayerDefinition(ModModelLayers.TROOP_FOLK, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::folk);
         event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
@@ -252,9 +254,14 @@ public final class ClientSetup {
                 // seit 2.0: die Herrscher mit eigener Gestalt und eigenen Bewegungen
                 event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer::new);
             } else {
-                event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.RealmWarriorRenderer::new);
+                event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.TroopRenderer::new);
             }
         });
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.TroopEntities.FIRE_POT.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.TroopPropRenderer.Pot::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.TroopEntities.PAVISE.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.TroopPropRenderer.Pavise::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.TroopEntities.FIRE_POOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.THROWN_SCYTHE.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.ThrownScytheRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.WAR_RAVEN.get(),

@@ -95,9 +95,20 @@ public final class TroopWays {
     // Schützen
     // =====================================================================================
 
+    /** Kann er sofort eine Salve schießen? */
+    boolean readyToVolley(ServerLevel level) {
+        return !this.f.busy() && this.f.pause <= 12 && level.canSeeSky(this.me.blockPosition().above(2));
+    }
+
     void shoot(ServerLevel level, LivingEntity target) {
         double distance = this.f.flat(target);
         boolean holds = this.me.holdsGround();
+        TroopOrder order = this.f.order();
+        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && !this.f.acting()) {
+            this.f.turnTo(target.position(), 90.0f);
+            this.f.start(level, "spannt_hoch");
+            return;
+        }
         if (this.f.pause <= 0 && distance < 2.4 && this.f.thinks()) {
             TroopAct blow = this.f.choose(level, this.f.judge(level, target, distance));
             if (blow != null && this.f.start(level, blow)) {
@@ -217,6 +228,10 @@ public final class TroopWays {
         int full = high || this.f.plays("spannt") ? 21 : 14;
         if (t < full) {
             return;
+        }
+        TroopOrder order = this.f.order();
+        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && level.getGameTime() < order.until()) {
+            return;                                                                         // alle warten auf das Zeichen
         }
         if (target == null || t > full + 44) {
             this.f.pause = 10;
@@ -548,8 +563,21 @@ public final class TroopWays {
         }
     }
 
+    /** In der Aufstellung: Der Trommler schlägt den Takt, der Bannerträger lässt das Banner wehen. */
+    void play(ServerLevel level) {
+        if (this.f.acting() || this.f.pause > 0) {
+            return;
+        }
+        if (this.me.role() == WarriorRole.DRUMMER) {
+            this.f.start(level, "trommelt");
+        } else if (level.getGameTime() >= this.orderAt) {
+            this.orderAt = level.getGameTime() + 280 + this.f.random().nextInt(80);
+            this.f.start(level, "schwenkt");
+        }
+    }
+
     /** Sucht einen Verwundeten und versorgt ihn. {@code false}: niemand braucht ihn. */
-    private boolean tend(ServerLevel level, @Nullable LivingEntity target) {
+    boolean tend(ServerLevel level, @Nullable LivingEntity target) {
         if (this.patient == null || !this.patient.isAlive() || this.patient.hasYielded() || this.patient.getHealth() > this.patient.getMaxHealth() * 0.92f || this.me.tickCount % 40 == 0) {
             this.patient = null;
             float worst = 0.78f;

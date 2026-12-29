@@ -17,6 +17,8 @@ public class TroopRenderState extends LivingEntityRenderState {
     public boolean near = true;
     /** Ist die Armbrust gespannt? */
     public boolean loaded = true;
+    /** Sitzt er im Sattel? */
+    public boolean sitting;
     /** Trägt er den Setzschild auf dem Rücken? */
     public boolean pavise;
     public int move = -1;

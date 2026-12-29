@@ -1,0 +1,1886 @@
+{
+ "keys": [
+  "field",
+  "charge",
+  "border",
+  "trim",
+  "steel",
+  "leather",
+  "hide",
+  "fur",
+  "cloth",
+  "gem",
+  "skin",
+  "hair",
+  "eye",
+  "under",
+  "linen",
+  "tail",
+  "blade",
+  "wood",
+  "blood",
+  "mail",
+  "bone",
+  "glass",
+  "pearl",
+  "dark",
+  "fire",
+  "clay",
+  "herb",
+  "scale",
+  "white"
+ ],
+ "crest": 63,
+ "choices": {
+  "field": "field",
+  "charge": "field",
+  "border": "field",
+  "trim": "trim",
+  "steel": "steel",
+  "leather": "leather",
+  "hide": "leather",
+  "fur": "fur",
+  "cloth": "cloth",
+  "gem": "gem",
+  "skin": "skin",
+  "hair": "hair",
+  "eye": "eye"
+ },
+ "ramps": {
+  "field": {
+   "red": [
+    "#1d0609",
+    "#3c0a10",
+    "#64121a",
+    "#901d25",
+    "#b62e33",
+    "#d2544f",
+    "#ea8f80"
+   ],
+   "blue": [
+    "#070c22",
+    "#101b44",
+    "#1b2e6c",
+    "#2a4898",
+    "#4166ba",
+    "#6b91d8",
+    "#a5c0ee"
+   ],
+   "green": [
+    "#071409",
+    "#0e2912",
+    "#184320",
+    "#265f2d",
+    "#3a7f42",
+    "#61a264",
+    "#9ccb9a"
+   ],
+   "black": [
+    "#060608",
+    "#0f0f14",
+    "#1b1b22",
+    "#292932",
+    "#3b3b47",
+    "#565663",
+    "#80808e"
+   ],
+   "purple": [
+    "#12071f",
+    "#240e3d",
+    "#3d1b5b",
+    "#5a2d87",
+    "#784aaa",
+    "#9d73c8",
+    "#c8a9e2"
+   ],
+   "yellow": [
+    "#3c2406",
+    "#6c440c",
+    "#9e6b16",
+    "#cd9623",
+    "#eabb3d",
+    "#f7d971",
+    "#fff1b8"
+   ],
+   "white": [
+    "#5b5f68",
+    "#848992",
+    "#abb0b8",
+    "#ccd0d6",
+    "#e5e8eb",
+    "#f5f6f8",
+    "#ffffff"
+   ],
+   "orange": [
+    "#2e1204",
+    "#5a260a",
+    "#8a3f12",
+    "#bb5f1f",
+    "#dd8438",
+    "#f1ad6b",
+    "#fcdcb8"
+   ]
+  },
+  "trim": {
+   "gold": [
+    "#3a2406",
+    "#6b450d",
+    "#9c6c18",
+    "#c99a2c",
+    "#e8c355",
+    "#f8e294",
+    "#fff6d0"
+   ],
+   "silver": [
+    "#2f333a",
+    "#525862",
+    "#7a818c",
+    "#a4abb5",
+    "#cad0d7",
+    "#e7eaee",
+    "#ffffff"
+   ],
+   "bronze": [
+    "#26150a",
+    "#4a2a12",
+    "#73471e",
+    "#9c6731",
+    "#c08d50",
+    "#ddb784",
+    "#f3deb8"
+   ],
+   "copper": [
+    "#2c1009",
+    "#541f11",
+    "#833620",
+    "#ae5331",
+    "#ce7b52",
+    "#e6a983",
+    "#f6d7bf"
+   ],
+   "iron": [
+    "#131519",
+    "#25292f",
+    "#3c4149",
+    "#575d67",
+    "#79808a",
+    "#a1a7b0",
+    "#cfd3d8"
+   ]
+  },
+  "steel": {
+   "bright": [
+    "#1d2127",
+    "#353b44",
+    "#545c67",
+    "#79828e",
+    "#a2aab5",
+    "#cbd1d8",
+    "#f2f4f7"
+   ],
+   "blue": [
+    "#111927",
+    "#212f48",
+    "#374b6b",
+    "#556e91",
+    "#7b95b5",
+    "#adc2d9",
+    "#e6eff8"
+   ],
+   "dark": [
+    "#0b0c0f",
+    "#181a1f",
+    "#282b31",
+    "#3c4048",
+    "#555a64",
+    "#7b818c",
+    "#afb4bd"
+   ],
+   "warm": [
+    "#1c1813",
+    "#332c23",
+    "#524839",
+    "#766a56",
+    "#9d907a",
+    "#c6baa6",
+    "#eee7da"
+   ]
+  },
+  "leather": {
+   "brown": [
+    "#150c07",
+    "#2a180d",
+    "#442915",
+    "#613d21",
+    "#815634",
+    "#a37750",
+    "#c9a27b"
+   ],
+   "black": [
+    "#08080a",
+    "#121216",
+    "#1f1f25",
+    "#303038",
+    "#46464f",
+    "#64646d",
+    "#8c8c95"
+   ],
+   "red": [
+    "#1a0906",
+    "#33120c",
+    "#521f14",
+    "#73301f",
+    "#95482f",
+    "#b56b4c",
+    "#d79c7c"
+   ],
+   "tan": [
+    "#2a1c0f",
+    "#48321b",
+    "#6b4c2b",
+    "#8f6a40",
+    "#b18b5c",
+    "#cfae82",
+    "#ead3af"
+   ],
+   "green": [
+    "#0a110a",
+    "#152216",
+    "#233825",
+    "#355139",
+    "#4d6e51",
+    "#6e8e70",
+    "#9ab59a"
+   ]
+  },
+  "fur": {
+   "wolf": [
+    "#1c1e22",
+    "#33363c",
+    "#50545b",
+    "#737880",
+    "#999ea5",
+    "#c0c4c9",
+    "#e6e8ea"
+   ],
+   "bear": [
+    "#120a06",
+    "#24150c",
+    "#3a2415",
+    "#543721",
+    "#725034",
+    "#957152",
+    "#bd9b7c"
+   ],
+   "fox": [
+    "#2c1006",
+    "#54200b",
+    "#863713",
+    "#b85420",
+    "#dc7a38",
+    "#f1a767",
+    "#fbd8ae"
+   ],
+   "black": [
+    "#070709",
+    "#101014",
+    "#1c1c22",
+    "#2b2b33",
+    "#3f3f49",
+    "#5b5b66",
+    "#83838f"
+   ],
+   "white": [
+    "#6a6d74",
+    "#91949b",
+    "#b5b8be",
+    "#d2d4d9",
+    "#e8eaec",
+    "#f6f7f8",
+    "#ffffff"
+   ]
+  },
+  "cloth": {
+   "grey": [
+    "#141518",
+    "#26282d",
+    "#3d4046",
+    "#585c63",
+    "#787c84",
+    "#9ea2a9",
+    "#c9ccd1"
+   ],
+   "brown": [
+    "#17100a",
+    "#2d2015",
+    "#483524",
+    "#665037",
+    "#87704f",
+    "#ab9474",
+    "#d3c1a5"
+   ],
+   "ochre": [
+    "#241a08",
+    "#463410",
+    "#6c521c",
+    "#93742e",
+    "#b8984c",
+    "#d8bd7c",
+    "#f0deb2"
+   ],
+   "moss": [
+    "#0e130b",
+    "#1d2616",
+    "#313d25",
+    "#4a5837",
+    "#69784f",
+    "#8f9d73",
+    "#bcc6a4"
+   ],
+   "night": [
+    "#090b12",
+    "#141823",
+    "#232938",
+    "#363e52",
+    "#505a72",
+    "#76819a",
+    "#a9b2c6"
+   ],
+   "wine": [
+    "#17080b",
+    "#2d1117",
+    "#491e26",
+    "#683038",
+    "#894a50",
+    "#ad7275",
+    "#d5a8a6"
+   ]
+  },
+  "gem": {
+   "ruby": [
+    "#2a0208",
+    "#5c0612",
+    "#9a1024",
+    "#d42a3c",
+    "#f2656a",
+    "#fcb0ac",
+    "#fff2f0"
+   ],
+   "sapphire": [
+    "#040a2c",
+    "#0a1c5e",
+    "#15389c",
+    "#2f63d4",
+    "#6a9bf2",
+    "#b2d0fc",
+    "#f2f8ff"
+   ],
+   "emerald": [
+    "#02190e",
+    "#063a20",
+    "#0e6638",
+    "#1f9a58",
+    "#52cc87",
+    "#a8f0c6",
+    "#f0fff6"
+   ],
+   "amethyst": [
+    "#15042c",
+    "#300c58",
+    "#551e8c",
+    "#8040bf",
+    "#ac74e2",
+    "#d8b4f8",
+    "#faf2ff"
+   ],
+   "topaz": [
+    "#331602",
+    "#6b3405",
+    "#aa5e0b",
+    "#e0911f",
+    "#f8c257",
+    "#fde6a8",
+    "#fffbec"
+   ]
+  },
+  "skin": {
+   "pale": [
+    "#5b3c34",
+    "#8b6558",
+    "#b68f80",
+    "#d6b3a3",
+    "#eacfc1",
+    "#f6e4d9",
+    "#fdf3ec"
+   ],
+   "fair": [
+    "#4e2f26",
+    "#7c5142",
+    "#a87762",
+    "#cb9b84",
+    "#e2bba5",
+    "#f1d6c5",
+    "#faece1"
+   ],
+   "ruddy": [
+    "#4a231c",
+    "#783c30",
+    "#a55c4a",
+    "#c98068",
+    "#e0a38a",
+    "#efc5b0",
+    "#f9e2d5"
+   ],
+   "tan": [
+    "#38200f",
+    "#5d391f",
+    "#855733",
+    "#ab784d",
+    "#c99a6e",
+    "#e0bb93",
+    "#f3dabb"
+   ],
+   "dark": [
+    "#1a0e08",
+    "#301b10",
+    "#4b2d1b",
+    "#69432a",
+    "#885d3e",
+    "#a97d5b",
+    "#cba583"
+   ]
+  },
+  "hair": {
+   "blond": [
+    "#3f2a0e",
+    "#68491d",
+    "#927032",
+    "#b8944c",
+    "#d6b76f",
+    "#ebd59b",
+    "#faefcf"
+   ],
+   "brown": [
+    "#150c07",
+    "#291a10",
+    "#42291a",
+    "#5d3d27",
+    "#7b5539",
+    "#9d7655",
+    "#c4a07f"
+   ],
+   "chestnut": [
+    "#1c0a05",
+    "#371509",
+    "#582411",
+    "#7a381d",
+    "#9c5230",
+    "#bd7852",
+    "#dfa988"
+   ],
+   "black": [
+    "#060507",
+    "#0e0d11",
+    "#19181e",
+    "#27262e",
+    "#3a3943",
+    "#56555f",
+    "#7f7e88"
+   ],
+   "red": [
+    "#2f0d04",
+    "#5a1b08",
+    "#8a300e",
+    "#b54a1a",
+    "#d66c30",
+    "#ec985a",
+    "#f9c998"
+   ],
+   "grey": [
+    "#202226",
+    "#3a3d43",
+    "#5b5f66",
+    "#80858c",
+    "#a6abb1",
+    "#cacdd2",
+    "#eceef0"
+   ],
+   "white": [
+    "#5a5d62",
+    "#85898f",
+    "#adb1b6",
+    "#cdd0d4",
+    "#e4e6e9",
+    "#f4f5f6",
+    "#ffffff"
+   ]
+  },
+  "eye": {
+   "blue": [
+    "#05080f",
+    "#12233f",
+    "#24487a",
+    "#4a82bd",
+    "#8fbfe6",
+    "#dcebf6",
+    "#ffffff"
+   ],
+   "green": [
+    "#050c08",
+    "#122d1e",
+    "#27593a",
+    "#4d9465",
+    "#96cfa6",
+    "#e0f3e4",
+    "#ffffff"
+   ],
+   "brown": [
+    "#080503",
+    "#22140a",
+    "#472c16",
+    "#7a5230",
+    "#b98d62",
+    "#f0e2d2",
+    "#ffffff"
+   ],
+   "grey": [
+    "#07080a",
+    "#1d2127",
+    "#3d444d",
+    "#6d7681",
+    "#aab2bc",
+    "#e6e9ec",
+    "#ffffff"
+   ],
+   "amber": [
+    "#0a0602",
+    "#331d05",
+    "#70440b",
+    "#b97a18",
+    "#edb84a",
+    "#fbeccb",
+    "#ffffff"
+   ]
+  }
+ },
+ "fixed": {
+  "under": [
+   "#0c0c10",
+   "#17181d",
+   "#26272e",
+   "#383a43",
+   "#4f525c",
+   "#6c707b",
+   "#949aa5"
+  ],
+  "linen": [
+   "#5e5848",
+   "#857d69",
+   "#aaa28d",
+   "#c9c2af",
+   "#e1dccd",
+   "#f2efe5",
+   "#fdfcf8"
+  ],
+  "tail": [
+   "#050507",
+   "#0c0c10",
+   "#16161b",
+   "#222229",
+   "#32323b",
+   "#474752",
+   "#666673"
+  ],
+  "blade": [
+   "#3d4650",
+   "#66717d",
+   "#919ca8",
+   "#b9c2cb",
+   "#dbe1e6",
+   "#f2f5f7",
+   "#ffffff"
+  ],
+  "wood": [
+   "#120a05",
+   "#25160b",
+   "#3d2614",
+   "#583a20",
+   "#775232",
+   "#99714c",
+   "#c09a73"
+  ],
+  "blood": [
+   "#260405",
+   "#450809",
+   "#660f0f",
+   "#891917",
+   "#aa2b26",
+   "#c64a42",
+   "#e07f75"
+  ],
+  "mail": [
+   "#101216",
+   "#20242a",
+   "#363b43",
+   "#525861",
+   "#747b85",
+   "#9da4ad",
+   "#ced3d8"
+  ],
+  "bone": [
+   "#3d3121",
+   "#655439",
+   "#8f7c59",
+   "#b6a47f",
+   "#d5c6a4",
+   "#ebe1c8",
+   "#faf5e8"
+  ],
+  "glass": [
+   "#0a1a14",
+   "#153a2c",
+   "#256a4c",
+   "#46a274",
+   "#7fd0a4",
+   "#c0f0d4",
+   "#f4fff9"
+  ],
+  "pearl": [
+   "#6e6a72",
+   "#9a969f",
+   "#c0bdc6",
+   "#dcdae1",
+   "#eeedf2",
+   "#fafafc",
+   "#ffffff"
+  ],
+  "dark": [
+   "#050506",
+   "#0c0c0f",
+   "#16161b",
+   "#222229",
+   "#32323b",
+   "#474752",
+   "#656572"
+  ],
+  "fire": [
+   "#5c1404",
+   "#a5300a",
+   "#e05a12",
+   "#f98d24",
+   "#ffbd4a",
+   "#ffe28c",
+   "#fffbe0"
+  ],
+  "clay": [
+   "#2a120a",
+   "#4d2414",
+   "#743a21",
+   "#9b5433",
+   "#bd744d",
+   "#d99d78",
+   "#f1ccb0"
+  ],
+  "herb": [
+   "#0a1408",
+   "#172a11",
+   "#28451c",
+   "#3d652b",
+   "#5b8a42",
+   "#87b268",
+   "#bcd9a2"
+  ],
+  "scale": [
+   "#12070a",
+   "#281016",
+   "#451b21",
+   "#672c2f",
+   "#8b4742",
+   "#b06d5f",
+   "#d8a48f"
+  ],
+  "white": [
+   "#5d626c",
+   "#8a909a",
+   "#b3b8c0",
+   "#d4d7dc",
+   "#ebedf0",
+   "#f8f9fa",
+   "#ffffff"
+  ]
+ },
+ "people": [
+  [
+   "fair",
+   "brown",
+   "blue"
+  ],
+  [
+   "pale",
+   "blond",
+   "blue"
+  ],
+  [
+   "ruddy",
+   "chestnut",
+   "brown"
+  ],
+  [
+   "tan",
+   "black",
+   "brown"
+  ],
+  [
+   "fair",
+   "red",
+   "green"
+  ],
+  [
+   "dark",
+   "black",
+   "brown"
+  ],
+  [
+   "ruddy",
+   "grey",
+   "grey"
+  ],
+  [
+   "fair",
+   "black",
+   "grey"
+  ],
+  [
+   "tan",
+   "brown",
+   "amber"
+  ],
+  [
+   "pale",
+   "red",
+   "green"
+  ],
+  [
+   "fair",
+   "blond",
+   "grey"
+  ],
+  [
+   "dark",
+   "grey",
+   "brown"
+  ]
+ ],
+ "gear": {
+  "t_gamb": [
+   "t_gamb_chest",
+   "t_gamb_belly"
+  ],
+  "t_jerkin": [
+   "t_jerkin_chest",
+   "t_jerkin_belly"
+  ],
+  "t_brig": [
+   "t_brig_chest",
+   "t_brig_belly"
+  ],
+  "t_plate": [
+   "t_plate_chest",
+   "t_plate_belly"
+  ],
+  "t_slash": [
+   "t_slash_chest",
+   "t_slash_belly"
+  ],
+  "t_pelt": [
+   "t_pelt_chest"
+  ],
+  "t_robe": [
+   "t_robe_chest",
+   "t_robe_belly"
+  ],
+  "t_apron": [
+   "t_apron_chest",
+   "t_apron_belly"
+  ],
+  "t_dark": [
+   "t_dark_chest",
+   "t_dark_belly"
+  ],
+  "t_scale": [
+   "t_scale_chest",
+   "t_scale_belly"
+  ],
+  "b_belt": [
+   "b_belt_hips"
+  ],
+  "b_wide": [
+   "b_wide_hips"
+  ],
+  "b_sash": [
+   "b_sash_hips"
+  ],
+  "b_rope": [
+   "b_rope_hips"
+  ],
+  "s_coat": [
+   "s_coat_skirt_f",
+   "s_coat_skirt_f2",
+   "s_coat_skirt_b",
+   "s_coat_skirt_b2",
+   "s_coat_tasset_r",
+   "s_coat_tasset_l"
+  ],
+  "s_mail": [
+   "s_mail_skirt_f",
+   "s_mail_skirt_b",
+   "s_mail_tasset_r",
+   "s_mail_tasset_l"
+  ],
+  "s_strips": [
+   "s_strips_skirt_f",
+   "s_strips_skirt_b",
+   "s_strips_tasset_r",
+   "s_strips_tasset_l"
+  ],
+  "s_robe": [
+   "s_robe_skirt_f",
+   "s_robe_skirt_f2",
+   "s_robe_skirt_b",
+   "s_robe_skirt_b2",
+   "s_robe_tasset_r",
+   "s_robe_tasset_l"
+  ],
+  "s_dark": [
+   "s_dark_skirt_f",
+   "s_dark_skirt_f2",
+   "s_dark_skirt_b",
+   "s_dark_skirt_b2",
+   "s_dark_tasset_r",
+   "s_dark_tasset_l"
+  ],
+  "s_apron": [
+   "s_apron_skirt_f",
+   "s_apron_skirt_f2"
+  ],
+  "s_fur": [
+   "s_fur_skirt_f",
+   "s_fur_skirt_b",
+   "s_fur_tasset_r",
+   "s_fur_tasset_l"
+  ],
+  "s_plate": [
+   "s_plate_skirt_f",
+   "s_plate_skirt_f2",
+   "s_plate_skirt_b",
+   "s_plate_skirt_b2",
+   "s_plate_tasset_r",
+   "s_plate_tasset_l"
+  ],
+  "a_quilt": [
+   "a_quilt_arm_r",
+   "a_quilt_forearm_r",
+   "a_quilt_arm_l",
+   "a_quilt_forearm_l"
+  ],
+  "a_mail": [
+   "a_mail_arm_r",
+   "a_mail_forearm_r",
+   "a_mail_arm_l",
+   "a_mail_forearm_l"
+  ],
+  "a_shirt": [
+   "a_shirt_arm_r",
+   "a_shirt_forearm_r",
+   "a_shirt_arm_l",
+   "a_shirt_forearm_l"
+  ],
+  "a_plate": [
+   "a_plate_arm_r",
+   "a_plate_forearm_r",
+   "a_plate_arm_l",
+   "a_plate_forearm_l"
+  ],
+  "a_puff": [
+   "a_puff_arm_r",
+   "a_puff_forearm_r",
+   "a_puff_arm_l",
+   "a_puff_forearm_l"
+  ],
+  "a_robe": [
+   "a_robe_arm_r",
+   "a_robe_forearm_r",
+   "a_robe_arm_l",
+   "a_robe_forearm_l"
+  ],
+  "a_dark": [
+   "a_dark_arm_r",
+   "a_dark_forearm_r",
+   "a_dark_arm_l",
+   "a_dark_forearm_l"
+  ],
+  "a_scale": [
+   "a_scale_arm_r",
+   "a_scale_forearm_r",
+   "a_scale_arm_l",
+   "a_scale_forearm_l"
+  ],
+  "a_wraps": [
+   "a_wraps_arm_r",
+   "a_wraps_forearm_r",
+   "a_wraps_arm_l",
+   "a_wraps_forearm_l"
+  ],
+  "p_cap": [
+   "p_cap_shoulder_r",
+   "p_cap_shoulder_l"
+  ],
+  "p_cloth": [
+   "p_cloth_shoulder_r",
+   "p_cloth_shoulder_l"
+  ],
+  "p_plate": [
+   "p_plate_shoulder_r",
+   "p_plate_shoulder_l"
+  ],
+  "p_left": [
+   "p_left_shoulder_l"
+  ],
+  "p_scale": [
+   "p_scale_shoulder_l",
+   "p_scale_shoulder_r"
+  ],
+  "p_fur": [
+   "p_fur_chest"
+  ],
+  "p_feather": [
+   "p_feather_chest"
+  ],
+  "g_glove": [
+   "g_glove_hand_r",
+   "g_glove_hand_l"
+  ],
+  "g_steel": [
+   "g_steel_hand_r",
+   "g_steel_hand_l"
+  ],
+  "l_hose": [
+   "l_hose_thigh_r",
+   "l_hose_shin_r",
+   "l_hose_foot_r",
+   "l_hose_thigh_l",
+   "l_hose_shin_l",
+   "l_hose_foot_l"
+  ],
+  "l_knee": [
+   "l_knee_thigh_r",
+   "l_knee_shin_r",
+   "l_knee_foot_r",
+   "l_knee_thigh_l",
+   "l_knee_shin_l",
+   "l_knee_foot_l"
+  ],
+  "l_plate": [
+   "l_plate_thigh_r",
+   "l_plate_shin_r",
+   "l_plate_foot_r",
+   "l_plate_thigh_l",
+   "l_plate_shin_l",
+   "l_plate_foot_l"
+  ],
+  "l_puff": [
+   "l_puff_thigh_r",
+   "l_puff_shin_r",
+   "l_puff_foot_r",
+   "l_puff_thigh_l",
+   "l_puff_shin_l",
+   "l_puff_foot_l"
+  ],
+  "l_fur": [
+   "l_fur_thigh_r",
+   "l_fur_shin_r",
+   "l_fur_foot_r",
+   "l_fur_thigh_l",
+   "l_fur_shin_l",
+   "l_fur_foot_l"
+  ],
+  "l_dark": [
+   "l_dark_thigh_r",
+   "l_dark_shin_r",
+   "l_dark_foot_r",
+   "l_dark_thigh_l",
+   "l_dark_shin_l",
+   "l_dark_foot_l"
+  ],
+  "l_robe": [
+   "l_robe_thigh_r",
+   "l_robe_shin_r",
+   "l_robe_foot_r",
+   "l_robe_thigh_l",
+   "l_robe_shin_l",
+   "l_robe_foot_l"
+  ],
+  "h_kettle": [
+   "h_kettle_head"
+  ],
+  "h_nasal": [
+   "h_nasal_head"
+  ],
+  "h_sallet": [
+   "h_sallet_head",
+   "h_sallet_neck"
+  ],
+  "h_morion": [
+   "h_morion_head"
+  ],
+  "h_hound": [
+   "h_hound_head"
+  ],
+  "h_captain": [
+   "h_captain_head"
+  ],
+  "h_beret": [
+   "h_beret_head"
+  ],
+  "h_wolf": [
+   "h_wolf_head"
+  ],
+  "h_hood": [
+   "h_hood_head",
+   "h_hood_chest"
+  ],
+  "h_mask": [
+   "h_mask_head",
+   "h_mask_chest"
+  ],
+  "h_mage": [
+   "h_mage_head",
+   "h_mage_chest"
+  ],
+  "h_coif": [
+   "h_coif_head"
+  ],
+  "h_drum": [
+   "h_drum_head"
+  ],
+  "h_dragon": [
+   "h_dragon_head"
+  ],
+  "h_tower": [
+   "h_tower_head"
+  ],
+  "h_raven": [
+   "h_raven_head"
+  ],
+  "h_sun": [
+   "h_sun_head"
+  ],
+  "h_swan": [
+   "h_swan_head"
+  ],
+  "h_guard": [
+   "h_guard_head"
+  ],
+  "x_plume": [
+   "x_plume_head"
+  ],
+  "x_feathers": [
+   "x_feathers_head"
+  ],
+  "x_feather": [
+   "x_feather_head"
+  ],
+  "c_cape": [
+   "c_cape1"
+  ],
+  "c_half": [
+   "c_half_chest"
+  ],
+  "k_quiver": [
+   "k_quiver_chest"
+  ],
+  "k_bolts": [
+   "k_bolts_hips"
+  ],
+  "k_pack": [
+   "k_pack_chest"
+  ],
+  "k_bag": [
+   "k_bag_hips",
+   "k_bag_chest"
+  ],
+  "k_pots": [
+   "k_pots_chest"
+  ],
+  "k_horn": [
+   "k_horn_hips"
+  ],
+  "k_sheath": [
+   "k_sheath_hips"
+  ],
+  "k_knives": [
+   "k_knives_chest"
+  ],
+  "k_net": [
+   "k_net_hips"
+  ],
+  "wp_sword": [
+   "wp_sword_weapon_r"
+  ],
+  "wp_shortsword": [
+   "wp_shortsword_weapon_r"
+  ],
+  "wp_shield": [
+   "wp_shield_weapon_l"
+  ],
+  "wp_longsword": [
+   "wp_longsword_weapon_r"
+  ],
+  "wp_pike": [
+   "wp_pike_weapon_r"
+  ],
+  "wp_halberd": [
+   "wp_halberd_weapon_r"
+  ],
+  "wp_greatsword": [
+   "wp_greatsword_weapon_r"
+  ],
+  "wp_axes": [
+   "wp_axes_weapon_r",
+   "wp_axes_weapon_l"
+  ],
+  "wp_bow": [
+   "wp_bow_weapon_l"
+  ],
+  "wp_longbow": [
+   "wp_longbow_weapon_l"
+  ],
+  "wp_crossbow": [
+   "wp_crossbow_weapon_r"
+  ],
+  "wp_arbalest": [
+   "wp_arbalest_weapon_r"
+  ],
+  "k_pavise": [
+   "k_pavise_chest"
+  ],
+  "wp_pavise": [
+   "wp_pavise_root"
+  ],
+  "wp_horn": [
+   "wp_horn_weapon_l"
+  ],
+  "wp_pot": [
+   "wp_pot_weapon_r"
+  ],
+  "wp_remedy": [
+   "wp_remedy_weapon_r",
+   "wp_remedy_weapon_l"
+  ],
+  "wp_drum": [
+   "wp_drum_hips",
+   "wp_drum_chest",
+   "wp_drum_weapon_r",
+   "wp_drum_weapon_l"
+  ],
+  "wp_banner": [
+   "wp_banner_weapon_r"
+  ],
+  "wp_staff": [
+   "wp_staff_weapon_r"
+  ],
+  "wp_daggers": [
+   "wp_daggers_weapon_r",
+   "wp_daggers_weapon_l"
+  ],
+  "wp_lance": [
+   "wp_lance_weapon_r"
+  ]
+ },
+ "folk": {
+  "n_neck": [
+   "n_neck_neck"
+  ],
+  "face_m1": [
+   "face_m1"
+  ],
+  "face_m2": [
+   "face_m2"
+  ],
+  "face_m3": [
+   "face_m3"
+  ],
+  "face_m6": [
+   "face_m6"
+  ],
+  "face_m7": [
+   "face_m7"
+  ],
+  "face_m8": [
+   "face_m8"
+  ],
+  "face_f1": [
+   "face_f1"
+  ],
+  "face_f2": [
+   "face_f2"
+  ],
+  "hair_short": [
+   "hair_short"
+  ],
+  "hair_tail": [
+   "hair_tail"
+  ],
+  "hair_long": [
+   "hair_long"
+  ],
+  "hair_curls": [
+   "hair_curls"
+  ],
+  "hair_bald": [
+   "hair_bald"
+  ],
+  "hair_wild": [
+   "hair_wild"
+  ],
+  "beard_full": [
+   "beard_full"
+  ],
+  "beard_goat": [
+   "beard_goat"
+  ],
+  "beard_stache": [
+   "beard_stache"
+  ],
+  "beard_long": [
+   "beard_long"
+  ],
+  "n_hands": [
+   "n_hands_hand_r",
+   "n_hands_hand_l"
+  ],
+  "n_arms": [
+   "n_arms_arm_r",
+   "n_arms_forearm_r",
+   "n_arms_arm_l",
+   "n_arms_forearm_l"
+  ],
+  "n_chest": [
+   "n_chest_chest",
+   "n_chest_belly"
+  ]
+ },
+ "fine": [
+  "t_jerkin_chest_f",
+  "t_jerkin_chest_strap_f",
+  "t_brig_chest_f",
+  "t_plate_chest_f",
+  "t_scale_chest_f",
+  "b_belt_hips_f",
+  "b_sash_hips_knot_f",
+  "b_rope_hips_f",
+  "a_quilt_forearm_r_f",
+  "a_quilt_forearm_l_f",
+  "a_shirt_forearm_r_f",
+  "a_shirt_forearm_l_f",
+  "a_plate_forearm_r_f",
+  "a_plate_forearm_l_f",
+  "a_dark_forearm_r_f",
+  "a_dark_forearm_l_f",
+  "a_scale_forearm_r_f",
+  "a_scale_forearm_l_f",
+  "p_left_shoulder_l_f",
+  "p_scale_shoulder_l_f",
+  "l_hose_shin_r_f",
+  "l_hose_shin_l_f",
+  "l_knee_shin_r_f",
+  "l_knee_shin_l_f",
+  "l_plate_shin_r_f",
+  "l_plate_shin_l_f",
+  "l_puff_shin_r_f",
+  "l_puff_shin_l_f",
+  "l_fur_shin_r_f",
+  "l_fur_shin_l_f",
+  "l_dark_shin_r_f",
+  "l_dark_shin_l_f",
+  "k_quiver_chest_f",
+  "k_bolts_hips_f",
+  "k_pack_chest_f",
+  "k_bag_hips_f",
+  "k_bag_chest_f",
+  "k_sheath_hips_f",
+  "k_knives_chest_f",
+  "k_net_hips_f",
+  "wp_pike_weapon_r_f",
+  "wp_axes_weapon_r_f",
+  "wp_axes_weapon_l_f",
+  "wp_drum_hips_f",
+  "wp_banner_weapon_r_f"
+ ],
+ "shown": [
+  "wp_arbalest_weapon_r_d0",
+  "wp_arbalest_weapon_r_d1",
+  "wp_arbalest_weapon_r_d2",
+  "wp_bow_weapon_l_d0",
+  "wp_bow_weapon_l_d1",
+  "wp_bow_weapon_l_d2",
+  "wp_bow_weapon_l_d3",
+  "wp_bow_weapon_l_d4",
+  "wp_crossbow_weapon_r_d0",
+  "wp_crossbow_weapon_r_d1",
+  "wp_crossbow_weapon_r_d2",
+  "wp_horn_weapon_l",
+  "wp_longbow_weapon_l_d0",
+  "wp_longbow_weapon_l_d1",
+  "wp_longbow_weapon_l_d2",
+  "wp_longbow_weapon_l_d3",
+  "wp_longbow_weapon_l_d4"
+ ],
+ "faces": {
+  "m1": {
+   "female": false,
+   "old": 0
+  },
+  "m2": {
+   "female": false,
+   "old": 0
+  },
+  "m3": {
+   "female": false,
+   "old": 0
+  },
+  "m6": {
+   "female": false,
+   "old": 1
+  },
+  "m7": {
+   "female": false,
+   "old": 1
+  },
+  "m8": {
+   "female": false,
+   "old": 0
+  },
+  "f1": {
+   "female": true,
+   "old": 0
+  },
+  "f2": {
+   "female": true,
+   "old": 0
+  }
+ },
+ "hair": [
+  "short",
+  "tail",
+  "long",
+  "curls",
+  "bald",
+  "wild"
+ ],
+ "beard": [
+  "full",
+  "goat",
+  "stache",
+  "long"
+ ],
+ "roles": {
+  "footman": {
+   "wear": [
+    "t_gamb",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "g_glove",
+    "wp_sword",
+    "wp_shield",
+    "k_sheath"
+   ],
+   "pick": [
+    [
+     "h_nasal",
+     "h_kettle",
+     "h_nasal"
+    ],
+    [
+     "l_knee",
+     "l_hose"
+    ],
+    [
+     "p_cap",
+     "p_cloth"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "archer": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "n_hands",
+    "wp_bow",
+    "k_quiver"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     ""
+    ],
+    [
+     "",
+     "x_feather"
+    ]
+   ],
+   "moves": "bow"
+  },
+  "crossbowman": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_mail",
+    "a_mail",
+    "l_knee",
+    "g_glove",
+    "wp_crossbow",
+    "k_bolts"
+   ],
+   "pick": [
+    [
+     "h_kettle",
+     "h_kettle",
+     "h_morion"
+    ]
+   ],
+   "moves": "xbow"
+  },
+  "knight": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "h_hound",
+    "wp_sword",
+    "wp_shield",
+    "k_sheath"
+   ],
+   "pick": [
+    [
+     "",
+     "x_plume"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "captain": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "h_captain",
+    "x_plume",
+    "c_cape",
+    "wp_longsword",
+    "wp_horn",
+    "k_horn"
+   ],
+   "pick": [
+    [
+     "",
+     "p_fur"
+    ]
+   ],
+   "moves": "long"
+  },
+  "pikeman": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "l_knee",
+    "g_glove",
+    "wp_pike"
+   ],
+   "pick": [
+    [
+     "h_morion",
+     "h_morion",
+     "h_kettle"
+    ],
+    [
+     "p_cap",
+     ""
+    ]
+   ],
+   "moves": "pike"
+  },
+  "greatsword": {
+   "wear": [
+    "t_slash",
+    "b_sash",
+    "a_puff",
+    "l_puff",
+    "g_glove",
+    "h_beret",
+    "x_feathers",
+    "wp_greatsword"
+   ],
+   "pick": [
+    [
+     "p_left",
+     ""
+    ]
+   ],
+   "moves": "great"
+  },
+  "halberdier": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_coat",
+    "a_mail",
+    "l_knee",
+    "g_glove",
+    "h_sallet",
+    "wp_halberd"
+   ],
+   "pick": [
+    [
+     "p_left",
+     "p_cap"
+    ]
+   ],
+   "moves": "halberd"
+  },
+  "berserker": {
+   "wear": [
+    "t_pelt",
+    "n_chest",
+    "n_arms",
+    "b_wide",
+    "s_fur",
+    "a_wraps",
+    "l_fur",
+    "n_hands",
+    "wp_axes"
+   ],
+   "pick": [
+    [
+     "h_wolf",
+     ""
+    ]
+   ],
+   "moves": "axes"
+  },
+  "longbowman": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "l_hose",
+    "g_glove",
+    "wp_longbow",
+    "k_quiver"
+   ],
+   "pick": [
+    [
+     "h_kettle",
+     "h_hood",
+     "h_nasal"
+    ]
+   ],
+   "moves": "bow"
+  },
+  "pavisier": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_mail",
+    "a_mail",
+    "l_knee",
+    "g_glove",
+    "wp_crossbow",
+    "k_bolts",
+    "p_cap"
+   ],
+   "pick": [
+    [
+     "h_sallet",
+     "h_kettle"
+    ]
+   ],
+   "moves": "xbow"
+  },
+  "firepot": {
+   "wear": [
+    "t_jerkin",
+    "t_apron",
+    "b_belt",
+    "s_apron",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "g_glove",
+    "wp_pot",
+    "k_pots"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     ""
+    ]
+   ],
+   "moves": "pot"
+  },
+  "healer": {
+   "wear": [
+    "t_robe",
+    "b_rope",
+    "s_robe",
+    "a_robe",
+    "l_robe",
+    "n_hands",
+    "h_coif",
+    "k_bag",
+    "wp_remedy"
+   ],
+   "pick": [],
+   "moves": "heal"
+  },
+  "drummer": {
+   "wear": [
+    "t_gamb",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "l_hose",
+    "n_hands",
+    "h_drum",
+    "x_feather",
+    "wp_drum"
+   ],
+   "pick": [],
+   "moves": "drum"
+  },
+  "bannerman": {
+   "wear": [
+    "t_gamb",
+    "b_belt",
+    "s_coat",
+    "a_mail",
+    "l_knee",
+    "p_plate",
+    "g_steel",
+    "wp_banner",
+    "k_horn"
+   ],
+   "pick": [
+    [
+     "h_sallet",
+     "h_nasal"
+    ]
+   ],
+   "moves": "banner"
+  },
+  "battlemage": {
+   "wear": [
+    "t_robe",
+    "b_rope",
+    "s_robe",
+    "a_robe",
+    "l_robe",
+    "g_glove",
+    "h_mage",
+    "wp_staff"
+   ],
+   "pick": [],
+   "moves": "staff"
+  },
+  "assassin": {
+   "wear": [
+    "t_dark",
+    "b_belt",
+    "s_dark",
+    "a_dark",
+    "l_dark",
+    "g_glove",
+    "h_mask",
+    "k_knives",
+    "wp_daggers"
+   ],
+   "pick": [],
+   "moves": "knives"
+  },
+  "guard": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "c_cape",
+    "wp_halberd"
+   ],
+   "pick": [],
+   "moves": "halberd"
+  },
+  "dragonhunter": {
+   "wear": [
+    "t_scale",
+    "b_belt",
+    "s_strips",
+    "a_scale",
+    "p_scale",
+    "l_knee",
+    "g_glove",
+    "h_dragon",
+    "wp_arbalest",
+    "k_net",
+    "k_bolts"
+   ],
+   "pick": [],
+   "moves": "xbow"
+  },
+  "lancer": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_mail",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "h_sallet",
+    "wp_lance"
+   ],
+   "pick": [
+    [
+     "x_plume",
+     ""
+    ],
+    [
+     "c_half",
+     ""
+    ]
+   ],
+   "moves": "rider"
+  },
+  "horse_archer": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "p_cap",
+    "g_glove",
+    "h_nasal",
+    "wp_bow",
+    "k_quiver"
+   ],
+   "pick": [
+    [
+     "c_half",
+     ""
+    ]
+   ],
+   "moves": "riderbow"
+  },
+  "scout": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "g_glove",
+    "h_hood",
+    "wp_shortsword",
+    "wp_horn",
+    "k_horn",
+    "k_pack"
+   ],
+   "pick": [
+    [
+     "c_half",
+     ""
+    ]
+   ],
+   "moves": "scout"
+  }
+ },
+ "guards": {
+  "eisenmark": [
+   "h_tower",
+   "p_fur"
+  ],
+  "rabenstein": [
+   "h_raven",
+   "p_feather"
+  ],
+  "dornfels": [
+   "h_sun"
+  ],
+  "silberau": [
+   "h_swan"
+  ],
+  "": [
+   "h_guard",
+   "x_plume"
+  ]
+ },
+ "coversTop": [
+  "h_beret",
+  "h_drum",
+  "h_wolf",
+  "h_morion"
+ ],
+ "coversHair": [
+  "h_hood",
+  "h_mage",
+  "h_kettle",
+  "h_nasal",
+  "h_sallet",
+  "h_hound",
+  "h_captain",
+  "h_mask",
+  "h_coif",
+  "h_dragon",
+  "h_tower",
+  "h_raven",
+  "h_sun",
+  "h_swan",
+  "h_guard"
+ ],
+ "coversFace": [
+  "h_hound",
+  "h_mask",
+  "h_tower",
+  "h_raven",
+  "h_sun",
+  "h_guard",
+  "h_sallet"
+ ],
+ "closed": [
+  "h_hound",
+  "h_tower",
+  "h_raven",
+  "h_sun",
+  "h_guard"
+ ]
+}

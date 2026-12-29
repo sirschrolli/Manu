@@ -1123,7 +1123,8 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
      */
     private LootTable.Builder warriorLoot(io.github.sirschrolli.kingdomsatwar.war.WarriorRole role) {
         int coins = switch (role) {
-            case KNIGHT -> 5;
+            case KNIGHT, GREATSWORD, BATTLEMAGE, ASSASSIN, BANNERMAN -> 5;
+            case GUARD, DRAGONHUNTER, LANCER -> 6;
             case CAPTAIN -> 8;
             case LORD -> 24;
             default -> 3;
@@ -1135,9 +1136,27 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments,
                                         ContextFloatProviders.between(0.0f, 1.0f)))));
         switch (role) {
-            case ARCHER, CROSSBOWMAN -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+            case ARCHER, CROSSBOWMAN, LONGBOWMAN, PAVISIER, DRAGONHUNTER, HORSE_ARCHER -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 5)))));
-            case KNIGHT, CAPTAIN -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+            // seit 2.0: Heiler haben Verbandszeug und Arznei bei sich, Feuertopfwerfer Pulver und Ton, Kampfmagier Glutstaub, Meuchler Wurfmesser
+            case HEALER -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(LootItem.lootTableItem(Items.HONEY_BOTTLE).setWeight(3))
+                    .add(LootItem.lootTableItem(Items.GOLDEN_CARROT).setWeight(2))
+                    .add(LootItem.lootTableItem(Items.STRING).setWeight(3).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
+                    .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(4)));
+            case FIREPOT -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(LootItem.lootTableItem(Items.GUNPOWDER).setWeight(3).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))))
+                    .add(LootItem.lootTableItem(Items.CLAY_BALL).setWeight(3).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
+                    .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(4)));
+            case BATTLEMAGE -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(LootItem.lootTableItem(Items.BLAZE_POWDER).setWeight(3).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 2))))
+                    .add(LootItem.lootTableItem(Items.LAPIS_LAZULI).setWeight(3).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
+                    .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(4)));
+            case ASSASSIN -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                    .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Knights.THROWING_KNIFE.get()).setWeight(4)
+                            .apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
+                    .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(5)));
+            case KNIGHT, CAPTAIN, GUARD, GREATSWORD, HALBERDIER, LANCER, BANNERMAN -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(ModItems.STEEL_INGOT.get()).setWeight(2))
                     .add(LootItem.lootTableItem(Items.IRON_INGOT).setWeight(4))
                     .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(6)));
