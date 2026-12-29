@@ -13,7 +13,7 @@ import { propel } from "./strike.js";
 const M = name => `minecraft:${name}`;
 /** Kennung -> [so weit sieht es von selbst, so weit in der Java-Mod, so viel weiter unter dem Blutmond]. Wer schwimmt, fliegt, hüpft oder nur gereizt angreift, fehlt hier. */
 const RANGE = new Map([
-  ...["zombie", "husk", "zombie_villager_v2"].map(n => [M(n), [24, 48, 17]]),
+  ...["zombie", "husk", "zombie_villager_v2"].map(n => [M(n), [48, 48, 17]]),          // (sie wittern seit 2.0 von selbst so weit: tools/kaw/untote_minds.py)
   ...["skeleton", "stray", "bogged", "parched", "wither_skeleton", "creeper", "spider", "cave_spider"].map(n => [M(n), [15, 32, 8]]),
   [M("witch"), [9, 32, 8]], [M("pillager"), [15, 48, 16]], [M("ravager"), [15, 48, 16]], ...["vindicator", "evocation_illager"].map(n => [M(n), [11, 24, 6]]), [M("silverfish"), [7, 32, 8]],
 ]);

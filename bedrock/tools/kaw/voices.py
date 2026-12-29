@@ -6,7 +6,7 @@ Welcher Laut zu wem gehört, sagt der Export (`sounds`, `ambient_interval`); Lau
 import json
 import re
 
-from . import vanillasounds
+from . import untote, vanillasounds
 from .common import MOD
 from .entity_minds import java
 from .javacode import split_choice
@@ -346,6 +346,7 @@ def run(ctx, java, ranges):
     for key in hooves:
         if key in entities:
             entities[key]["events"].pop("step", None)
+    entities.update(untote.voices())
     ctx.write("rp", "sounds.json", {"entity_sounds": {"entities": entities}, "interactive_sounds": {"entity_sounds": {"entities": hooves}}})
     changed = voices.moods()
     gestures, hits = voices.gestures(), voices.hits()

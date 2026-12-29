@@ -3,7 +3,8 @@ Eigenschaften, die jeder Mitspieler sieht (was ihnen fehlt, welche Gestalt sie h
 
 Was sie tun, soll bleiben wie gewohnt: jagen, Türen einschlagen, in der Sonne brennen, aufheben und anziehen, was sie finden, ertrinken und erfrieren, Hühner und Pferde reiten.
 Gruppen und Ereignisse heißen darum wie bei Minecraft – so finden Zombies aus alten Welten, Käfige, Spawn-Eier und die Umwandlungen des Spiels sie wieder.
-Anders sind: 40 Leben im Grundwert (die Härte verdoppelt sie, mobs/hardness.js), drei Viertel des Tempos, und zwei Haltungen (`kaw:kriecht`, `kaw:liegt`)."""
+Anders sind: 40 Leben im Grundwert (die Härte verdoppelt sie, mobs/hardness.js), drei Viertel des Tempos, die Witterung der Java-Fassung (48 Blöcke; vorher führte sie ein Script
+heran, mobs/scent.js) und ein paar Zustände, die ihnen das Script gibt (`kaw:kriecht`, `kaw:liegt`, `kaw:gerufen`, `kaw:tot`)."""
 
 FORMAT = "1.26.70"
 #: Leben und Tempo (ZombieMotor.HEALTH, SPEED); `PACE`: so viel vom alten Tempowert bleibt – gemessen in tests/untote.js: Der Weg wächst mit dem Quadrat
@@ -189,7 +190,7 @@ def zombie() -> dict:
     own = {**body(families), **looks, "minecraft:attack": {"damage": 3}, "minecraft:movement.basic": {}, "minecraft:rotation_locked_to_vehicle": {}, "minecraft:shareables": wishes(),
            "minecraft:navigation.walk": {"is_amphibious": True, "can_walk": True, "can_pass_doors": True, "can_break_doors": True}, "minecraft:offspring": {"offspring_pairs": {"minecraft:zombie": "minecraft:zombie"}},
            "minecraft:behavior.hurt_by_target": {"priority": 1, "entity_types": [{"filters": never(other("breeze"))}]}, "minecraft:behavior.melee_box_attack": {"priority": 4, "can_spread_on_fire": True},
-           "minecraft:behavior.nearest_attackable_target": seeks(25)}
+           "minecraft:behavior.nearest_attackable_target": seeks(48, 48)}
     return {"components": own, "component_groups": kinds, "events": events, "properties": {flag: {"type": "bool", "default": False, "client_sync": False}}}
 
 
@@ -221,7 +222,7 @@ def husk() -> dict:
            "minecraft:rotation_locked_to_vehicle": {}, "minecraft:shareables": wishes(), "minecraft:equipment": {"table": "loot_tables/entities/zombie_equipment.json"},
            "minecraft:navigation.walk": {"is_amphibious": True, "can_pass_doors": True, "can_break_doors": True, "avoid_portals": False}, "minecraft:offspring": {"offspring_pairs": {"minecraft:husk": "minecraft:husk"}},
            "minecraft:behavior.hurt_by_target": {"priority": 1, "entity_types": [{"filters": never(other("breeze"))}]}, "minecraft:behavior.melee_box_attack": {"priority": 4, "can_spread_on_fire": True},
-           "minecraft:behavior.nearest_attackable_target": seeks(25, forget=None)}
+           "minecraft:behavior.nearest_attackable_target": seeks(48, 48, forget=None)}
     return {"components": own, "component_groups": kinds, "events": events, "properties": {flag: {"type": "bool", "default": False, "client_sync": False}}}
 
 
@@ -314,7 +315,7 @@ def zombie_villager() -> dict:
     own = {**body(families, equip=3, look=10, table="zombie"), "minecraft:attack": {"damage": 3}, "minecraft:movement": {"value": WALK}, "minecraft:movement.basic": {}, "minecraft:shareables": wishes(),
            "minecraft:navigation.walk": {"is_amphibious": True, "can_pass_doors": True, "can_break_doors": True, "avoid_sun": False},
            "minecraft:offspring": {"offspring_pairs": {"minecraft:zombie_villager_v2": "minecraft:zombie_villager_v2"}}, "minecraft:behavior.use_kinetic_weapon": lance(priority=6),
-           "minecraft:behavior.hurt_by_target": {"priority": 1}, "minecraft:behavior.melee_box_attack": {"priority": 7, "can_spread_on_fire": True}, "minecraft:behavior.nearest_attackable_target": seeks(forget=None),
+           "minecraft:behavior.hurt_by_target": {"priority": 1}, "minecraft:behavior.melee_box_attack": {"priority": 7, "can_spread_on_fire": True}, "minecraft:behavior.nearest_attackable_target": seeks(48, 48, forget=None),
            "minecraft:interact": {"interactions": [{"use_item": True, "interact_text": "action.interact.cure", "on_interact": {"event": "villager_converted", "target": "self", "filters": all_of(
                {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "golden_apple"}, {"test": "has_component", "subject": "self", "value": "minecraft:effect.weakness"})}}]}}
     own["minecraft:behavior.stomp_turtle_egg"]["priority"] = 4
@@ -358,12 +359,23 @@ def entity(name: str, looks: int, most: int) -> dict:
     identifier, make = MINDS[name]
     mind = make()
     properties = {**mind["properties"], "kingdomsatwar:lost": {"type": "int", "range": [0, 15], "default": 0, "client_sync": True},
-                  "kingdomsatwar:zug": {"type": "int", "range": [0, most], "default": 0, "client_sync": True}}
+                  "kingdomsatwar:zug": {"type": "int", "range": [0, most], "default": 0, "client_sync": True}, "kingdomsatwar:spear": {"type": "bool", "default": False, "client_sync": False}}
     if looks > 1:
         properties["kingdomsatwar:look"] = {"type": "int", "range": [0, looks - 1], "default": 0, "client_sync": True}
+    hunts = mind["components"].get("minecraft:behavior.nearest_attackable_target")
     crawl = {"minecraft:collision_box": {"width": 0.8, "height": 0.68}, "minecraft:jump.static": {"jump_power": 0.0},
              "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625}}
-    kinds = {**mind["component_groups"], "kaw:kriecht": crawl, "kaw:liegt": {"minecraft:collision_box": {"width": 1.1, "height": 0.68}}}
-    events = {**mind["events"], "kaw:kriecht": groups("kaw:kriecht"), "kaw:liegt": groups("kaw:liegt"), "kaw:steht": {"remove": {"component_groups": ["kaw:liegt"]}}}
+    # (Nimmt man eine Gruppe wieder fort, kommt das, was sie überdeckte, nicht von selbst zurück – gemessen: Darum steht er mit einer eigenen wieder auf.)
+    kinds = {**mind["component_groups"], "kaw:kriecht": crawl, "kaw:liegt": {"minecraft:collision_box": {"width": 1.1, "height": 0.68}}, "kaw:aufrecht": {"minecraft:collision_box": {"width": 0.6, "height": 1.9}},
+             # Tot, aber noch nicht fort: Er dreht sich nach niemandem mehr um, und wer nach dem Nächsten schlägt, schlägt über ihn hinweg
+             "kaw:tot": {"minecraft:collision_box": {"width": 0.6, "height": 0.3}, "minecraft:body_rotation_blocked": {}, "minecraft:movement": {"value": 0}},
+             # Einer hat die Horde gerufen: Er kommt, auch wenn er die Beute (`BEUTE`: so heißt das Schlagwort an ihr) nicht sieht
+             "kaw:gerufen": {"minecraft:behavior.nearest_attackable_target": {"priority": 1, "within_radius": 48, "must_see": False, "reselect_targets": True, "entity_types": [
+                 {"filters": {"test": "has_tag", "subject": "other", "value": "kaw_beute"}, "max_dist": 48}]}},
+             "kaw:ungerufen": {"minecraft:behavior.nearest_attackable_target": hunts} if hunts else {}}
+    spear = {"test": "has_equipment_tag", "domain": "hand", "value": "minecraft:is_spear"}
+    events = {**mind["events"], "kaw:kriecht": groups("kaw:kriecht"), "kaw:liegt": swap(["kaw:liegt"], ["kaw:aufrecht"]), "kaw:steht": swap(["kaw:aufrecht"], ["kaw:liegt"]), "kaw:tot": groups("kaw:tot"),
+              "kaw:kommt": swap(["kaw:gerufen"], ["kaw:ungerufen"]), "kaw:ruht": swap(["kaw:ungerufen"], ["kaw:gerufen"]),
+              "kaw:hand": {"sequence": [{"filters": spear, "set_property": {"kingdomsatwar:spear": True}}, {"filters": never(spear), "set_property": {"kingdomsatwar:spear": False}}]}}
     description = {"identifier": identifier, "spawn_category": "monster", "is_spawnable": True, "is_summonable": True, "properties": properties}
     return {"format_version": FORMAT, "minecraft:entity": {"description": description, "component_groups": kinds, "components": mind["components"], "events": events}}

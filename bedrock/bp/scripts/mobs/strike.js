@@ -15,6 +15,8 @@ onDamage("Kampfstile: getroffen?", 299, hit => {
 
 /** Was die Schwierigkeit aus dem Schaden eines Geschosses macht (bei Hieben und Zaubern rechnet das Spiel sie selbst dazu). */
 export const difficulty = amount => ({ Peaceful: 0, Easy: Math.min(amount, amount / 2 + 1), Hard: amount * 1.5 })[world.getDifficulty()] ?? amount;
+/** Umgekehrt: Was ein Hieb des Spiels war, ehe die Schwierigkeit ihn änderte. */
+export const easier = amount => ({ Easy: amount > 2 ? (amount - 1) * 2 : amount, Hard: amount / 1.5 })[world.getDifficulty()] ?? amount;
 
 /**
  * Fügt Schaden zu (Rüstung, Schild und die zehn Ticks nach einem Treffer rechnet das Spiel) und sagt, ob er ankam.
@@ -93,16 +95,18 @@ export function knock(from, victim, power, lift = 0, fallback = { x: 0, y: 0, z:
 /** Waagerechte Anfangsgeschwindigkeit, um in etwa `ticks` Ticks `h` Blöcke weit zu springen (Boden bremst den ersten Tick, danach die Luft). */
 export const leap = (h, ticks, onGround = true) => h / (1 + (onGround ? 0.546 : 0.91) * ((1 - Math.pow(0.91, ticks - 1)) / 0.09));
 
-/** Wen ein Flächentreffer von `mob` erwischt: sein Ziel und alle, die keine Monster sind. */
-export function victims(mob, at, radius, target) {
-  let found;
+const THINGS = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "kingdomsatwar:grave_hands"];
+function near(dimension, location, maxDistance) {
   try {
-    found = mob.dimension.getEntities({ location: at, maxDistance: radius + 1.5, excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand"] });
+    return dimension.getEntities({ location, maxDistance, excludeTypes: THINGS }).filter(e => e.isValid && e.hasComponent("minecraft:health") && valid(e));
   } catch {
     return [];
   }
-  return found.filter(e => e.id !== mob.id && e.isValid && e.hasComponent("minecraft:health") && valid(e) && (e.id === target?.id || !isMonster(e)));
 }
+/** Wen ein Flächentreffer von `mob` erwischt: sein Ziel und alle, die keine Monster sind. */
+export const victims = (mob, at, radius, target) => near(mob.dimension, at, radius + 1.5).filter(e => e.id !== mob.id && (e.id === target?.id || !isMonster(e)));
+/** Alle dort, die keine Monster sind – für etwas, das noch wirkt, wenn das Monster längst fort ist. */
+export const bodies = (dimension, at, radius) => near(dimension, at, radius).filter(e => !isMonster(e));
 
 /** Was der gewöhnliche Hieb einer Art noch anrichtet (in Java Teil des Angriffs selbst). */
 const TOUCH = {

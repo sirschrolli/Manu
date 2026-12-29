@@ -51,6 +51,7 @@ export function arts(entries) {
  * auf Spieler losgehen), `might` ist sein Hieb (für Friedliche, die nicht in der Liste der Feinde stehen), `flies`: Es schwebt und muss bei Künsten,
  * die es festhalten, auch in der Luft stehen bleiben. `instead(f, victim)`: Gibt es wahr zurück, unterbleibt der gewöhnliche Hieb (noch vor dem Schaden:
  * hier nichts verändern, nur mit `soon` etwas beginnen). `passing`: Haltungen, die ihm nur eine Kunst oder ein Augenblick gibt – frisch geladen hat es keine davon.
+ * `haste`: So viel von dem, was Temperament und Raserei an seinem Tempo ändern, gilt für es (Zombies bleiben langsam: die Hälfte).
  */
 export function beast(ids, definition) {
   for (const id of [ids].flat()) {
@@ -132,7 +133,7 @@ export class Fight {
   setStyle(style) {
     this.style = style;
     this.steady = STEADY.includes(this.mob.typeId);
-    pace(this.mob, "Temperament", this.steady ? 1 : { UNGESTUEM: 1.15, LAUERND: 1.06, ZAEH: 0.92 }[style.temper] ?? 1);
+    pace(this.mob, "Temperament", this.steady ? 1 : 1 + ({ UNGESTUEM: 0.15, LAUERND: 0.06, ZAEH: -0.08 }[style.temper] ?? 0) * (this.beast.haste ?? 1));
     this.power = style.temper === "ANFUEHRER" ? 1.15 : 1;
   }
 
@@ -415,7 +416,7 @@ export class Fight {
     const { mob } = this;
     this.frenzied = true;
     this.power *= 1 + RULES.FRENZY_DAMAGE_BONUS;
-    if (!this.steady) pace(mob, "Raserei", 1 + RULES.FRENZY_SPEED_BONUS);
+    if (!this.steady) pace(mob, "Raserei", 1 + RULES.FRENZY_SPEED_BONUS * (this.beast.haste ?? 1));
     const at = { ...mob.location, y: mob.location.y + height(mob) / 2 };
     dust(this.dimension, at, 0xe01818, { count: 26, wide: 0.5, high: 0.6, speed: 1.2, size: 1.7 });
     voice(mob, 1.2, 0.75);
@@ -473,7 +474,7 @@ world.afterEvents.entityRemove.subscribe(guard("Kampf Ende", event => {
 onDamage("Kampfstile: Ruhe", 3, hit => {
   if (!hit.melee || dealing()) return;
   const fight = fights.get(hit.attacker.id);
-  if (fight?.busy || fight?.beast.instead?.(fight, hit.target)) hit.cancel = true;
+  if (fight?.busy || fight?.beast.instead?.(fight, hit.target, hit)) hit.cancel = true;
 });
 onDamage("Kampfstile: Angreifer", 25, hit => {
   const fight = fights.get(hit.attacker?.id);

@@ -611,6 +611,11 @@ def heap(ctx, plain) -> None:
               f"variable.look = {P('look')};", f"variable.teil = {P('part')};", f"variable.lage = {P('state')};", "variable.dick = variable.teil == 4 ? 4 : 2;",
               "variable.dreht = variable.dreht + (variable.lage ? 0 : (180 + 34 * query.ground_speed) * query.delta_time);",
               "variable.sinkt = math.clamp(variable.sinkt + (variable.lage == 2 ? query.delta_time / 1.2 : 0), 0, 1);"]})
+    # Der Arm, den er sich ausreißt und wirft: ein Geschoss (mobs/shots.js) mit demselben Bild, das sich überschlägt
+    being("thrown_arm", materials={"default": "entity_alphatest"}, textures={**faces, "stumpf": stump}, geometry={**{f"glied_{m}": f"geometry.kaw.glied_{m}" for m in plain}, "ende": "geometry.kaw.glied_ende"},
+          animations={"liegt": "animation.kaw.glied"}, render_controllers=["controller.render.kaw.glied", "controller.render.kaw.glied_ende"],
+          scripts={"initialize": ["variable.dreht = 0;", "variable.sinkt = 0;", "variable.seite = 1;", "variable.teil = 1;", "variable.lage = 0;", "variable.dick = 2;"], "animate": ["liegt"], "pre_animation": [
+              f"variable.look = {P('look')};", "variable.dreht = query.life_time * 830;"]})
     being("bile_puddle", materials={"default": "entity_alphablend"}, textures={"default": bile}, geometry={"default": "geometry.kaw.galle"}, animations={"wabert": "animation.kaw.galle"},
           render_controllers=["controller.render.kaw.galle.unten", "controller.render.kaw.galle.oben"],
           scripts={"initialize": ["variable.kraft = 1;", "variable.breit = 0;"], "animate": ["wabert"], "pre_animation": [
@@ -627,16 +632,41 @@ def heap(ctx, plain) -> None:
             ("severed_limb", {"look": count - 1, "part": 4, "state": 2}, {"minecraft:collision_box": {"width": 0.4, "height": 0.25}, "minecraft:physics": {}}),
             ("bile_puddle", {"look": len(colors) - 1, "state": 1}, {"minecraft:collision_box": {"width": 0.1, "height": 0.1}, "minecraft:physics": {"has_gravity": False, "has_collision": False}}),
             ("grave_hands", {"look": count - 1, "state": 2}, {"minecraft:collision_box": {"width": 1.5, "height": 0.85}, "minecraft:physics": {"has_gravity": False, "has_collision": False}})):
-        thing = name != "grave_hands"
-        # Requisiten eines Augenblicks: Nur das Script bewegt sie, und gespeichert werden sie nie
+        # Requisiten eines Augenblicks: Nur das Script bewegt sie, und gespeichert werden sie nie. Einschlagen kann man nur auf die Hände – durch die anderen beiden schlägt man hindurch.
+        if name == "grave_hands":
+            more |= {"minecraft:health": {"value": 60, "max": 60}, "minecraft:knockback_resistance": {"value": 1},
+                     "minecraft:damage_sensor": {"triggers": [{"cause": cause, "deals_damage": "no"} for cause in ("fall", "suffocation", "drowning", "lava", "fire", "fire_tick")]}}
+        else:
+            more["minecraft:custom_hit_test"] = {"hitboxes": [{"pivot": [0, -80, 0], "width": 0.01, "height": 0.01}]}
         ctx.write("bp", f"entities/{name}.json", {"format_version": "1.26.50", "minecraft:entity": {
             "description": {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True,
                             "properties": {f"kingdomsatwar:{key}": {"type": "int", "range": [0, most], "default": 0, "client_sync": True} for key, most in properties.items()}},
-            "components": {"minecraft:type_family": {"family": ["kaw", name, "inanimate"]}, "minecraft:health": {"value": 60, "max": 60}, "minecraft:transient": {}, "minecraft:knockback_resistance": {"value": 1},
-                           "minecraft:conditional_bandwidth_optimization": {}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]} if thing else
-                           {"triggers": [{"cause": cause, "deals_damage": "no"} for cause in ("fall", "suffocation", "drowning", "lava", "fire", "fire_tick")]}, **more}}})
+            "components": {"minecraft:type_family": {"family": ["kaw", name, "inanimate"]}, "minecraft:transient": {}, "minecraft:conditional_bandwidth_optimization": {}, **more}}})
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
-    return ids
+    arm = json.loads((ctx.bp / "entities/monster_shot.json").read_text(encoding="utf-8"))
+    arm["minecraft:entity"]["description"] = {"identifier": "kingdomsatwar:thrown_arm", "is_spawnable": False, "is_summonable": True,
+                                              "properties": {"kingdomsatwar:look": {"type": "int", "range": [0, count - 1], "default": 0, "client_sync": True}}}
+    flight = arm["minecraft:entity"]["components"]["minecraft:projectile"]
+    flight["gravity"], flight["ignored_entities"] = 0.05, ["kingdomsatwar:thrown_arm", "kingdomsatwar:severed_limb", "kingdomsatwar:grave_hands", "kingdomsatwar:bile_puddle", *flight["ignored_entities"]]
+    ctx.write("bp", "entities/thrown_arm.json", arm)
+    ctx.text_from("entity.kingdomsatwar:thrown_arm.name", "entity.kingdomsatwar.severed_limb")
+    return ids, colors
+
+
+#: Kennung -> Klang bei Ruf und Schmerz, Schritt mit Lautstärke, was sie sonst noch rufen
+CRIES = {"zombie": ("mob.zombie.say", "mob.zombie.hurt", ("mob.zombie.step", 0.45), {}), "husk": ("mob.husk.ambient", "mob.husk.hurt", ("mob.husk.step", 0.35), {}),
+         "drowned": ("mob.drowned.say", "mob.drowned.hurt", ("mob.drowned.step", 1.0), {
+             "ambient.in.water": "mob.drowned.say_water", "hurt.in.water": "mob.drowned.hurt_water", "death.in.water": "",
+             "convert_to_zombie": {"sound": "mob.drowned.converted_to_zombie", "volume": 1.0, "pitch": [0.8, 1.2]}}),
+         "zombie_villager_v2": ("mob.zombie_villager.say", "mob.zombie_villager.hurt", ("mob.zombie.step", 0.45), {}),
+         "zombie_pigman": ("mob.zombiepig.zpig", "mob.zombiepig.zpighurt", None, {"mad": {"sound": "mob.zombiepig.zpigangry", "volume": 2.0, "pitch": [1.44, 2.16]}})}
+
+
+def voices() -> dict:
+    """Ihre Stimmen für sounds.json: wie bei Minecraft, nur im Tod schweigt das Spiel – der Zombie ruft, wenn er fällt (mobs/untote/body.js), und nicht noch einmal, wenn er danach fort ist."""
+    return {name: {"volume": 1.0, "pitch": [0.8, 1.2], "events": {"ambient": say, "hurt": hurt, "death": "", "block.turtle_egg.attack": "mob.zombie.destroy_egg",
+                                                                  **({"step": {"sound": step[0], "volume": step[1], "pitch": 1.0}} if step else {}), **more}}
+            for name, (say, hurt, step, more) in CRIES.items()}
 
 
 # ------------------------------------------------------------------------------------------- Bau
@@ -727,8 +757,8 @@ def run(ctx):
         ctx.rewrite("bp", f"entities/{name}.json", untote_minds.entity(name, 0 if name == "zombie_villager" else looks, 2 * ROW))
     ctx.write("rp", "models/entity/untot.geo.json", {"format_version": "1.12.0", "minecraft:geometry": models})
     ctx.write("rp", "render_controllers/untot.render_controllers.json", {"format_version": "1.10.0", "render_controllers": renders})
-    ids = heap(ctx, plain)
-    data = {"ROW": ROW, **clips_data(ctx, number), "SKINS": {KINDS[name][0]: [ids[name], n] for n, name in enumerate(KINDS)}}
+    ids, colors = heap(ctx, plain)
+    data = {"ROW": ROW, **clips_data(ctx, number), "SKINS": {KINDS[name][0]: [ids[name], n] for n, name in enumerate(KINDS)}, "BILE": colors}
     ctx.write("bp", "scripts/data/untote.js", "// Erzeugt von tools/kaw/untote.py: die Taten der Zombies ({ Name: [Nummer, Ticks, { Zeichen: [Ticks] }] }), ihr Weg dabei, und je Art: ab welcher Nummer stehen\n"
               "// ihre Bilder bei abgefallenen Gliedern, und welche Farbe hat ihre Galle.\n" + "".join(f"export const {k} = {json.dumps(v, separators=(',', ':'))};\n" for k, v in data.items()))
     kinds = sorted(json.loads(f.read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] for f in (ctx.bp / "entities").glob("*.json"))

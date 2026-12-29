@@ -34,6 +34,11 @@ export function toughen(mob, more = 1) {
   const own = lifeOf(mob);
   if (own) raise(mob, own, (own.most - own.given) * HEALTH * more);
 }
+/** Hebt es auf so viel Leben, falls es weniger hat: für ein Wesen aus einer Welt, in der seinesgleichen noch schwächer war. */
+export function raiseTo(mob, most) {
+  const own = lifeOf(mob);
+  if (own && own.most < most - 2) raise(mob, own, most);
+}
 /** Vervielfacht das Leben, das es mit der Härte schon hat (Zähe Brut, Manuels Stufe …: In Java wird das malgenommen, nicht addiert). */
 export function fortify(mob, factor) {
   const own = lifeOf(mob);
@@ -68,7 +73,7 @@ measure((target, amount) => (BORN[target.typeId] ? amount / worth(target) : amou
 answer("regeneration", asked => (BORN[asked.entity.typeId] ? bossRest(asked) + (asked.entity.typeId === WITHER ? worth(asked.entity) : 0) : undefined));
 
 /** Wo der gewöhnliche Hieb in Bedrock schwächer oder stärker ausfällt als in der Java-Fassung (Waffen zählen dort anders). Gemessen. */
-const HITS = { "minecraft:piglin_brute": 13 / 10, "minecraft:wither_skeleton": 8 / 9, "minecraft:zombie_pigman": 8 / 9 };
+export const HITS = { "minecraft:piglin_brute": 13 / 10, "minecraft:wither_skeleton": 8 / 9, "minecraft:zombie_pigman": 8 / 9 };
 onDamage("Härte: gewöhnlicher Hieb", 24, hit => {
   if (hit.melee && HITS[hit.attacker.typeId] && !dealing()) hit.amount *= HITS[hit.attacker.typeId];
 });
