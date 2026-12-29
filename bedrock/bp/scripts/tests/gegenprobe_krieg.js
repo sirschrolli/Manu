@@ -340,6 +340,11 @@ probe("Gegenprobe Krieg: Sturm auf die Burg", async ({ ok, player, dimension, wa
       if (!breachesOf(place).length) shut = Math.max(shut, men.filter(f => f.entity.isValid && inside(f.entity.location)).length);
     }
     const opened = Math.round((system.currentTick - begin) / 20);
+    if (!breachesOf(place).length && ram.isValid) {
+      const near = {};
+      for (const e of dimension.getEntities({ location: ram.location, maxDistance: 7 })) near[e.typeId.replace("kingdomsatwar:", "")] = (near[e.typeId.replace("kingdomsatwar:", "")] ?? 0) + 1;
+      say("der Rammbock steckt bei", ["x", "y", "z"].map(k => (ram.location[k] - place[k]).toFixed(1)), "Mannschaft", soldiersOn(g).length, "um ihn herum", near);
+    }
     ok(breachesOf(place).length === 1, `nach ${opened} s ist das Tor noch zu, der Rammbock steht bei ${Math.round((ram.isValid ? ram.location.z : 0) - place.z)}`);
     ok(shut === 0, `${shut} sind durch das geschlossene Tor gekommen`);
     for (let i = 0; i < 40; i++) {

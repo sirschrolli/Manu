@@ -27,21 +27,21 @@ probe("bossleiste", async ({ ok, equal, player, dimension, wait }) => {
   // Auftritt: erst senkt sie sich herab, dann lädt sie sich auf
   const cards = [], watch = (async () => {
     for (let i = 0; i < 150; i++) {
-      cards.push(message(me).slice(-4));
+      cards.push(message(me).slice(-5));
       await wait(1);
     }
   })();
   const start = (await film(60)).filter(Boolean);
   equal([start[0]?.bar, [...new Set(start.map(p => p.steht))].join(""), start[0]?.jetzt], ["fire", "vio", 0], "erst lädt das Gerät den Bogen, dann Auftritt");
   await watch;
-  equal([...new Set(cards.filter(Boolean))], ["b01v", "b01i", "b01s", "b01x", "b00o"], "die große Karte: laden, kommen, stehen, gehen, fort");
+  equal([...new Set(cards.filter(Boolean))], ["b001v", "b001i", "b001s", "b001x", "b000o"], "die große Karte: laden, kommen, stehen, gehen, fort");
   for (let i = 0; i < 60 && !boss.fighting; i++) await wait(5);
   boss.idle = boss.data.hazard = 1e6;
   body.heal();
   await wait(30);
   const full = bars(me)[0];
-  equal([full.jetzt, full.gleich, full.spur, full.stein1 + full.stein2 + full.stein3, full.mehr, full.sturm, full.treffer + full.heilt + full.phase], [1000, 1000, 1000, "xxo", "c00", "d00", "ooo"], "voll und in Ruhe");
-  ok(message(me).length === 6 + 3 * FIELDS.reduce((n, [, w]) => n + w, 0) + 12 && !/[^\x20-\x7e]/.test(message(me)), "feste Breite, nur einfache Zeichen");
+  equal([full.jetzt, full.gleich, full.spur, full.stein1 + full.stein2 + full.stein3, full.mehr, full.sturm, full.treffer + full.heilt + full.phase], [1000, 1000, 1000, "xxo", "c000", "d000", "ooo"], "voll und in Ruhe");
+  ok(message(me).length === 6 + 3 * FIELDS.reduce((n, [, w]) => n + w, 0) + 13 && !/[^\x20-\x7e]/.test(message(me)), "feste Breite, nur einfache Zeichen");
 
   // Treffer: Füllung gleitet, die Spur steht erst und schließt dann auf; „gleich“ sagt voraus, wo „jetzt“ in fünf Ticks ist
   boss.health.setCurrentValue(boss.health.effectiveMax * 0.8);
@@ -60,7 +60,7 @@ probe("bossleiste", async ({ ok, equal, player, dimension, wait }) => {
   // Phase: Edelstein zerspringt, es schwebt mehr
   boss.health.setCurrentValue(boss.health.effectiveMax * 0.5);
   const broken = await film(12), crack = broken.map(p => p.bricht).find(c => c !== "o");
-  equal([LETTERS.indexOf(crack) % MARKS.length, broken.at(-1).stein1, broken.at(-1).stein2, broken.at(-1).mehr, broken.at(-1).sturm], [MARKS.indexOf(0.6), "o", "x", "c01", "d00"], "neue Phase");
+  equal([LETTERS.indexOf(crack) % MARKS.length, broken.at(-1).stein1, broken.at(-1).stein2, broken.at(-1).mehr, broken.at(-1).sturm], [MARKS.indexOf(0.6), "o", "x", "c001", "d000"], "neue Phase");
   ok(broken.some(p => p.phase !== "o"), "die neue Phase blitzt nicht auf");
   boss.heal(boss.health.effectiveMax * 0.05);
   ok((await film(10)).some(p => p.heilt !== "o"), "Heilung schimmert nicht");

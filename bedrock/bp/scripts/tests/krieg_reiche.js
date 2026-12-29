@@ -200,7 +200,7 @@ probe("Reiche: Eroberung", async ({ ok, equal, player, wait }) => {
   equal(seize(me, place, realm), true, "Eroberung");
   await wait(60);
   if (lord.entity.isValid) lord.entity.remove();                              // (der Abgesetzte geht noch zum Tor)
-  equal([isConquered(realm.id), warriorsOf(realm.id).length, envoysOf(realm.id).length], [true, 0, 0], "die Besatzung ist fort");
+  equal([isConquered(realm.id), warriorsOf(realm.id).length, envoysOf(realm.id).length], [true, 0, 0], `die Besatzung ist fort (${warriorsOf(realm.id).map(f => `${f.role.id} ${JSON.stringify(f.w)} ${f.yields ? "ergibt sich" : ""}`).join("; ").slice(0, 300)})`);
   ok(count(me, `kingdomsatwar:${realm.design}_banner`) === 1, "das alte Reichsbanner als Trophäe");
   const e = entry(realm.id);
   e.tribute = gameTime() - 3 * DAY - 5;
