@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.war;
 
 /**
- * Die Krieger eines fremden Reichs. Seit 2.0 sind es zweiundzwanzig Rollen, jede mit eigener Ausrüstung, eigener Waffe und eigener Art zu
+ * Die Krieger eines fremden Reichs. Seit 2.0 sind es zweiundzwanzig Rollen und der Kriegshund, jede mit eigener Ausrüstung, eigener Waffe und eigener Art zu
  * kämpfen (siehe {@code entity.realm.troop}); neue kommen ans Ende.
  *
  * @param health    Lebenspunkte
@@ -65,7 +65,9 @@ public enum WarriorRole {
     /** Berittener Bogenschütze: umkreist seinen Gegner. */
     HORSE_ARCHER("horse_archer", 36.0, 7.0, 0.0, 5.5, 0.31, 0.1, 1, 22),
     /** Späher: sieht, wen er sehen soll, und bläst ins Horn. */
-    SCOUT("scout", 34.0, 5.0, 0.0, 2.0, 0.34, 0.0, 1, 14);
+    SCOUT("scout", 34.0, 5.0, 0.0, 2.0, 0.34, 0.0, 1, 14),
+    /** Kriegshund: springt und verbeißt sich ({@code WarHoundEntity}); auf der Burg ein Wachhund mit feiner Nase. */
+    HOUND("hound", 42.0, 8.0, 1.0, 5.0, 0.36, 0.3, 4, 12);
 
     private final String id;
     private final double health;
@@ -129,6 +131,11 @@ public enum WarriorRole {
 
     public int xp() {
         return this.xp;
+    }
+
+    /** Ein Tier (mit eigener Gestalt und eigener Art zu kämpfen)? */
+    public boolean beast() {
+        return this == HOUND;
     }
 
     /** Schießt mit dem Bogen? */

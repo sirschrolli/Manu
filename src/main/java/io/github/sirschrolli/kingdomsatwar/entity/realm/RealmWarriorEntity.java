@@ -143,7 +143,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             ground.setCanOpenDoors(true);
         }
         // (die Herrscher kämpfen seit 2.0 auf ihre eigene Art, siehe RealmLordEntity)
-        this.fighter = role == WarriorRole.LORD || level.isClientSide() ? null
+        this.fighter = role == WarriorRole.LORD || role.beast() || level.isClientSide() ? null
                 : new io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter(this);
         if (this.fighter != null) {
             this.goalSelector.addGoal(3, new FightGoal(this.fighter));
@@ -1035,6 +1035,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         }
         // seit 2.0: Er fängt Schläge ab, und wer taumelt, den trifft es härter
         if (this.isAlive() && this.fighter.defends(level, source, amount)) {
+            if (source.getEntity() instanceof ServerPlayer player) {
+                io.github.sirschrolli.kingdomsatwar.war.Disguise.struck(player, this);
+            }
             return false;
         }
         boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
@@ -1334,7 +1337,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                 this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_AXE));
             }
             case SCOUT -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            case FIREPOT, HEALER, DRUMMER, BANNERMAN, BATTLEMAGE, ASSASSIN, LANCER -> { }
+            case FIREPOT, HEALER, DRUMMER, BANNERMAN, BATTLEMAGE, ASSASSIN, LANCER, HOUND -> { }
             case KNIGHT -> {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_SWORD.get()));
                 this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());

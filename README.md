@@ -9,6 +9,21 @@ zerfällt. Gründe dein Königreich, wirb Ritter und Soldaten an, baue deine Bur
 sie. Aus jedem bleibt ein Ei, aus dem dein eigener Drache schlüpft, und ein Splitter. Bring alle sechs in den Kreis der Steine, öffne
 das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder gemeinsam mit deinen Freunden.
 
+> **2.0 Vorschau 1 – Die Reiche.** Gewünscht: „Ich möchte, dass die Fürstentümer deutlich stärker sind … auch mehr zusammenarbeiten … geplante
+> Kriege führen … viele neue verschiedene Truppen.“ Die Vorschau zeigt den ersten Teil von 2.0; am besten mit einer **Kopie** der Welt ausprobieren.
+> **Die Herrscher** sind keine Skins mehr, sondern ganz räumlich gebaut: König **Harald** (Kriegshammer und Turmschild), Herzogin **Morwen**
+> (Rabensense), Fürst **Kasimir** (Doppelklinge) und Graf **Ansgar** (zwei Silberklingen), jeder mit rund zwanzig eigenen Angriffen, eigener
+> Leiste, 1200 bis 3000 Leben und einer zweiten Phase; die kleineren Herrscher haben eigene Rüstungen, Gesichter, Waffen und Kampfarten. Besiegt
+> kniet ein Herrscher vor dir: begnadigen, absetzen, einkerkern – oder er kehrt zurück, und Erben sinnen auf Rache.
+> **Zweiundzwanzig Truppen** in den Farben ihres Reichs: Fußknechte, Pikeniere, Hellebardiere, Doppelsöldner, Berserker, Ritter, Leibgarde, Bogen-,
+> Langbogen- und Armbrustschützen, Pavesenträger, Feuertopfwerfer, Kampfmagier, Drachenjäger, Meuchler, Heiler, Trommler, Bannerträger, Späher,
+> Lanzenreiter, berittene Bogenschützen – dazu **Kriegshunde**. Sie decken sich, kontern, umzingeln, bilden Schildwall und Pikenreihe, schießen Salven
+> auf Befehl ihres **Hauptmanns**, ziehen sich zurück und lernen, wie du kämpfst.
+> **Geplante Kriege:** Wirst du den Reichen zu mächtig, leihen sie einander Truppen, sperren den Handel und setzen ein **Kopfgeld** aus; dann tagt der
+> **Rat der Herrscher** (belausche oder sprenge ihn), **Späher** umkreisen deine Siedlung (einer trägt einen Brief mit dem Plan bei sich), vor der
+> Stadt entsteht ein **Heerlager** (verbrenne die Vorräte), und im Morgengrauen greifen **150 bis 240 Krieger** in Kolonnen aus mehreren Richtungen an.
+> Auch deine Soldaten, die Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
+
 > **1.1.4 – Mimiken nur in Bauwerken, Soldaten gegen Creeper.** Gewünscht: „Die Mimiks spawnen nicht nur in Strukturen, obwohl sie nur in
 > Strukturen spawnen sollen, damit es nicht so auffällt.“ Mitten in einer Höhle steht jetzt **keine Mimik** mehr. Sie lauert nur noch in
 > **Bauwerken**, genau dort, wo ohnehin eine Truhe steht: etwa **jede achte volle Truhe** in Tempeln, Gräbern, Lagern, Türmen oder Festungen.

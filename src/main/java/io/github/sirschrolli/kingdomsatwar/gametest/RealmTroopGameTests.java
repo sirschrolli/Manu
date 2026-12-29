@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopAct;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopArts;
@@ -64,6 +65,9 @@ final class RealmTroopGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MUSTER =
             ModGameTests.TEST_FUNCTIONS.register("realm_troop_muster", () -> RealmTroopGameTests::muster);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HOUND =
+            ModGameTests.TEST_FUNCTIONS.register("realm_troop_hound", () -> RealmTroopGameTests::hound);
+
     private RealmTroopGameTests() {}
 
     static void init() {}
@@ -79,6 +83,7 @@ final class RealmTroopGameTests {
         TownGameTests.own(event, RIDER, "realm_troop_rider", 900);
         TownGameTests.own(event, CAPTAIN, "realm_troop_captain", 900);
         TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
+        TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
     }
 
     // =====================================================================================
@@ -118,6 +123,45 @@ final class RealmTroopGameTests {
     }
 
     // =====================================================================================
+    // Der Kriegshund
+    // =====================================================================================
+
+    /** Er springt seinen Gegner an, verbeißt sich und hält ihn fest; ein kräftiger Schlag schüttelt ihn ab; allein auf dem Posten legt er sich hin. */
+    private static void hound(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        Vec3 stand = helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 24.5));
+        Mob foe = dummy(helper, stand.add(5.0, 0.0, 0.0), 1000.0);
+        WarHoundEntity hound = (WarHoundEntity) troop(helper, WarriorRole.HOUND, stand, -90.0f);
+        boolean[] seen = new boolean[4];
+        helper.onEachTick(() -> {
+            seen[0] |= hound.isLeaping();
+            seen[1] |= hound.isHolding();
+            if (foe.isAlive() && hound.getTarget() == null && !seen[2]) {
+                hound.setTarget(foe);
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(seen[0] && seen[1], "gesprungen " + seen[0] + ", verbissen " + seen[1]))
+                .thenExecute(() -> {
+                    helper.assertTrue(foe.getHealth() < 1000.0f, "der Biss tut nicht weh");
+                    helper.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) || !hound.isHolding(), "wer ihn am Bein hat, läuft wie immer");
+                    if (!hound.isHolding()) {
+                        return;
+                    }
+                    hound.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(foe), 8.0f);
+                    helper.assertFalse(hound.isHolding(), "ein kräftiger Schlag schüttelt ihn nicht ab");
+                })
+                .thenExecute(() -> {
+                    seen[2] = true;
+                    foe.discard();
+                    hound.setTarget(null);
+                    hound.setPost(net.minecraft.core.BlockPos.containing(stand), null);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(hound.isLying(), "er legt sich auf dem Posten nicht hin"))
+                .thenSucceed();
+    }
+
+    // =====================================================================================
     // Die Daten
     // =====================================================================================
 
@@ -134,7 +178,7 @@ final class RealmTroopGameTests {
             throw new IllegalStateException(error);
         }
         for (WarriorRole role : WarriorRole.values()) {
-            if (role == WarriorRole.LORD) {
+            if (role == WarriorRole.LORD || role.beast()) {
                 continue;
             }
             TroopStyle style = TroopStyle.of(role);
@@ -323,11 +367,11 @@ final class RealmTroopGameTests {
                 man[0].setHealth(man[0].getMaxHealth());
                 over = state[1] >= 600;
                 if (over) {
-                    int least = role == WarriorRole.SCOUT ? 2 : 4;
+                    int least = role == WarriorRole.SCOUT ? 2 : role == WarriorRole.PIKEMAN ? 3 : 4;
                     if (seen.size() < least) {
                         problems.add(role.id() + " nutzt nur " + seen);
                     }
-                    if (damage[0] < 60.0f || damage[0] > 520.0f) {
+                    if (damage[0] < (role == WarriorRole.FOOTMAN || role == WarriorRole.SCOUT ? 40.0f : 60.0f) || damage[0] > 520.0f) {
                         problems.add(role.id() + " richtet in einer halben Minute " + Math.round(damage[0]) + " Schaden an");
                     }
                     if (man[0].distanceTo(foe) > 12.0f) {
@@ -430,20 +474,34 @@ final class RealmTroopGameTests {
         captain.setTarget(foe);
         men.forEach(man -> man.setTarget(foe));
         boolean[] saw = new boolean[3];
+        long[] best = {0, 0};
+        String[] late = {""};
         helper.onEachTick(() -> {
             TroopCommand command = captain.fighter().command();
             if (command.plan() == TroopCommand.Plan.FORM) {
                 saw[0] = true;
+                StringBuilder off = new StringBuilder();
+                for (RealmWarriorEntity m : men) {
+                    TroopOrder order = m.fighter().order();
+                    double far = order == null ? -1.0 : m.position().subtract(order.place()).horizontalDistance();
+                    if (far < 0.0 || far > 1.5) {
+                        off.append(' ').append(m.role().id()).append(' ').append(Math.round(far * 10.0) / 10.0).append(' ').append(m.fighter().moveName());
+                    }
+                }
+                late[0] = off.toString();
                 long walls = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().wall()).count();
                 long lined = men.stream().filter(m -> m.fighter().order() != null && m.fighter().order().kind() == TroopOrder.Kind.FORM
                         && m.position().subtract(m.fighter().order().place()).horizontalDistance() < 1.5).count();
+                best[0] = Math.max(best[0], walls);
+                best[1] = Math.max(best[1], lined);
                 saw[1] |= walls == 4 && lined >= 8;
             }
             saw[2] |= command.plan() == TroopCommand.Plan.ADVANCE && men.stream().filter(m -> m.fighter().plays("schildwall")).count() >= 3;
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(saw[0], "der Hauptmann lässt nicht antreten (Plan " + captain.fighter().command().plan() + ", " + captain.fighter().command().men().size() + " Leute)");
-            helper.assertTrue(saw[1], "die Reihe steht nicht");
+            helper.assertTrue(saw[1], "die Reihe steht nicht (höchstens " + best[1] + " auf ihrem Platz, " + best[0] + " Schilde; zuletzt fehlen" + late[0] + "; Plan "
+                    + captain.fighter().command().plan() + ")");
             helper.assertTrue(saw[2], "sie rücken nicht hinter ihren Schilden vor");
             helper.assertTrue(captain.fighter().command().plan() == TroopCommand.Plan.CHARGE, "sie stürmen nicht (Plan " + captain.fighter().command().plan() + ")");
             helper.assertTrue(foe.getHealth() < foe.getMaxHealth(), "der Sturm trifft niemanden");

@@ -84,6 +84,8 @@ public final class TroopWays {
                 this.f.start(level, "laedt");
             } else if (this.me.role() == WarriorRole.HEALER) {
                 this.tend(level, null);
+            } else if (this.me.role() == WarriorRole.SCOUT && this.me.getNavigation().isDone() && this.f.random().nextInt(5) == 0) {
+                this.f.gesture("spaeht");                                                   // die Hand über den Augen
             }
         }
         if (target == null && this.me.hasPlanted() && this.me.tickCount % 20 == 3) {
@@ -104,7 +106,7 @@ public final class TroopWays {
         double distance = this.f.flat(target);
         boolean holds = this.me.holdsGround();
         TroopOrder order = this.f.order();
-        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && !this.f.acting()) {
+        if (order != null && order.kind() == TroopOrder.Kind.VOLLEY && !this.f.acting() && this.f.knows("spannt_hoch")) {
             this.f.turnTo(target.position(), 90.0f);
             this.f.start(level, "spannt_hoch");
             return;
@@ -145,7 +147,7 @@ public final class TroopWays {
                         return;
                     }
                 } else {
-                    boolean high = !(target instanceof DragonEntity) && distance > 9.0 && (!clear || distance > 24.0) && level.canSeeSky(this.me.blockPosition().above(2))
+                    boolean high = !(target instanceof DragonEntity) && this.f.knows("spannt_hoch") && distance > 9.0 && (!clear || distance > 24.0) && level.canSeeSky(this.me.blockPosition().above(2))
                             && level.canSeeSky(target.blockPosition().above(2));
                     if (clear || high) {
                         this.f.turnTo(target.position(), 60.0f);

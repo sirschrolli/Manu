@@ -52,7 +52,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound, fortune_teller)
+                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound, fortune_teller, war_hound)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,6 +84,30 @@ def write_model(module, class_name: str, doc: str, folder: str, variants: dict, 
             preview_dir = Path(os.environ.get("KAW_PREVIEW_DIR", "."))
             img.resize((img.width * 3, img.height * 3)).save(preview_dir / f"ent_{folder.replace('/', '_')}_{variant}.png")
     print(f"{class_name}: {len(model.all_cubes())} Quader, {len(variants)} Varianten")
+
+
+def write_war_hound():
+    """Der Kriegshund (2.0): vier Fellfarben mit eingebackenen Fugenschatten, dazu grau die Decke und ihre Borte (das Spiel färbt sie)."""
+    if ONLY and "WarHoundGeometry" not in ONLY:
+        return
+    from entitygen.stage import bake, occlusion
+    model = war_hound.build()
+    model.pack()
+    model.resolve_coplanar()
+    (JAVA / "WarHoundGeometry.java").write_text(model.java_class(PACKAGE, "WarHoundGeometry", "Geometrie des Kriegshunds (2.0): Leib mit Decke, "
+        "Rückenschienen, Schulterstücken und Brustblech (body), Lende (loin) mit Rute (tail, tail_tip), Nacken (neck) mit Stachelhalsband (collar), "
+        "Kopf (head) mit Fang (jaw), gestutzten Ohren (ear_l, ear_r) und Hirnhaube (helm), Beine in drei Gliedern (<seite>_front_leg → _shin → _paw, "
+        "<seite>_hind_leg → _shin → _foot)."), encoding="utf-8")
+    out = TEX / "war_hound"
+    out.mkdir(parents=True, exist_ok=True)
+    ao = occlusion(model)
+    for variant, pal in war_hound.PALETTES.items():
+        img, _ = paint_model(model, war_hound.materials(variant), pal, seed=100, params={"variant": variant})
+        bake(img, ao).save(out / f"{variant}.png")
+    for layer in ("decke", "borte"):
+        img, _ = paint_model(model, war_hound.overlay(layer), war_hound.PALETTES["schwarz"], seed=100, params={"variant": "schwarz"})
+        bake(img, ao).save(out / f"{layer}.png")
+    print(f"WarHoundGeometry: {len(model.all_cubes())} Quader, {len(war_hound.PALETTES)} Fellfarben")
 
 
 def write_texture(module, name: str, folder: str, variants: dict, preview: bool):
@@ -688,6 +712,7 @@ def main():
                 "(wing_l → wing_l_tip, wing_r → wing_r_tip), gerader Schwanz (tail), Beine (left_leg, right_leg) mit Fußring (ring, "
                 "nur zahm), Briefröhrchen (capsule) und Beutelchen (pouch). Drei Gestalten: blaugrau, weiss, braun.",
                 "carrier_pigeon", carrier_pigeon.PALETTES, preview, same_seed=True)
+    write_war_hound()
     # die neuen Gegner (3.5)
     write_model(necromancer, "NecromancerGeometry", "Geometrie des Nekromanten Malachor (3.5.0): Robe mit Rippenpanzer, Gürtel, "
                 "Seelengefäß und hohem Kragen (body), Umhang (cape), Kopf mit Kapuze, Kapuzenzipfel und Bart (head, hood_tip, hood_tip2), "

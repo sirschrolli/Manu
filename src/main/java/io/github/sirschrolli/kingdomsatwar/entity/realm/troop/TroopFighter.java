@@ -181,15 +181,21 @@ public final class TroopFighter {
                 if (order.wall() && this.knows("schildwall") && !this.plays("schildwall") && off < 3.0 && this.pause <= 0) {
                     this.start(level, "schildwall");
                 }
-                if (off > 0.7) {
+                if (off > 2.3) {
                     if (--this.repath <= 0 || this.me.getNavigation().isDone()) {
                         this.repath = 7;
-                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, off > 4.0 ? this.style.run() : 0.72);
+                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, off > 4.0 ? this.style.run() : 0.85);
                     }
                 } else {
+                    // die letzten Schritte ohne Wegfindung (die gibt sich schon mit dem Nachbarblock zufrieden), den Blick nach vorn
                     this.me.getNavigation().stop();
+                    if (off > 0.18 && this.me.onGround() && !this.me.isPassenger()) {
+                        Vec3 left = order.place().subtract(this.me.position()).multiply(1.0, 0.0, 1.0);
+                        Vec3 step = left.scale(Math.min(0.15, off * 0.25) / Math.max(1.0e-3, left.length()));
+                        this.me.setDeltaMovement(step.x, this.me.getDeltaMovement().y, step.z);
+                    }
                 }
-                if (off < 1.6) {
+                if (off < 2.3) {
                     this.turnTo(this.me.position().add(facing(order.yaw())), 14.0f);
                 }
                 if (near && this.pause <= 0 && this.seen > 0 && this.thinks()) {
@@ -365,6 +371,9 @@ public final class TroopFighter {
         }
         if (this.me.tickCount - this.lastHit > 60) {
             this.hits = 0;
+        }
+        if (target == null && this.order == null && this.pause > 0) {
+            this.pause--;                                                                   // (im Kampf und auf Befehl zählen fight und obey)
         }
         this.ways.tick(level, target);
         if (this.command != null) {
@@ -973,7 +982,8 @@ public final class TroopFighter {
             }
             return true;
         }
-        if (this.busy() || this.style.guard() <= 0.0f || this.me.tickCount - this.lastGuard < GUARD_REST || !(source.getEntity() instanceof LivingEntity attacker)
+        // (wer nichts Böses ahnt, hat die Waffe nicht oben: Der erste Hieb sitzt)
+        if (this.target() == null || this.busy() || this.style.guard() <= 0.0f || this.me.tickCount - this.lastGuard < GUARD_REST || !(source.getEntity() instanceof LivingEntity attacker)
                 || !this.fromFront(source, 0.3) || direct.distanceToSqr(this.me) > 40.0) {
             return false;
         }

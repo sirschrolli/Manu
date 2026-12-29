@@ -49,6 +49,7 @@ public final class Muster {
         out.put(WarriorRole.PIKEMAN, 9.0);
         out.put(WarriorRole.HALBERDIER, 6.0);
         if (might >= 2) {
+            out.put(WarriorRole.HOUND, 6.0);
             out.put(WarriorRole.KNIGHT, 9.0);
             out.put(WarriorRole.LONGBOWMAN, 6.0);
             out.put(WarriorRole.PAVISIER, 4.0);
@@ -64,7 +65,7 @@ public final class Muster {
         }
         if (realm != null) {
             for (WarriorRole role : favourites(realm)) {
-                out.merge(role, 11.0, Double::sum);
+                out.merge(role, 18.0, Double::sum);
             }
             if (realm.has(Realm.Trait.CAVALRY)) {
                 out.merge(WarriorRole.LANCER, 9.0, Double::sum);
@@ -139,7 +140,14 @@ public final class Muster {
                 }
             }
         }
-        return out.subList(0, Math.max(1, size));
+        List<WarriorRole> men = new ArrayList<>(out.subList(0, Math.max(1, size)));
+        // Hunde jagen zu zweit: Ist einer allein, bleibt dafür ein Fußknecht daheim
+        int lone = men.indexOf(WarriorRole.HOUND);
+        int footman = men.lastIndexOf(WarriorRole.FOOTMAN);
+        if (lone >= 0 && lone == men.lastIndexOf(WarriorRole.HOUND) && footman >= 0) {
+            men.set(footman, WarriorRole.HOUND);
+        }
+        return men;
     }
 
     /**
@@ -152,14 +160,16 @@ public final class Muster {
         int roll = random.nextInt(100);
         return switch (wanted) {
             case FOOTMAN -> {
-                if (roll < 38) {
+                if (roll < 36) {
                     yield WarriorRole.FOOTMAN;
                 }
-                if (roll < 74) {
+                if (roll < 71) {
                     WarriorRole pick = liked.get(random.nextInt(liked.size()));
                     yield pick.ranged() || pick.mounted() || pick == WarriorRole.ASSASSIN ? WarriorRole.HALBERDIER : pick;
                 }
-                yield roll < 84 ? WarriorRole.PIKEMAN : roll < 91 ? WarriorRole.HALBERDIER : roll < 95 ? WarriorRole.HEALER : roll < 97 ? WarriorRole.DRUMMER : WarriorRole.BANNERMAN;
+                // (sechs von hundert Posten bewacht ein Hund: In den Farben des Reichs kommt man an ihm nicht vorbei)
+                yield roll < 81 ? WarriorRole.PIKEMAN : roll < 87 ? WarriorRole.HALBERDIER : roll < 90 ? WarriorRole.HEALER : roll < 92 ? WarriorRole.DRUMMER
+                        : roll < 94 ? WarriorRole.BANNERMAN : WarriorRole.HOUND;
             }
             case ARCHER -> roll < 58 && !liked.contains(WarriorRole.LONGBOWMAN) ? WarriorRole.ARCHER : roll < 88 ? WarriorRole.LONGBOWMAN
                     : liked.contains(WarriorRole.FIREPOT) ? WarriorRole.FIREPOT : WarriorRole.ARCHER;

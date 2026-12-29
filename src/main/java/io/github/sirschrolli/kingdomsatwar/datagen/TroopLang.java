@@ -22,6 +22,7 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.realm_lancer", "Lancer", "Lanzenreiter");
         text.add("entity.kingdomsatwar.realm_horse_archer", "Mounted Archer", "Berittener Bogenschütze");
         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
+        text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
         text.add("entity.kingdomsatwar.fire_pot", "Fire Pot", "Feuertopf");
         text.add("entity.kingdomsatwar.fire_pool", "Burning Oil", "Brennendes Öl");
         text.add("entity.kingdomsatwar.pavise", "Pavise", "Setzschild");

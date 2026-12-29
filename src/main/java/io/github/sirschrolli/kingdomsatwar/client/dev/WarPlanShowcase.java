@@ -110,15 +110,17 @@ final class WarPlanShowcase {
         steps.add(Step.until(() -> war[0] != null, 400));
         steps.add(Step.waitTicks(60));
         // das Lager
-        for (int i = 0; i < 4; i++) {
-            double[] shot = new double[][] {{0.0, 34.0, 15.0}, {150.0, 17.0, 5.0}, {250.0, 9.0, 2.2}, {60.0, 12.0, 3.0}}[i];
-            steps.add(look(() -> war[0].camp() == null ? war[0].banner() : war[0].camp(), shot[0], shot[1], shot[2], 1.5));
+        // (Winkel vom Tor aus gemessen)
+        double[][] shots = {{0.0, 26.0, 9.0}, {35.0, 24.0, 13.0}, {8.0, 12.5, 2.6}, {150.0, 27.0, 12.0}, {-20.0, 5.5, 2.4}};
+        for (int i = 0; i < shots.length; i++) {
+            double[] shot = shots[i];
+            steps.add(gate(war, shot[0], shot[1], shot[2]));
             steps.add(Step.waitTicks(30));
             steps.add(Step.waitForChunks(600));
             steps.add(Step.screenshot("lager_" + (i + 1)));
         }
         steps.add(Step.command("time set 18000"));
-        steps.add(look(() -> war[0].camp() == null ? war[0].banner() : war[0].camp(), 200.0, 24.0, 8.0, 1.0));
+        steps.add(gate(war, -30.0, 24.0, 9.0));
         steps.add(Step.waitTicks(40));
         steps.add(Step.screenshot("lager_nacht"));
         steps.add(Step.command("time set 1000"));
@@ -126,6 +128,13 @@ final class WarPlanShowcase {
         steps.add(Step.waitTicks(20));
         // der Angriff
         steps.add(Step.once(minecraft -> war[0] = null));
+        // (Zuschauer zählen nicht als Verteidiger)
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(level -> {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        }));
         steps.add(force(war, Stage.ASSAULT));
         steps.add(Step.until(() -> war[0] != null, 400));
         steps.add(Step.hud(true));
@@ -140,16 +149,77 @@ final class WarPlanShowcase {
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("angriff_2"));
         steps.add(Step.until(() -> near(war, 14.0), 1000));
-        steps.add(look(() -> war[0].banner(), 30.0, 17.0, 7.0, 1.0));
+        steps.add(look(() -> war[0].banner(), 300.0, 13.0, 5.0, 1.0));
         steps.add(Step.waitTicks(60));
         steps.add(Step.screenshot("angriff_3"));
         steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Showcase] Angriff mit {} Kriegern im Feld: {} Bilder je Sekunde", war[0].men().size(), minecraft.getFps())));
-        steps.add(look(() -> war[0].banner(), 200.0, 10.0, 2.5, 1.2));
+        steps.add(look(() -> war[0].banner(), 265.0, 8.0, 2.2, 1.2));
         steps.add(Step.waitTicks(80));
         steps.add(Step.screenshot("angriff_4"));
-        steps.add(look(() -> war[0].banner(), 110.0, 26.0, 14.0, 1.0));
+        steps.add(look(() -> war[0].banner(), 90.0, 24.0, 13.0, 1.0));
         steps.add(Step.waitTicks(80));
         steps.add(Step.screenshot("angriff_5"));
+        steps.add(Step.server(level -> WarPlans.dismiss(level, war[0])));
+    }
+
+    /** Die Kamera am Lager: {@code angle} Grad neben dem Tor, Abstand von der Mitte und Höhe; sie blickt über die Mitte hinweg. */
+    private static Step gate(War[] war, double angle, double distance, double height) {
+        return view(minecraft -> {
+            BlockPos camp = war[0].camp() == null ? war[0].banner() : war[0].camp();
+            Vec3 center = Vec3.atBottomCenterOf(camp);
+            double a = Math.atan2(war[0].banner().getZ() - camp.getZ(), war[0].banner().getX() - camp.getX()) + Math.toRadians(angle);
+            Vec3 dir = new Vec3(Math.cos(a), 0.0, Math.sin(a));
+            return new Vec3[] {center.add(dir.scale(distance)).add(0.0, height, 0.0), center.add(dir.scale(-3.0)).add(0.0, 1.8, 0.0)};
+        });
+    }
+
+    /** Der Rat der Herrscher im Thronsaal von Rabenstein (die Burg steht dort, wo das Spiel sie sucht). */
+    static void council(Deque<Step> steps) {
+        DisguiseShowcase.Stage castle = new DisguiseShowcase.Stage();
+        net.minecraft.world.level.ChunkPos[] seat = {null};
+        War[] war = {null};
+        BlockPos[] throne = {null};
+        steps.add(Step.hud(false));
+        for (String command : new String[] {"time set 6000", "gamerule spawn_monsters false", "gamerule max_block_modifications 4000000", "gamemode creative"}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.server(level -> seat[0] = io.github.sirschrolli.kingdomsatwar.war.RealmWar.seatChunk(level, Realm.RABENSTEIN)));
+        steps.add(Step.until(() -> seat[0] != null, 400));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(
+                "tp @s " + seat[0].getMiddleBlockX() + " 120 " + (seat[0].getMiddleBlockZ() + 60) + " 180 20")));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.server(level -> {
+            DisguiseShowcase.build(level, castle);
+            var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getValue(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.REALM_CASTLE_STRUCTURE);
+            var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(Realm.RABENSTEIN, castle.center, Rotation.NONE, 377L,
+                    io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate.TEMPERATE);
+            level.getChunkAt(castle.center).setStartForStructure(structure, new net.minecraft.world.level.levelgen.structure.StructureStart(structure,
+                    net.minecraft.world.level.ChunkPos.containing(castle.center), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(piece))));
+            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+            BlockPos banner = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, castle.center.offset(0, 0, 104));
+            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.NORTH);
+            level.setBlock(banner, lower, Block.UPDATE_ALL);
+            level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+            TownManager.placeBanner(player, level, banner);
+            Town town = Towns.of(level.getServer()).byOwner(player.getUUID());
+            throne[0] = piece.world(piece.plan().throne());
+            war[0] = WarPlans.force(level, player.getUUID(), town, List.of(Realm.RABENSTEIN, Realm.EISENMARK, Realm.DORNFELS, Realm.SILBERAU), Stage.COUNCIL, 200);
+            WarPlans.delay(level, war[0], 4000L);
+        }));
+        steps.add(Step.until(() -> war[0] != null, 1200));
+        steps.add(view(minecraft -> new Vec3[] {Vec3.atBottomCenterOf(throne[0]).add(4.5, 3.4, 11.5), Vec3.atBottomCenterOf(throne[0]).add(0.0, 1.3, 2.5)}));
+        steps.add(Step.waitTicks(120));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.hud(true));
+        for (int i = 0; i < 4; i++) {
+            double[] eye = new double[][] {{4.5, 3.4, 11.5}, {-3.2, 2.2, 8.8}, {0.0, 2.1, 9.5}, {5.2, 2.6, 1.0}}[i];
+            double[] at = new double[][] {{0.0, 1.3, 2.5}, {0.6, 1.4, 3.0}, {0.0, 1.5, 1.0}, {-0.6, 1.2, 4.6}}[i];
+            steps.add(view(minecraft -> new Vec3[] {Vec3.atBottomCenterOf(throne[0]).add(eye[0], eye[1], eye[2]), Vec3.atBottomCenterOf(throne[0]).add(at[0], at[1], at[2])}));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.screenshot("rat_" + (i + 1)));
+        }
         steps.add(Step.server(level -> WarPlans.dismiss(level, war[0])));
     }
 

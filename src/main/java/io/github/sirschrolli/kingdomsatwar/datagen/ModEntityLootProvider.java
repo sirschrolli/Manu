@@ -1122,6 +1122,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
      * Eisen und Stahl bei den Gerüsteten; der Herrscher hat Gold, Edelsteine und manchmal einen Diamanten bei sich.
      */
     private LootTable.Builder warriorLoot(io.github.sirschrolli.kingdomsatwar.war.WarriorRole role) {
+        if (role.beast()) {
+            // der Kriegshund: Leder und Eisen von seinem Harnisch
+            return LootTable.lootTable()
+                    .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                            .add(LootItem.lootTableItem(Items.LEATHER).apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 2)))))
+                    .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                            .add(LootItem.lootTableItem(Items.IRON_NUGGET).apply(SetItemCountFunction.setCount(ContextIntProviders.between(0, 3)))));
+        }
         int coins = switch (role) {
             case KNIGHT, GREATSWORD, BATTLEMAGE, ASSASSIN, BANNERMAN -> 5;
             case GUARD, DRAGONHUNTER, LANCER -> 6;

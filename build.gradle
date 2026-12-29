@@ -45,6 +45,10 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // nur bestimmte Tests: ./gradlew runGameTestServer -Ptests='kingdomsatwar:realm_troop_*'
+            if (project.hasProperty('tests')) {
+                programArguments.addAll '--tests', project.property('tests').toString()
+            }
         }
 
         // Datengenerierung: erzeugt Modelle, Blockstates, Loot-Tables, Rezepte, Tags,

@@ -38,7 +38,7 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
 
     static {
         Map<WarriorRole, TroopStyle> all = new EnumMap<>(WarriorRole.class);
-        put(all, WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 1.0f, 0.5f);
+        put(all, WarriorRole.FOOTMAN, "sword", Way.LINE, 1.95, 1.12, 0.45f, 18.0f, 0.88f, 0.5f);
         put(all, WarriorRole.KNIGHT, "sword", Way.LINE, 1.95, 1.12, 0.52f, 36.0f, 0.9f, 0.9f);
         put(all, WarriorRole.CAPTAIN, "long", Way.LINE, 2.25, 1.15, 0.42f, 46.0f, 0.8f, 1.0f);
         put(all, WarriorRole.PIKEMAN, "pike", Way.LINE, 3.5, 1.05, 0.0f, 18.0f, 1.05f, 0.6f);

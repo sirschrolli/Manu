@@ -113,6 +113,58 @@ final class RealmTroopShowcase {
         }
     }
 
+    /** Die Kriegshunde: vier Felle in den Farben der Reiche, einer auf der Wache, dann einer im Kampf gegen einen, der sich nicht rührt. */
+    static void hounds(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        List<Realm> realms = List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU);
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (int i = 0; i < 4; i++) {
+                troop(level, stage, WarriorRole.HOUND, realms.get(i), i * 2.0 - 3.0, 0.0, 38.0f - i * 24.0f, true).setVariant(i);
+            }
+            troop(level, stage, WarriorRole.KNIGHT, Realm.EISENMARK, -5.0, 0.0, -20.0f, true);
+        }));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.9, 7.0, 0.0, 0.7, 0.0));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.screenshot("hunde"));
+        for (int i = 0; i < 4; i++) {
+            double x = i * 2.0 - 3.0;
+            steps.add(RulerShowcase.at(stage, x + (i < 2 ? 1.4 : -1.4), 1.3, 2.3, x, 0.75, 0.0));
+            steps.add(Step.waitTicks(14));
+            steps.add(Step.screenshot("hund_" + i));
+        }
+        // im Kampf
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            RealmWarriorEntity hound = troop(level, stage, WarriorRole.HOUND, Realm.RABENSTEIN, -4.5, 0.0, -90.0f, false);
+            hound.setVariant(1);
+            Mob foe = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
+            foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+            foe.setHealth(1000.0f);
+            RulerShowcase.place(level, foe, new Vec3(OX + 1.0, stage.y, OZ), 90.0f, true);
+            hound.setTarget(foe);
+        }));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.8, 6.0, 0.0, 0.8, 0.0));
+        for (int i = 0; i < 12; i++) {
+            steps.add(Step.waitTicks(i == 0 ? 14 : 7));
+            steps.add(Step.screenshot("hund_kampf_" + (char) ('a' + i)));
+        }
+        // auf der Wache
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (int i = 0; i < 2; i++) {
+                RealmWarriorEntity hound = troop(level, stage, WarriorRole.HOUND, realms.get(i * 3), i * 2.4 - 1.2, 0.0, 30.0f - i * 60.0f, false);
+                hound.setVariant(i * 2);
+                hound.setPost(hound.blockPosition(), null);
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.5, 3.6, 0.0, 0.5, 0.0));
+        steps.add(Step.waitTicks(420));
+        steps.add(Step.screenshot("hund_wache"));
+    }
+
     // =====================================================================================
     // Angriffe
     // =====================================================================================

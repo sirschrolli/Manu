@@ -980,6 +980,12 @@ public final class WarPlans {
         cancel(level, war);
     }
 
+    /** Bis zur nächsten Stufe dauert es noch so lange (Ticks). */
+    public static void delay(ServerLevel level, War war, long ticks) {
+        war.due = level.getGameTime() + ticks;
+        save(level);
+    }
+
     /** Die nächste Stufe beginnt, sobald es geht. */
     public static void hurry(ServerLevel level, War war) {
         war.due = level.getGameTime();

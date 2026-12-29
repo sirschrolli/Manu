@@ -50,7 +50,7 @@ public final class TroopArts {
                 case "bow" -> bow(role == WarriorRole.LONGBOWMAN);
                 case "xbow" -> crossbow();
                 case "rider" -> rider();
-                case "riderbow" -> bow(false);
+                case "riderbow" -> bow(false).stream().filter(act -> act.clip.equals("spannt") || act.clip.equals("schiesst")).toList();
                 default -> List.of();
             });
         }
@@ -422,7 +422,7 @@ public final class TroopArts {
         return List.of(
                 of("trommelt").weight(0).rest(0, 0).free().mobile().soft().hold(200).on("beat", (f, level, i) -> f.ways.beat(level, 0.55f)),
                 of("trommelt_schnell").weight(0).rest(0, 0).free().mobile().soft().hold(200).on("beat", (f, level, i) -> f.ways.beat(level, 0.65f)),
-                of("wirbelt").weight(0).rest(300, 4).free().on("order", (f, level, i) -> f.ways.roll(level)),
+                of("wirbelt").weight(0).rest(300, 4).free().on("order", (f, level, i) -> f.ways.roll(level)).on("beat", (f, level, i) -> f.ways.beat(level, 0.9f)),
                 of("schlaegt").range(0.0, 1.9).weight(10).rest(30, 16).hit(1.0f, 50.0f, 0.5));
     }
 

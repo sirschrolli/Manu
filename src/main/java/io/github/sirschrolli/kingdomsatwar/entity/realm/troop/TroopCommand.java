@@ -156,6 +156,8 @@ public final class TroopCommand {
         this.men = new ArrayList<>(this.f.comrades(level, SIGHT));
         this.men.removeIf(man -> man == this.me || man.fighter() == null || man.role() == WarriorRole.LORD || man.role() == WarriorRole.CAPTAIN || man.holdsPost()
                 || man.escortOf() != null != (this.me.escortOf() != null));
+        // immer in derselben Reihenfolge: Sonst tauschten sie beim Aufstellen ständig die Plätze
+        this.men.sort(java.util.Comparator.comparingInt(RealmWarriorEntity::getId));
         if (this.plan != Plan.NONE) {
             for (RealmWarriorEntity man : this.men) {
                 if (man.getTarget() == null) {

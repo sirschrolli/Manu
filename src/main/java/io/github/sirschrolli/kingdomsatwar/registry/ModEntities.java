@@ -114,6 +114,13 @@ public final class ModEntities {
                                 .updateInterval(1)));
                 continue;
             }
+            if (role.beast()) {
+                // seit 2.0: der Kriegshund läuft mit den Kriegern (und zählt zu ihnen)
+                REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                        (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity(entityType, level),
+                        MobCategory.MONSTER, builder -> builder.sized(0.85f, 1.1f).eyeHeight(0.95f).clientTrackingRange(10)));
+                continue;
+            }
             REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
                     (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity(entityType, level, role),
                     MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
