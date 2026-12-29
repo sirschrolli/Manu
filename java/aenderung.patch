@@ -10,6 +10,19 @@ index 84c3c682..e3941031 100644
          io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
          io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
          io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
+index b71abd7a..6607c882 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
+@@ -420,7 +420,7 @@ public final class ClientSetup {
+         event.registerEntityRenderer(ModEntities.CHAIN_LORD.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.BonesRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity>(
+                 context, new String[] {"kettenfuerst"}, lord -> 0));
+         event.registerEntityRenderer(ModEntities.GHOST_CAPTAIN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.RevenantRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity>(
+-                context, new String[] {"drowned_kapitaen"}, captain -> 0, 1.0f, true));
++                context, new String[] {"drowned_kapitaen"}, captain -> 0, 1.0f, true, null));
+         event.registerEntityRenderer(ModEntities.THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.fae.ThornWightRenderer::new);
+         event.registerEntityRenderer(ModEntities.LINDWORM.get(), LindwormRenderer::new);
+         event.registerEntityRenderer(ModEntities.WEREWOLF.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.WerewolfRenderer::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/combat/FlooredClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/combat/FlooredClient.java
 new file mode 100644
 index 00000000..8ccab321
@@ -56,28 +69,402 @@ index 00000000..8ccab321
 +        }
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 86b63b6b..90fcfbbe 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -153,6 +153,8 @@ final class Showcase {
+                 case "leute" -> RealmTroopShowcase.folk(steps);
+                 case "hof" -> RealmTroopShowcase.envoys(steps);
+                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
++                case "zombies" -> ZombieShowcase.portraits(steps);
++                case "film_zombies_gang", "film_zombies_attacken", "film_zombies_attacken2", "film_zombies_horde", "film_zombies_treffer", "film_zombies_tode" -> ZombieShowcase.film(steps, scene);
+                 case "krieg" -> WarPlanShowcase.war(steps);
+                 case "rat" -> WarPlanShowcase.council(steps);
+                 case "troops" -> TroopShowcase.troops(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
+new file mode 100644
+index 00000000..f9a9cd44
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ZombieShowcase.java
+@@ -0,0 +1,353 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
++
++import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.DrownedCorpse;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Mummy;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.UndeadVillager;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.RottenBristling;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieClip;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import java.util.ArrayList;
++import java.util.Deque;
++import java.util.List;
++import java.util.function.Consumer;
++import net.minecraft.client.Minecraft;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.monster.zombie.Zombie;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.phys.Vec3;
++
++/** Vorführung der Zombies von 2.0: alle Arten mit ihren Gelenken, in Rüstung, als Kinder und verstümmelt; dazu Filme von Gang, Attacken, Treffern und Toden. */
++final class ZombieShowcase {
++    private ZombieShowcase() {}
++
++    /** Eine Art mit einer Gestalt: 0–2 Wiedergänger, 3–4 Mumien, 5–6 Wasserleichen, 7–11 untote Dorfbewohner, 12–13 Moderborstlinge. */
++    private static Zombie make(ServerLevel level, int look) {
++        if (look < 3) {
++            Revenant revenant = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
++            revenant.setLook(Revenant.Look.values()[look]);
++            return revenant;
++        }
++        if (look < 5) {
++            Mummy mummy = ModEntities.HUSK.get().create(level, EntitySpawnReason.COMMAND);
++            mummy.setLook(Mummy.Look.values()[look - 3]);
++            return mummy;
++        }
++        if (look < 7) {
++            DrownedCorpse corpse = ModEntities.DROWNED.get().create(level, EntitySpawnReason.COMMAND);
++            corpse.setLook(DrownedCorpse.Look.values()[look - 5]);
++            return corpse;
++        }
++        if (look < 12) {
++            UndeadVillager villager = ModEntities.ZOMBIE_VILLAGER.get().create(level, EntitySpawnReason.COMMAND);
++            VillageProfession[] all = VillageProfession.values();
++            villager.setProfession(all[(look - 7) * 3 % all.length]);
++            villager.setVariant(look % 3);
++            return villager;
++        }
++        RottenBristling rotten = ModEntities.ZOMBIFIED_PIGLIN.get().create(level, EntitySpawnReason.COMMAND);
++        rotten.setLook(RottenBristling.Look.values()[look - 12]);
++        return rotten;
++    }
++
++    private static Zombie put(ServerLevel level, Stage stage, int look, double x, double z, float yaw, boolean still) {
++        Zombie zombie = make(level, look);
++        zombie.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
++        RulerShowcase.place(level, zombie, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
++        return zombie;
++    }
++
++    private static void wear(Mob mob, Item... items) {
++        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
++        for (int i = 0; i < items.length; i++) {
++            mob.setItemSlot(slots[i], new ItemStack(items[i]));
++        }
++    }
++
++    /** Einer, der alles aushält und nur dasteht. */
++    private static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
++        Mob knight = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
++        RulerShowcase.place(level, knight, new Vec3(OX + x, stage.y, OZ + z), yaw, false);
++        knight.removeFreeWill();
++        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(800.0);
++        knight.setHealth(800.0f);
++        knight.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.6);
++        return knight;
++    }
++
++    // =====================================================================================
++    // Bilder
++    // =====================================================================================
++
++    static void portraits(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        row(steps, stage, "zombies_reihe", 7, 0.0f, (level, i) -> put(level, stage, i, i * 1.5 - 4.5, 0.0, i * -4.0f + 12.0f, true));
++        row(steps, stage, "zombies_reihe_seite", 7, 0.0f, (level, i) -> put(level, stage, i, i * 1.5 - 4.5, 0.0, 78.0f, true));
++        row(steps, stage, "zombies_volk", 7, 0.0f, (level, i) -> put(level, stage, i + 7, i * 1.5 - 4.5, 0.0, i % 3 == 1 ? 80.0f : 10.0f, true));
++        row(steps, stage, "zombies_ruestung", 7, 0.0f, (level, i) -> {
++            Zombie z = put(level, stage, new int[] {0, 1, 3, 5, 7, 12, 13}[i], i * 1.5 - 4.5, 0.0, i % 2 == 0 ? 20.0f : -65.0f, true);
++            switch (i) {
++                case 0 -> wear(z, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
++                case 1 -> wear(z, Items.AIR, Items.CHAINMAIL_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.GOLDEN_BOOTS);
++                case 2 -> wear(z, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS);
++                case 4 -> wear(z, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
++                case 5 -> wear(z, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS);
++                default -> {
++                }
++            }
++            Item[] held = {Items.IRON_SWORD, Items.IRON_SHOVEL, Items.AIR, Items.TRIDENT, Items.IRON_AXE, Items.GOLDEN_SWORD, Items.IRON_SPEAR};
++            z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(held[i]));
++        });
++        row(steps, stage, "zombies_kinder", 7, 0.0f, (level, i) -> {
++            Zombie z = make(level, new int[] {0, 1, 3, 6, 8, 12, 13}[i]);
++            z.setBaby(true);
++            RulerShowcase.place(level, z, new Vec3(OX + i * 1.2 - 3.6, stage.y, OZ), i % 2 == 0 ? 20.0f : -60.0f, true);
++            if (i == 0) {
++                wear(z, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
++                z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
++            }
++            if (i == 5) {
++                z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
++            }
++        });
++        row(steps, stage, "zombies_verloren", 7, 0.0f, (level, i) -> {
++            Zombie z = put(level, stage, new int[] {0, 1, 4, 5, 2, 9, 12}[i], i * 1.6 - 4.8, i % 2 * 0.6, i % 2 == 0 ? 25.0f : -40.0f, true);
++            var motor = ((Shambler) z).motor();
++            motor.lose(level, i < 3 ? i == 1 ? ZombieBody.RIGHT_ARM : ZombieBody.LEFT_ARM : ZombieBody.LEGS, z.position().add(0.0, 0.0, 3.0));
++            if (i == 6) {
++                motor.lose(level, ZombieBody.LEFT_ARM, null);
++            }
++        });
++    }
++
++    private interface Place {
++        void at(ServerLevel level, int index);
++    }
++
++    /** Eine Reihe: das Ganze, dann drei nahe Bilder. */
++    private static void row(Deque<Step> steps, Stage stage, String name, int count, float turn, Place place) {
++        if (!Step.wanted(name)) {
++            return;
++        }
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            for (int i = 0; i < count; i++) {
++                place.at(level, i);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.9, 8.8, 0.0, 0.95, 0.0));
++        steps.add(Step.waitTicks(70));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.screenshot(name));
++        for (int i = 0; i < 3; i++) {
++            double x = (i - 1) * 3.2;
++            steps.add(RulerShowcase.at(stage, x + 0.5, 1.7, 3.4, x, 0.95, 0.0));
++            steps.add(Step.waitTicks(14));
++            steps.add(Step.screenshot(name + "_" + (char) ('a' + i)));
++        }
++    }
++
++    // =====================================================================================
++    // Filme (jeder in einem eigenen Lauf)
++    // =====================================================================================
++
++    static void film(Deque<Step> steps, String scene) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
++        switch (scene) {
++            case "film_zombies_gang" -> walk(steps, stage);
++            case "film_zombies_attacken" -> attacks(steps, stage, List.of(MoveKind.TOPPLE, MoveKind.BILE), 190);
++            case "film_zombies_attacken2" -> attacks(steps, stage, List.of(MoveKind.ARM_THROW, MoveKind.GRAVE_HANDS), 200);
++            case "film_zombies_horde" -> horde(steps, stage);
++            case "film_zombies_treffer" -> hits(steps, stage);
++            case "film_zombies_tode" -> deaths(steps, stage);
++            default -> throw new IllegalArgumentException(scene);
++        }
++    }
++
++    /** Was in welchem Bild der Folge geschieht (auf dem Server). */
++    private record Cue(int frame, Consumer<ServerLevel> action) {}
++
++    private static void record(Deque<Step> steps, String name, int frames, List<Cue> cues, Consumer<Minecraft> camera) {
++        steps.add(Step.waitTicks(50));
++        steps.add(Step.waitForChunks(800));
++        int[] frame = {0};
++        steps.add(Step.record(name, frames, minecraft -> {
++            int now = frame[0]++;
++            for (Cue cue : cues) {
++                if (cue.frame == now) {
++                    var server = minecraft.getSingleplayerServer();
++                    server.execute(() -> cue.action.accept(server.overworld()));
++                }
++            }
++            camera.accept(minecraft);
++        }));
++    }
++
++    private static Consumer<Minecraft> still() {
++        return minecraft -> { };
++    }
++
++    /** Fünf Zombies schlurfen auf ihr Ziel zu. */
++    private static void walk(Deque<Step> steps, Stage stage) {
++        List<Zombie> all = new ArrayList<>();
++        LivingEntity[] target = {null};
++        steps.add(Step.server(level -> {
++            target[0] = dummy(level, stage, 11.5, 1.0, 90.0f);
++            int[] looks = {1, 3, 5, 9, 12, 0};
++            for (int i = 0; i < looks.length; i++) {
++                all.add(put(level, stage, looks[i], -11.0 - i % 3 * 1.4, i * 1.25 - 2.6, -90.0f, true));
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, -2.0, 1.9, 9.6, -3.0, 0.9, 0.0));
++        List<Cue> cues = new ArrayList<>();
++        cues.add(new Cue(6, level -> all.forEach(z -> {
++            z.setNoAi(false);
++            Combat.pause(z, 100000);
++            z.setTarget(target[0]);
++        })));
++        record(steps, "film_zombies_gang", 200, cues, minecraft -> {
++            if (!all.isEmpty()) {
++                Vec3 middle = all.getFirst().position();
++                RulerShowcase.look(minecraft, new Vec3(middle.x + 2.6, stage.y + 1.8, OZ + 8.2), new Vec3(middle.x + 0.4, stage.y + 0.95, OZ + 0.4));
++            }
++        });
++    }
++
++    /** Je zwei Attacken nacheinander gegen einen, der stehen bleibt. */
++    private static void attacks(Deque<Step> steps, Stage stage, List<MoveKind> moves, int frames) {
++        List<Zombie> all = new ArrayList<>();
++        LivingEntity[] target = {null, null};
++        int half = frames / 2;
++        steps.add(Step.server(level -> {
++            for (int i = 0; i < 2; i++) {
++                double x = i * 14.0 - 7.0;
++                double gap = switch (moves.get(i)) {
++                    case TOPPLE -> 2.3;
++                    case ARM_THROW -> 6.5;
++                    default -> 5.0;
++                };
++                target[i] = dummy(level, stage, x + gap / 2.0, 0.0, 90.0f);
++                Zombie z = put(level, stage, i == 0 ? 0 : 3, x - gap / 2.0, 0.0, -90.0f, false);
++                Combat.setStyle(z, new Style(Temper.ZAEH, List.of(moves.get(i)), 1.0f));
++                Combat.pause(z, 100000);
++                z.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
++                all.add(z);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, -6.0, 1.9, 6.6, -7.0, 0.95, 0.0));
++        List<Cue> cues = new ArrayList<>();
++        for (int i = 0; i < 2; i++) {
++            int index = i;
++            cues.add(new Cue(8 + i * half, level -> {
++                all.get(index).setTarget(target[index]);
++                Combat.force(all.get(index), moves.get(index), target[index]);
++            }));
++        }
++        int[] frame = {0};
++        record(steps, "film_zombies_" + moves.getFirst().getSerializedName(), frames, cues, minecraft -> {
++            double x = frame[0]++ < half ? -7.0 : 7.0;
++            RulerShowcase.look(minecraft, new Vec3(OX + x + 0.8, stage.y + 1.9, OZ + 6.2), new Vec3(OX + x, stage.y + 0.95, OZ));
++        });
++    }
++
++    /** Einer ruft, die anderen kommen. */
++    private static void horde(Deque<Step> steps, Stage stage) {
++        List<Zombie> all = new ArrayList<>();
++        LivingEntity[] target = {null};
++        steps.add(Step.server(level -> {
++            target[0] = dummy(level, stage, 6.0, 0.0, 90.0f);
++            int[] looks = {4, 0, 2, 6, 8, 1};
++            double[][] at = {{0.0, 0.0}, {-9.0, -3.0}, {-11.0, 2.5}, {-13.0, -0.5}, {-9.5, 4.0}, {-14.0, 3.5}};
++            for (int i = 0; i < looks.length; i++) {
++                Zombie z = put(level, stage, looks[i], at[i][0], at[i][1], i == 0 ? -90.0f : i * 60.0f, false);
++                Combat.setStyle(z, new Style(Temper.ZAEH, List.of(MoveKind.HORDE), 1.0f));
++                Combat.pause(z, 100000);
++                all.add(z);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 1.5, 2.4, 8.4, -2.0, 0.9, 0.0));
++        record(steps, "film_zombies_horde", 170, List.of(new Cue(8, level -> {
++            all.getFirst().setTarget(target[0]);
++            Combat.force(all.getFirst(), MoveKind.HORDE, target[0]);
++        })), still());
++    }
++
++    /** Schläge auf sie: Sie taumeln, ihnen fällt etwas ab, einer kriecht weiter. */
++    private static void hits(Deque<Step> steps, Stage stage) {
++        List<Zombie> all = new ArrayList<>();
++        LivingEntity[] target = {null};
++        steps.add(Step.server(level -> {
++            target[0] = dummy(level, stage, 1.0, 8.0, 180.0f);
++            for (int i = 0; i < 4; i++) {
++                Zombie z = put(level, stage, new int[] {0, 3, 5, 12}[i], i * 2.2 - 3.3, -1.0, 0.0f, false);
++                Combat.pause(z, 100000);
++                z.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(i == 3 ? 0.1992 : 0.02);
++                all.add(z);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.8, 1.8, 6.4, 0.0, 0.85, 0.0));
++        List<Cue> cues = new ArrayList<>();
++        cues.add(new Cue(8, level -> hit(level, all.get(0), 0.0f)));
++        cues.add(new Cue(26, level -> hit(level, all.get(1), 90.0f)));
++        cues.add(new Cue(44, level -> hit(level, all.get(2), 180.0f)));
++        cues.add(new Cue(66, level -> ((Shambler) all.get(0)).motor().lose(level, ZombieBody.LEFT_ARM, all.get(0).position().add(-2.0, 0.0, 2.0))));
++        cues.add(new Cue(92, level -> ((Shambler) all.get(1)).motor().lose(level, ZombieBody.RIGHT_ARM, all.get(1).position().add(1.0, 0.0, 2.0))));
++        cues.add(new Cue(112, level -> {
++            ((Shambler) all.get(3)).motor().lose(level, ZombieBody.LEGS, all.get(3).position().add(0.0, 0.0, 3.0));
++            all.get(3).setTarget(target[0]);
++        }));
++        record(steps, "film_zombies_treffer", 210, cues, still());
++    }
++
++    private static void hit(ServerLevel level, Zombie zombie, float from) {
++        Vec3 at = zombie.position().add(Vec3.directionFromRotation(0.0f, zombie.yBodyRot + from).scale(2.0));
++        Mob striker = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
++        striker.setPos(at.x, at.y, at.z);
++        zombie.hurtServer(level, level.damageSources().mobAttack(striker), 6.0f);
++    }
++
++    /** Alle Arten zu fallen. */
++    private static void deaths(Deque<Step> steps, Stage stage) {
++        List<Zombie> all = new ArrayList<>();
++        ZombieClip[] ends = {ZombieClip.TOD_VORN, ZombieClip.TOD_KNIE, ZombieClip.TOD_KOPF, ZombieClip.TOD_DREH, ZombieClip.TOD_HINTEN};
++        steps.add(Step.server(level -> {
++            for (int i = 0; i < ends.length; i++) {
++                all.add(put(level, stage, new int[] {1, 6, 0, 3, 8}[i], i * 2.4 - 4.8, 0.0, 0.0f, true));
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.8, 2.3, 8.0, 0.0, 0.7, 0.0));
++        List<Cue> cues = new ArrayList<>();
++        for (int i = 0; i < ends.length; i++) {
++            int index = i;
++            cues.add(new Cue(8 + i * 16, level -> {
++                Zombie z = all.get(index);
++                z.hurtServer(level, level.damageSources().generic(), 1000.0f);
++                ((Shambler) z).motor().fall(level, ends[index]);
++            }));
++        }
++        record(steps, "film_zombies_tode", 140, cues, still());
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/RevenantModel.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/RevenantModel.java
-index ab093e0d..a499fb2a 100644
+index ab093e0d..d1ff8ce2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/RevenantModel.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/RevenantModel.java
-@@ -1,37 +1,38 @@
+@@ -1,23 +1,38 @@
  package io.github.sirschrolli.kingdomsatwar.client.model.monster;
  
 +import com.mojang.blaze3d.vertex.PoseStack;
++import io.github.sirschrolli.kingdomsatwar.client.combat.CombatPoses;
  import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.RevenantRenderState;
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints;
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePose;
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePoses;
  import net.minecraft.client.model.geom.ModelPart;
  import net.minecraft.client.model.monster.zombie.ZombieModel;
--import net.minecraft.util.Mth;
+ import net.minecraft.util.Mth;
 +import net.minecraft.world.entity.HumanoidArm;
  
  /**
 - * Wiedergänger, Mumie und Wasserleiche auf dem Menschen-Skelett: Arme vorgestreckt wie beim Vanilla-Zombie; die
 - * Wasserleiche schwimmt wie der Ertrunkene mit über den Kopf gereckten Armen.
 + * Wiedergänger, Mumie und Wasserleiche auf dem Menschen-Skelett, seit 2.0 mit Gelenken an Hüfte, Ellbogen, Knie und Knöchel ({@link ZombieJoints}) und
-+ * eigenen Bewegungen ({@link ZombiePoses}). Auch ihre Rüstung ist so ein Modell und biegt sich mit.
++ * eigenen Bewegungen ({@link ZombiePoses}). Auch ihre Rüstung ist so ein Modell und biegt sich mit. Der Geisterkapitän trägt dasselbe Modell, bewegt
++ * sich aber wie früher: Arme vorgestreckt wie beim Zombie von Minecraft, im Wasser mit gereckten Armen wie der Ertrunkene.
   */
  public class RevenantModel extends ZombieModel<RevenantRenderState> {
 +    private final ZombieJoints joints;
@@ -95,26 +482,22 @@ index ab093e0d..a499fb2a 100644
 +        ZombiePose pose = ZombiePoses.of(state);
 +        if (pose != null) {
 +            this.joints.apply(pose);
++        } else {
++            CombatPoses.humanoid(this, state);
 +        }
      }
  
      @Override
--    protected void setupSwimAnimation(RevenantRenderState state, float animationPos, float swimAmount) {
--        if (!state.drowned) {
--            super.setupSwimAnimation(state, animationPos, swimAmount);
--            return;
--        }
--        this.rightArm.xRot = Mth.rotLerpRad(swimAmount, this.rightArm.xRot, -2.5132742f) + swimAmount * 0.35f * Mth.sin(0.1f * state.ageInTicks);
--        this.leftArm.xRot = Mth.rotLerpRad(swimAmount, this.leftArm.xRot, -2.5132742f) - swimAmount * 0.35f * Mth.sin(0.1f * state.ageInTicks);
--        this.rightArm.zRot = Mth.rotLerpRad(swimAmount, this.rightArm.zRot, -0.15f);
--        this.leftArm.zRot = Mth.rotLerpRad(swimAmount, this.leftArm.zRot, 0.15f);
--        this.leftLeg.xRot = this.leftLeg.xRot - swimAmount * 0.55f * Mth.sin(0.1f * state.ageInTicks);
--        this.rightLeg.xRot = this.rightLeg.xRot + swimAmount * 0.55f * Mth.sin(0.1f * state.ageInTicks);
--        this.head.xRot = 0.0f;
+@@ -34,4 +49,10 @@ public class RevenantModel extends ZombieModel<RevenantRenderState> {
+         this.rightLeg.xRot = this.rightLeg.xRot + swimAmount * 0.55f * Mth.sin(0.1f * state.ageInTicks);
+         this.head.xRot = 0.0f;
+     }
++
++    @Override
 +    public void translateToHand(RevenantRenderState state, HumanoidArm arm, PoseStack stack) {
 +        this.root.translateAndRotate(stack);
 +        this.joints.toHand(arm, stack);
-     }
++    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/UndeadCitizenModel.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/monster/UndeadCitizenModel.java
 index 95c508db..d520ad59 100644
@@ -600,7 +983,7 @@ index 00000000..70cc66be
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/MonsterRenderers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/MonsterRenderers.java
-index 5f07ffd8..e38f0672 100644
+index 5f07ffd8..a44c2293 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/MonsterRenderers.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/MonsterRenderers.java
 @@ -29,7 +29,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
@@ -618,13 +1001,13 @@ index 5f07ffd8..e38f0672 100644
      public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
          event.registerEntityRenderer(ModEntities.ZOMBIE.get(),
 -                context -> new RevenantRenderer<Revenant>(context, ZOMBIE_NAMES, z -> z.getLook().ordinal(), 1.0f, false));
-+                context -> new RevenantRenderer<Revenant>(context, ZOMBIE_NAMES, z -> z.getLook().ordinal(), 1.0f, Shambler.Kind.REVENANT));
++                context -> new RevenantRenderer<Revenant>(context, ZOMBIE_NAMES, z -> z.getLook().ordinal(), 1.0f, false, Shambler.Kind.REVENANT));
          event.registerEntityRenderer(ModEntities.HUSK.get(),
 -                context -> new RevenantRenderer<Mummy>(context, HUSK_NAMES, z -> z.getLook().ordinal(), 1.0625f, false));
-+                context -> new RevenantRenderer<Mummy>(context, HUSK_NAMES, z -> z.getLook().ordinal(), 1.0625f, Shambler.Kind.MUMMY));
++                context -> new RevenantRenderer<Mummy>(context, HUSK_NAMES, z -> z.getLook().ordinal(), 1.0625f, false, Shambler.Kind.MUMMY));
          event.registerEntityRenderer(ModEntities.DROWNED.get(),
 -                context -> new RevenantRenderer<DrownedCorpse>(context, DROWNED_NAMES, z -> z.getLook().ordinal(), 1.0f, true));
-+                context -> new RevenantRenderer<DrownedCorpse>(context, DROWNED_NAMES, z -> z.getLook().ordinal(), 1.0f, Shambler.Kind.DROWNED));
++                context -> new RevenantRenderer<DrownedCorpse>(context, DROWNED_NAMES, z -> z.getLook().ordinal(), 1.0f, true, Shambler.Kind.DROWNED));
          event.registerEntityRenderer(ModEntities.ZOMBIE_VILLAGER.get(), UndeadVillagerRenderer::new);
 +        event.registerEntityRenderer(ZombieEntities.SEVERED_LIMB.get(), SeveredLimbRenderer::new);
 +        event.registerEntityRenderer(ZombieEntities.BILE_PUDDLE.get(), BilePuddleRenderer::new);
@@ -633,27 +1016,23 @@ index 5f07ffd8..e38f0672 100644
                  context -> new BonesRenderer<Boneman>(context, SKELETON_NAMES, s -> s.getLook().ordinal()));
          event.registerEntityRenderer(ModEntities.STRAY.get(), context -> new BonesRenderer<>(context, new String[] {"frostgebein"}, s -> 0));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/RevenantRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/RevenantRenderer.java
-index debdadc3..368c0d7f 100644
+index debdadc3..602aaa99 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/RevenantRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/RevenantRenderer.java
-@@ -3,8 +3,8 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
  import com.mojang.blaze3d.vertex.PoseStack;
  import com.mojang.math.Axis;
  import io.github.sirschrolli.kingdomsatwar.client.model.monster.RevenantModel;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
  import java.util.function.ToIntFunction;
--import net.minecraft.client.model.HumanoidModel;
+ import net.minecraft.client.model.HumanoidModel;
  import net.minecraft.client.model.geom.ModelLayers;
- import net.minecraft.client.renderer.entity.AbstractZombieRenderer;
- import net.minecraft.client.renderer.entity.ArmorModelSet;
-@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
- import net.minecraft.client.renderer.rendertype.RenderType;
- import net.minecraft.resources.Identifier;
- import net.minecraft.util.Mth;
--import net.minecraft.world.entity.HumanoidArm;
+@@ -15,10 +16,13 @@ import net.minecraft.util.Mth;
+ import net.minecraft.world.entity.HumanoidArm;
  import net.minecraft.world.entity.monster.zombie.Zombie;
--import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.Items;
 +import net.minecraft.world.phys.AABB;
++import org.jspecify.annotations.Nullable;
  
  /**
   * Renderer der Zombie-Familie (Wiedergänger, Mumie, Wasserleiche): eigenes Modell und eigene Bilder je Art, leuchtende
@@ -663,46 +1042,46 @@ index debdadc3..368c0d7f 100644
   */
  public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T, RevenantRenderState, RevenantModel> {
      private final Identifier[] textures;
-@@ -27,7 +27,7 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
+@@ -26,8 +30,10 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
+     private final ToIntFunction<T> look;
      private final float size;
      private final boolean drowned;
++    /** Fällt er, wie es seine Bewegung sagt (alle Zombies; nicht der Geisterkapitän, der sich auch sonst bewegt wie früher)? */
++    private final boolean falls;
  
 -    public RevenantRenderer(EntityRendererProvider.Context context, String[] names, ToIntFunction<T> look, float size, boolean drowned) {
-+    public RevenantRenderer(EntityRendererProvider.Context context, String[] names, ToIntFunction<T> look, float size, Shambler.Kind kind) {
++    public RevenantRenderer(EntityRendererProvider.Context context, String[] names, ToIntFunction<T> look, float size, boolean drowned, Shambler.@Nullable Kind kind) {
          super(context, new RevenantModel(context.bakeLayer(MonsterRenderers.UNDEAD)),
                  new RevenantModel(context.bakeLayer(MonsterRenderers.UNDEAD_BABY)),
                  ArmorModelSet.bake(ModelLayers.ZOMBIE_ARMOR, context.getModelSet(), RevenantModel::new),
-@@ -36,8 +36,9 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
-         this.glows = MonsterRenderers.glows("undead", names);
+@@ -37,7 +43,11 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
          this.look = look;
          this.size = size;
--        this.drowned = drowned;
-+        this.drowned = kind == Shambler.Kind.DROWNED;
+         this.drowned = drowned;
++        this.falls = kind != null;
          this.addLayer(new GlowLayer<>(this, state -> this.glows[Mth.clamp(state.look, 0, this.glows.length - 1)]));
-+        this.addLayer(new ZombiePartsLayer<>(this, context, kind, this::getTextureLocation));
++        if (kind != null) {
++            this.addLayer(new ZombiePartsLayer<>(this, context, kind, this::getTextureLocation));
++        }
      }
  
      @Override
-@@ -74,11 +75,15 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
+@@ -81,4 +91,16 @@ public class RevenantRenderer<T extends Zombie> extends AbstractZombieRenderer<T
          }
+         return super.getArmPose(mob, arm);
      }
- 
-+    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
-     @Override
--    protected HumanoidModel.ArmPose getArmPose(T mob, HumanoidArm arm) {
--        if (this.drowned && mob.getMainArm() == arm && mob.isAggressive() && mob.getItemHeldByArm(arm).is(Items.TRIDENT)) {
--            return HumanoidModel.ArmPose.THROW_TRIDENT;
--        }
--        return super.getArmPose(mob, arm);
++
++    /** Ein Zombie kippt im Tod nicht zur Seite. */
++    @Override
 +    protected float getFlipDegrees() {
-+        return 0.0f;
++        return this.falls ? 0.0f : super.getFlipDegrees();
 +    }
 +
 +    /** Wer fällt oder kriecht, ragt über seinen Kasten hinaus. */
 +    @Override
 +    protected AABB getBoundingBoxForCulling(T entity, float partialTicks) {
 +        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(1.2, 0.8, 1.2);
-     }
++    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/SeveredLimbRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/SeveredLimbRenderer.java
 new file mode 100644
@@ -4173,10 +4552,10 @@ index 00000000..ba3b4a33
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/ZombieMotor.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/ZombieMotor.java
 new file mode 100644
-index 00000000..9dd16e64
+index 00000000..c19c181e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/zombie/ZombieMotor.java
-@@ -0,0 +1,582 @@
+@@ -0,0 +1,588 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.creature.zombie;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -4718,10 +5097,6 @@ index 00000000..9dd16e64
 +            boolean headless = !this.mob.isBaby() && this.mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && ((Shambler) this.mob).limbs().kind() != Shambler.Kind.VILLAGER;
 +            if (headless && r < (heavy ? 0.3f : 0.1f)) {
 +                end = ZombieClip.TOD_KOPF;
-+                this.mob.setData(ModAttachments.ZOMBIE_BODY.get(), body(this.mob).without(ZombieBody.HEAD));
-+                Vec3 away = from == null ? Vec3.directionFromRotation(0.0f, random.nextFloat() * 360.0f) : this.mob.position().subtract(from).multiply(1.0, 0.0, 1.0).normalize();
-+                SeveredLimb.drop(level, this.mob, SeveredLimb.Part.HEAD, away);
-+                this.tear(level, this.mob.getBbHeight() * 0.85);
 +            } else {
 +                r = random.nextFloat();
 +                boolean behind = from != null && Math.abs(this.side(from)) > 100.0;
@@ -4735,6 +5110,16 @@ index 00000000..9dd16e64
 +                    end = r < 0.35f ? ZombieClip.TOD_KNIE : r < 0.7f ? ZombieClip.TOD_VORN : ZombieClip.TOD_DREH;
 +                }
 +            }
++        }
++        this.fall(level, end);
++    }
++
++    /** Er fällt auf diese Art (beim Tod ohne Kopf fliegt der davon). */
++    public void fall(ServerLevel level, ZombieClip end) {
++        if (end == ZombieClip.TOD_KOPF && !body(this.mob).lacks(ZombieBody.HEAD)) {
++            this.mob.setData(ModAttachments.ZOMBIE_BODY.get(), body(this.mob).without(ZombieBody.HEAD));
++            SeveredLimb.drop(level, this.mob, SeveredLimb.Part.HEAD, Vec3.directionFromRotation(0.0f, this.mob.yBodyRot + 130.0f + this.mob.getRandom().nextFloat() * 100.0f));
++            this.tear(level, this.mob.getBbHeight() * 0.85);
 +        }
 +        this.play(end);
 +    }
@@ -4757,6 +5142,505 @@ index 00000000..9dd16e64
 +    private void sound(SoundEvent sound, float volume, float pitch) {
 +        this.mob.level().playSound(null, this.mob.getX(), this.mob.getY(), this.mob.getZ(), sound, this.mob.getSoundSource(), volume,
 +                pitch * (0.92f + this.mob.getRandom().nextFloat() * 0.16f));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index f50ff7d2..5d6ae19f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -347,6 +347,7 @@ public final class ModGameTests {
+         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
+         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
+         Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
++        ZombieGameTests.init(); // seit 2.0: die Zombies mit eigenen Bewegungen und Attacken
+         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
+         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
+         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
+@@ -622,6 +623,7 @@ public final class ModGameTests {
+         Fix113GameTests.register(event, environment);
+         Fix114GameTests.register(event);
+         Fix116GameTests.register(event);
++        ZombieGameTests.register(event);
+         RulerGameTests.register(event);
+         RealmTroopGameTests.register(event);
+         DynastyGameTests.register(event);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java
+new file mode 100644
+index 00000000..afed430c
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ZombieGameTests.java
+@@ -0,0 +1,473 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Floored;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.BilePuddle;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.GraveHands;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.SeveredLimb;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieClip;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.ProblemReporter;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.monster.zombie.Zombie;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.storage.TagValueInput;
++import net.minecraft.world.level.storage.TagValueOutput;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/**
++ * Tests der Zombies von 2.0: ihre Werte (auch bei denen aus älteren Spielständen), das Tempo, das Ausholen, Taumeln, verlorene Glieder und Kriechen, die
++ * fünf Attacken, die nur sie haben, und wie sie fallen.
++ */
++final class ZombieGameTests {
++    private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> TESTS = new ArrayList<>();
++    private static final List<String> NAMES = new ArrayList<>();
++    private static final List<Integer> TICKS = new ArrayList<>();
++
++    static {
++        add("zombie_values", 200, ZombieGameTests::values);
++        add("zombie_pace", 400, ZombieGameTests::pace);
++        add("zombie_blow", 400, ZombieGameTests::blow);
++        add("zombie_stagger", 300, ZombieGameTests::stagger);
++        add("zombie_limbs", 600, ZombieGameTests::limbs);
++        add("zombie_topple", 400, ZombieGameTests::topple);
++        add("zombie_bile", 400, ZombieGameTests::bile);
++        add("zombie_arm_throw", 400, ZombieGameTests::armThrow);
++        add("zombie_grave_hands", 500, ZombieGameTests::graveHands);
++        add("zombie_horde", 300, ZombieGameTests::horde);
++        add("zombie_death", 300, ZombieGameTests::death);
++    }
++
++    private ZombieGameTests() {}
++
++    private static void add(String name, int ticks, Consumer<GameTestHelper> test) {
++        TESTS.add(ModGameTests.TEST_FUNCTIONS.register(name, () -> test));
++        NAMES.add(name);
++        TICKS.add(ticks);
++    }
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event) {
++        for (int i = 0; i < TESTS.size(); i++) {
++            TownGameTests.own(event, TESTS.get(i), NAMES.get(i), TICKS.get(i));
++        }
++    }
++
++    // =====================================================================================
++    // Hilfen
++    // =====================================================================================
++
++    private static int floor(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        return TownGameTests.ground(helper);
++    }
++
++    /** Ein Zombie mit Helm gegen die Sonne, der keine Attacke von selbst beginnt; {@code id}: seine Kennung (danach richtet sich, was ihm abfällt). */
++    private static <T extends Zombie> T zombie(GameTestHelper helper, EntityType<T> type, double x, double z, float yaw, long id) {
++        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
++        T zombie = type.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
++        helper.assertTrue(zombie != null, "kein " + type);
++        zombie.setUUID(new UUID(0L, id));
++        zombie.snapTo(at.x, at.y, at.z, yaw, 0.0f);
++        zombie.setYBodyRot(yaw);
++        zombie.setYHeadRot(yaw);
++        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
++        zombie.setPersistenceRequired();
++        helper.getLevel().addFreshEntity(zombie);
++        Combat.pause(zombie, 100000);
++        return zombie;
++    }
++
++    /** Eine Kennung, mit der ihm der Arm und/oder die Beine abfallen (oder nichts davon). */
++    private static long fate(boolean arm, boolean legs) {
++        for (long id = 1; id < 100000; id++) {
++            int fate = new UUID(0L, id).hashCode() * 0x9E3779B1;
++            if ((fate >>> 8 & 255) < 132 == arm && (fate >>> 16 & 255) < 118 == legs) {
++                return id;
++            }
++        }
++        throw new IllegalStateException();
++    }
++
++    private static LivingEntity knight(GameTestHelper helper, double x, double z) {
++        LivingEntity knight = helper.spawnWithNoFreeWill(ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get(), new BlockPos(1, TownGameTests.ground(helper), 1));
++        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600.0);
++        knight.setHealth(600.0f);
++        knight.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
++        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
++        knight.snapTo(at.x, at.y, at.z, 180.0f, 0.0f);
++        return knight;
++    }
++
++    private static float hurt(LivingEntity victim) {
++        return victim.getMaxHealth() - victim.getHealth();
++    }
++
++    private static ZombieMotor motor(Zombie zombie) {
++        return ((Shambler) zombie).motor();
++    }
++
++    private static boolean near(double a, double b, double by) {
++        return Math.abs(a - b) <= by;
++    }
++
++    private static void force(GameTestHelper helper, Zombie zombie, MoveKind kind, LivingEntity target) {
++        Combat.setStyle(zombie, new Style(Temper.ZAEH, List.of(kind), 1.0f));
++        zombie.setTarget(target);
++        helper.assertTrue(Combat.force(zombie, kind, target), "kein Kampf für " + kind);
++    }
++
++    private static <T extends Entity> List<T> around(GameTestHelper helper, Class<T> type) {
++        Vec3 low = helper.absoluteVec(new Vec3(0.0, -4.0, 0.0));
++        return helper.getLevel().getEntitiesOfClass(type, new AABB(low, low.add(48.0, 30.0, 48.0)));
++    }
++
++    // =====================================================================================
++
++    /** Alle fünf Arten: 40 Leben im Grundwert (im Spiel verdoppelt), das neue Tempo; Kinder die Hälfte; Alte aus dem Spielstand bekommen es auch. */
++    private static void values(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerLevel level = helper.getLevel();
++        List<EntityType<? extends Zombie>> types = List.of(ModEntities.ZOMBIE.get(), ModEntities.HUSK.get(), ModEntities.DROWNED.get(), ModEntities.ZOMBIE_VILLAGER.get(),
++                ModEntities.ZOMBIFIED_PIGLIN.get());
++        for (int i = 0; i < types.size(); i++) {
++            Zombie grown = zombie(helper, types.get(i), 6 + i * 3, 6, 0.0f, 500 + i);
++            String name = grown.getType().toString();
++            helper.assertTrue(near(grown.getMaxHealth(), 40.0, 0.01) && near(grown.getHealth(), 40.0, 0.01), name + ": Leben " + grown.getHealth() + " von " + grown.getMaxHealth());
++            helper.assertTrue(near(grown.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), ZombieMotor.SPEED, 1.0e-4), name + ": Tempo " + grown.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
++            helper.assertTrue(grown instanceof Shambler && Combat.fight(grown) != null && Combat.fight(grown).family == Family.UNTOTE, name + " gehört nicht zu den Zombies");
++            Zombie child = types.get(i).create(level, EntitySpawnReason.MOB_SUMMONED);
++            child.setBaby(true);
++            child.snapTo(helper.absoluteVec(new Vec3(6 + i * 3, y, 10)));
++            level.addFreshEntity(child);
++            helper.assertTrue(near(child.getMaxHealth(), 20.0, 0.01) && near(child.getHealth(), 20.0, 0.01), name + ", Kind: Leben " + child.getHealth() + " von " + child.getMaxHealth());
++            child.discard();
++            // so steht einer aus 1.1 im Spielstand: alte Grundwerte, halb tot
++            grown.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
++            grown.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.23000000417232513);
++            grown.setHealth(10.0f);
++            Zombie old = reload(level, grown);
++            helper.assertTrue(near(old.getMaxHealth(), 40.0, 0.01) && near(old.getHealth(), 20.0, 0.01), name + ", von früher: Leben " + old.getHealth() + " von " + old.getMaxHealth());
++            helper.assertTrue(near(old.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), ZombieMotor.SPEED, 1.0e-4), name + ", von früher: Tempo " + old.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
++            old.discard();
++        }
++        // keine andere Familie kann, was die Zombies können
++        List<MoveKind> own = List.of(MoveKind.TOPPLE, MoveKind.BILE, MoveKind.ARM_THROW, MoveKind.GRAVE_HANDS, MoveKind.HORDE);
++        helper.assertTrue(Family.UNTOTE.pool(false).size() == own.size() && Family.UNTOTE.pool(false).containsAll(own), "Attacken der Zombies: " + Family.UNTOTE.pool(false));
++        for (Family family : Family.values()) {
++            for (boolean ranged : new boolean[] {false, true}) {
++                helper.assertTrue(family == Family.UNTOTE || family.pool(ranged).stream().noneMatch(own::contains), family + " beherrscht eine Attacke der Zombies");
++            }
++        }
++        helper.succeed();
++    }
++
++    /** Speichert ihn und lädt ihn neu. */
++    @SuppressWarnings("unchecked")
++    private static <T extends Zombie> T reload(ServerLevel level, T zombie) {
++        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
++        zombie.saveWithoutId(out);
++        CompoundTag tag = out.buildResult();
++        Entity loaded = zombie.getType().create(level, EntitySpawnReason.LOAD);
++        zombie.discard();
++        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
++        loaded.setUUID(UUID.randomUUID());
++        level.addFreshEntity(loaded);
++        return (T) loaded;
++    }
++
++    /** Er geht drei Viertel so schnell wie einer mit dem alten Tempo, und wer kriecht, noch einmal deutlich langsamer. */
++    private static void pace(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity[] goals = {knight(helper, 6.5, 44.5), knight(helper, 16.5, 44.5), knight(helper, 26.5, 44.5)};
++        Zombie now = zombie(helper, ModEntities.ZOMBIE.get(), 6.5, 6.5, 0.0f, fate(false, false));
++        Zombie before = zombie(helper, ModEntities.ZOMBIE.get(), 16.5, 6.5, 0.0f, fate(false, false) + 100000);
++        before.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.23);
++        Zombie crawler = zombie(helper, ModEntities.ZOMBIE.get(), 26.5, 6.5, 0.0f, fate(false, false) + 200000);
++        motor(crawler).lose(helper.getLevel(), ZombieBody.LEGS, null);
++        Zombie[] all = {now, before, crawler};
++        double[] start = new double[3];
++        helper.onEachTick(() -> {
++            for (int i = 0; i < 3; i++) {
++                all[i].setTarget(goals[i]);
++            }
++        });
++        helper.runAfterDelay(60, () -> {
++            for (int i = 0; i < 3; i++) {
++                start[i] = all[i].getZ();
++            }
++        });
++        helper.runAfterDelay(140, () -> {
++            double a = (all[0].getZ() - start[0]) / 4.0;
++            double b = (all[1].getZ() - start[1]) / 4.0;
++            double c = (all[2].getZ() - start[2]) / 4.0;
++            String text = String.format(java.util.Locale.ROOT, "neu %.2f, alt %.2f, kriechend %.2f Blöcke je Sekunde", a, b, c);
++            helper.assertTrue(b > 1.8 && near(a / b, 0.75, 0.04), "Tempo: " + text);
++            helper.assertTrue(c > 0.55 && c < 1.2, "Kriechen: " + text);
++            helper.succeed();
++        });
++    }
++
++    /** Er holt erst aus: Der Treffer kommt ein paar Ticks nach dem Beginn, und wer rechtzeitig zurückweicht, den verfehlt er. */
++    private static void blow(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity knight = knight(helper, 10.5, 11.7);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        zombie.setTarget(knight);
++        long[] began = {-1L};
++        ZombieClip[] clip = {null};
++        ModGameTests.await(helper, () -> {
++            helper.assertTrue(began[0] >= 0 || hurt(knight) == 0.0f, "getroffen, ohne auszuholen");
++            if (began[0] < 0 && motor(zombie).clip() != null) {
++                began[0] = helper.getLevel().getGameTime();
++                clip[0] = motor(zombie).clip();
++            }
++            return hurt(knight) > 0.0f;
++        }, 80, () -> "kein Treffer", () -> {
++            long after = helper.getLevel().getGameTime() - began[0];
++            helper.assertTrue(clip[0] != null && Math.abs(after - clip[0].first("hit")) <= 2, clip[0] + " traf nach " + after + " Ticks");
++            // beim nächsten Schlag weicht er aus
++            ModGameTests.await(helper, () -> motor(zombie).clip() == null, 40, () -> "der Schlag endet nicht", () -> {
++                float before = hurt(knight);
++                ModGameTests.await(helper, () -> motor(zombie).clip() != null, 60, () -> "kein zweiter Schlag", () -> {
++                    zombie.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
++                    Vec3 away = helper.absoluteVec(new Vec3(10.5, TownGameTests.ground(helper), 15.5));
++                    knight.snapTo(away.x, away.y, away.z, 180.0f, 0.0f);
++                    helper.runAfterDelay(16, () -> {
++                        helper.assertTrue(hurt(knight) <= before, "trifft, obwohl er ausgewichen ist: " + hurt(knight) + " statt " + before);
++                        helper.succeed();
++                    });
++                });
++            });
++        });
++    }
++
++    /** Ein harter Schlag lässt ihn taumeln: Er steht still, und gleich danach taumelt er nicht noch einmal. */
++    private static void stagger(GameTestHelper helper) {
++        floor(helper);
++        ServerLevel level = helper.getLevel();
++        LivingEntity front = knight(helper, 10.5, 13.5);
++        LivingEntity right = knight(helper, 7.5, 10.5);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> {
++            zombie.hurtServer(level, level.damageSources().mobAttack(front), 6.0f);
++            helper.assertTrue(motor(zombie).clip() == ZombieClip.TAUMELT_VORN, "von vorn: " + motor(zombie).clip());
++            helper.assertTrue(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1.0e-4, "er läuft weiter");
++        });
++        helper.runAfterDelay(26, () -> {
++            helper.assertTrue(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.1, "er steht noch still");
++            zombie.hurtServer(level, level.damageSources().mobAttack(front), 6.0f);
++            helper.assertTrue(motor(zombie).clip() == null, "er taumelt schon wieder: " + motor(zombie).clip());
++        });
++        helper.runAfterDelay(ZombieMotor.STAGGER_REST + 20, () -> {
++            zombie.setYBodyRot(0.0f);
++            zombie.yBodyRot = 0.0f;
++            zombie.hurtServer(level, level.damageSources().mobAttack(right), 6.0f);
++            helper.assertTrue(motor(zombie).clip() == ZombieClip.TAUMELT_LINKS || motor(zombie).clip() == ZombieClip.TAUMELT_RECHTS, "von der Seite: " + motor(zombie).clip());
++            helper.succeed();
++        });
++    }
++
++    /** Unter sechzig Prozent fällt ihm ein Arm ab, unter fünfunddreißig die Beine: Dann ist er flach, kriecht weiter und bleibt auch nach dem Laden so. */
++    private static void limbs(GameTestHelper helper) {
++        floor(helper);
++        ServerLevel level = helper.getLevel();
++        LivingEntity front = knight(helper, 10.5, 24.5);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(true, true));
++        Zombie sturdy = zombie(helper, ModEntities.ZOMBIE.get(), 30.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> {
++            zombie.setHealth(28.0f);
++            zombie.hurtServer(level, level.damageSources().mobAttack(front), 10.0f);
++            ZombieBody body = ZombieMotor.body(zombie);
++            helper.assertTrue(body.lacks(ZombieBody.LEFT_ARM) != body.lacks(ZombieBody.RIGHT_ARM) && !body.lacks(ZombieBody.LEGS), "unter 60 Prozent fehlt: " + body);
++            helper.assertTrue(around(helper, SeveredLimb.class).size() == 1, "abgefallene Glieder: " + around(helper, SeveredLimb.class).size());
++            sturdy.setHealth(6.0f);
++            sturdy.hurtServer(level, level.damageSources().mobAttack(front), 3.0f);
++            helper.assertTrue(ZombieMotor.body(sturdy).isWhole(), "dem fällt sonst nichts ab: " + ZombieMotor.body(sturdy));
++        });
++        helper.runAfterDelay(30, () -> {
++            zombie.setHealth(16.0f);
++            zombie.hurtServer(level, level.damageSources().mobAttack(front), 6.0f);
++            helper.assertTrue(ZombieMotor.crawls(zombie), "unter 35 Prozent kriecht er nicht");
++            helper.assertTrue(zombie.getBbHeight() < 0.8f, "Höhe " + zombie.getBbHeight());
++            helper.assertTrue(around(helper, SeveredLimb.class).size() == 3, "abgefallene Glieder: " + around(helper, SeveredLimb.class).size());
++            helper.assertTrue(!motor(zombie).ready(), "ohne Beine will er noch Attacken ausführen");
++        });
++        helper.runAfterDelay(70, () -> {
++            Zombie back = reload(level, zombie);
++            helper.runAfterDelay(2, () -> {
++                helper.assertTrue(ZombieMotor.crawls(back) && ZombieMotor.body(back).lacks(ZombieBody.LEFT_ARM | ZombieBody.RIGHT_ARM), "nach dem Laden: " + ZombieMotor.body(back));
++                helper.assertTrue(back.getBbHeight() < 0.8f, "nach dem Laden steht er wieder: " + back.getBbHeight());
++                Combat.pause(back, 100000);
++                double from = back.getZ();
++                back.setTarget(front);
++                helper.runAfterDelay(80, () -> {
++                    helper.assertTrue(back.getZ() - from > 1.5, "er kriecht nicht weiter: " + (back.getZ() - from));
++                    helper.succeed();
++                });
++            });
++        });
++    }
++
++    // =====================================================================================
++    // Die Attacken
++    // =====================================================================================
++
++    /** Er lässt sich auf einen Spieler fallen: Der liegt gut eine Sekunde am Boden, steht dann wieder auf, und der Zombie liegt länger. */
++    private static void topple(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerPlayer player = Fix11WesenGameTests.player(helper, "test-zombie-topple", helper.absoluteVec(new Vec3(10.5, y, 12.7)), 180.0f);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(4, () -> force(helper, zombie, MoveKind.TOPPLE, player));
++        ModGameTests.await(helper, () -> Floored.is(player), 60, () -> "er wird nicht umgeworfen (Leben " + player.getHealth() + ")", () -> {
++            helper.assertTrue(hurt(player) > 0.0f, "umgeworfen, aber unverletzt");
++            helper.assertTrue(player.getForcedPose() == net.minecraft.world.entity.Pose.SWIMMING, "er liegt nicht");
++            helper.runAfterDelay(2, () -> helper.assertTrue(zombie.getBbHeight() < 0.8f, "der Zombie liegt nicht: " + zombie.getBbHeight()));
++            helper.runAfterDelay(34, () -> {
++                helper.assertTrue(!Floored.is(player) && player.getForcedPose() == null && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.05, "er kommt nicht wieder hoch");
++                ModGameTests.await(helper, () -> Combat.current(zombie) == null && zombie.getBbHeight() > 1.5f, 40, () -> "der Zombie steht nicht wieder auf", () -> {
++                    Fix11WesenGameTests.leave(player);
++                    helper.succeed();
++                });
++            });
++        });
++    }
++
++    /** Die Galle trifft, und wo sie landet, bleibt eine Pfütze, die ätzt und bremst – einen anderen Zombie nicht. */
++    private static void bile(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity knight = knight(helper, 10.5, 15.5);
++        Zombie zombie = zombie(helper, ModEntities.HUSK.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> force(helper, zombie, MoveKind.BILE, knight));
++        ModGameTests.await(helper, () -> !around(helper, BilePuddle.class).isEmpty(), 60, () -> "keine Pfütze", () -> {
++            BilePuddle puddle = around(helper, BilePuddle.class).getFirst();
++            helper.assertTrue(puddle.color() == Shambler.Kind.MUMMY.bile, "falsche Farbe");
++            float first = hurt(knight);
++            Zombie other = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 15.9, 0.0f, fate(false, false) + 300000);
++            other.setNoAi(true);
++            Vec3 middle = puddle.position();
++            knight.snapTo(middle.x, middle.y, middle.z, 180.0f, 0.0f);
++            helper.runAfterDelay(50, () -> {
++                helper.assertTrue(hurt(knight) > first + 1.0f, "sie ätzt nicht: " + first + " -> " + hurt(knight));
++                helper.assertTrue(knight.hasEffect(MobEffects.SLOWNESS), "sie bremst nicht");
++                helper.assertTrue(other.getHealth() == other.getMaxHealth() && !other.hasEffect(MobEffects.SLOWNESS), "sie macht auch Zombies etwas aus");
++                ModGameTests.await(helper, puddle::isRemoved, BilePuddle.LIFE, () -> "sie trocknet nicht ein", helper::succeed);
++            });
++        });
++    }
++
++    /** Er wirft seinen linken Arm: Der trifft, liegt dann am Boden, ihm fehlt er danach, und er hat eine andere Attacke gelernt. */
++    private static void armThrow(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity knight = knight(helper, 10.5, 18.5);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> force(helper, zombie, MoveKind.ARM_THROW, knight));
++        ModGameTests.await(helper, () -> hurt(knight) > 0.0f, 80, () -> "der Arm trifft nicht (" + around(helper, SeveredLimb.class).size() + " Glieder)", () -> {
++            helper.assertTrue(ZombieMotor.body(zombie).lacks(ZombieBody.LEFT_ARM), "er hat noch beide Arme");
++            helper.assertTrue(hurt(knight) >= 1.0f && hurt(knight) <= 7.0f, "Schaden " + hurt(knight));
++            ModGameTests.await(helper, () -> Combat.current(zombie) == null, 40, () -> "der Wurf endet nicht", () -> {
++                Style style = Combat.style(zombie);
++                helper.assertTrue(style.moves().size() == 1 && !style.moves().contains(MoveKind.ARM_THROW), "er will noch einmal werfen: " + style.moves());
++                List<SeveredLimb> limbs = around(helper, SeveredLimb.class);
++                helper.assertTrue(limbs.size() == 1 && limbs.getFirst().part() == SeveredLimb.Part.LEFT_ARM, "der Arm liegt nicht da");
++                helper.succeed();
++            });
++        });
++    }
++
++    /** Hände greifen nach dem, der stehen bleibt, und halten ihn fest, bis er sich freischlägt; wer rechtzeitig weggeht, entkommt. */
++    private static void graveHands(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerLevel level = helper.getLevel();
++        LivingEntity knight = knight(helper, 10.5, 16.5);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> force(helper, zombie, MoveKind.GRAVE_HANDS, knight));
++        ModGameTests.await(helper, () -> around(helper, GraveHands.class).stream().anyMatch(h -> h.holds(knight)), 80, () -> "sie greifen nicht zu", () -> {
++            GraveHands hands = around(helper, GraveHands.class).getFirst();
++            helper.assertTrue(knight.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1.0e-4, "er kann noch laufen");
++            helper.runAfterDelay(3, () -> {
++                hands.hurtServer(level, level.damageSources().mobAttack(knight), GraveHands.HEALTH + 1.0f);
++                helper.assertTrue(!hands.holds(knight) && knight.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.01, "er kommt nicht los");
++                ModGameTests.await(helper, () -> hands.isRemoved() && Combat.current(zombie) == null, 80, () -> "sie verschwinden nicht", () -> {
++                    float before = hurt(knight);
++                    force(helper, zombie, MoveKind.GRAVE_HANDS, knight);
++                    ModGameTests.await(helper, () -> !around(helper, GraveHands.class).isEmpty(), 40, () -> "keine zweiten Hände", () -> {
++                        Vec3 away = helper.absoluteVec(new Vec3(14.5, y, 16.5));
++                        knight.snapTo(away.x, away.y, away.z, 180.0f, 0.0f);
++                        helper.runAfterDelay(GraveHands.WARNS + 20, () -> {
++                            helper.assertTrue(hurt(knight) <= before && knight.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.01, "gepackt, obwohl er weggegangen ist");
++                            helper.succeed();
++                        });
++                    });
++                });
++            });
++        });
++    }
++
++    /** Der Ruf holt die anderen Zombies herbei, schneller als sonst; ein Moderborstling hört nicht darauf. */
++    private static void horde(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity knight = knight(helper, 10.5, 15.5);
++        Zombie caller = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        Zombie far = zombie(helper, ModEntities.HUSK.get(), 30.5, 24.5, 90.0f, fate(false, false) + 400000);
++        Zombie dead = zombie(helper, ModEntities.ZOMBIE_VILLAGER.get(), 4.5, 30.5, 180.0f, fate(false, false) + 500000);
++        Zombie piglin = zombie(helper, ModEntities.ZOMBIFIED_PIGLIN.get(), 20.5, 10.5, 90.0f, fate(false, false) + 600000);
++        double usual = far.getAttributeValue(Attributes.MOVEMENT_SPEED);
++        helper.runAfterDelay(2, () -> force(helper, caller, MoveKind.HORDE, knight));
++        ModGameTests.await(helper, () -> far.getTarget() == knight && dead.getTarget() == knight, 60, () -> "sie kommen nicht: " + far.getTarget() + ", " + dead.getTarget(), () -> {
++            helper.assertTrue(far.getAttributeValue(Attributes.MOVEMENT_SPEED) > usual * 1.1, "sie haben es nicht eilig");
++            helper.assertTrue(piglin.getTarget() == null, "auch der Moderborstling kommt");
++            helper.succeed();
++        });
++    }
++
++    // =====================================================================================
++
++    /** Er fällt langsamer um als sonst, liegt noch da, durch ihn schlägt man hindurch, dann ist er fort. */
++    private static void death(GameTestHelper helper) {
++        floor(helper);
++        ServerLevel level = helper.getLevel();
++        LivingEntity front = knight(helper, 10.5, 13.5);
++        Zombie zombie = zombie(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, 0.0f, fate(false, false));
++        helper.runAfterDelay(2, () -> {
++            zombie.hurtServer(level, level.damageSources().mobAttack(front), 500.0f);
++            helper.assertTrue(zombie.isDeadOrDying() && motor(zombie).clip() != null && motor(zombie).clip().name().startsWith("TOD"), "er fällt nicht: " + motor(zombie).clip());
++            helper.assertTrue(!zombie.isPickable(), "man trifft noch den Toten");
++            int lies = motor(zombie).corpseTicks();
++            helper.assertTrue(lies >= 36 && lies <= 60, "liegt " + lies + " Ticks");
++            helper.runAfterDelay(24, () -> helper.assertTrue(!zombie.isRemoved(), "er ist schon fort"));
++            helper.runAfterDelay(lies + 4, () -> {
++                helper.assertTrue(zombie.isRemoved(), "er liegt immer noch da");
++                helper.succeed();
++            });
++        });
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/client/ModelPartAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/client/ModelPartAccess.java
