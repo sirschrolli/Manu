@@ -543,7 +543,7 @@ index 00000000..201364f1
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
-index 5153485d..f1dba048 100644
+index 5153485d..02a7b54c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
 @@ -110,15 +110,17 @@ final class WarPlanShowcase {
@@ -632,9 +632,9 @@ index 5153485d..f1dba048 100644
 +        steps.add(Step.server(level -> {
 +            DisguiseShowcase.build(level, castle);
 +            var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-+                    .getValue(io.github.sirschrolli.kingdomsatwar.registry.ModStructures.REALM_CASTLE_STRUCTURE);
++                    .getValue(io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures.REALM_CASTLE_STRUCTURE);
 +            var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(Realm.RABENSTEIN, castle.center, Rotation.NONE, 377L,
-+                    io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastleStyle.Climate.TEMPERATE);
++                    io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate.TEMPERATE);
 +            level.getChunkAt(castle.center).setStartForStructure(structure, new net.minecraft.world.level.levelgen.structure.StructureStart(structure,
 +                    net.minecraft.world.level.ChunkPos.containing(castle.center), 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(piece))));
 +            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
@@ -2265,7 +2265,7 @@ index a9cfdc71..2431fa15 100644
              case ARCHER -> roll < 58 && !liked.contains(WarriorRole.LONGBOWMAN) ? WarriorRole.ARCHER : roll < 88 ? WarriorRole.LONGBOWMAN
                      : liked.contains(WarriorRole.FIREPOT) ? WarriorRole.FIREPOT : WarriorRole.ARCHER;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
-index ca52c1ee..72d8e07d 100644
+index ca52c1ee..23c0c041 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
 @@ -4,12 +4,15 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2324,7 +2324,7 @@ index ca52c1ee..72d8e07d 100644
      private static BlockPos top(ServerLevel level, BlockPos at) {
          BlockPos.MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at).mutable();
          // unter Baumstämme und Schneedecken: der Boden selbst
-@@ -104,16 +113,23 @@ final class WarCamp {
+@@ -104,16 +113,36 @@ final class WarCamp {
          double gate = Math.atan2(war.banner.getZ() - center.getZ(), war.banner.getX() - center.getX());
          palisade(level, war, center, gate);
          fire(level, war, center);
@@ -2351,12 +2351,25 @@ index ca52c1ee..72d8e07d 100644
          for (int i = 0; i < 4; i++) {
 -            double a = gate + Math.PI * 0.5 + i * Math.PI / 3.0 + 0.3;
 -            supplies(level, war, top(level, center.offset((int) Math.round(Math.cos(a) * 5.4), 0, (int) Math.round(Math.sin(a) * 5.4))), i);
-+            double a = gate + (i < 2 ? -1.0 : 1.0) * (0.85 + (i % 2) * 0.95);
-+            supplies(level, war, top(level, center.offset((int) Math.round(Math.cos(a) * 5.8), 0, (int) Math.round(Math.sin(a) * 5.8))), i);
++            BlockPos at = null;
++            for (int attempt = 0; attempt < 14 && at == null; attempt++) {
++                // (nie auf dem Dach eines Zelts: lieber ein Stück weiter zum Tor hin)
++                double a = gate + (i < 2 ? -1.0 : 1.0) * (0.8 + (i % 2) * 0.85 - (attempt / 2) * 0.1);
++                double r = attempt % 2 == 0 ? 6.0 : 7.4;
++                BlockPos spot = top(level, center.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
++                boolean free = true;
++                for (BlockPos pos : List.of(spot, spot.east(), spot.south(), spot.west())) {
++                    free &= natural(level.getBlockState(top(level, pos).below())) && level.canSeeSky(top(level, pos));
++                }
++                at = free ? spot : null;
++            }
++            if (at != null) {
++                supplies(level, war, at, i);
++            }
          }
          for (int i = 0; i < war.allies.size(); i++) {
              double a = gate + (i - (war.allies.size() - 1) * 0.5) * 0.5;
-@@ -121,12 +137,21 @@ final class WarCamp {
+@@ -121,12 +150,21 @@ final class WarCamp {
          }
          // die Wachen: zwei am Tor, die anderen gehen um
          List<WarriorRole> roles = Muster.troop(war.leader(), GUARDS, 2, WarLessons.of(level, war.player), random);
@@ -2382,7 +2395,7 @@ index ca52c1ee..72d8e07d 100644
              if (man != null) {
                  man.setRaidGoal(man.blockPosition());
              }
-@@ -182,45 +207,102 @@ final class WarCamp {
+@@ -182,45 +220,102 @@ final class WarCamp {
          }
      }
  
@@ -2472,16 +2485,16 @@ index ca52c1ee..72d8e07d 100644
 +        BlockPos chest = at.offset((int) Math.round(Math.cos(door + Math.PI * 0.62) * back), 0, (int) Math.round(Math.sin(door + Math.PI * 0.62) * back));
 +        if (furnish(level, war, chest, Blocks.BARREL.defaultBlockState()) && level.getBlockEntity(chest) instanceof RandomizableContainerBlockEntity barrel) {
 +            barrel.setLootTable(io.github.sirschrolli.kingdomsatwar.loot.ModLootTables.REALM_STORES, level.getSeed() ^ chest.asLong());
-+        }
+         }
+-        put(level, war, at.offset(-1, 0, 1), Blocks.HAY_BLOCK.defaultBlockState());
+-        put(level, war, at.offset(1, 0, -1), Blocks.BARREL.defaultBlockState());
 +        // zu beiden Seiten des Eingangs brennt Licht
 +        for (int side = -1; side <= 1; side += 2) {
 +            double a = door + side * 2.2 / (eave + 1.0);
 +            BlockPos post = top(level, at.offset((int) Math.round(Math.cos(a) * (eave + 1.0)), 0, (int) Math.round(Math.sin(a) * (eave + 1.0))));
 +            put(level, war, post, Blocks.SPRUCE_FENCE.defaultBlockState());
 +            put(level, war, post.above(), Blocks.LANTERN.defaultBlockState());
-         }
--        put(level, war, at.offset(-1, 0, 1), Blocks.HAY_BLOCK.defaultBlockState());
--        put(level, war, at.offset(1, 0, -1), Blocks.BARREL.defaultBlockState());
++        }
 +    }
 +
 +    /** Stellt etwas auf den Teppich (der Teppich weicht). */
@@ -2516,7 +2529,7 @@ index ca52c1ee..72d8e07d 100644
      }
  
      /** Ein Stapel Vorräte: ein Fass zwischen Heuballen. Fehlt das Fass, ist er verloren. */
-@@ -242,8 +324,12 @@ final class WarCamp {
+@@ -242,8 +337,12 @@ final class WarCamp {
          for (int y = 0; y < 3; y++) {
              put(level, war, at.above(y), Blocks.SPRUCE_FENCE.defaultBlockState());
          }
