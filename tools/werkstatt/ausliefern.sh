@@ -22,7 +22,9 @@ case $SCHRITT in
   umzug)
     ( cd "$A/bedrock" && bash tools/umzug.sh "${3:?ALT.mcaddon}" "$Z" ); echo "Umzug: $?";;
   bereit)
-    O=$S/ausgabe/bedrock-$V; mkdir -p "$O"; F=$(ls "$Z"/*.mcaddon | head -1); cp "$F" "$O/KingdomsAtWar-Bedrock-Addon-$V.mcaddon" && ls -la "$O" | cut -c20-;;
+    # (genau dieser Name: Lag vom Vortag noch ein Paket mit anderem Namen daneben, ginge sonst das alte hinaus)
+    O=$S/ausgabe/bedrock-$V; N=KingdomsAtWar-Bedrock-Addon-$V.mcaddon; [ -s "$Z/$N" ] || { echo "fehlt: $Z/$N"; exit 1; }
+    mkdir -p "$O"; cp "$Z/$N" "$O/$N" && ls -la --time-style=long-iso "$O" | cut -c20-;;
   festhalten)
     ( cd /home/claude/manu/bedrock && python3 tools/ids.py "$Z" --festhalten "$V" ); git -C /home/claude/manu status --short | head -5;;
   *) echo "Schritte: bau formeln umzug bereit festhalten"; exit 2;;
