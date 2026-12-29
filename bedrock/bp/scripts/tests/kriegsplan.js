@@ -4,7 +4,8 @@ import { system, world } from "@minecraft/server";
 import { afterDamage } from "../core/damage.js";
 import { fullLife, life } from "../war/fighter.js";
 import { load } from "../war/reich/beings.js";
-import { castlePlace, postsOf } from "../war/realm/castle.js";
+import { castlePlace, obstacle, postsOf } from "../war/realm/castle.js";
+import { throneOf } from "../war/reich/dynasty.js";
 import { realmsAround, realmOf, size } from "../war/realm/realms.js";
 import { makeEnemy, reset } from "../war/realm/state.js";
 import { muster, warriorsOf } from "../war/realm/warriors.js";
@@ -244,6 +245,19 @@ probe("Krieg: Rat der Herrscher", async ({ ok, equal, player, dimension, wait })
   me.setGameMode("Spectator");
   me.teleport(hall);
   await wait(20);
+  // Er sitzt auf seinem Thron, und ein Zurückgekehrter (oder ein Erbe) nimmt dort wieder Platz
+  const ruler = () => warriorsOf(realm.id, f => f.role.id === "lord" && !f.w.guest)[0], sits = async what => {
+    for (let i = 0; i < 25 && ruler()?.brain.moveName() !== "sitzt"; i++) await wait(20);
+    const f = ruler(), seat = f?.brain._throne;
+    say(what, f?.brain.moveName(), "Treppe", seat?.pos ? ["x", "y", "z"].map(k => Number((f.entity.location[k] - seat.pos[k]).toFixed(2))) : "keine", "Blick", Math.round(f?.entity.getRotation().y ?? 0), yaw);
+    equal(f?.brain.moveName(), "sitzt", `${what}: er sitzt nicht`);
+  };
+  await sits("Thron:");
+  ruler().entity.remove();
+  throneOf(realm.id).vacant = true;
+  equal(obstacle(place, realm, me)?.text?.[0], "§c", "wer nur fort ist, lebt");
+  await sits("Zurück:");
+  equal([throneOf(realm.id).vacant, warriorsOf(realm.id, f => f.role.id === "lord").length], [false, 1], "genau einer sitzt dort");
   // (weit fort: Wo kein Banner steht, vergeht eine Siedlung, sobald ihr Land geladen ist)
   const town = newTown(me, dimension, { x: Math.floor(hall.x) + 900, y: Math.floor(hall.y), z: Math.floor(hall.z) }, "Probstadt");
   makeEnemy(realm.id, me.id);

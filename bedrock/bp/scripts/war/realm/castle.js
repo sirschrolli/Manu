@@ -24,7 +24,7 @@ import { BANNERS, bannerAt, bannerStack, isWall, rehang } from "./banners.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
 import { ensureEnvoy, envoysOf } from "./envoy.js";
 import { colored, has, realmOf, reinforcementFactor, ruler, shortName, traits, tributeScale } from "./realms.js";
-import { awaited, seated } from "../reich/dynasty.js";
+import { awaited, field, seated } from "../reich/dynasty.js";
 import { spoils } from "../reich/lord.js";
 import { post } from "./muster.js";
 import { castleOf, chores, deaths, keep, muster, vanish, warriorsOf } from "./warriors.js";
@@ -257,8 +257,9 @@ export function obstacle(place, realm, player) {
   const by = conqueror(realm.id);
   if (by) return { text: ["§7", t(`realm.kingdomsatwar.conquer.${by === player.id ? "yours" : "taken"}`, shortName(realm))], show: [] };
   if (!isLordless(realm.id)) {
-    const lord = lordOf(place, realm);
-    if (lord || !place.dimension.isChunkLoaded(place.anchor("throne"))) return { text: ["§c", t("realm.kingdomsatwar.conquer.lord_alive", ruler(realm))], show: [lord, ...defenders(place, realm)].filter(Boolean) };
+    // (Ein Erbe oder Zurückgekehrter setzt sich spätestens jetzt auf seinen Thron – und wer mit seinem Heer fort ist, lebt)
+    const lord = lordOf(place, realm) ?? enthrone(place, realm);
+    if (lord || peek(realm.id)?.throne?.vacant || field.led(realm) || field.marching(realm) || !place.dimension.isChunkLoaded(place.anchor("throne"))) return { text: ["§c", t("realm.kingdomsatwar.conquer.lord_alive", ruler(realm))], show: [lord, ...defenders(place, realm)].filter(Boolean) };
     entry(realm.id).lordless = true;                                      // verschwunden, ohne zu fallen: Er gilt als gefallen
     save();
   }

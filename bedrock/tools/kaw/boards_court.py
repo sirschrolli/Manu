@@ -219,12 +219,12 @@ def verdict(ctx) -> Board:
     b.words("reich", x, 45, w, color=MUTED, lines=1)
     b.line(x, 57, w)
     for i, (name, picture) in enumerate((("pardon", "textures/items/book_writable"), ("depose", "textures/items/gold_helmet"), ("capture", "textures/kaw/item/shackles"))):
-        y = 62 + 50 * i
-        b.card(x, y, w, 46)
+        y = 61 + 54 * i
+        b.card(x, y, w, 50)
         b.put(b.fixed(f"zeichen_{name}", picture, 16, 16, x + 6, y + 6, 3))
         b.words(f"name_{name}", x + 28, y + 5, w - 34, lines=1)
         b.words(f"text_{name}", x + 28, y + 16, w - 34, color=MUTED, lines=3, high=30)
-        b.zone(f"tun_{name}", x, y, w, 46, wide=0)
+        b.zone(f"tun_{name}", x, y, w, 50, wide=0)
     return b
 
 

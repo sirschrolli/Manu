@@ -662,7 +662,8 @@ def portraits(ctx) -> None:
     pack = schau.Pack(ctx.rp.parent)
     clips = json.loads(re.search(r"export const LORDS = (\{.*?\});\n", (ctx.bp / "scripts/data/reiche.js").read_text(encoding="utf-8"), re.S)[1])
     for number, (name, traits) in enumerate(FACES.items()):
-        kneels = shot(schau, pack, name, {"gestalt": number, "zug": clips[name]["clips"]["kniet"][0], **traits}, (296, 432), schau.camera(24, 8))
+        # (jeder von der Seite, von der man am meisten von seinem Gesicht sieht: Sie stützen sich auf ihre Waffen)
+        kneels = shot(schau, pack, name, {"gestalt": number, "zug": clips[name]["clips"]["kniet"][0], **traits}, (296, 432), schau.camera({"harald": -10, "brute": 40, "morwen": 36}.get(name, 24), 8))
         save(ctx, f"textures/kaw/gui/bogen/figur/herrscher_{name}", kneels, 255)
         save(ctx, f"textures/kaw/gui/wanted/herrscher_{name}", shot(schau, pack, name, {"gestalt": number, **traits}, (96, 96), schau.camera(18, 6), 2.05), 255)
     heads(ctx, schau, pack)

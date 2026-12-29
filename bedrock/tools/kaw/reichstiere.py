@@ -69,7 +69,8 @@ class Beast:
         closed = {p: {k: np.concatenate([v[:count], v[:1]]) for k, v in e.items()} for p, e in moves.items()}
         return rig.clip(closed, np.arange(count + 1) * (length / count))
 
-    def finish(self, textures, layers, bounds, scale=None):
+    def finish(self, textures, layers, bounds, scale=None, breaks=False):
+        from .reiche import living
         file, _ = rig.geometry(f"geometry.kaw.{self.name}", self.parts, self.size)
         file["minecraft:geometry"][0]["description"].update(bounds)
         self.ctx.write("rp", f"models/entity/{self.name}.geo.json", file)
@@ -81,7 +82,7 @@ class Beast:
             renders.append(key)
         self.ctx.rewrite("rp", f"entity/{self.name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
             "identifier": f"kingdomsatwar:{self.name}", "min_engine_version": "1.26.0", "materials": {"default": "entity_alphatest"}, "textures": textures, "geometry": {"default": f"geometry.kaw.{self.name}"},
-            "animations": self.animations, "scripts": {"initialize": self.start, "pre_animation": self.before, "animate": self.animate, **({"scale": scale} if scale else {})}, "render_controllers": renders}}})
+            "animations": self.animations, "scripts": {"initialize": self.start, "pre_animation": self.before, "animate": self.animate, **({"scale": scale} if scale else {})}, "render_controllers": living(renders) if breaks else renders}}})
 
     def pictures(self, coats, designs, infos) -> dict:
         from .reichskleider import save
@@ -181,7 +182,7 @@ def chariot(scene, designs, infos) -> None:
     b.put("bricht", rig.clip(rig.minus(rig.tracks(got["bricht"], 17), rig.tracks(got["null"], 1)), np.arange(17) * 0.05), f"{tat} == 2", animation_length=0.8, anim_time_update="math.min(variable.seit, 0.795)")      # (genau am Ende begänne die Schleife von vorn)
     textures = b.pictures(TEAMS, designs, infos)
     b.finish(textures, {"holz": (TEAMS, P("tracht")), "decke": ([f"d{i}" for i in range(len(designs))], P("wappen"))},
-             {"visible_bounds_width": 9, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]})
+             {"visible_bounds_width": 9, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]}, breaks=True)
 
 
 def beasts(scene, designs, infos) -> None:

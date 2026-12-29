@@ -1,7 +1,10 @@
 // Die Leiste des Herrschers: Solange er kämpft, sehen ihn die Spieler bis 40 Blöcke weit oben am Bildschirm, mit dem Wappen und in den Farben seines Reichs
 // (Bilder: tools/kaw/lordbars.py; gerechnet und geschickt wird sie wie die der Bosse, boss/core/gauge.js). Der Edelstein sitzt dort, wo seine Rüstung bricht; danach
 // zeigt das Medaillon ihn ohne sie. Unter dem Balken steht, wie fest er noch steht: Ist sie leer, taumelt er.
+import { system } from "@minecraft/server";
 import { openGauge } from "../../boss/core/gauge.js";
+import { emit } from "../../core/bus.js";
+import { everyone } from "../../core/everyone.js";
 import { BARS, CROWNS, LETTERS } from "../../data/bars.js";
 import { DESIGNS } from "../../data/reiche.js";
 import { RULERS } from "../../data/rulers.js";
@@ -25,6 +28,18 @@ function barOf({ brain, realm }) {
   return { bar: `${look}_${Math.max(0, DESIGNS.indexOf(realm.design))}`, crown: LETTERS[CROWNS.styles.indexOf(look) * CROWNS.ranks.length + Math.max(0, CROWNS.ranks.indexOf(realm.kind))] };
 }
 
+/** Wer seine Leiste zum ersten Mal sieht, hört den Erzähler (Java: BossNarration) – über jeden der vier großen etwas Eigenes, sonst über seinen Rang. */
+function introduce({ entity, brain, realm, gauge }) {
+  gauge.next = system.currentTick + 20;
+  const head = brain.head(), id = `kingdomsatwar:ruler_${head.great() ? head.look().id() : realm.kind}`, { dimension, location: at } = entity;
+  for (const player of everyone()) {
+    const p = player.location;
+    if (gauge.told.has(player.id) || player.dimension.id !== dimension.id || Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z) > RANGE) continue;
+    gauge.told.add(player.id);
+    emit("lord_faced", { player, id });
+  }
+}
+
 /** Bei jedem Gedanken des Herrschers gefragt: zeigt die Leiste, solange er kämpft. (Fällt er, schließt sie lordfight.js.) */
 export function lordBar(f, now) {
   const { entity, realm } = f, fights = !f.yields && !f.brain.fate() && (!!f.target || now - f.lastHurt < STRUCK);
@@ -32,6 +47,7 @@ export function lordBar(f, now) {
   if (f.gauge?.closed) f.gauge = undefined;
   if (f.gauge) {
     if (now - f.fought > LINGER) f.gauge.close(), (f.gauge = undefined);
+    else if (now >= f.gauge.next) introduce(f);
     return;
   }
   if (!fights || !alive(entity)) return;
@@ -42,4 +58,6 @@ export function lordBar(f, now) {
     life: () => (entity.isValid ? share(f) : 0), at: () => (entity.isValid ? { where: entity.dimension, spot: entity.location } : undefined),
     state: () => ({ poise: f.brain.poiseShare(), reels: f.brain.isStaggered(), crown, last: f.brain.isBroken() }),
   });
+  f.gauge.told = new Set();
+  introduce(f);
 }

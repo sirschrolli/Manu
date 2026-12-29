@@ -49,9 +49,11 @@ import { bodyOfMan } from "../../war/army/men.js";
 import { menOf } from "../../war/army/roster.js";
 import { openArmy } from "../../war/army/windows.js";
 import { gangs } from "../../war/bounty/gangs.js";
+import { fullLife, share } from "../../war/fighter.js";
 import { standing } from "../../war/realm/diplomacy.js";
 import { openMap } from "../../war/realm/map.js";
 import { greatRealms } from "../../war/realm/realms.js";
+import { warriorsOf } from "../../war/realm/warriors.js";
 import { placeById } from "../../world/places.js";
 import { probe } from "../lib/probe.js";
 import { bare, carried, compare, left, people, swap, word } from "../lib/nachlass.js";
@@ -165,6 +167,13 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   equal(questLog(anna).active.map(quest => quest.id), was.auftraege, "laufende Aufträge");
   equal({ active: chainLog(anna).active, chapter: chainLog(anna).chapter }, was.kette, "die Kette der Aufträge");
   equal(greatRealms().map(realm => [realm.id, standing(realm, anna.id)]), was.reiche, "Stand bei den Reichen");
+  // die Krieger von vor 2.0 kämpfen auf die neue Art, mit so viel Leben wie zuvor
+  if (was.krieger) {
+    const men = warriorsOf(greatRealms()[0].id, f => f.entity.location.z < YARD.z - 25), tell = list => list.map(([role, part]) => `${role} ${part}`).sort();
+    say(`Krieger: ${men.map(f => `${f.role.id} ${Math.round(share(f) * 100)} % von ${fullLife(f)}`).join(", ")}`);
+    equal(tell(men.map(f => [f.role.id, Math.round(share(f) * 20) * 5])), tell(was.krieger.map(([role, part]) => [role, Math.round(part / 5) * 5])), "die Krieger der Reiche");
+    ok(men.every(f => f.man || f.brain), "jeder kämpft auf die neue Art");
+  }
   equal([gangs()[0]?.id, gangs().length], was.kopfgeld, "gesuchte Banden");
   equal(partyOf(anna)?.members.map(m => m.name), was.gruppe, "die Gruppe");
   ok(isVampire(bert) && !isVampire(anna), "Bert ist noch ein Vampir");

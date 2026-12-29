@@ -134,6 +134,8 @@ on("boss_started", ({ boss, id, players = [] }) => {
   if (element && lair(element).phase !== DEFEATED) setLair(element, { phase: AWAKE, ...(boss?.isValid && boss.dimension.id === OVERWORLD && !lair(element).center ? { center: roundPlace(boss.location) } : {}) });
   for (const player of players) if (player.isValid) announceBoss(player, id);
 });
+// Ein Herrscher stellt sich zum Kampf (war/realm/lordbar.js)
+on("lord_faced", ({ player, id }) => announceBoss(player, id));
 const roundPlace = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
 
 on("boss_defeated", ({ id }) => {

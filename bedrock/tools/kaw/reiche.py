@@ -731,12 +731,18 @@ def geometry(scene, name, parts, size, keep) -> set:
 BOUNDS = {"visible_bounds_width": 7, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]}
 
 
+def living(render) -> list:
+    """Wer im Fallen schon zu Boden ging und dort lag, ist mit seinem Tod fort: Minecraft kippte den Liegenden sonst noch einmal auf die Seite."""
+    pairs = [(entry, None) if isinstance(entry, str) else next(iter(entry.items())) for entry in render]
+    return [{key: f"query.is_alive && ({test})" if test else "query.is_alive"} for key, test in pairs]
+
+
 def client(scene, name, look, animate) -> None:
     """Schreibt, wie das Gerät ein Wesen zeichnet."""
     description = {"identifier": f"kingdomsatwar:{name}", "min_engine_version": "1.26.0", "materials": look["materials"], "textures": look["textures"], "geometry": look["geometry"],
                    "animations": look["animations"], "scripts": {"initialize": START + look.get("start", []), "pre_animation": look["before"], "animate": animate,
                                                                  **({"scale": look["scale"]} if look.get("scale") else {})},
-                   "render_controllers": look["render"]}
+                   "render_controllers": look["render"] if name == "realm_envoy" else living(look["render"])}
     scene.ctx.rewrite("rp", f"entity/{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
 
 

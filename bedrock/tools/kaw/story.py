@@ -136,7 +136,7 @@ def bosses(ctx) -> tuple[dict, dict]:
     told = [k.split(".")[-1][5:] for k in ctx.java_lang["de_DE"] if k.startswith(f"story.{MOD}.narration.boss_")]
     known = {e.split(":")[-1]: e for group in groups.values() for e in group}
     for name in told:
-        if name in known or name in ("realm_lord", "wither", "ender_dragon"):
+        if name in known or name in ("realm_lord", "wither", "ender_dragon") or name.startswith("ruler_"):      # (ruler_…: die Herrscher der Reiche, realm/lordbar.js)
             lines[name] = name
             continue
         title = ctx.name(f"boss.{MOD}.{name}") or ""

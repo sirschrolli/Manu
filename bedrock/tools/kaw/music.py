@@ -50,10 +50,10 @@ def run(ctx, java, ranges):
     for theme, names in re.findall(r"put\((?:MINI_)?BOSSES, \"(\w+)\", ([^)]*)\)", battles):
         for name in re.findall(r"\"(\w+)\"", names):
             entity = BOSSES.get(name, name)
-            if f"{MOD}:{entity}" not in ctx.entities:
+            if f"{MOD}:{entity}" not in ctx.entities and not entity.startswith("ruler_"):         # (ruler_…: die Leisten der Herrscher)
                 ctx.warn(f"Musik: Boss {name} ohne Wesen")
             bosses[entity] = theme
-    bosses["realm_lord"] = "warrior"                                 # „Herrscher eines Reichs“ trägt in Java eine eigene Leiste
+    bosses["realm_lord"] = "royal"                                   # „Herrscher eines Reichs“ trägt in Java eine eigene Leiste
 
     needed = {w[k] for w in worlds.values() for k in ("day", "night") if k in w} | {f"music.battle_{t}_{n}" for t in bosses.values() for n in (1, 2)} | {"music.victory"}
     for piece in sorted(needed - set(lengths)):

@@ -61,6 +61,28 @@ probe("Truppen: Einzeln", async ({ ok, equal, player, dimension, at, wait }) => 
   equal(missed, [], "was fehlt");
 }, { seconds: 600 });
 
+/** Was nach dem letzten Hieb wann geschieht: Er liegt eine Weile, erst dann gibt es Beute und Erfahrung, und er ist fort. */
+probe("Truppen: Ende", async ({ ok, player, dimension, at, wait }) => {
+  const { me } = await player({ at: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 } }), realm = greatRealms()[0];
+  for (const role of ["footman", "hound"]) {
+    const f = muster(dimension, role, realm, { x: at.x + 11.5, y: at.y, z: at.z + 0.5 }, {}, 90), seen = [];
+    await wait(10);
+    f.entity.applyDamage(9000, { cause: "entityAttack", damagingEntity: me });
+    let last = "", orbs = 0;
+    for (let i = 0; i < 110; i++) {
+      const e = f.entity, things = {};
+      for (const x of dimension.getEntities({ location: at, maxDistance: 20 })) if (/:(item|xp_orb)$/.test(x.typeId)) things[x.typeId.slice(10)] = (things[x.typeId.slice(10)] ?? 0) + 1;
+      orbs = Math.max(orbs, things.xp_orb ?? 0);
+      const now = `${e.isValid ? (e.getComponent("minecraft:health")?.currentValue > 0 ? "lebt" : "tot") : "fort"} ${JSON.stringify(things)}`;
+      if (now !== last) seen.push(`${i}: ${(last = now)}`);
+      await wait(1);
+    }
+    console.warn(`[KAW] Ende ${role}: ${seen.join(" | ")}`);
+    ok(orbs > 0, `${role}: keine Erfahrung`);
+    clear(dimension, at);
+  }
+}, { seconds: 60 });
+
 probe("Truppen: Schlacht", async ({ ok, player, dimension, at, wait }) => {
   const spot = { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, { me } = await player({ at: spot }), body = steel(me), realm = greatRealms()[0];
   const men = "captain knight knight footman footman footman footman pikeman pikeman pikeman halberdier halberdier greatsword greatsword berserker berserker archer archer archer longbowman crossbowman crossbowman pavisier firepot healer drummer bannerman battlemage assassin guard".split(" ");
