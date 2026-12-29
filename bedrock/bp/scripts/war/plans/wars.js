@@ -457,11 +457,11 @@ every(20, () => {
 every(200, () => void (rules().raids !== false && hunt()), "Kopfgeldjäger");
 
 // ------------------------------------------------------------------------------------------------ Für den Spielleiter und Proben
-const NOTE = (key, ...args) => t(`command.kingdomsatwar.${key}`, ...args), GREAT = ["eisenmark", "rabenstein", "dornfels", "silberau"], MEN = 160;
+const NOTE = (key, ...args) => t(`command.kingdomsatwar.${key}`, ...args), HOMELESS = "raid.no_town", GREAT = ["eisenmark", "rabenstein", "dornfels", "silberau"], MEN = 160;
 /** Beginnt einen Krieg gegen die Siedlung des Spielers, gleich in dieser Stufe (Java: /kaw krieg rat | lager | angriff). Gibt zurück, was dabei herauskam. */
 export function start(player, stage) {
   const town = ownTownOf(player.id);
-  if (!town?.up || town.dim !== OVER) return NOTE("raid.no_town");
+  if (!town?.up || town.dim !== OVER) return NOTE(HOMELESS);
   if (against(town.id)) return NOTE("war.running");
   // wer mitmacht: die verfeindeten Reiche, dazu so viele der vier großen, dass es drei sind (sie erklären den Krieg)
   const allies = hostileTo(player.id).slice(0, 3).map(realm => realm.id);
@@ -474,7 +474,7 @@ export function start(player, stage) {
 /** Der Krieg gegen die eigene Siedlung kommt sofort in die nächste Stufe. */
 export function next(player) {
   const town = ownTownOf(player.id), war = town && against(town.id);
-  if (!war) return NOTE(town ? "war.none" : "raid.no_town");
+  if (!war) return NOTE(town ? "war.none" : HOMELESS);
   hurry(war);
   return NOTE("war.next");
 }

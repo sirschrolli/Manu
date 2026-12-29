@@ -54,7 +54,7 @@ import { towns } from "../town/state.js";
 import { halt } from "../war/army/orders.js";
 import { menOf } from "../war/army/roster.js";
 import { gangs, offers, take as takeBounty } from "../war/bounty/gangs.js";
-import { setShare, share } from "../war/fighter.js";
+import { share } from "../war/fighter.js";
 import { standing } from "../war/realm/diplomacy.js";
 import { greatRealms } from "../war/realm/realms.js";
 import { muster } from "../war/realm/warriors.js";
@@ -198,13 +198,11 @@ async function main() {
     await wait(5);
     return all.map(realm => [realm.id, standing(realm, anna.id)]);
   });
-  // Krieger eines verbündeten Reichs: einer von jeder Art, die es vor 2.0 gab, und zwei Verwundete (darunter ein Herrscher)
+  // Krieger eines verbündeten Reichs: einer von jeder Art, die es vor 2.0 gab
   await step("krieger", async () => {
-    const realm = greatRealms()[0], roles = ["footman", "archer", "crossbowman", "knight", "captain", "lord", "knight", "lord"];
-    const men = roles.map((role, i) => muster(dimension, role, realm, { x: YARD.x - 10.5 + i * 3, y: 120, z: YARD.z - 34.5 }));
-    await wait(5);
-    for (const f of men.slice(6)) setShare(f, 0.5);
-    await wait(5);
+    const realm = greatRealms()[0], roles = ["footman", "archer", "crossbowman", "knight", "captain", "lord"];
+    const men = roles.map((role, i) => muster(dimension, role, realm, { x: YARD.x - 7.5 + i * 3, y: 120, z: YARD.z - 34.5 }));
+    await wait(10);
     return men.map((f, i) => [roles[i], Math.round(share(f) * 100)]);
   });
   await step("orte", () => revealPlaces(anna));

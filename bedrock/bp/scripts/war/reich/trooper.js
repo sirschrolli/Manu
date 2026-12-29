@@ -6,6 +6,7 @@
 import { system } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { fallen, finish } from "../../core/combat.js";
+import { particle } from "../../core/fx.js";
 import { groundY } from "../../core/ray.js";
 import { soon } from "../../core/time.js";
 import { ATTACK } from "../../data/war.js";
@@ -291,7 +292,10 @@ export class Trooper extends RealmWarriorEntity {
     this._over = true;
     fallen.delete(this.id);
     const { by } = this._dying, { e } = this;
-    if (e.isValid) finish(e, 1e7, by?.isValid ? by : undefined);
+    if (!e.isValid) return;
+    // (sein Bild vergeht in diesem Augenblick – tools/kaw/reiche.py, `living`: Minecraft legte ihn sonst noch einmal auf die Seite)
+    particle(e.dimension, "poof", { ...e.location, y: e.location.y + 0.3 }, { count: 14, spread: { x: 0.6, y: 0.15, z: 0.6 }, speed: 0.02 });
+    finish(e, 1e7, by?.isValid ? by : undefined);
   }
   /** Er ergibt sich: auf ein Knie, das Gesicht zum Sieger. */
   _yield() {

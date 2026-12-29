@@ -15,6 +15,7 @@ import { gameTime } from "../../core/clock.js";
 import { particle, sound } from "../../core/fx.js";
 import { ahead } from "../../core/lag.js";
 import { groundY, wallAt } from "../../core/ray.js";
+import { mountBelow } from "../../core/riding.js";
 import { every, guard, report } from "../../core/time.js";
 import { blocking as shieldUp, breakShield } from "../../mobs/shield.js";
 import { footing, isFirm } from "../../world/ground.js";
@@ -379,13 +380,13 @@ export class Entity {
     return this.e.hasComponent("minecraft:riding");
   }
   getVehicle() {
-    return wrap(this.e.getComponent("minecraft:riding")?.entityRidingOn);
+    return wrap(mountBelow(this.e));
   }
   getFirstPassenger() {
     return wrap(this.e.getComponent("minecraft:rideable")?.getRiders()[0]);
   }
   stopRiding() {
-    const under = this.e.getComponent("minecraft:riding")?.entityRidingOn;
+    const under = mountBelow(this.e);
     if (under) act(() => under.getComponent("minecraft:rideable")?.ejectRider(this.e));
   }
   startRiding(vehicle) {

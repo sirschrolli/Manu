@@ -552,7 +552,7 @@ def run(ctx):
     for i, (bar, entry) in enumerate(BARS.items()):
         rows.append(f"  {bar}: " + json.dumps({"id": i + 1, "color": int(entry["color"], 16), "phases": entry["phases"], **({"free": True} if entry.get("frei") else {"names": names(ctx, bar)})}, ensure_ascii=False, separators=(", ", ": ")) + ",\n")
         save(f"b{i + 1:03}", sheet(ctx, bar, entry, motes[bar]))
-    save("b000", Image.new("RGBA", SHEET))
+    save("b000", Image.new("RGBA", (SHEET[0], lordbars.HIGH)))                              # (so hoch wie die der Herrscher)
     for letter, image in lordbars.crowns(ctx).items():
         save(f"krone_{letter}", image)
     save("schatten", shadow())

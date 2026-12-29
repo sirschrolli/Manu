@@ -13,6 +13,7 @@ import { blocksOf, restore } from "../war/plans/camp.js";
 import { HEARD, LETTER, book$, details, wars } from "../war/plans/common.js";
 import { ambush } from "../war/plans/bounty.js";
 import { call, dismiss, force, hurry, menOf } from "../war/plans/wars.js";
+import { addTown } from "../town/state.js";
 import { withLoaded } from "../world/load.js";
 import { settleCell } from "../world/plan.js";
 import { probe } from "./lib/probe.js";
@@ -130,6 +131,7 @@ probe("Krieg: Lager und Sturm", async ({ ok, equal, player, dimension, wait }) =
   if (ok(!!war.camp, "kein Lager")) {
     ok(blocksOf(war) > 500 && war.supplies.length === 4 && war.men.length >= 14, "Lager unvollständig");
     const [cx, cy, cz] = war.camp;
+    me.setGameMode("Creative");                                              // (die Lagerwache schießt gut)
     me.teleport({ x: cx - 24, y: cy + 14, z: cz });
     me.addEffect("slow_falling", 400, { showParticles: false });
     await wait(60);
@@ -147,6 +149,7 @@ probe("Krieg: Lager und Sturm", async ({ ok, equal, player, dimension, wait }) =
     await wait(45);
     equal([war.supplies.length, war.total], [2, before - 2 * Math.round(before * 0.08)], "verbrannte Vorräte kosten Leute");
     me.teleport(spot);
+    me.setGameMode("Survival");
     await wait(20);
   }
   // ---- der Sturm
@@ -194,7 +197,11 @@ probe("Krieg: Lager und Sturm", async ({ ok, equal, player, dimension, wait }) =
   say("Ende bei", war.fallen, "von", war.total, "Ruhe bis", book$().quiet[me.id]);
   // ---- Abbau
   await wait(20);
-  const rest = await restore(true);
+  let rest = await restore(true);
+  for (let i = 0; i < 60 && rest < 0; i++) {                                 // (das Spiel räumt vielleicht schon selbst auf)
+    await wait(10);
+    rest = await restore(true);
+  }
   say("Abbau, es fehlen noch", rest);
   equal(rest, 0, "das Lager bleibt stehen");
   await withLoaded(dimension, east, async () => {
@@ -259,7 +266,7 @@ probe("Krieg: Rat der Herrscher", async ({ ok, equal, player, dimension, wait })
   await sits("Zurück:");
   equal([throneOf(realm.id).vacant, warriorsOf(realm.id, f => f.role.id === "lord").length], [false, 1], "genau einer sitzt dort");
   // (weit fort: Wo kein Banner steht, vergeht eine Siedlung, sobald ihr Land geladen ist)
-  const town = newTown(me, dimension, { x: Math.floor(hall.x) + 900, y: Math.floor(hall.y), z: Math.floor(hall.z) }, "Probstadt");
+  const town = addTown({ owner: me.id, ownerName: me.name, name: "Probstadt", dim: dimension.id, banner: [Math.floor(hall.x) + 900, Math.floor(hall.y), Math.floor(hall.z)] });
   makeEnemy(realm.id, me.id);
   makeEnemy("eisenmark", me.id);
   makeEnemy("dornfels", me.id);

@@ -99,6 +99,13 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   }
   const before = books(left("welt")), at = { x: YARD.x + 0.5, y: 120, z: YARD.z + 0.5 };
   say(`das Land ist da, erwartet werden ${Object.values(heirs).map(heir => `${heir.old} als ${heir.id}`).join(", ")}`);
+  // die Krieger von vor 2.0 kämpfen auf die neue Art, mit so viel Leben wie zuvor (gleich zu Anfang: Später hätten sie sich erholt)
+  if (was.krieger) {
+    const men = warriorsOf(greatRealms()[0].id, f => f.entity.location.z < YARD.z - 25), tell = list => list.map(([role, part]) => `${role} ${part}`).sort();
+    say(`Krieger: ${men.map(f => `${f.role.id} ${Math.round(share(f) * 100)} % von ${fullLife(f)}`).join(", ")}`);
+    equal(tell(men.map(f => [f.role.id, Math.round(share(f) * 100)])), tell(was.krieger), "die Krieger der Reiche");
+    ok(men.every(f => f.man || f.brain), "jeder kämpft auf die neue Art");
+  }
   const { me: anna, act } = await player({ name: "Anna", at, id: heirs.Anna.id });
   equal(anna.id, heirs.Anna.id, "Anna kommt mit ihrer Kennung");
   await world.tickingAreaManager.createTickingArea("umzug_ring", { dimension, from: { x: RING.x - 32, y: 0, z: RING.z - 32 }, to: { x: RING.x + 32, y: 0, z: RING.z + 32 } });
@@ -167,13 +174,7 @@ probe("Umzug von der alten Fassung", async ({ ok: count, player, dimension, wait
   equal(questLog(anna).active.map(quest => quest.id), was.auftraege, "laufende Aufträge");
   equal({ active: chainLog(anna).active, chapter: chainLog(anna).chapter }, was.kette, "die Kette der Aufträge");
   equal(greatRealms().map(realm => [realm.id, standing(realm, anna.id)]), was.reiche, "Stand bei den Reichen");
-  // die Krieger von vor 2.0 kämpfen auf die neue Art, mit so viel Leben wie zuvor
-  if (was.krieger) {
-    const men = warriorsOf(greatRealms()[0].id, f => f.entity.location.z < YARD.z - 25), tell = list => list.map(([role, part]) => `${role} ${part}`).sort();
-    say(`Krieger: ${men.map(f => `${f.role.id} ${Math.round(share(f) * 100)} % von ${fullLife(f)}`).join(", ")}`);
-    equal(tell(men.map(f => [f.role.id, Math.round(share(f) * 20) * 5])), tell(was.krieger.map(([role, part]) => [role, Math.round(part / 5) * 5])), "die Krieger der Reiche");
-    ok(men.every(f => f.man || f.brain), "jeder kämpft auf die neue Art");
-  }
+
   equal([gangs()[0]?.id, gangs().length], was.kopfgeld, "gesuchte Banden");
   equal(partyOf(anna)?.members.map(m => m.name), was.gruppe, "die Gruppe");
   ok(isVampire(bert) && !isVampire(anna), "Bert ist noch ein Vampir");

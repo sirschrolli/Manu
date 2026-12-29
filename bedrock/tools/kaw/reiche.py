@@ -180,7 +180,7 @@ def trail(scene, look, key, color, count, pick="0") -> None:
     """Eine Schicht für die Leuchtspuren: dieselben Blätter für alle, je Gestalt ein winziges Bild in ihrer Farbe (vom Heft, durchsichtig, zur Spitze, hell)."""
     source = np.array(Image.open(scene.ctx.source(f"{ROOT}/textures/entity/ruler/trail.png")).convert("RGBA"))
     along = np.array(Image.fromarray(source[::-1, 4:5, 3]).resize((1, 16), Image.BOX))[:, 0] * 0.8
-    pixels = np.zeros((4, 16, 4), np.uint8)
+    pixels = np.zeros((16, 16, 4), np.uint8)
     pixels[..., :3], pixels[..., 3] = [color >> 16 & 255, color >> 8 & 255, color & 255], along
     look["textures"][f"spur_{key}"] = save(scene.ctx, f"textures/kaw/entity/reich/spur_{key}", pixels)
     look["geometry"].setdefault("spur", f"geometry.kaw.reich_spur{count}")
@@ -564,6 +564,9 @@ def troops(scene) -> dict:
                 "arrays": {"textures": {"Array.bild": table}}, "geometry": f"Geometry.{layer}", "materials": [{"*": "Material.default"}], "textures": [f"Array.bild[{pick}]"],
                 "part_visibility": shown(figure.parent, rules, [b["name"] for b, _ in figure.bones if b["name"] in full])}
             look["render"].append(f"controller.render.kaw.reich.truppe_{role}_{layer}")
+        # (nur die Bilder der Schichten, die er hat: Ein Berserker trägt keine Farben)
+        kept = {{"rest": "r", "stoff": "s", "leute": "l"}[layer] for layer in look["geometry"]}
+        look["textures"] = {key: path for key, path in look["textures"].items() if key[0] in kept}
         if shine:
             trail(scene, look, "truppe", 0xF4F6FF, len(motion.trails))
             scene.renders.setdefault("controller.render.kaw.reich.spur", {"geometry": "Geometry.spur", "materials": [{"*": "Material.spur"}], "textures": ["Texture.spur_truppe"],
