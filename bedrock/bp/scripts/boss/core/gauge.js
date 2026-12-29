@@ -3,6 +3,7 @@
 // als Untertitel mit jeder Nachricht von core/screen.js mit und wird dafür jedes Mal frisch erfragt (`carry`): Geht eine verloren, bringt die nächste alles.
 //
 //   const gauge = openGauge({ bar: "fire", range: 96, life: () => 0.4, at: () => ({ where: dimension, spot: location }), state: () => ({ shield, rage, last, calm }) })
+//   state: () => ({ poise: 0.7, reels: false, crown: "c" })         ein Herrscher: seine Standfestigkeit, ob er taumelt, seine Krone
 //   gauge.bar = "schrolli_true"            mitten im Kampf eine andere Leiste
 //   openGauge({ …, title: german => "Graf Otto der Kühne" })       der Name, wo auf dem Bogen keiner gemalt ist (`free`: die Herrscher der kleineren Reiche)
 //   gauge.close({ fallen: true })          besiegt: Sie läuft leer, leuchtet auf und vergeht
@@ -45,11 +46,13 @@ class Gauge {
     /** Füllung: läuft von `from` (seit `since`) auf `life` zu; Spur: steht bis `begin` auf `trail`, dann folgt sie. */
     this.from = this.trail = 0;
     this.since = this.begin = this.born;
-    this.signs = { hit: "o", heal: "o", phase: "o", crack: "o" };
+    this.signs = { hit: "o", heal: "o", phase: "o", crack: "o", reel: "o" };
     this.ends = {};
-    this.turns = { hit: 0, heal: 0, phase: 0 };
+    this.turns = { hit: 0, heal: 0, phase: 0, reel: 0 };
     this.passed = -1;
     this.flags = {};
+    this.poise = 99;
+    this.crown = "o";
   }
   get entry() {
     return BARS[this.name];
@@ -114,11 +117,18 @@ class Gauge {
     }
     if (this.closed) return;
     if (!this.at()) return this.close({ fallen: this.life < 0.2 });     // fort: gefallen oder mit seiner Gegend entladen
-    const { shield = false, rage = false, last = false, calm = false } = this.state(), life = Math.min(1, Math.max(0, this.read())), was = this.life, { phases } = this.entry;
+    const { shield = false, rage = false, last = false, calm = false, poise = 1, reels = false, crown = "o" } = this.state(), life = Math.min(1, Math.max(0, this.read())), was = this.life, { phases } = this.entry;
     if (shield !== this.flags.shield || rage !== this.flags.rage || last !== this.flags.last) {
       this.flags = { shield, rage, last };
       this.changed = t;
     }
+    const firm = Math.round(99 * Math.min(1, Math.max(0, poise)));
+    if (firm !== this.poise || crown !== this.crown) {
+      Object.assign(this, { poise: firm, crown });
+      this.changed = t;
+    }
+    if (reels && !this.reels) this.spark("reel", 20, t);
+    this.reels = reels;
     const passed = phases.filter(f => life <= f).length, ready = !calm && t >= this.born + CHARGE;
     if (Math.abs(life - was) > 0.0004 || (life !== was && (life === 0 || life === 1))) this.follow(life, t);
     if (ready && was - life > 0.0008 && !(this.ends.hit > t + 4)) this.spark("hit", 10, t);
@@ -137,12 +147,12 @@ class Gauge {
   record(t) {
     if (this.madeAt === t) return this.made;
     this.madeAt = t;
-    const { id, phases } = this.entry, number = String(id).padStart(2, "0"), charging = t < this.born + CHARGE, { signs, flags } = this;
+    const { id, phases } = this.entry, number = String(id).padStart(3, "0"), charging = t < this.born + CHARGE, { signs, flags } = this;
     const life = this.shown(t), soon = this.shown(t + AHEAD), trail = this.traced(t), later = this.traced(t + AHEAD), level = charging ? life : this.life;
     const last = flags.last || (this.passed > 0 && this.passed === phases.length), near = charging ? -1 : phases.findIndex(f => this.life > f && this.life - f < 0.08);
     const gems = [0, 1, 2].map(i => (level > (phases[i] ?? 1) ? "x" : "o")).join("");
-    return (this.made = `b${number}c${this.passed > 0 ? number : "00"}d${last ? number : "00"}${four("l", Math.max(life, soon))}${four("n", life)}${four("s", soon)}${four("q", Math.max(trail, later))}${four("t", trail)}${four("u", later)}`
-      + `${gems}${near < 0 ? "o" : "abc"[near]}${flags.shield ? "x" : "o"}${flags.rage ? "x" : "o"}${signs.hit}${signs.heal}${signs.phase}${signs.crack}`);
+    return (this.made = `b${number}c${this.passed > 0 ? number : "000"}d${last ? number : "000"}${four("l", Math.max(life, soon))}${four("n", life)}${four("s", soon)}${four("q", Math.max(trail, later))}${four("t", trail)}${four("u", later)}`
+      + `${gems}${near < 0 ? "o" : "abc"[near]}${flags.shield ? "x" : "o"}${flags.rage ? "x" : "o"}${signs.hit}${signs.heal}${signs.phase}${signs.crack}p${String(this.poise).padStart(2, "0")}${this.crown}${signs.reel}`);
   }
 }
 

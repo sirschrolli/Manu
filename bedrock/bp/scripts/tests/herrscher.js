@@ -62,7 +62,7 @@ probe("Herrscher: Attacken", async ({ ok, equal, player, dimension, at, wait }) 
         brain.setYRot(90);
         brain.start(level, attack);
         const name = attack.clip(), long = brain.move.length(), began = system.currentTick;
-        for (let i = 0; i < long + 4 && brain.plays(name); i++) {
+        for (let i = 0; i < Math.max(long, 70) + 4 && brain.plays(name); i++) {
           if (i % 3 === 0) body.heal(), me.teleport(spot);
           await wait(1);
         }
@@ -108,6 +108,7 @@ probe("Herrscher: Kampf", async ({ ok, equal, player, dimension, at, wait }) => 
     // die zweite Phase
     setShare(f, 0.45);
     for (let i = 0; i < 200 && !brain.isBroken(); i++) i % 4 || body.heal(), await wait(1);
+    await wait(2);                                                          // (eine Eigenschaft liest sich erst im nächsten Tick neu)
     equal([brain.phase(), f.entity.getProperty("kingdomsatwar:bruch"), stats(f).armor], [2, 1, 4], `${realm.id}: zweite Phase`);
     vanish(f);
     await wait(5);
@@ -136,7 +137,7 @@ probe("Herrscher: Schild und Taumeln", async ({ ok, equal, player, dimension, at
       if (i === hit - duck) me.isSneaking = true;
       await wait(1);
     }
-    const out = { hits: taken.map(t => t.n), lost: Math.round((before - brain.poise) * 10) / 10, plays: brain.moveName(), shield: me.getItemCooldown("shield") };
+    const p = wrap(me), out = { hits: taken.map(t => t.n), lost: Math.round((before - brain.poise) * 10) / 10, plays: brain.moveName(), shield: me.getItemCooldown("shield"), duckt: me.isSneaking, deckt: p._covers(), hebt: p.isBlocking(), seit: p.getTicksUsingItem(), vorn: brain.facedBy(p), off: equip.getEquipment("Offhand")?.typeId };
     me.isSneaking = false;
     return out;
   };

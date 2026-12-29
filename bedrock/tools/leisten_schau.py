@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from kaw import bosscard, bossbars, jsonui, skyward  # noqa: E402
+from kaw import bosscard, bossbars, jsonui, lordbars, skyward  # noqa: E402
 
 WIDE, HIGH, ZOOM = 960, 540, 2
 SHOW = ["fire:0.8:0.4", "ice:0.5:0.7:zorn", "nature:0.28:0.1:treffer", "star:0.72:1.1:schild", "phasmor:0.5:0.12:phase", "world_eater:0.3:0.32:zorn", "anni2:0.63:0.55+mystic:0.7+earth:0.3",
@@ -27,7 +27,10 @@ def message(bars: list, lang="d", sight=skyward.NONE, card=bosscard.NONE) -> str
         number, passed = list(bossbars.BARS).index(bar) + 1, sum(life <= f for f in phases)
         trail = min(1.0, life + 0.09) if {"treffer", "gleitet"} & set(states) else life
         soon = life - 0.03 if "gleitet" in states else life
-        now.update(id=f"b{number:02}", mehr=f"c{number if passed else 0:02}", sturm=f"d{number if passed == len(phases) else 0:02}")
+        now.update(id=f"b{number:03}", mehr=f"c{number if passed else 0:03}", sturm=f"d{number if passed == len(phases) else 0:03}")
+        if own := bossbars.BARS[bar].get("herrscher"):                     # (Zustand „fest“ und eine Zahl: so viel Standfestigkeit, etwa fest20)
+            hold = next((int(state[4:]) for state in states if state.startswith("fest")), 99)
+            now.update(haltung=f"p{hold:02}", krone=lordbars.crown(list(lordbars.STYLES).index(own), list(bossbars.BARS).index(bar) % 6) if own in lordbars.STYLES else "z", taumelt="a" if "taumelt" in states else "o")
         for name, letter, value in (("deckt", "l", life), ("jetzt", "n", life), ("gleich", "s", soon), ("spur", "q", trail), ("spurjetzt", "t", trail), ("spurgleich", "u", trail - 0.04 if "gleitet" in states else trail)):
             now[name] = f"{letter}{round(value * 1000):04}"
         for i, f in enumerate(phases):
@@ -83,7 +86,7 @@ def main() -> None:
         shots = []
         for i, one in enumerate(wanted[1:]):
             name, step, time = (*one.split(":"), "s", "0.5")[:3]
-            shots.append(screen.draw([(name, 0.7, [])], float(time), "de"[i % 2], (96, 120, 168), card=f"b{list(bossbars.BARS).index(name) + 1:02}{step}"))
+            shots.append(screen.draw([(name, 0.7, [])], float(time), "de"[i % 2], (96, 120, 168), card=f"b{list(bossbars.BARS).index(name) + 1:03}{step}"))
         across, wide, high = 2, WIDE * ZOOM, HIGH * ZOOM
     elif wanted[:1] == ["--alle"]:
         states = wanted[1].split(",") if len(wanted) > 1 else []

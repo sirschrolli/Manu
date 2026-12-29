@@ -471,11 +471,57 @@ def props(ctx) -> None:
     look.pop("spawn_egg", None)
     ctx.write("rp", "entity/war_raven.entity.json", raven)
     ctx.write("bp", "entities/thrown_scythe.json", prop("thrown_scythe", (0.4, 0.4), ("inanimate",), 1, UNTOUCHABLE))
+    scythe(ctx)
+    for name in ("war_raven", "thrown_scythe"):
+        ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
+
+
+def scythe(ctx) -> None:
+    """Morwens geworfene Sense: dieselbe wie in ihrer Hand, flach gelegt, sie kreist um die Mitte ihres Schafts (ThrownScytheRenderer)."""
+    model = json.loads((ctx.rp / "models/entity/reich_morwen.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]
+    bones, scale = {b["name"]: b for b in model["bones"]}, 1.1
+    below = lambda name: [name, *(x for b in bones.values() if b.get("parent") == name for x in below(b["name"]))]  # noqa: E731
+    grip, middle = bones["weapon_r"]["pivot"], [0, 4.8 / scale, 0]
+    move = [middle[0] - grip[0], middle[1] - 6.6 - grip[1], middle[2] + 5 - grip[2]]
+    shifted = lambda at: [round(a + b, 4) for a, b in zip(at, move)]  # noqa: E731
+    parts = [{"name": "kreist", "pivot": middle}, {"name": "liegt", "parent": "kreist", "pivot": middle, "rotation": [0, 0, 82]}]
+    for name in below("weapon_r"):
+        bone = {**bones[name], "pivot": shifted(bones[name]["pivot"])}
+        bone["cubes"] = [{**c, "origin": shifted(c["origin"]), **({"pivot": shifted(c["pivot"])} if "pivot" in c else {})} for c in bone.get("cubes", [])]
+        if name == "weapon_r":
+            bone.pop("rotation", None)
+            bone["parent"] = "liegt"
+        parts.append(bone)
+    size = {k: model["description"][k] for k in ("texture_width", "texture_height")}
+    ctx.write("rp", "models/entity/thrown_scythe.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": {
+        "identifier": "geometry.kaw.thrown_scythe", **size, "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0.5, 0]}, "bones": parts}]})
+    ctx.write("rp", "animations/thrown_scythe.animation.json", {"format_version": "1.8.0", "animations": {"animation.kaw.thrown_scythe": {
+        "loop": True, "bones": {"kreist": {"rotation": [0, "query.life_time * 1160", 0]}}}}})
+    lord = json.loads((ctx.rp / "entity/realm_lord.entity.json").read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]
+    glows = "Material.glow" in json.dumps(json.loads((ctx.rp / "render_controllers/reich.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]["controller.render.kaw.reich.morwen"])
+    ctx.write("rp", "entity/thrown_scythe.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "kingdomsatwar:thrown_scythe", "materials": {"default": lord["materials"]["glow" if glows else "default"]}, "textures": {"default": lord["textures"]["morwen_broken"]},
+        "geometry": {"default": "geometry.kaw.thrown_scythe"}, "animations": {"kreist": "animation.kaw.thrown_scythe"}, "scripts": {"scale": str(scale), "animate": ["kreist"]},
+        "render_controllers": ["controller.render.kaw.thrown_scythe"]}}})
+    ctx.write("rp", "render_controllers/thrown_scythe.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.kaw.thrown_scythe": {
+        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}}})
 
 
 #: Wie die Herrscher in ihren Fenstern aussehen: Gestalt -> Eigenschaften (die vier großen; bei den kleineren irgendeiner ihrer Art)
+RULERS_LOOKS = ("harald", "morwen", "kasimir", "ansgar", "knight", "brute", "fencer", "fox")
 FACES = {"harald": {}, "morwen": {}, "kasimir": {}, "ansgar": {}, "knight": {"gesicht": 1, "haar": 0, "bart": 1, "rang": 2, "satz": 1, "wappen": 5}, "brute": {"gesicht": 1, "haar": 1, "bart": 2, "rang": 1, "satz": 3, "wappen": 8},
          "fencer": {"gesicht": 1, "haar": 3, "bart": 0, "rang": 3, "satz": 0, "wappen": 11}, "fox": {"gesicht": 0, "haar": 1, "bart": 1, "rang": 2, "satz": 2, "wappen": 14}}
+
+
+def head_at(schau, device, model: dict):
+    """Die Mitte seines Kopfes (acht Pixel im Würfel) und dessen Größe, in der Haltung von eben."""
+    import numpy as np
+    pose = device.pose()
+    skull = {"origin": [-4, 24, -4], "size": [8, 8, 8], "uv": [0, 0]}
+    bones = [{**bone, "cubes": [skull] if bone["name"] == "head" else []} for bone in model["bones"]]
+    faces = schau.vorschau.quads({**model, "bones": bones}, {b["name"]: pose[b["name"].lower()] for b in bones if b["name"].lower() in pose})
+    points = np.concatenate([q for q, _ in faces]) * device.size()
+    return points.mean(0), np.linalg.norm(faces[0][0][1] - faces[0][0][0]) * np.max(device.size())
 
 
 def portraits(ctx) -> None:
@@ -489,25 +535,64 @@ def portraits(ctx) -> None:
     pack = schau.Pack(ctx.rp.parent)
     clips = json.loads(re.search(r"export const LORDS = (\{.*?\});\n", (ctx.bp / "scripts/data/reiche.js").read_text(encoding="utf-8"), re.S)[1])
     for number, (name, traits) in enumerate(FACES.items()):
-        for picture, clip, time, size, view, part in (("bogen/figur/herrscher", "kniet", 0.5, (296, 432), schau.camera(24, 8), None), ("wanted/herrscher", "", 0.5, (96, 96), schau.camera(18, 6), "head")):
-            device = schau.Device(pack, "realm_lord", {"gestalt": number, "zug": clips[name]["clips"][clip][0] if clip else 0, **traits})
-            for _ in range(round(time * 20)):
-                device.step()
-            layers = device.layers()
-            low, high = schau.extent(layers, view)
-            if part:                                                       # nur der Kopf: oben die Mitte
-                wide = (high[1] - low[1]) * 0.24
-                top = high[1] - (high[1] - low[1]) * 0.005
-                center, scale = np.array([(low[0] + high[0]) / 2, top - wide / 2]), min(size) / wide
-            else:
-                center, scale = (low + high) / 2, min(size[0] / (high[0] - low[0]), size[1] / (high[1] - low[1])) * 0.96
-            shots = []
-            for ground in ((0, 0, 0), (255, 255, 255)):                    # auf Schwarz und auf Weiß: Daraus folgt, was durchsichtig ist
-                schau.GROUND = ground
-                shots.append(np.asarray(schau.paint(layers, view, size, scale, center), dtype=np.float32)[..., :3])
-            alpha = 1 - (shots[1] - shots[0]).mean(axis=-1) / 255
-            color = np.where(alpha[..., None] > 0.02, shots[0] / np.maximum(alpha[..., None], 0.02), 0)
-            save(ctx, f"textures/kaw/gui/{picture}_{name}", np.dstack([color.clip(0, 255), alpha.clip(0, 1) * 255]).round().astype(np.uint8), 255)
+        kneels = shot(schau, pack, name, {"gestalt": number, "zug": clips[name]["clips"]["kniet"][0], **traits}, (296, 432), schau.camera(24, 8))
+        save(ctx, f"textures/kaw/gui/bogen/figur/herrscher_{name}", kneels, 255)
+        save(ctx, f"textures/kaw/gui/wanted/herrscher_{name}", shot(schau, pack, name, {"gestalt": number, **traits}, (96, 96), schau.camera(18, 6), 2.05), 255)
+    heads(ctx, schau, pack)
+
+
+def shot(schau, pack, name, props, size, view, head=None):
+    """Ein Bild des Herrschers in dieser Haltung, freigestellt; `head`: nur sein Kopf mit Helm und Bart, das Bild so viele Köpfe breit."""
+    import numpy as np
+    device = schau.Device(pack, "realm_lord", props)
+    for _ in range(10):
+        device.step()
+    layers = device.layers()
+    if head:
+        geometry = {k.lower(): x for k, x in device.look["geometry"].items()}
+        middle, wide = head_at(schau, device, pack.models[geometry.get(name) or geometry[f"{name}_rest"]])
+        center, scale = (middle @ view.T)[:2] + [0, wide * 0.12], min(size) / (wide * head)
+    else:
+        low, high = schau.extent(layers, view)
+        center, scale = (low + high) / 2, min(size[0] / (high[0] - low[0]), size[1] / (high[1] - low[1])) * 0.96
+    shots = []
+    for ground in ((0, 0, 0), (255, 255, 255)):                            # auf Schwarz und auf Weiß: Daraus folgt, was durchsichtig ist
+        schau.GROUND = ground
+        shots.append(np.asarray(schau.paint(layers, view, size, scale, center), dtype=np.float32)[..., :3])
+    alpha = 1 - (shots[1] - shots[0]).mean(axis=-1) / 255
+    color = np.where(alpha[..., None] > 0.02, shots[0] / np.maximum(alpha[..., None], 0.02), 0)
+    return np.dstack([color.clip(0, 255), alpha.clip(0, 1) * 255]).round().astype(np.uint8)
+
+
+def heads(ctx, schau, pack) -> None:
+    """Die Köpfe auf den Leisten der kleineren Herrscher (lordbars.py): mit Rüstung und ohne, rund ausgeschnitten und dunkel umrandet wie in Java (LordPortrait)."""
+    import os
+
+    import numpy as np
+    from PIL import Image
+
+    from . import bossbars, lordbars
+    if os.environ.get("KAW_SCHNELL"):                                      # (hundertsechzig Bilder, anderthalb Minuten: für Teilbauten entbehrlich)
+        return
+    n = bossbars.FACE[2]
+    y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2
+    away = np.hypot(x, y) / (n / 2)
+    for i, (bar, entry) in enumerate(bossbars.BARS.items()):
+        path = ctx.rp / bossbars.FOLDER / f"b{i + 1:03}.png"
+        if "entwurf" not in entry or not path.is_file():
+            continue
+        style, coat = entry["herrscher"], int(bar.rpartition("_")[2])
+        sheet = Image.open(path).convert("RGBA")
+        for broken, region in enumerate((bossbars.FACE, lordbars.FACE)):
+            props = {"gestalt": RULERS_LOOKS.index(style), **FACES[style], "wappen": coat, "satz": lordbars.STYLES[style], "bruch": broken}
+            face = np.array(shot(schau, pack, style, props, (n, n), schau.camera(18, 6), 2.05))
+            solid = (face[..., 3] > 127) & (away <= 29.5 / 32)
+            rim = ~solid & (away <= 31.5 / 32) & np.any([np.roll(solid, (a, b), (0, 1)) for a in range(-3, 4) for b in range(-3, 4) if abs(a) + abs(b) <= 3], axis=0)
+            face[..., 3] = np.where(solid | rim, 255, 0)
+            face[rim, :3] = (18, 15, 20)
+            sheet.paste(Image.fromarray(face, "RGBA"), region[:2])
+        ctx._make_room(path)
+        sheet.save(path, optimize=True)
 
 
 def run(ctx):

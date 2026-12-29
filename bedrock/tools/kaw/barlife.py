@@ -31,7 +31,9 @@ def styles() -> dict:
     text = (ROOT / SOURCE).read_text(encoding="utf-8")
     motes = lambda part: [(kind, float(rate), [int(c, 16) for c in re.findall(r"0x([0-9A-Fa-f]{6})", colors)])  # noqa: E731
                           for kind, rate, colors in re.findall(r"new Motes\(Drift\.(\w+), ([\d.]+)f,([^)]*)\)", part)]
-    out = {name: motes(rest) for name, rest in re.findall(r'STYLES\.put\("(\w+)", style\((.*?)\)\);', text, re.S)}
+    puts = re.findall(r'STYLES\.put\("(\w+)", style\((.*?)\)\);', text, re.S)
+    out = {name: motes(rest) for name, rest in puts}
+    out["#colors"] = {name: int(re.search(r"0x([0-9A-Fa-f]{6})", rest).group(1), 16) for name, rest in puts if name.startswith("ruler_")}       # (Farbe des Namens: die Herrscher)
     for element, rest in re.findall(r"case (\w+) -> new Motes\[\] \{(.*?)\};", text):
         out[element.lower()] = out[f"mage_{element.lower()}"] = motes(rest)
     return out
@@ -223,8 +225,8 @@ def kinds(ctx, bars) -> dict:
     """Leiste -> ihre Teilchen (höchstens zwei Arten)."""
     known, out = styles(), {}
     for bar, entry in bars.items():
-        if "wappen" in entry:                                   # die Herrscher (lordbars.py): Goldstaub von ihrem Kronreif
-            out[bar] = [("GLITTER", 3.0, [0xFFE9A0, 0xFFFFFF, int(entry["color"], 16)])]
+        if "herrscher" in entry:                                # (lordbars.py, `tinted`)
+            out[bar] = entry["teilchen"][:2]
             continue
         if entry.get("funken"):
             known[bar] = [(kind, float(rate), [int(c, 16) for c in colors]) for kind, rate, colors in entry["funken"]]

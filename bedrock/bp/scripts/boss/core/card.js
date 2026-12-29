@@ -18,7 +18,7 @@ export const bossCard = bar => (player, ticks) => {
   const entry = BARS[bar];
   if (!entry || ask("plain_screen", { player }, false)) return false;
   const born = now();
-  shown.set(player.id, { player, number: `b${String(entry.id).padStart(2, "0")}`, born, until: born + AHEAD + Math.max(ENTER + 20, ticks - LEAVE), farewell: FAREWELL });
+  shown.set(player.id, { player, number: `b${String(entry.id).padStart(3, "0")}`, born, until: born + AHEAD + Math.max(ENTER + 20, ticks - LEAVE), farewell: FAREWELL });
   nudge(player);
   return true;
 };

@@ -22,7 +22,7 @@ from . import barlife, bosscard, lettering, lordbars, skyward
 from .anzeigen import awake, read, some
 from .common import MOD
 
-BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+BARS = {k: v for k, v in json.loads((Path(__file__).parent / "bossbars.json").read_text(encoding="utf-8")).items() if not k.startswith("_")} | lordbars.entries()
 #: Rahmen, darin der Balken (links, oben, breit, hoch); der Rahmen steht so weit unter dem oberen Rand des Namensbands
 W, H, BAR = 240, 44, (48, 18, 182, 9)
 TOP = 15
@@ -43,9 +43,9 @@ ICON_SHIELD, ICON_RAGE = (0, 0, 13, 14), (16, 0, 13, 14)
 # ------------------------------------------------------------------------------------------------------------------ Die Nachricht
 HEAD = "kaw:b"
 #: Je Platz diese Stellen (Name, Breite, was ohne Boss dort steht); geschrieben von scripts/boss/core/gauge.js
-FIELDS = (("id", 3, "b00"), ("mehr", 3, "c00"), ("sturm", 3, "d00"), ("deckt", 5, "l1000"), ("jetzt", 5, "n1000"), ("gleich", 5, "s1000"), ("spur", 5, "q1000"), ("spurjetzt", 5, "t1000"),
+FIELDS = (("id", 4, "b000"), ("mehr", 4, "c000"), ("sturm", 4, "d000"), ("deckt", 5, "l1000"), ("jetzt", 5, "n1000"), ("gleich", 5, "s1000"), ("spur", 5, "q1000"), ("spurjetzt", 5, "t1000"),
           ("spurgleich", 5, "u1000"), ("stein1", 1, "o"), ("stein2", 1, "o"), ("stein3", 1, "o"), ("nah", 1, "o"), ("schild", 1, "o"), ("zorn", 1, "o"), ("treffer", 1, "o"),
-          ("heilt", 1, "o"), ("phase", 1, "o"), ("bricht", 1, "o"), ("steht", 1, "o"))
+          ("heilt", 1, "o"), ("phase", 1, "o"), ("bricht", 1, "o"), ("haltung", 3, "p99"), ("krone", 1, "o"), ("taumelt", 1, "o"), ("steht", 1, "o"))
 SIZE = sum(wide for _, wide, _ in FIELDS)
 PLACES = 3
 AT = {}
@@ -157,9 +157,10 @@ def _stretched(part, row: int, more: int) -> Image.Image:
 
 
 def sheet(ctx, bar, entry, motes) -> Image.Image:
-    java = lordbars.template(ctx, entry["wappen"], int(entry["color"], 16)) if "wappen" in entry else Image.open(ctx.source(f"assets/{MOD}/textures/gui/boss_bar/{bar}.png")).convert("RGBA")
+    lord = "herrscher" in entry
+    java = lordbars.template(ctx, entry) if lord else Image.open(ctx.source(f"assets/{MOD}/textures/gui/boss_bar/{bar}.png")).convert("RGBA")
     cut = lambda x, y, w, h: java.crop((x, y, x + w, y + h))  # noqa: E731
-    out = Image.new("RGBA", SHEET)
+    out = Image.new("RGBA", (SHEET[0], lordbars.HIGH) if lord else SHEET)
     x, y, w, h = BAR
     phases = entry["phases"]
     # die Füllung strömt: ein Muster von 256 Punkten, das an sich selbst anschließt; oben ein Lichtstreif
@@ -207,11 +208,15 @@ def sheet(ctx, bar, entry, motes) -> Image.Image:
         out.paste(gem, (own[0] + round(w * f), own[1]))
         out.paste(barlife.bright(gem), (glowing[0] + round(w * f), glowing[1]))
     # das Bildnis ist in Java 64 Punkte breit und steht auf 32: hier so fein, wie es ein Fernseher zeigt (drei Bildpunkte je Punkt)
-    out.paste(cut(0, 128, 64, 64).resize((192, 192), Image.Resampling.NEAREST).resize(FACE[2:], Image.Resampling.BOX), FACE[:2])
+    fine = lambda face: face.resize((192, 192), Image.Resampling.NEAREST).resize(FACE[2:], Image.Resampling.BOX)  # noqa: E731
+    face = fine(cut(0, 128, 64, 64))
+    out.paste(lordbars.portrait(face, cut(0, 0, W, H)) if lord else face, FACE[:2])
     for lang, text in zip(NAMES, names(ctx, bar)):
         out.paste(plate(java, text, int(entry["color"], 16)), NAMES[lang][:2])
     out.paste(bosscard.ornament(int(entry["color"], 16)), bosscard.ORNAMENT[:2])
     out.paste(barlife.sheet(motes, bar), barlife.AT)
+    if lord:
+        lordbars.furnish(out, java, entry, fine)
     return out
 
 
@@ -279,9 +284,9 @@ def cover(region: tuple, layer: int, name: str) -> dict:
 #: Balken, Rahmen und Bildnis auf der Leiste
 INNER, BODY, HEAD_AT = (BAR[0], BAR[1] + TOP, BAR[2], BAR[3]), (0, TOP, W, H), (5, 6 + TOP, 32, 32)
 #: Schichten von unten nach oben
-SHADE, FILL, FLOW, RUSH, GLASS, GLOWING, RIM, TRACE, FLASH, HOLLOW, HALO, BODY_Z, GLEAM, FACE_Z, SIGNS, STONES, NAME_Z, MOTES, SHARDS = 0, 1, 2, 4, 5, 6, 7, 9, 11, 12, 14, 17, 18, 22, 24, 25, 27, 28, 36
+SHADE, FILL, FLOW, RUSH, GLASS, GLOWING, RIM, TRACE, FLASH, HOLLOW, HALO, BEHIND, BODY_Z, GLEAM, FACE_Z, CROWN_Z, SIGNS, STONES, NAME_Z, MOTES, SHARDS = 0, 1, 2, 4, 5, 6, 7, 9, 11, 12, 14, 17, 22, 23, 27, 31, 32, 33, 35, 36, 44
 #: Ein leeres Bild, so groß wie jeder Bogen
-BLANK_SHEET = f"{FOLDER}/b00"
+BLANK_SHEET = f"{FOLDER}/b000"
 
 
 #: Bilder, die sich alle teilen: Beim Laden zeigt sie der gemeinsame Vorrat ein paar Sekunden lang als Punkte (`stock` in anzeigen.py), dann behält das Gerät sie
@@ -302,13 +307,16 @@ def reader(k: int) -> dict:
             "property_bag": {"#p": BLANK, "#s": BLANK[START + SIZE * k:START + SIZE * (k + 1)]}, "bindings": [
         {"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": "#p", "target_property_name": "#p"},
         own(cut(START + SIZE * k, START + SIZE * (k + 1), "#p"), "#s"),
-        own(f"(not ('b00' = {field('id')}))", "#da"),
+        own(f"(not ('b000' = {field('id')}))", "#da"),
         own(f"('{FOLDER}/' + {field('id')})", "#bogen"),
         own(f"({FREE[0] - 1} < {number('id')})", "#ab"), own(f"({FREE[-1] + 1} > {number('id')})", "#bis"), own("(#ab and #bis)", "#frei"),
         own(field("id"), "#id"), own(field("mehr"), "#mehr"), own(field("sturm"), "#sturm"),
         own("('d' = %s)" % cut(START - 1, START, "#p"), "#deutsch"), own("('e' = %s)" % cut(START - 1, START, "#p"), "#englisch"),
         own(number("deckt"), "#leben"), own("(#leben * .001)", "#deckt"), own("((#leben - 11) * .001)", "#kante"), own("(#leben < 1000)", "#offen"), own(f"(.001 * {number('spur')})", "#spur"),
-        own("(not (#mehr = 'c00'))", "#erwacht"), own("(not (#sturm = 'd00'))", "#letzte"), own("(#sturm = 'd00')", "#ruhig"),
+        own("(not (#mehr = 'c000'))", "#erwacht"), own("(not (#sturm = 'd000'))", "#letzte"), own("(#sturm = 'd000')", "#ruhig"),
+        # ein Herrscher: seine Krone, die Standfestigkeit (Hundertstel) und das zweite Bildnis
+        own(field("krone"), "#zeichen"), own("(not (#zeichen = 'o'))", "#herr"), own(f"('{FOLDER}/krone_' + {field('krone')})", "#krone"), own(number("haltung"), "#fest"), own("(#fest * .0101011)", "#haltung"),
+        own("(#fest < 30)", "#wankt"), own("(#herr and #letzte)", "#entblaettert"), *[is_("taumelt", sign, f"#taumelt_{sign}") for sign in "ab"],
         *[is_(f"stein{i + 1}", "x", f"#stein{i + 1}") for i in range(3)], *[is_("nah", "abc"[i], f"#nah{i + 1}") for i in range(3)],
         is_("schild", "x", "#schild"), is_("zorn", "x", "#zorn"), own(field("bricht"), "#bricht"),
         *[is_(name, sign, f"#{name}_{sign}") for name in ("treffer", "heilt", "phase") for sign in "ab"],
@@ -334,6 +342,7 @@ def body() -> dict:
         {"hof": picture(AURA, HALO, BODY, shown("#erwacht"), visible=False, alpha=0.22)},
         {"rahmen": picture(FRAME, BODY_Z, BODY)},
         {"bildnis": picture(FACE, FACE_Z, HEAD_AT, bilinear=True)},
+        {"herrscher": lord()},
         {"schildzeichen": common("zeichen", ICON_SHIELD[2:], SIGNS, (33, 28 + TOP, 13, 14), shown("#schild"), uv=ICON_SHIELD[:2], visible=False)},
         {"zornzeichen": common("zeichen", ICON_RAGE[2:], SIGNS, (-3, 28 + TOP, 13, 14), shown("#zorn"), uv=ICON_RAGE[:2], visible=False)},
         *[{f"stein_{i + 1}": picture(GEMS[i], STONES, GEMS_AT[i], shown(f"#stein{i + 1}"), visible=False)} for i in range(3)],
@@ -342,6 +351,25 @@ def body() -> dict:
             "type": "label", "text": "#text", "property_bag": {"#text": ""}, "localize": False, "shadow": True, "color": [1.0, 0.87, 0.55], "font_scale_factor": "$schrift", "layer": 1, "size": ["default", "default"],
             "bindings": [{"binding_type": "view", "source_control_name": "kaw_bosse_fach", "source_property_name": f"(#p - ('%.{len(BLANK)}s' * #p))", "target_property_name": "#text"}]}}]}},
     ]}
+
+
+def onframe(at: tuple) -> tuple:
+    """Eine Stelle auf dem Rahmen, von der oberen Kante der Leiste aus gezählt."""
+    return (at[0], at[1] + TOP, *at[2:])
+
+
+def lord() -> dict:
+    """Was nur die Leisten der Herrscher haben (lordbars.py): Waffen hinter dem Medaillon, Standfestigkeit, Wappenschild, Krone, das Bildnis ohne Rüstung."""
+    halves = [(region[0] + 46 * i, region[1], 46, 3) for region in (lordbars.POISE, lordbars.WEAK) for i in range(2)]
+    drain = lambda side: {"clip_direction": side, "clip_pixelperfect": False}  # noqa: E731
+    return {"type": "panel", "size": FULL, "visible": False, "bindings": [shown("#herr")], "controls": [
+        {"hinten": picture(lordbars.BACK, BEHIND, onframe(lordbars.BACK_AT))},
+        *[{f"fest_{i}": picture(halves[i], BEHIND + 1, onframe(lordbars.POISE_AT[i]))} for i in range(2)],
+        *[{f"wankt_{i}": picture(halves[2 + i], BEHIND + 2, onframe(lordbars.POISE_AT[i]), shown("#wankt"), visible=False)} for i in range(2)],
+        *[{f"fehlt_{i}": picture(lordbars.DARK, BEHIND + 3, onframe(lordbars.POISE_AT[i]), desk("#haltung", "#clip_ratio"), **drain(side))} for i, side in enumerate(("left", "right"))],
+        {"schild": picture(lordbars.SHIELD, BODY_Z, onframe(lordbars.SHIELD_AT), bilinear=True)},
+        {"bildnis_zwei": picture(lordbars.FACE, FACE_Z + 1, HEAD_AT, shown("#letzte"), visible=False, bilinear=True)},
+        {"krone": {"type": "image", "texture": "#texture", "keep_ratio": False, **place(*onframe(lordbars.CROWN_AT)), "layer": CROWN_Z, "bindings": [desk("#krone", "#texture")]}}]}
 
 
 def lively(ui: dict) -> list:
@@ -402,7 +430,13 @@ def effects(ui: dict, motes: dict) -> list:
     # Treffer: das verlorene Stück blitzt weiß auf (die leere Leiste deckt den Rest zu), das Bildnis zuckt und wird rot
     ui["zuckt_bildnis"] = {"anim_type": "offset", "easing": "out_elastic", "duration": 0.34, "from": [share(HEAD_AT[0] - 3, W), share(HEAD_AT[1] + 2, HIGH)], "to": [share(HEAD_AT[0], W), share(HEAD_AT[1], HIGH)]}
     ui["treffer"] = hold({"blitz": {**cover(EDGE, FLASH, "#deckt"), "alpha": fade("blitzt", 0.95, 0.0, 0.26)}},
-                         {"schmerz": {**picture(FACE, FACE_Z + 1, HEAD_AT, bilinear=True, color=[1.0, 0.34, 0.27]), "offset": "@kaw_bosse.zuckt_bildnis", "alpha": fade("schmerzt", 0.85, 0.0, 0.34, "in_quad")}})
+                         *[{name: {**picture(region, FACE_Z + layer, HEAD_AT, *more, bilinear=True, color=[1.0, 0.34, 0.27]), "offset": "@kaw_bosse.zuckt_bildnis", "alpha": fade(f"{name}t", 0.85, 0.0, 0.34, "in_quad")}}
+                           for name, region, layer, more in (("schmerz", FACE, 2, ()), ("schmerz_zwei", lordbars.FACE, 3, (shown("#entblaettert"),)))])
+    # Ein Herrscher taumelt: Beide Fenster der Standfestigkeit blitzen auf und verglimmen flackernd
+    glow = (1.0, 0.1, 0.78, 0.06, 0.5, 0.03, 0.24, 0.0)
+    for i, (a, b) in enumerate(zip(glow, glow[1:])):
+        ui[f"flackert_{i}"] = {"anim_type": "alpha", "easing": "linear", "duration": 0.13, "from": a, "to": b, **({"next": f"@kaw_bosse.flackert_{i + 1}"} if i < len(glow) - 2 else {})}
+    ui["taumelt"] = hold(*[{f"fenster_{i}": picture(lordbars.WHITE, BEHIND + 4, onframe(lordbars.POISE_AT[i]), alpha="@kaw_bosse.flackert_0")} for i in range(2)])
     ui["heilt"] = hold({"schein": picture((*SHINE[:2], BAR[2], BAR[3]), GLOWING, INNER, color=[0.72, 1.0, 0.76], alpha=fade("heilend", 0.8, 0.0, 0.7, "in_quad"))})
     ui["phase"] = hold({"rahmen_hell": picture(LIGHT, GLEAM, BODY, alpha=fade("erhellt", 1.0, 0.0, 0.8, "in_quad"))}, {"hof_hell": picture(AURA, HALO + 2, BODY, alpha=fade("erhellt_lang", 1.0, 0.0, 1.4, "in_quad"))})
     # Der Edelstein über einer Kerbe zerspringt: Welche es ist, sagt ein Buchstabe – jede hat zwei, damit auch dieselbe zweimal nacheinander zerspringen kann
@@ -423,10 +457,10 @@ def effects(ui: dict, motes: dict) -> list:
         {"ganz@kaw_bosse.leiste_neu": {"offset": "@kaw_bosse.steigt", "alpha": fade("vergeht", 1.0, 0.0, 1.1, "in_quad"), "propagate_alpha": True}},
         {"licht": picture(LIGHT, GLEAM, BODY, alpha=fade("verglueht", 1.0, 0.0, 0.7))}]}
     swarm = lambda which, name, start: {f"schwebt_{name}": {"type": "panel", "size": FULL, "layer": MOTES + 2 * list(barlife.FIELDS).index(name), "controls": [{"fabrik": chosen(  # noqa: E731
-        which, f"{start}00", {f"{start}{n:02}": ([f"schwebt_{kinds[k][0].lower()}"] if (k := 1 if name == "auch" else 0) < len(kinds) else []) for n, kinds in numbered(motes)},
+        which, f"{start}000", {f"{start}{n:03}": ([f"schwebt_{kinds[k][0].lower()}"] if (k := 1 if name == "auch" else 0) < len(kinds) else []) for n, kinds in numbered(motes)},
         STATE, **{"$feld": [barlife.AT[0] + barlife.FIELDS[name][0], barlife.AT[1] + barlife.FIELDS[name][1]]})}]}}
     return [
-        *[{f"{name}_{sign}": once(name, f"#{name}_{sign}", EVENT)} for name in ("treffer", "heilt", "phase") for sign in "ab"],
+        *[{f"{name}_{sign}": once(name, f"#{name}_{sign}", EVENT)} for name in ("treffer", "heilt", "phase", "taumelt") for sign in "ab"],
         {"bricht": chosen("#bricht", "o", burst, EVENT)}, {"kommt": once("auftritt", "#kommt", STATE)}, {"geht": once("abgang", "#geht", STATE)},
         swarm("#id", "grund", "b"), swarm("#id", "auch", "b"), swarm("#mehr", "mehr", "c"), swarm("#sturm", "sturm", "d")]
 
@@ -471,7 +505,7 @@ def screen(motes: dict, sight: dict) -> dict:
     ui["leben"] = {"type": "panel", "size": FULL, "bindings": [shown("#steht")], "visible": False, "controls": lively(ui)}
     ui["wirkungen"] = {"type": "panel", "size": FULL, "controls": effects(ui, motes)}
     # Alles, was erst im Spiel entsteht, rechnet seine Bindungen in jedem Bild
-    for name in ["leiste_neu", "leben", "wirkungen", "treffer", "heilt", "phase", "auftritt", "abgang", *(key for key in ui if key.startswith(("schwebt_", "bricht_")))]:
+    for name in ["leiste_neu", "leben", "wirkungen", "treffer", "heilt", "phase", "taumelt", "auftritt", "abgang", *(key for key in ui if key.startswith(("schwebt_", "bricht_")))]:
         ui[name] = awake(ui[name], BLANK_SHEET)
     for k in range(PLACES):
         pult = {"$pult": f"kaw_bosse_pult_{k + 1}", "$schrift": FREE_TEXT[min(k, 1)]}
@@ -507,6 +541,7 @@ def screen(motes: dict, sight: dict) -> dict:
 
 
 def run(ctx):
+    lordbars.tinted(ctx, BARS, barlife.styles())
     motes, rows, folder = barlife.kinds(ctx, BARS), [], ctx.rp / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -516,8 +551,10 @@ def run(ctx):
 
     for i, (bar, entry) in enumerate(BARS.items()):
         rows.append(f"  {bar}: " + json.dumps({"id": i + 1, "color": int(entry["color"], 16), "phases": entry["phases"], **({"free": True} if entry.get("frei") else {"names": names(ctx, bar)})}, ensure_ascii=False, separators=(", ", ": ")) + ",\n")
-        save(f"b{i + 1:02}", sheet(ctx, bar, entry, motes[bar]))
-    save("b00", Image.new("RGBA", SHEET))
+        save(f"b{i + 1:03}", sheet(ctx, bar, entry, motes[bar]))
+    save("b000", Image.new("RGBA", SHEET))
+    for letter, image in lordbars.crowns(ctx).items():
+        save(f"krone_{letter}", image)
     save("schatten", shadow())
     save("zeichen", icons())
     for name, strip in zip(("splitter", "funken"), barlife.bursts()):
@@ -528,7 +565,8 @@ def run(ctx):
               f"/** Je Platz diese Felder: Name, Breite, was dort ohne Boss steht. */\nexport const FIELDS = [{table}];\nexport const HEAD = {json.dumps(HEAD)}, PLACES = {PLACES};\n"
               f"/** Anteile, bei denen ein Edelstein zerspringen kann: Der wievielte es ist, sagt der Buchstabe. */\nexport const MARKS = {json.dumps(marks())}, LETTERS = {json.dumps(LETTERS)};\n"
               f"/** Dahinter die Stellen der Himmelswacht (boss/core/sight.js): So steht dort nichts. */\nexport const NO_SIGHT = {json.dumps(skyward.NONE)};\n"
-              f"/** Und ganz hinten die der großen Karte (boss/core/card.js): Nummer und Schritt. */\nexport const NO_CARD = {json.dumps(bosscard.NONE)};\n")
+              f"/** Und ganz hinten die der großen Karte (boss/core/card.js): Nummer und Schritt. */\nexport const NO_CARD = {json.dumps(bosscard.NONE)};\n"
+              f"/** Die Kronen der Herrscher (tools/kaw/lordbars.py): Kampfart und Rang zählen ihren Buchstaben ab; „z“ trägt sie schon im Rahmen, „o“ ist kein Herrscher. */\nexport const CROWNS = {{ styles: {json.dumps(list(lordbars.STYLES))}, ranks: {json.dumps(list(lordbars.RANKS))} }};\n")
     ctx.write("bp", "scripts/data/rulers.js", "// Erzeugt von tools/kaw/lordbars.py: Titel und Beinamen der Herrscher je Sprache (d, e) und Geschlecht; ihre Leiste schreibt den ganzen Namen auf ihr Band.\n"
               f"export const RULERS = {json.dumps(lordbars.words(ctx), ensure_ascii=False)};\n")
     ward, sight = skyward.run(ctx, cut, SIGHT, LETTERS, built)

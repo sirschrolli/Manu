@@ -17,7 +17,7 @@ export function decode(text) {
       place[name] = wide === 5 ? Number(piece.slice(1)) : piece;
       i += wide;
     }
-    if (place.id !== "b00") places.push({ ...place, bar: NAMES.get(Number(place.id.slice(1))) });
+    if (place.id !== "b000") places.push({ ...place, bar: NAMES.get(Number(place.id.slice(1))) });
   }
   // ganz hinten der Name eines Herrschers, dessen Leiste keinen gemalten hat
   return { sprache: text[HEAD.length], plaetze: places, name: text.slice(HEAD.length + 1 + PLACES * LONG + NO_SIGHT.length + NO_CARD.length) };

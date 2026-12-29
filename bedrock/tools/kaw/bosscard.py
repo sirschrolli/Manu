@@ -8,7 +8,7 @@ from .anzeigen import awake
 
 FOLDER = "textures/kaw/gui/boss"
 #: Stellen: Nummer der Karte, und ob das Gerät ihr Bild erst laden soll (v), ob sie kommt (i), steht (s) oder geht (x)
-FIELDS = (("karte", 3, "b00"), ("schritt", 1, "o"))
+FIELDS = (("karte", 4, "b000"), ("schritt", 1, "o"))
 NONE = "".join(none for *_, none in FIELDS)
 #: Das Bild einer Karte: oben der Name, darunter der Beiname. Ein Bildpunkt darauf sind zwei eines Fernsehers; so viel füllt sie von der Breite des Bildschirms
 WIDE, NAME, SUB = 640, 56, 28
@@ -81,8 +81,8 @@ def reader(cut, first: int) -> dict:
     """Das Lesepult der Karte (`cut` wie in bossbars.py)."""
     ahead = {"type": "image", "texture": "#texture", "keep_ratio": False, "size": [1, 1], "alpha": 0.01, "layer": 1, "visible": False,
              "bindings": [view("#bild", "#texture", "kaw_bosse_kartenpult"), view("#da", "#visible", "kaw_bosse_kartenpult")]}
-    return {"type": "panel", "size": [1, 1], "controls": [{"vorab": ahead}], "property_bag": {"#nummer": "b00", "#schritt": "o", "#d": "d"}, "bindings": [
-        view("#p", "#p", "kaw_bosse_fach"), view(cut(first, first + 3, "#p"), "#nummer"), view("(not ('b00' = #nummer))", "#da"), view(cut(first + 3, first + 4, "#p"), "#schritt"), view(cut(5, 6, "#p"), "#d"),
+    return {"type": "panel", "size": [1, 1], "controls": [{"vorab": ahead}], "property_bag": {"#nummer": "b000", "#schritt": "o", "#d": "d"}, "bindings": [
+        view("#p", "#p", "kaw_bosse_fach"), view(cut(first, first + 4, "#p"), "#nummer"), view("(not ('b000' = #nummer))", "#da"), view(cut(first + 4, first + 5, "#p"), "#schritt"), view(cut(5, 6, "#p"), "#d"),
         view(f"('{FOLDER}/karte_' + #d + #nummer)", "#bild"), view(f"('{FOLDER}/' + #nummer)", "#bogen"),
         view("(#schritt = 'i')", "#kommt"), view("(#schritt = 's')", "#steht"), view("(#schritt = 'x')", "#geht")]}
 
@@ -94,7 +94,7 @@ def controls() -> dict:
     share = lambda part: f"{100 * part / top:.6f}%"  # noqa: E731
     image = lambda texture, uv, box, layer, **more: {"type": "image", "texture": "#texture", "keep_ratio": False, "uv": list(uv[:2]), "uv_size": list(uv[2:]), "layer": layer,  # noqa: E731
                                                      "size": [box[0], share(box[2])], "offset": [0, share(box[1])], "anchor_from": "top_middle", "anchor_to": "top_middle", "bindings": [desk(texture, "#texture")],
-                                                     "property_bag": {"#texture": f"{FOLDER}/{'karte_db00' if texture == '#bild' else 'b00'}"}, **more}      # (beide leer)
+                                                     "property_bag": {"#texture": f"{FOLDER}/{'karte_db000' if texture == '#bild' else 'b000'}"}, **more}      # (beide leer)
     move = lambda name, kind, a, b, t, easing="linear", **more: ui.__setitem__(name, {"anim_type": kind, "easing": easing, "duration": t, "from": a, "to": b, **more}) or f"@kaw_bosse.{name}"  # noqa: E731
 
     def parts(mode: str) -> list:
@@ -138,9 +138,9 @@ def run(ctx, bars: dict, full_names) -> None:
 
     save("karte_grund", ground())
     for i, (bar, entry) in enumerate(bars.items()):
-        if "wappen" in entry:                                                  # ein Herrscher tritt ohne Karte auf
+        if "herrscher" in entry:                                                  # ein Herrscher tritt ohne Karte auf
             continue
         for lang, (name, epithet) in zip("de", titles(ctx, bar, full_names(ctx, bar))):
-            save(f"karte_{lang}b{i + 1:02}", card(name, epithet, int(entry["color"], 16)))
+            save(f"karte_{lang}b{i + 1:03}", card(name, epithet, int(entry["color"], 16)))
     for lang in "de":
-        save(f"karte_{lang}b00", Image.new("RGBA", (WIDE, NAME + SUB)))
+        save(f"karte_{lang}b000", Image.new("RGBA", (WIDE, NAME + SUB)))
