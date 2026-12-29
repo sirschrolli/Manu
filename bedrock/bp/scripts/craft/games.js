@@ -397,7 +397,7 @@ export function chop({ ease = 1, dish, step: which, quick = false } = {}) {
         if (!input.tap) return undefined;
         const mark = marks[cuts.length], seen = moments(input, me).map(at), tick = 50 / time() * PATH;
         const best = seen.reduce((a, b) => (Math.abs(b.place - mark) < Math.abs(a.place - mark) ? b : a));
-        learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, mark, input.lag));
+        learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, mark, input.lag), true);
         const score = grade(Math.max(0, Math.abs(best.place - mark) - tick * me.slack / 50), 5, 9, 14);
         knife = best.place;
         side = best.way > 0 ? 0 : 1;

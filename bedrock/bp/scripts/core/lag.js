@@ -6,7 +6,7 @@
 //   late(entity)           so viele ganze Ticks soll ein Treffer auf ihn warten (im eigenen Spiel und bei allem, was kein Spieler ist: 0)
 //   waiting(n, deal)       führt `deal` aus: Was dabei trifft, hat schon n Ticks gewartet
 //   ahead(entity)          so viele Ticks ist er auf seinem Bild noch weiter, als der Server weiß, wenn ihn dieser Treffer ereilt (late, ohne das schon Gewartete)
-//   learnLag(player, n)    ein Schlag im Minispiel kam n Ticks nach dem schon ausgeglichenen Ziel
+//   learnLag(player, n, twice)   ein Schlag im Minispiel kam n Ticks nach dem schon ausgeglichenen Ziel
 //   astrayBy(place, goal, lag)   so viele Ticks kam ein Schlag auf einen Zeiger, der hin und her läuft, nach dem schon ausgeglichenen Ziel – auch wenn der Zeiger seitdem umgekehrt ist
 //   measured(player, ms)   so lange war eine Nachricht an sein Gerät und die Antwort unterwegs (core/menu.js misst das nebenbei)
 //
@@ -56,13 +56,14 @@ export const ahead = entity => Math.max(0, late(entity) - waited);
 const ASTRAY = 9;
 /** So viel zählt jeder Schlag – und so viel die ersten, solange noch gar nichts bekannt ist: Nach zweien ist er da, ob einer im eigenen Spiel steht oder weit weg. */
 const PART = 0.25, GUESSES = [0.6, 0.4, 0.3];
-/** Zweimal hintereinander gleich weit daneben ist kein Versehen: So weit ist er wirklich weg, und unsere Schätzung liegt weit darunter (sonst träfe er nie wieder etwas). */
+/** Zweimal hintereinander gleich weit daneben ist an einem Zeiger, der immer wieder vorbeikommt (`twice`), kein Versehen: So weit ist er wirklich weg, und unsere Schätzung liegt weit darunter
+ *  (sonst träfe er nie wieder etwas). An der Pfanne dagegen passt er vielleicht nur nicht auf. */
 const AGAIN = 2.5;
-export function learnLag(player, error) {
+export function learnLag(player, error, twice = false) {
   if (error === undefined) return;
-  const it = own(player), { astray } = it;
-  it.astray = Math.abs(error) >= ASTRAY ? error : undefined;
-  if (it.astray !== undefined && !(Math.abs(error - astray) < AGAIN)) return;
+  const it = own(player), { astray } = it, far = Math.abs(error) >= ASTRAY;
+  it.astray = far && twice ? error : undefined;
+  if (far && !(twice && Math.abs(error - astray) < AGAIN)) return;
   Object.assign(it, { lag: clamp(it.lag + error * (GUESSES[it.guess] ?? PART), LEAST, MOST), learned: true, guess: it.guess + 1 });
 }
 

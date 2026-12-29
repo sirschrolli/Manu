@@ -88,7 +88,7 @@ export function rhythm({ ease = 1, struck, holds, id = "", name } = {}) {
       if (!input.tap) return undefined;
       const zone = zones[hits.length], seen = moments(input, me, DOUBT).map(at);
       const hit = seen.reduce((a, b) => (Math.abs(b.place - zone) < Math.abs(a.place - zone) ? b : a)), off = Math.max(0, Math.abs(hit.place - zone) - me.slack / time());
-      learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, zone, input.lag));
+      learnLag(me.player, astrayBy(t => at(me.now - t * 50 - input.since * 0.5).place, zone, input.lag), true);
       const rating = off <= best(hits.length) ? 2 : off <= good(hits.length) ? 1 : 0;
       shown = here;
       place = hit.place;
