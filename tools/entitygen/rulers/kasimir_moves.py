@@ -11,11 +11,11 @@ from .moves import Clip, breathe, gait
 from .rig import Rig
 
 S = Rig(hip=(0, 1.0, 0.2), hipr=(2, 18, 0), belly=(1, 5, 0), chest=(1, 10, 0), look=(3, 0, 0),
-        rh=(-3.8, 6.4, -6.4), rup=(-0.66, -0.72, -0.20), redge=(0.2, 0.1, -0.97), relb=(-0.9, 0.3, 0.4), lgrip=-4.4, lhold=1, lelb=(0.8, 0.6, 0.2),
+        rh=(-3.4, 5.2, -8.2), rup=(-0.74, -0.66, 0.06), redge=(0.1, 0.0, -0.99), relb=(-0.9, 0.3, 0.4), lgrip=-4.4, lhold=1, lelb=(0.8, 0.6, 0.2),
         fr=(-2.8, 3.2, 26, 0, 0), fl=(2.2, -2.8, 4, 0, 0))
 #: zweite Phase: zwei Klingen, die linke tief vorn, die rechte über der Schulter
 T = Rig(hip=(0, 1.5, 0.2), hipr=(5, 20, 0), belly=(2, 5, 0), chest=(3, 10, 0), look=(4, 0, 0),
-        rh=(-8.0, 3.4, -1.8), rup=(-0.12, -0.78, 0.40), redge=(0.2, -0.4, -0.9), relb=(-0.9, 0.2, 0.5),
+        rh=(-9.6, 3.2, -3.0), rup=(-0.44, -0.80, 0.34), redge=(0.2, -0.4, -0.9), relb=(-0.9, 0.2, 0.5),
         lh=(5.6, 8.2, -7.4), lup=(-0.14, -0.44, -0.88), ledge=(0, 0.88, -0.44), lelb=(0.8, 0.6, 0.2), fr=(-2.8, 3.6, 28, 0, 0), fl=(2.2, -3.0, 4, 0, 0))
 
 

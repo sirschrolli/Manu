@@ -14,7 +14,7 @@ import numpy as np
 from ..geometry import Model
 from ..paint import paint_model
 from ..stage import bake, occlusion
-from . import cloth, waffen
+from . import cloth, mehr_moves, waffen
 from .moves import RATE
 from .rig import DRIVEN, MOVED, PIVOTS, quat
 
@@ -37,14 +37,43 @@ TRAILS = {
     "ansgar": (("weapon_r", (0, -5, 0), (0, -23.5, 0.8), 3), ("weapon_l", (0, -5, 0), (0, -21.5, 0.8), 3)),
 }
 GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)} | waffen.BLANK
+#: so tief darf die Waffe bei diesen Bewegungen in den Boden fahren (Einheiten; sonst gar nicht)
+GROUND = {
+    "harald": {"beben": 1.2, "dreischlag": 1.2, "sprung": 1.4, "erdspalter": 2.4, "pendel": 1.2, "fallbeil": 1.4, "bebenkette": 1.2, "geroell": 2.0, "schildbeben": 1.4, "schildkante": 0.8},
+    "morwen": {"mondbogen": 4.0, "reigen": 4.0, "todesrad": 3.0, "sichelsprung": 4.0},
+    "kasimir": {"stabsprung": 3.0, "wirbeldach": 1.0},
+    "ansgar": {"sturzflug": 4.0, "schwanengesang": 1.0},
+}
 
 
 def module(name: str):
     return importlib.import_module(f"entitygen.rulers.{name}")
 
 
-def clips(name: str):
-    return importlib.import_module(f"entitygen.rulers.{name}_moves").clips()
+#: Bewegungen der zweiten Phase, deren Name es nicht schon sagt (die "2" am Ende)
+SECOND = {
+    "harald": ("dreischlag", "wirbel", "sprung", "erdspalter", "pendel", "hammerstoss", "fallbeil", "drehschritt", "bebenkette", "geroell"),
+    "morwen": ("reigen", "federsturm", "sensenwurf", "rueckschnitt", "todesrad", "sichelsprung", "krallen", "rabenzug", "aufspiessen", "rueckwirbel"),
+    "kasimir": ("zwilling", "kreuzsprung", "sonnenrad", "scherenlauf", "fontaene", "trommelfeuer", "doppelstoss", "kreisel", "klingenkreuz"),
+    "ansgar": ("klingentanz", "pfeilschritt", "sturzflug", "acht", "windmuehle", "rueckkehr", "federschritt", "schwanengesang"),
+}
+#: was jeder erst nach dem Bruch der Rüstung tut (oder erleidet)
+LATE = ("taumelt", "kniet_nieder", "kniet", "steht_auf", "faellt", "siegt")
+
+
+def second(name: str, clip: str) -> bool:
+    return clip.endswith("2") or clip in SECOND[name] or clip in LATE
+
+
+def clips(name: str) -> list:
+    """Alle Bewegungen eines Herrschers (noch ohne das Ausweichen der Waffen, siehe :func:`free`)."""
+    mod = importlib.import_module(f"entitygen.rulers.{name}_moves")
+    heavy = name == "harald"
+    out = mod.clips() + getattr(mehr_moves, name)(mod.S, mod.T) + mehr_moves.gestures(name, mod.S, mod.T, heavy)
+    out += mehr_moves.reactions(mod.S, mod.T, heavy, 1.6 if heavy else 1.0, 0.0 if heavy else 34.0)
+    for c in out:
+        c.ground = GROUND.get(name, {}).get(c.name, 0.15)
+    return out
 
 
 def model(name: str) -> Model:

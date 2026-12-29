@@ -66,6 +66,28 @@ def qslerp(a, b, t):
     return q / np.linalg.norm(q)
 
 
+def _spline(t: np.ndarray, v: np.ndarray):
+    """Weiche Kurve durch die Punkte v zu den Zeiten t (Hermite, Tangenten nach den Nachbarn)."""
+    n = len(t)
+    d = np.zeros_like(v)
+    for i in range(n):
+        if 0 < i < n - 1:
+            h0, h1 = t[i] - t[i - 1], t[i + 1] - t[i]
+            d[i] = ((v[i] - v[i - 1]) / h0 * h1 + (v[i + 1] - v[i]) / h1 * h0) / (h0 + h1)
+    if n > 2:
+        d[0] = 1.5 * (v[1] - v[0]) / (t[1] - t[0]) - 0.5 * d[1]
+        d[-1] = 1.5 * (v[-1] - v[-2]) / (t[-1] - t[-2]) - 0.5 * d[-2]
+    else:
+        d[0] = d[1] = (v[1] - v[0]) / (t[1] - t[0])
+
+    def at(x: float) -> np.ndarray:
+        i = int(min(n - 2, max(0, np.searchsorted(t, x, "right") - 1)))
+        h = t[i + 1] - t[i]
+        u = min(1.0, max(0.0, (x - t[i]) / h))
+        return ((1 + 2 * u) * (1 - u) ** 2 * v[i] + u * (1 - u) ** 2 * h * d[i] + u * u * (3 - 2 * u) * v[i + 1] + u * u * (u - 1) * h * d[i + 1])
+    return at
+
+
 #: Körper führt, Waffe folgt (Ticks Vorsprung vor der Waffe)
 LEAD = {"hip": 0.9, "hipr": 1.1, "belly": 0.8, "chest": 0.6, "look": 0.4}
 PLAIN = tuple(CHANNELS)
@@ -193,6 +215,48 @@ class Clip:
             if both:
                 s["lh"] = c + m @ (a["lh"] - c) * out + sh * k
                 s["lq"] = quat(m @ la)
+            s["air"] = np.array([4 * air * u * (1 - u)])
+            return s
+        return self._add(ticks, fn)
+
+    def through(self, ticks: float, keys: list, body: Rig | None = None, ease: str = "strike", go: float = 0.0, step=(0.0, 0.8), air: float = 0.0):
+        """Ein Hieb, dessen Weg man vorgibt: ``keys`` = [(Anteil des Wegs, dict(rh, rup, redge, lgrip, lh, lup, ledge …)), …], der letzte bei 1.
+        Die Waffen laufen in einem weichen Bogen durch diese Lagen; der Körper geht derweil zu ``body``."""
+        a = self.cur
+        b = State.of(body if body is not None else self._here())
+        b["adv"], b["spin"] = a["adv"] + go, a["spin"].copy()
+        for k in ("fr", "fl"):
+            b[k][1] -= b["adv"][0]
+        e = EASE[ease]
+        tracks: dict[str, list] = {}
+
+        def put(channel, at, value):
+            tracks.setdefault(channel, [(0.0, a[channel].copy())]).append((at, np.atleast_1d(np.asarray(value, dtype=float))))
+        for at, d in keys:
+            for k in ("rh", "lh", "lgrip", "lhold", "relb", "lelb"):
+                if k in d:
+                    put(k, at, d[k])
+            if "rup" in d:
+                put("rq", at, quat(frame(d["rup"], d["redge"])))
+            if "lup" in d:
+                put("lq", at, quat(frame(d["lup"], d["ledge"])))
+        curves = {}
+        for channel, pts in tracks.items():
+            t = np.array([p[0] for p in pts])
+            v = np.array([p[1] for p in pts])
+            if channel in ("rq", "lq"):
+                for i in range(1, len(v)):
+                    if v[i] @ v[i - 1] < 0:
+                        v[i] = -v[i]
+            curves[channel] = _spline(t, v)
+
+        def fn(u):
+            k = e(u)
+            f = min(1.0, max(0.0, (u - step[0]) / max(1e-6, step[1] - step[0])))
+            s = mixed(a, b, k, EASE["io"](f), self.lift)
+            for channel, curve in curves.items():
+                v = curve(k)
+                s[channel] = v / np.linalg.norm(v) if channel in ("rq", "lq") else v
             s["air"] = np.array([4 * air * u * (1 - u)])
             return s
         return self._add(ticks, fn)

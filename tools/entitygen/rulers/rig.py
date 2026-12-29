@@ -145,15 +145,24 @@ CHANNELS = {"hip": 3, "hipr": 3, "belly": 3, "chest": 3, "look": 3, "rh": 3, "re
             "fr": 5, "fl": 5}
 
 
+#: so weit beugt sich ein Handgelenk zur Seite
+BEND = math.radians(50)
+
+
 def _hand(forearm: np.ndarray, axis: np.ndarray) -> np.ndarray:
-    """Lage der Faust: ihr Loch (z) liegt auf ``axis`` (Schaft nach unten), sonst folgt sie dem Unterarm."""
+    """Lage der Faust: ihr Loch (z) liegt auf ``axis`` (Schaft nach unten), sonst folgt sie dem Unterarm. Weiter als ein Handgelenk
+    sich beugt, knickt sie nicht ab: Läuft der Schaft fast längs des Unterarms, liegt er schräg in der Faust."""
     y0 = forearm[:, 1]
-    y = y0 - axis * float(y0 @ axis)
-    if np.linalg.norm(y) < 0.25:                                  # Unterarm fast in einer Linie mit dem Schaft
-        y = y0 - axis * float(y0 @ axis) * 0.96 - forearm[:, 2] * 0.12
-        y = y - axis * float(y @ axis)
+    d = float(y0 @ axis)
+    y = y0 - axis * d
+    if np.linalg.norm(y) < 0.05:
+        y = -forearm[:, 2] - axis * float(-forearm[:, 2] @ axis)
     y = unit(y)
-    return np.stack([np.cross(y, axis), y, axis], axis=1)
+    bend = math.asin(min(1.0, abs(d)))
+    if bend > BEND:
+        y = unit((y0 * math.sin(bend - BEND) + y * math.sin(BEND)) / math.sin(bend))
+    z = unit(axis - y * float(axis @ y))
+    return np.stack([np.cross(y, z), y, z], axis=1)
 
 
 def solve(r: Rig, bar_l: bool = False) -> dict:
@@ -194,11 +203,20 @@ def solve(r: Rig, bar_l: bool = False) -> dict:
         up = max(0.0, float(-(chest.T @ unit(d))[1])) * 1.1        # Arm über Schulterhöhe: die Schulter hebt sich
         shift = unit(d) * min(2.0, lift) + chest @ np.array([0.0, -up, 0.0])
         shoulder = shoulder0 + shift
-        wrist = np.asarray(grip, dtype=float) - unit(d) * PALM
-        for _ in range(8):
+        goal = np.asarray(grip, dtype=float)
+        wrist = goal - unit(d) * PALM
+        best = None
+        for i in range(16):
             ra, rf, joint, end = limb(shoulder, wrist, UPPER, FORE, pole, 1.0)
             rh = _hand(rf, axis)
-            wrist = np.asarray(grip, dtype=float) - rh[:, 1] * PALM
+            off = goal - rh[:, 1] * PALM - end
+            miss = float(off @ off)
+            if best is None or miss < best[0]:
+                best = (miss, ra, rf, rh)
+            if miss < 1e-5:
+                break
+            wrist = end + off * (0.8 if i < 4 else 0.45)
+        _, ra, rf, rh = best
         put(f"arm_{side}", ra, chest.T @ shift)
         put(f"forearm_{side}", rf)
         put(f"hand_{side}", rh)

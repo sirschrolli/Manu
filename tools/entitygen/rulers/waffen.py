@@ -195,20 +195,21 @@ def raven_scythe(m: Model, w: str = "weapon_r"):
     """Die Rabensense: ein dünner, geschwungener Schaft aus Ebenholz, oben ein kleiner Rabenkopf, sein Schnabel wird zum Sichelblatt."""
     b = "scythe"
     m.bone(b, w)
-    octa(m, b, -9.2, 5.2, 0.47, "shaft", False)
+    # sie fasst tief: über der Faust ist viel Schaft, darunter wenig – so geht das untere Ende bei den weiten Schwüngen am Leib vorbei
+    octa(m, b, -13.8, 5.2, 0.47, "shaft", False)
     wrap(m, b, -2.8, 2.8, 0.66, "wrap", "shaft")
-    for y in (-3.3, 2.95):
-        octa(m, b, y, y + 0.34, 0.84, "ferrule")
+    for y in (-3.3, 2.95, -8.4, -9.3):
+        octa(m, b, y, y + 0.34, 0.84 if y > -8 else 0.72, "ferrule")
     m.bone("shaft_low", b, pivot=(0, 5.0, 0), rotation=(6, 0, 0))
     octa(m, "shaft_low", 0, 5.0, 0.45, "shaft", False)
     wrap(m, "shaft_low", 1.4, 4.6, 0.62, "wrap", "shaft")
     m.bone("shaft_low2", "shaft_low", pivot=(0, 4.8, 0), rotation=(6, 0, 0))
-    octa(m, "shaft_low2", 0, 4.8, 0.42, "shaft", False)
-    octa(m, "shaft_low2", 4.4, 4.8, 0.72, "ferrule")
-    octa(m, "shaft_low2", 4.8, 5.8, 0.52, "ferrule", False)
-    box(m, "shaft_low2", -0.24, 0.24, 5.8, 7.0, -0.24, 0.24, "point")
-    box(m, "shaft_low2", -0.12, 0.12, 7.0, 8.0, -0.12, 0.12, "point")
-    m.bone("shaft_top", b, pivot=(0, -9.0, 0), rotation=(-5, 0, 0))
+    octa(m, "shaft_low2", 0, 0.8, 0.42, "shaft", False)
+    octa(m, "shaft_low2", 0.4, 0.8, 0.72, "ferrule")
+    octa(m, "shaft_low2", 0.8, 1.5, 0.52, "ferrule", False)
+    box(m, "shaft_low2", -0.24, 0.24, 1.5, 2.2, -0.24, 0.24, "point")
+    box(m, "shaft_low2", -0.12, 0.12, 2.2, 2.8, -0.12, 0.12, "point")
+    m.bone("shaft_top", b, pivot=(0, -13.6, 0), rotation=(-5, 0, 0))
     octa(m, "shaft_top", -5.0, 0, 0.47, "shaft", False)
     octa(m, "shaft_top", -1.2, -0.85, 0.8, "ferrule")
     m.bone("shaft_top2", "shaft_top", pivot=(0, -4.8, 0), rotation=(-4, 0, 0))
