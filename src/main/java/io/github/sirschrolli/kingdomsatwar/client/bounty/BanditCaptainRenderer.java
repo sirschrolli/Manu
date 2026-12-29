@@ -32,6 +32,5 @@ public class BanditCaptainRenderer extends BanditRenderer {
         float pos = bandit.walkAnimation.position(partialTicks);
         state.capeLean = Mth.clamp(speed * 55.0f, 0.0f, 60.0f);
         state.capeFlap = Mth.sin(pos * 0.45f) * speed * 6.0f + Mth.sin(state.ageInTicks * 0.09f) * 1.5f;
-        state.relief = io.github.sirschrolli.kingdomsatwar.client.renderer.SkinReliefLayer.wanted(state);
     }
 }

@@ -27,6 +27,4 @@ public class SpellFxRenderState extends EntityRenderState {
     public float yaw;
     /** Fester Zufall je Wirkung (Neigung der Felsspitze, Form des Blitzes). */
     public int seed;
-    /** Die Brocken einer Erdwelle, die gerade in der Luft sind (seit 2.0). */
-    final java.util.List<QuakeDebris.Chunk> debris = new java.util.ArrayList<>();
 }

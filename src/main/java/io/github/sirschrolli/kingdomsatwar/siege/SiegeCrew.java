@@ -61,8 +61,6 @@ public final class SiegeCrew {
     private static final int MAX_SHOTS = 12;
     /** Wie lange ein herbeigerufener Soldat höchstens braucht. */
     private static final int ASSIGN_TICKS = 600;
-    /** So lange sucht eine Mannschaft nach einer Wegsuche nicht noch einmal. */
-    private static final int SOUGHT_TICKS = 60;
     /** Gewählte Waffe je Spieler (Kennung der Waffe, bis wann). */
     private static final Map<UUID, Selection> SELECTED = new HashMap<>();
 
@@ -82,9 +80,6 @@ public final class SiegeCrew {
         /** Fahrzeuge: Soldaten auf dem Weg zum Aufsitzen. */
         final List<UUID> boarding = new ArrayList<>();
         long boardingAt;
-        /** Der Weg um ein Hindernis herum, solange sie ihn fahren (wird nicht gespeichert: Sie suchen ihn neu). */
-        @Nullable SiegeRoute route;
-        long soughtAt = Long.MIN_VALUE / 2;
 
         void shotFired() {
             if (this.targetPos != null) {
@@ -96,9 +91,7 @@ public final class SiegeCrew {
             this.targetPos = null;
             this.targetEntity = null;
             this.shots = 0;
-            this.route = null;
         }
-
 
         public @Nullable Vec3 targetPos() {
             return this.targetPos;
@@ -184,51 +177,6 @@ public final class SiegeCrew {
         return 0.0;
     }
 
-    /** Die Mannschaft soll diese Stelle angreifen (sonst sagt es ihr der Kommandostab). */
-    public static void attack(SiegeWeaponEntity weapon, Vec3 at) {
-        weapon.orders.clearTarget();
-        weapon.orders.targetPos = at;
-    }
-
-    private static float yawTo(Vec3 from, Vec3 to) {
-        return (float) (Mth.atan2(-(to.x - from.x), to.z - from.z) * Mth.RAD_TO_DEG);
-    }
-
-    /**
-     * Wohin die Mannschaft das Gerät lenkt, um nach {@code goal} zu kommen: geradeaus. Kommt es eine halbe Sekunde lang nicht
-     * vom Fleck, sucht sie einen Weg um das Hindernis herum (bis {@code stop} Blöcke vor das Ziel) und fährt ihn von Wendepunkt
-     * zu Wendepunkt.
-     */
-    private static float steer(ServerLevel level, SiegeWeaponEntity weapon, Orders orders, Vec3 goal, double stop) {
-        Vec3 at = weapon.position();
-        if (orders.route != null && orders.route.goal.subtract(goal).horizontalDistance() > 2.0) {
-            orders.route = null;
-        }
-        boolean stuck = weapon.held() > 10;
-        if (orders.route == null && stuck && level.getGameTime() >= orders.soughtAt + SOUGHT_TICKS) {
-            orders.soughtAt = level.getGameTime();
-            orders.route = SiegeRoute.find(level, weapon, goal, stop);
-            weapon.release();
-            stuck = false;
-        }
-        if (orders.route != null) {
-            java.util.Deque<Vec3> points = orders.route.points;
-            while (!points.isEmpty() && points.peek().subtract(at).horizontalDistance() < 0.5) {
-                points.poll();
-            }
-            // der Widderkopf stößt oft schon an, ehe sie am Wendepunkt sind: Dann geht es gleich mit dem nächsten weiter
-            if (!points.isEmpty() && stuck && weapon.yawError(yawTo(at, points.peek())) < 20.0f) {
-                points.poll();
-                weapon.release();
-            }
-            if (!points.isEmpty()) {
-                return yawTo(at, points.peek());
-            }
-            orders.route = null;
-        }
-        return yawTo(at, goal);
-    }
-
     /** Rammbock: zum befohlenen Tor fahren und zustoßen, bis es bricht; ohne Befehl stößt er zu, wenn er vor einem Tor steht. */
     private static double ramTick(ServerLevel level, SiegeWeaponEntity ram, SoldierEntity crew, Orders orders) {
         Vec3 goal = orders.targetPos;
@@ -236,13 +184,12 @@ public final class SiegeCrew {
         Vec3 head = ram.launchPoint();
         boolean gateAhead = gateAhead(level, ram);
         if (goal != null) {
-            double dist = goal.subtract(ram.position()).horizontalDistance();
-            // (nah heran: Kommt er schräg an, reichte der Widder sonst nicht bis ans Tor, und sie hielten es für offen)
-            boolean there = gateAhead || head.distanceTo(goal) < 0.6;
-            float yaw = !there ? steer(level, ram, orders, goal, 2.7) : orders.route != null ? ram.getYRot() : yawTo(ram.position(), goal);
+            Vec3 to = goal.subtract(ram.position()).multiply(1.0, 0.0, 1.0);
+            double dist = to.length();
+            float yaw = (float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG);
             ram.turnToward(yaw, ram.siege().turnRate());
             crew.getLookControl().setLookAt(goal.x, goal.y + 1.0, goal.z);
-            if (there) {
+            if (gateAhead || head.distanceTo(goal) < 1.2) {
                 if (ram.ready()) {
                     ram.fire(level, crew);
                 }
@@ -276,10 +223,10 @@ public final class SiegeCrew {
             return 0.0;
         }
         Vec3 to = goal.subtract(tower.position()).multiply(1.0, 0.0, 1.0);
-        float yaw = to.length() > 7.0 ? steer(level, tower, orders, goal, 6.5) : yawTo(tower.position(), goal);
+        float yaw = (float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG);
         tower.turnToward(yaw, tower.siege().turnRate());
         crew.getLookControl().setLookAt(goal.x, goal.y, goal.z);
-        boolean aligned = orders.route == null && tower.yawError(yaw) < 12.0f;
+        boolean aligned = tower.yawError(yaw) < 12.0f;
         boolean against = tower.horizontalCollision || to.length() < SiegeTowerEntity.HINGE + 1.0;
         if (aligned && (level.getGameTime() + tower.getId()) % 10 == 0 && (against || orders.idleTicks > 40) && tower.canLand(level)) {
             tower.lower(level, crew);

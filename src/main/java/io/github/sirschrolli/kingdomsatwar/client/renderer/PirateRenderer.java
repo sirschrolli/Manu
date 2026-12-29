@@ -22,7 +22,6 @@ public class PirateRenderer extends HumanoidMobRenderer<PirateEntity, KingdomHum
 
     public PirateRenderer(EntityRendererProvider.Context context) {
         super(context, new PirateModel(context.bakeLayer(ModModelLayers.PIRATE)), 0.5f);
-        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     public static Identifier texture(int variant) {
@@ -51,7 +50,6 @@ public class PirateRenderer extends HumanoidMobRenderer<PirateEntity, KingdomHum
         if (state instanceof State pirateState) {
             pirateState.tricorne = captain;
         }
-        state.relief = SkinReliefLayer.wanted(state);
     }
 
     @Override

@@ -4,6 +4,7 @@
   "package": "io.github.sirschrolli.kingdomsatwar.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractCraftingMenuMixin",
     "AdvancementTreeMixin",
     "BarrelBlockEntityMixin",
     "BiomeMixin",
@@ -16,8 +17,10 @@
     "FishingHookMixin",
     "GameTestInfoMixin",
     "HolderReferenceAccess",
+    "InventoryMixin",
     "OreFeatureMixin",
     "RangedAttributeMixin",
+    "RecipeDisplayEntryMixin",
     "RecipeManagerMixin",
     "ServerPlayerMixin",
     "ServerPlayerShoulderAccess",

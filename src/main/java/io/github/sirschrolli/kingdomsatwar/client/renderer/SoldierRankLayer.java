@@ -36,12 +36,6 @@ public class SoldierRankLayer extends RenderLayer<KingdomHumanoidRenderState, So
         if (state.rank <= 0) {
             return;
         }
-        Identifier texture = TEXTURES[Math.min(state.rank, TEXTURES.length) - 1];
-        if (state.relief) {
-            // seit 2.0: Steht die Rüstung als Relief hervor, liegt auch die Schärpe als Relief darüber
-            SkinReliefLayer.draw(this.getParentModel(), texture, true, poseStack, collector, light, state);
-            return;
-        }
-        coloredCutoutModelCopyLayerRender(this.model, texture, poseStack, collector, light, state, -1, 1);
+        coloredCutoutModelCopyLayerRender(this.model, TEXTURES[Math.min(state.rank, TEXTURES.length) - 1], poseStack, collector, light, state, -1, 1);
     }
 }

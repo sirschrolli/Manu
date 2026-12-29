@@ -223,29 +223,6 @@ final class BestiaryTab {
         seen(outlaws, "realm_captain", Where.CASTLES, "steel_halberd");
         seen(outlaws, "realm_lord", Where.CASTLES, "gemstone_crown");
         seen(outlaws, "warhorse", Where.TOURNEY, "steel_barding");
-
-        // die Truppen der Reiche (2.0)
-        Group hosts = tab.group("hosts", icon("realm_bannerman_spawn_egg"), "The Hosts of the Realms", "Die Heere der Reiche",
-                "Meet every kind of troop the realms lead into the field", "Begegne jeder Truppe, die die Reiche ins Feld führen");
-        seen(hosts, "realm_pikeman", Where.CASTLES, "steel_halberd");
-        seen(hosts, "realm_halberdier", Where.CASTLES, "steel_halberd");
-        seen(hosts, "realm_longbowman", Where.CASTLES, "bow");
-        seen(hosts, "realm_guard", Where.CASTLES, "steel_helmet");
-        seen(hosts, "realm_bannerman", Where.CASTLES, "white_banner");
-        seen(hosts, "realm_drummer", Where.CASTLES, "stick");
-        seen(hosts, "realm_healer", Where.CASTLES, "sweet_berries");
-        seen(hosts, "realm_hound", Where.CASTLES, "bone");
-        seen(hosts, "realm_greatsword", Where.HOSTS, "steel_sword");
-        seen(hosts, "realm_berserker", Where.HOSTS, "steel_axe");
-        seen(hosts, "realm_pavisier", Where.HOSTS, "crossbow");
-        seen(hosts, "realm_firepot", Where.HOSTS, "fire_charge");
-        seen(hosts, "realm_battlemage", Where.HOSTS, "aetherit_staff");
-        seen(hosts, "realm_assassin", Where.HOSTS, "iron_sword");
-        seen(hosts, "realm_dragonhunter", Where.HOSTS, "ballista_bolt");
-        seen(hosts, "realm_lancer", Where.HOSTS, "knight_lance");
-        seen(hosts, "realm_horse_archer", Where.HOSTS, "bow");
-        seen(hosts, "realm_scout", Where.HOSTS, "spyglass");
-        seen(hosts, "realm_chariot", Where.HOSTS, "saddle");
     }
 
     // =====================================================================================

@@ -585,7 +585,6 @@ public class ModModelProvider extends ModelProvider {
         io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
         io.github.sirschrolli.kingdomsatwar.registry.DungeonMonsters.spawnEggs().forEach(egg -> flat(items, egg.get()));
         io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
-        io.github.sirschrolli.kingdomsatwar.registry.RealmEggs.all().values().forEach(egg -> flat(items, egg.get()));
 
         // --- Magie ---
         staffModel(items, ModItems.AETHERIT_STAFF.get());

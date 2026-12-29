@@ -161,9 +161,6 @@ public final class ModModelLayers {
     /** Das Trüffelschwein (seit 3.4.7). */
     public static final ModelLayerLocation TRUFFLE_PIG = new ModelLayerLocation(KingdomsAtWar.id("truffle_pig"), "main");
     public static final ModelLayerLocation BLOODHOUND = new ModelLayerLocation(KingdomsAtWar.id("bloodhound"), "main");
-    /** Seit 2.0: der Kriegshund der Reiche. */
-    public static final ModelLayerLocation WAR_HOUND = new ModelLayerLocation(KingdomsAtWar.id("war_hound"), "main");
-    public static final ModelLayerLocation WAR_CHARIOT = new ModelLayerLocation(KingdomsAtWar.id("war_chariot"), "main");
     /** Die Brieftaube (seit 3.4.9). */
     public static final ModelLayerLocation CARRIER_PIGEON = new ModelLayerLocation(KingdomsAtWar.id("carrier_pigeon"), "main");
     /** Der Nekromant (seit 3.5.0). */
@@ -173,15 +170,6 @@ public final class ModModelLayers {
     /** Die Wilde Jagd (seit 3.5.2): Ross mit Reiter, und die Geisterhunde. */
     public static final ModelLayerLocation WILD_HUNT = new ModelLayerLocation(KingdomsAtWar.id("wild_hunt"), "main");
     public static final ModelLayerLocation GHOST_HOUND = new ModelLayerLocation(KingdomsAtWar.id("ghost_hound"), "main");
-
-    /** Die Truppen der Reiche (seit 2.0): ihre Ausrüstung und die Leute darin. */
-    public static final ModelLayerLocation TROOP_GEAR = new ModelLayerLocation(KingdomsAtWar.id("troop"), "gear");
-    public static final ModelLayerLocation TROOP_FOLK = new ModelLayerLocation(KingdomsAtWar.id("troop"), "folk");
-
-    /** Ein Herrscher der Reiche (seit 2.0): harald, morwen, kasimir, ansgar. */
-    public static ModelLayerLocation ruler(String look) {
-        return new ModelLayerLocation(KingdomsAtWar.id("ruler/" + look), "main");
-    }
 
     private ModModelLayers() {}
 }

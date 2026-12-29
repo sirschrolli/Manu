@@ -29,9 +29,6 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
     private final ModelPart quiver;
     private final ModelPart rightPants;
     private final ModelPart leftPants;
-    private final ModelPart jacket;
-    private final ModelPart rightSleeve;
-    private final ModelPart leftSleeve;
     private final ModelPart rightThigh;
     private final ModelPart rightShin;
     private final ModelPart leftThigh;
@@ -44,9 +41,6 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
         this.quiver = this.body.getChild("quiver");
         this.rightPants = this.rightLeg.getChild("right_pants");
         this.leftPants = this.leftLeg.getChild("left_pants");
-        this.jacket = this.body.getChild("jacket");
-        this.rightSleeve = this.rightArm.getChild("right_sleeve");
-        this.leftSleeve = this.leftArm.getChild("left_sleeve");
         this.rightThigh = this.rightLeg.getChild("right_thigh");
         this.rightShin = this.rightLeg.getChild("right_shin");
         this.leftThigh = this.leftLeg.getChild("left_thigh");
@@ -135,15 +129,6 @@ public class SoldierModel extends HumanoidModel<KingdomHumanoidRenderState> {
         }
         this.kneel(state.kneel);
         this.hands(state.hands);
-        // steht die zweite Schicht als Relief hervor, bleibt die aufgemalte weg
-        this.hat.visible = !state.relief;
-        this.jacket.visible = !state.relief;
-        this.rightSleeve.visible = !state.relief;
-        this.leftSleeve.visible = !state.relief;
-        if (state.relief && state.kneel <= 0.0f) {
-            this.rightPants.visible = false;
-            this.leftPants.visible = false;
-        }
         this.cape.visible = state.cape;
         this.plume.visible = state.plume;
         this.quiver.visible = state.quiver;

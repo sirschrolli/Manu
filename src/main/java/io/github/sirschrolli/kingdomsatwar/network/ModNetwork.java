@@ -80,7 +80,6 @@ public final class ModNetwork {
         toClient(registrar, OpenBarrelPinPayload.TYPE, OpenBarrelPinPayload.STREAM_CODEC);
         toClient(registrar, BarrelPinResultPayload.TYPE, BarrelPinResultPayload.STREAM_CODEC);
         toServer(registrar, EnvoyActionPayload.TYPE, EnvoyActionPayload.STREAM_CODEC, EnvoyActionPayload::handle);
-        toServer(registrar, VerdictPayload.TYPE, VerdictPayload.STREAM_CODEC, VerdictPayload::handle);   // seit 2.0: das Urteil über einen besiegten Herrscher
         toServer(registrar, DungeonMasterChoicePayload.TYPE, DungeonMasterChoicePayload.STREAM_CODEC, DungeonMasterChoicePayload::handle);
         toServer(registrar, DungeonWatchChoicePayload.TYPE, DungeonWatchChoicePayload.STREAM_CODEC, DungeonWatchChoicePayload::handle);
         toServer(registrar, TourneyActionPayload.TYPE, TourneyActionPayload.STREAM_CODEC, TourneyActionPayload::handle);
@@ -120,7 +119,6 @@ public final class ModNetwork {
         toClient(registrar, BloodMoonPayload.TYPE, BloodMoonPayload.STREAM_CODEC);
         toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
         toClient(registrar, OpenEnvoyPayload.TYPE, OpenEnvoyPayload.STREAM_CODEC);
-        toClient(registrar, OpenVerdictPayload.TYPE, OpenVerdictPayload.STREAM_CODEC);
         toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);
         toClient(registrar, OpenDungeonMasterPayload.TYPE, OpenDungeonMasterPayload.STREAM_CODEC);
         toClient(registrar, DungeonWatchOfferPayload.TYPE, DungeonWatchOfferPayload.STREAM_CODEC);

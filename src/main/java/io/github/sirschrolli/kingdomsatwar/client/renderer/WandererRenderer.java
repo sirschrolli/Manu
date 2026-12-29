@@ -20,7 +20,6 @@ public class WandererRenderer extends HumanoidMobRenderer<WandererEntity, Citize
 
     public WandererRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
-        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     @Override
@@ -40,7 +39,6 @@ public class WandererRenderer extends HumanoidMobRenderer<WandererEntity, Citize
         if (wanderer.isSitting()) {
             state.isPassenger = true;
         }
-        SkinReliefLayer.dress(state);
     }
 
     @Override

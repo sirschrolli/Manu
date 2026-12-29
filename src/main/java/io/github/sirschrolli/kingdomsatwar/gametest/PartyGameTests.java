@@ -1,7 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.entity.boss.BossHealth;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
@@ -93,29 +92,23 @@ final class PartyGameTests {
         ServerPlayer c = player(helper, "party-c", new BlockPos(6, 1, 1));
         try {
             helper.assertTrue(BossParty.isBoss(lord) && !BossParty.isBoss(archer), "Nur der Fürst ist ein Boss");
-            // die Leiste fasst nur 1.024 – gerechnet wird mit der Lebenskraft, die für ihn vorgesehen ist
-            double base = BossHealth.designed(lord);
-            BossParty.join(lord, a);
+            double base = lord.getMaxHealth();
+            lord.hurtServer(level, level.damageSources().playerAttack(a), 10.0f);
             helper.assertValueEqual(BossParty.members(lord).size(), 1, "Mitstreiter nach dem ersten Treffer");
-            helper.assertTrue(Math.abs(BossHealth.designed(lord) - base) < 0.01, "Allein wird er nicht stärker: " + BossHealth.designed(lord));
-            lord.setHealth(lord.getMaxHealth() * 0.9f);
+            helper.assertTrue(Math.abs(lord.getMaxHealth() - base) < 0.01, "Allein wird er nicht stärker: " + lord.getMaxHealth());
             float fraction = lord.getHealth() / lord.getMaxHealth();
-            // ein Hieb ohne Umweg über Schild und Ausweichen
             lord.damageCooldownTime = 0;
             lord.hurtTime = 0;
-            for (int i = 0; i < 40 && BossParty.members(lord).size() < 2; i++) {
-                lord.damageCooldownTime = 0;
-                lord.hurtServer(level, level.damageSources().playerAttack(b), 10.0f);
-            }
+            lord.hurtServer(level, level.damageSources().playerAttack(b), 10.0f);
             helper.assertValueEqual(BossParty.members(lord).size(), 2, "Mitstreiter nach dem zweiten Spieler");
-            helper.assertTrue(Math.abs(BossHealth.designed(lord) - base * (1.0 + BossParty.PER_ALLY)) < 0.01,
-                    "Zu zweit: " + BossHealth.designed(lord) + " statt " + base * (1.0 + BossParty.PER_ALLY));
+            helper.assertTrue(Math.abs(lord.getMaxHealth() - base * (1.0 + BossParty.PER_ALLY)) < 0.01,
+                    "Zu zweit: " + lord.getMaxHealth() + " statt " + base * (1.0 + BossParty.PER_ALLY));
             float after = lord.getHealth() / lord.getMaxHealth();
             helper.assertTrue(after < fraction && after > fraction - 0.05f, "Der Anteil der Lebenskraft springt: " + fraction + " → " + after);
             // wer von ihm getroffen wird, kämpft mit
             c.hurtServer(level, level.damageSources().mobAttack(lord), 1.0f);
             helper.assertValueEqual(BossParty.members(lord).size(), 3, "Mitstreiter, nachdem er den dritten traf");
-            helper.assertTrue(Math.abs(BossHealth.designed(lord) - base * (1.0 + 2 * BossParty.PER_ALLY)) < 0.01, "Zu dritt: " + BossHealth.designed(lord));
+            helper.assertTrue(Math.abs(lord.getMaxHealth() - base * (1.0 + 2 * BossParty.PER_ALLY)) < 0.01, "Zu dritt: " + lord.getMaxHealth());
             // derselbe Spieler zählt nur einmal; ein gewöhnlicher Krieger sammelt keine Mitstreiter
             BossParty.join(lord, a);
             helper.assertValueEqual(BossParty.members(lord).size(), 3, "Ein Spieler zählt doppelt");
@@ -140,12 +133,6 @@ final class PartyGameTests {
         }
     }
 
-    /** Besiegt: gefallen oder – seit 2.0, wenn ihn ein Spieler schlägt – auf den Knien. */
-    static boolean beaten(RealmWarriorEntity lord) {
-        return !lord.isAlive() || lord instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity ruler
-                && ruler.fate() == io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity.KNEELS;
-    }
-
     /**
      * Zwei kämpfen, einer setzt den letzten Treffer: Der Sieger bekommt seine Beute wie immer auf den Boden; der andere
      * bekommt Heldenerfahrung, den Sieg in seiner Statistik und seine eigene Beute ins Inventar. Wer weit weg ist, nichts.
@@ -167,7 +154,7 @@ final class PartyGameTests {
             int heroB = HeroLevel.of(b).experience();
             int heroC = HeroLevel.of(c).experience();
             lord.hurtServer(level, level.damageSources().playerAttack(a), 100_000.0f);
-            helper.assertTrue(beaten(lord), "Der Fürst ist nicht besiegt");
+            helper.assertTrue(!lord.isAlive(), "Der Fürst fällt nicht");
             var killed = Stats.ENTITY_KILLED.get(lord.getType());
             helper.assertValueEqual(a.getStats().getValue(killed), 1, "Sieg des Siegers");
             helper.assertValueEqual(b.getStats().getValue(killed), 1, "Sieg des Mitstreiters");
@@ -207,7 +194,7 @@ final class PartyGameTests {
             int heroA = HeroLevel.of(a).experience();
             int heroB = HeroLevel.of(b).experience();
             lord.hurtServer(level, level.damageSources().mobAttack(soldier), 100_000.0f);
-            helper.assertTrue(beaten(lord), "Der Fürst ist nicht besiegt");
+            helper.assertTrue(!lord.isAlive(), "Der Fürst fällt nicht");
             var killed = Stats.ENTITY_KILLED.get(lord.getType());
             helper.assertValueEqual(a.getStats().getValue(killed), 1, "Sieg des Spielers");
             helper.assertValueEqual(b.getStats().getValue(killed), 1, "Sieg des Herrn");

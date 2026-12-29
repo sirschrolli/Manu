@@ -10,9 +10,6 @@
     "feats": {
       "trigger": "minecraft:impossible"
     },
-    "host": {
-      "trigger": "minecraft:impossible"
-    },
     "law_hunter": {
       "trigger": "minecraft:impossible"
     },
@@ -72,9 +69,6 @@
     ],
     [
       "war"
-    ],
-    [
-      "host"
     ],
     [
       "embers"

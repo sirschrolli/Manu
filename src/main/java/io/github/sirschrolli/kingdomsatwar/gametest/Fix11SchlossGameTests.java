@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
 import io.github.sirschrolli.kingdomsatwar.lock.BarrelLock;
 import io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks;
 import io.github.sirschrolli.kingdomsatwar.registry.Locks;
@@ -31,13 +32,18 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -67,6 +73,9 @@ final class Fix11SchlossGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENDING_COPY =
             ModGameTests.TEST_FUNCTIONS.register("fix11_mending_copy", () -> Fix11SchlossGameTests::mendingCopy);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_BOOK =
+            ModGameTests.TEST_FUNCTIONS.register("fix11_mending_recipe_book", () -> Fix11SchlossGameTests::recipeBook);
+
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARREL_LOCK =
             ModGameTests.TEST_FUNCTIONS.register("fix11_barrel_lock", () -> Fix11SchlossGameTests::barrelLock);
 
@@ -75,7 +84,7 @@ final class Fix11SchlossGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SHARDS, MENDING_COPY, BARREL_LOCK)) {
+        for (var test : List.of(SHARDS, MENDING_COPY, RECIPE_BOOK, BARREL_LOCK)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -142,6 +151,48 @@ final class Fix11SchlossGameTests {
         helper.assertTrue(recipe(level, grid(book(level, Enchantments.MENDING, Enchantments.UNBREAKING), blank, bottle)).isEmpty(),
                 "Ein Buch mit Reparatur und Haltbarkeit lässt sich abschreiben");
         helper.assertTrue(recipe(level, grid(mending, new ItemStack(Items.BOOK), bottle)).isEmpty(), "Es geht auch mit einem gewöhnlichen Buch");
+        helper.succeed();
+    }
+
+    private static boolean same(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameComponents(a, b);
+    }
+
+    /**
+     * „Reparatur abschreiben“ aus dem Rezeptbuch (1.1.5): Wer nur ein Buch mit Schutz hat, für den ist es nicht machbar, und ins Feld kommt
+     * nichts (gezeigt wird, was fehlt). Hat er beide, nimmt es das mit Reparatur, auch wenn das andere weiter vorn liegt, und heraus kommt
+     * ein zweites. Andere Rezepte nehmen verzauberte Bücher wie bisher.
+     */
+    private static void recipeBook(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = player(helper, "Abschreiber", 2.5, 2.5);
+        Inventory bag = player.getInventory();
+        bag.clearContent();
+        ItemStack wrong = book(level, Enchantments.PROTECTION);
+        ItemStack mending = book(level, Enchantments.MENDING);
+        bag.setItem(0, wrong.copy());
+        bag.setItem(1, new ItemStack(Locks.BLANK_ENCHANTED_BOOK.get()));
+        bag.setItem(2, new ItemStack(Items.EXPERIENCE_BOTTLE, 64));
+        RecipeHolder<?> recipe = level.recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id("mending_book_copy"))).orElseThrow();
+        Optional<List<Ingredient>> needs = Optional.of(recipe.value().placementInfo().ingredients());
+        CraftingMenu menu = new CraftingMenu(1, bag, ContainerLevelAccess.create(level, helper.absolutePos(new BlockPos(2, 1, 2))));
+
+        helper.assertTrue(!ExactIngredients.available(needs, bag::getNonEquipmentItems), "Mit einem Buch „Schutz“ gilt das Rezept als machbar");
+        var action = menu.handlePlacement(false, false, recipe, level, bag);
+        helper.assertTrue(action == RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE, "Statt zu zeigen, was fehlt: " + action);
+        helper.assertTrue(menu.getInputGridSlots().stream().allMatch(slot -> slot.getItem().isEmpty()) && same(bag.getItem(0), wrong),
+                "Das falsche Buch liegt im Feld: " + menu.getInputGridSlots().get(1).getItem());
+
+        bag.setItem(3, mending.copy());
+        helper.assertTrue(ExactIngredients.available(needs, bag::getNonEquipmentItems), "Mit dem Buch „Reparatur“ gilt es nicht als machbar");
+        action = menu.handlePlacement(false, false, recipe, level, bag);
+        helper.assertTrue(action == RecipeBookMenu.PostPlaceAction.NOTHING, "Ausgelegt wird es nicht: " + action);
+        helper.assertTrue(same(menu.getInputGridSlots().get(1).getItem(), mending), "Oben liegt " + menu.getInputGridSlots().get(1).getItem());
+        helper.assertTrue(same(menu.getResultSlot().getItem(), mending), "Heraus kommt " + menu.getResultSlot().getItem());
+        helper.assertTrue(same(bag.getItem(0), wrong) && bag.getItem(3).isEmpty() && bag.getItem(2).getCount() == 57, "Aus dem Inventar fehlt etwas anderes");
+        // sonst zählt jedes Buch wie bisher
+        helper.assertTrue(Inventory.isUsableForCrafting(wrong) && ExactIngredients.fits(wrong), "Außerhalb dieses Rezepts zählt ein verzaubertes Buch nicht mehr");
+        level.getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 

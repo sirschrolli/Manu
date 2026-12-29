@@ -76,8 +76,6 @@ final class SiegeGameTests {
             ModGameTests.TEST_FUNCTIONS.register("siege_trebuchet_aim", () -> SiegeGameTests::trebuchet);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CREW =
             ModGameTests.TEST_FUNCTIONS.register("siege_crew", () -> SiegeGameTests::crew);
-    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ROUTE =
-            ModGameTests.TEST_FUNCTIONS.register("siege_ram_route", () -> SiegeGameTests::route);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROTECTION =
             ModGameTests.TEST_FUNCTIONS.register("siege_protection", () -> SiegeGameTests::protection);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BREAK =
@@ -98,7 +96,6 @@ final class SiegeGameTests {
         add(event, environment, CATAPULT, 700);
         add(event, environment, TREBUCHET, 900);
         add(event, environment, CREW, 1400);
-        add(event, environment, ROUTE, 1800);
         add(event, environment, PROTECTION, 100);
         add(event, environment, BREAK, 100);
         add(event, environment, TOWER, 700);
@@ -672,70 +669,6 @@ final class SiegeGameTests {
     // =====================================================================================
     // Bedienmannschaft
     // =====================================================================================
-
-    /**
-     * Der Rammbock steht in einer Tasche: vor ihm eine Mauer, links und rechts auch. Dahinter steigt das Gelände in drei
-     * Stufen an, oben steht ein Tor aus Zäunen. Seine Mannschaft findet um die Mauern herum, über einen Busch hinweg und den
-     * Hang hinauf und bricht das Tor.
-     */
-    private static void route(GameTestHelper helper) {
-        Range r = range(helper, 8, 14, 7, 26);
-        ServerLevel level = r.level();
-        ServerPlayer player = player(helper, r.at(12.5, 0.0, 5.5));
-        SiegeWeaponEntity[] ram = {null};
-        SoldierEntity[] driver = {null};
-        List<String> way = new ArrayList<>();
-        prepared(helper, r, () -> {
-            for (int y = 0; y <= 3; y++) {
-                for (int x = -5; x <= 5; x++) {
-                    level.setBlock(r.pos(x, y, -3), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-                for (int z = -3; z <= 2; z++) {
-                    level.setBlock(r.pos(-5, y, z), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    level.setBlock(r.pos(5, y, z), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-            }
-            for (int x = -14; x <= 14; x++) {
-                for (int z = -26; z <= -10; z++) {
-                    for (int y = 0; y < (z <= -14 ? 3 : z <= -12 ? 2 : 1); y++) {
-                        level.setBlock(r.pos(x, y, z), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    }
-                }
-                level.setBlock(r.pos(x, 0, -7), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true),
-                        Block.UPDATE_CLIENTS);
-            }
-            for (int x = -9; x <= 9; x++) {
-                for (int y = 3; y <= 7; y++) {
-                    level.setBlock(r.pos(x, y, -21), (Math.abs(x) <= 1 && y <= 5 ? Blocks.OAK_FENCE : Blocks.STONE_BRICKS).defaultBlockState(), Block.UPDATE_ALL);
-                }
-            }
-            ram[0] = weapon(level, SiegeType.RAM, r.at(0.5, 0.0, 0.5), 180.0f);
-            ram[0].setOwner(player.getUUID());
-            driver[0] = ModEntities.SOLDIERS.get(SoldierType.ENGINEER).get().create(level, EntitySpawnReason.COMMAND);
-            driver[0].snapTo(r.at(0.5, 0.0, 4.5));
-            level.addFreshEntity(driver[0]);
-            driver[0].recruitBy(player);
-        })
-                .thenExecute(() -> {
-                    helper.assertTrue(driver[0].startRiding(ram[0], true, false), "der Belagerungsknecht steigt nicht auf den Rammbock");
-                    SiegeCrew.attack(ram[0], r.at(0.5, 4.5, -20.5));
-                })
-                .thenWaitUntil(() -> {
-                    if (ram[0].tickCount % 40 == 0) {
-                        Vec3 at = ram[0].position().subtract(r.at(0.0, 0.0, 0.0));
-                        way.add(String.format(java.util.Locale.ROOT, "%.1f/%.1f/%.1f", at.x, at.y, at.z));
-                    }
-                    helper.assertTrue(level.getBlockState(r.pos(0, 4, -21)).isAir(), "das Tor ist noch zu, Weg des Rammbocks: " + String.join(" ", way));
-                })
-                .thenExecute(() -> {
-                    helper.assertTrue(level.getBlockState(r.pos(0, 1, -3)).is(Blocks.STONE_BRICKS), "er ist durch die Mauer gegangen");
-                    driver[0].discard();
-                    ram[0].discard();
-                    leave(helper, player);
-                    r.close();
-                })
-                .thenSucceed();
-    }
 
     /**
      * Kommandostab: ein freier Soldat läuft zum Katapult und steigt auf; ausgewählt und auf eine Stelle gezeigt, wirft die

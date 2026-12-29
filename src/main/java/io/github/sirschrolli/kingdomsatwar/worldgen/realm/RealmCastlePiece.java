@@ -179,15 +179,14 @@ public class RealmCastlePiece extends StructurePiece implements net.neoforged.ne
             if (!chunkBB.isInside(pos)) {
                 continue;
             }
-            // seit 2.0 stehen auf den Posten auch die Lieblingstruppen des Reichs
-            WarriorRole role = io.github.sirschrolli.kingdomsatwar.war.Muster.post(this.realm, post.role(), random);
+            WarriorRole role = WarriorRole.byId(post.role());
             RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (warrior == null) {
                 continue;
             }
             warrior.setRealm(this.realm);
             // Herrscher und Ritter schauen zum Eingang des Saals (in Burgkoordinaten nach Süden), die anderen irgendwohin
-            float yaw = role == WarriorRole.LORD || role == WarriorRole.KNIGHT || role == WarriorRole.GUARD ? this.southYaw() : random.nextFloat() * 360.0f;
+            float yaw = role == WarriorRole.LORD || role == WarriorRole.KNIGHT ? this.southYaw() : random.nextFloat() * 360.0f;
             warrior.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
             warrior.setYHeadRot(yaw);
             warrior.setYBodyRot(yaw);

@@ -26,6 +26,13 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Mit Cheats lässt sich ein Krieg sofort ausprobieren: `/kaw krieg rat`, `lager`, `angriff`, `weiter` oder `stop` (du brauchst eine Siedlung mit Banner).
 > Auch deine Soldaten und Bürger, die Dorfbewohner, Banditen und Piraten haben jetzt aus der Nähe eine **3D-Haut**.
 
+> **1.1.5 – Das Rezeptbuch nimmt das richtige Buch.** Gemeldet mit einem Video: Das **Rezeptbuch** zeigte „Verzaubertes Buch: Reparatur“ als
+> machbar, sobald irgendein verzaubertes Buch im Inventar lag, und legte dann etwa eines mit **Schutz III** ins Feld – heraus kam nichts.
+> Minecraft achtet dort nur auf den Gegenstand, nicht darauf, was im Buch steht. Jetzt gilt das Rezept erst als machbar, wenn du wirklich ein
+> Buch mit **Reparatur** hast, und genau dieses kommt ins Feld; sonst zeigt das Rezeptbuch, welches Buch fehlt. Wer von Hand das falsche einlegt,
+> liest über der Schnellleiste, woran es liegt. Außerdem steht im **Bestiarium** bei der **Mimik** jetzt „in Bauwerken“ statt „unter Tage“.
+> 1.1 bis 1.1.5 vertragen sich miteinander. Alle **1390 Spieltests** bestanden.
+
 > **1.1.4 – Mimiken nur in Bauwerken, Soldaten gegen Creeper.** Gewünscht: „Die Mimiks spawnen nicht nur in Strukturen, obwohl sie nur in
 > Strukturen spawnen sollen, damit es nicht so auffällt.“ Mitten in einer Höhle steht jetzt **keine Mimik** mehr. Sie lauert nur noch in
 > **Bauwerken**, genau dort, wo ohnehin eine Truhe steht: etwa **jede achte volle Truhe** in Tempeln, Gräbern, Lagern, Türmen oder Festungen.
@@ -1643,7 +1650,7 @@ fragt danach. Fremde bekommen es weder auf noch kaputt, und kein Trichter zieht 
 
 **„Reparatur“ verdoppeln.** Acht Goldmünzen um ein Buch ergeben ein **leeres verzaubertes Buch**. Lege es in die Mitte der Werkbank, das
 Buch mit „Reparatur“ darüber und auf die sieben übrigen Felder Erfahrungsfläschchen: Du bekommst ein zweites Buch mit „Reparatur“, das
-erste bleibt dir.
+erste bleibt dir. Auf dem Buch darf nichts anderes stehen; das Rezeptbuch legt seit 1.1.5 von selbst das richtige hinein.
 
 **Kobolde, Mimiken, Tiere.** **Kobolde** rennen vor jedem davon, statt hinterherzuschleichen, und man trifft sie viel öfter. Auch die
 **Mimik** ist nicht mehr selten; seit 1.1.4 lauert sie nur noch in Bauwerken. **Zähmen** ist bei allen Tieren deutlich schwerer: Jeder Versuch bringt dich näher heran, aber es braucht Geduld und Futter.

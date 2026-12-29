@@ -195,24 +195,6 @@ final class DisguiseGameTests {
             helper.assertTrue(Disguise.burnt(level, player, Realm.EISENMARK), "Der Ritter enttarnt nicht nach sechs Sekunden");
             knight.discard();
 
-            // seit 2.0: Der Hund riecht ihn – außer er bekommt ein Stück Fleisch
-            io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity hound =
-                    (io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity) warrior(helper, WarriorRole.HOUND, Realm.DORNFELS, new BlockPos(1, 1, 1));
-            player.setData(ModAttachments.DISGUISE_BURNT, new HashMap<>());
-            wear(player, AccessorySlot.TABARD, garment(Garment.TABARD, Realm.DORNFELS.banner(level.registryAccess())));
-            helper.assertTrue(hound.suspects(level, player), "Der Hund riecht nichts");
-            Disguise.watch(level, player);
-            helper.assertTrue(Disguise.suspicion(player) == 3, "Misstrauen neben dem Hund: " + Disguise.suspicion(player));
-            player.getAbilities().instabuild = false;
-            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BEEF, 2));
-            Object fed = hound.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, hound.position());
-            helper.assertTrue(player.getMainHandItem().getCount() == 1 && hound.befriended(player) && !hound.suspects(level, player), "Das Fleisch besticht den Hund nicht ("
-                    + fed + ", noch " + player.getMainHandItem().getCount() + " Stück, Ziel " + hound.getTarget() + ", gefüttert " + hound.befriended(player) + ")");
-            Disguise.calm(player);
-            Disguise.watch(level, player);
-            helper.assertTrue(Disguise.suspicion(player) == 0, "Der satte Hund bellt immer noch: " + Disguise.suspicion(player));
-            hound.discard();
-
             // von fern: kein Misstrauen
             RealmWarriorEntity far = warrior(helper, WarriorRole.KNIGHT, Realm.RABENSTEIN, new BlockPos(8, 1, 8));
             wear(player, AccessorySlot.TABARD, garment(Garment.TABARD, Realm.RABENSTEIN.banner(level.registryAccess())));

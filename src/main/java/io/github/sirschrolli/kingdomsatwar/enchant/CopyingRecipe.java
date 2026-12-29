@@ -2,10 +2,14 @@ package io.github.sirschrolli.kingdomsatwar.enchant;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.sirschrolli.kingdomsatwar.registry.Locks;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -86,11 +90,26 @@ public final class CopyingRecipe extends NormalCraftingRecipe {
         return left;
     }
 
+    /** Die Vorlage gleicht dem Ergebnis: So steht auch im Rezeptbuch dabei, welches Buch in das Feld gehört. */
     @Override
     public List<RecipeDisplay> display() {
+        SlotDisplay made = new SlotDisplay.ItemStackSlotDisplay(this.result);
         List<SlotDisplay> slots = this.pattern.ingredients().stream()
-                .map(slot -> slot.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE)).toList();
+                .map(slot -> slot.map(needed -> needed.isSimple() ? needed.display() : made).orElse(SlotDisplay.Empty.INSTANCE)).toList();
         return List.of(new ShapedCraftingRecipeDisplay(this.pattern.width(), this.pattern.height(), slots,
-                new SlotDisplay.ItemStackSlotDisplay(this.result), new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
+                made, new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
+    }
+
+    /** Liegt alles richtig, nur steckt im Buch etwas anderes als Reparatur, erfährt es der Spieler (statt dass wortlos nichts herauskommt). */
+    public static void hint(ServerPlayer player, CraftingInput grid) {
+        if (grid.width() != 3 || grid.height() != 3 || !grid.getItem(4).is(Locks.BLANK_ENCHANTED_BOOK.get()) || !grid.getItem(1).is(Items.ENCHANTED_BOOK)) {
+            return;
+        }
+        for (int slot = 0; slot < 9; slot++) {
+            if (slot != 1 && slot != 4 && !grid.getItem(slot).is(Items.EXPERIENCE_BOTTLE)) {
+                return;
+            }
+        }
+        player.sendOverlayMessage(Component.translatable("item.kingdomsatwar.blank_enchanted_book.only_mending").withStyle(ChatFormatting.GOLD));
     }
 }

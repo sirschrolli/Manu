@@ -68,7 +68,7 @@ public final class RealmRaids {
     /** So oft wird geprüft, ob ein Reich angreift (Ticks). */
     private static final int CHECK_INTERVAL = 100;
     /** So nah am Banner muss der Spieler sein, damit ein Heerhaufen kommt. */
-    static final double PRESENT = 96.0;
+    private static final double PRESENT = 96.0;
     /** So weit vom Banner sammelt sich der Heerhaufen. */
     private static final double MUSTER = 44.0;
     /** Am Banner: so nah müssen Plünderer sein, so weit zählen Verteidiger. */
@@ -82,8 +82,8 @@ public final class RealmRaids {
     private static final long GIVE_UP = 20L * 60 * 12;
     /** So lange hat er Zeit, abzuziehen; wer dann noch da ist, verschwindet. */
     private static final long RETREAT_TIME = 20L * 50;
-    /** Größter Heerhaufen (seit 2.0; geplante Kriege bringen viel mehr, siehe WarPlans). */
-    public static final int MAX_BAND = 18;
+    /** Größter Heerhaufen. */
+    public static final int MAX_BAND = 14;
     /** Spieler in diesem Umkreis um das Banner sehen die Leiste des Heerhaufens. */
     private static final double BAR_RANGE = 160.0;
 
@@ -143,8 +143,7 @@ public final class RealmRaids {
                 UUIDUtil.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(r -> List.copyOf(r.fallen)),
                 Phase.CODEC.optionalFieldOf("phase", Phase.MARCH).forGetter(r -> r.phase),
                 Codec.LONG.optionalFieldOf("retreat_at", 0L).forGetter(r -> r.retreatAt),
-                Codec.INT.optionalFieldOf("quiet", 0).forGetter(r -> r.quiet),
-                Codec.BOOL.optionalFieldOf("led", false).forGetter(r -> r.led)).apply(i, Raid::new));
+                Codec.INT.optionalFieldOf("quiet", 0).forGetter(r -> r.quiet)).apply(i, Raid::new));
 
         final UUID id;
         final Realm realm;
@@ -161,11 +160,9 @@ public final class RealmRaids {
         long retreatAt;
         /** So lange (Ticks) ist das Banner schon unverteidigt, während Plünderer davor stehen. */
         int quiet;
-        /** Seit 2.0: Der Herrscher selbst führt den Haufen an. */
-        boolean led;
 
         Raid(UUID id, Realm realm, UUID player, UUID town, BlockPos banner, BlockPos muster, long started, int number, List<UUID> raiders,
-                List<UUID> fallen, Phase phase, long retreatAt, int quiet, boolean led) {
+                List<UUID> fallen, Phase phase, long retreatAt, int quiet) {
             this.id = id;
             this.realm = realm;
             this.player = player;
@@ -179,7 +176,6 @@ public final class RealmRaids {
             this.phase = phase;
             this.retreatAt = retreatAt;
             this.quiet = quiet;
-            this.led = led;
         }
 
         public UUID id() {
@@ -248,14 +244,14 @@ public final class RealmRaids {
         level.getServer().overworld().setData(ModAttachments.RAIDS, state);
     }
 
-    /** Gibt es den Heerhaufen (oder den geplanten Krieg) mit dieser Kennung noch? */
+    /** Gibt es den Heerhaufen mit dieser Kennung noch? */
     public static boolean underway(ServerLevel level, UUID id) {
         for (Raid raid : state(level).raids) {
             if (raid.id.equals(id)) {
                 return true;
             }
         }
-        return WarPlans.underway(level, id);
+        return false;
     }
 
     /** Der laufende Heerhaufen gegen diese Siedlung (oder keiner). */
@@ -284,24 +280,6 @@ public final class RealmRaids {
             }
         }
         return false;
-    }
-
-    /** Seit 2.0: Ist der Herrscher dieses Reichs gerade selbst mit einem Heerhaufen unterwegs? */
-    static boolean led(ServerLevel level, Realm realm) {
-        for (Raid raid : state(level).raids) {
-            if (raid.led && raid.realm == realm) {
-                return true;
-            }
-        }
-        return WarPlans.led(level, realm);
-    }
-
-    /** Seit 2.0: Dieses Reich wartet nicht mehr lange – sein nächster Heerhaufen kommt, sobald der Spieler wieder in seiner Siedlung ist. */
-    static void hurry(ServerLevel level, Realm realm, UUID player) {
-        State state = state(level);
-        feud(state, realm, player, level.getGameTime()).last = level.getGameTime() - Math.round(ModServerConfig.RAID_INTERVAL_DAYS.get() * DAY
-                * realm.raidIntervalFactor()) + 1200L;
-        save(level, state);
     }
 
     private static Feud feud(State state, Realm realm, UUID player, long now) {
@@ -350,16 +328,10 @@ public final class RealmRaids {
                     || player.distanceToSqr(Vec3.atCenterOf(town.banner())) > PRESENT * PRESENT || against(level, town) != null) {
                 continue;
             }
-            // seit 2.0: Während sie einen großen Krieg vorbereiten, schicken sie keine kleinen Heerhaufen mehr
-            WarState.War war = WarPlans.against(level, town.id());
-            if (war != null && war.stage() != WarState.Stage.COUNCIL) {
-                continue;
-            }
             Feud due = null;
             // seit 3.0 alle Reiche, mit denen der Spieler im Krieg liegt (auch die kleineren); zerstrittene kommen seltener
             for (Realm realm : realms.wars(player.getUUID())) {
-                // (seit 2.0: Solange der Spieler ihren Herrscher gefangen hält, wagen sie nichts)
-                if (realms.isConquered(realm) || realms.throne(realm).fate == RealmState.Fate.CAPTIVE) {
+                if (realms.isConquered(realm)) {
                     continue;
                 }
                 Feud feud = feud(state, realm, player.getUUID(), now);
@@ -393,43 +365,18 @@ public final class RealmRaids {
         feud.last = now;
         int number = feud.count;
         Raid raid = new Raid(UUID.randomUUID(), realm, player.getUUID(), town.id(), banner, muster, now, number, List.of(), List.of(), Phase.MARCH,
-                0L, 0, false);
+                0L, 0);
         RandomSource random = level.getRandom();
-        List<RealmWarriorEntity> warriors = new ArrayList<>();
-        // seit 2.0: Wer Rache geschworen hat, kommt selbst
-        RealmWarriorEntity leader = Dynasty.leader(level, realm);
-        if (leader != null) {
-            raid.led = true;
-            warriors.add(leader);
-        }
-        for (WarriorRole role : band(realm, number, town.tier().ordinal(), WarLessons.of(level, player.getUUID()), random)) {
+        for (WarriorRole role : band(realm, number, town.tier().ordinal(), random)) {
             RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.EVENT);
-            if (warrior != null) {
-                warrior.setRealm(realm);
-                warriors.add(warrior);
+            if (warrior == null) {
+                continue;
             }
-        }
-        // seit 2.0: Fürchten die Reiche den Spieler, leiht ihnen ein anderes ein paar Leute – in seinen eigenen Farben
-        List<Realm> friends = new ArrayList<>(WarPlans.hostile(level, player.getUUID()));
-        friends.remove(realm);
-        if (!friends.isEmpty() && Threat.of(level, player, town) >= Threat.LEND) {
-            Realm friend = friends.get(random.nextInt(friends.size()));
-            List<WarriorRole> liked = Muster.favourites(friend);
-            for (int i = 0; i < 4; i++) {
-                RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(i < 2 ? liked.get(i % liked.size()) : i == 2 ? WarriorRole.FOOTMAN : WarriorRole.ARCHER).get()
-                        .create(level, EntitySpawnReason.EVENT);
-                if (warrior != null) {
-                    warrior.setRealm(friend);
-                    warriors.add(warrior);
-                }
-            }
-            player.sendSystemMessage(Component.translatable("war.kingdomsatwar.lent", friend.shortName(), realm.shortName()).withStyle(ChatFormatting.RED));
-        }
-        for (RealmWarriorEntity warrior : warriors) {
             BlockPos at = ground(level, muster.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
             if (at == null) {
                 at = muster;
             }
+            warrior.setRealm(realm);
             float yaw = (float) (Mth.atan2(banner.getZ() - at.getZ(), banner.getX() - at.getX()) * Mth.RAD_TO_DEG) - 90.0f;
             warrior.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0f);
             warrior.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
@@ -452,9 +399,8 @@ public final class RealmRaids {
     }
 
     /**
-     * Zusammensetzung: immer ein Hauptmann vorneweg; der Rest nach dem Geschmack des Reichs und nach dem, was es aus früheren Kämpfen
-     * gelernt hat (seit 2.0, siehe {@link Muster}). Größe: 7 beim ersten, je Heerhaufen einer mehr und für jede Stufe der Siedlung noch
-     * einer (höchstens {@link #MAX_BAND}).
+     * Zusammensetzung: immer ein Hauptmann; dazu Fußknechte, Bogen- und Armbrustschützen, ab dem zweiten Heerhaufen auch
+     * Ritter. Größe: 6 beim ersten, je Heerhaufen einer mehr und für jede Stufe der Siedlung noch einer (höchstens 14).
      */
     public static List<WarriorRole> band(int number, int tier, RandomSource random) {
         return band(null, number, tier, random);
@@ -466,11 +412,38 @@ public final class RealmRaids {
      * bringen mehr Bogenschützen, schlechte weniger.
      */
     public static List<WarriorRole> band(@Nullable Realm realm, int number, int tier, RandomSource random) {
-        return band(realm, number, tier, WarLessons.Lesson.NONE, random);
-    }
-
-    static List<WarriorRole> band(@Nullable Realm realm, int number, int tier, WarLessons.Lesson lesson, RandomSource random) {
-        return Muster.troop(realm, Muster.bandSize(realm, number, tier, MAX_BAND), number, lesson, random);
+        int bonus = 0;
+        int max = MAX_BAND;
+        if (realm != null) {
+            bonus = switch (realm.seat()) {
+                case KEEP -> -2;
+                case CASTLE -> -1;
+                default -> 0;
+            };
+            if (realm.has(Realm.Trait.HOST)) {
+                bonus += 3;
+                max += 3;
+            }
+        }
+        boolean cavalry = realm != null && realm.has(Realm.Trait.CAVALRY);
+        int archers = realm == null ? 18 : realm.has(Realm.Trait.MARKSMEN) ? 28 : realm.has(Realm.Trait.POOR_AIM) ? 10 : 18;
+        int size = Mth.clamp(5 + number + tier + bonus, 5, max);
+        int knights = cavalry ? 24 : 12;
+        List<WarriorRole> band = new ArrayList<>();
+        band.add(WarriorRole.CAPTAIN);
+        while (band.size() < size) {
+            int roll = random.nextInt(100);
+            if ((number >= 2 || cavalry) && roll < knights) {
+                band.add(WarriorRole.KNIGHT);
+            } else if (roll < knights + archers) {
+                band.add(WarriorRole.ARCHER);
+            } else if (roll < knights + archers + 14) {
+                band.add(WarriorRole.CROSSBOWMAN);
+            } else {
+                band.add(WarriorRole.FOOTMAN);
+            }
+        }
+        return band;
     }
 
     /**
@@ -679,15 +652,6 @@ public final class RealmRaids {
 
     /** Plündern: von jedem Stapel im Lager ein Teil. @return wie viele Gegenstände */
     static int plunder(ServerLevel level, Raid raid, Town town) {
-        int taken = loot(level, town);
-        message(level, raid, Component.translatable("raid.kingdomsatwar.plunder", raid.realm.shortName(), town.name(), taken)
-                .withStyle(ChatFormatting.DARK_RED));
-        level.playSound(null, raid.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 2.0f, 0.8f);
-        KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} plündert {} ({} Gegenstände)", raid.number, raid.realm.id(), town.name(), taken);
-        return taken;
-    }
-
-    static int loot(ServerLevel level, Town town) {
         int taken = 0;
         for (BlockPos pos : TownStorage.containers(level, town)) {
             if (!(level.getBlockEntity(pos) instanceof Container container)) {
@@ -704,6 +668,10 @@ public final class RealmRaids {
             }
             container.setChanged();
         }
+        message(level, raid, Component.translatable("raid.kingdomsatwar.plunder", raid.realm.shortName(), town.name(), taken)
+                .withStyle(ChatFormatting.DARK_RED));
+        level.playSound(null, raid.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 2.0f, 0.8f);
+        KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} plündert {} ({} Gegenstände)", raid.number, raid.realm.id(), town.name(), taken);
         return taken;
     }
 
@@ -719,9 +687,6 @@ public final class RealmRaids {
 
     private static void end(ServerLevel level, State state, Raid raid) {
         state.raids.remove(raid);
-        if (raid.led) {
-            Dynasty.home(level, raid.realm);
-        }
         ServerBossEvent bar = BARS.remove(raid.id);
         if (bar != null) {
             bar.removeAllPlayers();
@@ -751,34 +716,6 @@ public final class RealmRaids {
      */
     public static void yielded(ServerLevel level, RealmWarriorEntity warrior) {
         lost(level, warrior);
-        WarPlans.fallen(level, warrior, null);
-    }
-
-    /** Ein Reiter des Heerhaufens ist aus dem Sattel und kämpft als {@code man} zu Fuß weiter (seit 2.0). */
-    public static void replaced(ServerLevel level, RealmWarriorEntity rider, RealmWarriorEntity man) {
-        WarPlans.replaced(level, rider, man);
-        State state = state(level);
-        for (Raid raid : state.raids) {
-            int at = raid.raiders.indexOf(rider.getUUID());
-            if (at >= 0 && raid.id.equals(rider.raid())) {
-                raid.raiders.set(at, man.getUUID());
-                save(level, state);
-                return;
-            }
-        }
-    }
-
-    /** Noch einer gehört dazu, der erst jetzt kam: Lenker und Schütze eines Streitwagens (seit 2.0). */
-    public static void enlist(ServerLevel level, UUID raidId, RealmWarriorEntity man) {
-        WarPlans.enlist(level, raidId, man);
-        State state = state(level);
-        for (Raid raid : state.raids) {
-            if (raid.id.equals(raidId) && !raid.raiders.contains(man.getUUID())) {
-                raid.raiders.add(man.getUUID());
-                save(level, state);
-                return;
-            }
-        }
     }
 
     private static void lost(ServerLevel level, RealmWarriorEntity warrior) {

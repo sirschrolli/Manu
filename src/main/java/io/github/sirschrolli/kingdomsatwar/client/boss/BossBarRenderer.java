@@ -4,12 +4,7 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.LordBars;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
-import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
-import io.github.sirschrolli.kingdomsatwar.war.Realm;
-import io.github.sirschrolli.kingdomsatwar.war.RulerHead;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -130,35 +125,6 @@ public final class BossBarRenderer {
 
     private static final Map<String, Style> STYLES = new HashMap<>();
     private static final Map<UUID, Bar> BARS = new HashMap<>();
-    /** Die Leisten der kleineren Herrscher: jede in den Farben seines Reichs (siehe {@link LordBars}). */
-    private static final Map<UUID, Court> COURTS = new HashMap<>();
-
-    /** Welcher Herrscher zu einer Leiste gehört und wie sie darum aussieht. */
-    private static final class Court {
-        @Nullable RealmLordEntity lord;
-        @Nullable RulerHead head;
-        LordBars.@Nullable Look look;
-        @Nullable Style style;
-    }
-
-    /** Die Leisten der Herrscher haben mehr zu zeigen (siehe {@link #ruler}). */
-    private static final String RULER = "ruler_";
-    // Standfestigkeit: Zeile, Breite je Seite, Abstand zur Mitte (wie in tools/ruler_bars.py)
-    private static final int POISE_Y = BAR_Y + BAR_H + 5;
-    private static final int POISE_W = 46;
-    private static final int POISE_H = 3;
-    private static final int POISE_GAP = 11;
-    // was hinter dem Medaillon hervorragt, und die Spitze
-    private static final int BACK_W = 72;
-    private static final int BACK_H = 60;
-    private static final int TIP_W = 28;
-    private static final int TIP_H = 32;
-    /** Für Vorführungen und Tests: die Standfestigkeit fest (negativ: vom Herrscher in der Nähe). */
-    public static float devPoise = -1.0f;
-    /** Für Vorführungen: das Reich einer Leiste, zu der es gerade keinen Herrscher gibt. */
-    public static final Map<UUID, Realm> DEV_REALMS = new HashMap<>();
-    /** Bei diesem Anteil seines Lebens bricht einem Herrscher die Rüstung. */
-    private static final float[] LORD_PHASES = {RealmLordEntity.BREAK_AT};
     private static final String PREFIX = "boss.kingdomsatwar.";
     private static final String NAMED = ".named";
     /** Uhr der Leisten (Millisekunden); in Vorführungen auch verlangsamt. */
@@ -324,12 +290,6 @@ public final class BossBarRenderer {
         // der Wilde Jäger (3.5.2): Sturmwolken treiben um den Rahmen, Blitzfunken zucken
         STYLES.put("wild_huntsman", style("wild_huntsman", 0xA8E8FF, rage, new Motes(Drift.SMOKE, 2.4f, 0xB8C8D4, 0x4A5A68, 0xE8F4FF),
                 new Motes(Drift.SPARK, 1.2f, 0xE8FAFF, 0xA8E8FF)));
-        // die Herrscher der Reiche (seit 2.0): Wappenschild, Krone, Waffen hinter dem Medaillon, dazu die Standfestigkeit (tools/ruler_bars.py)
-        float[] armor = LORD_PHASES;
-        STYLES.put("ruler_harald", style("ruler_harald", 0xE2CCFF, armor, new Motes(Drift.DUST, 2.0f, 0xC8CCD8, 0x7A7E8C, 0x9A62DC)));
-        STYLES.put("ruler_morwen", style("ruler_morwen", 0xFFC2B8, armor, new Motes(Drift.LEAF, 2.4f, 0x2A2732, 0x4A4658, 0x15131A)));
-        STYLES.put("ruler_kasimir", style("ruler_kasimir", 0xFFE7A0, armor, new Motes(Drift.GLITTER, 3.0f, 0xFFF8D0, 0xFFB62E, 0xF0C040)));
-        STYLES.put("ruler_ansgar", style("ruler_ansgar", 0xD8FFE6, armor, new Motes(Drift.LEAF, 1.6f, 0xFFFFFF, 0xDDE8EC), new Motes(Drift.BUBBLE, 1.4f, 0xA4ECE0, 0xE8FFF4)));
     }
 
     private static Style style(String key, int color, float[] phases, Motes... motes) {
@@ -388,9 +348,6 @@ public final class BossBarRenderer {
         long phaseTime = -100000L;
         float phaseMark;
         int lit;
-        /** Standfestigkeit eines Herrschers, geglättet; und wann er zuletzt ins Taumeln kam. */
-        float poise = 1.0f;
-        long staggerTime = -100000L;
 
         Bar(String style, long now, boolean intro, UUID id, int kinds) {
             this.style = style;
@@ -434,7 +391,6 @@ public final class BossBarRenderer {
     /** Für Vorführungen: alle Leisten vergessen (sie erscheinen dann neu). */
     public static void devReset() {
         BARS.clear();
-        COURTS.clear();
     }
 
     /**
@@ -444,16 +400,6 @@ public final class BossBarRenderer {
     public static boolean draw(GuiGraphicsExtractor g, UUID id, Component name, float rawProgress, int centerX, int top) {
         String key = styleKey(name);
         Style style = key == null ? null : STYLES.get(key);
-        Court court = null;
-        if (key != null && key.startsWith(RULER)) {
-            court = court(id, key.substring(RULER.length()), name);
-            if (style == null && court.head != null) {
-                style = court.style;
-                if (style == null) {
-                    return !LordBars.late(court.head);                    // sie entsteht gerade erst: so lange noch nichts zeigen
-                }
-            }
-        }
         if (style == null) {
             return false;
         }
@@ -466,7 +412,6 @@ public final class BossBarRenderer {
         if (now - lastCleanup > 2000L) {
             lastCleanup = now;
             BARS.values().removeIf(b -> now - b.seen > 6000L && b.seen != 0L);
-            COURTS.keySet().retainAll(BARS.keySet());
         }
         bar.seen = now;
         float dt = Mth.clamp((now - bar.time) / 1000.0f, 0.0f, 0.1f);
@@ -621,11 +566,6 @@ public final class BossBarRenderer {
             g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0f, 80.0f, FRAME_W, FRAME_H, TEX, TEX, ARGB.white(aura * appear));
         }
 
-        boolean ruler = court != null;
-        if (ruler) {
-            ruler(g, bar, tex, x, y, court.lord, now, dt, frameColor, last ? 0.35f * pulse : 0.0f, flash);
-        }
-
         // Rahmen, Glanz, Aufblitzen beim Phasenwechsel
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0f, 0.0f, FRAME_W, FRAME_H, TEX, TEX, frameColor);
         glint(g, tex, x, y, now, bar.glintOffset, appear);
@@ -639,21 +579,11 @@ public final class BossBarRenderer {
             int gb = Math.round(255 - 110 * pulse);
             tint = ARGB.color(Math.round(255 * appear), 255, gb, gb);
         }
-        float face = ruler && last ? 192.0f : 128.0f;             // ein Herrscher in der zweiten Phase: ohne seine Rüstung
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX, tint);
+        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, 128.0f, 32, 32, 64, 64, TEX, TEX, tint);
         if (hitK < 0.9f) {
             float hurt = 1.0f - hitK / 0.9f;
-            g.blit(GLOW, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX,
+            g.blit(GLOW, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, 128.0f, 32, 32, 64, 64, TEX, TEX,
                     ARGB.color(Math.round(150 * hurt * appear), 255, 60, 40));
-        }
-        if (ruler) {
-            // die Krone sitzt vor dem Bildnis
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 10, y, EMB_X - 10.0f, 0.0f, 19, 10, TEX, TEX, frameColor);
-            if (court.look != null) {
-                // der Schild mit dem Wappen seines Reichs (dreifach fein)
-                g.blit(RenderPipelines.GUI_TEXTURED, tex, x + BAR_X + BAR_W / 2 - 8, y + FRAME_H - 15, LordBars.SHIELD_X, LordBars.SHIELD_Y, 17, 15,
-                        LordBars.SHIELD_W, LordBars.SHIELD_H, TEX, TEX, frameColor);
-            }
         }
 
         // Edelsteine: leuchtend, solange die Phase noch nicht erreicht ist; der nächste pulsiert, wenn es knapp wird
@@ -710,85 +640,6 @@ public final class BossBarRenderer {
             g.pose().popMatrix();
         }
         return true;
-    }
-
-    /**
-     * Der Herrscher zu dieser Leiste – sein Name steht auf dem Band, und nach ihm wird gesucht (zwei Barone zugleich hat jeder seine
-     * Leiste). Ist er nicht mehr zu sehen, bleibt das Reich, das man kennt.
-     */
-    private static Court court(UUID id, String key, Component name) {
-        Court court = COURTS.computeIfAbsent(id, k -> new Court());
-        Component wanted = name.getContents() instanceof TranslatableContents t && t.getArgs().length > 0 && t.getArgs()[0] instanceof Component c ? c : null;
-        RealmLordEntity lord = RulerRenderer.nearest(key, wanted);
-        court.lord = lord;
-        RulerHead head = lord != null ? lord.head() : DEV_REALMS.containsKey(id) ? RulerHead.first(DEV_REALMS.get(id)) : court.head;
-        if (head != null && !head.equals(court.head)) {
-            court.style = null;
-            court.look = null;
-        }
-        court.head = head;
-        if (head != null && !head.great()) {
-            LordBars.Look look = LordBars.get(head);
-            if (look != court.look) {
-                court.look = look;
-                court.style = look == null ? null : new Style(look.texture(), look.name(), LORD_PHASES, lordMotes(look));
-            }
-        }
-        return court;
-    }
-
-    /** Was um die Leiste eines kleineren Herrschers schwebt: je Kampfart anders, in den Farben seines Reichs. */
-    private static Motes[] lordMotes(LordBars.Look look) {
-        return switch (look.style()) {
-            case "knight" -> new Motes[] {new Motes(Drift.GLITTER, 2.4f, look.light(), look.middle(), 0xF2F4F7), new Motes(Drift.DUST, 1.0f, 0xCBD1D8, 0x79828E)};
-            case "brute" -> new Motes[] {new Motes(Drift.DUST, 2.6f, 0x99714C, 0x583A20, 0xC9C2AF), new Motes(Drift.EMBER, 1.4f, look.light(), look.middle())};
-            case "fencer" -> new Motes[] {new Motes(Drift.LEAF, 2.2f, look.light(), look.middle()), new Motes(Drift.GLITTER, 1.2f, look.gem(), 0xFFFFFF)};
-            default -> new Motes[] {new Motes(Drift.LEAF, 2.2f, 0x74AD58, 0xC8782C, 0x3F7A3C), new Motes(Drift.SMOKE, 1.0f, 0x9CA3AB, 0x5B6068)};
-        };
-    }
-
-    /**
-     * Was nur die Leisten der Herrscher haben: gekreuzte Waffen (Schwingen, Sonnenkranz) hinter dem Medaillon, die Spitze am Rahmen und
-     * unter der Leiste die Standfestigkeit – sie läuft von außen zum Wappenschild hin leer; ist sie leer, taumelt er, und beide Fenster
-     * blitzen auf.
-     */
-    private static void ruler(GuiGraphicsExtractor g, Bar bar, Identifier tex, int x, int y, @Nullable RealmLordEntity lord, long now, float dt, int color,
-                              float heat, float flash) {
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - BACK_W / 2, y + EMB_Y - BACK_H / 2, 64.0f, 196.0f, BACK_W, BACK_H, TEX, TEX, color);
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + BAR_X + BAR_W + 1, y + EMB_Y - TIP_H / 2, 140.0f, 196.0f, TIP_W, TIP_H, TEX, TEX, color);
-        float glow = Math.max(heat, flash * flash);
-        if (glow > 0.02f) {
-            g.blit(GLOW, tex, x + EMB_X - BACK_W / 2, y + EMB_Y - BACK_H / 2, 64.0f, 196.0f, BACK_W, BACK_H, TEX, TEX, ARGB.white(glow));
-            g.blit(GLOW, tex, x + BAR_X + BAR_W + 1, y + EMB_Y - TIP_H / 2, 140.0f, 196.0f, TIP_W, TIP_H, TEX, TEX, ARGB.white(glow));
-        }
-        float poise = devPoise;
-        boolean staggered = false;
-        if (poise < 0.0f) {
-            poise = lord == null ? 1.0f : lord.poiseShare();
-            staggered = lord != null && lord.isReeling();
-        }
-        if (staggered && now - bar.staggerTime > 2500L) {
-            bar.staggerTime = now;
-        }
-        bar.poise += (poise - bar.poise) * (1.0f - (float) Math.exp(-dt * 12.0f));
-        int mid = x + BAR_X + BAR_W / 2;
-        int py = y + POISE_Y;
-        float alpha = ARGB.alpha(color) / 255.0f;
-        int back = ARGB.color(Math.round(235 * alpha), 14, 12, 16);
-        g.fill(mid - POISE_GAP - POISE_W, py, mid - POISE_GAP, py + POISE_H, back);
-        g.fill(mid + POISE_GAP, py, mid + POISE_GAP + POISE_W, py + POISE_H, back);
-        int w = Mth.clamp(Math.round(POISE_W * bar.poise), 0, POISE_W);
-        if (w > 0) {
-            int tint = bar.poise < 0.3f ? ARGB.color(Math.round(255 * alpha), 255, 190, 150) : color;
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, mid - POISE_GAP - w, py, 64.0f + POISE_W - w, 192.0f, w, POISE_H, TEX, TEX, tint);
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, mid + POISE_GAP, py, 64.0f + POISE_W, 192.0f, w, POISE_H, TEX, TEX, tint);
-        }
-        float since = (now - bar.staggerTime) / 900.0f;
-        if (since < 1.0f) {
-            int light = ARGB.white((1.0f - since) * (0.55f + 0.45f * Mth.cos(since * 25.0f)) * alpha);
-            g.fill(GLOW_FILL, mid - POISE_GAP - POISE_W, py, mid - POISE_GAP, py + POISE_H, light);
-            g.fill(GLOW_FILL, mid + POISE_GAP, py, mid + POISE_GAP + POISE_W, py + POISE_H, light);
-        }
     }
 
     /** Die Füllung ab {@code offset} der kachelbaren Textur (sie strömt, indem der Versatz wandert). */
@@ -1135,13 +986,13 @@ public final class BossBarRenderer {
     /** Hat dieser Name eine eigene Leiste? */
     public static boolean hasStyle(Component name) {
         String key = styleKey(name);
-        return key != null && (STYLES.containsKey(key) || key.startsWith(RULER));
+        return key != null && STYLES.containsKey(key);
     }
 
     /** Die Kampfphasen der Leiste {@code boss.kingdomsatwar.<key>} (Anteil des Lebens), leer ohne eigene Leiste. */
     public static float[] phases(String key) {
         Style style = STYLES.get(key);
-        return style != null ? style.phases().clone() : key.startsWith(RULER) ? LORD_PHASES.clone() : new float[0];
+        return style == null ? new float[0] : style.phases().clone();
     }
 
     private static float ease(float t) {

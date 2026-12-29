@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot;
+import io.github.sirschrolli.kingdomsatwar.enchant.CopyingRecipe;
 import io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * schon gezeichnet, bevor es jemand nimmt (auch mit Umschalt-Klick, Stapel für Stapel).
  *
  * <p>Seit 1.1 entsteht Essen nur noch an den Kochstellen: Liegen seine Zutaten in der Werkbank, sagt eine Zeile, wo ({@link HomeCooking#hint}).
+ * Ebenso, wenn beim Abschreiben ein Buch im Feld liegt, das sich nicht abschreiben lässt ({@link CopyingRecipe#hint}).
  */
 @Mixin(CraftingMenu.class)
 public abstract class CraftingMenuMixin {
@@ -40,6 +42,7 @@ public abstract class CraftingMenuMixin {
             ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipeHint, CallbackInfo info) {
         if (resultSlots.getItem(0).isEmpty() && !container.isEmpty() && player instanceof ServerPlayer cook) {
             HomeCooking.hint(cook, container.asCraftInput());
+            CopyingRecipe.hint(cook, container.asCraftInput());
         }
     }
 }
