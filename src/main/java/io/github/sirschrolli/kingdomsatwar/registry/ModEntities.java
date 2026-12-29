@@ -114,6 +114,13 @@ public final class ModEntities {
                                 .updateInterval(1)));
                 continue;
             }
+            if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.CHARIOT) {
+                // seit 2.0: der Streitwagen mit seinen beiden Rossen (Lenker und Schütze fahren mit)
+                REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                        (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity(entityType, level),
+                        MobCategory.MONSTER, builder -> builder.sized(2.5f, 2.1f).eyeHeight(1.7f).clientTrackingRange(12).updateInterval(1)));
+                continue;
+            }
             if (role.beast()) {
                 // seit 2.0: der Kriegshund läuft mit den Kriegern (und zählt zu ihnen)
                 REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),

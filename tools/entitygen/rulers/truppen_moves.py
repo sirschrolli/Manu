@@ -779,8 +779,33 @@ def riderbow() -> list[Clip]:
     return out + _rider_body(S)
 
 
+# =============================================================================================
+# auf dem Streitwagen: der Lenker (der Ursprung liegt unter seinen Füßen; er fährt, statt zu gehen)
+# =============================================================================================
+
+def reins() -> list[Clip]:
+    """Breitbeinig hinter der Brustwehr, die Zügel in beiden Fäusten; in voller Fahrt federt er in den Knien und legt sich vor."""
+    G = dict(rup=(-0.24, -0.80, -0.55), redge=(0, 0.55, -0.83), relb=(-0.9, 0.5, 0.3), lhold=0.0, lup=(0.24, -0.80, -0.55), ledge=(0, 0.55, -0.83), lelb=(0.9, 0.5, 0.3))
+    rest = Rig(hip=(0, 0.7, 0.5), hipr=(2, 0, 0), belly=(1, 0, 0), chest=(2, 0, 0), look=(1, 0, 0), rh=(-2.9, 5.6, -8.4), lh=(2.9, 5.6, -8.4), fr=(-3.6, 1.8, 16, 0, 0), fl=(3.6, -1.6, 10, 0, 0), **G)
+    S = rest.but(hip=(0, 2.0, 0.9), hipr=(9, 0, 0), belly=(4, 0, 0), chest=(5, 0, 0), look=(1, 0, 0), rh=(-2.9, 5.0, -9.6), lh=(2.9, 5.0, -9.6), fr=(-3.8, 2.6, 18, 0, 0), fl=(3.8, -2.4, 10, 0, 0))
+    fast = S.but(hip=(0, 2.9, 0.9), hipr=(15, 0, 0), belly=(6, 0, 0), chest=(7, 0, 0), look=(-1, 0, 0), rh=(-3.0, 4.6, -10.8), lh=(3.0, 4.6, -10.8))
+    out = [breathe("steht", rest, 62, amp=0.8, weapon=0.2, weight=0.4), breathe("steht2", S, 40, amp=1.0, weapon=0.4, weight=0.4)]
+    for n in ("geht", "weicht", "links", "rechts"):
+        out.append(_ride(n, rest, 12, 0.35, 1.6))
+        out.append(_ride(n + "2", S, 12, 0.35, 1.6))
+    out += [_ride("rennt", S, 9, 0.7, 3.4), _ride("rennt2", fast, 8, 0.8, 3.2)]
+    c = Clip("treibt", fast)                                                                 # die Zügel knallen auf die Rücken der Rosse
+    c.to(3.5, fast.but(chest=(-2, 0, 0), look=(-3, 0, 0), rh=(-3.4, -1.6, -9.4), lh=(3.4, -1.6, -9.4)), "out")
+    c.to(2.2, fast.but(chest=(12, 0, 0), hip=(0, 3.4, 0.6), rh=(-2.8, 7.6, -11.0), lh=(2.8, 7.6, -11.0)), "strike").mark("snap", c.t - 0.6).to(5, fast)
+    out.append(c)
+    c = Clip("reisst", S)                                                                    # er wirft sich zurück und reißt an den Zügeln
+    c.to(4, S.but(hip=(0, 2.4, 2.4), hipr=(-10, 0, 0), belly=(-6, 0, 0), chest=(-10, 0, 0), look=(-4, 0, 0), rh=(-3.6, 5.6, -5.6), lh=(3.6, 5.6, -5.6), relb=(-0.9, 0.3, 0.7), lelb=(0.9, 0.3, 0.7)), "snap").shake(5, 0.8).to(8, S)
+    out.append(c)
+    return out + body(S)
+
+
 SETS = {"sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
-        "rider": rider, "riderbow": riderbow}
+        "rider": rider, "riderbow": riderbow, "reins": reins}
 #: Kampfarten im Sattel: Der Boden liegt tiefer
 MOUNTED = ("rider", "riderbow")
 #: so tief darf die Waffe in den Boden (Einheiten)

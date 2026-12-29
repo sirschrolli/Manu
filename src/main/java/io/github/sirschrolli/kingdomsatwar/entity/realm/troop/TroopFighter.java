@@ -138,6 +138,9 @@ public final class TroopFighter {
 
     /** Der Hauptmann befiehlt ({@code null}: Jeder kämpft, wie er will). */
     public void order(@Nullable TroopOrder order) {
+        if (order != null && this.me.aboard()) {
+            return;                                                                          // wer auf dem Streitwagen steht, bleibt dort
+        }
         if (order == null && this.plays("schildwall")) {
             this.rest();
         }
@@ -180,6 +183,9 @@ public final class TroopFighter {
                 }
                 if (order.wall() && this.knows("schildwall") && !this.plays("schildwall") && off < 3.0 && this.pause <= 0) {
                     this.start(level, "schildwall");
+                    if (this.random().nextInt(3) == 0) {
+                        this.sound(ModSounds.TROOP_SHIELDS.get(), 0.9f, 0.92f + this.random().nextFloat() * 0.16f);
+                    }
                 }
                 if (off > 2.3) {
                     if (--this.repath <= 0 || this.me.getNavigation().isDone()) {
@@ -584,7 +590,7 @@ public final class TroopFighter {
             int at = move.loop() ? t % move.length() : t;
             for (float hit : move.at("hit")) {
                 if (Math.round(hit) - 3 == at) {
-                    this.sound(act.heavy ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8f, (act.heavy ? 0.6f : 0.95f) + this.random().nextFloat() * 0.1f);
+                    this.sound(act.heavy ? ModSounds.TROOP_SWING_HEAVY.get() : ModSounds.TROOP_SWING.get(), 0.9f, 0.92f + this.random().nextFloat() * 0.16f);
                 }
             }
             for (var mark : act.marks.entrySet()) {
@@ -911,7 +917,7 @@ public final class TroopFighter {
     private void parried(ServerLevel level, Player player) {
         Vec3 at = this.me.position().lerp(player.position(), 0.6).add(0.0, 1.2, 0.0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.1f, 1.4f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35f, 1.9f);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.TROOP_CLASH.get(), SoundSource.PLAYERS, 1.1f, 1.05f);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.2, 0.3, 0.2, 0.4);
         this.poise -= this.style.poise() * 0.7f;
         this.poiseRest = 60;
@@ -1012,7 +1018,7 @@ public final class TroopFighter {
 
     private void clang(ServerLevel level, DamageSource source, boolean arrow) {
         boolean shield = this.style.kind().equals("sword") || this.plays("duckt");
-        this.sound(shield ? SoundEvents.SHIELD_BLOCK.value() : SoundEvents.ANVIL_LAND, shield ? 1.0f : 0.25f, shield ? 0.85f + this.random().nextFloat() * 0.15f : 1.7f);
+        this.sound(shield ? SoundEvents.SHIELD_BLOCK.value() : ModSounds.TROOP_CLASH.get(), 1.0f, (shield ? 0.85f : 0.94f) + this.random().nextFloat() * 0.15f);
         Vec3 at = this.me.position().add(this.forward().scale(0.6)).add(0.0, 1.2, 0.0);
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.12, 0.15, 0.12, 0.25);
         if (arrow && source.getDirectEntity() instanceof Projectile projectile) {

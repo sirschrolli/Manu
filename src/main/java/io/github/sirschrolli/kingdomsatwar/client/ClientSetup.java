@@ -130,6 +130,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.RAVEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.RavenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.OWL, io.github.sirschrolli.kingdomsatwar.client.model.geom.OwlGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.WAR_HOUND, io.github.sirschrolli.kingdomsatwar.client.model.geom.WarHoundGeometry::createLayer);
+        event.registerLayerDefinition(ModModelLayers.WAR_CHARIOT, io.github.sirschrolli.kingdomsatwar.client.model.geom.WarChariotGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.SOLDIER, SoldierModel::createLayer);
         event.registerLayerDefinition(ModModelLayers.SOLDIER_RANK,
                 () -> SoldierModel.createLayer(new net.minecraft.client.model.geom.builders.CubeDeformation(0.3f)));
@@ -254,6 +255,8 @@ public final class ClientSetup {
             if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LORD) {
                 // seit 2.0: die Herrscher mit eigener Gestalt und eigenen Bewegungen
                 event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer::new);
+            } else if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.CHARIOT) {
+                event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.creature.WarChariotRenderer::new);
             } else if (role.beast()) {
                 event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.creature.WarHoundRenderer::new);
             } else {

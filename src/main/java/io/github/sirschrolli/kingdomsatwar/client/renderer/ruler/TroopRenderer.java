@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,8 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
     private static final double SWAYS = 40.0;
     /** So viel höher (Blöcke) als seine Füße sitzt ein Reiter im Sattel: Dort liegt der Ursprung seiner Haltungen. */
     private static final float SEAT = 0.7f;
+    /** So lange (Ticks) reißt der Lenker eines Streitwagens an den Zügeln, bevor er die Rosse antreibt. */
+    private static final float PULLS = 9.0f;
 
     /** Die beiden Modelle; alle Krieger teilen sie sich. */
     private record Models(TroopModel gear, TroopModel folk) {}
@@ -76,7 +79,16 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
     @Override
     public void extractRenderState(RealmWarriorEntity entity, TroopRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        TroopLook look = TroopLook.of(entity.role(), entity.realm(), entity.getUUID().hashCode() + entity.variant() * 31);
+        int person = entity.getUUID().hashCode() + entity.variant() * 31;
+        boolean aboard = entity.aboard();
+        boolean drives = aboard && entity.drives() && entity.deathTime == 0;
+        TroopLook look = drives ? TroopLook.driver(entity.role(), person) : TroopLook.of(entity.role(), entity.realm(), person);
+        if (aboard) {
+            // auf dem Streitwagen steht er frei: Er dreht sich, wohin er will (im Sattel dreht sich nur der Rumpf)
+            float head = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
+            state.bodyRot = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
+            state.yRot = Mth.wrapDegrees(head - state.bodyRot);
+        }
         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
         state.look = look;
         state.motion = motion;
@@ -88,6 +100,18 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         state.trail = ARGB.srgbLerp(0.22f, 0xFFFFFFFF, 0xFF000000 | entity.realm().color()) & 0xFFFFFF;
         state.move = entity.actNumber();
         state.moveTime = entity.actTime(partialTicks);
+        int sequence = entity.actSequence();
+        if (drives && entity.getVehicle() instanceof WarChariotEntity chariot) {
+            // was er tut, sagt der Wagen: Steigen die Rosse, reißt er an den Zügeln, dann treibt er sie an
+            state.move = -1;
+            if (chariot.actNumber() == WarChariotEntity.REAR) {
+                float time = chariot.actTime(partialTicks);
+                boolean pulls = time < PULLS;
+                state.move = motion.number(pulls ? "reisst" : "treibt");
+                state.moveTime = pulls ? time : time - PULLS;
+                sequence = chariot.actSequence() * 2 + (pulls ? 0 : 1);
+            }
+        }
         if (entity.deathTime > 0) {
             state.hasRedOverlay = false;
             RulerMotion.Clip fall = motion.clip((entity.getId() & 1) == 0 ? "faellt" : "faellt2", "faellt");
@@ -102,11 +126,12 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         RulerAnimator.Input in = state.input;
         Vec3 at = entity.getPosition(partialTicks);
         in.time = entity.tickCount + partialTicks;
-        state.sitting = entity.isPassenger();
+        state.sitting = entity.isPassenger() && !aboard;
         in.x = at.x;
         in.y = at.y + (state.sitting ? SEAT : 0.0);
         in.z = at.z;
-        net.minecraft.world.entity.Entity mover = state.sitting ? entity.getVehicle() : entity;
+        // (der Lenker federt im Takt der Fahrt; der Schütze steht)
+        net.minecraft.world.entity.Entity mover = state.sitting || drives ? entity.getVehicle() : aboard ? null : entity;
         in.dx = mover == null ? 0.0 : mover.getX() - mover.xo;
         in.dz = mover == null ? 0.0 : mover.getZ() - mover.zo;
         in.bodyYaw = state.bodyRot;
@@ -117,7 +142,7 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         in.eases = true;
         in.gait = entity.isSneaking() ? "schleicht" : null;
         in.move = state.move;
-        in.moveStart = entity.deathTime > 0 ? -1 : entity.actSequence();
+        in.moveStart = entity.deathTime > 0 ? -1 : sequence;
         in.moveTime = state.moveTime;
         in.hurt = entity.hurtDuration <= 0 ? 0.0f : Mth.clamp((entity.hurtTime - partialTicks) / entity.hurtDuration, 0.0f, 1.0f);
         in.looks = entity.deathTime <= 0 && !entity.hasYielded();

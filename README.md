@@ -17,7 +17,8 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > kniet ein Herrscher vor dir: begnadigen, absetzen, einkerkern – oder er kehrt zurück, und Erben sinnen auf Rache.
 > **Zweiundzwanzig Truppen** in den Farben ihres Reichs: Fußknechte, Pikeniere, Hellebardiere, Doppelsöldner, Berserker, Ritter, Leibgarde, Bogen-,
 > Langbogen- und Armbrustschützen, Pavesenträger, Feuertopfwerfer, Kampfmagier, Drachenjäger, Meuchler, Heiler, Trommler, Bannerträger, Späher,
-> Lanzenreiter, berittene Bogenschützen – dazu **Kriegshunde**. Sie decken sich, kontern, umzingeln, bilden Schildwall und Pikenreihe, schießen Salven
+> Lanzenreiter, berittene Bogenschützen – dazu **Kriegshunde** und **Streitwagen** (zwei Rosse, Lenker und Schütze, Sensen an den Rädern). Trommeln
+> und drei Hornsignale (vorrücken, stürmen, zurück) sagen dir, was sie vorhaben. Sie decken sich, kontern, umzingeln, bilden Schildwall und Pikenreihe, schießen Salven
 > auf Befehl ihres **Hauptmanns**, ziehen sich zurück und lernen, wie du kämpfst.
 > **Geplante Kriege:** Wirst du den Reichen zu mächtig, leihen sie einander Truppen, sperren den Handel und setzen ein **Kopfgeld** aus; dann tagt der
 > **Rat der Herrscher** (belausche oder sprenge ihn), **Späher** umkreisen deine Siedlung (einer trägt einen Brief mit dem Plan bei sich), vor der

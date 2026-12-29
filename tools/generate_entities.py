@@ -52,7 +52,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
-                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound, fortune_teller, war_hound)
+                              carrier_pigeon, necromancer, cyclops, wild_hunt, ghost_hound, fortune_teller, war_hound, war_chariot)
 from entitygen.paint import paint_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,6 +108,29 @@ def write_war_hound():
         img, _ = paint_model(model, war_hound.overlay(layer), war_hound.PALETTES["schwarz"], seed=100, params={"variant": "schwarz"})
         bake(img, ao).save(out / f"{layer}.png")
     print(f"WarHoundGeometry: {len(model.all_cubes())} Quader, {len(war_hound.PALETTES)} Fellfarben")
+
+
+def write_war_chariot():
+    """Der Streitwagen (2.0): vier Gespanne mit eingebackenen Fugenschatten, dazu grau Decken, Tafeln und Fahne samt Borten (das Spiel färbt sie)."""
+    if ONLY and "WarChariotGeometry" not in ONLY:
+        return
+    from entitygen.stage import bake, occlusion
+    model = war_chariot.build()
+    model.pack()
+    model.resolve_coplanar()
+    (JAVA / "WarChariotGeometry.java").write_text(model.java_class(PACKAGE, "WarChariotGeometry", "Geometrie des Streitwagens (2.0): Wagen (car) mit "
+        "Brustwehr, Köcher, Wurfspießen und Fahne (flag1 → flag3), Räder mit Sensen (wheel_l, wheel_r), Deichsel (pole) mit Joch, Zügel (rein_…) und "
+        "zwei Rosse (a links, b rechts): <p>_body → _neck → _head → _jaw, _tail → _tail2, Beine <p>_fl/_fr/_hl/_hr → _shin → _hoof."), encoding="utf-8")
+    out = TEX / "war_chariot"
+    out.mkdir(parents=True, exist_ok=True)
+    ao = occlusion(model)
+    for variant, pal in war_chariot.PALETTES.items():
+        img, _ = paint_model(model, war_chariot.materials(variant), pal, seed=100, params={"variant": variant})
+        bake(img, ao).save(out / f"{variant}.png", optimize=True)
+    for layer in ("decke", "borte"):
+        img, _ = paint_model(model, war_chariot.overlay(layer), war_chariot.PALETTES["rappen"], seed=100, params={"variant": "rappen"})
+        bake(img, ao).save(out / f"{layer}.png", optimize=True)
+    print(f"WarChariotGeometry: {len(model.all_cubes())} Quader, {len(war_chariot.PALETTES)} Gespanne")
 
 
 def write_texture(module, name: str, folder: str, variants: dict, preview: bool):
@@ -713,6 +736,7 @@ def main():
                 "nur zahm), Briefröhrchen (capsule) und Beutelchen (pouch). Drei Gestalten: blaugrau, weiss, braun.",
                 "carrier_pigeon", carrier_pigeon.PALETTES, preview, same_seed=True)
     write_war_hound()
+    write_war_chariot()
     # die neuen Gegner (3.5)
     write_model(necromancer, "NecromancerGeometry", "Geometrie des Nekromanten Malachor (3.5.0): Robe mit Rippenpanzer, Gürtel, "
                 "Seelengefäß und hohem Kragen (body), Umhang (cape), Kopf mit Kapuze, Kapuzenzipfel und Bart (head, hood_tip, hood_tip2), "

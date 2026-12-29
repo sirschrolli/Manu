@@ -1122,6 +1122,13 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
      * Eisen und Stahl bei den Gerüsteten; der Herrscher hat Gold, Edelsteine und manchmal einen Diamanten bei sich.
      */
     private LootTable.Builder warriorLoot(io.github.sirschrolli.kingdomsatwar.war.WarriorRole role) {
+        if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.CHARIOT) {
+            // der Streitwagen: Leder vom Geschirr, Eisen und Holz vom Wagen, manchmal das Zaumzeug der Rosse
+            return LootTable.lootTable()
+                    .withPool(this.drop(Items.LEATHER, 2, 5)).withPool(this.drop(Items.IRON_INGOT, 1, 4)).withPool(this.drop(Items.STICK, 2, 6))
+                    .withPool(this.drop(ModItems.BRONZE_COIN.get(), 4, 9)).withPool(this.rare(Items.SADDLE, 0.25f, 0.05f))
+                    .withPool(this.rare(Items.IRON_HORSE_ARMOR, 0.12f, 0.03f));
+        }
         if (role.beast()) {
             // der Kriegshund: Leder und Eisen von seinem Harnisch
             return LootTable.lootTable()

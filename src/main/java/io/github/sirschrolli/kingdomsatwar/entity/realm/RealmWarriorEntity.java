@@ -299,9 +299,19 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         return this.fireArrows > this.level().getGameTime();
     }
 
-    /** Bleibt er zum Kämpfen, wo er steht (Schützen und Werfer auf der Mauer und dem Turm, und wer in der Reihe steht)? */
+    /** Bleibt er zum Kämpfen, wo er steht (Schützen und Werfer auf der Mauer, dem Turm und dem Wagen, und wer in der Reihe steht)? */
     public boolean holdsGround() {
-        return this.holdsPost() || this.fighter != null && this.fighter.ordered();
+        return this.holdsPost() || this.aboard() || this.fighter != null && this.fighter.ordered();
+    }
+
+    /** Fährt er auf einem Streitwagen mit (er steht darauf, statt im Sattel zu sitzen)? */
+    public boolean aboard() {
+        return this.getVehicle() instanceof WarChariotEntity;
+    }
+
+    /** Lenkt er den Streitwagen (dann hält er die Zügel, statt zu kämpfen)? */
+    public boolean drives() {
+        return this.getVehicle() instanceof WarChariotEntity chariot && chariot.getFirstPassenger() == this;
     }
 
     /** Schützen und Werfer auf der Mauer und dem Turm verlassen ihren Posten nie. */
@@ -367,7 +377,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             @Override
             public void clientTick() {
                 RealmWarriorEntity self = RealmWarriorEntity.this;
-                if (self.actNumber() >= 0 && !self.isPassenger()) {
+                if (self.actNumber() >= 0 && (!self.isPassenger() || self.aboard())) {
                     self.yBodyRot = self.getYRot();
                     self.yHeadRot = Mth.rotateIfNecessary(self.yHeadRot, self.yBodyRot, 65.0f);
                 } else {
@@ -1289,6 +1299,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             return;   // seit 3.0.2: er ergibt sich und lebt
         }
         super.die(source);
+        if (this.aboard()) {
+            this.stopRiding();                                                               // er stürzt vom Streitwagen
+        }
         if (this.level() instanceof ServerLevel level) {
             RealmState state = RealmState.of(level);
             if (this.role == WarriorRole.LORD) {
@@ -1337,7 +1350,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                 this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_AXE));
             }
             case SCOUT -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            case FIREPOT, HEALER, DRUMMER, BANNERMAN, BATTLEMAGE, ASSASSIN, LANCER, HOUND -> { }
+            case FIREPOT, HEALER, DRUMMER, BANNERMAN, BATTLEMAGE, ASSASSIN, LANCER, HOUND, CHARIOT -> { }
             case KNIGHT -> {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_SWORD.get()));
                 this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());
@@ -1416,6 +1429,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
 
         @Override
         public boolean canUse() {
+            if (RealmWarriorEntity.this.drives()) {
+                return false;
+            }
             LivingEntity target = RealmWarriorEntity.this.getTarget();
             return this.fighter.busy() || this.fighter.ordered()
                     || target != null && target.isAlive() && (!RealmWarriorEntity.this.holdsPost() || RealmWarriorEntity.this.distanceToSqr(target) < 48.0 * 48.0);

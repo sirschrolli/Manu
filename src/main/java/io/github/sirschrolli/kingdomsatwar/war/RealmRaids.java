@@ -768,6 +768,19 @@ public final class RealmRaids {
         }
     }
 
+    /** Noch einer gehört dazu, der erst jetzt kam: Lenker und Schütze eines Streitwagens (seit 2.0). */
+    public static void enlist(ServerLevel level, UUID raidId, RealmWarriorEntity man) {
+        WarPlans.enlist(level, raidId, man);
+        State state = state(level);
+        for (Raid raid : state.raids) {
+            if (raid.id.equals(raidId) && !raid.raiders.contains(man.getUUID())) {
+                raid.raiders.add(man.getUUID());
+                save(level, state);
+                return;
+            }
+        }
+    }
+
     private static void lost(ServerLevel level, RealmWarriorEntity warrior) {
         if (warrior.raid() == null) {
             return;

@@ -23,6 +23,22 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.realm_horse_archer", "Mounted Archer", "Berittener Bogenschütze");
         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
+        text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
+        // was man von einem Heer hört
+        text.add("subtitles.kingdomsatwar.entity.troop.drum", "War drum beats", "Kriegstrommel schlägt");
+        text.add("subtitles.kingdomsatwar.entity.troop.drum_roll", "Drum roll", "Trommelwirbel");
+        text.add("subtitles.kingdomsatwar.entity.troop.horn_advance", "Horn sounds the advance", "Horn bläst zum Vorrücken");
+        text.add("subtitles.kingdomsatwar.entity.troop.horn_charge", "Horn sounds the charge", "Horn bläst zum Angriff");
+        text.add("subtitles.kingdomsatwar.entity.troop.horn_retreat", "Horn sounds the retreat", "Horn bläst zum Rückzug");
+        text.add("subtitles.kingdomsatwar.entity.troop.horn_scout", "Scout raises the alarm", "Späher schlägt Alarm");
+        text.add("subtitles.kingdomsatwar.entity.troop.swing", "Blade swings", "Klinge saust");
+        text.add("subtitles.kingdomsatwar.entity.troop.swing_heavy", "Heavy weapon swings", "Schwere Waffe saust");
+        text.add("subtitles.kingdomsatwar.entity.troop.clash", "Steel clashes", "Stahl trifft auf Stahl");
+        text.add("subtitles.kingdomsatwar.entity.troop.shields", "Shield wall closes", "Schildwall schließt sich");
+        text.add("subtitles.kingdomsatwar.entity.chariot.roll", "Chariot rattles", "Streitwagen rattert");
+        text.add("subtitles.kingdomsatwar.entity.chariot.crash", "Chariot breaks apart", "Streitwagen zerbricht");
+        text.add("subtitles.kingdomsatwar.entity.chariot.scythe", "Scythe blades slash", "Sensen schneiden");
+        text.add("subtitles.kingdomsatwar.entity.chariot.reins", "Reins crack", "Zügel knallen");
         text.add("entity.kingdomsatwar.fire_pot", "Fire Pot", "Feuertopf");
         text.add("entity.kingdomsatwar.fire_pool", "Burning Oil", "Brennendes Öl");
         text.add("entity.kingdomsatwar.pavise", "Pavise", "Setzschild");

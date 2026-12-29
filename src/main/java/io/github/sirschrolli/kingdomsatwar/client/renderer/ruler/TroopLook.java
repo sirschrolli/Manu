@@ -20,18 +20,24 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     /** So viele verschiedene Leute gibt es je Rolle. */
     static final int VARIETY = 96;
 
-    private record Key(WarriorRole role, String guard, int number) {}
+    /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide). */
+    private record Key(WarriorRole role, boolean reins, String guard, int number) {}
 
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
 
     public static TroopLook of(WarriorRole role, Realm realm, int number) {
         String guard = role != WarriorRole.GUARD ? "-" : TroopData.GUARDS.containsKey(realm.id()) ? realm.id() : "";
-        return KNOWN.computeIfAbsent(new Key(role, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role, false, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
     }
 
+    /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
+    public static TroopLook driver(WarriorRole role, int number) {
+        return KNOWN.computeIfAbsent(new Key(role, true, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+    }
 
     private static TroopLook dress(Key key) {
         TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role.id(), TroopData.ROLES.get("footman"));
+        String moves = key.reins ? "reins" : outfit.moves();
         Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.id().hashCode() * 31L);
         random.nextInt();
         List<String> wear = new ArrayList<>(outfit.wear());
@@ -43,6 +49,12 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         }
         if (!key.guard.equals("-")) {
             wear.addAll(TroopData.GUARDS.get(key.guard));
+        }
+        if (key.reins) {
+            wear.removeIf(piece -> piece.startsWith("wp_"));
+            if (wear.contains("k_sheath")) {
+                wear.add("k_hilt");
+            }
         }
         String helmet = null;
         for (String piece : wear) {
@@ -79,7 +91,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         boolean[] gearFlags = flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of());
         boolean[] folkFlags = flags(TroopData.FOLK_BONES, TroopData.FOLK, folk, without);
         int people = random.nextInt(TroopData.PEOPLE.size());
-        return new TroopLook(outfit.moves(), gearFlags, folkFlags, people, chains(outfit.moves(), wear, folk));
+        return new TroopLook(moves, gearFlags, folkFlags, people, chains(moves, wear, folk));
     }
 
     private static boolean covered(@Nullable String helmet, Set<String> by) {

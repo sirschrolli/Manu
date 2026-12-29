@@ -173,7 +173,7 @@ public final class TroopArts {
     /** Das Horn: Alle im weiten Umkreis hören es und kommen. */
     static void horn(TroopFighter f, ServerLevel level, int index) {
         LivingEntity target = f.target();
-        f.sound(ModSounds.ROBBER_KNIGHT_HORN.get(), 3.0f, 0.95f);
+        f.sound(f.warrior().role() == WarriorRole.SCOUT ? ModSounds.TROOP_HORN_SCOUT.get() : ModSounds.TROOP_HORN_ADVANCE.get(), 3.0f, 0.97f + f.random().nextFloat() * 0.06f);
         long until = level.getGameTime() + 160;
         for (RealmWarriorEntity man : f.comrades(level, 44.0)) {
             TroopFighter other = man.fighter();

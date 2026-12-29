@@ -64,6 +64,7 @@ final class WarFilmShowcase {
             case "film_plan" -> plan(steps, ground);
             case "film_getuemmel" -> melee(steps, ground);
             case "film_reiter" -> riders(steps, ground);
+            case "film_wagen" -> chariots(steps, ground);
             default -> hounds(steps, ground);
         }
     }
@@ -183,6 +184,46 @@ final class WarFilmShowcase {
             fight(level, ground[0]);
         }));
         film(steps, "film_reiter", ground, 160, u -> new View(new Vec3(8.5 - u * 3.0, 1.7 + u * 1.4, 1.5 + u * 2.0), new Vec3(-0.5, 1.6, -13.0 * (1.0 - Mth.smoothstep(Mth.clamp((float) u * 1.5f, 0.0f, 1.0f))))), 8);
+    }
+
+    /** Drei Streitwagen: Die Rosse steigen, dann brechen sie durch die Reihe und wenden in weitem Bogen. */
+    private static void chariots(Deque<Step> steps, int[] ground) {
+        steps.add(Step.server(level -> {
+            clear(level, ground[0]);
+            for (int i = 0; i < 9; i++) {
+                man(level, ground[0], i == 4 ? WarriorRole.CAPTAIN : i % 2 == 0 ? WarriorRole.FOOTMAN : WarriorRole.HALBERDIER, Realm.RABENSTEIN, (i - 4) * 1.9, 6.0, 180.0f);
+            }
+            for (int i = 0; i < 3; i++) {
+                man(level, ground[0], WarriorRole.CHARIOT, Realm.DORNFELS, (i - 1) * 6.5, -25.0 - Math.abs(i - 1) * 3.0, 0.0f).setVariant(i == 1 ? 0 : i + 1);
+            }
+            fight(level, ground[0]);
+        }));
+        // die Kamera fährt neben dem mittleren Wagen mit, bis er in die Reihe bricht, dann bleibt sie stehen und folgt ihm mit dem Blick
+        Vec3[] eye = {new Vec3(7.0, 1.7, -19.0)};
+        Vec3[] look = {new Vec3(0.0, 1.5, -25.0)};
+        int[] frame = {0};
+        steps.add(Step.once(minecraft -> camera(minecraft, ground[0], new View(eye[0], look[0]))));
+        steps.add(Step.waitTicks(3));
+        steps.add(Step.waitForChunks(100));
+        steps.add(Step.record("film_wagen", 230, minecraft -> {
+            Vec3 lead = null;
+            for (net.minecraft.world.entity.Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity wagon && wagon.variant() == 0) {
+                    lead = wagon.position().subtract(OX, ground[0], OZ);
+                }
+            }
+            if (lead != null) {
+                look[0] = look[0].lerp(lead.add(0.0, 1.5, 0.0), 0.30);
+                if (frame[0] < 86) {
+                    eye[0] = eye[0].lerp(new Vec3(lead.x + 7.0, 1.7, Math.min(2.0, lead.z + 6.5)), 0.13);
+                }
+            }
+            if (frame[0] >= 86) {
+                eye[0] = eye[0].add(0.0, 0.012, 0.0);
+            }
+            frame[0]++;
+            camera(minecraft, ground[0], new View(eye[0], look[0]));
+        }));
     }
 
     /** Die Hunde: Sie laufen mit, umkreisen, springen und verbeißen sich. */

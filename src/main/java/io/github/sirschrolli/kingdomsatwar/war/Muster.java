@@ -147,6 +147,17 @@ public final class Muster {
         if (lone >= 0 && lone == men.lastIndexOf(WarriorRole.HOUND) && footman >= 0) {
             men.set(footman, WarriorRole.HOUND);
         }
+        // Streitwagen: Reiche mit viel Reiterei schicken auf zwanzig Mann einen, die anderen nur in großen Haufen und nicht immer
+        if (realm != null && might >= 3 && size >= 12) {
+            boolean riders = realm.has(Realm.Trait.CAVALRY) || favourites(realm).contains(WarriorRole.LANCER);
+            int wagons = riders ? (size + 8) / 20 : size >= 24 && random.nextInt(3) == 0 ? 1 : 0;
+            for (int i = 0; i < wagons; i++) {
+                int spare = men.lastIndexOf(WarriorRole.FOOTMAN);
+                if (spare >= 0) {
+                    men.set(spare, WarriorRole.CHARIOT);
+                }
+            }
+        }
         return men;
     }
 

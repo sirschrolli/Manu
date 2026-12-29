@@ -484,6 +484,8 @@ final class ModAdvancements extends AdvancementSubProvider {
             warriors.when(role.name().toLowerCase(Locale.ROOT), p -> p.kill(ModEntities.REALM_WARRIORS.get(role).get()));
         }
         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
+        node("kingdoms/war_chariot", "kingdoms/realm_warrior", vanilla(Items.SADDLE)).when("chariot", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.CHARIOT).get()))
+                .text("Losing Its Wheels", "Rad ab", "Wreck a war chariot", "Zerbrich einen Streitwagen");
         // die geplanten Kriege (2.0)
         node("kingdoms/war_letter", "kingdoms/realm_warrior", vanilla(Items.WRITABLE_BOOK)).when("letter", p -> granted())
                 .text("Read Between the Lines", "Post vom Feind", "Take the letter from an enemy scout", "Nimm einem feindlichen Späher seinen Brief ab");

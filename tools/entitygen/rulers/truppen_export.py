@@ -27,7 +27,7 @@ TIPS = {
     "axes": (("weapon_r", (0, -9.0, -4.4), (0, -15.6, -4.6), True), ("weapon_l", (0, -9.0, -4.4), (0, -15.6, -4.6), True)), "bow": (("weapon_l", (0, 0, 0), (0, -14, 0), False),),
     "xbow": (("weapon_r", (0, 0, 0), (0, 8.4, 0), False),), "pot": (("weapon_l", (0, 0, 0), (0, -2, 0), False),), "heal": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "drum": (("weapon_r", (0, 0, 0), (0, -9, 0), False),),
     "banner": (("weapon_r", (0, -38, 0), (0, -43.4, 0), False),), "staff": (("weapon_r", (0, -18, 0), (0, -24.6, 0), False),), "knives": (("weapon_r", (0, -3.4, 0), (0, -12.4, 0), True), ("weapon_l", (0, -3.4, 0), (0, -12.4, 0), True)),
-    "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
+    "reins": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
 }
 #: was weht (nur was eine Rolle trägt, wird gerechnet)
 CHAINS = (
@@ -44,7 +44,7 @@ FLAGS = {
     "rider": (Chain("weapon_r", ("pennon1", "pennon2"), (4.3, 5.4), (-80, 80), (-40, 40), 0.02, 0.14, 0.5, wind=1.4),),
 }
 #: was sich an ihm bewegt und deshalb beim Prüfen der Waffen nicht zählt
-LOOSE = ("c_cape1", "c_half_chest", "hair_", "beard_", "x_plume", "x_feather", "flag1", "pennon1", "k_quiver", "k_pack", "k_pots", "k_pavise", "k_horn", "k_sheath", "k_bag", "k_net", "k_bolts", "k_knives")
+LOOSE = ("c_cape1", "c_half_chest", "hair_", "beard_", "x_plume", "x_feather", "flag1", "pennon1", "k_quiver", "k_pack", "k_pots", "k_pavise", "k_horn", "k_sheath", "k_hilt", "k_bag", "k_net", "k_bolts", "k_knives")
 SOLVER = 1
 CACHE = Path.home() / ".cache/kingdomsatwar/truppen"
 
@@ -60,7 +60,7 @@ def clips(kind: str) -> list:
 
 
 def roles_of(kind: str) -> list[str]:
-    return [r for r, d in truppen.ROLES.items() if d["moves"] == kind]
+    return list(truppen.DRIVERS) if kind == "reins" else [r for r, d in truppen.ROLES.items() if d["moves"] == kind]
 
 
 def probe(kind: str):
@@ -73,6 +73,8 @@ def probe(kind: str):
         wear |= set(d["wear"]) | {p for row in d["pick"] for p in row if p}
         if r == "guard":
             wear |= {p for x in truppen.GUARDS.values() for p in x}
+    if kind == "reins":
+        wear = {p for p in wear if not p.startswith("wp_")}
     seen = {b for p in wear for b in k.pieces.get(p, ())}
     hid = [b for b in truppen_farben.option_bones(k) if b not in seen]
     hid += [b for b in m.bones if b[-3:] in ("_d1", "_d2", "_d3", "_d4") or b.startswith("wp_horn")]

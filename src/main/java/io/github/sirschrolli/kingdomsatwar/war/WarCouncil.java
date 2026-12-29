@@ -127,11 +127,11 @@ final class WarCouncil {
             double a = (i - war.allies.size() * 0.5) * 1.1;
             Vec3 forward = Vec3.atLowerCornerOf(piece.rotation().rotate(Direction.SOUTH).getUnitVec3i());
             Vec3 side = new Vec3(-forward.z, 0.0, forward.x);
-            Vec3 at = table.add(side.scale(Math.sin(a) * 2.6)).add(forward.scale(Math.cos(a) * 1.4));
+            Vec3 at = room(level, table.add(side.scale(Math.sin(a) * 2.6)).add(forward.scale(Math.cos(a) * 1.4)), forward);
             lord.setRealm(realm);
             lord.setHead(seat.reign, seat.grudge);
             float yaw = (float) (Mth.atan2(throne.getZ() + 0.5 - at.z, throne.getX() + 0.5 - at.x) * Mth.RAD_TO_DEG) - 90.0f;
-            lord.snapTo(at.x, throne.getY(), at.z, yaw, 0.0f);
+            lord.snapTo(at.x, floor(level, BlockPos.containing(at.x, throne.getY() + 1.0, at.z)), at.z, yaw, 0.0f);
             lord.setYBodyRot(yaw);
             lord.setYHeadRot(yaw);
             lord.addTag(GUEST);
@@ -144,6 +144,29 @@ final class WarCouncil {
             KingdomsAtWar.LOGGER.info("Der Rat der Herrscher tagt bei {}: {} Gäste", war.leader().id(), out.size());
         }
         return out;
+    }
+
+    /** Die Höhe des Bodens hier (der Thron steht auf einem Podest, sie stehen davor). */
+    private static double floor(ServerLevel level, BlockPos from) {
+        BlockPos at = from;
+        for (int i = 0; i < 6 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty(); i++) {
+            at = at.below();
+        }
+        // (ein Teppich zählt mit seiner eigenen Dicke, nicht als ganzer Block)
+        BlockPos under = at.below();
+        var shape = level.getBlockState(under).getCollisionShape(level, under);
+        return shape.isEmpty() ? at.getY() : under.getY() + shape.max(Direction.Axis.Y);
+    }
+
+    /** Ein freier Platz dort oder ein, zwei Schritte davor und dahinter (wo eine Wache steht, stellt sich kein Herrscher hin). */
+    private static Vec3 room(ServerLevel level, Vec3 at, Vec3 forward) {
+        for (double step : new double[] {0.0, 1.3, -1.3, 2.4}) {
+            Vec3 spot = at.add(forward.scale(step));
+            if (level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(spot, spot).inflate(0.7, 3.0, 0.7), man -> man.isAlive()).isEmpty()) {
+                return spot;
+            }
+        }
+        return at;
     }
 
     /** Der Rat ist geplatzt: Die Gäste eilen davon, einer traut dem Bündnis nicht mehr, und der Krieg verschiebt sich um einen Tag. */

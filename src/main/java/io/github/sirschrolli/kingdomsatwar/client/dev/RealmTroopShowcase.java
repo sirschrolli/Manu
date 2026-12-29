@@ -113,6 +113,61 @@ final class RealmTroopShowcase {
         }
     }
 
+    /** Die Streitwagen: alle vier Gespanne, von allen Seiten, steigend, in voller Fahrt und zerbrochen. */
+    static void chariots(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        List<Realm> realms = List.of(Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS, Realm.SILBERAU);
+        for (int i = 0; i < 4; i++) {
+            int team = i;
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                troop(level, stage, WarriorRole.CHARIOT, realms.get(team), 0.0, 0.0, 0.0f, true).setVariant(team);
+            }));
+            steps.add(RulerShowcase.at(stage, i % 2 == 0 ? 4.6 : -4.6, 2.4, 5.2, 0.0, 1.3, -0.2));
+            steps.add(Step.waitTicks(i == 0 ? 60 : 20));
+            if (i == 0) {
+                steps.add(Step.waitForChunks(800));
+            }
+            steps.add(Step.screenshot("wagen_" + i));
+        }
+        double[][] views = {{6.6, 1.9, -0.6}, {3.4, 3.0, -5.4}, {0.6, 2.5, -4.6}, {2.6, 2.7, 1.2}, {-3.4, 2.9, -3.0}, {0.0, 1.6, 6.0}};
+        for (int i = 0; i < views.length; i++) {
+            steps.add(RulerShowcase.at(stage, views[i][0], views[i][1], views[i][2], 0.0, i == 3 || i == 4 || i == 2 ? 2.0 : 1.3, i == 5 ? 0.0 : -0.8));
+            steps.add(Step.waitTicks(12));
+            steps.add(Step.screenshot("wagen_blick_" + (char) ('a' + i)));
+        }
+        // in Fahrt gegen einen, der sich nicht rührt
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            RealmWarriorEntity wagon = troop(level, stage, WarriorRole.CHARIOT, Realm.DORNFELS, -9.0, 0.0, -90.0f, false);
+            wagon.setVariant(2);
+            Mob foe = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
+            foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+            foe.setHealth(1000.0f);
+            RulerShowcase.place(level, foe, new Vec3(OX + 4.0, stage.y, OZ), 90.0f, true);
+            wagon.setTarget(foe);
+        }));
+        steps.add(RulerShowcase.at(stage, -4.0, 2.2, 7.5, -4.0, 1.3, 0.0));
+        for (int i = 0; i < 12; i++) {
+            steps.add(Step.waitTicks(i == 0 ? 9 : 6));
+            steps.add(Step.screenshot("wagen_fahrt_" + (char) ('a' + i)));
+        }
+        // zerbrochen
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            troop(level, stage, WarriorRole.CHARIOT, Realm.SILBERAU, 0.0, 0.0, -60.0f, true).setVariant(1);
+        }));
+        steps.add(RulerShowcase.at(stage, 3.6, 2.4, 5.4, 0.0, 0.9, 0.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(level -> level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity.class,
+                new net.minecraft.world.phys.AABB(new Vec3(OX, stage.y, OZ), new Vec3(OX, stage.y, OZ)).inflate(12.0)).forEach(wagon -> wagon.kill(level))));
+        for (int i = 0; i < 3; i++) {
+            steps.add(Step.waitTicks(i == 0 ? 6 : 10));
+            steps.add(Step.screenshot("wagen_bruch_" + (char) ('a' + i)));
+        }
+    }
+
     /** Die Kriegshunde: vier Felle in den Farben der Reiche, einer auf der Wache, dann einer im Kampf gegen einen, der sich nicht rührt. */
     static void hounds(Deque<Step> steps) {
         Stage stage = new Stage();

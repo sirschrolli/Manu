@@ -897,6 +897,11 @@ def packs(k: Kit) -> None:
     f = k.small(b)
     box(m, f, -0.58, 0.58, -1.1, 0.6, -1.15, 1.15, "trim_plate")
     box(m, f, -0.54, 0.54, 10.0, 11.8, -0.85, 0.85, "trim_plate")
+    k.piece("k_hilt")                                                                        # das Schwert steckt darin (Wagenlenker)
+    b = k.on("hips", pivot=(4.4, 0.2, 0.2), rotation=(36, 4, -5))
+    box(m, b, -0.4, 0.4, -4.9, -1.9, -0.5, 0.5, "grip_core")
+    box(m, b, -0.46, 0.46, -1.95, -1.15, -2.7, 2.7, "steel_part")
+    box(m, b, -0.64, 0.64, -6.0, -4.8, -0.8, 0.8, "trim_plate")
     k.piece("k_knives")                                                                      # Wurfmesser am Gürtel und an der Brust
     b = k.on("chest", pivot=(0, -3.3, 0), rotation=(0, 0, 38))
     box(m, b, -4.6, 4.6, -0.5, 0.5, -2.75, 2.7, "strap")
@@ -1013,6 +1018,8 @@ ROLES = {
     "horse_archer": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "p_cap", "g_glove", "h_nasal", "wp_bow", "k_quiver"), pick=(("c_half", ""),), moves="riderbow"),
     "scout": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "g_glove", "h_hood", "wp_shortsword", "wp_horn", "k_horn", "k_pack"), pick=(("c_half", ""),), moves="scout"),
 }
+#: Wer auf dem Streitwagen die Zügel nimmt (Kampfart „reins“): Er trägt, was er immer trägt, nur keine Waffe in der Hand
+DRIVERS = ("footman", "archer", "longbowman")
 #: die Helme der Leibgarde je Haus (die kleineren Reiche: h_guard mit Federbusch)
 GUARDS = {"eisenmark": ("h_tower", "p_fur"), "rabenstein": ("h_raven", "p_feather"), "dornfels": ("h_sun",), "silberau": ("h_swan",), "": ("h_guard", "x_plume")}
 #: unter diesen Kopfbedeckungen ist vom Haar oben nichts zu sehen – oder gar nichts

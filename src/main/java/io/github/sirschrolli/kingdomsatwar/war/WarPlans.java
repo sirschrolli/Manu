@@ -673,7 +673,7 @@ public final class WarPlans {
                 tell(level, war, Component.translatable("war.kingdomsatwar.king", lord.rulerName()).withStyle(ChatFormatting.DARK_RED));
             }
         }
-        level.playSound(null, at, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 48.0f, 0.85f + level.getRandom().nextFloat() * 0.15f);
+        level.playSound(null, at, ModSounds.TROOP_HORN_CHARGE.get(), SoundSource.HOSTILE, 10.0f, 0.94f + level.getRandom().nextFloat() * 0.1f);
         save(level);
     }
 
@@ -713,7 +713,7 @@ public final class WarPlans {
             }
         }
         tell(level, war, Component.translatable("war.kingdomsatwar.retreat", names(war.allies)).withStyle(ChatFormatting.GOLD));
-        level.playSound(null, war.banner, ModSounds.ROBBER_KNIGHT_HORN.get(), SoundSource.HOSTILE, 5.0f, 0.7f);
+        level.playSound(null, war.banner, ModSounds.TROOP_HORN_RETREAT.get(), SoundSource.HOSTILE, 5.0f, 0.95f);
         save(level);
     }
 
@@ -836,6 +836,16 @@ public final class WarPlans {
             war.fallen++;
         }
         save(level);
+    }
+
+    /** Noch zwei Mann mehr: Lenker und Schütze eines Streitwagens. */
+    static void enlist(ServerLevel level, UUID id, RealmWarriorEntity man) {
+        War war = byId(level, id);
+        if (war != null && !war.men.contains(man.getUUID())) {
+            war.men.add(man.getUUID());
+            war.total++;
+            save(level);
+        }
     }
 
     /** Ein Reiter kämpft zu Fuß weiter. */

@@ -639,7 +639,7 @@ public final class TroopWays {
     }
 
     void beat(ServerLevel level, float volume) {
-        this.f.sound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), volume * 2.2f, 0.55f + this.f.random().nextFloat() * 0.06f);
+        this.f.sound(ModSounds.TROOP_DRUM.get(), volume * 1.9f, 0.97f + this.f.random().nextFloat() * 0.06f);
         if (this.f.moveTick() % 20 < 5) {
             long until = level.getGameTime() + 50;
             for (RealmWarriorEntity man : this.f.comrades(level, 18.0)) {
@@ -652,7 +652,7 @@ public final class TroopWays {
 
     /** Ein Wirbel: Alle stürmen los. */
     void roll(ServerLevel level) {
-        this.f.sound(ModSounds.MYSTIK_DRUMROLL.get(), 1.6f, 0.7f);
+        this.f.sound(ModSounds.TROOP_DRUM_ROLL.get(), 2.0f, 1.0f);
         long until = level.getGameTime() + 160;
         for (RealmWarriorEntity man : this.f.comrades(level, 20.0)) {
             if (man.fighter() != null) {

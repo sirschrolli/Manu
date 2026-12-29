@@ -360,6 +360,7 @@ public final class TroopCommand {
         this.f.order(null);
         if (formed) {
             this.f.sound(ModSounds.SOLDIER_WARCRY.get(), 2.0f, 0.75f);
+            this.f.sound(ModSounds.TROOP_HORN_CHARGE.get(), 2.5f, 1.0f);
         }
     }
 
@@ -377,7 +378,7 @@ public final class TroopCommand {
         }
         this.anchor = this.f.ground(this.me.position().add(away.scale(20.0)));
         this.yaw = (float) (Mth.atan2(-away.z, -away.x) * Mth.RAD_TO_DEG) - 90.0f;
-        this.f.sound(ModSounds.ROBBER_KNIGHT_HORN.get(), 2.0f, 0.75f);
+        this.f.sound(ModSounds.TROOP_HORN_RETREAT.get(), 2.5f, 1.0f);
         long until = level.getGameTime() + 220;
         int i = 0;
         for (RealmWarriorEntity man : this.men) {

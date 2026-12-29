@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopAct;
@@ -30,6 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -67,6 +69,8 @@ final class RealmTroopGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HOUND =
             ModGameTests.TEST_FUNCTIONS.register("realm_troop_hound", () -> RealmTroopGameTests::hound);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARIOT =
+            ModGameTests.TEST_FUNCTIONS.register("realm_troop_chariot", () -> RealmTroopGameTests::chariot);
 
     private RealmTroopGameTests() {}
 
@@ -84,6 +88,7 @@ final class RealmTroopGameTests {
         TownGameTests.own(event, CAPTAIN, "realm_troop_captain", 900);
         TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
+        TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
     }
 
     // =====================================================================================
@@ -94,6 +99,8 @@ final class RealmTroopGameTests {
         ServerLevel level = helper.getLevel();
         RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.MOB_SUMMONED);
         man.setRealm(Realm.EISENMARK);
+        // (kniete in einem früheren Test der Herrscher von Eisenmark, ruhten hier noch die Waffen seiner Leute)
+        io.github.sirschrolli.kingdomsatwar.war.RealmState.of(level).hush(Realm.EISENMARK, 0L);
         turn(man, at, yaw);
         man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
         man.setPersistenceRequired();
@@ -159,6 +166,69 @@ final class RealmTroopGameTests {
                 })
                 .thenWaitUntil(() -> helper.assertTrue(hound.isLying(), "er legt sich auf dem Posten nicht hin"))
                 .thenSucceed();
+    }
+
+    // =====================================================================================
+    // Der Streitwagen
+    // =====================================================================================
+
+    /**
+     * Lenker und Schütze steigen auf, die Rosse steigen, dann überrennt er seinen Gegner und rollt durch. Fällt der Lenker, greift der
+     * Schütze nach den Zügeln; bricht der Wagen, kämpft er zu Fuß weiter. Ohne Besatzung gehen die Rosse durch, bis er zerbricht.
+     */
+    private static void chariot(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
+        WarChariotEntity wagon = (WarChariotEntity) troop(helper, WarriorRole.CHARIOT, stand, -90.0f);
+        Mob foe = dummy(helper, stand.add(16.0, 0.0, 0.0), 4000.0);
+        wagon.setTarget(foe);
+        double[] best = {0.0, -100.0, 0.0};
+        boolean[] saw = new boolean[2];
+        RealmWarriorEntity[] crew = new RealmWarriorEntity[2];
+        WarChariotEntity[] loose = new WarChariotEntity[1];
+        helper.onEachTick(() -> {
+            if (loose[0] != null && loose[0].getPassengers().isEmpty()) {
+                best[2] = Math.max(best[2], loose[0].pace());
+            }
+            if (wagon.isAlive() && wagon.driver() != null) {
+                best[0] = Math.max(best[0], wagon.pace());
+                best[1] = Math.max(best[1], wagon.getX() - foe.getX());
+                saw[0] |= wagon.actNumber() == WarChariotEntity.REAR;
+                saw[1] |= wagon.overrun() > 0 && foe.getHealth() < foe.getMaxHealth();
+            }
+        });
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertValueEqual(wagon.getPassengers().size(), 2, "Leute auf dem Wagen");
+                    for (int i = 0; i < 2; i++) {
+                        crew[i] = (RealmWarriorEntity) wagon.getPassengers().get(i);
+                        crew[i].confine(26.0);
+                        helper.assertTrue(crew[i].realm() == Realm.EISENMARK && crew[i].getY() > wagon.getY() + 0.8, "er steht nicht auf dem Wagen: " + crew[i].role());
+                    }
+                    helper.assertTrue(wagon.driver() == crew[0] && crew[0].drives() && crew[1].role().archer() && !crew[1].drives(), "Lenker und Schütze sind vertauscht");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(saw[0] && saw[1] && best[0] > 0.3 && best[1] > 3.0, "gestiegen " + saw[0] + ", überrannt " + saw[1] + ", höchstes Tempo "
+                        + Math.round(best[0] * 100.0) / 100.0 + ", weiteste Fahrt hinter den Gegner " + Math.round(best[1] * 10.0) / 10.0 + ", steht bei " + helper.relativePos(wagon.blockPosition())))
+                .thenExecute(() -> crew[0].kill(level))
+                .thenWaitUntil(() -> helper.assertTrue(wagon.driver() == crew[1] && crew[1].drives(), "der Schütze greift nicht nach den Zügeln"))
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(wagon.isAlive(), "der Wagen bricht, obwohl noch einer die Zügel hält");
+                    wagon.hurtServer(level, level.damageSources().generic(), 100000.0f);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(wagon.isRemoved() && crew[1].isAlive() && !crew[1].isPassenger(), "nach dem Bruch: Wagen " + (wagon.isRemoved() ? "fort" : "noch da")
+                        + ", Schütze " + (crew[1].isAlive() ? "lebt" : "tot")))
+                .thenExecute(() -> {
+                    helper.assertTrue(crew[1].getTarget() == foe || crew[1].getTarget() == null, "er greift einen anderen an");
+                    crew[1].discard();
+                    loose[0] = (WarChariotEntity) troop(helper, WarriorRole.CHARIOT, stand, -90.0f);
+                    helper.runAfterDelay(5, () -> List.copyOf(loose[0].getPassengers()).forEach(Entity::discard));
+                    helper.runAfterDelay(200, () -> {
+                        helper.assertTrue(best[2] > 0.1, "ohne Lenker gehen die Rosse nicht durch (Tempo " + best[2] + ")");
+                        helper.assertTrue(!loose[0].isAlive(), "ohne Lenker fährt er ewig weiter");
+                        helper.succeed();
+                    });
+                });
     }
 
     // =====================================================================================
