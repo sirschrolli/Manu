@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.trade;
 import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinReliefLayer;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant;
 import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,6 +19,7 @@ public class CaravanLeaderRenderer extends HumanoidMobRenderer<CaravanLeader, Ci
 
     public CaravanLeaderRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     @Override
@@ -34,6 +36,7 @@ public class CaravanLeaderRenderer extends HumanoidMobRenderer<CaravanLeader, Ci
         state.working = false;
         state.hammer = false;
         state.ready = 0.0f;
+        SkinReliefLayer.dress(state);
     }
 
     @Override

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_lord",
+  "criteria": {
+    "mercy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.mercy.description"
+    },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.mercy.title"
+    }
+  },
+  "requirements": [
+    [
+      "mercy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

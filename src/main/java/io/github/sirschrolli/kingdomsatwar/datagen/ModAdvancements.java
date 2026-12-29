@@ -484,11 +484,50 @@ final class ModAdvancements extends AdvancementSubProvider {
             warriors.when(role.name().toLowerCase(Locale.ROOT), p -> p.kill(ModEntities.REALM_WARRIORS.get(role).get()));
         }
         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
+        node("kingdoms/war_chariot", "kingdoms/realm_warrior", vanilla(Items.SADDLE)).when("chariot", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.CHARIOT).get()))
+                .text("Losing Its Wheels", "Rad ab", "Wreck a war chariot", "Zerbrich einen Streitwagen");
+        // die geplanten Kriege (2.0)
+        node("kingdoms/war_letter", "kingdoms/realm_warrior", vanilla(Items.WRITABLE_BOOK)).when("letter", p -> granted())
+                .text("Read Between the Lines", "Post vom Feind", "Take the letter from an enemy scout", "Nimm einem feindlichen Späher seinen Brief ab");
+        node("kingdoms/war_council", "kingdoms/war_letter", vanilla(Items.SPYGLASS)).goal().when("council", p -> granted())
+                .text("Uninvited Guest", "Ungebetener Gast", "Listen in on the council of the rulers – or break it up", "Belausche den Rat der Herrscher – oder spreng ihn");
+        node("kingdoms/war_camp", "kingdoms/war_letter", vanilla(Items.CAMPFIRE)).goal().when("camp", p -> granted())
+                .text("Night Without Sleep", "Schlaflose Nacht", "Raze an army camp before the attack begins", "Schleif ein Heerlager, bevor der Angriff beginnt");
+        node("kingdoms/war_won", "kingdoms/war_letter", vanilla(Items.DIAMOND_SWORD)).challenge().when("won", p -> granted())
+                .text("They Shall Not Pass", "Kein Schritt weiter", "Beat back a planned war of the realms", "Wehre einen geplanten Krieg der Reiche ab");
         node("kingdoms/realm_castle", "kingdoms/realm_warrior", vanilla(Items.STONE_BRICKS)).when("castle", p -> p.visit("realm_castle"))
                 .text("At the Castle Gates", "Vor den Burgtoren", "Find the castle of a foreign realm", "Finde die Burg eines fremden Reiches");
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
                 .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
                 .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
+        // die vier großen Herrscher, jeder mit seiner eigenen Kampfkunst (2.0)
+        node("kingdoms/ruler_eisenmark", "kingdoms/realm_lord", io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD).goal().when("beaten", p -> granted())
+                .text("Under the Hammer", "Unter dem Hammer", "Defeat King Harald the Grey – or whoever wears the crown of the Eisenmark after him",
+                        "Besiege König Harald den Grauen – oder wer nach ihm die Krone der Eisenmark trägt");
+        node("kingdoms/ruler_rabenstein", "kingdoms/realm_lord", vanilla(Items.FEATHER)).goal().when("beaten", p -> granted())
+                .text("The Ravens Fall Silent", "Die Raben schweigen", "Defeat Duchess Morwen – or whoever rules Rabenstein after her",
+                        "Besiege Herzogin Morwen – oder wer nach ihr über Rabenstein herrscht");
+        node("kingdoms/ruler_dornfels", "kingdoms/realm_lord", ModItems.STEEL_SWORD).goal().when("beaten", p -> granted())
+                .text("Double-Edged", "Zweischneidig", "Defeat Prince Kasimir – or whoever rules Dornfels after him",
+                        "Besiege Fürst Kasimir – oder wer nach ihm über Dornfels herrscht");
+        node("kingdoms/ruler_silberau", "kingdoms/realm_lord", ModItems.SILVER_COIN).goal().when("beaten", p -> granted())
+                .text("Tarnished Silver", "Silber läuft an", "Defeat Count Ansgar – or whoever rules Silberau after him",
+                        "Besiege Graf Ansgar – oder wer nach ihm über Silberau herrscht");
+        node("kingdoms/four_crowns", "kingdoms/ruler_eisenmark", ModItems.GEMSTONE_CROWN).challenge().when("eisenmark", p -> granted())
+                .when("rabenstein", p -> granted()).when("dornfels", p -> granted()).when("silberau", p -> granted())
+                .text("Four Crowns", "Vier Kronen", "Defeat the rulers of all four great realms", "Besiege die Herrscher aller vier großen Reiche");
+        // das Urteil über einen besiegten Herrscher (2.0)
+        node("kingdoms/mercy", "kingdoms/realm_lord", vanilla(Items.WRITABLE_BOOK)).when("mercy", p -> granted())
+                .text("Mercy Before Justice", "Gnade vor Recht", "Pardon a defeated ruler", "Begnadige einen besiegten Herrscher");
+        node("kingdoms/depose", "kingdoms/realm_lord", vanilla(Items.GOLDEN_HELMET)).when("depose", p -> granted())
+                .text("Off With the Crown", "Krone ab", "Depose a defeated ruler", "Setz einen besiegten Herrscher ab");
+        node("kingdoms/royal_captive", "kingdoms/realm_lord", () -> io.github.sirschrolli.kingdomsatwar.registry.Jails.SHACKLES.get()).goal().when("captive", p -> granted())
+                .text("A Distinguished Guest", "Hoher Besuch", "Take a defeated ruler captive", "Nimm einen besiegten Herrscher gefangen");
+        node("kingdoms/royal_jail", "kingdoms/royal_captive", () -> io.github.sirschrolli.kingdomsatwar.registry.Jails.JAIL_LEDGER.get()).challenge().when("jail", p -> granted())
+                .text("The Royal Suite", "Das Fürstenzimmer", "Bring a captive ruler to a jail", "Bring einen gefangenen Herrscher in einen Kerker");
+        node("kingdoms/once_more", "kingdoms/depose", ModItems.GEMSTONE_CROWN).challenge().when("again", p -> granted())
+                .text("Once More, Your Majesty", "Noch einmal, Majestät", "Defeat a ruler who came back for revenge – or the heir who came instead",
+                        "Besiege einen Herrscher, der zurückgekehrt ist, um sich zu rächen – oder den Erben, der an seiner Stelle kam");
         // Land und Grenzen (3.0.1)
         node("kingdoms/border_stone", "kingdoms/realm_warrior", () -> io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE.get())
                 .when("border", p -> granted())

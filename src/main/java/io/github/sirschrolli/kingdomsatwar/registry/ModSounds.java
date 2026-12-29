@@ -446,6 +446,21 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_STOMP = register("entity.robber_knight.stomp");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_HORN = register("entity.robber_knight.horn");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_SWING = register("entity.robber_knight.swing");
+    // die Heere der Reiche (2.0, tools/audio/truppen_sounds.py)
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_DRUM = register("entity.troop.drum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_DRUM_ROLL = register("entity.troop.drum_roll");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_HORN_ADVANCE = register("entity.troop.horn_advance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_HORN_CHARGE = register("entity.troop.horn_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_HORN_RETREAT = register("entity.troop.horn_retreat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_HORN_SCOUT = register("entity.troop.horn_scout");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_SWING = register("entity.troop.swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_SWING_HEAVY = register("entity.troop.swing_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_CLASH = register("entity.troop.clash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TROOP_SHIELDS = register("entity.troop.shields");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARIOT_ROLL = register("entity.chariot.roll");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARIOT_CRASH = register("entity.chariot.crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARIOT_SCYTHE = register("entity.chariot.scythe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARIOT_REINS = register("entity.chariot.reins");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_SMASH = register("entity.robber_knight.smash");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_WHIRL = register("entity.robber_knight.whirl");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROBBER_KNIGHT_BASH = register("entity.robber_knight.bash");

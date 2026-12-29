@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_realm_assassin": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_bannerman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_battlemage": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_berserker": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_chariot": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_dragonhunter": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_drummer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_firepot": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_greatsword": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_guard": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_halberdier": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_healer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_horse_archer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_lancer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_longbowman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_pavisier": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_pikeman": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_realm_scout": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.host.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:realm_captain_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.host.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_realm_pikeman"
+    ],
+    [
+      "kill_realm_halberdier"
+    ],
+    [
+      "kill_realm_longbowman"
+    ],
+    [
+      "kill_realm_guard"
+    ],
+    [
+      "kill_realm_bannerman"
+    ],
+    [
+      "kill_realm_drummer"
+    ],
+    [
+      "kill_realm_healer"
+    ],
+    [
+      "kill_realm_hound"
+    ],
+    [
+      "kill_realm_greatsword"
+    ],
+    [
+      "kill_realm_berserker"
+    ],
+    [
+      "kill_realm_pavisier"
+    ],
+    [
+      "kill_realm_firepot"
+    ],
+    [
+      "kill_realm_battlemage"
+    ],
+    [
+      "kill_realm_assassin"
+    ],
+    [
+      "kill_realm_dragonhunter"
+    ],
+    [
+      "kill_realm_lancer"
+    ],
+    [
+      "kill_realm_horse_archer"
+    ],
+    [
+      "kill_realm_scout"
+    ],
+    [
+      "kill_realm_chariot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

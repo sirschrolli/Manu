@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_lord",
+  "criteria": {
+    "captive": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.royal_captive.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:shackles"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.royal_captive.title"
+    }
+  },
+  "requirements": [
+    [
+      "captive"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

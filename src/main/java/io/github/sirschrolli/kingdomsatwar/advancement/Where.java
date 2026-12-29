@@ -69,6 +69,7 @@ public enum Where {
     TOURNEY("at tournaments", "beim Turnier"),
     COURT("at the courts of the realms", "an den Höfen der Reiche"),
     CASTLES("in the castles of the realms", "in den Burgen der Reiche"),
+    HOSTS("in the armies the realms send to war", "in den Heeren, die die Reiche in den Krieg schicken"),
     BORDERS("on the borders of the realms", "an den Grenzen der Reiche"),
     BANDITS("on lonely roads and in bandit camps", "auf einsamen Straßen und in Räuberlagern"),
     PIRATES("on pirate ships and in pirate bays", "auf Piratenschiffen und in Piratenbuchten"),

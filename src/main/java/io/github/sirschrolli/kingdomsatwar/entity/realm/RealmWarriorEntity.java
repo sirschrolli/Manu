@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Muster;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
@@ -15,19 +16,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerBossEvent;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
+
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -41,21 +41,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -71,15 +64,30 @@ import org.jspecify.annotations.Nullable;
  * Ein Krieger eines fremden Reichs: bewacht seinen Posten in der Stammburg, greift an, wer in die Burg eindringt (oder
  * mit dem Reich im Krieg liegt), schlägt Alarm und verfolgt Eindringlinge nur bis an den Rand der Burg. Schützen halten
  * ihre Stellung auf Mauer und Turm, Ritter und Herrscher verlassen den Thronsaal nicht.
+ *
+ * <p>Seit 2.0 kämpft jede Rolle auf ihre eigene Art, mit Bewegungen, die man kommen sieht
+ * ({@link io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter}); was sie gerade tut, erfahren die Zuschauer als Nummer.
  */
-public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss {
+public class RealmWarriorEntity extends Monster implements io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss {
     /** Die Kennung des Reichs (seit 3.0: daraus kennt auch der Client Farben und Wappen). */
     private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
     /** Der Zuschlag auf die Lebenskraft wehrhafter Reiche. */
     private static final net.minecraft.resources.Identifier STALWART = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("realm_stalwart");
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(RealmWarriorEntity.class,
-            EntityDataSerializers.BOOLEAN);
+    /** Was er gerade tut (seit 2.0): unten die Nummer der Bewegung + 1 (0: nichts), darüber ein Zähler, damit auch dieselbe neu beginnt. */
+    private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.INT);
+    /** Merker für das Bild (seit 2.0): {@link #ALERT} … */
+    private static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
+    /** Er steht in Kampfstellung (im Sattel: mit eingelegter Lanze). */
+    private static final int ALERT = 1;
+    /** Seine Armbrust ist gespannt. */
+    private static final int LOADED = 2;
+    /** Sein Setzschild steht im Feld (und nicht mehr auf seinem Rücken). */
+    private static final int PLANTED = 4;
+    /** Er schleicht. */
+    private static final int SNEAKS = 8;
+    /** So lange (Ticks) liegt ein Gefallener da. */
+    public static final int FALL_TICKS = 44;
     /** Bis wohin (Blöcke um die Burgmitte) Eindringlinge angegriffen und verfolgt werden. */
     public static final double CASTLE_RADIUS = 44.0;
     private static final double LEASH = 70.0;
@@ -109,33 +117,35 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     /** Seit 3.0.2: Wie lange der Krieger noch kniet, nachdem er sich ergeben hat (Ticks; 0: kämpft), und wohin er dabei blickt. */
     private int yielded;
     private float yieldYaw;
-    /** Nur im Spiel (Client): wie weit er schon niedergekniet ist (0 bis 1), für das Modell. */
-    private float kneel;
-    private float kneelO;
-    private final @Nullable ServerBossEvent bossEvent;
-    private int shieldTicks;
-    private int shieldCooldown;
-    private int lastHurtTick = -1000;
-    private boolean drankPotion;
+    /** Wie er kämpft (seit 2.0; nur auf dem Server, die Herrscher haben ihre eigene Art). */
+    private final io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable TroopFighter fighter;
+    private int clientActStart;
+    /** Sein Setzschild im Feld. */
+    private java.util.@Nullable UUID pavise;
+    /** Bis dahin (Spielzeit) schießt er mit brennenden Pfeilen. */
+    private long fireArrows;
+    /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
+    private boolean spying;
+    /** Seit wann es die Krieger so gibt (steht in der Welt; fehlt die Zahl, stammt er aus der Zeit vor 2.0). */
+    private static final int ERA = 2;
+    private boolean fromBefore;
+    /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
+    private double confine = Double.MAX_VALUE;
 
     public RealmWarriorEntity(EntityType<? extends RealmWarriorEntity> type, Level level, WarriorRole role) {
         super(type, level);
         this.role = role;
-        this.setBase(Attributes.MAX_HEALTH, role.health());
-        this.setBase(Attributes.ARMOR, role.armor());
-        this.setBase(Attributes.ARMOR_TOUGHNESS, role.toughness());
-        this.setBase(Attributes.ATTACK_DAMAGE, role.attack());
-        this.setBase(Attributes.MOVEMENT_SPEED, role.speed());
-        this.setBase(Attributes.KNOCKBACK_RESISTANCE, role.knockback());
+        this.stats();
         this.setHealth(this.getMaxHealth());
         this.xpReward = role.xp();
         if (this.navigation instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
-        if (role.ranged()) {
-            this.goalSelector.addGoal(3, new HoldAndShootGoal());
-        } else {
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, role == WarriorRole.LORD ? 1.1 : 1.15, true));
+        // (die Herrscher kämpfen seit 2.0 auf ihre eigene Art, siehe RealmLordEntity)
+        this.fighter = role == WarriorRole.LORD || role.beast() || level.isClientSide() ? null
+                : new io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter(this);
+        if (this.fighter != null) {
+            this.goalSelector.addGoal(3, new FightGoal(this.fighter));
         }
         if (role.patrols()) {
             this.goalSelector.addGoal(6, new PatrolGoal());
@@ -144,12 +154,31 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             this.setDropChance(slot, 0.05f);
         }
         if (role == WarriorRole.LORD) {
-            this.bossEvent = new ServerBossEvent(Mth.createInsecureUUID(this.random), this.getDisplayName(), BossEvent.BossBarColor.RED,
-                    BossEvent.BossBarOverlay.NOTCHED_10);
             this.setDropChance(EquipmentSlot.MAINHAND, 1.0f);
-        } else {
-            this.bossEvent = null;
         }
+    }
+
+    /** Leben, Rüstung, Kraft und Tempo nach seiner Rolle. */
+    private void stats() {
+        this.setBase(Attributes.MAX_HEALTH, this.role.health());
+        this.setBase(Attributes.ARMOR, this.role.armor());
+        this.setBase(Attributes.ARMOR_TOUGHNESS, this.role.toughness());
+        this.setBase(Attributes.ATTACK_DAMAGE, this.role.attack());
+        this.setBase(Attributes.MOVEMENT_SPEED, this.role.speed());
+        this.setBase(Attributes.KNOCKBACK_RESISTANCE, this.role.knockback());
+    }
+
+    /**
+     * Er wurde vor 2.0 aufgestellt: Seine Werte von damals stehen in der Welt und gälten sonst für immer. Er bekommt die von heute (verwundet
+     * bleibt verwundet) und macht, sobald er sich regt, auf der Burg vielleicht einem der neuen Krieger Platz ({@link Muster#renew}).
+     */
+    private void refit() {
+        if (this.role != WarriorRole.LORD) {
+            float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
+            this.stats();
+            this.setHealth(share >= 0.999f ? this.getMaxHealth() : Math.max(1.0f, share * this.getMaxHealth()));
+        }
+        this.fromBefore = true;
     }
 
     private void setBase(Holder<Attribute> attribute, double value) {
@@ -200,6 +229,211 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     }
 
     // =====================================================================================
+    // Was er gerade tut (seit 2.0)
+    // =====================================================================================
+
+    /** Wie er kämpft ({@code null}: auf dem Client und bei den Herrschern). */
+    public io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable TroopFighter fighter() {
+        return this.fighter;
+    }
+
+    /** Zeigt den Zuschauern eine Bewegung (siehe {@link #DATA_ACT}). */
+    public void showAct(int act) {
+        this.entityData.set(DATA_ACT, act);
+    }
+
+    /** Nummer der laufenden Bewegung (−1: keine) und ihr Beginn (nur zum Unterscheiden zweier gleicher). */
+    public int actNumber() {
+        return (this.entityData.get(DATA_ACT) & 0xFF) - 1;
+    }
+
+    public int actSequence() {
+        return this.entityData.get(DATA_ACT) >> 8;
+    }
+
+    public float actTime(float partialTicks) {
+        return this.tickCount - this.clientActStart + partialTicks;
+    }
+
+    private boolean flag(int bit) {
+        return (this.entityData.get(DATA_FLAGS) & bit) != 0;
+    }
+
+    private void flag(int bit, boolean on) {
+        byte now = this.entityData.get(DATA_FLAGS);
+        byte then = (byte) (on ? now | bit : now & ~bit);
+        if (then != now) {
+            this.entityData.set(DATA_FLAGS, then);
+        }
+    }
+
+    /** Steht er in Kampfstellung? */
+    public boolean isAlert() {
+        return this.flag(ALERT);
+    }
+
+    /** Im Sattel: die Lanze eingelegt. */
+    public void setCharging(boolean charging) {
+        this.flag(ALERT, charging);
+    }
+
+    public boolean isLoaded() {
+        return this.flag(LOADED);
+    }
+
+    public void setLoaded(boolean loaded) {
+        this.flag(LOADED, loaded);
+    }
+
+    public boolean isSneaking() {
+        return this.flag(SNEAKS);
+    }
+
+    public void setSneaking(boolean sneaking) {
+        this.flag(SNEAKS, sneaking);
+    }
+
+    /** Steht sein Setzschild im Feld? */
+    public boolean hasPlanted() {
+        return this.flag(PLANTED);
+    }
+
+    public void plantPavise(ServerLevel level, Vec3 at) {
+        this.pavise = io.github.sirschrolli.kingdomsatwar.entity.realm.troop.PaviseEntity.plant(level, this, at).getUUID();
+        this.flag(PLANTED, true);
+    }
+
+    /** Er nimmt seinen Setzschild wieder auf (wenn der noch steht). */
+    public void takePavise(ServerLevel level) {
+        if (this.pavise != null && level.getEntity(this.pavise) instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.troop.PaviseEntity shield) {
+            shield.discard();
+        }
+        this.pavise = null;
+        this.flag(PLANTED, false);
+    }
+
+    /** Auf Befehl: So lange (Ticks) schießt er mit brennenden Pfeilen. */
+    public void lightArrows(long until) {
+        this.fireArrows = until;
+    }
+
+    public boolean shootsFire() {
+        return this.fireArrows > this.level().getGameTime();
+    }
+
+    /** Bleibt er zum Kämpfen, wo er steht (Schützen und Werfer auf der Mauer, dem Turm und dem Wagen, und wer in der Reihe steht)? */
+    public boolean holdsGround() {
+        return this.holdsPost() || this.aboard() || this.fighter != null && this.fighter.ordered();
+    }
+
+    /** Fährt er auf einem Streitwagen mit (er steht darauf, statt im Sattel zu sitzen)? */
+    public boolean aboard() {
+        return this.getVehicle() instanceof WarChariotEntity;
+    }
+
+    /** Lenkt er den Streitwagen (dann hält er die Zügel, statt zu kämpfen)? */
+    public boolean drives() {
+        return this.getVehicle() instanceof WarChariotEntity chariot && chariot.getFirstPassenger() == this;
+    }
+
+    /** Schützen und Werfer auf der Mauer und dem Turm verlassen ihren Posten nie. */
+    public boolean holdsPost() {
+        return this.post != null && this.role.ranged() && !this.role.mounted();
+    }
+
+    /** Für Tests: Er trifft nur, wer so nah bei ihm ist. */
+    public void confine(double radius) {
+        this.confine = radius;
+    }
+
+    public boolean mayReach(LivingEntity entity) {
+        return entity.distanceToSqr(this.getX(), entity.getY(), this.getZ()) <= this.confine * this.confine;
+    }
+
+    /** Steht er mit dem anderen auf derselben Seite (dasselbe Reich, derselbe Heerhaufen, derselbe Herr)? */
+    public boolean sidesWith(RealmWarriorEntity other) {
+        return other.realm() == this.realm() || this.raid != null && this.raid.equals(other.raid) && !PATROL.equals(this.raid)
+                || this.escortOf != null && this.escortOf.equals(other.escortOf);
+    }
+
+    /** Der Reiter ist aus dem Sattel: Er kämpft zu Fuß weiter – als Ritter oder als Bogenschütze, mit dem, was ihm an Kraft blieb. */
+    public void dismounted(ServerLevel level) {
+        WarriorRole afoot = this.role == WarriorRole.LANCER ? WarriorRole.KNIGHT : WarriorRole.ARCHER;
+        RealmWarriorEntity man = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.REALM_WARRIORS.get(afoot).get().create(level, EntitySpawnReason.CONVERSION);
+        if (man == null) {
+            return;
+        }
+        man.setRealm(this.realm());
+        man.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0f);
+        man.populateDefaultEquipmentSlots(this.random, level.getCurrentDifficultyAt(this.blockPosition()));
+        man.setLoaded(true);
+        man.setHealth(Math.max(1.0f, man.getMaxHealth() * this.getHealth() / this.getMaxHealth()));
+        man.castle = this.castle;
+        if (this.post != null) {
+            man.setPost(this.post, this.castle);
+        }
+        if (this.raid != null && this.raidGoal != null) {
+            man.joinRaid(this.raid, this.raidGoal);
+            man.patrolHome = this.patrolHome;
+            man.patrolUntil = this.patrolUntil;
+            man.quarry = this.quarry;
+            io.github.sirschrolli.kingdomsatwar.war.RealmRaids.replaced(level, this, man);
+        }
+        if (this.escortOf != null) {
+            man.startEscort(this.escortOf, this.escortUntil);
+        }
+        man.setPersistenceRequired();
+        LivingEntity target = this.getTarget();
+        this.discard();
+        level.addFreshEntity(man);
+        man.setTarget(target);
+        if (man.fighter != null) {
+            man.fighter.stagger(level);
+        }
+    }
+
+    /** Führt er eine Bewegung aus, steht der Leib so, wie er es will – sonst drehte ihn Minecraft langsam seinem Kopf nach. */
+    @Override
+    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                RealmWarriorEntity self = RealmWarriorEntity.this;
+                if (self.actNumber() >= 0 && (!self.isPassenger() || self.aboard())) {
+                    self.yBodyRot = self.getYRot();
+                    self.yHeadRot = Mth.rotateIfNecessary(self.yHeadRot, self.yBodyRot, 65.0f);
+                } else {
+                    super.clientTick();
+                }
+            }
+        };
+    }
+
+    /** Während einer Bewegung trägt ihn nur die Bewegung selbst (kein Schritt aus der Wegfindung dazwischen). */
+    @Override
+    public void travel(Vec3 input) {
+        super.travel(this.fighter != null && this.fighter.rooted() && !this.isPassenger() ? Vec3.ZERO : input);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_ACT.equals(key)) {
+            this.clientActStart = this.tickCount;
+        }
+    }
+
+    /** Er fällt, bleibt liegen und verschwindet erst dann. */
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.deathTime >= FALL_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    // =====================================================================================
     // Daten
     // =====================================================================================
 
@@ -208,7 +442,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         super.defineSynchedData(builder);
         builder.define(DATA_REALM, Realm.EISENMARK.id());
         builder.define(DATA_VARIANT, (byte) 0);
-        builder.define(DATA_CHARGING, false);
+        builder.define(DATA_ACT, 0);
+        builder.define(DATA_FLAGS, (byte) LOADED);
     }
 
     public Realm realm() {
@@ -234,10 +469,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         if (this.role == WarriorRole.LORD) {
             this.setDropChance(EquipmentSlot.MAINHAND, realm.great() ? 1.0f : 0.25f);
         }
-        if (this.bossEvent != null) {
-            this.bossEvent.setName(this.getDisplayName());
-            this.bossEvent.setColor(barColor(realm));
-        }
     }
 
     public int variant() {
@@ -248,9 +479,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(variant, 0, this.role.variants() - 1));
     }
 
-    public boolean isChargingCrossbow() {
-        return this.entityData.get(DATA_CHARGING);
-    }
 
     /** Posten (wo der Krieger steht) und Mitte seiner Burg. */
     public void setPost(BlockPos post, @Nullable BlockPos castle) {
@@ -373,6 +601,29 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         return this.patrolHome != null;
     }
 
+    /** Der Krieg ist vorbei: Er zieht zu {@code home} ab und verschwindet dort (seit 2.0). Wer ihn unterwegs angreift, bekommt es noch mit ihm zu tun. */
+    public void goHome(BlockPos home) {
+        this.spying = false;
+        this.raid = PATROL;
+        this.raidGoal = home.immutable();
+        this.patrolHome = home.immutable();
+        this.quarry = null;
+        this.patrolUntil = this.level().getGameTime();
+        this.setTarget(null);
+        if (this.fighter != null) {
+            this.fighter.order(null);
+        }
+    }
+
+    /** Ein Kundschafter: Er schaut sich um und geht jedem Kampf aus dem Weg, solange ihn niemand angreift (seit 2.0). */
+    public void spy(boolean spying) {
+        this.spying = spying;
+    }
+
+    public boolean isSpying() {
+        return this.spying;
+    }
+
     /**
      * Die Turmwache hat einen Feind ihres Reichs gesehen: Sie läutet die Glocke des Turms, und – wenn der letzte Alarm lange genug
      * her ist – zieht eine Streife aus, die ihn jagt.
@@ -443,8 +694,10 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
+        output.putInt("Era", this.fromBefore ? 0 : ERA);
         output.putString("Realm", this.realm().id());
         output.putInt("Variant", this.variant());
+        output.storeNullable("Pavise", net.minecraft.core.UUIDUtil.CODEC, this.pavise);
         if (this.post != null) {
             output.putInt("PostX", this.post.getX());
             output.putInt("PostY", this.post.getY());
@@ -455,7 +708,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             output.putInt("CastleY", this.castle.getY());
             output.putInt("CastleZ", this.castle.getZ());
         }
-        output.putBoolean("DrankPotion", this.drankPotion);
+
         if (this.raid != null && this.raidGoal != null) {
             output.store("Raid", net.minecraft.core.UUIDUtil.CODEC, this.raid);
             output.store("RaidGoal", BlockPos.CODEC, this.raidGoal);
@@ -478,14 +731,19 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        if (input.getIntOr("Era", 0) < ERA) {
+            this.refit();
+        }
         this.setRealm(Realm.byId(input.getStringOr("Realm", Realm.EISENMARK.id())));
         this.setVariant(input.getIntOr("Variant", 0));
+        this.pavise = input.read("Pavise", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        this.flag(PLANTED, this.pavise != null);
         this.castle = input.getInt("CastleX").isPresent()
                 ? new BlockPos(input.getIntOr("CastleX", 0), input.getIntOr("CastleY", 0), input.getIntOr("CastleZ", 0)) : null;
         if (input.getInt("PostX").isPresent()) {
             this.setPost(new BlockPos(input.getIntOr("PostX", 0), input.getIntOr("PostY", 0), input.getIntOr("PostZ", 0)), this.castle);
         }
-        this.drankPotion = input.getBooleanOr("DrankPotion", false);
+
         java.util.UUID raidId = input.read("Raid", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         BlockPos goal = input.read("RaidGoal", BlockPos.CODEC).orElse(null);
         if (raidId != null && goal != null) {
@@ -507,14 +765,16 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     @Override
     protected Component getTypeName() {
         if (this.role == WarriorRole.LORD) {
-            return this.realm().ruler();
+            return this.rulerName();
         }
         return Component.translatable("entity.kingdomsatwar.realm_warrior.of", super.getTypeName(), this.realm().shortName());
     }
 
-    private static BossEvent.BossBarColor barColor(Realm realm) {
-        return realm.barColor();
+    /** Name des Herrschers (seit 2.0 kann es auch ein Erbe sein). */
+    public Component rulerName() {
+        return this.realm().ruler();
     }
+
 
     // =====================================================================================
     // Wer ist Feind?
@@ -522,12 +782,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
     /** Wie weit sich der Krieger vom Posten löst, um zu kämpfen. */
     private double engageRadius() {
-        return switch (this.role) {
-            case KNIGHT -> 14.0;
-            case LORD -> 12.0;
-            case ARCHER, CROSSBOWMAN -> 4.0;
-            default -> 40.0;
-        };
+        return this.role == WarriorRole.KNIGHT || this.role == WarriorRole.LORD || this.role == WarriorRole.GUARD ? 14.0 : this.holdsPost() ? 4.0 : 40.0;
     }
 
     /**
@@ -549,7 +804,11 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     }
 
     private boolean intruder(LivingEntity target) {
-        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null) {
+        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null || this.spying) {
+            return false;
+        }
+        // seit 2.0: Kniet ihr Herrscher, ruhen die Waffen, bis das Urteil gesprochen ist
+        if (this.level() instanceof ServerLevel hushed && RealmState.of(hushed).hushed(this.realm(), hushed.getGameTime())) {
             return false;
         }
         // seit 3.0.2: wer unter der weißen Fahne kommt oder einen Vertrag mit dem Reich hat, ist willkommen
@@ -600,14 +859,16 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             return false;
         }
         RealmState state = RealmState.of(level);
+        // seit 2.0: Geliehene Leute kämpfen gegen den, gegen den der Heerhaufen zieht, auch wenn ihr eigenes Reich nicht im Krieg mit ihm liegt
+        java.util.UUID against = this.raid == null ? null : io.github.sirschrolli.kingdomsatwar.war.WarPlans.quarry(level, this.raid);
         if (target instanceof Player player) {
-            return !player.isCreative() && !player.isSpectator() && state.atWar(this.realm(), player.getUUID())
+            return !player.isCreative() && !player.isSpectator() && (state.atWar(this.realm(), player.getUUID()) || player.getUUID().equals(against))
                     && !io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), player);
         }
         if (target instanceof SoldierEntity || target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity) {
             java.util.UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(target);
             boolean airborne = target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon && dragon.isFlying();
-            return owner != null && state.atWar(this.realm(), owner) && (!airborne || this.role.ranged());
+            return owner != null && (state.atWar(this.realm(), owner) || owner.equals(against)) && (!airborne || this.role.ranged());
         }
         return false;
     }
@@ -699,7 +960,12 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             // er kniet (zum Spieler hin, dem er sich ergeben hat), bis er abzieht
             this.setTarget(null);
             this.navigation.stop();
-            this.setPose(net.minecraft.world.entity.Pose.SITTING);
+            if (this.fighter != null) {
+                if (!this.fighter.plays("kniet_nieder") && !this.fighter.plays("kniet")) {
+                    this.fighter.perform("kniet", 0);
+                }
+                this.fighter.tick(level);
+            }
             this.setYRot(this.yieldYaw);
             this.setYBodyRot(this.yieldYaw);
             this.setYHeadRot(this.yieldYaw);
@@ -710,12 +976,21 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             }
             return;
         }
+        if (this.fromBefore) {
+            this.fromBefore = false;
+            if (Muster.renew(level, this)) {
+                return;
+            }
+        }
         if (this.escortOf != null && this.tickCount % 20 == 7) {
             this.escortTick(level);
         }
         // seit 3.0.2: wer willkommen ist (weiße Fahne, Vertrag), den lassen sie wieder in Ruhe
         if (this.tickCount % 10 == 3 && this.getTarget() instanceof Player wanted
                 && io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), wanted)) {
+            this.setTarget(null);
+        }
+        if (this.getTarget() != null && this.tickCount % 5 == 1 && RealmState.of(level).hushed(this.realm(), level.getGameTime())) {
             this.setTarget(null);
         }
         LivingEntity target = this.getTarget();
@@ -730,7 +1005,17 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                 this.setTarget(null);
             }
         }
-        this.updateShield();
+        if (this.fighter != null) {
+            this.fighter.tick(level);
+            if (!this.role.mounted()) {
+                this.flag(ALERT, this.getTarget() != null);
+            } else if (this.getTarget() == null) {
+                this.flag(ALERT, false);
+            }
+            if (this.getTarget() == null && this.isSneaking()) {
+                this.setSneaking(false);
+            }
+        }
         if (this.role == WarriorRole.LORD) {
             this.lordTick(level);
         }
@@ -746,41 +1031,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
     }
 
-    private boolean hasShield() {
-        return this.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
-    }
-
-    /** Wer einen Schild trägt, hebt ihn gegen Schützen und auf dem Weg zum Gegner und senkt ihn zum Zuschlagen. */
-    private void updateShield() {
-        if (!this.hasShield()) {
-            return;
-        }
-        if (this.shieldCooldown > 0) {
-            this.shieldCooldown--;
-        }
-        LivingEntity target = this.getTarget();
-        if (this.isUsingItem() && this.getUsedItemHand() == InteractionHand.OFF_HAND) {
-            boolean close = target != null && this.distanceToSqr(target) < 3.2 * 3.2;
-            if (--this.shieldTicks <= 0 || close || target == null && this.tickCount - this.lastHurtTick > 40) {
-                this.stopUsingItem();
-                this.shieldCooldown = 20 + this.random.nextInt(20);
-            }
-        } else if (target != null && this.shieldCooldown <= 0 && !this.isUsingItem()) {
-            double distance = this.distanceToSqr(target);
-            boolean shooter = target.getMainHandItem().getItem() instanceof BowItem || target.getMainHandItem().getItem() instanceof CrossbowItem;
-            if (shooter && distance < 20.0 * 20.0 && distance > 4.0 * 4.0 || distance > 5.0 * 5.0 && distance < 9.0 * 9.0
-                    && this.random.nextInt(30) == 0) {
-                this.startUsingItem(InteractionHand.OFF_HAND);
-                this.shieldTicks = 40 + this.random.nextInt(20);
-            }
-        }
-    }
-
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        if (this.isUsingItem()) {
-            this.stopUsingItem();
-        }
         // seit 3.0.4: Saboteure haben die Waffenkammer verdorben – stumpfe Klingen, morsche Schäfte
         float weakness = io.github.sirschrolli.kingdomsatwar.war.Reign.sabotage(level, this.realm());
         net.minecraft.world.entity.ai.attributes.AttributeInstance damage =
@@ -820,8 +1072,22 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                 io.github.sirschrolli.kingdomsatwar.war.Diplomacy.war(level, this.realm(), player.getUUID());
             }
         }
-        this.lastHurtTick = this.tickCount;
-        return super.hurtServer(level, source, amount);
+        if (this.fighter == null) {
+            return super.hurtServer(level, source, amount);
+        }
+        // seit 2.0: Er fängt Schläge ab, und wer taumelt, den trifft es härter
+        if (this.isAlive() && this.fighter.defends(level, source, amount)) {
+            if (source.getEntity() instanceof ServerPlayer player) {
+                io.github.sirschrolli.kingdomsatwar.war.Disguise.struck(player, this);
+            }
+            return false;
+        }
+        boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
+        if (hurt && this.isAlive()) {
+            this.spying = false;                                                             // ertappt: Jetzt wehrt er sich (oder ruft Hilfe)
+            this.fighter.wounded(level, source, amount);
+        }
+        return hurt;
     }
 
     // =====================================================================================
@@ -866,7 +1132,9 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         this.setYRot(this.yieldYaw);
         this.setYBodyRot(this.yieldYaw);
         this.setYHeadRot(this.yieldYaw);
-        this.setPose(net.minecraft.world.entity.Pose.SITTING);
+        if (this.fighter != null) {
+            this.fighter.perform("kniet_nieder", 1);
+        }
         String name = io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierNames.random(this.random, false);
         ItemStack parole = io.github.sirschrolli.kingdomsatwar.item.ParoleItem.of(this.realm(), this.role, name);
         Component who = Component.translatable("diplomacy.kingdomsatwar.rank." + this.role.id()).append(" " + name);
@@ -890,19 +1158,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         return this.yielded > 0;
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.kneelO = this.kneel;
-            this.kneel = Mth.approach(this.kneel, this.getPose() == net.minecraft.world.entity.Pose.SITTING ? 1.0f : 0.0f, 0.2f);
-        }
-    }
-
-    /** Für das Modell: wie weit er niedergekniet ist (0 steht, 1 kniet). */
-    public float kneel(float partialTicks) {
-        return Mth.lerp(partialTicks, this.kneelO, this.kneel);
-    }
 
     /** Waffenhilfe: Der Krieger folgt {@code player} bis {@code until} (Spielzeit) und kämpft für ihn. */
     public void escort(ServerPlayer player, long until) {
@@ -982,7 +1237,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
         @Override
         public void stop() {
-            RealmWarriorEntity.this.navigation.stop();
+            RealmWarriorEntity.this.getNavigation().stop();
         }
 
         @Override
@@ -1003,12 +1258,12 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                             && level.getBlockState(spot).getCollisionShape(level, spot).isEmpty()
                             && level.getBlockState(spot.above()).getCollisionShape(level, spot.above()).isEmpty()) {
                         RealmWarriorEntity.this.snapTo(x + 0.5, spot.getY(), z + 0.5, RealmWarriorEntity.this.getYRot(), 0.0f);
-                        RealmWarriorEntity.this.navigation.stop();
+                        RealmWarriorEntity.this.getNavigation().stop();
                         return;
                     }
                 }
             }
-            RealmWarriorEntity.this.navigation.moveTo(lord, 1.15);
+            RealmWarriorEntity.this.getNavigation().moveTo(lord, 1.15);
         }
     }
 
@@ -1066,38 +1321,8 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
     }
 
-    /** Der Herrscher: Leiste für die Spieler in der Nähe, einmal ein Heiltrank in höchster Not, Wut bei halber Kraft. */
-    private void lordTick(ServerLevel level) {
-        if (this.bossEvent == null) {
-            return;
-        }
-        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        if (this.tickCount % 10 == 0) {
-            for (ServerPlayer player : level.players()) {
-                boolean close = player.distanceToSqr(this) < 28.0 * 28.0 && this.getTarget() != null;
-                if (close) {
-                    this.bossEvent.addPlayer(player);
-                } else {
-                    this.bossEvent.removePlayer(player);
-                }
-            }
-        }
-        if (!this.drankPotion && this.getHealth() < this.getMaxHealth() * 0.3f && this.getTarget() != null) {
-            this.drankPotion = true;
-            this.heal(60.0f);
-            this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
-            this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
-            this.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0f, 0.9f);
-            this.playSound(ModSounds.SOLDIER_WARCRY.get(), 0.9f, 1.0f);     // seit 4.0.9 sein Kampfschrei statt des Verwüsters
-        }
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        if (this.bossEvent != null) {
-            this.bossEvent.removePlayer(player);
-        }
+    /** Jeder Tick eines Herrschers (seit 2.0 in {@link io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity}). */
+    protected void lordTick(ServerLevel level) {
     }
 
     @Override
@@ -1106,15 +1331,15 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             return;   // seit 3.0.2: er ergibt sich und lebt
         }
         super.die(source);
-        if (this.bossEvent != null) {
-            this.bossEvent.removeAllPlayers();
+        if (this.aboard()) {
+            this.stopRiding();                                                               // er stürzt vom Streitwagen
         }
         if (this.level() instanceof ServerLevel level) {
             RealmState state = RealmState.of(level);
             if (this.role == WarriorRole.LORD) {
                 state.lordFallen(this.realm());
                 state.save(level);
-                Component message = Component.translatable("realm.kingdomsatwar.lord_fallen", this.realm().ruler(), this.realm().shortName())
+                Component message = Component.translatable("realm.kingdomsatwar.lord_fallen", this.rulerName(), this.realm().shortName())
                         .withStyle(net.minecraft.ChatFormatting.GOLD);
                 Component hint = Component.translatable("realm.kingdomsatwar.lord_fallen.hint").withStyle(net.minecraft.ChatFormatting.YELLOW);
                 for (ServerPlayer player : level.players()) {
@@ -1135,51 +1360,6 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         }
     }
 
-    // =====================================================================================
-    // Fernkampf
-    // =====================================================================================
-
-    @Override
-    public void performRangedAttack(LivingEntity target, float power) {
-        if (this.role.crossbow()) {
-            this.performCrossbowAttack(this, 1.6f);
-            return;
-        }
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        ItemStack bow = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
-        ItemStack arrowStack = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
-        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
-        double dx = target.getX() - this.getX();
-        double dy = target.getY(0.3333) - arrow.getY();
-        double dz = target.getZ() - this.getZ();
-        double distance = Math.sqrt(dx * dx + dz * dz);
-        Projectile.spawnProjectileUsingShoot(arrow, level, arrowStack, dx, dy + distance * 0.2, dz, 1.7f, 4.0f * this.realm().aimFactor());
-        this.playSound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (this.random.nextFloat() * 0.4f + 0.8f));
-    }
-
-    /** Die Streuung der Armbrust: gute Schützen zielen genauer, schlechte schlechter. */
-    @Override
-    public float rangedAttackUncertainty(Level level) {
-        return (14 - level.getDifficulty().getId() * 4) * this.realm().aimFactor();
-    }
-
-    @Override
-    public void setChargingCrossbow(boolean charging) {
-        this.entityData.set(DATA_CHARGING, charging);
-    }
-
-    @Override
-    public void onCrossbowAttackPerformed() {
-        this.noActionTime = 0;
-    }
-
-    @Override
-    public boolean canUseNonMeleeWeapon(ItemStack stack) {
-        return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem;
-    }
 
     // =====================================================================================
     // Ausrüstung und Erscheinen
@@ -1192,13 +1372,22 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                 this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());
             }
-            case ARCHER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-            case CROSSBOWMAN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+            case ARCHER, LONGBOWMAN, HORSE_ARCHER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            case CROSSBOWMAN, PAVISIER, DRAGONHUNTER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+            case PIKEMAN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+            case HALBERDIER, GUARD -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD.get()));
+            case GREATSWORD -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_SWORD.get()));
+            case BERSERKER -> {
+                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_AXE.get()));
+                this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.IRON_AXE));
+            }
+            case SCOUT -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            case FIREPOT, HEALER, DRUMMER, BANNERMAN, BATTLEMAGE, ASSASSIN, LANCER, HOUND, CHARIOT -> { }
             case KNIGHT -> {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_SWORD.get()));
                 this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());
             }
-            case CAPTAIN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_AXE.get()));
+            case CAPTAIN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.STEEL_SWORD.get()));
             case LORD -> {
                 ItemStack sword = new ItemStack(ModItems.STEEL_SWORD.get());
                 var enchantments = this.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -1222,12 +1411,28 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             @Nullable SpawnGroupData groupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
         if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.DISPENSER) {
-            this.setRealm(Realm.values()[this.random.nextInt(Realm.values().length)]);
+            // der Reihe nach: Viermal dasselbe Ei zeigt alle vier Reiche
+            this.setRealm(Realm.values()[Math.floorMod(nextRealm++, Realm.values().length)]);
         }
         this.setVariant(this.random.nextInt(this.role.variants()));
         this.populateDefaultEquipmentSlots(this.random, difficulty);
         this.setPersistenceRequired();
+        if (this.role.mounted() && !this.isPassenger() && level instanceof ServerLevel server) {
+            io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse horse = io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse.saddleUp(server, this);
+            if (horse != null) {
+                this.startRiding(horse, true, false);
+            }
+        }
         return data;
+    }
+
+    /** Welchem Reich der nächste dient, der aus einem Ei kommt oder herbeigerufen wird. */
+    private static int nextRealm;
+
+    /** Mit dem Rückstoß seiner Waffe reißt nur ein wuchtiger Hieb einen Schild herunter (siehe TroopFighter), nicht jeder Schlag mit der Axt. */
+    @Override
+    public float getSecondsToDisableBlocking() {
+        return this.fighter != null ? 0.0f : super.getSecondsToDisableBlocking();
     }
 
     @Override
@@ -1249,7 +1454,60 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
     // Ziele
     // =====================================================================================
 
-    /** Ohne Gegner zurück zum Posten. */
+    /** Er kämpft (seit 2.0), solange er einen Gegner hat – und bringt zu Ende, was er begonnen hat. */
+    private final class FightGoal extends Goal {
+        private final io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter fighter;
+
+        FightGoal(io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter fighter) {
+            this.fighter = fighter;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (RealmWarriorEntity.this.drives()) {
+                return false;
+            }
+            LivingEntity target = RealmWarriorEntity.this.getTarget();
+            return this.fighter.busy() || this.fighter.ordered()
+                    || target != null && target.isAlive() && (!RealmWarriorEntity.this.holdsPost() || RealmWarriorEntity.this.distanceToSqr(target) < 48.0 * 48.0);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.canUse();
+        }
+
+        @Override
+        public void start() {
+            RealmWarriorEntity.this.setAggressive(true);
+        }
+
+        @Override
+        public void stop() {
+            RealmWarriorEntity.this.setAggressive(false);
+            RealmWarriorEntity.this.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = RealmWarriorEntity.this.getTarget();
+            if (!(RealmWarriorEntity.this.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (this.fighter.ordered()) {
+                this.fighter.obey(level);
+            } else if (target != null && target.isAlive()) {
+                this.fighter.fight(level, target);
+            }
+        }
+    }
+
     /** Heerhaufen: ohne Gegner weiter zum Ziel (Stadtbanner, beim Abzug der Sammelplatz), alle zwei Sekunden neu geplant. */
     private final class MarchGoal extends Goal {
         private int repath;
@@ -1294,12 +1552,12 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
                         Mth.floor(step.x), Mth.floor(step.z));
                 step = new Vec3(step.x, y, step.z);
             }
-            RealmWarriorEntity.this.navigation.moveTo(step.x, step.y, step.z, 1.0);
+            RealmWarriorEntity.this.getNavigation().moveTo(step.x, step.y, step.z, 1.0);
         }
 
         @Override
         public void stop() {
-            RealmWarriorEntity.this.navigation.stop();
+            RealmWarriorEntity.this.getNavigation().stop();
         }
     }
 
@@ -1322,14 +1580,14 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
         @Override
         public boolean canContinueToUse() {
             return RealmWarriorEntity.this.getTarget() == null && RealmWarriorEntity.this.post != null
-                    && !RealmWarriorEntity.this.navigation.isDone();
+                    && !RealmWarriorEntity.this.getNavigation().isDone();
         }
 
         @Override
         public void start() {
             BlockPos post = RealmWarriorEntity.this.post;
             if (post != null) {
-                RealmWarriorEntity.this.navigation.moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.9);
+                RealmWarriorEntity.this.getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.9);
             }
         }
     }
@@ -1348,7 +1606,7 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
 
         @Override
         public boolean canContinueToUse() {
-            return !RealmWarriorEntity.this.navigation.isDone() && RealmWarriorEntity.this.getTarget() == null;
+            return !RealmWarriorEntity.this.getNavigation().isDone() && RealmWarriorEntity.this.getTarget() == null;
         }
 
         @Override
@@ -1359,109 +1617,11 @@ public class RealmWarriorEntity extends Monster implements CrossbowAttackMob, io
             }
             Vec3 target = DefaultRandomPos.getPosTowards(RealmWarriorEntity.this, 6, 2, Vec3.atBottomCenterOf(post), Math.PI / 2);
             if (target != null) {
-                RealmWarriorEntity.this.navigation.moveTo(target.x, target.y, target.z, 0.6);
+                RealmWarriorEntity.this.getNavigation().moveTo(target.x, target.y, target.z, 0.6);
             }
         }
     }
 
-    /**
-     * Schützen halten ihre Stellung: sie zielen, solange sie den Gegner sehen und er in Reichweite ist, spannen Bogen oder
-     * Armbrust und schießen – ohne die Mauer zu verlassen.
-     */
-    private final class HoldAndShootGoal extends Goal {
-        private static final double RANGE = 26.0;
-        private int cooldown;
-        private int seen;
-
-        HoldAndShootGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity target = RealmWarriorEntity.this.getTarget();
-            return target != null && target.isAlive() && RealmWarriorEntity.this.distanceToSqr(target) < RANGE * RANGE;
-        }
-
-        @Override
-        public void start() {
-            RealmWarriorEntity.this.setAggressive(true);
-            RealmWarriorEntity.this.navigation.stop();
-        }
-
-        @Override
-        public void stop() {
-            RealmWarriorEntity.this.setAggressive(false);
-            this.seen = 0;
-            if (RealmWarriorEntity.this.isUsingItem()) {
-                RealmWarriorEntity.this.stopUsingItem();
-            }
-            RealmWarriorEntity.this.setChargingCrossbow(false);
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            RealmWarriorEntity self = RealmWarriorEntity.this;
-            LivingEntity target = self.getTarget();
-            if (target == null) {
-                return;
-            }
-            self.getLookControl().setLookAt(target, 30.0f, 30.0f);
-            boolean visible = self.getSensing().hasLineOfSight(target);
-            this.seen = visible ? this.seen + 1 : 0;
-            if (this.cooldown > 0) {
-                this.cooldown--;
-            }
-            if (self.role.crossbow()) {
-                this.crossbow(self, target, visible);
-            } else {
-                this.bow(self, target, visible);
-            }
-        }
-
-        private void bow(RealmWarriorEntity self, LivingEntity target, boolean visible) {
-            if (self.isUsingItem()) {
-                if (!visible && this.seen < -40) {
-                    self.stopUsingItem();
-                    return;
-                }
-                int ticks = self.getTicksUsingItem();
-                if (visible && ticks >= 20) {
-                    self.stopUsingItem();
-                    self.performRangedAttack(target, BowItem.getPowerForTime(ticks));
-                    this.cooldown = Math.round((20 + self.random.nextInt(15)) * self.realm().shotPauseFactor());
-                }
-            } else if (this.cooldown <= 0 && visible && this.seen > 5) {
-                self.startUsingItem(ProjectileUtil.getWeaponHoldingHand(self, item -> item instanceof BowItem));
-            }
-        }
-
-        private void crossbow(RealmWarriorEntity self, LivingEntity target, boolean visible) {
-            ItemStack weapon = self.getItemInHand(ProjectileUtil.getWeaponHoldingHand(self, item -> item instanceof CrossbowItem));
-            if (!(weapon.getItem() instanceof CrossbowItem)) {
-                return;
-            }
-            if (CrossbowItem.isCharged(weapon)) {
-                if (visible && this.seen > 8 && this.cooldown <= 0) {
-                    self.performRangedAttack(target, 1.0f);
-                    this.cooldown = Math.round((25 + self.random.nextInt(20)) * self.realm().shotPauseFactor());
-                }
-            } else if (self.isUsingItem()) {
-                if (self.getTicksUsingItem() >= CrossbowItem.getChargeDuration(weapon, self)) {
-                    self.releaseUsingItem();
-                    self.setChargingCrossbow(false);
-                }
-            } else if (this.cooldown <= 0) {
-                self.startUsingItem(ProjectileUtil.getWeaponHoldingHand(self, item -> item instanceof CrossbowItem));
-                self.setChargingCrossbow(true);
-            }
-        }
-    }
 
     /** Nur der Fürst eines Reichs ist ein Boss, gegen den man gemeinsam kämpft (mit Bossleiste). */
     @Override

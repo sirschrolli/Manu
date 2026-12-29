@@ -57,7 +57,7 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
         for (Diplomacy.Option option : Diplomacy.options(level, player, realm)) {
             lines.add(new Line(option.offer().id(), option.price(), option.enabled(), option.note()));
         }
-        return new OpenEnvoyPayload(envoy.getId(), realm.id(), Diplomacy.standing(level, realm, player.getUUID()).id(),
+        return new OpenEnvoyPayload(envoy.getId(), state.head(realm).key(), Diplomacy.standing(level, realm, player.getUUID()).id(),
                 pact != null && pact.tributary(), (int) Math.round(Diplomacy.losses(level, realm) * 100.0),
                 state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good);
     }

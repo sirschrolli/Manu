@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.model.creature.Anim;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinReliefLayer;
 import io.github.sirschrolli.kingdomsatwar.curse.PriestEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -17,6 +18,7 @@ import net.minecraft.resources.Identifier;
 public class PriestRenderer extends HumanoidMobRenderer<PriestEntity, CitizenRenderState, CitizenModel> {
     public PriestRenderer(EntityRendererProvider.Context context) {
         super(context, new CitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     @Override
@@ -36,6 +38,7 @@ public class PriestRenderer extends HumanoidMobRenderer<PriestEntity, CitizenRen
         float walk = Math.min(1.0f, state.walkAnimationSpeed * 2.5f);
         state.blessing = Anim.follow(priest, 0, priest.isBlessing() ? 1.0f : 0.0f, state.ageInTicks, 6.0f);
         state.folded = Anim.follow(priest, 1, priest.isBlessing() ? 0.0f : 1.0f - walk, state.ageInTicks, 5.0f);
+        SkinReliefLayer.dress(state);
     }
 
     @Override

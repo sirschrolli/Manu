@@ -159,7 +159,7 @@ public final class TravelerNews {
             } else {
                 key = random.nextBoolean() ? "traits" : "ruler";
                 args = key.equals("traits") ? new Object[] {name, direction, distance, realm.strength().displayName(), realm.weakness().displayName()}
-                        : new Object[] {realm.ruler(), name, direction, distance, realm.strength().displayName()};
+                        : new Object[] {state.ruler(realm), name, direction, distance, realm.strength().displayName()};
             }
         }
         return new News(Component.translatable("traveler.kingdomsatwar.news.merchant." + key, args), seat.pos(), name);

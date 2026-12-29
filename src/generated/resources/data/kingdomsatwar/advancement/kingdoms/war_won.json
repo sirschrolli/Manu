@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/war_letter",
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.war_won.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.war_won.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

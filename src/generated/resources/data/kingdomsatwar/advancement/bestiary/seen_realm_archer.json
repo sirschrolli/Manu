@@ -16,7 +16,7 @@
       ]
     },
     "icon": {
-      "id": "minecraft:bow"
+      "id": "kingdomsatwar:realm_archer_spawn_egg"
     },
     "title": {
       "translate": "advancements.kingdomsatwar.seen.title",

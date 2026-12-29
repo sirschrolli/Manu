@@ -93,6 +93,29 @@ final class HuntTab {
         kill(war, "realm_captain", Where.CASTLES, "steel_halberd");
         kill(war, "realm_lord", Where.CASTLES, "gemstone_crown");
 
+        // die Truppen der Reiche (2.0)
+        Group host = tab.group("host", icon("realm_captain_spawn_egg"), "Broken Ranks", "Reihen gebrochen",
+                "Defeat every kind of troop the realms lead into the field", "Besiege jede Truppe, die die Reiche ins Feld führen");
+        kill(host, "realm_pikeman", Where.CASTLES, "steel_halberd");
+        kill(host, "realm_halberdier", Where.CASTLES, "steel_halberd");
+        kill(host, "realm_longbowman", Where.CASTLES, "bow");
+        kill(host, "realm_guard", Where.CASTLES, "steel_helmet");
+        kill(host, "realm_bannerman", Where.CASTLES, "white_banner");
+        kill(host, "realm_drummer", Where.CASTLES, "stick");
+        kill(host, "realm_healer", Where.CASTLES, "sweet_berries");
+        kill(host, "realm_hound", Where.CASTLES, "bone");
+        kill(host, "realm_greatsword", Where.HOSTS, "steel_sword");
+        kill(host, "realm_berserker", Where.HOSTS, "steel_axe");
+        kill(host, "realm_pavisier", Where.HOSTS, "crossbow");
+        kill(host, "realm_firepot", Where.HOSTS, "fire_charge");
+        kill(host, "realm_battlemage", Where.HOSTS, "aetherit_staff");
+        kill(host, "realm_assassin", Where.HOSTS, "iron_sword");
+        kill(host, "realm_dragonhunter", Where.HOSTS, "ballista_bolt");
+        kill(host, "realm_lancer", Where.HOSTS, "knight_lance");
+        kill(host, "realm_horse_archer", Where.HOSTS, "bow");
+        kill(host, "realm_scout", Where.HOSTS, "spyglass");
+        kill(host, "realm_chariot", Where.HOSTS, "saddle");
+
         Group nether = tab.group("embers", icon("blaze_powder"), "Playing with Fire", "Spiel mit dem Feuer", "Defeat every monster of the Nether",
                 "Besiege jedes Ungeheuer des Nethers");
         kill(nether, "piglin", Where.NETHER, "gold_ingot");
@@ -219,8 +242,9 @@ final class HuntTab {
                 + "hammer_thrall soot_wing frost_spirit ice_spider rime_wolf frost_tortoise shell_warrior deep_eel coral_golem silt_kraken scarab sand_wraith "
                 + "spiderling web_weaver spore_puffer shroom_walker clockwork_soldier gear_roller"), 500), "Master of the Dungeons", "Schrecken der Dungeons",
                 "Defeat 500 monsters in dungeons", "Besiege 500 Ungeheuer in Dungeons");
-        all.goal("realm_500", icon("white_banner"), new Goal.Kills(entities("realm_footman realm_archer realm_crossbowman realm_knight realm_captain realm_lord"),
-                500), "Warlord", "Kriegsherr", "Defeat 500 warriors of the realms", "Besiege 500 Krieger der Reiche");
+        all.goal("realm_500", icon("white_banner"), new Goal.Kills(entities("realm_footman realm_archer realm_crossbowman realm_knight realm_captain realm_lord "
+                + "realm_pikeman realm_greatsword realm_halberdier realm_berserker realm_longbowman realm_pavisier realm_firepot realm_healer realm_drummer "
+                + "realm_bannerman realm_battlemage realm_assassin realm_guard realm_dragonhunter realm_lancer realm_horse_archer realm_scout"), 500), "Warlord", "Kriegsherr", "Defeat 500 warriors of the realms", "Besiege 500 Krieger der Reiche");
     }
 
     // =====================================================================================

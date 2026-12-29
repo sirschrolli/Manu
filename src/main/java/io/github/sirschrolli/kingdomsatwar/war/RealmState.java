@@ -176,6 +176,93 @@ public final class RealmState {
         }
     }
 
+    /** Was aus dem Herrscher wurde (seit 2.0). */
+    public enum Fate implements net.minecraft.util.StringRepresentable {
+        /** Er sitzt auf seinem Thron (oder kämpft noch). */
+        REIGNS,
+        /** Begnadigt: Er herrscht weiter und zahlt Tribut. */
+        PARDONED,
+        /** Abgesetzt oder entkommen: Er lebt irgendwo und wartet. */
+        EXILED,
+        /** Gefesselt oder im Kerker. */
+        CAPTIVE,
+        /** Wirklich gefallen. */
+        DEAD;
+
+        static final Codec<Fate> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Fate::values);
+
+        @Override
+        public String getSerializedName() {
+            return this.name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** Was als Nächstes geschieht, wenn die Zeit um ist (seit 2.0). */
+    public enum Plan implements net.minecraft.util.StringRepresentable {
+        NONE,
+        /** Er kehrt zurück, stärker als vorher. */
+        RETURN,
+        /** Ein Erbe greift nach der Krone und will ihn rächen. */
+        HEIR,
+        /** Der Begnadigte bricht seinen Schwur. */
+        OATH;
+
+        static final Codec<Plan> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Plan::values);
+
+        @Override
+        public String getSerializedName() {
+            return this.name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /**
+     * Der Thron eines Reichs (seit 2.0): der wievielte seiner Familie ihn hat, wie oft er schon besiegt zurückkam (jedes Mal stärker), was
+     * nach der letzten Niederlage aus ihm wurde, wer ihn besiegte – und was wann als Nächstes geschieht. Was es bedeutet, regelt {@link Dynasty}.
+     */
+    public static final class Throne {
+        static final Codec<Throne> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.optionalFieldOf("reign", 0).forGetter(t -> t.reign),
+                Codec.INT.optionalFieldOf("grudge", 0).forGetter(t -> t.grudge),
+                Codec.INT.optionalFieldOf("defeats", 0).forGetter(t -> t.defeats),
+                Fate.CODEC.optionalFieldOf("fate", Fate.REIGNS).forGetter(t -> t.fate),
+                Plan.CODEC.optionalFieldOf("plan", Plan.NONE).forGetter(t -> t.plan),
+                Codec.LONG.optionalFieldOf("due", 0L).forGetter(t -> t.due),
+                UUIDUtil.CODEC.optionalFieldOf("victor").forGetter(t -> Optional.ofNullable(t.victor)),
+                Codec.BOOL.optionalFieldOf("vacant", false).forGetter(t -> t.vacant),
+                Codec.BOOL.optionalFieldOf("campaign", false).forGetter(t -> t.campaign)
+        ).apply(instance, Throne::new));
+
+        /** Der wievielte Herrscher (0: der erste). */
+        public int reign;
+        /** So oft kam er schon stärker zurück. */
+        public int grudge;
+        public int defeats;
+        public Fate fate = Fate.REIGNS;
+        public Plan plan = Plan.NONE;
+        /** Wann der Plan fällig ist (Spielzeit). */
+        public long due;
+        /** Wer ihn (zuletzt) besiegte. */
+        public @Nullable UUID victor;
+        /** Er herrscht wieder, saß aber noch nicht auf dem Thron: Beim nächsten Mal, wenn niemand in der Nähe ist, sitzt er dort. */
+        public boolean vacant;
+        /** Den nächsten Heerhaufen gegen seinen Bezwinger führt er selbst an. */
+        public boolean campaign;
+
+        Throne() {}
+
+        private Throne(int reign, int grudge, int defeats, Fate fate, Plan plan, long due, Optional<UUID> victor, boolean vacant, boolean campaign) {
+            this.reign = reign;
+            this.grudge = grudge;
+            this.defeats = defeats;
+            this.fate = fate;
+            this.plan = plan;
+            this.due = due;
+            this.victor = victor.orElse(null);
+            this.vacant = vacant;
+            this.campaign = campaign;
+        }
+    }
+
     /** Ein Reich. */
     public static final class Entry {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -201,7 +288,8 @@ public final class RealmState {
                             return out;
                         }),
                 Codec.LONG.optionalFieldOf("envoy_gone", 0L).forGetter(e -> e.envoyGone),
-                Codec.LONG.optionalFieldOf("sabotaged_until", 0L).forGetter(e -> e.sabotagedUntil)
+                Codec.LONG.optionalFieldOf("sabotaged_until", 0L).forGetter(e -> e.sabotagedUntil),
+                Throne.CODEC.optionalFieldOf("throne").forGetter(e -> Optional.of(e.throne))
         ).apply(instance, Entry::new));
 
         private @Nullable BlockPos castle;
@@ -220,14 +308,18 @@ public final class RealmState {
         private long envoyGone;
         /** Seit 3.0.4: bis wann Saboteure den Nachschub aufhalten und die Waffenkammer verdorben haben. */
         private long sabotagedUntil;
+        /** Seit 2.0: wer auf dem Thron sitzt und was aus den Besiegten wurde. */
+        private Throne throne = new Throne();
         /** Spielzeit des letzten Alarms (nicht gespeichert). */
         private long lastAlarm = -100000L;
+        /** Bis wann die Waffen ruhen, weil der Herrscher kniet (nicht gespeichert). */
+        private long hushUntil;
 
         Entry() {}
 
         private Entry(Optional<BlockPos> castle, int rotation, boolean lordFallen, Optional<UUID> conqueror, long conqueredAt,
                 List<UUID> enemies, int fallen, long lastTribute, int garrison, long lastReinforcement, Map<UUID, Pact> pacts,
-                Map<UUID, List<CompoundTag>> prisoners, long envoyGone, long sabotagedUntil) {
+                Map<UUID, List<CompoundTag>> prisoners, long envoyGone, long sabotagedUntil, Optional<Throne> throne) {
             this.castle = castle.orElse(null);
             this.rotation = rotation;
             this.lordFallen = lordFallen;
@@ -242,6 +334,7 @@ public final class RealmState {
             prisoners.forEach((player, list) -> this.prisoners.put(player, new ArrayList<>(list)));
             this.envoyGone = envoyGone;
             this.sabotagedUntil = sabotagedUntil;
+            this.throne = throne.orElseGet(Throne::new);
         }
     }
 
@@ -309,6 +402,34 @@ public final class RealmState {
 
     public void lordFallen(Realm realm) {
         this.entry(realm).lordFallen = true;
+    }
+
+    /** Seit 2.0: Das Reich hat wieder einen Herrscher (begnadigt, zurückgekehrt oder ein Erbe). */
+    public void lordReigns(Realm realm) {
+        this.entry(realm).lordFallen = false;
+    }
+
+    /** Seit 2.0: der Thron des Reichs (veränderbar; danach {@link #save}). */
+    public Throne throne(Realm realm) {
+        return this.entry(realm).throne;
+    }
+
+    /** Seit 2.0: Name dessen, der die Krone trägt. */
+    public net.minecraft.network.chat.Component ruler(Realm realm) {
+        return this.head(realm).name();
+    }
+
+    public RulerHead head(Realm realm) {
+        return new RulerHead(realm, this.entry(realm).throne.reign);
+    }
+
+    /** Seit 2.0: Der Herrscher kniet – bis {@code until} (Spielzeit) greifen seine Leute niemanden an. */
+    public void hush(Realm realm, long until) {
+        this.entry(realm).hushUntil = until;
+    }
+
+    public boolean hushed(Realm realm, long now) {
+        return now < this.entry(realm).hushUntil;
     }
 
     public boolean isConquered(Realm realm) {

@@ -1,0 +1,133 @@
+package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
+
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Wie ein einzelner Krieger aussieht (seit 2.0): Gesicht, Haar und Bart, Helm, Schultern, Umhang – gewürfelt aus seiner Nummer unter dem, was
+ * seine Rolle trägt. Die Leibgarde trägt die Rüstung ihres Hauses. {@code gear} und {@code folk}: je wählbarem Knochen der beiden Modelle,
+ * ob er zu sehen ist (Reihenfolge wie {@link TroopData#GEAR_BONES}, {@link TroopData#FOLK_BONES}).
+ */
+public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains) {
+    /** So viele verschiedene Leute gibt es je Rolle. */
+    static final int VARIETY = 96;
+
+    /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide). */
+    private record Key(String role, boolean reins, String guard, int number) {}
+
+    private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
+
+    public static TroopLook of(WarriorRole role, Realm realm, int number) {
+        String guard = role != WarriorRole.GUARD ? "-" : TroopData.GUARDS.containsKey(realm.id()) ? realm.id() : "";
+        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
+    }
+
+    /** Der Gesandte neben dem Thron: Samt, Pelz und Amtskette aus demselben Kleiderschrank. */
+    public static TroopLook envoy(int number) {
+        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+    }
+
+    /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
+    public static TroopLook driver(WarriorRole role, int number) {
+        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+    }
+
+    private static TroopLook dress(Key key) {
+        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role, TroopData.ROLES.get("footman"));
+        boolean berserker = key.role.equals(WarriorRole.BERSERKER.id());
+        String moves = key.reins ? "reins" : outfit.moves();
+        Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.hashCode() * 31L);
+        random.nextInt();
+        List<String> wear = new ArrayList<>(outfit.wear());
+        for (List<String> row : outfit.pick()) {
+            String piece = row.get(random.nextInt(row.size()));
+            if (!piece.isEmpty()) {
+                wear.add(piece);
+            }
+        }
+        if (!key.guard.equals("-")) {
+            wear.addAll(TroopData.GUARDS.get(key.guard));
+        }
+        if (key.reins) {
+            wear.removeIf(piece -> piece.startsWith("wp_"));
+            if (wear.contains("k_sheath")) {
+                wear.add("k_hilt");
+            }
+        }
+        String helmet = null;
+        for (String piece : wear) {
+            if (piece.startsWith("h_")) {
+                helmet = piece;
+            }
+        }
+        // ---- wer steckt darin?
+        boolean female = !berserker && random.nextInt(4) == 0;
+        List<String> faces = TroopData.FACES.entrySet().stream().filter(e -> e.getValue().female() == female).map(Map.Entry::getKey).toList();
+        String face = faces.get(random.nextInt(faces.size()));
+        String hair = berserker ? random.nextInt(3) == 0 ? "bald" : "wild"
+                : female ? random.nextBoolean() ? "tail" : random.nextBoolean() ? "long" : "curls" : List.of("short", "short", "short", "tail", "long", "curls", "bald").get(random.nextInt(7));
+        String beard = female || random.nextInt(100) < (berserker ? 6 : 42) ? null : TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size()));
+        List<String> folk = new ArrayList<>(List.of("n_neck"));
+        for (String piece : wear) {
+            if (TroopData.FOLK.containsKey(piece)) {
+                folk.add(piece);
+            }
+        }
+        Set<String> without = new HashSet<>();
+        if (!covered(helmet, TroopData.CLOSED)) {
+            folk.add("face_" + face);
+            if (!covered(helmet, TroopData.COVERS_HAIR)) {
+                folk.add("hair_" + hair);
+                if (covered(helmet, TroopData.COVERS_TOP)) {
+                    without.add("hair_" + hair + "_top");
+                }
+            }
+            if (beard != null && !covered(helmet, TroopData.COVERS_FACE)) {
+                folk.add("beard_" + beard);
+            }
+        }
+        boolean[] gearFlags = flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of());
+        boolean[] folkFlags = flags(TroopData.FOLK_BONES, TroopData.FOLK, folk, without);
+        int people = random.nextInt(TroopData.PEOPLE.size());
+        return new TroopLook(moves, gearFlags, folkFlags, people, chains(moves, wear, folk));
+    }
+
+    private static boolean covered(@Nullable String helmet, Set<String> by) {
+        return helmet != null && by.contains(helmet);
+    }
+
+    private static boolean[] flags(List<String> bones, Map<String, List<String>> pieces, List<String> wear, Set<String> without) {
+        Set<String> seen = new HashSet<>();
+        for (String piece : wear) {
+            seen.addAll(pieces.getOrDefault(piece, List.of()));
+        }
+        boolean[] out = new boolean[bones.size()];
+        for (int i = 0; i < out.length; i++) {
+            String bone = bones.get(i);
+            out[i] = bone.endsWith("_top") ? !without.contains(bone) : seen.contains(bone);
+        }
+        return out;
+    }
+
+    /** Welche der wehenden Ketten er trägt (die anderen werden nicht gerechnet). */
+    private static boolean[] chains(String moves, List<String> wear, List<String> folk) {
+        RulerMotion motion = RulerMotion.of("troop_" + moves);
+        boolean[] out = new boolean[motion.chains.length];
+        for (int i = 0; i < out.length; i++) {
+            String bone = motion.chains[i].links()[0].bone();
+            out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("h_chaperon") && wear.contains("h_chaperon") || bone.startsWith("c_cape") && wear.contains("c_cape")
+                    || bone.startsWith("c_half") && wear.contains("c_half") || bone.startsWith("long") && folk.contains("hair_long")
+                    || bone.startsWith("tail") && folk.contains("hair_tail") || bone.startsWith("mane") && folk.contains("hair_wild")
+                    || bone.startsWith("beard_long") && folk.contains("beard_long");
+        }
+        return out;
+    }
+}
