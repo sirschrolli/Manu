@@ -1201,6 +1201,41 @@ index a2c28fc0..718f9551 100644
      }
  
      @Override
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java
+index f4075c27..95215053 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java
+@@ -108,7 +108,7 @@ final class TroopData {
+     private static List<String> bones(Map<String, List<String>> pieces, List<String> hair) {
+         List<String> out = new ArrayList<>();
+         pieces.values().forEach(out::addAll);
+-        hair.forEach(h -> out.add("hair_" + h + "_top"));
++        hair.stream().filter(h -> !h.equals("bald")).forEach(h -> out.add("hair_" + h + "_top"));
+         return List.copyOf(out);
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
+index 985c4535..cf1e9ff3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
+ 
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+@@ -58,7 +59,9 @@ public class TroopModel extends EntityModel<TroopRenderState> {
+         for (int i = 0; i < out.length; i++) {
+             ModelPart part = this.find.apply(bones.get(i));
+             if (part == null) {
+-                throw new IllegalStateException("Knochen fehlt im Modell der Truppen: " + bones.get(i));
++                // lieber ein Stück zu wenig als gar kein Bild
++                KingdomsAtWar.LOGGER.error("Knochen fehlt im Modell der Truppen: {}", bones.get(i));
++                part = new ModelPart(List.of(), Map.of());
+             }
+             out[i] = part;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 index 159cbfd9..26b918ef 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
