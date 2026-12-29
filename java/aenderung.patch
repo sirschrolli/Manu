@@ -1190,10 +1190,10 @@ index 88a71b5a..dd94406a 100644
                  this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarHoundEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarHoundEntity.java
 new file mode 100644
-index 00000000..340ed6c2
+index 00000000..e3f2d690
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/WarHoundEntity.java
-@@ -0,0 +1,495 @@
+@@ -0,0 +1,509 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.realm;
 +
 +import io.github.sirschrolli.kingdomsatwar.war.Disguise;
@@ -1245,6 +1245,7 @@ index 00000000..340ed6c2
 +    public static final int LIE = 5;
 +
 +    private static final int CROUCH_TIME = 10;
++    private static final int LEAP_TIME = 16;
 +    private static final int HOLD_TIME = 44;
 +    /** Ein Schlag ab dieser Wucht schüttelt ihn ab. */
 +    private static final float SHAKE_OFF = 4.0f;
@@ -1431,6 +1432,8 @@ index 00000000..340ed6c2
 +        private int timer;
 +        private int side = 1;
 +        private int tear;
++        /** Wohin er springt (beim Absprung festgelegt: Wer im letzten Augenblick ausweicht, dem fliegt er vorbei). */
++        private Vec3 aim = Vec3.ZERO;
 +
 +        Hunt() {
 +            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
@@ -1512,6 +1515,12 @@ index 00000000..340ed6c2
 +                    } else if (this.timer <= 0 || this.timer < 9 && onGround()) {
 +                        this.go(Way.BACK, 12 + getRandom().nextInt(10));
 +                        calm();
++                    } else if (this.timer > LEAP_TIME - 9) {
++                        // im Flug hält er seine Bahn (am Boden bremste ihn sonst der erste Schritt)
++                        Vec3 left = this.aim.subtract(position()).multiply(1.0, 0.0, 1.0).scale(1.0 / (this.timer - (LEAP_TIME - 10)));
++                        double speed = left.length();
++                        left = speed > 1.0 ? left.scale(1.0 / speed) : left;
++                        setDeltaMovement(left.x, getDeltaMovement().y, left.z);
 +                    }
 +                }
 +                case HOLD -> this.hold(level, target, distance);
@@ -1583,12 +1592,12 @@ index 00000000..340ed6c2
 +        }
 +
 +        private void leap(LivingEntity target, double distance) {
-+            Vec3 aim = target.position().add(target.getDeltaMovement().multiply(5.0, 0.0, 5.0)).subtract(position()).multiply(1.0, 0.0, 1.0);
-+            double reach = Mth.clamp(distance, 1.5, 6.5);
-+            Vec3 go = (aim.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : aim.normalize()).scale(0.2 + reach * 0.135);
-+            setDeltaMovement(go.x, 0.34 + Mth.clamp((target.getY() - getY()) * 0.12, 0.0, 0.25), go.z);
-+            this.go(Way.LEAP, 16);
-+            show(LEAP, 18);
++            Vec3 way = target.position().add(target.getDeltaMovement().multiply(5.0, 0.0, 5.0)).subtract(position()).multiply(1.0, 0.0, 1.0);
++            way = way.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : way.normalize().scale(Mth.clamp(way.length(), 1.0, 7.0));
++            this.aim = position().add(way);
++            setDeltaMovement(way.x / 9.0, 0.36 + Mth.clamp((target.getY() - getY()) * 0.12, 0.0, 0.25), way.z / 9.0);
++            this.go(Way.LEAP, LEAP_TIME);
++            show(LEAP, LEAP_TIME + 2);
 +            playSound(voice(WolfSoundVariants.SoundSet.ANGRY).ambientSound().value(), 1.2f, 0.8f);
 +        }
 +
@@ -1601,6 +1610,7 @@ index 00000000..340ed6c2
 +                this.go(grip ? Way.HOLD : Way.BACK, grip ? HOLD_TIME : 16);
 +                if (grip) {
 +                    show(HOLD, HOLD_TIME + 4);
++                    this.drag(target);
 +                } else {
 +                    calm();
 +                }
@@ -1614,6 +1624,10 @@ index 00000000..340ed6c2
 +                this.go(Way.BACK, 14);
 +                calm();
 +            }
++        }
++
++        private void drag(LivingEntity target) {
++            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, 2, false, false, true), WarHoundEntity.this);
 +        }
 +
 +        /** Verbissen: Er hängt am Bein, zerrt und lässt ihn kaum laufen. */
@@ -1630,7 +1644,7 @@ index 00000000..340ed6c2
 +            Vec3 pull = at.subtract(position()).multiply(1.0, 0.0, 1.0).scale(0.45);
 +            setDeltaMovement(pull.x, getDeltaMovement().y, pull.z);
 +            if (this.timer % 6 == 0) {
-+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, 2, false, false, true), WarHoundEntity.this);
++                this.drag(target);
 +            }
 +            if (++this.tear % 16 == 0) {
 +                bite(level, target, 1.0f);
@@ -1711,11 +1725,49 @@ index d805e1ea..e4e7224f 100644
                  of("schlaegt").range(0.0, 1.9).weight(10).rest(30, 16).hit(1.0f, 50.0f, 0.5));
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopCommand.java
+index da637341..c236d762 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopCommand.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopCommand.java
+@@ -156,6 +156,8 @@ public final class TroopCommand {
+         this.men = new ArrayList<>(this.f.comrades(level, SIGHT));
+         this.men.removeIf(man -> man == this.me || man.fighter() == null || man.role() == WarriorRole.LORD || man.role() == WarriorRole.CAPTAIN || man.holdsPost()
+                 || man.escortOf() != null != (this.me.escortOf() != null));
++        // immer in derselben Reihenfolge: Sonst tauschten sie beim Aufstellen ständig die Plätze
++        this.men.sort(java.util.Comparator.comparingInt(RealmWarriorEntity::getId));
+         if (this.plan != Plan.NONE) {
+             for (RealmWarriorEntity man : this.men) {
+                 if (man.getTarget() == null) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
-index ac03b01a..6260f7d1 100644
+index ac03b01a..7b880bff 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/TroopFighter.java
-@@ -366,6 +366,9 @@ public final class TroopFighter {
+@@ -181,15 +181,21 @@ public final class TroopFighter {
+                 if (order.wall() && this.knows("schildwall") && !this.plays("schildwall") && off < 3.0 && this.pause <= 0) {
+                     this.start(level, "schildwall");
+                 }
+-                if (off > 0.7) {
++                if (off > 2.3) {
+                     if (--this.repath <= 0 || this.me.getNavigation().isDone()) {
+                         this.repath = 7;
+-                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, off > 4.0 ? this.style.run() : 0.72);
++                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, off > 4.0 ? this.style.run() : 0.85);
+                     }
+                 } else {
++                    // die letzten Schritte ohne Wegfindung (die gibt sich schon mit dem Nachbarblock zufrieden), den Blick nach vorn
+                     this.me.getNavigation().stop();
++                    if (off > 0.18 && this.me.onGround() && !this.me.isPassenger()) {
++                        Vec3 left = order.place().subtract(this.me.position()).multiply(1.0, 0.0, 1.0);
++                        Vec3 step = left.scale(Math.min(0.15, off * 0.25) / Math.max(1.0e-3, left.length()));
++                        this.me.setDeltaMovement(step.x, this.me.getDeltaMovement().y, step.z);
++                    }
+                 }
+-                if (off < 1.6) {
++                if (off < 2.3) {
+                     this.turnTo(this.me.position().add(facing(order.yaw())), 14.0f);
+                 }
+                 if (near && this.pause <= 0 && this.seen > 0 && this.thinks()) {
+@@ -366,6 +372,9 @@ public final class TroopFighter {
          if (this.me.tickCount - this.lastHit > 60) {
              this.hits = 0;
          }
@@ -1971,7 +2023,7 @@ index 94e24ff1..57fa95d5 100644
              };
              if (eye > gain) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
-index a9cfdc71..41a0d987 100644
+index a9cfdc71..2431fa15 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
 @@ -49,6 +49,7 @@ public final class Muster {
@@ -1987,7 +2039,7 @@ index a9cfdc71..41a0d987 100644
          if (realm != null) {
              for (WarriorRole role : favourites(realm)) {
 -                out.merge(role, 11.0, Double::sum);
-+                out.merge(role, 14.0, Double::sum);
++                out.merge(role, 18.0, Double::sum);
              }
              if (realm.has(Realm.Trait.CAVALRY)) {
                  out.merge(WarriorRole.LANCER, 9.0, Double::sum);
