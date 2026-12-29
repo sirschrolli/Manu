@@ -140,6 +140,12 @@ final class PartyGameTests {
         }
     }
 
+    /** Besiegt: gefallen oder – seit 2.0, wenn ihn ein Spieler schlägt – auf den Knien. */
+    static boolean beaten(RealmWarriorEntity lord) {
+        return !lord.isAlive() || lord instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity ruler
+                && ruler.fate() == io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity.KNEELS;
+    }
+
     /**
      * Zwei kämpfen, einer setzt den letzten Treffer: Der Sieger bekommt seine Beute wie immer auf den Boden; der andere
      * bekommt Heldenerfahrung, den Sieg in seiner Statistik und seine eigene Beute ins Inventar. Wer weit weg ist, nichts.
@@ -161,7 +167,7 @@ final class PartyGameTests {
             int heroB = HeroLevel.of(b).experience();
             int heroC = HeroLevel.of(c).experience();
             lord.hurtServer(level, level.damageSources().playerAttack(a), 100_000.0f);
-            helper.assertTrue(!lord.isAlive(), "Der Fürst fällt nicht");
+            helper.assertTrue(beaten(lord), "Der Fürst ist nicht besiegt");
             var killed = Stats.ENTITY_KILLED.get(lord.getType());
             helper.assertValueEqual(a.getStats().getValue(killed), 1, "Sieg des Siegers");
             helper.assertValueEqual(b.getStats().getValue(killed), 1, "Sieg des Mitstreiters");
@@ -201,7 +207,7 @@ final class PartyGameTests {
             int heroA = HeroLevel.of(a).experience();
             int heroB = HeroLevel.of(b).experience();
             lord.hurtServer(level, level.damageSources().mobAttack(soldier), 100_000.0f);
-            helper.assertTrue(!lord.isAlive(), "Der Fürst fällt nicht");
+            helper.assertTrue(beaten(lord), "Der Fürst ist nicht besiegt");
             var killed = Stats.ENTITY_KILLED.get(lord.getType());
             helper.assertValueEqual(a.getStats().getValue(killed), 1, "Sieg des Spielers");
             helper.assertValueEqual(b.getStats().getValue(killed), 1, "Sieg des Herrn");

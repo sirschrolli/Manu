@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.block.jail.JailLedgerBlock;
 import io.github.sirschrolli.kingdomsatwar.bounty.Jail;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.boss.BossHealth;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
@@ -183,9 +184,10 @@ final class DynastyGameTests {
             helper.assertTrue(throne.reign == 1 && !state.ruler(realm).equals(realm.ruler()), "Kein Erbe: " + state.ruler(realm).getString());
             // der Stärkere hat mehr Leben
             RealmLordEntity strong = lord(helper, realm, at);
-            float life = strong.getMaxHealth();
+            // (die Leiste fasst nur 1.024; was er wirklich aushält, rechnet BossHealth)
+            double life = BossHealth.designed(strong);
             strong.setHead(1, 2);
-            helper.assertTrue(Math.abs(strong.getMaxHealth() - life * 1.3f) < 1.0f && strong.getHealth() == strong.getMaxHealth(), "Er ist nicht stärker: " + strong.getMaxHealth());
+            helper.assertTrue(Math.abs(BossHealth.designed(strong) - life * 1.3) < 1.0 && strong.getHealth() == strong.getMaxHealth(), "Er ist nicht stärker: " + BossHealth.designed(strong));
             helper.assertTrue(strong.rulerName().equals(state.ruler(realm)), "Falscher Name");
             helper.succeed();
         });

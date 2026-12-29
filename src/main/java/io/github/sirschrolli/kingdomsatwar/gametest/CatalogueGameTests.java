@@ -656,12 +656,12 @@ final class CatalogueGameTests {
             }
             player.hurtServer(level, level.damageSources().mobAttack(lords.get(0)), 2.0f);
             slay(level, lords.get(0), level.damageSources().playerAttack(player));
-            helper.assertTrue(lords.get(0).isDeadOrDying(), "Der erste Fürst lebt noch");
+            helper.assertTrue(PartyGameTests.beaten(lords.get(0)), "Der erste Fürst ist nicht besiegt");
             lacks(helper, player, "hunt/untouched_boss", "der Fürst hatte ihn getroffen");
             has(helper, player, "hunt/naked_boss", "er trug keine Rüstung");
             has(helper, player, "hunt/kill_realm_lord", "der Fürst ist besiegt");
             slay(level, lords.get(1), level.damageSources().playerAttack(player));
-            helper.assertTrue(lords.get(1).isDeadOrDying(), "Der zweite Fürst lebt noch");
+            helper.assertTrue(PartyGameTests.beaten(lords.get(1)), "Der zweite Fürst ist nicht besiegt");
             has(helper, player, "hunt/untouched_boss", "der zweite Fürst hat ihn nie getroffen");
             helper.succeed();
         } finally {
