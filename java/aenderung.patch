@@ -24,7 +24,7 @@ index 678396f2..11b78605 100644
                  && !player.isSpectator() && DungeonWorlds.of(player.level().getServer()).at(player) != null) {
              chest(event, player, DungeonBane.MIMICS);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
-index 5c6cda4d..3b42fbb2 100644
+index 5c6cda4d..f60b8f11 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
 @@ -1,6 +1,7 @@
@@ -125,8 +125,8 @@ index 5c6cda4d..3b42fbb2 100644
 +        if (late % 20 == 0 && level.isLoaded(this.home) && !fits(level, this.home)) {
 +            // (dort hat inzwischen jemand gebaut oder gegraben: gleich daneben)
 +            BlockPos beside = null;
-+            for (BlockPos pos : BlockPos.withinManhattan(this.home, 3, 1, 3)) {
-+                if (fits(level, pos)) {
++            for (BlockPos pos : BlockPos.withinManhattan(this.home, 3)) {
++                if (Math.abs(pos.getY() - this.home.getY()) <= 1 && fits(level, pos)) {
 +                    beside = pos.immutable();
 +                    break;
 +                }
