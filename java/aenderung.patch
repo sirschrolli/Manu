@@ -1,3 +1,107 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
+index ef97f092..84c3c682 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
+@@ -70,6 +70,7 @@ public final class KingdomsAtWar {
+         io.github.sirschrolli.kingdomsatwar.registry.CastleGear.init();      // seit 1.8: Rabenbanner, Morgenstern, Raubritter
+         io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.init();       // seit 1.15: die Mini-Bosse der Hallen der Tiefe
+         io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.init();      // seit 2.0: die Mini-Bosse der Dimensionen
++        io.github.sirschrolli.kingdomsatwar.registry.RealmEggs.init();       // seit 2.0: Eier für die Truppen der Reiche
+         io.github.sirschrolli.kingdomsatwar.registry.Cuisine.init();         // seit 1.16: die Küche der Welten
+         io.github.sirschrolli.kingdomsatwar.registry.Brewery.init();         // seit 2.2: Brauerei und Brennerei
+         io.github.sirschrolli.kingdomsatwar.registry.Pantry.init();          // seit 2.2: Räucherei und Vorrat
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/BestiaryTab.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/BestiaryTab.java
+index cb33b15d..46272ebc 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/BestiaryTab.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/BestiaryTab.java
+@@ -223,6 +223,29 @@ final class BestiaryTab {
+         seen(outlaws, "realm_captain", Where.CASTLES, "steel_halberd");
+         seen(outlaws, "realm_lord", Where.CASTLES, "gemstone_crown");
+         seen(outlaws, "warhorse", Where.TOURNEY, "steel_barding");
++
++        // die Truppen der Reiche (2.0)
++        Group hosts = tab.group("hosts", icon("realm_bannerman_spawn_egg"), "The Hosts of the Realms", "Die Heere der Reiche",
++                "Meet every kind of troop the realms lead into the field", "Begegne jeder Truppe, die die Reiche ins Feld führen");
++        seen(hosts, "realm_pikeman", Where.CASTLES, "steel_halberd");
++        seen(hosts, "realm_halberdier", Where.CASTLES, "steel_halberd");
++        seen(hosts, "realm_longbowman", Where.CASTLES, "bow");
++        seen(hosts, "realm_guard", Where.CASTLES, "steel_helmet");
++        seen(hosts, "realm_bannerman", Where.CASTLES, "white_banner");
++        seen(hosts, "realm_drummer", Where.CASTLES, "stick");
++        seen(hosts, "realm_healer", Where.CASTLES, "sweet_berries");
++        seen(hosts, "realm_hound", Where.CASTLES, "bone");
++        seen(hosts, "realm_greatsword", Where.HOSTS, "steel_sword");
++        seen(hosts, "realm_berserker", Where.HOSTS, "steel_axe");
++        seen(hosts, "realm_pavisier", Where.HOSTS, "crossbow");
++        seen(hosts, "realm_firepot", Where.HOSTS, "fire_charge");
++        seen(hosts, "realm_battlemage", Where.HOSTS, "aetherit_staff");
++        seen(hosts, "realm_assassin", Where.HOSTS, "iron_sword");
++        seen(hosts, "realm_dragonhunter", Where.HOSTS, "ballista_bolt");
++        seen(hosts, "realm_lancer", Where.HOSTS, "knight_lance");
++        seen(hosts, "realm_horse_archer", Where.HOSTS, "bow");
++        seen(hosts, "realm_scout", Where.HOSTS, "spyglass");
++        seen(hosts, "realm_chariot", Where.HOSTS, "saddle");
+     }
+ 
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/HuntTab.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/HuntTab.java
+index 470fec79..3b9bf172 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/HuntTab.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/HuntTab.java
+@@ -93,6 +93,29 @@ final class HuntTab {
+         kill(war, "realm_captain", Where.CASTLES, "steel_halberd");
+         kill(war, "realm_lord", Where.CASTLES, "gemstone_crown");
+ 
++        // die Truppen der Reiche (2.0)
++        Group host = tab.group("host", icon("realm_captain_spawn_egg"), "Broken Ranks", "Reihen gebrochen",
++                "Defeat every kind of troop the realms lead into the field", "Besiege jede Truppe, die die Reiche ins Feld führen");
++        kill(host, "realm_pikeman", Where.CASTLES, "steel_halberd");
++        kill(host, "realm_halberdier", Where.CASTLES, "steel_halberd");
++        kill(host, "realm_longbowman", Where.CASTLES, "bow");
++        kill(host, "realm_guard", Where.CASTLES, "steel_helmet");
++        kill(host, "realm_bannerman", Where.CASTLES, "white_banner");
++        kill(host, "realm_drummer", Where.CASTLES, "stick");
++        kill(host, "realm_healer", Where.CASTLES, "sweet_berries");
++        kill(host, "realm_hound", Where.CASTLES, "bone");
++        kill(host, "realm_greatsword", Where.HOSTS, "steel_sword");
++        kill(host, "realm_berserker", Where.HOSTS, "steel_axe");
++        kill(host, "realm_pavisier", Where.HOSTS, "crossbow");
++        kill(host, "realm_firepot", Where.HOSTS, "fire_charge");
++        kill(host, "realm_battlemage", Where.HOSTS, "aetherit_staff");
++        kill(host, "realm_assassin", Where.HOSTS, "iron_sword");
++        kill(host, "realm_dragonhunter", Where.HOSTS, "ballista_bolt");
++        kill(host, "realm_lancer", Where.HOSTS, "knight_lance");
++        kill(host, "realm_horse_archer", Where.HOSTS, "bow");
++        kill(host, "realm_scout", Where.HOSTS, "spyglass");
++        kill(host, "realm_chariot", Where.HOSTS, "saddle");
++
+         Group nether = tab.group("embers", icon("blaze_powder"), "Playing with Fire", "Spiel mit dem Feuer", "Defeat every monster of the Nether",
+                 "Besiege jedes Ungeheuer des Nethers");
+         kill(nether, "piglin", Where.NETHER, "gold_ingot");
+@@ -219,8 +242,9 @@ final class HuntTab {
+                 + "hammer_thrall soot_wing frost_spirit ice_spider rime_wolf frost_tortoise shell_warrior deep_eel coral_golem silt_kraken scarab sand_wraith "
+                 + "spiderling web_weaver spore_puffer shroom_walker clockwork_soldier gear_roller"), 500), "Master of the Dungeons", "Schrecken der Dungeons",
+                 "Defeat 500 monsters in dungeons", "Besiege 500 Ungeheuer in Dungeons");
+-        all.goal("realm_500", icon("white_banner"), new Goal.Kills(entities("realm_footman realm_archer realm_crossbowman realm_knight realm_captain realm_lord"),
+-                500), "Warlord", "Kriegsherr", "Defeat 500 warriors of the realms", "Besiege 500 Krieger der Reiche");
++        all.goal("realm_500", icon("white_banner"), new Goal.Kills(entities("realm_footman realm_archer realm_crossbowman realm_knight realm_captain realm_lord "
++                + "realm_pikeman realm_greatsword realm_halberdier realm_berserker realm_longbowman realm_pavisier realm_firepot realm_healer realm_drummer "
++                + "realm_bannerman realm_battlemage realm_assassin realm_guard realm_dragonhunter realm_lancer realm_horse_archer realm_scout"), 500), "Warlord", "Kriegsherr", "Defeat 500 warriors of the realms", "Besiege 500 Krieger der Reiche");
+     }
+ 
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/Where.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/Where.java
+index 9419b519..90f0345c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/Where.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/Where.java
+@@ -69,6 +69,7 @@ public enum Where {
+     TOURNEY("at tournaments", "beim Turnier"),
+     COURT("at the courts of the realms", "an den Höfen der Reiche"),
+     CASTLES("in the castles of the realms", "in den Burgen der Reiche"),
++    HOSTS("in the armies the realms send to war", "in den Heeren, die die Reiche in den Krieg schicken"),
+     BORDERS("on the borders of the realms", "an den Grenzen der Reiche"),
+     BANDITS("on lonely roads and in bandit camps", "auf einsamen Straßen und in Räuberlagern"),
+     PIRATES("on pirate ships and in pirate bays", "auf Piratenschiffen und in Piratenbuchten"),
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 index 494ee92c..36f4c05e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
@@ -160,3 +264,654 @@ index d4e9faa9..4aacdb56 100644
                  case "hunde" -> RealmTroopShowcase.hounds(steps);
                  case "wagen" -> RealmTroopShowcase.chariots(steps);
                  case "leute" -> RealmTroopShowcase.folk(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+index 02621e39..e0b7d5e1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+@@ -500,6 +500,22 @@ final class ModAdvancements extends AdvancementSubProvider {
+         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()
+                 .when("lord", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get()))
+                 .text("Regicide", "Thronsturz", "Defeat the ruler of a foreign realm", "Besiege den Herrscher eines fremden Reiches");
++        // die vier großen Herrscher, jeder mit seiner eigenen Kampfkunst (2.0)
++        node("kingdoms/ruler_eisenmark", "kingdoms/realm_lord", io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD).goal().when("beaten", p -> granted())
++                .text("Under the Hammer", "Unter dem Hammer", "Defeat King Harald the Grey – or whoever wears the crown of the Eisenmark after him",
++                        "Besiege König Harald den Grauen – oder wer nach ihm die Krone der Eisenmark trägt");
++        node("kingdoms/ruler_rabenstein", "kingdoms/realm_lord", vanilla(Items.FEATHER)).goal().when("beaten", p -> granted())
++                .text("The Ravens Fall Silent", "Die Raben schweigen", "Defeat Duchess Morwen – or whoever rules Rabenstein after her",
++                        "Besiege Herzogin Morwen – oder wer nach ihr über Rabenstein herrscht");
++        node("kingdoms/ruler_dornfels", "kingdoms/realm_lord", ModItems.STEEL_SWORD).goal().when("beaten", p -> granted())
++                .text("Double-Edged", "Zweischneidig", "Defeat Prince Kasimir – or whoever rules Dornfels after him",
++                        "Besiege Fürst Kasimir – oder wer nach ihm über Dornfels herrscht");
++        node("kingdoms/ruler_silberau", "kingdoms/realm_lord", ModItems.SILVER_COIN).goal().when("beaten", p -> granted())
++                .text("Tarnished Silver", "Silber läuft an", "Defeat Count Ansgar – or whoever rules Silberau after him",
++                        "Besiege Graf Ansgar – oder wer nach ihm über Silberau herrscht");
++        node("kingdoms/four_crowns", "kingdoms/ruler_eisenmark", ModItems.GEMSTONE_CROWN).challenge().when("eisenmark", p -> granted())
++                .when("rabenstein", p -> granted()).when("dornfels", p -> granted()).when("silberau", p -> granted())
++                .text("Four Crowns", "Vier Kronen", "Defeat the rulers of all four great realms", "Besiege die Herrscher aller vier großen Reiche");
+         // das Urteil über einen besiegten Herrscher (2.0)
+         node("kingdoms/mercy", "kingdoms/realm_lord", vanilla(Items.WRITABLE_BOOK)).when("mercy", p -> granted())
+                 .text("Mercy Before Justice", "Gnade vor Recht", "Pardon a defeated ruler", "Begnadige einen besiegten Herrscher");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModModelProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModModelProvider.java
+index b79a5c4c..298a7ca8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModModelProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModModelProvider.java
+@@ -585,6 +585,7 @@ public class ModModelProvider extends ModelProvider {
+         io.github.sirschrolli.kingdomsatwar.registry.DeepLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
+         io.github.sirschrolli.kingdomsatwar.registry.DungeonMonsters.spawnEggs().forEach(egg -> flat(items, egg.get()));
+         io.github.sirschrolli.kingdomsatwar.registry.RealmLairs.spawnEggs().forEach(egg -> flat(items, egg.get()));
++        io.github.sirschrolli.kingdomsatwar.registry.RealmEggs.all().values().forEach(egg -> flat(items, egg.get()));
+ 
+         // --- Magie ---
+         staffModel(items, ModItems.AETHERIT_STAFF.get());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+index 593f289f..4d759125 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TroopLang.java
+@@ -4,6 +4,10 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
+ final class TroopLang {
+     private TroopLang() {}
+ 
++    private static void egg(WarLang.Text text, String role, String english, String german) {
++        text.add("item.kingdomsatwar.realm_" + role + "_spawn_egg", english + " Spawn Egg", german + "-Spawn-Ei");
++    }
++
+     static void register(WarLang.Text text) {
+         text.add("entity.kingdomsatwar.realm_pikeman", "Pikeman", "Pikenier");
+         text.add("entity.kingdomsatwar.realm_greatsword", "Greatswordsman", "Doppelsöldner");
+@@ -24,6 +28,32 @@ final class TroopLang {
+         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
+         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
+         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
++        // ihre Eier im Kreativmodus
++        egg(text, "footman", "Footman", "Fußknecht");
++        egg(text, "archer", "Wall Archer", "Wallschützen");
++        egg(text, "crossbowman", "Crossbowman", "Armbrustschützen");
++        egg(text, "knight", "Castle Knight", "Burgritter");
++        egg(text, "captain", "Castle Captain", "Burghauptmann");
++        egg(text, "lord", "Ruler", "Herrscher");
++        egg(text, "pikeman", "Pikeman", "Pikenier");
++        egg(text, "greatsword", "Greatswordsman", "Doppelsöldner");
++        egg(text, "halberdier", "Halberdier", "Hellebardier");
++        egg(text, "berserker", "Berserker", "Berserker");
++        egg(text, "longbowman", "Longbowman", "Langbogenschützen");
++        egg(text, "pavisier", "Pavisier", "Setzschildschützen");
++        egg(text, "firepot", "Fire Thrower", "Feuertopfwerfer");
++        egg(text, "healer", "Field Healer", "Feldheiler");
++        egg(text, "drummer", "Drummer", "Trommler");
++        egg(text, "bannerman", "Standard Bearer", "Bannerträger");
++        egg(text, "battlemage", "Battle Mage", "Kampfmagier");
++        egg(text, "assassin", "Assassin", "Meuchler");
++        egg(text, "guard", "Royal Guard", "Leibgardisten");
++        egg(text, "dragonhunter", "Dragon Hunter", "Drachenjäger");
++        egg(text, "lancer", "Lancer", "Lanzenreiter");
++        egg(text, "horse_archer", "Mounted Archer", "Reiterschützen");
++        egg(text, "scout", "Scout", "Späher");
++        egg(text, "hound", "War Hound", "Kriegshund");
++        egg(text, "chariot", "War Chariot", "Streitwagen");
+         // der Befehl /kaw krieg
+         text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
+         text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+index b7d82aa9..19676da7 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+@@ -306,6 +306,17 @@ final class RealmTroopGameTests {
+         } catch (IOException error) {
+             throw new IllegalStateException(error);
+         }
++        for (WarriorRole role : WarriorRole.values()) {
++            // jeder hat sein Ei im Kreativmodus und steht im Bestiarium und auf der Jagdliste
++            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(role.entityId() + "_spawn_egg"))) {
++                problems.add(role.id() + ": kein Spawn-Ei");
++            }
++            for (String entry : List.of("bestiary/seen_", "hunt/kill_")) {
++                if (io.github.sirschrolli.kingdomsatwar.advancement.Catalogue.index().entry(entry + role.entityId()) == null) {
++                    problems.add(role.id() + ": kein Fortschritt " + entry + role.entityId());
++                }
++            }
++        }
+         for (WarriorRole role : WarriorRole.values()) {
+             if (role == WarriorRole.LORD || role.beast()) {
+                 continue;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/RealmEggs.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/RealmEggs.java
+new file mode 100644
+index 00000000..55e2b168
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/RealmEggs.java
+@@ -0,0 +1,34 @@
++package io.github.sirschrolli.kingdomsatwar.registry;
++
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import java.util.Collections;
++import java.util.EnumMap;
++import java.util.Map;
++import net.minecraft.world.item.SpawnEggItem;
++import net.neoforged.neoforge.registries.DeferredItem;
++
++/**
++ * Die Spawn-Eier der Truppen der Reiche (seit 2.0): für jede Rolle eines, dazu Kriegshund, Streitwagen und Herrscher (im Kreativ-Tab
++ * „Königreich“). Wer daraus kommt, dient einem zufälligen der vier großen Reiche.
++ */
++public final class RealmEggs {
++    private RealmEggs() {}
++
++    /** Lädt die Klasse, damit sich alles anmeldet, bevor die Register gefüllt werden. */
++    public static void init() {}
++
++    private static final Map<WarriorRole, DeferredItem<SpawnEggItem>> EGGS = new EnumMap<>(WarriorRole.class);
++
++    static {
++        for (WarriorRole role : WarriorRole.values()) {
++            DeferredItem<SpawnEggItem> egg = ModItems.ITEMS.registerItem(role.entityId() + "_spawn_egg", SpawnEggItem::new,
++                    p -> p.spawnEgg(ModEntities.REALM_WARRIORS.get(role).get()));
++            ModItems.KINGDOM_TAB.add(egg);
++            EGGS.put(role, egg);
++        }
++    }
++
++    public static Map<WarriorRole, DeferredItem<SpawnEggItem>> all() {
++        return Collections.unmodifiableMap(EGGS);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
+index 44aaaeec..3cb49c3a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Dynasty.java
+@@ -97,6 +97,10 @@ public final class Dynasty {
+         if (lord.grudge() > 0 || lord.head().reign() > 0) {
+             Achievements.grant(player, "kingdoms/once_more");
+         }
++        if (realm.great()) {
++            Achievements.grant(player, "kingdoms/ruler_" + realm.id());
++            Achievements.grantCriterion(player, "kingdoms/four_crowns", realm.id());
++        }
+         state.hush(realm, level.getGameTime() + RealmLordEntity.PATIENCE + 200L);
+         state.save(level);
+         // wer mit ihm kämpfte, senkt die Waffe
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_archer_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_archer_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..086b45a65fca306c0ac5d5e6bcdc17f9df03ed76
+GIT binary patch
+literal 481
+zcmV<70UrK|P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004~Nkl<ZcwS>*
+zAOR#LMf?Y0;<RW>{zt|jji25>17j;2Be)@qSWVNG{NGTU0GI09yPM%j*CvMV-@h<$
+za`G_PNJueU`U%m?gkb<wvz?X&TneUHTvrdQ+0|K*L64mQ><UyDAlba<#(A&-m!7@>
+z(|Xb(VD_hVR~Wkd^%!2hc+IeT?|lXqbQgd$E_R4uh?h_YOTD^v1x!D<|Ck~C*hMgV
+z$<k8{G0|oW3=H>?T%axa-zHR_VOMH9!^_(cg~$fLfX&*i40CPm7<!s#g1v$g1|TPb
+zG}}kDU}z3)*Z_9L?<XHn9E}->3=9khm({?X4blVx-SNg)BMifU*aIuzwks&gf-wxl
+zoV$c!2u2`+yrI8z3WmZ@$DU$!0o;HfEk}m-vJM75UTy}tcpD7GD;sBm#jaew%+S+Z
+z4UPp+Y@oQ{!o>>=2KojJr5wy)#cy7}ha0rFFOxysH4DrKX$GYO5I{*tI(o+cYwPN<
+zIu&Fy2yE=A21g$#5rL93MqU6J5*QeS)sXe;*D+kVbe0j6jA3~JYi0r&g3SbwW^{1?
+Xi;}cA#ATTZ00000NkvXXu0mjfHCM?l
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_assassin_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_assassin_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecfde75b964c4f9f117f94e9b7e1e8fbe57c2606
+GIT binary patch
+literal 474
+zcmV<00VV#4P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004@Nkl<ZcwS>*
+zpb#+P($B#u@gG_4$M+Xl)v{nS0HirCG8`^-=;#TCo3}px|Ns9xh9OMo2Ea7y>1n~G
+zgaic{)YbGD7#TTHTm=FsCL-H><=RcKf_LxVqu6ot)+GjHmw>%sV(Iz+%<=7D!$2C5
+zHNF4%0c^m>j~`JCg6UxdG4|};#30Dc$6#r04^}j{J_xS((dBb+c3j_nF#FZZM-1=3
+zeqzwnG=_x1+4Gmd0w9}Vn%$GT;F?n>>;Y?R3)KX>1f&+E2Ob8J@_PT5EL*@}Y^cky
+zAte%S<DH||;Ov)Azk=D_pYDJ)$3!JCJb!qJ5$pmG10(=56$FqqBLig3AaSq(!CH*}
+zH}v>3@H|`3FzenI6b;B=lL!Y`4M?qpFatPB;n4^ZP*PW6$S;g!xPNXxL&Lh?D4Joh
+z;jHwR;oi+V3@6?~^ui4Qr2&3^eg;8)0kFn~AXbKFkDoGh?qP!)1dGa_KR&|K0!l&x
+zr8F^dITV}AU4DW2RcpV4X=Ke<0mu-LYtV7A1H*r8Ng1ahAjQZS7HH@I0M2d1A9fYx
+Q7XSbN07*qoM6N<$g0b||7XSbN
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_bannerman_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_bannerman_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..64512dd732ba12cf7e56a305f2f995a98cdb52b3
+GIT binary patch
+literal 478
+zcmV<40U`d0P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004{Nkl<ZcwS@p
+zdb#Vr8b8B-25m`H3<EH69DrqN{~Cr{EF27cR?-Z5(js7Gm!7_1`1Ioae+CIbus8^S
+z`EP$PqMO446M$(30Wdq)0Y&W*TrL2KKfn4Ehcp7TeVfLxX65St&mUewaRn1Wolu~l
+zAkPpI9?BpoulFBW57-6jweAR~L&E^>6)1nP!fS@lkKZsbFeszg2{z!<x+{>t3(^78
+z7o&6Fiu9LGVc2a72@g+428Q$hJ~EtQV1RoC>;=6qKNw8Z92w#T{lS{;qguckUfsF^
+z*Bsigf#JdZ#|%#&Jwb5+)-X7@tOl$IqydCMpgZ0eYjD90IP>WO!+EZw3=3b}gxjv5
+zC=13gz+x89;OFDSAS=m_5W{9H$dEnHAmIW6bE9W5u!th~$N;Ms_S`s+&0MSi?t*9|
+zFNPrfU<Mr>9fnA#cduN5*lOAp1g5_~`U<9h-@cFOg{6z<GTy#@>wkH9C03i@n$O&4
+zK+Y2=VQ}iiVaCo*hW|dkekg|E(hLHOdh87UFa2adN#AA`wkXN<)a}y{1F_^r0K8(P
+U!d|D64gdfE07*qoM6N<$f|hjBdjJ3c
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_battlemage_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_battlemage_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4fa4362f5eb5cebf93a4a6400aeab259a674c987
+GIT binary patch
+literal 513
+zcmV+c0{;DpP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005VNkl<ZcwS>*
+zAOi?QPWbP(>BWBr+tU9ywF@vf{71$xg)q(E|NaLX!h+2NkjA2{M7Y$Z%|{q6Jbv>3
+z55pZskl;pdakv~4x&biFR(4u&DKQ~o1_N0~1{MYtuuJ^6zJ$wxO@uoSYI9AO9mDtg
+ztHHvrAMS$7hh!=;TzI^nVQuSghN-$I8L}^%V;b=EvKNEB*KN3_w{PBp+3&x<V<?C`
+z&Cs%3l0k|84ns<?8N-~lrx0EM*>0t8!N92)iZx&bIfWP!qAeL@IrSLseN+Lf;rPLT
+z8V0Z4y@fknXlgUucGZ>Bz#1-IybX2<GQbE#7(fnb5F1@13}6@#8uO0f;5JnTEuLVw
+zA`p9F>wSiT7Gn(W!P9}986Sg3fGvZ$kq*PYrwk1HS0h3n1RA%cF*qbLFg$(wgyF@G
+z0}KodW?*rQgmm)U6|ls*Cyor#GO}Ry(<hH1^wTF8E<o|ZsguXy8bF#s8qqbsc>WZ{
+z5V#92o!Z2BjX~xA?Om``c9vm6%~`Nwkl$f}_=VvKgOfDE3=}Vb()#1?4F7o;WWXxU
+zUwH$jku^i}1MXZ12^f|CAgspE0LCyrvfK68A%*||5$L^R%E_ID00000NkvXXu0mjf
+DTe#v^
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_berserker_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_berserker_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..39d89880faf063b0a3fb690861ef45ec8e74e050
+GIT binary patch
+literal 552
+zcmV+@0@wYCP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005+Nkl<ZcwS>*
+zKm%qv>i^NjU;vvO3$kL6g3ypahUd>`{Fjsz$1n#b_xSAxMwldu0snZF7>r!Q81fhx
+z7<3Jd;0A2nxRF6lP8KZpXZ|(@hPNN!a!kn9oH@RoF~QG?AvPtQVdm6naH%Ixo`TsR
+zx#tfr!EFZt6b{S_AlomWKgV!u%N(#G4n21;4KnD=*$WKFUI4qm#L^Qb;6P4>X?!E3
+z17@E*b%x>Tv*&PE!SpbK7<=|^V$hWpWys6T0Nbv{iSXmItLNdGR$l%Dcg5w$uNgEo
+zjTsm}eESWy{p|V63>)V5G9(FdG59av&#*Dlk>RThB#iG*KFm=4;|D|PXGVt2@=Ofv
+zGnX?M8|s4PSU?(K9NrhF8Tcbg7!J6bf+eqS+X|)?b8Q(q9zFxJU2a{6y9lJ0QBq#-
+z|B_`37-FIl7!tLAFld_FLNuQ|%;4qf3}$cJy_ezjt9M|wsF)DL{Hq)cFg@T{02!k6
+z`Vxb^gBpqf$N<@ZwcBnne3I7#M=3ZKKnw#N1+b0QmgZpFu>nULYX&|}K?V(JPI!7i
+zNr{i3{sb8WW5a<O1H+@oFEGqSNk|~CgoKA;wf)h<M_}<&Cr+ZIMic{J;bF#d1FIpY
+q{%GJ&$}phHz<@PN-$qONAOHY=`^a$K?#0;v0000<MNUMnLSTYl?)0$$
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_captain_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_captain_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..901efafc2c03d96de4f9e05a9b0be4470a31a5df
+GIT binary patch
+literal 561
+zcmV-10?z%3P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005_Nkl<ZcwTi=
+zOGsNm6g>(45T8#1DlYs6D-{h$g6KjCr~yTA<DwP|tzD}N#V*_#TnN#nZbU>y5VI0j
+z8bt*W{6zD?52f%-Qmh{&5Qw#cQ|^Q}<mKsw%Y5!R=iZsQW563`M?Pzj@=%ta3FZD7
+zOR+Gn@Yj$EwKcXgW9nuynT$kwrD9YeizQ=;?Acm_PGAT32Fgg8-!qkbavIP>D7dxn
+zWzqNxb4r!mC#M%!|A><nm0B3ZDMlDtYtBW%3D-ERb+tnM%oh|{6y+N3l~pV)&!hMA
+zSKM6t4QZ)0G~{}KUmi5%CL-pN4L<sOKM@N*;Nl{xDP0Iq_MR_2Fq&!*3LFaE$Ylke
+z=VVr($qG(Zv(vuj5~)NYxAnO=DH8Mwp>I>$2#0R)V|Y|kwC)wiHs^-<NCa}SvF?ws
+zJD%VkeSsA93lVXN^!~LY1IT_%1OvxMnoO}+oUbJ*8(zPHKd%WcuRv{{diM%G$$9U-
+zzvE6u!8wEcnk6v0BW#<S5I0$LA|_iGjyvppKe;oFYIZW}KDx-E=3ST_-;rL`CcMwG
+zf#0Es5LQJ*1=POe1v3j6Tr5YcJS)INcCJ^W=Hwg)|86->HGUEFQPkf?^Tv!q1g+KR
+zEZgI_b){L5lW}kTP;Mkbef~iPcbcdEM%DfUSPI}Wfm%yL00000NkvXXu0mjfR(<uN
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_chariot_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_chariot_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2adfb01a2ce039665136d0c0918132811ca24bb4
+GIT binary patch
+literal 424
+zcmV;Z0ayNsP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004RNkl<ZcwS>*
+zKmq~AO#hMj*Z@v7Ac?P+yZ)>3Gk^^N@sTl13|S2bu)u8j^X?zR)Q<TK96unMmoDgl
+zJ7CYIsSMZdJp7NW1_s~;AcGK}V+_w;D>Ixtco!^u;;;;Zw(Kj0ySEE4e8q??qQ}ng
+zzpUZ}gSkDj=6i4@PhUX{x%3mE55)i-c832a&vbz`+`9h{!?umfn;B*-|H|-!0ih4>
+z1(0StI}L`}i!U?S+h{Wcr?g`juy#%@!+}FJ3=B{I{6{tf3_u2i8i@Trzp3NDk{JL0
+z71eHF8irwfkUYq%7^eFuGQc&XYeF{+*$}L;00ULCPcmHITg{;B+=^l0q4&QTG&PO?
+zV;InuY7STI8{q<GgACccVh@HPOO`FbbOFd#LM~Wq?!<8R{AC7XLtO?Y3}cZ1$TcA6
+zBfAO)3Z0BVUO?3j3SF{e0S1r_L5@Zc8(S2jq(o#x7OqBQCK!khtw2e}AOHYkNzh(>
+SX_RjO0000<MNUMnLSTYBFs_0C
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_crossbowman_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_crossbowman_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e600581bdaf3f0b1af18b0900e69a90d8bf4c20e
+GIT binary patch
+literal 515
+zcmV+e0{s1nP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005XNkl<ZcwVJa
+zODjZS7=F&=QfyqCn9&Rta=$hPVXZ7ll!$*|!@|OXG@SecB@6d52;~|JGPx7RWiByf
+z5-WD*=zCA!*BLWbo;rQ!JMa5E@8vnbKOz0aFRQ3iw6Vke)v&n{;RG1jCJ%^^ePJ2C
+zXP@%oJr5Dl{TATl(&Bs(GMi0kXlg`?sUWB;2GId;xw*BO0;6M-bb35qA!M<Z!vQFU
+zRD&3a1Q@xZx{@k&wyOfXgQJrRx}Tn1(pghmO`?1xF%xUgu_7ZeE*Y<PXQHbARwZ&c
+z0|9goZh-GY?4YVR0KeZw<l2^g%GZ(``|R+zA8~Vc4}JWD5DZx&!_GvnI=}mo9){tz
+z(%<_g2m$H%61w#fNH2$?dQyEi%;{-@`0d_A<lZ85=bz%6aKUY;1Mq;4i#5cvx2-AY
+zb6XJQS;V#Lod{0vTSynQMCJmsuc$CDD1kY_UEpAD$TnFlQPNtNvfD*@*%=8`^(iI;
+z#xECD&N3xoe(w#|o^i5qZhDqP#15FMJfpT~-@Xm%gp+d&pgb*T1ojVbUrTgQGL4|*
+z*lY_vuN}DZsrRJ=;5YzDn;#ZTq#zo~P=|$1c4tqx<R9@%#;!a>rf>iN002ovPDHLk
+FV1hC!=N<q6
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_dragonhunter_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_dragonhunter_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c1bab4775a63e70f6a1e718e113d566a4207655
+GIT binary patch
+literal 572
+zcmV-C0>k}@P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00065Nkl<ZcwUuL
+zO-K}R6#tD%r)afsYe!M=l843*lBL8;hcygzqe~bqbxA@ydGT68hwuY0E#yUz4vK<?
+z1rd7DQuCwTnf4Gtxnr}gyR>E*9u)b<d+UFiY4_5DH*e?v|9!mob{BU-R|Nhe2;XqI
+zMeOb$a^j2eQZzPJ=7<o;ndCua!b|epyAML4gW?h&T5sOK;-aY#kcdzEAKQIRzj%eo
+z@d?D<j$rpk67fBi?{43^3y?dBWWKF)CqyP?a-m8&5FX`w!gU6!g|D)PlSB&0HFUp=
+zl{XR|kn_cQ4eODQ>=M;uT<L!3c?46RPatU;3MC8BLyDBCW%zB);V5Hpt*a0?_`ZPa
+zO{dY@HvskIX3n}<Mb6zGYR7{%4I9xV8))ilE>hSi#LDt}?!xXsMm%mZxw&JIkDTOt
+zPv?=aQb=rCE<qmQ-*_|J%|}eIQvCU0@O(b#-w{w#D{6xQ26ZaGpfAn42s@dd7%SDX
+zXSCpS(mg_hsUx<PMr)mhusD_DM&!csb3iiNk&Gf<pa;V5ug0P3#Y{B&^*yWb<AUmC
+zQL0!m@{Uj-$-zJs^ka}D$#<&cezd9szO(KnlJo1?Pxfp%Bx~DEcFa$qR4EW&1(Zu?
+zARhHx!`1!>P_JcYB{yf?PTR|qVgHaQNMtz!1zunNzxeUyo$&|QS{T7L3<V(o0000<
+KMNUMnLSTY{S`L5!
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_drummer_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_drummer_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a29d024d6ed20906dca79e84039d640f05e12331
+GIT binary patch
+literal 476
+zcmV<20VDp2P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004_Nkl<ZcwS>*
+zAOa*s`27F)`oVu|L$&`PHW6AF7#tWx|HCjy^Pe9d!3Mx+m?13KOap1`FAji9aq|i?
+z*jt)1Y}>U9Lpc+=2u!oOy9-=uxt29pGt8i)=Wj8>B;gDY0BKHE5@*l}v}Cxl{y13d
+z!Rw!JgYN$P#c=%BONN^aKj8W>ya3YhVAcT?O<;q5eZ%HkgaK~S4F6r+6&Z4xXEMCJ
+zeG#ts)vYTi8Yj<~#=w4+;s2$d5Z8ml0Hhg2zkKl;tl2)Q1*{2Kb7;c`h6nc_GrW2U
+zaS2Qh6NoWo;}(V&Zx9w8Tvh{d_Wj3T3<BNp#wacU>Ct0n_z!jlh!GQQ#=vsq7lW~{
+z6@#3w8HUqA1~qNG&G7N#2ZlU%5r!p8PceYJ0S`@3BJnpAU@#Xn0o!zT^D(%M>qLYY
+z-hcQ2=EqyGFl;>k0UniL13<~MrM($zDB}X5LE&IS;0bBjl4W4Ez1cx<J-FB~wIG0!
+z4kl`cgHjWO1_2yw(Mo@~B`8VxkHc>UmIJI{NqlT%fD(wS*R3Qf9AN$jDFy(Y@V|*^
+SdT1E{0000<MNUMnLSTX%S;+tZ
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_firepot_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_firepot_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4a2fce9fefb82f16d17207ce141b8c31f044685
+GIT binary patch
+literal 487
+zcmV<D0T}*?P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00055Nkl<ZcwS>*
+zpb#+P(r?Ab@E=+3*eC32S+E%Z(wthH0+%|vV=Ke!<In%!X23Lr3EcpgW;J6QxRjWf
+zFoV6NB!emgs;fW%#Q<c@x6U2`E4Y2`1enHU2!<Cx8ep10;MJ?QVEXl|w+yde|H2*Q
+zAls|_b^d>Udg1@O@4vwK{Q61%S5!s7`5?BxGTVQUSLW$+fdd)E3n1HWoH_)yrM|6)
+z;pXXMa2rAVmoMJHU16fl$j~mt@E>a|JlrvZA<2k`;n3zcU;}nF$1$k9fUrSeZ4@_y
+zn4~ZR1H)I$Fu23116FkC=m`b}X(urI4g&+jv;R-Q>={1C!J5Sy4>EW^*FkvU4GSy7
+zH(p8HfdmCG&ES}k6vlMH&3!8vUa~7-HR$W*?F{{l%nS^U5SKA9Fe6fynh@)MB_&y~
+zu#k`dn7(`G0fQiv{r=qt1_xn&22oLdxZ$r~e?)lU*1O+~=PulXYkc?a16VUiBRT+S
+z1Yr=s$V_4^4F477gc#m`_{<<EzzbFcXWx6r;9#l<H}Amd``B|B$PjFS@ahi(qd8K3
+dILW}k2mrYNu9$GlvdaJf002ovPDHLkV1g28;8y?u
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_footman_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_footman_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b98286201efa6261fd8f90cdd09a736bd7beb3ae
+GIT binary patch
+literal 494
+zcmV<K0TKR*P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005CNkl<ZcwVJa
+z&nv@W9DeX!NZMu8M5dG+rZj3(>^zZ+AGOq6<>u@laS%E92i$gWkRKuW5f=`KjSExz
+z!S-dTZ3nTK>GSz|U*Bz<JoWAU@qC`=^Stl(1^$Vmzw~VmS60uRoopA>QjPMP0THwF
+zGm=_e+e9=L&8lI)G@+Wk{dE-Q8wjzj)ha2Ar5^o512EUOa4I1_zqraZ(2I#AT>7qg
+z%r_x^*gb-RBalFd2%%7z$4EGWXyk$C6ur6G20D^7pze;&4vh9$@f7gM_;Dqr%^QsX
+zj2K&jOh?GM1L{Izr+b>o_^lS7Ffh4_Q1G6+>%j(2n6ecor*i+uJE6r7-t$M8^VoP4
+zXBU4&A#s<1;sIDWfLdDubFZDdTN>(ey7jopWDk`|Kh$qVA+fokf|qLW1>1|eaMA5=
+z980m+WI`gD#MD{<9=n3Fw;x}5iQNm;yt_3XXA@zXkHwv5s2`;O(oFsO5(Ov`A)#nx
+zsZ_GSkQpkZ&SI_~1%z0Aj3Sds%O_pbg!1g5p+*)izsJyCT$R)5(5xlM7ZcctOoZYF
+kuWYJ!xGVYOrM|Pk7ghMeYUcVB_y7O^07*qoM6N<$f)MiSbpQYW
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_greatsword_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_greatsword_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd5f80afeebac496bd4ce13b45b211b73b097253
+GIT binary patch
+literal 569
+zcmV-90>=G`P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00062Nkl<ZcwTi=
+zO-NKx6#ia@n5HO*VGg(`l|fSC2~jQv$-kh&MIwr*AZ8#I%tAK`LhTecEi|HCNgH7n
+zE(%6+h*=CVMgGjgnGq))3?CEI;AoLJSI&X^=H0{(4)5H1&iCE#-opcI7=8L!P}ukW
+zN5k!V;`h<9D6gzj`-qq@cQ|U0Cz?@e1(8Tdl9&BoRRKvpJov>iqg_{GbnH2ck_eql
+z0@8&hEmFgf=HR8nd0BBDH`2U*E#e3q9U%B^4ZS@B`1xa1yFdl9OJpKaG|pbN1SpsL
+z)N?DpkZXn!WH%S>N6C{2=jGCY)2Xuq<q98G=5eK}9{Z8+maZ9ISFRJ=-bLyCap*U1
+zun1p)aJR97n~Ch|dBJ;ja_5wX$!(Kwxh5T00(SToCU{8%3c_^1&fiyqP3OOX#Jk0h
+z2nD}nHGM&(Qfc%(bYb|-C!T_IU_D~kpTc(1i`w^PcyOr*Edw2jtIxw8lnr_@mVXUh
+zeh=41T65GXNEk~29-rU6$6NNXcF!IHffg)0qe?N(j4`>lVhPDnMneGrCD@2$usT<W
+z^qpLoi75A30$wDvU6B@gD2cdHVv!`m;veb&_+UbZ1JNxYc7p615H|5wd*X(0p#XW2
+z43h|y6JE~!L38Ud9<?W7CV*I2d8RD*Z>$FYK=xdAP)+8in4Jt=XI`aI00000NkvXX
+Hu0mjfG!^;k
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_guard_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_guard_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..43880a2a322d1adc71a2cffa69b9f0d3b9867ea4
+GIT binary patch
+literal 587
+zcmV-R0<`^!P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006KNkl<ZcwS{w
+zO-NKx6#hm;C^JRKnMnzMAPT~TC?pxkIKvDjVlY$|18tmzqUbUZBE*HO!f0cgLezc)
+zp~WC7DosHUVN)Z-l*o+en|c1gV2@y=Zk!|c_U`z><=l7P`M&d=d*1`{(AOUpyJkvQ
+z2Yb9|?+<u{z06hJEVhkbqNun|%WGsJN+G+5B)^!PV}U}u@{_S~M<Vf4EJu^r-dN^W
+zGjBg(^7SlMqRD)-jDq}Z?E7y#8-I%2pK_eYyhO16E8K23TD@N6Tc$cqfb5NqJb=&B
+zf`z5`ti6+*=O{(?cTCl@JKPIx1PMvD!!Qh_(-}_XK6j!!yn&px?oa~M-5>CC!BX@i
+z$6)<QjzlK7TuzQXLto&`rLYO;4ydpvd|Nes*xtzd4~wr<uH?)`RF(brc5H-TXu#(D
+z=p3$iZz=m`=4cEFK16B%?#&yVpP6{fZaRif@gl6pS2#A58ThuA!sg*$2R#=`vghh$
+zK7G12V1PxavmBxBQY(f#R<Ro21#k{nO9>KT6}sQ9P>73t&H!4PhBTXmSnLO$PY=RK
+zXHZ@>tz58x6uDm0hsufyMfSDb=RFY#L?+k;)Q3cOx)^_hEz{&hWFpeK*Y!w|x3Z&}
+zJLN#)d@018YsHvb=+_DZzA;QiEEI?$)YhI=BOJTNL>7*zh$W2dJ569eV)45Rr=k7A
+Z{{ThJ3j^#U9ku`f002ovPDHLkV1n?+6BPge
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_halberdier_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_halberdier_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e12827214c9950213412fd001327e01f2841e773
+GIT binary patch
+literal 451
+zcmV;!0X+VRP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004sNkl<ZcwS>*
+zAQ6~Ydj9|L?e~94dA<K2tt`0ogB0SDJA3{zTneiJAkCdUt#CyfHg08TZm0nBH8qX#
+zyBVZ;@6mH$XM$*aY>+pYkd1@cY;33tcjkqQS5Rz(IUgp@h;Be+Y$S??2M->C`3eg1
+z3<ml-3}@$NFfg0sF!XfxFg$;Fi4kr9$aawCOn+U5m$xs%4S977)ddGn9AfC-`va^Q
+zqzJ_eAlpEi?W0=21|Vw=ZP>u@;QnK<xaf;Za0^fjfPsU{YQRj82AHPqc<iB%VL;zD
+zh%F%76%=K`7zVlze8PxAlyvau;Ufk+ds~LSZJ>bT2lM6R<-jxp10Mqe1Ev9R7rZ?#
+z%pm*PkwN^W8dL)&s4UCH?}DeVUNM|F%)lVa;K=a*H3I|FD_#bN2sH)<ONjrkUc1V`
+zfo25U3-=k8Fuu8R|G$e)C>FaRny~?tF!;=HlyT1$hX2|kc5t;<ul<Iz*EE$f#6+8+
+tn1hj-K!#j>!vN2T|288cN<swF4FG`%x^&rfb6EfY002ovPDHLkV1kea#c}`u
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_healer_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_healer_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..947dc7f63eaca09c33b15780687ef1aae96d02bf
+GIT binary patch
+literal 475
+zcmV<10VMv3P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004^Nkl<ZcwS>*
+zpb#+P(w~_S_8(bp`hrzB)nWjU<`1tQ!tu^cOaHrA8=)A86Tme8{_zQJz>|9ya2mpb
+zY!XOwbzK!$=;gC}VEXEnt8gVgzFr{q|2;>~!M%fG01Ujpx*yIKcyR^HesKRW!_DWI
+zzJMD5vt5Y&Kf_Bb9#l}2Wk^tDU^uR!hT;k)WVImYzPx>r!9J=5Ed1&g#C8w}ZP);D
+z#f@7i#-kVj0|%GYz?}`!1Onah#wZ$L(TouWta1hnzaL!y+YWLzGI-9f%E0ja7Q>ni
+z>%qdeZ{PV3H(>g;oeW>(zc94xw1Exz@QD>w^E(bWf1PzKnEm(GD@-q}Ke2}4^~*;L
+zVxqhZZ8xTaF^DZGA;7Ty-cAP7V=ow_q<FwMR!s@jfJe_?Gn~44j-lXi7ubf=&)$OR
+zTQ?yA_vkr<j|>ojc<LkL!5x>thJb+e%5pHBB^Cgt@7%fr*Z1t%7cd3^%nTyO{=YRQ
+zk)ie5L56BBdlcKMm&|8yd?bn@hG_r;1A~*9`u}~;pEEc~N}?#<cj_jFdH`mv#Lb(@
+Rd945d002ovPDHLkV1hdC*vkL_
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_horse_archer_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_horse_archer_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..62321ff5c1586ba3ed7f3a48f0078e04c1d88aa8
+GIT binary patch
+literal 570
+zcmV-A0>%A_P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00063Nkl<ZcwVJb
+z-%FEG7=E^?TRPobXg|cozTHI2sVGszn7K)J6%yg4v@0X1t0*EN{|Au>qQbx{3GpJb
+zl@`NtF?0%1=0tO2n>1NQDSY#b_x<>$r*B^Qz~MdTyytm%-t(RV91w>6_?@sQvSW+W
+zWjPDpVyooYvQh#>zWbmTx$1IGM<2aJaw(;JML{Q`+tA3~;6*&YcfY8g$!ubLDTV(<
+z1Obgqm<_+@NW{G$krNFCyiTfI<KASt&V*;5Vwh7ZFlV*G&>6%RM<vqkW0*F|JVMvo
+z(A4aL*9=7vI8|4rw6=N>x_t+;Gau1%<}AnBS{pVt@^HBtVYk;{az2ld@Cv#Dsz~t?
+zFE}f4#V?^jS;L2g9QtobXgQQE8Vn77#=zx9B-b+NXlh3$z0NtI1Pv39Z}OB5(;yI;
+z;PwTWJP}?-d>e+6Z5*3Uu>D@Y#H6QF2`=MW`*B_qnMy!-dA9`FwvLl+zffKO7njb7
+z_DP7GINdR1cTO{TUk9(=q!5q1Ltmd$XrIX(Q``Fe3631~peq2;0by|=g7aP=9s!1i
+zRuT055Jcv`$-EwZF{73Mh!4ppL3wz?#)*+pE61Mh-yAjaw(JouQTLQd<Z7^rNmG+M
+z9Q_?eM2E`}{j&+PxxjnW0i6R4Btr9_33cbN1Y{E?-9I4w1C^A^@Bf3+OaK4?07*qo
+IM6N<$g6lv7VgLXD
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_hound_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_hound_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..97deeb5e6919a4310d1db2dd6d8c5990ef0bf791
+GIT binary patch
+literal 502
+zcmV<S0SW$zP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005KNkl<ZcwU8)
+zy-R{o6vmH|LqwQ;3<lDt)liT|8nhHdZaEc%R1nnAQcGjC^bhn8M9>fo4o#v6wKVjK
+z71Sd60a-L?y}VR3SibR`x|jP_&<_qCpL@=8&+$t1O{ddgiu^y+T04p%j0An;vXeA{
+zriOZvT3aIy28M<?jU_eHRqvpsm1Q}|Njy&aWtMd`qc)b*_*@zQe{(C*M1Tu?!BM(6
+zJ7vA8xsd{c-TaA~in60LxJsw^5OJPP$r9+ogfAeHnw%hSRBU=uGjTf*>!>`IpXmHs
+z!1#KVY?c+UA4q5gj>$j=e@7!o=MAE~LG2CJ$KqEIpty9WafnIALLttD{-hh0$#@JP
+zo>DNsvL=5-5Is1QXSv(5T;bOQU~7AWY(}2^eQp_xb74OFIf2DMG=pT~m?En?9LRw%
+zQQ;M)M|;flb%DHHZT!{?ktt~cCML%zmo3ol{t-{0KUd@m-2DD>Zw5SdW^~=bd1kMl
+z135IIZ-$9O)We)7K(khSwe?c1Ipg^Hv;3s+@%8^pRZHab*a`L0Km{hl_7-x_dM*0H
+s!3{TO=uN)dp9TOXxJAV%R(~~vPlh4YuGv_Sx&QzG07*qoM6N<$f*nHSNdN!<
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_knight_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_knight_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..22abff992420f683d993f2a6a87b4f6d46930ca5
+GIT binary patch
+literal 481
+zcmV<70UrK|P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004~Nkl<ZcwS><
+zzyTB)V*VTGm@r6-i7_nPH<jTt!%;?TN|~?;B5MW#7oAWBUIy#`L>Yjr`RS`ya6PyT
+z!Ek|$(^rP7<=$}3@e@tKhUmqxG6*Su$8ZFSzigcX|MyMoV$e`iX1H<dE?Du+Tle6a
+zZr{GcuweFFhKG00!S!Jc1DIxH0MdN#4#ZGo05=I{yRjk*!}t5E;c8w#+=ZfH{*^!!
+zSFj+<ZrQqv!J)YtE>u$6%D})7$k2l%W@OHbVjzkEATV>$O1OfZ+joN5AcJ7ee{k<U
+ziUHs-068C7G(9dH>}O=KZuvYEK1>fIh@qgQ$e^U63|643ssg4#h6F_>f!QF<FgC~q
+zPHrw>7aiJv0Ac`00HpE6)VB;4wn_{q4nv|Yccu;8)+<-8fZ12CU1d<x(1S-QI2PoU
+zjsDv?Ixu`WAqP(TFyNRgfZ}YBW)Qf2|2f!pP<ntzBgl|<cR3jrtVhJclG<Bv1D?Nl
+z330)jL*Nt%OH3F!%*?{}zmKmUSn;<0cc?CSa|k0>VnpMq6Nf>Df@9_Sn|~+<V9U|~
+Xz?83fRE!?+00000NkvXXu0mjfTcy-G
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_lancer_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_lancer_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..531ece4465bf6a493bcd22ca2f1a1af93a3fc35b
+GIT binary patch
+literal 554
+zcmV+_0@eMAP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005;Nkl<ZcwTK%
+zO-LJI5PeAuS|ZhhRSYPam_)CE;z6w#L<B`Dh=CsLQNgP>@gyR|Qqa4CdJx4w{6|EC
+zr70rprI(stQ!siF6j@Y)uFS08=f>p0vir@>d-G<#0bbFJ5^col<i~>#nuzB@ldoI5
+zdwkYT|3)+uB@p?GwFu?aHqO6Hs8~v;Q0i-!{9lJ_oJ-`L-4*-`$I$cDk31uphy)Vq
+zP1w;j8Q}BQ_CEe6lbYv2L2K0o0);M)7o<~QRkGY`wR6=6XC0Q;7qQ{ht9L1TI19%S
+zi9}%w&*E<WI>TumC7t2kw3JS1WclZ00JUx>pzN^#kqJar-QO`+IgN^vVvc<SbO9k!
+z3TQ+SBmz|?#LbO3-#_5*KPSI+QhkHo0)d9pKR5u7+mTa1ARdk3_$Y{EOfgw3`T8xe
+zMO$&!)eVh|@xLFV!%{#%Rd1LpTkzJmz}MCam#ao5ksD)W!g)MFHv%=L@Y!sXCUSqD
+zpF`qpbg;TGgDOXLh8x)e?StQK$H(yrPN3m+cC_&~?E&>pINDvu<<$kAo*tQ-;eg->
+zt;xy1hY|{A#pDbKyosA3lp)0Dsn@E4czb)3B_LZMh>bL2)m6ktK{nbaWC#e6&*o23
+sBUt`s@;y1HfDjQ1QOmOw6N5A21s>4W#Z!uOX8-^I07*qoM6N<$f}<e(nE(I)
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_longbowman_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_longbowman_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed544f58f47f02d5994d299bcb7b33f58bb38897
+GIT binary patch
+literal 553
+zcmV+^0@nSBP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005-Nkl<ZcwS>*
+zU|?WylV<o|?4|f$kDcK^h>r|%O&R{5?6UdqBhT<3#738A1Zj40H)DAD;x)tWz4sX|
+z{bXR&lVV0u`03MMhLv?T4AMq!3>nFF3|k&DFv1LCf-#Ua%gW0zAY*M^d4}+&BMeW^
+z?P8cQw}}Dd8kjy7U42Ekt3Wn`H1Z4bqqy|r`;Tx#R@R|<f)V6*knIe@%wStV0Gk2G
+z;Ogav3=h6QyaD#YCsqcqW|&5hjmQ`VVDca@DeyqN!2%+hD$*J1I%YEDl;tpFB_}hy
+zynPX_>D8?(D7H7vUybPk5a9a4z+fxE0oH6E)dChn)*RZff#JdZ#|(A~vJ5&xTyR6-
+zv49K?E~^1^K^j091iIsm(USlefV}_$*MvD3il1F!aN%QRh?h_Y+peG}i=rv@&0U7?
+z@4hnp{`wCt4mO~tc_ssciX>Q2>CQWbg$y?t_B=!N`=vK;u(|-l3-?rn7=A6^j8!o<
+z0Cqu4v>C&arKcD!J(Xr)U^vgfU?{_2cm4^(6fq7IJ>MUF#V~^fl!#)YMZprE)?H!H
+zQWplZK@N_1jZpvQ%{wq>-P`{R3~ztH^8$;62t<*qvmyh--un!*ZoXw;H9;hAIN;@D
+r_<iO+ie@+fWn+}=EX?sAE5-r<G5EnOwm{)000000NkvXXu0mjf{_gcG
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_lord_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_lord_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c47ab13344ac818dcac9eb5b6684fa3284f38957
+GIT binary patch
+literal 467
+zcmV;^0WAKBP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004+Nkl<ZcwS>*
+zKm!5BO#hLEkoo9xAi#vKI59|;L5-i`f0niKe~<<kADNA;2gLvw*tOJ!p|rJ@0i;=9
+zUzMS|OrGJ|oqupP$O4#JMsycUXmmpN6$WsN-otR~BSbF?y6nY^w;Aj+&oUgGZp`rc
+z*GdLnwr~tSGQe;F$l3TnY1c!z?H~X*z}Lg|e_dk(gSHG8!^_(j;by$Lbp^$|1Fv})
+zR;*aXaQ^Z&uwIlvym#j|ShIap3s@7f=Fo->3=i%<W_bAU5sHCWW8vVk8n7ae1`q~;
+z?s#LYKEnvaH=L?qg&@}`C_=*H0k;mr10EiT0dH}*KwL(W!QRmx#TKweZXFac6?Ihx
+z9zj017={<r)KnSXe|U@GTviTt2164g3~{&@_Rjgo@b<(;25B)dhMFaoV1*0kF9g#d
+zje;UV40X}R!ThUlnBfMYqyt_C>;En~p<u~`$bN<e%M0P`_WmfS=0gmh8IHpBp#&mG
+zV$T(Z|JovU4Ck-BVR-)HC0G-P4Y3(jGfn_<2`IyWXk<1v4FFVso&8cg1yle4002ov
+JPDHLkV1iET$}s={
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_pavisier_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_pavisier_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..12ce9f77f38a759de4ffacfed8c170ca8cf04c80
+GIT binary patch
+literal 409
+zcmV;K0cQS*P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004CNkl<ZcwS>*
+zpb#+P(r;qv`5#&C%<=75)v{nS0HnFIrxh->VdGYYr_Y}LfBx_ih9OMo2Ea5M8|uQP
+z6cpqcLc&8CB<1x`Tm=Gf7r>kx85;?fn7d#(n11l!A>1G{3v-533=IFJrKI6r0viC*
+zY-wu+wkbIQVgSqqXU|^-^DkVy0;cWkZNY}Zyae|X$azbaEnu)zU}SiC`y$-dSGOP<
+zVPMG}eugzGS2MuE10Dvte=aecotpvHY#-GER*$SXv|$6ogZqye-tTE=5Pfk8ZXiY=
+zg22ILH4y*be+<ST&>e4#9^PO8_JW%<!+#fdGpq`5fh9{%F<kn|z=)C#TqQoBs28zQ
+z0rTG+x`QIV`-K30FTgY+18ia-fHe$2HX>^PvC&-t11Mg&e(xPz!qyJe_sDV#Tm-ye
+zn_$Lpc)=;S2_QB|3>$zaBt3S9|1r_T#RMz{Kn4N;?YD#u0UbLp00000NkvXXu0mjf
+D&eWtG
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_pikeman_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_pikeman_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c327392e1d3c9806aa060c8751b89b7368b55096
+GIT binary patch
+literal 543
+zcmV+)0^t3LP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005zNkl<ZcwU`T
+zJ4hT+6g?vgS}Ciu;1Z1+SPKgme{4`BLZSu>3yU;1f~2squ(3)JFe2*OT160lBqAYb
+zVWVIoA}fAZ6F)2K%q+?JS=ZPI5^%!3v+wOE+IZkHckY~X?tOP=fJdOJy2<==^Or+;
+zNKd5XXX~r;%%%Fm;w(0{b{}p{q{Wp@*`>3)$8;8X*ibwh8Xl9i6r_u3Od<=Dfp#wo
+zg`q83P2zrEFDlDRc|>s~xLif(dX<HV$u&f7A&;J7K-k{d;}E%~>6{z7fnP=*F7iEq
+z9*}*df#_cCQg9aBk%V*GwUxVb0OVlexCS$yVMg=-Pmv**xyC#;Mmktr*ZP6W=SS8g
+zgg5WMLOTiLYM~E~)5HYQAQ|7L-tjF7C<udXm8si~LmI@MHX*Dw<I7L0MBQD_3ONL(
+zLfJUTth4qI$A3#Ckcp<znG-Pd_%71G28~Z()|XtO!8VTK+P4UP`Uv%<8`1B_OjlpH
+zu{^p4r`N=iaf!Jw5D^ow__decZ$XO+_4ktOu^)<Y?o|B%6#NL@r4Im`5C?9d_@<+#
+z)9Xhhq)3s#p&o_9ZpWM-*t|=8NQx&DCW!^HA_HdgbHGt%$Hn#)mqnf~Cfxfsl1Z)`
+hh*>Lu$dfw@`~%?m>KVD6kp2Jw002ovPDHLkV1jS|_rd@G
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/realm_scout_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/realm_scout_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec865075db682643aad82f4745140df283f3756d
+GIT binary patch
+literal 476
+zcmV<20VDp2P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004_Nkl<ZcwS>*
+zKnFHV|1rey02UNE8>av6c8Ux;A3gZb&&mmx`Y8F0f#JwMMr`IF41j9ZP>^QW`Qa`@
+zU0Xg}{jO&#7<OK|`=8+x1BM}}0&>j%-D4CO+@vBH40KEwE?hYS)(kTA(vI&8`}dq?
+zKsN-%0Dfhj|8<2Bn=f3y2&SJre~IF9bVE?X0ICsL)3X<^!3Ml|`37!Kq%On%<(C;4
+zK{VU|knMgR4q!#|^0MKIU){RGaO3O(291OaFwMZg!62`!#&Eam*#GocD^wSNY=&vJ
+zk7{99-4MVaqQu7_|3M9GAV?z&EML*Ypk(NZ=>-@#xU7cZ)Xwb;5AHKC{CIbZfkQ|Z
+zOv4O{jHqMiD%*hwM35JZ^feh|B*ht;LPNk#M+Oh>KW3;qcoG~IA76g~$A*~*QWzkE
+zy47nKlI7olg&I%%2Gg*>L<XncFfd}o0xaqppF@;l(})aE3;-zxVJQhwteTOd5(ZFH
+zA|JzlbsYt`Bus;ZxCopL^FMY2K!A_oKffpsiZfvVT{8$^&0!!zu$q7+GXVg*hN>87
+SSV?^V0000<MNUMnLSTY>(#7Ne
+
+literal 0
+HcmV?d00001
+
