@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 5ed610e0..3f7a1749 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau1
++mod_version=2.0.0-vorschau2
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
 index bbb49cba..b71abd7a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
@@ -744,6 +756,100 @@ index 63a0562f..ff1a8637 100644
      }
  
      @Override
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+index 59df2777..823e3575 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+@@ -497,7 +497,9 @@ public class RealmLordEntity extends RealmWarriorEntity {
+                 this.rank();
+             }
+         }
+-        if (this.calm > SIT_AFTER && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
++        // (wer gerade erst geladen wurde, sitzt fast sofort: So findet ihn, wer in den Saal kommt, auf dem Thron)
++        boolean rested = this.calm > SIT_AFTER || this.tickCount < 1200 && this.calm > 20;
++        if (rested && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
+             this.seatTried = level.getGameTime();
+             if (this.sitDown(level)) {
+                 return;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+index 19676da7..2c0b37af 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
+ 
+ import com.google.gson.JsonObject;
+ import com.google.gson.JsonParser;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity;
+@@ -79,6 +80,9 @@ final class RealmTroopGameTests {
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BEFORE =
+             ModGameTests.TEST_FUNCTIONS.register("realm_troop_old_world", () -> RealmTroopGameTests::oldWorld);
+ 
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ENVOY =
++            ModGameTests.TEST_FUNCTIONS.register("realm_envoy_manners", () -> RealmTroopGameTests::envoy);
++
+     private RealmTroopGameTests() {}
+ 
+     static void init() {}
+@@ -97,6 +101,7 @@ final class RealmTroopGameTests {
+         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
+         TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
+         TownGameTests.own(event, BEFORE, "realm_troop_old_world", 100);
++        TownGameTests.own(event, ENVOY, "realm_envoy_manners", 2400);
+     }
+ 
+     // =====================================================================================
+@@ -239,6 +244,48 @@ final class RealmTroopGameTests {
+                 });
+     }
+ 
++    // =====================================================================================
++    // Der Gesandte
++    // =====================================================================================
++
++    /** Er verneigt sich vor dem, der hereinkommt, redet mit dem, der ihn anspricht, liest, wenn niemand etwas will, und erschrickt, wenn man ihn schlägt. */
++    private static void envoy(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Vec3 at = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
++        RealmEnvoyEntity envoy = io.github.sirschrolli.kingdomsatwar.registry.Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.COMMAND);
++        envoy.setRealm(Realm.SILBERAU);
++        envoy.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
++        envoy.setHome(BlockPos.containing(at));
++        level.addFreshEntity(envoy);
++        net.minecraft.server.level.ServerPlayer guest = helper.makeMockServerPlayerInLevel();
++        guest.getAbilities().instabuild = false;
++        guest.snapTo(at.x, at.y, at.z + 3.0, 180.0f, 0.0f);
++        Set<Integer> seen = new TreeSet<>();
++        int[] step = new int[1];
++        helper.onEachTick(() -> seen.add(envoy.gesture()));
++        helper.succeedWhen(() -> {
++            if (step[0] == 0) {
++                helper.assertTrue(seen.contains(RealmEnvoyEntity.BOWS), "er begrüßt niemanden");
++                helper.assertTrue(envoy.gesture() == RealmEnvoyEntity.NONE, "er verneigt sich noch");
++                seen.clear();
++                envoy.interact(guest, net.minecraft.world.InteractionHand.MAIN_HAND, envoy.position());
++                helper.assertTrue(envoy.gesture() >= RealmEnvoyEntity.TALKS && envoy.gesture() < RealmEnvoyEntity.READS, "er sagt nichts, wenn man ihn anspricht");
++                step[0] = 1;
++            }
++            if (step[0] == 1) {
++                helper.assertTrue(seen.size() >= 3 && !seen.contains(RealmEnvoyEntity.BOWS), "er redet nicht weiter: " + seen);
++                guest.snapTo(at.x, at.y, at.z + 16.0, 180.0f, 0.0f);
++                step[0] = 2;
++            }
++            helper.assertTrue(seen.contains(RealmEnvoyEntity.READS), "er liest nie in seiner Urkunde: " + seen);
++            envoy.hurtServer(level, level.damageSources().generic(), 1.0f);
++            helper.assertTrue(envoy.gesture() == RealmEnvoyEntity.STARTLED, "er erschrickt nicht");
++            envoy.discard();
++            guest.discard();
++        });
++    }
++
+     // =====================================================================================
+     // Welten von früher
+     // =====================================================================================
 diff --git a/src/main/resources/assets/kingdomsatwar/ruler/troop_court.moves b/src/main/resources/assets/kingdomsatwar/ruler/troop_court.moves
 new file mode 100644
 index 0000000000000000000000000000000000000000..4ffb1d0d519937a0a99cabda51df79f0655e69a7
