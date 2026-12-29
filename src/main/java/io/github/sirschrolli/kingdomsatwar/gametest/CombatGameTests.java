@@ -216,19 +216,19 @@ final class CombatGameTests {
         }
         // ein Stil wie bis Beta 7 (drei Angriffe) behält einen passenden; ein heutiger bleibt, wie er ist
         Style old = new Style(Temper.LAUERND, List.of(MoveKind.LUNGE, MoveKind.SLAM, MoveKind.CIRCLE), 0.9f);
-        Style settled = old.settled(level.getRandom(), Family.UNTOTE, false);
+        Style settled = old.settled(level.getRandom(), Family.BRANDGEBEIN, false);
         helper.assertTrue(settled.moves().size() == 1 && List.of(MoveKind.LUNGE, MoveKind.SLAM).contains(settled.moves().getFirst())
                 && settled.temper() == Temper.LAUERND && settled.tempo() == 0.9f, "alter Stil: " + settled);
         Style foreign = new Style(Temper.ZAEH, List.of(MoveKind.GUARD), 1.0f).settled(level.getRandom(), Family.UNTOTE, false);
         helper.assertTrue(foreign.moves().size() == 1 && Family.UNTOTE.pool(false).contains(foreign.moves().getFirst()), "fremder Stil: " + foreign);
-        Style today = new Style(Temper.RASEND, List.of(MoveKind.TRIP), 1.1f);
+        Style today = new Style(Temper.RASEND, List.of(MoveKind.TOPPLE), 1.1f);
         helper.assertTrue(today.settled(level.getRandom(), Family.UNTOTE, false) == today, "heutiger Stil verändert");
         helper.assertTrue(new Style(Temper.ZAEH, List.of(MoveKind.SLAM), 1.0f).settled(level.getRandom(), Family.NACHTWIDDER, false).moves().isEmpty(),
                 "Nachtwidder mit fremdem Angriff");
         helper.succeed();
     }
 
-    /** Ein Wiedergänger aus einem alten Spielstand (drei Angriffe) kommt mit genau einem davon in die Welt. */
+    /** Ein Wiedergänger aus einem alten Spielstand (drei Angriffe von früher) kommt mit genau einer der Attacken in die Welt, die seit 2.0 nur Zombies haben. */
     private static void migrate(GameTestHelper helper, ServerLevel level) {
         Mob mob = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         Vec3 at = helper.absoluteVec(new Vec3(4.5, 1.0, 7.5));
@@ -238,7 +238,7 @@ final class CombatGameTests {
         mob.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get(), old);
         level.addFreshEntity(mob);
         Style now = Combat.style(mob);
-        helper.assertTrue(now != null && now.moves().size() == 1 && old.moves().contains(now.moves().getFirst()) && now.temper() == Temper.ANFUEHRER,
+        helper.assertTrue(now != null && now.moves().size() == 1 && Family.UNTOTE.pool(false).contains(now.moves().getFirst()) && now.temper() == Temper.ANFUEHRER,
                 "alter Spielstand: " + now);
         helper.assertTrue(now.equals(mob.getData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.COMBAT_STYLE.get())),
                 "neuer Stil nicht gespeichert");

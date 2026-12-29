@@ -2,10 +2,12 @@ package io.github.sirschrolli.kingdomsatwar.entity.combat;
 
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AIMED;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AMBUSH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.ARM_THROW;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKHAND;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKSTEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BARRAGE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BASH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BILE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BITE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BLINK;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BURST;
@@ -19,8 +21,10 @@ import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FIRE_RI
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FROST_BREATH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FUSE_LEAP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GRAB;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GRAVE_HANDS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GUARD;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.HEADBUTT;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.HORDE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LEECH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LIGHTNING;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LUNGE;
@@ -39,6 +43,7 @@ import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPORES;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SUNDER;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SWEEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.THROW;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.TOPPLE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.TRIP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VINE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VOLLEY;
@@ -87,6 +92,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.DistortlingEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.ShardWardenEntity;
 import java.util.List;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.item.BowItem;
@@ -98,8 +104,8 @@ import org.jspecify.annotations.Nullable;
  * (zufällig, siehe {@link Style}) – dafür hat jede Familie viele zur Auswahl, so kämpft kaum eines wie das andere.
  */
 public enum Family {
-    /** Wiedergänger, Mumien, Wasserleichen, untote Dorfbewohner, Moderborstlinge. */
-    UNTOTE(0x7A9A4A, Kind.MELEE, List.of(LUNGE, GRAB, SLAM, THROW, ROAR, TRIP, LEECH, DISARM)),
+    /** Wiedergänger, Mumien, Wasserleichen, untote Dorfbewohner, Moderborstlinge: seit 2.0 mit Attacken, die kein anderes Monster hat. */
+    UNTOTE(0x7A9A4A, Kind.MELEE, List.of(TOPPLE, BILE, ARM_THROW, GRAVE_HANDS, HORDE)),
     /** Gerippe, Frost-, Moor- und Dörrgebeine – Bogenschützen. */
     GEBEINE(0xE8E2D0, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, BASH, SPEAR)),
     /** Brandgebeine – Schwertkämpfer der Festungen. */
@@ -328,6 +334,11 @@ public enum Family {
      */
     public static boolean ownPace(Mob mob) {
         return mob instanceof ShadeStalkerEntity;
+    }
+
+    /** Wie stark Temperament und Raserei am Tempo rütteln: bei Zombies nur halb so sehr, sie sollen langsam bleiben. */
+    public static double pace(Mob mob) {
+        return ownPace(mob) ? 0.0 : mob instanceof Shambler ? 0.5 : 1.0;
     }
 
     public static boolean big(Mob mob) {

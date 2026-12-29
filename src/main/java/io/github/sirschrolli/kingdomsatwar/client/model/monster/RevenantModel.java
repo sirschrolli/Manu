@@ -1,23 +1,38 @@
 package io.github.sirschrolli.kingdomsatwar.client.model.monster;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.sirschrolli.kingdomsatwar.client.combat.CombatPoses;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.RevenantRenderState;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePose;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePoses;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.monster.zombie.ZombieModel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Wiedergänger, Mumie und Wasserleiche auf dem Menschen-Skelett: Arme vorgestreckt wie beim Vanilla-Zombie; die
- * Wasserleiche schwimmt wie der Ertrunkene mit über den Kopf gereckten Armen.
+ * Wiedergänger, Mumie und Wasserleiche auf dem Menschen-Skelett, seit 2.0 mit Gelenken an Hüfte, Ellbogen, Knie und Knöchel ({@link ZombieJoints}) und
+ * eigenen Bewegungen ({@link ZombiePoses}). Auch ihre Rüstung ist so ein Modell und biegt sich mit. Der Geisterkapitän trägt dasselbe Modell, bewegt
+ * sich aber wie früher: Arme vorgestreckt wie beim Zombie von Minecraft, im Wasser mit gereckten Armen wie der Ertrunkene.
  */
 public class RevenantModel extends ZombieModel<RevenantRenderState> {
+    private final ZombieJoints joints;
+
     public RevenantModel(ModelPart root) {
-        super(root);
+        super(ZombieJoints.split(root, ZombieJoints.Build.GROWN));
+        this.joints = new ZombieJoints(this.root(), ZombieJoints.Build.GROWN);
     }
 
     @Override
     public void setupAnim(RevenantRenderState state) {
         super.setupAnim(state);
-        io.github.sirschrolli.kingdomsatwar.client.combat.CombatPoses.humanoid(this, state);
+        ZombiePose pose = ZombiePoses.of(state);
+        if (pose != null) {
+            this.joints.apply(pose);
+        } else {
+            CombatPoses.humanoid(this, state);
+        }
     }
 
     @Override
@@ -33,5 +48,11 @@ public class RevenantModel extends ZombieModel<RevenantRenderState> {
         this.leftLeg.xRot = this.leftLeg.xRot - swimAmount * 0.55f * Mth.sin(0.1f * state.ageInTicks);
         this.rightLeg.xRot = this.rightLeg.xRot + swimAmount * 0.55f * Mth.sin(0.1f * state.ageInTicks);
         this.head.xRot = 0.0f;
+    }
+
+    @Override
+    public void translateToHand(RevenantRenderState state, HumanoidArm arm, PoseStack stack) {
+        this.root.translateAndRotate(stack);
+        this.joints.toHand(arm, stack);
     }
 }

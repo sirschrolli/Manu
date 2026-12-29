@@ -160,6 +160,9 @@ def main():
     if not ONLY or "Truppen" in ONLY:
         from entitygen.rulers import truppen_export
         truppen_export.run(TEX, ROOT / "src/main/resources")
+    # die Bewegungen der Zombies (2.0; --only Zombies)
+    from entitygen.zombies import export as zombies
+    zombies.run(ONLY, TEX, ROOT / "src/main/resources", ROOT / "src/main/java/io/github/sirschrolli/kingdomsatwar")
     write_model(dragon, "DragonGeometry", "Geometrie des Drachen-Modells (ausgewachsene Größe).", "dragon",
                 dragon.PALETTES, preview)
     write_model(dragon_armor, "DragonArmorGeometry",

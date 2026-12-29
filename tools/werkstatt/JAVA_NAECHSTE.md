@@ -21,6 +21,8 @@ Der alte Abschnitt ist fort, seine Punkte weiß ich nicht mehr einzeln. Neu gese
   Zaubertafeln in Truhen nur noch mit 0,0001 % (`ModChestLootProvider.tablets`).
 - Erledigt für 1.1.5 (sein Video vom 29.12., 18:11): Das Rezeptbuch hielt jedes verzauberte Buch für das mit Reparatur (`enchant/ExactIngredients`, drei Mixins, Test `fix11_mending_recipe_book`). Dazu im Bestiarium bei der Mimik „in Bauwerken, als Truhe getarnt“
   statt „unter Tage“ (`advancement/Where.CHEST`). **Merksatz:** Minecrafts Rezeptbuch vergleicht nur den Gegenstand, nie, was in ihm steckt; Rezepte mit `DataComponentIngredient` gehen seit 1.1.5 über `ExactIngredients`.
+- Erledigt für 1.1.6 (29.12., 21:15): alte Mimiken aus den Höhlen verschwinden, sie kehren nach der Jagd heim, häufiger in Bauwerken. **Wartet auf 1.1.7 oder 2.0** (schon im Hauptzweig): die Regel mit dem gewachsenen Fels (`MimicLairs.rock`; gefunden mit der Zählung `client/dev/MimicCensus`: nur die
+  Erzkammern der Zwergenhalle), der Hinweis auf eine andere Fassung auf dem Server (`event/Versions`).
 - **Merksatz:** Eine Probe, die `BlockState.useItemOn` ruft, geht am Spiel vorbei. Schleichend mit etwas in der Hand überspringt Minecraft den Block; das sieht nur, wer über `player.gameMode.useItemOn` klickt.
 - Acht Fortschritte teilen sich mit einem anderen den Namen („Vom Himmel gefallen“, „Spieglein, Spieglein“, „Ruhe in Frieden“, „Halali“, „Feinschmecker“); in Bedrock heißen sie verschieden (M_geschichte.md, Nr. 6).
 - Lauf im Rucksack: Die Parole eines Gefangenen stapelt in Java, in Bedrock nicht (ohne Folgen).

@@ -29,7 +29,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.UndeadHorse;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildCaveSpider;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ZombieEntities;
 import java.util.Set;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -176,12 +178,15 @@ public final class MonsterRenderers {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ZOMBIE.get(),
-                context -> new RevenantRenderer<Revenant>(context, ZOMBIE_NAMES, z -> z.getLook().ordinal(), 1.0f, false));
+                context -> new RevenantRenderer<Revenant>(context, ZOMBIE_NAMES, z -> z.getLook().ordinal(), 1.0f, false, Shambler.Kind.REVENANT));
         event.registerEntityRenderer(ModEntities.HUSK.get(),
-                context -> new RevenantRenderer<Mummy>(context, HUSK_NAMES, z -> z.getLook().ordinal(), 1.0625f, false));
+                context -> new RevenantRenderer<Mummy>(context, HUSK_NAMES, z -> z.getLook().ordinal(), 1.0625f, false, Shambler.Kind.MUMMY));
         event.registerEntityRenderer(ModEntities.DROWNED.get(),
-                context -> new RevenantRenderer<DrownedCorpse>(context, DROWNED_NAMES, z -> z.getLook().ordinal(), 1.0f, true));
+                context -> new RevenantRenderer<DrownedCorpse>(context, DROWNED_NAMES, z -> z.getLook().ordinal(), 1.0f, true, Shambler.Kind.DROWNED));
         event.registerEntityRenderer(ModEntities.ZOMBIE_VILLAGER.get(), UndeadVillagerRenderer::new);
+        event.registerEntityRenderer(ZombieEntities.SEVERED_LIMB.get(), SeveredLimbRenderer::new);
+        event.registerEntityRenderer(ZombieEntities.BILE_PUDDLE.get(), BilePuddleRenderer::new);
+        event.registerEntityRenderer(ZombieEntities.GRAVE_HANDS.get(), GraveHandsRenderer::new);
         event.registerEntityRenderer(ModEntities.SKELETON.get(),
                 context -> new BonesRenderer<Boneman>(context, SKELETON_NAMES, s -> s.getLook().ordinal()));
         event.registerEntityRenderer(ModEntities.STRAY.get(), context -> new BonesRenderer<>(context, new String[] {"frostgebein"}, s -> 0));

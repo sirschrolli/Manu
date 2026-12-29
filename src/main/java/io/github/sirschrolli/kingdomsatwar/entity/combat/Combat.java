@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Combat {
-    static final Identifier TEMPER_SPEED = KingdomsAtWar.id("temper_speed");
+    public static final Identifier TEMPER_SPEED = KingdomsAtWar.id("temper_speed");
     static final Identifier TEMPER_ARMOR = KingdomsAtWar.id("temper_armor");
     static final Identifier TEMPER_STEADY = KingdomsAtWar.id("temper_steady");
     static final Identifier TEMPER_HEALTH = KingdomsAtWar.id("temper_health");
@@ -119,6 +119,14 @@ public final class Combat {
         if (fight != null) {
             fight.dispose();
             fight.global = Math.max(fight.global, ticks);
+        }
+    }
+
+    /** Diesen Angriff kann es nicht mehr (dem Zombie fehlt der Arm dazu): Es lernt einen anderen. */
+    public static void relearn(Mob mob, MoveKind spent) {
+        Fight fight = FIGHTS.get(mob);
+        if (fight != null) {
+            fight.relearn(spent);
         }
     }
 
@@ -202,12 +210,12 @@ public final class Combat {
      * im gleichen Maß wirken.
      */
     static void applyTemper(Mob mob, Style style) {
-        boolean pace = !Family.ownPace(mob);
+        double pace = Family.pace(mob);
         switch (style.temper()) {
-            case UNGESTUEM -> permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, pace ? 0.15 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            case LAUERND -> permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, pace ? 0.06 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            case UNGESTUEM -> permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, 0.15 * pace, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            case LAUERND -> permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, 0.06 * pace, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             case ZAEH -> {
-                permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, pace ? -0.08 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                permanent(mob, Attributes.MOVEMENT_SPEED, TEMPER_SPEED, -0.08 * pace, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
                 permanent(mob, Attributes.ARMOR, TEMPER_ARMOR, 4.0, AttributeModifier.Operation.ADD_VALUE);
                 permanent(mob, Attributes.KNOCKBACK_RESISTANCE, TEMPER_STEADY, 0.4, AttributeModifier.Operation.ADD_VALUE);
             }

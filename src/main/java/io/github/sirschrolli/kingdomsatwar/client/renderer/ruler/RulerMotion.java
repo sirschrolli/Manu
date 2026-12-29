@@ -105,8 +105,13 @@ public final class RulerMotion {
 
     /** Die Bewegungen des Herrschers {@code ruler} (harald, morwen, kasimir, ansgar …). */
     public static RulerMotion of(String ruler) {
-        return LOADED.computeIfAbsent(ruler, name -> {
-            String path = "/assets/kingdomsatwar/ruler/" + name + ".moves";
+        return at("ruler/" + ruler);
+    }
+
+    /** Eine Datei mit Bewegungen unter assets/kingdomsatwar, ohne Endung (die Zombies: „zombie/zombie“). */
+    public static RulerMotion at(String file) {
+        return LOADED.computeIfAbsent(file, name -> {
+            String path = "/assets/kingdomsatwar/" + name + ".moves";
             try (InputStream raw = RulerMotion.class.getResourceAsStream(path)) {
                 if (raw == null) {
                     throw new IOException("fehlt: " + path);

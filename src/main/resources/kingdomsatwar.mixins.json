@@ -45,6 +45,7 @@
     "client.HudTitleMixin",
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
+    "client.ModelPartAccess",
     "client.SkullBlockRendererMixin"
   ],
   "injectors": {

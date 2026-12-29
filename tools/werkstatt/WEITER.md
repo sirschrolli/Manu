@@ -1,9 +1,13 @@
-# Stand 29.12.2026, abends – Bedrock-Addon 1.0.16, Java 1.1.5 und Java 2.0 Vorschau 3
+# Stand 29.12.2026, nachts – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 3; in Arbeit: die Zombies für 2.0
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 1.1.6** (29.12., 21:52; Commit 34794527, Lauf 52608859669, 1394 Spieltests grün; `kingdomsatwar-1.1.6.jar`). Seine Worte, 21:15: „Die Mimiken in der Java spawnen immernoch in Höhlen!!! Die sollen nur häufiger in Strukturen spawnen“. Alte Mimiken aus den Höhlen
+  verschwinden beim Laden, Grotten und Gruben gelten nicht als Bauwerk, nach der Jagd kehrt sie an ihren Platz zurück, jede vierte statt jede achte Truhe. 21:38 schrieb er: „Ja aber die spawnen sogar noch neu in den Höhlen“. Neue setzt nur der Server, und zwar nur bis Java 1.1.3 – ich habe ihn
+  gebeten, im `mods`-Ordner des Servers nachzusehen. **Offen: seine Antwort.** Liegt dort schon 1.1.4 oder neuer, weitersuchen. Im Hauptzweig warten dafür auf 1.1.7 oder 2.0: Kammern im gewachsenen Fels zählen nicht als Bauwerk (`MimicLairs.rock`), und beim Betreten sagt eine Zeile, wenn auf dem
+  Server eine andere Fassung läuft (`event/Versions`, `client/VersionClient`). In Bedrock sind die Mimiken schon nachgezogen (für 1.0.17, noch ohne die Regel mit dem Fels). **Grundlage für eine weitere Fassung vor 2.0: Commit 34794527.**
 - **Bedrock-Addon 1.0.16** (29.12., 21:13; Commit b87de086, Kennungen in `bedrock/tools/kaw/ids.json` festgehalten) mit Bild 6: die Reiche aus Java 2.0 (Herrscher, Urteil, 22 Truppen, Kriegshunde, Streitwagen, geplante Kriege, 3D-Haut). Geprüft: Gesamtläufe vG, vH, vI (901 Proben,
   14.948 Prüfungen gut), danach vJ über alles rund um Bosse, Krieg, Kampf und Minispiele (424 Proben, 7.283 gut), jedes Rot nachgesehen; Formeln 463 von 463; Umzug von 1.0.15 auf beiden Samen je 141 gut; `check.py` nur die zehn bekannten Punkte. Was die Läufe gefunden haben, steht am
   Ende von `REICHE_2_0.md`. **Offen: sein Urteil** über Waffen, Bewegungen und Schwierigkeit der Reiche (Java und Bedrock).
@@ -30,7 +34,10 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
+## Woran gerade gearbeitet wird: Version 2.0, Teil 2: Die Zombies (seit 29.12., 21:53)
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. Der Film der Bewegungen ist geschickt (22:17). Danach die Java-Datei (Vorschau 4), dann Bedrock.
+
+## Teil 1: Die Reiche (seit 29.12., 1:50)
 **Teil 1 ist in Java (Vorschau 3) und Bedrock (1.0.16) geschickt.** Als Nächstes: auf seine Rückmeldung eingehen (Java zuerst, Bedrock folgt mit einem neuen Bau); schreibt er „weiter“, die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0. Stand am Ende von `REICHE_2_0.md`.
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 

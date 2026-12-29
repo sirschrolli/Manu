@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
  * ersten Erscheinen ausgewürfelt und mit dem Monster gespeichert.
  *
  * <p>Seit 1.0 Beta 8 beherrscht jedes Monster <b>genau einen</b> besonderen Angriff – zufällig aus den vielen seiner
- * Familie (siehe {@link Family}). Zwei Wiedergänger kämpfen so ganz verschieden: Der eine fegt einem die Beine weg, der
- * andere zehrt am Leben, der dritte wirft Brocken. Das Temperament bringt keinen zweiten Angriff mit; es bestimmt nur
+ * Familie (siehe {@link Family}). Zwei Wiedergänger kämpfen so ganz verschieden: Der eine lässt sich auf einen fallen, der
+ * andere speit Galle, der dritte wirft seinen Arm. Das Temperament bringt keinen zweiten Angriff mit; es bestimmt nur
  * Tempo, Leben und Verhalten.
  *
  * @param tempo Faktor auf die Wartezeit zwischen den besonderen Angriffen (kleiner = öfter)

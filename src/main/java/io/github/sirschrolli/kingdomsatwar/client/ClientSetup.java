@@ -420,7 +420,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.CHAIN_LORD.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.BonesRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.ChainLordEntity>(
                 context, new String[] {"kettenfuerst"}, lord -> 0));
         event.registerEntityRenderer(ModEntities.GHOST_CAPTAIN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.monster.RevenantRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.GhostCaptainEntity>(
-                context, new String[] {"drowned_kapitaen"}, captain -> 0, 1.0f, true));
+                context, new String[] {"drowned_kapitaen"}, captain -> 0, 1.0f, true, null));
         event.registerEntityRenderer(ModEntities.THORN_QUEEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.fae.ThornWightRenderer::new);
         event.registerEntityRenderer(ModEntities.LINDWORM.get(), LindwormRenderer::new);
         event.registerEntityRenderer(ModEntities.WEREWOLF.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.WerewolfRenderer::new);

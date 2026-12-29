@@ -93,6 +93,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Envoys.init();          // seit 3.0.2: Verhandeln
         io.github.sirschrolli.kingdomsatwar.registry.RulerEntities.init();   // seit 2.0: Morwens Raben und ihre geworfene Sense
         io.github.sirschrolli.kingdomsatwar.registry.TroopEntities.init();   // seit 2.0: Feuertöpfe und Setzschilde
+        io.github.sirschrolli.kingdomsatwar.registry.ZombieEntities.init();   // seit 2.0: abgefallene Glieder, Galle und Hände aus dem Boden
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen

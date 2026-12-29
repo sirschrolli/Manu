@@ -347,6 +347,7 @@ public final class ModGameTests {
         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
         Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
+        ZombieGameTests.init(); // seit 2.0: die Zombies mit eigenen Bewegungen und Attacken
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
@@ -622,6 +623,7 @@ public final class ModGameTests {
         Fix113GameTests.register(event, environment);
         Fix114GameTests.register(event);
         Fix116GameTests.register(event);
+        ZombieGameTests.register(event);
         RulerGameTests.register(event);
         RealmTroopGameTests.register(event);
         DynastyGameTests.register(event);

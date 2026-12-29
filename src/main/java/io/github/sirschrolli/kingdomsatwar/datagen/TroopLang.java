@@ -81,6 +81,10 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.fire_pot", "Fire Pot", "Feuertopf");
         text.add("entity.kingdomsatwar.fire_pool", "Burning Oil", "Brennendes Öl");
         text.add("entity.kingdomsatwar.pavise", "Pavise", "Setzschild");
+        // was die Zombies hinterlassen
+        text.add("entity.kingdomsatwar.severed_limb", "Severed Limb", "Abgerissenes Glied");
+        text.add("entity.kingdomsatwar.bile_puddle", "Bile", "Galle");
+        text.add("entity.kingdomsatwar.grave_hands", "Hands from the Grave", "Hände aus dem Boden");
         // geliehene Truppen, Kopfgeld, Handelssperre
         text.add("war.kingdomsatwar.lent", "%1$s has lent soldiers to %2$s – the realms are starting to work together against you.",
                 "%1$s hat %2$s Leute geliehen – die Reiche fangen an, sich gegen dich zusammenzutun.");

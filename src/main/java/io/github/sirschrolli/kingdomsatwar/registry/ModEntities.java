@@ -39,6 +39,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.WildParrot;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.WildTraderLlama;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.WildWolf;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.Wildcat;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
@@ -1293,11 +1294,11 @@ public final class ModEntities {
         event.put(FARM_MULE.get(), FarmMule.createAttributes().build());
         event.put(FARM_GOAT.get(), FarmGoat.createAttributes().build());
         event.put(HARE.get(), Hare.createAttributes().build());
-        // Eigene Monster (E4a): Werte wie bei Vanilla
-        event.put(ZOMBIE.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
-        event.put(HUSK.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
-        event.put(DROWNED.get(), net.minecraft.world.entity.monster.zombie.Drowned.createAttributes().build());
-        event.put(ZOMBIE_VILLAGER.get(), net.minecraft.world.entity.monster.zombie.Zombie.createAttributes().build());
+        // Eigene Monster (E4a): Werte wie bei Vanilla; die Zombies seit 2.0 mit doppeltem Leben und drei Vierteln des Tempos
+        event.put(ZOMBIE.get(), ZombieMotor.attributes(net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()).build());
+        event.put(HUSK.get(), ZombieMotor.attributes(net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()).build());
+        event.put(DROWNED.get(), ZombieMotor.attributes(net.minecraft.world.entity.monster.zombie.Drowned.createAttributes()).build());
+        event.put(ZOMBIE_VILLAGER.get(), ZombieMotor.attributes(net.minecraft.world.entity.monster.zombie.Zombie.createAttributes()).build());
         event.put(SKELETON.get(), net.minecraft.world.entity.monster.skeleton.AbstractSkeleton.createAttributes().build());
         event.put(STRAY.get(), net.minecraft.world.entity.monster.skeleton.AbstractSkeleton.createAttributes().build());
         event.put(BOGGED.get(), net.minecraft.world.entity.monster.skeleton.Bogged.createAttributes().build());
@@ -1348,7 +1349,7 @@ public final class ModEntities {
         event.put(Trade.CARAVAN_LEADER.get(), io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader.createAttributes().build());
         event.put(PIGLIN.get(), net.minecraft.world.entity.monster.piglin.Piglin.createAttributes().build());
         event.put(PIGLIN_BRUTE.get(), net.minecraft.world.entity.monster.piglin.PiglinBrute.createAttributes().build());
-        event.put(ZOMBIFIED_PIGLIN.get(), net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.createAttributes().build());
+        event.put(ZOMBIFIED_PIGLIN.get(), ZombieMotor.attributes(net.minecraft.world.entity.monster.zombie.ZombifiedPiglin.createAttributes()).build());
         event.put(HOGLIN.get(), net.minecraft.world.entity.monster.hoglin.Hoglin.createAttributes().build());
         event.put(ZOGLIN.get(), net.minecraft.world.entity.monster.Zoglin.createAttributes().build());
         event.put(STRIDER.get(), net.minecraft.world.entity.monster.Strider.createAttributes().build());

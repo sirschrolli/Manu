@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.MeleeMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.RangedMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpecialMoves;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.ZombieMoves;
 import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.util.StringRepresentable;
@@ -105,7 +106,19 @@ public enum MoveKind implements StringRepresentable {
     /** Fünf Splitter auf einmal in einem weiten Fächer. */
     SHARDS("Splitterfächer", true, true, Pose.THROW, RangedMoves.Shards::new),
     /** Ein knisternder Kreis unter dem Ziel – dann fährt ein Blitz herab. */
-    LIGHTNING("Blitzschlag", false, false, Pose.RAISE, SpecialMoves.Lightning::new);
+    LIGHTNING("Blitzschlag", false, false, Pose.RAISE, SpecialMoves.Lightning::new),
+
+    // ---- seit 2.0: nur für Zombies (ihre Haltung kommt aus ihren eigenen Bewegungen, siehe ZombieClip)
+    /** Lässt sich mit dem ganzen Körper auf das Ziel fallen und wirft es um. */
+    TOPPLE("Umwerfen", true, true, Pose.NONE, ZombieMoves.Topple::new),
+    /** Würgt und speit Galle, die als ätzende Pfütze liegen bleibt. */
+    BILE("Galle spucken", true, true, Pose.NONE, ZombieMoves.Bile::new),
+    /** Reißt sich den linken Arm aus und wirft ihn – nur einmal. */
+    ARM_THROW("Armwurf", true, true, Pose.NONE, ZombieMoves.ArmThrow::new),
+    /** Rammt die Arme in die Erde: Unter dem Ziel greifen Hände nach den Füßen und halten fest. */
+    GRAVE_HANDS("Hände aus dem Boden", true, true, Pose.NONE, ZombieMoves.HandsFromBelow::new),
+    /** Stöhnt so laut, dass alle Zombies der Umgebung herbeieilen. */
+    HORDE("Die Horde rufen", true, true, Pose.NONE, ZombieMoves.Horde::new);
 
     public static final Codec<MoveKind> CODEC = StringRepresentable.fromEnum(MoveKind::values);
 

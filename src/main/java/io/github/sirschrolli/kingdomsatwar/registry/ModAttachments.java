@@ -376,6 +376,23 @@ public final class ModAttachments {
                     .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.combat.Act.STREAM_CODEC)
                     .build());
 
+    /** Was einem Zombie fehlt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody}): Arme und Beine, die ihm abgefallen sind. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody>> ZOMBIE_BODY =
+            ATTACHMENTS.register("zombie_body", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody.WHOLE)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody.CODEC.fieldOf("lost"), body -> !body.isWhole())
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody.STREAM_CODEC)
+                    .build());
+
+    /** Welche Bewegung ein Zombie gerade macht (seit 2.0) – nur für die, die ihn sehen; wird nicht gespeichert. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieAct>> ZOMBIE_ACT =
+            ATTACHMENTS.register("zombie_act", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieAct.NONE)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieAct.STREAM_CODEC)
+                    .build());
+
+    /** Bis zu welcher Spielzeit einer umgeworfen am Boden liegt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.combat.Floored}). */
+    public static final Supplier<AttachmentType<Long>> FLOORED = ATTACHMENTS.register("floored",
+            () -> AttachmentType.builder(() -> 0L).sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     /**
      * Der Modus der Welt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.rules.WorldModes}): beim ersten Start aus
      * dem Fenster „Welt erstellen“ festgeschrieben – „standard“ oder „vampire“ (leer: noch nicht festgelegt). Hängt an der

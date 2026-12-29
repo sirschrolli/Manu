@@ -1,19 +1,31 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.nether;
 
 import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.GlowLayer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.JointedArmorModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePartsLayer;
+import io.github.sirschrolli.kingdomsatwar.client.model.nether.RottenBristlingModel;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.RottenBristling;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.piglin.ZombifiedPiglinModel;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ZombifiedPiglinRenderer;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.PiglinRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ZombifiedPiglinRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.phys.AABB;
 
-/** Moderborstlinge: das Modell der Borstlinge mit fauligem Bild je Gestalt und einem glimmenden Auge. */
-public class RottenBristlingRenderer extends ZombifiedPiglinRenderer {
+/**
+ * Moderborstlinge: das Modell der Borstlinge mit fauligem Bild je Gestalt und einem glimmenden Auge; seit 2.0 mit den Gelenken und Bewegungen der
+ * Zombies.
+ */
+public class RottenBristlingRenderer extends HumanoidMobRenderer<RottenBristling, ZombifiedPiglinRenderState, ZombifiedPiglinModel> {
     private static final String[] LOOKS = {"moder_karmesin", "moder_aschen"};
     private static final Identifier[] ADULT = new Identifier[LOOKS.length];
     private static final Identifier[] BABY = new Identifier[LOOKS.length];
@@ -34,9 +46,14 @@ public class RottenBristlingRenderer extends ZombifiedPiglinRenderer {
     }
 
     public RottenBristlingRenderer(EntityRendererProvider.Context context) {
-        super(context, NetherRenderers.BORSTLING, NetherRenderers.BORSTLING_BABY, ModelLayers.ZOMBIFIED_PIGLIN_ARMOR,
-                ModelLayers.ZOMBIFIED_PIGLIN_BABY_ARMOR);
+        super(context, new RottenBristlingModel.Grown(context.bakeLayer(NetherRenderers.BORSTLING)), new RottenBristlingModel.Child(context.bakeLayer(NetherRenderers.BORSTLING_BABY)),
+                0.5f, PiglinRenderer.PIGLIN_CUSTOM_HEAD_TRANSFORMS);
+        ArmorModelSet<JointedArmorModel<ZombifiedPiglinRenderState>> grown = ArmorModelSet.bake(ModelLayers.ZOMBIFIED_PIGLIN_ARMOR, context.getModelSet(), JointedArmorModel::grown);
+        ArmorModelSet<JointedArmorModel<ZombifiedPiglinRenderState>> child = ArmorModelSet.bake(ModelLayers.ZOMBIFIED_PIGLIN_BABY_ARMOR, context.getModelSet(),
+                root -> new JointedArmorModel<>(root, ZombieJoints.Build.BRISTLING_CHILD));
+        this.addLayer(new HumanoidArmorLayer<>(this, grown, child, context.getEquipmentRenderer()));
         this.addLayer(new GlowLayer<>(this, state -> state.isBaby ? BABY_EYES[look(state)] : EYES[look(state)]));
+        this.addLayer(new ZombiePartsLayer<>(this, context, Shambler.Kind.BRISTLING, this::getTextureLocation));
     }
 
     private static int look(ZombifiedPiglinRenderState state) {
@@ -49,11 +66,24 @@ public class RottenBristlingRenderer extends ZombifiedPiglinRenderer {
     }
 
     @Override
-    public void extractRenderState(ZombifiedPiglin entity, ZombifiedPiglinRenderState state, float partialTicks) {
+    public void extractRenderState(RottenBristling entity, ZombifiedPiglinRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
+        state.isAggressive = entity.isAggressive();
         if (state instanceof State s) {
-            s.look = entity instanceof RottenBristling rotten ? rotten.getLook().ordinal() : 0;
+            s.look = entity.getLook().ordinal();
         }
+    }
+
+    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
+    @Override
+    protected float getFlipDegrees() {
+        return 0.0f;
+    }
+
+    /** Wer fällt oder kriecht, ragt über seinen Kasten hinaus. */
+    @Override
+    protected AABB getBoundingBoxForCulling(RottenBristling entity, float partialTicks) {
+        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(1.2, 0.8, 1.2);
     }
 
     @Override

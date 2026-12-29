@@ -6,10 +6,10 @@ import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.VillagerRenderer;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.UndeadVillager;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Untote Dorfbewohner: Modell und Berufstracht der lebenden Dorfbewohner (gleiche Zusatzteile je Beruf), verweste Haut
@@ -30,10 +31,11 @@ public class UndeadVillagerRenderer extends HumanoidMobRenderer<UndeadVillager, 
     public UndeadVillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new UndeadCitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)),
                 new UndeadCitizenModel(context.bakeLayer(MonsterRenderers.UNDEAD_CITIZEN_BABY)), 0.5f);
-        this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.ZOMBIE_ARMOR, context.getModelSet(), HumanoidModel::new),
-                ArmorModelSet.bake(MonsterRenderers.HUMANOID_BABY_ARMOR, context.getModelSet(), HumanoidModel::new),
-                context.getEquipmentRenderer()));
+        ArmorModelSet<JointedArmorModel<CitizenRenderState>> grown = ArmorModelSet.bake(ModelLayers.ZOMBIE_ARMOR, context.getModelSet(), JointedArmorModel::grown);
+        ArmorModelSet<JointedArmorModel<CitizenRenderState>> child = ArmorModelSet.bake(MonsterRenderers.HUMANOID_BABY_ARMOR, context.getModelSet(), JointedArmorModel::grown);
+        this.addLayer(new HumanoidArmorLayer<>(this, grown, child, context.getEquipmentRenderer()));
         this.addLayer(new GlowLayer<>(this, state -> state instanceof UndeadVillagerRenderState undead ? undead.glow : null));
+        this.addLayer(new ZombiePartsLayer<>(this, context, Shambler.Kind.VILLAGER, this::getTextureLocation));
     }
 
     private static String key(VillageProfession profession, int variant) {
@@ -66,6 +68,18 @@ public class UndeadVillagerRenderer extends HumanoidMobRenderer<UndeadVillager, 
     @Override
     protected boolean isShaking(CitizenRenderState state) {
         return super.isShaking(state) || state instanceof UndeadVillagerRenderState undead && undead.isConverting;
+    }
+
+    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
+    @Override
+    protected float getFlipDegrees() {
+        return 0.0f;
+    }
+
+    /** Wer fällt oder kriecht, ragt über seinen Kasten hinaus. */
+    @Override
+    protected AABB getBoundingBoxForCulling(UndeadVillager entity, float partialTicks) {
+        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(1.2, 0.8, 1.2);
     }
 
     @Override

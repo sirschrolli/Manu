@@ -347,7 +347,7 @@ public final class Fight {
     /** Raserei an oder aus (an: einmal ein Wutausbruch, dann schneller, stärker, angriffslustiger). */
     void frenzy(boolean on) {
         this.frenzied = on;
-        modifier(this.mob, Attributes.MOVEMENT_SPEED, FRENZY_SPEED, on && !Family.ownPace(this.mob) ? FRENZY_SPEED_BONUS : 0.0);
+        modifier(this.mob, Attributes.MOVEMENT_SPEED, FRENZY_SPEED, on ? FRENZY_SPEED_BONUS * Family.pace(this.mob) : 0.0);
         modifier(this.mob, Attributes.ATTACK_DAMAGE, FRENZY_DAMAGE, on ? FRENZY_DAMAGE_BONUS : 0.0);
         if (on) {
             ServerLevel level = this.level();
@@ -541,6 +541,21 @@ public final class Fight {
             // auf das Ergebnis (mal), wie das Tempo des Temperaments
             instance.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
+    }
+
+    /** Diesen Angriff kann es kein zweites Mal: Es lernt einen anderen aus seiner Familie (seit 2.0). */
+    public void relearn(MoveKind spent) {
+        if (!this.style.moves().contains(spent)) {
+            return;
+        }
+        List<MoveKind> others = this.family.pool(this.ranged).stream().filter(k -> k != spent).toList();
+        this.style = new Style(this.style.temper(), others.isEmpty() ? List.of() : List.of(others.get(this.random().nextInt(others.size()))), this.style.tempo());
+        this.mob.setData(ModAttachments.COMBAT_STYLE.get(), this.style);
+    }
+
+    /** Ist der Angriff bis zum Ende gelaufen (nicht abgebrochen)? Gilt am Ende eines Angriffs, siehe {@link Move#end}. */
+    public boolean finished() {
+        return this.phase == Phase.RECOVER && this.t >= this.recover;
     }
 
     /** Für Tests: Wartezeiten des Angriffs (Ticks). */
