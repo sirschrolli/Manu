@@ -225,11 +225,14 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
         }
         this.model = this.models.get(RulerLook.byId(state.look));
         super.submit(state, poseStack, collector, camera);
-        if (state.isInvisible) {
-            return;
+        if (!state.isInvisible) {
+            trails(state.trails, state.trail, poseStack, collector);
         }
-        int color = state.trail;
-        for (List<float[]> points : state.trails) {
+    }
+
+    /** Die Wege der Klingen durch die Luft. */
+    static void trails(List<List<float[]>> trails, int color, PoseStack poseStack, SubmitNodeCollector collector) {
+        for (List<float[]> points : trails) {
             if (visible(points)) {
                 List<float[]> copy = List.copyOf(points);
                 collector.order(2).submitCustomGeometry(poseStack, TRAIL, (pose, buffer) -> ribbon(pose, buffer, copy, color));

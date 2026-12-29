@@ -1,0 +1,158 @@
+package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Zeichnet die Truppen der Reiche (seit 2.0): zweiundzwanzig Rollen aus einem gemeinsamen Kleiderschrank ({@link TroopModel}), jede mit ihrer
+ * eigenen Waffe und eigenen Bewegungen wie die Herrscher ({@link RulerMotion}, {@link RulerAnimator}). Ein Krieger besteht aus zwei Teilen: der
+ * Ausrüstung (eine Textur je Reich) und dem Menschen darin (eine Textur je Hautton und Haarfarbe) – so malt die Grafikkarte ein ganzes Heer in
+ * wenigen Zügen.
+ */
+public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderState, TroopModel> {
+    /** Bis hierher (Blöcke) sieht man Schnallen und Pfeile im Köcher, bis dort wehen Umhänge und blitzen Klingen. */
+    private static final double FINE = 20.0;
+    private static final double SWAYS = 40.0;
+
+    /** Die beiden Modelle; alle Krieger teilen sie sich. */
+    private record Models(TroopModel gear, TroopModel folk) {}
+
+    private static final Map<EntityModelSet, Models> MODELS = new WeakHashMap<>();
+
+    private final TroopModel folk;
+    private final Map<RealmWarriorEntity, RulerAnimator> animators = new WeakHashMap<>();
+
+    public TroopRenderer(EntityRendererProvider.Context context) {
+        super(context, models(context).gear, 0.5f);
+        this.folk = models(context).folk;
+        this.addLayer(new RenderLayer<>(this) {
+            @Override
+            public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
+                if (state.folk != null && !state.isInvisible) {
+                    collector.order(0).submitModel(TroopRenderer.this.folk, state, poseStack, RenderTypes.entityCutout(state.folk), light,
+                            LivingEntityRenderer.getOverlayCoords(state, 0.0f), -1, null, state.outlineColor);
+                }
+            }
+        });
+    }
+
+    private static Models models(EntityRendererProvider.Context context) {
+        return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true),
+                new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), false)));
+    }
+
+    @Override
+    public TroopRenderState createRenderState() {
+        return new TroopRenderState();
+    }
+
+    @Override
+    public Identifier getTextureLocation(TroopRenderState state) {
+        return state.gear == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : state.gear;
+    }
+
+    @Override
+    public void extractRenderState(RealmWarriorEntity entity, TroopRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        TroopLook look = TroopLook.of(entity.role(), entity.realm(), entity.getUUID().hashCode() + entity.variant() * 31);
+        RulerMotion motion = RulerMotion.of("troop_" + look.moves());
+        state.look = look;
+        state.motion = motion;
+        state.gear = TroopTextures.gear(entity.realm());
+        state.folk = TroopTextures.folk(look.people());
+        state.near = state.distanceToCameraSq < FINE * FINE;
+        state.loaded = entity.isLoaded();
+        state.pavise = entity.role() == WarriorRole.PAVISIER && !entity.hasPlanted();
+        state.trail = ARGB.srgbLerp(0.22f, 0xFFFFFFFF, 0xFF000000 | entity.realm().color()) & 0xFFFFFF;
+        state.move = entity.actNumber();
+        state.moveTime = entity.actTime(partialTicks);
+        if (entity.deathTime > 0) {
+            state.hasRedOverlay = false;
+            RulerMotion.Clip fall = motion.clip((entity.getId() & 1) == 0 ? "faellt" : "faellt2", "faellt");
+            state.move = motion.number(fall.name);
+            state.moveTime = state.deathTime * fall.ticks / RealmWarriorEntity.FALL_TICKS;
+        }
+        RulerAnimator animator = this.animators.get(entity);
+        if (animator == null || animator.motion() != motion) {
+            animator = new RulerAnimator(motion);
+            this.animators.put(entity, animator);
+        }
+        RulerAnimator.Input in = state.input;
+        Vec3 at = entity.getPosition(partialTicks);
+        in.time = entity.tickCount + partialTicks;
+        in.x = at.x;
+        in.y = at.y;
+        in.z = at.z;
+        in.dx = entity.getX() - entity.xo;
+        in.dz = entity.getZ() - entity.zo;
+        in.bodyYaw = state.bodyRot;
+        in.headYaw = state.yRot;
+        in.headPitch = state.xRot;
+        in.scale = state.scale;
+        in.broken = entity.isAlert();
+        in.eases = true;
+        in.move = state.move;
+        in.moveStart = entity.deathTime > 0 ? -1 : entity.actSequence();
+        in.moveTime = state.moveTime;
+        in.hurt = entity.hurtDuration <= 0 ? 0.0f : Mth.clamp((entity.hurtTime - partialTicks) / entity.hurtDuration, 0.0f, 1.0f);
+        in.looks = entity.deathTime <= 0 && !entity.hasYielded();
+        in.chains = look.chains();
+        in.simple = state.distanceToCameraSq > SWAYS * SWAYS;
+        state.animator = animator;
+        state.pose = animator.update(in);
+        int trails = in.simple ? 0 : animator.trailCount();
+        while (state.trails.size() < trails) {
+            state.trails.add(new ArrayList<>());
+        }
+        for (int i = 0; i < state.trails.size(); i++) {
+            List<float[]> points = state.trails.get(i);
+            points.clear();
+            if (i < trails && entity.deathTime == 0) {
+                animator.trail(i, in, points);
+            }
+        }
+    }
+
+    @Override
+    public void submit(TroopRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.gear == null || state.folk == null) {
+            return;                                                                         // seine Farben werden gerade erst gemischt
+        }
+        super.submit(state, poseStack, collector, camera);
+        if (!state.isInvisible) {
+            RulerRenderer.trails(state.trails, state.trail, poseStack, collector);
+        }
+    }
+
+    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
+    @Override
+    protected float getFlipDegrees() {
+        return 0.0f;
+    }
+
+    /** Spieße, Lanzen und Banner ragen weit über ihn hinaus. */
+    @Override
+    protected AABB getBoundingBoxForCulling(RealmWarriorEntity entity, float partialTicks) {
+        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(2.5, 1.5, 2.5);
+    }
+}

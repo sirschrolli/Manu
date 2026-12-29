@@ -295,11 +295,12 @@ class Stage:
 # =============================================================================================
 
 def occlusion(model: Model, pose=None, rays: int = 40, reach: float = 5.0, groups: dict[str, tuple[int, int]] | None = None,
-              ground: bool = False, hidden=()) -> np.ndarray:
+              ground: bool = False, hidden=(), skip: bool = False) -> np.ndarray:
     """
     Wie sehr jeder Bildpunkt der Textur durch andere Teile verdeckt ist (0 frei … 1 verdeckt), in der Haltung ``pose``.
     ``groups``: Knochen → (Bits, in denen er Schatten wirft; Bits, von denen er Schatten bekommt) – vererbt sich an seine Kinder;
-    ohne Angabe (1, 1). So dunkelt etwa eine Waffe den Leib nicht ab. ``hidden``: Knochen, die gerade nicht zu sehen sind.
+    ohne Angabe (1, 1). So dunkelt etwa eine Waffe den Leib nicht ab. ``hidden``: Knochen, die gerade nicht zu sehen sind (``skip``: sie werden
+    selbst auch nicht gerechnet).
     """
     from .geometry import texel_to_local
     res = getattr(model, "tex_res", 1)
@@ -334,6 +335,8 @@ def occlusion(model: Model, pose=None, rays: int = 40, reach: float = 5.0, group
         bg.append(0 if c.bone.name in gone else grp[c.bone.name][0])
     pts, nrm, own, pg, where = [], [], [], [], []
     for i, c in enumerate(cubes):
+        if skip and c.bone.name in gone:
+            continue
         r, p = tf[c.bone.name]
         g = c.inflate
         for face, (u0, v0, fw, fh) in face_rects(c).items():

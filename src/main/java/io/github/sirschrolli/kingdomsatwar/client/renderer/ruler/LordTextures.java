@@ -93,6 +93,7 @@ public final class LordTextures {
         KNOWN.clear();
         LordTraits.clear();
         LordBars.clear();
+        TroopTextures.clear();
     }
 
     // =====================================================================================

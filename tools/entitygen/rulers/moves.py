@@ -345,6 +345,11 @@ class Clip:
         self.hide.append((t0, t1, bone))
         return self
 
+    def shown(self, bone: str, t0: float, t1: float):
+        """Das Gegenteil: Dieser Knochen ist sonst nie zu sehen, nur von t0 bis t1 (ein gespannter Bogen, ein Horn an den Lippen)."""
+        self.hide.append((t0, t1, "+" + bone))
+        return self
+
     # ------------------------------------------------------------------ Ausrechnen
     def states(self) -> list[State]:
         """Die Haltungen im Takt der Bilder: geglättet, der Körper führt."""

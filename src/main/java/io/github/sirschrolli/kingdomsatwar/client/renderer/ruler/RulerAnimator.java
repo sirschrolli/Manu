@@ -90,6 +90,12 @@ public final class RulerAnimator {
         public float hurt;
         /** Folgt der Kopf dem Ziel, auch während einer Bewegung? */
         public boolean looks = true;
+        /** Nur diese wehenden Ketten rechnen ({@code null}: alle) – für Truppen, die nur einen Teil davon tragen. */
+        public boolean @Nullable [] chains;
+        /** In der Ferne: ohne wehenden Stoff und ohne Leuchtspuren. */
+        public boolean simple;
+        /** Truppen wechseln oft zwischen Ruhe und Kampf (das ist bei ihnen {@link #broken}); dazwischen wird übergeblendet. */
+        public boolean eases;
     }
 
     public RulerAnimator(RulerMotion motion) {
@@ -154,7 +160,9 @@ public final class RulerAnimator {
         this.locomotion(in, dt, fresh);
         System.arraycopy(this.base, 0, this.scratch, 0, this.scratch.length);
         RulerMotion.Clip clip = this.motion.clip(in.move);
-        if (in.move != this.shown || in.moveStart != this.shownStart) {
+        boolean stance = in.eases && in.broken != this.wasBroken && clip == null && in.move == this.shown;
+        this.wasBroken = in.broken;
+        if (in.move != this.shown || in.moveStart != this.shownStart || stance) {
             if (this.shown != -2) {
                 System.arraycopy(this.pose, 0, this.frozen, 0, this.frozen.length);
                 this.fade = 1.0f;
@@ -164,7 +172,7 @@ public final class RulerAnimator {
         }
         if (clip != null) {
             float[] act = this.actBuffer();
-            if (!fresh && dt > TRAIL_STEP * 1.5f && this.motion.trails.length > 0) {
+            if (!fresh && !in.simple && dt > TRAIL_STEP * 1.5f && this.motion.trails.length > 0) {
                 this.between(in, clip, act, dt, was);
             }
             clip.sample(in.moveTime, act);
@@ -181,10 +189,17 @@ public final class RulerAnimator {
         this.flinch(in.hurt);
         this.forward(this.pose);
         this.look(in, dt, fresh, clip);
-        this.cloth(in, dt, fresh);
-        this.trails(in, fresh);
+        if (in.simple) {
+            java.util.Arrays.fill(this.chainAlive, false);
+            java.util.Arrays.fill(this.trailCount, 0);
+        } else {
+            this.cloth(in, dt, fresh);
+            this.trails(in, fresh);
+        }
         return this.pose;
     }
+
+    private boolean wasBroken;
 
     private float @Nullable [] act;
 
@@ -196,7 +211,8 @@ public final class RulerAnimator {
     }
 
     private static boolean guards(String clip) {
-        return clip.equals("wall") || clip.equals("parade") || clip.equals("abwehr") || clip.startsWith("schildwall");
+        return clip.equals("wall") || clip.equals("parade") || clip.equals("abwehr") || clip.startsWith("schildwall") || clip.startsWith("trommelt")
+                || clip.startsWith("spannt") || clip.equals("stemmt") || clip.equals("laedt");
     }
 
     /** Legt die Bewegung über die Grundhaltung; {@code legs}: so sehr gehören Hüfte und Beine weiter dem Gang. */
@@ -390,7 +406,7 @@ public final class RulerAnimator {
 
     private void swing(Input in, Quaternionf stand, int index, float h, boolean fresh) {
         RulerMotion.Chain chain = this.motion.chains[index];
-        if ((chain.phases() & (in.broken ? 2 : 1)) == 0) {
+        if ((chain.phases() & (in.broken ? 2 : 1)) == 0 || in.chains != null && !in.chains[index]) {
             this.chainAlive[index] = false;
             return;
         }

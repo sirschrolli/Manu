@@ -127,6 +127,11 @@ public final class RulerMotion {
         return number >= 0 && number < this.clips.length ? this.clips[number] : null;
     }
 
+    /** Die Nummer der Bewegung {@code name} (−1: gibt es nicht). */
+    public int number(String name) {
+        return this.index.getOrDefault(name, -1);
+    }
+
     public @Nullable Clip clip(String name) {
         Integer i = this.index.get(name);
         return i == null ? null : this.clips[i];
@@ -227,6 +232,29 @@ public final class RulerMotion {
                 }
                 o += 3;
             }
+        }
+
+        /**
+         * Für Teile, die sonst nie zu sehen sind (ein gespannter Bogen, ein Horn an den Lippen): Zeigt die Bewegung den Knochen zum Zeitpunkt
+         * {@code t}? In der Datei steht vor seinem Namen ein „+“.
+         */
+        public boolean shows(String bone, float t) {
+            for (Hide hide : this.hides) {
+                if (hide.bone.length() == bone.length() + 1 && hide.bone.charAt(0) == '+' && hide.bone.endsWith(bone) && t >= hide.from && t < hide.to) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Sagt die Bewegung überhaupt etwas über solche Teile, deren Name so beginnt? */
+        public boolean tells(String prefix) {
+            for (Hide hide : this.hides) {
+                if (hide.bone.charAt(0) == '+' && hide.bone.startsWith(prefix, 1)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** Ist der Knochen zum Zeitpunkt {@code t} verborgen? */
