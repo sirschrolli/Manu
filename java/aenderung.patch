@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
-index 494ee92c..bed1fc11 100644
+index 494ee92c..36f4c05e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
 @@ -397,6 +397,51 @@ final class RealmTroopShowcase {
@@ -42,7 +42,7 @@ index 494ee92c..bed1fc11 100644
 +            });
 +            steps.add(Step.once(minecraft -> {
 +                sampler[0].stop();
-+                KingdomsAtWar.LOGGER.info("[Stichproben] Schlacht mit {} Kriegern: im Mittel {} Bilder je Sekunde, ein Server-Tick {} ms", size * 2,
++                KingdomsAtWar.LOGGER.info("[Showcase] Schlacht mit {} Kriegern: im Mittel {} Bilder je Sekunde, ein Server-Tick {} ms", size * 2,
 +                        frames[1] / Math.max(1, frames[0]), minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1_000_000);
 +                frames[0] = frames[1] = 0;
 +            }));
@@ -56,7 +56,7 @@ index 494ee92c..bed1fc11 100644
          static void fight(ServerLevel level, Stage stage, RealmWarriorEntity[] first) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
 new file mode 100644
-index 00000000..fbc872df
+index 00000000..d52f0b0e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
 @@ -0,0 +1,87 @@
@@ -130,7 +130,7 @@ index 00000000..fbc872df
 +        for (int i = 0; i < tallies.length; i++) {
 +            Tally tally = tallies[i];
 +            StringBuilder out = new StringBuilder();
-+            out.append("[Stichproben] ").append(this.title).append(" / ").append(this.watched[i].getName()).append(": ").append(tally.count[0]).append(" Proben");
++            out.append("[Showcase] Stichproben ").append(this.title).append(" / ").append(this.watched[i].getName()).append(": ").append(tally.count[0]).append(" Proben");
 +            KingdomsAtWar.LOGGER.info(out.toString());
 +            write("darin", tally.within, tally.count[0], 70);
 +            write("selbst", tally.top, tally.count[0], 25);
@@ -139,7 +139,7 @@ index 00000000..fbc872df
 +
 +    private static void write(String what, Map<String, Integer> counts, int all, int most) {
 +        counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(most)
-+                .forEach(e -> KingdomsAtWar.LOGGER.info("[Stichproben] {} {} % {}", what, String.format(java.util.Locale.ROOT, "%5.1f", 100.0 * e.getValue() / Math.max(1, all)), e.getKey()));
++                .forEach(e -> KingdomsAtWar.LOGGER.info("[Showcase] {} {} % {}", what, String.format(java.util.Locale.ROOT, "%5.1f", 100.0 * e.getValue() / Math.max(1, all)), e.getKey()));
 +    }
 +
 +    private static String name(StackTraceElement at) {
