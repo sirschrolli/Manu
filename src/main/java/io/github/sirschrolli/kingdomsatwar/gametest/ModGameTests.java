@@ -346,6 +346,7 @@ public final class ModGameTests {
         Fix112GameTests.init(); // seit 1.1.2: Erfahrung für alle, die mitgekämpft haben
         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
+        RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
         Fix11SchlossGameTests.init(); // seit 1.1: Blutmondsplitter, Leeres verzaubertes Buch, Fassschloss
@@ -615,6 +616,7 @@ public final class ModGameTests {
         Fix112GameTests.register(event, environment);
         Fix113GameTests.register(event, environment);
         Fix114GameTests.register(event);
+        RulerGameTests.register(event);
         Beta12GameTests.register(event, environment);
         Fix11SchlossGameTests.register(event, environment);
         CurseGameTests.register(event, environment);

@@ -31,27 +31,27 @@ class Chain:
 #: je Herrscher: was weht
 CHAINS = {
     "harald": (
-        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 8.2, 5.8), (-2, 70), (-16, 16), 0.05, 0.11),
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 8.2, 5.8), (-2, 44), (-16, 16), 0.05, 0.20, 1.25),
         Chain("head", ("hair1", "hair2"), (4.4, 4.2), (-6, 45), (-16, 16), 0.22, 0.14),
         Chain("head", ("beard1", "beard2", "braid"), (3.0, 1.8, 3.9), (-60, 6), (-24, 24), 0.24, 0.14),
         Chain("head", ("lock_r",), (3.4,), (-40, 30), (-14, 26), 0.2, 0.14), Chain("head", ("lock_l",), (3.4,), (-40, 30), (-26, 14), 0.2, 0.14),
         Chain("pelt", ("paw",), (5.0,), (-50, 4), (-26, 26), 0.14, 0.12),
     ),
     "morwen": (
-        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.4, 6.0), (-2, 75), (-18, 18), 0.04, 0.12, wind=0.8),
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.4, 6.0), (-2, 50), (-18, 18), 0.04, 0.18, 1.1, wind=0.8),
         Chain("chest", ("torn_cape", "torn_cape2"), (6.8, 5.2), (-2, 80), (-24, 24), 0.03, 0.12, wind=1.0),
         Chain("head", ("hair_tied", "hair_tied2"), (5.8, 5.0), (-4, 50), (-18, 18), 0.12, 0.13),
         Chain("head", ("hair_loose", "hair_loose2"), (5.6, 5.4), (-4, 70), (-26, 26), 0.06, 0.12, wind=0.9),
         Chain("head", ("lock_r",), (8.0,), (-50, 24), (-14, 26), 0.14, 0.13), Chain("head", ("lock_l",), (8.0,), (-50, 24), (-26, 14), 0.14, 0.13),
     ),
     "kasimir": (
-        Chain("chest", ("cape1", "cape2", "cape3"), (7.8, 7.2, 4.2), (-2, 78), (-20, 20), 0.045, 0.11),
+        Chain("chest", ("cape1", "cape2", "cape3"), (7.8, 7.2, 4.2), (-2, 50), (-20, 20), 0.045, 0.17, 1.1),
         Chain("head", ("hair1",), (2.6,), (-6, 40), (-14, 14), 0.25, 0.15),
         Chain("head", ("curl_r",), (2.4,), (-26, 26), (-10, 24), 0.25, 0.15), Chain("head", ("curl_l",), (2.4,), (-26, 26), (-24, 10), 0.25, 0.15),
         Chain("hips", ("sash_end",), (7.0,), (-70, 12), (-26, 26), 0.05, 0.11),
     ),
     "ansgar": (
-        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.2, 5.0), (-2, 78), (-18, 18), 0.04, 0.12, wind=0.7),
+        Chain("chest", ("cape1", "cape2", "cape3"), (8.0, 7.2, 5.0), (-2, 52), (-18, 18), 0.04, 0.17, 1.1, wind=0.7),
         Chain("head", ("ponytail", "ponytail2"), (5.4, 4.6), (-10, 60), (-28, 28), 0.10, 0.12),
         Chain("head", ("hair_free", "hair_free2"), (3.8, 3.8), (-4, 60), (-22, 22), 0.10, 0.12),
         Chain("head", ("lock_r",), (4.2,), (-50, 26), (-14, 24), 0.18, 0.13), Chain("head", ("lock_l",), (4.2,), (-50, 26), (-24, 14), 0.18, 0.13),
@@ -59,6 +59,8 @@ CHAINS = {
 }
 
 GRAVITY = 16 * 14.0                              # Einheiten je Sekunde²
+#: so weit (Grad gegen die Senkrechte) schwingt ein Glied höchstens hoch, jedes weitere ein Stück mehr
+SWING_LIMIT, SWING_MORE = 56.0, 9.0
 
 
 class Cloth:
@@ -82,6 +84,7 @@ class Cloth:
             if fresh:
                 pts = []
             r, base = pr, pp
+            lean = math.degrees(math.acos(max(-1.0, min(1.0, float(pr[1, 1]))))) + 5.0      # der Leib lehnt sich selbst weiter vor: der Stoff liegt auf ihm
             new = []
             for i, (b, ln) in enumerate(zip(c.bones, c.lengths)):
                 bone = self.model.bones[b]
@@ -101,6 +104,10 @@ class Cloth:
                 d = q - base
                 n = np.linalg.norm(d)
                 d = d / n if n > 1e-6 else rr[:, 1]
+                limit = math.radians(min(180.0, max(SWING_LIMIT + SWING_MORE * i, lean)))
+                side = math.hypot(d[0], d[2])
+                if side > 1e-4 and d[1] < math.cos(limit):
+                    d = np.array([d[0] / side * math.sin(limit), math.cos(limit), d[2] / side * math.sin(limit)])
                 lo = rr.T @ d
                 px = math.degrees(math.asin(max(-1.0, min(1.0, lo[2]))))
                 rz = math.degrees(math.atan2(-lo[0], lo[1]))

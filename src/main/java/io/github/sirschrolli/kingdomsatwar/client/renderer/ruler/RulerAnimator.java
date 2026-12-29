@@ -24,6 +24,9 @@ public final class RulerAnimator {
     private static final float TRAIL_STEP = 0.4f;
     private static final float FADE = 4.0f;
     private static final float GRAVITY = 16.0f * 14.0f;
+    /** So weit (Grad gegen die Senkrechte) schwingt ein Glied höchstens hoch, jedes weitere ein Stück mehr – Stoff ist kein Brett. */
+    private static final float SWING_LIMIT = 56.0f;
+    private static final float SWING_MORE = 9.0f;
     /** Der Boden des Modells (Minecraft setzt es um diese Höhe versetzt). */
     private static final float GROUND = 24.016f;
 
@@ -399,6 +402,8 @@ public final class RulerAnimator {
         float ticks = h * 40.0f;
         float keep = (float) Math.pow(1.0f - chain.drag(), ticks);
         float back = 1.0f - (float) Math.pow(1.0f - chain.stiff(), ticks);
+        // lehnt sich der Leib selbst weiter vor, liegt der Stoff auf ihm
+        float lean = (float) Math.acos(Mth.clamp(r.transform(new Vector3f(0.0f, 1.0f, 0.0f)).y, -1.0f, 1.0f)) * Mth.RAD_TO_DEG + 5.0f;
         for (int i = 0; i < chain.links().length; i++) {
             RulerMotion.Link link = chain.links()[i];
             Vector3f pivot = r.transform(new Vector3f(link.x(), link.y(), link.z()).mul(in.scale));
@@ -422,6 +427,11 @@ public final class RulerAnimator {
                 Vector3f d = new Vector3f((float) (q.x - base.x), (float) (q.y - base.y), (float) (q.z - base.z));
                 if (d.lengthSquared() > 1.0e-8f) {
                     d.normalize();
+                    float limit = Math.min(180.0f, Math.max(SWING_LIMIT + SWING_MORE * i, lean)) * Mth.DEG_TO_RAD;
+                    float side = Mth.sqrt(d.x * d.x + d.z * d.z);
+                    if (side > 1.0e-4f && d.y < Mth.cos(limit)) {
+                        d.set(d.x / side * Mth.sin(limit), Mth.cos(limit), d.z / side * Mth.sin(limit));
+                    }
                     new Quaternionf(hang).conjugate().transform(d);
                     px = (float) Math.asin(Mth.clamp(d.z, -1.0f, 1.0f)) * Mth.RAD_TO_DEG;
                     rz = (float) Mth.atan2(-d.x, d.y) * Mth.RAD_TO_DEG;
