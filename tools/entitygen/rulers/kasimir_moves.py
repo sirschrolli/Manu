@@ -84,7 +84,8 @@ HUB = S.but(hip=(0, 1.6, -0.4), hipr=(6, 8, 0), belly=(2, 2, 0), chest=(4, 8, 0)
             lup=(0.2, 0, -1), lelb=(0.6, 0.2, 0.7), relb=(-0.9, 0.4, 0.2), fr=(-2.6, 3.6, 24, 0, 0), fl=(2.2, -3.6, 4, 0, 0))
 
 MOW = [(0.50, dict(rh=(-6.0, 4.6, -11.0), rup=(-0.87, -0.10, -0.48), redge=(0.48, 0, -0.87))), (0.77, dict(rh=(5.4, 4.6, -12.4), rup=(-0.21, -0.10, -0.97), redge=(0.97, 0, -0.21))), (1.0, pose(R1))]
-SLASH = [(0.5, dict(rh=(-0.4, 1.6, -13.0), rup=(-0.14, -0.30, -0.94), redge=(0.62, 0.72, -0.32))), (1.0, dict(rh=(10.6, 7.0, -8.8), rup=(0.32, 0.20, -0.92), redge=(0.85, 0.10, 0.40)))]
+SLASH = [(0.35, dict(rh=(-8.0, -2.6, -11.0), rup=(-0.74, -0.64, -0.22), redge=(0.30, 0.10, -0.95))), (0.65, dict(rh=(2.4, 2.6, -13.0), rup=(-0.56, -0.12, -0.82), redge=(0.70, 0.55, -0.45))),
+         (1.0, dict(rh=(11.0, 6.2, -9.6), rup=(0.28, 0.12, -0.95), redge=(0.85, 0.10, 0.40)))]
 MOW_L, SLASH_L = ([(t, mirror_key(k)) for t, k in keys] for keys in (MOW, SLASH))
 CHOP = [(0.45, dict(rh=(-10.2, -7.0, -10.0), rup=(-0.02, -0.86, -0.50), redge=(0, 0.50, -0.86))), (1.0, dict(rh=(-10.0, 7.4, -11.6), rup=(0.12, 0.08, -0.98), redge=(0, 0.98, 0.08)))]
 
@@ -109,6 +110,17 @@ LA = T.but(hip=(0.5, 1.8, 0.4), hipr=(4, -30, 0), belly=(2, -10, 0), chest=(2, -
 #: die rechte Klinge von rechts oben nach links unten
 CUT = [(0.42, dict(rh=(-8.6, 1.4, -9.8), rup=(-0.54, -0.60, -0.58), redge=(0.40, 0.42, -0.81))), (0.72, dict(rh=(-1.8, 4.0, -13.2), rup=(0.14, -0.20, -0.97), redge=(0.76, 0.64, -0.02))),
        (1.0, dict(rh=(4.0, 7.2, -11.8), rup=(0.88, 0.16, -0.44), redge=(0.44, 0.10, 0.89)))]
+#: danach holt sie über vorn wieder aus (nicht quer durch den Leib zurück)
+LIFT = (0.5, dict(rh=(-5.4, 0.8, -12.6), rup=(0.04, -0.95, -0.30), redge=(-0.30, 0.28, -0.91)))
+
+
+def cut(c: Clip, ticks: float, R: Rig, left: bool = False, **kw) -> Clip:
+    """Ein Schnitt mit der rechten (``left``: der linken) Klinge; die andere geht derweil über vorn in die Haltung ``R``."""
+    if left:
+        return c.through(ticks, left_hand(CUT) + [LIFT, (1.0, dict(rh=R.rh, rup=R.rup, redge=R.redge))], R, **kw)
+    return c.through(ticks, CUT + left_hand([LIFT]) + [(1.0, dict(lh=R.lh, lup=R.lup, ledge=R.ledge))], R, **kw)
+
+
 #: beide zugleich von oben
 OVER = T.but(hip=(0, 1.0, 0.6), hipr=(-2, 0, 0), chest=(-8, 0, 0), belly=(-5, 0, 0), rh=(-9.6, -7.6, -0.6), rup=(-0.36, -0.66, 0.66), redge=(0, -0.7, -0.7), lh=(9.6, -7.6, -0.6), lup=(0.36, -0.66, 0.66), ledge=(0, -0.7, -0.7))
 FALL = [(0.42, dict(rh=(-9.0, -8.6, -6.6), rup=(-0.12, -0.90, -0.42), redge=(0, 0.42, -0.90))), (1.0, dict(rh=(-4.6, 9.4, -12.6), rup=(0.06, 0.30, -0.95), redge=(0, 0.95, 0.30)))]
@@ -179,13 +191,13 @@ def clips() -> list[Clip]:
     # ================================================================== zweite Phase: zwei Klingen
     c = Clip("zwilling", T)
     c.to(6, RA)
-    c.through(5, CUT, LA, go=8).mark("hit", c.t - 2.0)
-    c.through(5, left_hand(CUT), RA.but(fr=(-2.4, -1.0, 20, 0, 0), fl=(2.4, 2.4, 8, 20, 0)), go=8).mark("hit", c.t - 2.0)
-    c.through(5, CUT, LA.but(fl=(2.4, -3.4, 8, 0, 0), fr=(-2.4, 3.0, 14, 20, 0)), go=8).mark("hit", c.t - 2.0)
-    c.through(5, left_hand(CUT), RA.but(hip=(0, 1.4, 0.2), rh=(-10.6, -3.4, 0.0), rup=(-0.50, -0.66, 0.56)), go=6).mark("hit", c.t - 2.0)
-    c.to(4, OVER)
+    cut(c, 5, LA, go=8).mark("hit", c.t - 2.0)
+    cut(c, 5, RA.but(fr=(-2.4, -1.0, 20, 0, 0), fl=(2.4, 2.4, 8, 20, 0)), True, go=8).mark("hit", c.t - 2.0)
+    cut(c, 5, LA.but(fl=(2.4, -3.4, 8, 0, 0), fr=(-2.4, 3.0, 14, 20, 0)), go=8).mark("hit", c.t - 2.0)
+    cut(c, 5, RA.but(hip=(0, 1.4, 0.2), rh=(-10.6, -3.4, 0.0), rup=(-0.50, -0.66, 0.56)), True, go=6).mark("hit", c.t - 2.0)
+    c.through(4, left_hand([LIFT]) + [(1.0, {**pose(OVER), "lh": OVER.lh, "lup": OVER.lup, "ledge": OVER.ledge})], OVER, ease="io")
     down = T.but(hip=(0, 3.6, -2.0), hipr=(14, 0, 0), belly=(8, 0, 0), chest=(11, 0, 0), look=(8, 0, 0), relb=(-0.9, 0.0, 0.3), lelb=(0.9, 0.0, 0.3), fr=(-2.8, 4.4, 20, 30, 0), fl=(2.4, -5.8, 6, 0, 0))
-    c.through(5, _both(FALL), down, go=10).mark("hit", c.t - 1.4)
+    c.through(5, _both(FALL), down, go=10).mark("hit", c.t - 0.5)
     c.hold(3).to(11, T, step=(0.2, 1.0))
     out.append(c)
     # der Kreuzsprung: Satz nach vorn, beide Klingen reißen von außen über Kreuz

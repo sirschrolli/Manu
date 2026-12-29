@@ -99,6 +99,12 @@ public class RealmLordEntity extends RealmWarriorEntity {
     private static final int RECOVER_AFTER = 700;
     /** Wer den Schild erst so kurz (Ticks) vor dem Hieb gehoben hat, lenkt ihn ab. */
     private static final int PARRY_WINDOW = 10;
+    /** So lange (Ticks) nach einer abgefangenen Klinge oder einem Ausweichschritt gelingt ihm keiner mehr. */
+    private static final int GUARD_REST = 44;
+    private static final int EVADE_REST = 95;
+    /** So selten zuckt er sichtbar zusammen, so selten droht er. */
+    private static final int FLINCH_REST = 24;
+    private static final int TAUNT_REST = 460;
 
     private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(this.random), Component.empty(), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.PROGRESS);
@@ -106,6 +112,14 @@ public class RealmLordEntity extends RealmWarriorEntity {
     private RulerTimes.@Nullable Move move;
     private @Nullable RulerAttack attack;
     private int moveTick;
+    /** Eine Bewegung, die ihn zu nichts verpflichtet (zusammenzucken, drohen, mit der Waffe spielen): Er kann jederzeit zuschlagen. */
+    private boolean soft;
+    /** In diesem Tick bestimmt die Attacke seinen Weg ganz genau. */
+    private boolean steered;
+    private int lastGuard = -1000;
+    private int lastEvade = -1000;
+    private int lastFlinch = -1000;
+    private int lastTaunt = -200;
     private final Set<UUID> struck = new HashSet<>();
     private final Map<String, Long> ready = new HashMap<>();
     private String lastAttack = "";
@@ -131,6 +145,8 @@ public class RealmLordEntity extends RealmWarriorEntity {
     public Vec3 heading = Vec3.ZERO;
     public Vec3 mark = Vec3.ZERO;
     public int blocked;
+    /** Wer an seiner Klinge hängt. */
+    public @Nullable UUID caught;
     // Thron
     private boolean seated;
     private int calm;
@@ -273,13 +289,29 @@ public class RealmLordEntity extends RealmWarriorEntity {
         RulerTimes.Table table = this.look().moves();
         this.move = table.get(clip);
         this.moveTick = 0;
+        this.soft = false;
+        this.steered = false;
         this.sequence = this.sequence + 1 & 0xFFFF;
         this.entityData.set(DATA_MOVE, this.sequence << 8 | table.number(clip) + 1);
+    }
+
+    /** Spielt eine Bewegung, aus der heraus er jederzeit zuschlagen kann; {@code clip} ohne die 2 der zweiten Phase. */
+    private void gesture(String clip) {
+        String name = this.isBroken() && this.look().moves().has(clip + "2") ? clip + "2" : clip;
+        if (!this.look().moves().has(name)) {
+            return;
+        }
+        this.navigation.stop();
+        this.attack = null;
+        this.play(name);
+        this.soft = true;
     }
 
     private void rest() {
         this.move = null;
         this.attack = null;
+        this.soft = false;
+        this.caught = null;
         this.sequence = this.sequence + 1 & 0xFFFF;
         this.entityData.set(DATA_MOVE, this.sequence << 8);
         this.leapTicks = 0;
@@ -314,6 +346,13 @@ public class RealmLordEntity extends RealmWarriorEntity {
         if (this.move != null) {
             this.tickLeap();
             this.tickMove(level);
+            // droht oder zuckt er nur, kann der nächste Hieb schon kommen
+            if (this.move != null && this.soft && target != null && target.isAlive() && --this.pause <= 0 && !this.plays("siegt")) {
+                RulerAttack next = this.choose(level, this.judge(level, target, this.flat(target)));
+                if (next != null) {
+                    this.start(level, next);
+                }
+            }
             return;
         }
         if (target == null || !target.isAlive()) {
@@ -392,7 +431,13 @@ public class RealmLordEntity extends RealmWarriorEntity {
         }
         if (this.calm > SIT_AFTER && this.raid() == null && this.castle() != null && level.getGameTime() - this.seatTried > 60) {
             this.seatTried = level.getGameTime();
-            this.sitDown(level);
+            if (this.sitDown(level)) {
+                return;
+            }
+        }
+        // steht er nur herum, lässt er die Waffe spielen
+        if (this.calm > 60 && this.navigation.isDone() && this.getDeltaMovement().horizontalDistanceSqr() < 1.0e-3 && this.random.nextInt(240) == 0) {
+            this.gesture("waffenspiel");
         }
     }
 
@@ -494,6 +539,12 @@ public class RealmLordEntity extends RealmWarriorEntity {
         RulerAttack next = this.choose(level, now);
         if (next != null) {
             this.start(level, next);
+        } else if (distance > 7.0 && distance < 22.0 && now.seen() && this.tickCount - this.lastTaunt > TAUNT_REST && this.random.nextInt(24) == 0) {
+            this.lastTaunt = this.tickCount;
+            this.turnTo(target.position(), 90.0f);
+            this.pause = 16;
+            this.gesture("droht");
+            this.sound(ModSounds.SOLDIER_WARCRY.get(), 1.5f, 0.72f * this.look().pitch());
         } else {
             this.footwork(target, distance);
         }
@@ -576,6 +627,16 @@ public class RealmLordEntity extends RealmWarriorEntity {
         return false;
     }
 
+    /** Kennt er diese Attacke in seiner jetzigen Phase? */
+    private boolean may(String clip) {
+        for (RulerAttack attack : RulerAttacks.of(this.look())) {
+            if (attack.clip().equals(clip)) {
+                return attack.in(this.phase());
+            }
+        }
+        return false;
+    }
+
     private void tickMove(ServerLevel level) {
         RulerTimes.Move move = this.move;
         if (move == null) {
@@ -611,7 +672,8 @@ public class RealmLordEntity extends RealmWarriorEntity {
             }
             if (target != null && target.isAlive()) {
                 for (RulerAttack.Follow follow : attack.follows()) {
-                    if (t == follow.at() && this.random.nextFloat() < follow.chance() && this.flat(target) < 6.0 && this.start(level, follow.clip())) {
+                    if (t == follow.at() && this.may(follow.clip()) && this.random.nextFloat() < follow.chance() && this.flat(target) < 6.0
+                            && this.start(level, follow.clip())) {
                         return;
                     }
                 }
@@ -622,7 +684,9 @@ public class RealmLordEntity extends RealmWarriorEntity {
         if (move.loop()) {
             return;
         }
-        if (this.leapTicks == 0) {
+        if (this.steered) {
+            this.steered = false;
+        } else if (this.leapTicks == 0) {
             float step = move.step(t) * this.look().scale();
             Vec3 v = this.getDeltaMovement();
             if (Math.abs(step) > 1.0e-4f) {
@@ -633,7 +697,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             }
         }
         if (t + 1 >= move.length()) {
-            this.pause = attack == null ? 4 : Math.round(attack.pause() * (this.isBroken() ? 0.55f : 1.0f)) + this.random.nextInt(5);
+            this.pause = attack == null ? Math.min(4, Math.max(0, this.pause)) : Math.round(attack.pause() * (this.isBroken() ? 0.55f : 1.0f)) + this.random.nextInt(5);
             this.rest();
         }
     }
@@ -647,8 +711,99 @@ public class RealmLordEntity extends RealmWarriorEntity {
                 this.rank();
                 RulerAttacks.shattered(this, level);
             }
+        } else if (move.name().startsWith("ausweichen_")) {
+            if (t < 6) {
+                Vec3 f = this.forward();
+                double push = 0.46 - 0.05 * t;
+                this.steer(switch (move.name().charAt(11)) {
+                    case 'l' -> new Vec3(f.z * push, 0.0, -f.x * push);
+                    case 'r' -> new Vec3(-f.z * push, 0.0, f.x * push);
+                    default -> f.scale(-push);
+                });
+            }
+            if (this.getTarget() != null) {
+                this.turnTo(this.getTarget().position(), 14.0f);
+            }
+        }
+        for (float clang : move.at("clang")) {
+            if (Math.round(clang) == t) {
+                this.sound(this.look() == RulerLook.HARALD ? SoundEvents.SHIELD_BLOCK.value() : ModSounds.PHASMOR_SWING.get(), 1.6f, this.look() == RulerLook.HARALD ? 0.6f : 1.5f);
+                RulerAttacks.sparks(this, level, 0.9);
+            }
         }
         return false;
+    }
+
+    /** Weicht er gerade aus (oder rollt er unter dem Hieb hindurch), trifft ihn nichts. */
+    private boolean untouchable() {
+        String clip = this.moveName();
+        return clip != null && (clip.startsWith("ausweichen_") && this.moveTick < 7 || clip.equals("rolle") && this.moveTick < 11);
+    }
+
+    /**
+     * Fängt er einen Schlag von vorn im letzten Augenblick ab, oder ist er schon nicht mehr da? Nur wenn er gerade nichts anderes tut, und
+     * nie zweimal kurz hintereinander: Harald hält den Schild dagegen, die anderen treten eher zur Seite.
+     */
+    private boolean avoids(ServerLevel level, DamageSource source, boolean arrow, float amount) {
+        if (this.move != null && !this.soft || this.seated || source.getDirectEntity() == null || !(source.getEntity() instanceof LivingEntity attacker) || attacker == this
+                || !this.canStrike(attacker) || !this.fromFront(source, 0.25)) {
+            return false;
+        }
+        RulerLook look = this.look();
+        if (this.tickCount - this.lastEvade > EVADE_REST && this.random.nextFloat() < look.evade()) {
+            this.lastEvade = this.tickCount;
+            String way = arrow || this.random.nextInt(4) > 0 ? this.random.nextBoolean() ? "ausweichen_l" : "ausweichen_r" : "ausweichen_h";
+            this.gesture(way);
+            this.pause = 7;
+            this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.7f);
+            return true;
+        }
+        if (this.tickCount - this.lastGuard > GUARD_REST && this.random.nextFloat() < look.guard()) {
+            this.lastGuard = this.tickCount;
+            this.gesture("blockt");
+            this.pause = 5;
+            if (this.look() == RulerLook.HARALD && !this.isBroken()) {
+                this.sound(SoundEvents.SHIELD_BLOCK.value(), 1.4f, 0.7f);
+            } else {
+                this.sound(SoundEvents.ANVIL_LAND, 0.35f, 1.8f);
+                this.sound(ModSounds.PHASMOR_SWING.get(), 1.0f, 1.4f);
+            }
+            RulerAttacks.sparks(this, level, 0.95);
+            RulerAttacks.bounce(source, arrow);
+            this.poise -= Math.min(26.0f, amount) * 0.35f;
+            this.poiseRest = 60;
+            if (this.poise <= 0.0f) {
+                this.stagger();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Er zuckt zusammen – in die Richtung, aus der es ihn traf (nur zu sehen, es hält ihn nicht auf). */
+    private void flinch(DamageSource source, float amount) {
+        Vec3 from = source.getSourcePosition();
+        if (this.move != null || amount < 3.0f || this.tickCount - this.lastFlinch < FLINCH_REST) {
+            return;
+        }
+        this.lastFlinch = this.tickCount;
+        float side = from == null ? 0.0f : this.sideOf(from);
+        this.gesture("getroffen_" + (Math.abs(side) <= 50.0f ? "vorn" : Math.abs(side) >= 130.0f ? "hinten" : side > 0.0f ? "links" : "rechts"));
+        this.pause = Math.min(this.pause, 5);
+    }
+
+    /** Sein Gegner liegt am Boden: Er hebt die Waffe. */
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, DamageSource source) {
+        boolean result = super.killedEntity(level, entity, source);
+        if (entity instanceof Player && this.isAlive() && !this.seated) {
+            this.attack = null;
+            this.leapTicks = 0;
+            this.setNoGravity(false);
+            this.gesture("siegt");
+            this.sound(ModSounds.SOLDIER_WARCRY.get(), 2.0f, 0.7f * this.look().pitch());
+        }
+        return result;
     }
 
     /** Die Rüstung bricht: die zweite Phase beginnt. */
@@ -769,6 +924,28 @@ public class RealmLordEntity extends RealmWarriorEntity {
         Vec3 f = this.forward();
         Vec3 d = this.toward(other.position());
         return (float) Math.toDegrees(Math.acos(Mth.clamp(f.x * d.x + f.z * d.z, -1.0, 1.0)));
+    }
+
+    /** Auf welcher Seite das Wesen steht: 0 vor ihm, +90 zu seiner Linken, −90 zu seiner Rechten, ±180 hinter ihm. */
+    public float sideOf(Entity other) {
+        return this.sideOf(other.position());
+    }
+
+    private float sideOf(Vec3 at) {
+        Vec3 f = this.forward();
+        Vec3 d = this.toward(at);
+        return (float) Math.toDegrees(Math.atan2(f.z * d.x - f.x * d.z, f.x * d.x + f.z * d.z));
+    }
+
+    /** Wer an seiner Klinge hängt (oder {@code null}). */
+    public @Nullable LivingEntity caughtVictim(ServerLevel level) {
+        return this.caught != null && level.getEntity(this.caught) instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    /** Genau diesen Weg (Blöcke, waagrecht) geht er in diesem Tick – ohne dass die Bewegung selbst dazukommt. */
+    public void steer(Vec3 step) {
+        this.setDeltaMovement(step.x, this.getDeltaMovement().y, step.z);
+        this.steered = true;
     }
 
     /** Ein Satz in Richtung {@code dir} (Blöcke in diesem Tick). */
@@ -985,7 +1162,10 @@ public class RealmLordEntity extends RealmWarriorEntity {
             return false;
         }
         boolean arrow = source.getDirectEntity() instanceof Projectile;
-        if (this.attack != null && RulerAttacks.deflects(this, level, source, arrow, this.fromFront(source, 0.2))) {
+        if (this.untouchable()) {
+            return false;
+        }
+        if (this.attack != null && RulerAttacks.deflects(this, level, source, arrow, this.fromFront(source, 0.2)) || this.avoids(level, source, arrow, amount)) {
             return false;
         }
         if (this.isStaggered()) {
@@ -1007,6 +1187,8 @@ public class RealmLordEntity extends RealmWarriorEntity {
                 this.poiseRest = 60;
                 if (this.poise <= 0.0f) {
                     this.stagger();
+                } else {
+                    this.flinch(source, amount);
                 }
             }
         }

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 public class ThrownScytheRenderer extends EntityRenderer<ThrownScytheEntity, EntityRenderState> {
     private static final RenderType SOLID = RenderTypes.entityCutout(KingdomsAtWar.id("textures/entity/ruler/morwen_broken.png"));
     /** Die Mitte der Sense (Modelleinheiten auf ihrem Schaft): Um sie kreist sie. */
-    private static final float CENTER = 8.0f;
+    private static final float CENTER = 6.6f;
     private static final float TURN = 58.0f;
     private final ModelPart scythe;
 
@@ -49,7 +49,7 @@ public class ThrownScytheRenderer extends EntityRenderer<ThrownScytheEntity, Ent
         this.scythe.resetPose();
         this.scythe.x = 0.0f;
         this.scythe.y = CENTER;
-        this.scythe.z = 4.0f;
+        this.scythe.z = 5.0f;
         this.scythe.xRot = 0.0f;
         this.scythe.yRot = 0.0f;
         this.scythe.zRot = 0.0f;

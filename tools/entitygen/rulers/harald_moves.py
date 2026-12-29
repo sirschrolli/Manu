@@ -129,19 +129,19 @@ def clips() -> list[Clip]:
     # der Hammerhieb: weit ausgeholt, von rechts oben nach links unten durch
     c = Clip("hieb", S, True)
     c.to(9, BACK).hold(2, BACK.but(rh=(-11.8, 0.6, 3.4)))
-    c.through(7, HEW, THRU, go=4).mark("hit", c.t - 2.9)
+    c.through(7, HEW, THRU, go=4).mark("hit", c.t - 2.2)
     back1(c, 12, step=(0.25, 1.0))
     out.append(c)
     # die Rückhand: kommt aus dem Hieb, von links nach rechts zurück
     c = Clip("rueckhand", S, True)
     over1(c, 8).hold(1.5, LEFT.but(rh=(4.6, 0.0, -10.2)))
-    c.through(7, BACKHAND, BACK.but(hipr=(6, 26, 0), belly=(3, 10, 0), chest=(6, 18, 0), look=(4, 0, 0), hip=(-0.4, 2.0, -0.4), lh=(7.0, 9.4, -7.6), relb=(-0.7, 0.2, 0.5), fr=(-3.6, 2.6, 30, 0, 0)), go=5).mark("hit", c.t - 2.9)
+    c.through(7, BACKHAND, BACK.but(hipr=(6, 26, 0), belly=(3, 10, 0), chest=(6, 18, 0), look=(4, 0, 0), hip=(-0.4, 2.0, -0.4), lh=(7.0, 9.4, -7.6), relb=(-0.7, 0.2, 0.5), fr=(-3.6, 2.6, 30, 0, 0)), go=5).mark("hit", c.t - 3.4)
     c.to(12, S, step=(0.2, 1.0))
     out.append(c)
     # das Erdbeben: der Hammer steigt über den Kopf und schlägt vor ihm in den Boden
     c = Clip("beben", S, True)
     c.to(13, HIGH, "io2").hold(3, HIGH.but(rh=(-6.8, -10.4, 2.4), hip=(0, -0.2, 2.1)))
-    c.through(6, DOWN, SLAM, go=5, step=(0.1, 0.75)).mark("hit", c.t - 1.2)
+    c.through(6, DOWN, SLAM, go=5, step=(0.1, 0.75)).mark("hit", c.t - 0.3)
     c.shake(6, 1.6).hold(5).to(13, S, step=(0.2, 1.0))
     out.append(c)
     # der Schildstoß
@@ -155,7 +155,7 @@ def clips() -> list[Clip]:
     # der Konter aus dem Schildwall: Schild auf, der Hammer fährt darüber hinweg
     c = Clip("konter", WALL, True)
     c.to(4, BACK.but(lh=(9.6, 8.4, -6.6), ledge=(0.78, 0, -0.62), hip=(-0.4, 1.8, 1.0)), "out")
-    c.through(6, HEW, THRU.but(hip=(0.6, 2.8, -1.4)), go=6).mark("hit", c.t - 2.5)
+    c.through(6, HEW, THRU.but(hip=(0.6, 2.8, -1.4)), go=6).mark("hit", c.t - 1.9)
     back1(c.hold(2), 11, step=(0.2, 1.0))
     out.append(c)
 
@@ -164,9 +164,9 @@ def clips() -> list[Clip]:
     c.to(8, B2).hold(1.5)
     c.through(7, MOW2, F2, go=8).mark("hit", c.t - 2.8)
     over2(c, 6, B3.but(fr=(-3.6, 0.6, 14, 0, 0), fl=(3.6, -3.4, 10, 0, 0)), go=4)
-    c.through(7, REAP2, F3, go=8).mark("hit", c.t - 3.2)
+    c.through(7, REAP2, F3, go=8).mark("hit", c.t - 3.7)
     round2(c, 7, go=2)
-    c.through(6, SMASH2, D2, go=8, step=(0.1, 0.75)).mark("hit", c.t - 1.2)
+    c.through(6, SMASH2, D2, go=8, step=(0.1, 0.75)).mark("hit", c.t - 0.3)
     c.shake(6, 1.8).hold(5)
     back2(c, 13, step=(0.2, 1.0))
     out.append(c)
@@ -187,7 +187,7 @@ def clips() -> list[Clip]:
     air = U2.but(hip=(0, -2.6, 0.4), hipr=(4, 14, 0), belly=(-7, 6, 0), chest=(-12, 12, 0), look=(10, 0, 0), rh=(-8.0, -11.4, 0.4), fr=(-3.4, 4.6, 10, 40, 3.6), fl=(3.2, -1.6, 6, 26, 6.4))
     c.mark("jump")
     round2(c, 6, air, step=(0.0, 1.0)).hold(5, air.but(rh=(-8.0, -11.8, 1.0)))
-    c.through(5, SMASH2, D2.but(hip=(0, 6.0, -1.4)), step=(0.0, 0.8)).mark("hit", c.t - 0.8)
+    c.through(5, SMASH2, D2.but(hip=(0, 6.0, -1.4)), step=(0.0, 0.8)).mark("hit", c.t - 0.1)
     c.shake(8, 2.2).hold(6)
     back2(c, 14, step=(0.2, 1.0))
     out.append(c)

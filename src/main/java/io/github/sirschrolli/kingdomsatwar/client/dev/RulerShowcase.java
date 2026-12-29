@@ -211,23 +211,33 @@ final class RulerShowcase {
     private record Shot(RulerLook look, int phase, String clip, int tick, double angle, double distance, double height, double foe) {}
 
     private static final Shot[] SHOTS = {
-            new Shot(RulerLook.HARALD, 1, "hieb", 0, 62, 6.4, 1.9, 2.8),
+            new Shot(RulerLook.HARALD, 1, "hieb", 0, 62, 6.6, 1.9, 2.8),
             new Shot(RulerLook.HARALD, 1, "beben", 0, 55, 8.0, 3.0, 3.0),
-            new Shot(RulerLook.HARALD, 1, "sturm", 14, 40, 7.5, 1.8, 9.0),
+            new Shot(RulerLook.HARALD, 1, "hakenzug", 12, 62, 7.0, 2.2, 3.4),
+            new Shot(RulerLook.HARALD, 1, "schildkante", 9, 60, 6.6, 1.9, 2.4),
+            new Shot(RulerLook.HARALD, 2, "fallbeil", 18, 60, 7.4, 2.0, 3.0),
+            new Shot(RulerLook.HARALD, 2, "geroell", 19, 58, 10.0, 3.4, 8.0),
+            new Shot(RulerLook.HARALD, 2, "pendel", 24, 62, 7.4, 2.2, 3.0),
             new Shot(RulerLook.HARALD, 2, "sprung", 0, 70, 10.0, 3.0, 7.0),
-            new Shot(RulerLook.HARALD, 2, "erdspalter", 0, 65, 10.0, 4.0, 6.5),
-            new Shot(RulerLook.MORWEN, 1, "maehen", 0, 58, 6.8, 2.0, 2.8),
-            new Shot(RulerLook.MORWEN, 1, "mondbogen", 0, 68, 6.8, 2.2, 2.8),
-            new Shot(RulerLook.MORWEN, 2, "federsturm", 24, 60, 8.0, 3.2, 3.0),
+            new Shot(RulerLook.MORWEN, 1, "maehen", 0, 58, 7.2, 2.0, 2.8),
+            new Shot(RulerLook.MORWEN, 1, "gegenschwung", 0, 60, 7.2, 2.2, 2.8),
+            new Shot(RulerLook.MORWEN, 1, "nackenhieb", 12, 60, 7.4, 2.2, 3.4),
+            new Shot(RulerLook.MORWEN, 1, "stabrad", 12, 58, 7.0, 2.0, 3.4),
+            new Shot(RulerLook.MORWEN, 2, "todesrad", 0, 62, 7.6, 2.2, 3.0),
+            new Shot(RulerLook.MORWEN, 2, "aufspiessen", 25, 62, 8.4, 2.6, 3.2),
             new Shot(RulerLook.MORWEN, 2, "sensenwurf", 18, 65, 11.0, 3.2, 8.0),
-            new Shot(RulerLook.KASIMIR, 1, "rad", 18, 58, 6.6, 1.8, 3.4),
-            new Shot(RulerLook.KASIMIR, 1, "sprungwirbel", 0, 60, 7.2, 1.9, 2.6),
-            new Shot(RulerLook.KASIMIR, 2, "zwilling", 23, 60, 6.4, 1.9, 2.6),
-            new Shot(RulerLook.KASIMIR, 2, "sonnenrad", 19, 60, 7.6, 2.4, 6.0),
-            new Shot(RulerLook.ANSGAR, 1, "doppelhieb", 0, 60, 6.0, 1.8, 2.6),
-            new Shot(RulerLook.ANSGAR, 1, "schwanentanz", 12, 60, 6.6, 2.0, 2.6),
-            new Shot(RulerLook.ANSGAR, 2, "klingentanz", 0, 62, 6.2, 1.8, 2.6),
-            new Shot(RulerLook.ANSGAR, 2, "pfeilschritt", 0, 70, 9.0, 2.4, 6.0)};
+            new Shot(RulerLook.KASIMIR, 1, "doppelschlag", 0, 60, 6.8, 2.0, 2.6),
+            new Shot(RulerLook.KASIMIR, 1, "rad", 18, 58, 7.0, 1.9, 3.4),
+            new Shot(RulerLook.KASIMIR, 1, "stabsprung", 12, 62, 7.6, 2.2, 5.0),
+            new Shot(RulerLook.KASIMIR, 2, "scherenlauf", 0, 62, 7.6, 2.0, 4.6),
+            new Shot(RulerLook.KASIMIR, 2, "fontaene", 0, 60, 7.0, 2.2, 2.6),
+            new Shot(RulerLook.KASIMIR, 2, "doppelstoss", 0, 60, 7.0, 2.0, 3.4),
+            new Shot(RulerLook.ANSGAR, 1, "ausfall", 0, 60, 6.8, 1.9, 3.8),
+            new Shot(RulerLook.ANSGAR, 1, "kreuzhieb", 0, 58, 6.4, 1.9, 2.6),
+            new Shot(RulerLook.ANSGAR, 1, "rolle", 7, 62, 6.8, 1.6, 3.6),
+            new Shot(RulerLook.ANSGAR, 2, "acht", 0, 60, 6.6, 1.9, 2.6),
+            new Shot(RulerLook.ANSGAR, 2, "sturzflug", 0, 66, 8.4, 2.6, 6.0),
+            new Shot(RulerLook.ANSGAR, 2, "schwanengesang", 30, 60, 7.6, 2.4, 2.8)};
 
     static void attacks(Deque<Step> steps) {
         Stage stage = new Stage();

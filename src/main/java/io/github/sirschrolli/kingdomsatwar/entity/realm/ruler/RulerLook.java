@@ -130,6 +130,26 @@ public enum RulerLook {
         return this.poise;
     }
 
+    /** Wie oft er einen Schlag von vorn mit Schild oder Waffe abfängt, wenn er gerade nichts anderes tut (0 bis 1). */
+    public float guard() {
+        return switch (this) {
+            case HARALD -> 0.32f;
+            case MORWEN -> 0.14f;
+            case KASIMIR -> 0.18f;
+            case ANSGAR -> 0.24f;
+        };
+    }
+
+    /** Wie oft er stattdessen zur Seite tritt (Harald nie). */
+    public float evade() {
+        return switch (this) {
+            case HARALD -> 0.0f;
+            case MORWEN -> 0.16f;
+            case KASIMIR -> 0.14f;
+            case ANSGAR -> 0.18f;
+        };
+    }
+
     public int color() {
         return this.color;
     }

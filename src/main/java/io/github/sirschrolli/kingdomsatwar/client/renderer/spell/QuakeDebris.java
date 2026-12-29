@@ -44,6 +44,10 @@ final class QuakeDebris {
         out.clear();
         Level level = entity.level();
         Vec3 at = entity.position();
+        if (entity.endOffset().lengthSqr() > 0.01) {
+            spray(level, at, entity.endOffset(), state, out);
+            return;
+        }
         float grow = Math.max(0.05f, state.param);
         float reach = state.size + grow * state.life;
         RandomSource random = RandomSource.create(state.seed * 3121L + 17L);
@@ -91,6 +95,38 @@ final class QuakeDebris {
                 Matrix3f turn = new Matrix3f().rotateY(-a).rotateZ(-t * (1.2f + 2.4f * spin)).rotateY(spin * Mth.TWO_PI);
                 out.add(new Chunk(dx + Mth.cos(a) * t * 0.3f, ground + up - size * 0.2f, dz + Mth.sin(a) * t * 0.3f, size, turn, sprite, u, v));
             }
+        }
+    }
+
+    /** Geröll, das in eine Richtung fliegt ({@code way}: so weit): Brocken aus dem Boden unter der Wirkung, im flachen Bogen, gestreut. */
+    private static void spray(Level level, Vec3 at, Vec3 way, SpellFxRenderState state, List<Chunk> out) {
+        BlockPos below = BlockPos.containing(at.x, at.y - 0.3, at.z);
+        BlockState ground = level.getBlockState(below);
+        if (ground.isAir()) {
+            return;
+        }
+        TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(ground).sprite();
+        RandomSource random = RandomSource.create(state.seed * 7919L + 5L);
+        float length = (float) way.horizontalDistance();
+        float dir = (float) Mth.atan2(way.z, way.x);
+        float ticks = length / Math.max(0.05f, state.param);
+        for (int i = 0; i < 34; i++) {
+            float side = (random.nextFloat() + random.nextFloat() - 1.0f) * 0.55f;
+            float fast = 0.72f + 0.4f * random.nextFloat();
+            float high = 0.35f + 0.9f * random.nextFloat();
+            float spin = random.nextFloat();
+            float size = 0.16f + 0.34f * random.nextFloat() * random.nextFloat() + 0.05f;
+            float u = random.nextFloat() * 0.5f;
+            float v = random.nextFloat() * 0.5f;
+            float t = (state.age - random.nextFloat() * 1.2f) / ticks;
+            if (t <= 0.0f || t >= 1.35f) {
+                continue;
+            }
+            float r = state.size + length * fast * Math.min(1.0f, t);
+            float a = dir + side;
+            float up = t < 1.0f ? 0.25f * (1.0f - t) + 4.0f * high * t * (1.0f - t) : 0.0f;
+            Matrix3f turn = new Matrix3f().rotateY(-a).rotateZ(-Math.min(1.0f, t) * (5.0f + 7.0f * spin)).rotateY(spin * Mth.TWO_PI);
+            out.add(new Chunk(Mth.cos(a) * r, up + size * 0.4f, Mth.sin(a) * r, size * (t < 1.0f ? 1.0f : (1.35f - t) / 0.35f), turn, sprite, u, v));
         }
     }
 

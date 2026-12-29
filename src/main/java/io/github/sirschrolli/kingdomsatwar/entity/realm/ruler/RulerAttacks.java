@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerAttack.Situation;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -33,13 +34,19 @@ public final class RulerAttacks {
     private static final Map<RulerLook, List<RulerAttack>> ALL = new EnumMap<>(RulerLook.class);
 
     /** So hoch über dem Boden ist man vor einer Bebenwelle sicher. */
-    private static final double HOP = 0.45;
+    static final double HOP = 0.45;
 
     static {
-        ALL.put(RulerLook.HARALD, harald());
-        ALL.put(RulerLook.MORWEN, morwen());
-        ALL.put(RulerLook.KASIMIR, kasimir());
-        ALL.put(RulerLook.ANSGAR, ansgar());
+        ALL.put(RulerLook.HARALD, both(harald(), RulerArts.harald()));
+        ALL.put(RulerLook.MORWEN, both(morwen(), RulerArts.morwen()));
+        ALL.put(RulerLook.KASIMIR, both(kasimir(), RulerArts.kasimir()));
+        ALL.put(RulerLook.ANSGAR, both(ansgar(), RulerArts.ansgar()));
+    }
+
+    private static List<RulerAttack> both(List<RulerAttack> first, List<RulerAttack> more) {
+        List<RulerAttack> all = new ArrayList<>(first);
+        all.addAll(more);
+        return List.copyOf(all);
     }
 
     private RulerAttacks() {}
@@ -140,7 +147,7 @@ public final class RulerAttacks {
     }
 
     /** Wuchtiger Klang und Staub, wenn der Hammer etwas trifft. */
-    private static void thud(RealmLordEntity lord, ServerLevel level, List<LivingEntity> victims) {
+    static void thud(RealmLordEntity lord, ServerLevel level, List<LivingEntity> victims) {
         if (!victims.isEmpty()) {
             lord.sound(ModSounds.ROBBER_KNIGHT_BASH.get(), 1.8f, 0.72f);
             lord.quake(level, 10.0, 0.35f, 6);
@@ -148,8 +155,12 @@ public final class RulerAttacks {
     }
 
     /** Der Hammer schlägt in den Boden: Wer darunter steht, wird schwer getroffen; eine Welle läuft durch den Boden – man kann darüberspringen. */
-    private static void slam(RealmLordEntity lord, ServerLevel level, double radius, float damage, float wave, double range) {
-        double ahead = 1.9 * lord.look().scale();
+    static void slam(RealmLordEntity lord, ServerLevel level, double radius, float damage, float wave, double range) {
+        slam(lord, level, 1.9 * lord.look().scale(), radius, damage, wave, range);
+    }
+
+    /** {@code ahead}: so weit vor ihm schlägt es ein. */
+    static void slam(RealmLordEntity lord, ServerLevel level, double ahead, double radius, float damage, float wave, double range) {
         Vec3 at = lord.ground(lord.position().add(lord.forward().scale(ahead)));
         lord.sound(ModSounds.ROBBER_KNIGHT_SMASH.get(), 3.0f, 0.75f);
         lord.sound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.0f, 0.8f);
@@ -211,7 +222,7 @@ public final class RulerAttacks {
     }
 
     /** Ein Sprung mitten auf den Gegner (Kreis am Boden, ehe er landet). */
-    private static void pounce(RealmLordEntity lord, ServerLevel level, int ticks, double height, double far, double radius) {
+    static void pounce(RealmLordEntity lord, ServerLevel level, int ticks, double height, double far, double radius) {
         LivingEntity target = lord.getTarget();
         Vec3 aim = target == null ? lord.position().add(lord.forward().scale(5.0))
                 : target.position().add(target.getDeltaMovement().multiply(6.0, 0.0, 6.0));
@@ -360,7 +371,7 @@ public final class RulerAttacks {
     }
 
     /** Die Spitze fährt vor ihr in den Boden. */
-    private static void pierce(RealmLordEntity lord, ServerLevel level, float damage) {
+    static void pierce(RealmLordEntity lord, ServerLevel level, float damage) {
         Vec3 at = lord.ground(lord.position().add(lord.forward().scale(2.1 * lord.look().scale())));
         lord.sound(SoundEvents.TRIDENT_HIT_GROUND, 2.0f, 0.6f);
         lord.sound(ModSounds.ROBBER_KNIGHT_SMASH.get(), 1.6f, 1.3f);
@@ -373,7 +384,7 @@ public final class RulerAttacks {
     }
 
     /** Der Klang einer Klinge, die trifft. */
-    private static void slash(RealmLordEntity lord, List<LivingEntity> victims) {
+    static void slash(RealmLordEntity lord, List<LivingEntity> victims) {
         if (!victims.isEmpty()) {
             lord.sound(SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.75f * lord.look().pitch());
         }
@@ -555,13 +566,25 @@ public final class RulerAttacks {
                 }
                 return true;
             }
-            case "rad" -> {
-                if (!arrow || lord.moveTick() < 7 || lord.moveTick() > 46) {
+            case "rad", "stabrad", "wirbeldach" -> {
+                if (!arrow || lord.moveTick() < 7 || lord.moveTick() > (clip.equals("rad") ? 46 : 24)) {
                     return false;
                 }
                 lord.sound(SoundEvents.SHIELD_BLOCK.value(), 1.0f, 1.6f);
                 sparks(lord, level, 1.0);
                 bounce(source, true);
+                return true;
+            }
+            // hinter gekreuzten Klingen: Was er abfängt, macht den Gegenschlag stärker
+            case "klingenkreuz" -> {
+                if (lord.moveTick() < 4 || lord.moveTick() > 18) {
+                    return false;
+                }
+                lord.blocked += arrow ? 0 : 1;
+                lord.sound(ModSounds.PHASMOR_SWING.get(), 1.0f, 1.5f);
+                lord.sound(SoundEvents.ANVIL_LAND, 0.35f, 1.7f);
+                sparks(lord, level, 1.0);
+                bounce(source, arrow);
                 return true;
             }
             default -> {
@@ -570,13 +593,13 @@ public final class RulerAttacks {
         }
     }
 
-    private static void sparks(RealmLordEntity lord, ServerLevel level, double ahead) {
+    static void sparks(RealmLordEntity lord, ServerLevel level, double ahead) {
         Vec3 f = lord.forward().scale(ahead);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, lord.getX() + f.x, lord.getY(0.62), lord.getZ() + f.z, 9, 0.25, 0.35, 0.25, 0.3);
     }
 
     /** Ein Geschoss prallt ab. */
-    private static void bounce(DamageSource source, boolean arrow) {
+    static void bounce(DamageSource source, boolean arrow) {
         if (arrow && source.getDirectEntity() instanceof Projectile projectile) {
             projectile.setDeltaMovement(projectile.getDeltaMovement().multiply(-0.15, 0.2, -0.15));
             projectile.needsSync = true;

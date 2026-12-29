@@ -47,7 +47,7 @@ def harald(S: Rig, T: Rig) -> list[Clip]:
                   rup=(-0.5, -0.76, 0.42), redge=(-0.4, -0.2, -0.9)))
     c.to(4, S.but(hip=(0, 0.2, -1.6), hipr=(-4, 14, 0), belly=(-5, 6, 0), chest=(-8, 14, 0), look=(0, 0, 0), lh=(4.0, 0.6, -13.4), lup=(0.0, -0.62, -0.78), ledge=(0, 0.78, -0.62), rh=(-9.0, -5.4, 1.4),
                   rup=(-0.30, -0.70, 0.64), redge=(-0.2, -0.7, -0.68), fl=(3.0, -4.8, 4, 0, 0), fr=(-3.4, 4.6, 26, 22, 0)), "strike", go=9).mark("hit", c.t - 1.2)
-    c.through(6, DOWN, SLAM.but(hip=(0.4, 4.0, -2.0)), go=6).mark("hit", c.t - 1.4)
+    c.through(6, DOWN, SLAM.but(hip=(0.4, 4.0, -2.0)), go=6).mark("hit", c.t - 0.3)
     c.shake(4, 1.0).hold(2).to(12, S, step=(0.2, 1.0))
     out.append(c)
     # ---- der Rundschlag: einmal ganz herum, der Hammer am langen Arm
@@ -81,9 +81,9 @@ def harald(S: Rig, T: Rig) -> list[Clip]:
     c.to(8, U2)
     c.through(7, SLASH2, F2, go=9).mark("hit", c.t - 3.4)
     c.through(5, [(0.5, dict(rh=(11.6, 3.2, -6.6), rup=(0.84, -0.46, -0.28), redge=(0.30, -0.10, 0.94))), (1.0, dict(rh=B3.rh, rup=B3.rup, redge=B3.redge))], B3.but(fr=(-3.6, -0.6, 14, 0, 0), fl=(3.4, 2.6, 20, 10, 0)), ease="io", go=5)
-    c.through(7, REAP2, F3, go=9).mark("hit", c.t - 3.2)
+    c.through(7, REAP2, F3, go=9).mark("hit", c.t - 3.7)
     round2(c, 6, go=4)
-    c.through(6, SMASH2, D2, go=8, step=(0.1, 0.75)).mark("hit", c.t - 1.2)
+    c.through(6, SMASH2, D2, go=8, step=(0.1, 0.75)).mark("hit", c.t - 0.3)
     c.shake(6, 1.8).hold(4)
     back2(c, 12, step=(0.2, 1.0))
     out.append(c)
@@ -97,7 +97,7 @@ def harald(S: Rig, T: Rig) -> list[Clip]:
     # ---- das Fallbeil: er wartet, bis man zu früh ausweicht
     c = Clip("fallbeil", T)
     c.to(9, U2, "io2").hold(11, U2.but(rh=(-8.2, -10.2, 1.6), hip=(0, -0.6, 2.4), chest=(-15, 14, 0)))
-    c.through(5, SMASH2, D2.but(hip=(0, 6.0, -2.6)), go=12, step=(0.0, 0.7)).mark("hit", c.t - 0.9)
+    c.through(5, SMASH2, D2.but(hip=(0, 6.0, -2.6)), go=12, step=(0.0, 0.7)).mark("hit", c.t - 0.2)
     c.shake(9, 2.6).hold(8)
     back2(c, 14, step=(0.2, 1.0))
     out.append(c)
@@ -112,7 +112,7 @@ def harald(S: Rig, T: Rig) -> list[Clip]:
     c.to(9, U2)
     for i in range(3):
         a, b = ((-3.8, 4.4, 20, 26, 0), (3.6, -6.4, 8, 0, 0)) if i % 2 == 0 else ((-3.6, -6.2, 12, 0, 0), (3.8, 4.4, 20, 26, 0))
-        c.through(5, SMASH2, D2.but(hip=(0, 4.4, -2.0), fr=a, fl=b), go=10, step=(0.0, 0.75)).mark("hit", c.t - 1.0)
+        c.through(5, SMASH2, D2.but(hip=(0, 4.4, -2.0), fr=a, fl=b), go=10, step=(0.0, 0.75)).mark("hit", c.t - 0.2)
         c.shake(3, 1.4)
         if i < 2:
             c.through(6, [(0.5, dict(rh=(-0.6, -5.6, -13.0), rup=(-0.16, -0.86, -0.48), redge=(0, 0.48, -0.86))), (1.0, dict(rh=U2.rh, rup=U2.rup, redge=U2.redge))], U2.but(fr=(a[0], a[1] + 2.0, a[2], 0, 0), fl=(b[0], b[1] + 3.0, b[2], 0, 0)), ease="io", go=4)
@@ -196,9 +196,9 @@ def morwen(S: Rig, T: Rig) -> list[Clip]:
     c.to(7, HI)
     c.through(6, SLASH, R1.but(hip=(0.6, 2.6, -1.2), fr=(-2.0, 3.6, 14, 28, 0), fl=(2.2, -4.8, 8, 0, 0)), go=10).mark("hit", c.t - 2.9)
     c.through(4.5, [(0.5, dict(rh=(10.2, 3.8, -6.0), rup=(0.84, -0.46, -0.28), redge=(0.30, -0.10, 0.94), lgrip=-8.4)), (1.0, pose(L0))], L0.but(fr=(-1.8, -0.8, 10, 0, 0)), ease="io", go=4)
-    c.through(6, REAP, L1.but(hip=(-0.6, 2.6, -1.0), fr=(-2.4, -5.0, 14, 0, 0), fl=(2.2, 3.4, 14, 26, 0)), go=10).mark("hit", c.t - 2.8)
+    c.through(6, REAP, L1.but(hip=(-0.6, 2.6, -1.0), fr=(-2.4, -5.0, 14, 0, 0), fl=(2.2, 3.4, 14, 26, 0)), go=10).mark("hit", c.t - 3.2)
     c.through(5, [(0.5, dict(rh=(-11.4, 1.0, -0.4), rup=(-0.74, -0.40, 0.54), redge=(0.20, -0.85, -0.45), lgrip=-6.8)), (1.0, pose(HI))], HI.but(fr=(-2.2, 1.0, 20, 0, 0), fl=(1.8, -1.6, 8, 0, 0)), ease="io", go=4)
-    c.through(5.5, CHOP, LO, go=12, step=(0.1, 0.75)).mark("hit", c.t - 1.3)
+    c.through(5.5, CHOP, LO, go=12, step=(0.1, 0.75)).mark("hit", c.t - 0.3)
     c.shake(5, 1.4).hold(4).to(11, T, step=(0.2, 1.0))
     out.append(c)
     # ---- der Sichelsprung
@@ -206,7 +206,7 @@ def morwen(S: Rig, T: Rig) -> list[Clip]:
     c.to(7, R0.but(hip=(0, 5.0, 0.6), hipr=(18, 24, 0), belly=(6, 8, 0), chest=(8, 16, 0), rh=(-9.8, 8.4, 1.2)))
     air = HI.but(hip=(0, -2.4, 0.4), hipr=(4, 14, 0), belly=(-6, 6, 0), chest=(-10, 12, 0), look=(12, 0, 0), rh=(-7.0, -10.6, 0.0), fr=(-2.2, 4.4, 10, 44, 3.4), fl=(1.8, -1.4, 6, 28, 5.8))
     c.mark("jump").through(6, [(0.5, dict(rh=(-11.2, -1.4, 0.4), rup=(-0.66, -0.36, 0.66), redge=(0.10, -0.90, -0.42), lgrip=-6.8)), (1.0, pose(air))], air, ease="out", step=(0.0, 1.0)).hold(3)
-    c.through(5, CHOP, LO.but(hip=(0, 5.0, -1.6)), step=(0.0, 0.8)).mark("hit", c.t - 0.9)
+    c.through(5, CHOP, LO.but(hip=(0, 5.0, -1.6)), step=(0.0, 0.8)).mark("hit", c.t - 0.1)
     c.shake(6, 1.4).hold(4).to(12, T, step=(0.2, 1.0))
     out.append(c)
     # ---- die Krallen: über Kreuz, zweimal schnell
@@ -214,7 +214,7 @@ def morwen(S: Rig, T: Rig) -> list[Clip]:
     c.to(5, HI.but(hip=(0, 1.4, 0.8)))
     c.through(5.5, SLASH, R1.but(hip=(0.6, 2.4, -1.2)), go=8).mark("hit", c.t - 2.7)
     c.through(4, [(0.5, dict(rh=(10.2, 3.8, -6.0), rup=(0.84, -0.46, -0.28), redge=(0.30, -0.10, 0.94), lgrip=-8.4)), (1.0, pose(L0))], L0.but(fr=(-2.0, 0.6, 12, 0, 0)), ease="io", go=2)
-    c.through(5.5, REAP, L1.but(hip=(-0.6, 2.4, -1.0)), go=8).mark("hit", c.t - 2.6)
+    c.through(5.5, REAP, L1.but(hip=(-0.6, 2.4, -1.0)), go=8).mark("hit", c.t - 2.9)
     c.to(9, T, step=(0.2, 1.0))
     out.append(c)
     # ---- der Rabenzug: zweimal quer durch den Gegner
@@ -222,7 +222,7 @@ def morwen(S: Rig, T: Rig) -> list[Clip]:
     c.to(6, R0.but(hip=(0, 3.2, 0.8), hipr=(10, 34, 0), look=(0, 0, 0), rh=(-9.8, 6.0, 2.4)))
     c.mark("dash").through(6, MOW, R1.but(hip=(0, 2.8, -1.4), hipr=(12, -30, 0), look=(4, 0, 0), fr=(-2.0, 5.0, 20, 40, 0), fl=(1.8, -5.4, 4, 0, 0)), go=74).mark("hit", c.t - 2.6)
     _over(c, 8, L0.but(hip=(0.4, 3.0, 0.4), hipr=(8, -34, 0)))
-    c.mark("dash").through(6, REAP, L1.but(hip=(0, 2.8, -1.4), hipr=(12, 28, 0), fr=(-2.0, -5.2, 14, 0, 0), fl=(2.0, 5.0, 14, 40, 0)), go=74).mark("hit", c.t - 2.8)
+    c.mark("dash").through(6, REAP, L1.but(hip=(0, 2.8, -1.4), hipr=(12, 28, 0), fr=(-2.0, -5.2, 14, 0, 0), fl=(2.0, 5.0, 14, 40, 0)), go=74).mark("hit", c.t - 3.1)
     c.to(10, T)
     out.append(c)
     # ---- das Aufspießen: die Spitze voran, hochgerissen, über die Schulter geworfen
@@ -264,9 +264,9 @@ def kasimir(S: Rig, T: Rig) -> list[Clip]:
     c.to(7, top).swing(14, 900, axis=(0.0, 0.62, 0.78), body=top.but(fr=(-2.6, -0.4, 18, 0, 0), fl=(2.2, -4.0, 4, 0, 0)), center=top.rh, ease="lin", go=8)
     c.mark("hit", c.t - 10).mark("hit", c.t - 5)
     c.to(4, HI, "io")
-    c.through(5, CHOP, S.but(hip=(0, 4.0, -2.0), hipr=(14, 10, 0), belly=(6, 4, 0), chest=(9, 6, 0), look=(10, 0, 0), relb=(-1, 0.1, 0.3), lelb=(0.8, 0.4, 0.3), fr=(-2.6, 4.4, 20, 30, 0), fl=(2.4, -6.4, 6, 0, 0)), go=10).mark("hit", c.t - 1.3)
-    c.shake(4, 1.0)
-    back(c.hold(2), 12, left=False, step=(0.2, 1.0))
+    c.through(5, CHOP, S.but(hip=(0, 4.0, -2.0), hipr=(14, 10, 0), belly=(6, 4, 0), chest=(9, 6, 0), look=(10, 0, 0), relb=(-1, 0.1, 0.3), lelb=(0.8, 0.4, 0.3), fr=(-2.6, 4.4, 20, 30, 0), fl=(2.4, -6.4, 6, 0, 0)), go=10).mark("hit", c.t - 0.3)
+    c.shake(4, 1.0).hold(2)
+    c.through(12, [(0.45, dict(rh=(-8.6, 2.8, -12.4), rup=(-0.52, -0.62, -0.58), redge=(0.40, 0.45, -0.80))), (1.0, pose(S))], S, ease="io", step=(0.2, 1.0))
     out.append(c)
     # ---- das andere Ende: ein Stoß nach vorn, einer nach hinten
     c = Clip("gegenende", S)
@@ -380,7 +380,7 @@ def kasimir(S: Rig, T: Rig) -> list[Clip]:
 # =============================================================================================
 
 def ansgar(S: Rig, T: Rig) -> list[Clip]:
-    from .ansgar_moves import CUT, CUT_L, LB, LB2, LUNGE, OPEN, RB, RB2, WINGS, _m, left_hand
+    from .ansgar_moves import LB, LB2, LIFT, LUNGE, RB, RB2, WINGS, _m, cut, left_hand, pose
     out = []
 
     def both(keys):
@@ -426,8 +426,10 @@ def ansgar(S: Rig, T: Rig) -> list[Clip]:
     c = Clip("rolle", S)
     ball = S.but(hip=(0, 8.4, -1.0), hipr=(70, 0, 0), belly=(26, 0, 0), chest=(30, 0, 0), look=(96, 0, 0), rh=(-11.0, 14.6, -4.0), rup=(-0.80, 0.16, 0.58), redge=(-0.58, 0, -0.80), lh=(11.0, 14.6, -4.0), lup=(0.80, 0.16, 0.58),
                  ledge=(0.58, 0, -0.80), relb=(-0.8, 0.1, 0.5), lelb=(0.8, 0.1, 0.5), fr=(-1.8, 1.0, 10, 40, 1.0), fl=(1.6, -1.0, 6, 40, 1.0))
-    c.mark("dash").to(4, S.but(hip=(0, 6.0, -2.0), hipr=(40, 0, 0), belly=(15, 0, 0), chest=(17, 0, 0), look=(40, 0, 0), rh=(-11.4, 11.6, -4.0), rup=(-0.80, 0.02, 0.60), redge=(-0.6, 0, -0.8), lh=(11.4, 11.6, -4.0), lup=(0.80, 0.02, 0.60),
-                               ledge=(0.6, 0, -0.8), relb=(-0.8, 0.1, 0.5), lelb=(0.8, 0.1, 0.5), fr=(-2.0, 4.4, 20, 40, 0), fl=(1.6, -3.4, 4, 10, 0)), "out", go=14)
+    dive = S.but(hip=(0, 6.0, -2.0), hipr=(40, 0, 0), belly=(15, 0, 0), chest=(17, 0, 0), look=(40, 0, 0), rh=(-11.4, 11.6, -4.0), rup=(-0.80, 0.02, 0.60), redge=(-0.6, 0, -0.8), lh=(11.4, 11.6, -4.0), lup=(0.80, 0.02, 0.60),
+                 ledge=(0.6, 0, -0.8), relb=(-0.8, 0.1, 0.5), lelb=(0.8, 0.1, 0.5), fr=(-2.0, 4.4, 20, 40, 0), fl=(1.6, -3.4, 4, 10, 0))
+    c.mark("dash").through(4, [(0.45, dict(rh=(-12.0, 4.4, -6.0), rup=(-0.80, -0.46, -0.38), redge=(-0.38, 0.0, -0.80), lh=(10.6, 7.6, -8.0), lup=(0.80, -0.40, -0.44), ledge=(0.40, 0.0, -0.80))),
+                               (1.0, {**pose(dive), "lh": dive.lh, "lup": dive.lup, "ledge": dive.ledge})], dive, ease="out", go=14)
     c.to(7, ball, "lin", go=34)
     c.through(6, [(0.5, dict(rh=(-9.4, 10.4, -11.6), rup=(-0.70, 0.22, -0.68), redge=(0.30, -0.75, -0.55))), (1.0, dict(rh=(-0.6, -2.0, -13.4), rup=(0.40, -0.86, -0.32), redge=(0.80, 0.2, 0.55)))],
               S.but(hip=(0, 0.6, -0.6), hipr=(-2, -10, 0), belly=(-3, -4, 0), chest=(-5, -12, 0), look=(0, 0, 0)), go=8).mark("hit", c.t - 2.6)
@@ -458,7 +460,7 @@ def ansgar(S: Rig, T: Rig) -> list[Clip]:
         r = i % 2 == 0
         fr, fl = ((-1.8, 3.2, 20, 26, 0), (1.8, -4.4, 6, 0, 0)) if r else ((-1.8, -4.2, 20, 0, 0), (1.6, 3.0, 14, 24, 0))
         lean = 6 if r else -6
-        c.through(5, CUT if r else CUT_L, (LB2 if r else RB2).but(fr=fr, fl=fl, hip=(0.8 if r else -0.8, 2.4, -0.4), hipr=(8, -24 if r else 26, lean)), go=13).mark("hit", c.t - 2.1)
+        cut(c, 5, (LB2 if r else RB2).but(fr=fr, fl=fl, hip=(0.8 if r else -0.8, 2.4, -0.4), hipr=(8, -24 if r else 26, lean)), not r, go=13).mark("hit", c.t - 2.1)
     c.to(9, T, step=(0.2, 1.0))
     out.append(c)
     # ---- die Windmühle: abwechselnd über den Kopf, sechsmal
@@ -484,18 +486,18 @@ def ansgar(S: Rig, T: Rig) -> list[Clip]:
     # ---- der Federschritt: rechts, links an ihm vorbei, jedes Mal ein Schnitt
     c = Clip("federschritt", T)
     c.to(3, RB2)
-    c.mark("dash").through(6, CUT, LB2.but(hip=(0.6, 2.6, -0.4), hipr=(6, -20, 8)), go=8).mark("hit", c.t - 2.4)
-    c.mark("dash").through(6, CUT_L, RB2.but(hip=(-0.6, 2.6, -0.4), hipr=(6, 24, -8)), go=8).mark("hit", c.t - 2.4)
+    cut(c.mark("dash"), 6, LB2.but(hip=(0.6, 2.6, -0.4), hipr=(6, -20, 8)), go=8).mark("hit", c.t - 2.4)
+    cut(c.mark("dash"), 6, RB2.but(hip=(-0.6, 2.6, -0.4), hipr=(6, 24, -8)), True, go=8).mark("hit", c.t - 2.4)
     c.to(8, T)
     out.append(c)
     # ---- der Schwanengesang: Schnitt, Schnitt, Drehung, Sprung – und beide Klingen herab
     c = Clip("schwanengesang", T)
-    c.to(4, RB2).through(4.6, CUT, LB2, go=8).mark("hit", c.t - 2.0)
-    c.through(4.6, CUT_L, RB2.but(fr=(-1.8, -2.6, 24, 0, 0), fl=(1.6, 2.6, 14, 22, 0)), go=8).mark("hit", c.t - 2.0)
+    cut(c.to(4, RB2), 4.6, LB2, go=8).mark("hit", c.t - 2.0)
+    cut(c, 4.6, RB2.but(fr=(-1.8, -2.6, 24, 0, 0), fl=(1.6, 2.6, 14, 22, 0)), True, go=8).mark("hit", c.t - 2.0)
     c.spin(10, 1.5, WINGS.but(hip=(0, 0.4, 0)), go=14, dance=1.0, air=3.0).mark("hit", c.t - 6.5).mark("hit", c.t - 3.0)
     c.spin(4, 0.5, up.but(hip=(0, 0.4, 0.6)), ease="out", go=4)
     c.through(5, both([(0.42, dict(rh=(-9.4, -7.0, -7.0), rup=(-0.14, -0.90, -0.42), redge=(0, 0.42, -0.90))), (1.0, dict(rh=(-4.8, 9.6, -13.0), rup=(0.08, 0.30, -0.95), redge=(0, 0.95, 0.30)))]),
-              T.but(hip=(0, 5.0, -2.0), hipr=(18, 0, 0), belly=(8, 0, 0), chest=(10, 0, 0), look=(10, 0, 0), relb=(-0.9, 0.0, 0.3), lelb=(0.9, 0.0, 0.3), fr=(-2.2, 4.8, 18, 36, 0), fl=(1.8, -5.6, 6, 0, 0)), go=12).mark("hit", c.t - 1.4)
+              T.but(hip=(0, 5.0, -2.0), hipr=(18, 0, 0), belly=(8, 0, 0), chest=(10, 0, 0), look=(10, 0, 0), relb=(-0.9, 0.0, 0.3), lelb=(0.9, 0.0, 0.3), fr=(-2.2, 4.8, 18, 36, 0), fl=(1.8, -5.6, 6, 0, 0)), go=12).mark("hit", c.t - 0.5)
     c.shake(5, 1.2).hold(5).to(12, T, step=(0.2, 1.0))
     out.append(c)
     return out
@@ -544,6 +546,25 @@ def gestures(name: str, S: Rig, T: Rig, bar: bool) -> list[Clip]:
     """Was er tut, wenn er gerade nicht zuschlägt: drohen (beide Phasen), mit der Waffe spielen, siegen."""
     out = []
     proud = dict(hip=(0, -0.2, 0.2), hipr=(-3, 8, 0), belly=(-5, 2, 0), chest=(-10, 6, 0), look=(-12, 0, 0))
+    # ---- ein Schlag wird im letzten Augenblick abgefangen: die Waffe fährt hoch, der Stoß geht durch den Leib
+    first = {
+        "harald": dict(lh=(4.0, 6.0, -12.0), ledge=(0.10, 0.05, -0.99), rh=(-10.8, 6.0, -1.6), rup=(-0.42, -0.86, 0.28)),
+        "morwen": dict(rh=(-5.2, 0.4, -11.2), rup=(-0.56, -0.82, -0.10), redge=(0.60, -0.40, -0.70)),
+        "kasimir": dict(rh=(-3.6, 1.6, -11.6), rup=(-0.86, -0.50, -0.05), redge=(-0.1, 0.0, -0.99)),
+        "ansgar": dict(rh=(-6.4, 2.6, -11.0), rup=(0.42, -0.90, 0.0), redge=(-0.2, 0, -0.98), lh=(5.0, 5.6, -11.0), lup=(-0.50, -0.86, -0.10), ledge=(0.2, 0, -0.98)),
+    }[name]
+    late = {
+        "harald": dict(rh=(-6.8, -1.0, -11.6), rup=(-0.93, -0.36, -0.05), redge=(0, 0, -1)),
+        "morwen": first,
+        "kasimir": dict(rh=(-5.6, 4.4, -12.6), rup=(0.55, -0.83, -0.05), redge=(-0.1, 0, -0.99), lh=(5.6, 5.4, -11.0), lup=(-0.55, -0.83, -0.05), ledge=(0.1, 0, -0.99)),
+        "ansgar": first,
+    }[name]
+    for q, B, d, b in (("", S, first, bar), ("2", T, late, False)):
+        c = Clip("blockt" + q, B, b)
+        up = B.but(hip=(B.hip[0], B.hip[1] + 0.8, B.hip[2] - 0.4), hipr=(B.hipr[0] + 3, B.hipr[1] * 0.5, 0), chest=(B.chest[0] + 2, B.chest[1] * 0.4, 0), **d)
+        shift = {k: tuple(a + s for a, s in zip(d[k], (0, 0.4, 2.0))) for k in ("rh", "lh") if k in d}
+        c.to(2.5, up, "snap").to(2.5, up.but(hip=(B.hip[0], B.hip[1] + 1.6, B.hip[2] + 1.6), hipr=(B.hipr[0] - 5, B.hipr[1] * 0.6, 0), chest=(B.chest[0] - 6, B.chest[1] * 0.6, 0), look=(-6, 0, 0), **shift), "out").to(6, B)
+        out.append(c)
     if name == "harald":
         # er schlägt den Hammer gegen den Schild
         near = S.but(hip=(0, 1.0, 0.2), chest=(4, 0, 0), look=(4, 0, 0), lh=(6.4, 7.6, -9.4), ledge=(0.1, 0, -1), rh=(-6.4, 3.4, -10.6), rup=(0.50, -0.70, -0.52), redge=(0.75, 0.0, 0.66), relb=(-0.9, 0.2, 0.3))
