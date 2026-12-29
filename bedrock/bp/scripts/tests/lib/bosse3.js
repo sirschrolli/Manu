@@ -90,6 +90,8 @@ export async function visit(t, name, { realm, kind, core, deep, last = "defeated
     if (i % 4 === 0) me.teleport({ x: mark.x + 0.5, y: mark.y + 14, z: mark.z + 0.5 });
   }
   if (!ok(boss, `${name}: erscheint nicht (${dimension.getBlock(mark)?.typeId} bei ${JSON.stringify(mark)})`)) return;
+  // (sonst fällt ihm der Spieler auf den Kopf und schiebt ihn von seinem Platz: Im Kreativmodus weckt er ihn nicht)
+  me.teleport({ x: mark.x + 9.5, y: mark.y + 14, z: mark.z + 0.5 });
   // so schläft er: an seinem Platz, auf festem Boden, nicht im Fels
   const drift = [];
   for (let i = 0; i < 15; i++) {
