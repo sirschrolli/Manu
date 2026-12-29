@@ -12,7 +12,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from . import heraldry, javageo, reichskleider, reichsleute
+from . import heraldry, javageo, reichskleider, reichsleute, reichstiere
 from .reichskleider import Coded, Figure, Sheet, arms, dye, fine, save, wardrobe
 from .rig import rnd
 
@@ -754,6 +754,9 @@ def finish(scene) -> None:
 def run(ctx):
     scene = Scene(ctx)
     data = {"LORDS": lords(scene), **troops(scene)}
+    reichstiere.beasts(scene, DESIGNS, designs(ctx))
+    for name in ("hound", "chariot"):
+        data["ROLES"][name] = {"moves": "tier", **roles(ctx)[name]}
     finish(scene)
     ctx.write("bp", "scripts/data/reiche.js", "// Erzeugt von tools/kaw/reiche.py: Bewegungen der Herrscher und Truppen (Nummer, Ticks, Schleife, Schrittlänge, Zeichen, Weg) und was sie tragen können.\n"
               + "".join(f"export const {k} = {json.dumps(v, separators=(',', ':'), ensure_ascii=False)};\n" for k, v in data.items()))

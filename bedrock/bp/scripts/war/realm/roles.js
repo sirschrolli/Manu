@@ -17,7 +17,7 @@ for (const [id, own] of Object.entries(NUMBERS)) {
   if (!own.health) continue;                                               // (der Gesandte kämpft nicht)
   const archer = ARCHERS.has(id), crossbow = CROSSBOWS.has(id), mounted = RIDERS.has(id), ranged = archer || crossbow || THROWERS.has(id), { health, armor, tough, attack, speed, stand } = own;
   ROLES[id] = { id, health, armor, tough, attack, speed, stand, faces: 96, archer, crossbow, ranged, mounted, support: HELPERS.has(id), walks: WALKS.has(id), posted: ranged && !mounted,
-    engage: CLOSE.has(id) ? 14 : ranged && !mounted ? 4 : 40, shielded: id === "footman" || id === "knight", main: ARMS[id] };
+    engage: CLOSE.has(id) ? 14 : ranged && !mounted ? 4 : 40, shielded: id === "footman" || id === "knight", main: ARMS[id], beast: id === "hound" || id === "chariot" };
 }
 ROLES.lord = { id: "lord", health: 1200, armor: 12, tough: 4, attack: 8, speed: 0.3, stand: 0.95, faces: 1, engage: 12 };
 export const WARRIORS = Object.keys(ROLES).map(id => `${S}realm_${id}`);

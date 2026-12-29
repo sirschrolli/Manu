@@ -33,6 +33,9 @@ import { YIELDS, declareWar, rumoured, treachery, welcome } from "./diplomacy.js
 import { whiteFlag } from "./flag.js";
 import { lordBar } from "./lordbar.js";
 import { atRest, field } from "../reich/dynasty.js";
+import { enliven } from "../reich/beings.js";
+import { Chariot } from "../reich/chariot.js";
+import { Hound } from "../reich/hound.js";
 import { crown } from "../reich/lord.js";
 import { train } from "../reich/trooper.js";
 import { ROLES, WARRIORS } from "./roles.js";
@@ -149,6 +152,7 @@ function wants(f, seen, at) {
   if (w.tower) return far <= WATCH;
   if (w.raid || w.lord) return far <= 28;
   if (!w.c) return far <= 16;
+  if (role.id === "hound" && f.man?.befriended(seen.id)) return false;     // (er bekam heute schon Fleisch von ihm)
   const post = w.p ?? [at.x, at.y, at.z], off = Math.hypot(seen.p.x - post[0], seen.p.y - post[1], seen.p.z - post[2]);
   if (seen.kind.monster || seen.kind.bandit) return off <= 14;
   return role.ranged ? far <= SHOTS : off <= role.engage + 4;
@@ -243,7 +247,8 @@ export function think(f, now) {
   // (wie er kämpft, denkt er selbst, jeden Tick: reich/trooper.js)
   if (f.target || !f.man || f.man._dying) return FIGHT;
   if (role.mounted && !rides(f, now)) return undefined;
-  if (f.man.fighter().acting() || f.man.fighter().ordered() || f.man.rests(!!watchedBy(entity.dimension, entity.location, 32))) return FIGHT;
+  if (f.man.aboard() || role.id === "chariot") return FIGHT;               // (der Streitwagen fährt selbst: reich/chariot.js)
+  if (f.man.fighter()?.acting() || f.man.fighter()?.ordered() || f.man.rests(!!watchedBy(entity.dimension, entity.location, 32))) return FIGHT;
   return idle(f, now);
 }
 /** Der Reiter und sein Ross: Beim Laden finden sie sich wieder. Hat er keines mehr, kämpft er zu Fuß weiter (`afoot`). */
@@ -265,7 +270,7 @@ export function afoot(f) {
   for (const fn of swaps) fn(f, g);
   g.man.setLoaded(true);
   if (target?.isValid) engage(g, target, true);
-  g.man.fighter().stagger(g.man.level());
+  g.man.fighter()?.stagger(g.man.level());
   return g;
 }
 /** Wer Listen führt, trägt den neuen für den alten ein: `fn(alt, neu)`. */
@@ -397,7 +402,7 @@ function last(f, hit) {
   if (f.brain) return void f.brain._last(hit);
   const player = playerBehind(hit.attacker), odds = YIELDS[f.role.id];
   if (!player || !odds || f.w.lord || f.man._dying || !chance(odds * (rumoured(f.realm, player.id) ? 2 : 1))) {
-    if (!f.man._dying) system.run(() => f.entity.isValid && sound(f.entity.dimension, "kingdomsatwar:entity.soldier.death", f.entity.location));
+    if (!f.man._dying && !f.man.cries) system.run(() => cry(f, "death"));
     return void f.man._last(hit);
   }
   hit.cancel = true;
@@ -427,10 +432,15 @@ function fell(f, by) {
 /** `fn(krieger, spieler)`: Einer ist gefallen oder hat sich ergeben. */
 export const falls = [];
 
+/** Er schreit auf (Hunde und Rosse mit ihrer eigenen Stimme). */
+function cry(f, what) {
+  const { entity } = f, [id, pitch] = f.man?.cries?.[what] ?? [`kingdomsatwar:entity.soldier.${what}`, f.brain ? 0.8 : 1];
+  if (entity.isValid) sound(entity.dimension, id, entity.location, { pitch: (0.94 + Math.random() * 0.1) * pitch });
+}
 function hurt(f, hit) {
-  const { entity } = f, foe = hit.attacker;
+  const foe = hit.attacker;
   f.man?._hurt();
-  sound(entity.dimension, "kingdomsatwar:entity.soldier.hurt", entity.location, { pitch: (0.94 + Math.random() * 0.1) * (f.brain ? 0.8 : 1) });
+  cry(f, "hurt");
   if (!foe?.isValid || foe.id === f.id || f.yields) return;
   if (f.w.spy) {                                                           // ertappt: Jetzt wehrt er sich
     delete f.w.spy;
@@ -442,7 +452,7 @@ function hurt(f, hit) {
 }
 function die(f, event) {
   const { entity, realm, role } = f, by = playerBehind(event.damageSource.damagingEntity);
-  if (!f.man?._dying) sound(entity.dimension, "kingdomsatwar:entity.soldier.death", entity.location);
+  if (!f.man?._dying) cry(f, "death");
   else if (by) drop(f);
   const killer = culprit(event.damageSource);
   for (const fn of deaths) fn(f, by, killer);
@@ -460,6 +470,7 @@ export const deaths = [];
 fighters(WARRIORS, {
   adopt, stats, think, hurt, die, last, guard: shielding,
   start(f) {
+    if (f.role.beast) return void enliven((f.man = new (f.role.id === "hound" ? Hound : Chariot)(f.entity, f)));
     if (f.role.id !== "lord") return void train(f);
     crown(f);
     // Wer den Herrscher eines Reichs stellt, hört „Schwert und Schild“ (in Java hängt das an seiner Leiste: 28 Blöcke weit, solange er kämpft)

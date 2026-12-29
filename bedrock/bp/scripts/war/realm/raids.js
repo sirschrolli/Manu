@@ -227,8 +227,15 @@ every(20, () => {
   }
 }, "Heerhaufen");
 
-const { quarry } = field;
+const { quarry, enlist } = field;
 Object.assign(field, {
+  /** Einer mehr: Lenker und Schütze eines Streitwagens. */
+  enlist(id, f) {
+    const raid = raids().find(one => one.id === id);
+    if (!raid) return enlist(id, f);
+    raid.total++;
+    return store.touch();
+  },
   start: march, against: raidOn, led: realm => raids().some(raid => raid.realm === realm.id && raid.led), quarry: id => raids().find(raid => raid.id === id)?.player ?? quarry(id),
   /** Er sinnt auf Rache: Sein Heer kommt, sobald der Spieler das nächste Mal daheim ist. */
   hurry(realm, player) {

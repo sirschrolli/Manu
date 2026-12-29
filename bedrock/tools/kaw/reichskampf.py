@@ -517,8 +517,9 @@ def troops(ctx) -> None:
     for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around"):
         envoy["minecraft:entity"]["components"].pop(name, None)
     ctx.write("bp", "entities/realm_envoy.json", envoy)
+    beasts(ctx, table, base)
     for role, own in table.items():
-        if "health" not in own:
+        if "health" not in own or own["moves"] == "tier":
             continue
         name, data = f"realm_{role}", json.loads(json.dumps(base))
         entity, extra = data["minecraft:entity"], [*MORE.get(own["moves"], ())] + (["gestellt"] if role == "pavisier" else ["lenkt", "trab"] if role == "footman" else [])
@@ -530,6 +531,25 @@ def troops(ctx) -> None:
             "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {int(own['xp'])} : 0"}}
         entity["component_groups"] = {**entity.get("component_groups", {}), **FLOATS["component_groups"]}
         entity["events"] = {**entity.get("events", {}), **FLOATS["events"]}
+        ctx.write("bp", f"entities/{name}.json", data)
+        ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
+
+
+def beasts(ctx, table, base) -> None:
+    """Der Kriegshund und der Streitwagen (reich/hound.js, reich/chariot.js; wie sie aussehen, schreibt reichstiere.py)."""
+    seats = [{"position": [0.28, 0.96, -1.03], "min_rider_count": 0, "max_rider_count": 2}, {"position": [-0.28, 0.96, -1.36], "min_rider_count": 1, "max_rider_count": 2}]
+    more = {"hound": ((0.85, 1.1), 6, {}), "chariot": ((2.5, 2.1), 2, {
+        "minecraft:rideable": {"seat_count": 2, "family_types": ["kaw_realm"], "interact_text": "", "pull_in_entities": False, "seats": seats}, "minecraft:knockback_resistance": {"value": 1},
+        "minecraft:variable_max_auto_step": {"base_value": 1.1, "controlled_value": 1.1, "jump_prevented_value": 1.1}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}})}
+    for role, (size, acts, extra) in more.items():
+        own, name, data = table[role], f"realm_{role}", json.loads(json.dumps(base))
+        entity, life = data["minecraft:entity"], round(own["health"] * 2)
+        entity["description"] = {"identifier": f"kingdomsatwar:{name}", "is_spawnable": False, "is_summonable": True, "properties": {
+            "kingdomsatwar:wappen": whole(0, 19), "kingdomsatwar:tracht": whole(0, 3), "kingdomsatwar:tat": whole(0, acts), "kingdomsatwar:wut": whole(0, 1)}}
+        entity["components"] |= {
+            "minecraft:type_family": {"family": ["kaw", name, "kaw_realm", "mob"]}, "minecraft:health": {"value": life, "max": life}, "minecraft:movement": {"value": own["speed"]},
+            "minecraft:collision_box": {"width": size[0], "height": size[1]}, "minecraft:knockback_resistance": {"value": own["stand"]}, "minecraft:loot": {"table": f"loot_tables/entities/{name}.json"},
+            "minecraft:experience_reward": {"on_death": f"query.last_hit_by_player ? {int(own['xp'])} : 0"}, **extra}
         ctx.write("bp", f"entities/{name}.json", data)
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
 

@@ -143,7 +143,7 @@ function goHome(f, home) {
   delete f.w.spy;
   Object.assign(f.w, { raid: "patrol", goal: at, hunt: { home: at, until: gameTime() } });
   f.target = undefined;
-  f.man?.fighter().order$1(null);
+  f.man?.fighter()?.order$1(null);
   keep(f);
 }
 /** Er ist gefallen (oder hat sich ergeben). */
@@ -161,13 +161,15 @@ swaps.push((f, g) => {
   if (i >= 0) war.men[i] = g.id, save();
 });
 /** Noch zwei Mann mehr: Lenker und Schütze eines Streitwagens. */
-export function enlist(id, f) {
+const { enlist } = field;
+field.enlist = (id, f) => {
   const war = byId(id);
-  if (!war || war.men.includes(f.id)) return;
+  if (!war) return enlist(id, f);
+  if (war.men.includes(f.id)) return undefined;
   war.men.push(f.id);
   war.total++;
-  save();
-}
+  return save();
+};
 
 // ------------------------------------------------------------------------------------------------ Späher
 function scouts(war, town) {
@@ -373,7 +375,7 @@ function retreat(war) {
   Object.assign(war, { stage: "regroup", since: now, due: now + REGROUP });
   for (const f of men(war)) {
     f.target = undefined;
-    f.man?.fighter().order$1(null);
+    f.man?.fighter()?.order$1(null);
     goTo(f, to);
   }
   say(war, "§6", W("retreat", names(war.allies)));
@@ -411,7 +413,7 @@ function lose(war, town) {
   const taken = town ? townPlunder(town, 0.3) + townPlunder(town, 0.3) : 0;
   say(war, "§4", W("lost", names(war.allies), war.name, taken));
   sound(overworld(), "entity.pillager.celebrate", middle(war.banner), { volume: 3, pitch: 0.8 });
-  for (const f of men(war)) f.man?.fighter().gesture("jubelt");
+  for (const f of men(war)) f.man?.fighter()?.gesture("jubelt");
   book$().quiet[war.player] = gameTime() + PEACE_LOST;
   end(war, false);
 }

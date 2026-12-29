@@ -541,8 +541,11 @@ const STEADY = { id: "KNOCKBACK_RESISTANCE" }, AXE = /_axe$/;
 function lineOf(from, to) {
   const t = now(), seen = (from._sights ??= new Map()).get(to.id);
   if (seen && seen.until > t) return seen.free;
-  const a = from.getEyePosition(), b = to.getEyePosition(), d = b.subtract(a), far = d.length();
-  const free = far < 1 || far < 128 && wallAt(from.e.dimension, a, d.scale(1 / far), far - 0.3) === undefined;
+  let free = from._sight?.(to);                                             // (vom Wehrgang aus: trooper.js)
+  if (free === undefined) {
+    const a = from.getEyePosition(), b = to.getEyePosition(), d = b.subtract(a), far = d.length();
+    free = far < 1 || far < 128 && wallAt(from.e.dimension, a, d.scale(1 / far), far - 0.3) === undefined;
+  }
   if (from._sights.size > 40) from._sights.clear();
   from._sights.set(to.id, { free, until: t + 4 });
   return free;

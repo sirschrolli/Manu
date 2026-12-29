@@ -216,8 +216,9 @@ export const Jail = { reseat: (level, lord) => lord.lieDown() };
 // ------------------------------------------------------------------------------------------------ Rückkehr, Erben, gebrochene Schwüre
 /** Was die Heerhaufen dazu wissen (realm/raids.js trägt sich ein): `start(reich, spieler, siedlung)` -> zieht einer los?, `hurry(reich, spieler)`: bald, `against(siedlung)`, `led(reich)` – und die
  *  geplanten Kriege (plans/wars.js): `quarry(haufen)` -> gegen welchen Spieler, `planned(siedlung)`: wird schon ein großer Krieg vorbereitet?, `marching(reich)`: Ist sein Herrscher selbst im Feld?,
- *  `blockaded(reich, spieler)`: Sperrt es ihm den Handel? */
-export const field = { start: () => undefined, hurry() {}, against: () => undefined, led: () => false, quarry: () => undefined, planned: () => false, marching: () => false, blockaded: () => false };
+ *  `blockaded(reich, spieler)`: Sperrt es ihm den Handel? – `enlist(haufen, krieger)`: Einer mehr gehört dazu (die Besatzung eines Streitwagens). */
+export const field = { start: () => undefined, hurry() {}, against: () => undefined, led: () => false, quarry: () => undefined, planned: () => false, marching: () => false, blockaded: () => false,
+  enlist() {} };
 
 /** Die Krone geht an den Rückkehrer (stärker) oder an den Erben. */
 function crown(throne) {

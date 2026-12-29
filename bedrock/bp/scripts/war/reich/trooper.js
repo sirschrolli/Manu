@@ -9,7 +9,7 @@ import { groundY } from "../../core/ray.js";
 import { soon } from "../../core/time.js";
 import { ATTACK } from "../../data/war.js";
 import { ROLES as LOOKS, DESIGNS } from "../../data/reiche.js";
-import { loose, shotOf } from "../blows.js";
+import { loose, shotOf, vantage } from "../blows.js";
 import { fullLife, setShare, share } from "../fighter.js";
 import { halt } from "../march.js";
 import { afoot } from "../realm/warriors.js";
@@ -150,6 +150,17 @@ export class Trooper extends RealmWarriorEntity {
   }
   mayReach() {
     return true;
+  }
+  /** Vom Wehrgang und vom Turm aus sieht er alles, was vor der Mauer steht: Er tritt an die Brüstung (blows.js), und von dort fliegt auch sein Pfeil. */
+  _sight(to) {
+    if (!this.holdsPost()) return undefined;
+    const spot = vantage(this.f, to.e);
+    this._rim = spot?.from && { id: to.id, at: Vec3.of(spot.from), until: now() + 20 };
+    return !!spot;
+  }
+  getEyePosition() {
+    const { _rim: rim } = this;
+    return rim && rim.until > now() && rim.id === this.f.target?.id ? rim.at : super.getEyePosition();
   }
   isSpying() {
     return !!this.f.spies;
