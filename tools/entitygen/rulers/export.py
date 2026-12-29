@@ -14,7 +14,7 @@ import numpy as np
 from ..geometry import Model
 from ..paint import paint_model
 from ..stage import bake, occlusion
-from . import cloth
+from . import cloth, waffen
 from .moves import RATE
 from .rig import DRIVEN, MOVED, PIVOTS, quat
 
@@ -36,7 +36,7 @@ TRAILS = {
     "kasimir": (("weapon_r", (0, -9, 0), (0, -28.5, 0), 3), ("weapon_r", (0, 9, 0), (0, 28.5, 0), 1), ("weapon_l", (0, -9, 0), (0, -28.5, 0), 2)),
     "ansgar": (("weapon_r", (0, -5, 0), (0, -23.5, 0.8), 3), ("weapon_l", (0, -5, 0), (0, -21.5, 0.8), 3)),
 }
-GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)}
+GROUPS = {"weapon_r": (2, 2), "weapon_l": (4, 4)} | waffen.BLANK
 
 
 def module(name: str):

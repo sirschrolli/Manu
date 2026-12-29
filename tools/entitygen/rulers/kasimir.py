@@ -17,6 +17,7 @@ from . import paint as P
 from .parts import SUN, box, mirror, relief, sbox
 from .paint import stops, tone
 from .rig import skeleton
+from . import waffen
 
 PALETTE = {
     "gold": stops("#3a2206", "#65400d", "#96661a", "#c38e2b", "#e3b64a", "#f6d97e", "#fff3c0"),
@@ -24,7 +25,7 @@ PALETTE = {
     "yellow": stops("#6b4708", "#9c6d10", "#cb961f", "#ecbb3c", "#fbd968", "#fff0a6"),
     "brown": stops("#170c06", "#29170c", "#402515", "#5b3820", "#784d2f", "#976a46", "#b98d68"),
     "steel": stops("#181a1e", "#2c3037", "#474d57", "#69717d", "#8f98a4", "#b8c0ca", "#e2e7ec"),
-    "blade": stops("#5a4a34", "#8d7a5a", "#bfae8c", "#e2d6bb", "#f8f1df", "#ffffff"),
+    "blade": stops("#3f4149", "#6b6f7a", "#9a9fa9", "#c8ccd2", "#ecebe6", "#ffffff"),
     "linen": stops("#7a6c54", "#a39478", "#c9bb9e", "#e6dbc3", "#f8f1e1", "#ffffff"),
     "hair": stops("#1c0d06", "#351a0c", "#512b15", "#704021", "#8f5930", "#ad7646", "#c99463"),
     "skin": stops("#4a2a1a", "#744630", "#9f684a", "#c48c69", "#dfad8a", "#f0c8a8", "#fae0c8"),
@@ -56,41 +57,7 @@ FACE = (
 )
 
 WHOLE = ("plate_chest", "plate_belly", "gorget", "cape1", "plate_shoulder_l", "blade_b", "center")
-BROKEN = ("blade_c", "bandage")
-
-
-def sword(m: Model, bone: str, sign: int):
-    """Eine geflammte Klinge mit kleiner Sonne am Ansatz, nach oben (sign −1) oder unten (+1)."""
-    def y(a, b):
-        return (min(a * sign, b * sign), max(a * sign, b * sign))
-    # Griffhälfte, Zwinge, Sonne
-    y0, y1 = y(0.0, 5.4)
-    box(m, bone, -0.62, 0.62, y0, y1, -0.62, 0.62, "grip")
-    y0, y1 = y(5.2, 6.4)
-    box(m, bone, -1.0, 1.0, y0, y1, -1.0, 1.0, "gold")
-    y0, y1 = y(6.2, 9.4)
-    box(m, bone, -0.62, 0.62, y0, y1, -1.6, 1.6, "gold")
-    for sx in (-1, 1):
-        sbox(m, bone, sx, 0.5, 0.95, y(7.2, 8.4)[0], y(7.2, 8.4)[1], -0.6, 0.6, "ruby")
-    # Strahlen der Parierstange
-    for i, (r, ln) in enumerate(((58, 3.0), (90, 3.4), (122, 3.0))):
-        for q in (-1, 1):
-            n = f"{bone}_ray{i}{'a' if q < 0 else 'b'}"
-            m.bone(n, bone, pivot=(0, 7.8 * sign, 0), rotation=(q * r if sign < 0 else 180 - q * r, 0, 0))
-            box(m, n, -0.4, 0.4, -1.3 - ln, -1.3, -0.45, 0.45, "gold_ray")
-    # die Klinge: neun Glieder, wellenförmig versetzt, zur Spitze schmaler
-    n = 9
-    for i in range(n):
-        a, b = 9.2 + i * 1.9, 9.2 + (i + 1) * 1.9 + 0.05
-        w = 1.55 - 0.055 * i
-        off = 0.42 * math.sin(i * math.pi / 1.5) * (1 - i / (n + 2))
-        y0, y1 = y(a, b)
-        box(m, bone, -0.3, 0.3, y0, y1, -w + off, w + off, "blade")
-        box(m, bone, -0.42, 0.42, y0, y1, -0.4 + off * 0.6, 0.4 + off * 0.6, "blade_core")
-    y0, y1 = y(9.2 + n * 1.9, 9.2 + n * 1.9 + 1.5)
-    box(m, bone, -0.26, 0.26, y0, y1, -0.7, 0.7, "blade")
-    y0, y1 = y(9.2 + n * 1.9 + 1.4, 9.2 + n * 1.9 + 2.6)
-    box(m, bone, -0.22, 0.22, y0, y1, -0.35, 0.35, "blade")
+BROKEN = ("blade_c", "bandage", "grip_a")
 
 
 def build() -> Model:
@@ -244,13 +211,13 @@ def build() -> Model:
 
     # ================================================================== die Doppelklinge
     m.bone("blade_a", "weapon_r")
-    sword(m, "blade_a", -1)
+    waffen.twin_blade(m, "blade_a", -1, grip="grip_a")
     m.bone("blade_b", "weapon_r")
-    sword(m, "blade_b", 1)
+    waffen.twin_blade(m, "blade_b", 1, at=3.0)
     m.bone("center", "weapon_r")
-    box(m, "center", -0.95, 0.95, -0.7, 0.7, -0.95, 0.95, "gold")
+    waffen.twin_center(m, "center", 6.0)
     m.bone("blade_c", "weapon_l")
-    sword(m, "blade_c", -1)
+    waffen.twin_blade(m, "blade_c", -1, grip="grip_c")
     return m
 
 
@@ -378,5 +345,4 @@ def materials(variant: str) -> dict:
         "vambrace": P.plate(gold, "brown", 0.54, trim_sides="tb", ridge=True), "couter": P.plate(gold, None, 0.6), "glove": P.leather("leather", 0.5),
         "glove_cuff": P.leather("leather", 0.6, stitch="t"), "pauldron": P.plate(gold, "brown", 0.56, trim_sides="b"),
         "boot": P.leather("leather", 0.42), "boot_fold": P.leather("leather", 0.62, stitch="tb"), "boot_toe": P.leather("leather", 0.46),
-        "grip": P.leather("brown", 0.5), "blade": _blade, "blade_core": _blade_core,
-    }
+    } | waffen.kasimir()

@@ -17,6 +17,7 @@ from . import paint as P
 from .parts import RAVEN, box, mirror, relief, sbox
 from .paint import stops, tone
 from .rig import skeleton
+from . import waffen
 
 PALETTE = {
     "feather": stops("#07070a", "#111118", "#1d1d28", "#2c2d3c", "#3f4255", "#5a5e76", "#80869f"),
@@ -32,6 +33,7 @@ PALETTE = {
     "lip": stops("#3e060c", "#6e0f18", "#9c1f27", "#c4433f"),
     "eye": stops("#0a0608", "#4a1210", "#a03820", "#e08a40", "#fbf3ee"),
     "garnet": stops("#26020a", "#5c0614", "#a01222", "#dc2c36", "#ff7a6e", "#ffe0d4"),
+    "ebony": stops("#0a080c", "#17131a", "#28212d", "#3c3344", "#54495e", "#73667f"),
     "leather": stops("#070608", "#110f13", "#1d1a20", "#2c2730", "#3f3844", "#574e5d"),
     "blood": stops("#2e0606", "#4f0c0b", "#771513", "#9c2320"),
     "linen": stops("#6b6353", "#968c78", "#beb49e", "#ddd5c2", "#f0eadb"),
@@ -228,41 +230,7 @@ def build() -> Model:
     ))
 
     # ================================================================== die Rabensense
-    m.bone("scythe", "weapon_r")
-    box(m, "scythe", -0.62, 0.62, -9.0, 5.0, -0.62, 0.62, "shaft")
-    box(m, "scythe", -0.8, 0.8, -2.6, 2.6, -0.8, 0.8, "wrap")
-    box(m, "scythe", -0.95, 0.95, -3.3, -2.6, -0.95, 0.95, "ferrule")
-    box(m, "scythe", -0.95, 0.95, 2.6, 3.3, -0.95, 0.95, "ferrule")
-    m.bone("shaft_low", "scythe", pivot=(0, 4.8, 0), rotation=(7, 0, 0))
-    box(m, "shaft_low", -0.6, 0.6, 0, 10.0, -0.6, 0.6, "shaft")
-    box(m, "shaft_low", -0.8, 0.8, 1.6, 6.4, -0.8, 0.8, "wrap")
-    box(m, "shaft_low", -0.9, 0.9, 9.6, 11.0, -0.9, 0.9, "ferrule")
-    box(m, "shaft_low", -0.45, 0.45, 10.9, 13.0, -0.45, 0.45, "point")
-    m.bone("shaft_top", "scythe", pivot=(0, -8.8, 0), rotation=(-6, 0, 0))
-    box(m, "shaft_top", -0.62, 0.62, -9.0, 0, -0.62, 0.62, "shaft")
-    box(m, "shaft_top", -0.9, 0.9, -8.6, -7.4, -0.9, 0.9, "ferrule")
-    # der Rabenkopf aus Stahl
-    m.bone("raven", "shaft_top", pivot=(0, -9.4, 0), rotation=(6, 0, 0))
-    box(m, "raven", -1.55, 1.55, -3.4, 1.0, -2.0, 2.2, "raven_head")
-    box(m, "raven", -1.25, 1.25, -4.0, -3.2, -1.2, 2.6, "raven_head")
-    box(m, "raven", -1.2, 1.2, -2.8, 1.8, 2.0, 3.2, "raven_head")
-    mirror(lambda s, sx: sbox(m, "raven", sx, 1.35, 1.85, -2.5, -1.4, -1.3, -0.2, "garnet_glow"))
-    for i, (y, r, ln) in enumerate(((-3.4, 52, 4.6), (-2.4, 74, 5.4), (-1.0, 96, 4.8), (0.3, 116, 3.8))):   # Nackenfedern
-        m.bone(f"nape{i}", "raven", pivot=(0, y, 2.4), rotation=(-r, 0, 0))
-        box(m, f"nape{i}", -0.3, 0.3, -ln * 0.7, 0, -0.8, 0.8, "steel_feather")
-        box(m, f"nape{i}", -0.28, 0.28, -ln, -ln * 0.65, -0.8, 0.1, "steel_feather")
-    # das Blatt: der Schnabel, in sieben Gliedern gebogen
-    m.bone("blade0", "raven", pivot=(0, -1.6, -1.7), rotation=(10, 0, 0))
-    seg = [(4.0, 3.5), (4.0, 3.3), (3.9, 3.0), (3.8, 2.6), (3.6, 2.1), (3.2, 1.5), (3.0, 0.8)]
-    for i, (ln, h) in enumerate(seg):
-        b = f"blade{i}"
-        if i:
-            m.bone(b, f"blade{i - 1}", pivot=(0, 0.0, -seg[i - 1][0] + 0.12), rotation=(8.6, 0, 0))
-        box(m, b, -0.42, 0.42, -0.5 + 0.05 * i, h * 0.45, -ln, 0.1, "blade_back")
-        box(m, b, -0.24, 0.24, h * 0.42, h, -ln, 0.1, "blade_edge")
-        if i in (1, 3):
-            box(m, b, -0.6, 0.6, -0.75, 0.05, -ln * 0.75, -ln * 0.25, "ferrule")
-    box(m, "blade0", -1.0, 1.0, -1.1, 2.4, -2.4, 0.4, "beak_steel")
+    waffen.raven_scythe(m)
     return m
 
 
@@ -504,7 +472,4 @@ def materials(variant: str) -> dict:
         "glove": P.leather("leather", 0.5), "claw": _claw, "leggings": P.leather("leather", 0.36), "boot": P.leather("leather", 0.46),
         "boot_cuff": P.plate(steel, "red", 0.44, trim_sides="tb"), "poleyn": P.plate(steel, "red", 0.5), "greave": P.plate(steel, "red", 0.5, ridge=True),
         "boot_toe": P.leather("leather", 0.5), "steel_toe": P.plate(steel, None, 0.62),
-        "shaft": P.wood("leather", 0.55), "wrap": P.leather("red", 0.36, stitch=None), "ferrule": P.band(silver, 0.5),
-        "raven_head": _raven_head, "steel_feather": P.plate(steel, None, 0.55, engrave=lambda p, c: 0.7 if c.t % 3 == 0 else 0.0), "beak_steel": P.plate(steel, silver, 0.5),
-        "blade_back": _blade_back, "blade_edge": _blade_edge,
-    }
+    } | waffen.morwen()

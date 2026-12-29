@@ -363,6 +363,29 @@ def occlusion(model: Model, pose=None, rays: int = 40, reach: float = 5.0, group
     img = np.zeros((model.tex_h * res, model.tex_w * res), dtype=np.float32)
     w = np.array(where)
     img[w[:, 0], w[:, 1]] = out
+    # Bildpunkte, deren Mitte in einem anderen Quader steckt, sind am Rand oft noch halb zu sehen: Sie bekommen den Wert ihrer Nachbarn
+    # auf derselben Fläche (sonst säßen dort schwarze Punkte)
+    for c in cubes:
+        for u0, v0, fw, fh in face_rects(c).values():
+            part = img[v0 * res:(v0 + fh) * res, u0 * res:(u0 + fw) * res]
+            inside = part > 0.90
+            if not inside.any():
+                continue
+            if inside.all():
+                part[:] = 0.5
+                continue
+            val = np.where(inside, 0.0, part)
+            known = (~inside).astype(np.float32)
+            for _ in range(max(part.shape)):
+                if known.all():
+                    break
+                pv, pk = np.pad(val * known, 1), np.pad(known, 1)
+                sv = pv[:-2, 1:-1] + pv[2:, 1:-1] + pv[1:-1, :-2] + pv[1:-1, 2:]
+                sk = pk[:-2, 1:-1] + pk[2:, 1:-1] + pk[1:-1, :-2] + pk[1:-1, 2:]
+                new = (known == 0) & (sk > 0)
+                val = np.where(new, sv / np.maximum(sk, 1), val)
+                known = np.where(new, 1.0, known).astype(np.float32)
+            part[:] = np.where(inside, np.minimum(val + 0.08, 0.9), part)
     return img
 
 

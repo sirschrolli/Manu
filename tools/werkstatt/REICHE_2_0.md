@@ -53,3 +53,6 @@ richtig in der Hand liegen. Keine Bosse in `c:bosses`. Herzkristalle nie sicher.
 
 → Waffen neu und fein (schlank, gerundet, scharfe Schneiden); **keine Waffe darf in irgendeinem Bild im Leib, in Armen, Beinen, Kopf oder Umhang stecken** – mit `tools/entitygen/rulers/durchdringung.py`
 messen, für alle Bewegungen aller Herrscher (auch für die kleineren und die neuen Truppen). Erst das neue Waffenbild, dann den Film schicken.
+
+29.12., 03:15: „Zudem sollen die viel mehr kampfaninationen haben sollen“ → zugesagt: rund 20 Attacken je Herrscher (vorher 9 bis 12), dazu Ausweichen, Abwehren, Getroffenwerden aus
+jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts steckt mehr im Körper → neue Animationen → Film.

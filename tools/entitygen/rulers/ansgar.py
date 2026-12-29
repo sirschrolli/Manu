@@ -17,6 +17,7 @@ from . import paint as P
 from .parts import SWAN, box, mirror, relief, sbox
 from .paint import stops, tone
 from .rig import skeleton
+from . import waffen
 
 PALETTE = {
     "silver": stops("#2a313a", "#4c5662", "#77838f", "#a4b0bb", "#cdd6de", "#ecf1f5", "#ffffff"),
@@ -65,33 +66,6 @@ def quill(m: Model, bone: str, name: str, pivot, rot, ln: float, w: float, mat: 
     a, b = (w / 2, thick / 2) if axis == "x" else (thick / 2, w / 2)
     box(m, name, -a, a, -ln * 0.8, 0, -b, b, mat)
     box(m, name, -a * 0.62, a * 0.62, -ln, -ln * 0.78, -b * 0.8, b * 0.8, mat)
-
-
-def blade(m: Model, bone: str, length: float):
-    """Eine schlanke, leicht gebogene Klinge mit Schwingen als Parierstange und einem Schwanenkopf am Knauf."""
-    box(m, bone, -0.52, 0.52, -2.4, 2.6, -0.58, 0.58, "grip")
-    box(m, bone, -0.62, 0.62, 2.5, 3.3, -0.7, 0.7, "silver")
-    m.bone(bone + "_swan", bone, pivot=(0, 3.2, 0), rotation=(24, 0, 0))
-    box(m, bone + "_swan", -0.45, 0.45, 0, 1.6, -0.5, 0.5, "swan_white")
-    box(m, bone + "_swan", -0.5, 0.5, 1.2, 2.2, -1.2, 0.5, "swan_white")
-    box(m, bone + "_swan", -0.3, 0.3, 1.5, 2.0, -2.0, -1.1, "beak")
-    box(m, bone, -0.85, 0.85, -3.3, -2.3, -1.2, 1.2, "silver")
-    for i, (r, ln) in enumerate(((52, 4.4), (72, 3.8), (94, 3.0))):
-        for q in (-1, 1):
-            quill(m, bone, f"{bone}_g{i}{'a' if q < 0 else 'b'}", (0, -2.8, q * 0.7), (-r * q, 0, 0), ln, 0.95, "silver_quill", 0.5, "z")
-    n = 6
-    seg = length / n
-    prev = bone
-    for i in range(n):
-        b = f"{bone}_b{i}"
-        m.bone(b, prev, pivot=(0, -3.2 if i == 0 else -seg + 0.06, 0), rotation=(0 if i == 0 else -2.6, 0, 0))
-        w = 0.95 - 0.07 * i
-        box(m, b, -0.27, 0.27, -seg, 0, -w, w * 0.8, "blade")
-        box(m, b, -0.36, 0.36, -seg, 0, -0.1, 0.35, "fuller")
-        prev = b
-    m.bone(bone + "_tip", prev, pivot=(0, -seg + 0.05, 0), rotation=(-3, 0, 0))
-    box(m, bone + "_tip", -0.24, 0.24, -1.1, 0, -0.5, 0.45, "blade")
-    box(m, bone + "_tip", -0.2, 0.2, -2.0, -1.0, -0.2, 0.4, "blade")
 
 
 def build() -> Model:
@@ -235,9 +209,9 @@ def build() -> Model:
 
     # ================================================================== die beiden Silberklingen
     m.bone("sword_r", "weapon_r")
-    blade(m, "sword_r", 19.0)
+    waffen.silver_blade(m, "sword_r", 18.5)
     m.bone("sword_l", "weapon_l")
-    blade(m, "sword_l", 17.0)
+    waffen.silver_blade(m, "sword_l", 16.5)
     return m
 
 
@@ -374,5 +348,4 @@ def materials(variant: str) -> dict:
         "couter": P.plate(s, None, 0.62), "glove": P.leather("white", 0.5), "glove_cuff": P.leather("white", 0.62, stitch="t"), "bandage": _bandage,
         "pauldron": P.plate(s, None, 0.6, rnd=0.2, engrave=lambda p, c: 0.6 if p.edge() < 1.0 and p.edge() >= 0.5 else 0.0),
         "hose": P.cloth("dark", 0.5, 0.08, 1.4), "boot": P.leather("leather", 0.44), "boot_cuff": P.leather("leather", 0.62, stitch="tb"), "greave": P.plate(s, None, 0.58, ridge=True),
-        "grip": P.leather("green", 0.46), "blade": _blade, "fuller": P.plate("blade", None, 0.42, worn=0.2),
-    }
+    } | waffen.ansgar()

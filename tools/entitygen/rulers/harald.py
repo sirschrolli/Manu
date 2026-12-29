@@ -15,6 +15,7 @@ from . import paint as P
 from .parts import TOWER, box, mirror, relief, sbox
 from .paint import stops, tone
 from .rig import skeleton
+from . import waffen
 
 PALETTE = {
     "steel": stops("#101218", "#1e2129", "#2f343f", "#454c59", "#5f6877", "#808a99", "#a9b2be", "#d6dce3"),
@@ -31,6 +32,8 @@ PALETTE = {
     "skin": stops("#3c261e", "#614235", "#8a6352", "#ac8270", "#c9a392", "#dfc0b0", "#efd9cc"),
     "scar": stops("#8f4d45", "#bb766b", "#dd9f93"),
     "eye": stops("#0b0d10", "#27404f", "#5e8ea6", "#a8d2e0", "#f2f4f2"),
+    "gold": stops("#33240a", "#604615", "#947127", "#c49b43", "#e8c878", "#fbecb8"),
+    "wood": stops("#160d08", "#2a1a10", "#42291a", "#5e4029", "#7d5a3b", "#9f7a55"),
     "leather": stops("#140c08", "#25170f", "#3a2418", "#533524", "#6e4a33", "#8c6448"),
     "amethyst": stops("#22083c", "#481a78", "#7a35b8", "#ab68e0", "#d6a8f8", "#f8ecff"),
     "tooth": stops("#7d6f58", "#b3a487", "#ddd2b6", "#f6f0dc"),
@@ -267,50 +270,9 @@ def build() -> Model:
         box(m, f"tasset_{s}", -0.45, 0.45, 2.3, 4.6, -2.5, 2.5, "tasset"),
     ))
 
-    # ================================================================== der Kriegshammer
-    w = "weapon_r"
-    m.bone("hammer", w)
-    box(m, "hammer", -0.7, 0.7, -16.5, 9.0, -0.7, 0.7, "shaft")
-    box(m, "hammer", -0.9, 0.9, -3.4, 3.4, -0.9, 0.9, "grip")
-    box(m, "hammer", -0.9, 0.9, 5.0, 8.4, -0.9, 0.9, "grip")
-    for y in (-4.4, 3.4, 4.2):
-        box(m, "hammer", -1.05, 1.05, y, y + 0.8, -1.05, 1.05, "ring")
-    box(m, "hammer", -1.3, 1.3, 8.4, 10.4, -1.3, 1.3, "pommel")
-    box(m, "hammer", -1.0, 1.0, -15.2, -9.6, -1.0, 1.0, "langet")
-    # der Kopf: Block, vorn die Schlagfläche, hinten der Dorn, oben ein Zinnenkranz
-    box(m, "hammer", -2.7, 2.7, -21.0, -15.0, -4.6, 4.4, "hammer_side")
-    box(m, "hammer", -3.4, 3.4, -21.8, -14.2, -6.8, -4.2, "hammer_face")
-    box(m, "hammer", -2.9, 2.9, -21.2, -14.8, -7.6, -6.6, "hammer_face")
-    box(m, "hammer", -3.1, 3.1, -21.5, -14.5, 3.4, 4.8, "hammer_rim")
-    box(m, "hammer", -2.2, 2.2, -20.3, -15.7, 4.7, 6.6, "hammer_spike")
-    box(m, "hammer", -1.5, 1.5, -19.4, -16.4, 6.5, 8.3, "hammer_spike")
-    box(m, "hammer", -0.8, 0.8, -18.6, -17.0, 8.2, 10.0, "hammer_spike")
-    box(m, "hammer", -1.9, 1.9, -22.3, -20.8, -1.9, 1.9, "hammer_rim")
-    for x in (-1.75, 0.75):
-        for z in (-1.75, 0.75):
-            box(m, "hammer", x, x + 1.0, -23.3, -22.1, z, z + 1.0, "merlon")
-    for plane, x in (("west", -2.7), ("east", 2.7)):
-        relief(m, "hammer", TOWER, {"X": "silver_relief", "o": ("amethyst_glow", 0.1)}, (x, -18.0, -0.2), px=0.42, depth=0.3, plane=plane)
-
-    # ================================================================== der Turmschild (am Riegel gehalten; −y oben, −z außen)
-    m.bone("shield", "weapon_l", pivot=(0, 0, 0))
-    box(m, "shield", -2.6, 2.6, -0.5, 0.5, -0.5, 0.5, "grip")
-    mirror(lambda s, sx: sbox(m, "shield", sx, 2.0, 3.0, -0.9, 0.9, -3.7, 0.4, "iron_bar"))
-    box(m, "shield", -4.0, 4.0, -11, 10, -4.7, -3.5, "shield")
-    box(m, "shield", -4.3, 4.3, -12, -10.4, -5.1, -3.2, "shield_rim")
-    box(m, "shield", -4.3, 4.3, 9.4, 11.0, -5.1, -3.2, "shield_rim")
-    for x in (-4.3, -1.2, 1.9):
-        box(m, "shield", x, x + 2.4, -14.0, -11.9, -5.05, -3.3, "merlon_big")
-    relief(m, "shield", TOWER, {"X": "silver_relief", "o": ("silver_dark", 0.15)}, (0, -4.4, -4.7), px=0.66, depth=0.4)
-    relief(m, "shield", GRATE, {"X": ("iron_bar", 0.3), "v": ("iron_bar", 0.25)}, (0, 5.2, -4.7), px=0.52, depth=0.3)
-    mirror(lambda s, sx: (
-        m.bone(f"shield_{s}", "shield", pivot=(3.9 * sx, 0, -4.2), rotation=(0, -24 * sx, 0)),
-        sbox(m, f"shield_{s}", sx, 0, 3.7, -10.6, 9.6, -0.5, 0.6, "shield"),
-        sbox(m, f"shield_{s}", sx, -0.1, 4.1, -11.6, -10.1, -0.9, 0.9, "shield_rim"),
-        sbox(m, f"shield_{s}", sx, -0.1, 4.1, 9.0, 10.5, -0.9, 0.9, "shield_rim"),
-        sbox(m, f"shield_{s}", sx, 3.2, 4.3, -10.4, 9.2, -0.85, 0.85, "shield_rim"),
-        sbox(m, f"shield_{s}", sx, 1.2, 3.5, -13.4, -11.5, -0.8, 0.8, "merlon_big"),
-    ))
+    # ================================================================== Kriegshammer und Turmschild
+    waffen.war_hammer(m)
+    waffen.tower_shield(m)
     return m
 
 
@@ -451,6 +413,13 @@ def _quilt(ctx: Ctx):
     return col
 
 
+def _damask(p, ctx):
+    """Ein feines Rautenmuster im Purpur des Schilds."""
+    x, y, z = ctx.local
+    u, v = (x * 0.62 + y * 0.42) % 1.6, (x * 0.62 - y * 0.42) % 1.6
+    return -1.0 if min(u, v) < 0.24 else (0.35 if abs(u - 0.9) < 0.2 and abs(v - 0.9) < 0.2 else 0.0)
+
+
 def materials(variant: str) -> dict:
     silver, steel = "silver", "steel"
     torn = P.cracked(P.plate(steel, silver, 0.46, rivets=2.0, scratch=0.03), 2.2)
@@ -502,12 +471,8 @@ def materials(variant: str) -> dict:
         "silver_relief": P.plate(silver, None, 0.62, rnd=0.1, worn=0.5), "silver_dark": P.plate("iron", None, 0.3),
         "crown": P.band("silver", 0.5, motif=lambda p, ctx: 0.85 if (ctx.s // 2) % 3 == 1 and 0.35 < p.v < 0.65 else 0.0, motif_key="amethyst"),
         "crown_tower": P.plate(silver, silver, 0.52), "merlon": _merlon, "amethyst": P.gem("amethyst"),
-        # Hammer und Schild
-        "shaft": P.wood("leather", 0.4), "grip": P.leather("leather", 0.5, stitch=None), "pommel": P.plate(silver, None, 0.52),
-        "langet": P.plate("iron", None, 0.55), "hammer_side": P.plate("iron", silver, 0.52, rivets=2.0, scratch=0.03),
-        "hammer_face": P.plate("iron", silver, 0.62, scratch=0.06, rivets=0), "hammer_rim": P.plate(silver, None, 0.5),
-        "hammer_spike": P.plate("iron", None, 0.6, scratch=0.04), "amethyst_glow": P.gem("amethyst"),
-        "shield": P.plate("purple", "iron", 0.5, rim=0.5, rnd=0.12, scratch=0.025, seed=17),
-        "shield_rim": P.plate("iron", silver, 0.55, rivets=2.0), "merlon_big": P.plate("iron", silver, 0.6), "iron_bar": P.plate("iron", None, 0.55),
+        # der Schild (alles andere an den Waffen: waffen.py)
+        "shield": P.plate("purple", None, 0.46, rnd=0.08, scratch=0.02, seed=17, worn=0.1, engrave=_damask),
     }
+    mats.update(waffen.harald("silver", "iron", "gold", "purple", "leather", "wood"))
     return mats
