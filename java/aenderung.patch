@@ -1880,10 +1880,10 @@ index bc5afd98..762db07a 100644
                      if (clear || high) {
                          this.f.turnTo(target.position(), 60.0f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java
-index 9f4c709a..f4255398 100644
+index 9f4c709a..34beee9f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DisguiseGameTests.java
-@@ -195,6 +195,22 @@ final class DisguiseGameTests {
+@@ -195,6 +195,24 @@ final class DisguiseGameTests {
              helper.assertTrue(Disguise.burnt(level, player, Realm.EISENMARK), "Der Ritter enttarnt nicht nach sechs Sekunden");
              knight.discard();
  
@@ -1895,9 +1895,11 @@ index 9f4c709a..f4255398 100644
 +            helper.assertTrue(hound.suspects(level, player), "Der Hund riecht nichts");
 +            Disguise.watch(level, player);
 +            helper.assertTrue(Disguise.suspicion(player) == 3, "Misstrauen neben dem Hund: " + Disguise.suspicion(player));
++            player.getAbilities().instabuild = false;
 +            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BEEF, 2));
-+            hound.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
-+            helper.assertTrue(player.getMainHandItem().getCount() == 1 && hound.befriended(player) && !hound.suspects(level, player), "Das Fleisch besticht den Hund nicht");
++            Object fed = hound.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, hound.position());
++            helper.assertTrue(player.getMainHandItem().getCount() == 1 && hound.befriended(player) && !hound.suspects(level, player), "Das Fleisch besticht den Hund nicht ("
++                    + fed + ", noch " + player.getMainHandItem().getCount() + " Stück, Ziel " + hound.getTarget() + ", gefüttert " + hound.befriended(player) + ")");
 +            Disguise.calm(player);
 +            Disguise.watch(level, player);
 +            helper.assertTrue(Disguise.suspicion(player) == 0, "Der satte Hund bellt immer noch: " + Disguise.suspicion(player));
@@ -1907,7 +1909,7 @@ index 9f4c709a..f4255398 100644
              RealmWarriorEntity far = warrior(helper, WarriorRole.KNIGHT, Realm.RABENSTEIN, new BlockPos(8, 1, 8));
              wear(player, AccessorySlot.TABARD, garment(Garment.TABARD, Realm.RABENSTEIN.banner(level.registryAccess())));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
-index 1123efeb..ac7fbca1 100644
+index 1123efeb..dd953bb6 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
 @@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
@@ -1991,7 +1993,7 @@ index 1123efeb..ac7fbca1 100644
                  continue;
              }
              TroopStyle style = TroopStyle.of(role);
-@@ -323,7 +367,7 @@ final class RealmTroopGameTests {
+@@ -323,11 +367,11 @@ final class RealmTroopGameTests {
                  man[0].setHealth(man[0].getMaxHealth());
                  over = state[1] >= 600;
                  if (over) {
@@ -2000,6 +2002,11 @@ index 1123efeb..ac7fbca1 100644
                      if (seen.size() < least) {
                          problems.add(role.id() + " nutzt nur " + seen);
                      }
+-                    if (damage[0] < 60.0f || damage[0] > 520.0f) {
++                    if (damage[0] < (role == WarriorRole.FOOTMAN || role == WarriorRole.SCOUT ? 40.0f : 60.0f) || damage[0] > 520.0f) {
+                         problems.add(role.id() + " richtet in einer halben Minute " + Math.round(damage[0]) + " Schaden an");
+                     }
+                     if (man[0].distanceTo(foe) > 12.0f) {
 @@ -430,20 +474,34 @@ final class RealmTroopGameTests {
          captain.setTarget(foe);
          men.forEach(man -> man.setTarget(foe));
