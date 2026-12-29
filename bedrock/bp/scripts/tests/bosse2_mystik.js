@@ -57,9 +57,12 @@ probe("mystik_frei", async t => {
   for (let i = 0; i < 90 && !boss.data.hits; i++) await wait(2);
   ok(boss.data.hits > 0, "die Spiegelbilder treffen nicht mit ihren Karten");
   if (images[0]?.valid) {
-    me.teleport({ x: images[0].at.x + 1.6, y: images[0].at.y - 0.4, z: images[0].at.z }, { facingLocation: { ...images[0].at, y: images[0].at.y + 1.4 } });
-    await act("attack", images[0].entity.id);
-    await wait(3);
+    // (die Bilder kreisen: Ein Hieb kann vorbeigehen)
+    for (let i = 0; i < 4 && images[0].valid; i++) {
+      me.teleport({ x: images[0].at.x + 1.6, y: images[0].at.y - 0.4, z: images[0].at.z }, { facingLocation: { ...images[0].at, y: images[0].at.y + 1.4 } });
+      await act("attack", images[0].entity.id);
+      await wait(3 + i * 4);
+    }
     ok(!images[0].valid && images[1].valid, `ein geschlagenes Spiegelbild zerspringt nicht (${images.map(p => p.valid)})`);
   }
   boss.entity.applyDamage(5, { cause: "entityAttack", damagingEntity: me });
