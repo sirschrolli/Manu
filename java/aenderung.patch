@@ -1,753 +1,168 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonBaneEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonBaneEvents.java
-index 678396f2..11b78605 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonBaneEvents.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonBaneEvents.java
-@@ -235,9 +235,9 @@ public final class DungeonBaneEvents {
-         return Math.floorMod(pos.getX() * 7 + pos.getY() * 13 + pos.getZ() * 31, 3) == 0;
-     }
- 
--    /** Davon jede vierte, also jede zwölfte Truhe, ist seit 1.1 auch in Dungeons ohne den Fluch eine Mimik. */
-+    /** Davon jede zweite, also jede sechste Truhe, ist auch in Dungeons ohne den Fluch eine Mimik (von 1.1 bis 1.1.5 jede vierte, also jede zwölfte). */
-     public static boolean stray(BlockPos pos) {
--        return mimic(pos) && Math.floorMod(pos.getX() * 11 + pos.getY() * 5 + pos.getZ() * 17, 4) == 0;
-+        return mimic(pos) && Math.floorMod(pos.getX() * 11 + pos.getY() * 5 + pos.getZ() * 17, 2) == 0;
-     }
- 
-     /**
-@@ -435,7 +435,7 @@ public final class DungeonBaneEvents {
-                 chest(event, player, bane);
-             }
-         }
--        // seit 1.1 steht auch ohne den Fluch mitunter eine Mimik unter den Truhen: jede zwölfte
-+        // seit 1.1 steht auch ohne den Fluch mitunter eine Mimik unter den Truhen: jede sechste
-         if (!banes.contains(DungeonBane.MIMICS) && !banes.contains(DungeonBane.MIMIC_HUNTER) && stray(event.getPos()) && !player.isCreative()
-                 && !player.isSpectator() && DungeonWorlds.of(player.level().getServer()).at(player) != null) {
-             chest(event, player, DungeonBane.MIMICS);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
-index 5c6cda4d..57605ce6 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/Mimic.java
-@@ -1,6 +1,7 @@
- package io.github.sirschrolli.kingdomsatwar.entity.creature.mimic;
- 
- import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
-+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
- import io.github.sirschrolli.kingdomsatwar.dungeon.spoils.SpoilsEvents;
- import io.github.sirschrolli.kingdomsatwar.registry.Legends;
- import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
-@@ -77,9 +78,9 @@ import org.jspecify.annotations.Nullable;
-  * Die Mimik (seit 3.4.1): eine Truhe, die beißt. Sie steht still wie jede andere Truhe, in einem Bauwerk genau dort, wo eine stand
-  * ({@link MimicLairs}; bis 1.1.3 auch in Höhlen), und in Dungeons wird jede dritte Truhe, die das Truhenmonster verflucht hat, zu einer. Wer sie öffnen will oder zu lange neben ihr steht, den beißt sie:
-  * Der Deckel springt auf, darunter Zähne, eine lange Zunge und zwei gelbe Augen, und auf vier krummen Beinen rennt sie ihm nach. Findet
-- * sie eine Weile niemanden mehr, setzt sie sich wieder hin, genau ausgerichtet, und ist wieder eine Truhe. Verraten tut sie sich nur
-- * selten: Ab und zu hebt sich ihr Deckel einen Spalt mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen
-- * Deckel und Kasten rot schimmern.
-+ * sie eine Weile niemanden mehr, kehrt sie an ihren Platz zurück (seit 1.1.6; vorher setzte sie sich hin, wo sie gerade war, auch mitten in
-+ * einer Höhle), genau ausgerichtet, und ist wieder eine Truhe. Verraten tut sie sich nur selten: Ab und zu hebt sich ihr Deckel einen Spalt
-+ * mit leisem Knarren – und wer den Talisman der Wahrheit trägt, sieht es zwischen Deckel und Kasten rot schimmern.
-  *
-  * <p>Wer mit Gold in der Hand kommt, den beißt sie nicht: Sie frisst es (seit 1.1 im Mittel neun Goldbarren), und ist sie satt, wird
-  * sie zahm. Dann folgt sie als Truhe auf Beinen, trägt 27 Gegenstände (Rechtsklick), wartet auf Schleichen und Rechtsklick als Truhe
-@@ -91,8 +92,10 @@ public class Mimic extends TamableAnimal {
-     public static final byte EVENT_MUNCH = 125;
-     /** So lange (Ticks) muss jemand neben ihr stehen, bis sie zuschnappt. */
-     public static final int LURE_TICKS = 40;
--    /** So lange (Ticks) ohne Ziel, dann setzt sie sich wieder als Truhe hin. */
-+    /** So lange (Ticks) ohne Ziel, dann setzt sie sich wieder als Truhe hin – an ihrem Platz, wenn sie einen hat. */
-     public static final int REST_TICKS = 160;
-+    /** So lange (Ticks) sucht sie den Weg zu ihrem Platz; danach steht sie dort, sobald niemand hinsieht. */
-+    public static final int STRAY_TICKS = 200;
-     /** Jeder Goldbarren: bis 1.0 eins zu so vielen, dass sie zahm wird; seit 1.1 rechnet {@code Taming} daraus (im Mittel neun Barren). */
-     public static final int TAME_CHANCE = 3;
-     /** So viele Plätze hat sie in sich. */
-@@ -136,6 +139,9 @@ public class Mimic extends TamableAnimal {
-     /** Die Beute der Truhe, die sie war (aus einem verfluchten Dungeon): Die gibt sie her, wenn sie stirbt. */
-     private @Nullable ResourceKey<LootTable> belly;
-     private long bellySeed;
-+    /** Ihr Platz: wo die Truhe stand, die sie ist, und nach welcher Seite sie sah. Nur dort ist sie eine Truhe (aus einem Ei: keiner). */
-+    private @Nullable BlockPos home;
-+    private float homeYaw;
-     // im Client: wie weit der Deckel offen ist (0..1,15) und wie weit die Beine draußen sind (0..1)
-     private float lid;
-     private float lidO;
-@@ -226,6 +232,10 @@ public class Mimic extends TamableAnimal {
-         return this.belly;
-     }
- 
-+    public @Nullable BlockPos home() {
-+        return this.home;
-+    }
-+
-     // ------------------------------------------------------------------ als Truhe
- 
-     /** Als Truhe rührt sie sich nicht (und denkt nicht). */
-@@ -305,7 +315,7 @@ public class Mimic extends TamableAnimal {
-         if (this.calm > 0) {
-             this.calm--;
-         }
--        if (!this.isTame() && level.getDifficulty() == Difficulty.PEACEFUL) {
-+        if (!this.isTame() && (level.getDifficulty() == Difficulty.PEACEFUL || this.belly != null && this.home == null && !this.adopt(level))) {
-             this.restore(level);
-             this.discard();
-             return;
-@@ -322,14 +332,101 @@ public class Mimic extends TamableAnimal {
-         if (target != null && target.isAlive()) {
-             this.idle = 0;
-         } else if (!this.isTame()) {
--            if (++this.idle >= REST_TICKS && (this.onGround() || this.isNoAi()) && !this.isInWater()) {
--                this.settle();
-+            if (++this.idle >= REST_TICKS) {
-+                this.rest(level);
-             }
--        } else if (this.isOrderedToSit() && ++this.idle >= 40 && (this.onGround() || this.isNoAi()) && !this.isInWater()) {
-+        } else if (this.isOrderedToSit() && ++this.idle >= 40 && this.stands()) {
-             this.settle();                                  // (sie sollte warten – nach dem Biss setzt sie sich wieder als Truhe hin)
-         }
-     }
- 
-+    /** Steht sie auf dem Trockenen und auf festem Boden? */
-+    private boolean stands() {
-+        return (this.onGround() || this.isNoAi()) && !this.isInWater();
-+    }
-+
-+    /**
-+     * Niemand mehr da, dem sie nachrennt. Hat sie einen Platz, geht sie dorthin zurück und ist erst dort wieder eine Truhe; findet sie nicht hin,
-+     * steht sie dort, sobald niemand sie und den Platz sieht. Hat sie keinen (aus einem Ei oder Spawner), setzt sie sich hin, wo sie ist.
-+     */
-+    private void rest(ServerLevel level) {
-+        if (this.home == null) {
-+            if (this.stands()) {
-+                this.settle();
-+            }
-+            return;
-+        }
-+        int late = this.idle - REST_TICKS;
-+        if (late % 20 == 0 && level.isLoaded(this.home) && !fits(level, this.home)) {
-+            // (dort hat inzwischen jemand gebaut oder gegraben: gleich daneben)
-+            BlockPos beside = null;
-+            for (BlockPos pos : BlockPos.withinManhattan(this.home, 3)) {
-+                if (Math.abs(pos.getY() - this.home.getY()) <= 1 && fits(level, pos)) {
-+                    beside = pos.immutable();
-+                    break;
-+                }
-+            }
-+            if (beside == null) {
-+                return;
-+            }
-+            this.home = beside;
-+        }
-+        Vec3 place = Vec3.atBottomCenterOf(this.home);
-+        if (this.stands() && this.position().distanceToSqr(place) < 1.0) {
-+            this.settleHome(place);
-+        } else if (late % 20 == 0) {
-+            if (late >= STRAY_TICKS && level.isLoaded(this.home) && !MimicLairs.noticed(level, this.blockPosition()) && !MimicLairs.noticed(level, this.home)) {
-+                this.settleHome(place);
-+            } else {
-+                this.getNavigation().moveTo(this.getNavigation().createPath(this.home, 0), 1.0);
-+            }
-+        }
-+    }
-+
-+    private void settleHome(Vec3 place) {
-+        this.snapTo(place.x, place.y, place.z, this.homeYaw, 0.0f);
-+        this.settle();
-+    }
-+
-+    /** Könnte bei {@code pos} eine Truhe stehen: nichts im Weg, kein Wasser, fester Boden? */
-+    private static boolean fits(ServerLevel level, BlockPos pos) {
-+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty()
-+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
-+    }
-+
-+    /**
-+     * Aus einer Welt von 1.1.4 oder 1.1.5: Sie weiß noch nicht, wo ihre Truhe stand. In einem Bauwerk oder Dungeon ist es dort, wo sie jetzt ist.
-+     * Steht sie in einem, in dem es keine Mimiken mehr gibt, wird sie wieder die Truhe; ist sie jemandem in eine Höhle nachgerannt und dort sitzen
-+     * geblieben, verschwindet sie ({@code false}).
-+     */
-+    private boolean adopt(ServerLevel level) {
-+        BlockPos pos = this.blockPosition();
-+        if (MimicLairs.within(level, pos) || DungeonWorlds.of(level.getServer()).at(this) != null) {
-+            this.home = pos;
-+            this.homeYaw = Math.round(this.getYRot() / 90.0f) * 90.0f;
-+            return true;
-+        }
-+        if (!MimicLairs.anywhere(level, pos)) {
-+            this.belly = null;
-+        }
-+        return false;
-+    }
-+
-+    /**
-+     * Ein Rest aus den Höhlen von 1.1 bis 1.1.3 (oder aus einem Spawner): wild, aus keiner Truhe, von niemandem hingestellt, benannt oder festgehalten –
-+     * und leer (was jemand einer anvertraut hat, geht nie verloren)?
-+     */
-+    boolean leftover() {
-+        return !this.isTame() && this.belly == null && !this.isPersistenceRequired() && !this.hasCustomName() && !this.isPassenger()
-+                && this.getLeashData() == null && this.pack.isEmpty();
-+    }
-+
-+    /** Eine wilde, die einen Platz hat, geht durch kein Portal. */
-+    @Override
-+    public boolean canUsePortal(boolean ignorePassenger) {
-+        return (this.isTame() || this.home == null) && super.canUsePortal(ignorePassenger);
-+    }
-+
-     /** Wer zu lange neben ihr steht (zwei Sekunden), den beißt sie. */
-     private void lurk(ServerLevel level) {
-         Predicate<Entity> prey = e -> e instanceof Player p && !p.isSpectator() && !p.isCreative() && Math.abs(p.getY() - this.getY()) < 1.6;
-@@ -459,6 +556,7 @@ public class Mimic extends TamableAnimal {
-         }
-         if (io.github.sirschrolli.kingdomsatwar.entity.creature.Taming.wins(this, player, TAME_CHANCE)) {
-             this.tame(player);
-+            this.home = null;
-             this.setOrderedToSit(false);
-             this.wake();
-             this.setTarget(null);
-@@ -496,6 +594,9 @@ public class Mimic extends TamableAnimal {
-         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
-         this.setYRot(90.0f * this.random.nextInt(4));
-         this.settle();
-+        if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.DISPENSER) {
-+            this.setPersistenceRequired();                  // (die hat jemand mit Absicht hingestellt: Sie bleibt, siehe leftover)
-+        }
-         return data;
-     }
- 
-@@ -531,6 +632,8 @@ public class Mimic extends TamableAnimal {
-         chest.clearContent();
-         level.removeBlock(pos, false);
-         float yaw = facing.toYRot();
-+        mimic.home = pos.immutable();
-+        mimic.homeYaw = yaw;
-         mimic.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);
-         mimic.setYBodyRot(yaw);
-         mimic.setYHeadRot(yaw);
-@@ -540,13 +643,15 @@ public class Mimic extends TamableAnimal {
-         return mimic;
-     }
- 
--    /** Im friedlichen Spiel gibt es sie nicht: Dann steht dort wieder die Truhe, die sie war, mit ihrer Beute. */
-+    /** Im friedlichen Spiel gibt es sie nicht: Dann steht an ihrem Platz wieder die Truhe, die sie war, mit ihrer Beute. */
-     private void restore(ServerLevel level) {
--        BlockPos pos = this.blockPosition();
-+        boolean back = this.home != null && level.isLoaded(this.home);
-+        BlockPos pos = back ? this.home : this.blockPosition();
-         if (this.belly == null || !level.getBlockState(pos).canBeReplaced()) {
-             return;
-         }
--        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.fromYRot(this.yBodyRot)), Block.UPDATE_ALL);
-+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.fromYRot(back ? this.homeYaw : this.yBodyRot)),
-+                Block.UPDATE_ALL);
-         if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
-             chest.setLootTable(this.belly, this.bellySeed);
-         }
-@@ -706,6 +811,10 @@ public class Mimic extends TamableAnimal {
-             output.store("Belly", LootTable.KEY_CODEC, this.belly);
-             output.putLong("BellySeed", this.bellySeed);
-         }
-+        if (this.home != null) {
-+            output.store("Home", BlockPos.CODEC, this.home);
-+            output.putFloat("HomeYaw", this.homeYaw);
-+        }
-         ContainerHelper.saveAllItems(output.child("Pack"), this.pack.getItems());
-     }
- 
-@@ -715,6 +824,8 @@ public class Mimic extends TamableAnimal {
-         this.setDisguised(input.getBooleanOr("Disguised", true));
-         this.belly = input.read("Belly", LootTable.KEY_CODEC).orElse(null);
-         this.bellySeed = input.getLongOr("BellySeed", 0L);
-+        this.home = input.read("Home", BlockPos.CODEC).orElse(null);
-+        this.homeYaw = input.getFloatOr("HomeYaw", 0.0f);
-         this.pack.clearContent();
-         input.child("Pack").ifPresent(pack -> ContainerHelper.loadAllItems(pack, this.pack.getItems()));
-     }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java
-index 3870aef6..e64f7ea8 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/mimic/MimicLairs.java
-@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
- import net.minecraft.util.RandomSource;
- import net.minecraft.world.Difficulty;
- import net.minecraft.world.level.ClipContext;
-+import net.minecraft.world.level.LightLayer;
- import net.minecraft.world.level.block.Blocks;
- import net.minecraft.world.level.block.ChestBlock;
- import net.minecraft.world.level.block.entity.BlockEntity;
-@@ -22,35 +23,44 @@ import net.minecraft.world.level.block.state.properties.ChestType;
- import net.minecraft.world.level.chunk.LevelChunk;
- import net.minecraft.world.level.gamerules.GameRules;
- import net.minecraft.world.level.levelgen.structure.Structure;
-+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
- import net.minecraft.world.phys.AABB;
- import net.minecraft.world.phys.BlockHitResult;
- import net.minecraft.world.phys.HitResult;
- import net.minecraft.world.phys.Vec3;
- import net.neoforged.bus.api.SubscribeEvent;
- import net.neoforged.fml.common.EventBusSubscriber;
-+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
- import net.neoforged.neoforge.event.tick.PlayerTickEvent;
- import org.jspecify.annotations.Nullable;
- 
- /**
-  * Wo Mimiken lauern: nur in Bauwerken, und nur dort, wo ohnehin eine Truhe steht (gewünscht am 28.12.2026, damit sie nicht so auffallen; von 1.1
-- * bis 1.1.3 stand mitunter mitten in einer Höhle eine Truhe). Kommt jemand in die Nähe eines Bauwerks, wird jede achte noch volle Beutetruhe darin zur Mimik; welche, sagt ihr Ort, und nie, während jemand hinsieht oder danebensteht. Sie
-- * gleicht der Truhe, die dort stand, und trägt deren Beute im Bauch: Die fällt, wenn sie stirbt, und liegt in ihr, wenn man sie zähmt.
-+ * bis 1.1.3 stand mitunter mitten in einer Höhle eine Truhe). Kommt jemand in die Nähe eines Bauwerks, wird jede vierte noch volle Beutetruhe darin
-+ * zur Mimik (bis 1.1.5 jede achte); welche, sagt ihr Ort, und nie, während jemand hinsieht oder danebensteht. Sie gleicht der Truhe, die dort
-+ * stand, und trägt deren Beute im Bauch: Die fällt, wenn sie stirbt, und liegt in ihr, wenn man sie zähmt.
-  *
-- * <p>In Dörfern und Burgen, wo Leute wohnen, und in den Horten der Bosse sind Truhen nur Truhen. In den Dungeons entscheidet
-- * {@code DungeonBaneEvents}.
-+ * <p>In Dörfern und Burgen, wo Leute wohnen, in den Horten der Bosse und in allem, was selbst eine Höhle ist, sind Truhen nur Truhen. In den
-+ * Dungeons entscheidet {@code DungeonBaneEvents}.
-+ *
-+ * <p>Seit 1.1.6 (29.12.2026: „Die Mimiken in der Java spawnen immer noch in Höhlen“) räumt {@link #onJoin} auf: Die aus den Höhlen von 1.1 bis
-+ * 1.1.3 waren in den Welten gespeichert und standen dort weiter.
-  */
- @EventBusSubscriber(modid = KingdomsAtWar.MODID)
- public final class MimicLairs {
--    /** Jede so vielte volle Truhe eines Bauwerks ist keine. */
--    public static final int ODDS = 8;
--    /** In diesem Umkreis darf keine zweite wilde Mimik sein. */
--    public static final double CROWD = 24.0;
-+    /** Jede so vielte volle Truhe eines Bauwerks ist keine (bis 1.1.5 jede achte; alle, die es damals traf, trifft es weiter). */
-+    public static final int ODDS = 4;
-+    /** In diesem Umkreis darf keine zweite wilde Mimik sein (bis 1.1.5: 24). */
-+    public static final double CROWD = 16.0;
-     /** So weit rund um einen Spieler wird nachgesehen (Chunks), und so nahe (Blöcke) darf dabei niemand an der Truhe sein. */
-     private static final int CHUNKS = 3;
-     private static final double NEAR = 8.0;
-     /** Hier wohnen Leute, oder hier wartet ein Boss (dazu alle Dörfer und Drachenhorte, siehe {@link #honest}). */
-     private static final Set<String> HONEST = Set.of("umbrer_village", "sea_village", "fae_market", "realm_castle", "realm_tower", "sea_dragon", "seal_circle",
-             "trial_arena", "world_eater_hoard", "void_throne", "kraken_maw", "error_zone", "mirror");
-+    /** Bauwerke, die selbst Höhlen, Grotten oder Gruben sind: Hier stünde sie doch wieder in einer Höhle. */
-+    private static final Set<String> CAVES = Set.of("crystal_grotto", "frost_grotto", "brood_grotto", "witch_grotto", "smuggler_cove", "troll_den",
-+            "cyclops_isle", "crystal_mine", "gold_mine", "giant_bones", "volcano");
- 
-     private MimicLairs() {}
- 
-@@ -66,6 +76,17 @@ public final class MimicLairs {
-         }
-     }
- 
-+    /**
-+     * Was von den Mimiken aus den Höhlen von 1.1 bis 1.1.3 noch in der Welt gespeichert ist, kommt gar nicht erst wieder hinein: wild, aus keiner
-+     * Truhe, von niemandem hingestellt, benannt oder festgehalten.
-+     */
-+    @SubscribeEvent
-+    static void onJoin(EntityJoinLevelEvent event) {
-+        if (event.loadedFromDisk() && event.getEntity() instanceof Mimic mimic && !event.getLevel().isClientSide() && mimic.leftover()) {
-+            event.setCanceled(true);
-+        }
-+    }
-+
-     /** Sieht die Truhen rund um {@code player} durch: Aus denen, die es treffen soll, werden Mimiken. */
-     public static void search(ServerLevel level, ServerPlayer player) {
-         int cx = player.chunkPosition().x();
-@@ -78,7 +99,9 @@ public final class MimicLairs {
-                     continue;
-                 }
-                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
--                    if (entity instanceof ChestBlockEntity chest && chest.getLootTable() != null && chosen(level, chest.getBlockPos())) {
-+                    // (die Kammern mit einem Spawner mitten in den Höhlen sind keine Bauwerke, auch wenn eines sie streift)
-+                    if (entity instanceof ChestBlockEntity chest && chest.getLootTable() != null && chest.getLootTable() != BuiltInLootTables.SIMPLE_DUNGEON
-+                            && chosen(level, chest.getBlockPos())) {
-                         found.add(chest);
-                     }
-                 }
-@@ -98,13 +121,26 @@ public final class MimicLairs {
- 
-     /** Gehört die Stelle zu einem Bauwerk, in dem eine Mimik lauern darf? */
-     public static boolean within(ServerLevel level, BlockPos pos) {
--        return level.structureManager().getStructureWithPieceAt(pos, structure -> !honest(structure)).isValid();
-+        boolean dark = level.getBrightness(LightLayer.SKY, pos) == 0;
-+        return level.structureManager().getStructureWithPieceAt(pos, structure -> !honest(name(structure), dark)).isValid();
-     }
- 
--    /** Leute oder ein Boss: Hier ist jede Truhe eine Truhe. */
--    private static boolean honest(Holder<Structure> structure) {
--        String name = structure.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
--        return name.startsWith("village_") || name.endsWith("_dragon_lair") || HONEST.contains(name);
-+    /** Gehört die Stelle zu irgendeinem Bauwerk? */
-+    static boolean anywhere(ServerLevel level, BlockPos pos) {
-+        return level.structureManager().getStructureWithPieceAt(pos, structure -> true).isValid();
-+    }
-+
-+    private static String name(Holder<Structure> structure) {
-+        return structure.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
-+    }
-+
-+    /**
-+     * Leute, ein Boss oder eine Höhle: Im Bauwerk {@code name} ist jede Truhe eine Truhe. {@code dark}: Kein Licht vom Himmel fällt dorthin; ein
-+     * zerfallenes Portal steht dann in einer Höhle.
-+     */
-+    public static boolean honest(String name, boolean dark) {
-+        return name.startsWith("village_") || name.endsWith("_dragon_lair") || HONEST.contains(name) || CAVES.contains(name)
-+                || dark && name.startsWith("ruined_portal");
-     }
- 
-     /**
-@@ -128,8 +164,8 @@ public final class MimicLairs {
-                 && level.getEntitiesOfClass(Mimic.class, new AABB(pos).inflate(crowd), m -> !m.isTame()).isEmpty();
-     }
- 
--    /** Bekäme es jemand mit, wenn aus der Truhe dort eben eine andere wird? */
--    private static boolean noticed(ServerLevel level, BlockPos pos) {
-+    /** Bekäme es jemand mit, wenn aus der Truhe dort eben eine andere wird (oder eine Mimik von dort verschwindet)? */
-+    static boolean noticed(ServerLevel level, BlockPos pos) {
-         for (ServerPlayer player : level.players()) {
-             if (!player.isSpectator() && player.blockPosition().closerThan(pos, 64.0)
-                     && (player.blockPosition().closerThan(pos, NEAR) || seen(player, pos))) {
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix114GameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix114GameTests.java
-index d2da9356..63654320 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix114GameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix114GameTests.java
-@@ -96,14 +96,17 @@ final class Fix114GameTests {
-     // Mimiken
-     // =====================================================================================
- 
-+    /** Die Beute der Truhen hier (nicht die der Kammern mit einem Spawner: Die gehören zu keinem Bauwerk). */
-+    static final net.minecraft.resources.ResourceKey<LootTable> LOOT = BuiltInLootTables.STRONGHOLD_CORRIDOR;
-+
-     private static ChestBlockEntity chest(ServerLevel level, BlockPos pos, BlockState state) {
-         level.setBlock(pos, state, Block.UPDATE_ALL);
-         ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(pos);
--        chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON, 7L);
-+        chest.setLootTable(LOOT, 7L);
-         return chest;
-     }
- 
--    private static ChestBlockEntity chest(ServerLevel level, BlockPos pos) {
-+    static ChestBlockEntity chest(ServerLevel level, BlockPos pos) {
-         return chest(level, pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
-     }
- 
-@@ -112,7 +115,7 @@ final class Fix114GameTests {
-         return MimicLairs.lurk(level, chest, 1.0) == null && untouched(level, chest);
-     }
- 
--    private static boolean untouched(ServerLevel level, ChestBlockEntity chest) {
-+    static boolean untouched(ServerLevel level, ChestBlockEntity chest) {
-         return level.getBlockEntity(chest.getBlockPos()) == chest && level.getBlockState(chest.getBlockPos()).is(Blocks.CHEST);
-     }
- 
-@@ -141,7 +144,7 @@ final class Fix114GameTests {
-                     "sie steht nicht als Truhe dort, wo die Truhe stand, sondern bei " + mimic[0].blockPosition() + " statt " + at);
-             helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic[0].getYRot() - Direction.EAST.toYRot())) < 1.0f,
-                     "sie schaut nicht wie die Truhe (" + mimic[0].getYRot() + " Grad)");
--            helper.assertTrue(mimic[0].belly() == BuiltInLootTables.SIMPLE_DUNGEON && !mimic[0].removeWhenFarAway(1.0E6),
-+            helper.assertTrue(mimic[0].belly() == LOOT && !mimic[0].removeWhenFarAway(1.0E6),
-                     "sie hat die Beute der Truhe nicht oder verschwindet mit ihr");
-             ChestBlockEntity next = chest(level, at.offset(4, 0, 0));
-             helper.assertTrue(MimicLairs.lurk(level, next, 6.0) == null && untouched(level, next), "neben einer Mimik lauert gleich die nächste");
-@@ -174,7 +177,7 @@ final class Fix114GameTests {
-             helper.assertTrue(MimicLairs.lurk(level, chest(level, other), 6.0) != null, "aus der zweiten Truhe wird keine Mimik");
-             level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
-         }).thenIdle(4).thenExecute(() -> {
--            back[0] = level.getBlockEntity(other) instanceof ChestBlockEntity chest && chest.getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON
-+            back[0] = level.getBlockEntity(other) instanceof ChestBlockEntity chest && chest.getLootTable() == LOOT
-                     && level.getBlockState(other).getValue(ChestBlock.FACING) == Direction.EAST;
-             level.getServer().setDifficulty(before, true);
-             Fix11WesenGameTests.leave(player);
-@@ -183,7 +186,7 @@ final class Fix114GameTests {
-     }
- 
-     /** Die Stellen {@code places} liegen in einem Bauwerk der Art {@code structure}. */
--    private static void mark(ServerLevel level, Structure structure, BlockPos... places) {
-+    static void mark(ServerLevel level, Structure structure, BlockPos... places) {
-         ChunkPos home = ChunkPos.containing(places[0]);
-         List<StructurePiece> pieces = new ArrayList<>();
-         for (BlockPos at : places) {
-@@ -193,7 +196,7 @@ final class Fix114GameTests {
-         level.getChunkAt(places[0]).setStartForStructure(structure, new StructureStart(structure, home, 0, new PiecesContainer(pieces)));
-     }
- 
--    private static void unmark(ServerLevel level, Structure structure, BlockPos... places) {
-+    static void unmark(ServerLevel level, Structure structure, BlockPos... places) {
-         level.getChunkAt(places[0]).setStartForStructure(structure, StructureStart.INVALID_START);
-         for (BlockPos at : places) {
-             var chunk = level.getChunkAt(at);
-@@ -231,7 +234,7 @@ final class Fix114GameTests {
-                 }
-             }
-         }
--        helper.assertTrue(lair != null && plain != null && hits > 80 && hits < 165, "statt jeder achten Truhe trifft es " + hits + " von 960");
-+        helper.assertTrue(lair != null && plain != null && hits > 190 && hits < 290, "statt jeder vierten Truhe trifft es " + hits + " von 960");
-         BlockPos[] both = {lair, plain};
-         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-         Structure village = structures.getValue(ModStructures.VAMPIRE_VILLAGE);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix116GameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix116GameTests.java
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java
 new file mode 100644
-index 00000000..661679a5
+index 00000000..8214b2d8
 --- /dev/null
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix116GameTests.java
-@@ -0,0 +1,249 @@
-+package io.github.sirschrolli.kingdomsatwar.gametest;
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java
+@@ -0,0 +1,147 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.MimicLairs;
-+import io.github.sirschrolli.kingdomsatwar.registry.Legends;
-+import io.github.sirschrolli.kingdomsatwar.worldgen.lair.ModStructures;
-+import io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.Deque;
 +import java.util.List;
-+import java.util.function.Consumer;
-+import java.util.stream.Stream;
++import java.util.Map;
++import java.util.TreeMap;
++import java.util.concurrent.atomic.AtomicInteger;
 +import net.minecraft.core.BlockPos;
-+import net.minecraft.core.Direction;
++import net.minecraft.core.Holder;
++import net.minecraft.core.HolderSet;
++import net.minecraft.core.registries.BuiltInRegistries;
 +import net.minecraft.core.registries.Registries;
-+import net.minecraft.gametest.framework.GameTestHelper;
-+import net.minecraft.nbt.CompoundTag;
-+import net.minecraft.network.chat.Component;
 +import net.minecraft.server.level.ServerLevel;
-+import net.minecraft.server.level.ServerPlayer;
-+import net.minecraft.util.Mth;
-+import net.minecraft.util.ProblemReporter;
-+import net.minecraft.world.entity.EntitySpawnReason;
-+import net.minecraft.world.entity.item.ItemEntity;
-+import net.minecraft.world.item.ItemStack;
-+import net.minecraft.world.item.Items;
-+import net.minecraft.world.level.block.Block;
-+import net.minecraft.world.level.block.Blocks;
-+import net.minecraft.world.level.block.ChestBlock;
++import net.minecraft.tags.BlockTags;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.LightLayer;
 +import net.minecraft.world.level.block.entity.ChestBlockEntity;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.chunk.status.ChunkStatus;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
 +import net.minecraft.world.level.levelgen.structure.Structure;
-+import net.minecraft.world.level.storage.TagValueInput;
-+import net.minecraft.world.level.storage.TagValueOutput;
-+import net.minecraft.world.phys.AABB;
-+import net.minecraft.world.phys.Vec3;
-+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-+import net.neoforged.neoforge.registries.DeferredHolder;
-+import org.jspecify.annotations.Nullable;
++import net.minecraft.world.level.levelgen.structure.StructureStart;
++import net.minecraft.world.level.storage.loot.BuiltInLootTables;
++import net.neoforged.neoforge.common.Tags;
 +
 +/**
-+ * Tests zu Version 1.1.6: In Höhlen steht keine Mimik mehr. Die alten, die in der Welt gespeichert sind, verschwinden beim Laden; eine aus einem
-+ * Bauwerk kehrt nach der Jagd an ihren Platz zurück; Grotten und Gruben gelten nicht als Bauwerk.
++ * Zählung in echtem Gelände ({@code worldsite_mimiken}, seit 1.1.6): Stehen die vollen Truhen der Bauwerke, in denen Mimiken lauern dürfen, in gebauten
++ * Räumen – oder mitten im gewachsenen Fels, wo eine Mimik wie „in einer Höhle“ aussähe? Jedes solche Bauwerk (auch die von Minecraft) wird gesucht wie
++ * mit /locate und ganz erzeugt; je Art steht im Protokoll, wie viele Truhen es hat und wie viele davon wie in einer Höhle stehen.
 + */
-+final class Fix116GameTests {
-+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEFTOVER =
-+            ModGameTests.TEST_FUNCTIONS.register("fix116_mimic_leftover", () -> Fix116GameTests::leftover);
-+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HOME =
-+            ModGameTests.TEST_FUNCTIONS.register("fix116_mimic_home", () -> Fix116GameTests::home);
-+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STRAY =
-+            ModGameTests.TEST_FUNCTIONS.register("fix116_mimic_stray", () -> Fix116GameTests::stray);
-+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CAVES =
-+            ModGameTests.TEST_FUNCTIONS.register("fix116_mimic_caves", () -> Fix116GameTests::caves);
++final class MimicCensus {
++    private static final int SLOTS = 170;
++    /** Von hier aus wird gesucht. */
++    private static final List<BlockPos> ORIGINS = List.of(new BlockPos(0, 80, 0), new BlockPos(9000, 80, 9000));
 +
-+    private Fix116GameTests() {}
++    private MimicCensus() {}
 +
-+    static void init() {}
-+
-+    /** Jeder in einem eigenen Durchgang und auf einem großen Platz: Kein fremder Spieler sieht hin oder wird gejagt. */
-+    static void register(RegisterGameTestsEvent event) {
-+        TownGameTests.own(event, LEFTOVER, "fix116_mimic_leftover", 200);
-+        TownGameTests.own(event, HOME, "fix116_mimic_home", 3600);
-+        TownGameTests.own(event, STRAY, "fix116_mimic_stray", 200);
-+        TownGameTests.own(event, CAVES, "fix116_mimic_caves", 100);
-+    }
-+
-+    /** Eine, wie sie aus {@code reason} in die Welt kommt. */
-+    private static Mimic mimic(GameTestHelper helper, BlockPos rel, EntitySpawnReason reason) {
-+        ServerLevel level = helper.getLevel();
-+        BlockPos at = helper.absolutePos(rel);
-+        Mimic mimic = Legends.MIMIC.get().create(level, reason);
-+        mimic.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
-+        mimic.finalizeSpawn(level, level.getCurrentDifficultyAt(at), reason, null);
-+        level.addFreshEntity(mimic);
-+        return mimic;
-+    }
-+
-+    /** Speichert sie und nimmt sie aus der Welt. */
-+    private static CompoundTag save(Mimic mimic) {
-+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, mimic.registryAccess());
-+        mimic.saveWithoutId(out);
-+        mimic.discard();
-+        return out.buildResult();
-+    }
-+
-+    /** Lädt sie, wie ihr Chunk es täte ({@code null}: Sie kommt nicht in die Welt). */
-+    private static @Nullable Mimic load(ServerLevel level, CompoundTag tag) {
-+        Mimic loaded = Legends.MIMIC.get().create(level, EntitySpawnReason.LOAD);
-+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
-+        level.addLegacyChunkEntities(Stream.of(loaded));
-+        return level.getEntity(loaded.getUUID()) == loaded ? loaded : null;
-+    }
-+
-+    /** Aus den Höhlen von 1.1 bis 1.1.3: Beim Laden ist sie fort. Wer eine hingestellt, benannt oder gezähmt hat, behält sie, und die aus einer Truhe bleibt. */
-+    private static void leftover(GameTestHelper helper) {
-+        TownGameTests.clearArea(helper);
-+        ServerLevel level = helper.getLevel();
-+        int y = TownGameTests.ground(helper);
-+        for (EntitySpawnReason reason : List.of(EntitySpawnReason.NATURAL, EntitySpawnReason.CHUNK_GENERATION, EntitySpawnReason.EVENT)) {
-+            Mimic old = mimic(helper, new BlockPos(8, y, 8), reason);
-+            helper.assertTrue(load(level, save(old)) == null, "eine von früher (" + reason + ") steht nach dem Laden noch da");
++    static void count(Deque<Step> steps) {
++        List<Holder<Structure>> targets = new ArrayList<>();
++        Map<String, int[]> sums = new TreeMap<>();
++        List<String> caves = new ArrayList<>();
++        AtomicInteger done = new AtomicInteger(-1);
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.server(level -> {
++            level.registryAccess().lookupOrThrow(Registries.STRUCTURE).listElements()
++                    .filter(holder -> !MimicLairs.honest(name(holder), false)).forEach(targets::add);
++            targets.sort(Comparator.comparing(MimicCensus::name));
++            KingdomsAtWar.LOGGER.info("[Showcase] [Mimik] {} Bauwerke zu sehen", targets.size());
++        }));
++        for (int n = 0; n < SLOTS; n++) {
++            int slot = n;
++            steps.add(Step.server(level -> {
++                if (slot < targets.size()) {
++                    for (BlockPos origin : ORIGINS) {
++                        look(level, targets.get(slot), origin, sums, caves);
++                    }
++                }
++                done.set(slot);
++            }));
++            steps.add((minecraft, ticks) -> done.get() >= slot);
 +        }
-+        for (EntitySpawnReason reason : List.of(EntitySpawnReason.SPAWN_ITEM_USE, EntitySpawnReason.COMMAND, EntitySpawnReason.DISPENSER)) {
-+            Mimic placed = load(level, save(mimic(helper, new BlockPos(8, y, 8), reason)));
-+            helper.assertTrue(placed != null && placed.isDisguised(), "eine mit Absicht hingestellte (" + reason + ") ist nach dem Laden fort");
-+            placed.discard();
-+        }
-+        Mimic named = mimic(helper, new BlockPos(8, y, 8), EntitySpawnReason.NATURAL);
-+        named.setCustomName(Component.literal("Kiste"));
-+        named = load(level, save(named));
-+        helper.assertTrue(named != null, "eine benannte ist nach dem Laden fort");
-+        named.discard();
-+        ServerPlayer owner = Fix11WesenGameTests.player(helper, "test-mimic-leftover", helper.absoluteVec(new Vec3(40.5, y, 40.5)), 0.0f);
-+        Mimic tame = mimic(helper, new BlockPos(8, y, 8), EntitySpawnReason.NATURAL);
-+        tame.tame(owner);
-+        tame.pack().setItem(3, new ItemStack(Items.EMERALD, 5));
-+        tame = load(level, save(tame));
-+        Fix11WesenGameTests.leave(owner);
-+        helper.assertTrue(tame != null && tame.isTame() && tame.pack().getItem(3).getCount() == 5, "eine zahme ist nach dem Laden fort oder hat verloren, was in ihr lag");
-+        tame.discard();
-+        BlockPos at = helper.absolutePos(new BlockPos(24, y, 24));
-+        Mimic lying = MimicLairs.lurk(level, Fix114GameTests.chest(level, at), 1.0);
-+        helper.assertTrue(lying != null, "aus der Truhe wird keine Mimik");
-+        Mimic back = load(level, save(lying));
-+        helper.assertTrue(back != null && back.isDisguised() && at.equals(back.home()) && back.belly() == Fix114GameTests.LOOT,
-+                "die aus einer Truhe ist nach dem Laden fort oder weiß nicht mehr, wo ihre Truhe stand");
-+        helper.startSequence().thenIdle(5).thenExecute(() -> {
-+            helper.assertTrue(back.isAlive() && back.isDisguised() && at.equals(back.blockPosition()), "die aus einer Truhe verschwindet nach dem Laden");
-+            back.discard();
-+        }).thenSucceed();
++        steps.add(Step.server(level -> {
++            StringBuilder line = new StringBuilder();
++            for (Map.Entry<String, int[]> e : sums.entrySet()) {
++                int[] s = e.getValue();
++                // (Name gefunden/Truhen/im Dunkeln/wie in einer Höhle)
++                line.append(e.getKey()).append(' ').append(s[0]).append('/').append(s[1]).append('/').append(s[2]).append('/').append(s[3]).append("  ");
++                if (line.length() > 150) {
++                    KingdomsAtWar.LOGGER.info("[Showcase] [Mimik] {}", line);
++                    line.setLength(0);
++                }
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] [Mimik] {}", line);
++            for (String cave : caves.subList(0, Math.min(caves.size(), 30))) {
++                KingdomsAtWar.LOGGER.info("[Showcase] [Mimik] Höhle: {}", cave);
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] [Mimik] fertig, {} Truhen wie in einer Höhle", caves.size());
++        }));
++        steps.add(Step.waitTicks(20));
 +    }
 +
-+    private static void away(GameTestHelper helper, Mimic mimic, double x, int y, double z) {
-+        Vec3 to = helper.absoluteVec(new Vec3(x, y, z));
-+        mimic.wake();
-+        mimic.snapTo(to.x, to.y, to.z, 53.0f, 0.0f);
++    private static String name(Holder<Structure> holder) {
++        return holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
 +    }
 +
-+    private static void seated(GameTestHelper helper, Mimic mimic, BlockPos place) {
-+        helper.assertTrue(mimic.isDisguised() && place.equals(mimic.blockPosition()), "sie setzt sich bei " + mimic.blockPosition() + " statt bei " + place);
-+        helper.assertTrue(Math.abs(Mth.wrapDegrees(mimic.getYRot() - Direction.EAST.toYRot())) < 1.0f,
-+                "sie schaut nicht wie die Truhe (" + mimic.getYRot() + " Grad)");
-+    }
-+
-+    /**
-+     * Nach der Jagd geht sie an ihren Platz zurück und ist erst dort wieder eine Truhe. Findet sie nicht hin, steht sie dort, sobald niemand hinsieht;
-+     * ist er verbaut, setzt sie sich daneben.
-+     */
-+    private static void home(GameTestHelper helper) {
-+        TownGameTests.clearArea(helper);
-+        ServerLevel level = helper.getLevel();
-+        int y = TownGameTests.ground(helper);
-+        BlockPos place = helper.absolutePos(new BlockPos(10, y, 24));
-+        Mimic[] mimic = {null};
-+        double[] walked = {Double.MAX_VALUE};
-+        helper.startSequence().thenIdle(2).thenExecute(() -> {
-+            mimic[0] = MimicLairs.lurk(level, Fix114GameTests.chest(level, place), 1.0);
-+            helper.assertTrue(mimic[0] != null && place.equals(mimic[0].home()), "sie weiß nicht, wo ihre Truhe stand");
-+            away(helper, mimic[0], 24.3, y, 28.7);
-+        }).thenIdle(Mimic.REST_TICKS - 20).thenExecute(() ->
-+                helper.assertTrue(!mimic[0].isDisguised(), "sie setzt sich hin, bevor sie zurück ist")
-+        ).thenWaitUntil(() -> {
-+            // unterwegs ist sie zu Fuß: Einmal muss sie auf halbem Weg zu sehen sein
-+            walked[0] = Math.min(walked[0], Math.abs(mimic[0].position().distanceTo(Vec3.atBottomCenterOf(place)) - 7.0));
-+            helper.assertTrue(mimic[0].isDisguised(), "sie ist nach der Jagd noch immer keine Truhe, bei " + mimic[0].blockPosition());
-+        }).thenExecute(() -> {
-+            seated(helper, mimic[0], place);
-+            helper.assertTrue(walked[0] < 1.5, "sie geht nicht zu Fuß zurück");
-+            // eingesperrt findet sie nicht hin
-+            for (int x = 33; x <= 35; x++) {
-+                for (int z = 23; z <= 25; z++) {
-+                    for (int h = 0; h <= 2; h++) {
-+                        if (x != 34 || z != 24 || h == 2) {
-+                            helper.setBlock(new BlockPos(x, y + h, z), Blocks.STONE);
++    private static void look(ServerLevel any, Holder<Structure> target, BlockPos origin, Map<String, int[]> sums, List<String> caves) {
++        int[] sum = sums.computeIfAbsent(name(target), key -> new int[4]);
++        for (ServerLevel level : any.getServer().getAllLevels()) {
++            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(target), origin, 60, false);
++            if (found == null) {
++                continue;
++            }
++            ChunkPos chunk = ChunkPos.containing(found.getFirst());
++            StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(target.value());
++            if (start == null || !start.isValid()) {
++                continue;
++            }
++            sum[0]++;
++            BoundingBox box = start.getBoundingBox();
++            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
++                for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
++                    var full = level.getChunk(cx, cz);
++                    for (BlockPos pos : List.copyOf(full.getBlockEntitiesPos())) {
++                        if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null
++                                && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(pos))) {
++                            sum[1]++;
++                            boolean dark = level.getBrightness(LightLayer.SKY, pos) == 0;
++                            sum[2] += dark ? 1 : 0;
++                            int share = natural(level, pos);
++                            if (dark && share >= 60) {
++                                sum[3]++;
++                                caves.add(name(target) + " " + pos.toShortString() + " in " + level.dimension().identifier().getPath() + ", " + share + " % Fels, Boden "
++                                        + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.below()).getBlock()).getPath() + ", "
++                                        + chest.getLootTable().identifier().getPath() + (chest.getLootTable() == BuiltInLootTables.SIMPLE_DUNGEON ? " (Kammer)" : ""));
++                            }
 +                        }
 +                    }
 +                }
 +            }
-+            away(helper, mimic[0], 34.5, y, 24.5);
-+        }).thenIdle(Mimic.REST_TICKS + Mimic.STRAY_TICKS - 20).thenExecute(() ->
-+                helper.assertTrue(!mimic[0].isDisguised(), "eingesperrt setzt sie sich dort hin, wo sie ist")
-+        ).thenWaitUntil(() ->
-+                helper.assertTrue(mimic[0].isDisguised(), "eingesperrt kommt sie nicht an ihren Platz zurück")
-+        ).thenExecute(() -> {
-+            seated(helper, mimic[0], place);
-+            // jemand hat ihren Platz zugebaut
-+            away(helper, mimic[0], 18.5, y, 24.5);
-+            level.setBlock(place, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-+        }).thenIdle(Mimic.REST_TICKS - 20).thenWaitUntil(() ->
-+                helper.assertTrue(mimic[0].isDisguised(), "neben ihrem verbauten Platz setzt sie sich nicht")
-+        ).thenExecute(() -> {
-+            helper.assertTrue(!place.equals(mimic[0].blockPosition()) && place.closerThan(mimic[0].blockPosition(), 4.0),
-+                    "ihr Platz ist verbaut, und sie setzt sich bei " + mimic[0].blockPosition() + " statt daneben");
-+            mimic[0].discard();
-+        }).thenSucceed();
-+    }
-+
-+    /** Eine aus einer Welt von 1.1.4 oder 1.1.5, die bei {@code at} sitzt und nicht weiß, wo ihre Truhe stand. */
-+    private static @Nullable Mimic former(ServerLevel level, BlockPos at) {
-+        CompoundTag tag = save(MimicLairs.lurk(level, Fix114GameTests.chest(level, at), 1.0));
-+        tag.remove("Home");
-+        tag.remove("HomeYaw");
-+        return load(level, tag);
-+    }
-+
-+    /** Aus 1.1.4 und 1.1.5: Im Bauwerk bleibt sie, wo sie ist; in einer Grotte wird sie wieder die Truhe; mitten in der Landschaft verschwindet sie. */
-+    private static void stray(GameTestHelper helper) {
-+        TownGameTests.clearArea(helper);
-+        ServerLevel level = helper.getLevel();
-+        int y = TownGameTests.ground(helper);
-+        BlockPos cave = helper.absolutePos(new BlockPos(6, y, 24));
-+        BlockPos barrow = helper.absolutePos(new BlockPos(24, y, 24));
-+        BlockPos grotto = helper.absolutePos(new BlockPos(42, y, 24));
-+        var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-+        Structure site = structures.getValue(ModStructures.site(SiteKind.BARROW));
-+        Structure hole = structures.getValue(ModStructures.site(SiteKind.CRYSTAL_GROTTO));
-+        helper.assertTrue(site != null && hole != null, "Hügelgrab oder Kristallgrotte fehlt unter den Bauwerken");
-+        Fix114GameTests.mark(level, site, barrow);
-+        Fix114GameTests.mark(level, hole, grotto);
-+        Mimic lost = former(level, cave);
-+        Mimic stays = former(level, barrow);
-+        Mimic chest = former(level, grotto);
-+        helper.startSequence().thenIdle(4).thenExecute(() -> {
-+            Fix114GameTests.unmark(level, site, barrow);
-+            Fix114GameTests.unmark(level, hole, grotto);
-+            helper.assertTrue(lost != null && lost.isRemoved() && level.getBlockState(cave).isAir()
-+                    && level.getEntitiesOfClass(ItemEntity.class, new AABB(cave).inflate(3.0)).isEmpty(), "die verirrte steht noch in der Höhle");
-+            helper.assertTrue(stays != null && stays.isAlive() && stays.isDisguised() && barrow.equals(stays.home()), "die im Hügelgrab bleibt nicht");
-+            helper.assertTrue(chest != null && chest.isRemoved() && level.getBlockEntity(grotto) instanceof ChestBlockEntity box
-+                    && box.getLootTable() == Fix114GameTests.LOOT && level.getBlockState(grotto).getValue(ChestBlock.FACING) == Direction.EAST,
-+                    "in der Grotte steht nicht wieder die Truhe: " + level.getBlockState(grotto));
-+            stays.discard();
-+        }).thenSucceed();
-+    }
-+
-+    /** Was selbst eine Höhle ist, hat keine Mimiken – und jedes davon gibt es wirklich. In Festungen, Gräbern und Kerkern dagegen lauern sie, auch im Dunkeln. */
-+    private static void caves(GameTestHelper helper) {
-+        var structures = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
-+        for (String name : List.of("crystal_grotto", "frost_grotto", "brood_grotto", "witch_grotto", "smuggler_cove", "troll_den", "cyclops_isle",
-+                "crystal_mine", "gold_mine", "giant_bones", "volcano")) {
-+            helper.assertTrue(structures.containsKey(KingdomsAtWar.id(name)), "ein Bauwerk " + name + " gibt es nicht");
-+            helper.assertTrue(MimicLairs.honest(name, false), "in " + name + " lauern noch Mimiken");
++            return;
 +        }
-+        for (String name : List.of("stronghold", "desert_pyramid", "trial_chambers", "ancient_city", "barrow", "crypt", "deep_dungeon", "forgotten_vault")) {
-+            helper.assertTrue(!MimicLairs.honest(name, true), "in " + name + " lauert keine Mimik mehr");
++    }
++
++    /** Wie viel (in Prozent) von allem Festen rund um die Truhe gewachsen ist und nicht gebaut. */
++    private static int natural(ServerLevel level, BlockPos pos) {
++        int solid = 0;
++        int grown = 0;
++        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 3, 3))) {
++            BlockState state = level.getBlockState(p);
++            if (p.equals(pos) || state.getCollisionShape(level, p).isEmpty()) {
++                continue;
++            }
++            solid++;
++            if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER) || state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD)
++                    || state.is(Tags.Blocks.GRAVELS) || state.is(Tags.Blocks.SANDS) || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.END_STONES)
++                    || state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES)) {
++                grown++;
++            }
 +        }
-+        helper.assertTrue(MimicLairs.honest("ruined_portal_mountain", true) && !MimicLairs.honest("ruined_portal_mountain", false),
-+                "ein Portal in einer Höhle gilt nicht als Höhle, oder eines im Freien schon");
-+        helper.succeed();
++        return solid == 0 ? 0 : grown * 100 / solid;
 +    }
 +}
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-index 5218f008..f50ff7d2 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-@@ -346,6 +346,7 @@ public final class ModGameTests {
-         Fix112GameTests.init(); // seit 1.1.2: Erfahrung für alle, die mitgekämpft haben
-         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
-         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
-+        Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
-         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
-         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
-         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
-@@ -620,6 +621,7 @@ public final class ModGameTests {
-         Fix112GameTests.register(event, environment);
-         Fix113GameTests.register(event, environment);
-         Fix114GameTests.register(event);
-+        Fix116GameTests.register(event);
-         RulerGameTests.register(event);
-         RealmTroopGameTests.register(event);
-         DynastyGameTests.register(event);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSitesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSitesShowcase.java
+index 781bd8dc..e55ec36d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSitesShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSitesShowcase.java
+@@ -37,6 +37,10 @@ final class WorldSitesShowcase {
+             survey(steps, 48);
+             return;
+         }
++        if (only.equals("mimiken")) {
++            MimicCensus.count(steps);
++            return;
++        }
+         if (only.startsWith("lab_")) {
+             lab(steps, only.substring(4));
+             return;
