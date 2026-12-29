@@ -1,247 +1,161 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
-index 5324f334..b36d0bf0 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
-@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm;
- import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
- import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
- import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
-+import io.github.sirschrolli.kingdomsatwar.war.Muster;
- import io.github.sirschrolli.kingdomsatwar.war.Realm;
- import io.github.sirschrolli.kingdomsatwar.war.RealmState;
- import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
-@@ -125,18 +126,16 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
-     private long fireArrows;
-     /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
-     private boolean spying;
-+    /** Seit wann es die Krieger so gibt (steht in der Welt; fehlt die Zahl, stammt er aus der Zeit vor 2.0). */
-+    private static final int ERA = 2;
-+    private boolean fromBefore;
-     /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
-     private double confine = Double.MAX_VALUE;
- 
-     public RealmWarriorEntity(EntityType<? extends RealmWarriorEntity> type, Level level, WarriorRole role) {
-         super(type, level);
-         this.role = role;
--        this.setBase(Attributes.MAX_HEALTH, role.health());
--        this.setBase(Attributes.ARMOR, role.armor());
--        this.setBase(Attributes.ARMOR_TOUGHNESS, role.toughness());
--        this.setBase(Attributes.ATTACK_DAMAGE, role.attack());
--        this.setBase(Attributes.MOVEMENT_SPEED, role.speed());
--        this.setBase(Attributes.KNOCKBACK_RESISTANCE, role.knockback());
-+        this.stats();
-         this.setHealth(this.getMaxHealth());
-         this.xpReward = role.xp();
-         if (this.navigation instanceof GroundPathNavigation ground) {
-@@ -159,6 +158,29 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
+index 494ee92c..bed1fc11 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RealmTroopShowcase.java
+@@ -397,6 +397,51 @@ final class RealmTroopShowcase {
          }
      }
  
-+    /** Leben, Rüstung, Kraft und Tempo nach seiner Rolle. */
-+    private void stats() {
-+        this.setBase(Attributes.MAX_HEALTH, this.role.health());
-+        this.setBase(Attributes.ARMOR, this.role.armor());
-+        this.setBase(Attributes.ARMOR_TOUGHNESS, this.role.toughness());
-+        this.setBase(Attributes.ATTACK_DAMAGE, this.role.attack());
-+        this.setBase(Attributes.MOVEMENT_SPEED, this.role.speed());
-+        this.setBase(Attributes.KNOCKBACK_RESISTANCE, this.role.knockback());
++    /** Womit das Bild und der Server in einer Schlacht ihre Zeit verbringen: ohne Heer, mit 40, 80 und 150 Kriegern. */
++    static void pace(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        List<WarriorRole> army = List.of(WarriorRole.CAPTAIN, WarriorRole.BANNERMAN, WarriorRole.FOOTMAN, WarriorRole.PIKEMAN, WarriorRole.FOOTMAN, WarriorRole.HALBERDIER, WarriorRole.GREATSWORD,
++                WarriorRole.BERSERKER, WarriorRole.KNIGHT, WarriorRole.FOOTMAN, WarriorRole.ARCHER, WarriorRole.CROSSBOWMAN, WarriorRole.LONGBOWMAN, WarriorRole.PAVISIER, WarriorRole.FIREPOT,
++                WarriorRole.HEALER, WarriorRole.DRUMMER, WarriorRole.BATTLEMAGE, WarriorRole.LANCER, WarriorRole.HORSE_ARCHER);
++        Sampler[] sampler = new Sampler[1];
++        int[] frames = new int[2];
++        for (int size : new int[] {0, 20, 40, 75}) {
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                RealmWarriorEntity[] first = new RealmWarriorEntity[2];
++                for (int side = 0; side < 2; side++) {
++                    for (int i = 0; i < size; i++) {
++                        WarriorRole role = army.get(i % army.size());
++                        double x = (i % 15 - 7.0) * 1.5;
++                        double z = (side == 0 ? -1 : 1) * (4.5 + i / 15 * 2.0);
++                        RealmWarriorEntity man = troop(level, stage, role, side == 0 ? Realm.EISENMARK : Realm.RABENSTEIN, x, z, side == 0 ? 0.0f : 180.0f, false);
++                        if (i == 0) {
++                            first[side] = man;
++                        }
++                    }
++                }
++                AABBs.fight(level, stage, first);
++            }));
++            steps.add(RulerShowcase.at(stage, 15.0, 6.0, 12.0, 0.0, 1.0, 0.0));
++            steps.add(Step.waitTicks(50));
++            steps.add(Step.once(minecraft -> sampler[0] = Sampler.start("Schlacht " + size * 2, Thread.currentThread(), minecraft.getSingleplayerServer().getRunningThread())));
++            steps.add((minecraft, ticks) -> {
++                frames[0]++;
++                frames[1] += minecraft.getFps();
++                return ticks >= 160;
++            });
++            steps.add(Step.once(minecraft -> {
++                sampler[0].stop();
++                KingdomsAtWar.LOGGER.info("[Stichproben] Schlacht mit {} Kriegern: im Mittel {} Bilder je Sekunde, ein Server-Tick {} ms", size * 2,
++                        frames[1] / Math.max(1, frames[0]), minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1_000_000);
++                frames[0] = frames[1] = 0;
++            }));
++            steps.add(Step.waitTicks(10));
++            steps.add(Step.screenshot("tempo_" + size * 2));
++        }
 +    }
 +
-+    /**
-+     * Er wurde vor 2.0 aufgestellt: Seine Werte von damals stehen in der Welt und gälten sonst für immer. Er bekommt die von heute (verwundet
-+     * bleibt verwundet) und macht, sobald er sich regt, auf der Burg vielleicht einem der neuen Krieger Platz ({@link Muster#renew}).
-+     */
-+    private void refit() {
-+        if (this.role != WarriorRole.LORD) {
-+            float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
-+            this.stats();
-+            this.setHealth(share >= 0.999f ? this.getMaxHealth() : Math.max(1.0f, share * this.getMaxHealth()));
-+        }
-+        this.fromBefore = true;
+     /** Damit zwei Heere derselben Vorführung wirklich gegeneinander kämpfen: Jeder sucht sich den nächsten Gegner. */
+     private static final class AABBs {
+         static void fight(ServerLevel level, Stage stage, RealmWarriorEntity[] first) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
+new file mode 100644
+index 00000000..fbc872df
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
+@@ -0,0 +1,87 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.Map;
++import java.util.Set;
++
++/**
++ * Sagt, womit das Spiel seine Zeit verbringt (nur für die Vorführungen): Alle paar Millisekunden wird nachgesehen, woran das Bild und der Server
++ * gerade arbeiten; am Ende steht im Protokoll, welcher Anteil auf welche Methode fällt.
++ */
++final class Sampler {
++    private static final int EVERY = 4;
++
++    private volatile boolean runs = true;
++    private final String title;
++    private final Thread[] watched;
++
++    private Sampler(String title, Thread... watched) {
++        this.title = title;
++        this.watched = watched;
 +    }
 +
-     private void setBase(Holder<Attribute> attribute, double value) {
-         var instance = this.getAttribute(attribute);
-         if (instance != null) {
-@@ -672,6 +694,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
-     @Override
-     protected void addAdditionalSaveData(ValueOutput output) {
-         super.addAdditionalSaveData(output);
-+        output.putInt("Era", this.fromBefore ? 0 : ERA);
-         output.putString("Realm", this.realm().id());
-         output.putInt("Variant", this.variant());
-         output.storeNullable("Pavise", net.minecraft.core.UUIDUtil.CODEC, this.pavise);
-@@ -708,6 +731,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
-     @Override
-     protected void readAdditionalSaveData(ValueInput input) {
-         super.readAdditionalSaveData(input);
-+        if (input.getIntOr("Era", 0) < ERA) {
-+            this.refit();
++    static Sampler start(String title, Thread... watched) {
++        Sampler sampler = new Sampler(title, watched);
++        Thread thread = new Thread(sampler::run, "Stichproben");
++        thread.setDaemon(true);
++        thread.start();
++        return sampler;
++    }
++
++    void stop() {
++        this.runs = false;
++    }
++
++    private record Tally(Map<String, Integer> within, Map<String, Integer> top, int[] count) {}
++
++    private void run() {
++        Tally[] tallies = new Tally[this.watched.length];
++        for (int i = 0; i < tallies.length; i++) {
++            tallies[i] = new Tally(new HashMap<>(), new HashMap<>(), new int[1]);
 +        }
-         this.setRealm(Realm.byId(input.getStringOr("Realm", Realm.EISENMARK.id())));
-         this.setVariant(input.getIntOr("Variant", 0));
-         this.pavise = input.read("Pavise", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
-@@ -950,6 +976,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
-             }
-             return;
-         }
-+        if (this.fromBefore) {
-+            this.fromBefore = false;
-+            if (Muster.renew(level, this)) {
++        while (this.runs) {
++            for (int i = 0; i < tallies.length; i++) {
++                StackTraceElement[] stack = this.watched[i].getStackTrace();
++                if (stack.length == 0) {
++                    continue;
++                }
++                Tally tally = tallies[i];
++                tally.count[0]++;
++                tally.top.merge(name(stack[0]), 1, Integer::sum);
++                Set<String> seen = new HashSet<>();
++                for (StackTraceElement at : stack) {
++                    String name = name(at);
++                    if (seen.add(name)) {
++                        tally.within.merge(name, 1, Integer::sum);
++                    }
++                }
++            }
++            try {
++                Thread.sleep(EVERY);
++            } catch (InterruptedException stopped) {
 +                return;
 +            }
 +        }
-         if (this.escortOf != null && this.tickCount % 20 == 7) {
-             this.escortTick(level);
-         }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
-index ecc37a40..b7d82aa9 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
-@@ -24,10 +24,15 @@ import java.io.InputStreamReader;
- import java.nio.charset.StandardCharsets;
- import java.util.ArrayList;
- import java.util.List;
-+import java.util.HashSet;
- import java.util.Set;
- import java.util.TreeSet;
- import java.util.function.Consumer;
- import net.minecraft.core.BlockPos;
-+import net.minecraft.nbt.CompoundTag;
-+import net.minecraft.util.ProblemReporter;
-+import net.minecraft.world.level.storage.TagValueInput;
-+import net.minecraft.world.level.storage.TagValueOutput;
- import net.minecraft.gametest.framework.GameTestHelper;
- import net.minecraft.server.level.ServerLevel;
- import net.minecraft.util.RandomSource;
-@@ -71,6 +76,8 @@ final class RealmTroopGameTests {
-             ModGameTests.TEST_FUNCTIONS.register("realm_troop_hound", () -> RealmTroopGameTests::hound);
-     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARIOT =
-             ModGameTests.TEST_FUNCTIONS.register("realm_troop_chariot", () -> RealmTroopGameTests::chariot);
-+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BEFORE =
-+            ModGameTests.TEST_FUNCTIONS.register("realm_troop_old_world", () -> RealmTroopGameTests::oldWorld);
- 
-     private RealmTroopGameTests() {}
- 
-@@ -89,6 +96,7 @@ final class RealmTroopGameTests {
-         TownGameTests.own(event, MUSTER, "realm_troop_muster", 40);
-         TownGameTests.own(event, HOUND, "realm_troop_hound", 1200);
-         TownGameTests.own(event, CHARIOT, "realm_troop_chariot", 1800);
-+        TownGameTests.own(event, BEFORE, "realm_troop_old_world", 100);
-     }
- 
-     // =====================================================================================
-@@ -231,6 +239,57 @@ final class RealmTroopGameTests {
-                 });
-     }
- 
-+    // =====================================================================================
-+    // Welten von früher
-+    // =====================================================================================
-+
-+    /** Burgwachen, wie sie 1.1.4 in die Welt schrieb: Sie bekommen die Werte von heute, und auf manchen Posten stehen gleich neue Truppen. */
-+    private static void oldWorld(GameTestHelper helper) {
-+        TownGameTests.clearArea(helper);
-+        ServerLevel level = helper.getLevel();
-+        Vec3 stand = helper.absoluteVec(new Vec3(8.5, TownGameTests.ground(helper), 24.5));
-+        BlockPos castle = BlockPos.containing(stand.add(10.0, 0.0, 0.0));
-+        Set<BlockPos> posts = new HashSet<>();
-+        for (int i = 0; i < 16; i++) {
-+            Vec3 at = stand.add(i % 4 * 2.0, 0.0, i / 4 * 2.0 - 4.0);
-+            RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.MOB_SUMMONED);
-+            man.setRealm(Realm.RABENSTEIN);
-+            turn(man, at, 0.0f);
-+            man.setPost(BlockPos.containing(at), castle);
-+            man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-+            man.setPersistenceRequired();
-+            posts.add(BlockPos.containing(at));
-+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-+            man.saveWithoutId(out);
-+            CompoundTag tag = out.buildResult();
-+            tag.remove("Era");
-+            for (var entry : tag.getListOrEmpty("attributes")) {
-+                if (entry instanceof CompoundTag attribute && attribute.getStringOr("id", "").equals("minecraft:max_health")) {
-+                    attribute.putDouble("base", 30.0);
-+                }
-+            }
-+            tag.putFloat("Health", 30.0f);
-+            RealmWarriorEntity old = ModEntities.REALM_WARRIORS.get(WarriorRole.FOOTMAN).get().create(level, EntitySpawnReason.LOAD);
-+            old.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
-+            helper.assertTrue(Math.abs(old.getMaxHealth() - WarriorRole.FOOTMAN.health()) < 0.01 && old.getHealth() == old.getMaxHealth(),
-+                    "ein alter Fußknecht hat " + old.getHealth() + " von " + old.getMaxHealth() + " Leben");
-+            helper.assertTrue(old.realm() == Realm.RABENSTEIN && posts.contains(old.post()), "er vergisst sein Reich oder seinen Posten");
-+            old.setUUID(java.util.UUID.randomUUID());
-+            level.addFreshEntity(old);
++        for (int i = 0; i < tallies.length; i++) {
++            Tally tally = tallies[i];
++            StringBuilder out = new StringBuilder();
++            out.append("[Stichproben] ").append(this.title).append(" / ").append(this.watched[i].getName()).append(": ").append(tally.count[0]).append(" Proben");
++            KingdomsAtWar.LOGGER.info(out.toString());
++            write("darin", tally.within, tally.count[0], 70);
++            write("selbst", tally.top, tally.count[0], 25);
 +        }
-+        helper.runAfterDelay(20, () -> {
-+            List<RealmWarriorEntity> men = level.getEntitiesOfClass(RealmWarriorEntity.class, new net.minecraft.world.phys.AABB(stand, stand).inflate(20.0), w -> w.isAlive());
-+            Set<WarriorRole> roles = new HashSet<>();
-+            for (RealmWarriorEntity man : men) {
-+                roles.add(man.role());
-+                helper.assertTrue(man.realm() == Realm.RABENSTEIN && posts.contains(man.post()) && castle.equals(man.castle()), man.role().id() + " steht ohne Posten da");
-+            }
-+            helper.assertValueEqual(men.size(), 16, "Wachen nach dem Laden");
-+            helper.assertTrue(roles.size() >= 2, "auf der alten Burg stehen nur " + roles);
-+            helper.succeed();
-+        });
 +    }
 +
-     // =====================================================================================
-     // Die Daten
-     // =====================================================================================
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
-index fcb13f56..dd9d5dab 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Muster.java
-@@ -1,11 +1,16 @@
- package io.github.sirschrolli.kingdomsatwar.war;
- 
-+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
-+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
- import java.util.ArrayList;
- import java.util.EnumMap;
- import java.util.List;
- import java.util.Map;
-+import net.minecraft.core.BlockPos;
-+import net.minecraft.server.level.ServerLevel;
- import net.minecraft.util.Mth;
- import net.minecraft.util.RandomSource;
-+import net.minecraft.world.entity.EntitySpawnReason;
- import org.jspecify.annotations.Nullable;
- 
- /**
-@@ -190,6 +195,34 @@ public final class Muster {
-         };
-     }
- 
-+    /**
-+     * Ein Burgmann aus der Zeit vor 2.0 überlässt seinen Posten vielleicht einem der neuen Krieger (wie bei einer frisch gebauten Burg), damit
-+     * auch die Burgen bestehender Welten die Truppen ihres Reichs haben. {@code true}: Er ist abgelöst.
-+     */
-+    public static boolean renew(ServerLevel level, RealmWarriorEntity old) {
-+        BlockPos post = old.post();
-+        if (post == null || old.castle() == null || old.raid() != null || old.watch() != null || old.escortOf() != null || old.hasYielded() || old.isSpying()
-+                || old.hasCustomName() || old.getTarget() != null) {
-+            return false;
-+        }
-+        WarriorRole role = post(old.realm(), old.role().id(), old.getRandom());
-+        RealmWarriorEntity warrior = role == old.role() ? null : ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.CONVERSION);
-+        if (warrior == null) {
-+            return false;
-+        }
-+        warrior.setRealm(old.realm());
-+        warrior.snapTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), 0.0f);
-+        warrior.setYHeadRot(old.getYRot());
-+        warrior.setYBodyRot(old.getYRot());
-+        warrior.setPost(post, old.castle());
-+        warrior.finalizeSpawn(level, level.getCurrentDifficultyAt(post), EntitySpawnReason.CONVERSION, null);
-+        warrior.setPersistenceRequired();
-+        warrior.setHealth(Math.max(1.0f, warrior.getMaxHealth() * old.getHealth() / old.getMaxHealth()));
-+        old.discard();
-+        level.addFreshEntity(warrior);
-+        return true;
++    private static void write(String what, Map<String, Integer> counts, int all, int most) {
++        counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(most)
++                .forEach(e -> KingdomsAtWar.LOGGER.info("[Stichproben] {} {} % {}", what, String.format(java.util.Locale.ROOT, "%5.1f", 100.0 * e.getValue() / Math.max(1, all)), e.getKey()));
 +    }
 +
-     /** Wie viele Leute ein Heerhaufen hat: 7 beim ersten, dann immer mehr; große Siedlungen und große Heere locken mehr an. */
-     static int bandSize(@Nullable Realm realm, int number, int tier, int max) {
-         int bonus = 0;
++    private static String name(StackTraceElement at) {
++        String type = at.getClassName();
++        return type.substring(type.lastIndexOf('.') + 1) + "." + at.getMethodName();
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index d4e9faa9..4aacdb56 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -147,6 +147,7 @@ final class Showcase {
+                 case "truppen" -> RealmTroopShowcase.portraits(steps);
+                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
+                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
++                case "truppen_tempo" -> RealmTroopShowcase.pace(steps);
+                 case "hunde" -> RealmTroopShowcase.hounds(steps);
+                 case "wagen" -> RealmTroopShowcase.chariots(steps);
+                 case "leute" -> RealmTroopShowcase.folk(steps);
