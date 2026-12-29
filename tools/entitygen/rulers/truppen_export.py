@@ -107,7 +107,7 @@ def _free_one(job: tuple) -> tuple:
     if float(first["rest"]) > 0.4 and not os.environ.get("NUR_EINMAL"):
         again = file.with_name(file.stem + "_b.npz")
         if not again.exists():
-            start = [dict(s) for s in states]
+            start = [s.copy() for s in states]
             for f, s in enumerate(start):
                 for k in ("rh", "rq", "lh", "lq"):
                     s[k] = first[k][f]

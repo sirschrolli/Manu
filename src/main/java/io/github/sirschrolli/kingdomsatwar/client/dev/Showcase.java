@@ -147,6 +147,7 @@ final class Showcase {
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
+                case "krieg" -> WarPlanShowcase.war(steps);
                 case "troops" -> TroopShowcase.troops(steps);
                 case "dragonwar" -> DragonWarShowcase.dragonWar(steps);
                 case "architect" -> ArchitectShowcase.architect(steps);

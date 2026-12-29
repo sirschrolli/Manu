@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +59,9 @@ public class TroopModel extends EntityModel<TroopRenderState> {
         for (int i = 0; i < out.length; i++) {
             ModelPart part = this.find.apply(bones.get(i));
             if (part == null) {
-                throw new IllegalStateException("Knochen fehlt im Modell der Truppen: " + bones.get(i));
+                // lieber ein Stück zu wenig als gar kein Bild
+                KingdomsAtWar.LOGGER.error("Knochen fehlt im Modell der Truppen: {}", bones.get(i));
+                part = new ModelPart(List.of(), Map.of());
             }
             out[i] = part;
         }

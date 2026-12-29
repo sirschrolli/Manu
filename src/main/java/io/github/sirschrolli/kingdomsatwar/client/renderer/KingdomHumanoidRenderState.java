@@ -21,6 +21,8 @@ public class KingdomHumanoidRenderState extends HumanoidRenderState {
     public boolean cape;
     public boolean plume;
     public boolean quiver;
+    /** Seit 2.0: Die zweite Hautschicht steht als Relief hervor (aus der Nähe, siehe {@link SkinReliefLayer}). */
+    public boolean relief;
     /** Rang des Soldaten (0 Rekrut, 1 Veteran, 2 Elite): Schärpe und Abzeichen. */
     public int rank;
     /** Wie weit der Umhang nach hinten weht (Grad) und wie er flattert. */

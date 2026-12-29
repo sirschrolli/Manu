@@ -347,6 +347,7 @@ public final class ModGameTests {
         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
+        RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
@@ -415,6 +416,7 @@ public final class ModGameTests {
         SpellGameTests.init();     // Meisterzauber und Fähigkeiten der Erzmagier, der Aetherit-Stab
         SiegeGameTests.init();     // Belagerungswaffen und ihre Mannschaften
         RaidGameTests.init();      // Heerhaufen der Reiche gegen die eigene Siedlung
+        WarPlanGameTests.init();   // seit 2.0: die geplanten Kriege der Reiche
         TroopGameTests.init();     // die neuen Truppen (Speerträger bis Belagerungsknecht)
         DragonWarGameTests.init(); // Drachen im Krieg (Drachenhorn, Sturzangriff, Luftangriff)
         DragonCombatGameTests.init(); // Drachen im Kampf: Herrn verteidigen, helfen, Schützen, Glutgeist, Boss
@@ -552,6 +554,7 @@ public final class ModGameTests {
         DragonAttackGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));
+        WarPlanGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("war_plans")));
         FarmGameTests.register(event, environment);
         WildGameTests.register(event, environment);
         MonsterGameTests.register(event, environment);
@@ -618,6 +621,7 @@ public final class ModGameTests {
         Fix113GameTests.register(event, environment);
         Fix114GameTests.register(event);
         RulerGameTests.register(event);
+        RealmTroopGameTests.register(event);
         DynastyGameTests.register(event);
         Beta12GameTests.register(event, environment);
         Fix11SchlossGameTests.register(event, environment);

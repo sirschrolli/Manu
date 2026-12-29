@@ -414,7 +414,7 @@ public final class RealmWar {
             if (role == WarriorRole.LORD || occupied.contains(pos) || !canSpawn.test(pos)) {
                 continue;
             }
-            RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.MOB_SUMMONED);
+            RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(Muster.post(realm, post.role(), level.getRandom())).get().create(level, EntitySpawnReason.MOB_SUMMONED);
             if (warrior == null) {
                 continue;
             }

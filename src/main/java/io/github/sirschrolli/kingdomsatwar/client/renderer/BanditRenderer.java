@@ -19,6 +19,7 @@ import net.minecraft.world.entity.HumanoidArm;
 public class BanditRenderer extends HumanoidMobRenderer<BanditEntity, KingdomHumanoidRenderState, SoldierModel> {
     public BanditRenderer(EntityRendererProvider.Context context) {
         super(context, new SoldierModel(context.bakeLayer(ModModelLayers.SOLDIER)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     public static Identifier texture(boolean archer, int variant) {
@@ -42,6 +43,7 @@ public class BanditRenderer extends HumanoidMobRenderer<BanditEntity, KingdomHum
         state.kneel = bandit.kneel(partialTicks);
         state.hands = captive == BanditEntity.SURRENDERED ? KingdomHumanoidRenderState.HANDS_UP
                 : captive >= BanditEntity.BOUND ? KingdomHumanoidRenderState.HANDS_BOUND : KingdomHumanoidRenderState.HANDS_FREE;
+        state.relief = SkinReliefLayer.wanted(state);
     }
 
     /** Gefesselt geht er an einer eisernen Kette statt am Strick. */

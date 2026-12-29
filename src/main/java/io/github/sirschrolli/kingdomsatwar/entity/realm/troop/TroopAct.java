@@ -79,6 +79,24 @@ public final class TroopAct {
         return this.clip;
     }
 
+    /** (für Tests) */
+    public java.util.Set<String> marks() {
+        return this.marks.keySet();
+    }
+
+    public List<Follow> follows() {
+        return this.follows;
+    }
+
+    /** Ein Abstand, aus dem er es gern beginnt. */
+    public double favourite() {
+        return Math.max(this.min + 0.1, Math.min(this.max - 0.3, this.min + (this.max - this.min) * 0.6));
+    }
+
+    public boolean isFree() {
+        return this.free;
+    }
+
     /** Abstand zum Ziel, in dem er es beginnt. */
     TroopAct range(double min, double max) {
         this.min = min;

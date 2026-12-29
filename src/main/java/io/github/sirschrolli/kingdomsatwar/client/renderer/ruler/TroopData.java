@@ -108,7 +108,7 @@ final class TroopData {
     private static List<String> bones(Map<String, List<String>> pieces, List<String> hair) {
         List<String> out = new ArrayList<>();
         pieces.values().forEach(out::addAll);
-        hair.forEach(h -> out.add("hair_" + h + "_top"));
+        hair.stream().filter(h -> !h.equals("bald")).forEach(h -> out.add("hair_" + h + "_top"));
         return List.copyOf(out);
     }
 

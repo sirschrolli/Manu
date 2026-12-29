@@ -17,6 +17,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 1: Die Reiche (seit 29.12., 1:50)
+**Stand steht am Ende von `REICHE_2_0.md`.** Nächster Schritt: GitHub grün, `mod_version` auf 2.0.0-vorschau1, JAR holen und als „Java 2.0 Vorschau 1“ direkt in den Chat (mit Bildern; er soll sie mit einer Kopie seiner Welt ausprobieren).
 Auftrag, seine Wahl und der Plan stehen in **`REICHE_2_0.md`**. Java zuerst; ausgeliefert wird eine „Java 2.0 Vorschau“, sobald dieser Teil fertig ist (seine Wahl). Helfer nur, wenn er „Helfer an“ schreibt (angeboten am 29.12., 2:05).
 
 ## Was danach kommt

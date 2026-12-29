@@ -419,6 +419,17 @@ public final class Dynasty {
         return lord(level, realm);
     }
 
+    /** Der Herrscher zieht selbst in einen geplanten Krieg ({@code null}: Es gibt gerade keinen, der reiten könnte). */
+    static @Nullable RealmLordEntity warlord(ServerLevel level, Realm realm) {
+        RealmState state = RealmState.of(level);
+        RealmState.Throne throne = state.throne(realm);
+        if (state.isConquered(realm) || state.isLordFallen(realm) || throne.fate != RealmState.Fate.REIGNS) {
+            return null;
+        }
+        throne.campaign = true;
+        return leader(level, realm);
+    }
+
     /** Der Heerhaufen, den er selbst anführte, ist vorbei. Wurde er nicht besiegt, kehrt er heim – oder versucht es später noch einmal. */
     static void home(ServerLevel level, Realm realm) {
         RealmState state = RealmState.of(level);

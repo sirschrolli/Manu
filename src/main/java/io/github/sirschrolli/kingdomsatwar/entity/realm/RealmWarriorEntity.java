@@ -123,6 +123,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     private java.util.@Nullable UUID pavise;
     /** Bis dahin (Spielzeit) schießt er mit brennenden Pfeilen. */
     private long fireArrows;
+    /** Er kundschaftet nur (nicht gespeichert: Nach dem Laden kämpft er wie jeder andere). */
+    private boolean spying;
     /** Für Tests: nur wer so nah ist, wird getroffen – sonst träfe er die Nachbartests. */
     private double confine = Double.MAX_VALUE;
 
@@ -567,6 +569,29 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         return this.patrolHome != null;
     }
 
+    /** Der Krieg ist vorbei: Er zieht zu {@code home} ab und verschwindet dort (seit 2.0). Wer ihn unterwegs angreift, bekommt es noch mit ihm zu tun. */
+    public void goHome(BlockPos home) {
+        this.spying = false;
+        this.raid = PATROL;
+        this.raidGoal = home.immutable();
+        this.patrolHome = home.immutable();
+        this.quarry = null;
+        this.patrolUntil = this.level().getGameTime();
+        this.setTarget(null);
+        if (this.fighter != null) {
+            this.fighter.order(null);
+        }
+    }
+
+    /** Ein Kundschafter: Er schaut sich um und geht jedem Kampf aus dem Weg, solange ihn niemand angreift (seit 2.0). */
+    public void spy(boolean spying) {
+        this.spying = spying;
+    }
+
+    public boolean isSpying() {
+        return this.spying;
+    }
+
     /**
      * Die Turmwache hat einen Feind ihres Reichs gesehen: Sie läutet die Glocke des Turms, und – wenn der letzte Alarm lange genug
      * her ist – zieht eine Streife aus, die ihn jagt.
@@ -743,7 +768,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     }
 
     private boolean intruder(LivingEntity target) {
-        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null) {
+        if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null || this.spying) {
             return false;
         }
         // seit 2.0: Kniet ihr Herrscher, ruhen die Waffen, bis das Urteil gesprochen ist
@@ -798,14 +823,16 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             return false;
         }
         RealmState state = RealmState.of(level);
+        // seit 2.0: Geliehene Leute kämpfen gegen den, gegen den der Heerhaufen zieht, auch wenn ihr eigenes Reich nicht im Krieg mit ihm liegt
+        java.util.UUID against = this.raid == null ? null : io.github.sirschrolli.kingdomsatwar.war.WarPlans.quarry(level, this.raid);
         if (target instanceof Player player) {
-            return !player.isCreative() && !player.isSpectator() && state.atWar(this.realm(), player.getUUID())
+            return !player.isCreative() && !player.isSpectator() && (state.atWar(this.realm(), player.getUUID()) || player.getUUID().equals(against))
                     && !io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), player);
         }
         if (target instanceof SoldierEntity || target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity) {
             java.util.UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(target);
             boolean airborne = target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon && dragon.isFlying();
-            return owner != null && state.atWar(this.realm(), owner) && (!airborne || this.role.ranged());
+            return owner != null && (state.atWar(this.realm(), owner) || owner.equals(against)) && (!airborne || this.role.ranged());
         }
         return false;
     }
@@ -1012,6 +1039,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         }
         boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
         if (hurt && this.isAlive()) {
+            this.spying = false;                                                             // ertappt: Jetzt wehrt er sich (oder ruft Hilfe)
             this.fighter.wounded(level, source, amount);
         }
         return hurt;

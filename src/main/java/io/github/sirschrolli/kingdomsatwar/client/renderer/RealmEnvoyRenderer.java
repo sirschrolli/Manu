@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 public class RealmEnvoyRenderer extends HumanoidMobRenderer<RealmEnvoyEntity, KingdomHumanoidRenderState, SoldierModel> {
     public RealmEnvoyRenderer(EntityRendererProvider.Context context) {
         super(context, new SoldierModel(context.bakeLayer(ModModelLayers.SOLDIER)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     public static Identifier texture(Realm realm) {
@@ -40,6 +41,7 @@ public class RealmEnvoyRenderer extends HumanoidMobRenderer<RealmEnvoyEntity, Ki
         state.rank = 0;
         state.salute = envoy.bowAmount() > 0.0f ? 0.5f : 0.0f;
         SoldierRenderer.extractCape(envoy, state, partialTicks);
+        state.relief = SkinReliefLayer.wanted(state);
     }
 
     /** Im Fenster des Gesandten (sein Bild im Rahmen) steht kein Namensschild über ihm. */

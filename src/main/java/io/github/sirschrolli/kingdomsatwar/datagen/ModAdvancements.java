@@ -484,6 +484,15 @@ final class ModAdvancements extends AdvancementSubProvider {
             warriors.when(role.name().toLowerCase(Locale.ROOT), p -> p.kill(ModEntities.REALM_WARRIORS.get(role).get()));
         }
         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
+        // die geplanten Kriege (2.0)
+        node("kingdoms/war_letter", "kingdoms/realm_warrior", vanilla(Items.WRITABLE_BOOK)).when("letter", p -> granted())
+                .text("Read Between the Lines", "Post vom Feind", "Take the letter from an enemy scout", "Nimm einem feindlichen Späher seinen Brief ab");
+        node("kingdoms/war_council", "kingdoms/war_letter", vanilla(Items.SPYGLASS)).goal().when("council", p -> granted())
+                .text("Uninvited Guest", "Ungebetener Gast", "Listen in on the council of the rulers – or break it up", "Belausche den Rat der Herrscher – oder spreng ihn");
+        node("kingdoms/war_camp", "kingdoms/war_letter", vanilla(Items.CAMPFIRE)).goal().when("camp", p -> granted())
+                .text("Night Without Sleep", "Schlaflose Nacht", "Raze an army camp before the attack begins", "Schleif ein Heerlager, bevor der Angriff beginnt");
+        node("kingdoms/war_won", "kingdoms/war_letter", vanilla(Items.DIAMOND_SWORD)).challenge().when("won", p -> granted())
+                .text("They Shall Not Pass", "Hier kommt keiner durch", "Beat back a planned war of the realms", "Wehre einen geplanten Krieg der Reiche ab");
         node("kingdoms/realm_castle", "kingdoms/realm_warrior", vanilla(Items.STONE_BRICKS)).when("castle", p -> p.visit("realm_castle"))
                 .text("At the Castle Gates", "Vor den Burgtoren", "Find the castle of a foreign realm", "Finde die Burg eines fremden Reiches");
         node("kingdoms/realm_lord", "kingdoms/realm_castle", ModItems.GEMSTONE_CROWN).challenge()

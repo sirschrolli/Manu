@@ -53,6 +53,8 @@ public final class TroopFighter {
     private static final int PARRY_WINDOW = 10;
     /** So lange (Ticks) nach einem abgefangenen Schlag gelingt ihm keiner mehr. */
     private static final int GUARD_REST = 44;
+    /** Einen so wuchtigen Treffer (Schaden) fängt kein Schild mehr ab. */
+    private static final float SMASH = 45.0f;
     private static final int FLINCH_REST = 20;
     /** Taumelt er, trifft es ihn so viel härter. */
     private static final float WEAKNESS = 1.35f;
@@ -944,6 +946,13 @@ public final class TroopFighter {
             return false;
         }
         boolean arrow = direct instanceof Projectile;
+        if (amount >= SMASH) {
+            if (this.shielded()) {
+                this.sound(SoundEvents.SHIELD_BREAK.value(), 1.0f, 0.8f);
+                this.rest();
+            }
+            return false;
+        }
         if (this.shielded() && this.fromFront(source, 0.1)) {
             if (!arrow && source.getEntity() instanceof LivingEntity attacker && attacker.getSecondsToDisableBlocking() > 0.0f && !this.plays("duckt")) {
                 // die Axt reißt den Schild beiseite: Jetzt ist er offen

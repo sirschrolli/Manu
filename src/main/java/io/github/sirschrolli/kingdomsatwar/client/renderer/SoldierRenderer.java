@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, KingdomHumanoidRenderState, SoldierModel> {
     public SoldierRenderer(EntityRendererProvider.Context context) {
         super(context, new SoldierModel(context.bakeLayer(ModModelLayers.SOLDIER)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
         this.addLayer(new SoldierRankLayer(this, context.getModelSet()));
     }
 
@@ -45,6 +46,7 @@ public class SoldierRenderer extends HumanoidMobRenderer<SoldierEntity, KingdomH
         state.quiver = type.ranged();
         state.rank = soldier.getRank();
         extractCape(soldier, state, partialTicks);
+        state.relief = SkinReliefLayer.wanted(state);
     }
 
     /** Der Umhang weht beim Laufen nach hinten und bewegt sich leicht im Wind. */

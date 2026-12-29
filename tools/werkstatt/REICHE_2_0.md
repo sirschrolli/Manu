@@ -56,3 +56,14 @@ messen, für alle Bewegungen aller Herrscher (auch für die kleineren und die ne
 
 29.12., 03:15: „Zudem sollen die viel mehr kampfaninationen haben sollen“ → zugesagt: rund 20 Attacken je Herrscher (vorher 9 bis 12), dazu Ausweichen, Abwehren, Getroffenwerden aus
 jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts steckt mehr im Körper → neue Animationen → Film.
+
+## Stand (29.12., morgens)
+1. **Vier große Herrscher:** fertig, vier Filme um 04:47 geschickt (noch keine Rückmeldung).
+2. **Kleinere Herrscher** (vier Kampfarten, Rüstung nach Rang, Gesicht, Bart, Alter, Wappen): fertig (14a5b324). **Nach dem Sieg** (knien, begnadigen, absetzen, Kerker, Lösegeld, Rache, Erben): fertig (bc34599d, GitHub grün).
+3. **Truppen:** 22 Rollen (`WarriorRole`), je eigene Rüstung und Waffe aus feinen Teilen, 464 Bewegungen mit derselben Rechnung gegen Waffen im Körper (`tools/entitygen/rulers/truppen*.py`; neu erzeugen:
+   `python3 tools/generate_entities.py --only Truppen`, etwa 25 Minuten). Kampf: `entity/realm/troop/` (`TroopArts` Angriffe je Waffe, `TroopFighter` Kämpfer, `TroopWays` Schützen/Helfer/Reiter, `Engagement` Ring um den
+   Gegner – höchstens zwei bis drei schlagen zugleich –, `TroopCommand` Plan des Hauptmanns: aufstellen, vorrücken, stürmen, zurück). Bild: `client/renderer/ruler/Troop*`. Vorführung: `truppen`, `truppen_kampf`, `truppen_schlacht`.
+   Eigene Soldaten, Banditen, Piraten, Boten und Turnierritter: 3D-Haut aus der Nähe (`client/renderer/SkinRelief*`).
+4. **Kriege:** `war/WarPlans` (Rat → Späher → Heerlager → Angriff in Kolonnen → Rückzug → zweiter Angriff), `WarCouncil`, `WarCamp`, `Threat`, `Muster` (welche Truppen ein Reich schickt), `WarLessons` (sie lernen, wie der Spieler tötet),
+   `BountyHunters`. Tests: `WarPlanGameTests`, `RealmTroopGameTests`. Vorführung: `krieg`.
+5. **Noch offen:** Kriegshunde, Wachhunde, Streitwagen (früher gewählt); eigene Klänge für Trommel und Horn; danach alles für Bedrock.

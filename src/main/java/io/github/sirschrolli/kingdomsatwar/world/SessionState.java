@@ -122,6 +122,7 @@ public final class SessionState {
             "war.RealmBorders: WARNED",
             "war.RealmRaids: BARS",
             "entity.realm.troop.Engagement: ALL",
+            "war.WarPlans: BARS",
             "war.RealmVillages: IN",
             "war.RealmWar: WHERE",
             "war.TownLand: HULLS WARNINGS",
