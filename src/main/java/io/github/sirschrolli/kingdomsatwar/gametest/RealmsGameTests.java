@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.war.RealmNames;
 import io.github.sirschrolli.kingdomsatwar.war.RealmRaids;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
+import io.github.sirschrolli.kingdomsatwar.war.WarCouncil;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan;
 import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastle;
@@ -47,6 +48,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -221,6 +223,17 @@ final class RealmsGameTests {
                 problems.add(post.role() + " bei " + post.x() + "/" + post.y() + "/" + post.z() + " steckt in " + level.getBlockState(feet));
             } else if (below.getCollisionShape(level, feet.below()).isEmpty() && !below.is(Blocks.LADDER)) {
                 problems.add(post.role() + " bei " + post.x() + "/" + post.y() + "/" + post.z() + " schwebt über " + below);
+            }
+        }
+        // der Rat der Herrscher (seit 2.0): Jeder Gast steht frei auf dem Boden der Halle, auch in den kurzen Hallen der Bergfriede
+        BlockPos throne = piece.world(plan.throne());
+        for (int allies = 2; allies <= 3; allies++) {
+            for (int i = 1; i < allies; i++) {
+                Vec3 at = WarCouncil.place(level, piece, i, allies);
+                AABB body = new AABB(at.x - 0.3, at.y + 0.05, at.z - 0.3, at.x + 0.3, at.y + 1.9, at.z + 0.3);
+                if (at.y > throne.getY() + 0.6 || at.y < throne.getY() - 3.0 || !level.noCollision(body) || level.noCollision(body.move(0.0, -0.3, 0.0))) {
+                    problems.add("Gast " + i + " von " + allies + " im Rat steht schlecht: " + at.subtract(Vec3.atBottomCenterOf(throne)));
+                }
             }
         }
         List<RealmWarriorEntity> warriors = level.getEntitiesOfClass(RealmWarriorEntity.class, AABB.of(box));

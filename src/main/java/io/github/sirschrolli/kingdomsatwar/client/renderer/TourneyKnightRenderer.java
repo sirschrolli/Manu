@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 public class TourneyKnightRenderer extends HumanoidMobRenderer<TourneyKnightEntity, KingdomHumanoidRenderState, SoldierModel> {
     public TourneyKnightRenderer(EntityRendererProvider.Context context) {
         super(context, new SoldierModel(context.bakeLayer(ModModelLayers.SOLDIER)), 0.5f);
+        this.addLayer(new SkinReliefLayer<>(this));
     }
 
     @Override
@@ -47,6 +48,7 @@ public class TourneyKnightRenderer extends HumanoidMobRenderer<TourneyKnightEnti
         if (mover != knight) {
             state.capeLean = Mth.clamp(state.capeLean * 1.3f, 0.0f, 70.0f);
         }
+        state.relief = SkinReliefLayer.wanted(state);
     }
 
     @Override

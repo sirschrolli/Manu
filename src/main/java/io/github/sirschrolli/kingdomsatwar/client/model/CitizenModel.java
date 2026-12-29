@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.model;
 
 import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.ReliefState;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.SkinRelief;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -68,9 +70,19 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
     private final ModelPart pack;
     private final ModelPart kettle;
     private final ModelPart lantern;
+    private final ModelPart jacket;
+    private final ModelPart rightSleeve;
+    private final ModelPart leftSleeve;
+    private final ModelPart rightPants;
+    private final ModelPart leftPants;
 
     public CitizenModel(ModelPart root) {
         super(root);
+        this.jacket = this.body.getChild("jacket");
+        this.rightSleeve = this.rightArm.getChild("right_sleeve");
+        this.leftSleeve = this.leftArm.getChild("left_sleeve");
+        this.rightPants = this.rightLeg.getChild("right_pants");
+        this.leftPants = this.leftLeg.getChild("left_pants");
         this.crown = this.head.getChild("crown");
         this.brim = this.head.getChild("brim");
         this.cap = this.head.getChild("cap");
@@ -149,6 +161,14 @@ public class CitizenModel extends HumanoidModel<CitizenRenderState> {
     @Override
     public void setupAnim(CitizenRenderState state) {
         super.setupAnim(state);
+        // seit 2.0: Was gerade als Relief hervorsteht, zeichnet SkinReliefLayer – die flache Schicht bleibt dort weg
+        int raised = state.relief;
+        this.hat.visible = !ReliefState.raised(raised, SkinRelief.Limb.HEAD);
+        this.jacket.visible = !ReliefState.raised(raised, SkinRelief.Limb.BODY);
+        this.rightSleeve.visible = !ReliefState.raised(raised, SkinRelief.Limb.RIGHT_ARM);
+        this.leftSleeve.visible = !ReliefState.raised(raised, SkinRelief.Limb.LEFT_ARM);
+        this.rightPants.visible = !ReliefState.raised(raised, SkinRelief.Limb.RIGHT_LEG);
+        this.leftPants.visible = !ReliefState.raised(raised, SkinRelief.Limb.LEFT_LEG);
         int p = state.parts;
         this.brim.visible = (p & BRIM) != 0;
         this.crown.visible = (p & CROWN) != 0;

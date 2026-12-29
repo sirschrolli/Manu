@@ -252,7 +252,7 @@ final class CastleShowcase {
     }
 
     /** Echte Weltgenerierung: die Burg an ihrem berechneten Ort von der Welt erzeugen lassen. */
-    private static void generate(ServerLevel level, Realm realm, double[] c) {
+    static void generate(ServerLevel level, Realm realm, double[] c) {
         long started = System.currentTimeMillis();
         ChunkPos chunk = RealmLocator.find(level, realm);
         Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ModStructures.REALM_CASTLE_STRUCTURE);

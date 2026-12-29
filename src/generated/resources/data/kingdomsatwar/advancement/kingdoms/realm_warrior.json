@@ -13,6 +13,54 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "assassin": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_assassin"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "bannerman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_bannerman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "battlemage": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_battlemage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "berserker": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_berserker"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "captain": {
       "conditions": {
         "entity": {
@@ -20,6 +68,18 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:realm_captain"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "chariot": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_chariot"
           }
         }
       },
@@ -37,6 +97,42 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "dragonhunter": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_dragonhunter"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "drummer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_drummer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "firepot": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_firepot"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "footman": {
       "conditions": {
         "entity": {
@@ -44,6 +140,78 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:realm_footman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "greatsword": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_greatsword"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "guard": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_guard"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "halberdier": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_halberdier"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "healer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_healer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "horse_archer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_horse_archer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "hound": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_hound"
           }
         }
       },
@@ -61,6 +229,30 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "lancer": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_lancer"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "longbowman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_longbowman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "lord": {
       "conditions": {
         "entity": {
@@ -68,6 +260,42 @@
           "entity": "this",
           "predicate": {
             "minecraft:entity_type": "kingdomsatwar:realm_lord"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "pavisier": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_pavisier"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "pikeman": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_pikeman"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "scout": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_scout"
           }
         }
       },
@@ -92,7 +320,26 @@
       "crossbowman",
       "knight",
       "captain",
-      "lord"
+      "lord",
+      "pikeman",
+      "greatsword",
+      "halberdier",
+      "berserker",
+      "longbowman",
+      "pavisier",
+      "firepot",
+      "healer",
+      "drummer",
+      "bannerman",
+      "battlemage",
+      "assassin",
+      "guard",
+      "dragonhunter",
+      "lancer",
+      "horse_archer",
+      "scout",
+      "hound",
+      "chariot"
     ]
   ],
   "sends_telemetry_event": true

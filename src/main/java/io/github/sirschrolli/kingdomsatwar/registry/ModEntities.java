@@ -106,6 +106,28 @@ public final class ModEntities {
 
     static {
         for (var role : io.github.sirschrolli.kingdomsatwar.war.WarriorRole.values()) {
+            if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LORD) {
+                // seit 2.0: der Herrscher mit eigener Gestalt und Kampfkunst (derselbe Name in alten Welten)
+                REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                        (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity(entityType, level),
+                        MobCategory.MONSTER, builder -> builder.sized(0.75f, 2.2f).eyeHeight(1.95f).ridingOffset(-0.7f).clientTrackingRange(12)
+                                .updateInterval(1)));
+                continue;
+            }
+            if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.CHARIOT) {
+                // seit 2.0: der Streitwagen mit seinen beiden Rossen (Lenker und Schütze fahren mit)
+                REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                        (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity(entityType, level),
+                        MobCategory.MONSTER, builder -> builder.sized(2.5f, 2.1f).eyeHeight(1.7f).clientTrackingRange(12).updateInterval(1)));
+                continue;
+            }
+            if (role.beast()) {
+                // seit 2.0: der Kriegshund läuft mit den Kriegern (und zählt zu ihnen)
+                REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                        (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity(entityType, level),
+                        MobCategory.MONSTER, builder -> builder.sized(0.85f, 1.1f).eyeHeight(0.95f).clientTrackingRange(10)));
+                continue;
+            }
             REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
                     (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity(entityType, level, role),
                     MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));

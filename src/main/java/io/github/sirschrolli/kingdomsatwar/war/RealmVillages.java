@@ -250,7 +250,7 @@ public final class RealmVillages {
         paint(level, pos, want);
     }
 
-    private static void paint(ServerLevel level, BlockPos pos, ItemStack heraldry) {
+    static void paint(ServerLevel level, BlockPos pos, ItemStack heraldry) {
         if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
             banner.applyComponentsFromItemStack(heraldry);
             banner.setChanged();
@@ -279,6 +279,9 @@ public final class RealmVillages {
         RealmState state = RealmState.of(level);
         if (state.isConquered(owner)) {
             return player.getUUID().equals(state.conqueror(owner)) ? CONQUERED_DISCOUNT : 0;
+        }
+        if (WarPlans.blockaded(level, owner, player.getUUID())) {
+            return -2 * WAR_MARKUP;                                                          // seit 2.0: Handelssperre der Verbündeten
         }
         if (state.atWar(owner, player.getUUID())) {
             return -WAR_MARKUP;

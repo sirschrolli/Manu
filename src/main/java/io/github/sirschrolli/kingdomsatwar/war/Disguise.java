@@ -44,6 +44,8 @@ public final class Disguise {
 
     /** So nah (Blöcke) mustert eine Wache einen genauer … */
     public static final double NEAR = 6.0;
+    /** … so weit riecht ihn ein Hund (seit 2.0) … */
+    public static final double NOSE = 8.0;
     /** … und so viel Misstrauen hält eine Verkleidung aus. */
     public static final int LIMIT = 12;
     /** So lange (Takte) erkennt ein Reich den Enttarnten auch in seinen Farben. */
@@ -136,14 +138,18 @@ public final class Disguise {
         int gain = 0;
         Realm realm = null;
         boolean throne = false;
-        for (RealmWarriorEntity warrior : level.getEntitiesOfClass(RealmWarriorEntity.class, player.getBoundingBox().inflate(NEAR),
+        for (RealmWarriorEntity warrior : level.getEntitiesOfClass(RealmWarriorEntity.class, player.getBoundingBox().inflate(NOSE),
                 RealmWarriorEntity::isAlive)) {
-            if (warrior.distanceToSqr(player) > NEAR * NEAR || !warrior.hasLineOfSight(player) || !fools(level, warrior.realm(), player)) {
+            // seit 2.0: Ein Hund riecht ihn auch, ohne ihn zu sehen – außer er hat ihn heute gefüttert
+            boolean hound = warrior instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity;
+            double reach = hound ? NOSE : NEAR;
+            if (warrior.distanceToSqr(player) > reach * reach || !hound && !warrior.hasLineOfSight(player) || !fools(level, warrior.realm(), player)
+                    || warrior instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity dog && dog.befriended(player)) {
                 continue;
             }
             int eye = switch (warrior.role()) {
                 case KNIGHT, CAPTAIN -> 2;
-                case LORD -> 3;
+                case LORD, HOUND -> 3;
                 default -> 1;
             };
             if (eye > gain) {
@@ -217,8 +223,14 @@ public final class Disguise {
     /** Wer einen der Ihren angreift, ist enttarnt. */
     @SubscribeEvent
     static void onDamage(LivingDamageEvent.Post event) {
-        if (event.getEntity() instanceof RealmWarriorEntity warrior && event.getSource().getEntity() instanceof ServerPlayer player
-                && player.level() instanceof ServerLevel level && wears(level, player, warrior.realm()) && !burnt(level, player, warrior.realm())) {
+        if (event.getEntity() instanceof RealmWarriorEntity warrior && event.getSource().getEntity() instanceof ServerPlayer player) {
+            struck(player, warrior);
+        }
+    }
+
+    /** Er hat nach einem der Ihren geschlagen (seit 2.0 auch, wenn der den Schlag abgefangen hat). */
+    public static void struck(ServerPlayer player, RealmWarriorEntity warrior) {
+        if (player.level() instanceof ServerLevel level && wears(level, player, warrior.realm()) && !burnt(level, player, warrior.realm())) {
             unmask(level, player, warrior.realm());
         }
     }

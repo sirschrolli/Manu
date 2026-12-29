@@ -94,7 +94,12 @@ public class SpellFxEntity extends Entity {
          * ({@link #COG_FALL} Ticks lang), schlägt ein und bleibt schräg im Boden stecken; darunter bricht es wie ein Sägeblatt aus dem
          * Boden, kreist und versinkt wieder. Größe = Halbmesser.
          */
-        COG;
+        COG,
+        /**
+         * Eine Erdwelle ohne Magie (die Hämmer und Äxte der Herrscher, seit 2.0): Wo sie ankommt, springen Brocken des Bodens hoch. Größe =
+         * Anfangshalbmesser, Zusatz = Zuwachs je Tick (wie {@link #SHOCKWAVE}).
+         */
+        QUAKE;
 
         public static Kind of(int index) {
             return values()[Mth.clamp(index, 0, values().length - 1)];
@@ -526,10 +531,26 @@ public class SpellFxEntity extends Entity {
             }
             case FISSURE -> {
                 // aus dem offenen Spalt steigen violette Funken
-                if (t > this.param() + 3 && this.random.nextInt(2) == 0) {
+                if (this.color() != 0 && t > this.param() + 3 && this.random.nextInt(2) == 0) {
                     Vec3 at = this.position().add(this.endOffset().scale(this.random.nextDouble()));
                     level.addParticle(ParticleTypes.REVERSE_PORTAL, at.x + (this.random.nextDouble() - 0.5) * 0.3, at.y + 0.1,
                             at.z + (this.random.nextDouble() - 0.5) * 0.3, 0.0, 0.03, 0.0);
+                }
+            }
+            case QUAKE -> {
+                // Staub und Splitter des Bodens, wo die Welle gerade ist
+                double r = this.ringRadius(0.0f);
+                int count = 6 + (int) (r * 3.0);
+                for (int i = 0; i < count; i++) {
+                    double a = this.random.nextDouble() * Mth.TWO_PI;
+                    double x = this.getX() + Math.cos(a) * r;
+                    double z = this.getZ() + Math.sin(a) * r;
+                    BlockPos below = BlockPos.containing(x, this.getY() - 0.2, z);
+                    BlockState ground = level.getBlockState(below);
+                    if (!ground.isAir()) {
+                        level.addParticle(new BlockParticleOption(this.random.nextInt(3) == 0 ? ParticleTypes.DUST_PILLAR : ParticleTypes.BLOCK, ground), x, this.getY() + 0.1, z,
+                                Math.cos(a) * 0.1, 0.18 + this.random.nextDouble() * 0.2, Math.sin(a) * 0.1);
+                    }
                 }
             }
             case ECHO -> {
@@ -626,7 +647,7 @@ public class SpellFxEntity extends Entity {
             case WAVE -> box.inflate(size * 0.6 + 1.0, 3.0, size * 0.6 + 1.0);
             case CRESCENT -> box.inflate(size * 0.6 + 1.5, 2.5, size * 0.6 + 1.5);
             case VORTEX -> box.inflate(size * 1.3 + 1.0);
-            case SHOCKWAVE, ECHO -> box.inflate(size + this.param() * this.life() + 1.0, 2.0, size + this.param() * this.life() + 1.0);
+            case SHOCKWAVE, ECHO, QUAKE -> box.inflate(size + this.param() * this.life() + 1.0, 2.0, size + this.param() * this.life() + 1.0);
             case CIRCLE, CAST_CIRCLE -> box.inflate(size + 0.5, 1.0, size + 0.5);
             case COG -> box.inflate(size + 1.0, size + 1.0, size + 1.0).expandTowards(0.0, Math.max(0.0f, this.param()), 0.0);
             default -> box.inflate(Math.max(2.0, size * 2.5), 3.5 * Math.max(1.0, size), Math.max(2.0, size * 2.5));
