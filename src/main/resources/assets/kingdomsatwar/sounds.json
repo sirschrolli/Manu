@@ -18023,6 +18023,22 @@
       }
     ]
   },
+  "music.battle_royal_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_royal_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_royal_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_royal_2",
+        "stream": true
+      }
+    ]
+  },
   "music.battle_warrior_1": {
     "sounds": [
       {

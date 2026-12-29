@@ -311,11 +311,18 @@ class Clip:
                 out[i][k] = q / np.linalg.norm(q) if k in ("rq", "lq") else q
         return out
 
+    #: gesetzt von export.clips: räumt die Waffen aus dem Körper (siehe durchdringung.py)
+    cleared: list | None = None
+
     def poses(self) -> list[dict]:
         """Je Bild: Knochen → (Drehung im Elternknochen, Versatz)."""
+        return [self.pose(s) for s in (self.cleared if self.cleared is not None else self.states())]
+
+    def pose(self, s: State, turned: bool = True) -> dict:
+        """Die Haltung zu einem Zustand (``turned=False``: ohne die Drehung des ganzen Kämpfers)."""
         out = []
-        for s in self.states():
-            adv, spin = float(s["adv"][0]), float(s["spin"][0])
+        if True:
+            adv, spin = float(s["adv"][0]), float(s["spin"][0]) if turned else 0.0
             r = s.rig()
             fr, fl = list(r.fr), list(r.fl)
             fr[1] += adv
@@ -334,7 +341,7 @@ class Clip:
                 w = {b: (m @ q, m @ pos) for b, (q, pos) in w.items()}
             p["_world"] = w
             out.append(p)
-        return out
+        return out[0]
 
     @property
     def advance(self) -> list[float]:

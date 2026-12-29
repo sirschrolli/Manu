@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
  * eigene Musik.
  */
 public final class BattleThemes {
-    /** Die fünf Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
-    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior");
+    /** Die sechs Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
+    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior", "royal");
     /** Unter diesem Anteil seines Lebens kämpft der Boss in Stufe 2. */
     public static final float STAGE_TWO = 0.5f;
     /** Verschwindet die Leiste unter diesem Anteil, ist der Boss gefallen: der Siegesklang. */
@@ -31,7 +31,8 @@ public final class BattleThemes {
                 "sea_witch", "ignara", "star", "dungeon_master");
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
         put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
-        put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");
+        put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
+        put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",
