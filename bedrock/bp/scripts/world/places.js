@@ -355,6 +355,11 @@ function census(place) {
   return new Set(place.dimension.getEntities(area).filter(e => e.getDynamicProperty("kaw:place") === place.id).map(e => e.getDynamicProperty(NUMBER)));
 }
 
+/** Nimmt ein anderer den Platz eines Bewohners ein (eine andere Truppe auf demselben Posten), zählt er als derselbe – sonst zöge der alte nach einem Absturz noch einmal ein. */
+export function stepsIn(old, fresh) {
+  for (const key of ["kaw:place", NUMBER]) fresh.setDynamicProperty(key, old.getDynamicProperty(key));
+}
+
 /** Setzt die Bewohner eines Bauwerks (einmal; was in ungeladenen Chunks steht, kommt beim nächsten Mal). */
 function populate(place) {
   // (fehlt ihm noch ein Stück, zieht vorerst niemand ein – anchors.js; und nirgends, wo noch nicht nachgesehen ist)

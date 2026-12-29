@@ -57,14 +57,13 @@ export function level(dimension, at) {
 export function spot(dimension, around) {
   for (let i = 0; i < 20; i++) {
     const a = Math.random() * Math.PI * 2, far = randInt(NEAR, FAR), x = Math.floor(around.x + Math.cos(a) * far), z = Math.floor(around.z + Math.sin(a) * far);
-    let top;
     try {
-      top = dimension.getTopmostBlock({ x, z });
+      let top = dimension.getTopmostBlock({ x, z });
+      while (top && SOFT.test(top.typeId)) top = top.below();
+      if (top && level(dimension, { x, y: top.y + 1, z })) return { x, y: top.y + 1, z };
     } catch {
-      continue;
+      // (dort ist das Land nicht geladen)
     }
-    while (top && SOFT.test(top.typeId)) top = top.below();
-    if (top && level(dimension, { x, y: top.y + 1, z })) return { x, y: top.y + 1, z };
   }
   return undefined;
 }

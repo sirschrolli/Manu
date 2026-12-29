@@ -153,7 +153,7 @@ probe("Nach einem Absturz: Dorf und Burg", async ({ ok, equal, player, dimension
       me.teleport({ x: (x0 + x1) / 2, y: y1 + 20, z: (z0 + z1) / 2 });
       for (let i = 0; i < 60 && now().entry.s !== PEOPLED; i++) await wait(20);
       const folk = () => dimension.getEntities({ location: { x: x0 - 24, y: y0 - 24, z: z0 - 24 }, volume: { x: x1 - x0 + 48, y: y1 - y0 + 48, z: z1 - z0 + 48 } }).filter(e => e.getDynamicProperty("kaw:place") === place.id);
-      const before = folk(), kinds = list => Object.entries(Object.groupBy(list.map(e => e.typeId), id => id)).map(([id, l]) => `${id.split(":")[1]} ${l.length}`).sort();
+      const before = folk(), kinds = list => list.map(e => (/realm_/.test(e.typeId) ? "krieger" : e.typeId.split(":")[1]) + ` ${e.getDynamicProperty("kaw:nummer")}`).sort();      // (welche Truppe auf einem Posten steht, würfelt das Reich)
       if (!ok(now().entry.s === PEOPLED && before.length > 2, `${place.kind}: ${before.length} Bewohner`)) return;
       const census = kinds(before);
       pretendCrash(true);

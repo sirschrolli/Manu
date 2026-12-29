@@ -18,7 +18,7 @@ import { every, guard, job, later } from "../../core/time.js";
 import { chance, rand, randInt } from "../../core/vec.js";
 import { scatter } from "../../dungeon/loot.js";
 import { unpack } from "../../items/stack.js";
-import { placesNear } from "../../world/places.js";
+import { placesNear, stepsIn } from "../../world/places.js";
 import { everyFighter, setShare, share } from "../fighter.js";
 import { BANNERS, bannerAt, bannerStack, isWall, rehang } from "./banners.js";
 import { MAX_TRIBUTE_DAYS, DAY, garrisonOf } from "./diplomacy.js";
@@ -47,13 +47,15 @@ on("person_placed", ({ entity, place, details }) => {
   }
   // schwach besetzte Reiche: an jedem dritten einfachen Posten steht niemand
   if (place.kind === "realm_castle" && role !== "lord" && !hasPost(place, realm, p)) return void entity.remove();
+  // (steht dort schon einer – ein Nachgerückter, der nicht zu den ersten Bewohnern zählt –, zieht nach einem Absturz kein zweiter ein)
+  if (place.kind === "realm_castle" && warriorsOf(realm.id, f => f.entity.id !== entity.id && f.w.c === place.id && !!f.w.p && same(f.w.p, p)).length) return void entity.remove();
   const duty = { p, y: details.yaw, ...(place.kind === "realm_castle" ? { c: place.id, era: ERA } : { tower: [Math.floor(place.x), Math.floor(place.y), Math.floor(place.z)] }) };
   // (der Bauplan kennt nur Fußknechte, Schützen und Ritter: Welche Truppe den Posten wirklich besetzt, entscheidet das Reich)
   const wanted = place.kind === "realm_castle" && role !== "lord" ? post(realm, role) : role;
   if (wanted === role) return void write(entity, "kaw:warrior", { r: realm.id, v: details.variant ?? 0, ...duty });
-  const at = entity.location, yaw = entity.getRotation().y;
+  const man = muster(place.dimension, wanted, realm, entity.location, duty, entity.getRotation().y);
+  if (man) stepsIn(entity, man.entity);
   entity.remove();
-  muster(place.dimension, wanted, realm, at, duty, yaw);
 });
 /** Burgleute aus der Zeit vor 2.0 überlassen ihren Posten vielleicht einem der neuen Krieger, damit auch die Burgen bestehender Welten die Truppen ihres Reichs haben. */
 const ERA = 2;
@@ -67,6 +69,7 @@ chores.push(f => {
   const { r: _, v, ...duty } = w, g = muster(entity.dimension, wanted, realm, entity.location, duty, entity.getRotation().y);
   if (!g) return false;
   setShare(g, part);
+  stepsIn(entity, g.entity);
   f.dead = true;
   entity.remove();
   return true;

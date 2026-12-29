@@ -21,7 +21,7 @@ probe("Gegenprobe Klänge: Themen der Bosse", async ({ equal }) => {
   for (const [id, theme] of Object.entries(BOSSES)) {
     const def = definitionOf(`kingdomsatwar:${id}`);
     if (def) equal(def.music, theme, id);
-    else loose.push(id);
+    else if (!id.startsWith("ruler_")) loose.push(id);                     // (ruler_…: die eigenen Leisten der großen und kleinen Herrscher)
   }
   equal(loose.sort(), ["realm_lord", "wild_huntsman"], "ohne Bossgerüst");
 });
@@ -64,7 +64,7 @@ probe("Gegenprobe Klänge: Jäger und Herrscher", async ({ ok, equal, player, di
   const lord = muster(dimension, "lord", greatRealms()[0], spot);
   if (!ok(!!lord, "kein Herrscher")) return;
   lord.target = me;
-  equal(await last(), "warrior 1", "Herrscher eines Reichs");
+  equal(await last(), "royal 1", "Herrscher eines Reichs");
   told.length = 0;
   lord.entity.kill();
   await wait(45);

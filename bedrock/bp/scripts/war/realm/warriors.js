@@ -18,7 +18,7 @@ import { actionbar, t, tell } from "../../core/text.js";
 import { chance } from "../../core/vec.js";
 import { STROLL, seen as watchedBy, standNear } from "../../core/walk.js";
 import { groundAt, isFirm, isNatural } from "../../world/ground.js";
-import { placeById } from "../../world/places.js";
+import { placeById, stepsIn } from "../../world/places.js";
 import { ATTACK } from "../../data/war.js";
 import { accompany, finale } from "../../boss/core/music.js";
 import { sees, vantage } from "../blows.js";
@@ -267,6 +267,7 @@ export function afoot(f) {
   const g = muster(entity.dimension, role.id === "lancer" ? "knight" : "archer", realm, at, { v, ...duty }, entity.getRotation().y);
   if (!g) return undefined;
   setShare(g, part);
+  stepsIn(entity, g.entity);
   f.dead = true;
   entity.remove();
   for (const fn of swaps) fn(f, g);

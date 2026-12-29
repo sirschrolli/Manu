@@ -500,6 +500,16 @@ def lord(ctx) -> None:
 MORE = {"xbow": ("geladen",), "knives": ("leise",), "rider": ("trab",), "riderbow": ("trab",)}
 
 
+def forget(ctx) -> None:
+    """Gestalt und Haltung der Krieger aus der Zeit vor 2.0 stehen noch in data/looks.js (entities.py nimmt sie aus der Aufzeichnung): Ihre Eigenschaften gibt es nicht mehr."""
+    file = ctx.bp / "scripts/data/looks.js"
+
+    def clean(line):
+        kept = {name: value for name, value in json.loads(line[2]).items() if not name.startswith("realm_")}
+        return f"export const {line[1]} = {json.dumps(kept, ensure_ascii=False, separators=(',', ':'))};"
+    ctx.rewrite("bp", "scripts/data/looks.js", re.sub(r"^export const (LOOKS|POSES|CLIPS) = (\{.*\});$", clean, file.read_text(encoding="utf-8"), flags=re.M))
+
+
 def troops(ctx) -> None:
     """Die Krieger aller Rollen: Zahlen aus der Java-Mod, Eigenschaften für das Ressourcenpaket (reiche.py). Wie sie kämpfen und gehen, tun die Scripts (reich/trooper.js)."""
     table = json.loads(re.search(r"export const ROLES = (\{.*?\});\n", (ctx.bp / "scripts/data/reiche.js").read_text(encoding="utf-8"), re.S)[1])
@@ -517,6 +527,7 @@ def troops(ctx) -> None:
     for name in ("minecraft:equipment", "minecraft:behavior.look_at_player", "minecraft:behavior.random_look_around"):
         envoy["minecraft:entity"]["components"].pop(name, None)
     ctx.write("bp", "entities/realm_envoy.json", envoy)
+    forget(ctx)
     beasts(ctx, table, base)
     eggs(ctx, table)
     for role, own in table.items():
