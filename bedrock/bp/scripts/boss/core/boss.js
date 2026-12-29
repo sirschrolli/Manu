@@ -472,7 +472,9 @@ export class Boss {
 
   /** Schläft er, weckt ihn, wer nah genug kommt (def.wake) oder ihn trifft. */
   sleeps() {
-    const wake = this.def.wake;
+    const wake = this.def.wake, { home, pos } = this;
+    // (fließendes Wasser trüge ihn fort: In der Zerbrochenen Welt stürzt es von den Weltensplittern mitunter genau auf den Uhrturm, und der Stundenwächter läge irgendwann unten im Nichts)
+    if (home && this.still === "ground" && flat(pos, home) > 0.05 && this.entity.isInWater) this.entity.teleport({ x: home.x, y: pos.y, z: home.z });
     if (this.age % 10 || !wake) return;
     this.home ??= this.pos;
     for (const player of this.dimension.getPlayers({ location: this.pos, maxDistance: wake.radius ?? 11 })) {
