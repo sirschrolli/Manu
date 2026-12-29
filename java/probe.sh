@@ -19,6 +19,17 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   echo "CLIENT $?"
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
   grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
+  # Filme: Bildfolgen film_NAME_0000.png … werden hier zum Film (das Protokoll fasst je Lauf nur ein paar Megabyte: kurz halten)
+  if ls run/screenshots/film_*_0000.png > /dev/null 2>&1; then
+    sudo apt-get install -y -q ffmpeg > ../apt2.log 2>&1 || tail -3 ../apt2.log
+    for a in run/screenshots/film_*_0000.png; do
+      P=$(basename "$a" _0000.png)
+      ffmpeg -loglevel error -y -framerate 20 -i "run/screenshots/${P}_%04d.png" -vf "scale=${BREITE:-960}:-2" -c:v libx264 -preset slow -crf "${GUETE:-26}" -pix_fmt yuv420p "/tmp/$P.mp4"
+      echo "FILM $P: $(ls run/screenshots/${P}_*.png | wc -l) Bilder, $(stat -c %s "/tmp/$P.mp4") Byte"
+      echo "FILM BEGINNT $P"; base64 -w 900 "/tmp/$P.mp4"; echo "FILM ENDET $P"
+      find run/screenshots -name "${P}_*.png" -delete
+    done
+  fi
   for f in run/screenshots/*.png; do
     [ -e "$f" ] || continue
     B=$(basename "$f" .png); convert "$f" -resize "${BREITE:-960}x" -quality 82 "/tmp/$B.jpg"
