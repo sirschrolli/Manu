@@ -15,7 +15,7 @@ if [ "$R" = 0 ] && [ -n "${TESTS:-}" ]; then
   if [ -n "${DATEN:-}" ]; then ./gradlew runData --console=plain > ../daten.log 2>&1; echo "DATEN $?"; fi
   for t in $TESTS; do
     timeout "${SEKUNDEN:-1500}" ./gradlew runGameTestServer -Ptests="$t" --console=plain > ../tests.log 2>&1; echo "TESTS $t: $?"
-    grep -aE "LogTestReporter\]: |required tests|All [0-9]+ required|GameTestServer\]" ../tests.log | cut -c1-900 | tail -40
+    grep -aE "LogTestReporter\]: |required tests|All [0-9]+ required|GameTestServer\]:    - |GAME TESTS COMPLETE" ../tests.log | cut -c1-900 | tail -40
     grep -aE "Exception|Caused by|\bat io\.github\.sirschrolli" ../tests.log | cut -c1-260 | sort | uniq -c | sort -rn | head -20
   done
 fi
