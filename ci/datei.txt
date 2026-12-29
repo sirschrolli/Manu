@@ -1,4 +1,0 @@
-artefakt=18168122898
-name=kingdomsatwar-1.1.5.jar
-sha256=cbe04cd6f5b9145cf07662c486cf156d2eef886d6d7f151169a33725baa78be1
-zeit=1798566782
