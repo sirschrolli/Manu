@@ -1,9 +1,9 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java
 new file mode 100644
-index 00000000..8214b2d8
+index 00000000..65bf059d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MimicCensus.java
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,151 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -41,6 +41,10 @@ index 00000000..8214b2d8
 + */
 +final class MimicCensus {
 +    private static final int SLOTS = 170;
++    /** Was außer Stein, Erde, Sand, Kies und Erz noch von selbst im Fels steckt. */
++    private static final java.util.Set<String> GROWN = java.util.Set.of("calcite", "smooth_basalt", "amethyst_block", "budding_amethyst", "dripstone_block", "pointed_dripstone",
++            "moss_block", "clay", "sculk", "sandstone", "red_sandstone", "terracotta", "packed_ice", "blue_ice", "snow_block", "raw_iron_block", "raw_copper_block", "obsidian",
++            "magma_block", "soul_sand", "soul_soil", "glowstone", "prismarine");
 +    /** Von hier aus wird gesucht. */
 +    private static final List<BlockPos> ORIGINS = List.of(new BlockPos(0, 80, 0), new BlockPos(9000, 80, 9000));
 +
@@ -144,7 +148,7 @@ index 00000000..8214b2d8
 +            solid++;
 +            if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER) || state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD)
 +                    || state.is(Tags.Blocks.GRAVELS) || state.is(Tags.Blocks.SANDS) || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.END_STONES)
-+                    || state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES)) {
++                    || GROWN.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath())) {
 +                grown++;
 +            }
 +        }
