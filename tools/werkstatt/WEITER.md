@@ -51,7 +51,7 @@ gezielt nachgestellt, auf beiden Samen grün). `elf_chronik`, `town_jobs`, `Rät
 aufgeräumt 40,3 MB nach 5 Minuten, 41,1 und 41,7 MB nach 17,5 Minuten. Der Rest ist Abfall, den die Maschine erst später wegräumt. Kein Schritt über 100 ms.
 
 ## Der Nutzer
-Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 29.12., 0:21 („Das mit den Zaubertafeln soll in der Java sein“; Java 1.1.4 und das Bedrock-Addon 1.0.15 sind geschickt). Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
+Spricht Deutsch, liest am Handy, spielt auf PS5 über einen Realm mit Tastatur und Maus, Freunde auch mit Tastatur. Letzte Worte: 29.12., 18:11 (das Video zum Rezeptbuch; erledigt mit Java 1.1.5). Zu den Herrschern zuletzt 3:14 und 3:15 („eine 6/10, ich will eine 10/10“, „viel mehr Kampfanimationen“); seitdem alles überarbeitet, sein Urteil steht aus. In Java spielt er mit Freunden auf einem Server und hat JEI. Offene Bitten an ihn: Wie schwer fühlen sich Angeln, Kochen,
 Zähmen an? Lagerfeuer als Notlösung (Schalter `campfireCooksFood`, jetzt aus)? Was genau war beim Wegkompass falsch?
 Zu 1.0.12 fragte ich: Geht der Rucksack in der Hand mit EINEM Klick auf? Ist er auf dem Rücken ohne Brustpanzer zu sehen? (keine Antwort)
 **Fest vorgegeben (28.12., 21:58): „Mache die Mod immer hier. Ich möchte das du das auch fest hinterlegst.“ Jede fertige Datei, Java und Bedrock, kommt direkt in den Chat, nie nur ein Link.** Steht auch in `CLAUDE.md`.
