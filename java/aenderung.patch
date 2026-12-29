@@ -56,10 +56,10 @@ index 494ee92c..36f4c05e 100644
          static void fight(ServerLevel level, Stage stage, RealmWarriorEntity[] first) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
 new file mode 100644
-index 00000000..d52f0b0e
+index 00000000..0037be6f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Sampler.java
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,88 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -132,14 +132,15 @@ index 00000000..d52f0b0e
 +            StringBuilder out = new StringBuilder();
 +            out.append("[Showcase] Stichproben ").append(this.title).append(" / ").append(this.watched[i].getName()).append(": ").append(tally.count[0]).append(" Proben");
 +            KingdomsAtWar.LOGGER.info(out.toString());
-+            write("darin", tally.within, tally.count[0], 70);
-+            write("selbst", tally.top, tally.count[0], 25);
++            write("darin", tally.within, tally.count[0], 110);
++            write("selbst", tally.top, tally.count[0], 40);
 +        }
 +    }
 +
 +    private static void write(String what, Map<String, Integer> counts, int all, int most) {
-+        counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(most)
-+                .forEach(e -> KingdomsAtWar.LOGGER.info("[Showcase] {} {} % {}", what, String.format(java.util.Locale.ROOT, "%5.1f", 100.0 * e.getValue() / Math.max(1, all)), e.getKey()));
++        // (wenige lange Zeilen: Das Protokoll der Vorführungen wird nach einer Anzahl Zeilen abgeschnitten)
++        KingdomsAtWar.LOGGER.info("[Showcase] {} {}", what, counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(most)
++                .map(e -> String.format(java.util.Locale.ROOT, "%.1f %s", 100.0 * e.getValue() / Math.max(1, all), e.getKey())).collect(java.util.stream.Collectors.joining(" | ")));
 +    }
 +
 +    private static String name(StackTraceElement at) {
