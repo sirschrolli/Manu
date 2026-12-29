@@ -1,0 +1,416 @@
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+index 4d11f6a7..b2cc733a 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+@@ -16224,6 +16224,7 @@
+   "item.kingdomsatwar.berkano_rune_stone": "Berkano-Runenstein",
+   "item.kingdomsatwar.berry_wine": "Beerenwein",
+   "item.kingdomsatwar.blank_enchanted_book": "Leeres verzaubertes Buch",
++  "item.kingdomsatwar.blank_enchanted_book.only_mending": "Abschreiben lässt sich nur ein Buch, auf dem nichts als Reparatur steht",
+   "item.kingdomsatwar.blank_rune_stone": "Runenrohling",
+   "item.kingdomsatwar.blaze_caramels": "Lohenkaramell",
+   "item.kingdomsatwar.blaze_spawn_egg": "Glutgeist-Spawn-Ei",
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+index 540dfd09..8921a5a6 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+@@ -16224,6 +16224,7 @@
+   "item.kingdomsatwar.berkano_rune_stone": "Berkano Rune Stone",
+   "item.kingdomsatwar.berry_wine": "Berry Wine",
+   "item.kingdomsatwar.blank_enchanted_book": "Blank Enchanted Book",
++  "item.kingdomsatwar.blank_enchanted_book.only_mending": "Only a book with nothing but Mending can be copied",
+   "item.kingdomsatwar.blank_rune_stone": "Blank Rune Stone",
+   "item.kingdomsatwar.blaze_caramels": "Blaze Caramels",
+   "item.kingdomsatwar.blaze_spawn_egg": "Ember Spirit Spawn Egg",
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWarClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWarClient.java
+index fa7de653..e4288f5e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWarClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWarClient.java
+@@ -1,5 +1,11 @@
+ package io.github.sirschrolli.kingdomsatwar;
+ 
++import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
++import java.util.List;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.world.inventory.Slot;
++import net.minecraft.world.item.ItemStack;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+@@ -11,5 +17,12 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+ public final class KingdomsAtWarClient {
+     public KingdomsAtWarClient(ModContainer container) {
+         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
++        ExactIngredients.atHand(KingdomsAtWarClient::atHand);
++    }
++
++    /** Was der Spieler bei sich und im offenen Feld hat: Damit vergleicht das Rezeptbuch, ob wirklich alles da ist. */
++    private static List<ItemStack> atHand() {
++        LocalPlayer player = Minecraft.getInstance().player;
++        return player == null ? List.of() : player.containerMenu.slots.stream().map(Slot::getItem).toList();
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LockLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LockLang.java
+index eba196d9..d33893dc 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LockLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LockLang.java
+@@ -6,6 +6,8 @@ final class LockLang {
+ 
+     static void register(HeroLang.Text text) {
+         text.add("item.kingdomsatwar.blank_enchanted_book", "Blank Enchanted Book", "Leeres verzaubertes Buch");
++        text.add("item.kingdomsatwar.blank_enchanted_book.only_mending", "Only a book with nothing but Mending can be copied",
++                "Abschreiben lässt sich nur ein Buch, auf dem nichts als Reparatur steht");
+         text.add("lore.kingdomsatwar.blank_enchanted_book.1", "Holds no enchantment yet", "Trägt noch keine Verzauberung");
+         text.add("lore.kingdomsatwar.blank_enchanted_book.2", "Copy Mending onto it: the Mending book above, bottles o' enchanting all around",
+                 "Reparatur abschreiben: das Reparatur-Buch darüber, ringsum Erfahrungsfläschchen");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/CopyingRecipe.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/CopyingRecipe.java
+index 315fd758..1e5527f4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/CopyingRecipe.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/CopyingRecipe.java
+@@ -2,10 +2,14 @@ package io.github.sirschrolli.kingdomsatwar.enchant;
+ 
+ import com.mojang.serialization.MapCodec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
++import io.github.sirschrolli.kingdomsatwar.registry.Locks;
+ import java.util.List;
++import net.minecraft.ChatFormatting;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.chat.Component;
+ import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.ItemStackTemplate;
+ import net.minecraft.world.item.Items;
+@@ -86,11 +90,26 @@ public final class CopyingRecipe extends NormalCraftingRecipe {
+         return left;
+     }
+ 
++    /** Die Vorlage gleicht dem Ergebnis: So steht auch im Rezeptbuch dabei, welches Buch in das Feld gehört. */
+     @Override
+     public List<RecipeDisplay> display() {
++        SlotDisplay made = new SlotDisplay.ItemStackSlotDisplay(this.result);
+         List<SlotDisplay> slots = this.pattern.ingredients().stream()
+-                .map(slot -> slot.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE)).toList();
++                .map(slot -> slot.map(needed -> needed.isSimple() ? needed.display() : made).orElse(SlotDisplay.Empty.INSTANCE)).toList();
+         return List.of(new ShapedCraftingRecipeDisplay(this.pattern.width(), this.pattern.height(), slots,
+-                new SlotDisplay.ItemStackSlotDisplay(this.result), new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
++                made, new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
++    }
++
++    /** Liegt alles richtig, nur steckt im Buch etwas anderes als Reparatur, erfährt es der Spieler (statt dass wortlos nichts herauskommt). */
++    public static void hint(ServerPlayer player, CraftingInput grid) {
++        if (grid.width() != 3 || grid.height() != 3 || !grid.getItem(4).is(Locks.BLANK_ENCHANTED_BOOK.get()) || !grid.getItem(1).is(Items.ENCHANTED_BOOK)) {
++            return;
++        }
++        for (int slot = 0; slot < 9; slot++) {
++            if (slot != 1 && slot != 4 && !grid.getItem(slot).is(Items.EXPERIENCE_BOTTLE)) {
++                return;
++            }
++        }
++        player.sendOverlayMessage(Component.translatable("item.kingdomsatwar.blank_enchanted_book.only_mending").withStyle(ChatFormatting.GOLD));
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/ExactIngredients.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/ExactIngredients.java
+new file mode 100644
+index 00000000..2c0c89ae
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/enchant/ExactIngredients.java
+@@ -0,0 +1,75 @@
++package io.github.sirschrolli.kingdomsatwar.enchant;
++
++import java.util.List;
++import java.util.Optional;
++import java.util.function.Supplier;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.crafting.Ingredient;
++import net.minecraft.world.item.crafting.Recipe;
++
++/**
++ * Das Rezeptbuch achtet in Minecraft nur auf den Gegenstand, nicht darauf, was in ihm steckt. Für „Reparatur abschreiben“ hielt es
++ * deshalb jedes verzauberte Buch für das richtige: Es zeigte das Rezept als machbar und legte dann etwa ein Buch mit Schutz III ins
++ * Feld – heraus kam nichts. Bei Zutaten, die mehr verlangen als den Gegenstand, zählt hier nur noch, was wirklich passt.
++ */
++public final class ExactIngredients {
++    /** Server: die strengen Zutaten des Rezepts, das gerade ausgelegt wird (je Thread: Zu Hause rechnet der Client im selben Programm). */
++    private static final ThreadLocal<List<Ingredient>> PLACING = new ThreadLocal<>();
++    /** Client: was der Spieler bei sich und im Feld hat. */
++    private static Supplier<List<ItemStack>> atHand = List::of;
++
++    private ExactIngredients() {}
++
++    private static List<Ingredient> strict(List<Ingredient> ingredients) {
++        return ingredients.stream().filter(ingredient -> !ingredient.isSimple()).toList();
++    }
++
++    /** Legt ein Rezept aus dem Rezeptbuch ins Feld; genommen wird dabei nur, was {@link #fits} erlaubt. */
++    public static <T> T placing(Recipe<?> recipe, Supplier<T> place) {
++        List<Ingredient> strict = strict(recipe.placementInfo().ingredients());
++        if (strict.isEmpty()) {
++            return place.get();
++        }
++        PLACING.set(strict);
++        try {
++            return place.get();
++        } finally {
++            PLACING.remove();
++        }
++    }
++
++    /** Darf dieser Stapel für das Rezept genommen werden, das gerade ausgelegt wird? (Sonst, wenn keines ausgelegt wird: ja.) */
++    public static boolean fits(ItemStack stack) {
++        List<Ingredient> strict = PLACING.get();
++        if (strict == null) {
++            return true;
++        }
++        boolean meant = false;
++        for (Ingredient ingredient : strict) {
++            if (ingredient.test(stack)) {
++                return true;
++            }
++            meant |= ingredient.items().anyMatch(item -> stack.is(item));
++        }
++        return !meant;
++    }
++
++    /** Womit der Client vergleicht. */
++    public static void atHand(Supplier<List<ItemStack>> view) {
++        atHand = view;
++    }
++
++    /** Rezeptbuch: Hat der Spieler für jede strenge Zutat wirklich etwas Passendes? */
++    public static boolean available(Optional<List<Ingredient>> needs) {
++        return available(needs, atHand);
++    }
++
++    public static boolean available(Optional<List<Ingredient>> needs, Supplier<List<ItemStack>> view) {
++        List<Ingredient> strict = needs.map(ExactIngredients::strict).orElse(List.of());
++        if (strict.isEmpty()) {
++            return true;
++        }
++        List<ItemStack> here = view.get();
++        return strict.stream().allMatch(ingredient -> here.stream().anyMatch(ingredient::test));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix11SchlossGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix11SchlossGameTests.java
+index 1f014a67..71bca605 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix11SchlossGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/Fix11SchlossGameTests.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.gametest;
+ 
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
+ import io.github.sirschrolli.kingdomsatwar.lock.BarrelLock;
+ import io.github.sirschrolli.kingdomsatwar.lock.BarrelLocks;
+ import io.github.sirschrolli.kingdomsatwar.registry.Locks;
+@@ -31,13 +32,18 @@ import net.minecraft.util.ProblemReporter;
+ import net.minecraft.world.Container;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.inventory.ChestMenu;
++import net.minecraft.world.inventory.ContainerLevelAccess;
++import net.minecraft.world.inventory.CraftingMenu;
++import net.minecraft.world.inventory.RecipeBookMenu;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.component.ItemContainerContents;
+ import net.minecraft.world.item.crafting.CraftingInput;
+ import net.minecraft.world.item.crafting.CraftingRecipe;
++import net.minecraft.world.item.crafting.Ingredient;
+ import net.minecraft.world.item.crafting.RecipeHolder;
+ import net.minecraft.world.item.crafting.RecipeType;
+ import net.minecraft.world.item.enchantment.Enchantment;
+@@ -67,6 +73,9 @@ final class Fix11SchlossGameTests {
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENDING_COPY =
+             ModGameTests.TEST_FUNCTIONS.register("fix11_mending_copy", () -> Fix11SchlossGameTests::mendingCopy);
+ 
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_BOOK =
++            ModGameTests.TEST_FUNCTIONS.register("fix11_mending_recipe_book", () -> Fix11SchlossGameTests::recipeBook);
++
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BARREL_LOCK =
+             ModGameTests.TEST_FUNCTIONS.register("fix11_barrel_lock", () -> Fix11SchlossGameTests::barrelLock);
+ 
+@@ -75,7 +84,7 @@ final class Fix11SchlossGameTests {
+     static void init() {}
+ 
+     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+-        for (var test : List.of(SHARDS, MENDING_COPY, BARREL_LOCK)) {
++        for (var test : List.of(SHARDS, MENDING_COPY, RECIPE_BOOK, BARREL_LOCK)) {
+             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                     new TestData<>(environment, Level.OVERWORLD, ARENA, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+         }
+@@ -145,6 +154,48 @@ final class Fix11SchlossGameTests {
+         helper.succeed();
+     }
+ 
++    private static boolean same(ItemStack a, ItemStack b) {
++        return ItemStack.isSameItemSameComponents(a, b);
++    }
++
++    /**
++     * „Reparatur abschreiben“ aus dem Rezeptbuch (1.1.5): Wer nur ein Buch mit Schutz hat, für den ist es nicht machbar, und ins Feld kommt
++     * nichts (gezeigt wird, was fehlt). Hat er beide, nimmt es das mit Reparatur, auch wenn das andere weiter vorn liegt, und heraus kommt
++     * ein zweites. Andere Rezepte nehmen verzauberte Bücher wie bisher.
++     */
++    private static void recipeBook(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        ServerPlayer player = player(helper, "Abschreiber", 2.5, 2.5);
++        Inventory bag = player.getInventory();
++        bag.clearContent();
++        ItemStack wrong = book(level, Enchantments.PROTECTION);
++        ItemStack mending = book(level, Enchantments.MENDING);
++        bag.setItem(0, wrong.copy());
++        bag.setItem(1, new ItemStack(Locks.BLANK_ENCHANTED_BOOK.get()));
++        bag.setItem(2, new ItemStack(Items.EXPERIENCE_BOTTLE, 64));
++        RecipeHolder<?> recipe = level.recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, KingdomsAtWar.id("mending_book_copy"))).orElseThrow();
++        Optional<List<Ingredient>> needs = Optional.of(recipe.value().placementInfo().ingredients());
++        CraftingMenu menu = new CraftingMenu(1, bag, ContainerLevelAccess.create(level, helper.absolutePos(new BlockPos(2, 1, 2))));
++
++        helper.assertTrue(!ExactIngredients.available(needs, bag::getNonEquipmentItems), "Mit einem Buch „Schutz“ gilt das Rezept als machbar");
++        var action = menu.handlePlacement(false, false, recipe, level, bag);
++        helper.assertTrue(action == RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE, "Statt zu zeigen, was fehlt: " + action);
++        helper.assertTrue(menu.getInputGridSlots().stream().allMatch(slot -> slot.getItem().isEmpty()) && same(bag.getItem(0), wrong),
++                "Das falsche Buch liegt im Feld: " + menu.getInputGridSlots().get(1).getItem());
++
++        bag.setItem(3, mending.copy());
++        helper.assertTrue(ExactIngredients.available(needs, bag::getNonEquipmentItems), "Mit dem Buch „Reparatur“ gilt es nicht als machbar");
++        action = menu.handlePlacement(false, false, recipe, level, bag);
++        helper.assertTrue(action == RecipeBookMenu.PostPlaceAction.NOTHING, "Ausgelegt wird es nicht: " + action);
++        helper.assertTrue(same(menu.getInputGridSlots().get(1).getItem(), mending), "Oben liegt " + menu.getInputGridSlots().get(1).getItem());
++        helper.assertTrue(same(menu.getResultSlot().getItem(), mending), "Heraus kommt " + menu.getResultSlot().getItem());
++        helper.assertTrue(same(bag.getItem(0), wrong) && bag.getItem(3).isEmpty() && bag.getItem(2).getCount() == 57, "Aus dem Inventar fehlt etwas anderes");
++        // sonst zählt jedes Buch wie bisher
++        helper.assertTrue(Inventory.isUsableForCrafting(wrong) && ExactIngredients.fits(wrong), "Außerhalb dieses Rezepts zählt ein verzaubertes Buch nicht mehr");
++        level.getServer().getPlayerList().remove(player);
++        helper.succeed();
++    }
++
+     // =====================================================================================
+     // Fassschloss
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/AbstractCraftingMenuMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/AbstractCraftingMenuMixin.java
+new file mode 100644
+index 00000000..75d5c334
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/AbstractCraftingMenuMixin.java
+@@ -0,0 +1,21 @@
++package io.github.sirschrolli.kingdomsatwar.mixin;
++
++import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.entity.player.Inventory;
++import net.minecraft.world.inventory.AbstractCraftingMenu;
++import net.minecraft.world.inventory.RecipeBookMenu;
++import net.minecraft.world.item.crafting.RecipeHolder;
++import org.spongepowered.asm.mixin.Mixin;
++
++/** Wer im Rezeptbuch auf ein Rezept klickt, bekommt nur ins Feld gelegt, was wirklich passt ({@link ExactIngredients}). */
++@Mixin(AbstractCraftingMenu.class)
++public abstract class AbstractCraftingMenuMixin {
++    @WrapMethod(method = "handlePlacement")
++    private RecipeBookMenu.PostPlaceAction kingdomsatwar$exactIngredients(boolean useMaxItems, boolean isCreative, RecipeHolder<?> recipe,
++            ServerLevel level, Inventory inventory, Operation<RecipeBookMenu.PostPlaceAction> original) {
++        return ExactIngredients.placing(recipe.value(), () -> original.call(useMaxItems, isCreative, recipe, level, inventory));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
+index 61991a09..587012b4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/CraftingMenuMixin.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.mixin;
+ 
+ import com.llamalad7.mixinextras.sugar.Local;
+ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonLoot;
++import io.github.sirschrolli.kingdomsatwar.enchant.CopyingRecipe;
+ import io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+@@ -40,6 +41,7 @@ public abstract class CraftingMenuMixin {
+             ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipeHint, CallbackInfo info) {
+         if (resultSlots.getItem(0).isEmpty() && !container.isEmpty() && player instanceof ServerPlayer cook) {
+             HomeCooking.hint(cook, container.asCraftInput());
++            CopyingRecipe.hint(cook, container.asCraftInput());
+         }
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/InventoryMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/InventoryMixin.java
+new file mode 100644
+index 00000000..8bf56bfb
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/InventoryMixin.java
+@@ -0,0 +1,17 @@
++package io.github.sirschrolli.kingdomsatwar.mixin;
++
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
++import net.minecraft.world.entity.player.Inventory;
++import net.minecraft.world.item.ItemStack;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++
++/** Danach richtet sich das Rezeptbuch, wenn es zählt und nimmt, was im Inventar liegt ({@link ExactIngredients}). */
++@Mixin(Inventory.class)
++public abstract class InventoryMixin {
++    @ModifyReturnValue(method = "isUsableForCrafting", at = @At("RETURN"))
++    private static boolean kingdomsatwar$exactIngredients(boolean usable, ItemStack stack) {
++        return usable && ExactIngredients.fits(stack);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/RecipeDisplayEntryMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/RecipeDisplayEntryMixin.java
+new file mode 100644
+index 00000000..9647abee
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/RecipeDisplayEntryMixin.java
+@@ -0,0 +1,23 @@
++package io.github.sirschrolli.kingdomsatwar.mixin;
++
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import io.github.sirschrolli.kingdomsatwar.enchant.ExactIngredients;
++import java.util.List;
++import java.util.Optional;
++import net.minecraft.world.item.crafting.Ingredient;
++import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.injection.At;
++
++/** Machbar ist ein Rezept im Rezeptbuch erst, wenn alles wirklich passt ({@link ExactIngredients}). */
++@Mixin(RecipeDisplayEntry.class)
++public abstract class RecipeDisplayEntryMixin {
++    @Shadow
++    public abstract Optional<List<Ingredient>> craftingRequirements();
++
++    @ModifyReturnValue(method = "canCraft", at = @At("RETURN"))
++    private boolean kingdomsatwar$exactIngredients(boolean craftable) {
++        return craftable && ExactIngredients.available(this.craftingRequirements());
++    }
++}
+diff --git a/src/main/resources/kingdomsatwar.mixins.json b/src/main/resources/kingdomsatwar.mixins.json
+index fc01576e..b7d04250 100644
+--- a/src/main/resources/kingdomsatwar.mixins.json
++++ b/src/main/resources/kingdomsatwar.mixins.json
+@@ -4,6 +4,7 @@
+   "package": "io.github.sirschrolli.kingdomsatwar.mixin",
+   "compatibilityLevel": "JAVA_25",
+   "mixins": [
++    "AbstractCraftingMenuMixin",
+     "AdvancementTreeMixin",
+     "BarrelBlockEntityMixin",
+     "BiomeMixin",
+@@ -16,8 +17,10 @@
+     "FishingHookMixin",
+     "GameTestInfoMixin",
+     "HolderReferenceAccess",
++    "InventoryMixin",
+     "OreFeatureMixin",
+     "RangedAttributeMixin",
++    "RecipeDisplayEntryMixin",
+     "RecipeManagerMixin",
+     "ServerPlayerMixin",
+     "ServerPlayerShoulderAccess",
