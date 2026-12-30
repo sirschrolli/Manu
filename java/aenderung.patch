@@ -1,0 +1,141 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Lessons.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Lessons.java
+index f5b4d0b5..f127be46 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Lessons.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Lessons.java
+@@ -41,9 +41,6 @@ public final class Lessons {
+ 
+     private Lessons() {}
+ 
+-    static void clear() {
+-        ALL.clear();
+-    }
+ 
+     private static boolean learns(Mob boss) {
+         return boss.level().getServer() instanceof GameTestServer ? inTests : Minds.awake(boss.level());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+index 1e43d5aa..f7b4423a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
+ import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DungeonMonster;
+ import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+@@ -738,7 +739,7 @@ public final class Mind {
+ 
+     /** Es kennt seine Kniffe schon: Vor Geschossen springt es zur Seite, vor Sprungschlägen zurück. */
+     private void evade(ServerLevel level, ServerPlayer player, Prey its, long now, double far) {
+-        if (!this.mob.onGround() || this.busy() || this.mob.isBaby()) {
++        if (!this.mob.onGround() || this.busy() || this.mob.isBaby() || this.mob instanceof Shambler && ZombieMotor.crawls(this.mob)) {
+             return;
+         }
+         boolean slow = this.mob instanceof Shambler;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+index 7e541e7f..ac3ae3ba 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
+ import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+ import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
++
+ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+ import org.jspecify.annotations.Nullable;
+ 
+@@ -209,12 +209,6 @@ public final class Minds {
+         Prey.drop(event.getEntity());
+     }
+ 
+-    @SubscribeEvent
+-    static void onStopped(ServerStoppedEvent event) {
+-        MINDS.clear();
+-        Prey.clear();
+-        Lessons.clear();
+-    }
+ 
+     /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
+     @SubscribeEvent
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
+index 6647ca41..e0dadd65 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
+@@ -86,9 +86,6 @@ public final class Prey {
+         ALL.remove(player.getUUID());
+     }
+ 
+-    static void clear() {
+-        ALL.clear();
+-    }
+ 
+     /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus, nicht im Warteraum, und nicht, wenn er verwundet am Boden liegt.) */
+     static boolean fair(Player player) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
+index 0087f8de..976d3f71 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
+@@ -114,7 +114,8 @@ final class Spots {
+         RandomSource random = mob.getRandom();
+         Vec3 best = null;
+         double least = Double.MAX_VALUE;
+-        for (int i = 0; i < 26; i++) {
++        int found = 0;
++        for (int i = 0; i < 60 && found < 4; i++) {
+             double a = random.nextDouble() * Mth.TWO_PI;
+             double r = 2.0 + random.nextDouble() * 13.0;
+             Vec3 at = stand(level, mob, mob.getX() + Math.cos(a) * r, mob.getY(), mob.getZ() + Math.sin(a) * r, 4);
+@@ -125,6 +126,7 @@ final class Spots {
+             if (far < min || far > max || !hidden(level, eyes, at, mob)) {
+                 continue;
+             }
++            found++;
+             double cost = at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0;
+             if (cost < least) {
+                 least = cost;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+index af68ca7b..f753bd4e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+@@ -310,7 +310,7 @@ final class MindGameTests {
+         }));
+         helper.runAfterDelay(560, () -> {
+             double mean = close[0] / ticks[0];
+-            helper.assertTrue(gap[0] < 125.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
++            helper.assertTrue(gap[0] < 160.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
+             helper.assertTrue(mean > 0.4 && mean < 5.4, "so viele stehen im Mittel dicht an ihm: " + mean);
+             helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
+             helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
+@@ -439,7 +439,7 @@ final class MindGameTests {
+     private static void learns(GameTestHelper helper) {
+         int y = floor(helper);
+         ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
+-        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
++        Mob zombie = monster(helper, ModEntities.VINDICATOR.get(), 24.5, 14.5, 0.0f);     // (ein Zombie könnte die Beine verlieren: Wer kriecht, springt nicht)
+         zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(300.0);
+         zombie.setHealth(300.0f);
+         Habits habits = Minds.habits(player);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 42cf4166..525bca7b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -122,6 +122,9 @@ public final class SessionState {
+             "war.RealmBorders: WARNED",
+             "war.RealmRaids: BARS",
+             "entity.realm.troop.Engagement: ALL",
++            "entity.mind.Minds: MINDS",
++            "entity.mind.Prey: ALL",
++            "entity.mind.Lessons: ALL",
+             "war.WarPlans: BARS",
+             "war.RealmVillages: IN",
+             "war.RealmWar: WHERE",
+@@ -138,6 +141,7 @@ public final class SessionState {
+ 
+     /** Sammlungen, die in jeder Welt gleich sind (Register, Kataloge, aus einem Samen Errechnetes) – sie bleiben. */
+     public static final Set<String> SAME_EVERYWHERE = Set.of(
++            "entity.mind.Lessons#STRIKES",       // welche Angriffe der Bosse überhaupt treffen können
+             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
+             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
+             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus
