@@ -424,14 +424,15 @@ index f73f38c9..b186d84d 100644
                  double length = way.length();
                  Vec3 at = length < 0.5 ? opening.at() : ear.add(way.scale(Math.max(3.0, Math.min(length, AWAY)) / length));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 1aa6f426..e290ab0a 100644
+index 1aa6f426..bafc2a48 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -270,6 +270,7 @@ final class Showcase {
+@@ -270,6 +270,8 @@ final class Showcase {
                  case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 17: die Frage beim Start und der Warteraum
                  case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
                  case "klangreise" -> SoundscapeShowcase.travel(steps, "");     // seit 2.0: Hörproben aus echter Landschaft (TON=1)
 +                case "klangruhe" -> SoundscapeShowcase.quiet(steps);           // seit 2.0: nur lauschen, wie oft sich etwas meldet (TON=1)
++                case "klangregler" -> SoundscapeShowcase.settings(steps);      // seit 2.0: die Schalter in „Musik & Geräusche“
                  case "waystone" -> WaystoneShowcase.waystones(steps);
                  case "audit" -> AuditShowcase.audit(steps);
                  case "veterans" -> VeteranShowcase.veterans(steps);
@@ -449,7 +450,7 @@ index e53984bc..738d646e 100644
              String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
              LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
-index a0b3a0b9..94fe6c53 100644
+index a0b3a0b9..e289a314 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 @@ -91,7 +91,10 @@ final class SoundscapeShowcase {
@@ -514,10 +515,26 @@ index a0b3a0b9..94fe6c53 100644
              KingdomsAtWar.LOGGER.info("[Klang] {}: {} | Echo {} | Raum {}", name, BiomeAmbience.report(), Echoes.walls(), io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.room());
          });
      }
-@@ -133,18 +172,69 @@ final class SoundscapeShowcase {
+@@ -133,18 +172,85 @@ final class SoundscapeShowcase {
          };
      }
  
++    /** Die Regler und Schalter in „Musik & Geräusche“, ans Ende gescrollt ({@code klangregler}). */
++    static void settings(Deque<Step> steps) {
++        steps.add(Step.screen(minecraft -> new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, minecraft.options)));
++        steps.add(Step.waitTicks(6));
++        steps.add(Step.once(minecraft -> {
++            for (var child : minecraft.gui.screen().children()) {
++                if (child instanceof net.minecraft.client.gui.components.OptionsList list) {
++                    list.setScrollAmount(list.maxScrollAmount());
++                }
++            }
++        }));
++        steps.add(Step.waitTicks(6));
++        steps.add(Step.screenshot("ton_regler"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++    }
++
 +    /** Drei Blicke zur Auswahl. */
 +    private static void views(Deque<Step> steps, String name) {
 +        for (int i = 0; i < 3; i++) {
@@ -587,7 +604,7 @@ index a0b3a0b9..94fe6c53 100644
          steps.add(mark(stop.name(), true));
          int pause = Math.max(20, (stop.ticks() - 40) / (stop.voices().size() + 1));
          for (Voice voice : stop.voices()) {
-@@ -156,6 +246,138 @@ final class SoundscapeShowcase {
+@@ -156,6 +262,138 @@ final class SoundscapeShowcase {
      }
  
      /** Das Biom suchen und darin eine Stelle mit freiem Boden (keine Krone gleich über dem Kopf, kein Wasser). */
@@ -726,7 +743,7 @@ index a0b3a0b9..94fe6c53 100644
      private static void find(ServerLevel level, ResourceKey<Biome> key, double[] c) {
          Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 70, 0), 9000, 32, 64);
          BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
-@@ -181,8 +403,14 @@ final class SoundscapeShowcase {
+@@ -181,8 +419,14 @@ final class SoundscapeShowcase {
                  BlockPos crown = new BlockPos(lx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1, lz);
                  leaves += level.getBlockState(crown).is(net.minecraft.tags.BlockTags.LEAVES) ? 1 : level.getFluidState(crown).isEmpty() ? 0 : 1;
              }
@@ -743,7 +760,7 @@ index a0b3a0b9..94fe6c53 100644
                  best = at;
              }
          }
-@@ -209,17 +437,57 @@ final class SoundscapeShowcase {
+@@ -209,17 +453,57 @@ final class SoundscapeShowcase {
              int x = (int) Math.floor(c[0]);
              int y = (int) Math.floor(c[1]);
              int z = (int) Math.floor(c[2]);
@@ -804,7 +821,7 @@ index a0b3a0b9..94fe6c53 100644
          steps.add(mark("haus", true));
          steps.add(Step.waitTicks(100));
          for (int i = 0; i <= 30; i++) {
-@@ -231,7 +499,6 @@ final class SoundscapeShowcase {
+@@ -231,7 +515,6 @@ final class SoundscapeShowcase {
          steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Klang] haus offen: {}", BiomeAmbience.report())));
          steps.add(Step.server(level -> door(level, new BlockPos((int) Math.floor(c[0]), (int) Math.floor(c[1]), (int) Math.floor(c[2]) + 4), false)));
          steps.add(Step.waitTicks(130));
@@ -812,7 +829,7 @@ index a0b3a0b9..94fe6c53 100644
          steps.add(mark("haus", false));
          steps.add(Step.command("weather clear"));
      }
-@@ -281,28 +548,19 @@ final class SoundscapeShowcase {
+@@ -281,28 +564,19 @@ final class SoundscapeShowcase {
      /** Ein Talkessel aus Fels: Ein Drache brüllt, ein Wolf heult – und die Wände antworten. */
      private static void echo(Deque<Step> steps) {
          double[] c = new double[3];
@@ -846,7 +863,7 @@ index a0b3a0b9..94fe6c53 100644
                  minecraft.getSoundManager().play(new SimpleSoundInstance(KingdomsAtWar.id(sound), SoundSource.HOSTILE, 1.0f, 1.0f, RandomSource.create(3L), false, 0,
                          SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
              }));
-@@ -314,8 +572,14 @@ final class SoundscapeShowcase {
+@@ -314,8 +588,14 @@ final class SoundscapeShowcase {
      /** Eine Höhle in gewachsenem Fels unter dieser Gegend: ein Gang mit Nebengängen und einer Halle, ein See darin. */
      private static void cave(Deque<Step> steps, String name, int y, ResourceKey<Biome> biome, List<String> sounds) {
          double[] c = new double[3];
@@ -861,7 +878,7 @@ index a0b3a0b9..94fe6c53 100644
              find(level, biome, c);
              int x = (int) Math.floor(c[0]);
              int z = (int) Math.floor(c[2]);
-@@ -338,17 +602,34 @@ final class SoundscapeShowcase {
+@@ -338,17 +618,34 @@ final class SoundscapeShowcase {
                      ball(level, at, 1.8 + random.nextDouble() * 0.8);
                  }
              }
@@ -901,7 +918,7 @@ index a0b3a0b9..94fe6c53 100644
          for (String sound : sounds) {
              steps.add(Step.once(minecraft -> {
                  List<CaveFlavor.Sound> all = new ArrayList<>(CaveFlavor.EVERYWHERE);
-@@ -360,14 +641,23 @@ final class SoundscapeShowcase {
+@@ -360,14 +657,23 @@ final class SoundscapeShowcase {
          }
          if (sounds.contains("trail")) {
              // ein Stück gehen, dann folgt jemand
