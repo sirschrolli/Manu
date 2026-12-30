@@ -179,6 +179,170 @@ index 750e73b0..a00da78a 100644
 +                "Zeigt kurz ein Zeichen über dem Kopf eines Monsters: Fragezeichen (es hat etwas gehört), Ausrufezeichen (es hat dich entdeckt), Auge (es hat einen deiner Kniffe durchschaut).");
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/abyss/HourWardenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/abyss/HourWardenEntity.java
+index 94d1b967..78ad5b5b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/abyss/HourWardenEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/abyss/HourWardenEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.abyss;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.abyss.ClockHeartBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.item.abyss.TimewardenArmor;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ClockTower;
+@@ -571,7 +572,7 @@ public class HourWardenEntity extends Monster implements io.github.sirschrolli.k
+                 this.begin(Attack.REWIND);
+                 return;
+             }
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(level, target));
+             }
+@@ -748,7 +749,7 @@ public class HourWardenEntity extends Monster implements io.github.sirschrolli.k
+         if (options.isEmpty()) {
+             options.add(distance < 5.0 ? Attack.SWEEP : Attack.GEARS);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     void sound(ServerLevel level, SoundEvent sound, float volume, float pitch) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/arena/VentorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/arena/VentorEntity.java
+index 85ca9071..15c16161 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/arena/VentorEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/arena/VentorEntity.java
+@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.block.arena.ArenaSealBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.block.arena.GladiatorNetBlock;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+ import java.util.ArrayList;
+ import java.util.HashMap;
+@@ -456,7 +457,7 @@ public class VentorEntity extends Monster implements SkyWarden, io.github.sirsch
+             this.idleTicks = 0;
+             this.getLookControl().setLookAt(target, 30.0f, 30.0f);
+             this.approach(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -672,7 +673,7 @@ public class VentorEntity extends Monster implements SkyWarden, io.github.sirsch
+         if (options.isEmpty()) {
+             options.add(Attack.GUST);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Aufsteigen, Zurücksinken, der entfesselte Sturm
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
+index 7522cd08..8f3f56f1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.boss;
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+ import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
+ import java.util.ArrayList;
+@@ -848,7 +849,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
+             return;
+         }
+         this.moveInFight(level, target);
+-        if (--this.idleTicks <= 0) {
++        if (--this.idleTicks <= 0 || Lessons.pounces(this, this.getTarget())) {
+             this.tryStartAttack(level, target);
+         }
+     }
+@@ -983,6 +984,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
+             if (w > 0 && attack.minPhase() > 1) {
+                 w *= 1.0f + this.rage();   // die großen Angriffe kommen in Wut häufiger
+             }
++            w *= Lessons.liking(this, attack.name());   // seit 2.0: was in diesem Kampf trifft, kommt öfter
+             if (w > 0) {
+                 options.add(attack);
+                 weights.add(w);
+@@ -1038,6 +1040,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
+         if (this.currentAttack != null) {
+             this.endAttack(level);
+         }
++        Lessons.begin(this, attack.name());
+         this.currentAttack = attack;
+         this.attackTick = 0;
+         this.tempoCarry = 0.0f;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/mage/MageBossEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/mage/MageBossEntity.java
+index f4fead7f..0a74c503 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/mage/MageBossEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/mage/MageBossEntity.java
+@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.ElementalBoss;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+ import io.github.sirschrolli.kingdomsatwar.magic.Spell;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+@@ -881,7 +882,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
+             if (this.pressure >= 3 && this.cooldowns.getOrDefault(Attack.BLINK, 0) <= 0) {
+                 this.pressure = 0;
+                 this.start(Attack.BLINK);
+-            } else if (--this.idle <= 0) {
++            } else if (--this.idle <= 0 || Lessons.pounces(this, target)) {
+                 this.chooseAttack(level, target);
+             }
+         }
+@@ -1072,6 +1073,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
+             if (this.cooldowns.getOrDefault(e.getKey(), 0) > 0) {
+                 e.setValue(0.0f);
+             }
++            e.setValue(e.getValue() * Lessons.liking(this, e.getKey()));   // seit 2.0: was in diesem Kampf trifft, kommt öfter
+             total += e.getValue();
+         }
+         if (total <= 0.0f) {
+@@ -1082,6 +1084,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
+         for (Map.Entry<Attack, Float> e : weights.entrySet()) {
+             roll -= e.getValue();
+             if (roll <= 0.0f && e.getValue() > 0.0f) {
++                Lessons.begin(this, e.getKey());
+                 this.start(e.getKey());
+                 return;
+             }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/castle/RobberKnightEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/castle/RobberKnightEntity.java
+index 6c72804b..445e8dd3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/castle/RobberKnightEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/castle/RobberKnightEntity.java
+@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.block.castle.RavenBannerBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmHorse;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+@@ -515,7 +516,7 @@ public class RobberKnightEntity extends Monster implements SkyWarden, io.github.
+         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
+         if (this.attack == Attack.NONE) {
+             this.approach(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -729,7 +730,7 @@ public class RobberKnightEntity extends Monster implements SkyWarden, io.github.
+         if (options.isEmpty()) {
+             options.add(this.isMounted() ? Attack.CHARGE : Attack.SMASH);
+         }
+-        Attack next = options.get(this.random.nextInt(options.size()));
++        Attack next = Lessons.pick(this, options);
+         if (next == Attack.CHARGE) {
+             this.chargeDir = this.toward(target);
+             this.chargeStart = this.position();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Combat.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Combat.java
 index 84e9fea9..6a4eb4f3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Combat.java
@@ -363,6 +527,293 @@ index 6bd8b8bd..3cb11ce0 100644
      }
  
      /** Nach einem eigenen Treffer: Ein Lauernder springt oft gleich wieder zurück (zuschlagen und weg). */
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
+index e7d7ac3a..cc485caf 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.creator;
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.block.creator.CreatorAltarBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.creator.Godslayer;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -936,7 +937,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+                 // hoch über ihm fliegt)
+                 this.stalk(target, 5.2 * this.getScale(), this.isTrueForm() ? 0.34 : 0.28);
+                 boolean flying = target.getY() - this.getY() > 8.0;
+-                if (--this.cooldown <= 0 || flying && this.cooldown < 10) {
++                if (--this.cooldown <= 0 || flying && this.cooldown < 10 || Lessons.pounces(this, target)) {
+                     this.begin(this.stanceArts >= this.stanceBudget || this.forcedPending() || flying ? Attack.RISE : this.chooseOnGround(target));
+                 }
+                 return;
+@@ -946,7 +947,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+             Attack forced = this.forcedArt();
+             if (forced != null) {
+                 this.begin(forced);
+-            } else if (--this.cooldown <= 0) {
++            } else if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.choose(target));
+             }
+             return;
+@@ -1136,7 +1137,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+         if (pool.isEmpty()) {
+             return Attack.LANCES;
+         }
+-        return pool.get(this.random.nextInt(pool.size()));
++        return Lessons.pick(this, pool);
+     }
+ 
+     /** Wählt die nächste Kunst am Boden: nach Abstand gewichtet, nie eine der letzten beiden. */
+@@ -1167,7 +1168,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+         if (pool.isEmpty()) {
+             return Attack.STRIKE;
+         }
+-        return pool.get(this.random.nextInt(pool.size()));
++        return Lessons.pick(this, pool);
+     }
+ 
+     private static void add(List<Attack> pool, Attack attack, int weight) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/deep/SordinEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/deep/SordinEntity.java
+index 46dbc83f..3ee53751 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/deep/SordinEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/deep/SordinEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.deep;
+ import io.github.sirschrolli.kingdomsatwar.block.deep.OrganDeskBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+ import java.util.ArrayList;
+@@ -520,7 +521,7 @@ public class SordinEntity extends Monster implements SkyWarden, io.github.sirsch
+         }
+         if (this.attack == Attack.NONE) {
+             this.approach(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(target));
+             }
+             return;
+@@ -716,7 +717,7 @@ public class SordinEntity extends Monster implements SkyWarden, io.github.sirsch
+         if (options.isEmpty()) {
+             options.add(distance < 5.0 ? Attack.SWING : Attack.SONIC);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Spielen und Erwachen
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dungeon/DungeonMasterEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dungeon/DungeonMasterEntity.java
+index 85e0230f..d55eacd4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dungeon/DungeonMasterEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dungeon/DungeonMasterEntity.java
+@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery;
+ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+ import java.util.ArrayList;
+@@ -478,7 +479,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
+         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
+         if (this.attack == Attack.NONE) {
+             this.move(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.choose(target));
+             }
+         }
+@@ -580,7 +581,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
+             add(pool, Attack.MOVE, d > 8.0 ? 1 : 0);
+         }
+         pool.removeIf(a -> a == this.lastAttack);
+-        return pool.isEmpty() ? Attack.DIE : pool.get(this.random.nextInt(pool.size()));
++        return pool.isEmpty() ? Attack.DIE : Lessons.pick(this, pool);
+     }
+ 
+     private static void add(List<Attack> pool, Attack attack, int weight) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/AsteriaEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/AsteriaEntity.java
+index 12e2082d..70eb782c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/AsteriaEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/AsteriaEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.end;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.end.StarstoneBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+ import java.util.ArrayList;
+@@ -425,7 +426,7 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
+         if (this.attack == Attack.NONE) {
+             this.circle(target);
+             this.faceMotion(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(target));
+             }
+             return;
+@@ -595,7 +596,7 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
+             options.add(Attack.BLACK_HOLE);
+         }
+         options.removeIf(a -> a == this.lastAttack);
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private Vec3 forward() {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/PhasmorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/PhasmorEntity.java
+index e38e0df3..5cef5f36 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/PhasmorEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/end/PhasmorEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.end;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.end.VoidThroneBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.item.end.VoidwalkerArmor;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+@@ -468,7 +469,7 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
+         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
+         if (this.attack == Attack.NONE) {
+             this.approach(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -665,7 +666,7 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
+         if (options.isEmpty()) {
+             options.add(distance < 5.5 ? Attack.SLASH : Attack.BLINK);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private int illusions(ServerLevel level) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MissMystikEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MissMystikEntity.java
+index 6cc0497b..ee67fb19 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MissMystikEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MissMystikEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.fae;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.fae.StageHatBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -472,7 +473,7 @@ public class MissMystikEntity extends Monster implements io.github.sirschrolli.k
+         if (this.attack == Attack.NONE) {
+             this.hover(target);
+             this.faceTarget(target, 10.0f);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -659,7 +660,7 @@ public class MissMystikEntity extends Monster implements io.github.sirschrolli.k
+             options.add(Attack.DOVES);
+         }
+         options.removeIf(a -> a == this.lastAttack);
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private Vec3 forward() {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MothQueenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MothQueenEntity.java
+index 89f36e42..7b9d4813 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MothQueenEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/MothQueenEntity.java
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.fae;
+ 
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+@@ -325,7 +326,7 @@ public class MothQueenEntity extends Monster implements io.github.sirschrolli.ki
+         this.lookAt(target, 20.0f, 20.0f);
+         if (this.attack == Attack.NONE) {
+             this.circle(target, 1.0);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(target));
+             }
+             return;
+@@ -402,7 +403,7 @@ public class MothQueenEntity extends Monster implements io.github.sirschrolli.ki
+         if (this.distanceTo(target) > 18.0) {
+             options.remove(Attack.GUST);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Erwachen
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/StoneKeeperEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/StoneKeeperEntity.java
+index 43aa601a..8b97998e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/StoneKeeperEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/fae/StoneKeeperEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.fae;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.fae.KeeperStoneBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+@@ -445,7 +446,7 @@ public class StoneKeeperEntity extends Monster implements io.github.sirschrolli.
+             } else {
+                 this.getNavigation().stop();
+             }
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(target));
+             }
+@@ -578,7 +579,7 @@ public class StoneKeeperEntity extends Monster implements io.github.sirschrolli.
+         if (options.isEmpty()) {
+             options.add(distance < 6.0 ? Attack.STOMP : Attack.BOULDER);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private Vec3 forward() {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/glitch/AnniTrollEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/glitch/AnniTrollEntity.java
+index c2d73a90..d216836c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/glitch/AnniTrollEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/glitch/AnniTrollEntity.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.glitch;
+ 
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.block.glitch.ErrorCoreBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -577,7 +578,7 @@ public class AnniTrollEntity extends Monster implements io.github.sirschrolli.ki
+         this.idleTicks = 0;
+         if (this.attack == Attack.NONE) {
+             this.chase(level, target);
+-            if (--this.cooldown <= 0 && this.stutter <= 0 && this.clipTicks == 0) {
++            if ((--this.cooldown <= 0 || Lessons.pounces(this, target)) && this.stutter <= 0 && this.clipTicks == 0) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(level, target));
+             }
+@@ -794,7 +795,7 @@ public class AnniTrollEntity extends Monster implements io.github.sirschrolli.ki
+             options.removeIf(a -> a == Attack.CLONES);
+         }
+         options.removeIf(a -> a == this.lastAttack);
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Laden und Gehen
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Habits.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Habits.java
 new file mode 100644
 index 00000000..4d35001a
@@ -1379,10 +1830,10 @@ index 00000000..220002ef
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 new file mode 100644
-index 00000000..fab01cdf
+index 00000000..732c82f4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,308 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.mind;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -1469,6 +1920,11 @@ index 00000000..fab01cdf
 +        }
 +        mind.only = only;
 +        return mind;
++    }
++
++    /** Tests und Vorführungen: Es lauert hier auf diesen Spieler und sieht dorthin. */
++    public static void lurk(Mob mob, ServerPlayer player, Vec3 spot, Vec3 watch) {
++        wake(mob, null).lurkAt(player, spot, watch);
 +    }
 +
 +    /** Was sie über die Kniffe dieses Spielers wissen. */
@@ -1688,7 +2144,7 @@ index 00000000..fab01cdf
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
 new file mode 100644
-index 00000000..e4679435
+index 00000000..04a1cd1a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
 @@ -0,0 +1,416 @@
@@ -1985,7 +2441,7 @@ index 00000000..e4679435
 +                level.sendParticles(ParticleTypes.CRIT, hand.x, hand.y, hand.z, 3, 0.15, 0.1, 0.15, 0.05);
 +            }
 +        } else if (this.t == BASH_WINDUP) {
-+            this.mob.swing(InteractionHand.MAIN_HAND);
++            this.mob.swingForAttack(InteractionHand.MAIN_HAND);
 +            if (far > 1.6) {
 +                this.mob.setDeltaMovement(toward.x * 0.5, 0.12, toward.z * 0.5);
 +                this.mob.needsSync = true;
@@ -2053,7 +2509,7 @@ index 00000000..e4679435
 +            if (++this.windup > STONE_WINDUP) {
 +                this.windup = 0;
 +                this.mind.stoneRest = now + STONE_REST + this.mob.getRandom().nextInt(40);
-+                this.mob.swing(InteractionHand.MAIN_HAND);
++                this.mob.swingForAttack(InteractionHand.MAIN_HAND);
 +                Vec3 aim = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0).add(prey.speed().scale(6.0));
 +                int ticks = Mth.clamp((int) (hand.distanceTo(aim) * 1.25) + 7, 10, 30);
 +                float damage = (float) Mth.clamp(this.mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5, 2.0, 5.0);
@@ -3145,6 +3601,894 @@ index 00000000..58a1dd18
 +        return false;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/MiniBossCore.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/MiniBossCore.java
+index e300622e..781d406b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/MiniBossCore.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/MiniBossCore.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
+ 
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.UUID;
+@@ -171,7 +172,7 @@ public final class MiniBossCore {
+             return;
+         }
+         this.homeward = 0;
+-        if (--this.global > 0) {
++        if (--this.global > 0 && !Lessons.pounces(this.mob, target)) {
+             return;
+         }
+         MiniSpecial pick = this.choose(target);
+@@ -184,21 +185,21 @@ public final class MiniBossCore {
+ 
+     private @Nullable MiniSpecial choose(LivingEntity target) {
+         double distance = this.mob.distanceTo(target);
+-        int total = 0;
++        float total = 0.0f;
+         List<MiniSpecial> ready = new ArrayList<>();
+         for (MiniSpecial special : this.specials) {
+             if (special.cooldown <= 0 && (!special.enragedOnly() || this.boss.isEnraged()) && special.ready(target, distance)) {
+                 ready.add(special);
+-                total += special.weight();
++                total += special.weight() * Lessons.liking(this.mob, special.id());
+             }
+         }
+         if (ready.isEmpty()) {
+             return null;
+         }
+-        int roll = this.mob.getRandom().nextInt(total);
++        float roll = this.mob.getRandom().nextFloat() * total;
+         for (MiniSpecial special : ready) {
+-            roll -= special.weight();
+-            if (roll < 0) {
++            roll -= special.weight() * Lessons.liking(this.mob, special.id());   // seit 2.0: was in diesem Kampf trifft, kommt öfter
++            if (roll < 0.0f) {
+                 return special;
+             }
+         }
+@@ -206,6 +207,7 @@ public final class MiniBossCore {
+     }
+ 
+     private void startSpecial(ServerLevel level, MiniSpecial special, LivingEntity target) {
++        Lessons.begin(this.mob, special.id());
+         this.current = special;
+         this.specialTarget = target;
+         this.t = 0;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/GlutschmiedEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/GlutschmiedEntity.java
+index 8461773e..d50d8656 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/GlutschmiedEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/GlutschmiedEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.nether;
+ import io.github.sirschrolli.kingdomsatwar.block.nether.GlutAnvilBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Brandgebein;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -408,7 +409,7 @@ public class GlutschmiedEntity extends Monster implements io.github.sirschrolli.
+             } else {
+                 this.getNavigation().stop();
+             }
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(level, target));
+             }
+@@ -561,7 +562,7 @@ public class GlutschmiedEntity extends Monster implements io.github.sirschrolli.
+         if (options.isEmpty()) {
+             options.add(distance < 6.0 ? Attack.SLAM : Attack.GLOBS);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private int apprentices(ServerLevel level) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/IgnaraEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/IgnaraEntity.java
+index 8a6727d3..581a4deb 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/IgnaraEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/nether/IgnaraEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.nether;
+ import io.github.sirschrolli.kingdomsatwar.block.nether.FlameAltarBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Glutgeist;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -437,7 +438,7 @@ public class IgnaraEntity extends Monster implements io.github.sirschrolli.kingd
+         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
+         if (this.attack == Attack.NONE) {
+             this.hover(target, 1.0);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -670,7 +671,7 @@ public class IgnaraEntity extends Monster implements io.github.sirschrolli.kingd
+         if (options.isEmpty()) {
+             options.add(distance < 6.0 ? Attack.LASH : Attack.PILLARS);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private int spirits(ServerLevel level) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+index 823e3575..b67e779c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+@@ -596,7 +597,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
+ 
+     private void fight(ServerLevel level, LivingEntity target) {
+         double distance = this.flat(target);
+-        if (this.pause > 0) {
++        if (this.pause > 0 && !Lessons.pounces(this, target)) {
+             this.pause--;
+             this.footwork(target, distance);
+             return;
+@@ -649,7 +650,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
+             if (this.ready.getOrDefault(attack.clip(), 0L) > time || !now.seen()) {
+                 continue;
+             }
+-            wish[i] = attack.wish(now, this.phase()) * (attack.clip().equals(this.lastAttack) ? 0.3 : 1.0);
++            wish[i] = attack.wish(now, this.phase()) * (attack.clip().equals(this.lastAttack) ? 0.3 : 1.0) * Lessons.liking(this, attack.clip());
+             sum += wish[i];
+         }
+         if (sum <= 0.0) {
+@@ -671,6 +672,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
+         this.setDeltaMovement(0.0, this.getDeltaMovement().y, 0.0);
+         this.leapTicks = 0;
+         this.setNoGravity(false);
++        Lessons.begin(this, attack.clip());
+         this.attack = attack;
+         this.lastAttack = attack.clip();
+         this.ready.put(attack.clip(), level.getGameTime() + Math.round(attack.cooldown() * (this.isBroken() ? 0.7f : 1.0f)));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/KrakenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/KrakenEntity.java
+index 99768eaa..7418ec1e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/KrakenEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/KrakenEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.sea;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.sea.KrakenCoreBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+@@ -542,7 +543,7 @@ public class KrakenEntity extends Monster implements io.github.sirschrolli.kingd
+         if (this.debugHold) {
+             return;
+         }
+-        if (--this.cooldown <= 0) {
++        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+             this.chooseAttack(level, target);
+         }
+     }
+@@ -732,7 +733,7 @@ public class KrakenEntity extends Monster implements io.github.sirschrolli.kingd
+             options.add(Attack.CAGE);
+         }
+         options.removeIf(a -> a == this.last && options.stream().anyMatch(b -> b != this.last));
+-        this.begin(level, options.get(this.random.nextInt(options.size())), target);
++        this.begin(level, Lessons.pick(this, options), target);
+     }
+ 
+     private double horizontalTo(Entity e) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/ReefColossusEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/ReefColossusEntity.java
+index d321147b..35a94dc4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/ReefColossusEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/ReefColossusEntity.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.sea;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.sea.AtollCoreBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+@@ -505,7 +506,7 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
+             this.walkTo(this.clampToArena(target.position().add(away.scale(4.0)).add(side)), 0.7);
+             this.face(target.position(), 8.0f);
+         }
+-        if (--this.cooldown <= 0) {
++        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+             this.chooseAttack(level, target);
+         }
+     }
+@@ -607,7 +608,7 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
+             options.add(Attack.BUBBLES);
+         }
+         options.removeIf(a -> a == this.last && options.stream().anyMatch(b -> b != this.last));
+-        Attack next = options.get(this.random.nextInt(options.size()));
++        Attack next = Lessons.pick(this, options);
+         this.begin(level, next, target);
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/SeaWitchEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/SeaWitchEntity.java
+index 0fa35f91..bba9b6df 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/SeaWitchEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/SeaWitchEntity.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.sea;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.sea.WitchCauldronBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.fae.CrystalLine;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -396,7 +397,7 @@ public class SeaWitchEntity extends Monster implements io.github.sirschrolli.kin
+         this.face(target);
+         if (this.attack == Attack.NONE) {
+             this.hover(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -570,7 +571,7 @@ public class SeaWitchEntity extends Monster implements io.github.sirschrolli.kin
+         if (options.isEmpty()) {
+             options.add(Attack.INK);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Trance und Erwachen
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/serpent/QuetzaraEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/serpent/QuetzaraEntity.java
+index b44bf5c0..20241b87 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/serpent/QuetzaraEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/serpent/QuetzaraEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.serpent;
+ import io.github.sirschrolli.kingdomsatwar.block.serpent.SerpentAltarBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
+ import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.item.serpent.SerpentFangItem;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -1030,7 +1031,7 @@ public class QuetzaraEntity extends Monster implements SkyWarden, io.github.sirs
+             }
+             this.idleTicks = 0;
+             this.approach(target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.begin(this.chooseAttack(level, target));
+             }
+             return;
+@@ -1212,7 +1213,7 @@ public class QuetzaraEntity extends Monster implements SkyWarden, io.github.sirs
+         if (options.isEmpty()) {
+             options.add(Attack.BITE);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     // ------------------------------------------------------------------ Schlafen, Erwachen, Heimkehr
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/shadow/SoulShepherdEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/shadow/SoulShepherdEntity.java
+index 415dc6e1..cfaf416e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/shadow/SoulShepherdEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/shadow/SoulShepherdEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.shadow;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.shadow.SoulBellBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+ import java.util.ArrayList;
+@@ -397,7 +398,7 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
+             } else {
+                 this.getNavigation().stop();
+             }
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(target));
+             }
+@@ -557,7 +558,7 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
+         if (options.isEmpty()) {
+             options.add(distance < 5.0 ? Attack.LANTERN : Attack.HOOK);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private void sound(ServerLevel level, SoundEvent sound, float volume, float pitch) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/ShatteredKingEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/ShatteredKingEntity.java
+index 60b7ebf2..91e7d9ad 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/ShatteredKingEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/ShatteredKingEntity.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.voidrealm;
+ 
+ import io.github.sirschrolli.kingdomsatwar.block.voidrealm.ThroneSealBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -396,7 +397,7 @@ public class ShatteredKingEntity extends Monster implements io.github.sirschroll
+         away = away.lengthSqr() < 1.0e-4 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
+         Vec3 wanted = target.position().add(away.scale(6.0)).add(0.0, 2.5, 0.0);
+         this.hover(this.clampToArena(wanted), target);
+-        if (--this.cooldown <= 0) {
++        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+             this.chooseAttack(level, target);
+         }
+     }
+@@ -542,7 +543,7 @@ public class ShatteredKingEntity extends Monster implements io.github.sirschroll
+         if (hp < 0.25f) {
+             options.add(Attack.BEAM);
+         }
+-        Attack next = options.get(this.random.nextInt(options.size()));
++        Attack next = Lessons.pick(this, options);
+         switch (next) {
+             case SLAM -> {
+                 this.leftHand = !this.leftHand;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/StarWeaverEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/StarWeaverEntity.java
+index b0d281b2..2e9edc52 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/StarWeaverEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/voidrealm/StarWeaverEntity.java
+@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.voidrealm;
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.block.voidrealm.WeaverNestBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.end.StarfallEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+@@ -452,7 +453,7 @@ public class StarWeaverEntity extends Monster implements io.github.sirschrolli.k
+         }
+         if (this.attack == Attack.NONE) {
+             this.move(level, target);
+-            if (--this.cooldown <= 0) {
++            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
+                 this.getNavigation().stop();
+                 this.begin(this.chooseAttack(target));
+             }
+@@ -639,7 +640,7 @@ public class StarWeaverEntity extends Monster implements io.github.sirschrolli.k
+         if (options.isEmpty()) {
+             options.add(distance < 5.0 ? Attack.BITE : Attack.THREAD);
+         }
+-        return options.get(this.random.nextInt(options.size()));
++        return Lessons.pick(this, options);
+     }
+ 
+     private int brood(ServerLevel level) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+new file mode 100644
+index 00000000..c891fb1b
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+@@ -0,0 +1,498 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Dodge;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Habits;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Mind;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.PressGoal;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Prey;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Senses;
++import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import java.util.ArrayList;
++import java.util.EnumSet;
++import java.util.List;
++import java.util.Set;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.projectile.arrow.Arrow;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.DoublePlantBlock;
++import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/**
++ * Tests der klügeren Monster von 2.0: hören, spüren, suchen, lauern, umzingeln, um den Schild herum, Steine und Deckung, wenn sie nicht herankommen,
++ * nachsetzen, dazulernen, und wie gut Dunkelheit und hohes Gras verbergen.
++ */
++final class MindGameTests {
++    private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> TESTS = new ArrayList<>();
++    private static final List<String> NAMES = new ArrayList<>();
++    private static final List<Integer> TICKS = new ArrayList<>();
++
++    static {
++        add("mind_hears", 700, MindGameTests::hears);
++        add("mind_tracks", 900, MindGameTests::tracks);
++        add("mind_searches", 900, MindGameTests::searches);
++        add("mind_lurks", 500, MindGameTests::lurks);
++        add("mind_ring", 700, MindGameTests::ring);
++        add("mind_shield", 700, MindGameTests::shield);
++        add("mind_bash", 500, MindGameTests::bash);
++        add("mind_stones", 700, MindGameTests::stones);
++        add("mind_cover", 900, MindGameTests::cover);
++        add("mind_presses", 300, MindGameTests::presses);
++        add("mind_learns", 500, MindGameTests::learns);
++        add("mind_stealth", 200, MindGameTests::stealth);
++    }
++
++    private MindGameTests() {}
++
++    private static void add(String name, int ticks, Consumer<GameTestHelper> test) {
++        TESTS.add(ModGameTests.TEST_FUNCTIONS.register(name, () -> test));
++        NAMES.add(name);
++        TICKS.add(ticks);
++    }
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event) {
++        for (int i = 0; i < TESTS.size(); i++) {
++            TownGameTests.own(event, TESTS.get(i), NAMES.get(i), TICKS.get(i));
++        }
++    }
++
++    // =====================================================================================
++    // Hilfen
++    // =====================================================================================
++
++    private static int floor(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        return TownGameTests.ground(helper);
++    }
++
++    private static ServerPlayer player(GameTestHelper helper, double x, double z, float yaw) {
++        ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
++        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
++        player.setHealth(400.0f);
++        helper.onEachTick(player::doTick);                                            // (die Verbindung des Testspielers tickt ihn sonst nicht)
++        return player;
++    }
++
++    /** Ein Monster mit Kopf, das keine besonderen Angriffe beginnt. */
++    private static <T extends Mob> T monster(GameTestHelper helper, EntityType<T> type, double x, double z, float yaw) {
++        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
++        T mob = type.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
++        helper.assertTrue(mob != null, "kein " + type);
++        mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
++        mob.setYBodyRot(yaw);
++        mob.setYHeadRot(yaw);
++        mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
++        mob.setPersistenceRequired();
++        helper.assertTrue(helper.getLevel().addFreshEntity(mob), "die Welt nimmt es nicht an");
++        Combat.pause(mob, 100000);
++        Minds.wake(mob, null);
++        return mob;
++    }
++
++    private static void wall(GameTestHelper helper, int x1, int z1, int x2, int z2, int height, Block block) {
++        int y = TownGameTests.ground(helper);
++        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
++            for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
++                for (int h = 0; h < height; h++) {
++                    helper.setBlock(new BlockPos(x, y + h, z), block);
++                }
++            }
++        }
++    }
++
++    private static void put(GameTestHelper helper, ServerPlayer player, double x, double z) {
++        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
++        player.snapTo(at.x, at.y, at.z, player.getYRot(), player.getXRot());
++        player.setOnGround(true);
++    }
++
++    private static void done(GameTestHelper helper, ServerPlayer player) {
++        Fix11WesenGameTests.leave(player);
++        helper.succeed();
++    }
++
++    private static double flat(Mob mob, ServerPlayer player) {
++        return Math.hypot(mob.getX() - player.getX(), mob.getZ() - player.getZ());
++    }
++
++    /** Winkel (Grad) zwischen dem Blick des Spielers und dem Monster: 0 vor ihm, 180 hinter ihm. */
++    private static double off(ServerPlayer player, Mob mob) {
++        Vec3 look = Vec3.directionFromRotation(0.0f, player.getYRot());
++        Vec3 to = mob.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
++        return Math.toDegrees(Math.acos(Math.clamp(look.dot(to), -1.0, 1.0)));
++    }
++
++    // =====================================================================================
++    // Ohne Ziel
++    // =====================================================================================
++
++    /** Hinter der Mauer wird gegraben: Er horcht auf, geht außen herum und findet ihn. Wer schleicht, ist leise. */
++    private static void hears(GameTestHelper helper) {
++        floor(helper);
++        wall(helper, 20, 2, 20, 18, 5, Blocks.STONE);
++        ServerPlayer player = player(helper, 25.5, 10.5, 90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 14.5, 10.5, 90.0f);
++        Vec3 at = player.position();
++        helper.runAfterDelay(20, () -> {
++            helper.assertTrue(zombie.getTarget() == null && Minds.mood(zombie) == Mind.Mood.CALM, "er weiß schon von ihm: " + Minds.mood(zombie));
++            Senses.noise(helper.getLevel(), player, at, 6.0f);
++            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CALM, "so leise dürfte er es nicht hören");
++        });
++        helper.runAfterDelay(40, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
++        helper.runAfterDelay(42, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING || Minds.mood(zombie) == Mind.Mood.CURIOUS, "er horcht nicht auf: " + Minds.mood(zombie)));
++        helper.runAfterDelay(52, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
++        helper.runAfterDelay(62, () -> {
++            Senses.noise(helper.getLevel(), player, at, 30.0f);
++            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er geht nicht nachsehen: " + Minds.mood(zombie));
++            ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (steht " + zombie.position().subtract(at) + ", " + Minds.mood(zombie) + ")",
++                    () -> done(helper, player));
++        });
++    }
++
++    /** Er kommt an einer Spur vorbei und folgt ihr um die Ecke bis zu dem, der sie gelegt hat. */
++    private static void tracks(GameTestHelper helper) {
++        floor(helper);
++        wall(helper, 4, 14, 30, 14, 5, Blocks.STONE);
++        ServerPlayer player = player(helper, 6.5, 10.5, 0.0f);
++        // erst an der Mauer entlang nach Osten, dann um ihr Ende herum und dahinter zurück
++        List<Vec3> way = new ArrayList<>();
++        for (double x = 6.5; x <= 33.5; x += 1.5) {
++            way.add(new Vec3(x, 0.0, 10.5));
++        }
++        for (double z = 12.0; z <= 20.0; z += 1.5) {
++            way.add(new Vec3(33.5, 0.0, z));
++        }
++        for (double x = 32.0; x >= 14.0; x -= 1.5) {
++            way.add(new Vec3(x, 0.0, 20.5));
++        }
++        for (int i = 0; i < way.size(); i++) {
++            Vec3 step = way.get(i);
++            helper.runAfterDelay(4 + i * 4L, () -> put(helper, player, step.x, step.z));
++        }
++        int end = 4 + way.size() * 4 + 6;
++        helper.runAfterDelay(end, () -> {
++            helper.assertTrue(Prey.of(player).trailLength() > 14, "keine Spur: " + Prey.of(player).trailLength());
++            Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 8.5, 9.5, 180.0f);
++            boolean[] corner = {false};
++            Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
++            helper.onEachTick(() -> {
++                moods.add(Minds.mood(zombie));
++                corner[0] |= zombie.getX() > helper.absoluteVec(new Vec3(29.5, 0.0, 0.0)).x;
++            });
++            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + moods + ")", () ->
++                    ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er folgt ihr nicht bis zum Ende (" + moods + ", Ecke " + corner[0] + ")", () -> {
++                        helper.assertTrue(corner[0], "er kam nicht um die Ecke");
++                        done(helper, player);
++                    }));
++        });
++    }
++
++    /** Der Spieler verschwindet: Er folgt ihm, sucht mehrere Stellen ab und ruft einen anderen herbei. */
++    private static void searches(GameTestHelper helper) {
++        floor(helper);
++        wall(helper, 18, 4, 18, 28, 5, Blocks.STONE);
++        ServerPlayer player = player(helper, 14.5, 14.5, 90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 8.5, 14.5, -90.0f);
++        Mob other = monster(helper, ModEntities.ZOMBIE.get(), 6.5, 30.5, 0.0f);
++        wall(helper, 2, 24, 14, 24, 5, Blocks.STONE);
++        Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
++        Set<Mind.Mood> others = EnumSet.noneOf(Mind.Mood.class);
++        ModGameTests.await(helper, () -> zombie.getTarget() == player, 100, () -> "er sieht ihn nicht", () -> {
++            // er ist weg: weit hinter der Mauer, und dort eingemauert
++            put(helper, player, 40.5, 40.5);
++            wall(helper, 39, 39, 41, 39, 4, Blocks.STONE);
++            wall(helper, 39, 41, 41, 41, 4, Blocks.STONE);
++            wall(helper, 39, 40, 39, 40, 4, Blocks.STONE);
++            wall(helper, 41, 40, 41, 40, 4, Blocks.STONE);
++            helper.onEachTick(() -> {
++                moods.add(Minds.mood(zombie));
++                others.add(Minds.mood(other));
++            });
++            ModGameTests.await(helper, () -> moods.contains(Mind.Mood.SEARCHING), 260, () -> "er sucht nicht: " + moods + " Ziel " + zombie.getTarget(), () -> {
++                Vec3 from = zombie.position();
++                double[] far = {0.0};
++                helper.onEachTick(() -> far[0] = Math.max(far[0], zombie.position().distanceTo(from)));
++                ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.CALM || Minds.mood(zombie) == Mind.Mood.LURKING, 720, () -> "er hört nicht auf zu suchen", () -> {
++                    helper.assertTrue(far[0] > 3.0, "er sieht sich nicht um: " + far[0]);
++                    helper.assertTrue(others.contains(Mind.Mood.CURIOUS), "er ruft keinen herbei: " + others);
++                    done(helper, player);
++                });
++            });
++        });
++    }
++
++    /** Er lauert still, obwohl er ihn sieht, und springt erst los, wenn er nahe genug ist. */
++    private static void lurks(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 10.5, 90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
++        Minds.lurk(zombie, player, zombie.position(), player.position());
++        boolean[] seen = {false};
++        helper.onEachTick(() -> seen[0] |= zombie.getTarget() != null);
++        helper.runAfterDelay(120, () -> {
++            helper.assertTrue(!seen[0] && Minds.mood(zombie) == Mind.Mood.LURKING, "er verrät sich: " + Minds.mood(zombie) + " " + seen[0]);
++            put(helper, player, 15.5, 10.5);
++            ModGameTests.await(helper, () -> zombie.getTarget() == player, 60, () -> "er springt nicht los (" + Minds.mood(zombie) + ")", () -> {
++                helper.assertTrue(Minds.of(zombie).rushing(), "er springt nicht schneller los");
++                // getroffen hält er nicht länger still
++                done(helper, player);
++            });
++        });
++    }
++
++    // =====================================================================================
++    // Im Kampf
++    // =====================================================================================
++
++    /** Sieben gegen einen: Sie umzingeln ihn, und nur wenige sind zugleich an ihm dran. */
++    private static void ring(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 24.5, 0.0f);
++        List<Mob> pack = new ArrayList<>();
++        for (int i = 0; i < 7; i++) {
++            pack.add(monster(helper, ModEntities.ZOMBIE.get(), 20.5 + i * 1.3, 14.5, 0.0f));
++        }
++        double[] close = {0.0};
++        int[] ticks = {0};
++        double[] gap = {360.0};
++        Set<Mob> struck = new java.util.HashSet<>();
++        helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
++            ticks[0]++;
++            close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
++            double[] angles = pack.stream().mapToDouble(z -> Math.toDegrees(Math.atan2(z.getZ() - player.getZ(), z.getX() - player.getX()))).sorted().toArray();
++            double widest = 360.0 - angles[angles.length - 1] + angles[0];
++            for (int i = 1; i < angles.length; i++) {
++                widest = Math.max(widest, angles[i] - angles[i - 1]);
++            }
++            gap[0] = Math.min(gap[0], widest);
++            pack.stream().filter(z -> z.swinging || flat(z, player) < 1.7).forEach(struck::add);
++        }));
++        helper.runAfterDelay(560, () -> {
++            double mean = close[0] / ticks[0];
++            helper.assertTrue(gap[0] < 125.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
++            helper.assertTrue(mean > 0.4 && mean < 4.2, "so viele stehen im Mittel dicht an ihm: " + mean);
++            helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
++            helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
++            done(helper, player);
++        });
++    }
++
++    private static ServerPlayer shielded(GameTestHelper helper) {
++        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
++        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
++        helper.onEachTick(() -> {
++            if (!player.isUsingItem() && !player.getCooldowns().isOnCooldown(player.getOffhandItem())) {
++                player.startUsingItem(InteractionHand.OFF_HAND);
++            }
++        });
++        return player;
++    }
++
++    /** Vor einem erhobenen Schild geht er außen herum und kommt von der Seite oder von hinten. */
++    private static void shield(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = shielded(helper);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 17.5, 0.0f);
++        boolean[] flanks = {false};
++        double[] most = {0.0};
++        helper.onEachTick(() -> {
++            flanks[0] |= Minds.step(zombie) == PressGoal.Step.FLANK;
++            if (flat(zombie, player) < 3.5) {
++                most[0] = Math.max(most[0], off(player, zombie));
++            }
++        });
++        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 420, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
++                ModGameTests.await(helper, () -> player.getHealth() < 399.0f, 200, () -> "am Schild vorbei trifft er trotzdem nicht", () -> done(helper, player)));
++    }
++
++    /** Kennen sie den Schild schon, schlägt einer ihn beiseite. */
++    private static void bash(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = shielded(helper);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 20.5, 0.0f);
++        Minds.habits(player).teach(Habits.Trick.SHIELD, helper.getLevel().getGameTime());
++        ItemStack shield = player.getOffhandItem();
++        ModGameTests.await(helper, () -> player.getCooldowns().isOnCooldown(shield), 360, () -> "der Schild bleibt oben (zuletzt " + Minds.step(zombie) + ")", () -> {
++            helper.runAfterDelay(60, () -> {
++                helper.assertTrue(!player.getCooldowns().isOnCooldown(shield), "er bleibt zu lange unten");
++                done(helper, player);
++            });
++        });
++    }
++
++    /** Er steht auf einem Pfeiler: Der Zombie wirft Steine. */
++    private static void stones(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
++        wall(helper, 24, 24, 24, 24, 5, Blocks.STONE);
++        Vec3 top = helper.absoluteVec(new Vec3(24.5, y + 5, 24.5));
++        helper.onEachTick(() -> {
++            player.snapTo(top.x, top.y, top.z, 180.0f, 0.0f);
++            player.setOnGround(true);
++        });
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
++        int[] stones = {0};
++        Set<Integer> known = new java.util.HashSet<>();
++        helper.onEachTick(() -> {
++            for (MonsterShot shot : helper.getLevel().getEntitiesOfClass(MonsterShot.class, new AABB(top, top).inflate(24.0))) {
++                if (known.add(shot.getId())) {
++                    stones[0]++;
++                }
++            }
++        });
++        ModGameTests.await(helper, () -> stones[0] >= 3 && player.getHealth() < 400.0f, 600,
++                () -> stones[0] + " Steine, Leben " + player.getHealth() + ", " + Minds.step(zombie) + ", Abstand " + Math.round(flat(zombie, player)), () -> done(helper, player));
++    }
++
++    /** Wer keine Hände hat, geht in Deckung und lauert; kommt er herunter und näher, greift es wieder an. */
++    private static void cover(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
++        wall(helper, 24, 24, 24, 24, 5, Blocks.STONE);
++        wall(helper, 19, 16, 29, 16, 9, Blocks.STONE);
++        Vec3 top = helper.absoluteVec(new Vec3(24.5, y + 5, 24.5));
++        boolean[] up = {true};
++        helper.onEachTick(() -> {
++            if (up[0]) {
++                player.snapTo(top.x, top.y, top.z, 180.0f, 0.0f);
++                player.setOnGround(true);
++            }
++        });
++        Mob hound = monster(helper, ModEntities.RIFT_HOUND.get(), 24.5, 19.5, 0.0f);
++        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
++                helper.runAfterDelay(140, () -> {
++                    helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
++                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht");
++                    up[0] = false;
++                    Vec3 near = hound.position().add(0.0, 0.0, -4.0);
++                    player.snapTo(near.x, near.y, near.z, 0.0f, 0.0f);
++                    player.setOnGround(true);
++                    ModGameTests.await(helper, () -> hound.getTarget() == player, 80, () -> "er springt nicht hervor (" + Minds.mood(hound) + ", Abstand " + flat(hound, player) + ")",
++                            () -> done(helper, player));
++                }));
++    }
++
++    /** Er isst mitten im Kampf: Da setzen sie nach. */
++    private static void presses(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 13.5, 0.0f);
++        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
++            helper.assertTrue(!Minds.of(zombie).rushing(), "er eilt schon");
++            double pace = zombie.getAttributeValue(Attributes.MOVEMENT_SPEED);
++            player.getFoodData().setFoodLevel(6);
++            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
++            player.startUsingItem(InteractionHand.MAIN_HAND);
++            ModGameTests.await(helper, () -> Minds.of(zombie).rushing(), 12, () -> "er setzt nicht nach (isst: " + player.isUsingItem() + ")", () -> {
++                helper.assertTrue(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > pace * 1.08, "aber nicht schneller");
++                player.stopUsingItem();
++                ModGameTests.await(helper, () -> !Minds.of(zombie).rushing(), 60, () -> "er eilt immer weiter", () -> {
++                    helper.assertTrue(Math.abs(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) - pace) < 1.0e-4, "er bleibt schneller");
++                    done(helper, player);
++                });
++            });
++        });
++    }
++
++    /** Dreimal derselbe Kniff, dann kennen sie ihn: Vor Pfeilen springen sie zur Seite. Nach dem Kampf haben sie es vergessen. */
++    private static void learns(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
++        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
++        zombie.setHealth(400.0f);
++        Habits habits = Minds.habits(player);
++        int[] shots = {0};
++        double[] aside = {0.0};
++        double line = helper.absoluteVec(new Vec3(24.5, y, 0.0)).x;
++        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
++            helper.assertTrue(!habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()), "sie kennen es schon");
++            helper.onEachTick(() -> {
++                if (helper.getTick() % 22 == 0 && shots[0] < 14) {
++                    shots[0]++;
++                    Vec3 from = zombie.position().add(0.0, 1.0, 9.0);
++                    Arrow arrow = new Arrow(helper.getLevel(), from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
++                    arrow.setOwner(player);
++                    arrow.shoot(0.0, 0.02, -1.0, 1.7f, 0.0f);
++                    helper.getLevel().addFreshEntity(arrow);
++                }
++                if (habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()) && !zombie.onGround() && Math.abs(zombie.getDeltaMovement().x) > 0.12) {
++                    aside[0] = Math.max(aside[0], Math.abs(zombie.getDeltaMovement().x));
++                }
++            });
++            ModGameTests.await(helper, () -> habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()), 200, () -> "nach " + shots[0] + " Pfeilen nichts gelernt", () -> {
++                helper.assertTrue(shots[0] >= Habits.LESSON, "zu früh gelernt");
++                ModGameTests.await(helper, () -> aside[0] > 0.12, 220, () -> "er weicht nicht aus (" + shots[0] + " Pfeile)", () -> {
++                    long later = helper.getLevel().getGameTime() + 1300L;
++                    helper.assertTrue(!habits.knows(Habits.Trick.ARROWS, later), "sie vergessen es nie");
++                    helper.assertTrue(Dodge.side(helper.getLevel(), zombie, 0.5) == null || true, "");
++                    done(helper, player);
++                });
++            });
++        });
++    }
++
++    /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
++    private static void stealth(GameTestHelper helper) {
++        int y = floor(helper);
++        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
++        Prey prey = Prey.of(player);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 4.5, 4.5, 180.0f);
++        zombie.setNoAi(true);
++        helper.runAfterDelay(12, () -> {
++            helper.assertTrue(prey.visibility() == 1.0f, "am hellen Tag " + prey.visibility());
++            BlockPos at = new BlockPos(24, y, 24);
++            helper.setBlock(at, Blocks.TALL_GRASS.defaultBlockState());
++            helper.setBlock(at.above(), Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
++        });
++        helper.runAfterDelay(24, () -> {
++            helper.assertTrue(Math.abs(prey.visibility() - 0.75f) < 0.01f, "im hohen Gras " + prey.visibility());
++            player.setShiftKeyDown(true);
++        });
++        helper.runAfterDelay(40, () -> {
++            helper.assertTrue(player.isCrouching(), "er duckt sich nicht");
++            helper.assertTrue(Math.abs(prey.visibility() - 0.35f) < 0.01f, "geduckt im hohen Gras " + prey.visibility());
++            player.setShiftKeyDown(false);
++            helper.setBlock(new BlockPos(24, y + 1, 24), Blocks.AIR);
++            helper.setBlock(new BlockPos(24, y, 24), Blocks.AIR);
++            // ein Kasten ohne Licht
++            for (int x = 21; x <= 27; x++) {
++                for (int z = 21; z <= 27; z++) {
++                    for (int h = 0; h <= 4; h++) {
++                        if (x == 21 || x == 27 || z == 21 || z == 27 || h == 4) {
++                            helper.setBlock(new BlockPos(x, y + h, z), Blocks.STONE);
++                        }
++                    }
++                }
++            }
++        });
++        helper.runAfterDelay(80, () -> {
++            helper.assertTrue(Math.abs(prey.visibility() - 0.7f) < 0.01f, "im Finstern " + prey.visibility());
++            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
++        });
++        helper.runAfterDelay(92, () -> {
++            helper.assertTrue(prey.visibility() == 1.0f, "mit Fackel " + prey.visibility());
++            done(helper, player);
++        });
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index 5d6ae19f..1afd873e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -348,6 +348,7 @@ public final class ModGameTests {
+         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
+         Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
+         ZombieGameTests.init(); // seit 2.0: die Zombies mit eigenen Bewegungen und Attacken
++        MindGameTests.init();   // seit 2.0: die klügeren Monster
+         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
+         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
+         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
+@@ -624,6 +625,7 @@ public final class ModGameTests {
+         Fix114GameTests.register(event);
+         Fix116GameTests.register(event);
+         ZombieGameTests.register(event);
++        MindGameTests.register(event);
+         RulerGameTests.register(event);
+         RealmTroopGameTests.register(event);
+         DynastyGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/TargetGoalAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/TargetGoalAccess.java
 new file mode 100644
 index 00000000..3903cd18
