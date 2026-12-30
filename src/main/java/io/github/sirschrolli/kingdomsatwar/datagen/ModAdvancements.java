@@ -365,6 +365,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("feast", p -> granted())
                 .text("A Feast for Kings", "Ein Mahl für Könige", "Cook the Royal Fish Feast from a legendary fish",
                         "Koche das Königliche Fischfestmahl aus einem legendären Fisch");
+        // der gedeckte Tisch (2.0): vier Sachen auf einem Block, und eine Platte, von der zwei essen
+        node("kingdoms/table_laid", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.OAK_TABLE.get())
+                .when("laid", p -> granted())
+                .text("Table, Be Laid", "Tischlein deck dich", "Set four dishes or drinks on one table (sneak and right-click)",
+                        "Stelle vier Speisen oder Getränke auf einen Tisch (schleichen und rechts klicken)");
+        node("kingdoms/shared_meal", "kingdoms/table_laid", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.ROAST_CHICKEN.item()).goal()
+                .when("shared", p -> granted())
+                .text("Shared Joy", "Geteilte Freude", "Eat from the same platter as another player", "Iss mit einem anderen Spieler von derselben Platte");
         // die Glasbläserei (3.2.14)
         node("kingdoms/glassblower", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get())
                 .when("window", p -> granted())

@@ -1053,7 +1053,38 @@ public class ModModelProvider extends ModelProvider {
         return CUBE_GLOW.create(block, mapping, blocks.modelOutput);
     }
 
+    /**
+     * Eine Speise (2.0): im Inventar ihr feines Bild (32 × 32), sonst ihr 3D-Modell {@code item/kitchen/<name>} (von {@code tools/kueche}); von großen Platten
+     * zeigt es, wie viele Stücke schon fehlen ({@code <name>_eaten_<n>}). Rohe Zutaten zeigen am Boden nur ihr Bild – nach der Ernte liegt davon viel herum.
+     */
+    static void served(ItemModelGenerators items, Item item, io.github.sirschrolli.kingdomsatwar.kitchen.Served served) {
+        net.minecraft.client.renderer.item.ItemModel.Unbaked flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        String path = "item/kitchen/" + served.id().getPath();
+        net.minecraft.client.renderer.item.ItemModel.Unbaked dish = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id(path));
+        if (served.shared()) {
+            java.util.List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> eaten = new java.util.ArrayList<>();
+            for (int i = 1; i < served.pieces(); i++) {
+                eaten.add(net.minecraft.client.data.models.model.ItemModelUtils.override(
+                        net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id(path + "_eaten_" + i)), i));
+            }
+            dish = net.minecraft.client.data.models.model.ItemModelUtils.rangeSelect(new io.github.sirschrolli.kingdomsatwar.client.kitchen.EatenShare(), 1.0f, dish,
+                    eaten.toArray(new net.minecraft.client.renderer.item.RangeSelectItemModel.Entry[0]));
+        }
+        java.util.List<net.minecraft.world.item.ItemDisplayContext> pictures = served.hold() == io.github.sirschrolli.kingdomsatwar.kitchen.Served.Hold.FRUIT
+                ? java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI, net.minecraft.world.item.ItemDisplayContext.GROUND)
+                : java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI);
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
+                new net.minecraft.client.renderer.item.properties.select.DisplayContext(), dish,
+                net.minecraft.client.data.models.model.ItemModelUtils.when(pictures, flat)));
+    }
+
     static void flat(ItemModelGenerators items, Item item) {
+        io.github.sirschrolli.kingdomsatwar.kitchen.Served served = io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(item);
+        if (served != null) {
+            served(items, item, served);
+            return;
+        }
         // seit 0.88: was man in die Hand nimmt (Barren, Steine, Schuppen, Essen …), ist außerhalb des Inventars plastisch
         if (ReliefNames.NAMES.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath())) {
             relief(items, item);

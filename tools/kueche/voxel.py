@@ -147,7 +147,8 @@ def ohne_beiwerk(sz: Szene) -> Szene:
         a, _ = Szene([t]).raum(0.5)
         b = Szene([t]).raum(0.5)[1]
         mx, mz = (a[0] + b[0]) / 2, (a[2] + b[2]) / 2
-        if math.hypot(mx - x, mz - z) < r * 0.98 or a[1] > 6.0:
+        weit = math.hypot(mx - x, mz - z)
+        if weit < r * 0.98 or a[1] > 6.0 and weit < r * 1.2:
             bleibt.append(t)
     return Szene(bleibt)
 

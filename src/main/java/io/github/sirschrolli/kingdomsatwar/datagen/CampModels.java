@@ -354,7 +354,7 @@ final class CampModels {
     /** Verband und Feldeintopf: flach gezeichnet. */
     static void registerItems(ItemModelGenerators items) {
         items.generateFlatItem(Camps.BANDAGE.get(), ModelTemplates.FLAT_ITEM);
-        items.generateFlatItem(Camps.FIELD_STEW.get(), ModelTemplates.FLAT_ITEM);
+        ModModelProvider.flat(items, Camps.FIELD_STEW.get());
     }
 
     private static Material vanilla(String name) {

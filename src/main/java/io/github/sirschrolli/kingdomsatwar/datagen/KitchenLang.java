@@ -116,6 +116,13 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.away", "You walked away from the kitchen", "Du bist von der Kochstelle weggegangen");
         text.add("kitchen.kingdomsatwar.rushed", "Too hasty – nothing came of it", "Zu hastig – daraus ist nichts geworden");
         text.add("kitchen.kingdomsatwar.tooltip.food", "Food %s · saturation %s", "Nährwert %s · Sättigung %s");
+        // der gedeckte Tisch (2.0)
+        text.add("block.kingdomsatwar.served_dish", "Laid Table", "Gedeckter Tisch");
+        text.add("kitchen.kingdomsatwar.table.full", "You are full", "Du bist satt");
+        text.add("kitchen.kingdomsatwar.table.started", "Someone has already eaten from it – finish it at the table", "Davon wurde schon gegessen – esst den Rest am Tisch");
+        text.add("kitchen.kingdomsatwar.table.no_room", "There is no room left here", "Hier ist kein Platz mehr");
+        text.add("kitchen.kingdomsatwar.tooltip.shared", "For the table: %s pieces, everyone who joins in gets the effect", "Für die Tafel: %s Stücke, die Wirkung bekommt jeder, der mitisst");
+        text.add("kitchen.kingdomsatwar.tooltip.serve", "Sneak and right-click: set it down", "Schleichen und Rechtsklick: hinstellen");
         // die einfache Küche (seit 1.1): was es bis dahin aus Werkbank und Ofen gab
         text.add("kitchen.kingdomsatwar.home", "Simple Cooking", "Einfache Küche");
         text.add("kitchen.kingdomsatwar.home.elsewhere", "Food is now cooked at the kitchen stations: %s", "Gekocht wird jetzt an den Kochstellen: %s");

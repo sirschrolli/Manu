@@ -9,6 +9,8 @@ displayName="${mod_name}"
 displayURL="https://github.com/sirschrolli/Manu"
 bannerFile="kingdomsatwar_banner.png"
 iconFile="kingdomsatwar_icon.png"
+# eigene Armhaltungen fürs Tragen von Speisen (client/kitchen/ServePose, seit 2.0)
+enumExtensions="META-INF/enumextensions.json"
 authors="${mod_authors}"
 credits="Inspiriert von Ancient Warfare und Ice and Fire"
 description='''

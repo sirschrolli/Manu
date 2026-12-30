@@ -99,7 +99,7 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "sky_iron_ingot", "raw_sky_iron",
         "draconium", "konterit", "carbon", "wyvernit", "aetherit", "moonsilver_nugget", "reinforced_handle", "siege_stone",
         # die Erze von 2.0
-        "raw_mithril", "mithril_ingot", "mithril_nugget", "raw_sea_silver", "sea_silver_ingot", "raw_chaos_iron", "chaos_iron_ingot", "salt",
+        "raw_mithril", "mithril_ingot", "mithril_nugget", "raw_sea_silver", "sea_silver_ingot", "raw_chaos_iron", "chaos_iron_ingot",
         # Meteoreisen (2.4.2)
         "raw_meteoric_iron", "meteoric_iron_ingot",
     ],
@@ -126,52 +126,13 @@ GROUPS: dict[tuple[float, float], list[str]] = {
         "ancient_coin", "clay_tablet",
         "reinforced_leather",
     ],
-    (1.75, 0.5): [  # Essen und Trinken
-        "apple_pie", "bread_roll", "cooked_crab_meat", "cooked_venison", "crab_meat", "dusk_bread", "garlic_bread", "meat_pie",
-        "venison", "ale", "mead", "wine", "vegetable_stew", "dragon_food",
-        # die Küche der Welten (2.0)
-        "flour", "cheese", "cheese_spaetzle", "pretzel", "raw_sausage", "sausage", "rum", "ember_chili", "fungus_skewer", "hardtack",
-        "chorus_jam", "dusk_porridge", "soul_berry_pie", "star_candy", "upside_down_cake", "pilgrim_ration", "fish_soup", "fish_roll",
-        "gingerbread", "fae_tea", "glimmer_cupcake",
-        # die Feldfrüchte der Welten (2.0)
-        "rice_pudding", "sushi", "sea_grape_salad", "float_berry_tart", "roasted_shadow_tuber", "shadow_tuber_stew", "starfruit_juice",
-        "chaos_bean_stew", "fae_pancakes", "sea_grapes", "float_berries", "chaos_beans", "fae_berries",
-        # mit Salz (2.0)
-        "salted_fish", "cured_meat", "salted_potatoes",
-        # die Leckereien der Dorffeste (2.4.3)
-        "may_punch", "stick_bread", "candy_apple", "candied_almonds",
-        # das Trüffelragout (3.4.7)
-        "truffle_ragout",
-        # die große Küche (1.0 Beta 9): die einundsechzig Gerichte aus allen Welten
-        "river_fish_soup", "fish_meuniere", "salt_crusted_fish", "seafood_stew", "mussels_in_wine", "seafood_skewer", "sushi_platter",
-        "deep_sea_glow_soup", "cave_fish_pan", "fish_cakes", "smoked_fish_salad", "fish_pie", "pickled_fish", "goulash", "potato_soup",
-        "onion_soup", "fried_potatoes", "schnitzel", "pancakes", "venison_ragout", "truffle_risotto", "cabbage_rolls", "roast_chicken",
-        "roast_pork", "farmhouse_bread", "onion_tart", "apple_strudel", "cheesecake", "honey_cake", "farmers_salad", "bread_platter",
-        "fruit_salad", "ember_fish_stew", "grilled_lava_fish", "nether_fungus_pan", "ember_bread", "fire_fish_tartare", "star_sushi",
-        "chorus_gratin", "float_berry_compote", "starfruit_salad", "void_fish_pan", "ender_shroom_soup", "shadow_fish_stew",
-        "soul_berry_pancakes", "tuber_gratin", "shadow_fish_carpaccio", "fae_fish_blossom_butter", "fae_berry_cold_soup", "moon_cake",
-        "blossom_salad", "fae_fish_pie", "primal_fish_pot", "crab_cakes", "primal_sashimi", "primal_paella", "kelp_wraps",
-        "abyss_fish_ragout", "fried_abyss_fish", "chaos_bean_bake", "royal_fish_feast",
-        # noch mehr Essen (1.0 Beta 10): die neuen Früchte und die fünfzig neuen Gerichte, Süßes und Getränke
-        "strawberries", "mint", "fire_figs", "ash_leek", "star_anise", "pearl_onions", "shadow_plums", "fae_almonds", "sugar_caps",
-        "sea_lettuce", "sea_asparagus", "tangleroot", "glow_pears",
-        "roast_lamb_mint", "herb_quark_potatoes", "bratwurst_sauerkraut", "tarte_flambee", "strawberry_cake", "kaiserschmarrn", "mint_tea",
-        "strawberry_milk", "hoglin_roast_figs", "ash_leek_soup", "inferno_skewer", "nether_wart_risotto", "fire_fig_tart", "fig_punch",
-        "blaze_caramels", "pearl_onion_stew", "glazed_pearl_onions", "star_anise_chicken", "void_fish_curry", "star_anise_cookies",
-        "chorus_lemonade", "star_punch", "moon_squash_soup", "stuffed_moon_squash", "umbrer_stew", "duskgrain_flatbread",
-        "shadow_plum_dumplings", "shadow_plum_cake", "shadow_tea", "almond_crusted_fae_fish", "sugar_cap_omelette", "fae_garden_skewer",
-        "sugar_cap_soup", "marzipan", "almond_milk", "sugar_cap_gugelhupf", "kelp_soup", "shellfish_sea_asparagus", "fish_in_sea_lettuce",
-        "crab_salad", "pearl_pudding", "sea_salt_caramels", "kelp_tea", "tangleroot_stew", "root_bread", "pears_beans_bacon",
-        "abyss_fish_tangleroot", "pear_helene", "glow_pear_juice", "tangleroot_cake",
+    (1.75, 0.5): [  # Futter (die Speisen haben seit 2.0 eigene 3D-Modelle: tools/kueche)
+        "dragon_food",
     ],
     (2.0, 0.6): [   # Rundes: Gemüse und Früchte
-        "cabbage", "tomato", "moth_cocoon", "ember_pepper", "shadow_tuber", "starfruit",
+        "moth_cocoon",
         # das Basiliskenauge (3.4.0): eine Kugel, in fremder Hand aufrecht vor sich, die Pupille nach vorn
         "basilisk_eye",
-        # die Trüffel (3.4.7): eine runzlige Knolle
-        "truffle",
-        # der Mondkürbis (1.0 Beta 10)
-        "moon_squash",
     ],
     (1.25, 0.45): [  # Gerät und Schmuck
         "ember_fang", "werewolf_claw", "crab_claw", "shark_tooth", "bog_root", "dragon_horn", "tide_horn", "gemstone_crown",

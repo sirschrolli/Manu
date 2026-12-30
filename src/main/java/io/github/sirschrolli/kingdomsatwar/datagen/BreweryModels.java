@@ -13,7 +13,7 @@ import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
-import net.minecraft.client.data.models.model.ModelTemplates;
+
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -248,9 +248,9 @@ final class BreweryModels {
     /** Die Flaschen: flach gezeichnet, der Sud mit eingefärbter Flüssigkeit. */
     static void registerItems(ItemModelGenerators items) {
         for (var drink : Brewery.drinks()) {
-            items.generateFlatItem(drink.get(), ModelTemplates.FLAT_ITEM);
+            ModModelProvider.flat(items, drink.get());
         }
-        items.generateFlatItem(Brewery.ROASTED_BARLEY.get(), ModelTemplates.FLAT_ITEM);
+        ModModelProvider.flat(items, Brewery.ROASTED_BARLEY.get());
         Item must = Brewery.BREW_MUST.get();
         items.generateItemWithTintedOverlay(must, "_overlay", new CustomModelDataSource(0, 0xFFD9A23A));
     }

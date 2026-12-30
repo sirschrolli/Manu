@@ -3,7 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.fishing.FishItem;
 import io.github.sirschrolli.kingdomsatwar.fishing.FishSpecies;
+import io.github.sirschrolli.kingdomsatwar.kitchen.DishItem;
 import io.github.sirschrolli.kingdomsatwar.kitchen.FishGroup;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Served;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Station;
 import io.github.sirschrolli.kingdomsatwar.network.CookDonePayload;
 import io.github.sirschrolli.kingdomsatwar.network.CookResultPayload;
@@ -55,6 +57,19 @@ public final class KitchenClient {
         if (Minecraft.getInstance().gui.screen() instanceof KitchenScreen screen) {
             screen.done(payload.session(), payload.quality(), payload.count(), payload.score());
         }
+    }
+
+    /** An Gerichten und großen Platten (2.0): dass man sie hinstellen kann – und wie viele Stücke die Platte hat. */
+    @SubscribeEvent
+    static void onServedTooltip(ItemTooltipEvent event) {
+        Served served = Served.of(event.getItemStack());
+        if (served == null || !served.shared() && !(event.getItemStack().getItem() instanceof DishItem)) {
+            return;
+        }
+        if (served.shared()) {
+            event.getToolTip().add(Component.translatable("kitchen.kingdomsatwar.tooltip.shared", served.pieces()).withStyle(ChatFormatting.GOLD));
+        }
+        event.getToolTip().add(Component.translatable("kitchen.kingdomsatwar.tooltip.serve").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** Am rohen Fisch: in welche Gruppen der Küche er gehört („Küche: Süßwasserfisch · Meeresfrüchte“). */

@@ -340,6 +340,7 @@ public final class ModGameTests {
         JewelGameTests.init();  // seit 1.0 Beta 4: die Kleinode des Talentbaums
         WishGameTests.init();   // seit 1.0 Beta 5: Spawner, Klingen gegen Spinnweben, Wölfe
         KitchenGameTests.init(); // seit 1.0 Beta 9: die große Küche
+        ServingGameTests.init(); // seit 2.0: der gedeckte Tisch
         Fix11KuecheGameTests.init(); // seit 1.1: Essen nur noch an den Kochstellen
         DeathSleepGameTests.init(); // seit 1.0 Beta 11: Todeszähler und Schlafen im Mehrspieler
         Beta11GameTests.init(); // seit 1.0 Beta 11: mehr Zubehör, Meteoreisen, Rezeptkarten, Heldenstufe ab 0
@@ -618,6 +619,7 @@ public final class ModGameTests {
         JewelGameTests.register(event, environment);
         WishGameTests.register(event, environment);
         KitchenGameTests.register(event, environment);
+        ServingGameTests.register(event, environment);
         Fix11KuecheGameTests.register(event, environment);
         DeathSleepGameTests.register(event, environment);
         Beta11GameTests.register(event, environment);

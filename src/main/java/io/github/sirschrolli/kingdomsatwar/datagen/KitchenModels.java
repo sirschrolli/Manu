@@ -32,7 +32,7 @@ import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemp
  *     Feuermaul, dahinter die Glut – kalt Asche, brennend lodert es (und leuchtet);</li>
  *     <li><b>Schneidebrett</b>: ein Ahornbrett mit Messer, einem Häufchen Kräuter, Karottenstückchen und einem Salzfässchen.</li>
  * </ul>
- * Die Gerichte sind flache Bilder (in der Hand plastisch, siehe {@code ReliefNames}).
+ * Die Gerichte haben feine Bilder und 3D-Modelle (seit 2.0, siehe {@code ModModelProvider.served} und {@code tools/kueche}).
  */
 final class KitchenModels {
     static final TextureSlot SIDE = TextureSlot.create("side");
@@ -189,6 +189,8 @@ final class KitchenModels {
                 .put(SALT, vanilla("calcite")).put(TextureSlot.PARTICLE, wood);
         Identifier boardModel = board().create(board, boardTextures, blocks.modelOutput);
         litStates(blocks, board, boardModel, boardModel);
+        // der gedeckte Tisch (2.0) zeigt nur seine Speisen (client/kitchen/ServingRenderer)
+        blocks.createParticleOnlyBlock(Kitchen.SERVED_DISH.get(), net.minecraft.world.level.block.Blocks.OAK_PLANKS);
     }
 
     /** Ausgehend und brennend, in alle vier Richtungen gedreht; der Gegenstand zeigt die kalte Kochstelle. */

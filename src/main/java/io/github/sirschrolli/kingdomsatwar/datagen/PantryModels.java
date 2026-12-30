@@ -13,7 +13,7 @@ import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
-import net.minecraft.client.data.models.model.ModelTemplates;
+
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -117,9 +117,9 @@ final class PantryModels {
 
     static void registerItems(ItemModelGenerators items) {
         for (var food : Pantry.foods()) {
-            items.generateFlatItem(food.get(), ModelTemplates.FLAT_ITEM);
+            ModModelProvider.flat(items, food.get());
         }
-        items.generateFlatItem(Pantry.GLASS_JAR.get(), ModelTemplates.FLAT_ITEM);
-        items.generateFlatItem(Pantry.VINEGAR.get(), ModelTemplates.FLAT_ITEM);
+        ModModelProvider.flat(items, Pantry.GLASS_JAR.get());
+        ModModelProvider.flat(items, Pantry.VINEGAR.get());
     }
 }

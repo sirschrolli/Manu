@@ -250,6 +250,9 @@ final class Showcase {
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
                 case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
+                case "gedeck" -> ServingShowcase.table(steps);           // seit 2.0: der gedeckte Tisch
+                case "tragen" -> ServingShowcase.hands(steps);           // seit 2.0: Speisen in der Hand und beim Essen
+                case "speisen" -> ServingShowcase.icons(steps);          // seit 2.0: alle Bilder der Speisen
                 case "kuecheklick" -> KitchenShowcase.clickTest(steps);  // seit 1.0 Beta 11: echte Klicks in der Küche
                 case "beta11" -> Beta11Showcase.show(steps);             // seit 1.0 Beta 11: Zubehör, Meteoreisen, Rezepte, Stufe 0
                 case "rezeptbuch" -> RecipeBookShowcase.book(steps);     // seit 1.1.5: „Reparatur abschreiben“ im Rezeptbuch

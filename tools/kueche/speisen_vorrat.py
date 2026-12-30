@@ -1380,13 +1380,14 @@ def _():
     return sz
 
 
-@speise("candy_apple", "spiess", neigung=14)
+@speise("candy_apple", "lolli", neigung=14)
 def _():
     sz = Szene()
-    f = lambda p: ei((8, 4.6, 8), (4.7, 4.5, 4.7))(p) - np.cos(np.arctan2(p[..., 2] - 8, p[..., 0] - 8) * 5) * 0.12
-    sz(ohne(f, kugel((8, 10.4, 8), 1.6)), stoff("#d8102c", dunkel=0.14, hell=1.0, glanz=1.0, kuehl=345))
-    sz(kapsel((8, 8.2, 8), (8.6, 15.4, 8), 0.52), HOLZ_HELL)
-    sz(huckelig(walze((8, 0.35, 8), 3.4, 0.35, 0.2), 0.1, 1), stoff("#d8102c", dunkel=0.14, hell=1.0, glanz=1.0, kuehl=345).mit(hell=-0.8))
+    f = lambda p: ei((8, 11.0, 8), (4.7, 4.5, 4.7))(p) - np.cos(np.arctan2(p[..., 2] - 8, p[..., 0] - 8) * 5) * 0.12
+    zucker = stoff("#d8102c", dunkel=0.14, hell=1.0, glanz=1.0, kuehl=345)
+    sz(f, zucker)
+    sz(huckelig(walze((8, 7.0, 8), 1.9, 0.4, 0.2), 0.1, 1), zucker.mit(hell=-0.8))
+    sz(kapsel((7.7, 0.5, 8), (8, 7.2, 8), 0.52), HOLZ_HELL)
     return sz
 
 
