@@ -1,30 +1,394 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MerfolkGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MerfolkGameTests.java
-index df9b2f88..eeba006f 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MerfolkGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MerfolkGameTests.java
-@@ -258,7 +258,8 @@ final class MerfolkGameTests {
-         zombie.discard();
-         triton.setTarget(null);
-         helper.assertTrue(ModEntities.SHARK.get().builtInRegistryHolder().is(ModTags.EntityTypes.MERFOLK_THREATS), "Haie bedrohen das Meervolk nicht");
--        SharkEntity shark = helper.spawn(ModEntities.SHARK.get(), new BlockPos(9, 3, 4));
-+        // (innerhalb des Testplatzes: Einen Block daneben beginnt manchmal der nächste Chunk, und dort stünde er still und merkte nicht einmal das Wasser)
-+        SharkEntity shark = helper.spawn(ModEntities.SHARK.get(), new BlockPos(7, 3, 4));
-         // der Hai bleibt im Becken (sonst schwimmt er mitunter aus der Sicht der Wache, ehe sie ihn bemerkt)
-         shark.setNoAi(true);
-         // Die Wache späht weit (28 Blöcke): Schwimmt sie an den Beckenrand, kann ihr ein Hai, Anglerfisch oder Ertrunkener aus
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
-index 1bfee4df..f4503bb8 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
-@@ -432,7 +432,11 @@ final class NetherGameTests {
-         Rauchqualle qualle = helper.spawn(ModEntities.GHAST.get(), new BlockPos(4, 4, 7));
-         var target = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 1));
-         boolean[] charged = new boolean[1];
-+        var start = qualle.position();
-         helper.onEachTick(() -> {
-+            if (qualle.distanceToSqr(start) > 36.0) {
-+                qualle.snapTo(start.x, start.y, start.z);           // (sie treibt umher: Im nächsten Chunk stünde sie auf dem Testserver still und schösse nie)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+index 52a9f290..69dece12 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+@@ -87,6 +87,8 @@ public final class Mind {
+     private long read = -10000L;
+     /** Tests: Nur dieser Spieler kümmert es. */
+     @Nullable UUID only;
++    /** Tests: Findet es ihn nicht, legt es sich auf jeden Fall auf die Lauer. */
++    boolean sly;
+ 
+     // ---- ohne Ziel
+     private Mood mood = Mood.CALM;
+@@ -106,6 +108,8 @@ public final class Mind {
+     private final List<Vec3> spots = new ArrayList<>();
+     private float scan;
+     private float attention;
++    /** So lange (Ticks) lässt seine Aufmerksamkeit nicht nach. */
++    private int held;
+     private boolean settled;
+     private boolean eager;
+     private boolean springs;
+@@ -171,7 +175,9 @@ public final class Mind {
+     void tick() {
+         ServerLevel level = this.level();
+         long now = level.getGameTime();
+-        if (this.attention > 0.0f) {
++        if (this.held > 0) {
++            this.held--;
++        } else if (this.attention > 0.0f) {
+             this.attention -= 0.02f;
+         }
+         if (this.hop > 0) {
+@@ -187,6 +193,15 @@ public final class Mind {
+         if (!this.mob.isAlive() || this.mob.isNoAi()) {
+             return;
+         }
++        if (!Minds.awake(level)) {
++            // eben abgeschaltet: Es ist wieder ein Monster wie eh und je
++            if (this.mood != Mood.CALM || this.hunted != null) {
++                this.hunted = null;
++                this.stuck = 0;
++                this.forget();
 +            }
-             qualle.setTarget(target);
-             charged[0] |= qualle.isCharging();
++            return;
++        }
+         LivingEntity target = this.mob.getTarget();
+         if (target instanceof ServerPlayer player && Prey.fair(player)) {
+             if (this.hunted != player) {
+@@ -239,6 +254,12 @@ public final class Mind {
+         this.notice(level, player, there, 0.2f + 0.7f * clarity);
+     }
+ 
++    /** Etwas weht nur alle zwei Sekunden herüber (Blut, ein Licht in der Nacht): Bis zum nächsten Mal vergisst es das nicht. */
++    void sense(ServerLevel level, ServerPlayer player, float weight) {
++        this.held = 70;
++        this.notice(level, player, player.position(), weight);
++    }
++
+     /** Es bemerkt etwas; erst wenn es sich häuft (oder deutlich genug ist), geht es nachsehen. */
+     void notice(ServerLevel level, ServerPlayer player, Vec3 at, float weight) {
+         this.attention = Math.min(1.6f, this.attention + weight);
+@@ -501,8 +522,9 @@ public final class Mind {
+     private void giveUp(ServerLevel level) {
+         ServerPlayer player = this.player(level);
+         Style style = Combat.style(this.mob);
+-        boolean sly = style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
+-        if (player == null || !sly || Wits.brain(this.mob) || !this.lie(level, player)) {
++        boolean sly = this.sly || style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
++        // (ein Creeper neben der Haustür kostete die halbe Wand: Der zieht weiter)
++        if (player == null || !sly || Wits.brain(this.mob) || this.mob instanceof Creeper || !this.lie(level, player)) {
+             this.weary = level.getGameTime() + 240L + this.mob.getRandom().nextInt(200);
+             this.calm();
+         }
+@@ -515,7 +537,7 @@ public final class Mind {
+         }
+         Vec3 lost = this.lastSeen.distanceToSqr(this.mob.position()) < 24.0 * 24.0 ? this.lastSeen : this.place;
+         Vec3 spot = Spots.besideDoor(level, this.mob, lost);
+-        if (spot == null) {
++        if (spot == null || !Spots.reaches(this.mob, spot)) {
+             spot = Spots.hide(level, this.mob, player.getEyePosition(), 3.0, 30.0);
+         }
+         if (spot == null || this.stays(level, spot)) {
+@@ -561,12 +583,13 @@ public final class Mind {
+             return;
+         }
+         boolean sees = this.mob.getSensing().hasLineOfSight(player);
+-        if (far < SPRING && (far < 2.5 || sees) && this.canReach(player)) {
++        boolean shoots = !this.wits().melee();              // (wer schießt oder zaubert, muss nicht erst zu ihm hin)
++        if (far < (shoots ? SPRING * 2.0 : SPRING) && (far < 2.5 || sees) && (shoots || this.canReach(player))) {
+             this.spring(level, player);
+         } else if (this.settled && sees && far < 28.0) {
+             // Sieht er es dort eine gute Sekunde lang an, ist es entdeckt
+             this.watched = looksAt(player, this.mob) ? this.watched + 5 : Math.max(0, this.watched - 5);
+-            if (this.watched >= 25 && this.canReach(player)) {
++            if (this.watched >= 25 && (shoots || this.canReach(player))) {
+                 this.spring(level, player);
+             } else if (this.watched >= 25 || this.eager) {
+                 this.rehide(level, player);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+index 9f319130..b0703998 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.tags.DamageTypeTags;
+ import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.damagesource.DamageTypes;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.Mob;
+@@ -96,6 +97,14 @@ public final class Minds {
+         return mind != null && mind.stuck >= Mind.STUCK;
+     }
+ 
++    /** Tests: Es legt sich auf jeden Fall auf die Lauer, wenn es ihn nicht findet. */
++    public static void sly(Mob mob) {
++        Mind mind = MINDS.get(mob);
++        if (mind != null) {
++            mind.sly = true;
++        }
++    }
++
+     /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
+     public static String nose(Mob mob, ServerPlayer player) {
+         Mind mind = MINDS.get(mob);
+@@ -219,7 +228,7 @@ public final class Minds {
+     /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
+     @SubscribeEvent
+     static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+-        if (event.getEntity() instanceof ServerPlayer player && of(event.getLookingEntity()) != null && !Wits.mighty((Mob) event.getLookingEntity())) {
++        if (event.getEntity() instanceof ServerPlayer player && awake(player.level()) && of(event.getLookingEntity()) != null && !Wits.mighty((Mob) event.getLookingEntity())) {
+             float seen = Prey.of(player).visibility();
+             if (seen != 1.0f) {
+                 event.modifyVisibility(seen);
+@@ -259,7 +268,7 @@ public final class Minds {
+             }
+             return;
+         }
+-        if (source.getEntity() instanceof ServerPlayer player && of(victim) != null) {
++        if (source.getEntity() instanceof ServerPlayer player && of(victim) != null && !source.is(DamageTypes.THORNS)) {
+             Senses.noise(level, player, victim.position(), 13.0f);
+             Prey.of(player).ring.provoke((Mob) victim, level.getGameTime());
+             Entity direct = source.getDirectEntity();
+@@ -329,6 +338,10 @@ public final class Minds {
+ 
+         @Override
+         public void tick() {
++            Mob mob = this.mind.mob();
++            if (mob.tickCount % 40 == 0 && MINDS.get(mob) != this.mind) {
++                MINDS.put(mob, this.mind);           // (seine Gegend war kurz außer Sicht und kam wieder, ohne dass es neu geladen wurde)
++            }
+             if (!measured) {
+                 this.mind.tick();
+                 return;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
+index e0dadd65..74f1be50 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
+@@ -248,4 +248,9 @@ public final class Prey {
+     void seeks(Mob mob) {
+         this.seekers.add(mob);
+     }
++
++    int seekers() {
++        this.seekers.removeIf(m -> !m.isAlive() || m.isRemoved() || !Minds.seeks(m));
++        return this.seekers.size();
++    }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
+index 85133521..1aab124c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
+@@ -35,6 +35,8 @@ public final class Senses {
+     /** So weit (Blöcke) riechen sie Blut, so weit fällt ein Licht in der Nacht auf. */
+     static final double SMELL = 26.0;
+     static final double GLIMPSE = 60.0;
++    /** Mehr als so viele lockt ein Licht nicht an. */
++    private static final int MOST_DRAWN = 4;
+     /** Lauter als das hört auch, wer schleicht, nicht leiser. */
+     private static final float BLAST = 40.0f;
+ 
+@@ -125,22 +127,22 @@ public final class Senses {
+     // =====================================================================================
+ 
+     /** Er blutet: Wer in der Nähe ist, wittert es, auch durch Wände. */
+-    static void smell(ServerLevel level, ServerPlayer player) {
++    public static void smell(ServerLevel level, ServerPlayer player) {
+         if (!Minds.awake(level)) {
+             return;
+         }
+         for (Mind mind : Minds.around(level, player.position(), SMELL)) {
+             double far = mind.mob().position().distanceTo(player.position());
+             if (far <= SMELL && Math.abs(mind.mob().getY() - player.getY()) <= 12.0 && mind.listens(level, player)) {
+-                mind.notice(level, player, player.position(), 0.5f + 0.5f * (float) (1.0 - far / SMELL));
++                mind.sense(level, player, 0.26f + 0.5f * (float) (1.0 - far / SMELL));          // (am Rand nach acht Sekunden, nahe nach vier)
+                 Tip.BLEEDING.tell(player);
+             }
+         }
+     }
+ 
+     /** Sein Licht leuchtet in die Nacht: Wer es von weitem sieht, kommt näher. */
+-    static void glimpse(ServerLevel level, ServerPlayer player) {
+-        if (!Minds.awake(level)) {
++    public static void glimpse(ServerLevel level, ServerPlayer player) {
++        if (!Minds.awake(level) || Prey.of(player).seekers() >= MOST_DRAWN) {
+             return;
+         }
+         Vec3 eyes = player.getEyePosition();
+@@ -154,7 +156,7 @@ public final class Senses {
+             }
+             looks++;
+             if (Spots.clear(level, mind.mob().getEyePosition(), eyes, mind.mob())) {
+-                mind.notice(level, player, player.position(), 0.7f);
++                mind.sense(level, player, 0.55f);                                                // (wer es zweimal kurz hintereinander sieht, kommt)
+             }
+         }
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java
+index a1cb9a37..2bfdfacd 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java
+@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
+ import net.minecraft.world.entity.ai.goal.WrappedGoal;
+ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+ import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
++import net.minecraft.world.entity.monster.Shulker;
+ import net.minecraft.world.entity.monster.Zoglin;
+ import net.minecraft.world.entity.monster.hoglin.Hoglin;
+ import net.minecraft.world.entity.monster.illager.AbstractIllager;
+@@ -58,7 +59,8 @@ public record Wits(boolean walks, boolean melee, boolean ranged, boolean hands,
+             hunts |= wrapped.getGoal() instanceof NearestAttackableTargetGoal<?> goal && players(goal);
+         }
+         hunts |= brain(mob);
+-        boolean walks = mob instanceof PathfinderMob && mob.getNavigation().canNavigateGround() && mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > 0.01;
++        boolean walks = mob instanceof PathfinderMob && !(mob instanceof Shulker) && mob.getNavigation().canNavigateGround()
++                && mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > 0.01;
+         boolean climbs = mob instanceof Spider || mob.getNavigation() instanceof WallClimberNavigation;
+         return new Wits(walks, melee, ranged, hands(mob), climbs, hunts && !(mob instanceof Mimic));
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+index 3678ac92..853c3c12 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+@@ -53,6 +53,11 @@ final class MindGameTests {
+         add("mind_searches", 900, MindGameTests::searches);
+         add("mind_lurks", 500, MindGameTests::lurks);
+         add("mind_caught", 400, MindGameTests::caught);
++        add("mind_archer", 400, MindGameTests::archer);
++        add("mind_smells", 900, MindGameTests::smells);
++        add("mind_glimpse", 700, MindGameTests::glimpse);
++        add("mind_doorstep", 1500, MindGameTests::doorstep);
++        add("mind_rooted", 200, MindGameTests::rooted);
+         add("mind_ring", 700, MindGameTests::ring);
+         add("mind_shield", 900, MindGameTests::shield);
+         add("mind_bash", 500, MindGameTests::bash);
+@@ -92,6 +97,9 @@ final class MindGameTests {
+     // Hilfen
+     // =====================================================================================
+ 
++    /** Die Monster eines Tests kümmert nur dessen eigener Spieler (der Lärm nebenan lockte sie sonst fort). */
++    private static final java.util.Map<GameTestHelper, java.util.UUID> OWN = new java.util.WeakHashMap<>();
++
+     private static int floor(GameTestHelper helper) {
+         TownGameTests.clearArea(helper);
+         return TownGameTests.ground(helper);
+@@ -101,6 +109,7 @@ final class MindGameTests {
+         ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
+         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+         player.setHealth(400.0f);
++        OWN.put(helper, player.getUUID());
+         helper.onEachTick(() -> {
+             player.setOnGround(true);                                                 // (das sagt sonst sein Client)
+             player.doTick();                                                          // (die Verbindung des Testspielers tickt ihn sonst nicht)
+@@ -120,7 +129,7 @@ final class MindGameTests {
+         mob.setPersistenceRequired();
+         helper.assertTrue(helper.getLevel().addFreshEntity(mob), "die Welt nimmt es nicht an");
+         Combat.pause(mob, 100000);
+-        Minds.wake(mob, null);
++        Minds.wake(mob, OWN.get(helper));
+         return mob;
+     }
+ 
+@@ -293,6 +302,110 @@ final class MindGameTests {
          });
+     }
+ 
++    /** Wer schießt, wartet nicht, bis man ihm auf die Füße tritt. */
++    private static void archer(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
++        Mob archer = monster(helper, ModEntities.SKELETON.get(), 9.5, 10.5, -90.0f);
++        Minds.lurk(archer, player, archer.position(), player.position());
++        helper.runAfterDelay(80, () -> {
++            helper.assertTrue(archer.getTarget() == null && Minds.mood(archer) == Mind.Mood.LURKING, "er verrät sich: " + Minds.mood(archer));
++            put(helper, player, 20.5, 10.5);
++            ModGameTests.await(helper, () -> archer.getTarget() == player, 60, () -> "er schießt nicht (" + Minds.mood(archer) + ")", () -> done(helper, player));
++        });
++    }
++
++    /** Er blutet, von drei Seiten eingemauert: Der Zombie wittert ihn durch die Wand, geht außen herum und findet ihn. */
++    private static void smells(GameTestHelper helper) {
++        floor(helper);
++        wall(helper, 32, 20, 32, 28, 5, Blocks.STONE);
++        wall(helper, 32, 20, 38, 20, 5, Blocks.STONE);
++        wall(helper, 32, 28, 38, 28, 5, Blocks.STONE);
++        ServerPlayer player = player(helper, 34.5, 24.5, -90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 24.5, 90.0f);
++        boolean[] went = {false};
++        helper.onEachTick(() -> went[0] |= Minds.mood(zombie) == Mind.Mood.CURIOUS);
++        helper.runAfterDelay(100, () -> {
++            helper.assertTrue(zombie.getTarget() == null && !went[0], "er weiß schon von ihm: " + Minds.mood(zombie));
++            player.setHealth(120.0f);
++            ModGameTests.await(helper, () -> went[0], 200, () -> "er wittert das Blut nicht (" + Minds.mood(zombie) + ")", () ->
++                    ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (" + Minds.mood(zombie) + ", " + zombie.position().subtract(player.position()) + ")",
++                            () -> done(helper, player)));
++        });
++    }
++
++    /** Ein Licht in der Nacht, weiter weg, als er sonst sieht: Beim zweiten Mal macht er sich auf den Weg. */
++    private static void glimpse(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 45.5, 24.5, -90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 4.5, 24.5, -90.0f);
++        double start = flat(zombie, player);
++        helper.runAfterDelay(10, () -> {
++            Senses.glimpse(helper.getLevel(), player);
++            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING, "er sieht das Licht nicht: " + Minds.mood(zombie));
++        });
++        helper.runAfterDelay(50, () -> Senses.glimpse(helper.getLevel(), player));
++        helper.runAfterDelay(52, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er kommt nicht näher: " + Minds.mood(zombie)));
++        helper.runAfterDelay(56, () -> ModGameTests.await(helper, () -> flat(zombie, player) < start - 6.0, 300, () -> "er bleibt, wo er ist (" + Math.round(flat(zombie, player)) + ")",
++                () -> done(helper, player)));
++    }
++
++    /** Er verschwindet im Haus und macht die Tür zu: Der Zombie sucht, legt sich neben der Haustür auf die Lauer und springt los, sobald er herauskommt. */
++    private static void doorstep(GameTestHelper helper) {
++        int y = floor(helper);
++        wall(helper, 20, 20, 28, 20, 4, Blocks.STONE);
++        wall(helper, 20, 28, 28, 28, 4, Blocks.STONE);
++        wall(helper, 20, 20, 20, 28, 4, Blocks.STONE);
++        wall(helper, 28, 20, 28, 28, 4, Blocks.STONE);
++        for (int x = 20; x <= 28; x++) {
++            for (int z = 20; z <= 28; z++) {
++                helper.setBlock(new BlockPos(x, y + 4, z), Blocks.STONE);
++            }
++        }
++        BlockPos door = new BlockPos(24, y, 20);
++        door(helper, door, false);
++        ServerPlayer player = player(helper, 24.5, 17.5, 180.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 8.5, 0.0f);
++        Minds.sly(zombie);
++        Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
++        helper.onEachTick(() -> moods.add(Minds.mood(zombie)));
++        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
++            put(helper, player, 24.5, 25.5);
++            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.LURKING, 900, () -> "er lauert nicht (" + moods + ", " + helper.relativePos(zombie.blockPosition()) + ")", () ->
++                    helper.runAfterDelay(120, () -> {
++                        BlockPos at = helper.relativePos(zombie.blockPosition());
++                        helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING && zombie.getTarget() == null, "er bleibt nicht liegen: " + Minds.mood(zombie));
++                        helper.assertTrue(at.getZ() < 20 && at.getZ() >= 17 && Math.abs(at.getX() - 24) <= 3 && at.getX() != 24, "nicht neben der Tür: " + at);
++                        door(helper, door, true);
++                        put(helper, player, 24.5, 18.5);
++                        ModGameTests.await(helper, () -> zombie.getTarget() == player, 40, () -> "er springt nicht hervor", () -> done(helper, player));
++                    }));
++        });
++    }
++
++    private static void door(GameTestHelper helper, BlockPos at, boolean open) {
++        var state = Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH)
++                .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, open);
++        for (var half : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.values()) {
++            BlockPos pos = helper.absolutePos(half == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? at : at.above());
++            helper.getLevel().setBlock(pos, state.setValue(net.minecraft.world.level.block.DoorBlock.HALF, half), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
++        }
++    }
++
++    /** Ein Shulker sitzt fest: Er geht nichts nach und legt sich auch nicht auf die Lauer (sonst schösse er nicht mehr). */
++    private static void rooted(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 40.5, 180.0f);
++        Mob shulker = monster(helper, net.minecraft.world.entity.EntityTypes.SHULKER, 24.5, 14.5, 0.0f);
++        for (int i = 1; i <= 6; i++) {
++            helper.runAfterDelay(i * 10L, () -> {
++                Senses.noise(helper.getLevel(), player, shulker.position().add(3.0, 0.0, 0.0), 20.0f);
++                helper.assertTrue(Minds.mood(shulker) == Mind.Mood.CALM, "er horcht: " + Minds.mood(shulker));
++            });
++        }
++        helper.runAfterDelay(80, () -> done(helper, player));
++    }
++
+     // =====================================================================================
+     // Im Kampf
+     // =====================================================================================
