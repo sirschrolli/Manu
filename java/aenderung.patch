@@ -13,7 +13,7 @@ index f5b4d0b5..f127be46 100644
      private static boolean learns(Mob boss) {
          return boss.level().getServer() instanceof GameTestServer ? inTests : Minds.awake(boss.level());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
-index 1e43d5aa..f7b4423a 100644
+index 1e43d5aa..489b633b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 @@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
@@ -24,6 +24,15 @@ index 1e43d5aa..f7b4423a 100644
  import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DungeonMonster;
  import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+@@ -528,7 +529,7 @@ public final class Mind {
+             this.mob.ambientSoundTime = -this.mob.getAmbientSoundInterval();      // kein Laut
+         }
+         if (!this.settled) {
+-            this.settled = this.near(this.place, 1.3) || this.t > 240 || !this.walk(this.place, 1.1);
++            this.settled = this.near(this.place, 0.8) || this.t > 240 || !this.walk(this.place, 1.1);
+         } else {
+             this.mob.getNavigation().stop();
+             this.look(this.heading.add(0.0, 1.0, 0.0));
 @@ -738,7 +739,7 @@ public final class Mind {
  
      /** Es kennt seine Kniffe schon: Vor Geschossen springt es zur Seite, vor Sprungschlägen zurück. */
@@ -59,6 +68,19 @@ index 7e541e7f..ac3ae3ba 100644
  
      /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
      @SubscribeEvent
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
+index 5b3f9c85..1f9470ee 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
+@@ -413,7 +413,7 @@ public final class PressGoal extends Goal {
+             return;
+         }
+         this.walk(this.to, 1.15, 14);
+-        if (this.mind.near(this.to, 1.6) || this.t >= 150) {
++        if (this.mind.near(this.to, 1.0) || this.t >= 150) {
+             this.done = true;
+             this.mind.coverRest = level.getGameTime() + 100L;
+             this.mind.drop();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
 index 6647ca41..e0dadd65 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Prey.java
@@ -74,7 +96,7 @@ index 6647ca41..e0dadd65 100644
      /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus, nicht im Warteraum, und nicht, wenn er verwundet am Boden liegt.) */
      static boolean fair(Player player) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
-index 0087f8de..976d3f71 100644
+index 0087f8de..7d5c7352 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
 @@ -114,7 +114,8 @@ final class Spots {
@@ -87,16 +109,21 @@ index 0087f8de..976d3f71 100644
              double a = random.nextDouble() * Mth.TWO_PI;
              double r = 2.0 + random.nextDouble() * 13.0;
              Vec3 at = stand(level, mob, mob.getX() + Math.cos(a) * r, mob.getY(), mob.getZ() + Math.sin(a) * r, 4);
-@@ -125,6 +126,7 @@ final class Spots {
+@@ -125,6 +126,12 @@ final class Spots {
              if (far < min || far > max || !hidden(level, eyes, at, mob)) {
                  continue;
              }
++            // nicht genau auf der Kante: Auch ein Stück weiter links und rechts muss es verdeckt sein
++            Vec3 across = new Vec3(eyes.z - at.z, 0.0, at.x - eyes.x).normalize().scale(0.7);
++            if (!hidden(level, eyes, at.add(across), mob) || !hidden(level, eyes, at.subtract(across), mob)) {
++                continue;
++            }
 +            found++;
              double cost = at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0;
              if (cost < least) {
                  least = cost;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index af68ca7b..f753bd4e 100644
+index af68ca7b..6bf0cee0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 @@ -310,7 +310,7 @@ final class MindGameTests {
@@ -108,7 +135,7 @@ index af68ca7b..f753bd4e 100644
              helper.assertTrue(mean > 0.4 && mean < 5.4, "so viele stehen im Mittel dicht an ihm: " + mean);
              helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
              helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
-@@ -439,7 +439,7 @@ final class MindGameTests {
+@@ -439,9 +439,10 @@ final class MindGameTests {
      private static void learns(GameTestHelper helper) {
          int y = floor(helper);
          ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
@@ -116,7 +143,10 @@ index af68ca7b..f753bd4e 100644
 +        Mob zombie = monster(helper, ModEntities.VINDICATOR.get(), 24.5, 14.5, 0.0f);     // (ein Zombie könnte die Beine verlieren: Wer kriecht, springt nicht)
          zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(300.0);
          zombie.setHealth(300.0f);
++        zombie.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(40.0);
          Habits habits = Minds.habits(player);
+         int[] shots = {0};
+         double[] aside = {0.0};
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 42cf4166..525bca7b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
