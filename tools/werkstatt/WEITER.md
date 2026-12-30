@@ -1,4 +1,4 @@
-# Stand 30.12.2026, 4:15 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 5
+# Stand 30.12.2026, 5:10 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 6
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,8 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 6** (30.12., 5:06; Commit bc79bda7, Lauf 52674441078, 1461 Spieltests grün; `kingdomsatwar-2.0.0-vorschau6.jar`): Beim Nachlesen gefunden, dass Blut und Licht in Vorschau 5 nur aus nächster Nähe anlockten (die Aufmerksamkeit verflog schneller, als das nächste Wittern
+  kam); dazu Lauern neben der Haustür auf der richtigen Seite, keine lauernden Creeper, Schützen brechen früher aus dem Versteck, Shulker bleiben sitzen. **Lehre:** Jede versprochene Fähigkeit braucht einen eigenen Spieltest, der die Wirkung prüft (kommt es wirklich?), nicht nur die Rechnung.
 - **Java 2.0 Vorschau 5 – Kluge Monster** (30.12., 4:10; Commit c8ec4820, Lauf 52663625638, 1456 Spieltests grün; `kingdomsatwar-2.0.0-vorschau5.jar`, dazu der Film „Java 2.0 Kluge Monster im Spiel.mp4“). Alles dazu in `KI_2_0.md`. **Offen: sein Urteil** (zu schwer, zu leicht,
   nervt etwas?). Rechenzeit gemessen: ruhig 0,2 bis 0,4 µs, im Kampf 0,9 bis 1,6 µs je Monster und Tick; Dauerlauf bei Nacht mit 24 Monstern 1,2 bis 3,8 ms je Tick, keine Fehler. Nicht auf seinem Server gespielt.
 - **Java 2.0 Vorschau 4 – Die Zombies** (29.12., 23:37; Commit 668ef121, Lauf 52625693889, 1440 Spieltests grün; `kingdomsatwar-2.0.0-vorschau4.jar`, dazu der Film „Java 2.0 Zombies im Spiel.mp4“). **Offen: sein Urteil.** Bedrock ruht.
@@ -40,7 +42,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 3: Kluge Monster (seit 30.12., 1:08)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`KI_2_0.md`** (Paket `entity/mind`). **Fertig und geschickt (Vorschau 5), sein Urteil ist offen.** Wackelige Spieltests im vollen Lauf haben meist denselben Grund: Ein Wesen steht einen Block neben dem Testplatz oder treibt davon, und dort ist
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KI_2_0.md`** (Paket `entity/mind`). **Fertig und geschickt (Vorschau 5 und 6), sein Urteil ist offen.** Wackelige Spieltests im vollen Lauf haben meist denselben Grund: Ein Wesen steht einen Block neben dem Testplatz oder treibt davon, und dort ist
 manchmal schon der nächste Chunk, in dem auf dem Testserver nichts tickt (so gerichtet: `triton_defends`, `nether_ghast_fireball`). Ein gescheiterter Lauf lässt sich mit `gh run rerun LAUF --failed` wiederholen.
 
 ## Teil 2: Die Zombies (seit 29.12., 21:53)
