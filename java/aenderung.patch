@@ -1,0 +1,25 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastView.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastView.java
+index ad8cff1c..f1c997da 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastView.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastView.java
+@@ -43,6 +43,6 @@ public final class BeastView {
+ 
+     /** Darf weggelassen werden, was dem Auge abgewandt ist? In Menüs (und mit fremden Schatten) steht das Auge woanders. */
+     public static boolean culls() {
+-        return !SHADERS && Minecraft.getInstance().screen == null;
++        return !SHADERS && Minecraft.getInstance().gui.screen() == null;
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
+index 18c59ca9..c6d40d08 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
+@@ -45,7 +45,7 @@ public final class CreeperMoves {
+             return motor(f).clip(CreeperAct.ATTACK).at(mark);
+         }
+ 
+-        static Vec3 above(Mob mob, double share) {
++        static Vec3 above(LivingEntity mob, double share) {
+             return mob.position().add(0.0, mob.getBbHeight() * share, 0.0);
+         }
+ 
