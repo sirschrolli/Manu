@@ -374,10 +374,22 @@ index e53984bc..738d646e 100644
              String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
              LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
-index a0b3a0b9..00ab73c7 100644
+index a0b3a0b9..44719b4c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
-@@ -107,6 +107,39 @@ final class SoundscapeShowcase {
+@@ -91,7 +91,10 @@ final class SoundscapeShowcase {
+             cave(steps, "hoehle_oben", 34, Biomes.PLAINS, List.of("cave_drip", "cave_pebble", "bat_wings", "cave_wind"));
+         }
+         if (wanted.isEmpty() || wanted.contains("hoehle_unten")) {
+-            cave(steps, "hoehle_unten", -44, Biomes.PLAINS, List.of("cave_drip", "cave_knock", "cave_roar_far", "cave_whisper", "cave_collapse", "trail", "cave_breath"));
++            cave(steps, "hoehle_unten", -44, Biomes.PLAINS, List.of("cave_drip", "cave_knock", "cave_roar_far", "cave_whisper", "cave_collapse", "cave_breath"));
++        }
++        if (wanted.isEmpty() || wanted.contains("hoehle_schritte")) {
++            cave(steps, "hoehle_schritte", -44, Biomes.PLAINS, List.of("cave_drip", "trail"));
+         }
+         if (wanted.isEmpty() || wanted.contains("hoehle_wueste")) {
+             cave(steps, "hoehle_wueste", 30, Biomes.DESERT, List.of("cave_sand", "snake_rattle", "cave_sand"));
+@@ -107,6 +110,39 @@ final class SoundscapeShowcase {
          steps.add(Step.hud(true));
      }
  
@@ -417,7 +429,7 @@ index a0b3a0b9..00ab73c7 100644
      /** Wie viele Sekunden schon auf dem Band sind. */
      private static double tape() {
          try {
-@@ -133,18 +166,69 @@ final class SoundscapeShowcase {
+@@ -133,18 +169,69 @@ final class SoundscapeShowcase {
          };
      }
  
@@ -490,42 +502,124 @@ index a0b3a0b9..00ab73c7 100644
          steps.add(mark(stop.name(), true));
          int pause = Math.max(20, (stop.ticks() - 40) / (stop.voices().size() + 1));
          for (Voice voice : stop.voices()) {
-@@ -156,6 +240,56 @@ final class SoundscapeShowcase {
+@@ -156,6 +243,138 @@ final class SoundscapeShowcase {
      }
  
      /** Das Biom suchen und darin eine Stelle mit freiem Boden (keine Krone gleich über dem Kopf, kein Wasser). */
-+    /** Ein Tal, in dem ringsum Felswände stehen – weit genug weg, dass ein Ruf als Echo zurückkommt. */
++    /** Ein Tal, in dem ringsum Felswände stehen – weit genug weg, dass ein Ruf als Echo zurückkommt (gleiche Regel wie in {@link Echoes}). */
 +    private static void valley(ServerLevel level, double[] c) {
-+        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(Biomes.ERODED_BADLANDS) || biome.is(Biomes.BADLANDS), new BlockPos(0, 70, 0), 9000, 32, 64);
-+        BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
-+        KingdomsAtWar.LOGGER.info("[Klang] Tal bei {} {}", start.toShortString(), found == null ? "nicht gefunden" : "");
 +        RandomSource random = RandomSource.create(4711L);
 +        BlockPos best = null;
 +        int most = -1;
-+        for (int i = 0; i < 70; i++) {
-+            int x = start.getX() + random.nextInt(140) - 70;
-+            int z = start.getZ() + random.nextInt(140) - 70;
-+            level.getChunk(x >> 4, z >> 4);
-+            BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-+            if (!level.getFluidState(at.below()).isEmpty()) {
++        for (ResourceKey<Biome> key : List.of(Biomes.JAGGED_PEAKS, Biomes.WINDSWEPT_HILLS, Biomes.ERODED_BADLANDS)) {
++            Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 90, 0), 6000, 32, 64);
++            if (found == null) {
 +                continue;
 +            }
-+            int walls = 0;
-+            for (int k = 0; k < 16; k++) {
-+                for (int up = 2; up <= 14; up += 6) {
-+                    int far = sight(level, Vec3.atCenterOf(at).add(0.0, up, 0.0), k * 22.5f, 72);
-+                    walls += far >= 20 && far < 72 ? 1 : far < 9 ? -1 : 0;
++            int here = -1;
++            for (int i = 0; i < 60; i++) {
++                int x = found.getFirst().getX() + random.nextInt(150) - 75;
++                int z = found.getFirst().getZ() + random.nextInt(150) - 75;
++                level.getChunk(x >> 4, z >> 4);
++                BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
++                if (!level.getFluidState(at.below()).isEmpty() || level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.LEAVES)) {
++                    continue;
++                }
++                int walls = 0;
++                for (int k = 0; k < 16; k++) {
++                    walls += cliff(level, Vec3.atCenterOf(at).add(0.0, 1.9, 0.0), k * 22.5f) ? 1 : 0;
++                }
++                here = Math.max(here, walls);
++                if (walls > most) {
++                    most = walls;
++                    best = at;
 +                }
 +            }
-+            if (walls > most) {
-+                most = walls;
++            KingdomsAtWar.LOGGER.info("[Klang] Tal in {}: bis zu {} Wände", key.identifier().getPath(), here);
++            if (most >= 9) {
++                break;
++            }
++        }
++        c[0] = (best == null ? 0 : best.getX()) + 0.5;
++        c[2] = (best == null ? 0 : best.getZ()) + 0.5;
++        c[1] = (best == null ? 120 : best.getY()) + 0.1;
++    }
++
++    private static boolean cliff(ServerLevel level, Vec3 eye, float yaw) {
++        double dx = -Math.sin(Math.toRadians(yaw));
++        double dz = Math.cos(Math.toRadians(yaw));
++        int low = 0;
++        for (int i = 1; i <= 84; i++) {
++            BlockPos pos = BlockPos.containing(eye.x + dx * i, eye.y + 0.05 * i, eye.z + dz * i);
++            level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
++            BlockState state = level.getBlockState(pos);
++            if (!state.getCollisionShape(level, pos).isEmpty()) {
++                var matter = io.github.sirschrolli.kingdomsatwar.world.ambience.Matter.of(state);
++                boolean hard = switch (matter) {
++                    case ROCK, MASONRY, ICE, EARTH, SAND -> true;
++                    default -> false;
++                };
++                if (i < 22 || !hard) {
++                    return false;
++                }
++                low = i;
++                break;
++            }
++        }
++        for (int i = 1; low > 0 && i <= low + 30; i++) {
++            BlockPos pos = BlockPos.containing(eye.x + dx * i, eye.y + 0.24 * i, eye.z + dz * i);
++            level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
++            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Eine gewachsene Höhle unter diesem Biom, möglichst weit, mit ein paar Fackeln für die Bilder; {@code false}: keine gefunden. */
++    private static boolean cavern(ServerLevel level, ResourceKey<Biome> key, int from, int to, double[] c, List<BlockPos> torches) {
++        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, (from + to) / 2, 0), 6000, 32, 64);
++        BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
++        RandomSource random = RandomSource.create(99L);
++        BlockPos best = null;
++        int most = 0;
++        for (int i = 0; i < 9000; i++) {
++            BlockPos at = new BlockPos(start.getX() + random.nextInt(110) - 55, from + random.nextInt(Math.max(1, to - from)), start.getZ() + random.nextInt(110) - 55);
++            level.getChunk(at.getX() >> 4, at.getZ() >> 4);
++            if (!level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir() || !level.getBlockState(at.below()).isSolidRender()) {
++                continue;
++            }
++            Vec3 eye = Vec3.atCenterOf(at).add(0.0, 1.1, 0.0);
++            int sum = 0;
++            for (int k = 0; k < 16; k++) {
++                sum += sight(level, eye, k * 22.5f, 26);
++            }
++            // nicht gleich neben Lava, sonst hört man nur sie
++            if (sum > most && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) < 3 && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) == 0) {
++                most = sum;
 +                best = at;
 +            }
 +        }
-+        KingdomsAtWar.LOGGER.info("[Klang] Tal: {} mit {} Wänden", best == null ? "-" : best.toShortString(), most);
-+        c[0] = (best == null ? start.getX() : best.getX()) + 0.5;
-+        c[2] = (best == null ? start.getZ() : best.getZ()) + 0.5;
-+        c[1] = (best == null ? 90 : best.getY()) + 0.1;
++        KingdomsAtWar.LOGGER.info("[Klang] Höhle unter {}: {} (Sicht {})", key.identifier().getPath(), best == null ? "keine" : best.toShortString(), most);
++        if (best == null) {
++            return false;
++        }
++        Vec3 eye = Vec3.atCenterOf(best).add(0.0, 1.1, 0.0);
++        for (int i = 0; i < 900 && torches.size() < 9; i++) {
++            BlockPos at = best.offset(random.nextInt(29) - 14, random.nextInt(9) - 5, random.nextInt(29) - 14);
++            if (at.closerThan(best, 3.5) || !level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isSolidRender() || torches.stream().anyMatch(o -> o.closerThan(at, 5.0))
++                    || level.clip(new net.minecraft.world.level.ClipContext(eye, Vec3.atCenterOf(at), net.minecraft.world.level.ClipContext.Block.COLLIDER,
++                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()
++                            != net.minecraft.world.phys.HitResult.Type.MISS) {
++                continue;
++            }
++            level.setBlockAndUpdate(at, Blocks.TORCH.defaultBlockState());
++            torches.add(at);
++        }
++        c[0] = best.getX() + 0.5;
++        c[2] = best.getZ() + 0.5;
++        c[1] = best.getY();
++        return true;
 +    }
 +
 +    /** Wie weit man in diese Richtung sieht, ehe Fels, Holz oder Laub kommt. */
@@ -547,7 +641,7 @@ index a0b3a0b9..00ab73c7 100644
      private static void find(ServerLevel level, ResourceKey<Biome> key, double[] c) {
          Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 70, 0), 9000, 32, 64);
          BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
-@@ -181,8 +315,14 @@ final class SoundscapeShowcase {
+@@ -181,8 +400,14 @@ final class SoundscapeShowcase {
                  BlockPos crown = new BlockPos(lx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1, lz);
                  leaves += level.getBlockState(crown).is(net.minecraft.tags.BlockTags.LEAVES) ? 1 : level.getFluidState(crown).isEmpty() ? 0 : 1;
              }
@@ -564,7 +658,7 @@ index a0b3a0b9..00ab73c7 100644
                  best = at;
              }
          }
-@@ -209,17 +349,57 @@ final class SoundscapeShowcase {
+@@ -209,17 +434,57 @@ final class SoundscapeShowcase {
              int x = (int) Math.floor(c[0]);
              int y = (int) Math.floor(c[1]);
              int z = (int) Math.floor(c[2]);
@@ -625,7 +719,7 @@ index a0b3a0b9..00ab73c7 100644
          steps.add(mark("haus", true));
          steps.add(Step.waitTicks(100));
          for (int i = 0; i <= 30; i++) {
-@@ -231,7 +411,6 @@ final class SoundscapeShowcase {
+@@ -231,7 +496,6 @@ final class SoundscapeShowcase {
          steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Klang] haus offen: {}", BiomeAmbience.report())));
          steps.add(Step.server(level -> door(level, new BlockPos((int) Math.floor(c[0]), (int) Math.floor(c[1]), (int) Math.floor(c[2]) + 4), false)));
          steps.add(Step.waitTicks(130));
@@ -633,7 +727,7 @@ index a0b3a0b9..00ab73c7 100644
          steps.add(mark("haus", false));
          steps.add(Step.command("weather clear"));
      }
-@@ -281,24 +460,14 @@ final class SoundscapeShowcase {
+@@ -281,24 +545,14 @@ final class SoundscapeShowcase {
      /** Ein Talkessel aus Fels: Ein Drache brüllt, ein Wolf heult – und die Wände antworten. */
      private static void echo(Deque<Step> steps) {
          double[] c = new double[3];
@@ -651,8 +745,9 @@ index a0b3a0b9..00ab73c7 100644
 -            Showcase.fill(level, new BlockPos(x - 40, y - 2, z - 62), new BlockPos(x + 40, y + 40, z - 58), Blocks.STONE.defaultBlockState());
 -            Showcase.fill(level, new BlockPos(x - 41, y, z - 57), new BlockPos(x + 41, y + 12, z + 30), Blocks.AIR.defaultBlockState());
 -        }));
+-        steps.add(Step.until(() -> c[1] != 0.0, 1200));
 +        steps.add(Step.server(level -> valley(level, c)));
-         steps.add(Step.until(() -> c[1] != 0.0, 1200));
++        steps.add(Step.until(() -> c[1] != 0.0, 6000));
          steps.add(go(c, 0, 0.1, 0, 180));
          steps.add(Step.waitForChunks(600));
          steps.add(Step.waitTicks(200));
@@ -661,7 +756,22 @@ index a0b3a0b9..00ab73c7 100644
          steps.add(mark("echo", true));
          for (String sound : List.of("ambient.spot.dragon_far", "ambient.spot.wolf_howl", "ambient.spot.thunder_far")) {
              steps.add(Step.once(minecraft -> {
-@@ -338,6 +507,12 @@ final class SoundscapeShowcase {
+@@ -314,8 +568,14 @@ final class SoundscapeShowcase {
+     /** Eine Höhle in gewachsenem Fels unter dieser Gegend: ein Gang mit Nebengängen und einer Halle, ein See darin. */
+     private static void cave(Deque<Step> steps, String name, int y, ResourceKey<Biome> biome, List<String> sounds) {
+         double[] c = new double[3];
++        List<BlockPos> torches = new ArrayList<>();
++        boolean[] grown = new boolean[1];
+         steps.add(Step.command("time set 6000"));
+         steps.add(Step.server(level -> {
++            if (!sounds.contains("trail") && cavern(level, biome, y - 14, y + 12, c, torches)) {
++                grown[0] = true;
++                return;
++            }
+             find(level, biome, c);
+             int x = (int) Math.floor(c[0]);
+             int z = (int) Math.floor(c[2]);
+@@ -338,17 +598,34 @@ final class SoundscapeShowcase {
                      ball(level, at, 1.8 + random.nextDouble() * 0.8);
                  }
              }
@@ -674,12 +784,26 @@ index a0b3a0b9..00ab73c7 100644
              Showcase.fill(level, new BlockPos(x - 2, y - 3, z + 1), new BlockPos(x + 1, y - 3, z + 3), Blocks.WATER.defaultBlockState());
              c[1] = y - 1.0;
          }));
-@@ -347,8 +522,11 @@ final class SoundscapeShowcase {
-         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+-        steps.add(Step.until(() -> c[1] == y - 1.0, 1200));
++        steps.add(Step.until(() -> c[1] == y - 1.0 || grown[0], 6000));
+         steps.add(Step.waitTicks(10));
+-        steps.add(go(c, 0, 0, -1, 90));
+-        steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
++        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(
++                String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 90 0", c[0], c[1], c[2] - (grown[0] ? 0.0 : 1.0)))));
++        steps.add(Step.once(minecraft -> {
++            if (!grown[0]) {
++                minecraft.player.connection.sendCommand("effect give @s minecraft:night_vision infinite 0 true");
++            }
++        }));
          steps.add(Step.waitForChunks(500));
-         steps.add(Step.waitTicks(220));
+-        steps.add(Step.waitTicks(220));
 -        steps.add(Step.screenshot("ton_" + name));
++        steps.add(Step.waitTicks(60));
 +        views(steps, "ton_" + name);
++        // im Dunkeln weiter: Licht nimmt der Höhle ihren Schrecken
++        steps.add(Step.server(level -> torches.forEach(at -> level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState()))));
++        steps.add(Step.waitTicks(200));
          steps.add(mark(name, true));
 +        if (sounds.isEmpty()) {
 +            steps.add(Step.waitTicks(1200));
@@ -687,7 +811,7 @@ index a0b3a0b9..00ab73c7 100644
          for (String sound : sounds) {
              steps.add(Step.once(minecraft -> {
                  List<CaveFlavor.Sound> all = new ArrayList<>(CaveFlavor.EVERYWHERE);
-@@ -360,14 +538,23 @@ final class SoundscapeShowcase {
+@@ -360,14 +637,23 @@ final class SoundscapeShowcase {
          }
          if (sounds.contains("trail")) {
              // ein Stück gehen, dann folgt jemand
@@ -754,7 +878,7 @@ index 32e826a9..e268f195 100644
          Level level = minecraft.level;
          if (level != lastLevel) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
-index c60a2f64..57dadb71 100644
+index c60a2f64..c0b02ab7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
 @@ -4,7 +4,10 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -928,6 +1052,27 @@ index c60a2f64..57dadb71 100644
      /** Ein hohler Kasten von 9 × 6 × 9 Blöcken, um {@code in} Blöcke eingerückt (an den Seiten des Testplatzes stehen Barrieren). */
      private static void box(GameTestHelper helper, Block wall, int in) {
          for (int x = 0; x <= 8; x++) {
+@@ -106,6 +241,20 @@ final class SoundscapeGameTests {
+         helper.assertTrue(first.dull() < 0.1f && first.seen().x > helper.absoluteVec(new Vec3(8.5, 0, 0)).x && first.gain() > window.openings().getFirst().gain(),
+                 "Die Tür ist nicht die beste Öffnung: " + door.openings());
+         helper.assertTrue(door.exposure() > window.exposure() && door.exposure() < 0.9f, "Draußen kommt an: " + window.exposure() + " / " + door.exposure());
++        // ein Vordach macht die Tür nicht breiter
++        for (int z = 3; z <= 9; z++) {
++            helper.setBlock(new BlockPos(11, 4, z), Blocks.OAK_PLANKS);
++        }
++        AirField porch = flood(helper, ear);
++        helper.assertTrue(porch.openings().getFirst().width() <= 2, "Unter dem Vordach ist die Tür breiter: " + porch.openings());
++        // geschlossen: nur noch ein dumpfer Rest
++        var leaf = Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.EAST);
++        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(10, 1, 6)), leaf, 2 | 16);
++        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(10, 2, 6)), leaf.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
++                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2 | 16);
++        AirField closed = flood(helper, ear);
++        helper.assertTrue(closed.exposure() < porch.exposure() * 0.6f && closed.openings().stream().allMatch(o -> o.dull() > 0.4f),
++                "Durch die geschlossene Tür kommt zu viel: " + closed.exposure() + " statt " + porch.exposure() + ": " + closed.openings());
+         // ohne Dach ist man draußen
+         for (int x = 3; x <= 9; x++) {
+             for (int z = 3; z <= 9; z++) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 525bca7b..ac4117a3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
@@ -941,10 +1086,82 @@ index 525bca7b..ac4117a3 100644
              "worldgen.lair.LairDesigns#DESIGNS", "worldgen.overworld.OverworldFeatures#ENTRIES", "worldgen.overworld.StandardBiomes#TOUCHES",
              "worldgen.overworld.StandardBiomes#PARTICLES", "worldgen.overworld.StandardBiomes#COLORS", "worldgen.realm.CastleDesign#CACHE",
              "worldgen.site.Wonders#ALL", "world.SessionState#FIELDS", "entity.creature.farm.FarmAnimalConversion$Originals#MAP",
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AirField.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AirField.java
+index 9cfb90bf..c28fe57a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AirField.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AirField.java
+@@ -60,13 +60,13 @@ public final class AirField {
+      * @param at    der erste Platz draußen
+      * @param seen  aus dieser Richtung kommt es an: der letzte Punkt des Weges, den man vom Ohr aus sieht
+      * @param path  Weg vom Ohr bis dorthin (Blöcke)
+-     * @param width wie viele Plätze sie breit ist
++     * @param width wie viele Plätze der Weg an seiner engsten Stelle breit ist (eine Tür: zwei, auch wenn sich davor ein Vordach öffnet)
+      * @param dull  wie dumpf es wird (0 bis 1): Glas oder eine Tür dazwischen
+      */
+     public record Opening(Vec3 at, Vec3 seen, float path, int width, float dull) {
+-        /** Wie viel von draußen hier ankommt (0 bis 1). */
++        /** Wie viel von draußen hier ankommt (0 bis 1): durch eine offene Tür gut die Hälfte, durch eine geschlossene nur noch ein Rest. */
+         public float gain() {
+-            return Mth.clamp(0.75f * (float) Math.sqrt(Math.min(this.width, 12) / 8.0f) / (1.0f + this.path / 9.0f) * (1.0f - 0.85f * this.dull), 0.0f, 1.0f);
++            return Mth.clamp(0.85f * (float) Math.pow(Math.min(this.width, 12) / 8.0, 0.4) / (1.0f + this.path / 9.0f) * (1.0f - this.dull) * (1.0f - 0.3f * this.dull), 0.0f, 1.0f);
+         }
+     }
+ 
+@@ -392,7 +392,7 @@ public final class AirField {
+         List<Opening> all = new ArrayList<>();
+         for (int[] group : groups) {
+             Route route = this.route(level, group[0]);
+-            all.add(new Opening(this.center(group[0]), route.seen(), route.path(), group[1], route.dull()));
++            all.add(new Opening(this.center(group[0]), route.seen(), route.path(), Math.min(group[1], this.narrowest(group[0])), route.dull()));
+         }
+         all.sort((a, b) -> Float.compare(b.gain(), a.gain()));
+         // zwei aus fast derselben Richtung hört man als eine
+@@ -413,6 +413,32 @@ public final class AirField {
+         return List.copyOf(kept);
+     }
+ 
++    /** Wie eng der Weg vom Ohr bis kurz vor diese Stelle wird: Plätze quer zur Richtung, höchstens zwölf. */
++    private int narrowest(int cell) {
++        int least = 12;
++        int left = this.steps[cell];
++        for (int at = this.from[cell]; at >= 0 && left-- > 0 && this.from[at] >= 0; at = this.from[at]) {
++            int along = Math.abs(at - this.from[at]);
++            least = Math.min(least, this.across(at, along == 1 ? W : 1) * this.across(at, along == W * W ? W : W * W));
++        }
++        return least;
++    }
++
++    /** Wie viele Plätze die Flut in dieser Richtung nebeneinander erreicht (höchstens drei zu jeder Seite). */
++    private int across(int cell, int step) {
++        int count = 1;
++        for (int way = -1; way <= 1; way += 2) {
++            for (int i = 1; i <= 3; i++) {
++                int next = cell + way * i * step;
++                if (next < 0 || next >= this.steps.length || this.steps[next] <= 0) {
++                    break;
++                }
++                count++;
++            }
++        }
++        return count;
++    }
++
+     private Vec3 center(int cell) {
+         return new Vec3(this.baseX + cell % W + 0.5, this.baseY + cell / (W * W) + 0.5, this.baseZ + cell / W % W + 0.5);
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
-index 2f9731a8..6dd2e55f 100644
+index 2f9731a8..43854e2b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
+@@ -191,7 +191,7 @@ public final class AmbienceProfiles {
+     /** Verschneites Land: Der Wind singt, wenig regt sich, nachts die Wölfe. */
+     private static void snow(Builder b) {
+         b.wind("wind_snow", 0.7f)
+-                .voice(WOLVES, 0.35f).voice(RAVEN, 0.2f).voice(ICE_CRACK, 0.4f).voice(ICE_ANYWHERE, 0.15f)
++                .voice(WOLVES, 0.35f).voice(RAVEN, 0.35f).voice(ICE_CRACK, 0.4f).voice(ICE_ANYWHERE, 0.3f)
+                 .cave(CaveFlavor.ICE);
+     }
+ 
 @@ -299,8 +299,10 @@ public final class AmbienceProfiles {
                  .voice(CREAK, 1.3f).voice(TWIG, 1.0f).voice(UNDERGROWTH, 1.0f).voice(DRY_LEAVES, 0.8f).voice(LEAVES, 0.8f).voice(BAT_PASS, 0.7f)
                  .cave(CaveFlavor.ROOTS));
@@ -958,6 +1175,25 @@ index 2f9731a8..6dd2e55f 100644
                  .voice(WHISPER.when(When.BY_NIGHT), 0.35f).voice(STRINGS.when(When.BY_NIGHT), 0.12f)
                  .cave(CaveFlavor.PALE));
          put(Biomes.CHERRY_GROVE, b -> b.wind("wind_light", 0.55f)
+@@ -329,7 +331,7 @@ public final class AmbienceProfiles {
+         });
+         put(Biomes.SNOWY_PLAINS, b -> {
+             snow(b);
+-            b.voice(CROW, 0.2f).voice(FOX, 0.2f).instead(WOLVES, 0.5f);
++            b.voice(CROW, 0.4f).voice(FOX, 0.35f).instead(WOLVES, 0.5f).voice(OWL_PERCHED, 0.3f).voice(MAGPIE, 0.2f).voice(GEESE_PASS, 0.2f).voice(UNDERGROWTH, 0.4f);
+         });
+         // Eisstacheln: Das Eis singt
+         put(Biomes.ICE_SPIKES, b -> {
+@@ -443,7 +445,8 @@ public final class AmbienceProfiles {
+                 .cave(CaveFlavor.ICE));
+         put(Biomes.BEACH, b -> b.wind("wind_sea", 0.5f)
+                 .air("gulls_far", 0.5f, When.SHORE)
+-                .voice(GULL, 1.0f).voice(GULL_PERCHED, 0.4f).voice(GULL_PASS, 0.4f).voice(LAPPING, 0.8f).voice(TURTLE, 0.3f).voice(DOLPHINS, 0.12f)
++                .voice(GULL, 0.8f).voice(GULL_PERCHED, 0.4f).voice(GULL_PASS, 0.5f).voice(LAPPING, 1.0f).voice(TURTLE, 0.4f).voice(DOLPHINS, 0.12f)
++                .voice(SAND, 0.7f).voice(FISH, 0.5f).voice(DUCK, 0.2f).voice(CRICKET, 0.4f)
+                 .cave(CaveFlavor.SEA));
+         put(Biomes.SNOWY_BEACH, b -> b.wind("wind_sea", 0.45f)
+                 .wind("wind_snow", 0.4f)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Chorus.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Chorus.java
 new file mode 100644
 index 00000000..785596e3
@@ -1054,6 +1290,28 @@ index 00000000..785596e3
 +        return fresh * room * silence;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Voices.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Voices.java
+index 42da7e96..5f416d30 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Voices.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Voices.java
+@@ -55,13 +55,13 @@ public final class Voices {
+ 
+     // ------------------------------------------------------------------ Insekten und Frösche
+ 
+-    public static final Voice CRICKET = sing("cricket", Habitat.GRASS, 3, 14).when(When.CRICKETS).sings(5, 12, 0.6f, 1.8f);
+-    public static final Voice GRASSHOPPER = sing("grasshopper", Habitat.GRASS, 3, 12).when(When.SUNNY).sings(4, 9, 0.8f, 2.5f);
++    public static final Voice CRICKET = sing("cricket", Habitat.GRASS, 3, 14).when(When.CRICKETS).sings(3, 7, 0.8f, 2.6f);
++    public static final Voice GRASSHOPPER = sing("grasshopper", Habitat.GRASS, 3, 12).when(When.SUNNY).sings(3, 7, 0.8f, 2.8f);
+     public static final Voice CICADA = sing("cicada", Habitat.TREE, 5, 24).when(When.CICADAS).sings(3, 7, 0.6f, 2.0f);
+-    public static final Voice FROG = sing("frog", Habitat.SHORE, 4, 26).when(When.FROGS).sings(4, 10, 0.5f, 1.6f).answered(0.7f);
++    public static final Voice FROG = sing("frog", Habitat.SHORE, 4, 26).when(When.FROGS).sings(3, 7, 0.6f, 2.2f).answered(0.7f);
+     public static final Voice WATER_FROGS = sing("frog_water", Habitat.WATER, 5, 30).when(When.FROGS).sings(2, 5, 1.0f, 3.0f).answered(0.5f);
+     public static final Voice TOAD = sing("frog_deep", Habitat.SHORE, 8, 34).when(When.FROGS).sings(3, 7, 1.5f, 3.5f);
+-    public static final Voice TREE_FROG = keep("tree_frog", sing("frog", Habitat.TREE, 5, 26).when(When.FROGS).sings(4, 9, 0.5f, 1.8f).answered(0.6f));
++    public static final Voice TREE_FROG = keep("tree_frog", sing("frog", Habitat.TREE, 5, 26).when(When.FROGS).sings(3, 6, 0.6f, 2.4f).answered(0.6f));
+     public static final Voice FIREFLIES = one("fireflies", Habitat.GROUND, 2, 9).when(When.CRICKETS);
+ 
+     // ------------------------------------------------------------------ vierbeinig, geschuppt, im Wasser
 diff --git a/src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt b/src/main/resources/licenses/aufnahmen/AUFNAHMEN.txt
 similarity index 100%
 rename from src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt
