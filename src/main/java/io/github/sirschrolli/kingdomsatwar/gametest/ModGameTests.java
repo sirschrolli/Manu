@@ -706,7 +706,7 @@ public final class ModGameTests {
 
     /**
      * Jeder Block hat eine Loot-Table, die vom Server geladen wurde (außer den unzerstörbaren, dem Baugerüst, der Glutkruste, dem
-     * Gladiatorennetz, der verborgenen Stufe und dem Waldfeuer).
+     * Gladiatorennetz, der verborgenen Stufe, dem Waldfeuer und dem gedeckten Tisch).
      */
     private static void lootTables(GameTestHelper helper) {
         var registries = helper.getLevel().getServer().reloadableRegistries();
@@ -716,10 +716,11 @@ public final class ModGameTests {
                     || block == io.github.sirschrolli.kingdomsatwar.registry.FlameGear.LAVA_CRUST.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STEP.get()
-                    || block == io.github.sirschrolli.kingdomsatwar.registry.Wildfire.WILDFIRE.get()) {
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Wildfire.WILDFIRE.get()
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Kitchen.SERVED_DISH.get()) {
                 continue;   // unzerstörbar (Nestkern, Teile des Siegelkreises), Baugerüst, Glutkruste (wird wieder Lava), ein
-                            // geworfenes Netz (löst sich von selbst), die Stufe eines Stufensteins (gehört zu ihm) oder das
-                            // Waldfeuer (wie Feuer): ohne Beute
+                            // geworfenes Netz (löst sich von selbst), die Stufe eines Stufensteins (gehört zu ihm), das
+                            // Waldfeuer (wie Feuer) oder was auf dem Tisch steht (das fällt selbst herunter): ohne Beute
             }
             ResourceKey<LootTable> key = block.getLootTable().orElseThrow(
                     () -> helper.assertionException("Block ohne Loot-Table: %s", holder.getId()));

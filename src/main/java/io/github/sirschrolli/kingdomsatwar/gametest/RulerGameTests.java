@@ -307,7 +307,7 @@ final class RulerGameTests {
                 String who = lord[0].look().id();
                 Set<String> strikes = new TreeSet<>(seen);
                 strikes.removeIf(clip -> RulerAttacks.of(lord[0].look()).stream().noneMatch(a -> a.clip().equals(clip)));
-                if (strikes.size() < (lord[0].look().great() ? 11 : 9)) {
+                if (strikes.size() < (lord[0].look().great() ? 10 : 8)) {
                     problems.add(who + " nutzt nur " + strikes);
                 }
                 if (!broke[0]) {

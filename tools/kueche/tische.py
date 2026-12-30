@@ -405,6 +405,242 @@ def _(sz):
     blatt(sz, (6.6, y + 0.4, 13.8), 2.8, 1.3, dreh=150, s=MINZE)
 
 
+# ================================================================== die drei alten Kochstellen in neuem Gewand
+
+def _herd(sz, brennt: bool):
+    m = mauer(ZIEGEL, 2.1, 4.2, 0.24)
+    tuer = vereint(kasten((8, 5.6, 15.6), (3.4, 2.6, 1.6), 0.3), gedreht(walze((8, 8.2, 15.6), 3.4, 1.6), (8, 8.2, 15.6), x=90))
+    sz(ohne(kasten((8, 6.6, 8.2), (7.8, 6.6, 7.6), 0.25), tuer), m)
+    sz(kasten((8, 0.7, 8.2), (8.0, 0.7, 7.9), 0.2), STEIN_D)
+    # die Feuertür aus Eisen mit Schlitzen
+    schlitze = [kasten((8 + dx, 5.0, 16.0), (0.35, 1.7, 1.2), 0.1) for dx in (-2.1, -1.05, 0, 1.05, 2.1)]
+    sz(ohne(schnitt(dicker(tuer, -0.15), kasten((8, 7, 15.4), (5, 6, 0.55))), *schlitze), GUSS.mit(hell=0.8))
+    if brennt:
+        sz(kasten((8, 5.2, 14.5), (2.9, 2.2, 0.3)), GLUT.mit(hell=1.0))
+    else:
+        sz(kasten((8, 5.2, 14.5), (2.9, 2.2, 0.3)), KOHLE)
+    sz(kasten((4.3, 6.2, 16.3), (0.5, 1.8, 0.35), 0.1), GUSS)
+    sz(kugel((11.0, 6.2, 16.4), 0.55), MESSING, wichtig=1.4)
+    # die Herdplatte mit Messingstange
+    sz(kasten((8, 13.7, 8.3), (8.0, 0.55, 8.0), 0.2), GUSS.mit(hell=0.4, flecken=((lambda p, n: (n[..., 1] > 0.6) & ((np.abs(np.hypot(p[..., 0] - 4.6, p[..., 2] - 10.4) - 3.0) < 0.2) | (np.abs(np.hypot(p[..., 0] - 11.4, p[..., 2] - 5.2) - 3.4) < 0.2)), GUSS.mit(hell=-1.6)),)))
+    sz(kapsel((1.6, 12.4, 17.0), (14.4, 12.4, 17.0), 0.34), MESSING)
+    for x in (2.0, 14.0):
+        sz(kapsel((x, 12.4, 16.0), (x, 12.4, 17.0), 0.3), MESSING)
+    # hinten rechts der Kupfertopf, vorn links die Pfanne
+    y, r = topf(sz, 3.4, 4.4, KUPFER, ZINN, MESSING, m=(11.4, 14.2, 5.2))
+    fluessig(sz, y, r, stoff("#c8742c", dunkel=0.18, hell=1.0, glanz=0.7), m=(11.4, 14.2, 5.2))
+    sz(kapsel((10.6, y, 5.6), (13.6, y + 5.4, 3.0), 0.42), HOLZ_HELL, wichtig=1.5)
+    y = pfanne(sz, 3.1, 1.3, m=(4.6, 14.2, 10.4), winkel=20)
+    spiegelei(sz, (4.6, y, 10.4), 2.1)
+    # der Rauchfang hinten
+    sz(ohne(kasten((3.4, 18.6, 2.6), (1.7, 4.6, 1.7), 0.15), kasten((3.4, 23.2, 2.6), (0.9, 1.6, 0.9))), mauer(ZIEGEL, 1.8, 2.6, 0.2))
+
+
+@tisch("kitchen_stove")
+def _(sz):
+    """Der Küchenherd: Ziegel, eiserne Platte, Messingstange, Kupfertopf und Pfanne."""
+    _herd(sz, False)
+
+
+@tisch("kitchen_stove_lit")
+def _(sz):
+    _herd(sz, True)
+
+
+def _backofen(sz, brennt: bool):
+    sz(kasten((8, 2.0, 8), (7.9, 2.0, 7.9), 0.2), mauer(STEIN, 2.0, 4.6))
+    sz(kasten((8, 4.3, 8), (7.7, 0.4, 7.7), 0.15), balken(EICHE_D, 0))
+    maul = vereint(kasten((8, 6.6, 14.6), (3.2, 2.0, 6.0)), gedreht(walze((8, 8.4, 12.0), 3.2, 5.0), (8, 8.4, 12.0), x=90))
+    kuppel = weich(0.8, ei((8, 4.4, 7.8), (7.3, 9.4, 7.0)), kasten((8, 7.4, 13.0), (4.6, 2.9, 2.2), 1.0))
+    sz(ohne(schnitt(kuppel, halbraum((8, 4.6, 8), (0, -1, 0))), maul), LEHM.mit(muster=lambda p, n: (rauschen(p, 2.2, 5) - 0.5) * 3.2 + np.where(np.abs(rauschen(p, 3.2, 9) - 0.5) < 0.02, -2.6, 0)))
+    sz(ohne(schnitt(gedreht(ring((8, 8.4, 15.0), 3.7, 0.75), (8, 8.4, 15.0), x=90), halbraum((8, 8.2, 8), (0, -1, 0))), kasten((8, 6, 8), (0.1, 0.1, 0.1))), mauer(ZIEGEL, 1.4, 1.4, 0.2))
+    for k in (-1, 1):
+        sz(kasten((8 + k * 3.7, 6.5, 15.0), (0.75, 2.0, 0.75), 0.15), mauer(ZIEGEL, 1.4, 1.6, 0.2))
+    if brennt:
+        glutbett(sz, (8, 9.6), 2.8, 2.6, 5.2, 5, 0.6)
+        flamme(sz, 6.8, 5.6, 9.2, 3.8, 0.9)
+        flamme(sz, 9.2, 5.6, 8.6, 4.6, 1.0)
+    else:
+        sz(huckelig(kasten((8, 5.0, 9.6), (2.8, 0.4, 2.6), 0.3), 0.3, 0.8), ASCHE)
+        sz(ohne(kasten((8, 7.4, 6.4), (3.0, 3.2, 0.4))), KOHLE)
+    laib(sz, (8, 4.7, 13.4), 2.2, 1.6, 1.8, KRUSTE.mit(hell=0.4), schnitte=2) if not brennt else None
+    sz(ohne(walze((8, 14.6, 6.4), 1.7, 2.0, 0.2), walze((8, 16.2, 6.4), 1.0, 1.4)), LEHM.mit(hell=-0.8))
+    sz(vereint(kasten((13.4, 5.2, 14.6), (1.2, 0.5, 1.0), 0.2), kapsel((13.4, 5.4, 14.6), (13.4, 9.6, 13.2), 0.3)), HOLZ)
+
+
+@tisch("bake_oven")
+def _(sz):
+    """Der Backofen: eine kleine Lehmkuppel, im Maul ein Laib oder das Feuer."""
+    _backofen(sz, False)
+
+
+@tisch("bake_oven_lit")
+def _(sz):
+    _backofen(sz, True)
+
+
+@tisch("cutting_board")
+def _(sz):
+    """Das Schneidebrett: Hackbrett mit Messer, Karotte, Zwiebel, Kräutern und Salz."""
+    y = brett(sz, 7.2, 5.2, 1.5, HOLZ, griff=True)
+    sz(gedreht(kasten((8.6, y + 0.32, 5.4), (3.6, 0.16, 1.0), 0.1), (8.6, y, 5.4), y=10), SILBER)
+    sz(gedreht(kasten((3.6, y + 0.5, 5.4), (1.7, 0.5, 0.55), 0.2), (8.6, y, 5.4), y=10), HOLZ_DUNKEL)
+    sz(kapsel((3.6, y + 0.9, 10.8), (7.4, y + 0.8, 11.4), 0.95, 0.6), KAROTTE)
+    for i in range(4):
+        scheibe(sz, (8.4 + i * 0.9, y + 0.5, 11.2 + (i % 2) * 0.5), 0.7, 0.4, KAROTTE, z=20 + i * 14, y=i * 30)
+    sz(ohne(ei((12.4, y + 1.0, 8.4), (1.5, 1.3, 1.5)), halbraum((12.4, y + 1.0, 9.0), (0, 0, -1))) if False else schnitt(ei((12.4, y + 1.0, 8.2), (1.5, 1.4, 1.5)), halbraum((12.4, y, 8.8), (0, 0, 1))), ZWIEBEL_ROT.mit(flecken=((lambda p, n: n[..., 2] > 0.6, ZWIEBEL.mit(muster=lambda p, n: np.sin(np.hypot(p[..., 0] - 12.4, p[..., 1] - y - 1.0) * 6) * 1.4)),)))
+    kraeuter(sz, [(4.0 + (i % 4) * 0.7, 7.6 + (i // 4) * 0.7) for i in range(12)], y + 0.4, gross=0.62)
+    sz(drehkoerper((13.4, y, 11.6), [(0, 0), (0.9, 0), (1.1, 1.0), (0.7, 1.8), (0, 1.8)], 0.1), TON)
+    sz(ei((13.4, y + 1.7, 11.6), (0.7, 0.3, 0.7)), SALZ)
+
+
+# ================================================================== Möbel
+
+PLATTE = stoff("#b9a88e", dunkel=0.24, hell=0.98, korn=0.8, zelle=1.6, glanz=0.3, kuehl=280)
+FRONT = stoff("#8a5a30", dunkel=0.15, hell=0.88, kuehl=20)
+
+
+def _tueren(sz, x0, x1, y0, y1, z, zwei=True, richtung=1):
+    """Kassettentüren mit eisernen Griffen auf der Vorderseite (z zeigt nach vorn)."""
+    mitte = (x0 + x1) / 2
+    felder = ((x0, mitte - 0.2), (mitte + 0.2, x1)) if zwei else ((x0, x1),)
+    for i, (a, b) in enumerate(felder):
+        cx, cy, hx, hy = (a + b) / 2, (y0 + y1) / 2, (b - a) / 2 - 0.25, (y1 - y0) / 2
+        sz(ohne(kasten((cx, cy, z), (hx, hy, 0.45), 0.12), kasten((cx, cy, z + 0.55), (hx - 1.0, hy - 1.0, 0.4), 0.1)), balken(FRONT.mit(hell=0.5)))
+        sz(kasten((cx, cy, z - 0.05), (hx - 0.9, hy - 0.9, 0.3), 0.1), FRONT.mit(hell=-0.4, muster=dielen(1.9, 0, 0.9, 0.14)))
+        gx = b - 1.1 if (i == 0) == zwei else a + 1.1
+        sz(vereint(kasten((gx, cy, z + 0.75), (0.3, 1.0, 0.25), 0.1), kasten((gx, cy, z + 0.5), (0.5, 0.3, 0.2), 0.05)), GUSS.mit(hell=1.2), wichtig=1.4)
+
+
+def _unterschrank(sz, form):
+    """Unterschrank mit Steinplatte, 16 hoch: gerade, Innenecke (inner_…) oder Außenecke (outer_…). Vorn ist Süden."""
+    korpus = FRONT.mit(hell=-0.8, muster=dielen(4.0, 0, 0.9, 0.16))
+    if form == "straight":
+        sz(kasten((8, 7.6, 7.2), (8.0, 6.4, 7.2), 0.05), korpus)
+        sz(kasten((8, 0.7, 6.6), (8.0, 0.7, 6.6)), EICHE_D)
+        sz(kasten((8, 12.6, 14.5), (7.8, 1.1, 0.35), 0.1), balken(FRONT.mit(hell=0.4), 0))
+        sz(kasten((8, 12.6, 15.0), (1.1, 0.3, 0.3), 0.1), GUSS.mit(hell=1.2), wichtig=1.4)
+        _tueren(sz, 0.2, 15.8, 1.6, 11.2, 14.5)
+        sz(kasten((8, 14.9, 8.0), (8.0, 1.1, 7.9), 0.15), PLATTE)
+        return
+    if form.startswith("inner"):
+        # die Ecke im Raum: hinten und an einer Seite voll, vorn nur ein Stück Front
+        s = -1 if form.endswith("left") else 1          # auf welcher Seite der andere Schenkel nach vorn läuft
+        sz(kasten((8, 7.6, 7.2), (8.0, 6.4, 7.2), 0.05), korpus)
+        sz(kasten((8 + s * 0.8, 7.6, 8.0), (7.2, 6.4, 8.0), 0.05), korpus)
+        sz(kasten((8, 0.7, 6.6), (8.0, 0.7, 6.6)), EICHE_D)
+        sz(kasten((8, 14.9, 8.0), (8.0, 1.1, 8.0), 0.05), PLATTE)
+        return
+    s = -1 if form.endswith("left") else 1              # an dieser Seite läuft die Platte um die Ecke
+    q = schnitt(kasten((8 - s * 0.8, 7.6, 7.2), (7.2, 6.4, 7.2), 0.05), kasten((8, 8, 8), (8, 8, 8)))
+    sz(q, korpus)
+    sz(kasten((8 - s * 1.4, 0.7, 6.6), (6.6, 0.7, 6.6)), EICHE_D)
+    sz(kasten((8 - s * 0.1, 14.9, 7.95), (7.9, 1.1, 7.95), 0.15), PLATTE)
+    x0, x1 = (0.2, 14.0) if s > 0 else (2.0, 15.8)
+    _tueren(sz, x0, x1, 1.6, 13.4, 14.5, zwei=False)
+    # die zweite Front zur Seite
+    f = Szene()
+    _tueren(f, 0.4, 14.2, 1.6, 13.4, 14.5, zwei=False)
+    for t_ in f.teile:
+        fm, st_ = t_.form, t_.stoff
+        d = lambda p, g=fm, s=s: g(np.stack([p[..., 2], p[..., 1], (p[..., 0] if s > 0 else 16 - p[..., 0])], -1).astype(np.float32))
+        sz(d, FRONT.mit(hell=0.2, muster=maserung(1.0, 1)) if st_ is not None else st_)
+
+
+for _f in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+    TISCHE["counter_" + _f] = (lambda f: lambda sz: _unterschrank(sz, f))(_f)
+
+
+@tisch("wall_cabinet")
+def _(sz):
+    """Der Hängeschrank: zwei Kassettentüren, oben ein Kranz, unten eine Leiste mit Haken und Tassen."""
+    sz(kasten((8, 9.6, 4.0), (7.9, 6.0, 4.0), 0.1), FRONT.mit(hell=-0.8, muster=dielen(4.0, 0, 0.9, 0.16)))
+    sz(kasten((8, 15.6, 4.3), (8.0, 0.55, 4.5), 0.2), balken(FRONT.mit(hell=0.6), 0))
+    _tueren(sz, 0.3, 15.7, 4.2, 14.8, 8.1)
+    sz(kasten((8, 3.2, 4.0), (7.9, 0.4, 3.9), 0.1), balken(FRONT.mit(hell=0.4), 0))
+    for i, x in enumerate((3.0, 6.4, 9.8, 13.2)):
+        sz(kapsel((x, 3.0, 6.6), (x, 2.0, 6.6), 0.24), GUSS)
+        if i != 2:
+            sz(ohne(walze((x, 1.1, 6.6), 1.05, 1.0, 0.2), walze((x, 0.4, 6.6), 0.7, 1.0)), (KUPFER, TON, KUPFER, ZINN)[i])
+
+
+@tisch("spice_shelf")
+def _(sz):
+    """Das Wandregal: zwei Bretter (was darauf steht, stellt man selbst hin)."""
+    for y in (2.4, 9.8):
+        sz(kasten((8, y, 3.4), (7.8, 0.55, 3.4), 0.15), balken(EICHE, 0))
+        sz(kasten((8, y + 1.0, 6.5), (7.8, 0.35, 0.25), 0.08), balken(EICHE_D, 0))
+    for x in (0.8, 15.2):
+        sz(kasten((x, 7.6, 0.6), (0.6, 7.4, 0.6), 0.1), balken(EICHE_D))
+        for y in (2.0, 9.4):
+            sz(vieleck((x, y - 1.2, 2.6), [(-0.4, -2.2), (0.4, -2.2), (0.4, 2.2), (-0.4, 2.2)], 1.0) if False else schnitt(kasten((x, y - 1.6, 2.6), (0.42, 1.6, 2.6)), halbraum((x, y - 3.0, 1.2), (0, -1, 0.95))), balken(EICHE_D))
+
+
+@tisch("pot_rack")
+def _(sz):
+    """Hängetöpfe: ein Eisenrahmen an Ketten, daran Kupfertopf, Pfanne, Kelle und Knoblauch."""
+    for z in (4.0, 12.0):
+        sz(kasten((8, 10.0, z), (7.6, 0.35, 0.35), 0.1), GUSS.mit(hell=0.8))
+    for x in (0.8, 8.0, 15.2):
+        sz(kasten((x, 10.0, 8.0), (0.35, 0.35, 4.2), 0.1), GUSS.mit(hell=0.8))
+    for x in (1.2, 14.8):
+        for z in (4.0, 12.0):
+            for i in range(3):
+                sz(gedreht(ring((x, 11.4 + i * 1.8, z), 0.62, 0.24, 1.0), (x, 11.4 + i * 1.8, z), x=90, y=(i % 2) * 90), GUSS.mit(hell=1.2))
+    def haken(x, z):
+        sz(kapsel((x, 10.0, z), (x, 8.8, z), 0.22), GUSS)
+    haken(3.6, 12)
+    sz(ohne(walze((3.6, 4.6, 12.0), 2.9, 2.2, 0.4), walze((3.6, 3.4, 12.0), 2.3, 2.2)), KUPFER)
+    sz(vereint(kapsel((3.6, 6.8, 12.0), (3.6, 9.0, 12.0), 0.35)), MESSING)
+    haken(9.6, 12)
+    sz(gedreht(schale(walze((9.6, 3.6, 12.0), 2.7, 0.5, 0.2), 0.18) if False else walze((9.6, 3.4, 12.2), 2.8, 0.55, 0.25), (9.6, 3.4, 12.2), x=84), GUSS)
+    sz(kapsel((9.6, 6.0, 12.2), (9.6, 9.0, 12.1), 0.42), HOLZ_DUNKEL)
+    haken(13.6, 12)
+    sz(vereint(kapsel((13.6, 3.6, 12.0), (13.6, 9.0, 12.0), 0.3), schnitt(kugel((13.6, 2.6, 12.2), 1.4), halbraum((13.6, 2.9, 12), (0, 1, 0)))), KUPFER)
+    haken(5.4, 4)
+    for i in range(5):
+        sz(ei((5.4 + (i % 2 - 0.5) * 1.4, 7.6 - i * 1.0, 4.0 + (i % 3 - 1) * 0.6), (0.95, 0.85, 0.95)), stoff("#efe8da", dunkel=0.36, hell=1.0, kuehl=310))
+    haken(11.4, 4)
+    sz(huckelig(drehkoerper((11.4, 3.6, 4.0), [(0, 0), (1.5, 0.6), (1.7, 2.4), (0.6, 4.6), (0.3, 5.4), (0, 5.4)], 0.2), 0.45, 0.7, 2), KRAUT)
+
+
+@tisch("sink")
+def _(sz):
+    """Die Spüle: Unterschrank mit Steinbecken voll Wasser und eiserner Handpumpe."""
+    korpus = FRONT.mit(hell=-0.8, muster=dielen(4.0, 0, 0.9, 0.16))
+    sz(kasten((8, 6.0, 7.2), (8.0, 4.8, 7.2), 0.05), korpus)
+    sz(kasten((8, 0.7, 6.6), (8.0, 0.7, 6.6)), EICHE_D)
+    _tueren(sz, 0.2, 15.8, 1.6, 9.6, 14.5)
+    sz(ohne(kasten((8, 13.4, 8.0), (8.0, 2.6, 7.95), 0.25), kasten((8, 14.6, 8.6), (6.4, 2.6, 5.6), 0.5)), STEIN.mit(hell=0.8))
+    sz(kasten((8, 13.6, 8.6), (6.5, 0.3, 5.7)), stoff("#4a8ac0", dunkel=0.24, hell=1.0, glanz=1.0, kuehl=230, korn=0.8, zelle=1.6))
+    # die Pumpe
+    sz(drehkoerper((8, 16.0, 1.9), [(0, 0), (1.5, 0), (1.2, 0.8), (1.1, 5.6), (1.5, 6.2), (1.2, 7.0), (0, 7.4)], 0.12), GUSS.mit(hell=0.8))
+    sz(vereint(strang([(8, 20.4, 2.4), (8, 20.8, 5.0), (8, 19.6, 6.4), (8, 18.6, 6.6)], 0.62)), GUSS.mit(hell=0.8))
+    sz(vereint(kapsel((8.0, 22.6, 1.9), (11.4, 24.0, 1.9), 0.4), kapsel((11.4, 24.0, 1.9), (13.6, 20.6, 1.9), 0.42, 0.55)), GUSS.mit(hell=1.4))
+    # Lappen und Krug
+    sz(gewellt(kasten((3.4, 13.4, 15.9), (1.6, 2.4, 0.3), 0.15), (3.4, 0, 0), 0.1, 8), LEINEN)
+    sz(drehkoerper((13.4, 16.0, 3.4), [(0, 0), (1.2, 0), (1.7, 1.4), (1.0, 3.2), (1.3, 3.8), (0, 3.8)], 0.1), TON.mit(flecken=((lambda p, n: p[..., 1] > 18.4, GLASUR),)))
+
+
+@tisch("ice_chest")
+def _(sz):
+    """Der Eisschrank: ein schwerer Eichenschrank mit Eisenbändern, oben das Fach für das Eis."""
+    sz(kasten((8, 8.4, 7.4), (7.9, 7.6, 7.4), 0.15), EICHE_D.mit(muster=dielen(3.2, 0, 1.0)))
+    sz(kasten((8, 0.5, 7.4), (7.9, 0.5, 7.2), 0.1), STEIN_D)
+    sz(kasten((8, 6.0, 14.8), (7.2, 4.6, 0.6), 0.2), EICHE.mit(muster=dielen(2.6, 0, 1.0)))
+    sz(kasten((8, 13.2, 14.8), (7.2, 1.9, 0.6), 0.2), EICHE.mit(muster=dielen(2.6, 0, 1.0)))
+    for y in (3.4, 8.8, 13.2):
+        sz(kasten((3.6, y, 15.5), (3.2, 0.5, 0.3), 0.1), GUSS.mit(hell=1.0))
+    sz(kasten((12.6, 6.2, 15.7), (0.5, 1.5, 0.4), 0.15), GUSS.mit(hell=1.4), wichtig=1.5)
+    sz(kasten((12.6, 13.2, 15.7), (0.5, 0.9, 0.4), 0.15), GUSS.mit(hell=1.4), wichtig=1.5)
+    sz(kasten((8, 16.4, 7.4), (8.0, 0.5, 7.6), 0.2), balken(EICHE, 0))
+    # Eiszapfen und Reif an der Klappe, ein Eisblock obenauf
+    for x, l in ((2.2, 1.6), (4.0, 0.9), (6.8, 2.2), (9.4, 1.2), (11.8, 1.8), (14.0, 1.0)):
+        sz(kapsel((x, 11.4, 15.5), (x, 11.4 - l, 15.5), 0.5, 0.15), EIS)
+    sz(gedreht(kasten((5.2, 18.4, 6.4), (2.2, 1.6, 2.0), 0.3), (5.2, 18.4, 6.4), y=18), EIS)
+    sz(gedreht(kasten((9.4, 17.9, 8.6), (1.5, 1.1, 1.4), 0.25), (9.4, 17.9, 8.6), y=-24), EIS.mit(hell=0.6))
+
+
 def bauen(name: str) -> Szene:
     sz = Szene()
     TISCHE[name](sz)
@@ -434,7 +670,7 @@ def schau_(aus, namen, B=330, H=330):
             if isinstance(m, str):
                 print("FEHLER", n, m)
                 continue
-            x = schau.zeige(m.elemente, m.textur, groesse=(B, H), drehung=-32, neigung=26, mass=11.5, mitte=(8, 9, 8))
+            x = schau.zeige(m.elemente, m.textur, groesse=(B, H), drehung=-32, neigung=26, mass=10.0, mitte=(8, 10, 8))
             ImageDraw.Draw(x).text((6, 4), f"{n} {len(m.elemente)} {m.textur.size[0]}×{m.textur.size[1]} {t:.0f}s", font=font, fill=(240, 230, 210))
             g.paste(x, ((i % sp) * (B + 4), (i // sp) * (H + 4)))
     g.save(aus)
