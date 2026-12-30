@@ -158,8 +158,8 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.home.more", "%s extra – well cooked!", "%s mehr – gut gekocht!");
         text.add("kingdomsatwar.configuration.campfireCooksFood", "Campfire cooks food", "Lagerfeuer gart Essen");
         text.add("kingdomsatwar.configuration.campfireCooksFood.tooltip",
-                "Food can still be cooked on a campfire, as in Minecraft. Off: only at the kitchen stove, the bake oven and the cutting board.",
-                "Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: nur an Küchenherd, Backofen und Schneidebrett.");
+                "Food can still be cooked on a campfire, as in Minecraft. Off: only at the stove, the grill, the stone oven and the other cooking tables.",
+                "Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: nur an Herd, Grill, Steinofen und den anderen Kochtischen.");
     }
 
     private static void dishes(HeroLang.Text text) {

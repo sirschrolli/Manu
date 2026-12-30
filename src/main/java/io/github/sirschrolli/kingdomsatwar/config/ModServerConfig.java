@@ -95,7 +95,7 @@ public final class ModServerConfig {
                 .translation("kingdomsatwar.configuration.askFirstPlayer")
                 .define("askFirstPlayer", true);
         CAMPFIRE_COOKS_FOOD = builder
-                .comment("Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: Gekocht wird nur an Küchenherd, Backofen und Schneidebrett.",
+                .comment("Am Lagerfeuer wird Essen gar wie in Minecraft. Aus: Gekocht wird nur an Herd, Grill, Steinofen und den anderen Kochtischen.",
                         "Gilt nach /reload oder beim nächsten Start.")
                 .translation("kingdomsatwar.configuration.campfireCooksFood")
                 .define("campfireCooksFood", false);

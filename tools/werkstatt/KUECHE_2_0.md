@@ -51,7 +51,7 @@ Nur Java. Bedrock ruht.
 - **Vorratskammer** (`kitchen/Larder`): Inventar + alles, was `Larder.Cupboard` ist und zusammenhängt (auch über Kanten und einen Block Luft nach oben), höchstens 9 Blöcke weit; die Spüle gibt Wasser ohne Eimer.
 - **Möbel**: `CounterBlock` (Ecken wie Treppen; Achtung: Die linke Außenecke der Treppe hat ihre zweite Front rechts), `CupboardBlock`, `ShelfBlock` + `ShelfRenderer`, `SinkBlock`, `PotRackBlock`. Eichentisch, Stuhl und Bank sind neu
   gezeichnet; Tischdecke = Eigenschaft `cloth` am Tisch (`tools/kueche/tischtuch.py`). Leuchter auf dem Tisch macht `served_dish` hell (`lit`).
-- **In der Welt**: Küche im Bergfried der vier Stammburgen (`RealmCastle.keepGround`; die kleineren Burgen haben keine), Butterfass in der Sennhütte. Bei Häusern der Siedlung nichts geändert (die Baupläne bestehender Häuser dürfen sich nicht ändern).
+- **In der Welt**: Küche und gedeckte Tafel (Decke in der Farbe des Reichs) im Bergfried der vier Stammburgen (`RealmCastle.keepGround`, `places`, `lay`; die kleineren Burgen haben keine Küche), Butterfass in der Sennhütte. Bei Häusern der Siedlung nichts geändert (die Baupläne bestehender Häuser dürfen sich nicht ändern).
 - **Tests**: `castle_kitchen_*` (tables, spice, stir, provisions, crops, drinks, cupboards, corners, shelf, sink, cloth). **Vorführungen**: `burgkueche` (Tische kalt/kocht/gar/fertig), `minispiele`, `burgraum` (ganze Küche mit Tafel), `bergfried`.
 - **Offen, klein**: Küchen in Dorfhäusern und Wirtshäusern der Welt; ein Hinweis für neue Spieler, welcher Tisch was kann (steht in der Beschreibung der Gegenstände).
 

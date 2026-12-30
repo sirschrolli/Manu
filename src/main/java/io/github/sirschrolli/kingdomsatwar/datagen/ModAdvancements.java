@@ -349,8 +349,7 @@ final class ModAdvancements extends AdvancementSubProvider {
         // die große Küche (1.0 Beta 9): das erste Gericht, ein meisterhaftes, eines aus jeder der sieben Welten, das Festmahl
         node("kingdoms/first_dish", "kingdoms/root", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.FARMHOUSE_BREAD.item())
                 .when("cooked", p -> granted())
-                .text("The Great Kitchen", "Die große Küche", "Cook a dish at a kitchen stove, bake oven or cutting board",
-                        "Koche ein Gericht an Küchenherd, Backofen oder Schneidebrett");
+                .text("The Great Kitchen", "Die große Küche", "Cook a dish at any of the cooking tables", "Koche ein Gericht an einem der Kochtische");
         node("kingdoms/masterful_dish", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.CHEESECAKE.item()).goal()
                 .when("masterful", p -> granted())
                 .text("Master Chef", "Meisterkoch", "Cook a masterful dish", "Koche ein meisterhaftes Gericht");
