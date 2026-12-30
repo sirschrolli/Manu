@@ -174,7 +174,7 @@ public final class PressGoal extends Goal {
         return switch (this.step) {
             case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
             case ARC -> this.t < ARC_FOR && far > 2.4 && far < 14.0 && prey.opening <= now && Math.abs(this.off(player, prey)) > 0.4;
-            case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
+            case FLANK -> this.t < this.flankFor() && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
             case BASH -> this.t < BASH_WINDUP + 14;
             case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
             case WEAVE -> this.t < 200 && far > 4.4 && prey.habits.knows(Habits.Trick.ARROWS, now) && this.mob.getSensing().hasLineOfSight(player);
@@ -205,7 +205,7 @@ public final class PressGoal extends Goal {
         if (this.step == Step.ARC) {
             this.mind.arcRest = this.mob.level().getGameTime() + 160L;
         }
-        if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
+        if (this.step == Step.FLANK && this.t >= this.flankFor()) {
             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
         }
         this.step = null;
@@ -277,6 +277,11 @@ public final class PressGoal extends Goal {
             this.repath = every;
             this.mob.getNavigation().moveTo(at.x, at.y, at.z, speed);
         }
+    }
+
+    /** So lange versucht es, um ihn herumzukommen (wer langsam ist, braucht länger). */
+    private int flankFor() {
+        return (int) (FLANK_FOR * Mth.clamp(0.26 / Math.max(this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.05), 1.0, 1.7));
     }
 
     /** Um den Schild herum, auf der Seite, die näher an seinem Rücken liegt. */
@@ -412,8 +417,11 @@ public final class PressGoal extends Goal {
         if (this.to == null) {
             return;
         }
-        this.walk(this.to, 1.15, 14);
-        if (this.mind.near(this.to, 1.6) || this.t >= 150) {
+        if (--this.repath <= 0 || this.mob.getNavigation().isDone()) {
+            this.repath = 14;
+            this.mob.getNavigation().moveTo(this.to.x, this.to.y, this.to.z, 0, 1.15);      // (genau dorthin: Einen Block davor stünde es vielleicht noch zu sehen)
+        }
+        if (this.mind.there(this.to) || this.t >= 150) {
             this.done = true;
             this.mind.coverRest = level.getGameTime() + 100L;
             this.mind.drop();

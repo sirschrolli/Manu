@@ -122,6 +122,9 @@ public final class SessionState {
             "war.RealmBorders: WARNED",
             "war.RealmRaids: BARS",
             "entity.realm.troop.Engagement: ALL",
+            "entity.mind.Minds: MINDS",
+            "entity.mind.Prey: ALL",
+            "entity.mind.Lessons: ALL",
             "war.WarPlans: BARS",
             "war.RealmVillages: IN",
             "war.RealmWar: WHERE",
@@ -138,6 +141,7 @@ public final class SessionState {
 
     /** Sammlungen, die in jeder Welt gleich sind (Register, Kataloge, aus einem Samen Errechnetes) – sie bleiben. */
     public static final Set<String> SAME_EVERYWHERE = Set.of(
+            "entity.mind.Lessons#STRIKES",       // welche Angriffe der Bosse überhaupt treffen können
             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus

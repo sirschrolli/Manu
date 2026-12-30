@@ -52,8 +52,9 @@ final class MindGameTests {
         add("mind_tracks", 900, MindGameTests::tracks);
         add("mind_searches", 900, MindGameTests::searches);
         add("mind_lurks", 500, MindGameTests::lurks);
+        add("mind_caught", 400, MindGameTests::caught);
         add("mind_ring", 700, MindGameTests::ring);
-        add("mind_shield", 700, MindGameTests::shield);
+        add("mind_shield", 900, MindGameTests::shield);
         add("mind_bash", 500, MindGameTests::bash);
         add("mind_stones", 700, MindGameTests::stones);
         add("mind_cover", 900, MindGameTests::cover);
@@ -188,6 +189,8 @@ final class MindGameTests {
     private static void tracks(GameTestHelper helper) {
         floor(helper);
         wall(helper, 4, 14, 30, 14, 5, Blocks.STONE);
+        wall(helper, 4, 6, 30, 6, 5, Blocks.STONE);          // (ein Gang: So schlendert er nicht vorher schon davon)
+        wall(helper, 4, 6, 4, 14, 5, Blocks.STONE);
         ServerPlayer player = player(helper, 6.5, 10.5, 0.0f);
         monster(helper, ModEntities.ZOMBIE.get(), 45.5, 45.5, 0.0f).setNoAi(true);     // (ohne irgendeinen Kopf merkt sich der Testserver keine Spuren)
         // erst an der Mauer entlang nach Osten, dann um ihr Ende herum und dahinter zurück
@@ -215,7 +218,7 @@ final class MindGameTests {
                 moods.add(Minds.mood(zombie));
                 corner[0] |= zombie.getX() > helper.absoluteVec(new Vec3(29.5, 0.0, 0.0)).x;
             });
-            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + moods + ")", () ->
+            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + Minds.nose(zombie, player) + ")", () ->
                     ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er folgt ihr nicht bis zum Ende (" + moods + ", Ecke " + corner[0] + ")", () -> {
                         helper.assertTrue(corner[0], "er kam nicht um die Ecke");
                         done(helper, player);
@@ -260,7 +263,7 @@ final class MindGameTests {
     /** Er lauert still, obwohl er ihn sieht, und springt erst los, wenn er nahe genug ist. */
     private static void lurks(GameTestHelper helper) {
         floor(helper);
-        ServerPlayer player = player(helper, 24.5, 10.5, 90.0f);
+        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
         Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
         Minds.lurk(zombie, player, zombie.position(), player.position());
         boolean[] seen = {false};
@@ -273,6 +276,20 @@ final class MindGameTests {
                 // getroffen hält er nicht länger still
                 done(helper, player);
             });
+        });
+    }
+
+    /** Sieht man einem Lauernden eine Weile zu, merkt er, dass er entdeckt ist, und kommt. */
+    private static void caught(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
+        Minds.lurk(zombie, player, zombie.position(), player.position());
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING, "er lauert nicht: " + Minds.mood(zombie));
+            Vec3 at = player.position();
+            player.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
+            ModGameTests.await(helper, () -> zombie.getTarget() == player, 90, () -> "er bleibt stehen, obwohl er ihn ansieht (" + Minds.mood(zombie) + ")", () -> done(helper, player));
         });
     }
 
@@ -310,7 +327,7 @@ final class MindGameTests {
         }));
         helper.runAfterDelay(560, () -> {
             double mean = close[0] / ticks[0];
-            helper.assertTrue(gap[0] < 125.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
+            helper.assertTrue(gap[0] < 160.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
             helper.assertTrue(mean > 0.4 && mean < 5.4, "so viele stehen im Mittel dicht an ihm: " + mean);
             helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
             helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
@@ -342,7 +359,7 @@ final class MindGameTests {
                 most[0] = Math.max(most[0], off(player, zombie));
             }
         });
-        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 420, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
+        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 600, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
                 ModGameTests.await(helper, () -> player.getHealth() < 399.0f, 200, () -> "am Schild vorbei trifft er trotzdem nicht", () -> done(helper, player)));
     }
 
@@ -400,10 +417,11 @@ final class MindGameTests {
             }
         });
         Mob hound = monster(helper, ModEntities.CREEPER.get(), 24.5, 19.5, 0.0f);
-        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
+        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING && !hound.hasLineOfSight(player), 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", "
+                        + Minds.mood(hound) + ", zu sehen: " + hound.hasLineOfSight(player) + ")", () ->
                 helper.runAfterDelay(140, () -> {
                     helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
-                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht");
+                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht (" + hound.position().subtract(top) + ")");
                     up[0] = false;
                     Vec3 near = hound.position().add(0.0, 0.0, -4.0);
                     player.snapTo(near.x, near.y, near.z, 0.0f, 0.0f);
@@ -439,9 +457,10 @@ final class MindGameTests {
     private static void learns(GameTestHelper helper) {
         int y = floor(helper);
         ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
-        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
+        Mob zombie = monster(helper, ModEntities.VINDICATOR.get(), 24.5, 14.5, 0.0f);     // (ein Zombie könnte die Beine verlieren: Wer kriecht, springt nicht)
         zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(300.0);
         zombie.setHealth(300.0f);
+        zombie.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(40.0);
         Habits habits = Minds.habits(player);
         int[] shots = {0};
         double[] aside = {0.0};

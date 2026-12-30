@@ -86,9 +86,6 @@ public final class Prey {
         ALL.remove(player.getUUID());
     }
 
-    static void clear() {
-        ALL.clear();
-    }
 
     /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus, nicht im Warteraum, und nicht, wenn er verwundet am Boden liegt.) */
     static boolean fair(Player player) {

@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
 import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DungeonMonster;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
@@ -77,6 +78,9 @@ public final class Mind {
     /** So schnell setzt es nach, wenn er sich heilt oder isst (Zuschlag aufs Tempo), und so schnell springt es aus dem Versteck. */
     static final double PRESS = 0.25;
     static final double AMBUSH = 0.35;
+    /** Wer einen Spieler jagt oder sucht, sieht sich weiter nach einem Weg um (viele Monster fänden mit 12 bis 16 Blöcken nicht einmal um eine Mauer herum). */
+    private static final float WAY = 32.0f;
+    private static final float WAY_CALM = 16.0f;
 
     private final Mob mob;
     private Wits wits = Wits.NONE;
@@ -105,6 +109,8 @@ public final class Mind {
     private boolean settled;
     private boolean eager;
     private boolean springs;
+    private int watched;
+    private long hides;
     private long signed = -10000L;
     /** Bis dahin schnuppert es keiner Spur mehr nach (es hat gerade erst vergeblich gesucht). */
     private long weary;
@@ -192,6 +198,7 @@ public final class Mind {
         if (this.hunted != null) {
             ServerPlayer was = this.hunted;
             this.hunted = null;
+            this.mob.getNavigation().setRequiredPathLength(WAY_CALM);
             Prey.of(was).ring.leave(this.mob);
             if (target == null) {
                 this.lost(level, was, now);
@@ -293,6 +300,8 @@ public final class Mind {
         this.stalled = 0;
         this.walking = null;
         this.settled = false;
+        this.watched = 0;
+        this.mob.getNavigation().setRequiredPathLength(WAY);
         if (next == Mood.CURIOUS || next == Mood.TRACKING || next == Mood.SEARCHING) {
             Prey.of(player).seeks(this.mob);
         }
@@ -305,6 +314,7 @@ public final class Mind {
     }
 
     private void forget() {
+        this.mob.getNavigation().setRequiredPathLength(WAY_CALM);
         this.mood = Mood.CALM;
         this.prey = null;
         this.spots.clear();
@@ -319,6 +329,15 @@ public final class Mind {
         }
         this.signed = now;
         Signs.show(level, this.mob, Prey.of(player), wonders ? ModParticles.SIGN_WONDER.get() : ModParticles.SIGN_ALERT.get());
+    }
+
+    /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
+    String nose(ServerPlayer player) {
+        long now = this.level().getGameTime();
+        Prey its = Prey.of(player);
+        return this.mood + ", Punkt " + its.find(this.mob.position(), 4.5, now - Prey.BLOOD_SCENT) + " von " + its.trailLength() + ", müde " + Math.max(0L, this.weary - now)
+                + ", horcht " + this.listens(this.level(), player) + ", bleibt " + this.stays(this.level(), this.mob.position()) + ", geht " + this.wits().walks() + ", Platz "
+                + its.room(this.mob) + ", will " + Wits.wants(this.level(), this.mob, player);
     }
 
     /** Liegt hier die Spur eines Spielers, den es jagen würde? */
@@ -528,7 +547,7 @@ public final class Mind {
             this.mob.ambientSoundTime = -this.mob.getAmbientSoundInterval();      // kein Laut
         }
         if (!this.settled) {
-            this.settled = this.near(this.place, 1.3) || this.t > 240 || !this.walk(this.place, 1.1);
+            this.settled = this.there(this.place) || ++this.onWay > 240 || !this.walk(this.place, 1.1, 0);
         } else {
             this.mob.getNavigation().stop();
             this.look(this.heading.add(0.0, 1.0, 0.0));
@@ -538,9 +557,45 @@ public final class Mind {
             this.spring(level, player);
             return;
         }
-        if (this.t % 5 == 0 && far < SPRING && (far < 2.5 || this.mob.getSensing().hasLineOfSight(player)) && this.canReach(player)) {
-            this.spring(level, player);
+        if (this.t % 5 != 0) {
+            return;
         }
+        boolean sees = this.mob.getSensing().hasLineOfSight(player);
+        if (far < SPRING && (far < 2.5 || sees) && this.canReach(player)) {
+            this.spring(level, player);
+        } else if (this.settled && sees && far < 28.0) {
+            // Sieht er es dort eine gute Sekunde lang an, ist es entdeckt
+            this.watched = looksAt(player, this.mob) ? this.watched + 5 : Math.max(0, this.watched - 5);
+            if (this.watched >= 25 && this.canReach(player)) {
+                this.spring(level, player);
+            } else if (this.watched >= 25 || this.eager) {
+                this.rehide(level, player);
+            }
+        } else {
+            this.watched = 0;
+        }
+    }
+
+    /** Man sieht es dort, und es kommt nicht an ihn heran: Es sucht sich ein besseres Versteck. */
+    private void rehide(ServerLevel level, ServerPlayer player) {
+        long now = level.getGameTime();
+        this.watched = 0;
+        if (now < this.hides) {
+            return;
+        }
+        this.hides = now + 100L;
+        Vec3 spot = Spots.hide(level, this.mob, player.getEyePosition(), 5.0, 36.0);
+        if (spot != null && !this.stays(level, spot)) {
+            this.place = spot;
+            this.settled = false;
+            this.onWay = 0;
+        }
+    }
+
+    /** Sieht er genau dorthin? */
+    private static boolean looksAt(ServerPlayer player, Mob mob) {
+        Vec3 to = mob.getBoundingBox().getCenter().subtract(player.getEyePosition());
+        return to.lengthSqr() < 1.0 || player.getViewVector(1.0f).dot(to.normalize()) > 0.965;
     }
 
     /** Er ist nahe genug: Es bricht aus dem Versteck. */
@@ -586,8 +641,17 @@ public final class Mind {
         return dx * dx + dz * dz < by * by && Math.abs(to.y - this.mob.getY()) < 3.0;
     }
 
-    /** Geht dorthin (der Weg wird nur alle paar Ticks neu gesucht). {@code false}: Es kommt nicht hin. */
+    /** Steht es genau dort (die Breiten kommen nicht ganz bis zur Mitte)? */
+    boolean there(Vec3 to) {
+        return this.near(to, 0.8 + Math.max(0.0, this.mob.getBbWidth() - 0.9));
+    }
+
     private boolean walk(Vec3 to, double speed) {
+        return this.walk(to, speed, 1);
+    }
+
+    /** Geht dorthin, bis auf {@code by} Blöcke heran (der Weg wird nur alle paar Ticks neu gesucht). {@code false}: Es kommt nicht hin. */
+    private boolean walk(Vec3 to, double speed, int by) {
         if (this.walking == null || this.walking.distanceToSqr(to) > 1.0) {
             this.walking = to;
             this.failed = 0;
@@ -601,10 +665,10 @@ public final class Mind {
         this.repath = 8;
         if (Wits.brain(this.mob)) {
             // Borstlinge und Keiler laufen nur, wohin ihr Gedächtnis sie schickt
-            this.mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, (float) speed, 1));
+            this.mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, (float) speed, by));
             return ++this.failed < 10;
         }
-        if (!this.mob.getNavigation().moveTo(to.x, to.y, to.z, speed) || this.mob.getNavigation().isDone()) {
+        if (!this.mob.getNavigation().moveTo(to.x, to.y, to.z, by, speed) || this.mob.getNavigation().isDone()) {
             this.failed++;
         }
         return ++this.failed < 6;
@@ -622,6 +686,7 @@ public final class Mind {
         this.seenAt = now;
         this.stuck = 0;
         this.dim = 0;
+        this.mob.getNavigation().setRequiredPathLength(WAY);
         if (this.wits().walks()) {
             this.sign(level, player, false);
         }
@@ -738,7 +803,7 @@ public final class Mind {
 
     /** Es kennt seine Kniffe schon: Vor Geschossen springt es zur Seite, vor Sprungschlägen zurück. */
     private void evade(ServerLevel level, ServerPlayer player, Prey its, long now, double far) {
-        if (!this.mob.onGround() || this.busy() || this.mob.isBaby()) {
+        if (!this.mob.onGround() || this.busy() || this.mob.isBaby() || this.mob instanceof Shambler && ZombieMotor.crawls(this.mob)) {
             return;
         }
         boolean slow = this.mob instanceof Shambler;

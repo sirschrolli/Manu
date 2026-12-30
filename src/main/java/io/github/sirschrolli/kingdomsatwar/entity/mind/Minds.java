@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -94,6 +94,12 @@ public final class Minds {
     public static boolean stuck(Mob mob) {
         Mind mind = MINDS.get(mob);
         return mind != null && mind.stuck >= Mind.STUCK;
+    }
+
+    /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
+    public static String nose(Mob mob, ServerPlayer player) {
+        Mind mind = MINDS.get(mob);
+        return mind == null ? "ohne Kopf" : mind.nose(player);
     }
 
     /** Heilt er sich gerade, isst oder trinkt er? Dann bedrängen ihn alle zugleich. */
@@ -209,12 +215,6 @@ public final class Minds {
         Prey.drop(event.getEntity());
     }
 
-    @SubscribeEvent
-    static void onStopped(ServerStoppedEvent event) {
-        MINDS.clear();
-        Prey.clear();
-        Lessons.clear();
-    }
 
     /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
     @SubscribeEvent

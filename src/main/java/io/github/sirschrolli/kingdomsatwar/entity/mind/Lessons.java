@@ -41,9 +41,6 @@ public final class Lessons {
 
     private Lessons() {}
 
-    static void clear() {
-        ALL.clear();
-    }
 
     private static boolean learns(Mob boss) {
         return boss.level().getServer() instanceof GameTestServer ? inTests : Minds.awake(boss.level());

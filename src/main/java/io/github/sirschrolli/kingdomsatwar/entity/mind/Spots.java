@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.mind;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -112,9 +114,8 @@ final class Spots {
     /** Ein Versteck vor diesen Augen, zwischen {@code min} und {@code max} Blöcken davon entfernt und nicht zu weit von ihm ({@code null}: keines gefunden). */
     static @Nullable Vec3 hide(ServerLevel level, Mob mob, Vec3 eyes, double min, double max) {
         RandomSource random = mob.getRandom();
-        Vec3 best = null;
-        double least = Double.MAX_VALUE;
-        for (int i = 0; i < 26; i++) {
+        List<Vec3> found = new ArrayList<>();
+        for (int i = 0; i < 60 && found.size() < 4; i++) {
             double a = random.nextDouble() * Mth.TWO_PI;
             double r = 2.0 + random.nextDouble() * 13.0;
             Vec3 at = stand(level, mob, mob.getX() + Math.cos(a) * r, mob.getY(), mob.getZ() + Math.sin(a) * r, 4);
@@ -125,13 +126,27 @@ final class Spots {
             if (far < min || far > max || !hidden(level, eyes, at, mob)) {
                 continue;
             }
-            double cost = at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0;
-            if (cost < least) {
-                least = cost;
-                best = at;
+            // nicht genau auf der Kante: Auch ein Stück weiter links und rechts muss es verdeckt sein
+            Vec3 across = new Vec3(eyes.z - at.z, 0.0, at.x - eyes.x).normalize().scale(0.7);
+            if (!hidden(level, eyes, at.add(across), mob) || !hidden(level, eyes, at.subtract(across), mob)) {
+                continue;
+            }
+            found.add(at);
+        }
+        // das nächste, zu dem es auch wirklich einen Weg gibt
+        found.sort(Comparator.comparingDouble(at -> at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0));
+        for (Vec3 at : found) {
+            if (reaches(mob, at)) {
+                return at;
             }
         }
-        return best;
+        return null;
+    }
+
+    /** Kommt es zu Fuß genau dorthin? */
+    static boolean reaches(Mob mob, Vec3 at) {
+        Path path = mob.getNavigation().createPath(BlockPos.containing(at), 0);
+        return path != null && path.canReach();
     }
 
     /** Neben der Tür, durch die er verschwunden ist, auf der Seite des Monsters ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
