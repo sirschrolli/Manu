@@ -236,34 +236,36 @@ def _():
                              (0.2, 17.2, -4.6, 4.6, 1.05, (0.05, 1.0, -0.75)), (-1.7, 16.0, -6.4, 3.0, 0.8, (-0.35, 1.0, -0.8)), (1.6, 16.2, -7.0, 3.2, 0.8, (0.3, 1.0, -0.9))):
         leib(kristall((x, y - 1.4, z), d, l + 1.4, r), eis)
 
-    kopf = w.k("kopf", "leib", (0, 14.6, 6.0))
-    schaedel = weich(1.2, ei((0, 14.6, 9.0), (4.1, 4.0, 4.2)), ei((0, 13.2, 11.8), (3.1, 2.4, 2.6)))
-    augen = [gedreht(ei((s * 2.3, 15.5, 12.3), (1.25, 0.85, 1.6)), (s * 2.3, 15.5, 12.3), z=s * 24) for s in (1, -1)]
-    kopf(ohne(rau(schaedel, 0.25, (0.8, 0.8, 0.8), 3), *augen, *[ei((s * 0.95, 13.8, 14.6), (0.5, 0.4, 0.8)) for s in (1, -1)]), haut.mit(flecken=(wo(lambda p, n: np.minimum(augen[0](p), augen[1](p)) < 0.4, dunkel),)))
+    kopf = w.k("kopf", "leib", (0, 15.0, 5.6))
+    # breiter Schädel eines Eisbüffels: schwere Stirnplatte aus Eis, kurze Schnauze, weit offenes Maul
+    schaedel = weich(1.0, ei((0, 15.8, 9.4), (4.9, 4.2, 4.0)), ei((0, 14.0, 12.4), (4.0, 2.0, 2.8)))
+    augen = [gedreht(ei((s * 2.6, 16.3, 13.0), (1.55, 0.95, 2.0)), (s * 2.6, 16.3, 13.0), z=s * 26) for s in (1, -1)]
+    rachen = ei((0, 11.9, 11.6), (3.3, 1.6, 3.6))
+    kopf(ohne(rau(schaedel, 0.25, (0.8, 0.8, 0.8), 3), *augen, rachen, *[ei((s * 1.1, 14.5, 15.3), (0.6, 0.45, 0.8)) for s in (1, -1)]), haut.mit(flecken=(wo(lambda p, n: np.minimum(np.minimum(augen[0](p), augen[1](p)), rachen(p)) < 0.4, dunkel),)))
     for s in (1, -1):
-        kopf(ei((s * 2.2, 15.4, 11.6), (0.9, 0.62, 0.8)), glut, wichtig=2)
-    haube = ohne(dicker(ei((0, 15.4, 7.6), (4.7, 4.6, 4.2)), 0.35), ei((0, 13.6, 11.6), (3.7, 3.4, 4.2)))
+        kopf(ei((s * 2.5, 16.2, 12.1), (1.2, 0.75, 0.9)), glut, wichtig=2)
+        kopf(gedreht(kristall((s * 0.4, 17.4, 13.4), (s, 0.0, -0.28), 4.6, 0.95, 5, 0.5), (0, 17.4, 13), z=s * 22), eis.mit(hell=0.6))           # Brauen aus Eis
+    haube = ohne(dicker(ei((0, 16.4, 7.4), (5.4, 4.9, 4.4)), 0.3), ei((0, 14.4, 12.2), (4.6, 3.9, 4.6)))
     kopf(rau(haube, 0.7, (0.9, 2.6, 0.9), 8), fell)
-    kopf(fetzen(dicker(ei((0, 15.4, 7.6), (4.7, 4.6, 4.2)), 0.7), 0.5, 2.4, 0.3, 5, ueber(17.2)), schnee)
-    zotteln(kopf, [(x, 17.6 - abs(x) * 0.5, 11.6 - abs(x) * 0.45) for x in (-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6)], 2.0, 0.75, fell.mit(hell=0.8), 12, (0, 0.6), 0.3)
-    for x, l in ((-2.1, 1.3), (-1.1, 1.8), (0.0, 1.5), (1.1, 1.9), (2.1, 1.2)):
-        kopf(zapfen(x, 12.0, 13.0 - abs(x) * 0.5, l, 0.42), eis2)
-    for s in (1, -1):                                                              # gedrehte Eishörner
-        pts = []
-        for i in range(13):
-            t = i / 12
-            a = math.radians(-60 + 300 * t)
-            rr = 3.5 * (1 - 0.45 * t)
-            pts.append((s * (4.2 + 2.6 * t), 16.4 + math.cos(a) * rr * 0.95 - 0.6, 7.4 - math.sin(a) * rr * -1.0 - 2.2))
-        kopf(strang(pts, 1.45, 0.34), eis.mit(muster=lambda p, n: np.sin((p[..., 1] + p[..., 2]) * 3.2) * 1.1))
+    kopf(fetzen(dicker(ei((0, 16.4, 7.4), (5.4, 4.9, 4.4)), 0.6), 0.5, 2.4, 0.3, 5, ueber(18.6)), schnee)
+    for x, l in ((-3.0, 2.8), (-1.9, 1.5), (-0.8, 1.9), (0.4, 1.4), (1.6, 1.8), (2.9, 2.9)):                                                       # Fangzähne aus Eiszapfen
+        kopf(zapfen(x, 12.9, 14.6 - abs(x) * 0.52, l, 0.5), eis2)
+    for s in (1, -1):                                                              # weit ausladende Eishörner, die nach vorn oben greifen
+        h_ = [(s * 3.8, 18.4, 7.4), (s * 7.4, 18.8, 7.0), (s * 10.4, 20.0, 8.6), (s * 11.4, 22.8, 11.0), (s * 10.6, 25.4, 12.6)]
+        kopf(strang(h_, 1.75, 0.3), eis.mit(muster=lambda p, n: np.sin(np.abs(p[..., 0]) * 2.4 + p[..., 1] * 1.8) * 1.2))
+        kopf(kristall((s * 7.8, 19.4, 7.4), (s * 0.35, 1.0, 0.1), 3.0, 0.7), eis2)
+        for x, l in ((5.6, 2.0), (7.4, 2.8), (9.2, 1.8)):
+            kopf(zapfen(s * x, 17.8 + (x - 5) * 0.25, 7.2 + (x - 5) * 0.2, l, 0.45), eis2)
 
-    kiefer = w.k("kiefer", "kopf", (0, 12.6, 8.0))
-    kiefer(rau(weich(0.8, ei((0, 11.2, 9.8), (3.0, 1.5, 3.4)), ei((0, 10.9, 11.8), (2.5, 1.2, 1.9))), 0.2, (0.7, 0.7, 0.7), 5), haut)
-    kiefer(ei((0, 12.2, 10.8), (1.8, 0.6, 2.4)), zunge)
-    for x in (-1.7, -0.6, 0.6, 1.7):
-        kiefer(zahn((x, 11.6, 12.8 - abs(x) * 0.4), (x, 13.0, 12.9 - abs(x) * 0.4), 0.38), eis2)
-    bart = w.k("bart", "kiefer", (0, 10.4, 11.0), schwingt=(0.12, 0.85, 1.0))
-    zotteln(bart, [(x, 10.8, 11.6 - abs(x) * 0.5) for x in (-2.2, -1.3, -0.4, 0.5, 1.4, 2.3)], 3.6, 0.85, fell.mit(hell=0.6), 6, streu=0.3)
+    kiefer = w.k("kiefer", "kopf", (0, 12.8, 8.0))
+    kiefer(ohne(rau(weich(0.8, ei((0, 10.9, 10.2), (3.8, 1.7, 3.8)), ei((0, 10.4, 12.6), (3.4, 1.4, 2.0))), 0.2, (0.7, 0.7, 0.7), 5), ei((0, 12.2, 11.4), (3.0, 1.0, 3.2))), haut.mit(flecken=(wo(lambda p, n: ei((0, 12.2, 11.4), (3.0, 1.0, 3.2))(p) < 0.4, dunkel),)))
+    kiefer(ei((0, 11.4, 11.0), (2.0, 0.6, 2.6)), zunge)
+    for x, l in ((-2.9, 2.6), (-1.5, 1.4), (0.0, 1.2), (1.5, 1.4), (2.9, 2.6)):
+        kiefer(zahn((x, 11.0, 14.0 - abs(x) * 0.42), (x * 1.06, 11.0 + l, 14.4 - abs(x) * 0.42), 0.52), eis2)
+    bart = w.k("bart", "kiefer", (0, 9.6, 11.4), schwingt=(0.12, 0.85, 1.0))
+    zotteln(bart, [(x, 10.0, 12.6 - abs(x) * 0.5) for x in (-2.8, -1.7, -0.6, 0.5, 1.6, 2.7)], 4.2, 0.95, fell.mit(hell=0.6), 6, streu=0.3)
+    for x, l in ((-1.9, 2.4), (0.4, 3.0), (2.2, 2.0)):
+        bart(zapfen(x, 7.0, 12.4 - abs(x) * 0.5, l, 0.4), eis2)
 
     for k, sx, sz_ in (("vl", 1, 1), ("vr", -1, 1), ("hl", 1, -1), ("hr", -1, -1)):
         hu, kn, fu = (sx * 4.2, 10.6, 3.6 if sz_ > 0 else -7.0), (sx * 4.9, 5.6, 4.2 if sz_ > 0 else -7.8), (sx * 4.9, 0.0, 4.6 if sz_ > 0 else -7.4)
@@ -302,16 +304,18 @@ def _():
                                   (-1.6, 7.8, -4.0, 1.1, 1.2, -58, 12)):
         pilz(leib, x, y, z, r, h, kappe.mit(hell=1.2), faden, (nx, nz), licht_, lamelle, int(x * 7 + y))
 
-    kopf = w.k("kopf", "leib", (0, 16.6, 0.4))
-    gesicht = weich(1.2, ei((0, 19.4, 1.0), (3.9, 4.2, 3.6)), kapsel((0, 17.0, 0.4), (0, 20.0, 0.8), 2.6, 3.0))
-    spalt = weich(0.4, kapsel((0, 21.2, 4.4), (0, 17.4, 4.3), 0.55, 0.95), ei((0, 18.2, 4.6), (1.35, 1.9, 1.7)))
-    schlitze = [gedreht(ei((s * 2.0, 20.4, 3.9), (0.95, 0.35, 1.4)), (s * 2.0, 20.4, 3.9), z=s * -22) for s in (1, -1)]
-    kopf(ohne(rau(gesicht, 0.3, (0.9, 1.8, 0.9), 5), spalt, *schlitze), fleisch.mit(flecken=(wo(lambda p, n: np.minimum(spalt(p), np.minimum(schlitze[0](p), schlitze[1](p))) < 0.4, dunkel),)))
-    kopf(ei((0, 18.4, 2.4), (0.9, 1.7, 0.8)), licht_, wichtig=2)
-    for i, y in enumerate((16.9, 17.8, 18.8, 19.7)):                               # Fäden quer im Maul
-        kopf(kapsel((-1.3, y + 0.2, 4.2), (1.3, y - 0.2, 4.3), 0.2), faden)
-    hut_ = drehkoerper((0, 0, 0), [(0, 21.8), (4.6, 21.4), (8.8, 20.2), (9.6, 20.6), (9.2, 22.4), (7.4, 25.0), (4.4, 27.2), (1.6, 28.4), (0, 28.6)], 0.25)
-    hut_ = gedreht(rau(hut_, 0.35, (1.6, 1.6, 1.6), 8), (0, 21.5, 0), x=7, z=-6)
+    kopf = w.k("kopf", "leib", (0, 15.6, 0.4))
+    # blind: keine Augen, dafür ein riesiges senkrechtes Maul mit Zahnreihen und Licht im Schlund
+    gesicht = weich(1.2, ei((0, 18.6, 1.6), (4.7, 5.2, 4.2)), kapsel((0, 15.6, 0.4), (0, 20.0, 0.8), 2.8, 3.4))
+    spalt = weich(0.5, kapsel((0, 22.2, 5.4), (0, 15.2, 5.2), 0.75, 1.0), ei((0, 18.0, 5.8), (2.5, 3.3, 2.9)))
+    lippe = lambda p, n: spalt(p) < 0.75  # noqa: E731
+    kopf(ohne(rau(gesicht, 0.3, (0.9, 1.8, 0.9), 5), spalt), fleisch.mit(flecken=(wo(lambda p, n: spalt(p) < 0.42, dunkel), wo(lippe, stoff("#c04a78", dunkel=0.14, hell=0.9, glanz=0.8, kuehl=320)))))
+    kopf(ei((0, 18.0, 3.0), (1.7, 2.6, 0.9)), licht_, wichtig=2)
+    for y, b in ((15.4, 1.0), (16.5, 1.9), (17.6, 2.3), (18.7, 2.3), (19.8, 1.9), (20.9, 1.1)):                                                    # Zahnreihen von beiden Seiten
+        for s in (1, -1):
+            kopf(zahn((s * (b + 0.5), y, 5.5 - b * 0.35), (s * (b * 0.36), y - 0.35, 6.0 - b * 0.2), 0.42), faden)
+    hut_ = drehkoerper((0, 0, 0), [(0, 23.0), (4.6, 22.8), (8.8, 21.4), (9.8, 21.8), (9.4, 23.8), (7.6, 26.6), (4.6, 29.0), (1.6, 30.2), (0, 30.4)], 0.25)
+    hut_ = gedreht(rau(hut_, 0.35, (1.6, 1.6, 1.6), 8), (0, 22.5, -2), x=-15, z=-6)
     strahl = lambda p, n: np.cos(np.arctan2(p[..., 2], p[..., 0]) * 34) * 2.6  # noqa: E731
     rng = random.Random(8)
     punkte = [(math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), rng.uniform(0.7, 1.5)) for t, a in ((rng.uniform(0.15, 1.0), rng.uniform(0, 6.28)) for _ in range(20))]
@@ -321,15 +325,16 @@ def _():
             m |= np.hypot(p[..., 0] - x * 9.0, p[..., 2] - z * 9.0) < r * 0.8
         return m & (n[..., 1] > 0.12)
     kopf(hut_, kappe.mit(flecken=(wo(lambda p, n: (n[..., 1] < -0.35), lamelle.mit(muster=strahl)), wo(tupfen, licht_), wo(lambda p, n: np.hypot(p[..., 0], p[..., 2]) > 8.9, saum))))
-    schleier = w.k("schleier", "kopf", (0, 21.0, 0), schwingt=(0.10, 0.87, 1.0))
+    schleier = w.k("schleier", "kopf", (0, 22.0, 0), schwingt=(0.10, 0.87, 1.0))
     for i in range(22):
         a = 2 * math.pi * i / 22
-        if 60 < math.degrees(a) < 120:
+        if 50 < math.degrees(a) < 130:
             continue
         l = 1.6 + (i * 7 % 5) * 0.62
-        schleier(kapsel((math.cos(a) * 8.9, 20.6 - math.sin(a) * 1.0, math.sin(a) * 8.9), (math.cos(a) * 9.0, 20.6 - math.sin(a) * 1.0 - l, math.sin(a) * 9.0), 0.3, 0.2), faden)
+        y = 22.0 + math.sin(a) * 2.4 + math.cos(a) * -0.9
+        schleier(kapsel((math.cos(a) * 9.0, y, math.sin(a) * 8.6), (math.cos(a) * 9.1, y - l, math.sin(a) * 8.7), 0.3, 0.2), faden)
         if i % 3 == 0:
-            schleier(kugel((math.cos(a) * 9.0, 20.4 - math.sin(a) * 1.0 - l, math.sin(a) * 9.0), 0.52), licht_)
+            schleier(kugel((math.cos(a) * 9.1, y - 0.2 - l, math.sin(a) * 8.7), 0.52), licht_)
 
     for k, sx, sz_ in (("vl", 1, 1), ("vr", -1, 1), ("hl", 1, -1), ("hr", -1, -1)):
         hu, kn, fu = (sx * 2.4, 8.0, sz_ * 1.8), (sx * 6.6, 9.4, sz_ * 4.4), (sx * 8.6, 0.0, sz_ * 6.8)
@@ -913,7 +918,8 @@ def _():
     rumpf = weich(5.0, ei((0, 30, -5), (15.5, 11.5, 15.5)), ei((0, 32, 7), (14.0, 11.5, 10.0)), ei((0, 26, 2), (12.0, 8.5, 13.0)))
     rr = rau(rumpf, 1.7, (2.6, 9.0, 2.6), 4)
     brust = weich(1.5, ei((0, 27.5, 17.0), (6.4, 7.6, 6.0)), ei((1.0, 21.0, 15.0), (4.0, 4.6, 5.0)))
-    leib(ohne(rr, brust), rinde.mit(flecken=(wo(lambda p, n: brust(p) < 1.0, dunkel),)))
+    saft = lambda ab, s: wo(lambda p, n: np.abs(rauschen(p, 7.0, s) - 0.5) < ab, herz)  # noqa: E731
+    leib(ohne(rr, brust), rinde.mit(flecken=(wo(lambda p, n: brust(p) < 1.0, dunkel), saft(0.012, 71))))
     leib(rau(ei((0, 27.5, 10.6), (5.4, 6.4, 3.2)), 0.8, (2, 2, 2), 3), herz, wichtig=1.5)
     for s in (1, -1):                                                               # Wurzelkäfig vor dem Herzen
         leib(strang([(s * 8.0, 37.0, 12.0), (s * 6.2, 32.0, 17.0), (s * 3.2, 27.0, 18.2), (s * 1.4, 21.0, 16.8)], 1.5, 0.9), rinde2)
@@ -950,7 +956,7 @@ def _():
     for s in (1, -1):
         kopf(ei((s * 4.3, 40.3, 25.8), (2.1, 1.4, 1.6)), glut, wichtig=2)
         kopf(kapsel((s * 1.8, 42.8, 28.6), (s * 8.6, 45.0, 25.4), 1.6, 1.2), rinde2)
-        kopf(strang([(s * 7.0, 35.4, 28.0), (s * 9.0, 32.0, 31.0), (s * 8.6, 35.6, 34.6)], 1.7, 0.6), kern)                   # Hauer
+
         # Geweih aus Ästen mit leuchtenden Samen
         zweig(kopf, [(s * 7.6, 45.0, 18.0), (s * 12.0, 50.0, 17.0), (s * 13.4, 56.0, 15.0), (s * 17.0, 60.0, 15.6)], 1.9, rinde2, 0.7,
               ((1, (s * 6.0, 2.4, 3.0)), (2, (s * -4.4, 5.0, 1.0)), (1, (s * 1.0, 1.4, 6.0))), laub2, 6, 1.7, 5 + s)
@@ -962,6 +968,8 @@ def _():
     kiefer(rau(weich(2.0, kapsel((-7.0, 30.6, 24.0), (0, 29.8, 29.4), 2.6), kapsel((0, 29.8, 29.4), (7.0, 30.6, 24.0), 2.6), ei((0, 30.0, 22.4), (6.8, 2.6, 6.0))), 0.9, (2, 3, 2), 9), rinde2)
     for x in (-3.2, 0.0, 3.2):
         kiefer(zahn((x, 31.4, 30.4 - abs(x) * 0.3), (x, 34.8, 30.8 - abs(x) * 0.3), 1.0), kern)
+    for s in (1, -1):                                                              # Hauer, die aus dem Unterkiefer nach oben wachsen
+        kiefer(strang([(s * 6.6, 30.4, 27.4), (s * 9.0, 32.0, 30.6), (s * 10.0, 36.0, 32.4), (s * 9.0, 40.6, 32.6)], 1.9, 0.5), kern)
     bart = w.k("bart", "kiefer", (0, 28.4, 26.0), schwingt=(0.07, 0.90, 1.0))
     for x, l in ((-5.0, 7.0), (-3.0, 10.0), (-1.0, 12.4), (1.2, 10.6), (3.2, 8.4), (5.2, 6.0)):
         bart(strang([(x, 29.0, 27.0 - abs(x) * 0.4), (x * 1.1, 25.0, 28.0 - abs(x) * 0.4), (x * 1.05, 29.0 - l, 27.4 - abs(x) * 0.4)], 0.9, 0.5), moos if int(l) % 2 else rinde2)
@@ -976,7 +984,7 @@ def _():
         else:
             hu, kn, fu, r1, r2, r3 = (sx * 10.0, 25.0, -11.0), (sx * 14.6, 13.0, -13.0), (sx * 15.0, 0.0, -14.6), 6.6, 5.0, 4.8
         o, u = bein(w, "leib", k, hu, kn, fu)
-        o(rau(kapsel(hu, kn, r1, r2), 1.2, (2.4, 6.0, 2.4), 14 + sx + vorn * 3), rinde)
+        o(rau(kapsel(hu, kn, r1, r2), 1.2, (2.4, 6.0, 2.4), 14 + sx + vorn * 3), rinde.mit(flecken=(saft(0.014, 74),)))
         o(fetzen(kapsel(hu, kn, r1, r2), 1.0, 4.0, 0.56, 5 + sx + vorn, ueber(14)), moos)
         k_ = [kapsel(kn, (fu[0], 4.0, fu[2]), r2, r3)]
         rz = 1 if vorn else -1
@@ -984,7 +992,7 @@ def _():
             w_ = math.atan2(rz, sx * 0.9) + a
             k_.append(kapsel((fu[0], 2.6, fu[2]), (fu[0] + math.cos(w_) * 8.0, 0.9, fu[2] + math.sin(w_) * 8.0), 3.0, 1.0))
         uk = weich(1.8, *k_)
-        u(rau(uk, 1.0, (2.2, 5.0, 2.2), 5 + sx * 2 + vorn), rinde)
+        u(rau(uk, 1.0, (2.2, 5.0, 2.2), 5 + sx * 2 + vorn), rinde.mit(flecken=(saft(0.014, 74),)))
         u(fetzen(uk, 0.9, 3.6, 0.58, 9 + sx + vorn, ueber(3.0)), moos)
     return w
 
