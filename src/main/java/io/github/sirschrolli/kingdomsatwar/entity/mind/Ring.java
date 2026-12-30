@@ -11,13 +11,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Kreis der Nahkämpfer um einen Spieler (seit 2.0). Sie drängeln sich nicht mehr in einem Haufen vor ihm: Zu dritt und mehr umzingeln sie ihn, nur
- * wenige schlagen zugleich zu, die anderen halten den Kreis und rücken nach. An die Reihe kommt am ehesten, wer nahe ist, lange wartet und hinter ihm steht.
+ * Der Kreis der Nahkämpfer um einen Spieler (seit 2.0). Sie drängeln sich nicht mehr in einem Haufen vor ihm: Schon zu zweit kommen sie von verschiedenen
+ * Seiten, und sind es mehr als drei, schlagen nicht alle zugleich zu; die anderen halten den Kreis und rücken nach. An die Reihe kommt am ehesten, wer nahe
+ * ist, lange wartet und hinter ihm steht.
  * (Die Truppen der Reiche haben dafür ihr eigenes Gefecht.)
  */
 final class Ring {
-    /** Bis zu so vielen schlagen alle zu, wann sie wollen. */
-    static final int LOOSE = 2;
+    /** Bis zu so vielen schlagen alle zu, wann sie wollen (sie kommen nur von verschiedenen Seiten). */
+    static final int LOOSE = 3;
     /** So lange (Ticks) ist einer an der Reihe, wenn er bis dahin nicht zugeschlagen hat. */
     static final int TURN = 80;
     /** So lange bleibt er nach seinem Schlag noch dran. */
@@ -83,7 +84,7 @@ final class Ring {
         if (fighters <= LOOSE) {
             return fighters;
         }
-        return LOOSE + (fighters - 2) / 4 + (difficulty == Difficulty.HARD && fighters >= 4 ? 1 : 0);
+        return LOOSE + (fighters - LOOSE) / 3 + (difficulty == Difficulty.HARD ? 1 : 0);
     }
 
     private void order(LivingEntity target, long now, boolean rush) {
@@ -139,7 +140,7 @@ final class Ring {
         }
     }
 
-    /** Ist er an der Reihe? (Zu zweit warten sie nicht aufeinander.) */
+    /** Ist er an der Reihe? (Zu dritt warten sie noch nicht aufeinander.) */
     boolean turn(Mob who, long now) {
         Seat seat = this.seat(who);
         return this.seats.size() <= LOOSE || seat == null || seat.turn >= now;

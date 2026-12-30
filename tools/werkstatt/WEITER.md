@@ -37,7 +37,10 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 2: Die Zombies (seit 29.12., 21:53)
+## Woran gerade gearbeitet wird: Version 2.0, Teil 3: Kluge Monster (seit 30.12., 1:08)
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KI_2_0.md`** (Paket `entity/mind`). Versprochen: „Java 2.0 Vorschau 5“ als Datei in den Chat, mit einem Film.
+
+## Teil 2: Die Zombies (seit 29.12., 21:53)
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. **Java ist fertig und geschickt (Vorschau 4), sein Urteil ist offen.** Seitdem im Hauptzweig: Fallende Zombies schlagen hörbar auf (`ZombieMotor.thud`, 11 Spieltests grün), noch nicht geschickt. Die Zombies für Bedrock ruhen
 (siehe ganz oben); wo es dort weitergeht, steht am Ende von `ZOMBIES_2_0.md`.
 

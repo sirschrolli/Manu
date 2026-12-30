@@ -5,6 +5,7 @@
 #   SICHT=10 (Sichtweite), BREITE=960 (der Bilder), SEKUNDEN=1500 (höchstens so lange läuft das Spiel)
 #   TESTS='kingdomsatwar:realm_troop_*' (nur diese Spieltests, etwa fünf Minuten; mehrere durch Leerzeichen getrennt), DATEN=1 (vorher die Datengenerierung)
 #   PATCH=DATEI (diese Änderung statt der des Arbeitsordners nehmen, etwa für eine Gegenprobe ohne die Verbesserung)
+#   EIGEN='-Dkingdomsatwar.kopfprobe=true' (Eigenschaften für den Testserver, etwa die Probe aller Monster mit und ohne Kopf: TESTS='kingdomsatwar:mind_survey')
 #   Bildfolgen film_NAME_0000.png (Step.record) werden im Lauf zum Film: bilder_java/NAME/film_….mp4 (je Lauf nur ein paar Sekunden; GUETE=26: kleiner ist schöner und größer)
 # Mehrere Läufe zugleich gehen (seit 28.12., 18:15). Viele große Bilder in einem Lauf kürzt GitHub: höchstens etwa zwanzig mit BREITE=1280, sonst lieber 960.
 set -uo pipefail
@@ -13,7 +14,7 @@ exec 9> "$S/locks/bds.lock"; flock 9
 git -C "$M" fetch -q origin phase-1-grundprojekt
 if [ -n "${PATCH:-}" ]; then cp "$PATCH" "$NEU/aenderung.patch"
 else git -C "$M" add -N src gradle.properties build.gradle; git -C "$M" diff --binary origin/phase-1-grundprojekt -- src gradle.properties build.gradle > "$NEU/aenderung.patch"; fi
-printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" > "$NEU/auftrag.env"
+printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\nEIGEN=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" "${EIGEN:-}" > "$NEU/auftrag.env"
 mv "$NEU/aenderung.patch" "$C/java/aenderung.patch"; mv "$NEU/auftrag.env" "$C/java/auftrag.env"; rmdir "$NEU"
 cd "$C" || exit 2
 git add java .github/workflows/java.yml && git commit -q --allow-empty -m "Java-Probe $NAME $(date +%H:%M:%S)

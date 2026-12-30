@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -58,7 +59,8 @@ final class MindShowcase {
             }
         })));
         RulerShowcase.prepare(steps, stage);
-        steps.add(Step.command("time set 12850"));
+        steps.add(Step.command("time set 12600"));
+        steps.add(Step.once(minecraft -> minecraft.options.gamma().set(1.0)));
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, stage);
             meadow(level, stage);
@@ -237,7 +239,11 @@ final class MindShowcase {
     // Eine ganze Nacht (Dauerprobe, ohne Bilder)
     // =====================================================================================
 
-    /** Vier Minuten in der Nacht, auf schwer, mit allem, was von selbst erscheint: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
+    private static final String[] FOES = {"zombie", "zombie", "zombie", "husk", "zombie_villager", "skeleton", "skeleton", "stray", "bogged", "spider", "spider", "cave_spider", "creeper",
+            "creeper", "witch", "pillager", "vindicator", "bandit", "werewolf", "rift_hound", "thorn_wight", "mire_shambler", "shade_stalker", "crystal_crawler", "vampire", "enderman",
+            "cave_troll", "lindworm", "distortling", "night_ram"};
+
+    /** Vier Minuten in der Nacht, auf schwer, mit bis zu 24 Monstern aller Art ringsum: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
     static void night(Deque<Step> steps) {
         Stage stage = new Stage();
         for (String command : new String[] {"gamerule spawn_monsters true", "difficulty hard", "gamerule advance_time false", "time set 18000", "weather clear",
@@ -284,6 +290,16 @@ final class MindShowcase {
             }
             guest.doTick();
             List<Mob> near = level.getEntitiesOfClass(Mob.class, guest.getBoundingBox().inflate(48.0), m -> Minds.of(m) != null);
+            if (t % 40 == 0 && near.size() < 24) {
+                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(
+                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(FOES[level.getRandom().nextInt(FOES.length)]));
+                double b = level.getRandom().nextDouble() * Math.PI * 2.0;
+                BlockPos where = BlockPos.containing(guest.getX() + Math.cos(b) * 28.0, guest.getY(), guest.getZ() + Math.sin(b) * 28.0);
+                where = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, where);
+                if (type.isPresent()) {
+                    type.get().spawn(level, where, EntitySpawnReason.NATURAL);
+                }
+            }
             for (Mob mob : near) {
                 if (mob.getTarget() == guest && mob.distanceTo(guest) < 3.2f && t % 16 == 0) {
                     mob.hurtServer(level, guest.damageSources().playerAttack(guest), 5.0f);
@@ -309,24 +325,21 @@ final class MindShowcase {
     private static void trail(Deque<Step> steps, Stage stage) {
         List<Mob> all = new ArrayList<>();
         steps.add(Step.server(level -> {
-            wall(level, stage, -9, 0, 4, 0, 4);
-            join(level, stage, -13.0, 3.5, -90.0f, Items.IRON_SWORD, Items.TORCH);
-            all.add(spawn(level, stage, revenant(level, 0), -7.0, 9.0, 0.0f));
-            all.add(spawn(level, stage, mummy(level, 1), -3.0, 11.5, 30.0f));
+            wall(level, stage, -5, 0, 3, 0, 4);
+            join(level, stage, -9.5, 2.6, -90.0f, Items.IRON_SWORD, Items.TORCH);
+            all.add(spawn(level, stage, revenant(level, 0), -4.0, 6.4, 0.0f));
+            all.add(spawn(level, stage, mummy(level, 1), 0.0, 8.0, 30.0f));
         }));
-        record(steps, "film_mobs_spur", 330, (level, frame) -> {
-            Vec3[] way = {at(stage, 7.5, 3.0), at(stage, 8.0, -4.0), at(stage, -4.0, -5.0)};
-            Vec3 next = frame < 78 ? way[0] : frame < 108 ? way[1] : way[2];
+        record(steps, "film_mobs_spur", 270, (level, frame) -> {
+            Vec3[] way = {at(stage, 5.2, 2.4), at(stage, 5.4, -2.8), at(stage, -3.4, -3.4)};
+            Vec3 next = frame < 58 ? way[0] : frame < 80 ? way[1] : way[2];
             stride(guest, next, 0.27);
-            if (frame < 150 && frame % 9 == 0) {
+            if (frame < 110 && frame % 9 == 0) {
                 Senses.noise(level, guest, guest.position(), 14.0f);
             }
-            if (frame == 160) {
-                guest.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-            }
         }, (minecraft, frame) -> {
-            double t = Math.min(1.0, frame / 250.0);
-            view(minecraft, stage, -3.0 + 3.0 * t, 9.5 + 2.0 * t, 14.0 - 2.0 * t, -2.5 + 2.0 * t, 0.2, 2.0 - 3.0 * t);
+            double t = Mth.smoothstep(Math.min(1.0f, frame / 190.0f));
+            view(minecraft, stage, -2.0 + 7.0 * t, 7.6 + 1.6 * t, 11.0 - 5.0 * t, -1.6 + 1.6 * t, 0.4, 1.4 - 2.8 * t);
         });
     }
 
@@ -356,7 +369,7 @@ final class MindShowcase {
             }
         }, (minecraft, frame) -> {
             double a = 0.9 + frame * 0.004;
-            view(minecraft, stage, Math.cos(a) * 8.4, 6.6, 1.0 + Math.sin(a) * 8.4, 0.0, 0.3, 0.8 - Math.max(0.0, 2.0 - frame * 0.02));
+            view(minecraft, stage, Math.cos(a) * 7.9, 5.6, 1.0 + Math.sin(a) * 7.9, 0.0, 0.4, 0.8 - Math.max(0.0, 2.0 - frame * 0.02));
         });
     }
 

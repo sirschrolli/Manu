@@ -31,12 +31,14 @@ import org.jspecify.annotations.Nullable;
 public final class PressGoal extends Goal {
     /** Was es gerade tut. */
     public enum Step {
-        RING, FLANK, BASH, CUT, WEAVE, STONE, COVER
+        RING, ARC, FLANK, BASH, CUT, WEAVE, STONE, COVER
     }
 
     /** Näher als das (Blöcke) hält es den Kreis; sind es genug, fächern sie schon von so weit auf. */
     private static final double RING_FROM = 7.5;
     private static final double FAN_FROM = 15.0;
+    /** So lange (Ticks) schwenkt es höchstens zu seiner Seite, bevor es angreift. */
+    private static final int ARC_FOR = 60;
     /** So lange (Ticks) versucht es, um den Schild herumzukommen. */
     private static final int FLANK_FOR = 76;
     /** So lange (Ticks) holt es aus, bis es den Schild beiseiteschlägt; so lange (Sekunden) ist er dann unten. */
@@ -111,6 +113,10 @@ public final class PressGoal extends Goal {
         if (this.waits(player, prey, far, now)) {
             return Step.RING;
         }
+        if (sees && far > 3.6 && far < 12.0 && now >= this.mind.arcRest && this.mind.ringed() && prey.opening <= now && prey.ring.size() > 1
+                && Math.abs(this.off(player, prey)) > 0.9) {
+            return Step.ARC;
+        }
         if (sees && far < 5.5 && player.isBlocking() && faces(player, this.mob)) {
             if (this.bashes(prey, now)) {
                 return far < 3.4 ? Step.BASH : null;         // es kennt den Schild und ist an der Reihe: geradewegs heran
@@ -127,6 +133,11 @@ public final class PressGoal extends Goal {
 
     private boolean waits(ServerPlayer player, Prey prey, double far, long now) {
         return this.mind.ringed() && far < (prey.ring.size() > Ring.LOOSE ? FAN_FROM : RING_FROM) && prey.opening <= now && !prey.ring.turn(this.mob, now);
+    }
+
+    /** Um wie viel (Bogenmaß) es neben seinem Platz im Kreis steht. */
+    private double off(ServerPlayer player, Prey prey) {
+        return Circle.wrap(prey.ring.place(this.mob, player) - Ring.angle(this.mob, player));
     }
 
     private boolean bashes(Prey prey, long now) {
@@ -162,6 +173,7 @@ public final class PressGoal extends Goal {
         double far = Mind.flat(this.mob, player);
         return switch (this.step) {
             case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
+            case ARC -> this.t < ARC_FOR && far > 2.4 && far < 14.0 && prey.opening <= now && Math.abs(this.off(player, prey)) > 0.4;
             case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
             case BASH -> this.t < BASH_WINDUP + 14;
             case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
@@ -190,6 +202,9 @@ public final class PressGoal extends Goal {
     @Override
     public void stop() {
         ServerPlayer player = this.player();
+        if (this.step == Step.ARC) {
+            this.mind.arcRest = this.mob.level().getGameTime() + 160L;
+        }
         if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
         }
@@ -211,7 +226,8 @@ public final class PressGoal extends Goal {
         double far = Mind.flat(this.mob, player);
         this.mob.getLookControl().setLookAt(player, 30.0f, 30.0f);
         switch (this.step) {
-            case RING -> this.ring(player, far);
+            case RING -> this.ring(player, far, 2.6 + this.mob.getId() % 3 * 0.25);
+            case ARC -> this.ring(player, far, 1.4);
             case FLANK -> this.flank(player);
             case BASH -> this.bash(level, player, far);
             case CUT -> this.cut(level, player, far);
@@ -225,11 +241,11 @@ public final class PressGoal extends Goal {
     // Schritte
     // =====================================================================================
 
-    /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. */
-    private void ring(ServerPlayer player, double far) {
-        double radius = 2.6 + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5 + this.mob.getId() % 3 * 0.25;
+    /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. (Wer nur zu seiner Seite schwenkt, bleibt dabei näher dran.) */
+    private void ring(ServerPlayer player, double far, double gap) {
+        double radius = gap + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5;
         double have = Ring.angle(this.mob, player);
-        double off = Mth.wrapDegrees((Prey.of(player).ring.place(this.mob, player) - have) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        double off = this.off(player, Prey.of(player));
         if (Math.abs(off) > 0.7 || far > radius + 2.0) {
             // in einem Bogen heran: Je weiter außen, desto weiter schwenkt es schon zu seinem Platz
             double a = have + Mth.clamp(off, -0.8, 0.8);
@@ -267,7 +283,7 @@ public final class PressGoal extends Goal {
     private void flank(ServerPlayer player) {
         Vec3 look = player.getViewVector(1.0f);
         double have = Ring.angle(this.mob, player);
-        double off = Mth.wrapDegrees((Math.atan2(look.z, look.x) + Math.PI - have) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        double off = Circle.wrap(Math.atan2(look.z, look.x) + Math.PI - have);
         if (this.t == 1) {
             this.side = off >= 0.0 ? 1 : -1;
         }

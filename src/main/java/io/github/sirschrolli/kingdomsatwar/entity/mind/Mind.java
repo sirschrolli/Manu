@@ -106,6 +106,8 @@ public final class Mind {
     private boolean eager;
     private boolean springs;
     private long signed = -10000L;
+    /** Bis dahin schnuppert es keiner Spur mehr nach (es hat gerade erst vergeblich gesucht). */
+    private long weary;
     private long pathed = -10000L;
     private boolean reachable;
 
@@ -122,6 +124,7 @@ public final class Mind {
     long flankRest;
     long stoneRest;
     long coverRest;
+    long arcRest;
 
     Mind(Mob mob) {
         this.mob = mob;
@@ -199,7 +202,7 @@ public final class Mind {
             return;
         }
         if (this.mood == Mood.CALM) {
-            if ((this.mob.tickCount + this.mob.getId()) % 30 == 0 && this.wits().walks() && this.wits().hunts() && Senses.open(level)) {
+            if ((this.mob.tickCount + this.mob.getId()) % 30 == 0 && now >= this.weary && this.wits().walks() && this.wits().hunts() && Senses.open(level)) {
                 this.sniff(level, now);
             }
         } else if (++this.stalled > 100) {
@@ -481,6 +484,7 @@ public final class Mind {
         Style style = Combat.style(this.mob);
         boolean sly = style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
         if (player == null || !sly || Wits.brain(this.mob) || !this.lie(level, player)) {
+            this.weary = level.getGameTime() + 240L + this.mob.getRandom().nextInt(200);
             this.calm();
         }
     }

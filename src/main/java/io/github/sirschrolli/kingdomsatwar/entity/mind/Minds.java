@@ -106,6 +106,12 @@ public final class Minds {
         wake(mob, null).lurkAt(player, spot, watch, false);
     }
 
+    /** Läuft es am Boden und schlägt oder schießt es (hat es also im Kampf einen Kopf)? */
+    public static boolean fights(Mob mob) {
+        Wits wits = Wits.read(mob);
+        return wits.walks() && (wits.melee() || wits.ranged());
+    }
+
     /** Für die Fehlersuche: der Kreis um diesen Spieler. */
     public static String ring(ServerPlayer player) {
         return Prey.of(player).ring.state(player, player.level().getGameTime());
