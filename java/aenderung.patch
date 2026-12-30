@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
-index c270a974..d370c5a3 100644
+index c270a974..ab9c849c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 @@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
@@ -80,7 +80,7 @@ index c270a974..d370c5a3 100644
          }, (minecraft, frame) -> {
 -            double t = Math.min(1.0, frame / 250.0);
 -            view(minecraft, stage, -3.0 + 3.0 * t, 9.5 + 2.0 * t, 14.0 - 2.0 * t, -2.5 + 2.0 * t, 0.2, 2.0 - 3.0 * t);
-+            double t = Mth.smoothstep(Math.min(1.0, frame / 190.0));
++            double t = Mth.smoothstep(Math.min(1.0f, frame / 190.0f));
 +            view(minecraft, stage, -2.0 + 7.0 * t, 7.6 + 1.6 * t, 11.0 - 5.0 * t, -1.6 + 1.6 * t, 0.4, 1.4 - 2.8 * t);
          });
      }

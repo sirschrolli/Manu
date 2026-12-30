@@ -25,8 +25,10 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   mkdir -p run
   printf '%s\n' onboardAccessibility:false tutorialStep:none narrator:0 skipMultiplayerWarning:true joinedFirstServer:true "renderDistance:${SICHT:-10}" simulationDistance:6 guiScale:2 \
     maxFps:30 enableVsync:false pauseOnLostFocus:false overrideWidth:1280 overrideHeight:720 soundCategory_master:0.0 lang:de_de > run/options.txt
+  # Hängt das Spiel (seit 30.12. gesucht), stehen nach 5,5 und 7 Minuten die Aufrufe der beiden wichtigen Fäden im Protokoll
+  ( for W in ${WACHE:-330 420}; do sleep "$W"; for P in $(jps -q); do jstack "$P" 2>/dev/null | grep -aE -A34 '^"(Server thread|Render thread)"' | sed "s/^/WACHE $W: /"; done; done ) & WACHT=$!
   JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=$SZENEN" LIBGL_ALWAYS_SOFTWARE=1 timeout "${SEKUNDEN:-1500}" xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > ../client.log 2>&1
-  echo "CLIENT $?"
+  echo "CLIENT $?"; kill "$WACHT" 2>/dev/null
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
   grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
   # Filme: Bildfolgen film_NAME_0000.png … werden hier zum Film (das Protokoll fasst je Lauf nur ein paar Megabyte: kurz halten)
