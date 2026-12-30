@@ -269,6 +269,7 @@ final class Showcase {
                 case "gruppe" -> GroupShowcase.together(steps);
                 case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 17: die Frage beim Start und der Warteraum
                 case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
+                case "klangreise" -> SoundscapeShowcase.travel(steps, "");     // seit 2.0: Hörproben aus echter Landschaft (TON=1)
                 case "waystone" -> WaystoneShowcase.waystones(steps);
                 case "audit" -> AuditShowcase.audit(steps);
                 case "veterans" -> VeteranShowcase.veterans(steps);
@@ -630,6 +631,8 @@ final class Showcase {
                         VoidShowcase.views(steps, scene.equals("void") ? "" : scene.substring(5));
                     } else if (scene.startsWith("ambience_")) {
                         AmbienceShowcase.listen(steps, scene.substring(9));
+                    } else if (scene.startsWith("klangreise_")) {
+                        SoundscapeShowcase.travel(steps, scene.substring(11));
                     } else if (scene.startsWith("worldsiteaudit")) {
                         SiteAudit.audit(steps, scene.length() > 15 ? scene.substring(15) : "");
                     } else if (scene.equals("worldsites")) {

@@ -178,11 +178,18 @@ public final class AirField {
                 }
             }
         }
-        if (this.head >= this.tail && !this.finished) {
+        if (this.head >= this.tail) {
+            this.finish(level);
+        }
+        return this.finished;
+    }
+
+    /** Hier ist Schluss: auswerten, was bis jetzt bekannt ist. */
+    public void finish(Level level) {
+        if (!this.finished) {
             this.finished = true;
             this.openings = this.findOpenings(level);
         }
-        return this.finished;
     }
 
     /** Kommt hier Schall durch? Merkt sich nebenbei, woraus die Wände sind und wo es fließt und brennt. */

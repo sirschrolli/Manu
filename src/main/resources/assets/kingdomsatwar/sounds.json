@@ -663,41 +663,6 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.bat_wings"
   },
-  "ambient.spot.bees": {
-    "sounds": [
-      {
-        "name": "minecraft:mob/bee/loop1",
-        "pitch": 1.0,
-        "volume": 0.3,
-        "attenuation_distance": 16
-      },
-      {
-        "name": "minecraft:mob/bee/loop2",
-        "pitch": 1.0,
-        "volume": 0.3,
-        "attenuation_distance": 16
-      },
-      {
-        "name": "minecraft:mob/bee/loop3",
-        "pitch": 1.0,
-        "volume": 0.3,
-        "attenuation_distance": 16
-      },
-      {
-        "name": "minecraft:mob/bee/loop4",
-        "pitch": 1.0,
-        "volume": 0.3,
-        "attenuation_distance": 16
-      },
-      {
-        "name": "minecraft:mob/bee/loop5",
-        "pitch": 1.0,
-        "volume": 0.3,
-        "attenuation_distance": 16
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.ambient.bees"
-  },
   "ambient.spot.bird_blackbird": {
     "sounds": [
       {
@@ -4122,47 +4087,6 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.pale_moss"
   },
-  "ambient.spot.parrot": {
-    "sounds": [
-      {
-        "name": "minecraft:mob/parrot/idle1",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:mob/parrot/idle2",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:mob/parrot/idle3",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:mob/parrot/idle4",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:mob/parrot/idle5",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:mob/parrot/idle6",
-        "pitch": 1.0,
-        "volume": 0.6,
-        "attenuation_distance": 48
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.ambient.parrot"
-  },
   "ambient.spot.pebbles": {
     "sounds": [
       {
@@ -4706,29 +4630,6 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.steam_vent"
-  },
-  "ambient.spot.thunder": {
-    "sounds": [
-      {
-        "name": "minecraft:ambient/weather/thunder1",
-        "pitch": 0.6,
-        "volume": 0.35,
-        "attenuation_distance": 160
-      },
-      {
-        "name": "minecraft:ambient/weather/thunder2",
-        "pitch": 0.6,
-        "volume": 0.35,
-        "attenuation_distance": 160
-      },
-      {
-        "name": "minecraft:ambient/weather/thunder3",
-        "pitch": 0.6,
-        "volume": 0.35,
-        "attenuation_distance": 160
-      }
-    ],
-    "subtitle": "subtitles.kingdomsatwar.ambient.thunder"
   },
   "ambient.spot.thunder_far": {
     "sounds": [

@@ -47,7 +47,8 @@
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
     "client.ModelPartAccess",
-    "client.SkullBlockRendererMixin"
+    "client.SkullBlockRendererMixin",
+    "client.SoundEngineAccess"
   ],
   "injectors": {
     "defaultRequire": 1

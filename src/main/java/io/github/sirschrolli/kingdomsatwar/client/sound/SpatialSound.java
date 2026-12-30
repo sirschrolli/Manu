@@ -3,13 +3,19 @@ package io.github.sirschrolli.kingdomsatwar.client.sound;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.mixin.client.ChannelAccess;
+import io.github.sirschrolli.kingdomsatwar.mixin.client.SoundEngineAccess;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.RoomAcoustics;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.RoomAcoustics.Room;
 import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.ChannelAccess.ChannelHandle;
+import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
@@ -27,10 +33,10 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
+import org.lwjgl.openal.ALC;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.ALCCapabilities;
 import org.lwjgl.openal.EXTEfx;
-import org.lwjgl.openal.ALC;
 
 /**
  * Der Raumklang im Spiel (seit 1.0 Beta 17) – so nah an Dolby Atmos, wie es in Minecraft geht, am besten mit Kopfhörern:
@@ -38,8 +44,12 @@ import org.lwjgl.openal.ALC;
  * <ul>
  * <li>Geräusche kommen aus ihrer Richtung, auch von hinten und oben (die Einstellung „Richtungsabhängiger Ton“ von Minecraft, die diese
  *     Mod beim ersten Start einschaltet),</li>
- * <li>sie hallen nach, wie es zum Raum passt: lang in Höhlen und Hallen, kaum in der Hütte, gar nicht auf freiem Feld,</li>
- * <li>hinter Wänden klingen sie dumpf, unter Wasser alles.</li>
+ * <li>steht eine Wand dazwischen, kommen sie seit 2.0 dort an, wo der Schall wirklich herkommt: durch die offene Tür, um die Ecke, aus dem
+ *     Gang ({@link Hearing}) – und so laut und dumpf, wie der Weg lang ist,</li>
+ * <li>sie hallen nach, wie es zum Raum passt: lang in Höhlen und Hallen, kaum in der Hütte, gar nicht auf freiem Feld; Fernes hallt mehr als
+ *     Nahes,</li>
+ * <li>über weite Strecken schluckt die Luft die Höhen, unter Wasser klingt alles dumpf,</li>
+ * <li>was lange spielt (Plattenspieler, Schleifen), wird nachgeführt, wenn man um die Ecke geht.</li>
  * </ul>
  *
  * <p>Den Raum misst {@link RoomAcoustics} mit ein paar Strahlen je Tick. Den Hall rechnet OpenAL (die Erweiterung EFX); fehlt sie,
@@ -52,16 +62,21 @@ public final class SpatialSound {
     private static final int DIRECT_CHANNELS = 0x1033;
     private static final int RAYS_PER_TICK = 4;
     private static final float WET = 0.95f;
+    /** So weit (Blöcke), bis die Luft gut zwei Drittel der Höhen geschluckt hat. */
+    private static final float AIR = 120.0f;
 
     private static final RoomAcoustics ACOUSTICS = new RoomAcoustics();
-    /** Wie dumpf ein Geräusch ankommt (im Spiel-Thread berechnet, im Klang-Thread gelesen). */
-    private static final Map<SoundInstance, Float> MUFFLED = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Auf welchem Weg ein Geräusch ankommt (im Spiel-Thread berechnet, im Klang-Thread gelesen). */
+    private static final Map<SoundInstance, Hearing.Way> WAYS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Was gerade spielt und nachgeführt werden will. */
+    private static final Map<SoundInstance, Follow> FOLLOWED = new IdentityHashMap<>();
 
     private static Room room = Room.OUTDOORS;
     private static Room heard = Room.OUTDOORS;
     private static Room sent = new Room(-1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     private static @Nullable Level lastLevel;
     private static Vec3 lastEar = Vec3.ZERO;
+    private static @Nullable SoundEngine engine;
 
     private static long context;
     private static volatile boolean ready;
@@ -69,6 +84,22 @@ public final class SpatialSound {
     private static int slot;
     private static int effect;
     private static boolean wasUnderWater;
+    private static int ticks;
+
+    /** Ein laufender Klang: was zuletzt eingestellt war und wann wieder nachgesehen wird. */
+    private static final class Follow {
+        private final int since;
+        private int next;
+        private float dull = -1.0f;
+        private boolean water;
+        private Vec3 at;
+
+        private Follow(int since, int wait, Vec3 at) {
+            this.since = since;
+            this.next = since + wait;
+            this.at = at;
+        }
+    }
 
     private SpatialSound() {}
 
@@ -136,13 +167,15 @@ public final class SpatialSound {
         if (!open()) {
             return;
         }
+        ticks++;
         Player player = minecraft.player;
         Level level = minecraft.level;
         if (!enabled() || player == null || level == null) {
             room = Room.OUTDOORS;
             underWater = false;
+            FOLLOWED.clear();
         } else {
-            Vec3 ear = minecraft.gameRenderer.mainCamera().position();
+            Vec3 ear = Hearing.ear(minecraft);
             if (level != lastLevel || ear.distanceToSqr(lastEar) > 256.0) {
                 ACOUSTICS.reset();
                 lastLevel = level;
@@ -151,6 +184,9 @@ public final class SpatialSound {
             ACOUSTICS.sample(level, ear, RAYS_PER_TICK);
             room = ACOUSTICS.room();
             underWater = player.isEyeInFluid(FluidTags.WATER);
+            if (!minecraft.isPaused()) {
+                follow(level, ear);
+            }
         }
         heard = heard.towards(room, 0.12f);
         if (!heard.near(sent) || underWater != wasUnderWater) {
@@ -175,6 +211,7 @@ public final class SpatialSound {
         ready = false;
         slot = 0;
         effect = 0;
+        FOLLOWED.clear();
         if (current == 0L) {
             return false;
         }
@@ -233,30 +270,37 @@ public final class SpatialSound {
     // Die Geräusche
     // =====================================================================================
 
-    private static boolean placed(SoundInstance sound) {
+    /** Hat das Geräusch einen Ort in der Welt? */
+    static boolean placed(SoundInstance sound) {
         SoundSource source = sound.getSource();
         return !sound.isRelative() && sound.getAttenuation() == SoundInstance.Attenuation.LINEAR && source != SoundSource.MUSIC
                 && source != SoundSource.MASTER;
     }
 
-    /** Im Spiel-Thread, bevor es losgeht: Steht eine Wand dazwischen? */
+    /** Im Spiel-Thread, bevor es losgeht: Auf welchem Weg kommt es an? */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onPlay(PlaySoundEvent event) {
         SoundInstance sound = event.getSound();
         Minecraft minecraft = Minecraft.getInstance();
-        if (sound == null || !ready || !enabled() || minecraft.level == null || !minecraft.isSameThread() || sound.isLooping() || !placed(sound)) {
+        engine = event.getEngine();
+        if (sound == null || !ready || !enabled() || minecraft.level == null || !minecraft.isSameThread()) {
             return;
         }
-        Vec3 ear = minecraft.gameRenderer.mainCamera().position();
+        if (sound instanceof Heard) {
+            FOLLOWED.put(sound, new Follow(ticks, 3, Vec3.ZERO));
+            return;     // der weiß schon selbst, wie er ankommt
+        }
+        if (!placed(sound)) {
+            return;
+        }
+        Vec3 ear = Hearing.ear(minecraft);
         Vec3 source = new Vec3(sound.getX(), sound.getY(), sound.getZ());
-        double distance = ear.distanceToSqr(source);
-        if (distance < 4.0 || distance > 96.0 * 96.0) {
+        if (ear.distanceToSqr(source) < 4.0) {
             return;
         }
-        float muffled = RoomAcoustics.muffling(minecraft.level, ear, source);
-        if (muffled > 0.02f) {
-            MUFFLED.put(sound, muffled);
-        }
+        WAYS.put(sound, Hearing.way(minecraft.level, ear, source));
+        // was sich wiederholt oder lange dauert, wird weiter verfolgt
+        FOLLOWED.put(sound, new Follow(ticks, 14, source));
     }
 
     /** Im Klang-Thread, sobald es spielt: durch den Raum schicken und dämpfen. */
@@ -271,6 +315,17 @@ public final class SpatialSound {
     }
 
     private static void shape(SoundInstance sound, int source) {
+        if (sound instanceof Heard voice && voice.start() > 0.0f) {
+            // vier gleiche Schleifen ringsum beginnen an vier Stellen
+            int buffer = AL10.alGetSourcei(source, AL10.AL_BUFFER);
+            int bytes = AL10.alGetBufferi(buffer, AL10.AL_SIZE);
+            int rate = AL10.alGetBufferi(buffer, AL10.AL_FREQUENCY);
+            int frame = Math.max(1, AL10.alGetBufferi(buffer, AL10.AL_CHANNELS) * AL10.alGetBufferi(buffer, AL10.AL_BITS) / 8);
+            if (rate > 0 && bytes > 0) {
+                AL10.alSourcef(source, AL11.AL_SEC_OFFSET, bytes / (float) frame / rate * voice.start());
+            }
+            AL10.alGetError();
+        }
         if (!enabled()) {
             return;
         }
@@ -282,30 +337,114 @@ public final class SpatialSound {
             }
             return;
         }
-        if (!ready || !placed(sound)) {
+        if (!ready) {
             return;
         }
-        Float muffled = MUFFLED.remove(sound);
-        float wall = muffled == null ? 0.0f : muffled;
-        float highs = 1.0f - 0.93f * wall;
-        float level = 1.0f - 0.45f * wall;
+        if (sound instanceof Heard voice) {
+            filter(source, voice.dull(), 0.0f, voice.echo());
+            return;
+        }
+        if (!placed(sound)) {
+            return;
+        }
+        Hearing.Way way = WAYS.remove(sound);
+        if (way == null) {
+            filter(source, 0.0f, 0.0f, 0.75f);
+            return;
+        }
+        if (!(sound instanceof TickableSoundInstance)) {
+            place(source, way.from());
+        }
+        filter(source, way.dull(), way.path(), nearness(way.path()));
+    }
+
+    /** Nahes klingt trocken, Fernes nach dem Raum dazwischen. */
+    private static float nearness(float path) {
+        return clamp(0.62f + path / 60.0f, 0.62f, 1.0f);
+    }
+
+    private static void place(int source, Vec3 at) {
+        AL10.alSource3f(source, AL10.AL_POSITION, (float) at.x, (float) at.y, (float) at.z);
+        AL10.alGetError();
+    }
+
+    /** Stellt ein, wie dumpf und wie verhallt eine Quelle klingt (im Klang-Thread). */
+    private static void filter(int source, float dull, float path, float echo) {
+        float highs = (1.0f - 0.93f * dull) * (float) Math.exp(-path / AIR);
+        float level = 1.0f - 0.45f * dull;
         if (underWater) {
             highs *= 0.16f;
             level *= 0.85f;
         }
         int filter = EXTEfx.alGenFilters();
         EXTEfx.alFilteri(filter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
-        if (highs < 0.98f) {
-            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, level);
-            EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, highs);
-            AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, filter);
-        }
+        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, clamp(level, 0.0f, 1.0f));
+        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, clamp(highs, 0.0f, 1.0f));
+        AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, filter);
         // in den Hall geht auch, was hinter der Wand ist – nur etwas dumpfer
-        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, 1.0f - 0.25f * wall);
-        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, 1.0f - 0.7f * wall);
+        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAIN, clamp((1.0f - 0.25f * dull) * echo, 0.0f, 1.0f));
+        EXTEfx.alFilterf(filter, EXTEfx.AL_LOWPASS_GAINHF, clamp((1.0f - 0.7f * dull) * (float) Math.exp(-path / AIR), 0.0f, 1.0f));
         AL11.alSource3i(source, EXTEfx.AL_AUXILIARY_SEND_FILTER, slot, 0, filter);
         AL10.alSourcef(source, EXTEfx.AL_ROOM_ROLLOFF_FACTOR, 0.8f);
         EXTEfx.alDeleteFilters(filter);   // OpenAL hat sich die Werte gemerkt
         AL10.alGetError();
+    }
+
+    // =====================================================================================
+    // Laufende Klänge nachführen
+    // =====================================================================================
+
+    /** Was noch spielt, klingt weiter richtig, wenn man geht, sich eine Tür schließt oder man untertaucht. */
+    private static void follow(Level level, Vec3 ear) {
+        if (engine == null || FOLLOWED.isEmpty()) {
+            return;
+        }
+        Map<SoundInstance, ChannelHandle> channels = ((SoundEngineAccess) engine).kingdomsatwar$channels();
+        int searches = 0;
+        Iterator<Map.Entry<SoundInstance, Follow>> all = FOLLOWED.entrySet().iterator();
+        while (all.hasNext()) {
+            Map.Entry<SoundInstance, Follow> entry = all.next();
+            SoundInstance sound = entry.getKey();
+            Follow follow = entry.getValue();
+            if (ticks < follow.next) {
+                continue;
+            }
+            ChannelHandle handle = channels.get(sound);
+            if (handle == null || handle.isStopped()) {
+                if (ticks - follow.since > 20) {
+                    all.remove();
+                }
+                continue;
+            }
+            if (sound instanceof Heard voice) {
+                follow.next = ticks + 3;
+                float dull = voice.dull();
+                if (Math.abs(dull - follow.dull) > 0.03f || follow.water != underWater) {
+                    follow.dull = dull;
+                    follow.water = underWater;
+                    float echo = voice.echo();
+                    handle.execute(channel -> filter(((ChannelAccess) channel).kingdomsatwar$source(), dull, 0.0f, echo));
+                }
+            } else if (searches < 2) {
+                // kurze Laute sind längst vorbei; was jetzt noch spielt, spielt länger
+                searches++;
+                follow.next = ticks + 8;
+                Vec3 source = new Vec3(sound.getX(), sound.getY(), sound.getZ());
+                Hearing.Way way = Hearing.way(level, ear, source);
+                boolean moves = sound instanceof TickableSoundInstance;
+                if (Math.abs(way.dull() - follow.dull) > 0.03f || follow.water != underWater || way.from().distanceToSqr(follow.at) > 0.5) {
+                    follow.dull = way.dull();
+                    follow.water = underWater;
+                    follow.at = way.from();
+                    handle.execute(channel -> {
+                        int id = ((ChannelAccess) channel).kingdomsatwar$source();
+                        if (!moves) {
+                            place(id, way.from());
+                        }
+                        filter(id, way.dull(), way.path(), nearness(way.path()));
+                    });
+                }
+            }
+        }
     }
 }

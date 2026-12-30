@@ -385,8 +385,8 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Spielt beim ersten Betreten einer Welt das Erzähl-Intro ab. Mit /kaw intro kannst du es jederzeit wieder ansehen.");
         text("kingdomsatwar.configuration.spiderLook", "Spider look (arachnophobia mode)", "Aussehen der Spinnen (Arachnophobie-Modus)");
         text("kingdomsatwar.configuration.biomeAmbience", "Biome sounds", "Biom-Klänge");
-        text("kingdomsatwar.configuration.biomeAmbience.tooltip", "Wind, rustling leaves, birds, surf … – in every biome, as soon as you enter it.",
-                "Wind, raschelndes Laub, Vögel, Brandung … – in jedem Biom, sofort beim Betreten.");
+        text("kingdomsatwar.configuration.biomeAmbience.tooltip", "Wind, birds, crickets, surf, streams, caves … – every biome sounds its own way.",
+                "Wind, Vögel, Grillen, Brandung, Bäche, Höhlen … – jedes Biom klingt anders.");
         text("kingdomsatwar.configuration.biomeAmbienceVolume", "Biome sound volume (%)", "Lautstärke der Biom-Klänge (%)");
         text("kingdomsatwar.configuration.biomeAmbienceVolume.tooltip",
                 "0 = silent. The same value as the \"Biome sounds\" slider in Minecraft's Music & Sounds options.",
@@ -395,8 +395,8 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.options.sounds", "Kingdoms at War", "Kingdoms at War");
         text("kingdomsatwar.options.biomeAmbience", "Biome sounds", "Biom-Klänge");
         text("kingdomsatwar.options.biomeAmbience.tooltip",
-                "Wind, leaves, birds, surf and the sounds of the other worlds. Independent of the \"Ambient/Environment\" slider.",
-                "Wind, Laub, Vögel, Brandung und die Klänge der fremden Welten. Unabhängig vom Regler „Umgebung“.");
+                "Wind, birds, crickets, surf, streams, caves and the sounds of the other worlds. Independent of the \"Ambient/Environment\" slider.",
+                "Wind, Vögel, Grillen, Brandung, Bäche, Höhlen und die Klänge der fremden Welten. Unabhängig vom Regler „Umgebung“.");
         text("kingdomsatwar.configuration.spiderLook.tooltip",
                 "Detailed: the mod's lifelike spiders. Classic: Minecraft's plain spiders (special spiders keep their look). Mooslings: arachnophobia mode – every spider, including the ice spider, the spider nest and the Star Weaver, becomes a round, friendly moss ball without legs.",
                 "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft (besondere Spinnen bleiben, wie sie sind). Mooslinge: Arachnophobie-Modus – jede Spinne, auch Eisspinne, Spinnennest und Sternenweberin, wird zu einem runden, freundlichen Moosball ohne Beine.");
@@ -444,14 +444,23 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.options.battleMusic", "Battle music", "Musik der Kämpfe");
         text("kingdomsatwar.options.battleMusic.tooltip", battleMusicEn, battleMusicDe);
         // seit 1.0 Beta 17: der Raumklang
-        String spatialEn = "Best with headphones: sounds come from where they are, even behind and above you, echo in caves and halls, and sound"
-                + " muffled behind walls and under water.";
-        String spatialDe = "Am besten mit Kopfhörern: Geräusche kommen von dort, wo sie sind, auch von hinten und oben, hallen in Höhlen und Hallen"
-                + " nach und klingen hinter Wänden und unter Wasser dumpf.";
+        String spatialEn = "Best with headphones: sounds come from where they are, even behind and above you, reach you through doors and around"
+                + " corners, echo in caves, halls and mountains, and sound muffled behind walls and under water.";
+        String spatialDe = "Am besten mit Kopfhörern: Geräusche kommen von dort, wo sie sind, auch von hinten und oben, finden durch Türen und um"
+                + " Ecken zu dir, hallen in Höhlen, Hallen und Bergen nach und klingen hinter Wänden und unter Wasser dumpf.";
         text("kingdomsatwar.configuration.spatialSound", "3D sound", "3D-Klang");
         text("kingdomsatwar.configuration.spatialSound.tooltip", spatialEn, spatialDe);
         text("kingdomsatwar.options.spatialSound", "3D sound", "3D-Klang");
         text("kingdomsatwar.options.spatialSound.tooltip", spatialEn, spatialDe);
+        // seit 2.0: das Unheimliche in den Höhlen
+        String scaresEn = "Knocking inside the rock, whispers, footsteps behind you: the deeper you go, the worse it gets. Off: dripping water, wind and"
+                + " animals stay, the scares do not.";
+        String scaresDe = "Klopfen im Fels, Flüstern, Schritte hinter dir: je tiefer, desto schlimmer. Aus: Tropfen, Wind und Tiere bleiben, das"
+                + " Gruseln nicht.";
+        text("kingdomsatwar.configuration.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");
+        text("kingdomsatwar.configuration.caveScares.tooltip", scaresEn, scaresDe);
+        text("kingdomsatwar.options.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");
+        text("kingdomsatwar.options.caveScares.tooltip", scaresEn, scaresDe);
         text("kingdomsatwar.configuration.spatialSoundSet", "3D sound was set up", "3D-Klang wurde eingerichtet");
         text("kingdomsatwar.configuration.spatialSoundSet.tooltip", "The mod remembers here that it has switched on 3D sound once.",
                 "Hier merkt sich die Mod, dass sie den 3D-Klang schon einmal eingeschaltet hat.");

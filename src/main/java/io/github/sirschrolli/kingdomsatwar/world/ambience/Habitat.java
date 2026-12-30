@@ -74,6 +74,44 @@ public enum Habitat {
         return null;
     }
 
+    /**
+     * Ein Platz auf dem Boden in einer Welt mit Decke (Nether), wo die Höhenkarte nur die Decke kennt: von Ohrhöhe aus nach unten gesucht.
+     * {@code null}: Dort ist keiner.
+     */
+    public static @Nullable Vec3 floor(Level level, Vec3 ear, int near, int far, RandomSource random) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 6; i++) {
+            BlockPos column = column(ear, near, far, random);
+            if (!level.hasChunk(column.getX() >> 4, column.getZ() >> 4)) {
+                continue;
+            }
+            boolean air = false;
+            for (int y = Mth.floor(ear.y) + 8; y > ear.y - 24.0; y--) {
+                pos.set(column.getX(), y, column.getZ());
+                BlockState state = level.getBlockState(pos);
+                boolean open = state.isAir();
+                if (!open && air) {
+                    return new Vec3(pos.getX() + 0.5, y + 1.2, pos.getZ() + 0.5);
+                }
+                air = open;
+            }
+        }
+        return null;
+    }
+
+    /** Sitzt hier ein Tier, das wegfliegt oder verstummt, wenn man ihm zu nahe kommt? */
+    public boolean shy() {
+        return switch (this) {
+            case TREE, TRUNK, BUSH, GRASS, SHORE, WATER, PERCH -> true;
+            default -> false;
+        };
+    }
+
+    /** Gibt es diesen Platz auch in Räumen und Höhlen? */
+    public boolean anywhere() {
+        return this == ANY || this == GROUND || this == HORIZON || this == BELOW;
+    }
+
     /** Eine zufällige Säule im Ring (gleichmäßig über die Fläche). */
     private static BlockPos column(Vec3 ear, int near, int far, RandomSource random) {
         double angle = random.nextDouble() * Math.PI * 2.0;

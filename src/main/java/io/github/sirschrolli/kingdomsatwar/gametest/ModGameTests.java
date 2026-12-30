@@ -273,6 +273,7 @@ public final class ModGameTests {
         GroupGameTests.init();    // seit 1.0 Beta 17: Gruppen, Aufhelfen, Kombo-Schläge, verliehene Truppen
         LobbyGameTests.init();    // seit 1.0 Beta 17: allein oder gemeinsam, der Warteraum
         AcousticsGameTests.init();   // seit 1.0 Beta 17: der Raumklang
+        SoundscapeGameTests.init();   // seit 2.0: die Klanglandschaft
         SiteDumpGameTests.init(); // seit 1.0 Beta 17: Werkzeug, Bauwerke als Text zum Zeichnen
         BedrockStructures.init(); // Werkzeug: alle Bauwerke für die Bedrock-Fassung
         BedrockTown.init(); // Werkzeug: Baupläne, Angebote und Warenwerte für die Bedrock-Fassung
@@ -508,6 +509,7 @@ public final class ModGameTests {
         GroupGameTests.register(event, environment);
         LobbyGameTests.register(event, environment);
         AcousticsGameTests.register(event, environment);
+        SoundscapeGameTests.register(event, environment);
         SiteDumpGameTests.register(event, environment);
         BedrockStructures.register(event, environment);
         BedrockTown.register(event, environment);

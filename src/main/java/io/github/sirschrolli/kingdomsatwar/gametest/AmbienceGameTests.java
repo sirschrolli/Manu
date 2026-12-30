@@ -14,8 +14,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
@@ -200,37 +202,51 @@ final class AmbienceGameTests {
         }
         helper.assertTrue(AmbienceProfiles.all().keySet().containsAll(biomes) && biomes.containsAll(AmbienceProfiles.all().keySet()),
                 "Klangwelten und Biomlisten passen nicht zusammen");
-        Set<String> usedBeds = new HashSet<>();
+        Set<String> used = new HashSet<>();
+        Map<List<Object>, ResourceKey<Biome>> different = new HashMap<>();
         for (ResourceKey<Biome> biome : biomes) {
             AmbienceProfile profile = AmbienceProfiles.of(biome);
             helper.assertTrue(profile != null, "Keine Klangwelt für " + biome.identifier());
-            helper.assertTrue(!profile.beds().isEmpty() && !profile.spots().isEmpty(), "Klangwelt ohne Teppich oder Einzelklänge: " + biome.identifier());
+            // der Nether behält die Klangschleifen von Minecraft; dort kommen nur Stimmen dazu
+            boolean nether = biome.identifier().getNamespace().equals("minecraft") && AmbienceProfiles.fallbackProfiles().get("nether").cave() == profile.cave();
+            helper.assertTrue(nether || !profile.beds().isEmpty(), "Klangwelt ohne Teppich: " + biome.identifier());
+            helper.assertTrue(profile.spots().size() >= 2, "Klangwelt fast ohne Stimmen: " + biome.identifier());
             for (AmbienceProfile.Bed bed : profile.beds()) {
-                helper.assertTrue(AmbientSounds.BEDS.contains(bed.sound()), "Unbekannter Teppich " + bed.sound() + " in " + biome.identifier());
+                helper.assertTrue((bed.around() ? AmbientSounds.LOOPS : AmbientSounds.BEDS).contains(bed.sound()), "Unbekannter Teppich " + bed.sound() + " in " + biome.identifier());
                 helper.assertTrue(bed.volume() > 0.0f && bed.volume() <= 1.0f, "Lautstärke außerhalb 0–1: " + bed.sound());
-                usedBeds.add(bed.sound());
+                used.add(bed.sound());
             }
+            Set<Object> voices = new HashSet<>();
             for (AmbienceProfile.Spot spot : profile.spots()) {
-                helper.assertTrue(AmbientSounds.SPOTS.contains(spot.sound()), "Unbekannter Einzelklang " + spot.sound() + " in " + biome.identifier());
-                helper.assertTrue(spot.near() < spot.far() && spot.perMinute() > 0.0f, "Einzelklang falsch eingestellt: " + spot.sound());
+                helper.assertTrue(AmbientSounds.SPOTS.contains(spot.sound()) || AmbientSounds.LOOPS.contains(spot.sound()), "Unbekannte Stimme " + spot.sound() + " in " + biome.identifier());
+                helper.assertTrue(spot.voice().near() < spot.voice().far() && spot.perMinute() > 0.0f, "Stimme falsch eingestellt: " + spot.sound());
+                helper.assertTrue(voices.add(spot.voice()), "Stimme doppelt: " + spot.sound() + " in " + biome.identifier());
             }
+            // seit 2.0 klingt jedes Biom anders
+            ResourceKey<Biome> twin = different.put(List.of(profile.beds(), profile.spots(), profile.cave()), biome);
+            helper.assertTrue(twin == null, "Zwei Biome klingen gleich: " + biome.identifier() + " und " + (twin == null ? "" : twin.identifier()));
         }
         for (String bed : AmbientSounds.BEDS) {
-            helper.assertTrue(usedBeds.contains(bed), "Teppich wird nirgends gespielt: " + bed);
+            helper.assertTrue(used.contains(bed), "Teppich wird nirgends gespielt: " + bed);
         }
-        // seit 0.79 ist jedes Biom zu hören: Wer keine eigene Klangwelt hat, bekommt eine nach seinen Merkmalen – nur der
-        // Nether bleibt bei Minecraft
-        helper.assertTrue(AmbienceProfiles.fallbackProfiles().size() == 9
+        // seit 0.79 ist jedes Biom zu hören: Wer keine eigene Klangwelt hat (fremde Mods), bekommt eine nach seinen Merkmalen; die Biome von
+        // Minecraft und der Mod haben seit 2.0 alle eine eigene, auch die des Nethers
+        helper.assertTrue(AmbienceProfiles.fallbackProfiles().size() == 11
                         && AmbienceProfiles.fallbackProfiles().values().stream().noneMatch(java.util.Objects::isNull),
                 "Klangwelten nach Merkmalen unvollständig: " + AmbienceProfiles.fallbackProfiles().keySet());
+        List<String> without = new ArrayList<>();
         helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElements().forEach(biome -> {
-            boolean nether = biome.is(net.minecraft.tags.BiomeTags.IS_NETHER);
-            helper.assertTrue((AmbienceProfiles.of(biome) != null) != nether, "Klangwelt fehlt (oder im Nether zu viel): " + biome.key().identifier());
+            helper.assertTrue(AmbienceProfiles.of(biome) != null, "Klangwelt fehlt: " + biome.key().identifier());
+            if (AmbienceProfiles.of(biome.key()) == null && !biome.key().identifier().getPath().equals("the_void")) {
+                without.add(biome.key().identifier().toString());
+            }
         });
+        helper.assertTrue(without.isEmpty(), "Biome ohne eigene Klangwelt: " + without);
         // jedes Klangereignis ist angemeldet und steht mit seinen Dateien in sounds.json
         JsonObject sounds = readSoundsJson(helper);
         List<String> events = new ArrayList<>();
         AmbientSounds.BEDS.forEach(b -> events.add("ambient.bed." + b));
+        AmbientSounds.LOOPS.forEach(l -> events.add("ambient.loop." + l));
         AmbientSounds.SPOTS.forEach(s -> events.add("ambient.spot." + s));
         for (String event : events) {
             helper.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(KingdomsAtWar.id(event)), "Klangereignis nicht angemeldet: " + event);

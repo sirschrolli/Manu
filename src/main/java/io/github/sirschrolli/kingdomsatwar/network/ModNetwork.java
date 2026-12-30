@@ -149,6 +149,8 @@ public final class ModNetwork {
         toClient(registrar.optional(), TownEdgePayload.TYPE, TownEdgePayload.STREAM_CODEC);
         // seit 1.1.7: welche Fassung auf dem Server läuft. Ebenso freiwillig
         toClient(registrar.optional(), ServerVersionPayload.TYPE, ServerVersionPayload.STREAM_CODEC);
+        // seit 2.0: gleich regnet es. Ebenso freiwillig
+        toClient(registrar.optional(), RainAheadPayload.TYPE, RainAheadPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

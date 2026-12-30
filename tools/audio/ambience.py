@@ -1665,7 +1665,7 @@ RETIRED_BEDS = {"leaves": bed_leaves, "reeds": bed_reeds, "birds_forest": bed_bi
 # Ebenso die Einzelklänge, für die es echte Aufnahmen gibt (EINZEL in aufnahmen_tabelle.py ersetzt gleichnamige von selbst) oder die
 # niemand mehr braucht
 RETIRED_SPOTS = ("bird_nightingale", "bird_curlew", "bird_bittern", "bird_buzzard", "rumble", "drip", "whisper", "wing_flutter", "shadow_creak",
-                 "deep_moan")
+                 "deep_moan", "bees", "parrot", "thunder")
 
 BEDS = {
     "storm_charge": bed_storm_charge, "deep_water": bed_deep_water, "magic_grove": bed_magic_grove, "earth_rumble": bed_earth_rumble,
@@ -1842,7 +1842,7 @@ def main() -> None:
             events[f"ambient.spot.{name}"] = {"sounds": [{"name": f, "attenuation_distance": spec[3]} for f in files],
                                               "subtitle": subtitle_key(name)}
         for name, (paths, pitch, volume, reach, _, _) in VANILLA_SPOTS.items():
-            if name in EINZEL:
+            if name in EINZEL or name in RETIRED_SPOTS:
                 continue
             events[f"ambient.spot.{name}"] = {"sounds": [{"name": f"minecraft:{p}", "pitch": pitch, "volume": volume,
                                                           "attenuation_distance": reach} for p in paths],
@@ -1896,7 +1896,7 @@ def main() -> None:
 def subtitles() -> dict:
     from aufnahmen_tabelle import EINZEL
     subs = {name: (spec[5], spec[4]) for name, spec in SPOTS.items() if name not in RETIRED_SPOTS}
-    subs.update({name: (spec[5], spec[4]) for name, spec in VANILLA_SPOTS.items()})
+    subs.update({name: (spec[5], spec[4]) for name, spec in VANILLA_SPOTS.items() if name not in RETIRED_SPOTS})
     subs.update({name: (e.en, e.de) for name, e in EINZEL.items()})
     return subs
 

@@ -180,13 +180,20 @@ public final class RoomAcoustics {
         BlockPos home = BlockPos.containing(to);
         float thickness = 0.0f;
         Vec3 at = from;
-        for (int i = 0; i < 5 && thickness < 3.0f; i++) {
+        int walls = 0;
+        for (int i = 0; i < 14 && walls < 5 && thickness < 3.0f; i++) {
             BlockHitResult hit = clip(level, at, to);
             if (hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(home)) {
                 break;   // das Geräusch kommt aus diesem Block selbst
             }
-            // Wolle und Erde schlucken mehr als eine dünne Bretterwand
-            thickness += 0.55f + absorption(level.getBlockState(hit.getBlockPos())) * 0.7f;
+            BlockState wall = level.getBlockState(hit.getBlockPos());
+            if (Matter.of(wall) == Matter.LEAVES) {
+                thickness += 0.05f;     // durch eine Krone singt der Vogel fast ungehindert (seit 2.0)
+            } else {
+                // Wolle und Erde schlucken mehr als eine dünne Bretterwand
+                thickness += 0.55f + absorption(wall) * 0.7f;
+                walls++;
+            }
             at = hit.getLocation().add(step.scale(1.01));
             if (at.subtract(from).dot(step) >= length) {
                 break;

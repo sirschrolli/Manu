@@ -1,43 +1,53 @@
 package io.github.sirschrolli.kingdomsatwar.world.ambience;
 
-import static io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile.Time.ALWAYS;
-import static io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile.Time.DAY;
-import static io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile.Time.DUSK;
-import static io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile.Time.NIGHT;
+import static io.github.sirschrolli.kingdomsatwar.world.ambience.Voices.*;
 
 import io.github.sirschrolli.kingdomsatwar.abyss.AbyssBiomes;
+import io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere;
+import io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind;
+import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
+import io.github.sirschrolli.kingdomsatwar.end.EndRealms;
 import io.github.sirschrolli.kingdomsatwar.fae.FaeBiomes;
+import io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm;
 import io.github.sirschrolli.kingdomsatwar.shadow.ShadowBiomes;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
 import io.github.sirschrolli.kingdomsatwar.voidrealm.VoidBiomes;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile.Builder;
 import io.github.sirschrolli.kingdomsatwar.worldgen.ModBiomes;
 import io.github.sirschrolli.kingdomsatwar.worldgen.overworld.OverworldBiomes;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Die Klangwelten der Biome – der eigenen (Oberwelt, Drachennester, Schattenwelt, Leere, Feenreich, Abgrund) und, seit
- * 0.61, auch der Standard-Biome der Oberwelt.
+ * Die Klangwelten der Biome – der eigenen und der von Minecraft, jedes mit eigenen Stimmen.
  *
- * <p>Seit 0.61 tragen vor allem <b>Einzelklänge</b> die Stimmung: rauschendes Laub, Wind im Gras, rieselnder Sand, Insekten
- * in der Nacht, Bienen über Blumen, Papageien im Dschungel, Möwen an der Küste – vieles davon echte Naturaufnahmen von
- * Minecraft. Darunter liegen nur noch leise Teppiche (Wind, Wasser, Glut, das Dröhnen fremder Welten), die kommen und
- * gehen statt dauernd zu laufen ({@code client.ambience.BiomeAmbience}). Die künstlichen Teppiche aus Laubrauschen,
- * Grillen, Insektensummen und Vogelchor sind nicht mehr dabei.
+ * <p>Seit 2.0 aus echten Aufnahmen: ringsum Wind, Grillen, Frösche, ein ferner Vogelchor ({@code ambient.loop.*}); darin einzelne Tiere, die in
+ * echten Bäumen, am echten Ufer oder an Blumen sitzen ({@link Voices}, {@link Habitat}) und sich nach Tageszeit, Jahreszeit und Wetter richten
+ * ({@link When}). Wasserfälle, Bäche, Brandung, Lava, Feuer und Regen kommen nicht von hier, sondern von dort, wo sie wirklich sind
+ * ({@code client.ambience}). Unter der Erde gilt die Gegend darüber ({@link CaveFlavor}).
  */
 public final class AmbienceProfiles {
     private static final Map<ResourceKey<Biome>, AmbienceProfile> PROFILES = new HashMap<>();
-    /** Klangwelten nach Merkmalen, für Biome ohne eigene (siehe {@link #of(net.minecraft.core.Holder)}). */
+    /** Klangwelten nach Merkmalen, für Biome ohne eigene (siehe {@link #of(Holder)}). */
     private static final Map<String, AmbienceProfile> FALLBACKS = new HashMap<>();
 
     static {
-        overworld();
-        standardBiomes();
+        meadowsAndForests();
+        coldLands();
+        dryLands();
+        wetLands();
+        waters();
+        caves();
+        ownLands();
         nests();
         shadowWorld();
         theVoid();
@@ -45,68 +55,72 @@ public final class AmbienceProfiles {
         abyss();
         urmeer();
         theEnd();
+        theNether();
         arenas();
         fallbacks();
     }
 
     private AmbienceProfiles() {}
 
-    /** Die Klangwelt eines Bioms (null: keine eigene, Minecraft bleibt zuständig). */
+    /** Die Klangwelt eines Bioms (null: keine eigene). */
     public static @Nullable AmbienceProfile of(ResourceKey<Biome> biome) {
         return PROFILES.get(biome);
     }
 
     /**
-     * Die Klangwelt eines Bioms – und für Biome ohne eigene (fremde Mods, künftige Biome) eine passende nach seinen
-     * Merkmalen: Wald, Nadelwald, Meer, Fluss, Strand, Gebirge, Trockenland, End oder Grasland. Nur der Nether bleibt bei
-     * Minecraft (er hat dort eigene Klangschleifen).
+     * Die Klangwelt eines Bioms – und für Biome ohne eigene (fremde Mods, künftige Biome) eine passende nach seinen Merkmalen: Wald,
+     * Nadelwald, Meer, Fluss, Strand, Gebirge, Trockenland, Nether, End oder Grasland.
      */
-    public static @Nullable AmbienceProfile of(net.minecraft.core.Holder<Biome> biome) {
+    public static AmbienceProfile of(Holder<Biome> biome) {
         AmbienceProfile own = biome.unwrapKey().map(PROFILES::get).orElse(null);
-        if (own != null) {
-            return own;
+        return own != null ? own : FALLBACKS.get(kind(biome));
+    }
+
+    private static String kind(Holder<Biome> biome) {
+        if (biome.is(BiomeTags.IS_NETHER)) {
+            return "nether";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_NETHER)) {
-            return null;
+        if (biome.is(BiomeTags.IS_END)) {
+            return "end";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_END)) {
-            return FALLBACKS.get("end");
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)) {
+            return "sea";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN)) {
-            return FALLBACKS.get("sea");
+        if (biome.is(BiomeTags.IS_RIVER)) {
+            return "river";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)) {
-            return FALLBACKS.get("river");
+        if (biome.is(BiomeTags.IS_BEACH)) {
+            return "beach";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_BEACH)) {
-            return FALLBACKS.get("beach");
+        if (biome.is(BiomeTags.IS_TAIGA)) {
+            return "conifers";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_TAIGA)) {
-            return FALLBACKS.get("conifers");
+        if (biome.is(BiomeTags.IS_JUNGLE)) {
+            return "jungle";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_FOREST) || biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE)) {
-            return FALLBACKS.get("woodland");
+        if (biome.is(BiomeTags.IS_FOREST)) {
+            return "woodland";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN) || biome.is(net.minecraft.tags.BiomeTags.IS_HILL)) {
-            return FALLBACKS.get("peaks");
+        if (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)) {
+            return "peaks";
         }
-        if (biome.is(net.minecraft.tags.BiomeTags.IS_BADLANDS) || biome.is(net.minecraft.tags.BiomeTags.IS_SAVANNA)) {
-            return FALLBACKS.get("dry");
+        if (biome.is(BiomeTags.IS_BADLANDS) || biome.is(BiomeTags.IS_SAVANNA)) {
+            return "dry";
         }
-        return FALLBACKS.get("grassland");
+        return "grassland";
     }
 
     public static Map<String, AmbienceProfile> fallbackProfiles() {
-        return java.util.Collections.unmodifiableMap(FALLBACKS);
+        return Collections.unmodifiableMap(FALLBACKS);
     }
 
     public static Map<ResourceKey<Biome>, AmbienceProfile> all() {
         return Map.copyOf(PROFILES);
     }
 
-    /** Die Standard-Biome der Oberwelt, die eine Klangwelt bekommen (alle außer dem Tiefen Dunkel). */
+    /** Die Biome von Minecraft mit eigener Klangwelt: alle. */
     public static final List<ResourceKey<Biome>> STANDARD = List.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.MEADOW, Biomes.FOREST,
-            Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST, Biomes.PALE_GARDEN,
+            Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DAPPLED_FOREST, Biomes.DARK_FOREST, Biomes.PALE_GARDEN,
             Biomes.CHERRY_GROVE, Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.SNOWY_TAIGA,
             Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES, Biomes.SNOWY_SLOPES, Biomes.GROVE, Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS,
             Biomes.STONY_PEAKS, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST, Biomes.DESERT,
@@ -115,332 +129,431 @@ public final class AmbienceProfiles {
             Biomes.RIVER, Biomes.FROZEN_RIVER, Biomes.BEACH, Biomes.SNOWY_BEACH, Biomes.STONY_SHORE, Biomes.WARM_OCEAN,
             Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.COLD_OCEAN,
             Biomes.DEEP_COLD_OCEAN, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN, Biomes.MUSHROOM_FIELDS, Biomes.DRIPSTONE_CAVES,
-            Biomes.LUSH_CAVES);
+            Biomes.LUSH_CAVES, Biomes.SULFUR_CAVES, Biomes.DEEP_DARK, Biomes.NETHER_WASTES, Biomes.SOUL_SAND_VALLEY, Biomes.CRIMSON_FOREST,
+            Biomes.WARPED_FOREST, Biomes.BASALT_DELTAS);
 
-    /**
-     * Seit 0.79 auch die Biome, die bei Minecraft still sind: das End und das Tiefe Dunkel – und die Kampfdimensionen
-     * der Bosse.
-     */
+    /** Das End, mit den Landschaften der Mod. */
     public static final List<ResourceKey<Biome>> EXTRA = List.of(Biomes.THE_END, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS,
-            Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS, Biomes.DEEP_DARK, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET, io.github.sirschrolli.kingdomsatwar.end.EndRealms.STAR_QUARTZ_RIFTS, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_MUSHROOM_WOODS);
+            Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS, EndRealms.ENDER_FOREST, EndRealms.PEARL_GROVE, EndRealms.CHORUS_THICKET,
+            EndRealms.STAR_QUARTZ_RIFTS, EndRealms.ENDER_MUSHROOM_WOODS);
 
-    private static void put(ResourceKey<Biome> biome, AmbienceProfile.Builder builder) {
-        PROFILES.put(biome, builder.build());
+    private static void put(ResourceKey<Biome> biome, Consumer<Builder> land) {
+        PROFILES.put(biome, build(land));
     }
 
-    /** Dieselbe Klangwelt für mehrere Biome; {@code extra} ergänzt sie je Biom. */
-    private static void putAll(List<ResourceKey<Biome>> biomes, Consumer<AmbienceProfile.Builder> base) {
-        for (ResourceKey<Biome> biome : biomes) {
-            AmbienceProfile.Builder builder = AmbienceProfile.builder();
-            base.accept(builder);
-            put(biome, builder);
-        }
+    private static AmbienceProfile build(Consumer<Builder> land) {
+        Builder builder = AmbienceProfile.builder();
+        land.accept(builder);
+        return builder.build();
     }
 
     // =====================================================================================
     // Bausteine
     // =====================================================================================
 
-    /** Laubwald am Tag: Laub rauscht, Amsel, Meise, Fink, Specht und Kuckuck; nachts Eulen und Insekten. */
-    private static void woodland(AmbienceProfile.Builder b, float birds) {
-        b.wind("wind_breeze", 0.2f)
-                .spot("leaves_rustle", 2.2f, ALWAYS)
-                .spot("bird_blackbird", 0.5f * birds, DAY)
-                .spot("bird_tit", 0.4f * birds, DAY)
-                .spot("bird_finch", 0.35f * birds, DAY)
-                .spot("woodpecker", 0.5f, DAY)
-                .spot("bird_cuckoo", 0.25f * birds, DAY)
-                .spot("wood_creak", 0.5f, ALWAYS)
-                .spot("twig_snap", 0.35f, ALWAYS)
-                .spot("bird_owl", 0.9f, NIGHT)
-                .close("fireflies", 1.1f, NIGHT);
+    /** Laubwald: das große Vogelkonzert am Morgen, Spechte am Tag, Eulen in der Nacht. */
+    private static void woodland(Builder b) {
+        b.wind("wind_leaves", 0.55f)
+                .air("birds_far", 0.6f, When.SONG)
+                .air("crickets_night", 0.4f, When.CRICKETS)
+                .voice(BLACKBIRD, 0.8f).voice(SONGTHRUSH, 0.6f).voice(ROBIN, 0.6f).voice(CHAFFINCH, 0.7f).voice(TIT, 0.7f)
+                .voice(WOODPECKER, 0.35f).voice(CUCKOO, 0.18f).voice(JAY, 0.15f).voice(CROW, 0.2f)
+                .voice(OWL, 0.6f).voice(FOX, 0.12f)
+                .voice(LEAVES, 1.6f).voice(DRY_LEAVES, 1.2f).voice(CREAK, 0.4f).voice(UNDERGROWTH, 0.4f).voice(SQUIRREL, 0.2f)
+                .voice(BIRD_PASS, 0.35f).voice(BAT_PASS, 0.3f).voice(GEESE_PASS, 0.12f)
+                .cave(CaveFlavor.ROOTS);
     }
 
-    /** Offenes Grasland: Wind streicht durchs Gras, ein paar Vögel; nachts Insekten. */
-    private static void grassland(AmbienceProfile.Builder b) {
-        b.wind("wind_breeze", 0.22f)
-                .spot("grass_wind", 2.0f, ALWAYS)
-                .spot("bird_finch", 0.35f, DAY)
-                .spot("bird_tit", 0.25f, DAY)
-                .spot("bird_crow", 0.35f, DAY)
-                .spot("bird_owl", 0.3f, NIGHT)
-                .close("fireflies", 1.1f, NIGHT)
-                .spot("wolf_howl", 0.12f, NIGHT);
+    /** Offenes Grasland: Wind streicht durchs Gras, Heuschrecken am Tag, Grillen am Abend. */
+    private static void grassland(Builder b) {
+        b.wind("wind_grass", 0.6f)
+                .air("crickets_field", 0.5f, When.SUNNY)
+                .air("crickets_night", 0.6f, When.CRICKETS)
+                .voice(GRASS_WIND, 1.4f).voice(GRASSHOPPER, 1.0f).voice(CRICKET, 1.4f)
+                .voice(WHITETHROAT, 0.4f).voice(CROW, 0.3f).voice(ROOKS, 0.2f)
+                .voice(OWL_PERCHED, 0.2f).voice(WOLVES, 0.08f)
+                .voice(BEE_PASS, 0.4f).voice(BUMBLEBEE_PASS, 0.4f).voice(BIRD_PASS, 0.3f).voice(SWARM_PASS, 0.2f).voice(BEETLE_PASS, 0.25f).voice(GEESE_PASS, 0.2f)
+                .cave(CaveFlavor.PLAIN);
     }
 
-    /** Nadelwald: Laub, knarrende Stämme, Specht und Krähen; nachts Eulen, Füchse und ferne Wölfe. */
-    private static void conifers(AmbienceProfile.Builder b) {
-        b.wind("wind_breeze", 0.25f)
-                .spot("leaves_rustle", 1.2f, ALWAYS)
-                .spot("wood_creak", 0.8f, ALWAYS)
-                .spot("woodpecker", 0.5f, DAY)
-                .spot("bird_crow", 0.4f, DAY)
-                .spot("bird_owl", 1.0f, NIGHT)
-                .spot("fox", 0.4f, NIGHT)
-                .spot("wolf_howl", 0.4f, NIGHT);
+    /** Nadelwald: dunkler, stiller; Raben, Spechte, Eichhörnchen, nachts Eulen und Wölfe. */
+    private static void conifers(Builder b) {
+        b.wind("wind_leaves", 0.65f)
+                .air("birds_far", 0.35f, When.SONG)
+                .air("crickets_night", 0.2f, When.CRICKETS)
+                .voice(RAVEN, 0.45f).voice(WOODPECKER, 0.5f).voice(TIT, 0.6f).voice(WREN, 0.5f).voice(ROBIN, 0.4f).voice(SQUIRREL, 0.4f).voice(JAY, 0.2f)
+                .voice(OWL, 0.7f).voice(WOLVES, 0.3f).voice(FOX, 0.2f)
+                .voice(CREAK, 0.8f).voice(TWIG, 0.4f).voice(UNDERGROWTH, 0.35f).voice(SNOW_SLIDE, 0.7f).voice(DRY_LEAVES, 0.3f)
+                .voice(BIRD_PASS, 0.25f).voice(GEESE_PASS, 0.12f)
+                .cave(CaveFlavor.ROOTS);
     }
 
-    /** Schnee und Eis: Sturmwind, knackendes Eis, nachts Wölfe. */
-    private static void snow(AmbienceProfile.Builder b, float wind, float ice) {
-        b.wind("wind_gale", wind)
-                .spot("ice_creak", 0.4f * ice, ALWAYS)
-                .spot("ice_crack", 0.4f * ice, ALWAYS)
-                .spot("wolf_howl", 0.35f, NIGHT);
+    /** Verschneites Land: Der Wind singt, wenig regt sich, nachts die Wölfe. */
+    private static void snow(Builder b) {
+        b.wind("wind_snow", 0.7f)
+                .voice(WOLVES, 0.35f).voice(RAVEN, 0.2f).voice(ICE_CRACK, 0.4f).voice(ICE_ANYWHERE, 0.15f)
+                .cave(CaveFlavor.ICE);
     }
 
-    /** Offenes Meer: sanftes Plätschern, Seewind, Möwen über dem Wasser. */
-    private static void sea(AmbienceProfile.Builder b) {
-        b.outside("lagoon", 0.16f)
-                .wind("wind_coast", 0.28f)
-                .spot("bird_gull", 0.6f, DAY);
+    /** Hoch oben: heulender Wind, Dohlen, rollende Steine. */
+    private static void peaks(Builder b) {
+        b.wind("wind_howl", 0.65f)
+                .wind("wind_rocks", 0.4f)
+                .voice(CHOUGH, 0.5f).voice(RAVEN, 0.2f).voice(GOAT, 0.25f).voice(PEBBLES, 0.8f).voice(PEBBLES_ANYWHERE, 0.2f).voice(ROCKFALL, 0.15f)
+                .cave(CaveFlavor.MOUNTAIN);
+    }
+
+    /** Offenes Meer: Wellen am Boot, Seewind, ein paar Möwen, in der Tiefe die Wale. */
+    private static void sea(Builder b) {
+        b.wind("wind_sea", 0.6f)
+                .voice(GULL, 0.35f).voice(GULL_PASS, 0.2f).voice(LAPPING, 1.0f).voice(FISH, 0.4f)
+                .cave(CaveFlavor.SEA);
+    }
+
+    /** Dschungel: Es lärmt am Tag und erst recht in der Nacht. */
+    private static void jungle(Builder b) {
+        b.wind("wind_leaves", 0.3f)
+                .air("jungle_far", 0.7f, When.BY_DAY)
+                .air("cicadas", 0.45f, When.CICADAS)
+                .air("crickets_warm", 0.65f, When.CRICKETS)
+                .voice(JUNGLE_BIRD, 1.0f).voice(PARROTS, 0.8f).voice(MONKEYS, 0.4f).voice(CICADA, 0.6f)
+                .voice(TREE_FROG, 1.0f).voice(JAGUAR, 0.15f).voice(SNAKE, 0.15f).voice(LEAVES, 1.2f).voice(UNDERGROWTH, 0.6f).voice(FIREFLIES, 0.4f)
+                .voice(FLY_PASS, 0.4f).voice(BIRD_PASS, 0.4f).voice(BEETLE_PASS, 0.4f).voice(BAT_PASS, 0.3f)
+                .cave(CaveFlavor.JUNGLE);
+    }
+
+    /** Savanne: Heuschrecken, Wind im trockenen Gras, nachts Löwen und Hyänen. */
+    private static void savanna(Builder b) {
+        b.wind("wind_grass", 0.5f)
+                .air("crickets_field", 0.6f, When.SUNNY)
+                .air("crickets_warm", 0.5f, When.CRICKETS)
+                .voice(GRASS_WIND, 1.6f).voice(GRASSHOPPER, 1.2f).voice(CRICKET, 0.8f).voice(BRUSH, 0.6f)
+                .voice(STARLINGS, 0.5f).voice(DOVE, 0.4f).voice(QUAIL, 0.5f).voice(VULTURE, 0.2f)
+                .voice(LION, 0.25f).voice(HYENA, 0.35f).voice(ELEPHANT, 0.08f)
+                .voice(FLY_PASS, 0.5f).voice(BIRD_PASS, 0.3f).voice(BEETLE_PASS, 0.3f)
+                .cave(CaveFlavor.DRY);
+    }
+
+    /** Tafelberge: trockener Wind um die Felsen, Kojoten, Klapperschlangen, rollende Steine. */
+    private static void badlands(Builder b) {
+        b.wind("wind_desert", 0.5f)
+                .wind("wind_rocks", 0.45f)
+                .air("crickets_field", 0.25f, When.CRICKETS)
+                .voice(PEBBLES_ANYWHERE, 0.9f).voice(SAND, 0.6f).voice(BRUSH, 0.4f).voice(ROCKFALL, 0.12f)
+                .voice(RATTLESNAKE, 0.3f).voice(VULTURE, 0.35f).voice(RAVEN, 0.2f).voice(COYOTES, 0.4f)
+                .voice(FLY_PASS, 0.2f)
+                .cave(CaveFlavor.MESA);
+    }
+
+    // =====================================================================================
+    // Die Oberwelt von Minecraft
+    // =====================================================================================
+
+    private static void meadowsAndForests() {
+        put(Biomes.PLAINS, b -> {
+            grassland(b);
+            b.voice(CHAFFINCH, 0.25f).voice(STARLINGS, 0.35f).voice(CUCKOO, 0.12f).voice(PIPIT, 0.4f);
+        });
+        // Sonnenblumen: Hummeln und Bienen den ganzen Sommer, Wachteln im Gras
+        put(Biomes.SUNFLOWER_PLAINS, b -> {
+            grassland(b);
+            b.instead(BEE_PASS, 1.6f).instead(BUMBLEBEE_PASS, 1.6f).air("bees", 0.35f, When.SUNNY).voice(QUAIL, 0.6f).voice(STARLINGS, 0.3f)
+                    .instead(GRASSHOPPER, 1.6f);
+        });
+        // Bergwiese: Pieper, Bienen, Ziegen in den Hängen darüber
+        put(Biomes.MEADOW, b -> {
+            grassland(b);
+            b.without(ROOKS).without(CROW).voice(PIPIT, 0.9f).voice(REDSTART, 0.3f).voice(GOAT, 0.25f).voice(CHOUGH, 0.2f).voice(CUCKOO, 0.2f)
+                    .instead(BEE_PASS, 1.4f).instead(BUMBLEBEE_PASS, 1.4f).air("bees", 0.3f, When.SUNNY);
+        });
+        put(Biomes.FOREST, b -> {
+            woodland(b);
+            b.voice(DOVE, 0.35f).voice(GREEN_WOODPECKER, 0.2f);
+        });
+        // Birken: Der Zilpzalp ruft seinen Namen, leichter Wind in kleinen Blättern
+        put(Biomes.BIRCH_FOREST, b -> {
+            woodland(b);
+            b.without(JAY).without(SONGTHRUSH).voice(CHIFFCHAFF, 1.2f).voice(MAGPIE, 0.25f).instead(TIT, 1.0f);
+        });
+        put(Biomes.OLD_GROWTH_BIRCH_FOREST, b -> {
+            woodland(b);
+            b.voice(CHIFFCHAFF, 0.8f).voice(WREN, 0.6f).voice(GREEN_WOODPECKER, 0.35f).instead(WOODPECKER, 0.6f).instead(CREAK, 0.8f);
+        });
+        // Pappelwald: Pappellaub rauscht schon beim kleinsten Hauch, dazwischen flötet es, ein Grünspecht lacht
+        put(Biomes.DAPPLED_FOREST, b -> {
+            woodland(b);
+            b.wind("wind_light", 0.35f).instead(LEAVES, 3.4f).voice(WOODTHRUSH, 0.7f).voice(GREEN_WOODPECKER, 0.4f).voice(CHIFFCHAFF, 0.4f).voice(DOVE, 0.4f)
+                    .voice(STARLINGS, 0.25f).instead(DRY_LEAVES, 1.8f).without(SONGTHRUSH);
+        });
+        // Blumenwald: Mönchsgrasmücke und kleine Sänger, überall summt es
+        put(Biomes.FLOWER_FOREST, b -> {
+            woodland(b);
+            b.without(JAY).without(CROW).voice(BLACKCAP, 0.9f).voice(CANARY, 0.7f).voice(BEE_PASS, 1.4f).voice(BUMBLEBEE_PASS, 1.4f).air("bees", 0.35f, When.SUNNY);
+        });
+        // Dunkler Wald: Raben, Häher, viele Eulen; es knarrt, es raschelt, und nicht immer war es ein Tier
+        put(Biomes.DARK_FOREST, b -> b.wind("wind_leaves", 0.4f)
+                .air("birds_far", 0.2f, When.SONG)
+                .air("crickets_night", 0.25f, When.CRICKETS)
+                .voice(RAVEN, 0.6f).voice(JAY, 0.4f).voice(WOODPECKER, 0.4f).voice(WREN, 0.4f).voice(WOODTHRUSH, 0.3f)
+                .voice(OWL, 1.3f).voice(WOLVES, 0.25f).voice(FOX, 0.25f)
+                .voice(CREAK, 1.3f).voice(TWIG, 1.0f).voice(UNDERGROWTH, 1.0f).voice(DRY_LEAVES, 0.8f).voice(LEAVES, 0.8f).voice(BAT_PASS, 0.7f)
+                .cave(CaveFlavor.ROOTS));
+        // Blasser Garten: kein Vogel, keine Grille – nur Moos, das sich regt, und Holz, das knarrt
+        put(Biomes.PALE_GARDEN, b -> b.wind("wind_light", 0.3f)
+                .voice(PALE_MOSS, 1.6f).voice(EYEBLOSSOM.when(When.BY_NIGHT), 1.4f).voice(CREAK, 1.0f).voice(GROT_CREAK.when(When.BY_NIGHT), 0.3f)
+                .voice(WHISPER.when(When.BY_NIGHT), 0.35f).voice(STRINGS.when(When.BY_NIGHT), 0.12f)
+                .cave(CaveFlavor.PALE));
+        put(Biomes.CHERRY_GROVE, b -> b.wind("wind_light", 0.55f)
+                .air("birds_far", 0.5f, When.SONG)
+                .air("crickets_night", 0.4f, When.CRICKETS)
+                .voice(CANARY, 1.1f).voice(TIT, 0.7f).voice(BLACKCAP, 0.6f).voice(CUCKOO, 0.3f).voice(DOVE, 0.3f).voice(ROBIN, 0.5f)
+                .voice(LEAVES, 1.8f).voice(BEE_PASS, 1.4f).voice(BUMBLEBEE_PASS, 1.0f).air("bees", 0.3f, When.SUNNY).voice(OWL, 0.3f).voice(BIRD_PASS, 0.5f)
+                .cave(CaveFlavor.ROOTS));
+        put(Biomes.TAIGA, AmbienceProfiles::conifers);
+        // Alter Kiefernwald: hohe Stämme, die im Wind ächzen
+        put(Biomes.OLD_GROWTH_PINE_TAIGA, b -> {
+            conifers(b);
+            b.instead(CREAK, 1.6f).instead(RAVEN, 0.7f).instead(WOODPECKER, 0.8f).voice(GREEN_WOODPECKER, 0.2f).instead(WOLVES, 0.45f);
+        });
+        // Alter Fichtenwald: Moos schluckt alles; Zaunkönig, Drossel, Eichhörnchen
+        put(Biomes.OLD_GROWTH_SPRUCE_TAIGA, b -> {
+            conifers(b);
+            b.instead(WREN, 1.0f).voice(SONGTHRUSH, 0.4f).instead(SQUIRREL, 0.8f).instead(OWL, 1.0f).voice(CROW, 0.2f);
+        });
+    }
+
+    private static void coldLands() {
+        put(Biomes.SNOWY_TAIGA, b -> {
+            snow(b);
+            b.voice(SNOW_SLIDE, 1.4f).voice(CREAK, 0.8f).voice(TIT, 0.25f).voice(WOODPECKER, 0.2f).voice(OWL, 0.5f).voice(FOX, 0.25f).instead(RAVEN, 0.4f);
+        });
+        put(Biomes.SNOWY_PLAINS, b -> {
+            snow(b);
+            b.voice(CROW, 0.2f).voice(FOX, 0.2f).instead(WOLVES, 0.5f);
+        });
+        // Eisstacheln: Das Eis singt
+        put(Biomes.ICE_SPIKES, b -> {
+            snow(b);
+            b.wind("wind_howl", 0.35f).instead(ICE_CRACK, 1.0f).voice(ICE_GROAN, 0.7f).voice(ICE_SONG, 0.9f).without(RAVEN);
+        });
+        // Schneehänge: Dohlen, Ziegen, in der Ferne geht eine Lawine ab
+        put(Biomes.SNOWY_SLOPES, b -> {
+            snow(b);
+            b.wind("wind_howl", 0.4f).voice(CHOUGH, 0.5f).voice(GOAT, 0.35f).voice(AVALANCHE, 0.15f);
+        });
+        put(Biomes.GROVE, b -> {
+            snow(b);
+            b.voice(SNOW_SLIDE, 1.8f).voice(TIT, 0.3f).voice(CREAK, 0.7f).voice(OWL, 0.4f).voice(GOAT, 0.15f).voice(AVALANCHE, 0.08f);
+        });
+        put(Biomes.JAGGED_PEAKS, b -> {
+            peaks(b);
+            b.wind("wind_snow", 0.4f).voice(AVALANCHE, 0.25f).voice(ICE_ANYWHERE, 0.2f);
+        });
+        put(Biomes.FROZEN_PEAKS, b -> {
+            peaks(b);
+            b.wind("wind_snow", 0.4f).without(PEBBLES).voice(ICE_CRACK, 1.0f).voice(ICE_GROAN, 0.8f).voice(ICE_SONG, 0.4f).voice(AVALANCHE, 0.15f).cave(CaveFlavor.ICE);
+        });
+        put(Biomes.STONY_PEAKS, b -> {
+            peaks(b);
+            b.voice(REDSTART, 0.5f).voice(VULTURE, 0.2f).instead(PEBBLES, 1.3f).instead(GOAT, 0.4f);
+        });
+        put(Biomes.WINDSWEPT_HILLS, b -> b.wind("wind_rocks", 0.6f)
+                .wind("wind_grass", 0.4f)
+                .air("crickets_night", 0.25f, When.CRICKETS)
+                .voice(RAVEN, 0.4f).voice(PIPIT, 0.6f).voice(REDSTART, 0.4f).voice(GOAT, 0.35f).voice(PEBBLES, 0.8f).voice(GRASS_WIND, 0.8f)
+                .voice(WOLVES, 0.25f).voice(GEESE_PASS, 0.15f)
+                .cave(CaveFlavor.MOUNTAIN));
+        put(Biomes.WINDSWEPT_GRAVELLY_HILLS, b -> b.wind("wind_rocks", 0.75f)
+                .voice(PEBBLES_ANYWHERE, 1.8f).voice(ROCKFALL, 0.3f).voice(REDSTART, 0.6f).voice(CHOUGH, 0.25f).voice(RAVEN, 0.35f).voice(GOAT, 0.3f).voice(WOLVES, 0.2f)
+                .cave(CaveFlavor.MOUNTAIN));
+        put(Biomes.WINDSWEPT_FOREST, b -> {
+            conifers(b);
+            b.wind("wind_rocks", 0.5f).instead(CREAK, 1.6f).instead(JAY, 0.4f).voice(PEBBLES, 0.4f).cave(CaveFlavor.MOUNTAIN);
+        });
+    }
+
+    private static void dryLands() {
+        // Wüste: Sand wandert, Geier und Klapperschlangen am Tag, Kojoten in der Nacht
+        put(Biomes.DESERT, b -> b.wind("wind_desert", 0.65f)
+                .air("crickets_field", 0.3f, When.CRICKETS)
+                .voice(SAND, 1.8f).voice(BRUSH, 0.9f).voice(VULTURE, 0.35f).voice(RATTLESNAKE, 0.35f).voice(COYOTES, 0.45f).voice(FLY_PASS, 0.3f).voice(BEETLE_PASS, 0.3f)
+                .cave(CaveFlavor.SAND));
+        put(Biomes.SAVANNA, AmbienceProfiles::savanna);
+        put(Biomes.SAVANNA_PLATEAU, b -> {
+            savanna(b);
+            b.wind("wind_rocks", 0.3f).instead(VULTURE, 0.5f).instead(HYENA, 0.5f).instead(ELEPHANT, 0.14f).without(QUAIL);
+        });
+        put(Biomes.WINDSWEPT_SAVANNA, b -> {
+            savanna(b);
+            b.wind("wind_rocks", 0.55f).voice(PEBBLES, 0.9f).voice(ROCKFALL, 0.12f).instead(LION, 0.35f).instead(VULTURE, 0.4f).cave(CaveFlavor.MOUNTAIN);
+        });
+        put(Biomes.BADLANDS, AmbienceProfiles::badlands);
+        put(Biomes.WOODED_BADLANDS, b -> {
+            badlands(b);
+            b.voice(JAY, 0.5f).voice(WOODPECKER, 0.35f).voice(CREAK, 0.4f).voice(CARDINAL, 0.5f).voice(CICADA, 0.5f).air("cicadas", 0.25f, When.CICADAS);
+        });
+        put(Biomes.ERODED_BADLANDS, b -> {
+            badlands(b);
+            b.wind("wind_howl", 0.35f).instead(PEBBLES_ANYWHERE, 1.6f).instead(ROCKFALL, 0.35f).instead(COYOTES, 0.55f);
+        });
+    }
+
+    private static void wetLands() {
+        put(Biomes.JUNGLE, AmbienceProfiles::jungle);
+        put(Biomes.SPARSE_JUNGLE, b -> {
+            jungle(b);
+            b.instead(MONKEYS, 0.2f).instead(JUNGLE_BIRD, 0.6f).voice(PEACOCK, 0.35f).voice(GRASS_WIND, 0.6f).voice(DOVE, 0.3f);
+        });
+        // Bambus klappert und rauscht, Pfauen schreien
+        put(Biomes.BAMBOO_JUNGLE, b -> {
+            jungle(b);
+            b.wind("wind_bamboo", 0.7f).voice(PEACOCK, 0.6f).instead(MONKEYS, 0.6f).voice(CREAK, 0.6f).instead(PARROTS, 0.4f);
+        });
+        put(Biomes.SWAMP, b -> b.wind("wind_light", 0.35f)
+                .air("frogs_deep", 0.75f, When.FROGS)
+                .air("crickets_night", 0.4f, When.CRICKETS)
+                .air("flies", 0.3f, When.SUNNY)
+                .voice(FROG, 1.2f).voice(WATER_FROGS, 0.8f).voice(TOAD, 0.6f).voice(BOG, 1.2f).voice(PLOP, 0.6f)
+                .voice(REEDBUNTING, 0.6f).voice(DUCK, 0.4f).voice(RAVEN, 0.3f).voice(OWL, 0.5f).voice(CREAK, 0.4f).voice(FIREFLIES, 0.8f)
+                .voice(FLY_PASS, 0.7f).voice(BAT_PASS, 0.4f).voice(BEETLE_PASS, 0.3f)
+                .cave(CaveFlavor.MUD));
+        put(Biomes.MANGROVE_SWAMP, b -> b.wind("wind_leaves", 0.3f)
+                .air("frogs", 0.65f, When.FROGS)
+                .air("cicadas", 0.35f, When.CICADAS)
+                .air("crickets_warm", 0.45f, When.CRICKETS)
+                .voice(TREE_FROG, 1.0f).voice(WATER_FROGS, 0.5f).voice(BOG, 0.8f).voice(PLOP, 0.9f).voice(FISH, 0.5f).voice(LAPPING, 0.8f)
+                .voice(JUNGLE_BIRD, 0.5f).voice(DUCK, 0.2f).voice(CREAK, 0.6f).voice(FLY_PASS, 0.7f).voice(FIREFLIES, 0.8f).voice(BAT_PASS, 0.3f)
+                .cave(CaveFlavor.MUD));
+        // Pilzinsel: Hier wohnt kein Vogel; es ploppt und blubbert, und ringsum ist Meer
+        put(Biomes.MUSHROOM_FIELDS, b -> b.wind("wind_light", 0.4f)
+                .wind("wind_sea", 0.25f)
+                .voice(BOG_GROUND, 1.6f).voice(PLOP, 0.4f).voice(EYEBLOSSOM, 0.4f).voice(GULL, 0.2f).voice(LAPPING, 0.6f).voice(BEETLE_PASS, 0.4f)
+                .cave(CaveFlavor.FUNGAL));
+    }
+
+    private static void waters() {
+        put(Biomes.RIVER, b -> b.wind("wind_light", 0.35f)
+                .air("birds_far", 0.35f, When.SONG)
+                .air("crickets_night", 0.4f, When.CRICKETS)
+                .voice(REEDBUNTING, 0.7f).voice(WREN, 0.4f).voice(BLACKCAP, 0.3f).voice(DUCK, 0.7f).voice(FISH, 0.8f).voice(FROG, 0.9f).voice(WATER_FROGS, 0.5f)
+                .voice(LAPPING, 0.8f).voice(PLOP, 0.4f).voice(OWL, 0.2f).voice(FLY_PASS, 0.4f).voice(BIRD_PASS, 0.4f).voice(BAT_PASS, 0.5f).voice(GEESE_PASS, 0.15f)
+                .cave(CaveFlavor.PLAIN));
+        put(Biomes.FROZEN_RIVER, b -> b.wind("wind_snow", 0.5f)
+                .voice(ICE_SONG, 0.8f).voice(ICE_CRACK, 0.8f).voice(ICE_GROAN, 0.5f).voice(RAVEN, 0.2f).voice(WOLVES, 0.3f)
+                .cave(CaveFlavor.ICE));
+        put(Biomes.BEACH, b -> b.wind("wind_sea", 0.5f)
+                .air("gulls_far", 0.5f, When.SHORE)
+                .voice(GULL, 1.0f).voice(GULL_PERCHED, 0.4f).voice(GULL_PASS, 0.4f).voice(LAPPING, 0.8f).voice(TURTLE, 0.3f).voice(DOLPHINS, 0.12f)
+                .cave(CaveFlavor.SEA));
+        put(Biomes.SNOWY_BEACH, b -> b.wind("wind_sea", 0.45f)
+                .wind("wind_snow", 0.4f)
+                .voice(SEALS, 0.6f).voice(GULL, 0.4f).voice(GULL_PASS, 0.2f).voice(ICE_CRACK, 0.5f).voice(ICE_GROAN, 0.3f).voice(LAPPING, 0.6f)
+                .cave(CaveFlavor.SEA));
+        put(Biomes.STONY_SHORE, b -> b.wind("wind_sea", 0.55f)
+                .wind("wind_rocks", 0.35f)
+                .air("gulls_far", 0.6f, When.SHORE)
+                .voice(GULL, 0.8f).voice(GULL_PERCHED, 0.8f).voice(GULL_PASS, 0.4f).voice(SEALS, 0.15f).voice(PEBBLES, 0.6f).voice(LAPPING, 0.8f).voice(GROT_WAVE, 0.4f)
+                .cave(CaveFlavor.SEA));
+        put(Biomes.WARM_OCEAN, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.7f).voice(TURTLE, 0.15f).voice(BUBBLES, 0.4f).instead(FISH, 0.8f);
+        });
+        put(Biomes.LUKEWARM_OCEAN, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.6f).instead(FISH, 0.6f);
+        });
+        put(Biomes.DEEP_LUKEWARM_OCEAN, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.5f).voice(WHALE, 0.25f);
+        });
+        put(Biomes.OCEAN, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.3f).voice(WHALE, 0.12f);
+        });
+        put(Biomes.DEEP_OCEAN, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.2f).voice(WHALE, 0.4f).voice(WHALE_DEEP, 0.2f).instead(GULL, 0.15f);
+        });
+        put(Biomes.COLD_OCEAN, b -> {
+            sea(b);
+            b.wind("wind_howl", 0.3f).voice(SEALS, 0.3f).voice(WHALE, 0.2f).instead(GULL, 0.25f);
+        });
+        put(Biomes.DEEP_COLD_OCEAN, b -> {
+            sea(b);
+            b.wind("wind_howl", 0.35f).voice(WHALE, 0.45f).voice(WHALE_DEEP, 0.2f).instead(GULL, 0.12f);
+        });
+        // Zugefrorenes Meer: Schollen ächzen aneinander, Robben bellen auf dem Eis
+        put(Biomes.FROZEN_OCEAN, b -> b.wind("wind_snow", 0.55f)
+                .wind("wind_sea", 0.3f)
+                .voice(SEALS_ICE, 0.7f).voice(ICE_GROAN, 0.9f).voice(ICE_CRACK, 0.6f).voice(ICE_SONG, 0.5f).voice(LAPPING, 0.6f).voice(WHALE, 0.2f)
+                .cave(CaveFlavor.SEA));
+        put(Biomes.DEEP_FROZEN_OCEAN, b -> b.wind("wind_snow", 0.55f)
+                .wind("wind_howl", 0.35f)
+                .voice(SEALS_ICE, 0.3f).voice(ICE_GROAN, 1.1f).voice(ICE_SONG, 0.6f).voice(LAPPING, 0.6f).voice(WHALE, 0.5f).voice(WHALE_DEEP, 0.25f)
+                .cave(CaveFlavor.SEA));
+    }
+
+    /** Höhlenbiome: Draußen gibt es sie nicht; was dort klingt, steht in {@link CaveFlavor}. Der Hauch gilt für offene Schächte. */
+    private static void caves() {
+        put(Biomes.DRIPSTONE_CAVES, b -> b.wind("wind_light", 0.2f).voice(DRIP, 1.0f).voice(PEBBLES_ANYWHERE, 0.4f).cave(CaveFlavor.DRIPSTONE));
+        put(Biomes.LUSH_CAVES, b -> b.wind("wind_light", 0.2f).voice(DRIP, 0.8f).voice(TREE_FROG, 0.4f).cave(CaveFlavor.LUSH));
+        put(Biomes.SULFUR_CAVES, b -> b.wind("wind_light", 0.2f).voice(STEAM, 0.6f).voice(DRIP, 0.5f).cave(CaveFlavor.SULFUR));
+        put(Biomes.DEEP_DARK, b -> b.wind("wind_light", 0.1f).voice(DRIP, 0.4f).voice(WAIL, 0.1f).cave(CaveFlavor.DEEP_DARK));
     }
 
     // =====================================================================================
     // Eigene Biome der Oberwelt
     // =====================================================================================
 
-    private static void overworld() {
-        // Aschefelder: trockener Wind, leise Glut, Glutspalten fauchen, Fels bröckelt, aus der Tiefe grollt es
-        put(OverworldBiomes.ASH_FIELDS, AmbienceProfile.builder()
-                .wind("wind_dry", 0.35f)
-                .outside("embers", 0.12f)
-                .everywhere("lava", 0.1f, 0.3f)
-                .close("steam_vent", 1.0f, ALWAYS)
-                .far("rumble", 0.35f, ALWAYS)
-                .spot("basalt", 0.9f, ALWAYS)
-                .spot("bird_crow", 0.3f, DAY));
-        // Frostgipfel: heulender Sturm, Gletschereis arbeitet, nachts heulen Wölfe
-        put(OverworldBiomes.FROST_PEAKS, AmbienceProfile.builder()
-                .wind("wind_gale", 0.4f)
-                .outside("ice", 0.12f)
-                .spot("ice_crack", 0.8f, ALWAYS)
-                .spot("ice_creak", 0.6f, ALWAYS)
-                .far("rumble", 0.2f, ALWAYS)
-                .spot("wolf_howl", 0.3f, NIGHT));
-        // Sturmküste: Seewind, schwere Brandung, Möwen, fernes Gewitter
-        put(OverworldBiomes.STORM_COAST, AmbienceProfile.builder()
-                .wind("wind_coast", 0.38f)
-                .everywhere("surf_storm", 0.3f, 0.2f)
-                .spot("bird_gull", 1.5f, DAY)
-                .far("thunder", 0.5f, ALWAYS)
-                .far("thunder_far", 0.4f, ALWAYS));
-        // Urhain: rauschendes Laub, Spechte und Kuckuck, ein paar Singvögel; nachts Eulen, Glühwürmchen und ferne Wölfe
-        AmbienceProfile.Builder primeval = AmbienceProfile.builder();
-        woodland(primeval, 1.2f);
-        put(OverworldBiomes.PRIMEVAL_FOREST, primeval.spot("wolf_howl", 0.25f, NIGHT));
-        // Felsschluchten: trockener Wind im Gras, Gestrüpp raschelt, ein Bussard kreist, Steine rieseln
-        put(OverworldBiomes.ROCK_GORGES, AmbienceProfile.builder()
-                .wind("wind_dry", 0.3f)
-                .spot("grass_wind", 1.4f, ALWAYS)
-                .close("desert_brush", 0.7f, ALWAYS)
-                .sky("bird_buzzard", 0.8f, DAY)
-                .spot("pebbles", 1.0f, ALWAYS)
-                .spot("bird_crow", 0.35f, DAY)
-                .spot("wolf_howl", 0.25f, NIGHT)
-                .close("fireflies", 0.6f, NIGHT));
-        // Korallenküste: sanfte Wellen und Lagune, Möwen, Schildkröten, Papageien in den Palmen, manchmal ein Delfin
-        put(OverworldBiomes.CORAL_COAST, AmbienceProfile.builder()
-                .everywhere("surf_gentle", 0.22f, 0.15f)
-                .outside("lagoon", 0.2f)
-                .wind("wind_breeze", 0.16f)
-                .spot("bird_gull", 1.2f, DAY)
-                .spot("dolphin", 0.5f, ALWAYS)
-                .close("turtle", 0.4f, DAY)
-                .spot("parrot", 0.4f, DAY)
-                .close("fireflies", 0.8f, NIGHT));
-        // Königsauen: Wind im Gras, Bienen, Finken und Meisen; nachts die Nachtigall und Glühwürmchen
-        put(OverworldBiomes.ROYAL_MEADOWS, AmbienceProfile.builder()
-                .wind("wind_breeze", 0.22f)
-                .spot("grass_wind", 1.8f, ALWAYS)
-                .close("bees", 1.2f, DAY)
-                .spot("bird_finch", 0.5f, DAY)
-                .spot("bird_tit", 0.4f, DAY)
-                .spot("bird_blackbird", 0.35f, DAY)
-                .spot("bird_cuckoo", 0.25f, DAY)
-                .spot("bird_nightingale", 0.5f, NIGHT)
-                .spot("bird_owl", 0.35f, NIGHT)
-                .close("fireflies", 1.3f, NIGHT));
-        // Nebelmoor: hohler Wind, blubbernder Torf, Brachvogel und Rohrdommel; nachts Frösche
-        put(OverworldBiomes.MIST_MOOR, AmbienceProfile.builder()
-                .wind("wind_moor", 0.3f)
-                .outside("bog", 0.16f)
-                .spot("frog", 1.2f, NIGHT)
-                .spot("bird_curlew", 0.6f, DAY)
-                .spot("bird_bittern", 0.4f, DUSK)
-                .spot("bird_crow", 0.5f, DAY)
-                .close("bog_burp", 1.0f, ALWAYS)
-                .spot("leaves_rustle", 0.6f, ALWAYS)
-                .spot("bird_owl", 0.4f, NIGHT)
-                .spot("wolf_howl", 0.2f, NIGHT)
-                .close("sparkle", 0.3f, NIGHT));
-    }
-
-    // =====================================================================================
-    // Standard-Biome der Oberwelt (seit 0.61)
-    // =====================================================================================
-
-    private static void standardBiomes() {
-        // Ebenen und Wiesen
-        putAll(List.of(Biomes.PLAINS), b -> {
+    private static void ownLands() {
+        // Aschefelder: trockener Wind, Glutspalten fauchen, Fels bröckelt, aus der Tiefe grollt es, Raben
+        put(OverworldBiomes.ASH_FIELDS, b -> b.wind("wind_desert", 0.5f)
+                .wind("wind_rocks", 0.3f)
+                .voice(STEAM, 1.2f).voice(BASALT, 0.9f).voice(RUMBLE, 0.4f).voice(LAVA_GLUG, 0.3f).voice(RAVEN, 0.45f).voice(VULTURE, 0.3f).voice(PEBBLES_ANYWHERE, 0.5f)
+                .cave(CaveFlavor.EMBER));
+        // Frostgipfel: heulender Sturm, Gletscher arbeiten, Lawinen, Wölfe
+        put(OverworldBiomes.FROST_PEAKS, b -> b.wind("wind_howl", 0.7f)
+                .wind("wind_snow", 0.5f)
+                .voice(ICE_CRACK, 1.0f).voice(ICE_GROAN, 0.9f).voice(ICE_SONG, 0.4f).voice(ICE_ANYWHERE, 0.3f).voice(AVALANCHE, 0.25f).voice(CHOUGH, 0.3f).voice(WOLVES, 0.35f)
+                .cave(CaveFlavor.ICE));
+        // Sturmküste: Seewind, Möwen, Donner über dem Meer
+        put(OverworldBiomes.STORM_COAST, b -> b.wind("wind_sea", 0.75f)
+                .wind("wind_howl", 0.4f)
+                .air("gulls_far", 0.6f, When.SHORE)
+                .voice(GULL, 1.2f).voice(GULL_PASS, 0.5f).voice(SEALS, 0.3f).voice(THUNDER, 0.8f).voice(LAPPING, 0.8f).voice(GROT_WAVE, 0.4f).voice(PEBBLES, 0.4f)
+                .cave(CaveFlavor.SEA));
+        // Urhain: uralte Bäume, Drosseln und Spechte, nachts viele Eulen
+        put(OverworldBiomes.PRIMEVAL_FOREST, b -> {
+            woodland(b);
+            b.voice(WOODTHRUSH, 1.0f).voice(WREN, 0.6f).instead(WOODPECKER, 0.7f).voice(GREEN_WOODPECKER, 0.35f).instead(CREAK, 1.2f).instead(OWL, 1.0f)
+                    .voice(WOLVES, 0.25f).voice(FIREFLIES, 0.6f);
+        });
+        // Felsschluchten: Wind in den Wänden, Rotschwanz, Dohlen, rollende Steine
+        put(OverworldBiomes.ROCK_GORGES, b -> b.wind("wind_rocks", 0.65f)
+                .air("crickets_field", 0.35f, When.CRICKETS)
+                .voice(REDSTART, 0.7f).voice(CHOUGH, 0.5f).voice(RAVEN, 0.3f).voice(VULTURE, 0.3f).voice(PEBBLES_ANYWHERE, 1.2f).voice(ROCKFALL, 0.35f).voice(BRUSH, 0.5f)
+                .voice(GRASS_WIND, 0.6f).voice(GOAT, 0.2f).voice(WOLVES, 0.25f).voice(COYOTES, 0.2f)
+                .cave(CaveFlavor.MOUNTAIN));
+        // Korallenküste: Palmen, Papageien, Möwen, Delfine, in der Nacht Grillen
+        put(OverworldBiomes.CORAL_COAST, b -> b.wind("wind_sea", 0.4f)
+                .air("crickets_warm", 0.4f, When.CRICKETS)
+                .air("gulls_far", 0.35f, When.SHORE)
+                .voice(PARROTS, 0.8f).voice(CANARY, 0.5f).voice(GULL, 0.7f).voice(DOLPHINS, 0.5f).voice(TURTLE, 0.4f).voice(LAPPING, 1.0f).voice(FISH, 0.6f).voice(CICADA, 0.4f)
+                .cave(CaveFlavor.SEA));
+        // Königsauen: Bienen, Finken, Kuckuck, Pfauen im Gras; abends Grillen und Glühwürmchen
+        put(OverworldBiomes.ROYAL_MEADOWS, b -> {
             grassland(b);
-            b.close("bees", 0.5f, DAY).spot("bird_cuckoo", 0.2f, DAY);
+            b.without(ROOKS).air("birds_far", 0.4f, When.SONG).air("bees", 0.35f, When.SUNNY).voice(CHAFFINCH, 0.6f).voice(BLACKBIRD, 0.5f).voice(CANARY, 0.5f)
+                    .voice(CUCKOO, 0.3f).voice(PEACOCK, 0.35f).voice(DOVE, 0.4f).instead(BEE_PASS, 1.4f).instead(BUMBLEBEE_PASS, 1.2f).voice(FIREFLIES, 0.8f);
         });
-        putAll(List.of(Biomes.SUNFLOWER_PLAINS), b -> {
-            grassland(b);
-            b.close("bees", 1.2f, DAY);
-        });
-        putAll(List.of(Biomes.MEADOW), b -> b.wind("wind_breeze", 0.25f)
-                .spot("grass_wind", 1.6f, ALWAYS)
-                .close("bees", 1.6f, DAY)
-                .spot("bird_finch", 0.4f, DAY)
-                .spot("goat", 0.3f, ALWAYS)
-                .spot("bird_nightingale", 0.3f, NIGHT)
-                .close("fireflies", 1.0f, NIGHT));
-        // Wälder
-        putAll(List.of(Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST), b -> woodland(b, 1.0f));
-        putAll(List.of(Biomes.FLOWER_FOREST), b -> {
-            woodland(b, 1.0f);
-            b.close("bees", 1.4f, DAY);
-        });
-        putAll(List.of(Biomes.DARK_FOREST), b -> b.wind("wind_breeze", 0.15f)
-                .spot("leaves_rustle", 1.6f, ALWAYS)
-                .spot("wood_creak", 1.0f, ALWAYS)
-                .spot("twig_snap", 0.6f, ALWAYS)
-                .spot("bird_crow", 0.6f, DAY)
-                .spot("bird_owl", 1.4f, NIGHT)
-                .spot("wolf_howl", 0.3f, NIGHT)
-                .close("fireflies", 1.0f, NIGHT));
-        putAll(List.of(Biomes.PALE_GARDEN), b -> b.wind("wind_breeze", 0.12f)
-                .spot("pale_moss", 1.6f, ALWAYS)
-                .close("eyeblossom", 1.2f, NIGHT)
-                .spot("wood_creak", 0.8f, ALWAYS));
-        putAll(List.of(Biomes.CHERRY_GROVE), b -> b.wind("wind_breeze", 0.22f)
-                .spot("leaves_rustle", 1.6f, ALWAYS)
-                .close("bees", 1.4f, DAY)
-                .spot("bird_finch", 0.4f, DAY)
-                .spot("bird_tit", 0.3f, DAY)
-                .spot("bird_cuckoo", 0.3f, DAY)
-                .spot("bird_nightingale", 0.3f, NIGHT)
-                .close("fireflies", 1.0f, NIGHT));
-        putAll(List.of(Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA), AmbienceProfiles::conifers);
-        // Schnee, Eis und Gipfel
-        putAll(List.of(Biomes.SNOWY_TAIGA), b -> {
-            snow(b, 0.3f, 0.6f);
-            b.spot("wood_creak", 0.5f, ALWAYS).spot("fox", 0.3f, NIGHT);
-        });
-        putAll(List.of(Biomes.SNOWY_PLAINS), b -> snow(b, 0.32f, 0.6f));
-        putAll(List.of(Biomes.ICE_SPIKES), b -> snow(b, 0.32f, 2.0f));
-        putAll(List.of(Biomes.SNOWY_SLOPES, Biomes.GROVE), b -> {
-            snow(b, 0.4f, 0.8f);
-            b.spot("goat", 0.3f, ALWAYS);
-        });
-        putAll(List.of(Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS), b -> {
-            snow(b, 0.45f, 1.0f);
-            b.spot("pebbles", 0.6f, ALWAYS).spot("goat", 0.3f, ALWAYS);
-        });
-        putAll(List.of(Biomes.STONY_PEAKS), b -> b.wind("wind_gale", 0.42f)
-                .spot("pebbles", 0.8f, ALWAYS)
-                .spot("goat", 0.4f, ALWAYS)
-                .sky("bird_buzzard", 0.4f, DAY));
-        putAll(List.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS), b -> b.wind("wind_gale", 0.35f)
-                .spot("grass_wind", 1.0f, ALWAYS)
-                .spot("pebbles", 0.6f, ALWAYS)
-                .spot("goat", 0.3f, ALWAYS)
-                .sky("bird_buzzard", 0.5f, DAY)
-                .spot("bird_crow", 0.3f, DAY)
-                .spot("wolf_howl", 0.3f, NIGHT));
-        putAll(List.of(Biomes.WINDSWEPT_FOREST), b -> {
-            conifers(b);
-            b.spot("pebbles", 0.4f, ALWAYS);
-        });
-        // Trockene Lande
-        putAll(List.of(Biomes.DESERT), b -> b.wind("wind_dry", 0.3f)
-                .spot("sand_wind", 2.0f, ALWAYS)
-                .close("desert_brush", 1.0f, ALWAYS)
-                .sky("bird_buzzard", 0.3f, DAY));
-        putAll(List.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA), b -> b.wind("wind_dry", 0.25f)
-                .spot("grass_wind", 2.0f, ALWAYS)
-                .close("desert_brush", 0.6f, ALWAYS)
-                .sky("bird_buzzard", 0.6f, DAY)
-                .spot("bird_crow", 0.3f, DAY)
-                .close("fireflies", 0.8f, NIGHT));
-        putAll(List.of(Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS), b -> b.wind("wind_dry", 0.3f)
-                .spot("sand_wind", 1.2f, ALWAYS)
-                .spot("pebbles", 1.0f, ALWAYS)
-                .sky("bird_buzzard", 0.5f, DAY)
-                .close("desert_brush", 0.6f, ALWAYS));
-        // Dschungel und Sumpf
-        putAll(List.of(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE), b -> b.wind("wind_breeze", 0.15f)
-                .spot("leaves_rustle", 2.0f, ALWAYS)
-                .spot("parrot", 2.0f, DAY)
-                .spot("woodpecker", 0.3f, DAY)
-                .spot("frog", 0.6f, NIGHT)
-                .spot("bird_owl", 0.6f, NIGHT)
-                .close("fireflies", 1.4f, NIGHT));
-        putAll(List.of(Biomes.SWAMP, Biomes.MANGROVE_SWAMP), b -> b.wind("wind_moor", 0.2f)
-                .outside("bog", 0.15f)
-                .spot("frog", 1.6f, NIGHT)
-                .spot("frog", 0.4f, DAY)
-                .close("bog_burp", 0.8f, ALWAYS)
-                .spot("bird_crow", 0.4f, DAY)
-                .spot("bird_bittern", 0.3f, DUSK)
-                .spot("bird_owl", 0.5f, NIGHT)
-                .close("fireflies", 1.4f, NIGHT));
-        // Wasser: Flüsse, Strände und Meere
-        putAll(List.of(Biomes.RIVER), b -> b.wind("wind_breeze", 0.14f)
-                .close("water_flow", 1.4f, ALWAYS)
-                .spot("leaves_rustle", 0.5f, ALWAYS)
-                .spot("frog", 0.6f, NIGHT)
-                .spot("bird_curlew", 0.3f, DAY)
-                .close("fireflies", 0.8f, NIGHT));
-        putAll(List.of(Biomes.FROZEN_RIVER), b -> b.wind("wind_gale", 0.25f)
-                .spot("ice_creak", 0.8f, ALWAYS)
-                .spot("ice_crack", 0.5f, ALWAYS));
-        putAll(List.of(Biomes.BEACH), b -> b.everywhere("surf_gentle", 0.28f, 0.15f)
-                .wind("wind_coast", 0.25f)
-                .spot("bird_gull", 1.6f, DAY)
-                .close("turtle", 0.4f, DAY)
-                .spot("dolphin", 0.2f, ALWAYS));
-        putAll(List.of(Biomes.SNOWY_BEACH), b -> b.everywhere("surf_gentle", 0.24f, 0.15f)
-                .wind("wind_coast", 0.3f)
-                .spot("bird_gull", 0.6f, DAY)
-                .spot("ice_creak", 0.3f, ALWAYS));
-        putAll(List.of(Biomes.STONY_SHORE), b -> b.everywhere("surf_storm", 0.24f, 0.15f)
-                .wind("wind_coast", 0.3f)
-                .spot("bird_gull", 1.2f, DAY)
-                .spot("pebbles", 0.5f, ALWAYS));
-        putAll(List.of(Biomes.WARM_OCEAN, Biomes.LUKEWARM_OCEAN), b -> {
-            sea(b);
-            b.spot("dolphin", 0.8f, ALWAYS).spot("turtle", 0.2f, DAY);
-        });
-        putAll(List.of(Biomes.DEEP_LUKEWARM_OCEAN), b -> {
-            sea(b);
-            b.spot("dolphin", 0.7f, ALWAYS).far("whale", 0.3f, ALWAYS);
-        });
-        putAll(List.of(Biomes.OCEAN), b -> {
-            sea(b);
-            b.spot("dolphin", 0.4f, ALWAYS);
-        });
-        putAll(List.of(Biomes.DEEP_OCEAN), b -> {
-            sea(b);
-            b.spot("dolphin", 0.3f, ALWAYS).far("whale", 0.4f, ALWAYS).far("whale_far", 0.3f, ALWAYS);
-        });
-        putAll(List.of(Biomes.COLD_OCEAN, Biomes.DEEP_COLD_OCEAN), b -> b.outside("lagoon", 0.14f)
-                .wind("wind_gale", 0.3f)
-                .spot("bird_gull", 0.3f, DAY)
-                .far("whale_far", 0.25f, ALWAYS));
-        putAll(List.of(Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN), b -> b.wind("wind_gale", 0.35f)
-                .spot("ice_creak", 0.6f, ALWAYS)
-                .spot("ice_crack", 0.4f, ALWAYS)
-                .far("whale_far", 0.2f, ALWAYS));
-        putAll(List.of(Biomes.MUSHROOM_FIELDS), b -> b.outside("lagoon", 0.14f)
-                .wind("wind_breeze", 0.18f)
-                .spot("bird_gull", 0.6f, DAY)
-                .close("bog_burp", 0.4f, ALWAYS));
-        // Höhlen: Tropfen und Wasser, auch tief unter der Erde
-        putAll(List.of(Biomes.DRIPSTONE_CAVES), b -> b.everywhere("drips", 0.2f, 1.0f).close("drip", 1.2f, ALWAYS));
-        putAll(List.of(Biomes.LUSH_CAVES), b -> b.everywhere("drips", 0.14f, 1.0f).close("drip", 0.8f, ALWAYS)
-                .close("bubbles", 0.4f, ALWAYS));
+        // Nebelmoor: hohler Wind, gluckernder Torf, Kröten, Rohrammern, ziehende Gänse
+        put(OverworldBiomes.MIST_MOOR, b -> b.wind("wind_light", 0.4f)
+                .wind("wind_howl", 0.2f)
+                .air("frogs_deep", 0.6f, When.FROGS)
+                .air("crickets_night", 0.25f, When.CRICKETS)
+                .voice(TOAD, 1.0f).voice(FROG, 0.7f).voice(BOG, 1.4f).voice(BOG_GROUND, 0.5f).voice(REEDBUNTING, 0.8f).voice(RAVEN, 0.5f).voice(ROOKS, 0.2f).voice(DUCK, 0.4f)
+                .voice(OWL_PERCHED, 0.5f).voice(WOLVES, 0.25f).instead(GEESE_PASS, 0.5f).voice(FLY_PASS, 0.4f).voice(WHISPER.when(When.BY_NIGHT), 0.12f)
+                .cave(CaveFlavor.MUD));
     }
 
     // =====================================================================================
@@ -448,56 +561,32 @@ public final class AmbienceProfiles {
     // =====================================================================================
 
     private static void nests() {
-        put(ModBiomes.ASHLANDS, AmbienceProfile.builder()
-                .everywhere("lava", 0.25f, 0.4f)
-                .outside("embers", 0.15f)
-                .wind("wind_dry", 0.22f)
-                .close("steam_vent", 1.2f, ALWAYS)
-                .far("rumble", 0.5f, ALWAYS)
-                .spot("basalt", 1.2f, ALWAYS)
-                .far("dragon_far", 0.35f, ALWAYS)
-                .far("dragon_wings", 0.2f, ALWAYS));
-        put(ModBiomes.FROSTBASIN, AmbienceProfile.builder()
-                .wind("wind_gale", 0.38f)
-                .outside("ice", 0.15f)
-                .spot("ice_crack", 1.0f, ALWAYS)
-                .spot("ice_creak", 0.8f, ALWAYS)
-                .far("rumble", 0.25f, ALWAYS)
-                .far("dragon_far", 0.3f, ALWAYS)
-                .spot("wolf_howl", 0.25f, NIGHT));
-        put(ModBiomes.RUGGED_WILDS, AmbienceProfile.builder()
-                .wind("wind_dry", 0.3f)
+        put(ModBiomes.ASHLANDS, b -> b.wind("wind_desert", 0.45f)
+                .voice(LAVA_GLUG, 1.4f).voice(STEAM, 1.4f).voice(BASALT, 1.2f).voice(RUMBLE, 0.7f).voice(DRAGON_FAR, 0.35f).voice(DRAGON_PASS, 0.3f)
+                .cave(CaveFlavor.EMBER));
+        put(ModBiomes.FROSTBASIN, b -> b.wind("wind_howl", 0.6f)
+                .wind("wind_snow", 0.5f)
+                .voice(ICE_CRACK, 1.2f).voice(ICE_GROAN, 1.0f).voice(ICE_SONG, 0.6f).voice(AVALANCHE, 0.25f).voice(WOLVES, 0.25f).voice(DRAGON_FAR, 0.3f).voice(DRAGON_PASS, 0.25f)
+                .cave(CaveFlavor.ICE));
+        put(ModBiomes.RUGGED_WILDS, b -> b.wind("wind_rocks", 0.65f)
                 .everywhere("earth_rumble", 0.2f, 0.5f)
-                .spot("grass_wind", 1.0f, ALWAYS)
-                .spot("pebbles", 1.2f, ALWAYS)
-                .far("rumble", 0.4f, ALWAYS)
-                .sky("bird_buzzard", 0.5f, DAY)
-                .far("dragon_far", 0.3f, ALWAYS));
-        put(ModBiomes.ANCIENT_GROVE, AmbienceProfile.builder()
-                .outside("magic_grove", 0.3f)
-                .spot("leaves_rustle", 1.8f, ALWAYS)
-                .close("sparkle", 1.0f, ALWAYS)
-                .spot("bird_blackbird", 0.5f, DAY)
-                .spot("woodpecker", 0.4f, DAY)
-                .spot("wood_creak", 0.7f, ALWAYS)
-                .spot("bird_owl", 0.8f, NIGHT)
-                .close("fireflies", 1.6f, NIGHT)
-                .far("dragon_far", 0.25f, ALWAYS));
-        put(ModBiomes.STORM_CLIFFS, AmbienceProfile.builder()
-                .wind("wind_gale", 0.4f)
-                .outside("storm_charge", 0.2f)
-                .far("thunder", 1.0f, ALWAYS)
-                .far("thunder_far", 0.6f, ALWAYS)
-                .close("zap", 0.6f, ALWAYS)
-                .far("dragon_far", 0.3f, ALWAYS));
-        put(ModBiomes.ABYSSAL_GROTTO, AmbienceProfile.builder()
-                .everywhere("drips", 0.3f, 1.0f)
-                .everywhere("deep_water", 0.25f, 1.0f)
-                .close("drip", 1.4f, ALWAYS)
-                .far("whale", 0.3f, ALWAYS)
-                .far("whale_far", 0.2f, ALWAYS)
-                .close("bog_burp", 0.3f, ALWAYS)
-                .far("dragon_far", 0.25f, ALWAYS));
+                .voice(PEBBLES_ANYWHERE, 1.4f).voice(ROCKFALL, 0.4f).voice(RUMBLE, 0.4f).voice(VULTURE, 0.4f).voice(RAVEN, 0.3f).voice(GRASS_WIND, 0.6f).voice(DRAGON_FAR, 0.3f)
+                .voice(DRAGON_PASS, 0.3f)
+                .cave(CaveFlavor.MOUNTAIN));
+        put(ModBiomes.ANCIENT_GROVE, b -> b.everywhere("magic_grove", 0.22f, 0.0f)
+                .wind("wind_leaves", 0.45f)
+                .air("birds_far", 0.4f, When.SONG)
+                .voice(WOODTHRUSH, 1.0f).voice(BLACKBIRD, 0.5f).voice(WOODPECKER, 0.4f).voice(FAE_BIRD, 0.3f).voice(CREAK, 1.0f).voice(LEAVES, 1.4f).voice(OWL, 0.9f)
+                .voice(SPARKLE, 0.6f).voice(FIREFLIES, 1.0f).voice(DRAGON_FAR, 0.25f).voice(DRAGON_PASS, 0.25f)
+                .cave(CaveFlavor.ROOTS));
+        put(ModBiomes.STORM_CLIFFS, b -> b.wind("wind_howl", 0.75f)
+                .wind("wind_sea", 0.4f)
+                .everywhere("storm_charge", 0.18f, 0.0f)
+                .voice(THUNDER, 1.6f).voice(ZAP, 0.6f).voice(GULL, 0.3f).voice(PEBBLES, 0.5f).voice(DRAGON_FAR, 0.35f).voice(DRAGON_PASS, 0.35f)
+                .cave(CaveFlavor.MOUNTAIN));
+        put(ModBiomes.ABYSSAL_GROTTO, b -> b.everywhere("deep_water", 0.25f, 1.0f)
+                .voice(DRIP, 4.0f).voice(GROT_WAVE, 1.2f).voice(WHALE, 0.4f).voice(WHALE_DEEP, 0.3f).voice(BOG, 0.4f).voice(WAIL, 0.15f).voice(DRAGON_FAR, 0.25f)
+                .cave(CaveFlavor.SEA));
     }
 
     // =====================================================================================
@@ -505,442 +594,313 @@ public final class AmbienceProfiles {
     // =====================================================================================
 
     private static void shadowWorld() {
-        put(ShadowBiomes.SHADOW_FOREST, AmbienceProfile.builder()
-                .everywhere("shadow_forest", 0.36f, 0.45f)
-                .everywhere("whispers", 0.08f, 0.3f)
-                .spot("leaves_rustle", 0.9f, ALWAYS)
-                .spot("shadow_call", 0.8f, ALWAYS)
-                .spot("shadow_creak", 0.9f, ALWAYS)
-                .spot("pale_moss", 1.1f, ALWAYS)
-                .spot("warped_creak", 0.6f, ALWAYS)
-                .close("whisper", 0.35f, ALWAYS));
-        put(ShadowBiomes.PALE_WASTES, AmbienceProfile.builder()
-                .everywhere("shadow_wastes", 0.4f, 0.35f)
-                .spot("wolf_howl", 0.4f, ALWAYS)
-                .spot("shadow_call", 0.4f, ALWAYS)
-                .far("rumble", 0.3f, ALWAYS)
-                .spot("soul_voices", 0.35f, ALWAYS));
-        put(ShadowBiomes.CRYSTAL_CHASMS, AmbienceProfile.builder()
-                .everywhere("shadow_crystal", 0.36f, 0.6f)
-                .spot("crystal_chime", 1.4f, ALWAYS)
-                .spot("amethyst", 1.2f, ALWAYS)
-                .spot("pebbles", 0.6f, ALWAYS)
-                .far("deep_moan", 0.3f, ALWAYS));
-        put(ShadowBiomes.SOUL_MARSH, AmbienceProfile.builder()
-                .everywhere("shadow_marsh", 0.36f, 0.4f)
-                .outside("bog", 0.18f)
-                .spot("soul_wail", 0.8f, ALWAYS)
-                .spot("soul_voices", 0.8f, ALWAYS)
-                .close("bog_burp", 1.2f, ALWAYS)
-                .close("whisper", 0.35f, ALWAYS));
-        put(ShadowBiomes.SHADOW_PEAKS, AmbienceProfile.builder()
-                .bed(new AmbienceProfile.Bed("shadow_peaks", 0.4f, ALWAYS, 0.1f, 1.0f, 0.8f))
-                .spot("wolf_howl", 0.5f, ALWAYS)
-                .spot("shadow_call", 0.5f, ALWAYS)
-                .spot("pebbles", 0.8f, ALWAYS)
-                .far("rumble", 0.3f, ALWAYS));
-        put(ShadowBiomes.GLIMMER_MEADOWS, AmbienceProfile.builder()
-                .everywhere("shadow_glimmer", 0.36f, 0.4f)
-                .close("sparkle", 1.4f, ALWAYS)
-                .spot("wing_flutter", 0.8f, ALWAYS)
-                .spot("shadow_call", 0.5f, ALWAYS)
-                .close("fireflies", 1.2f, ALWAYS));
-        put(ShadowBiomes.ABYSSAL_SEA, AmbienceProfile.builder()
-                .everywhere("shadow_sea", 0.4f, 0.4f)
-                .outside("surf_gentle", 0.16f)
-                .far("whale", 0.5f, ALWAYS)
-                .far("whale_far", 0.35f, ALWAYS)
-                .far("deep_moan", 0.3f, ALWAYS));
-        put(ShadowBiomes.FLOATING_ISLES, AmbienceProfile.builder()
-                .everywhere("shadow_isles", 0.36f, 0.35f)
-                .wind("wind_gale", 0.18f)
-                .spot("wing_flutter", 1.0f, ALWAYS)
-                .far("dragon_wings", 0.3f, ALWAYS)
-                .spot("crystal_chime", 0.6f, ALWAYS)
-                .spot("shadow_call", 0.5f, ALWAYS));
-        put(ShadowBiomes.SHADOW_DEPTHS, AmbienceProfile.builder()
-                .everywhere("shadow_depths", 0.42f, 1.0f)
-                .everywhere("drips", 0.2f, 1.0f)
-                .everywhere("whispers", 0.12f, 1.0f)
-                .far("deep_moan", 0.5f, ALWAYS)
-                .close("drip", 1.2f, ALWAYS)
-                .close("whisper", 0.5f, ALWAYS)
-                .spot("soul_voices", 0.4f, ALWAYS, 8, 24, -6, 6, false, 0.8f, 1.0f));
+        put(ShadowBiomes.SHADOW_FOREST, b -> b.everywhere("shadow_forest", 0.3f, 0.45f)
+                .everywhere("whispers", 0.07f, 0.3f)
+                .wind("wind_leaves", 0.3f)
+                .voice(SHADOW_CALL, 0.5f).voice(SHADOW_OWL, 0.6f).voice(SHADOW_RAVEN, 0.6f).voice(PALE_MOSS, 0.9f).voice(WARPED_CREAK, 0.5f).voice(GROT_CREAK, 0.7f)
+                .voice(UNDERGROWTH, 0.5f).voice(WHISPER, 0.35f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.PALE_WASTES, b -> b.everywhere("shadow_wastes", 0.34f, 0.35f)
+                .wind("wind_howl", 0.45f)
+                .voice(WOLVES.when(When.ALWAYS), 0.35f).voice(SHADOW_RAVEN, 0.35f).voice(SHADOW_CALL, 0.35f).voice(RUMBLE, 0.3f).voice(SOUL_VOICES, 0.35f).voice(BONES, 0.4f)
+                .voice(WAIL, 0.2f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.CRYSTAL_CHASMS, b -> b.everywhere("shadow_crystal", 0.32f, 0.6f)
+                .wind("wind_rocks", 0.3f)
+                .voice(CRYSTAL, 1.0f).voice(AMETHYST, 0.9f).voice(PEBBLES_ANYWHERE, 0.7f).voice(ROCKFALL, 0.2f).voice(ROCK_GRIND, 0.3f).voice(WAIL, 0.25f)
+                .cave(CaveFlavor.CRYSTAL));
+        put(ShadowBiomes.SOUL_MARSH, b -> b.everywhere("shadow_marsh", 0.32f, 0.4f)
+                .air("frogs_deep", 0.35f, When.ALWAYS)
+                .voice(SOUL_WAIL, 0.7f).voice(SOUL_VOICES, 0.7f).voice(BOG, 1.2f).voice(BOG_GROUND, 0.8f).voice(TOAD.when(When.ALWAYS).pitched(0.8f), 0.6f).voice(WHISPER, 0.4f)
+                .voice(FLY_PASS.when(When.ALWAYS), 0.4f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.SHADOW_PEAKS, b -> b.bed(0.34f, "shadow_peaks", 0.1f, 0.8f)
+                .wind("wind_howl", 0.6f)
+                .voice(WOLVES.when(When.ALWAYS), 0.45f).voice(SHADOW_RAVEN, 0.5f).voice(SHADOW_CALL, 0.4f).voice(PEBBLES_ANYWHERE, 0.8f).voice(ROCKFALL, 0.25f).voice(BIG_WINGS_PASS, 0.3f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.GLIMMER_MEADOWS, b -> b.everywhere("shadow_glimmer", 0.32f, 0.4f)
+                .air("crickets_night", 0.3f, When.ALWAYS)
+                .voice(SPARKLE, 1.0f).voice(CHIMES, 0.5f).voice(BIRD_PASS.when(When.ALWAYS), 0.6f).voice(SHADOW_OWL, 0.3f).voice(FIREFLIES.when(When.ALWAYS), 1.0f)
+                .voice(BEETLE_PASS.when(When.ALWAYS), 0.5f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.ABYSSAL_SEA, b -> b.everywhere("shadow_sea", 0.34f, 0.4f)
+                .wind("wind_sea", 0.4f)
+                .voice(WHALE.pitched(0.8f), 0.6f).voice(WHALE_DEEP, 0.4f).voice(WAIL, 0.3f).voice(LAPPING, 0.8f)
+                .cave(CaveFlavor.SEA));
+        put(ShadowBiomes.FLOATING_ISLES, b -> b.everywhere("shadow_isles", 0.3f, 0.35f)
+                .wind("wind_howl", 0.45f)
+                .voice(BIG_WINGS_PASS, 0.6f).voice(DRAGON_PASS, 0.2f).voice(CRYSTAL, 0.5f).voice(SHADOW_CALL, 0.4f).voice(SHADOW_RAVEN, 0.4f).voice(ROCK_GRIND, 0.4f)
+                .cave(CaveFlavor.SHADOW));
+        put(ShadowBiomes.SHADOW_DEPTHS, b -> b.everywhere("shadow_depths", 0.36f, 1.0f)
+                .everywhere("whispers", 0.1f, 1.0f)
+                .voice(DRIP, 2.0f).voice(WAIL, 0.4f).voice(WHISPER, 0.5f).voice(SOUL_VOICES, 0.4f).voice(BONES, 0.4f).voice(RUMBLE, 0.3f)
+                .cave(CaveFlavor.SHADOW));
     }
 
     // =====================================================================================
     // Die Leere
     // =====================================================================================
 
-    /**
-     * Die Leere: das tiefe, schwebende Dröhnen des Nichts mit feinem Sternensirren; dazu je Biom gläserne Akkorde und
-     * singende Kristalle, rieselnder Sternenstaub, Chöre der Alten zwischen schabenden Steinen oder dumpfe Erinnerungen an
-     * verlorene Welten. Aus der Ferne singen Sternenrochen.
-     */
+    /** Die Leere: das schwebende Dröhnen des Nichts; treibende Felsen schaben, etwas singt rückwärts, Sternenrochen ziehen vorbei. */
     private static void theVoid() {
-        put(VoidBiomes.EXPANSE, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.42f, 0.6f)
-                .wind("void_wind", 0.24f)
-                .far("star_song", 0.6f, ALWAYS)
-                .far("deep_moan", 0.2f, ALWAYS)
-                .spot("rock_grind", 0.4f, ALWAYS)
-                .spot("sparkle", 0.5f, ALWAYS));
-        put(VoidBiomes.CRYSTAL_FOREST, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.28f, 0.4f)
-                .everywhere("void_crystal", 0.32f, 0.5f)
-                .spot("crystal_chime", 1.2f, ALWAYS)
-                .spot("amethyst", 0.9f, ALWAYS)
-                .spot("glitch_far", 0.3f, ALWAYS)
-                .far("star_song", 0.3f, ALWAYS));
-        put(VoidBiomes.WEIGHTLESS_RUINS, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.28f, 0.4f)
-                .everywhere("void_ruins", 0.36f, 0.6f)
-                .wind("void_wind", 0.14f)
-                .far("void_choir", 0.5f, ALWAYS)
-                .spot("rock_grind", 0.7f, ALWAYS)
-                .close("whisper", 0.35f, ALWAYS)
-                .spot("pebbles", 0.4f, ALWAYS));
-        put(VoidBiomes.STARDUST_FIELDS, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.3f, 0.4f)
-                .everywhere("void_stardust", 0.32f, 0.4f)
-                .spot("sparkle", 1.0f, ALWAYS)
-                .far("star_song", 0.5f, ALWAYS));
-        put(VoidBiomes.SHARD_CLIFFS, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.36f, 0.5f)
-                .wind("void_wind", 0.3f)
-                .everywhere("void_crystal", 0.18f, 0.3f)
-                .spot("crystal_chime", 0.7f, ALWAYS)
-                .spot("rock_grind", 0.6f, ALWAYS)
-                .spot("pebbles", 0.5f, ALWAYS)
-                .far("deep_moan", 0.3f, ALWAYS));
-        put(VoidBiomes.WORLD_REMNANTS, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.28f, 0.4f)
-                .everywhere("void_remnants", 0.36f, 0.5f)
-                .spot("glitch_far", 0.5f, ALWAYS)
-                .far("void_choir", 0.2f, ALWAYS)
-                .far("star_song", 0.2f, ALWAYS));
+        put(VoidBiomes.EXPANSE, b -> b.everywhere("void_hum", 0.36f, 0.6f)
+                .everywhere("void_wind", 0.2f, 0.1f)
+                .voice(STAR_SONG, 0.6f).voice(VOID_SONG, 0.5f).voice(ROCK_GRIND, 0.5f).voice(SPARKLE, 0.4f)
+                .cave(CaveFlavor.VOID));
+        put(VoidBiomes.CRYSTAL_FOREST, b -> b.everywhere("void_hum", 0.26f, 0.4f)
+                .everywhere("void_crystal", 0.3f, 0.5f)
+                .voice(CRYSTAL, 1.2f).voice(AMETHYST, 0.9f).voice(CHIMES, 0.5f).voice(GLITCH, 0.3f).voice(STAR_SONG, 0.3f)
+                .cave(CaveFlavor.CRYSTAL));
+        put(VoidBiomes.WEIGHTLESS_RUINS, b -> b.everywhere("void_hum", 0.26f, 0.4f)
+                .everywhere("void_ruins", 0.32f, 0.6f)
+                .everywhere("void_wind", 0.14f, 0.1f)
+                .voice(VOID_CHOIR, 0.4f).voice(VOID_SONG, 0.3f).voice(ROCK_GRIND, 0.9f).voice(BELL, 0.2f).voice(WHISPER, 0.35f).voice(PEBBLES_ANYWHERE, 0.4f)
+                .cave(CaveFlavor.VOID));
+        put(VoidBiomes.STARDUST_FIELDS, b -> b.everywhere("void_hum", 0.28f, 0.4f)
+                .everywhere("void_stardust", 0.3f, 0.4f)
+                .voice(SPARKLE, 1.0f).voice(CHIMES, 0.6f).voice(STAR_SONG, 0.5f).voice(BIG_WINGS_PASS, 0.3f)
+                .cave(CaveFlavor.VOID));
+        put(VoidBiomes.SHARD_CLIFFS, b -> b.everywhere("void_hum", 0.32f, 0.5f)
+                .everywhere("void_wind", 0.26f, 0.1f)
+                .everywhere("void_crystal", 0.16f, 0.3f)
+                .voice(SHARDS, 0.7f).voice(CRYSTAL, 0.6f).voice(ROCK_GRIND, 0.7f).voice(PEBBLES_ANYWHERE, 0.5f).voice(WAIL, 0.2f)
+                .cave(CaveFlavor.VOID));
+        put(VoidBiomes.WORLD_REMNANTS, b -> b.everywhere("void_hum", 0.26f, 0.4f)
+                .everywhere("void_remnants", 0.32f, 0.5f)
+                // Nachhall verlorener Welten: Vögel, Glocken und Kinderspiel einer Uhr, die es nicht mehr gibt
+                .voice(FAE_BIRD_ANYWHERE.pitched(0.8f), 0.4f).voice(BELL, 0.25f).voice(CLOCK, 0.4f).voice(GLITCH, 0.5f).voice(VOID_CHOIR, 0.2f).voice(VOID_SONG, 0.3f)
+                .cave(CaveFlavor.VOID));
     }
+
     // =====================================================================================
     // Das Feenreich
     // =====================================================================================
 
-    /**
-     * Das Feenreich: ein leiser, magischer Hain-Teppich, der kommt und geht; darüber Abendvögel, das Funkeln und Klingen
-     * der Feen, rauschendes Laub und summende Bienen – im Pilzhain tropft und flirrt es, an den Mondseen quaken Frösche
-     * und plätschert Wasser, in der Dornenwildnis knackt und raschelt es, und manchmal flüstert etwas.
-     */
+    /** Das Feenreich: Feenvögel antworten einander, Glöckchen im Wind, Bienen – im Pilzhain tropft es, in der Dornenwildnis flüstert es. */
     private static void faeRealm() {
-        put(FaeBiomes.FAE_MEADOWS, AmbienceProfile.builder()
-                .outside("magic_grove", 0.18f)
-                .wind("wind_breeze", 0.12f)
-                .spot("grass_wind", 1.0f, ALWAYS)
-                .spot("bees", 0.9f, ALWAYS)
-                .spot("bird_nightingale", 0.7f, ALWAYS)
-                .spot("bird_finch", 0.5f, ALWAYS)
-                .close("sparkle", 1.2f, ALWAYS)
-                .spot("wing_flutter", 0.4f, ALWAYS));
-        put(FaeBiomes.GLIMMERWOOD, AmbienceProfile.builder()
-                .outside("magic_grove", 0.26f)
-                .spot("leaves_rustle", 1.6f, ALWAYS)
-                .spot("bird_nightingale", 0.9f, ALWAYS)
-                .spot("bird_tit", 0.5f, ALWAYS)
-                .close("sparkle", 1.4f, ALWAYS)
-                .close("fireflies", 1.0f, ALWAYS)
-                .spot("crystal_chime", 0.5f, ALWAYS)
-                .spot("wood_creak", 0.4f, ALWAYS));
-        put(FaeBiomes.MUSHROOM_GROVE, AmbienceProfile.builder()
-                .outside("magic_grove", 0.2f)
-                .everywhere("shadow_glimmer", 0.1f, 0.2f)
-                .spot("drip", 0.8f, ALWAYS)
-                .close("sparkle", 1.6f, ALWAYS)
-                .spot("eyeblossom", 0.8f, ALWAYS)
-                .spot("amethyst", 0.6f, ALWAYS)
-                .close("fireflies", 1.2f, ALWAYS));
-        put(FaeBiomes.MOONLIT_LAKES, AmbienceProfile.builder()
-                .outside("magic_grove", 0.14f)
-                .wind("wind_breeze", 0.1f)
-                .spot("frog", 1.4f, ALWAYS)
-                .spot("water_flow", 0.8f, ALWAYS)
-                .spot("bird_nightingale", 0.5f, ALWAYS)
-                .close("sparkle", 1.0f, ALWAYS)
-                .spot("crystal_chime", 0.4f, ALWAYS));
-        put(FaeBiomes.THORNWILD, AmbienceProfile.builder()
-                .everywhere("whispers", 0.08f, 0.25f)
-                .wind("wind_moor", 0.14f)
-                .spot("twig_snap", 1.0f, ALWAYS)
-                .spot("leaves_rustle", 1.0f, ALWAYS)
-                .spot("bird_crow", 0.6f, ALWAYS)
-                .spot("wood_creak", 0.8f, ALWAYS)
-                .close("whisper", 0.3f, ALWAYS)
-                .spot("bird_owl", 0.4f, ALWAYS));
+        put(FaeBiomes.FAE_MEADOWS, b -> b.everywhere("magic_grove", 0.14f, 0.0f)
+                .wind("wind_grass", 0.35f)
+                .air("bees", 0.35f, When.ALWAYS)
+                .voice(FAE_BIRD, 1.0f).voice(FAE_BIRD_ANYWHERE, 0.4f).voice(CANARY.when(When.ALWAYS), 0.5f).voice(CHIMES, 0.6f).voice(SPARKLE, 0.8f).voice(GRASS_WIND, 0.8f)
+                .voice(BEE_PASS.when(When.ALWAYS), 0.8f).voice(BUMBLEBEE_PASS.when(When.ALWAYS), 0.8f).voice(BIRD_PASS.when(When.ALWAYS), 0.4f)
+                .cave(CaveFlavor.FAE));
+        put(FaeBiomes.GLIMMERWOOD, b -> b.everywhere("magic_grove", 0.2f, 0.0f)
+                .wind("wind_leaves", 0.35f)
+                .voice(FAE_BIRD, 1.4f).voice(WOODTHRUSH.when(When.ALWAYS), 0.5f).voice(LEAVES, 1.2f).voice(SPARKLE, 1.0f).voice(CHIMES, 0.6f).voice(FIREFLIES.when(When.ALWAYS), 0.8f)
+                .voice(CREAK, 0.4f).voice(CRYSTAL, 0.4f)
+                .cave(CaveFlavor.FAE));
+        put(FaeBiomes.MUSHROOM_GROVE, b -> b.everywhere("magic_grove", 0.16f, 0.0f)
+                .everywhere("shadow_glimmer", 0.08f, 0.2f)
+                .voice(DRIP, 1.6f).voice(BOG_GROUND, 1.0f).voice(SPARKLE, 1.2f).voice(EYEBLOSSOM, 0.7f).voice(AMETHYST, 0.5f).voice(TREE_FROG.when(When.ALWAYS), 0.5f)
+                .voice(FIREFLIES.when(When.ALWAYS), 1.0f)
+                .cave(CaveFlavor.FAE));
+        put(FaeBiomes.MOONLIT_LAKES, b -> b.everywhere("magic_grove", 0.12f, 0.0f)
+                .wind("wind_light", 0.3f)
+                .air("frogs", 0.4f, When.ALWAYS)
+                .voice(FROG.when(When.ALWAYS), 1.0f).voice(WATER_FROGS.when(When.ALWAYS), 0.5f).voice(LAPPING, 1.0f).voice(FISH, 0.8f).voice(FAE_BIRD_ANYWHERE, 0.6f)
+                .voice(DUCK.when(When.ALWAYS), 0.3f).voice(CHIMES, 0.5f).voice(SPARKLE, 0.7f)
+                .cave(CaveFlavor.FAE));
+        put(FaeBiomes.THORNWILD, b -> b.everywhere("whispers", 0.07f, 0.25f)
+                .wind("wind_rocks", 0.3f)
+                .voice(TWIG, 1.2f).voice(UNDERGROWTH, 1.0f).voice(CREAK, 1.0f).voice(RAVEN.when(When.ALWAYS), 0.6f).voice(OWL.when(When.ALWAYS), 0.4f).voice(WHISPER, 0.3f)
+                .voice(SNAKE.when(When.ALWAYS), 0.3f)
+                .cave(CaveFlavor.FAE));
     }
+
     // =====================================================================================
     // Der Abgrund
     // =====================================================================================
 
-    /**
-     * Der Abgrund: unter allem liegt das schiefe Dröhnen des Chaos, durch das ab und zu ein fernes Reißen geht; in der Ferne
-     * reißt die Welt weiter auf. Dazu klingt in jedem Biom die Welt nach, aus der seine Bruchstücke stammen – Blätter und
-     * Krähen in den Bruchlanden, Glut und Lava im Glutsturz, singende Kristalle in den Sternentrümmern, Klagen und Flüstern
-     * im Schattenschlund. In der Naht knistern die Weltennähte.
-     */
+    /** Der Abgrund: Unter allem liegt das schiefe Dröhnen des Chaos, die Welt reißt weiter auf; je Biom klingt nach, woher seine Trümmer stammen. */
     private static void abyss() {
-        put(AbyssBiomes.FRACTURED_LANDS, AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.34f, 0.5f)
-                .wind("void_wind", 0.16f)
-                .far("world_tear", 0.5f, ALWAYS)
-                .spot("leaves_rustle", 0.6f, ALWAYS)
-                .spot("bird_crow", 0.3f, ALWAYS)
-                .spot("rock_grind", 0.6f, ALWAYS)
-                .spot("pebbles", 0.5f, ALWAYS));
-        put(AbyssBiomes.EMBER_FALLS, AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.28f, 0.4f)
-                .everywhere("lava", 0.2f, 0.3f)
-                .outside("embers", 0.12f)
-                .far("world_tear", 0.5f, ALWAYS)
-                .spot("steam_vent", 0.6f, ALWAYS)
-                .spot("basalt", 0.7f, ALWAYS)
-                .far("rumble", 0.4f, ALWAYS));
-        put(AbyssBiomes.STAR_WRECK, AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.26f, 0.4f)
-                .everywhere("void_crystal", 0.16f, 0.3f)
-                .far("world_tear", 0.4f, ALWAYS)
-                .spot("crystal_chime", 0.8f, ALWAYS)
-                .spot("amethyst", 0.6f, ALWAYS)
-                .spot("glitch_far", 0.4f, ALWAYS)
-                .far("star_song", 0.25f, ALWAYS));
-        put(AbyssBiomes.SHADOW_CHASM, AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.28f, 0.4f)
-                .everywhere("whispers", 0.08f, 0.3f)
-                .far("world_tear", 0.4f, ALWAYS)
-                .spot("shadow_call", 0.5f, ALWAYS)
-                .spot("soul_voices", 0.5f, ALWAYS)
-                .far("deep_moan", 0.35f, ALWAYS)
-                .close("whisper", 0.3f, ALWAYS));
-        put(AbyssBiomes.THE_SEAM, AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.42f, 0.6f)
-                .far("world_tear", 0.8f, ALWAYS)
-                .spot("zap", 0.8f, ALWAYS)
-                .spot("glitch_far", 0.6f, ALWAYS)
-                .far("rumble", 0.4f, ALWAYS)
-                .far("void_choir", 0.25f, ALWAYS)
-                .close("whisper", 0.3f, ALWAYS));
+        put(AbyssBiomes.FRACTURED_LANDS, b -> b.everywhere("abyss_chaos", 0.3f, 0.5f)
+                .wind("wind_howl", 0.35f)
+                .voice(WORLD_TEAR, 0.5f).voice(ROCK_GRIND, 0.7f).voice(ROCKFALL, 0.4f).voice(PEBBLES_ANYWHERE, 0.5f).voice(SHARDS, 0.4f).voice(SHADOW_RAVEN, 0.3f)
+                .cave(CaveFlavor.VOID));
+        put(AbyssBiomes.EMBER_FALLS, b -> b.everywhere("abyss_chaos", 0.25f, 0.4f)
+                .voice(WORLD_TEAR, 0.5f).voice(STEAM, 0.8f).voice(LAVA_GLUG, 1.2f).voice(BASALT, 0.7f).voice(RUMBLE, 0.6f).voice(NETHER_GROAN, 0.2f)
+                .cave(CaveFlavor.EMBER));
+        put(AbyssBiomes.STAR_WRECK, b -> b.everywhere("abyss_chaos", 0.24f, 0.4f)
+                .everywhere("void_crystal", 0.15f, 0.3f)
+                .voice(WORLD_TEAR, 0.4f).voice(SHARDS, 0.9f).voice(CRYSTAL, 0.7f).voice(GLITCH, 0.4f).voice(STAR_SONG, 0.3f).voice(VOID_SONG, 0.3f)
+                .cave(CaveFlavor.VOID));
+        put(AbyssBiomes.SHADOW_CHASM, b -> b.everywhere("abyss_chaos", 0.25f, 0.4f)
+                .everywhere("whispers", 0.07f, 0.3f)
+                .voice(WORLD_TEAR, 0.4f).voice(SHADOW_CALL, 0.4f).voice(SHADOW_OWL, 0.4f).voice(SOUL_VOICES, 0.5f).voice(WAIL, 0.5f).voice(WHISPER, 0.3f)
+                .cave(CaveFlavor.SHADOW));
+        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.38f, 0.6f)
+                .voice(WORLD_TEAR, 0.9f).voice(ZAP, 0.8f).voice(GLITCH, 0.6f).voice(RUMBLE, 0.5f).voice(VOID_CHOIR, 0.25f).voice(STRINGS, 0.25f).voice(WHISPER, 0.3f)
+                .cave(CaveFlavor.VOID));
     }
+
     // =====================================================================================
-    // Das Urmeer (seit 0.89)
+    // Das Urmeer
     // =====================================================================================
 
-    /**
-     * Das Urmeer: überall Seewind und sanftes Plätschern, Möwen am Tag; über den Weiten rufen Wale und spielen Delfine, über
-     * den Korallenbänken auch Schildkröten; über den Gräben stöhnt es fern aus der Tiefe; an den Sturminseln bricht die
-     * Brandung an den Felsen.
-     */
+    /** Das Urmeer: Seewind, Wale, Delfine, Möwen am Tag; über den Gräben ruft etwas aus der Tiefe. */
     private static void urmeer() {
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP, AmbienceProfile.builder()
-                .outside("lagoon", 0.16f)
-                .wind("wind_coast", 0.3f)
-                .spot("bird_gull", 0.4f, DAY)
-                .spot("dolphin", 0.5f, ALWAYS)
-                .far("whale", 0.45f, ALWAYS)
-                .far("whale_far", 0.35f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.REEF, AmbienceProfile.builder()
-                .outside("lagoon", 0.2f)
-                .wind("wind_breeze", 0.2f)
-                .spot("bird_gull", 0.6f, DAY)
-                .spot("dolphin", 0.8f, ALWAYS)
-                .spot("turtle", 0.3f, DAY));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.TRENCH, AmbienceProfile.builder()
-                .outside("lagoon", 0.12f)
-                .wind("wind_gale", 0.26f)
-                .far("whale_far", 0.4f, ALWAYS)
-                .far("deep_moan", 0.3f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.ISLES, AmbienceProfile.builder()
-                .everywhere("surf_storm", 0.26f, 0.2f)
-                .wind("wind_coast", 0.32f)
-                .spot("bird_gull", 1.2f, DAY)
-                .spot("pebbles", 0.5f, ALWAYS)
-                .spot("leaves_rustle", 0.4f, ALWAYS));
-        // seit 0.92 die Landschaften unter Wasser: über dem Tangwald und den Perlmuttgründen wie über den Weiten, über dem
-        // Korallengarten wie über den Riffen, über der Leuchtenden Tiefe wie über den Gräben
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST, AmbienceProfile.builder()
-                .outside("lagoon", 0.16f)
-                .wind("wind_coast", 0.28f)
-                .spot("bird_gull", 0.4f, DAY)
-                .spot("dolphin", 0.6f, ALWAYS)
-                .far("whale_far", 0.35f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN, AmbienceProfile.builder()
-                .outside("lagoon", 0.2f)
-                .wind("wind_breeze", 0.2f)
-                .spot("bird_gull", 0.5f, DAY)
-                .spot("dolphin", 0.7f, ALWAYS)
-                .spot("turtle", 0.4f, DAY));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS, AmbienceProfile.builder()
-                .outside("lagoon", 0.18f)
-                .wind("wind_breeze", 0.24f)
-                .spot("bird_gull", 0.5f, DAY)
-                .spot("dolphin", 0.6f, ALWAYS)
-                .far("whale", 0.4f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.GLOW_DEPTHS, AmbienceProfile.builder()
-                .outside("lagoon", 0.12f)
-                .wind("wind_gale", 0.22f)
-                .far("whale_far", 0.4f, ALWAYS)
-                .far("deep_moan", 0.35f, ALWAYS));
+        put(UrmeerBiomes.DEEP, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.4f).voice(WHALE, 0.6f).voice(WHALE_DEEP, 0.3f);
+        });
+        put(UrmeerBiomes.REEF, b -> {
+            sea(b);
+            b.instead(GULL, 0.7f).voice(DOLPHINS, 0.8f).voice(TURTLE, 0.3f).voice(BUBBLES, 0.6f).instead(FISH, 1.0f);
+        });
+        put(UrmeerBiomes.TRENCH, b -> {
+            sea(b);
+            b.without(GULL).without(GULL_PASS).wind("wind_howl", 0.3f).voice(WHALE.pitched(0.85f), 0.6f).voice(WHALE_DEEP, 0.4f).voice(WAIL, 0.3f).voice(RUMBLE, 0.2f);
+        });
+        put(UrmeerBiomes.ISLES, b -> b.wind("wind_sea", 0.6f)
+                .wind("wind_howl", 0.35f)
+                .air("gulls_far", 0.6f, When.SHORE)
+                .voice(GULL, 1.0f).voice(GULL_PERCHED, 0.6f).voice(GULL_PASS, 0.4f).voice(SEALS, 0.3f).voice(PEBBLES, 0.6f).voice(THUNDER, 0.3f).voice(LAPPING, 0.8f)
+                .voice(GROT_WAVE, 0.4f)
+                .cave(CaveFlavor.SEA));
+        put(UrmeerBiomes.KELP_FOREST, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.6f).voice(SEALS, 0.2f).voice(WHALE, 0.35f).voice(PLOP, 0.6f);
+        });
+        put(UrmeerBiomes.CORAL_GARDEN, b -> {
+            sea(b);
+            b.instead(GULL, 0.5f).voice(DOLPHINS, 0.7f).voice(TURTLE, 0.4f).voice(BUBBLES, 0.8f).instead(FISH, 0.9f);
+        });
+        put(UrmeerBiomes.PEARL_GROUNDS, b -> {
+            sea(b);
+            b.voice(DOLPHINS, 0.6f).voice(WHALE, 0.4f).voice(CHIMES, 0.3f);
+        });
+        put(UrmeerBiomes.GLOW_DEPTHS, b -> {
+            sea(b);
+            b.without(GULL).without(GULL_PASS).voice(WHALE, 0.5f).voice(WHALE_DEEP, 0.5f).voice(WAIL, 0.25f).voice(CRYSTAL, 0.3f);
+        });
     }
 
     // =====================================================================================
-    // Das End, das Tiefe Dunkel, die Kampfdimensionen und die Klangwelten nach Merkmalen (seit 0.79)
+    // Das End und der Nether
     // =====================================================================================
+
+    private static void end(Builder b) {
+        b.everywhere("void_hum", 0.28f, 0.5f)
+                .everywhere("void_wind", 0.2f, 0.1f)
+                .voice(END_CALL, 0.6f).voice(VOID_SONG, 0.25f).voice(STAR_SONG, 0.3f).voice(ROCK_GRIND, 0.4f)
+                .cave(CaveFlavor.VOID);
+    }
 
     private static void theEnd() {
-        putAll(List.of(Biomes.THE_END, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS, Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS,
-                io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_FOREST, io.github.sirschrolli.kingdomsatwar.end.EndRealms.PEARL_GROVE, io.github.sirschrolli.kingdomsatwar.end.EndRealms.CHORUS_THICKET, io.github.sirschrolli.kingdomsatwar.end.EndRealms.STAR_QUARTZ_RIFTS, io.github.sirschrolli.kingdomsatwar.end.EndRealms.ENDER_MUSHROOM_WOODS), b -> b
-                .everywhere("void_hum", 0.3f, 0.5f)
-                .wind("void_wind", 0.22f)
-                .far("star_song", 0.4f, ALWAYS)
-                .spot("rock_grind", 0.4f, ALWAYS)
-                .spot("sparkle", 0.3f, ALWAYS)
-                .far("deep_moan", 0.2f, ALWAYS));
-        put(Biomes.DEEP_DARK, AmbienceProfile.builder()
-                .everywhere("drips", 0.16f, 1.0f)
-                .everywhere("earth_rumble", 0.12f, 1.0f)
-                .close("drip", 0.9f, ALWAYS)
-                .far("deep_moan", 0.5f, ALWAYS)
-                .close("whisper", 0.3f, ALWAYS)
-                .far("rumble", 0.3f, ALWAYS));
+        put(Biomes.THE_END, b -> {
+            end(b);
+            b.voice(DRAGON_FAR, 0.15f).voice(WAIL, 0.15f);
+        });
+        put(Biomes.END_HIGHLANDS, b -> {
+            end(b);
+            b.voice(CRYSTAL, 0.4f).voice(CHIMES, 0.2f);
+        });
+        put(Biomes.END_MIDLANDS, b -> {
+            end(b);
+            b.voice(PEBBLES_ANYWHERE, 0.4f).voice(SPARKLE, 0.4f);
+        });
+        put(Biomes.SMALL_END_ISLANDS, b -> {
+            end(b);
+            b.instead(ROCK_GRIND, 1.0f).instead(VOID_SONG, 0.5f).voice(ROCKFALL, 0.2f);
+        });
+        put(Biomes.END_BARRENS, b -> {
+            end(b);
+            b.instead(END_CALL, 0.35f).voice(WAIL, 0.2f).voice(PEBBLES_ANYWHERE, 0.3f);
+        });
+        put(EndRealms.ENDER_FOREST, b -> {
+            end(b);
+            b.voice(GROT_CREAK, 0.8f).voice(PALE_MOSS, 0.7f).voice(SHADOW_OWL, 0.4f).voice(WARPED_CREAK, 0.5f);
+        });
+        put(EndRealms.PEARL_GROVE, b -> {
+            end(b);
+            b.voice(CHIMES, 0.8f).voice(FAE_BIRD.pitched(0.75f), 0.5f).voice(SPARKLE, 0.8f);
+        });
+        put(EndRealms.CHORUS_THICKET, b -> {
+            end(b);
+            b.voice(CREAK.pitched(1.3f).at(Habitat.ANY, 6, 24), 0.8f).voice(BIG_WINGS_PASS, 0.3f).voice(PALE_MOSS, 0.5f);
+        });
+        put(EndRealms.STAR_QUARTZ_RIFTS, b -> {
+            end(b);
+            b.voice(CRYSTAL, 1.0f).voice(AMETHYST, 0.7f).voice(SHARDS, 0.4f).instead(ROCK_GRIND, 0.7f);
+        });
+        put(EndRealms.ENDER_MUSHROOM_WOODS, b -> {
+            end(b);
+            b.voice(BOG_GROUND, 1.0f).voice(DRIP, 0.6f).voice(EYEBLOSSOM, 0.6f).voice(SPARKLE, 0.5f);
+        });
     }
 
+    /** Der Nether: Minecrafts eigene Klangschleifen bleiben; dazu kommen Stimmen mit einem Ort. */
+    private static void theNether() {
+        put(Biomes.NETHER_WASTES, b -> b.voice(LAVA_GLUG, 1.6f).voice(NETHER_GROAN, 0.5f).voice(RUMBLE, 0.5f).voice(STEAM, 0.5f).voice(BONES, 0.2f).voice(ROCKFALL, 0.2f)
+                .cave(CaveFlavor.NONE));
+        put(Biomes.SOUL_SAND_VALLEY, b -> b.wind("wind_howl", 0.35f)
+                .voice(WAIL, 0.6f).voice(SOUL_WAIL, 0.5f).voice(BONES, 0.8f).voice(WHISPER, 0.4f).voice(SAND.at(Habitat.ANY, 4, 18), 0.8f).voice(NETHER_GROAN, 0.2f)
+                .cave(CaveFlavor.NONE));
+        put(Biomes.CRIMSON_FOREST, b -> b.voice(GROT_CREAK, 0.8f).voice(NETHER_GROAN, 0.7f).voice(SCUTTLE, 0.7f).voice(UNDERGROWTH.at(Habitat.ANY, 6, 20), 0.6f).voice(LAVA_GLUG, 0.5f)
+                .voice(FLY_PASS.when(When.ALWAYS), 0.5f)
+                .cave(CaveFlavor.NONE));
+        put(Biomes.WARPED_FOREST, b -> b.voice(END_CALL, 0.5f).voice(WARPED_CREAK, 0.7f).voice(GROT_CREAK, 0.5f).voice(BOG_GROUND, 0.6f).voice(VOID_SONG, 0.25f).voice(SPARKLE, 0.3f)
+                .cave(CaveFlavor.NONE));
+        put(Biomes.BASALT_DELTAS, b -> b.wind("wind_rocks", 0.4f)
+                .voice(BASALT, 1.4f).voice(LAVA_GLUG, 1.4f).voice(STEAM, 1.2f).voice(RUMBLE, 0.7f).voice(ROCKFALL, 0.4f).voice(ROCK_GRIND, 0.5f)
+                .cave(CaveFlavor.NONE));
+    }
+
+    // =====================================================================================
+    // Kampfdimensionen und Dungeons
+    // =====================================================================================
+
     private static void arenas() {
-        put(io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere.BIOME, AmbienceProfile.builder()
-                .everywhere("magic_grove", 0.22f, 1.0f)
-                .everywhere("void_hum", 0.14f, 1.0f)
-                .close("sparkle", 0.8f, ALWAYS)
-                .spot("crystal_chime", 0.7f, ALWAYS, 8, 24, -2, 8, false, 0.9f, 1.0f)
-                .spot("amethyst", 0.5f, ALWAYS, 8, 24, -2, 8, false, 0.9f, 1.0f));
-        // das Spiegelreich (3.2.2): ein leises Summen im Silber, ab und zu ein gläserner Ton
-        put(io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm.BIOME, AmbienceProfile.builder()
-                .everywhere("void_hum", 0.12f, 1.0f)
-                .close("sparkle", 0.7f, ALWAYS)
-                .spot("crystal_chime", 0.8f, ALWAYS, 8, 24, -2, 8, false, 1.1f, 1.0f)
-                .spot("amethyst", 0.6f, ALWAYS, 8, 24, -2, 8, false, 1.2f, 1.0f));
-        // die Welten der Dungeons (3.2.5): kein Vogel, kein Wind – in der Gruft Tropfen, rieselnde Steinchen und ein Flüstern, in der
-        // Schmiede Glut, Dampf und ein fernes Grollen, im Eisgewölbe knackendes Eis, im versunkenen Tempel Wasser und Blasen
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CRYPT.biome(), AmbienceProfile.builder()
-                .everywhere("drips", 0.16f, 1.0f)
-                .everywhere("whispers", 0.07f, 1.0f)
-                .spot("drip", 0.9f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
-                .spot("pebbles", 0.4f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
-                .close("whisper", 0.2f, ALWAYS)
-                .far("deep_moan", 0.2f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.FORGE.biome(), AmbienceProfile.builder()
-                .everywhere("embers", 0.16f, 1.0f)
-                .everywhere("lava", 0.12f, 1.0f)
-                .spot("steam_vent", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
-                .spot("basalt", 0.4f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
-                .far("rumble", 0.3f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.ICE.biome(), AmbienceProfile.builder()
-                .everywhere("ice", 0.16f, 1.0f)
-                .everywhere("drips", 0.08f, 1.0f)
-                .spot("ice_crack", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
-                .spot("ice_creak", 0.5f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
-                .spot("drip", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.1f, 1.0f));
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.SUNKEN.biome(), AmbienceProfile.builder()
-                .everywhere("deep_water", 0.16f, 1.0f)
-                .everywhere("drips", 0.12f, 1.0f)
-                .spot("water_flow", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
-                .spot("bubbles", 0.6f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
-                .spot("drip", 0.8f, ALWAYS, 6, 20, -2, 6, false, 0.9f, 1.0f)
-                .far("deep_moan", 0.15f, ALWAYS));
-        // das Sandgrab (3.3.3): ein trockener Hauch durch die Schächte, rieselnder Sand, mahlender Stein und ein Flüstern
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.TOMB.biome(), AmbienceProfile.builder()
-                .everywhere("wind_dry", 0.12f, 1.0f)
-                .everywhere("whispers", 0.06f, 1.0f)
-                .spot("sand_wind", 0.6f, ALWAYS, 6, 22, -2, 6, false, 1.0f, 1.0f)
-                .spot("pebbles", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.2f, 1.0f)
-                .spot("rock_grind", 0.25f, ALWAYS, 8, 24, -2, 6, false, 0.8f, 1.0f)
-                .far("deep_moan", 0.15f, ALWAYS));
-        // das Spinnennest (3.3.4): Tropfen, ein Rascheln in den Ecken (es krabbelt), knarrende Wurzeln und ein Flüstern
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.NEST.biome(), AmbienceProfile.builder()
-                .everywhere("drips", 0.1f, 1.0f)
-                .everywhere("whispers", 0.05f, 1.0f)
-                .spot("leaves_rustle", 0.7f, ALWAYS, 4, 18, -2, 6, false, 1.4f, 1.0f)
-                .spot("wood_creak", 0.4f, ALWAYS, 6, 22, -2, 6, false, 0.8f, 1.0f)
-                .spot("drip", 0.5f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f)
-                .far("deep_moan", 0.12f, ALWAYS));
-        // die Pilzhöhle (3.3.5): viele Tropfen, ein Glucksen im Moos, ein leises Zauberflirren (Leuchtsporen) und ein fernes Grollen
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.FUNGAL.biome(), AmbienceProfile.builder()
-                .everywhere("drips", 0.14f, 1.0f)
-                .spot("drip", 0.6f, ALWAYS, 4, 18, -2, 6, false, 1.0f, 1.0f)
-                .close("sparkle", 0.5f, ALWAYS)
-                .spot("wood_creak", 0.3f, ALWAYS, 6, 22, -2, 6, false, 0.7f, 1.0f)
-                .far("deep_moan", 0.1f, ALWAYS));
-        // das Uhrwerk (3.3.6): ein Brummen der Getriebe, zischender Dampf, mahlende Zahnräder, hin und wieder ein Funke
-        put(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CLOCKWORK.biome(), AmbienceProfile.builder()
-                .everywhere("earth_rumble", 0.08f, 1.0f)
-                .spot("steam_vent", 0.7f, ALWAYS, 6, 22, -2, 6, false, 1.1f, 1.0f)
-                .spot("rock_grind", 0.4f, ALWAYS, 6, 22, -2, 6, false, 1.5f, 1.0f)
-                .close("zap", 0.3f, ALWAYS)
-                .spot("drip", 0.3f, ALWAYS, 6, 20, -2, 6, false, 1.0f, 1.0f));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MYSTIK.biome(), AmbienceProfile.builder()
-                .everywhere("magic_grove", 0.22f, 1.0f)
-                .wind("wind_breeze", 0.14f)
-                .close("sparkle", 0.9f, ALWAYS)
-                .close("fireflies", 0.8f, ALWAYS)
-                .spot("bird_nightingale", 0.5f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.MALLEUS.biome(), AmbienceProfile.builder()
-                .everywhere("lava", 0.24f, 1.0f)
-                .everywhere("embers", 0.16f, 1.0f)
-                .spot("steam_vent", 0.8f, ALWAYS, 8, 26, -2, 6, false, 1.0f, 1.0f)
-                .spot("basalt", 0.6f, ALWAYS, 8, 26, -2, 6, false, 1.0f, 1.0f)
-                .far("rumble", 0.5f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.ASTERIA.biome(), AmbienceProfile.builder()
-                .everywhere("void_stardust", 0.24f, 1.0f)
-                .everywhere("void_hum", 0.16f, 1.0f)
-                .far("star_song", 0.7f, ALWAYS)
-                .close("sparkle", 0.7f, ALWAYS)
-                .spot("crystal_chime", 0.5f, ALWAYS, 8, 26, -2, 10, false, 0.9f, 1.0f));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.ANNI.biome(), AmbienceProfile.builder()
-                .everywhere("void_hum", 0.2f, 1.0f)
-                .spot("glitch_far", 1.4f, ALWAYS, 8, 26, -2, 8, false, 0.9f, 1.0f)
-                .spot("zap", 0.8f, ALWAYS, 8, 26, -2, 8, false, 0.8f, 1.0f)
-                .far("world_tear", 0.3f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.KING.biome(), AmbienceProfile.builder()
-                .everywhere("void_ruins", 0.26f, 1.0f)
-                .everywhere("void_hum", 0.18f, 1.0f)
-                .wind("void_wind", 0.14f)
-                .far("void_choir", 0.6f, ALWAYS)
-                .spot("rock_grind", 0.6f, ALWAYS, 10, 30, -2, 8, false, 1.0f, 1.0f)
-                .close("whisper", 0.3f, ALWAYS));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.WORLD_EATER.biome(), AmbienceProfile.builder()
-                .everywhere("abyss_chaos", 0.36f, 1.0f)
-                .wind("void_wind", 0.14f)
-                .far("world_tear", 0.8f, ALWAYS)
-                .far("rumble", 0.5f, ALWAYS)
-                .spot("rock_grind", 0.6f, ALWAYS, 10, 30, -2, 8, false, 1.0f, 1.0f)
-                .spot("pebbles", 0.5f, ALWAYS, 8, 24, -2, 6, false, 1.0f, 1.0f));
-        put(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.CREATOR.biome(), AmbienceProfile.builder()
-                .everywhere("magic_grove", 0.2f, 1.0f)
-                .wind("wind_breeze", 0.16f)
-                .far("void_choir", 0.6f, ALWAYS)
-                .far("star_song", 0.4f, ALWAYS)
-                .close("sparkle", 0.8f, ALWAYS)
-                .spot("crystal_chime", 0.4f, ALWAYS, 8, 26, -2, 10, false, 0.9f, 1.0f));
+        put(ArcaneSphere.BIOME, b -> b.everywhere("magic_grove", 0.22f, 1.0f).everywhere("void_hum", 0.14f, 1.0f)
+                .voice(SPARKLE, 0.8f).voice(CHIMES, 0.5f).voice(CRYSTAL, 0.6f).voice(AMETHYST, 0.5f).cave(CaveFlavor.NONE));
+        put(MirrorRealm.BIOME, b -> b.everywhere("void_hum", 0.12f, 1.0f)
+                .voice(SPARKLE, 0.7f).voice(CRYSTAL, 0.8f).voice(AMETHYST, 0.6f).voice(CHIMES, 0.4f).cave(CaveFlavor.NONE));
+        // die Welten der Dungeons: kein Vogel, kein Wind
+        put(DungeonTheme.CRYPT.biome(), b -> b.everywhere("whispers", 0.07f, 1.0f)
+                .voice(DRIP, 2.4f).voice(PEBBLES_ANYWHERE, 0.4f).voice(BONES, 0.6f).voice(WHISPER, 0.25f).voice(WAIL, 0.25f).voice(BELL, 0.12f).voice(SCUTTLE, 0.5f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.FORGE.biome(), b -> b.everywhere("earth_rumble", 0.1f, 1.0f)
+                .voice(LAVA_GLUG, 1.4f).voice(STEAM, 0.8f).voice(BASALT, 0.5f).voice(RUMBLE, 0.4f).voice(ROCK_GRIND, 0.3f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.ICE.biome(), b -> b.everywhere("void_wind", 0.1f, 1.0f)
+                .voice(ICE_CRACK.at(Habitat.ANY, 6, 24), 0.8f).voice(ICE_GROAN.at(Habitat.ANY, 8, 28), 0.7f).voice(ICE_SONG.at(Habitat.ANY, 8, 28), 0.4f).voice(DRIP, 0.8f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.SUNKEN.biome(), b -> b.everywhere("deep_water", 0.16f, 1.0f)
+                .voice(DRIP, 2.0f).voice(GROT_WAVE, 1.0f).voice(BUBBLES.at(Habitat.ANY, 4, 18), 0.6f).voice(WHALE, 0.2f).voice(GROT_CREAK, 0.4f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.TOMB.biome(), b -> b.everywhere("whispers", 0.06f, 1.0f)
+                .voice(SAND.at(Habitat.ANY, 4, 18), 1.0f).voice(PEBBLES_ANYWHERE, 0.5f).voice(ROCK_GRIND, 0.4f).voice(SCUTTLE, 0.7f).voice(SNAKE.when(When.ALWAYS).at(Habitat.ANY, 5, 14), 0.3f)
+                .voice(WAIL, 0.15f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.NEST.biome(), b -> b.everywhere("whispers", 0.05f, 1.0f)
+                .voice(SCUTTLE, 2.4f).voice(GROT_CREAK, 0.5f).voice(DRIP, 1.0f).voice(PALE_MOSS, 0.7f).voice(WAIL, 0.1f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.FUNGAL.biome(), b -> b.everywhere("shadow_glimmer", 0.08f, 1.0f)
+                .voice(DRIP, 1.6f).voice(BOG_GROUND, 1.2f).voice(SPARKLE, 0.5f).voice(TREE_FROG.when(When.ALWAYS).at(Habitat.ANY, 6, 20), 0.4f).voice(GROT_CREAK, 0.3f).cave(CaveFlavor.NONE));
+        put(DungeonTheme.CLOCKWORK.biome(), b -> b.everywhere("earth_rumble", 0.08f, 1.0f)
+                .voice(CLOCK, 2.4f).voice(STEAM, 0.7f).voice(ROCK_GRIND, 0.5f).voice(ZAP, 0.3f).voice(BELL, 0.12f).cave(CaveFlavor.NONE));
+        // die Arenen der Bosse
+        put(BossArenaKind.MYSTIK.biome(), b -> b.everywhere("magic_grove", 0.2f, 1.0f).wind("wind_light", 0.3f)
+                .voice(SPARKLE, 0.8f).voice(CHIMES, 0.5f).voice(FAE_BIRD_ANYWHERE, 0.5f).voice(FIREFLIES.when(When.ALWAYS), 0.6f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.MALLEUS.biome(), b -> b.everywhere("earth_rumble", 0.14f, 1.0f)
+                .voice(LAVA_GLUG, 1.6f).voice(STEAM, 1.0f).voice(BASALT, 0.7f).voice(RUMBLE, 0.5f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.ASTERIA.biome(), b -> b.everywhere("void_stardust", 0.24f, 1.0f).everywhere("void_hum", 0.16f, 1.0f)
+                .voice(STAR_SONG, 0.7f).voice(SPARKLE, 0.7f).voice(CHIMES, 0.5f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.ANNI.biome(), b -> b.everywhere("void_hum", 0.2f, 1.0f)
+                .voice(GLITCH, 1.4f).voice(ZAP, 0.8f).voice(WORLD_TEAR, 0.3f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.KING.biome(), b -> b.everywhere("void_ruins", 0.26f, 1.0f).everywhere("void_hum", 0.18f, 1.0f)
+                .voice(VOID_CHOIR, 0.6f).voice(ROCK_GRIND, 0.7f).voice(BELL, 0.2f).voice(WHISPER, 0.3f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.WORLD_EATER.biome(), b -> b.everywhere("abyss_chaos", 0.36f, 1.0f)
+                .voice(WORLD_TEAR, 0.8f).voice(RUMBLE, 0.5f).voice(ROCK_GRIND, 0.7f).voice(SHARDS, 0.5f).cave(CaveFlavor.NONE));
+        put(BossArenaKind.CREATOR.biome(), b -> b.everywhere("magic_grove", 0.2f, 1.0f).wind("wind_light", 0.3f)
+                .voice(VOID_CHOIR, 0.6f).voice(STAR_SONG, 0.4f).voice(SPARKLE, 0.8f).voice(CHIMES, 0.5f).cave(CaveFlavor.NONE));
     }
 
     private static void fallbacks() {
-        FALLBACKS.put("woodland", build(b -> woodland(b, 1.0f)));
+        FALLBACKS.put("woodland", build(AmbienceProfiles::woodland));
         FALLBACKS.put("grassland", build(AmbienceProfiles::grassland));
         FALLBACKS.put("conifers", build(AmbienceProfiles::conifers));
+        FALLBACKS.put("jungle", build(AmbienceProfiles::jungle));
         FALLBACKS.put("sea", build(AmbienceProfiles::sea));
         FALLBACKS.put("river", PROFILES.get(Biomes.RIVER));
         FALLBACKS.put("beach", PROFILES.get(Biomes.BEACH));
-        FALLBACKS.put("peaks", PROFILES.get(Biomes.STONY_PEAKS));
-        FALLBACKS.put("dry", PROFILES.get(Biomes.SAVANNA));
-        FALLBACKS.put("end", PROFILES.get(Biomes.THE_END));
-    }
-
-    private static AmbienceProfile build(Consumer<AmbienceProfile.Builder> base) {
-        AmbienceProfile.Builder builder = AmbienceProfile.builder();
-        base.accept(builder);
-        return builder.build();
+        FALLBACKS.put("peaks", build(AmbienceProfiles::peaks));
+        FALLBACKS.put("dry", build(AmbienceProfiles::savanna));
+        FALLBACKS.put("end", build(AmbienceProfiles::end));
+        FALLBACKS.put("nether", PROFILES.get(Biomes.NETHER_WASTES));
     }
 }

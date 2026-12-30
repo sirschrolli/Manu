@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aufnahme_dsp import (SR, band, entrausche, fern, finde, gleichmaessig, hoch, lade, lagen, naht, pegle, raender, raum, rng, rundblende,  # noqa: E402
@@ -203,7 +204,13 @@ def main() -> None:
         if not will(name):
             continue
         x = endlos(name, w)
-        write_ogg(x.astype(np.float32), SR, args.ziel / "ambient" / "loop" / f"{name}.ogg", quality=2.5)
+        ziel = args.ziel / "ambient" / "loop" / f"{name}.ogg"
+        if w.halb:
+            # zwei Runden hintereinander umrechnen und die zweite nehmen: So bleibt die Naht glatt
+            h = resample_poly(np.concatenate([x, x]), 1, 2)
+            write_ogg(h[len(h) // 2:].astype(np.float32), SR // 2, ziel, quality=3.0)
+        else:
+            write_ogg(x.astype(np.float32), SR, ziel, quality=2.5)
         bilder.append((name, x))
         print(f"  Schleife {name}: {len(x) / SR:.0f} s, Naht {naht(x):.2f}", flush=True)
     if args.bogen:

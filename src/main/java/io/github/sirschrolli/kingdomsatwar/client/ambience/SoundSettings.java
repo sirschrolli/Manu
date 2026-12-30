@@ -51,6 +51,14 @@ public final class SoundSettings {
                 }
             });
 
+    /** Unheimliches in Höhlen (seit 2.0): wer sich nicht gruseln mag, schaltet es ab. */
+    private static final OptionInstance<Boolean> SCARES = OptionInstance.createBoolean("kingdomsatwar.options.caveScares",
+            OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.caveScares.tooltip")), true, value -> {
+                if (!loading) {
+                    storeMusic(ModClientConfig.CAVE_SCARES, value);
+                }
+            });
+
     private SoundSettings() {}
 
     @SubscribeEvent
@@ -66,12 +74,14 @@ public final class SoundSettings {
                     WORLD_MUSIC.set(currentMusic(ModClientConfig.WORLD_MUSIC));
                     BATTLE_MUSIC.set(currentMusic(ModClientConfig.BATTLE_MUSIC));
                     SPATIAL.set(currentMusic(ModClientConfig.SPATIAL_SOUND));
+                    SCARES.set(currentMusic(ModClientConfig.CAVE_SCARES));
                 } finally {
                     loading = false;
                 }
                 list.addHeader(Component.translatable("kingdomsatwar.options.sounds"));
                 list.addBig(SPATIAL);
                 list.addBig(BIOME_VOLUME);
+                list.addBig(SCARES);
                 list.addSmall(WORLD_MUSIC, BATTLE_MUSIC);
                 return;
             }
