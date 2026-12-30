@@ -271,7 +271,7 @@ index 5bb8924d..2e6d0a04 100644
          for (int n = 0; n <= rank; n++) {
              float best = n * 120.0f + 30.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
-index 17d2dd44..9e52648a 100644
+index 17d2dd44..a51c2abd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 @@ -75,6 +75,8 @@ final class WorldSoundShowcase {
@@ -283,17 +283,20 @@ index 17d2dd44..9e52648a 100644
              new Stop("bastion", Level.NETHER, Biomes.CRIMSON_FOREST, Spot.BUILT, "minecraft:bastion_remnant", 6000, 90, List.of(Voices.PIGLIN_DRUM, Voices.PIGLIN_GRUNT)),
              new Stop("end", Level.END, Biomes.END_HIGHLANDS, Spot.LAND, "", 6000, 150, List.of(Happening.ENDERMEN, Happening.BOULDER)),
              new Stop("endstadt", Level.END, Biomes.END_HIGHLANDS, Spot.BUILT, "minecraft:end_city", 6000, 70, List.of(Voices.PURPUR_CHIME, Voices.SHULKER_CLACK, Voices.PURPUR_CHIME)),
-@@ -112,6 +114,9 @@ final class WorldSoundShowcase {
+@@ -112,6 +114,12 @@ final class WorldSoundShowcase {
          if (wanted.isEmpty() || wanted.contains("gruft")) {
              crypt(steps);
          }
++        if (wanted.isEmpty() || wanted.contains("mc")) {
++            vanilla(steps);
++        }
 +        if (wanted.isEmpty() || wanted.contains("arena")) {
 +            BossArenaShowcase.listen(steps, io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.KING);
 +        }
          steps.add(Step.command("weather clear"));
          steps.add(Step.hud(true));
      }
-@@ -139,7 +144,10 @@ final class WorldSoundShowcase {
+@@ -139,7 +147,10 @@ final class WorldSoundShowcase {
          steps.add(Step.server(any -> stand(any.getServer().getLevel(stop.world()), stop, around[0], c)));
          steps.add(Step.until(() -> c[3] != 0.0, 2400));
          steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in %s run tp @s %.2f %.2f %.2f 0 -4", dim, c[0], c[1], c[2]))));
@@ -305,7 +308,7 @@ index 17d2dd44..9e52648a 100644
          if (diving) {
              steps.add(Step.command("effect give @s minecraft:water_breathing infinite 0 true"));
              steps.add(Step.once(minecraft -> minecraft.player.getAbilities().flying = true));
-@@ -190,6 +198,9 @@ final class WorldSoundShowcase {
+@@ -190,6 +201,9 @@ final class WorldSoundShowcase {
      /** Ein Stück laufen (oder schwimmen); in der Schattenwelt folgt danach etwas. */
      private static void walk(Deque<Step> steps, Stop stop, boolean diving) {
          steps.add(Step.once(minecraft -> {
@@ -315,7 +318,7 @@ index 17d2dd44..9e52648a 100644
              minecraft.player.setXRot(diving ? 4.0f : 0.0f);
              if (!diving) {
                  minecraft.player.getAbilities().flying = false;
-@@ -231,7 +242,8 @@ final class WorldSoundShowcase {
+@@ -231,7 +245,8 @@ final class WorldSoundShowcase {
      // =====================================================================================
  
      private static BlockPos region(ServerLevel level, Stop stop) {
@@ -325,7 +328,7 @@ index 17d2dd44..9e52648a 100644
          KingdomsAtWar.LOGGER.info("[Klang] {} {}", stop.biome().identifier(), found == null ? "nicht gefunden" : found.getFirst().toShortString());
          return found == null ? new BlockPos(0, 70, 0) : found.getFirst();
      }
-@@ -263,7 +275,8 @@ final class WorldSoundShowcase {
+@@ -263,7 +278,8 @@ final class WorldSoundShowcase {
                      at = new BlockPos(x, y, z);
                      BlockState floor = level.getBlockState(at.below());
                      if (y > level.getMinY() + 2 && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && floor.isSolid() && level.getFluidState(at.below()).isEmpty()) {
@@ -335,7 +338,7 @@ index 17d2dd44..9e52648a 100644
                      }
                  }
                  case WATER -> {
-@@ -272,8 +285,11 @@ final class WorldSoundShowcase {
+@@ -272,8 +288,11 @@ final class WorldSoundShowcase {
                      int depth = top - bottom;
                      int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + 2 : bottom + 3;
                      at = new BlockPos(x, y, z);
@@ -349,7 +352,7 @@ index 17d2dd44..9e52648a 100644
                      }
                  }
              }
-@@ -308,10 +324,10 @@ final class WorldSoundShowcase {
+@@ -308,10 +327,10 @@ final class WorldSoundShowcase {
      }
  
      /** Korallen oder Mauern in der Nähe. */
@@ -362,6 +365,43 @@ index 17d2dd44..9e52648a 100644
          }
          return Math.min(count, 60);
      }
+@@ -375,6 +394,36 @@ final class WorldSoundShowcase {
+         steps.add(Step.command("effect clear @s"));
+     }
+ 
++    /**
++     * Klänge von Minecraft, die in Stereo aufgenommen sind, zehn Blöcke rechts vom Spieler ({@code klangwelten_mc}): Jeder wird für sich aufgenommen, damit sich
++     * messen lässt, ob er wirklich von rechts kommt.
++     */
++    private static void vanilla(Deque<Step> steps) {
++        steps.add(Step.command("time set 6000"));
++        steps.add(Step.command("execute in minecraft:overworld run tp @s 0 200 0 0 0"));
++        steps.add(Step.once(minecraft -> {
++            minecraft.player.getAbilities().flying = true;
++            minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(0.0);
++        }));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.waitForChunks(500));
++        steps.add(Step.waitTicks(80));
++        for (String sound : List.of("entity.wither.spawn", "item.goat_horn.sound.3", "entity.ender_dragon.death", "block.end_portal.spawn", "music_disc.cat", "block.anvil.land")) {
++            String name = "mc_" + sound.replace("entity.", "").replace("block.", "").replace("item.", "").replace('.', '_');
++            steps.add(SoundscapeShowcase.mark(name, true));
++            steps.add(Step.once(minecraft -> {
++                Vec3 at = io.github.sirschrolli.kingdomsatwar.client.sound.Hearing.ear(minecraft).add(-10.0, 0.0, 0.0);
++                minecraft.getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(net.minecraft.resources.Identifier.withDefaultNamespace(sound), SoundSource.RECORDS,
++                        1.0f, 1.0f, RandomSource.create(3L), false, 0, net.minecraft.client.resources.sounds.SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
++            }));
++            steps.add(Step.waitTicks(80));
++            steps.add(SoundscapeShowcase.mark(name, false));
++            steps.add(Step.once(minecraft -> minecraft.getSoundManager().stop()));
++            steps.add(Step.waitTicks(30));
++        }
++        steps.add(Step.once(minecraft -> minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(1.0)));
++    }
++
+     /** Nichts rufen, nur lauschen ({@code klangweltruhe}): jede Welt eine Minute – so zeigt sich, was sich von selbst meldet und wie laut es ist. */
+     static void quiet(Deque<Step> steps, String only) {
+         List<String> wanted = only.isEmpty() ? List.of() : List.of(only.split("\\+"));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Heard.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Heard.java
 index a5b07f1b..ff5eb65b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Heard.java
