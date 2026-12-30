@@ -37,6 +37,13 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 6 – Blut und Licht locken sie wirklich an.** Nachgebessert an den klugen Monstern: Dass sie dein **Blut** riechen und dein
+> **Licht** in der Nacht sehen, wirkte in Vorschau 5 nur aus nächster Nähe. Jetzt kommen sie: beim Blut aus bis zu **26 Blöcken**, auch durch
+> Wände (nahe nach vier Sekunden, am Rand nach acht), beim Licht aus bis zu **60 Blöcken**, wenn nichts dazwischensteht – höchstens vier auf
+> einmal. Neben deiner **Haustür** lauern sie auch dann, wenn sie dich vorher rings ums Haus gesucht haben; nur **Creeper** nicht, sonst kostete
+> dich das die Wand. Wer schießt, bricht schon aus dem Versteck, sobald du in Schussweite bist. Shulker bleiben, wo sie sitzen. Schaltest du
+> `cleverMonsters` aus, gilt das sofort.
+
 > **2.0 Vorschau 5 – Kluge Monster.** Gewünscht: „Für alle Mobs intelligentere AI, diese soll Spieler besser erkennen und sich dem Spieler besser
 > anpassen.“ **Sie nehmen dich wahr:** Sie hören dich rennen, graben, Truhen öffnen und kämpfen, sehen deine Fackel in der Nacht, riechen Blut
 > (unter halbem Leben tropfst du) und folgen deiner **Spur**, bis Wasser sie verwischt. Schleichen ist leise; Dunkelheit und hohes Gras verbergen

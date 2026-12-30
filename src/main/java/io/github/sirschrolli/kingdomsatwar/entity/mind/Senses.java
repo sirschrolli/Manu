@@ -35,6 +35,8 @@ public final class Senses {
     /** So weit (Blöcke) riechen sie Blut, so weit fällt ein Licht in der Nacht auf. */
     static final double SMELL = 26.0;
     static final double GLIMPSE = 60.0;
+    /** Mehr als so viele lockt ein Licht nicht an. */
+    private static final int MOST_DRAWN = 4;
     /** Lauter als das hört auch, wer schleicht, nicht leiser. */
     private static final float BLAST = 40.0f;
 
@@ -125,22 +127,22 @@ public final class Senses {
     // =====================================================================================
 
     /** Er blutet: Wer in der Nähe ist, wittert es, auch durch Wände. */
-    static void smell(ServerLevel level, ServerPlayer player) {
+    public static void smell(ServerLevel level, ServerPlayer player) {
         if (!Minds.awake(level)) {
             return;
         }
         for (Mind mind : Minds.around(level, player.position(), SMELL)) {
             double far = mind.mob().position().distanceTo(player.position());
             if (far <= SMELL && Math.abs(mind.mob().getY() - player.getY()) <= 12.0 && mind.listens(level, player)) {
-                mind.notice(level, player, player.position(), 0.5f + 0.5f * (float) (1.0 - far / SMELL));
+                mind.sense(level, player, 0.26f + 0.5f * (float) (1.0 - far / SMELL));          // (am Rand nach acht Sekunden, nahe nach vier)
                 Tip.BLEEDING.tell(player);
             }
         }
     }
 
     /** Sein Licht leuchtet in die Nacht: Wer es von weitem sieht, kommt näher. */
-    static void glimpse(ServerLevel level, ServerPlayer player) {
-        if (!Minds.awake(level)) {
+    public static void glimpse(ServerLevel level, ServerPlayer player) {
+        if (!Minds.awake(level) || Prey.of(player).seekers() >= MOST_DRAWN) {
             return;
         }
         Vec3 eyes = player.getEyePosition();
@@ -154,7 +156,7 @@ public final class Senses {
             }
             looks++;
             if (Spots.clear(level, mind.mob().getEyePosition(), eyes, mind.mob())) {
-                mind.notice(level, player, player.position(), 0.7f);
+                mind.sense(level, player, 0.55f);                                                // (wer es zweimal kurz hintereinander sieht, kommt)
             }
         }
     }

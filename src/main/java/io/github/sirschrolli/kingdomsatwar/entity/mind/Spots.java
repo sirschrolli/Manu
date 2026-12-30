@@ -149,7 +149,7 @@ final class Spots {
         return path != null && path.canReach();
     }
 
-    /** Neben der Tür, durch die er verschwunden ist, auf der Seite des Monsters ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
+    /** Neben der Tür, durch die er verschwunden ist, auf der Seite, auf die es kommt ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
     static @Nullable Vec3 besideDoor(ServerLevel level, Mob mob, Vec3 lost) {
         BlockPos center = BlockPos.containing(lost);
         if (!level.hasChunksAt(center.offset(-6, -2, -6), center.offset(6, 2, 6))) {
@@ -176,9 +176,20 @@ final class Spots {
         if (normal.dot(mob.position().subtract(middle)) < 0.0) {
             normal = normal.scale(-1.0);
         }
-        Vec3 along = new Vec3(-normal.z, 0.0, normal.x).scale(mob.getRandom().nextBoolean() ? 1.0 : -1.0);
+        // erst die Seite, auf der es steht; hat es ihn rings ums Haus gesucht, ist das womöglich die falsche
+        for (Vec3 front : new Vec3[] {normal, normal.scale(-1.0)}) {
+            Vec3 spot = beside(level, mob, middle.add(front), front);
+            if (spot != null && reaches(mob, spot)) {
+                return spot;
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable Vec3 beside(ServerLevel level, Mob mob, Vec3 step, Vec3 front) {
+        Vec3 along = new Vec3(-front.z, 0.0, front.x).scale(mob.getRandom().nextBoolean() ? 1.0 : -1.0);
         for (double side : new double[] {1.7, -1.7, 2.6, -2.6}) {
-            Vec3 at = middle.add(normal.scale(1.0)).add(along.scale(side));
+            Vec3 at = step.add(along.scale(side));
             Vec3 spot = stand(level, mob, at.x, at.y, at.z, 1);
             if (spot != null) {
                 return spot;

@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
@@ -58,7 +59,8 @@ public record Wits(boolean walks, boolean melee, boolean ranged, boolean hands, 
             hunts |= wrapped.getGoal() instanceof NearestAttackableTargetGoal<?> goal && players(goal);
         }
         hunts |= brain(mob);
-        boolean walks = mob instanceof PathfinderMob && mob.getNavigation().canNavigateGround() && mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > 0.01;
+        boolean walks = mob instanceof PathfinderMob && !(mob instanceof Shulker) && mob.getNavigation().canNavigateGround()
+                && mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) > 0.01;
         boolean climbs = mob instanceof Spider || mob.getNavigation() instanceof WallClimberNavigation;
         return new Wits(walks, melee, ranged, hands(mob), climbs, hunts && !(mob instanceof Mimic));
     }

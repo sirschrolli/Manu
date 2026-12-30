@@ -87,6 +87,8 @@ public final class Mind {
     private long read = -10000L;
     /** Tests: Nur dieser Spieler kümmert es. */
     @Nullable UUID only;
+    /** Tests: Findet es ihn nicht, legt es sich auf jeden Fall auf die Lauer. */
+    boolean sly;
 
     // ---- ohne Ziel
     private Mood mood = Mood.CALM;
@@ -106,6 +108,8 @@ public final class Mind {
     private final List<Vec3> spots = new ArrayList<>();
     private float scan;
     private float attention;
+    /** So lange (Ticks) lässt seine Aufmerksamkeit nicht nach. */
+    private int held;
     private boolean settled;
     private boolean eager;
     private boolean springs;
@@ -171,7 +175,9 @@ public final class Mind {
     void tick() {
         ServerLevel level = this.level();
         long now = level.getGameTime();
-        if (this.attention > 0.0f) {
+        if (this.held > 0) {
+            this.held--;
+        } else if (this.attention > 0.0f) {
             this.attention -= 0.02f;
         }
         if (this.hop > 0) {
@@ -185,6 +191,15 @@ public final class Mind {
             this.pace(0.0);
         }
         if (!this.mob.isAlive() || this.mob.isNoAi()) {
+            return;
+        }
+        if (!Minds.awake(level)) {
+            // eben abgeschaltet: Es ist wieder ein Monster wie eh und je
+            if (this.mood != Mood.CALM || this.hunted != null) {
+                this.hunted = null;
+                this.stuck = 0;
+                this.forget();
+            }
             return;
         }
         LivingEntity target = this.mob.getTarget();
@@ -237,6 +252,12 @@ public final class Mind {
         double off = (1.0 - clarity) * 3.0;
         Vec3 there = at.add((this.mob.getRandom().nextDouble() - 0.5) * 2.0 * off, 0.0, (this.mob.getRandom().nextDouble() - 0.5) * 2.0 * off);
         this.notice(level, player, there, 0.2f + 0.7f * clarity);
+    }
+
+    /** Etwas weht nur alle zwei Sekunden herüber (Blut, ein Licht in der Nacht): Bis zum nächsten Mal vergisst es das nicht. */
+    void sense(ServerLevel level, ServerPlayer player, float weight) {
+        this.held = 70;
+        this.notice(level, player, player.position(), weight);
     }
 
     /** Es bemerkt etwas; erst wenn es sich häuft (oder deutlich genug ist), geht es nachsehen. */
@@ -501,8 +522,9 @@ public final class Mind {
     private void giveUp(ServerLevel level) {
         ServerPlayer player = this.player(level);
         Style style = Combat.style(this.mob);
-        boolean sly = style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
-        if (player == null || !sly || Wits.brain(this.mob) || !this.lie(level, player)) {
+        boolean sly = this.sly || style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
+        // (ein Creeper neben der Haustür kostete die halbe Wand: Der zieht weiter)
+        if (player == null || !sly || Wits.brain(this.mob) || this.mob instanceof Creeper || !this.lie(level, player)) {
             this.weary = level.getGameTime() + 240L + this.mob.getRandom().nextInt(200);
             this.calm();
         }
@@ -561,12 +583,13 @@ public final class Mind {
             return;
         }
         boolean sees = this.mob.getSensing().hasLineOfSight(player);
-        if (far < SPRING && (far < 2.5 || sees) && this.canReach(player)) {
+        boolean shoots = !this.wits().melee();              // (wer schießt oder zaubert, muss nicht erst zu ihm hin)
+        if (far < (shoots ? SPRING * 2.0 : SPRING) && (far < 2.5 || sees) && (shoots || this.canReach(player))) {
             this.spring(level, player);
         } else if (this.settled && sees && far < 28.0) {
             // Sieht er es dort eine gute Sekunde lang an, ist es entdeckt
             this.watched = looksAt(player, this.mob) ? this.watched + 5 : Math.max(0, this.watched - 5);
-            if (this.watched >= 25 && this.canReach(player)) {
+            if (this.watched >= 25 && (shoots || this.canReach(player))) {
                 this.spring(level, player);
             } else if (this.watched >= 25 || this.eager) {
                 this.rehide(level, player);

@@ -53,6 +53,11 @@ final class MindGameTests {
         add("mind_searches", 900, MindGameTests::searches);
         add("mind_lurks", 500, MindGameTests::lurks);
         add("mind_caught", 400, MindGameTests::caught);
+        add("mind_archer", 400, MindGameTests::archer);
+        add("mind_smells", 900, MindGameTests::smells);
+        add("mind_glimpse", 700, MindGameTests::glimpse);
+        add("mind_doorstep", 1500, MindGameTests::doorstep);
+        add("mind_rooted", 200, MindGameTests::rooted);
         add("mind_ring", 700, MindGameTests::ring);
         add("mind_shield", 900, MindGameTests::shield);
         add("mind_bash", 500, MindGameTests::bash);
@@ -92,6 +97,9 @@ final class MindGameTests {
     // Hilfen
     // =====================================================================================
 
+    /** Die Monster eines Tests kümmert nur dessen eigener Spieler (der Lärm nebenan lockte sie sonst fort). */
+    private static final java.util.Map<GameTestHelper, java.util.UUID> OWN = new java.util.WeakHashMap<>();
+
     private static int floor(GameTestHelper helper) {
         TownGameTests.clearArea(helper);
         return TownGameTests.ground(helper);
@@ -101,6 +109,7 @@ final class MindGameTests {
         ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
         player.setHealth(400.0f);
+        OWN.put(helper, player.getUUID());
         helper.onEachTick(() -> {
             player.setOnGround(true);                                                 // (das sagt sonst sein Client)
             player.doTick();                                                          // (die Verbindung des Testspielers tickt ihn sonst nicht)
@@ -120,7 +129,7 @@ final class MindGameTests {
         mob.setPersistenceRequired();
         helper.assertTrue(helper.getLevel().addFreshEntity(mob), "die Welt nimmt es nicht an");
         Combat.pause(mob, 100000);
-        Minds.wake(mob, null);
+        Minds.wake(mob, OWN.get(helper));
         return mob;
     }
 
@@ -291,6 +300,111 @@ final class MindGameTests {
             player.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
             ModGameTests.await(helper, () -> zombie.getTarget() == player, 90, () -> "er bleibt stehen, obwohl er ihn ansieht (" + Minds.mood(zombie) + ")", () -> done(helper, player));
         });
+    }
+
+    /** Wer schießt, wartet nicht, bis man ihm auf die Füße tritt. */
+    private static void archer(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
+        Mob archer = monster(helper, ModEntities.SKELETON.get(), 9.5, 10.5, -90.0f);
+        archer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        Minds.lurk(archer, player, archer.position(), player.position());
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(archer.getTarget() == null && Minds.mood(archer) == Mind.Mood.LURKING, "er verrät sich: " + Minds.mood(archer));
+            put(helper, player, 20.5, 10.5);
+            ModGameTests.await(helper, () -> archer.getTarget() == player, 60, () -> "er schießt nicht (" + Minds.mood(archer) + ")", () -> done(helper, player));
+        });
+    }
+
+    /** Er blutet, von drei Seiten eingemauert: Der Zombie wittert ihn durch die Wand, geht außen herum und findet ihn. */
+    private static void smells(GameTestHelper helper) {
+        floor(helper);
+        wall(helper, 32, 20, 32, 28, 5, Blocks.STONE);
+        wall(helper, 32, 20, 38, 20, 5, Blocks.STONE);
+        wall(helper, 32, 28, 38, 28, 5, Blocks.STONE);
+        ServerPlayer player = player(helper, 34.5, 24.5, -90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 24.5, 90.0f);
+        boolean[] went = {false};
+        helper.onEachTick(() -> went[0] |= Minds.mood(zombie) == Mind.Mood.CURIOUS);
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(zombie.getTarget() == null && !went[0], "er weiß schon von ihm: " + Minds.mood(zombie));
+            player.setHealth(120.0f);
+            ModGameTests.await(helper, () -> went[0], 200, () -> "er wittert das Blut nicht (" + Minds.mood(zombie) + ")", () ->
+                    ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (" + Minds.mood(zombie) + ", " + zombie.position().subtract(player.position()) + ")",
+                            () -> done(helper, player)));
+        });
+    }
+
+    /** Ein Licht in der Nacht, weiter weg, als er sonst sieht: Beim zweiten Mal macht er sich auf den Weg. */
+    private static void glimpse(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 45.5, 24.5, -90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 4.5, 24.5, -90.0f);
+        double start = flat(zombie, player);
+        helper.runAfterDelay(10, () -> {
+            Senses.glimpse(helper.getLevel(), player);
+            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING, "er sieht das Licht nicht: " + Minds.mood(zombie));
+        });
+        helper.runAfterDelay(50, () -> Senses.glimpse(helper.getLevel(), player));
+        helper.runAfterDelay(52, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er kommt nicht näher: " + Minds.mood(zombie)));
+        helper.runAfterDelay(56, () -> ModGameTests.await(helper, () -> flat(zombie, player) < start - 6.0, 300, () -> "er bleibt, wo er ist (" + Math.round(flat(zombie, player)) + ")",
+                () -> done(helper, player)));
+    }
+
+    /** Er verschwindet im Haus und macht die Tür zu: Der Zombie sucht, legt sich neben der Haustür auf die Lauer und springt los, sobald er herauskommt. */
+    private static void doorstep(GameTestHelper helper) {
+        int y = floor(helper);
+        wall(helper, 20, 20, 28, 20, 4, Blocks.STONE);
+        wall(helper, 20, 28, 28, 28, 4, Blocks.STONE);
+        wall(helper, 20, 20, 20, 28, 4, Blocks.STONE);
+        wall(helper, 28, 20, 28, 28, 4, Blocks.STONE);
+        for (int x = 20; x <= 28; x++) {
+            for (int z = 20; z <= 28; z++) {
+                helper.setBlock(new BlockPos(x, y + 4, z), Blocks.STONE);
+            }
+        }
+        BlockPos door = new BlockPos(24, y, 20);
+        door(helper, door, false);
+        ServerPlayer player = player(helper, 24.5, 17.5, 180.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 8.5, 0.0f);
+        Minds.sly(zombie);
+        Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
+        helper.onEachTick(() -> moods.add(Minds.mood(zombie)));
+        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
+            put(helper, player, 24.5, 25.5);
+            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.LURKING, 900, () -> "er lauert nicht (" + moods + ", " + helper.relativePos(zombie.blockPosition()) + ")", () ->
+                    helper.runAfterDelay(120, () -> {
+                        BlockPos at = helper.relativePos(zombie.blockPosition());
+                        helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING && zombie.getTarget() == null, "er bleibt nicht liegen: " + Minds.mood(zombie));
+                        helper.assertTrue(at.getZ() < 20 && at.getZ() >= 17 && Math.abs(at.getX() - 24) <= 3 && at.getX() != 24, "nicht neben der Tür: " + at);
+                        door(helper, door, true);
+                        put(helper, player, 24.5, 18.5);
+                        ModGameTests.await(helper, () -> zombie.getTarget() == player, 40, () -> "er springt nicht hervor", () -> done(helper, player));
+                    }));
+        });
+    }
+
+    private static void door(GameTestHelper helper, BlockPos at, boolean open) {
+        var state = Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, open);
+        for (var half : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.values()) {
+            BlockPos pos = helper.absolutePos(half == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? at : at.above());
+            helper.getLevel().setBlock(pos, state.setValue(net.minecraft.world.level.block.DoorBlock.HALF, half), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Ein Shulker sitzt fest: Er geht nichts nach und legt sich auch nicht auf die Lauer (sonst schösse er nicht mehr). */
+    private static void rooted(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 40.5, 180.0f);
+        Mob shulker = monster(helper, ModEntities.SHULKER.get(), 24.5, 14.5, 0.0f);
+        for (int i = 1; i <= 6; i++) {
+            helper.runAfterDelay(i * 10L, () -> {
+                Senses.noise(helper.getLevel(), player, shulker.position().add(3.0, 0.0, 0.0), 20.0f);
+                helper.assertTrue(Minds.mood(shulker) == Mind.Mood.CALM, "er horcht: " + Minds.mood(shulker));
+            });
+        }
+        helper.runAfterDelay(80, () -> done(helper, player));
     }
 
     // =====================================================================================

@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -94,6 +95,14 @@ public final class Minds {
     public static boolean stuck(Mob mob) {
         Mind mind = MINDS.get(mob);
         return mind != null && mind.stuck >= Mind.STUCK;
+    }
+
+    /** Tests: Es legt sich auf jeden Fall auf die Lauer, wenn es ihn nicht findet. */
+    public static void sly(Mob mob) {
+        Mind mind = MINDS.get(mob);
+        if (mind != null) {
+            mind.sly = true;
+        }
     }
 
     /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
@@ -219,7 +228,7 @@ public final class Minds {
     /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
     @SubscribeEvent
     static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && of(event.getLookingEntity()) != null && !Wits.mighty((Mob) event.getLookingEntity())) {
+        if (event.getEntity() instanceof ServerPlayer player && awake(player.level()) && of(event.getLookingEntity()) != null && !Wits.mighty((Mob) event.getLookingEntity())) {
             float seen = Prey.of(player).visibility();
             if (seen != 1.0f) {
                 event.modifyVisibility(seen);
@@ -259,7 +268,7 @@ public final class Minds {
             }
             return;
         }
-        if (source.getEntity() instanceof ServerPlayer player && of(victim) != null) {
+        if (source.getEntity() instanceof ServerPlayer player && of(victim) != null && !source.is(DamageTypes.THORNS)) {
             Senses.noise(level, player, victim.position(), 13.0f);
             Prey.of(player).ring.provoke((Mob) victim, level.getGameTime());
             Entity direct = source.getDirectEntity();
@@ -329,6 +338,10 @@ public final class Minds {
 
         @Override
         public void tick() {
+            Mob mob = this.mind.mob();
+            if (mob.tickCount % 40 == 0 && MINDS.get(mob) != this.mind) {
+                MINDS.put(mob, this.mind);           // (seine Gegend war kurz außer Sicht und kam wieder, ohne dass es neu geladen wurde)
+            }
             if (!measured) {
                 this.mind.tick();
                 return;

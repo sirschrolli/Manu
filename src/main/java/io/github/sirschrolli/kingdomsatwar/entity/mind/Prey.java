@@ -248,4 +248,9 @@ public final class Prey {
     void seeks(Mob mob) {
         this.seekers.add(mob);
     }
+
+    int seekers() {
+        this.seekers.removeIf(m -> !m.isAlive() || m.isRemoved() || !Minds.seeks(m));
+        return this.seekers.size();
+    }
 }
