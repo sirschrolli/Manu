@@ -86,6 +86,8 @@ class Haltung:
         self.r, self.o, self.s = {}, {}, {}
         self.glut, self.straff = 1.0, 0.0           # wie hell das Leuchten ist; wie wenig die losen Teile schwingen dürfen
         self.fehlt = 0.0                            # so weit kam ein Fuß nicht an sein Ziel (Bildpunkte)
+        for n in w.info.get("verborgen", ()):       # Teile, die man nur in der Tarnung (oder gerollt) sieht
+            self.s[n] = np.full(3, 0.001)
 
     # --- Zeit
     def welle(self, hz: float, ph: float = 0.0) -> float:
@@ -114,6 +116,12 @@ class Haltung:
     def gross(self, n: str, x=1.0, y=None, z=None) -> "Haltung":
         if self.da(n):
             self.s[n] = self.s.get(n, np.ones(3)) * np.array([x, x if y is None else y, x if z is None else z], float)
+        return self
+
+    def zeig(self, n: str, k: float) -> "Haltung":
+        """Einen verborgenen Teil zeigen (0 fort, 1 ganz da)."""
+        if self.da(n):
+            self.s[n] = np.full(3, max(0.001, k))
         return self
 
     def lage(self, n: str) -> tuple[np.ndarray, np.ndarray]:

@@ -1,0 +1,182 @@
+"""
+Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} (Knochen, Vierecke in drei Feinheiten, Bewegungen) und ihre Bilder in
+{@code textures/entity/beast}. Gelesen wird sie von client/beast/BeastShape.
+
+    python3 ausgeben.py kriecher [ART …]
+
+Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
+"""
+from __future__ import annotations
+
+import io
+import struct
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bewegung import EINS, Federn, quat  # noqa: E402
+from gestalt import SEITEN, netz  # noqa: E402
+
+WURZEL = Path(__file__).resolve().parents[2] / "src/main/resources/assets/kingdomsatwar"
+MAGIE = 0x4B425354
+FASSUNG = 1
+# Seite im Wesen -> Seite im Spiel (x, −y, −z): west, east, down, up, north, south
+UMKEHR = (0, 1, 3, 2, 5, 4)
+EINHEIT = 64.0
+
+
+class Schreiber:
+    def __init__(self):
+        self.b = io.BytesIO()
+
+    def byte(self, v): self.b.write(struct.pack(">B", int(v) & 255))
+    def kurz(self, v): self.b.write(struct.pack(">h", int(round(v))))
+    def ukurz(self, v): self.b.write(struct.pack(">H", int(round(v))))
+    def ganz(self, v): self.b.write(struct.pack(">i", int(v)))
+    def komma(self, v): self.b.write(struct.pack(">f", float(v)))
+
+    def wort(self, s):
+        d = s.encode()
+        self.b.write(struct.pack(">H", len(d)) + d)
+
+    def reihe(self, a, art=">i2"):
+        self.b.write(np.asarray(a).astype(art).tobytes())
+
+
+def _spiel(p):
+    return (p[0], -p[1], -p[2])
+
+
+def _spur(s: Schreiber, werte: np.ndarray, faktor: float, art: str) -> None:
+    """Eine Spur: erst, ob sie sich bewegt, dann ein Eintrag oder alle."""
+    v = np.rint(werte * faktor)
+    grenze = 65535 if art == ">u2" else 32767
+    v = np.clip(v, 0 if art == ">u2" else -32767, grenze)
+    still = bool((np.abs(v - v[0]) <= 1).all())
+    s.byte(0 if still else 1)
+    s.reihe(v[:1] if still else v, art)
+
+
+def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None) -> dict:
+    namen = w.reihe()
+    nr = {n: i for i, n in enumerate(namen)}
+    s = Schreiber()
+    s.ganz(MAGIE)
+    s.byte(FASSUNG)
+    s.wort(name)
+    fed = Federn(w)
+    s.byte(len(namen))
+    for n in namen:
+        b = w.knochen[n]
+        um = b.um.astype(float)
+        s.wort(n)
+        s.byte(255 if b.eltern is None else nr[b.eltern])
+        if b.eltern is None:
+            p = (um[0], 24.0 - um[1], -um[2])
+        else:
+            p = _spiel(um - w.knochen[b.eltern].um.astype(float))
+        for v in p:
+            s.komma(v)
+        s.byte(1 if n in fed.spitze else 0)
+        if n in fed.spitze:
+            for v in (*b.schwingt, *_spiel(fed.spitze[n])):
+                s.komma(v)
+    blick = blick or {"kopf": (0.75, 0.75)}
+    s.byte(len(blick))
+    for n, (gier, nick) in blick.items():
+        s.byte(nr[n])
+        s.komma(gier)
+        s.komma(nick)
+    # die Vierecke
+    bilder = ziel / "textures/entity/beast"
+    bilder.mkdir(parents=True, exist_ok=True)
+    zahl = []
+    s.byte(len(feinheiten))
+    for stufe, fein in enumerate(feinheiten):
+        nz = netz(w, fein)
+        f = nz.flaechen
+        leucht = np.asarray(nz.leuchten)[..., 3]
+        s.ukurz(nz.textur.width)
+        s.ukurz(nz.textur.height)
+        for i, n in enumerate(namen):
+            q = f[f[:, 0] == i]
+            s.ukurz(len(q))
+            um = w.knochen[n].um.astype(float)
+            for r in q:
+                seite = int(r[1])
+                achse, ri = SEITEN[seite][1], SEITEN[seite][2]
+                quer = [a for a in range(3) if a != achse]
+                u0, v0, u1, v1 = (int(x) for x in r[7:11])
+                gl = leucht[v0:v1, u0:u1].any()
+                vz = (1.0, -1.0, -1.0)
+                e = (r[2] - um[achse]) * vz[achse]
+                a0, a1 = (r[3] - um[quer[0]]) * vz[quer[0]], (r[5] - um[quer[0]]) * vz[quer[0]]
+                b0, b1 = (r[4] - um[quer[1]]) * vz[quer[1]], (r[6] - um[quer[1]]) * vz[quer[1]]
+                s.byte(UMKEHR[seite] | (8 if gl else 0))
+                for x in (e, a0, b0, a1, b1):
+                    s.kurz(x * EINHEIT)
+                for x in (u0, v0, u1, v1):
+                    s.ukurz(x)
+        zahl.append(len(f))
+        nz.textur.save(bilder / f"{name}_{stufe}.png", optimize=True)
+        nz.leuchten.save(bilder / f"{name}_{stufe}_glow.png", optimize=True)
+    # die Bewegungen
+    s.ukurz(len(clips))
+    for c in clips:
+        rate = 1.0 if c.dauer > 64 or c.name in ("tarn",) else 2.0
+        if c.schritt and c.dauer <= 20:
+            rate = 30.0 / c.dauer
+        n = int(round(c.dauer * rate)) + (0 if c.schleife else 1)
+        zeiten = [i / rate for i in range(n)]
+        hs = [c.haltung(w, t) for t in zeiten]
+        s.wort(c.name)
+        s.komma(c.dauer)
+        s.byte(1 if c.schleife else 0)
+        s.komma(c.schritt / 16.0)
+        s.ukurz(n)
+        s.byte(len(c.marken))
+        for k, v in c.marken.items():
+            s.wort(k)
+            s.komma(v)
+        _spur(s, np.array([[h.glut] for h in hs]), 4096.0, ">u2")
+        _spur(s, np.array([[h.straff] for h in hs]), 4096.0, ">u2")
+        for k in namen:
+            qs = np.array([quat(h.r[k]) if k in h.r else (0.0, 0.0, 0.0, 1.0) for h in hs])
+            for i in range(1, n):
+                if qs[i] @ qs[i - 1] < 0:
+                    qs[i] = -qs[i]
+            qs = qs * np.array([1.0, -1.0, -1.0, 1.0])
+            os_ = np.array([h.o.get(k, np.zeros(3)) for h in hs]) * np.array([1.0, -1.0, -1.0])
+            ss = np.array([h.s.get(k, np.ones(3)) for h in hs])
+            m = (1 if np.abs(np.abs(qs[:, 3]) - 1).max() > 1e-6 else 0) | (2 if np.abs(os_).max() > 1e-3 else 0) | (4 if np.abs(ss - 1).max() > 1e-3 else 0)
+            s.byte(m)
+            if m & 1:
+                _spur(s, qs, 32767.0, ">i2")
+            if m & 2:
+                _spur(s, os_, 256.0, ">i2")
+            if m & 4:
+                _spur(s, ss, 4096.0, ">u2")
+    daten = s.b.getvalue()
+    (ziel / "beast").mkdir(parents=True, exist_ok=True)
+    (ziel / "beast" / f"{name}.beast").write_bytes(daten)
+    return {"vierecke": zahl, "bytes": len(daten)}
+
+
+def kriecher(arten) -> None:
+    from kriecher import ARTEN
+    from kriecher_clips import CLIPS, alle
+    blicke = {"dschungel": {"hals": (0.25, 0.2), "hals2": (0.25, 0.2), "kopf": (0.4, 0.45)}, "berg": {"kopf": (0.5, 0.45)}, "riese": {"kopf": (0.6, 0.6)}, "sumpf": {"kopf": (0.4, 0.4)},
+              "leere": {"kopf": (0.95, 0.9)}}
+    for a in arten or list(CLIPS):
+        t = time.time()
+        w = ARTEN[a][0]()
+        fein = w.info.get("fein", 0.5)
+        r = schreibe(w, list(alle(a).values()), f"kriecher_{a}", (fein, fein * 2, fein * 4), blick=blicke.get(a))
+        print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
+
+
+if __name__ == "__main__":
+    {"kriecher": kriecher}[sys.argv[1]](sys.argv[2:])

@@ -50,6 +50,8 @@ def _():
     stamm_r = rau(stamm, 0.75, (1.3, 5.0, 1.3), 4)
     hoehle = weich(0.6, ei((0.2, 13.4, 4.0), (1.5, 2.9, 2.6)), ei((-0.5, 10.6, 4.2), (0.8, 1.6, 1.8)))
     leib(ohne(stamm_r, hoehle), rinde.mit(flecken=(wo(lambda p, n: hoehle(p) < 0.55, dunkel),)))
+    w.info["verborgen"] = ("lid", "lid2")
+    w.k("lid2", "leib", (0, 12.6, 1.6))(schnitt(stamm_r, hoehle), rinde)            # in der Tarnung ist die Höhle zu
     leib(rau(ei((0.0, 13.2, 1.0), (1.5, 2.7, 1.2)), 0.35, (0.8, 0.8, 0.8), 3), glut.mit(flecken=(flecken(0.9, 0.56, glut2, 4),)), wichtig=2)
     for a, b in (((1.5, 12.0, 3.0), (-0.9, 15.2, 2.9)), ((-1.4, 11.4, 2.9), (0.9, 13.8, 3.2))):
         leib(kapsel(a, b, 0.34, 0.26), rinde)                                    # Fasern über der Höhle
@@ -79,6 +81,7 @@ def _():
     kopf(ohne(rumpf, *augen, schlund), rinde.mit(flecken=(
         wo(lambda p, n: np.minimum(np.minimum(augen[0](p), augen[1](p)), schlund(p)) < 0.5, dunkel),
         wo(lambda p, n: (bruch(p) > -0.8) & (n[..., 1] > 0.05), kern.mit(muster=ringe)))))
+    w.k("lid", "kopf", (0, 21.0, 1.8))(schnitt(rumpf, vereint(*augen, schlund)), rinde)
     blick = w.k("augen", "kopf", (0, 21.95, 3.6))
     for s in (1, -1):
         blick(ei((s * 2.1, 21.95, 3.85), (0.95, 0.72, 0.7)), glut, wichtig=2)
@@ -161,6 +164,8 @@ def _():
     kf = rippen(ei(m2, r2), m2, n_, 0.6, 0.0)
     augen = [gedreht(ei((s * 2.0, 23.6, 4.9), (1.35, 1.15, 1.5)), (s * 2.0, 23.6, 4.9), z=s * 26) for s in (1, -1)]
     maul = weich(0.4, *[kapsel(a, b, 0.85) for a, b in (((-3.0, 19.6, 4.3), (-1.4, 21.0, 5.1)), ((-1.4, 21.0, 5.1), (0, 20.3, 5.4)), ((0, 20.3, 5.4), (1.4, 21.0, 5.1)), ((1.4, 21.0, 5.1), (3.0, 19.6, 4.3)))])
+    w.info["verborgen"] = ("lid",)
+    w.k("lid", "kopf", (0, 22.2, 2.0))(schnitt(kf, vereint(*augen, maul)), gruen.mit(muster=furchen(m2)))
     kopf(ohne(kf, *augen, maul), gruen.mit(muster=furchen(m2), flecken=(wo(lambda p, n: np.minimum(np.minimum(augen[0](p), augen[1](p)), maul(p)) < 0.45, dunkel), flecken(2.4, 0.74, hell, 11))))
     for s in (1, -1):
         blick(ei((s * 1.9, 23.5, 4.0), (0.95, 0.85, 0.7)), glut, wichtig=2)
@@ -279,6 +284,9 @@ def _():
         for x in (-1.4, 0.0, 1.4):
             u(zahn((fu[0] + x, 1.0, fu[2] + 2.6), (fu[0] + x * 1.2, 0.35, fu[2] + 4.3), 0.6), eis)
         zotteln(u, [(fu[0] + math.cos(a) * 1.7, 4.0, fu[2] + math.sin(a) * 1.7) for a in (0.4, 1.2, 2.0, 2.8, 3.6, 4.4, 5.2, 6.0)], 2.4, 0.8, fell.mit(hell=0.3), 7 + sx + sz_, streu=0.3)
+    w.info["verborgen"] = ("haufen",)                                              # der Schneehaufen, unter dem er liegt
+    haufen = weich(3.0, ei((0, 0.6, -1.0), (13.4, 7.6, 14.0)), ei((-4.4, 3.4, -5.0), (7.0, 6.4, 6.6)), ei((4.0, 2.8, 4.0), (7.4, 5.6, 7.0)))
+    w.k("haufen", None, (0, 0, 0))(schnitt(rau(haufen, 0.8, (3.2, 2.2, 3.2), 31), ueber(-1.5)), schnee)
     schwanz = w.k("schwanz", "leib", (0, 13.6, -10.6), schwingt=(0.10, 0.88, 1.0))
     schwanz(rau(kapsel((0, 13.8, -10.4), (0, 9.4, -13.0), 1.7, 0.9), 0.6, (0.8, 2.6, 0.8), 3), fell)
     return w
@@ -643,6 +651,10 @@ def _():
 
     risse = lambda ab: wo(lambda p, n: np.abs(rauschen(p, 3.4, 77) - 0.5) < ab, riss)  # noqa: E731
     leib = w.k("leib", None, (0, 11, -1))
+    w.info["verborgen"] = ("stein",)                                               # zusammengerollt: ein runder Fels
+    rund = weich(1.6, kugel((0, 11, -1), 9.0), brocken((2.4, 14.0, 2.0), (5.4, 5.0, 5.2), (20, 30, 10), 0.4, 41, 2.6), brocken((-3.0, 9.0, -3.4), (5.2, 5.4, 5.0), (-14, 12, 24), 0.4, 43, 2.6),
+                 brocken((-2.6, 13.6, 1.8), (4.8, 4.4, 5.4), (8, -24, 12), 0.4, 44, 2.4))
+    w.k("stein", "leib", (0, 11, -1))(rau(rund, 0.7, (2.4, 2.4, 2.4), 45), fels.mit(hell=-0.2, flecken=(risse(0.013), flecken(3.4, 0.66, moos, 47), flecken(3.0, 0.70, flechte, 48), flecken(2.6, 0.62, fels2, 49))))
     leib(brocken((0, 12.6, 0.6), (6.4, 4.8, 5.2), (8, 6, 0), 0.7, 3, 2.2), fels.mit(flecken=(risse(0.018), flecken(2.4, 0.72, fels2, 5))))
     leib(brocken((0, 10.4, -5.0), (5.0, 3.9, 4.4), (-10, -8, 4), 0.7, 5, 2.0), fels2.mit(flecken=(risse(0.018),)))
     leib(brocken((5.2, 14.0, 1.6), (3.3, 3.2, 3.4), (12, 20, 14), 0.6, 7, 1.3), fels.mit(hell=0.4, flecken=(flecken(1.4, 0.74, erz, 21), flecken(2.0, 0.66, flechte, 8, lambda p, n: n[..., 1] > 0.1))))

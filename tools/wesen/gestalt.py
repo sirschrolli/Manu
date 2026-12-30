@@ -115,7 +115,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
     hi = np.max([b for _, b in da], axis=0)
     n = np.ceil((hi - lo) / fein).astype(int) + 1
     alles = np.zeros(tuple(n), bool)
-    voll = {}
+    voll, blicke = {}, {}
     for name, b in w.knochen.items():
         if raeume[name] is None:
             continue
@@ -123,9 +123,12 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
         e = np.minimum(np.ceil((raeume[name][1] - lo) / fein).astype(int) + 1, n)
         g = np.stack(np.meshgrid(*[lo[i] + (np.arange(a[i], e[i], dtype=np.float32) + 0.5) * fein for i in range(3)], indexing="ij"), axis=-1)
         d = b.szene.abstand(g.reshape(-1, 3).astype(np.float32)).reshape(g.shape[:-1])
-        v = _glatt(d < dick * fein * 2)
+        blick = fein > 0.75 * w.info.get("fein", 0.5) * 2 and name in ("augen", "licht")
+        v = _glatt(d < (0.34 if blick else dick * fein * 2))                       # aus der Ferne: die Augen größer
         voll[name] = (a, e, v)
-        alles[a[0]:e[0], a[1]:e[1], a[2]:e[2]] |= v
+        blicke[name] = blick
+        if name not in w.info.get("verborgen", ()):
+            alles[a[0]:e[0], a[1]:e[1], a[2]:e[2]] |= v
     ww = max(2, int(round(2.0 / fein)))
     frei = _frei(alles, ww)
     hoch = max(1e-6, float(hi[1]))
@@ -135,6 +138,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             continue
         a, e, v = voll[name]
         sz = w.knochen[name].szene
+        allein = _frei(v, ww) if name in w.info.get("verborgen", ()) else None      # verborgene Teile werfen auf die anderen keinen Schatten – und umgekehrt
         pad = np.pad(v, 1)
         for s, (seite, achse, r) in enumerate(SEITEN):
             nb = np.roll(pad, -r, axis=achse)[1:-1, 1:-1, 1:-1]
@@ -155,7 +159,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             wahl, um, gl = sz.stufen(teil, aussen, nn)
             eigen = np.array([q.eigen for q in sz.stoffe], np.float32)[wahl]
             i = a + idx
-            ao = frei[s][i[:, 0], i[:, 1], i[:, 2]]
+            ao = frei[s][i[:, 0], i[:, 1], i[:, 2]] if allein is None else allein[s][idx[:, 0], idx[:, 1], idx[:, 2]]
             lam = nn @ LICHT
             hell = (lam - 0.42) * 2.3 * kontrast + (ao - 0.84) * tiefe * kontrast + (p[:, 1] / hoch - 0.5) * 0.9
             glanz = np.where(gl > 0, np.clip((lam - (0.97 - 0.05 * gl)) / 0.03, 0, 1) * gl * 2.4 * (ao > 0.75), 0.0)
@@ -179,7 +183,9 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                     if leer.any():
                         st[leer] = np.rint(st[~leer].reshape(-1, 4).mean(axis=0)).astype(np.uint8)
                         gs[leer] = 0
-                    flaechen.append([nr, s, ebene, oa + a0 * fein, ob + b0 * fein, oa + a1 * fein, ob + b1 * fein])
+                    vz = 0.9 * fein if blicke[name] else 0.0                       # … und ein wenig weiter vorn, damit keine Höhlenkante sie verdeckt
+                    za, zb = (vz if quer[0] == 2 else 0.0), (vz if quer[1] == 2 else 0.0)
+                    flaechen.append([nr, s, ebene + (vz if achse == 2 else 0.0), oa + a0 * fein + za, ob + b0 * fein + zb, oa + a1 * fein + za, ob + b1 * fein + zb])
                     flicken.append((st, gs))
     tex, glow, orte = _packen(flicken)
     fl = np.array([f + list(orte[i]) for i, f in enumerate(flaechen)], np.float32)

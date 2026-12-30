@@ -93,6 +93,8 @@ def hin(tarn, tief: float, bei, dauer=15, poltern=1.0) -> list[Clip]:
         tarn(h, k)
         a = kf(h.t, (0, 0.0), (2, 0.0), (5, 1.0))
         lider(h, a)
+        for b in ("lid", "lid2"):
+            h.zeig(b, 1 - a)
         h.glut = kf(h.t, (0, 0.0), (2, 0.0), (6, 1.9, "a"), (dauer, 1.0))
         h.schieb("leib", poltern * 0.25 * math.sin(h.t * 5.1) * kf(h.t, (0, 0.6), (4, 1.0), (9, 0.0)))
         bei(h, 1.0)
@@ -103,6 +105,8 @@ def hin(tarn, tief: float, bei, dauer=15, poltern=1.0) -> list[Clip]:
         stand(h, tief)
         tarn(h, k)
         lider(h, kf(h.t, (0, 1.0), (dauer * 0.5, 1.0), (dauer * 0.8, 0.0)))
+        for b in ("lid", "lid2"):
+            h.zeig(b, kf(h.t, (dauer * 0.6, 0.0), (dauer * 0.95, 1.0)))
         h.glut = kf(h.t, (0, 1.0), (dauer * 0.4, 0.8), (dauer * 0.9, 0.0))
         bei(h, 1.0 - k)
         tarn(h, k, True)
@@ -111,6 +115,8 @@ def hin(tarn, tief: float, bei, dauer=15, poltern=1.0) -> list[Clip]:
         stand(h, tief)
         tarn(h, 1.0)
         lider(h, 0.0)
+        for b in ("lid", "lid2"):
+            h.zeig(b, 1.0)
         h.glut = 0.0
         h.dreh("leib", 0, 0, 0.35 * h.welle(0.2))
         tarn(h, 1.0, True)
@@ -323,11 +329,12 @@ def _():
         if fuesse:
             h.fuesse({b: ((1.2 if b[1] == "l" else -1.2) * k, 0.0, (3.2 if b[0] == "v" else -0.6) * k) for b in h.w.info["beine"]})
         else:
-            h.schieb("leib", 0, -6.2 * k, 0)
-            h.gross("leib", 1 + 0.12 * k, 1 - 0.10 * k, 1 + 0.06 * k)
-            h.dreh("kopf", 46 * k, 0, 0)
-            h.schieb("kopf", 0, -2.4 * k, -3.4 * k)
+            h.schieb("leib", 0, -7.6 * k, 0)
+            h.gross("leib", 1 - 0.06 * k, 1 - 0.16 * k, 1 - 0.06 * k)
+            h.dreh("kopf", 34 * k, 0, 0)
+            h.schieb("kopf", 0, -1.6 * k, -4.4 * k)
             h.dreh("kiefer", -4 * k)
+            h.zeig("haufen", kf(k, (0.55, 0.0), (0.97, 1.0)))
 
     def angriff(h):
         """Er scharrt, senkt die Hörner …"""
@@ -393,8 +400,8 @@ def _():
         if fuesse:
             h.fuesse({b: ((-3.6 if b[1] == "l" else 3.6) * k, 0, (-2.6 if b[0] == "v" else 2.6) * k) for b in h.w.info["beine"]})
         else:
-            h.schieb("leib", 0, -4.3 * k, 0)
-            h.schieb("kopf", 0, -6.6 * k, -0.6 * k)
+            h.schieb("leib", 0, -6.4 * k, 0)
+            h.schieb("kopf", 0, -11.4 * k, -0.6 * k)
             h.dreh("kopf", 15 * k, 0, 5 * k)
             h.gross("licht", 1 - 0.8 * k)
 
@@ -557,7 +564,7 @@ def _():
         aus = kf(t, (14, 0.0), (17, 1.0, "a"), (31, 1.0), (38, 0.0))
         stand(h, tief - 1.4 * voll + 0.6 * aus, -15 * voll + 15 * aus, 0, math.sin(t * 2.9) * 1.6 * aus)
         h.gross("leib", 1 + 0.10 * voll, 1 + 0.05 * voll, 1 + 0.06 * voll)
-        h.gross("kehlsack", 1 + 1.0 * voll, 1 + 1.1 * voll, 1 + 0.9 * voll)
+        h.gross("kehlsack", 1 + 0.62 * voll, 1 + 0.72 * voll, 1 + 0.55 * voll)
         blasen(h, 1, 0.36 * voll - 0.16 * aus)
         h.dreh("kopf", -10 * voll + 12 * aus, 10 * math.sin((t - 16) * 0.36) * aus, 0)
         h.dreh("kiefer", 34 * aus + 2)
@@ -566,7 +573,7 @@ def _():
         h.fuesse()
 
     def extra(h, k, p):
-        g = 1 + 0.9 * k + 0.2 * k * p
+        g = 1 + 0.42 * k + 0.12 * k * p
         h.gross("kehlsack", g, g, g)
         for i, b in enumerate(BL):
             h.gross(b, 1 + (0.36 + 0.10 * math.sin(h.t * 1.9 + i)) * k)
@@ -674,14 +681,17 @@ def _():
     def kugel(h, k):
         """Zu einer Steinkugel gerollt: Beine und Kopf im Panzer."""
         h.dreh("kopf", 62 * k, 0, 0)
-        h.schieb("kopf", 0, -1.6 * k, -4.6 * k)
+        h.schieb("kopf", 0, -1.6 * k, -5.6 * k)
+        h.gross("kopf", 1 - 0.34 * k)
         h.dreh("kiefer", -4 * k)
+        h.zeig("stein", kf(k, (0.45, 0.0), (0.92, 1.0)))
         for b, (hu, _, fu) in h.w.info["beine"].items():
             vorn = b[0] == "v"
             m, t = h.lage("leib")
             ziel = m @ np.array([hu[0] * 0.72, 5.2 if vorn else 4.8, 4.4 if vorn else -2.6]) + t
             ist = np.array([fu[0], fu[1], fu[2]])
             h.fuss(b, ist * (1 - k) + ziel * k)
+            h.gross("ober_" + b, 1 - 0.36 * k)
 
     def tarn(h, k, fuesse=False):
         """Ein Felsbrocken."""
@@ -926,7 +936,7 @@ def _():
         """Ein Häufchen Endstein: Alles liegt am Boden, die Leere ist zu."""
         if fuesse:
             return
-        h.schieb("leib", 0, -8.4 * k + 2.0 * (1 - k), 0)
+        h.schieb("leib", 0, -10.6 * k + 2.0 * (1 - k), 0)
         h.dreh("leib", 7 * k, 0, 6 * k)
         h.schieb("kopf", 1.0 * k, -5.0 * k, 0.4 * k)
         h.dreh("kopf", 34 * k, 0, -8 * k)
@@ -936,8 +946,9 @@ def _():
         for b in h.w.info["beine"]:
             s = 1 if b[1] == "l" else -1
             v = 1 if b[0] == "v" else -1
-            h.dreh("ober_" + b, 0, 0, s * 62 * k)
-            h.schieb("ober_" + b, s * 3.0 * k, 3.4 * k, v * 2.0 * k)
+            h.dreh("ober_" + b, 0, 0, s * 96 * k)
+            h.schieb("ober_" + b, s * -1.2 * k, 5.4 * k, v * -0.6 * k)
+            h.gross("ober_" + b, 1 - 0.3 * k)
 
     def tarnen(h):
         tarn(h, 1.0)
