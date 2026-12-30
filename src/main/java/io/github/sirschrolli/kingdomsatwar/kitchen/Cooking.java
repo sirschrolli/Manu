@@ -535,8 +535,7 @@ public final class Cooking {
         if (orbs > 0) {
             ExperienceOrb.award(level, above, orbs);
         }
-        level.playSound(null, pos, dish.station() == Station.BOARD ? SoundEvents.ITEM_FRAME_ADD_ITEM : SoundEvents.FURNACE_FIRE_CRACKLE,
-                SoundSource.BLOCKS, 0.8f, 1.2f);
+        ready(level, pos, dish.station());
         level.sendParticles(ParticleTypes.WHITE_SMOKE, above.x, above.y, above.z, 6, 0.2, 0.1, 0.2, 0.01);
         player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.home.done", count, dish.title())
                 .withStyle(count < dish.portions() * amount ? ChatFormatting.RED : ChatFormatting.GREEN));
@@ -582,14 +581,19 @@ public final class Cooking {
         return use == null ? ItemStack.EMPTY : use.convertInto().create();
     }
 
+    /** Der Klang, wenn etwas fertig ist: Am Feuer knistert es noch einmal, an den anderen Tischen klappert das Geschirr. */
+    private static void ready(ServerLevel level, BlockPos pos, Station planned) {
+        Station here = level.getBlockState(pos).getBlock() instanceof KitchenStationBlock table ? table.station() : planned;
+        level.playSound(null, pos, here.fire() ? SoundEvents.FURNACE_FIRE_CRACKLE : SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1.2f);
+    }
+
     /** Es duftet: Klang und Rauch an der Kochstelle, ab köstlich funkelt es; dazu die Fortschritte. */
     private static void celebrate(ServerPlayer player, BlockPos pos, Dish dish, DishQuality quality, int count) {
         ServerLevel level = player.level();
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.0;
         double z = pos.getZ() + 0.5;
-        level.playSound(null, pos, dish.station() == Station.BOARD ? SoundEvents.ITEM_FRAME_ADD_ITEM : SoundEvents.FURNACE_FIRE_CRACKLE,
-                SoundSource.BLOCKS, 0.8f, 1.2f);
+        ready(level, pos, dish.station());
         level.sendParticles(ParticleTypes.WHITE_SMOKE, x, y, z, 6, 0.2, 0.1, 0.2, 0.01);
         if (quality.ordinal() >= DishQuality.DELICIOUS.ordinal()) {
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.1, z, 8 + quality.ordinal() * 4, 0.35, 0.2, 0.35, 0.0);

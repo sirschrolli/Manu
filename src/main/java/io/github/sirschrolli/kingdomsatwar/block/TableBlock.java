@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -141,6 +142,16 @@ public class TableBlock extends Block {
 
     private boolean connectsTo(BlockState neighbour) {
         return neighbour.is(this);
+    }
+
+    /** Dreht sich ein Bauwerk, drehen sich die Verbindungen mit. */
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState turned = state;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            turned = turned.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(rotation.rotate(side)), state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)));
+        }
+        return turned;
     }
 
     @Override

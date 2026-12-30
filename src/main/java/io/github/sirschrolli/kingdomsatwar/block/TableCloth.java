@@ -28,16 +28,19 @@ public enum TableCloth implements StringRepresentable {
         return this.color == null ? "none" : this.color.getSerializedName();
     }
 
-    /** Die Decke, die aus diesem Teppich wird (oder {@link #NONE}). */
-    static TableCloth of(ItemStack stack) {
-        if (Block.byItem(stack.getItem()) instanceof WoolCarpetBlock carpet) {
-            for (TableCloth cloth : values()) {
-                if (cloth.color == carpet.getColor()) {
-                    return cloth;
-                }
+    /** Die Decke in dieser Farbe. */
+    public static TableCloth of(DyeColor color) {
+        for (TableCloth cloth : values()) {
+            if (cloth.color == color) {
+                return cloth;
             }
         }
         return NONE;
+    }
+
+    /** Die Decke, die aus diesem Teppich wird (oder {@link #NONE}). */
+    static TableCloth of(ItemStack stack) {
+        return Block.byItem(stack.getItem()) instanceof WoolCarpetBlock carpet ? of(carpet.getColor()) : NONE;
     }
 
     /** Der Teppich, den man beim Abnehmen zurückbekommt. */

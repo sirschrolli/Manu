@@ -1,7 +1,16 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.realm;
 
+import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
+import io.github.sirschrolli.kingdomsatwar.block.TableBlock;
+import io.github.sirschrolli.kingdomsatwar.block.TableCloth;
 import io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Dishes;
+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlock;
+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
 import io.github.sirschrolli.kingdomsatwar.registry.Kitchen;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.Provisions;
 import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
@@ -11,6 +20,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.BellBlock;
@@ -22,7 +34,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SlabBlock;
+
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
@@ -841,13 +853,21 @@ public final class RealmCastle {
             for (int side = -1; side <= 1; side += 2) {
                 this.b.door(side * 5, 1, KS, this.s.door(), Direction.NORTH);
             }
-            // lange Tafel mit Bänken
+            // lange Tafel mit Bänken; seit 2.0 mit einer Decke in der Farbe des Reichs, gedeckt für die Ritter
             for (int z = -21; z <= -14; z++) {
-                this.b.set(0, 1, z, this.s.woodSlab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
-                this.b.set(-1, 1, z, VillageBuilder.stairs(this.s.woodStairs(), Direction.WEST, Half.BOTTOM));
-                this.b.set(1, 1, z, VillageBuilder.stairs(this.s.woodStairs(), Direction.EAST, Half.BOTTOM));
+                this.b.set(0, 1, z, ModBlocks.OAK_TABLE.get().defaultBlockState().setValue(TableBlock.CLOTH, TableCloth.of(this.realm.field()))
+                        .setValue(TableBlock.NORTH, z > -21).setValue(TableBlock.SOUTH, z < -14));
+                this.b.set(-1, 1, z, ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(SeatBlock.FACING, Direction.EAST));
+                this.b.set(1, 1, z, ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(SeatBlock.FACING, Direction.WEST));
             }
-            this.b.set(0, 2, -18, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3));
+            this.places(-21, Provisions.PEWTER_PLATE, Provisions.PEWTER_GOBLET);
+            this.lay(0, 2, -20, new Laid(Provisions.CANDLESTICK, 7, 7, 90), new Laid(Items.APPLE, 12, 13, 30));
+            this.places(-19, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
+            this.lay(0, 2, -18, new Laid(Dishes.ROAST_CHICKEN.item(), 8, 8, 60));
+            this.places(-17, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
+            this.lay(0, 2, -16, new Laid(Provisions.CANDLESTICK, 9, 5, 90), new Laid(Items.BREAD, 6, 12, 25));
+            this.places(-15, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
+            this.lay(0, 2, -14, new Laid(Dishes.FARMHOUSE_BREAD.item(), 6, 6, 70), new Laid(Cuisine.CHEESE, 11, 12, 20));
             // die Burgküche (seit 2.0): an der Wand Herd, Arbeitsplatte, Spüle und Steinofen, um die Ecke weiter; davor Drehspieß und großer Kessel; Fässer und die Vorratstruhe
             this.b.set(-9, 1, -23, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.SOUTH).setValue(CounterBlock.SHAPE, StairsShape.INNER_LEFT));
             this.b.set(-8, 1, -23, kitchen(Kitchen.KITCHEN_STOVE.get(), Direction.SOUTH));
@@ -882,6 +902,50 @@ public final class RealmCastle {
             this.b.hangingLantern(-4, 5, -17, Blocks.LANTERN);
             this.b.hangingLantern(4, 5, -17, Blocks.LANTERN);
             this.b.hangingLantern(-6, 5, -12, Blocks.LANTERN);
+        }
+
+        /** Was auf der Tafel steht: ein Gegenstand, sein Platz auf dem Tisch (Bildpunkte, Norden oben) und seine Drehung (Grad). */
+        private record Laid(ItemLike item, float x, float z, float yaw) {}
+
+        /** Zwei Gedecke auf einem Tisch der langen Tafel: eines für die Bank im Westen, eines für die im Osten. */
+        private void places(int z, ItemLike plate, ItemLike cup) {
+            this.lay(0, 2, z, new Laid(plate, 4.5f, 5, 90), new Laid(plate, 11.5f, 11, 270), new Laid(cup, 12, 3.5f, 40), new Laid(cup, 4, 12.5f, 220));
+        }
+
+        private void lay(int x, int y, int z, Laid... things) {
+            BlockPos pos = this.b.world(x, y, z);
+            if (!this.b.inside(pos)) {
+                return;
+            }
+            boolean light = java.util.Arrays.stream(things).anyMatch(thing -> thing.item().asItem() == Provisions.CANDLESTICK.get());
+            this.b.set(x, y, z, Kitchen.SERVED_DISH.get().defaultBlockState().setValue(ServingBlock.LIT, light));
+            if (this.b.level.getBlockEntity(pos) instanceof ServingBlockEntity table) {
+                for (Laid thing : things) {
+                    // (die Plätze drehen sich mit der Burg)
+                    float px = thing.x();
+                    float pz = thing.z();
+                    float turned = 0.0f;
+                    switch (this.b.rotation) {
+                        case CLOCKWISE_90 -> {
+                            px = 16.0f - thing.z();
+                            pz = thing.x();
+                            turned = 90.0f;
+                        }
+                        case CLOCKWISE_180 -> {
+                            px = 16.0f - thing.x();
+                            pz = 16.0f - thing.z();
+                            turned = 180.0f;
+                        }
+                        case COUNTERCLOCKWISE_90 -> {
+                            px = thing.z();
+                            pz = 16.0f - thing.x();
+                            turned = 270.0f;
+                        }
+                        default -> { }
+                    }
+                    table.put(new ItemStack(thing.item()), px, pz, (thing.yaw() + turned) % 360.0f);
+                }
+            }
         }
 
         private static BlockState kitchen(net.minecraft.world.level.block.Block block, Direction facing) {

@@ -62,7 +62,11 @@ public class ServingBlockEntity extends BlockEntity {
     private static final int STEAM = 4800;
 
     /** Was kalt auf den Tisch kommt, obwohl es an Herd oder Ofen entsteht (Teile der Namen). */
-    private static final List<String> COLD = List.of("cake", "tart", "cookies", "gugelhupf", "marzipan", "compote", "pudding", "caramel", "cold", "bread", "helene");
+    private static final List<String> COLD = List.of("cake", "tart", "cookies", "gugelhupf", "marzipan", "compote", "pudding", "caramel", "cold", "bread", "loaf", "helene",
+            "herb_beer", "elder_wine");
+    /** An diesen Tischen wird nichts heiß. */
+    private static final java.util.Set<Station> COLD_TABLES = java.util.Set.of(Station.BOARD, Station.FISH_TABLE, Station.COOLING_BARREL, Station.JUICE_PRESS, Station.CHURN,
+            Station.CONFECTIONERY, Station.MILL);
 
     /** Eine Speise auf dem Tisch: ihr Platz (Bildpunkte im Block), ihre Drehung (Grad), wie viele Stücke fehlen, wer schon davon hatte. */
     public static final class Place {
@@ -130,12 +134,14 @@ public class ServingBlockEntity extends BlockEntity {
 
         /** Dampft es noch: Suppen, Pfannen und Braten, die eben erst hingestellt wurden (Kuchen und Süßes nicht)? */
         boolean steams(long now) {
-            if (this.since <= 0L || now - this.since >= STEAM || !(this.stack.getItem() instanceof DishItem item) || item.dish().station() == Station.BOARD
-                    || item.dish().vessel() == Dish.Vessel.BOTTLE) {
+            if (this.since <= 0L || now - this.since >= STEAM || !(this.stack.getItem() instanceof DishItem item) || item.dish().vessel() == Dish.Vessel.BOTTLE) {
                 return false;
             }
             String id = item.dish().id();
-            return COLD.stream().noneMatch(id::contains) || id.equals("pancakes") || id.equals("fish_cakes") || id.equals("crab_cakes");
+            if (id.equals("pancakes") || id.equals("potato_pancakes") || id.equals("fish_cakes") || id.equals("crab_cakes") || id.equals("honey_waffles")) {
+                return true;
+            }
+            return !COLD_TABLES.contains(item.dish().station()) && COLD.stream().noneMatch(id::contains);
         }
     }
 

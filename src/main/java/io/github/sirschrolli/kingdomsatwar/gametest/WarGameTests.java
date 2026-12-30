@@ -1,7 +1,11 @@
 package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.block.TableBlock;
+import io.github.sirschrolli.kingdomsatwar.block.TableCloth;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
@@ -27,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -147,6 +152,27 @@ final class WarGameTests {
         BlockPos standard = piece.world(RealmCastle.STANDARD.above());
         if (!(level.getBlockEntity(standard) instanceof BannerBlockEntity)) {
             problems.add("kein Reichsbanner bei " + standard);
+        }
+        // die lange Tafel im Bergfried (2.0): Decke in der Farbe des Reichs, Beine nur an den Enden, alles gedeckt
+        int laid = 0;
+        for (int z = -21; z <= -14; z++) {
+            BlockPos table = piece.world(new BlockPos(0, 1, z));
+            BlockState state = level.getBlockState(table);
+            if (!state.is(ModBlocks.OAK_TABLE.get()) || state.getValue(TableBlock.CLOTH) != TableCloth.of(Realm.DORNFELS.field())) {
+                problems.add("Tafel bei " + z + ": " + state);
+                continue;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)) != level.getBlockState(table.relative(side)).is(ModBlocks.OAK_TABLE.get())) {
+                    problems.add("Tafel bei " + z + " verbindet sich falsch nach " + side);
+                }
+            }
+            if (level.getBlockEntity(table.above()) instanceof ServingBlockEntity dishes) {
+                laid += dishes.places().size();
+            }
+        }
+        if (laid != 23) {
+            problems.add(laid + " Dinge auf der Tafel");
         }
         for (RealmWarriorEntity warrior : warriors) {
             warrior.discard();
