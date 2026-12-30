@@ -7,6 +7,9 @@
     "dish_almond_milk": {
       "trigger": "minecraft:impossible"
     },
+    "dish_almond_tart": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_blossom_salad": {
       "trigger": "minecraft:impossible"
     },
@@ -87,6 +90,9 @@
     ],
     [
       "dish_sugar_cap_gugelhupf"
+    ],
+    [
+      "dish_almond_tart"
     ]
   ],
   "sends_telemetry_event": true

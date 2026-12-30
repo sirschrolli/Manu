@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "kingdomsatwar:block/oak_chair",
+      "model": "kingdomsatwar:block/kitchen/oak_chair",
       "y": 90
     },
     "facing=north": {
-      "model": "kingdomsatwar:block/oak_chair"
+      "model": "kingdomsatwar:block/kitchen/oak_chair"
     },
     "facing=south": {
-      "model": "kingdomsatwar:block/oak_chair",
+      "model": "kingdomsatwar:block/kitchen/oak_chair",
       "y": 180
     },
     "facing=west": {
-      "model": "kingdomsatwar:block/oak_chair",
+      "model": "kingdomsatwar:block/kitchen/oak_chair",
       "y": 270
     }
   }

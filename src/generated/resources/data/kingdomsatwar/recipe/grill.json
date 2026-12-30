@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "F": "minecraft:campfire",
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "NNN",
+    "CFC",
+    "C C"
+  ],
+  "result": {
+    "id": "kingdomsatwar:grill"
+  }
+}

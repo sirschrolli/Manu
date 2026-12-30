@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "kingdomsatwar:block/kitchen_stove"
+    "model": "kingdomsatwar:block/kitchen/kitchen_stove"
   }
 }

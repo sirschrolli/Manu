@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:candle",
+    "G": "minecraft:copper_ingot",
+    "N": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "CCC",
+    "NGN",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:candlestick"
+  }
+}

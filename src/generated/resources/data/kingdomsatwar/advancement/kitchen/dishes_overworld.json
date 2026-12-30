@@ -1,25 +1,58 @@
 {
   "parent": "kingdomsatwar:kitchen/root",
   "criteria": {
+    "dish_apple_must": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_apple_strudel": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_aspic": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_baked_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_beer_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_berry_juice": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_braided_loaf": {
       "trigger": "minecraft:impossible"
     },
     "dish_bratwurst_sauerkraut": {
       "trigger": "minecraft:impossible"
     },
+    "dish_bread_dumplings": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_bread_platter": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_buttermilk": {
       "trigger": "minecraft:impossible"
     },
     "dish_cabbage_rolls": {
       "trigger": "minecraft:impossible"
     },
+    "dish_candied_fruit": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_cave_fish_pan": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_cheese_flatbread": {
       "trigger": "minecraft:impossible"
     },
     "dish_cheesecake": {
       "trigger": "minecraft:impossible"
     },
     "dish_deep_sea_glow_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_elder_wine": {
       "trigger": "minecraft:impossible"
     },
     "dish_farmers_salad": {
@@ -43,16 +76,52 @@
     "dish_fruit_salad": {
       "trigger": "minecraft:impossible"
     },
+    "dish_game_pie": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_goulash": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_herb_beer": {
       "trigger": "minecraft:impossible"
     },
     "dish_herb_quark_potatoes": {
       "trigger": "minecraft:impossible"
     },
+    "dish_herb_tea": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_honey_cake": {
       "trigger": "minecraft:impossible"
     },
+    "dish_honey_milk": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_honey_waffles": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_kaiserschmarrn": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_knights_skewer": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_knights_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_krapfen": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_lard_bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_lentil_stew": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_maultaschen": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_millet_porridge": {
       "trigger": "minecraft:impossible"
     },
     "dish_mint_tea": {
@@ -70,7 +139,16 @@
     "dish_pancakes": {
       "trigger": "minecraft:impossible"
     },
+    "dish_pea_soup": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_pickled_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_poor_knights": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_potato_pancakes": {
       "trigger": "minecraft:impossible"
     },
     "dish_potato_soup": {
@@ -82,6 +160,9 @@
     "dish_roast_chicken": {
       "trigger": "minecraft:impossible"
     },
+    "dish_roast_goose": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_roast_lamb_mint": {
       "trigger": "minecraft:impossible"
     },
@@ -91,7 +172,16 @@
     "dish_royal_fish_feast": {
       "trigger": "minecraft:impossible"
     },
+    "dish_rye_loaf": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_salt_crusted_fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sauerbraten": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sausage_roll": {
       "trigger": "minecraft:impossible"
     },
     "dish_schnitzel": {
@@ -103,13 +193,34 @@
     "dish_seafood_stew": {
       "trigger": "minecraft:impossible"
     },
+    "dish_smoked_fish_board": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_smoked_fish_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_spare_ribs": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_spiced_wine": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_spit_lamb": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_stick_fish": {
       "trigger": "minecraft:impossible"
     },
     "dish_strawberry_cake": {
       "trigger": "minecraft:impossible"
     },
     "dish_strawberry_milk": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_strong_beer": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_suckling_pig": {
       "trigger": "minecraft:impossible"
     },
     "dish_sushi_platter": {
@@ -121,7 +232,13 @@
     "dish_truffle_risotto": {
       "trigger": "minecraft:impossible"
     },
+    "dish_venison_haunch": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_venison_ragout": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_venison_steak": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -258,6 +375,123 @@
     ],
     [
       "dish_strawberry_milk"
+    ],
+    [
+      "dish_sausage_roll"
+    ],
+    [
+      "dish_spare_ribs"
+    ],
+    [
+      "dish_stick_fish"
+    ],
+    [
+      "dish_knights_skewer"
+    ],
+    [
+      "dish_venison_steak"
+    ],
+    [
+      "dish_spit_lamb"
+    ],
+    [
+      "dish_roast_goose"
+    ],
+    [
+      "dish_venison_haunch"
+    ],
+    [
+      "dish_suckling_pig"
+    ],
+    [
+      "dish_pea_soup"
+    ],
+    [
+      "dish_lentil_stew"
+    ],
+    [
+      "dish_millet_porridge"
+    ],
+    [
+      "dish_beer_soup"
+    ],
+    [
+      "dish_knights_stew"
+    ],
+    [
+      "dish_sauerbraten"
+    ],
+    [
+      "dish_potato_pancakes"
+    ],
+    [
+      "dish_poor_knights"
+    ],
+    [
+      "dish_rye_loaf"
+    ],
+    [
+      "dish_cheese_flatbread"
+    ],
+    [
+      "dish_braided_loaf"
+    ],
+    [
+      "dish_game_pie"
+    ],
+    [
+      "dish_bread_dumplings"
+    ],
+    [
+      "dish_maultaschen"
+    ],
+    [
+      "dish_lard_bread"
+    ],
+    [
+      "dish_smoked_fish_board"
+    ],
+    [
+      "dish_aspic"
+    ],
+    [
+      "dish_honey_waffles"
+    ],
+    [
+      "dish_candied_fruit"
+    ],
+    [
+      "dish_krapfen"
+    ],
+    [
+      "dish_baked_apple"
+    ],
+    [
+      "dish_apple_must"
+    ],
+    [
+      "dish_berry_juice"
+    ],
+    [
+      "dish_buttermilk"
+    ],
+    [
+      "dish_honey_milk"
+    ],
+    [
+      "dish_herb_beer"
+    ],
+    [
+      "dish_strong_beer"
+    ],
+    [
+      "dish_herb_tea"
+    ],
+    [
+      "dish_spiced_wine"
+    ],
+    [
+      "dish_elder_wine"
     ],
     [
       "dish_royal_fish_feast"

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "F": "minecraft:campfire",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "III",
+    "S S",
+    "CFC"
+  ],
+  "result": {
+    "id": "kingdomsatwar:roasting_spit"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/dishes_fae",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.dish.description",
+      "with": [
+        {
+          "translate": "kitchen.kingdomsatwar.station.confectionery"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:almond_tart"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.eat.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.almond_tart"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

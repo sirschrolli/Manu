@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "H": "#minecraft:small_flowers",
+    "K": "minecraft:copper_ingot",
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    "HTH",
+    "SKS",
+    "P P"
+  ],
+  "result": {
+    "id": "kingdomsatwar:herb_table"
+  }
+}

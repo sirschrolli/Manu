@@ -56,6 +56,8 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 >   Plätze) gehören dazu. **Aus allem, was sich berührt, nehmen die Kochtische ihre Zutaten.** *Spüle* (Eimer und Flaschen füllen, Wasser für den Teig),
 >   *Hängetöpfe*. Eichentisch, Stuhl und Bank sind neu gestaltet; ein Teppich auf dem Tisch wird zur **Tischdecke** in seiner Farbe, dazu *Holzteller*,
 >   *Zinnteller* und ein *Kerzenleuchter*, der Licht gibt.
+> - **In der Welt:** Neu entstehende Stammburgen der vier Reiche haben eine Burgküche im Bergfried und eine lange, gedeckte Tafel mit einer Decke in der Farbe
+>   des Reichs.
 > - Für Bastler: Tische und Möbel zeichnet `tools/kueche/tische.py` und `teile.py`, die Bühnen der Spiele `buehnen.py`, die Decken `tischtuch.py`; im Spiel
 >   stehen sie in `kitchen/KitchenStation*`, `kitchen/Larder`, `client/kitchen/StationRenderer` und `client/kitchen/*Game`.
 

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:chest",
+    "E": [
+      "minecraft:snowball",
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice"
+    ],
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "EEE",
+    "NBN"
+  ],
+  "result": {
+    "id": "kingdomsatwar:ice_chest"
+  }
+}

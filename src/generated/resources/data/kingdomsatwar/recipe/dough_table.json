@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bowl",
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "SSS",
+    "PBP",
+    "P P"
+  ],
+  "result": {
+    "id": "kingdomsatwar:dough_table"
+  }
+}

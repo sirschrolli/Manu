@@ -538,6 +538,23 @@
     "kingdomsatwar:burnt_soil",
     "kingdomsatwar:animal_trap",
     "kingdomsatwar:kitchen_stove",
-    "kingdomsatwar:bake_oven"
+    "kingdomsatwar:bake_oven",
+    "kingdomsatwar:grill",
+    "kingdomsatwar:great_cauldron",
+    "kingdomsatwar:stone_oven",
+    "kingdomsatwar:roasting_spit",
+    "kingdomsatwar:dough_table",
+    "kingdomsatwar:hand_mill",
+    "kingdomsatwar:butter_churn",
+    "kingdomsatwar:fish_table",
+    "kingdomsatwar:confectionery",
+    "kingdomsatwar:cooling_barrel",
+    "kingdomsatwar:juice_press",
+    "kingdomsatwar:herb_table",
+    "kingdomsatwar:kitchen_counter",
+    "kingdomsatwar:wall_cabinet",
+    "kingdomsatwar:kitchen_shelf",
+    "kingdomsatwar:kitchen_sink",
+    "kingdomsatwar:ice_chest"
   ]
 }

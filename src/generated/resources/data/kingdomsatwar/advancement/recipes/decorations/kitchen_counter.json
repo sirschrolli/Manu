@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chest": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chest"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_kitchen_stove": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:kitchen_stove"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:kitchen_counter"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_kitchen_stove",
+      "has_chest"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:kitchen_counter"
+    ]
+  }
+}

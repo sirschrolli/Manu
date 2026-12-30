@@ -2,12 +2,47 @@
   "multipart": [
     {
       "apply": {
-        "model": "kingdomsatwar:block/oak_table_top"
+        "model": "kingdomsatwar:block/kitchen/oak_table_top"
       }
     },
     {
       "apply": {
-        "model": "kingdomsatwar:block/oak_table_leg"
+        "model": "kingdomsatwar:block/kitchen/oak_table_edge"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/oak_table_edge",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/oak_table_edge",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/oak_table_edge",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/oak_table_leg"
       },
       "when": {
         "north": "false",
@@ -16,7 +51,7 @@
     },
     {
       "apply": {
-        "model": "kingdomsatwar:block/oak_table_leg",
+        "model": "kingdomsatwar:block/kitchen/oak_table_leg",
         "y": 90
       },
       "when": {
@@ -26,7 +61,7 @@
     },
     {
       "apply": {
-        "model": "kingdomsatwar:block/oak_table_leg",
+        "model": "kingdomsatwar:block/kitchen/oak_table_leg",
         "y": 180
       },
       "when": {
@@ -36,10 +71,1450 @@
     },
     {
       "apply": {
-        "model": "kingdomsatwar:block/oak_table_leg",
+        "model": "kingdomsatwar:block/kitchen/oak_table_leg",
         "y": 270
       },
       "when": {
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_white"
+      },
+      "when": {
+        "cloth": "white"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_white"
+      },
+      "when": {
+        "cloth": "white",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_white",
+        "y": 90
+      },
+      "when": {
+        "cloth": "white",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_white",
+        "y": 180
+      },
+      "when": {
+        "cloth": "white",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_white",
+        "y": 270
+      },
+      "when": {
+        "cloth": "white",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_white"
+      },
+      "when": {
+        "cloth": "white",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_white",
+        "y": 90
+      },
+      "when": {
+        "cloth": "white",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_white",
+        "y": 180
+      },
+      "when": {
+        "cloth": "white",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_white",
+        "y": 270
+      },
+      "when": {
+        "cloth": "white",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_orange"
+      },
+      "when": {
+        "cloth": "orange"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_orange"
+      },
+      "when": {
+        "cloth": "orange",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_orange",
+        "y": 90
+      },
+      "when": {
+        "cloth": "orange",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_orange",
+        "y": 180
+      },
+      "when": {
+        "cloth": "orange",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_orange",
+        "y": 270
+      },
+      "when": {
+        "cloth": "orange",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_orange"
+      },
+      "when": {
+        "cloth": "orange",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_orange",
+        "y": 90
+      },
+      "when": {
+        "cloth": "orange",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_orange",
+        "y": 180
+      },
+      "when": {
+        "cloth": "orange",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_orange",
+        "y": 270
+      },
+      "when": {
+        "cloth": "orange",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_magenta"
+      },
+      "when": {
+        "cloth": "magenta"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_magenta"
+      },
+      "when": {
+        "cloth": "magenta",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_magenta",
+        "y": 90
+      },
+      "when": {
+        "cloth": "magenta",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_magenta",
+        "y": 180
+      },
+      "when": {
+        "cloth": "magenta",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_magenta",
+        "y": 270
+      },
+      "when": {
+        "cloth": "magenta",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_magenta"
+      },
+      "when": {
+        "cloth": "magenta",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_magenta",
+        "y": 90
+      },
+      "when": {
+        "cloth": "magenta",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_magenta",
+        "y": 180
+      },
+      "when": {
+        "cloth": "magenta",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_magenta",
+        "y": 270
+      },
+      "when": {
+        "cloth": "magenta",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_light_blue"
+      },
+      "when": {
+        "cloth": "light_blue"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_blue"
+      },
+      "when": {
+        "cloth": "light_blue",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_blue",
+        "y": 90
+      },
+      "when": {
+        "cloth": "light_blue",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_blue",
+        "y": 180
+      },
+      "when": {
+        "cloth": "light_blue",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_blue",
+        "y": 270
+      },
+      "when": {
+        "cloth": "light_blue",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_blue"
+      },
+      "when": {
+        "cloth": "light_blue",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_blue",
+        "y": 90
+      },
+      "when": {
+        "cloth": "light_blue",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_blue",
+        "y": 180
+      },
+      "when": {
+        "cloth": "light_blue",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_blue",
+        "y": 270
+      },
+      "when": {
+        "cloth": "light_blue",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_yellow"
+      },
+      "when": {
+        "cloth": "yellow"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_yellow"
+      },
+      "when": {
+        "cloth": "yellow",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_yellow",
+        "y": 90
+      },
+      "when": {
+        "cloth": "yellow",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_yellow",
+        "y": 180
+      },
+      "when": {
+        "cloth": "yellow",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_yellow",
+        "y": 270
+      },
+      "when": {
+        "cloth": "yellow",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_yellow"
+      },
+      "when": {
+        "cloth": "yellow",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_yellow",
+        "y": 90
+      },
+      "when": {
+        "cloth": "yellow",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_yellow",
+        "y": 180
+      },
+      "when": {
+        "cloth": "yellow",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_yellow",
+        "y": 270
+      },
+      "when": {
+        "cloth": "yellow",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_lime"
+      },
+      "when": {
+        "cloth": "lime"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_lime"
+      },
+      "when": {
+        "cloth": "lime",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_lime",
+        "y": 90
+      },
+      "when": {
+        "cloth": "lime",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_lime",
+        "y": 180
+      },
+      "when": {
+        "cloth": "lime",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_lime",
+        "y": 270
+      },
+      "when": {
+        "cloth": "lime",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_lime"
+      },
+      "when": {
+        "cloth": "lime",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_lime",
+        "y": 90
+      },
+      "when": {
+        "cloth": "lime",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_lime",
+        "y": 180
+      },
+      "when": {
+        "cloth": "lime",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_lime",
+        "y": 270
+      },
+      "when": {
+        "cloth": "lime",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_pink"
+      },
+      "when": {
+        "cloth": "pink"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_pink"
+      },
+      "when": {
+        "cloth": "pink",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_pink",
+        "y": 90
+      },
+      "when": {
+        "cloth": "pink",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_pink",
+        "y": 180
+      },
+      "when": {
+        "cloth": "pink",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_pink",
+        "y": 270
+      },
+      "when": {
+        "cloth": "pink",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_pink"
+      },
+      "when": {
+        "cloth": "pink",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_pink",
+        "y": 90
+      },
+      "when": {
+        "cloth": "pink",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_pink",
+        "y": 180
+      },
+      "when": {
+        "cloth": "pink",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_pink",
+        "y": 270
+      },
+      "when": {
+        "cloth": "pink",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_gray"
+      },
+      "when": {
+        "cloth": "gray"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_gray"
+      },
+      "when": {
+        "cloth": "gray",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_gray",
+        "y": 90
+      },
+      "when": {
+        "cloth": "gray",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_gray",
+        "y": 180
+      },
+      "when": {
+        "cloth": "gray",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_gray",
+        "y": 270
+      },
+      "when": {
+        "cloth": "gray",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_gray"
+      },
+      "when": {
+        "cloth": "gray",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_gray",
+        "y": 90
+      },
+      "when": {
+        "cloth": "gray",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_gray",
+        "y": 180
+      },
+      "when": {
+        "cloth": "gray",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_gray",
+        "y": 270
+      },
+      "when": {
+        "cloth": "gray",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_light_gray"
+      },
+      "when": {
+        "cloth": "light_gray"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_gray"
+      },
+      "when": {
+        "cloth": "light_gray",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_gray",
+        "y": 90
+      },
+      "when": {
+        "cloth": "light_gray",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_gray",
+        "y": 180
+      },
+      "when": {
+        "cloth": "light_gray",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_light_gray",
+        "y": 270
+      },
+      "when": {
+        "cloth": "light_gray",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_gray"
+      },
+      "when": {
+        "cloth": "light_gray",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_gray",
+        "y": 90
+      },
+      "when": {
+        "cloth": "light_gray",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_gray",
+        "y": 180
+      },
+      "when": {
+        "cloth": "light_gray",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_light_gray",
+        "y": 270
+      },
+      "when": {
+        "cloth": "light_gray",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_cyan"
+      },
+      "when": {
+        "cloth": "cyan"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_cyan"
+      },
+      "when": {
+        "cloth": "cyan",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_cyan",
+        "y": 90
+      },
+      "when": {
+        "cloth": "cyan",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_cyan",
+        "y": 180
+      },
+      "when": {
+        "cloth": "cyan",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_cyan",
+        "y": 270
+      },
+      "when": {
+        "cloth": "cyan",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_cyan"
+      },
+      "when": {
+        "cloth": "cyan",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_cyan",
+        "y": 90
+      },
+      "when": {
+        "cloth": "cyan",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_cyan",
+        "y": 180
+      },
+      "when": {
+        "cloth": "cyan",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_cyan",
+        "y": 270
+      },
+      "when": {
+        "cloth": "cyan",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_purple"
+      },
+      "when": {
+        "cloth": "purple"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_purple"
+      },
+      "when": {
+        "cloth": "purple",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_purple",
+        "y": 90
+      },
+      "when": {
+        "cloth": "purple",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_purple",
+        "y": 180
+      },
+      "when": {
+        "cloth": "purple",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_purple",
+        "y": 270
+      },
+      "when": {
+        "cloth": "purple",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_purple"
+      },
+      "when": {
+        "cloth": "purple",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_purple",
+        "y": 90
+      },
+      "when": {
+        "cloth": "purple",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_purple",
+        "y": 180
+      },
+      "when": {
+        "cloth": "purple",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_purple",
+        "y": 270
+      },
+      "when": {
+        "cloth": "purple",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_blue"
+      },
+      "when": {
+        "cloth": "blue"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_blue"
+      },
+      "when": {
+        "cloth": "blue",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_blue",
+        "y": 90
+      },
+      "when": {
+        "cloth": "blue",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_blue",
+        "y": 180
+      },
+      "when": {
+        "cloth": "blue",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_blue",
+        "y": 270
+      },
+      "when": {
+        "cloth": "blue",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_blue"
+      },
+      "when": {
+        "cloth": "blue",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_blue",
+        "y": 90
+      },
+      "when": {
+        "cloth": "blue",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_blue",
+        "y": 180
+      },
+      "when": {
+        "cloth": "blue",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_blue",
+        "y": 270
+      },
+      "when": {
+        "cloth": "blue",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_brown"
+      },
+      "when": {
+        "cloth": "brown"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_brown"
+      },
+      "when": {
+        "cloth": "brown",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_brown",
+        "y": 90
+      },
+      "when": {
+        "cloth": "brown",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_brown",
+        "y": 180
+      },
+      "when": {
+        "cloth": "brown",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_brown",
+        "y": 270
+      },
+      "when": {
+        "cloth": "brown",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_brown"
+      },
+      "when": {
+        "cloth": "brown",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_brown",
+        "y": 90
+      },
+      "when": {
+        "cloth": "brown",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_brown",
+        "y": 180
+      },
+      "when": {
+        "cloth": "brown",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_brown",
+        "y": 270
+      },
+      "when": {
+        "cloth": "brown",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_green"
+      },
+      "when": {
+        "cloth": "green"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_green"
+      },
+      "when": {
+        "cloth": "green",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_green",
+        "y": 90
+      },
+      "when": {
+        "cloth": "green",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_green",
+        "y": 180
+      },
+      "when": {
+        "cloth": "green",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_green",
+        "y": 270
+      },
+      "when": {
+        "cloth": "green",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_green"
+      },
+      "when": {
+        "cloth": "green",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_green",
+        "y": 90
+      },
+      "when": {
+        "cloth": "green",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_green",
+        "y": 180
+      },
+      "when": {
+        "cloth": "green",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_green",
+        "y": 270
+      },
+      "when": {
+        "cloth": "green",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_red"
+      },
+      "when": {
+        "cloth": "red"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_red"
+      },
+      "when": {
+        "cloth": "red",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_red",
+        "y": 90
+      },
+      "when": {
+        "cloth": "red",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_red",
+        "y": 180
+      },
+      "when": {
+        "cloth": "red",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_red",
+        "y": 270
+      },
+      "when": {
+        "cloth": "red",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_red"
+      },
+      "when": {
+        "cloth": "red",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_red",
+        "y": 90
+      },
+      "when": {
+        "cloth": "red",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_red",
+        "y": 180
+      },
+      "when": {
+        "cloth": "red",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_red",
+        "y": 270
+      },
+      "when": {
+        "cloth": "red",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_top_black"
+      },
+      "when": {
+        "cloth": "black"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_black"
+      },
+      "when": {
+        "cloth": "black",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_black",
+        "y": 90
+      },
+      "when": {
+        "cloth": "black",
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_black",
+        "y": 180
+      },
+      "when": {
+        "cloth": "black",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_side_black",
+        "y": 270
+      },
+      "when": {
+        "cloth": "black",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_black"
+      },
+      "when": {
+        "cloth": "black",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_black",
+        "y": 90
+      },
+      "when": {
+        "cloth": "black",
+        "east": "false",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_black",
+        "y": 180
+      },
+      "when": {
+        "cloth": "black",
+        "east": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/kitchen/table_cloth_corner_black",
+        "y": 270
+      },
+      "when": {
+        "cloth": "black",
         "south": "false",
         "west": "false"
       }

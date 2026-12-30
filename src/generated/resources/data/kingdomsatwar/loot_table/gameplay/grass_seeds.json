@@ -35,8 +35,20 @@
           "name": "kingdomsatwar:garlic"
         },
         {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:peas"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:lentils"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:millet"
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 56
+          "weight": 66
         }
       ],
       "rolls": 1

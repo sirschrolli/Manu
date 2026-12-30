@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "kingdomsatwar:block/cutting_board"
+    "model": "kingdomsatwar:block/kitchen/cutting_board"
   }
 }

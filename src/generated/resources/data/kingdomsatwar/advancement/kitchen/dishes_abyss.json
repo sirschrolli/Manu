@@ -19,6 +19,9 @@
     "dish_pear_helene": {
       "trigger": "minecraft:impossible"
     },
+    "dish_pear_must": {
+      "trigger": "minecraft:impossible"
+    },
     "dish_pears_beans_bacon": {
       "trigger": "minecraft:impossible"
     },
@@ -75,6 +78,9 @@
     ],
     [
       "dish_tangleroot_cake"
+    ],
+    [
+      "dish_pear_must"
     ]
   ],
   "sends_telemetry_event": true
