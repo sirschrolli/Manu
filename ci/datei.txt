@@ -1,4 +1,0 @@
-artefakt=18247817662
-name=kingdomsatwar-2.0.0-vorschau7.jar
-sha256=d7452ef0fdb8a12c440a7b14efb86d9ea547d747d68fa392108d4b3b53eb943e
-zeit=1798640460
