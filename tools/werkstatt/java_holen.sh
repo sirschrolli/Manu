@@ -28,3 +28,4 @@ echo "$SUMME  $O/$NAME" | sha256sum -c
 T=$(printf 'Hilfszweig für Prüfläufe, gerade leer.\n' | git hash-object -w --stdin); B=$(printf '100644 blob %s\tLIESMICH.txt\n' "$T" | git mktree)
 git push -q -f "https://github.com/$R" "$(git -c user.name=claude -c user.email=noreply@anthropic.com commit-tree "$B" -m geleert):refs/heads/ci/probe-output" 2>&1 | grep -v "moved\|remote:\|negotiation\|acknowledgments" || true
 echo "Hilfszweig: $(gh api "repos/$R/git/trees/ci%2Fprobe-output" --jq '[.tree[].path] | join(", ")')"; ls -la "$O"
+echo "Zwischenstücke (rund 380 MB) danach von Hand wegwerfen: rm -r $H"
