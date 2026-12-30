@@ -33,7 +33,7 @@ index f76f5515..8c57df5d 100644
          }
          if (can.melee() || this.brawls()) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
-index 539612a4..7870ff96 100644
+index 539612a4..7d6f6f05 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 @@ -49,6 +49,10 @@ import org.jspecify.annotations.Nullable;
@@ -47,7 +47,27 @@ index 539612a4..7870ff96 100644
  
      private Minds() {}
  
-@@ -313,7 +317,14 @@ public final class Minds {
+@@ -102,6 +106,11 @@ public final class Minds {
+         wake(mob, null).lurkAt(player, spot, watch, false);
+     }
+ 
++    /** Für die Fehlersuche: der Kreis um diesen Spieler. */
++    public static String ring(ServerPlayer player) {
++        return Prey.of(player).ring.state(player, player.level().getGameTime());
++    }
++
+     /** Was sie über die Kniffe dieses Spielers wissen. */
+     public static Habits habits(Player player) {
+         return Prey.of(player).habits;
+@@ -246,6 +255,7 @@ public final class Minds {
+         }
+         if (source.getEntity() instanceof ServerPlayer player && of(victim) != null) {
+             Senses.noise(level, player, victim.position(), 13.0f);
++            Prey.of(player).ring.provoke((Mob) victim, level.getGameTime());
+             Entity direct = source.getDirectEntity();
+             if (direct instanceof AbstractArrow) {
+                 learn(level, player, victim, Habits.Trick.ARROWS);
+@@ -313,7 +323,14 @@ public final class Minds {
  
          @Override
          public void tick() {
@@ -117,7 +137,7 @@ index 19d08c92..6ac48371 100644
          }
          this.mob.getNavigation().stop();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
-index f156af68..f2ef6f60 100644
+index f156af68..fd0934de 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
 @@ -125,7 +125,10 @@ final class Ring {
@@ -132,8 +152,46 @@ index f156af68..f2ef6f60 100644
                  if (next == null || score > best) {
                      next = seat;
                      best = score;
+@@ -139,10 +142,18 @@ final class Ring {
+         }
+     }
+ 
+-    /** Ist er an der Reihe? */
++    /** Ist er an der Reihe? (Zu zweit warten sie nicht aufeinander.) */
+     boolean turn(Mob who, long now) {
+         Seat seat = this.seat(who);
+-        return seat == null || seat.turn >= now;
++        return this.seats.size() <= LOOSE || seat == null || seat.turn >= now;
++    }
++
++    /** Der Spieler hat ihn getroffen, während er noch wartete: Das lässt er sich nicht bieten. */
++    void provoke(Mob who, long now) {
++        Seat seat = this.seat(who);
++        if (seat != null && seat.turn < now) {
++            seat.turn = now + TURN;
++        }
+     }
+ 
+     /** Er hat zugeschlagen: Gleich ist der Nächste dran. */
+@@ -159,6 +170,16 @@ final class Ring {
+         return seat == null ? angle(who, target) : seat.angle;
+     }
+ 
++    /** Für die Fehlersuche: wer wo steht (Grad, Blöcke), wohin er soll und ob er an der Reihe ist (+). */
++    String state(LivingEntity target, long now) {
++        StringBuilder out = new StringBuilder();
++        for (Seat seat : this.seats) {
++            out.append(Math.round(Math.toDegrees(angle(seat.who, target)))).append('/').append(Math.round(Mind.flat(seat.who, target) * 10.0) / 10.0).append("->")
++                    .append(Math.round(Mth.wrapDegrees(Math.toDegrees(seat.angle)))).append(seat.turn >= now ? "+" : "").append(Minds.step(seat.who) == null ? "" : Minds.step(seat.who).name().substring(0, 1)).append("  ");
++        }
++        return out.toString();
++    }
++
+     static double angle(Mob who, LivingEntity target) {
+         return Math.atan2(who.getZ() - target.getZ(), who.getX() - target.getX());
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index 0196adc3..a40a84de 100644
+index 0196adc3..fbe7aed7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 @@ -57,7 +57,8 @@ final class MindGameTests {
@@ -158,7 +216,19 @@ index 0196adc3..a40a84de 100644
          return player;
      }
  
-@@ -452,6 +456,58 @@ final class MindGameTests {
+@@ -277,6 +281,11 @@ final class MindGameTests {
+         int[] ticks = {0};
+         double[] gap = {360.0};
+         Set<Mob> struck = new java.util.HashSet<>();
++        helper.onEachTick(() -> {
++            if (helper.getTick() % 40 == 0) {
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("kingdomsatwar:mind_ring {} {}", helper.getTick(), Minds.ring(player));
++            }
++        });
+         helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
+             ticks[0]++;
+             close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
+@@ -452,6 +461,58 @@ final class MindGameTests {
          });
      }
  
@@ -199,7 +269,7 @@ index 0196adc3..a40a84de 100644
 +            helper.runAfterDelay(100, () -> measure(true));
 +            helper.runAfterDelay(300, () -> {
 +                double fight = measure(false);
-+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Köpfe] je Monster und Tick: ruhig {} µs, im Kampf {} µs", Math.round(calm * 10.0) / 10.0, Math.round(fight * 10.0) / 10.0);
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("kingdomsatwar:mind_cost je Monster und Tick: ruhig {} us, im Kampf {} us", Math.round(calm * 10.0) / 10.0, Math.round(fight * 10.0) / 10.0);
 +                helper.assertTrue(calm < 40.0 && fight < 80.0, "zu teuer: ruhig " + calm + " µs, im Kampf " + fight + " µs");
 +                done(helper, player);
 +            });
@@ -217,14 +287,16 @@ index 0196adc3..a40a84de 100644
      /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
      private static void stealth(GameTestHelper helper) {
          int y = floor(helper);
-@@ -487,13 +543,13 @@ final class MindGameTests {
+@@ -487,13 +548,15 @@ final class MindGameTests {
                  }
              }
          });
 -        helper.runAfterDelay(80, () -> {
 -            helper.assertTrue(Math.abs(prey.visibility() - 0.7f) < 0.01f, "im Finstern " + prey.visibility());
 +        // (das Licht rechnet ein eigener Faden, und der Testserver tickt so schnell er kann: Darum wird gewartet)
-+        helper.runAfterDelay(42, () -> ModGameTests.await(helper, () -> Math.abs(prey.visibility() - 0.7f) < 0.01f, 2500, () -> "im Finstern " + prey.visibility(), () -> {
++        helper.runAfterDelay(42, () -> ModGameTests.await(helper, () -> Math.abs(prey.visibility() - 0.7f) < 0.01f, 2500, () -> "im Finstern " + prey.visibility() + ", Licht " + helper.getLevel().getMaxLocalRawBrightness(player.blockPosition().above()) + " (Himmel "
++                + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.SKY, player.blockPosition().above()) + ", Block "
++                + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, player.blockPosition().above()) + "), steht " + helper.relativePos(player.blockPosition()), () -> {
              player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
 -        });
 -        helper.runAfterDelay(92, () -> {
