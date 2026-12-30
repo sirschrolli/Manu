@@ -237,6 +237,8 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         item(Items.WHEAT_SEEDS, 10, 2, 8), item(Items.WHEAT, 8, 2, 8), item(Items.POTATO, 8, 1, 6), item(Items.CARROT, 8, 1, 6),
                         item(Items.BEETROOT_SEEDS, 6, 2, 6), item(Items.BONE_MEAL, 6, 1, 6), item(ModItems.TOMATO_SEEDS.get(), 4, 1, 3),
                         item(ModItems.CABBAGE_SEEDS.get(), 4, 1, 3), item(ModItems.BARLEY_SEEDS.get(), 4, 1, 3), item(ModItems.ONION.get(), 3, 1, 3),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS.get(), 4, 1, 4), item(io.github.sirschrolli.kingdomsatwar.registry.Provisions.LENTILS.get(), 4, 1, 4),
+                        item(io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET.get(), 4, 1, 4),
                         item(ModItems.GARLIC.get(), 3, 1, 3), item(Items.PUMPKIN_SEEDS, 3, 1, 3), item(Items.MELON_SEEDS, 3, 1, 3),
                         item(Items.IRON_HOE, 1, 1, 1), item(Items.SHEARS, 1, 1, 1))));
         this.output.accept(ModLootTables.VILLAGE_SHEPHERD, coins(LootTable.lootTable(), 1, 5, 0, 1, 0.0f)

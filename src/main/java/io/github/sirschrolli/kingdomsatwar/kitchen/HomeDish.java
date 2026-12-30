@@ -55,6 +55,11 @@ public record HomeDish(String id, Station station, CookGame game, List<Dish.Need
     }
 
     @Override
+    public int most(Station station) {
+        return this.most();
+    }
+
+    @Override
     public ItemStack icon() {
         return this.result.copyWithCount(1);
     }

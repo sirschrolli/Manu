@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -176,70 +175,32 @@ final class StirGame extends CookingGame {
 
     @Override
     void render(GuiGraphicsExtractor g, Font font, int x, int y) {
-        KitchenArt.stove(g, x, y, 0, 0, KitchenArt.STAGE_W, KitchenArt.STAGE_H);
-        int soup = KitchenArt.soup(this.dish);
-        int px = x + Math.round(CX) - KitchenArt.SOUP_SIZE / 2;
-        int py = y + Math.round(CY) - KitchenArt.SOUP_SIZE / 2;
-        KitchenArt.stove(g, px, py, KitchenArt.SOUP_U, KitchenArt.POT_V, KitchenArt.SOUP_SIZE, KitchenArt.SOUP_SIZE, ARGB.opaque(soup));
+        StageArt.STIR_STAGE.at(g, x, y);
+        int soup = ARGB.opaque(KitchenArt.soup(this.dish));
+        StageArt.STIR_SOUP.at(g, x + CX, y + CY, 0.97f, 0.0f, soup);
         // die Strudel drehen sich mit
-        g.pose().pushMatrix();
-        g.pose().translate(x + CX, y + CY);
-        g.pose().rotate(this.swirl);
-        KitchenArt.stove(g, -KitchenArt.SOUP_SIZE / 2, -KitchenArt.SOUP_SIZE / 2, KitchenArt.SWIRL_U, KitchenArt.POT_V, KitchenArt.SOUP_SIZE,
-                KitchenArt.SOUP_SIZE, ARGB.color(150, 255, 255, 255));
-        g.pose().popMatrix();
+        StageArt.STIR_SWIRL.at(g, x + CX, y + CY, 0.95f, this.swirl, 0xC0FFFFFF);
         for (float[] b : this.bubbles) {
-            int frame = Math.min(2, (int) (b[2] * 3.0f));
-            KitchenArt.stove(g, x + Math.round(b[0]) - 4, y + Math.round(b[1]) - 4, KitchenArt.BUBBLE_U + frame * 8, KitchenArt.POT_V, 8, 8,
-                    ARGB.color(220, 255, 255, 255));
+            StageSprite bubble = b[2] < 0.4f ? StageArt.CAULDRON_BUBBLE_0 : StageArt.CAULDRON_BUBBLE_1;
+            bubble.at(g, x + b[0], y + b[1], 0.4f + b[2] * 0.35f, 0.0f, ARGB.color(Math.round(230 * (1.0f - b[2] * 0.5f)), ARGB.srgbLerp(0.5f, 0xFFFFFFFF, soup)));
         }
         // die Spur des Punkts (wohin er zieht) und der Punkt selbst
         float r = this.radius();
-        for (int i = 3; i >= 1; i--) {
-            float a = this.angle - this.direction * i * 0.22f;
-            int tx = x + Math.round(CX + Mth.cos(a) * r);
-            int ty = y + Math.round(CY + Mth.sin(a) * r);
-            int alpha = 50 + (3 - i) * 40;
-            g.fill(tx - 1, ty - 1, tx + 2, ty + 2, ARGB.color(alpha, 255, 240, 200));
+        for (int i = 4; i >= 1; i--) {
+            float a = this.angle - this.direction * i * 0.19f;
+            StageArt.STIR_MARK.at(g, x + CX + Mth.cos(a) * r, y + CY + Mth.sin(a) * r, 0.5f, 0.0f, StageUi.white(0.42f - i * 0.08f));
         }
         boolean gold = this.onTarget > 0.6f;
-        float pulse = 0.8f + 0.2f * Mth.sin(this.time * 9.0f);
-        int mx = x + Math.round(this.markerX()) - 8;
-        int my = y + Math.round(this.markerY()) - 8;
-        KitchenArt.stove(g, mx, my, gold ? KitchenArt.MARKER_GOLD_U : KitchenArt.MARKER_U, KitchenArt.POT_V, 16, 16,
-                ARGB.color(Math.round(255 * pulse), 255, 255, 255));
+        float pulse = 0.92f + 0.10f * Mth.sin(this.time * 9.0f);
+        (gold ? StageArt.STIR_MARK_GOLD : StageArt.STIR_MARK).at(g, x + this.markerX(), y + this.markerY(), pulse, 0.0f, 0xFFFFFFFF);
         // der Topf darüber (Rand und Innenwand), dann der Löffel
-        KitchenArt.stove(g, x + Math.round(CX) - KitchenArt.POT_SIZE / 2, y + Math.round(CY) - KitchenArt.POT_SIZE / 2, 0, KitchenArt.POT_V,
-                KitchenArt.POT_SIZE, KitchenArt.POT_SIZE);
+        StageArt.STIR_POT.at(g, x + CX, y + CY);
         for (float[] s : this.steam) {
-            int frame = Math.min(2, (int) (s[2] * 3.0f));
-            int alpha = Math.round(170 * (1.0f - s[2]));
-            KitchenArt.stove(g, x + Math.round(s[0]) - 8, y + Math.round(s[1] - s[2] * 22.0f) - 8, KitchenArt.STEAM_U + frame * 16, KitchenArt.POT_V,
-                    16, 16, ARGB.color(alpha, 255, 255, 255));
+            (s[0] % 2.0f < 1.0f ? StageArt.CAULDRON_STEAM_0 : StageArt.CAULDRON_STEAM_1).at(g, x + s[0], y + s[1] - s[2] * 26.0f, 0.4f + s[2] * 0.6f, 0.0f, StageUi.white(0.5f * (1.0f - s[2])));
         }
-        KitchenArt.stove(g, x + Math.round(this.spoonX) - KitchenArt.SPOON_TIP_X, y + Math.round(this.spoonY) - KitchenArt.SPOON_TIP_Y,
-                KitchenArt.SPOON_U, KitchenArt.POT_V, KitchenArt.SPOON_SIZE, KitchenArt.SPOON_SIZE);
-        // rechts: wie gut es gerade läuft; unten: die Zeit
-        this.meter(g, font, x + 262, y + 20);                       // neben dem Kohl, nicht darauf
-        int barW = 180;
-        int bx = x + (KitchenArt.STAGE_W - barW) / 2;
-        int by = y + KitchenArt.STAGE_H - 9;
-        g.fill(bx - 1, by - 1, bx + barW + 1, by + 4, 0xC0201810);
-        g.fill(bx, by, bx + Math.round(barW * (1.0f - this.progress())), by + 3, 0xFFE8C070);
-    }
-
-    /** Die Anzeige rechts: Punkte bisher, als Füllstand. */
-    private void meter(GuiGraphicsExtractor g, Font font, int x, int y) {
-        int h = 90;
-        float sofar = this.time > 0.05f ? Mth.clamp(this.credit / this.time, 0.0f, 1.0f) : 1.0f;
-        g.fill(x - 1, y - 1, x + 11, y + h + 1, 0xC0201810);
-        int fill = Math.round(h * sofar);
-        int color = sofar >= 0.9f ? 0xFFF07CFF : sofar >= 0.7f ? 0xFFFFB640 : sofar >= 0.45f ? 0xFF7CDC6C : 0xFFC8C8C8;
-        g.fill(x, y + h - fill, x + 10, y + h, color);
-        for (int mark : new int[] {45, 70, 90}) {
-            int my = y + h - Math.round(h * mark / 100.0f);
-            g.fill(x - 2, my, x + 12, my + 1, 0xA0FFFFFF);
-        }
-        g.centeredText(font, Component.literal(Math.round(sofar * 100) + ""), x + 5, y + h + 4, 0xFFF0DCB4);
+        StageArt.STIR_SPOON.at(g, x + this.spoonX + 2, y + this.spoonY + 3, 1.0f, 0.0f, 0x50000000);
+        StageArt.STIR_SPOON.at(g, x + this.spoonX, y + this.spoonY);
+        StageUi.meter(g, font, x + 232, y + 66, this.time > 0.05f ? Mth.clamp(this.credit / this.time, 0.0f, 1.0f) : 1.0f);
+        StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());
     }
 }

@@ -120,6 +120,9 @@ public final class Drinks {
             Drink drink = of(event.getItem().getItem());
             if (drink != null) {
                 drank(player, drink.strength());
+            } else if (event.getItem().getItem() instanceof io.github.sirschrolli.kingdomsatwar.kitchen.DishItem dish && dish.dish().strong() > 0) {
+                // Starkbier, Kräuterbier und die gewürzten Weine der Burgküche (2.0)
+                drank(player, dish.dish().strong());
             }
             if (event.getItem().is(io.github.sirschrolli.kingdomsatwar.registry.Pantry.ROLLMOPS.get())) {
                 hangoverCure(player);

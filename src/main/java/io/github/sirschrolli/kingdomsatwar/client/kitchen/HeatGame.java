@@ -24,12 +24,12 @@ final class HeatGame extends CookingGame {
     private static final float WARM_UP = 1.0f;
     /** Die Mitte des Feuermauls und das Thermometer (auf der Bühne). */
     private static final int MOUTH_X = 118;
-    private static final int MOUTH_Y = 98;
-    private static final int THERMO_X = 214;
-    private static final int THERMO_Y = 9;
-    /** Wo im Thermometer die Säule beginnt und endet (von oben gezählt). */
-    private static final int TUBE_TOP = 8;
-    private static final int TUBE_BOTTOM = 112;
+    private static final int MOUTH_Y = 96;
+    private static final int THERMO_X = 226;
+    private static final int THERMO_Y = 72;
+    /** Wo im Thermometer die Säule beginnt und endet (von seiner Mitte aus gezählt). */
+    private static final int TUBE_TOP = -56;
+    private static final int TUBE_BOTTOM = 44;
 
     private final float phase;
     private final List<Float> gusts = new ArrayList<>();
@@ -142,43 +142,36 @@ final class HeatGame extends CookingGame {
 
     @Override
     void render(GuiGraphicsExtractor g, Font font, int x, int y) {
-        KitchenArt.oven(g, x, y, 0, 0, KitchenArt.STAGE_W, KitchenArt.STAGE_H);
-        // die Glut im Ofen, das Feuer hinten, davor das Gericht
-        int glow = Math.round(80 + 175 * this.heat);
-        KitchenArt.oven(g, x + MOUTH_X - KitchenArt.GLOW_W / 2, y + MOUTH_Y - 14, KitchenArt.GLOW_U, KitchenArt.GLOW_V, KitchenArt.GLOW_W,
-                KitchenArt.GLOW_H, ARGB.color(glow, 255, 255, 255));
-        int frame = (int) (this.time * 10.0f) % 4;
-        for (int i = 0; i < 3; i++) {
-            float size = 0.45f + this.heat * 0.75f + 0.08f * Mth.sin(this.time * 7.0f + i * 2.1f);
-            int h = Math.round(KitchenArt.BIG_FLAME_H * size);
-            int w = Math.round(KitchenArt.BIG_FLAME_W * (0.7f + size * 0.3f));
-            int fx = x + MOUTH_X - 34 + i * 34 - w / 2;
-            int fy = y + MOUTH_Y + 18 - h;
-            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, KitchenArt.OVEN, fx, fy, KitchenArt.BIG_FLAME_U
-                    + ((frame + i) % 4) * KitchenArt.BIG_FLAME_W, 0, w, h, KitchenArt.BIG_FLAME_W, KitchenArt.BIG_FLAME_H, KitchenArt.OVEN_W,
-                    KitchenArt.OVEN_H, ARGB.color(Math.round(150 + 105 * this.heat), 255, 255, 255));
+        StageArt.HEAT_STAGE.at(g, x, y);
+        // das Feuer hinten im Ofen, davor das Gericht, vorn noch ein paar Zungen
+        int frame = (int) (this.time * 10.0f);
+        for (int i = 0; i < 4; i++) {
+            float size = 0.35f + this.heat * 0.62f + 0.07f * Mth.sin(this.time * 7.0f + i * 2.1f);
+            flame((frame + i) % 4).draw(g, x + MOUTH_X - 39 + i * 26, y + 117, 0.62f + size * 0.25f, size, 0.0f, ARGB.color(Math.round(165 + 90 * this.heat), 255, 255, 255));
         }
         ItemStack food = this.dish.icon();
-        g.pose().pushMatrix();
-        g.pose().translate(x + MOUTH_X - 16, y + MOUTH_Y - 8);
-        g.pose().scale(2.0f, 2.0f);
-        g.item(food, 0, 0);
-        g.pose().popMatrix();
+        io.github.sirschrolli.kingdomsatwar.kitchen.Served served = io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(food);
+        if (served != null) {
+            float wide = Math.max(served.width(), served.height() * 1.4f) / 16.0f;
+            DishView.show(g, food, x + MOUTH_X - 44, y + 66, x + MOUTH_X + 44, y + 128, Math.min(78.0f, 60.0f / Math.max(0.4f, wide)), 24.0f, 24.0f, served.height() / 32.0f + 0.12f);
+        } else {
+            g.pose().pushMatrix();
+            g.pose().translate(x + MOUTH_X - 18, y + MOUTH_Y - 12);
+            g.pose().scale(2.25f, 2.25f);
+            g.item(food, 0, 0);
+            g.pose().popMatrix();
+        }
+        for (int k = -1; k <= 1; k += 2) {
+            float size = 0.16f + this.heat * 0.34f + 0.04f * Mth.sin(this.time * 9.0f + k);
+            flame((frame + 2 + k) % 4).draw(g, x + MOUTH_X + k * 42, y + 126, 0.4f, size, 0.0f, 0xB0FFFFFF);
+        }
         for (float[] s : this.sparks) {
             int color = s[4] < 0.4f ? 0xFFFFF0A0 : s[4] < 0.7f ? 0xFFFFA040 : 0xFFE05020;
-            int sx = x + Math.round(s[0]);
-            int sy = y + Math.round(s[1]);
-            g.fill(sx, sy, sx + 1, sy + 1, ARGB.color(Math.round(255 * (1.0f - s[4])), color));
+            StageUi.line(g, x + s[0], y + s[1], x + s[0] + 1.0f, y + s[1] + 1.0f, ARGB.color(Math.round(255 * (1.0f - s[4])), color));
         }
-        // der Blasebalg unten links
-        KitchenArt.oven(g, x + 10, y + KitchenArt.STAGE_H - KitchenArt.BELLOWS_H - 6, KitchenArt.BELLOWS_U,
-                KitchenArt.BELLOWS_V + (this.pressed ? KitchenArt.BELLOWS_H : 0), KitchenArt.BELLOWS_W, KitchenArt.BELLOWS_H);
+        // der Blasebalg unten links, seine Düse zeigt zum Feuer
+        (this.pressed ? StageArt.HEAT_BELLOWS_SHUT : StageArt.HEAT_BELLOWS_OPEN).draw(g, x + 34, y + 128, -0.62f, 0.62f, 0.0f, 0xFFFFFFFF);
         this.thermometer(g, x + THERMO_X, y + THERMO_Y);
-        int barW = 150;
-        int bx = x + MOUTH_X - barW / 2;
-        int by = y + 6;
-        g.fill(bx - 1, by - 1, bx + barW + 1, by + 4, 0xC0201810);
-        g.fill(bx, by, bx + Math.round(barW * (1.0f - this.progress())), by + 3, 0xFFE8C070);
         float off = this.heat - this.zone();
         Component state;
         int color;
@@ -192,23 +185,37 @@ final class HeatGame extends CookingGame {
             state = Component.translatable("kitchen.kingdomsatwar.heat.hot");
             color = 0xFFFF8C6C;
         }
-        g.centeredText(font, state, x + MOUTH_X, y + 14, color);
+        g.centeredText(font, state, x + MOUTH_X, y + 5, color);
+        float counted = Math.min(this.time, this.length()) - WARM_UP;
+        StageUi.meter(g, font, x + 262, y + 62, counted <= 0.0f ? 1.0f : this.credit / counted);
+        StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());
     }
 
+    private static StageSprite flame(int i) {
+        return switch (i) {
+            case 0 -> StageArt.HEAT_FLAME_0;
+            case 1 -> StageArt.HEAT_FLAME_1;
+            case 2 -> StageArt.HEAT_FLAME_2;
+            default -> StageArt.HEAT_FLAME_3;
+        };
+    }
+
+    /** Das Thermometer (Mitte bei {@code x}, {@code y}): die Säule, das grüne Feld und Pfeile daneben. */
     private void thermometer(GuiGraphicsExtractor g, int x, int y) {
-        int top = y + TUBE_TOP;
-        int bottom = y + TUBE_BOTTOM;
-        int span = bottom - top;
-        // das grüne Feld und die Säule
-        int z0 = bottom - Math.round(span * (this.zone() + this.halfWidth()));
-        int z1 = bottom - Math.round(span * (this.zone() - this.halfWidth()));
-        g.fill(x + 6, z0, x + 16, z1, ARGB.color(Math.round(130 + 80 * this.inZone), 96, 200, 96));
-        int level = bottom - Math.round(span * this.heat);
-        g.fill(x + 9, level, x + 13, bottom + 6, 0xFFD8341C);
-        g.fill(x + 9, level, x + 10, bottom + 6, 0xFFFF7A5A);
-        KitchenArt.oven(g, x, y, KitchenArt.THERMO_U, KitchenArt.THERMO_V, KitchenArt.THERMO_W, KitchenArt.THERMO_H);
-        // die Zone als Pfeile links und rechts
-        g.fill(x - 3, (z0 + z1) / 2 - 1, x, (z0 + z1) / 2 + 2, 0xFF7CDC6C);
-        g.fill(x + KitchenArt.THERMO_W, (z0 + z1) / 2 - 1, x + KitchenArt.THERMO_W + 3, (z0 + z1) / 2 + 2, 0xFF7CDC6C);
+        StageArt.HEAT_THERMO.at(g, x, y);
+        float bottom = y + TUBE_BOTTOM;
+        float span = TUBE_BOTTOM - TUBE_TOP;
+        float z0 = bottom - span * Mth.clamp(this.zone() + this.halfWidth(), 0.0f, 1.0f);
+        float z1 = bottom - span * Mth.clamp(this.zone() - this.halfWidth(), 0.0f, 1.0f);
+        StageUi.line(g, x - 5.0f, z0, x + 5.0f, z1, ARGB.color(Math.round(150 + 90 * this.inZone), 96, 210, 96));
+        float level = bottom - span * this.heat;
+        StageUi.line(g, x - 2.5f, level, x + 2.5f, bottom + 8, 0xFFD8341C);
+        StageUi.line(g, x - 2.5f, level, x - 1.0f, bottom + 8, 0xFFFF7A5A);
+        StageUi.line(g, x - 7.0f, bottom + 5, x + 7.0f, bottom + 18, 0xFFD8341C);
+        StageUi.line(g, x - 5.0f, bottom + 3, x + 5.0f, bottom + 20, 0xFFD8341C);
+        StageUi.line(g, x - 5.0f, bottom + 6, x - 2.0f, bottom + 10, 0xFFFF9A7A);
+        float middle = (z0 + z1) / 2.0f;
+        StageArt.UI_POINTER.at(g, x - 16.0f, middle, 0.6f, -Mth.HALF_PI, 0xFF8CE87C);
+        StageArt.UI_POINTER.at(g, x + 16.0f, middle, 0.6f, Mth.HALF_PI, 0xFF8CE87C);
     }
 }

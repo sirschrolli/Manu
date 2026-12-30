@@ -49,7 +49,19 @@ public final class Dish implements Meal {
      * Worin es gereicht wird – Schüssel, Spieß und Flasche (seit 1.0 Beta 10, für die Getränke) bekommt man nach dem Essen oder
      * Trinken zurück (und braucht sie zum Kochen).
      */
-    public enum Vessel { NONE, BOWL, STICK, BOTTLE }
+    public enum Vessel {
+        NONE, BOWL, STICK, BOTTLE,
+        /** Der Holzkrug (2.0, für Most, Bier und Milch) und der Zinnkelch (für Wein und Kräutertrank). */
+        MUG, GOBLET;
+
+        /** Trinkt man daraus? */
+        public boolean drink() {
+            return this == BOTTLE || this == MUG || this == GOBLET;
+        }
+    }
+
+    /** Eine Kochstelle, an der es geht, und die Minispiele dort (2.0; die erste ist die, an der es zu Hause ist). */
+    public record Place(Station station, List<CookGame> games) {}
 
     /** Eine Zutat: einer dieser Gegenstände – oder ein roher Fisch einer Gruppe –, {@code count}-mal. */
     public record Need(List<Supplier<? extends ItemLike>> items, @Nullable FishGroup fish, @Nullable Ingredient ingredient, int count) {
@@ -101,22 +113,24 @@ public final class Dish implements Meal {
 
     private final String id;
     private final World world;
-    private final Station station;
-    private final List<CookGame> games;
+    private final List<Place> places;
     private final List<Need> needs;
     private final int portions;
     private final Vessel vessel;
     private final int nutrition;
     private final float saturation;
     private final List<Effect> effects;
+    private final boolean sweet;
+    private final int strong;
     private @Nullable DeferredItem<DishItem> item;
 
-    Dish(String id, World world, Station station, List<CookGame> games, List<Need> needs, int portions, Vessel vessel, int nutrition,
-            float saturation, List<Effect> effects) {
+    Dish(String id, World world, List<Place> places, List<Need> needs, int portions, Vessel vessel, int nutrition,
+            float saturation, List<Effect> effects, boolean sweet, int strong) {
+        this.strong = strong;
         this.id = id;
         this.world = world;
-        this.station = station;
-        this.games = List.copyOf(games);
+        this.places = List.copyOf(places);
+        this.sweet = sweet;
         this.needs = List.copyOf(needs);
         this.portions = portions;
         this.vessel = vessel;
@@ -138,11 +152,51 @@ public final class Dish implements Meal {
     }
 
     public Station station() {
-        return this.station;
+        return this.places.get(0).station();
     }
 
     public List<CookGame> games() {
-        return this.games;
+        return this.places.get(0).games();
+    }
+
+    /** Alle Kochstellen, an denen es geht (2.0). */
+    public List<Place> places() {
+        return this.places;
+    }
+
+    @Override
+    public boolean at(Station station) {
+        for (Place place : this.places) {
+            if (place.station() == station) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public List<CookGame> games(Station station) {
+        for (Place place : this.places) {
+            if (place.station() == station) {
+                return place.games();
+            }
+        }
+        return this.games();
+    }
+
+    @Override
+    public int most(Station station) {
+        return station.most();
+    }
+
+    /** Wie stark ein Getränk ist (0: ohne Alkohol; sonst wie in {@code brewing.Drinks} – davon wird man beschwipst). */
+    public int strong() {
+        return this.strong;
+    }
+
+    /** Süß oder ein Getränk (2.0): Dann verfeinert man es mit Lebkuchengewürz statt mit Burggewürz. */
+    public boolean sweet() {
+        return this.sweet;
     }
 
     public List<Need> needs() {
@@ -205,7 +259,7 @@ public final class Dish implements Meal {
     /** Wie lange das Kochen ungefähr dauert (Sekunden, alle Spiele zusammen). */
     public float seconds() {
         float sum = 0.0f;
-        for (CookGame game : this.games) {
+        for (CookGame game : this.games()) {
             sum += game.seconds;
         }
         return sum;
@@ -213,8 +267,13 @@ public final class Dish implements Meal {
 
     /** So lange dauert das Kochen mindestens (Ticks) – schneller kann niemand spielen. */
     public int minTicks() {
+        return this.minTicks(this.station());
+    }
+
+    @Override
+    public int minTicks(Station station) {
         float sum = 0.0f;
-        for (CookGame game : this.games) {
+        for (CookGame game : this.games(station)) {
             sum += game.minSeconds;
         }
         return Math.round(sum * 20.0f);
@@ -228,7 +287,7 @@ public final class Dish implements Meal {
     public FoodProperties food(DishQuality quality) {
         FoodProperties.Builder builder = new FoodProperties.Builder().nutrition(this.nutrition + quality.nutrition)
                 .saturationModifier(Math.min(1.6f, this.saturation * quality.saturation));
-        return (this.vessel == Vessel.BOTTLE ? builder.alwaysEdible() : builder).build();
+        return (this.vessel.drink() ? builder.alwaysEdible() : builder).build();
     }
 
     /**
@@ -248,7 +307,7 @@ public final class Dish implements Meal {
     /** Wie man es isst (anderthalb Sekunden) oder trinkt (wie einen Trank), dann wirkt es. */
     public Consumable consumable(DishQuality quality) {
         Consumable.Builder builder = switch (this.vessel) {
-            case BOTTLE -> Consumables.defaultDrink();
+            case BOTTLE, MUG, GOBLET -> Consumables.defaultDrink();
             case BOWL -> Consumables.defaultFood().consumeSeconds(1.6f);
             default -> Consumables.defaultFood().consumeSeconds(1.4f);
         };

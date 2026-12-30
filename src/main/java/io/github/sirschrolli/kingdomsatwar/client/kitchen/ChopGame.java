@@ -20,16 +20,16 @@ import net.minecraft.util.Mth;
 final class ChopGame extends CookingGame {
     static final int CUTS = 5;
     private static final int FOOD_X = 78;
-    private static final int FOOD_Y = 84;
+    private static final int FOOD_Y = 82;
     private static final float CHOP = 0.18f;
-    private static final int BAR_X = 252;
-    private static final int BAR_Y = 28;
+    private static final int BAR_X = 238;
+    private static final int BAR_Y = 76;
 
     private final int[] markers = new int[CUTS];
     private final int[] cuts = new int[CUTS];
     private final int[] ratings = {-1, -1, -1, -1, -1};
     private final float target;
-    private final int foodV;
+    private final StageSprite food;
     private final int foodH;
     private final List<float[]> grains = new ArrayList<>();
     private int cut;
@@ -57,8 +57,8 @@ final class ChopGame extends CookingGame {
         this.target = 0.5f + this.random.nextFloat() * 0.3f;
         boolean fish = dish.needs().stream().anyMatch(need -> need.fish() != null) || dish.id().contains("fish") || dish.id().contains("sushi");
         boolean green = dish.id().contains("salad") || dish.id().contains("wraps") || dish.id().contains("cold_soup");
-        this.foodV = fish ? KitchenArt.FISH_V : green ? KitchenArt.GREEN_V : KitchenArt.ROOT_V;
-        this.foodH = fish ? KitchenArt.FISH_H : KitchenArt.VEG_H;
+        this.food = fish ? StageArt.CHOP_FISH : green ? StageArt.CHOP_GREEN : StageArt.CHOP_ROOT;
+        this.foodH = Math.round(this.food.height());
     }
 
     @Override
@@ -272,88 +272,77 @@ final class ChopGame extends CookingGame {
 
     @Override
     void render(GuiGraphicsExtractor g, Font font, int x, int y) {
-        KitchenArt.board(g, x, y, 0, 0, KitchenArt.STAGE_W, KitchenArt.STAGE_H);
+        StageArt.CHOP_STAGE.at(g, x, y);
         // was geschnitten wird: in Stücken, jedes ein wenig von den anderen weg
-        int fy = y + FOOD_Y - this.foodH / 2;
         int[] sorted = java.util.Arrays.copyOf(this.cuts, this.cut);
         java.util.Arrays.sort(sorted);
+        float start = FOOD_X + KitchenArt.FOOD_W / 2.0f - this.food.ax() * StageSprite.D;
+        float top = y + FOOD_Y - this.food.ay() * StageSprite.D;
         int from = 0;
         for (int i = 0; i <= sorted.length; i++) {
-            int to = i < sorted.length ? sorted[i] : KitchenArt.FOOD_W;
+            int to = i < sorted.length ? Mth.clamp(Math.round((FOOD_X + sorted[i] - start) * 2.0f), 0, this.food.w()) : this.food.w();
             if (to > from) {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, KitchenArt.BOARD, x + FOOD_X + from + i * 3 - sorted.length,
-                        fy, KitchenArt.FOOD_U + from, this.foodV, to - from, this.foodH, KitchenArt.BOARD_W, KitchenArt.BOARD_H);
+                float px = x + start + from * 0.5f + i * 3.0f - sorted.length * 1.5f;
+                this.food.part(g, px + 1.5f, top + 3.0f, from, 0, to - from, this.food.h(), 0x50000000);
+                this.food.part(g, px, top, from, 0, to - from, this.food.h(), 0xFFFFFFFF);
+                if (i < sorted.length) {
+                    StageUi.line(g, px + (to - from) * 0.5f - 1.0f, y + FOOD_Y - this.foodH * 0.22f, px + (to - from) * 0.5f, y + FOOD_Y + this.foodH * 0.22f, 0x70FFF0D8);
+                }
             }
-            from = to;
+            from = Math.max(from, to);
         }
         if (this.quick || !this.seasoning && this.doneFor < 0.0f) {
             // die Markierungen, die nächste leuchtet
             for (int i = this.cut; i < this.count; i++) {
-                int mx = x + FOOD_X + this.markers[i];
-                int color = i == this.cut ? ARGB.color(Math.round(200 + 55 * Mth.sin(this.time * 8.0f)), 255, 226, 120) : 0x90FFFFFF;
-                for (int dy = -this.foodH / 2 - 4; dy < this.foodH / 2 + 4; dy += 4) {
-                    g.fill(mx, y + FOOD_Y + dy, mx + 1, y + FOOD_Y + dy + 2, color);
+                float mx = x + FOOD_X + this.markers[i];
+                int color = i == this.cut ? ARGB.color(Math.round(200 + 55 * Mth.sin(this.time * 8.0f)), 255, 226, 120) : 0xA0FFFFFF;
+                for (float dy = -this.foodH / 2.0f - 5; dy < this.foodH / 2.0f + 5; dy += 4) {
+                    StageUi.line(g, mx - 0.5f, y + FOOD_Y + dy + 0.5f, mx + 1.0f, y + FOOD_Y + dy + 2.5f, 0x60000000);
+                    StageUi.line(g, mx - 0.5f, y + FOOD_Y + dy, mx + 0.5f, y + FOOD_Y + dy + 2.0f, color);
                 }
             }
-            // das Messer (fällt beim Schnitt)
-            int tip = FOOD_Y - this.foodH / 2 - 4;
-            float drop = this.chopping >= 0.0f ? Mth.sin(Mth.clamp(this.chopping / CHOP, 0.0f, 1.0f) * Mth.PI) * (this.foodH + 6) : 0.0f;
-            KitchenArt.board(g, x + Math.round(this.knifeX) - KitchenArt.KNIFE_W / 2, y + tip - KitchenArt.KNIFE_H + Math.round(drop),
-                    KitchenArt.KNIFE_U, 0, KitchenArt.KNIFE_W, KitchenArt.KNIFE_H);
+            // das Messer gleitet darüber und fällt beim Schnitt herab
+            float drop = this.chopping >= 0.0f ? Mth.sin(Mth.clamp(this.chopping / CHOP, 0.0f, 1.0f) * Mth.PI) : 0.0f;
+            float ky = y + FOOD_Y + 6.0f + drop * 5.0f;
+            float size = 0.86f - drop * 0.08f;
+            StageArt.CHOP_KNIFE.at(g, x + this.knifeX + 5.0f * (1.0f - drop), ky + 7.0f * (1.0f - drop), size, 0.0f, 0x48000000);
+            StageArt.CHOP_KNIFE.at(g, x + this.knifeX, ky, size, 0.0f, 0xFFFFFFFF);
         } else {
             // der Salzstreuer, geneigt, solange gestreut wird
-            g.pose().pushMatrix();
-            g.pose().translate(x + KitchenArt.STAGE_W / 2.0f + 8.0f, y + 26.0f);
-            g.pose().rotate(this.pressed ? 2.6f : 3.0f);
-            KitchenArt.board(g, -KitchenArt.SHAKER_W / 2, -KitchenArt.SHAKER_H / 2, KitchenArt.SHAKER_U, KitchenArt.SHAKER_V, KitchenArt.SHAKER_W,
-                    KitchenArt.SHAKER_H);
-            g.pose().popMatrix();
+            float shake = this.pressed ? 0.12f * Mth.sin(this.time * 38.0f) : -0.35f;
+            StageArt.CHOP_SHAKER.at(g, x + KitchenArt.STAGE_W / 2.0f + 14.0f, y + 25.0f, 1.0f, shake, 0xFFFFFFFF);
             for (float[] p : this.grains) {
-                int gx = x + Math.round(p[0]);
-                int gy = y + Math.round(p[1]);
-                g.fill(gx, gy, gx + 1, gy + 1, ARGB.color(Math.round(255 * (1.0f - p[4] * 0.5f)), 250, 250, 255));
+                StageUi.line(g, x + p[0], y + p[1], x + p[0] + 1.0f, y + p[1] + 1.0f, ARGB.color(Math.round(255 * (1.0f - p[4] * 0.5f)), 250, 250, 255));
             }
             this.saltBar(g, x + BAR_X, y + BAR_Y);
         }
         // die Schnitte bisher und das Würzen als Sterne: golden (perfekt), silbern (gut), bronzen (knapp), leer (daneben, noch offen)
-        int sy = y + KitchenArt.STAGE_H - 13;
-        for (int i = 0; i < (this.quick ? this.count : CUTS + 1); i++) {
+        int stars = this.quick ? this.count : CUTS + 1;
+        float sum = 0.0f;
+        int n = 0;
+        for (int i = 0; i < stars; i++) {
             int r = i < CUTS ? this.ratings[i] : this.seasonRating;
             boolean current = i < CUTS ? i == this.cut && !this.seasoning : this.seasoning && this.doneFor < 0.0f;
-            star(g, x + KitchenArt.STAGE_W / 2 - (this.quick ? 16 : 38) + i * 12 + (i == CUTS ? 6 : 0), sy, r, current, this.time);
+            StageUi.star(g, x + 142 + (i - (stars - 1) / 2.0f) * 14 + (i == CUTS ? 6 : 0), y + KitchenArt.STAGE_H - 10, r, current, this.time);
+            if (r >= 0) {
+                sum += r;
+                n++;
+            }
         }
-        if (this.feedbackAge < 0.9f) {
-            // unter dem, was geschnitten wird – über ihm hängt das Messer
-            int alpha = Math.round(255 * Mth.clamp(1.0f - this.feedbackAge / 0.9f, 0.0f, 1.0f));
-            g.centeredText(font, this.feedback, x + Mth.clamp(Math.round(this.feedbackX), 40, KitchenArt.STAGE_W - 40),
-                    y + FOOD_Y + this.foodH / 2 + 10 - Math.round(this.feedbackAge * 8.0f), ARGB.color(alpha, this.feedbackColor));
-        }
+        StageUi.meter(g, font, x + 268, y + 62, n == 0 ? 1.0f : sum / n / 100.0f);
+        // unter dem, was geschnitten wird – über ihm hängt das Messer
+        StageUi.rise(g, font, this.feedback, x + Mth.clamp(this.feedbackX, 40, KitchenArt.STAGE_W - 40), y + FOOD_Y + this.foodH / 2 + 12, this.feedbackColor, this.feedbackAge);
     }
 
-    /** Ein Stern für einen Schritt: golden (100), silbern (ab 70), bronzen (ab 35), leer (darunter oder noch offen; der jetzige blinkt). */
-    static void star(GuiGraphicsExtractor g, int x, int y, int rating, boolean current, float time) {
-        if (rating >= 35) {
-            int tint = rating >= 100 ? 0xFFFFFFFF : rating >= 70 ? 0xFFD8DCE8 : 0xFFC08A5A;
-            KitchenArt.book(g, x, y, KitchenArt.STAR_U, KitchenArt.MARK_V, 9, 9, tint);
-            return;
-        }
-        int alpha = rating >= 0 ? 0xC0 : current ? Math.round(150 + 100 * Mth.sin(time * 6.0f)) : 0x90;
-        KitchenArt.book(g, x, y, KitchenArt.STAR_EMPTY_U, KitchenArt.MARK_V, 9, 9, ARGB.color(Mth.clamp(alpha, 0, 255), 255, 255, 255));
-    }
-
-    /** Die Leiste des Gewürzes: Wie viel schon darauf ist, und die Marke, bis zu der es soll. */
+    /** Das Rohr des Gewürzes: wie viel schon darauf ist, und die Marke, bis zu der es soll. */
     private void saltBar(GuiGraphicsExtractor g, int x, int y) {
-        KitchenArt.board(g, x, y, KitchenArt.SEASON_U, KitchenArt.SEASON_V, KitchenArt.SEASON_W, KitchenArt.SEASON_H);
-        int top = y + 4;
-        int bottom = y + KitchenArt.SEASON_H - 4;
-        int span = bottom - top;
-        int t0 = bottom - Math.round(span * (this.target + 0.045f * this.leeway));
-        int t1 = bottom - Math.round(span * (this.target - 0.045f * this.leeway));
-        g.fill(x + 3, t0, x + KitchenArt.SEASON_W - 3, t1, 0xC0FFD24A);
-        int level = bottom - Math.round(span * Mth.clamp(this.salt, 0.0f, 1.0f));
-        g.fill(x + 4, level, x + KitchenArt.SEASON_W - 4, bottom, 0xFFF4F4F8);
-        int mark = bottom - Math.round(span * this.target);
-        g.fill(x - 3, mark, x, mark + 1, 0xFFFFD24A);
-        g.fill(x + KitchenArt.SEASON_W, mark, x + KitchenArt.SEASON_W + 3, mark + 1, 0xFFFFD24A);
+        StageArt.CHOP_GAUGE.at(g, x, y);
+        float bottom = y + 45.0f;
+        float span = 90.0f;
+        float half = 0.045f * this.leeway;
+        StageUi.line(g, x - 5.0f, bottom - span * (this.target + half), x + 5.0f, bottom - span * (this.target - half), 0xE0FFD24A);
+        StageUi.line(g, x - 4.0f, bottom - span * Mth.clamp(this.salt, 0.0f, 1.0f), x + 4.0f, bottom, 0xF0F8F8FC);
+        StageArt.UI_POINTER.at(g, x - 13.0f, bottom - span * this.target, 0.7f, -Mth.HALF_PI, 0xFFFFD860);
+        StageArt.UI_POINTER.at(g, x + 13.0f, bottom - span * this.target, 0.7f, Mth.HALF_PI, 0xFFFFD860);
     }
 }

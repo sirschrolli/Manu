@@ -35,13 +35,21 @@ public final class KitchenClient {
         event.register(KitchenOpenPayload.TYPE, KitchenClient::onOpen);
         event.register(CookStartPayload.TYPE, KitchenClient::onStart);
         event.register(CookDonePayload.TYPE, KitchenClient::onDone);
+        event.register(io.github.sirschrolli.kingdomsatwar.network.CookHelpPayload.TYPE, KitchenClient::onHelp);
     }
 
     private static void onOpen(KitchenOpenPayload payload, IPayloadContext context) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.gui.screen() == null) {
             minecraft.gui.setScreen(new KitchenScreen(payload.pos(), Station.byIndex(payload.station()), payload.home())
-                    .knowing(payload.all() ? null : java.util.Set.copyOf(payload.known())));
+                    .cupboards(payload.cupboards()).knowing(payload.all() ? null : java.util.Set.copyOf(payload.known())));
+        }
+    }
+
+    /** Am großen Kessel rührt ein Freund mit (2.0). */
+    private static void onHelp(io.github.sirschrolli.kingdomsatwar.network.CookHelpPayload payload, IPayloadContext context) {
+        if (Minecraft.getInstance().gui.screen() instanceof KitchenScreen screen) {
+            screen.help(payload.session(), payload.name());
         }
     }
 
@@ -55,6 +63,9 @@ public final class KitchenClient {
 
     private static void onDone(CookDonePayload payload, IPayloadContext context) {
         if (Minecraft.getInstance().gui.screen() instanceof KitchenScreen screen) {
+            if (payload.quality() >= 0) {
+                screen.cupboards(payload.cupboards());
+            }
             screen.done(payload.session(), payload.quality(), payload.count(), payload.score());
         }
     }

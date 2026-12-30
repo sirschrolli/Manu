@@ -28,6 +28,7 @@ public final class ServeClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Kitchen.SERVED_DISH_ENTITY.get(), ServingRenderer::new);
+        event.registerBlockEntityRenderer(Kitchen.STATION_ENTITY.get(), StationRenderer::new);
     }
 
     @SubscribeEvent

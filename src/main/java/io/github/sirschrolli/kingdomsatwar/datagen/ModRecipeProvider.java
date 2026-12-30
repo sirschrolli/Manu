@@ -2639,6 +2639,84 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('P', ItemTags.WOODEN_SLABS)
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(output, key("cutting_board"));
+        this.castleKitchen();
+    }
+
+    /**
+     * Die zwölf Tische der Burgküche (2.0): am Feuer ein Lagerfeuer in Stein mit etwas Eisen, die anderen aus Brettern und Stufen – jeder mit dem Ding, das man an ihm
+     * sieht (Rost, Kessel, Ziegel, Mühlstein, Fass, Schraube, Kräuter). Dazu Holzkrug und Zinnkelch.
+     */
+    private void castleKitchen() {
+        var campfire = has(Items.CAMPFIRE);
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.GRILL.get())
+                .pattern("NNN").pattern("CFC").pattern("C C")
+                .define('N', Items.IRON_NUGGET).define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.CAMPFIRE)
+                .unlockedBy("has_campfire", campfire).unlockedBy("has_meat", has(ItemTags.MEAT))
+                .save(output, key("grill"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.GREAT_CAULDRON.get())
+                .pattern(" K ").pattern("LFL")
+                .define('K', Items.CAULDRON).define('L', ItemTags.LOGS).define('F', Items.CAMPFIRE)
+                .unlockedBy("has_cauldron", has(Items.CAULDRON))
+                .save(output, key("great_cauldron"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.STONE_OVEN.get())
+                .pattern(" B ").pattern("BFB").pattern("CCC")
+                .define('B', Items.BRICKS).define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.CAMPFIRE)
+                .unlockedBy("has_brick", has(Items.BRICK))
+                .save(output, key("stone_oven"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.ROASTING_SPIT.get())
+                .pattern("III").pattern("S S").pattern("CFC")
+                .define('I', Items.IRON_INGOT).define('S', Items.STICK).define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('F', Items.CAMPFIRE)
+                .unlockedBy("has_campfire", campfire).unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(output, key("roasting_spit"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.DOUGH_TABLE.get())
+                .pattern("SSS").pattern("PBP").pattern("P P")
+                .define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS).define('B', Items.BOWL)
+                .unlockedBy("has_wheat", has(Items.WHEAT))
+                .save(output, key("dough_table"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.HAND_MILL.get())
+                .pattern(" T ").pattern("CCC").pattern("P P")
+                .define('T', Items.STICK).define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_wheat", has(Items.WHEAT)).unlockedBy("has_barley", has(ModItems.BARLEY.get()))
+                .save(output, key("hand_mill"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BUTTER_CHURN.get())
+                .pattern(" T ").pattern("PIP").pattern("PPP")
+                .define('T', Items.STICK).define('P', ItemTags.PLANKS).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_milk_bucket", has(Items.MILK_BUCKET))
+                .save(output, key("butter_churn"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.FISH_TABLE.get())
+                .pattern("CCC").pattern("PIP").pattern("P P")
+                .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('P', ItemTags.PLANKS).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_fish", has(ItemTags.FISHES))
+                .save(output, key("fish_table"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CONFECTIONERY.get())
+                .pattern("WWW").pattern("PZP").pattern("P P")
+                .define('W', ItemTags.WOOL_CARPETS).define('P', ItemTags.PLANKS).define('Z', Items.SUGAR)
+                .unlockedBy("has_sugar", has(Items.SUGAR))
+                .save(output, key("confectionery"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.COOLING_BARREL.get())
+                .pattern("EEE").pattern(" B ")
+                .define('E', net.minecraft.world.item.crafting.Ingredient.of(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE)).define('B', Items.BARREL)
+                .unlockedBy("has_barrel", has(Items.BARREL))
+                .save(output, key("cooling_barrel"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.JUICE_PRESS.get())
+                .pattern("PIP").pattern("PBP").pattern("SSS")
+                .define('P', ItemTags.PLANKS).define('I', Items.IRON_INGOT).define('B', Items.BOWL).define('S', ItemTags.WOODEN_SLABS)
+                .unlockedBy("has_apple", has(Items.APPLE))
+                .save(output, key("juice_press"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.HERB_TABLE.get())
+                .pattern("HTH").pattern("SKS").pattern("P P")
+                .define('H', ItemTags.SMALL_FLOWERS).define('T', Items.STICK).define('K', Items.COPPER_INGOT).define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_flower", has(ItemTags.SMALL_FLOWERS))
+                .save(output, key("herb_table"));
+        shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.WOODEN_MUG.get())
+                .requires(Items.BOWL).requires(Items.STICK)
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .save(output, key("wooden_mug"));
+        shaped(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEWTER_GOBLET.get(), 2)
+                .pattern("N N").pattern(" K ").pattern(" N ")
+                .define('N', Items.IRON_NUGGET).define('K', Items.COPPER_INGOT)
+                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT))
+                .save(output, key("pewter_goblet"));
     }
 
     private void glassworks() {

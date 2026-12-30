@@ -24,7 +24,9 @@ public final class KitchenRecipes {
             // Ofen
             "farmhouse_bread", "roast_chicken",
             // Brett
-            "farmers_salad", "fruit_salad");
+            "farmers_salad", "fruit_salad",
+            // die Tische der Burgküche (2.0): je Tisch eines, damit man gleich anfangen kann
+            "sausage_roll", "pea_soup", "rye_loaf", "spit_lamb", "bread_dumplings", "buttermilk", "honey_waffles", "apple_must", "herb_tea");
 
     private KitchenRecipes() {}
 

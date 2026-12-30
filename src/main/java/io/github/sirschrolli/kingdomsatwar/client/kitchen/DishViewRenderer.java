@@ -38,6 +38,11 @@ final class DishViewRenderer extends PictureInPictureRenderer<DishView> {
         pose.rotate(Axis.XP.rotationDegrees(view.tilt()));
         pose.translate(0.0f, 0.5f - view.lift(), 0.0f);
         pose.rotate(Axis.YP.rotationDegrees(view.yaw()));
+        if (view.spin() != 0.0f) {
+            pose.translate(0.0f, DishView.AXIS, 0.0f);
+            pose.rotate(Axis.XP.rotationDegrees(view.spin()));
+            pose.translate(0.0f, -DishView.AXIS, 0.0f);
+        }
         view.item().submit(pose, collector, BRIGHT, OverlayTexture.NO_OVERLAY, 0);
     }
 }

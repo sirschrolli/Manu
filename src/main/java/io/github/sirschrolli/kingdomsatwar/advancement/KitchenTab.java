@@ -44,7 +44,7 @@ final class KitchenTab {
                 continue;
             }
             Item item = dish.item();
-            boolean drunk = dish.vessel() == Dish.Vessel.BOTTLE;
+            boolean drunk = dish.vessel().drink();
             group.add("dish_" + dish.id(), () -> item, dish.world() == Dish.World.LEGEND ? AdvancementType.CHALLENGE : AdvancementType.TASK,
                     Words.pattern(drunk ? "drink.title" : "eat.title", name(item)),
                     Words.pattern("dish.description", (Supplier<Component>) () -> Component.translatable(dish.station().translationKey())),

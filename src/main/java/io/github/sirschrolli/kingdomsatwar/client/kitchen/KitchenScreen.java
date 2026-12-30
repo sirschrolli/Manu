@@ -12,6 +12,7 @@ import io.github.sirschrolli.kingdomsatwar.kitchen.FishGroup;
 import io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking;
 import io.github.sirschrolli.kingdomsatwar.kitchen.HomeDish;
 import io.github.sirschrolli.kingdomsatwar.kitchen.KitchenStationBlock;
+import io.github.sirschrolli.kingdomsatwar.kitchen.Larder;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Station;
 import io.github.sirschrolli.kingdomsatwar.network.CookRequestPayload;
@@ -106,6 +107,10 @@ public class KitchenScreen extends Screen {
     private int @Nullable [] auto;
     /** Seit 1.0 Beta 11: welche Gerichte man auf dieser Welt kochen kann ({@code null}: alle – Kreativmodus, Vorführungen). */
     private @Nullable Set<String> known;
+    /** Was in den Schränken der Küche liegt (2.0; die Abschrift, die der Server schickt). */
+    private List<ItemStack> cupboards = List.of();
+    /** Kommt eine Prise Gewürz hinein (2.0)? Bleibt für die ganze Küche an, bis man es ausschaltet. */
+    private static boolean spice;
 
     /** Für Vorführungen in der eigenen Welt: Die einfachen Gerichte kennt dort schon der Server im selben Spiel. */
     public KitchenScreen(BlockPos pos, Station station) {
@@ -124,13 +129,57 @@ public class KitchenScreen extends Screen {
 
     /** So viele Ladungen des gewählten Gerichts sollen es werden. */
     int loads() {
-        return this.selected instanceof HomeDish ? this.amount : 1;
+        return this.amount;
     }
 
     /** So viele Ladungen geben die Zutaten her (mindestens 1, damit man sieht, was fehlt). */
-    int most(HomeDish dish) {
+    int most(Meal dish) {
+        return this.player() == null ? 1 : Math.max(1, Cooking.most(this.larder(), dish, dish.most(this.station)));
+    }
+
+    Station station() {
+        return this.station;
+    }
+
+    /** Der Server sagt, was in den Schränken der Küche liegt. */
+    public KitchenScreen cupboards(List<ItemStack> stacks) {
+        this.cupboards = List.copyOf(stacks);
+        if (this.book != null) {
+            this.book.update();
+        }
+        return this;
+    }
+
+    /** Inventar und Schränke. */
+    Larder larder() {
         Player player = this.player();
-        return player == null ? 1 : Math.max(1, Cooking.most(player, dish));
+        return Larder.of(player, this.cupboards);
+    }
+
+    /** Soll Gewürz hinein (und ist welches da)? */
+    boolean spiced() {
+        return spice && this.selected != null && this.hasSpice(this.selected);
+    }
+
+    /** Reicht das passende Gewürz für diese Menge? */
+    boolean hasSpice(Meal meal) {
+        Item item = Cooking.spice(meal);
+        if (item == null || this.player() == null) {
+            return false;
+        }
+        return Cooking.count(this.larder(), new Dish.Need(List.of(() -> item), null, 1)) >= this.loads();
+    }
+
+    void toggleSpice() {
+        spice = !spice;
+        this.click(spice ? SoundEvents.SAND_HIT : SoundEvents.UI_BUTTON_CLICK.value(), 1.4f);
+    }
+
+    /** Am großen Kessel hat ein Freund mitgerührt. */
+    void help(int session, Component name) {
+        if (this.session == session && this.mode == Mode.PLAYING && this.games.get(this.gameIndex) instanceof SurgeGame surge) {
+            surge.help(name);
+        }
     }
 
     /** Für Vorführungen: die Menge. */
@@ -271,27 +320,23 @@ public class KitchenScreen extends Screen {
     /** Die gewählten Fische des Gerichts (je Fischzutat; leer, wo man keinen hat). */
     List<Item> fishChoice(Meal dish) {
         List<Item> list = new ArrayList<>();
-        Player player = this.player();
-        int fishIndex = 0;
         for (int i = 0; i < dish.needs().size(); i++) {
             Dish.Need need = dish.needs().get(i);
             if (need.fish() == null) {
                 continue;
             }
-            List<Item> options = player == null ? List.of() : Cooking.fishChoices(player, need.fish());
+            List<Item> options = this.player() == null ? List.of() : Cooking.fishChoices(this.larder(), need.fish());
             if (options.isEmpty()) {
                 list.add(net.minecraft.world.item.Items.AIR);
             } else {
                 list.add(options.get(Math.floorMod(this.fishPick.getOrDefault(i, 0), options.size())));
             }
-            fishIndex++;
         }
         return list;
     }
 
     Cooking.@Nullable Plan plan(Meal dish) {
-        Player player = this.player();
-        return player == null ? null : Cooking.plan(player, dish, this.fishChoice(dish), this.loads());
+        return this.player() == null ? null : Cooking.plan(this.larder(), dish, this.fishChoice(dish), this.loads(), false);
     }
 
     /** „Kochen“: Der Server prüft und startet den Kochgang. */
@@ -308,7 +353,7 @@ public class KitchenScreen extends Screen {
         this.waitAge = 0.0f;
         this.focusSearch(false);
         this.cooking = this.loads();
-        ClientPacketDistributor.sendToServer(new CookRequestPayload(this.pos, dish.id(), fish, this.cooking));
+        ClientPacketDistributor.sendToServer(new CookRequestPayload(this.pos, dish.id(), fish, this.cooking, this.spiced()));
         this.click(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
     }
 
@@ -323,25 +368,43 @@ public class KitchenScreen extends Screen {
         this.games.clear();
         Player player = this.player();
         float leeway = player == null ? 1.0f : Cooking.leeway(player);
-        for (int i = 0; i < dish.games().size(); i++) {
-            CookGame kind = dish.games().get(i);
+        List<CookGame> kinds = dish.games(this.station);
+        for (int i = 0; i < kinds.size(); i++) {
             long gameSeed = seed * 31L + i * 7919L;
             int target = this.auto == null ? -1 : this.auto[Math.min(i, this.auto.length - 1)];
-            this.games.add(switch (kind) {
-                case STIR -> new StirGame(dish, gameSeed, leeway, target);
-                case HEAT -> new HeatGame(dish, gameSeed, leeway, target);
-                case FLIP -> new FlipGame(dish, gameSeed, leeway, target);
-                case CHOP -> new ChopGame(dish, gameSeed, leeway, target);
-            });
+            this.games.add(game(kinds.get(i), dish, gameSeed, leeway, target));
         }
         this.scores = new int[this.games.size()];
         this.gameIndex = 0;
         // (beim ersten Mal steht die Titelkarte lange genug zum Lesen da, danach geht es in der einfachen Küche gleich los)
-        this.introLength = dish instanceof HomeDish && !SEEN.add(dish.games().get(0)) ? QUICK_INTRO : INTRO;
+        // (ein Spiel, das man zum ersten Mal sieht, bekommt in jedem Fall mehr Zeit)
+        boolean fresh = SEEN.add(kinds.get(0));
+        this.introLength = fresh ? INTRO * 1.6f : dish instanceof HomeDish ? QUICK_INTRO : INTRO;
         this.intro = this.introLength;
         this.between = -1.0f;
         this.mode = Mode.PLAYING;
         this.click(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1.0f);
+    }
+
+    static CookingGame game(CookGame kind, Meal dish, long seed, float leeway, int auto) {
+        return switch (kind) {
+            case STIR -> new StirGame(dish, seed, leeway, auto);
+            case HEAT -> new HeatGame(dish, seed, leeway, auto);
+            case FLIP -> new FlipGame(dish, seed, leeway, auto);
+            case CHOP -> new ChopGame(dish, seed, leeway, auto);
+            case GRILL -> new GrillGame(dish, seed, leeway, auto);
+            case SURGE -> new SurgeGame(dish, seed, leeway, auto);
+            case SHOVE -> new ShoveGame(dish, seed, leeway, auto);
+            case TURN -> new TurnGame(dish, seed, leeway, auto);
+            case ROLL -> new RollGame(dish, seed, leeway, auto);
+            case GRIND -> new GrindGame(dish, seed, leeway, auto);
+            case CHURN -> new ChurnGame(dish, seed, leeway, auto);
+            case FILLET -> new FilletGame(dish, seed, leeway, auto);
+            case DECORATE -> new DecorateGame(dish, seed, leeway, auto);
+            case LAYER -> new LayerGame(dish, seed, leeway, auto);
+            case SORT -> new SortGame(dish, seed, leeway, auto);
+            case HERBS -> new HerbsGame(dish, seed, leeway, auto);
+        };
     }
 
     /** Der Server meldet, was geworden ist. */
@@ -396,7 +459,7 @@ public class KitchenScreen extends Screen {
             this.intro -= dt;
             if (this.intro <= 0.0f) {
                 this.click(SoundEvents.NOTE_BLOCK_PLING.value(), 1.4f);
-                if ((this.keyDown || this.mouseDown) && game.kind() == CookGame.HEAT) {
+                if ((this.keyDown || this.mouseDown) && (game.kind() == CookGame.HEAT || game.kind() == CookGame.TURN || game.kind() == CookGame.ROLL)) {
                     // wer schon während der Titelkarte hält, schürt sofort (seit 1.1; vorher musste er erst loslassen und neu drücken)
                     game.press();
                 }
@@ -411,7 +474,8 @@ public class KitchenScreen extends Screen {
                 if (this.gameIndex >= this.games.size()) {
                     this.finish();
                 } else {
-                    this.intro = INTRO;
+                    this.introLength = SEEN.add(this.games.get(this.gameIndex).kind()) ? INTRO * 1.6f : INTRO;
+                    this.intro = this.introLength;
                 }
             }
             return;
@@ -518,7 +582,7 @@ public class KitchenScreen extends Screen {
     }
 
     /** Die Menge um {@code by} ändern – nie mehr, als die Zutaten hergeben. */
-    void change(HomeDish dish, int by) {
+    void change(Meal dish, int by) {
         int next = Mth.clamp(this.amount + by, 1, this.most(dish));
         if (next != this.amount) {
             this.amount = next;
@@ -614,25 +678,31 @@ public class KitchenScreen extends Screen {
         }
         this.advance(dt);
         if (this.mode == Mode.BOOK || this.mode == Mode.WAITING) {
-            if (this.selected instanceof HomeDish home) {
+            if (this.selected != null && this.amount > 1) {
                 // (was inzwischen verbraucht ist, lässt sich nicht mehr kochen)
-                this.amount = Mth.clamp(this.amount, 1, this.most(home));
+                this.amount = Mth.clamp(this.amount, 1, this.most(this.selected));
             }
             if (this.book != null) {
                 this.book.draw(g, this.bookLeft(), this.bookTop(), this.bookScale(), mouseX, mouseY, dt);
             }
             return;
         }
-        KitchenArt.book(g, left, top, 0, KitchenArt.PANEL_PLAY_V, KitchenArt.PANEL_W, KitchenArt.PANEL_H);
-        Component title = this.selected == null ? this.title
-                : Component.translatable("kitchen.kingdomsatwar.title_dish", this.title, this.selected.title());
-        g.centeredText(this.font, title, left + KitchenArt.PANEL_W / 2, top + 8, 0xFFF0DCB4);
+        // erst die Bühne, darüber der geschnitzte Rahmen (er verdeckt, was über den Rand ragt), dann die Schrift auf den Schildern
+        int x = left + KitchenArt.STAGE_X;
+        int y = top + KitchenArt.STAGE_Y;
+        g.enableScissor(x, y, x + KitchenArt.STAGE_W, y + KitchenArt.STAGE_H);
         switch (this.mode) {
-            case PLAYING, SENDING -> this.drawGame(g, left, top);
-            case RESULT -> this.drawResult(g, left, top);
+            case PLAYING, SENDING -> this.drawGame(g, x, y);
+            case RESULT -> this.drawResult(g, x, y);
             default -> {
             }
         }
+        g.disableScissor();
+        StageArt.UI_PANEL.at(g, left, top);
+        Component title = this.selected == null ? this.title
+                : Component.translatable("kitchen.kingdomsatwar.title_dish", this.title, this.selected.title());
+        g.centeredText(this.font, Component.literal(this.fit(title.getString(), 220)), left + KitchenArt.PANEL_W / 2, top + 8, 0xFFF0DCB4);
+        this.drawPlaque(g, left, top);
     }
 
     /** Der Text, gekürzt mit „…“, wenn er nicht in {@code width} passt. */
@@ -645,20 +715,29 @@ public class KitchenScreen extends Screen {
 
     // ------------------------------------------------------------------ die Spiele
 
-    private void drawGame(GuiGraphicsExtractor g, int left, int top) {
-        int x = left + KitchenArt.STAGE_X;
-        int y = top + KitchenArt.STAGE_Y;
+    /** Das Schild unten: welches Spiel und was gerade zu tun ist – oder, am Ende, wie es weitergeht. */
+    private void drawPlaque(GuiGraphicsExtractor g, int left, int top) {
+        int x = left + 20;
+        int middle = left + KitchenArt.PANEL_W / 2;
+        int y = top + 184;
+        if (this.mode == Mode.RESULT) {
+            if (this.resultAge > 0.6f) {
+                g.centeredText(this.font, Component.translatable("kitchen.kingdomsatwar.again"), middle, y + 7, 0xFFD8C8A8);
+            }
+            return;
+        }
+        CookingGame game = this.games.get(this.gameIndex);
+        Component name = Component.translatable(game.kind().translationKey());
+        Component step = this.games.size() > 1 ? Component.translatable("kitchen.kingdomsatwar.step", this.gameIndex + 1, this.games.size(), name) : name;
+        g.text(this.font, step, x, y, 0xFFF0C868, false);
+        Component esc = Component.translatable("kitchen.kingdomsatwar.escape");
+        g.text(this.font, esc, left + KitchenArt.PANEL_W - 20 - this.font.width(esc), y, 0xFF9C8C74, false);
+        g.text(this.font, this.fit(Component.translatable(game.hintKey()).getString(), KitchenArt.PANEL_W - 40), x, y + 14, 0xFFE4DAC8, false);
+    }
+
+    private void drawGame(GuiGraphicsExtractor g, int x, int y) {
         CookingGame game = this.games.get(this.gameIndex);
         game.render(g, this.font, x, y);
-        // unten: welches Spiel, wie es geht
-        Component step = Component.translatable("kitchen.kingdomsatwar.step", this.gameIndex + 1, this.games.size(),
-                Component.translatable(game.kind().translationKey()));
-        g.text(this.font, step, x + 2, y + KitchenArt.STAGE_H + 8, 0xFFE8C878, false);
-        Component hint = Component.translatable(game.hintKey());
-        int hw = this.font.width(hint);
-        g.text(this.font, hint, x + KitchenArt.STAGE_W - hw - 2, y + KitchenArt.STAGE_H + 8, 0xFFB8AEA4, false);
-        Component esc = Component.translatable("kitchen.kingdomsatwar.escape");
-        g.centeredText(this.font, esc, left + KitchenArt.PANEL_W / 2, y + KitchenArt.STAGE_H + 24, 0xFF8C8478);
         if (this.mode == Mode.PLAYING && this.intro > 0.0f) {
             this.drawIntro(g, x, y, game);
         } else if (this.between >= 0.0f || this.mode == Mode.SENDING) {
@@ -682,8 +761,7 @@ public class KitchenScreen extends Screen {
         if (text < 8) {
             return;
         }
-        KitchenArt.book(g, x + KitchenArt.STAGE_W / 2 - 8, y + 30, KitchenArt.GAME_ICON_U + game.kind().ordinal() * 16, KitchenArt.GAME_ICON_V, 16, 16,
-                ARGB.color(text, 255, 255, 255));
+        CookbookArt.icon(g, 12 + game.kind().ordinal(), x + KitchenArt.STAGE_W / 2 - 14, y + 20, 28);
         g.pose().pushMatrix();
         g.pose().translate(x + KitchenArt.STAGE_W / 2.0f, y + 54.0f);
         g.pose().scale(2.0f, 2.0f);
@@ -697,57 +775,70 @@ public class KitchenScreen extends Screen {
 
     // ------------------------------------------------------------------ das Ergebnis
 
-    private void drawResult(GuiGraphicsExtractor g, int left, int top) {
+    /** Das Gericht steht auf der gedeckten Tafel und dreht sich; darunter das Band mit der Güte und die Sterne. */
+    private void drawResult(GuiGraphicsExtractor g, int x, int y) {
         Meal dish = this.selected;
         if (dish == null) {
             return;
         }
         DishQuality quality = DishQuality.byIndex(this.resultQuality);
-        int x = left + KitchenArt.STAGE_X;
-        int y = top + KitchenArt.STAGE_Y;
         float t = Mth.clamp(this.resultAge / 0.5f, 0.0f, 1.0f);
-        g.fill(x, y, x + KitchenArt.STAGE_W, y + KitchenArt.STAGE_H, ARGB.color(Math.round(150 * t), 16, 10, 6));
-        // das Band, darauf das Gericht
-        KitchenArt.book(g, x + (KitchenArt.STAGE_W - KitchenArt.RIBBON_W) / 2, y + 74, 0, KitchenArt.RIBBON_V, KitchenArt.RIBBON_W, KitchenArt.RIBBON_H,
-                ARGB.color(Math.round(255 * t), 255, 255, 255));
+        int cx = x + KitchenArt.STAGE_W / 2;
+        StageArt.UI_TABLE.at(g, x, y);
+        // die Kerzen flackern
+        for (int k = -1; k <= 1; k += 2) {
+            float flicker = 0.75f + 0.15f * Mth.sin(this.resultAge * 11.0f + k) + 0.1f * Mth.sin(this.resultAge * 23.0f + k * 2.0f);
+            StageArt.CONFECTIONERY_GLOW.at(g, cx + k * 72.5f, y + 37, 1.9f * flicker, 0.0f, 0xB0FFFFFF);
+        }
         float bounce = 1.0f + 0.12f * Mth.sin(Mth.clamp(this.resultAge / 0.4f, 0.0f, 1.0f) * Mth.PI);
+        if (quality.ordinal() >= DishQuality.DELICIOUS.ordinal()) {
+            // Köstliches strahlt
+            for (int i = 0; i < 12; i++) {
+                StageArt.CONFECTIONERY_GLOW.draw(g, cx + Mth.cos(i * 0.5236f + this.resultAge * 0.4f) * 30.0f, y + 62 + Mth.sin(i * 0.5236f + this.resultAge * 0.4f) * 22.0f, 2.2f, 1.6f, 0.0f,
+                        StageUi.white(0.30f * t));
+            }
+        }
+        StageUi.line(g, cx - 34, y + 92, cx + 34, y + 97, 0x30000000);
+        StageUi.line(g, cx - 26, y + 90, cx + 26, y + 99, 0x30000000);
         io.github.sirschrolli.kingdomsatwar.kitchen.Served served = io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(dish.icon());
         if (served != null) {
             // das fertige Gericht, frisch aus der Küche, dreht sich vor aller Augen
             float wide = Math.max(served.width(), served.height() * 1.25f) / 16.0f;
-            int cx = x + KitchenArt.STAGE_W / 2;
-            DishView.show(g, dish.icon(), cx - 60, y + 2, cx + 60, y + 74, Math.min(84.0f, 72.0f / Math.max(0.4f, wide)) * bounce, 20.0f + this.resultAge * 40.0f, 26.0f,
-                    served.height() / 32.0f + 0.03f);
+            DishView.show(g, dish.icon(), cx - 70, y + 14, cx + 70, y + 112, Math.min(104.0f, 86.0f / Math.max(0.4f, wide)) * bounce, 20.0f + this.resultAge * 40.0f, 24.0f,
+                    served.height() / 32.0f + 0.14f);
         } else {
             g.pose().pushMatrix();
-            g.pose().translate(x + KitchenArt.STAGE_W / 2.0f, y + 40.0f);
-            g.pose().scale(3.0f * bounce, 3.0f * bounce);
+            g.pose().translate(cx, y + 66.0f);
+            g.pose().scale(3.4f * bounce, 3.4f * bounce);
             g.item(dish.icon(), -8, -8);
             g.pose().popMatrix();
         }
+        // die Sterne, einer nach dem anderen
+        for (int i = 0; i < 3; i++) {
+            float at = this.resultAge - 0.4f - i * 0.28f;
+            boolean full = i < quality.stars() && at > 0.0f;
+            float pop = full ? 1.0f + 0.7f * Mth.clamp(1.0f - at / 0.25f, 0.0f, 1.0f) : 0.9f;
+            (full ? StageArt.UI_STAR_GOLD : StageArt.UI_STAR_EMPTY).at(g, cx + (i - 1) * 22, y + 13 + (i == 1 ? -1 : 2), pop, 0.0f, StageUi.white(t));
+            if (full && at < 0.5f) {
+                for (int k = 0; k < 6; k++) {
+                    float w = k * 1.047f + i;
+                    StageArt.UI_SPARK.at(g, cx + (i - 1) * 22 + Mth.cos(w) * at * 44.0f, y + 13 + Mth.sin(w) * at * 34.0f, 1.0f, at * 4.0f, StageUi.white(1.0f - at * 2.0f));
+                }
+            }
+        }
+        StageArt.UI_RIBBON.at(g, cx, y + 124 + (1.0f - t) * 20.0f, StageUi.white(t));
         g.pose().pushMatrix();
-        g.pose().translate(x + KitchenArt.STAGE_W / 2.0f, y + 82.0f);
-        g.pose().scale(1.5f, 1.5f);
+        g.pose().translate(cx, y + 114.0f);
+        g.pose().scale(1.25f, 1.25f);
         g.centeredText(this.font, Component.translatable(quality.translationKey()), 0, 0, ARGB.color(Math.round(255 * t), quality.rgb));
         g.pose().popMatrix();
-        // die Sterne
-        int sx = x + KitchenArt.STAGE_W / 2 - 15;
-        for (int i = 0; i < 3; i++) {
-            boolean full = i < quality.stars() && this.resultAge > 0.4f + i * 0.25f;
-            KitchenArt.book(g, sx + i * 11, y + 98, full ? KitchenArt.STAR_U : KitchenArt.STAR_EMPTY_U, KitchenArt.MARK_V, 9, 9,
-                    ARGB.color(Math.round(255 * t), 255, 255, 255));
-        }
-        g.centeredText(this.font, Component.translatable("kitchen.kingdomsatwar.result", this.resultCount, dish.title(), this.resultScore),
-                x + KitchenArt.STAGE_W / 2, y + 116, ARGB.color(Math.round(255 * t), 0xF0DCB4));
+        Component line = Component.translatable("kitchen.kingdomsatwar.result", this.resultCount, dish.title(), this.resultScore);
+        g.centeredText(this.font, Component.literal(this.fit(line.getString(), 168)), cx, y + 127, ARGB.color(Math.round(255 * t), 0xFFF4DC));
         int more = dish instanceof HomeDish ? this.resultCount - dish.portions() * this.cooking : 0;
         if (more != 0) {
             // einfache Küche: ein Teil ist misslungen, oder es kam mehr heraus
             g.centeredText(this.font, Component.translatable(more < 0 ? "kitchen.kingdomsatwar.home.lost" : "kitchen.kingdomsatwar.home.more", Math.abs(more)),
-                    x + KitchenArt.STAGE_W / 2, y + 128, ARGB.color(Math.round(255 * t), more < 0 ? 0xFF9C84 : 0x9CE88C));
-        }
-        if (this.resultAge > 0.6f) {
-            g.centeredText(this.font, Component.translatable("kitchen.kingdomsatwar.again"), left + KitchenArt.PANEL_W / 2, y + KitchenArt.STAGE_H + 16,
-                    0xFFB8AEA4);
+                    cx, y + 141, ARGB.color(Math.round(255 * t), more < 0 ? 0xFF9C84 : 0x9CE88C));
         }
     }
 }

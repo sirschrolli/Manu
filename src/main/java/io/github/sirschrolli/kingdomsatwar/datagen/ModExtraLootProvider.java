@@ -33,7 +33,10 @@ public class ModExtraLootProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(ModItems.HOPS.get()).setWeight(1))
                         .add(LootItem.lootTableItem(ModItems.GRAPES.get()).setWeight(1))
                         .add(LootItem.lootTableItem(ModItems.GARLIC.get()).setWeight(1))
-                        .add(EmptyLootItem.emptyItem().setWeight(56))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS.get()).setWeight(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Provisions.LENTILS.get()).setWeight(1))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET.get()).setWeight(1))
+                        .add(EmptyLootItem.emptyItem().setWeight(66))
                         .when(ExplosionCondition.survivesExplosion())));
     }
 }

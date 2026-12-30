@@ -23,7 +23,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Die große Küche (1.0 Beta 9): Küchenherd, Backofen und Schneidebrett, an denen man mit Minispielen kocht, die Güte der Gerichte
- * und die einundsechzig {@link Dishes Gerichte} aus allen Welten – alle im eigenen Kreativ-Tab „Küche“.
+ * und die einundsechzig {@link Dishes Gerichte} aus allen Welten – alle im eigenen Kreativ-Tab „Küche“. Seit 2.0 dazu die zwölf Tische der
+ * Burgküche und ihre Vorräte ({@link Provisions}).
  */
 public final class Kitchen {
     private Kitchen() {}
@@ -33,6 +34,7 @@ public final class Kitchen {
 
     /** Lädt die Klasse (und die Gerichte), damit sich alles anmeldet, bevor die Register gefüllt werden. */
     public static void init() {
+        Provisions.init();
         Dishes.init();
     }
 
@@ -60,6 +62,50 @@ public final class Kitchen {
                     .pushReaction(PushReaction.POPPED),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("cutting_board", 2)), TAB);
 
+    // ---------------------------------------------------------------- die zwölf Tische der Burgküche (2.0)
+
+    public static final DeferredBlock<KitchenStationBlock> GRILL = table(Station.GRILL, true, MapColor.STONE, SoundType.STONE);
+    public static final DeferredBlock<KitchenStationBlock> GREAT_CAULDRON = table(Station.CAULDRON, true, MapColor.COLOR_BLACK, SoundType.LANTERN);
+    public static final DeferredBlock<KitchenStationBlock> STONE_OVEN = table(Station.STONE_OVEN, true, MapColor.TERRACOTTA_ORANGE, SoundType.STONE);
+    public static final DeferredBlock<KitchenStationBlock> ROASTING_SPIT = table(Station.SPIT, true, MapColor.STONE, SoundType.STONE);
+    public static final DeferredBlock<KitchenStationBlock> DOUGH_TABLE = table(Station.DOUGH_TABLE, false, MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> HAND_MILL = table(Station.MILL, false, MapColor.STONE, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> BUTTER_CHURN = table(Station.CHURN, false, MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> FISH_TABLE = table(Station.FISH_TABLE, false, MapColor.COLOR_LIGHT_GRAY, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> CONFECTIONERY = table(Station.CONFECTIONERY, false, MapColor.QUARTZ, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> COOLING_BARREL = table(Station.COOLING_BARREL, false, MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> JUICE_PRESS = table(Station.JUICE_PRESS, false, MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<KitchenStationBlock> HERB_TABLE = table(Station.HERB_TABLE, false, MapColor.WOOD, SoundType.WOOD);
+
+    /** Ein Tisch der Burgküche: die am Feuer aus Stein und Eisen (Spitzhacke), die anderen aus Holz. */
+    private static DeferredBlock<KitchenStationBlock> table(Station station, boolean stone, MapColor color, SoundType sound) {
+        return ModBlocks.blockWithItem(station.block(), p -> new KitchenStationBlock(station, p), p -> {
+            p.mapColor(color).instrument(stone ? NoteBlockInstrument.BASEDRUM : NoteBlockInstrument.BASS).strength(stone ? 3.0f : 2.0f, stone ? 6.0f : 3.0f).sound(sound)
+                    .noOcclusion().lightLevel(KitchenStationBlock::light);
+            return stone ? p.requiresCorrectToolForDrops() : p;
+        }, ip -> ip.component(DataComponents.LORE, ModItems.lore(station.block(), 2)), TAB);
+    }
+
+    /** Die Kochstellen aus Stein und Eisen (Spitzhacke) … */
+    public static List<DeferredBlock<KitchenStationBlock>> stoneTables() {
+        return List.of(KITCHEN_STOVE, BAKE_OVEN, GRILL, GREAT_CAULDRON, STONE_OVEN, ROASTING_SPIT);
+    }
+
+    /** … und die aus Holz (Axt). */
+    public static List<DeferredBlock<KitchenStationBlock>> woodenTables() {
+        return List.of(CUTTING_BOARD, DOUGH_TABLE, HAND_MILL, BUTTER_CHURN, FISH_TABLE, CONFECTIONERY, COOLING_BARREL, JUICE_PRESS, HERB_TABLE);
+    }
+
+    /** Alle Kochstellen in der Reihenfolge von {@link Station}. */
+    public static List<KitchenStationBlock> stations() {
+        return java.util.Arrays.stream(Station.values()).map(Kitchen::block).toList();
+    }
+
+    /** Was gerade auf einer Kochstelle liegt (2.0). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.sirschrolli.kingdomsatwar.kitchen.KitchenStationBlockEntity>> STATION_ENTITY =
+            ModBlockEntities.BLOCK_ENTITIES.register("kitchen_station", () -> new BlockEntityType<>(
+                    io.github.sirschrolli.kingdomsatwar.kitchen.KitchenStationBlockEntity::new, stations().toArray(net.minecraft.world.level.block.Block[]::new)));
+
     /** So viele Stücke einer großen Platte sind schon gegessen (2.0; nur am gedeckten Tisch – danach richtet sich das Modell). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> DISH_EATEN =
             ModDataComponents.COMPONENTS.registerComponentType("dish_eaten", builder -> builder
@@ -73,6 +119,7 @@ public final class Kitchen {
             ModBlockEntities.BLOCK_ENTITIES.register("served_dish", () -> new BlockEntityType<>(ServingBlockEntity::new, SERVED_DISH.get()));
 
     static {
+        TAB.addAll(Provisions.TAB);
         for (Dish dish : Dishes.all()) {
             TAB.add(dish.holder());
         }
@@ -92,6 +139,18 @@ public final class Kitchen {
             case STOVE -> KITCHEN_STOVE.get();
             case OVEN -> BAKE_OVEN.get();
             case BOARD -> CUTTING_BOARD.get();
+            case GRILL -> GRILL.get();
+            case CAULDRON -> GREAT_CAULDRON.get();
+            case STONE_OVEN -> STONE_OVEN.get();
+            case SPIT -> ROASTING_SPIT.get();
+            case DOUGH_TABLE -> DOUGH_TABLE.get();
+            case MILL -> HAND_MILL.get();
+            case CHURN -> BUTTER_CHURN.get();
+            case FISH_TABLE -> FISH_TABLE.get();
+            case CONFECTIONERY -> CONFECTIONERY.get();
+            case COOLING_BARREL -> COOLING_BARREL.get();
+            case JUICE_PRESS -> JUICE_PRESS.get();
+            case HERB_TABLE -> HERB_TABLE.get();
         };
     }
 }

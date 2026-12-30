@@ -69,6 +69,9 @@ final class Cookbook {
     private static final int BUTTON_X = 301;
     private static final int BUTTON_Y = 199;
     private static final int AMOUNT_Y = 185;
+    /** Die Prise Gewürz, rechts neben den Minispielen. */
+    private static final int SPICE_X = RIGHT + RIGHT_W - 18;
+    private static final int SPICE_Y = 72;
     private static final int LESS_X = RIGHT + 42;
     private static final int MORE_X = RIGHT + 78;
     private static final int ALL_X = RIGHT + 96;
@@ -149,7 +152,7 @@ final class Cookbook {
         Set<Meal> now = new HashSet<>();
         if (player != null) {
             for (Meal meal : this.all) {
-                if (this.screen.known(meal) && Cooking.plan(player, meal, this.screen.fishChoice(meal)) != null) {
+                if (this.screen.known(meal) && Cooking.plan(this.screen.larder(), meal, this.screen.fishChoice(meal), 1, false) != null) {
                     now.add(meal);
                 }
             }
@@ -288,18 +291,22 @@ final class Cookbook {
             this.screen.click(SoundEvents.BOOK_PUT, Favourites.is(meal.id()) ? 1.3f : 0.9f);
             return true;
         }
-        if (meal instanceof HomeDish home && my >= AMOUNT_Y - 2 && my < AMOUNT_Y + 11 && mx >= LESS_X - 4 && mx < RIGHT + RIGHT_W) {
+        if (this.several(meal) && my >= AMOUNT_Y - 2 && my < AMOUNT_Y + 11 && mx >= LESS_X - 4 && mx < RIGHT + RIGHT_W) {
             int step = shift ? 10 : 1;
             if (mx < LESS_X + 12) {
-                this.screen.change(home, -step);
+                this.screen.change(meal, -step);
             } else if (mx >= MORE_X - 4 && mx < MORE_X + 12) {
-                this.screen.change(home, step);
+                this.screen.change(meal, step);
             } else if (mx >= ALL_X) {
-                this.screen.change(home, HomeDish.MOST);
+                this.screen.change(meal, HomeDish.MOST);
             }
             return true;
         }
-        int height = needHeight(meal);
+        if (Cooking.spice(meal) != null && inside(mx, my, SPICE_X, SPICE_Y, 16, 16)) {
+            this.screen.toggleSpice();
+            return true;
+        }
+        int height = this.needHeight(meal);
         for (int i = 0; i < meal.needs().size(); i++) {
             int y = NEEDS_Y + i * height;
             if (meal.needs().get(i).fish() != null && my >= y && my < y + height) {
@@ -357,10 +364,16 @@ final class Cookbook {
         }
     }
 
-    /** Das Mausrad: rechts bei der einfachen Küche die Menge, sonst blättert es. */
+    /** Geht davon hier mehr als eine Ladung auf einmal? */
+    private boolean several(Meal meal) {
+        return meal.most(this.screen.station()) > 1;
+    }
+
+    /** Das Mausrad: rechts die Menge, sonst blättert es. */
     void wheel(double mx, int by, boolean shift) {
-        if (mx >= RIGHT - 6 && this.screen.selected() instanceof HomeDish home) {
-            this.screen.change(home, by * (shift ? 10 : 1));
+        Meal meal = this.screen.selected();
+        if (mx >= RIGHT - 6 && meal != null && this.several(meal)) {
+            this.screen.change(meal, by * (shift ? 10 : 1));
         } else {
             this.turn(-by);
         }
@@ -539,8 +552,8 @@ final class Cookbook {
     }
 
     /** Wie hoch eine Zeile der Zutaten ist: Haben nicht alle Platz, rücken sie zusammen. */
-    private static int needHeight(Meal meal) {
-        int room = (meal instanceof HomeDish ? AMOUNT_Y - 2 : BUTTON_Y - 2) - NEEDS_Y;
+    private int needHeight(Meal meal) {
+        int room = (this.several(meal) ? AMOUNT_Y - 2 : BUTTON_Y - 2) - NEEDS_Y;
         return Math.min(17, room / Math.max(1, meal.needs().size()));
     }
 
@@ -602,9 +615,31 @@ final class Cookbook {
             ink(g, Component.translatable("kitchen.kingdomsatwar.saturation", String.format(Locale.ROOT, "%.0f", Math.min(20.0f, food.saturation()))), nx + 30, ny + 1, CookbookArt.INK_SOFT);
         }
         int gx = nx;
-        for (CookGame game : meal.games()) {
-            CookbookArt.icon(g, 12 + gameIcon(game), gx, top + 73, 14);
+        for (CookGame game : meal.games(this.screen.station())) {
+            CookbookArt.icon(g, 12 + game.ordinal(), gx, top + 73, 14);
             gx += 17;
+        }
+        // die Prise Gewürz: angeklickt kommt sie hinein
+        Item spice = Cooking.spice(meal);
+        if (spice != null) {
+            boolean on = this.screen.spiced();
+            boolean has = this.screen.hasSpice(meal);
+            boolean at = inside(mx, my, SPICE_X, SPICE_Y, 16, 16);
+            int sx = left + SPICE_X;
+            int sy = top + SPICE_Y;
+            g.fill(sx - 1, sy - 1, sx + 17, sy + 17, on ? CookbookArt.INK_GOLD : at ? CookbookArt.INK_SOFT : 0x607A6040);
+            g.fill(sx, sy, sx + 16, sy + 16, on ? 0xFFFFF0C0 : 0xFFE8D6AC);
+            g.pose().pushMatrix();
+            g.pose().translate(sx + 1, sy + 1);
+            g.pose().scale(0.875f, 0.875f);
+            g.item(new ItemStack(spice), 0, 0);
+            g.pose().popMatrix();
+            if (!has) {
+                g.fill(sx, sy, sx + 16, sy + 16, 0x90E8D6AC);
+            }
+            if (on) {
+                CookbookArt.mark(g, Mark.CHECK, sx + 9, sy + 9);
+            }
         }
         // was es bewirkt
         int ey = top + 92;
@@ -626,8 +661,8 @@ final class Cookbook {
         }
         CookbookArt.draw(g, x, top + 113, CookbookArt.LINE_U, CookbookArt.LINE_V, CookbookArt.LINE_W, CookbookArt.LINE_H);
         this.drawNeeds(g, x, top, meal);
-        if (meal instanceof HomeDish home) {
-            this.drawAmount(g, left, top, mx, my, home);
+        if (this.several(meal)) {
+            this.drawAmount(g, left, top, mx, my, meal);
         }
         // unten: wie viel es gibt und der Knopf – oder: das Rezept fehlt noch
         if (known) {
@@ -649,20 +684,11 @@ final class Cookbook {
                 top + BUTTON_Y + 5, can ? 0xFFFFF4DC : 0xFFB8AC98);
     }
 
-    private static int gameIcon(CookGame game) {
-        return switch (game) {
-            case STIR -> 0;
-            case HEAT -> 1;
-            case FLIP -> 2;
-            case CHOP -> 3;
-        };
-    }
-
     private void drawNeeds(GuiGraphicsExtractor g, int x, int top, Meal meal) {
-        Player player = this.screen.player();
+        io.github.sirschrolli.kingdomsatwar.kitchen.Larder larder = this.screen.larder();
         List<Item> fishChoice = this.screen.fishChoice(meal);
         int fishIndex = 0;
-        int height = needHeight(meal);
+        int height = this.needHeight(meal);
         float size = Math.min(1.0f, height / 16.0f);
         for (int i = 0; i < meal.needs().size(); i++) {
             Dish.Need need = meal.needs().get(i);
@@ -682,12 +708,16 @@ final class Cookbook {
                 FishSpecies species = have ? FishGroup.species(shown) : null;
                 label = have ? shown.getHoverName() : Component.translatable(need.fish().translationKey());
                 color = !have ? CookbookArt.INK_RED : species == null ? CookbookArt.INK : darker(species.rarity().color);
-                choices = player == null ? 0 : Cooking.fishChoices(player, need.fish()).size();
+                choices = Cooking.fishChoices(larder, need.fish()).size();
+                have = have && Cooking.count(larder, need) >= this.screen.loads();
+                if (this.screen.loads() > 1) {
+                    label = Component.literal(this.screen.loads() + "× ").append(label);
+                }
             } else {
                 List<Item> examples = need.examples();
                 shown = new ItemStack(examples.get((int) (this.age / 1.2f) % examples.size()));
                 int wanted = need.count() * this.screen.loads();
-                have = player != null && Cooking.count(player, need) >= wanted;
+                have = Cooking.count(larder, need) >= wanted;
                 label = Component.literal(wanted + "× ").append(shown.getHoverName());
                 color = have ? CookbookArt.INK : CookbookArt.INK_RED;
             }
@@ -716,8 +746,8 @@ final class Cookbook {
         return 0xFF000000 | r << 16 | gr << 8 | b;
     }
 
-    /** Die Menge der einfachen Küche: „Menge ‹ 12 › alles (34)“. */
-    private void drawAmount(GuiGraphicsExtractor g, int left, int top, int mx, int my, HomeDish dish) {
+    /** Die Menge: „Menge ‹ 12 › alles (34)“. */
+    private void drawAmount(GuiGraphicsExtractor g, int left, int top, int mx, int my, Meal dish) {
         int y = top + AMOUNT_Y;
         int most = this.screen.most(dish);
         int amount = this.screen.loads();
@@ -775,22 +805,31 @@ final class Cookbook {
             return;
         }
         int gx = RIGHT + CookbookArt.FRAME_W + 5;
-        for (CookGame game : meal.games()) {
+        for (CookGame game : meal.games(this.screen.station())) {
             if (inside(mx, my, gx, 73, 15, 15)) {
-                List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable(game.translationKey()).withStyle(ChatFormatting.GOLD));
-                lines.add(Component.translatable("kitchen.kingdomsatwar.hint." + game.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-                g.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);
+                List<FormattedCharSequence> lines = new ArrayList<>();
+                lines.add(Component.translatable(game.translationKey()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
+                lines.addAll(this.font.split(Component.translatable("kitchen.kingdomsatwar.how." + game.key()).withStyle(ChatFormatting.GRAY), 190));
+                g.setTooltipForNextFrame(this.font, lines, mouseX, mouseY);
                 return;
             }
             gx += 17;
         }
-        if (meal instanceof HomeDish && inside(mx, my, RIGHT, AMOUNT_Y - 2, RIGHT_W, 13)) {
+        Item spice = Cooking.spice(meal);
+        if (spice != null && inside(mx, my, SPICE_X, SPICE_Y, 16, 16)) {
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            lines.add(new ItemStack(spice).getHoverName().copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
+            lines.addAll(this.font.split(Component.translatable(this.screen.hasSpice(meal) ? "kitchen.kingdomsatwar.spice.add" : "kitchen.kingdomsatwar.spice.none", Cooking.SPICE)
+                    .withStyle(ChatFormatting.GRAY), 190));
+            g.setTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+            return;
+        }
+        if (this.several(meal) && inside(mx, my, RIGHT, AMOUNT_Y - 2, RIGHT_W, 13)) {
             g.setTooltipForNextFrame(this.font, Component.translatable("kitchen.kingdomsatwar.home.amount_hint"), mouseX, mouseY);
             return;
         }
-        Player player = this.screen.player();
-        int height = needHeight(meal);
+        io.github.sirschrolli.kingdomsatwar.kitchen.Larder larder = this.screen.larder();
+        int height = this.needHeight(meal);
         for (int i = 0; i < meal.needs().size(); i++) {
             if (!inside(mx, my, RIGHT, NEEDS_Y + i * height, RIGHT_W - 23, height)) {
                 continue;
@@ -809,8 +848,13 @@ final class Cookbook {
                 if (examples.size() > 8) {
                     lines.add(Component.literal("…"));
                 }
-                if (player != null) {
-                    lines.add(Component.translatable("kitchen.kingdomsatwar.have", Cooking.count(player, need), need.count() * this.screen.loads()).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("kitchen.kingdomsatwar.have", Cooking.count(larder, need), need.count() * this.screen.loads()).withStyle(ChatFormatting.GRAY));
+                int stored = 0;
+                for (int k = 0; k < larder.size(); k++) {
+                    stored += larder.stored(k) && need.matches(larder.get(k)) ? larder.get(k).getCount() : 0;
+                }
+                if (stored > 0) {
+                    lines.add(Component.translatable("kitchen.kingdomsatwar.stored", stored).withStyle(ChatFormatting.DARK_AQUA));
                 }
             }
             g.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);

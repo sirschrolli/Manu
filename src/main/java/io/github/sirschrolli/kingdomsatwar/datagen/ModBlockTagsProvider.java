@@ -532,9 +532,18 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.FERMENTING_BARREL,
                 io.github.sirschrolli.kingdomsatwar.registry.Pantry.SMOKEHOUSE, io.github.sirschrolli.kingdomsatwar.registry.Tailoring.TAILOR_TABLE);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_BENCH);   // seit 3.2.14
-        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE,     // seit 1.0 Beta 9
-                io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BAKE_OVEN);
-        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.CUTTING_BOARD);
+        // die große Küche (seit 1.0 Beta 9, seit 2.0 fünfzehn Tische) und die Feldfrüchte der Burgküche
+        for (var table : io.github.sirschrolli.kingdomsatwar.registry.Kitchen.stoneTables()) {
+            add(BlockTags.MINEABLE_WITH_PICKAXE, table);
+        }
+        for (var table : io.github.sirschrolli.kingdomsatwar.registry.Kitchen.woodenTables()) {
+            add(BlockTags.MINEABLE_WITH_AXE, table);
+        }
+        for (var crop : io.github.sirschrolli.kingdomsatwar.registry.Provisions.crops()) {
+            add(BlockTags.CROPS, crop);
+            add(BlockTags.MAINTAINS_FARMLAND, crop);
+            add(BlockTags.BEE_GROWABLES, crop);
+        }
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Runes.RUNE_FORGE);         // seit 3.6.0
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Fortune.CRYSTAL_BALL);     // seit 3.6.1
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Trapping.ANIMAL_TRAP);         // seit 3.7.6

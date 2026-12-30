@@ -365,6 +365,102 @@ def hops(stage: int) -> Image.Image:
 
 
 # =============================================================================
+# Erbsen, Linsen und Hirse (2.0: die Burgküche)
+# =============================================================================
+
+PEA_LEAF = [hexc("#2c6630"), hexc("#418a44"), hexc("#5eae5c"), hexc("#92d484")]
+POD = [hexc("#3a7a1e"), hexc("#5ea42c"), hexc("#8ccc46"), hexc("#d0f08c")]
+
+
+def _pod(c: Canvas, x: int, y: int, rnd: random.Random) -> None:
+    """Eine Erbsenschote: fünf Bildpunkte lang, hängt leicht schräg, darin wölben sich die Erbsen."""
+    d = 1 if x < 8 else -1
+    for k in range(5):
+        px, py = x + (d if k >= 3 else 0), y + k - 1
+        c.put(px, py, POD[2] if k % 2 else POD[1])
+        c.put(px + 1, py, POD[1] if k % 2 else POD[0])
+    c.put(x, y, POD[3])
+    c.put(x, y - 2, PEA_LEAF[1])
+
+
+def _pea_flower(c: Canvas, x: int, y: int, rnd: random.Random) -> None:
+    for dx, dy, col in ((0, 0, "#ffffff"), (1, 0, "#f4d8ee"), (0, 1, "#e6a8d8"), (1, 1, "#c878b8"), (0, -1, "#fbeef8")):
+        c.put(x + dx, y + dy, hexc(col))
+
+
+def peas(stage: int) -> Image.Image:
+    return vine(stage, 64003, _pod if stage == 3 else _pea_flower if stage == 2 else None, PEA_LEAF)
+
+
+LENTIL_GREEN = [hexc("#33582a"), hexc("#4a7a36"), hexc("#6a9e48"), hexc("#98c66c")]
+LENTIL_RIPE = [hexc("#5c4a1e"), hexc("#80692c"), hexc("#a68c3e"), hexc("#ccb45c")]
+LENTIL_POD = [hexc("#6a4a1c"), hexc("#9a7030"), hexc("#c89a4c"), hexc("#f0cc84")]
+
+
+def lentils(stage: int) -> Image.Image:
+    """Linsen: ein niedriger, buschiger Halm mit gefiederten Blättchen, in der letzten Stufe trocken und voller flacher Hülsen."""
+    rnd = random.Random(64107)
+    c = Canvas()
+    pal = LENTIL_RIPE if stage == 3 else LENTIL_GREEN
+    heights = [4, 7, 10, 11][stage]
+    for i, cx in enumerate((2, 7, 12) if stage else (4, 11)):
+        for k in (-1, 0, 1) if stage else (0,):
+            h = heights - abs(k) * 2 - rnd.randint(0, 1)
+            for s in range(h):
+                t = s / max(1, h - 1)
+                x, y = round(cx + 1 + k * t * 2.6), N - 1 - s
+                c.put(x, y, pal[1])
+                if s >= 2 and s % 2 == 0:                # ein Paar Fiederblättchen
+                    for d in (-1, 1):
+                        c.put(x + d, y, pal[2] if d < 0 else pal[1], over=False)
+                        c.put(x + 2 * d, y - 1, pal[3] if d < 0 else pal[2], over=False)
+            c.put(round(cx + 1 + k * 2.6), N - h, pal[3])
+            if stage == 2 and k == 0:
+                c.put(cx + 1, N - h - 1, hexc("#e8ecff"))
+                c.put(cx + 2, N - h, hexc("#b8b8ee"))
+        if stage == 3:
+            for px, py in ((cx - 1, 11), (cx + 2, 9), (cx, 7), (cx + 3, 12)):
+                for dx, dy, v in ((0, 0, 3), (1, 0, 2), (0, 1, 2), (1, 1, 1)):
+                    c.put(px + dx, py + dy, LENTIL_POD[v])
+    return c.img
+
+
+MILLET_STEM = [hexc("#3c6a26"), hexc("#528a30"), hexc("#70ac40"), hexc("#98d060")]
+MILLET_RIPE = [hexc("#6a5a20"), hexc("#8c7a2e"), hexc("#b09c40"), hexc("#d2be5c")]
+MILLET_EAR = [hexc("#a06a1c"), hexc("#d0942e"), hexc("#f0c050"), hexc("#ffe69a")]
+MILLET_GREEN = [hexc("#5a8a30"), hexc("#7eae40"), hexc("#a6d05c"), hexc("#d2ee90")]
+
+
+def millet(stage: int) -> Image.Image:
+    """Hirse: kräftige Halme mit breiten Blättern; die Rispen neigen sich schwer zur Seite."""
+    rnd = random.Random(64219)
+    c = Canvas()
+    stems = [(4, 1), (11, -1)] if stage == 0 else [(0, 1), (4, 1), (9, 1), (14, -1)]
+    heights = [(3, 4), (5, 8), (8, 11), (9, 13)][stage]
+    pal, ear = (MILLET_RIPE, MILLET_EAR) if stage == 3 else (MILLET_STEM, MILLET_GREEN)
+    for x0, d in stems:
+        h = rnd.randint(*heights)
+        for s in range(h):
+            y = N - 1 - s
+            c.put(x0, y, pal[2] if s % 4 else pal[0])
+        if stage:                                        # breite, überhängende Blätter
+            for k, ly in enumerate(range(N - 2 - rnd.randint(0, 3), N - h + 2, -4)):
+                e = d if (k + x0) % 2 == 0 else -d
+                for q, (dx, dy) in enumerate(((1, -1), (2, -2), (3, -2), (4, -1))[:1 + stage]):
+                    c.put(x0 + e * dx, ly + dy, pal[3] if q == 1 else pal[2] if q < 3 else pal[1], over=False)
+        if stage >= 2:                                   # die Rispe: neigt sich im Bogen
+            top = N - h
+            path = [(0, 0), (0, -1), (1, -2), (2, -2), (3, -1), (3, 0), (4, 1), (4, 2)][:8 if stage == 3 else 5]
+            for q, (dx, dy) in enumerate(path):
+                x, y = x0 + d * dx, top + dy
+                c.put(x, y, ear[2 if q % 2 else 3])
+                c.put(x, y + 1, ear[1], over=q > 2)
+                if stage == 3 and q > 2:
+                    c.put(x - d, y + 1, ear[2 if q % 2 == 0 else 0])
+    return c.img
+
+
+# =============================================================================
 # Alles zusammen
 # =============================================================================
 
@@ -378,6 +474,9 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
         put(f"block/grapes_stage{stage}", grapes(stage))
         put(f"block/hops_stage{stage}", hops(stage))
         put(f"block/duskgrain_stage{stage}", duskgrain(stage))
+        put(f"block/pea_plant_stage{stage}", peas(stage))
+        put(f"block/lentil_plant_stage{stage}", lentils(stage))
+        put(f"block/millet_plant_stage{stage}", millet(stage))
 
 
 if __name__ == "__main__":

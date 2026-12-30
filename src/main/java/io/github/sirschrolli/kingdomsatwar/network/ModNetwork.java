@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "29";   // 1.1: einfache Küche mit Menge, PIN am Fass, Kalender der Jahreszeiten
+    private static final String PROTOCOL = "30";   // 2.0: die Burgküche (Schränke, Gewürz, Mitrühren)
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -137,6 +137,7 @@ public final class ModNetwork {
         toClient(registrar, KitchenOpenPayload.TYPE, KitchenOpenPayload.STREAM_CODEC);
         toClient(registrar, CookStartPayload.TYPE, CookStartPayload.STREAM_CODEC);
         toClient(registrar, CookDonePayload.TYPE, CookDonePayload.STREAM_CODEC);
+        toClient(registrar, CookHelpPayload.TYPE, CookHelpPayload.STREAM_CODEC);
         // seit 1.0 Beta 17: Gruppen, Aufhelfen, Kombo-Schläge
         toServer(registrar, GroupActionPayload.TYPE, GroupActionPayload.STREAM_CODEC, GroupActionPayload::handle);
         toClient(registrar, GroupPayload.TYPE, GroupPayload.STREAM_CODEC);

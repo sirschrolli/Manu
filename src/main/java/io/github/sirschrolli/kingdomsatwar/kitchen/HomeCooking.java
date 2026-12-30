@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
 import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.Provisions;
 import io.github.sirschrolli.kingdomsatwar.registry.ShadowItems;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -78,6 +79,16 @@ public final class HomeCooking {
     public static @Nullable HomeDish byId(String id) {
         for (HomeDish dish : dishes) {
             if (dish.id().equals(id)) {
+                return dish;
+            }
+        }
+        return null;
+    }
+
+    /** Dasselbe an einer bestimmten Kochstelle (seit 2.0 gibt es manches an mehreren: das Steak auf dem Herd und auf dem Grill). */
+    public static @Nullable HomeDish byId(String id, Station station) {
+        for (HomeDish dish : dishes) {
+            if (dish.station() == station && dish.id().equals(id)) {
                 return dish;
             }
         }
@@ -215,7 +226,93 @@ public final class HomeCooking {
                 list.add(dish);
             }
         }
-        return List.copyOf(list);
+        List<HomeDish> all = new ArrayList<>(list);
+        for (HomeDish dish : list) {
+            for (Station station : elsewhere(dish)) {
+                all.add(new HomeDish(dish.id(), station, station.game(), dish.needs(), dish.result(), dish.experience()));
+            }
+        }
+        all.addAll(preparations());
+        return List.copyOf(all);
+    }
+
+    /** Wo es das Gericht außerdem gibt (2.0): Fleisch und Fisch auch vom Grill, Geflügel vom Spieß, Eintöpfe aus dem Kessel, Brot aus dem Steinofen … */
+    private static List<Station> elsewhere(HomeDish dish) {
+        String name = BuiltInRegistries.ITEM.getKey(dish.result().getItem()).getPath();
+        List<Station> more = new ArrayList<>();
+        switch (dish.game()) {
+            case FLIP -> {
+                if (!name.contains("pancake")) {
+                    more.add(Station.GRILL);
+                }
+                if (name.contains("chicken") || name.contains("rabbit") || name.contains("mutton")) {
+                    more.add(Station.SPIT);
+                }
+            }
+            case STIR -> {
+                if (dish.result().has(DataComponents.USE_REMAINDER) && uses(dish.needs(), Items.BOWL)) {
+                    more.add(Station.CAULDRON);
+                } else if (name.contains("tea") || name.contains("punch")) {
+                    more.add(Station.HERB_TABLE);
+                } else if (name.contains("candy") || name.contains("candied")) {
+                    more.add(Station.CONFECTIONERY);
+                }
+            }
+            case HEAT -> {
+                if (name.contains("bread") || name.contains("roll") || name.contains("pretzel") || name.contains("hardtack") || name.contains("pie")) {
+                    more.add(Station.STONE_OVEN);
+                }
+                if (name.contains("cookie") || name.contains("pretzel") || name.contains("spaetzle") || name.contains("strudel")) {
+                    more.add(Station.DOUGH_TABLE);
+                }
+                if (name.contains("gingerbread") || name.contains("cookie") || name.contains("cake")) {
+                    more.add(Station.CONFECTIONERY);
+                }
+            }
+            case CHOP -> {
+                if (name.contains("fish") || name.contains("sushi") || name.contains("rollmops")) {
+                    more.add(Station.FISH_TABLE);
+                } else if (name.contains("juice")) {
+                    more.add(Station.JUICE_PRESS);
+                } else if (name.contains("cheese")) {
+                    more.add(Station.CHURN);
+                }
+            }
+            default -> {
+            }
+        }
+        return more;
+    }
+
+    /**
+     * Die Vorarbeiten der Burgküche (2.0): Mehl und Gewürze von der Mühle (das Korn gibt dort doppelt so viel wie von Hand), Rahm, Butter, Quark und Käse aus dem
+     * Butterfass, Teig vom Teigtisch und ausgelassenes Schmalz. Sie stehen in keinem Rezeptbuch, denn es gibt sie nur hier.
+     */
+    private static List<HomeDish> preparations() {
+        List<HomeDish> list = new ArrayList<>();
+        prepare(list, "flour", Station.MILL, Cuisine.FLOUR.get(), 2, need(1, Items.WHEAT));
+        prepare(list, "barley_flour", Station.MILL, Cuisine.FLOUR.get(), 1, need(1, io.github.sirschrolli.kingdomsatwar.registry.ModItems.BARLEY.get()));
+        prepare(list, "castle_spice", Station.MILL, Provisions.CASTLE_SPICE.get(), 3, need(1, Cuisine.MINT.get()),
+                need(1, io.github.sirschrolli.kingdomsatwar.registry.ModItems.GARLIC.get()), need(1, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get()));
+        prepare(list, "gingerbread_spice", Station.MILL, Provisions.GINGERBREAD_SPICE.get(), 3, need(1, Items.COCOA_BEANS), need(1, Items.SUGAR),
+                need(1, Items.SWEET_BERRIES, Items.GLOW_BERRIES, Cuisine.STAR_ANISE.get()));
+        prepare(list, "cane_sugar", Station.MILL, Items.SUGAR, 2, need(1, Items.SUGAR_CANE));
+        prepare(list, "cream", Station.CHURN, Provisions.CREAM.get(), 2, need(1, Items.MILK_BUCKET));
+        prepare(list, "butter", Station.CHURN, Provisions.BUTTER.get(), 1, need(1, Provisions.CREAM.get()));
+        prepare(list, "curd", Station.CHURN, Provisions.CURD.get(), 2, need(1, Items.MILK_BUCKET));
+        prepare(list, "curd_cheese", Station.CHURN, Cuisine.CHEESE.get(), 2, need(2, Provisions.CURD.get()), need(1, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SALT.get()));
+        prepare(list, "dough", Station.DOUGH_TABLE, Provisions.DOUGH.get(), 2, need(2, Cuisine.FLOUR.get()), need(1, Items.EGG, Items.BROWN_EGG, Items.BLUE_EGG));
+        prepare(list, "lean_dough", Station.DOUGH_TABLE, Provisions.DOUGH.get(), 3, need(3, Cuisine.FLOUR.get()), need(1, Items.WATER_BUCKET));
+        list.add(new HomeDish("kingdomsatwar:kitchen/lard", Station.STOVE, CookGame.STIR, List.of(need(1, Items.PORKCHOP)), new ItemStack(Provisions.LARD.get(), 2), 0.0f));
+        return list;
+    }
+
+    private static void prepare(List<HomeDish> list, String name, Station station, Item made, int count, Dish.Need... needs) {
+        list.add(new HomeDish("kingdomsatwar:kitchen/" + name, station, station.game(), List.of(needs), new ItemStack(made, count), 0.0f));
+    }
+
+    private static Dish.Need need(int count, Item... items) {
+        return Dish.Need.of(Ingredient.of(items), count);
     }
 
     private static HomeDish dish(String id, Recipe<?> recipe) {

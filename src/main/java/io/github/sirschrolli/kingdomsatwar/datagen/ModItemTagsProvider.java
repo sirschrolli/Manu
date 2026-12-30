@@ -545,6 +545,18 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(Tags.Items.FOODS_RAW_MEAT, ModItems.VENISON);
         add(Tags.Items.FOODS_COOKED_MEAT, ModItems.COOKED_VENISON);
         add(ItemTags.WOLF_FOOD, ModItems.VENISON, ModItems.COOKED_VENISON);
+        // die Burgküche (2.0)
+        add(Tags.Items.CROPS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.LENTILS,
+                io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET);
+        add(ItemTags.VILLAGER_PLANTABLE_SEEDS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.LENTILS,
+                io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET);
+        add(ItemTags.VILLAGER_PICKS_UP, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.LENTILS,
+                io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET);
+        add(ItemTags.CHICKEN_FOOD, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS, io.github.sirschrolli.kingdomsatwar.registry.Provisions.MILLET);
+        add(Tags.Items.FOODS_VEGETABLE, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS);
+        add(ItemTags.MEAT, io.github.sirschrolli.kingdomsatwar.registry.Provisions.RAW_GOOSE);
+        add(Tags.Items.FOODS_RAW_MEAT, io.github.sirschrolli.kingdomsatwar.registry.Provisions.RAW_GOOSE);
+        add(ItemTags.WOLF_FOOD, io.github.sirschrolli.kingdomsatwar.registry.Provisions.RAW_GOOSE);
         // die Küche der Welten (1.16)
         add(Tags.Items.FOODS_BREAD, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.PRETZEL, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK);
         add(Tags.Items.FOODS_CANDY, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STAR_CANDY);

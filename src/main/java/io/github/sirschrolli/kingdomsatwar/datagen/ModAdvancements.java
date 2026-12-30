@@ -365,6 +365,18 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .challenge().when("feast", p -> granted())
                 .text("A Feast for Kings", "Ein Mahl für Könige", "Cook the Royal Fish Feast from a legendary fish",
                         "Koche das Königliche Fischfestmahl aus einem legendären Fisch");
+        // die Burgküche (2.0): an allen fünfzehn Tischen gekocht, gewürzt, und am großen Kessel zu zweit gerührt
+        B everywhere = node("kingdoms/every_station", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.registry.Kitchen.GREAT_CAULDRON.get()).challenge();
+        for (io.github.sirschrolli.kingdomsatwar.kitchen.Station station : io.github.sirschrolli.kingdomsatwar.kitchen.Station.values()) {
+            everywhere.when(station.key(), p -> granted());
+        }
+        everywhere.text("The Castle Kitchen", "Die ganze Burgküche", "Cook at every one of the fifteen kitchen tables", "Koche an jedem der fünfzehn Kochtische");
+        node("kingdoms/well_seasoned", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.registry.Provisions.CASTLE_SPICE.get())
+                .when("spiced", p -> granted())
+                .text("Well Seasoned", "Gut gewürzt", "Cook a dish with spice from the mill", "Koche ein Gericht mit Gewürz aus der Mühle");
+        node("kingdoms/stirred_together", "kingdoms/well_seasoned", () -> io.github.sirschrolli.kingdomsatwar.kitchen.Dishes.KNIGHTS_STEW.item()).goal()
+                .when("stirred", p -> granted())
+                .text("Many Cooks", "Viele Köche", "Stir the great cauldron together with another player", "Rühre mit einem anderen Spieler zusammen im großen Kessel");
         // der gedeckte Tisch (2.0): vier Sachen auf einem Block, und eine Platte, von der zwei essen
         node("kingdoms/table_laid", "kingdoms/first_dish", () -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.OAK_TABLE.get())
                 .when("laid", p -> granted())

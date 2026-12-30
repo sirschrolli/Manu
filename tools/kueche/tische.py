@@ -201,9 +201,6 @@ def _(sz):
     y = platte_(sz, 12.2, 8.0, 8.0, 0.9, stoff("#dcc7a0", dunkel=0.28, hell=1.0, kuehl=30))
     for x, z, r in ((6.0, 9.6, 3.6), (11.4, 6.0, 2.2), (4.0, 4.4, 1.8)):
         sz(huckelig(ei((x, y + 0.02, z), (r, 0.22, r * 0.8)), 0.12, 0.7), MEHL, kontur=False)
-    sz(huckelig(ei((5.6, y + 1.3, 9.6), (3.1, 1.9, 2.7)), 0.12, 2.2), TEIG.mit(hell=0.7))
-    sz(vereint(gedreht(kapsel((6.0, y + 1.0, 13.4), (13.4, y + 1.0, 12.6), 0.95), (9, y, 13))), HOLZ_HELL)
-    sz(vereint(kapsel((4.2, y + 1.0, 13.6), (6.0, y + 1.0, 13.4), 0.42), kapsel((13.4, y + 1.0, 12.6), (15.2, y + 1.0, 12.4), 0.42)), HOLZ_DUNKEL)
     beutel(sz, MEHL, (12.4, y - 0.1, 4.0), 2.9, 4.4)
     sz.gefaess = None
     for x, z in ((2.4, 3.6), (3.8, 2.8), (4.9, 4.1)):
@@ -285,8 +282,6 @@ def _(sz):
     o = y + 1.05
     from speisen_oberwelt import FORELLE, FORELLE_BAUCH
     fisch(sz, (8.4, o - 0.1, 7.0), 11.6, FORELLE, FORELLE_BAUCH, dreh=-10, punkte=True) if False else fisch(sz, (8.4, o - 0.1, 7.0), 11.6, FORELLE, FORELLE_BAUCH, dreh=-10)
-    sz(gedreht(kasten((8.6, o + 0.3, 12.4), (3.4, 0.14, 0.85), 0.1), (8.6, o, 12.4), y=8), SILBER)
-    sz(gedreht(kasten((13.4, o + 0.4, 12.4), (1.7, 0.42, 0.5), 0.2), (8.6, o, 12.4), y=8), HOLZ_DUNKEL)
     zitronenscheibe(sz, (3.2, o + 0.3, 11.8), 1.3, 0.4)
     zitronenscheibe(sz, (4.4, o + 0.7, 12.8), 1.3, 0.4, x=16)
     rng = random.Random(4)

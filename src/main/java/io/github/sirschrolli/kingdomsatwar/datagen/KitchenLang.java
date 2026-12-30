@@ -12,6 +12,7 @@ final class KitchenLang {
         stations(text);
         window(text);
         dishes(text);
+        CastleKitchenLang.register(text);
     }
 
     private static void stations(HeroLang.Text text) {

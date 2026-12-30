@@ -346,7 +346,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(drop(Items.LEATHER, 0, 2)));
         this.add(ModEntities.GOOSE.get(), LootTable.lootTable()
                 .withPool(drop(Items.FEATHER, 1, 3))
-                .withPool(meat(Items.CHICKEN, 1, 1)));
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.Provisions.RAW_GOOSE.get(), 1, 1)));   // seit 2.0 (vorher ein rohes Huhn)
         this.add(ModEntities.WILL_O_WISP.get(), LootTable.lootTable()
                 .withPool(drop(ModItems.WISP_DUST.get(), 1, 2)));
         this.add(ModEntities.CAVE_TROLL.get(), LootTable.lootTable()

@@ -20,13 +20,12 @@ final class FlipGame extends CookingGame {
     static final int ROUNDS = 3;
     private static final float FLIGHT = 0.6f;
     private static final float PAUSE = 0.35f;
-    private static final int PAN_X = 62;
-    private static final int PAN_Y = 96;
-    /** Die Mitte dessen, was in der Pfanne liegt, und wo es aufliegt (der Rand verdeckt seinen Fuß). */
-    private static final int FOOD_CX = PAN_X + 60;
-    private static final int FOOD_BOTTOM = PAN_Y + 5;
-    private static final int BAR_X = 60;
-    private static final int BAR_Y = 12;
+    /** Die Mitte der Pfanne und dessen, was darin liegt. */
+    private static final int FOOD_CX = 122;
+    private static final int PAN_Y = 102;
+    private static final int FOOD_BOTTOM = PAN_Y + 6;
+    private static final int BAR_X = 58;
+    private static final int BAR_Y = 8;
 
     private final float[] speeds = new float[ROUNDS];
     private final float[] zones = new float[ROUNDS];
@@ -206,42 +205,67 @@ final class FlipGame extends CookingGame {
 
     @Override
     void render(GuiGraphicsExtractor g, Font font, int x, int y) {
-        KitchenArt.stove(g, x, y, 0, KitchenArt.FLIP_STAGE_V, KitchenArt.STAGE_W, KitchenArt.STAGE_H);
+        StageArt.FLIP_STAGE.at(g, x, y);
         // die Flammen unter der Pfanne
-        int frame = (int) (this.time * 12.0f) % 4;
+        int frame = (int) (this.time * 12.0f);
         for (int i = 0; i < 4; i++) {
-            KitchenArt.stove(g, x + 88 + i * 22, y + PAN_Y + 18, KitchenArt.FLAME_U + ((frame + i) % 4) * KitchenArt.FLAME_W, KitchenArt.FLAME_V,
-                    KitchenArt.FLAME_W, KitchenArt.FLAME_H);
+            flame((frame + i) % 4).draw(g, x + FOOD_CX - 36 + i * 24, y + 126, 0.44f, 0.26f + 0.05f * Mth.sin(this.time * 9.0f + i * 1.7f), 0.0f, 0xF0FFFFFF);
         }
-        // was in der Pfanne liegt (der Pfannenrand verdeckt seinen Fuß) – im Flug vor allem anderen
+        // der hintere Teil der Pfanne, darin das Essen, davor der vordere Rand – im Flug fliegt es vor allem anderen
         boolean airborne = this.flying >= 0.0f && this.flying < FLIGHT;
+        float kick = airborne ? Mth.sin(Mth.clamp(this.flying / 0.22f, 0.0f, 1.0f) * Mth.PI) * 4.0f : 0.0f;
+        StageArt.FLIP_PAN_BACK.at(g, x + FOOD_CX, y + PAN_Y - kick);
         if (!airborne) {
             this.food(g, x, y);
         }
-        KitchenArt.stove(g, x + PAN_X, y + PAN_Y - 8, KitchenArt.PAN_U, KitchenArt.PAN_V, KitchenArt.PAN_W, KitchenArt.PAN_H);
+        StageArt.FLIP_PAN_FRONT.at(g, x + FOOD_CX, y + PAN_Y - kick);
         if (airborne) {
             this.food(g, x, y);
         }
         for (float[] d : this.drops) {
-            int dx = x + Math.round(d[0]);
-            int dy = y + Math.round(d[1]);
-            g.fill(dx, dy, dx + 1, dy + 1, ARGB.color(Math.round(230 * (1.0f - d[4])), 255, 236, 170));
+            StageUi.line(g, x + d[0], y + d[1], x + d[0] + 1.0f, y + d[1] + 1.0f, ARGB.color(Math.round(230 * (1.0f - d[4])), 255, 236, 170));
         }
         for (float[] s : this.smoke) {
-            int f = Math.min(1, (int) (s[4] * 2.0f));
-            KitchenArt.stove(g, x + Math.round(s[0]) - 8, y + Math.round(s[1]) - 8, KitchenArt.SMOKE_U + f * 16, KitchenArt.FLAME_V, 16, 16,
-                    ARGB.color(Math.round(200 * (1.0f - s[4])), 255, 255, 255));
+            StageArt.UI_PUFF.at(g, x + s[0], y + s[1], 0.5f + s[4] * 0.6f, 0.0f, ARGB.color(Math.round(200 * (1.0f - s[4])), 110, 102, 98));
         }
         this.bar(g, x + BAR_X, y + BAR_Y);
         // die Runden als Sterne unter der Leiste: golden (perfekt), silbern (gut), bronzen (knapp), leer (daneben, noch offen)
         for (int i = 0; i < this.rounds; i++) {
-            ChopGame.star(g, x + BAR_X + KitchenArt.BAR_W / 2 - 16 + i * 12, y + BAR_Y + KitchenArt.BAR_H + 3, this.results[i],
-                    i == this.round && !this.finished(), this.time);
+            StageUi.star(g, x + 142 + (i - (this.rounds - 1) / 2.0f) * 14, y + BAR_Y + 27, this.results[i], i == this.round && !this.finished(), this.time);
         }
-        if (this.feedbackAge < 0.9f) {
-            int alpha = Math.round(255 * Mth.clamp(1.0f - this.feedbackAge / 0.9f, 0.0f, 1.0f));
-            g.centeredText(font, this.feedback, x + FOOD_CX, y + FOOD_BOTTOM - 40 - Math.round(this.feedbackAge * 12.0f), ARGB.color(alpha, this.feedbackColor));
+        int sum = 0;
+        int n = 0;
+        for (int r : this.results) {
+            if (r >= 0) {
+                sum += r;
+                n++;
+            }
         }
+        StageUi.meter(g, font, x + 262, y + 64, n == 0 ? 1.0f : sum / n / 100.0f);
+        StageUi.rise(g, font, this.feedback, x + FOOD_CX, y + FOOD_BOTTOM - 34, this.feedbackColor, this.feedbackAge);
+    }
+
+    private static StageSprite flame(int i) {
+        return switch (i) {
+            case 0 -> StageArt.HEAT_FLAME_0;
+            case 1 -> StageArt.HEAT_FLAME_1;
+            case 2 -> StageArt.HEAT_FLAME_2;
+            default -> StageArt.HEAT_FLAME_3;
+        };
+    }
+
+    private StageSprite look(int state) {
+        return switch (this.shape * 3 + state) {
+            case 0 -> StageArt.FLIP_PANCAKE_RAW;
+            case 1 -> StageArt.FLIP_PANCAKE_DONE;
+            case 2 -> StageArt.FLIP_PANCAKE_BURNT;
+            case 3 -> StageArt.FLIP_FILLET_RAW;
+            case 4 -> StageArt.FLIP_FILLET_DONE;
+            case 5 -> StageArt.FLIP_FILLET_BURNT;
+            case 6 -> StageArt.FLIP_CUTLET_RAW;
+            case 7 -> StageArt.FLIP_CUTLET_DONE;
+            default -> StageArt.FLIP_CUTLET_BURNT;
+        };
     }
 
     /** Was in der Pfanne liegt, je nach Bräune: roh – golden – verbrannt (überblendet); im Flug hoch und herum. */
@@ -250,51 +274,39 @@ final class FlipGame extends CookingGame {
         float spin = 0.0f;
         if (this.flying >= 0.0f && this.flying < FLIGHT) {
             float t = this.flying / FLIGHT;
-            lift = 4.0f * t * (1.0f - t) * 56.0f;
+            lift = 4.0f * t * (1.0f - t) * 58.0f;
             spin = t * Mth.TWO_PI;
         }
         float shown = Mth.clamp(this.flying >= 0.0f ? this.lastDoneness : this.doneness, 0.0f, 1.0f);
         float zone = this.zones[Math.min(this.round, ROUNDS - 1)];
         float golden = Mth.clamp(shown / zone, 0.0f, 1.0f);
         float burnt = Mth.clamp((shown - zone) / (1.0f - zone), 0.0f, 1.0f);
-        int v = KitchenArt.PAN_FOOD_V + this.shape * KitchenArt.PAN_FOOD_STEP;
-        int w = KitchenArt.PAN_FOOD_W;
-        int h = KitchenArt.PAN_FOOD_H;
-        g.pose().pushMatrix();
-        g.pose().translate(x + FOOD_CX, y + FOOD_BOTTOM - h / 2.0f - lift);
-        g.pose().rotate(spin);
-        KitchenArt.stove(g, -w / 2, -h / 2, 0, v, w, h);
-        if (golden > 0.0f) {
-            KitchenArt.stove(g, -w / 2, -h / 2, w, v, w, h, ARGB.color(Math.round(255 * golden), 255, 255, 255));
-        }
-        if (burnt > 0.0f) {
-            KitchenArt.stove(g, -w / 2, -h / 2, 2 * w, v, w, h, ARGB.color(Math.round(255 * burnt), 255, 255, 255));
-        }
-        g.pose().popMatrix();
+        float cx = x + FOOD_CX;
+        float cy = y + FOOD_BOTTOM - 6.0f - lift;
+        this.look(0).at(g, cx, cy, 1.0f, spin, 0xFFFFFFFF);
+        this.look(1).at(g, cx, cy, 1.0f, spin, StageUi.white(golden));
+        this.look(2).at(g, cx, cy, 1.0f, spin, StageUi.white(burnt));
     }
 
     /** Die Bräune: blass – golden – verbrannt, das goldene Feld und wo es gerade steht. */
     private void bar(GuiGraphicsExtractor g, int x, int y) {
-        KitchenArt.stove(g, x, y, KitchenArt.BAR_U, KitchenArt.BAR_V, KitchenArt.BAR_W, KitchenArt.BAR_H);
-        int inner = KitchenArt.BAR_W - 4;
-        int left = x + 2;
-        int top = y + 3;
-        int bottom = y + KitchenArt.BAR_H - 3;
+        StageArt.FLIP_BAR.at(g, x, y);
+        float inner = StageArt.FLIP_BAR.width() - 9.0f;
+        float left = x + 4.5f;
+        float top = y + 4.5f;
+        float bottom = y + StageArt.FLIP_BAR.height() - 4.5f;
         if (this.finished()) {
             return;
         }
         float zone = this.zones[this.round];
         float w = this.halfWidth();
-        int g0 = left + Math.round((zone - w) * inner);
-        int g1 = left + Math.round((zone + w) * inner);
-        int p0 = left + Math.round((zone - w * 0.5f) * inner);
-        int p1 = left + Math.round((zone + w * 0.5f) * inner);
         float pulse = 0.75f + 0.25f * Mth.sin(this.time * 6.0f);
-        g.fill(g0, top, g1, bottom, ARGB.color(Math.round(120 * pulse), 255, 214, 96));
-        g.fill(p0, top, p1, bottom, ARGB.color(Math.round(200 * pulse), 255, 236, 140));
+        StageUi.line(g, left + (zone - w) * inner, top, left + (zone + w) * inner, bottom, ARGB.color(Math.round(130 * pulse), 255, 224, 110));
+        StageUi.line(g, left + (zone - w * 0.5f) * inner, top, left + (zone + w * 0.5f) * inner, bottom, ARGB.color(Math.round(215 * pulse), 255, 242, 160));
         float shown = this.flying >= 0.0f ? this.lastDoneness : this.doneness;
-        int mx = left + Math.round(Mth.clamp(shown, 0.0f, 1.0f) * inner);
-        g.fill(mx - 1, y, mx + 1, y + KitchenArt.BAR_H, 0xFFFFFFFF);
-        g.fill(mx - 2, y - 2, mx + 2, y, 0xFFFFFFFF);
+        float mx = left + Mth.clamp(shown, 0.0f, 1.0f) * inner;
+        StageUi.line(g, mx - 1.0f, y + 1, mx + 1.0f, y + StageArt.FLIP_BAR.height() - 1, 0xFF20140C);
+        StageUi.line(g, mx - 0.5f, y + 1, mx + 0.5f, y + StageArt.FLIP_BAR.height() - 1, 0xFFFFFFFF);
+        StageArt.UI_POINTER.at(g, mx, y + 1, 0.7f, 0.0f, 0xFFFFFFFF);
     }
 }

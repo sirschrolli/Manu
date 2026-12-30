@@ -373,6 +373,13 @@ public class ModModelProvider extends ModelProvider {
                 true, 0, 1, 2, 3);
         this.rice(blocks);
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.FLOUR.get());
+        // die Vorräte der Burgküche (2.0) und ihre drei Feldfrüchte (die Frucht ist zugleich der Samen)
+        for (var crop : io.github.sirschrolli.kingdomsatwar.registry.Provisions.crops()) {
+            stages(blocks, crop.get(), CropBlock.AGE, false, 0, 0, 1, 1, 2, 2, 2, 3);
+        }
+        for (var provision : io.github.sirschrolli.kingdomsatwar.registry.Provisions.all()) {
+            flat(items, provision.get());
+        }
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.RICE.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STAR_ANISE.get());   // ein Gewürz, kein Essen – darum nicht unter foods()
         for (DeferredItem<? extends Item> food : io.github.sirschrolli.kingdomsatwar.registry.Cuisine.foods()) {
