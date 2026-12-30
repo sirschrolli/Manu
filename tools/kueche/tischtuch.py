@@ -3,7 +3,6 @@ tischtuch.py – die Tischdecke in sechzehn Farben (Vorschau 10): Leinen mit Web
 freien Kanten hängt sie in Falten herab, an den Ecken fällt sie über.
 
     tischtuch.py setzen          schreibt Texturen und Modelle (models/block/kitchen/table_cloth_*.json)
-    tischtuch.py schau AUS.png
 """
 from __future__ import annotations
 
@@ -114,18 +113,6 @@ def setzen() -> None:
             (m / f"table_cloth_{teil}_{farbe}.json").write_text(json.dumps({"parent": f"kingdomsatwar:block/kitchen/table_cloth_{teil}",
                                                                             "textures": {"cloth": f"kingdomsatwar:block/kitchen/table_cloth_{farbe}"}}) + "\n", encoding="utf8")
     print("Decken:", len(FARBEN))
-
-
-def schau_(aus) -> None:
-    """Ein Tisch mit Decke in vier Farben."""
-    import schau
-    import teile
-    tisch = teile.bauen("oak_table")
-    g = Image.new("RGB", (4 * 304, 300), (30, 26, 22))
-    for i, farbe in enumerate(("white", "red", "blue", "green")):
-        b = bild(farbe)
-        g.paste(schau.zeige(tisch.elemente + _gedreht(), _zusammen(tisch.textur, b), groesse=(300, 296), drehung=208, neigung=28, mass=12.0, mitte=(8, 9, 8), ), (i * 304, 2))
-    g.save(aus)
 
 
 if __name__ == "__main__":

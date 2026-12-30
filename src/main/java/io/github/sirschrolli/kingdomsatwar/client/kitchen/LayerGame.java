@@ -27,6 +27,8 @@ final class LayerGame extends CookingGame {
     private int layer;
     private float soundIn;
     private float wait;
+    /** Es ist viel zu viel gerieselt: bis zum Loslassen kommt nichts mehr. */
+    private boolean empty;
     private float after = -1.0f;
     private float tilt;
     private Component word = Component.empty();
@@ -83,7 +85,7 @@ final class LayerGame extends CookingGame {
             this.tilt += (0.0f - this.tilt) * Math.min(1.0f, dt * 8.0f);
             return;
         }
-        boolean pour = this.pressed && this.wait <= 0.0f;
+        boolean pour = this.pressed && !this.empty && this.wait <= 0.0f;
         if (this.automatic()) {
             float miss = (100 - this.auto) * 0.10f;
             pour = this.wait <= 0.0f && this.made[this.layer] < this.goal[this.layer] + miss;
@@ -114,14 +116,16 @@ final class LayerGame extends CookingGame {
             }
         }
         if (this.made[this.layer] >= this.goal[this.layer] + 12.0f) {
-            this.close();           // viel zu viel: Die Schaufel ist leer
+            this.empty = !this.automatic();          // viel zu viel: Die Schaufel ist leer – erst loslassen, dann geht es weiter
+            this.close();
         }
     }
 
     @Override
     void release() {
-        boolean was = this.pressed;
+        boolean was = this.pressed && !this.empty;
         super.release();
+        this.empty = false;
         if (was && !this.automatic() && this.after < 0.0f && this.wait <= 0.0f && this.made[this.layer] > 2.5f) {
             this.close();
         }

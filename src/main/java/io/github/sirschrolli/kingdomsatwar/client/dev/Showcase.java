@@ -254,10 +254,11 @@ final class Showcase {
                 case "burgkueche" -> CastleKitchenShowcase.tables(steps);   // seit 2.0: die fünfzehn Kochtische in der Welt
                 case "minispiele" -> CastleKitchenShowcase.games(steps);    // seit 2.0: jedes Spiel der Tische
                 case "burgraum" -> CastleKitchenShowcase.room(steps);       // seit 2.0: eine ganze Burgküche mit gedeckter Tafel
-                case "bergfried" -> CastleKitchenShowcase.keep(steps);      // seit 2.0: die Küche im Bergfried einer Grafenburg
+                case "bergfried" -> CastleKitchenShowcase.keep(steps);      // seit 2.0: die Küche im Bergfried einer Stammburg
                 case "gedeck" -> ServingShowcase.table(steps);           // seit 2.0: der gedeckte Tisch
                 case "tragen" -> ServingShowcase.hands(steps);           // seit 2.0: Speisen in der Hand und beim Essen
                 case "speisen" -> ServingShowcase.icons(steps);          // seit 2.0: alle Bilder der Speisen
+                case "kochgeraet" -> ServingShowcase.gear(steps);        // seit 2.0: Tische, Möbel und Vorräte im Inventar und in der Hand
                 case "kuecheklick" -> KitchenShowcase.clickTest(steps);  // seit 1.0 Beta 11: echte Klicks in der Küche
                 case "beta11" -> Beta11Showcase.show(steps);             // seit 1.0 Beta 11: Zubehör, Meteoreisen, Rezepte, Stufe 0
                 case "rezeptbuch" -> RecipeBookShowcase.book(steps);     // seit 1.1.5: „Reparatur abschreiben“ im Rezeptbuch

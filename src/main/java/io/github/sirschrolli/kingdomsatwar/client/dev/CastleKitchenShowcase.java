@@ -234,7 +234,7 @@ final class CastleKitchenShowcase {
         steps.add(Step.command("gamemode creative"));
     }
 
-    /** Die Küche im Bergfried einer Grafenburg, wie sie in der Welt entsteht. */
+    /** Die Küche im Bergfried der Stammburgen (die vier großen Reiche), wie sie in der Welt entsteht. */
     static void keep(Deque<Step> steps) {
         int cx = X + 240;
         int cz = R + 240;
@@ -242,7 +242,7 @@ final class CastleKitchenShowcase {
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.server(level -> {
             BlockPos center = new BlockPos(cx, Showcase.ground, cz);
-            var realm = io.github.sirschrolli.kingdomsatwar.war.Realm.lesser(-31, 17, 4711L);
+            var realm = io.github.sirschrolli.kingdomsatwar.war.Realm.EISENMARK;
             var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(realm, center, net.minecraft.world.level.block.Rotation.NONE, 77L,
                     io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate.TEMPERATE);
             var box = piece.getBoundingBox();
@@ -264,14 +264,17 @@ final class CastleKitchenShowcase {
             minecraft.options.fov().set(75);
             ShowcaseRunner.hideHand = true;
         }));
-        steps.add(look(cx + 1.6, 1.4, cz - 14.2, cx - 6.4, 1.4, cz - 22.6));
+        steps.add(look(cx + 1.6, 1.3, cz - 13.2, cx - 6.4, 2.2, cz - 22.6));
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(900));
         steps.add(Step.waitTicks(60));
         steps.add(Step.screenshot("bergfried_1"));
-        steps.add(look(cx - 4.0, 1.2, cz - 18.6, cx - 7.6, 1.2, cz - 22.6));
+        steps.add(look(cx - 3.0, 1.3, cz - 18.2, cx - 7.8, 2.2, cz - 22.8));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("bergfried_2"));
+        steps.add(look(cx + 4.0, 1.3, cz - 19.0, cx - 7.0, 1.9, cz - 18.4));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("bergfried_3"));
         steps.add(Step.command("gamemode creative"));
     }
 

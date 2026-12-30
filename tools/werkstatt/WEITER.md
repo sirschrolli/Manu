@@ -48,8 +48,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 5: Essen und Küche (seit 30.12., 18:37)
-Auftrag, seine Wahl, die Berichtigung („was in die Zeit passt“), Bauplan und Stand stehen in **`KUECHE_2_0.md`**. Werkzeuge: `tools/kueche` (Formen → Bild und 3D-Modell; `bauen.py setzen`, `bloecke.py`, `kochbuch.py`, `halten.py`, `tische.py`).
-**Vorschau 9** = alles Essen neu, tragen, hinstellen, teilen, neues Kochbuch. **Vorschau 10** = die zwölf Kochtische mit eigenen Minispielen, Möbel, die neuen Gerichte und Getränke der Burgküche.
+Auftrag, seine Wahl, die Berichtigung („was in die Zeit passt“), Bauplan und Stand stehen in **`KUECHE_2_0.md`**. Werkzeuge: `tools/kueche` (Formen → Bild und 3D-Modell; `bauen.py setzen` Speisen, `teile.py setzen` Tische und Möbel,
+`buehnen.py setzen` Bühnen der Minispiele, `tischtuch.py`, `bloecke.py`, `kochbuch.py`, `halten.py`). **Vorschau 9** = alles Essen neu, tragen, hinstellen, teilen, neues Kochbuch. **Vorschau 10** = die zwölf Kochtische mit eigenen Minispielen,
+Möbel, die neuen Gerichte und Getränke der Burgküche. Ansehen: Vorführungen `burgkueche`, `minispiele`, `burgraum`, `bergfried`, `kochgeraet` (alles im Inventar und in der Hand).
 
 ## Teil 4: Klänge (seit 30.12., 12:27)
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`KLANG_2_0.md`** (Pakete `world/ambience`, `client/ambience`, `client/sound`). **Fertig und geschickt (Vorschau 7 und 8), sein Urteil ist offen.** Klagt er über Lautstärke: `BACKGROUND` in `Surround`, `LOUD` in `Singers`, `CaveAmbience`, `Happenings`

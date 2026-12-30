@@ -1187,11 +1187,19 @@ def _(b: Blatt) -> None:
         q(gedreht(kasten((11.4, 1.0, 8), (2.8, 0.16, 0.62), 0.15), (8.8, 1.0, 8), y=(k - 2) * 9), stoff("#3f8a3c", dunkel=0.18, hell=0.98, glanz=0.4, muster=lauch).mit(hell=(k % 2) * 0.9 - 0.4))
     b.stueck("green", q, fj, neig, (8, 1.0, 8), (320, 200))
     # das Hackmesser von oben (senkrecht, fällt herab), der Salzstreuer, die Schnittkerbe, das Zeichen
+    def klinge(p, n):
+        """Blanker Stahl: links der helle Schliff, die Klinge gebürstet mit Lichtstreifen, rechts der dunkle Rücken."""
+        u, z = p[..., 0] - 7.36, p[..., 2]
+        buerste = (rauschen(np.stack([p[..., 0] * 9, p[..., 1], z * 0.7], -1), 1.0, 5) - 0.5) * 1.5
+        licht = 3.0 * np.exp(-((z - 5.6 + u * 1.1) / 0.55) ** 2) + 1.8 * np.exp(-((z - 7.5 + u * 1.1) / 0.24) ** 2) + 1.2 * np.exp(-((z - 9.4 + u * 1.1) / 0.5) ** 2)
+        return np.where(u < 0.30, 1.8, np.where(u < 0.37, -2.6, np.where(u > 1.30, -4.2, -1.8 + buerste + licht)))
     q = Szene()
-    q(vieleck((8, 0.6, 7.2), [(-0.55, -4.0), (0.62, -4.0), (0.62, 3.0), (0.1, 4.0), (-0.55, 2.4)], 0.12, 0.08), SILBER.mit(hell=0.4, muster=lambda p, n: np.where(p[..., 0] < 7.75, 1.8, 0)))
-    q(kapsel((8, 0.7, 12.0), (8, 0.8, 16.2), 0.6, 0.72), HOLZ_DUNKEL)
-    for zz in (12.8, 14.2, 15.6):
-        q(kugel((8, 1.35, zz), 0.17), MESSING)
+    q(vieleck((8, 0.6, 7.2), [(0.80, -4.6), (0.80, 3.5), (-0.62, 3.5), (-0.64, -1.6), (-0.52, -2.7), (-0.16, -3.7), (0.34, -4.4)], 0.12, 0.05),
+      stoff("#98a1ad", dunkel=0.16, hell=0.99, glanz=0.35, kuehl=262, bunt_dunkel=2.2, muster=klinge))
+    q(kapsel((8.32, 0.68, 10.7), (8.3, 0.74, 11.5), 0.52, 0.60), MESSING.mit(hell=-0.8))
+    q(kapsel((8.3, 0.74, 12.1), (8.2, 0.84, 16.0), 0.60, 0.76), HOLZ_DUNKEL.mit(hell=0.5))
+    for zz in (12.7, 14.1, 15.5):
+        q(kugel((8.26, 1.44, zz), 0.17), MESSING)
     b.stueck("knife", q, je, 86, (7.6, 0.6, 7.2), (80, 460))
     q = Szene()
     q(drehkoerper((8, 0, 8), [(0, 0), (1.3, 0), (1.5, 0.6), (1.0, 3.2), (0, 3.4)], 0.12), HOLZ_HELL)

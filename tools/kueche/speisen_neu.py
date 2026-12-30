@@ -92,8 +92,9 @@ def _():
 @speise("pewter_plate", "teller", neigung=42)
 def _():
     sz = Szene()
-    teller(sz, 5.6, 0.1, ZINN.mit(hell=0.4), GOLD)
-    besteck(sz, griff=HOLZ_DUNKEL, s=ZINN.mit(hell=0.6))
+    # (von oben fällt das volle Licht darauf: ein dunkleres Zinn als beim Kelch, sonst sähe es aus wie weißes Porzellan)
+    teller(sz, 5.6, 0.1, stoff("#8d9299", dunkel=0.17, hell=0.86, glanz=0.6, kuehl=270, bunt_dunkel=2.0, korn=0.12, zelle=1.2), GOLD)
+    besteck(sz, griff=HOLZ_DUNKEL, s=ZINN)
     return sz
 
 

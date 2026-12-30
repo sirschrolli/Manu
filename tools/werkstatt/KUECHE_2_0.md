@@ -41,5 +41,19 @@ Nur Java. Bedrock ruht.
 - Regeln am Tisch (meine Festlegung, ihm so gesagt): Ein Stück von der großen Platte sättigt halb so viel wie die ganze Portion, die Wirkung bekommt jeder, der mitisst, einmal je Platte; angeschnittene Platten kann man nicht einpacken; im Kampf und hungrig auf
   gewachsenem Boden isst man beim Schleichen, statt hinzustellen.
 
-**Vorschau 10 (Plan):** `tools/kueche/tische.py` hat die ersten Entwürfe aller zwölf Tische (dazu bewegte Teile: Spieß, Läuferstein, Stampfer, Pressschrauben). Danach: `Station` um die zwölf Tische erweitern, je Tisch ein eigenes Minispiel, Zutaten sichtbar auf dem Tisch,
+## Stand 30.12., 22:00: Vorschau 10 (Tische, Minispiele, Gerichte, Möbel) ist gebaut
+
+- **Tische** (`kitchen/Station`, 15): Modelle aus `tools/kueche/tische.py`, gesetzt von `teile.py setzen [NAME…]` (Blockmodell `models/block/kitchen/<block>.json`, vorn Norden; bewegte und lose Teile dazu
+  `items/kitchen_part/<teil>.json`). Was darauf geschieht: `KitchenStationBlockEntity` (nichts wird gespeichert) und `client/kitchen/StationRenderer`. Orte dort in Bildpunkten, von vorn gesehen.
+- **Minispiele** (`client/kitchen/*Game`, 16): Bühnen aus `tools/kueche/buehnen.py setzen [SPIEL…]` (schreibt auch `StageArt.java`), gemeinsame Anzeige `StageUi`, Zeichen im Kochbuch `kochbuch.py --symbole`.
+- **Gerichte**: `kitchen/Dishes` (152), `.also(Tisch, Spiele)` = geht dort auch. Vorräte, Gefäße, Geschirr und Feldfrüchte: `registry/Provisions`. Einfache Kost an den neuen Tischen und die Vorarbeiten (Mehl, Gewürz, Butter …):
+  `HomeCooking.elsewhere` und `.preparations`. Gewürz: `Cooking.SPICE` Punkte. Mitrühren: `Cooking.stir`, `STIRS` Schläge für eine Portion.
+- **Vorratskammer** (`kitchen/Larder`): Inventar + alles, was `Larder.Cupboard` ist und zusammenhängt (auch über Kanten und einen Block Luft nach oben), höchstens 9 Blöcke weit; die Spüle gibt Wasser ohne Eimer.
+- **Möbel**: `CounterBlock` (Ecken wie Treppen; Achtung: Die linke Außenecke der Treppe hat ihre zweite Front rechts), `CupboardBlock`, `ShelfBlock` + `ShelfRenderer`, `SinkBlock`, `PotRackBlock`. Eichentisch, Stuhl und Bank sind neu
+  gezeichnet; Tischdecke = Eigenschaft `cloth` am Tisch (`tools/kueche/tischtuch.py`). Leuchter auf dem Tisch macht `served_dish` hell (`lit`).
+- **In der Welt**: Küche im Bergfried der vier Stammburgen (`RealmCastle.keepGround`; die kleineren Burgen haben keine), Butterfass in der Sennhütte. Bei Häusern der Siedlung nichts geändert (die Baupläne bestehender Häuser dürfen sich nicht ändern).
+- **Tests**: `castle_kitchen_*` (tables, spice, stir, provisions, crops, drinks, cupboards, corners, shelf, sink, cloth). **Vorführungen**: `burgkueche` (Tische kalt/kocht/gar/fertig), `minispiele`, `burgraum` (ganze Küche mit Tafel), `bergfried`.
+- **Offen, klein**: Küchen in Dorfhäusern und Wirtshäusern der Welt; ein Hinweis für neue Spieler, welcher Tisch was kann (steht in der Beschreibung der Gegenstände).
+
+**Vorschau 10 (Plan von 20:30):** `tools/kueche/tische.py` hat die ersten Entwürfe aller zwölf Tische (dazu bewegte Teile: Spieß, Läuferstein, Stampfer, Pressschrauben). Danach: `Station` um die zwölf Tische erweitern, je Tisch ein eigenes Minispiel, Zutaten sichtbar auf dem Tisch,
 Gerichte und Getränke aus `speisen_neu.py` als Gegenstände, Zwischenprodukte (Butter, Rahm, Quark, Schmalz, Teig, Gewürze), Möbel (Schränke, Regale, Spüle, Esstisch mit Gedecken).

@@ -171,6 +171,69 @@ final class ServingShowcase {
         steps.add(Step.screenshot("gedeck_5_rahmen"));
     }
 
+    /** Tische, Möbel und Vorräte der Burgküche: im Inventar, in der Hand (F5 und eigene Sicht) und hingeworfen. */
+    static void gear(Deque<Step> steps) {
+        List<ItemStack> all = new ArrayList<>();
+        Kitchen.stations().forEach(block -> all.add(new ItemStack(block)));
+        Kitchen.furniture().forEach(block -> all.add(new ItemStack(block.get())));
+        for (String more : new String[] {"oak_table", "oak_chair", "oak_bench", "wooden_mug", "pewter_goblet", "wooden_plate", "pewter_plate", "candlestick", "cream", "butter", "curd",
+                "lard", "dough", "castle_spice", "gingerbread_spice", "raw_goose", "peas", "lentils", "millet"}) {
+            all.add(stack(more));
+        }
+        steps.add(Step.command("difficulty peaceful"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("weather clear"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.fov().set(70);
+            ShowcaseRunner.hideHand = false;
+        }));
+        steps.add(KitchenShowcase.look(X + 0.5, 0.0, Z + 3.0, X + 0.5, 1.5, Z + 12.0));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(600));
+        // (noch einmal: Beim ersten Mal war der Boden beim Spieler noch nicht da, er sank hinein)
+        steps.add(KitchenShowcase.look(X + 0.5, 0.0, Z + 3.0, X + 0.5, 1.5, Z + 12.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screen(minecraft -> new KitchenShowcase.DishSheet(all, Component.literal("Küche"))));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("geraet_0_inventar"));
+        steps.add(Step.screen(minecraft -> null));
+        for (int i = 0; i < all.size(); i += 2) {
+            ItemStack main = all.get(i);
+            ItemStack off = i + 1 < all.size() ? all.get(i + 1) : ItemStack.EMPTY;
+            String name = String.format(java.util.Locale.ROOT, "geraet_%02d_", i / 2 + 1) + BuiltInRegistries.ITEM.getKey(main.getItem()).getPath();
+            steps.add(Step.server(level -> {
+                player(level).setItemInHand(InteractionHand.MAIN_HAND, main.copy());
+                player(level).setItemInHand(InteractionHand.OFF_HAND, off.copy());
+            }));
+            steps.add(Step.hud(false));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT)));
+            steps.add(Step.waitTicks(12));
+            steps.add(Step.screenshot(name + "_vorn"));
+            steps.add(Step.hud(true));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(CameraType.FIRST_PERSON)));
+            steps.add(KitchenShowcase.handView());
+            steps.add(Step.waitTicks(8));
+            steps.add(Step.screenshot(name + "_ich"));
+        }
+        steps.add(Step.server(level -> {
+            player(level).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player(level).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            for (int i = 0; i < all.size(); i++) {
+                ItemEntity item = new ItemEntity(level, X - 3.0 + i % 10 * 0.75, Showcase.ground + 0.1, Z + 5.0 + i / 10 * 0.8, all.get(i).copy(), 0, 0, 0);
+                item.setNeverPickUp();
+                level.addFreshEntity(item);
+            }
+        }));
+        steps.add(KitchenShowcase.look(X + 0.8, 0.9, Z + 1.8, X + 0.8, 0.1, Z + 6.2));
+        steps.add(Step.hud(false));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("geraet_boden"));
+    }
+
     /** Wie man die Speisen trägt: von vorn, von der Seite und aus den eigenen Augen, dazu beim Essen. */
     static void hands(Deque<Step> steps) {
         steps.add(Step.command("difficulty peaceful"));

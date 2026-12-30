@@ -230,8 +230,13 @@ def moebel() -> list[str]:
     return [n for n in tische.TISCHE if n not in BLOECKE and n not in TEILE and n not in ("spit_rod",)]
 
 
-def anzeige(m: voxel.Modell, flach: bool = False) -> dict:
-    """Wie der Block im Inventar steht: so groß, dass auch Kamin und Pfosten hineinpassen, und in der Mitte. In der Hand gelten die Werte aller Blöcke."""
+# was tief unten sitzt oder herabhängt, hält man höher (sonst sieht man in der eigenen Sicht nur die Spitzen davon)
+HAND = {"roasting_spit": 5.0, "pot_rack": 5.0, "kitchen_shelf": 3.5, "oak_chair": 2.5, "oak_bench": 2.0}
+
+
+def anzeige(m: voxel.Modell, flach: bool = False, hand: float = 0.0) -> dict:
+    """Wie der Block im Inventar steht: so groß, dass auch Kamin und Pfosten hineinpassen, und in der Mitte. In der Hand gelten die Werte aller Blöcke;
+    {@code hand} hebt ihn in der eigenen Sicht an."""
     if flach:                                           # das Brett: steiler von oben und größer
         return {"gui": {"rotation": [50, 225, 0], "translation": [0, 3, 0], "scale": [0.8, 0.8, 0.8]},
                 "ground": {"translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
@@ -245,7 +250,11 @@ def anzeige(m: voxel.Modell, flach: bool = False) -> dict:
     hoch = (hi[1] - lo[1]) * 0.866 + breit * 0.5
     s = round(min(0.68, 15.4 / hoch, 15.4 / breit), 3)
     mitte = (hi[1] + lo[1]) / 2 - 8
-    return {"gui": {"rotation": [30, 225, 0], "translation": [0, round(-mitte * 0.866 * s, 2), 0], "scale": [s, s, s]}}
+    d = {"gui": {"rotation": [30, 225, 0], "translation": [0, round(-mitte * 0.866 * s, 2), 0], "scale": [s, s, s]}}
+    if hand:
+        for seite, dreh in (("firstperson_righthand", 45), ("firstperson_lefthand", 225)):
+            d[seite] = {"rotation": [0, dreh, 0], "translation": [0, hand, 0], "scale": [0.4, 0.4, 0.4]}
+    return d
 
 
 def setzen(namen) -> None:
@@ -253,7 +262,7 @@ def setzen(namen) -> None:
     for n, m, _ in alle_(namen):
         extra = {"ambientocclusion": False}
         if n in BLOECKE.values() or n in moebel():
-            extra["display"] = anzeige(m, n == "cutting_board")
+            extra["display"] = anzeige(m, n == "cutting_board", HAND.get(n, 0.0))
         j = m.json(f"kingdomsatwar:block/kitchen/{n}", "minecraft:block/block", extra)
         if n == "soup":
             for e in j["elements"]:

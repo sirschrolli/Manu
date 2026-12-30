@@ -194,12 +194,12 @@ final class StageArt {
 
     static final Identifier CHOP = KingdomsAtWar.id("textures/gui/kitchen/stage_chop.png");
     static final StageSprite CHOP_STAGE = new StageSprite(CHOP, 1024, 400, 2, 2, 568, 300, 0f, 0f);
-    static final StageSprite CHOP_FISH = new StageSprite(CHOP, 1024, 400, 656, 2, 257, 137, 125.0f, 73.0f);
+    static final StageSprite CHOP_FISH = new StageSprite(CHOP, 1024, 400, 659, 2, 257, 137, 125.0f, 73.0f);
     static final StageSprite CHOP_ROOT = new StageSprite(CHOP, 1024, 400, 272, 306, 274, 67, 160.0f, 34.0f);
     static final StageSprite CHOP_GREEN = new StageSprite(CHOP, 1024, 400, 2, 306, 266, 90, 140.0f, 45.0f);
-    static final StageSprite CHOP_KNIFE = new StageSprite(CHOP, 1024, 400, 574, 2, 32, 277, 8.0f, 82.0f);
-    static final StageSprite CHOP_SHAKER = new StageSprite(CHOP, 1024, 400, 917, 2, 86, 99, 38.0f, 99.0f);
-    static final StageSprite CHOP_GAUGE = new StageSprite(CHOP, 1024, 400, 610, 2, 42, 200, 21.0f, 100.0f);
+    static final StageSprite CHOP_KNIFE = new StageSprite(CHOP, 1024, 400, 574, 2, 35, 285, 6.0f, 93.0f);
+    static final StageSprite CHOP_SHAKER = new StageSprite(CHOP, 1024, 400, 920, 2, 86, 99, 38.0f, 99.0f);
+    static final StageSprite CHOP_GAUGE = new StageSprite(CHOP, 1024, 400, 613, 2, 42, 200, 21.0f, 100.0f);
 
     static final Identifier UI = KingdomsAtWar.id("textures/gui/kitchen/stage_ui.png");
     static final StageSprite UI_PANEL = new StageSprite(UI, 1024, 864, 2, 2, 632, 444, 0f, 0f);

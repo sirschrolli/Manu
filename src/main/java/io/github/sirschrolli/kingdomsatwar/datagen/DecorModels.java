@@ -9,15 +9,13 @@ import net.neoforged.neoforge.client.model.generators.template.ElementBuilder;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 
 /**
- * Modelle der Einrichtung: Stuhl, Bank, Tisch, Thron, Kronleuchter und Zinne. Sitzmöbel schauen mit der
- * Vorderseite nach Norden (Lehne im Süden), gedreht wird über den Blockzustand. Die Umrisse dazu stehen in
- * {@code block/FurnitureShapes}.
+ * Modelle der Einrichtung: Thron, Kronleuchter, Zinne und Baugerüst (Stuhl, Bank und Tisch zeichnet {@code tools/kueche/teile.py}).
+ * Sitzmöbel schauen mit der Vorderseite nach Norden (Lehne im Süden), gedreht wird über den Blockzustand. Die Umrisse dazu stehen
+ * in {@code block/FurnitureShapes}.
  */
 final class DecorModels {
-    /** Bretter (Sitzfläche, Tischplatte, Lehne). */
+    /** Holz (Kasten, Lehne, Armlehnen). */
     static final TextureSlot WOOD = TextureSlot.create("wood");
-    /** Rahmenholz (Beine, Pfosten). */
-    static final TextureSlot FRAME = TextureSlot.create("frame");
     static final TextureSlot CLOTH = TextureSlot.create("cloth");
     static final TextureSlot GOLD = TextureSlot.create("gold");
 
@@ -31,55 +29,6 @@ final class DecorModels {
             b.requiredTextureSlot(slot);
         }
         return b;
-    }
-
-    // ------------------------------------------------------------------ Stuhl, Bank, Tisch
-
-    static ModelTemplate chair() {
-        ExtendedModelTemplateBuilder b = builder(WOOD, FRAME);
-        for (float[] p : new float[][] {{3, 3}, {11, 3}, {3, 11}, {11, 11}}) {
-            b.element(e -> box(e, p[0], 0, p[1], p[0] + 2, 7, p[1] + 2, FRAME));      // Beine
-        }
-        b.element(e -> box(e, 3.5f, 2, 5, 4.5f, 3, 11, FRAME));                       // Querstreben
-        b.element(e -> box(e, 11.5f, 2, 5, 12.5f, 3, 11, FRAME));
-        b.element(e -> box(e, 2, 7, 2, 14, 9, 14, WOOD));                             // Sitzfläche
-        b.element(e -> box(e, 3, 9, 11, 5, 16, 13, FRAME));                           // Lehnenpfosten
-        b.element(e -> box(e, 11, 9, 11, 13, 16, 13, FRAME));
-        b.element(e -> box(e, 5, 13, 11.5f, 11, 15, 12.5f, WOOD));                    // Lehne: oberes Brett
-        b.element(e -> box(e, 6.5f, 9, 11.75f, 7.5f, 13, 12.25f, WOOD));              // zwei Sprossen
-        b.element(e -> box(e, 8.5f, 9, 11.75f, 9.5f, 13, 12.25f, WOOD));
-        return b.build();
-    }
-
-    static ModelTemplate bench() {
-        ExtendedModelTemplateBuilder b = builder(WOOD, FRAME);
-        b.element(e -> box(e, 1, 0, 4, 3, 7, 12, FRAME));                             // Wangen
-        b.element(e -> box(e, 13, 0, 4, 15, 7, 12, FRAME));
-        b.element(e -> box(e, 0, 7, 3, 16, 9, 13, WOOD));                             // Sitzbrett
-        b.element(e -> box(e, 1, 9, 11, 3, 16, 13, FRAME));                           // Pfosten
-        b.element(e -> box(e, 13, 9, 11, 15, 16, 13, FRAME));
-        b.element(e -> box(e, 0, 13, 11.5f, 16, 15, 12.5f, WOOD));                    // Lehnenbretter
-        b.element(e -> box(e, 0, 10, 11.5f, 16, 11.5f, 12.5f, WOOD));
-        return b.build();
-    }
-
-    static ModelTemplate tableTop() {
-        return builder(WOOD).element(e -> box(e, 0, 14, 0, 16, 16, 16, WOOD)).build();
-    }
-
-    /** Tischbein an der Nordwest-Ecke; die anderen Ecken entstehen durch Drehen. */
-    static ModelTemplate tableLeg() {
-        return builder(FRAME).element(e -> box(e, 1, 0, 1, 3, 14, 3, FRAME)).build();
-    }
-
-    /** Ganzer Tisch für das Inventar. */
-    static ModelTemplate tableItem() {
-        ExtendedModelTemplateBuilder b = builder(WOOD, FRAME);
-        b.element(e -> box(e, 0, 14, 0, 16, 16, 16, WOOD));
-        for (float[] p : new float[][] {{1, 1}, {13, 1}, {1, 13}, {13, 13}}) {
-            b.element(e -> box(e, p[0], 0, p[1], p[0] + 2, 14, p[1] + 2, FRAME));
-        }
-        return b.build();
     }
 
     // ------------------------------------------------------------------ Thron
