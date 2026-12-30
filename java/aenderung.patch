@@ -1,6 +1,19 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
+index 255d8460..73e605f9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
+@@ -226,6 +226,8 @@ final class WorldSoundShowcase {
+         }));
+         if (!diving) {
+             steps.add(Step.command("gamemode adventure"));
++            // über Stufen und Büsche hinweg, statt daran hängen zu bleiben
++            steps.add(Step.command("attribute @s minecraft:step_height base set 1.6"));
+         }
+         steps.add(Step.waitTicks(10));
+         steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(true)));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SoundMemory.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SoundMemory.java
 new file mode 100644
-index 00000000..ed0ef19a
+index 00000000..2806c325
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SoundMemory.java
 @@ -0,0 +1,74 @@
@@ -57,7 +70,7 @@ index 00000000..ed0ef19a
 +        while (all.hasNext()) {
 +            Map.Entry<Identifier, CompletableFuture<SoundBuffer>> entry = all.next();
 +            Identifier file = entry.getKey();
-+            if (!file.getNamespace().equals(KingdomsAtWar.MOD_ID) || !file.getPath().startsWith("sounds/ambient/")) {
++            if (!file.getNamespace().equals(KingdomsAtWar.MODID) || !file.getPath().startsWith("sounds/ambient/")) {
 +                continue;
 +            }
 +            if (playing.contains(file) || !HEARD.containsKey(file)) {
