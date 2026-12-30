@@ -318,21 +318,23 @@ final class SoundscapeGameTests {
 
     /**
      * In jeder Landschaft meldet sich zu jeder Zeit etwas, es wechselt sich ab, und nie schreien alle durcheinander: Die Auswahl läuft für jedes Biom
-     * sechs Minuten lang (morgens, tags, abends, nachts, im Frühling, Sommer und Winter). In den Höhlenbiomen kommen die Höhlenklänge dazu
-     * ({@code CaveAmbience}), dort darf es hier still sein.
+     * sechs Minuten lang (morgens, tags, abends, nachts, im Frühling, Sommer und Winter). In den Höhlenbiomen und Dungeons kommen die Höhlenklänge
+     * dazu ({@code CaveAmbience}), dort darf es hier still sein.
      */
     private static void chorus(GameTestHelper helper) {
-        RandomSource random = RandomSource.create(2026L);
         List<String> wrong = new ArrayList<>();
         var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
         AmbienceProfiles.all().forEach((key, profile) -> {
             if (profile.spots().isEmpty()) {
                 return;
             }
+            // jede Landschaft mit eigenem Zufall: Die Reihenfolge der Tafel ist bei jedem Start eine andere
+            RandomSource random = RandomSource.create(2026L + key.identifier().toString().hashCode());
             boolean sun = biomes.get(key).map(holder -> holder.is(net.minecraft.tags.BiomeTags.IS_OVERWORLD)).orElse(false);
             boolean seasonal = sun && biomes.get(key).map(holder -> io.github.sirschrolli.kingdomsatwar.season.Seasons.seasonal(holder.value())).orElse(false);
             boolean under = List.of(net.minecraft.world.level.biome.Biomes.DEEP_DARK, net.minecraft.world.level.biome.Biomes.LUSH_CAVES, net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES,
-                    net.minecraft.world.level.biome.Biomes.SULFUR_CAVES).contains(key);
+                    net.minecraft.world.level.biome.Biomes.SULFUR_CAVES).contains(key)
+                    || java.util.Arrays.stream(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.values()).anyMatch(theme -> theme.biome().equals(key));
             StringBuilder line = new StringBuilder();
             for (Season season : seasonal ? List.of(Season.SPRING, Season.SUMMER, Season.WINTER) : List.of(Season.SPRING)) {
                 for (int hour : sun ? new int[] {0, 6000, 12700, 18000} : new int[] {-1}) {

@@ -967,11 +967,11 @@ public final class AmbienceProfiles {
         put(DungeonTheme.FORGE.biome(), b -> b.everywhere("forge_air", 0.5f, 1.0f)
                 .voice(LAVA_GLUG, 1.4f).voice(BASALT, 0.4f).voice(RUMBLE, 0.4f).cave(CaveFlavor.FORGE));
         put(DungeonTheme.ICE.biome(), b -> b.everywhere("ice_air", 0.5f, 1.0f)
-                .voice(ICE_CRACK.at(Habitat.ANY, 6, 24), 0.8f).voice(ICE_SONG.at(Habitat.ANY, 8, 28), 0.3f).cave(CaveFlavor.FROST));
+                .voice(ICE_CRACK.at(Habitat.ANY, 6, 24), 1.2f).voice(ICE_SONG.at(Habitat.ANY, 8, 28), 0.5f).cave(CaveFlavor.FROST));
         put(DungeonTheme.SUNKEN.biome(), b -> b.everywhere("sunken_air", 0.72f, 1.0f)
                 .voice(DRIP, 1.4f).voice(GROT_WAVE, 1.0f).voice(WHALE, 0.15f).voice(GROT_CREAK, 0.3f).cave(CaveFlavor.SUNKEN));
         put(DungeonTheme.TOMB.biome(), b -> b.everywhere("tomb_air", 0.5f, 1.0f)
-                .voice(SAND.at(Habitat.ANY, 4, 18), 1.0f).voice(WAIL.at(Habitat.ANY, 16, 40), 0.15f).cave(CaveFlavor.BURIED));
+                .voice(SAND.at(Habitat.ANY, 4, 18), 1.6f).voice(WAIL.at(Habitat.ANY, 16, 40), 0.2f).cave(CaveFlavor.BURIED));
         put(DungeonTheme.NEST.biome(), b -> b.everywhere("nest_air", 0.5f, 1.0f)
                 .voice(SCUTTLE, 1.4f).voice(DRIP, 0.8f).voice(GROT_CREAK, 0.4f).cave(CaveFlavor.WEBS));
         put(DungeonTheme.FUNGAL.biome(), b -> b.everywhere("fungal_air", 0.5f, 1.0f)

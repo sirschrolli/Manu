@@ -373,15 +373,20 @@ final class MindGameTests {
         helper.onEachTick(() -> moods.add(Minds.mood(zombie)));
         ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
             put(helper, player, 24.5, 25.5);
+            // (hat er zuletzt hinter dem Haus gesucht, ist es bis zur Tür noch ein ganzes Stück: Bis Vorschau 8 blieben ihm dafür nur sechs Sekunden)
+            java.util.function.BooleanSupplier beside = () -> {
+                BlockPos at = helper.relativePos(zombie.blockPosition());
+                return at.getZ() < 20 && at.getZ() >= 17 && Math.abs(at.getX() - 24) <= 3 && at.getX() != 24;
+            };
             ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.LURKING, 900, () -> "er lauert nicht (" + moods + ", " + helper.relativePos(zombie.blockPosition()) + ")", () ->
-                    helper.runAfterDelay(120, () -> {
-                        BlockPos at = helper.relativePos(zombie.blockPosition());
-                        helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING && zombie.getTarget() == null, "er bleibt nicht liegen: " + Minds.mood(zombie));
-                        helper.assertTrue(at.getZ() < 20 && at.getZ() >= 17 && Math.abs(at.getX() - 24) <= 3 && at.getX() != 24, "nicht neben der Tür: " + at);
-                        door(helper, door, true);
-                        put(helper, player, 24.5, 18.5);
-                        ModGameTests.await(helper, () -> zombie.getTarget() == player, 40, () -> "er springt nicht hervor", () -> done(helper, player));
-                    }));
+                    helper.runAfterDelay(40, () -> ModGameTests.await(helper, beside, 360, () -> "nicht neben der Tür: " + helper.relativePos(zombie.blockPosition()), () ->
+                            helper.runAfterDelay(50, () -> {
+                                helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING && zombie.getTarget() == null, "er bleibt nicht liegen: " + Minds.mood(zombie));
+                                helper.assertTrue(beside.getAsBoolean(), "er bleibt nicht neben der Tür: " + helper.relativePos(zombie.blockPosition()));
+                                door(helper, door, true);
+                                put(helper, player, 24.5, 18.5);
+                                ModGameTests.await(helper, () -> zombie.getTarget() == player, 40, () -> "er springt nicht hervor", () -> done(helper, player));
+                            }))));
         });
     }
 
