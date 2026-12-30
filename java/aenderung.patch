@@ -1,304 +1,358 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableBlock.java
-index b8bed1f9..45ba014a 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableBlock.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableBlock.java
-@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelReader;
- import net.minecraft.world.level.ScheduledTickAccess;
- import net.minecraft.world.level.block.Block;
- import net.minecraft.world.level.block.PipeBlock;
-+import net.minecraft.world.level.block.Rotation;
- import net.minecraft.world.level.block.state.BlockState;
- import net.minecraft.world.level.block.state.StateDefinition;
- import net.minecraft.world.level.block.state.properties.BooleanProperty;
-@@ -143,6 +144,16 @@ public class TableBlock extends Block {
-         return neighbour.is(this);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CastleKitchenShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CastleKitchenShowcase.java
+index 43b1a664..6c28990c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CastleKitchenShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CastleKitchenShowcase.java
+@@ -425,6 +425,53 @@ final class CastleKitchenShowcase {
+                 new Play(Station.OVEN, Dishes.CHEESECAKE, 90, 0.4f, 0.7f), new Play(Station.BOARD, Dishes.FARMERS_SALAD, 92, 0.4f, 0.85f));
      }
  
-+    /** Dreht sich ein Bauwerk, drehen sich die Verbindungen mit. */
-+    @Override
-+    protected BlockState rotate(BlockState state, Rotation rotation) {
-+        BlockState turned = state;
-+        for (Direction side : Direction.Plane.HORIZONTAL) {
-+            turned = turned.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(rotation.rotate(side)), state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)));
-+        }
-+        return turned;
-+    }
-+
-     @Override
-     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-         int mask = (state.getValue(NORTH) ? 1 : 0) | (state.getValue(EAST) ? 2 : 0)
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableCloth.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableCloth.java
-index 2b6b1b9b..9cea16c1 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableCloth.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/TableCloth.java
-@@ -28,18 +28,21 @@ public enum TableCloth implements StringRepresentable {
-         return this.color == null ? "none" : this.color.getSerializedName();
-     }
- 
--    /** Die Decke, die aus diesem Teppich wird (oder {@link #NONE}). */
--    static TableCloth of(ItemStack stack) {
--        if (Block.byItem(stack.getItem()) instanceof WoolCarpetBlock carpet) {
--            for (TableCloth cloth : values()) {
--                if (cloth.color == carpet.getColor()) {
--                    return cloth;
--                }
-+    /** Die Decke in dieser Farbe. */
-+    public static TableCloth of(DyeColor color) {
-+        for (TableCloth cloth : values()) {
-+            if (cloth.color == color) {
-+                return cloth;
-             }
-         }
-         return NONE;
-     }
- 
-+    /** Die Decke, die aus diesem Teppich wird (oder {@link #NONE}). */
-+    static TableCloth of(ItemStack stack) {
-+        return Block.byItem(stack.getItem()) instanceof WoolCarpetBlock carpet ? of(carpet.getColor()) : NONE;
-+    }
-+
-     /** Der Teppich, den man beim Abnehmen zurückbekommt. */
-     ItemStack carpet() {
-         if (this.color == null) {
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
-index f3570cd8..7fcfdb36 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
-@@ -1,7 +1,11 @@
- package io.github.sirschrolli.kingdomsatwar.gametest;
- 
- import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.block.TableBlock;
-+import io.github.sirschrolli.kingdomsatwar.block.TableCloth;
- import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
-+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlockEntity;
-+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
- import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
- import io.github.sirschrolli.kingdomsatwar.war.Realm;
- import io.github.sirschrolli.kingdomsatwar.war.RealmState;
-@@ -27,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
- import net.minecraft.world.level.ChunkPos;
- import net.minecraft.world.level.GameType;
- import net.minecraft.world.level.Level;
-+import net.minecraft.world.level.block.PipeBlock;
- import net.minecraft.world.level.block.Rotation;
- import net.minecraft.world.level.block.entity.BannerBlockEntity;
- import net.minecraft.world.level.block.entity.ChestBlockEntity;
-@@ -148,6 +153,27 @@ final class WarGameTests {
-         if (!(level.getBlockEntity(standard) instanceof BannerBlockEntity)) {
-             problems.add("kein Reichsbanner bei " + standard);
-         }
-+        // die lange Tafel im Bergfried (2.0): Decke in der Farbe des Reichs, Beine nur an den Enden, alles gedeckt
-+        int laid = 0;
-+        for (int z = -21; z <= -14; z++) {
-+            BlockPos table = piece.world(new BlockPos(0, 1, z));
-+            BlockState state = level.getBlockState(table);
-+            if (!state.is(ModBlocks.OAK_TABLE.get()) || state.getValue(TableBlock.CLOTH) != TableCloth.of(Realm.DORNFELS.field())) {
-+                problems.add("Tafel bei " + z + ": " + state);
++    /** Jedes Spiel der neuen Tische von Hand ({@link HandPlayer}): Hört es auf Maus und Taste? Die Punkte stehen im Protokoll. */
++    static void byHand(Deque<Step> steps) {
++        quiet(steps);
++        steps.add(Step.server(CastleKitchenShowcase::stage));
++        steps.add(Step.command("gamemode survival"));
++        steps.add(look(X + 0.5, 0.0, Z - 0.4, X + 0.5, 0.9, Z + 2.5));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.waitForChunks(600));
++        for (Play play : plays()) {
++            if (play.station().ordinal() < Station.GRILL.ordinal()) {
 +                continue;
 +            }
-+            for (Direction side : Direction.Plane.HORIZONTAL) {
-+                if (state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side)) != level.getBlockState(table.relative(side)).is(ModBlocks.OAK_TABLE.get())) {
-+                    problems.add("Tafel bei " + z + " verbindet sich falsch nach " + side);
-+                }
-+            }
-+            if (level.getBlockEntity(table.above()) instanceof ServingBlockEntity dishes) {
-+                laid += dishes.places().size();
-+            }
++            String name = "hand_" + play.station().key();
++            Spot spot = spots().stream().filter(each -> each.station() == play.station()).findFirst().orElseThrow();
++            double middle = X + spot.bay() * 12 + spot.x() + 0.5;
++            steps.add(Step.server(level -> {
++                var inventory = player(level).getInventory();
++                inventory.clearContent();
++                things(play.meal()).forEach(inventory::add);
++                inventory.add(new ItemStack(net.minecraft.world.item.Items.BOWL, 4));
++            }));
++            steps.add(look(middle, 0.0, Z - 0.2, middle, 0.9, Z + 2.5));
++            steps.add(Step.waitTicks(10));
++            steps.add(Step.once(minecraft -> {
++                HandPlayer.reset();
++                KitchenScreen screen = new KitchenScreen(spot.pos(), play.station());
++                minecraft.gui.setScreen(screen);
++                screen.select(play.meal());
++            }));
++            steps.add(Step.waitTicks(10));
++            steps.add(Step.once(minecraft -> screen().cook()));
++            steps.add(Step.until(() -> {
++                HandPlayer.tick(net.minecraft.client.Minecraft.getInstance());
++                return screen() != null && screen().playing(0, 0.6f) || screen() == null || screen().shown();
++            }, 1800));
++            steps.add(Step.screenshot(name));
++            steps.add(Step.until(() -> {
++                HandPlayer.tick(net.minecraft.client.Minecraft.getInstance());
++                return screen() == null || screen().shown();
++            }, 1800));
++            steps.add(Step.once(minecraft -> HandPlayer.report(minecraft, name)));
++            steps.add(Step.screen(minecraft -> null));
++            steps.add(Step.waitTicks(6));
 +        }
-+        if (laid != 23) {
-+            problems.add(laid + " Dinge auf der Tafel");
-+        }
-         for (RealmWarriorEntity warrior : warriors) {
-             warrior.discard();
-         }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/Cooking.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/Cooking.java
-index d511d82c..4b5df28f 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/Cooking.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/Cooking.java
-@@ -535,8 +535,7 @@ public final class Cooking {
-         if (orbs > 0) {
-             ExperienceOrb.award(level, above, orbs);
-         }
--        level.playSound(null, pos, dish.station() == Station.BOARD ? SoundEvents.ITEM_FRAME_ADD_ITEM : SoundEvents.FURNACE_FIRE_CRACKLE,
--                SoundSource.BLOCKS, 0.8f, 1.2f);
-+        ready(level, pos, dish.station());
-         level.sendParticles(ParticleTypes.WHITE_SMOKE, above.x, above.y, above.z, 6, 0.2, 0.1, 0.2, 0.01);
-         player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.home.done", count, dish.title())
-                 .withStyle(count < dish.portions() * amount ? ChatFormatting.RED : ChatFormatting.GREEN));
-@@ -582,14 +581,19 @@ public final class Cooking {
-         return use == null ? ItemStack.EMPTY : use.convertInto().create();
-     }
- 
-+    /** Der Klang, wenn etwas fertig ist: Am Feuer knistert es noch einmal, an den anderen Tischen klappert das Geschirr. */
-+    private static void ready(ServerLevel level, BlockPos pos, Station planned) {
-+        Station here = level.getBlockState(pos).getBlock() instanceof KitchenStationBlock table ? table.station() : planned;
-+        level.playSound(null, pos, here.fire() ? SoundEvents.FURNACE_FIRE_CRACKLE : SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1.2f);
++        steps.add(Step.command("gamemode creative"));
 +    }
 +
-     /** Es duftet: Klang und Rauch an der Kochstelle, ab köstlich funkelt es; dazu die Fortschritte. */
-     private static void celebrate(ServerPlayer player, BlockPos pos, Dish dish, DishQuality quality, int count) {
-         ServerLevel level = player.level();
-         double x = pos.getX() + 0.5;
-         double y = pos.getY() + 1.0;
-         double z = pos.getZ() + 0.5;
--        level.playSound(null, pos, dish.station() == Station.BOARD ? SoundEvents.ITEM_FRAME_ADD_ITEM : SoundEvents.FURNACE_FIRE_CRACKLE,
--                SoundSource.BLOCKS, 0.8f, 1.2f);
-+        ready(level, pos, dish.station());
-         level.sendParticles(ParticleTypes.WHITE_SMOKE, x, y, z, 6, 0.2, 0.1, 0.2, 0.01);
-         if (quality.ordinal() >= DishQuality.DELICIOUS.ordinal()) {
-             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.1, z, 8 + quality.ordinal() * 4, 0.35, 0.2, 0.35, 0.0);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/ServingBlockEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/ServingBlockEntity.java
-index 9fdfde78..049703eb 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/ServingBlockEntity.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/kitchen/ServingBlockEntity.java
-@@ -62,7 +62,11 @@ public class ServingBlockEntity extends BlockEntity {
-     private static final int STEAM = 4800;
- 
-     /** Was kalt auf den Tisch kommt, obwohl es an Herd oder Ofen entsteht (Teile der Namen). */
--    private static final List<String> COLD = List.of("cake", "tart", "cookies", "gugelhupf", "marzipan", "compote", "pudding", "caramel", "cold", "bread", "helene");
-+    private static final List<String> COLD = List.of("cake", "tart", "cookies", "gugelhupf", "marzipan", "compote", "pudding", "caramel", "cold", "bread", "loaf", "helene",
-+            "herb_beer", "elder_wine");
-+    /** An diesen Tischen wird nichts heiß. */
-+    private static final java.util.Set<Station> COLD_TABLES = java.util.Set.of(Station.BOARD, Station.FISH_TABLE, Station.COOLING_BARREL, Station.JUICE_PRESS, Station.CHURN,
-+            Station.CONFECTIONERY, Station.MILL);
- 
-     /** Eine Speise auf dem Tisch: ihr Platz (Bildpunkte im Block), ihre Drehung (Grad), wie viele Stücke fehlen, wer schon davon hatte. */
-     public static final class Place {
-@@ -130,12 +134,14 @@ public class ServingBlockEntity extends BlockEntity {
- 
-         /** Dampft es noch: Suppen, Pfannen und Braten, die eben erst hingestellt wurden (Kuchen und Süßes nicht)? */
-         boolean steams(long now) {
--            if (this.since <= 0L || now - this.since >= STEAM || !(this.stack.getItem() instanceof DishItem item) || item.dish().station() == Station.BOARD
--                    || item.dish().vessel() == Dish.Vessel.BOTTLE) {
-+            if (this.since <= 0L || now - this.since >= STEAM || !(this.stack.getItem() instanceof DishItem item) || item.dish().vessel() == Dish.Vessel.BOTTLE) {
-                 return false;
-             }
-             String id = item.dish().id();
--            return COLD.stream().noneMatch(id::contains) || id.equals("pancakes") || id.equals("fish_cakes") || id.equals("crab_cakes");
-+            if (id.equals("pancakes") || id.equals("potato_pancakes") || id.equals("fish_cakes") || id.equals("crab_cakes") || id.equals("honey_waffles")) {
-+                return true;
-+            }
-+            return !COLD_TABLES.contains(item.dish().station()) && COLD.stream().noneMatch(id::contains);
-         }
-     }
- 
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastle.java
-index ba9fb5e7..dd7270a1 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastle.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/realm/RealmCastle.java
-@@ -1,7 +1,16 @@
- package io.github.sirschrolli.kingdomsatwar.worldgen.realm;
- 
-+import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
-+import io.github.sirschrolli.kingdomsatwar.block.TableBlock;
-+import io.github.sirschrolli.kingdomsatwar.block.TableCloth;
- import io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock;
-+import io.github.sirschrolli.kingdomsatwar.kitchen.Dishes;
-+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlock;
-+import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlockEntity;
-+import io.github.sirschrolli.kingdomsatwar.registry.Cuisine;
- import io.github.sirschrolli.kingdomsatwar.registry.Kitchen;
-+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
-+import io.github.sirschrolli.kingdomsatwar.registry.Provisions;
- import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
- import io.github.sirschrolli.kingdomsatwar.war.Realm;
- import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
-@@ -11,6 +20,9 @@ import net.minecraft.core.BlockPos;
- import net.minecraft.core.Direction;
- import net.minecraft.resources.ResourceKey;
- import net.minecraft.world.item.DyeColor;
-+import net.minecraft.world.item.ItemStack;
-+import net.minecraft.world.item.Items;
-+import net.minecraft.world.level.ItemLike;
- import net.minecraft.world.level.block.AbstractFurnaceBlock;
- import net.minecraft.world.level.block.BannerBlock;
- import net.minecraft.world.level.block.BellBlock;
-@@ -22,7 +34,7 @@ import net.minecraft.world.level.block.ChestBlock;
- import net.minecraft.world.level.block.GrindstoneBlock;
- import net.minecraft.world.level.block.LayeredCauldronBlock;
- import net.minecraft.world.level.block.RotatedPillarBlock;
--import net.minecraft.world.level.block.SlabBlock;
+     static void games(Deque<Step> steps) {
+         quiet(steps);
+         steps.add(Step.server(CastleKitchenShowcase::stage));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HandPlayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HandPlayer.java
+new file mode 100644
+index 00000000..7287b6a2
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HandPlayer.java
+@@ -0,0 +1,269 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
- import net.minecraft.world.level.block.WallBannerBlock;
- import net.minecraft.world.level.block.WallTorchBlock;
- import net.minecraft.world.level.block.entity.BannerBlockEntity;
-@@ -841,13 +853,21 @@ public final class RealmCastle {
-             for (int side = -1; side <= 1; side += 2) {
-                 this.b.door(side * 5, 1, KS, this.s.door(), Direction.NORTH);
-             }
--            // lange Tafel mit Bänken
-+            // lange Tafel mit Bänken; seit 2.0 mit einer Decke in der Farbe des Reichs, gedeckt für die Ritter
-             for (int z = -21; z <= -14; z++) {
--                this.b.set(0, 1, z, this.s.woodSlab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
--                this.b.set(-1, 1, z, VillageBuilder.stairs(this.s.woodStairs(), Direction.WEST, Half.BOTTOM));
--                this.b.set(1, 1, z, VillageBuilder.stairs(this.s.woodStairs(), Direction.EAST, Half.BOTTOM));
--            }
--            this.b.set(0, 2, -18, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3));
-+                this.b.set(0, 1, z, ModBlocks.OAK_TABLE.get().defaultBlockState().setValue(TableBlock.CLOTH, TableCloth.of(this.realm.field()))
-+                        .setValue(TableBlock.NORTH, z > -21).setValue(TableBlock.SOUTH, z < -14));
-+                this.b.set(-1, 1, z, ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(SeatBlock.FACING, Direction.EAST));
-+                this.b.set(1, 1, z, ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(SeatBlock.FACING, Direction.WEST));
-+            }
-+            this.places(-21, Provisions.PEWTER_PLATE, Provisions.PEWTER_GOBLET);
-+            this.lay(0, 2, -20, new Laid(Provisions.CANDLESTICK, 7, 7, 90), new Laid(Items.APPLE, 12, 13, 30));
-+            this.places(-19, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
-+            this.lay(0, 2, -18, new Laid(Dishes.ROAST_CHICKEN.item(), 8, 8, 60));
-+            this.places(-17, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
-+            this.lay(0, 2, -16, new Laid(Provisions.CANDLESTICK, 9, 5, 90), new Laid(Items.BREAD, 6, 12, 25));
-+            this.places(-15, Provisions.WOODEN_PLATE, Provisions.WOODEN_MUG);
-+            this.lay(0, 2, -14, new Laid(Dishes.FARMHOUSE_BREAD.item(), 6, 6, 70), new Laid(Cuisine.CHEESE, 11, 12, 20));
-             // die Burgküche (seit 2.0): an der Wand Herd, Arbeitsplatte, Spüle und Steinofen, um die Ecke weiter; davor Drehspieß und großer Kessel; Fässer und die Vorratstruhe
-             this.b.set(-9, 1, -23, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.SOUTH).setValue(CounterBlock.SHAPE, StairsShape.INNER_LEFT));
-             this.b.set(-8, 1, -23, kitchen(Kitchen.KITCHEN_STOVE.get(), Direction.SOUTH));
-@@ -884,6 +904,50 @@ public final class RealmCastle {
-             this.b.hangingLantern(-6, 5, -12, Blocks.LANTERN);
-         }
- 
-+        /** Was auf der Tafel steht: ein Gegenstand, sein Platz auf dem Tisch (Bildpunkte, Norden oben) und seine Drehung (Grad). */
-+        private record Laid(ItemLike item, float x, float z, float yaw) {}
++import com.mojang.blaze3d.platform.InputConstants;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.kitchen.KitchenScreen;
++import java.lang.reflect.Field;
++import java.lang.reflect.Method;
++import java.util.Arrays;
++import java.util.List;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.client.input.MouseButtonInfo;
++import net.minecraft.util.Mth;
 +
-+        /** Zwei Gedecke auf einem Tisch der langen Tafel: eines für die Bank im Westen, eines für die im Osten. */
-+        private void places(int z, ItemLike plate, ItemLike cup) {
-+            this.lay(0, 2, z, new Laid(plate, 4.5f, 5, 90), new Laid(plate, 11.5f, 11, 270), new Laid(cup, 12, 3.5f, 40), new Laid(cup, 4, 12.5f, 220));
++/**
++ * Spielt die Minispiele der Tische von Hand (2.0, Vorführung {@code handspiel}): Er sieht in das laufende Spiel hinein, bewegt aber nur die Maus und drückt die Taste,
++ * genau wie ein Mensch – so fällt auf, wenn ein Spiel auf Maus oder Taste nicht richtig hört. Einmal je Tick gerufen; die Punkte stehen im Protokoll.
++ */
++final class HandPlayer {
++    private HandPlayer() {}
++
++    /** Drückt gerade? */
++    private static boolean down;
++    private static float aimX;
++    private static float aimY;
++    /** So viele Ticks steht die Maus schon dort. */
++    private static int still;
++
++    static void reset() {
++        down = false;
++        still = 0;
++        aimX = -99.0f;
++        aimY = -99.0f;
++    }
++
++    /** Läuft gerade ein Spiel (keine Titelkarte, nicht zwischen zwei Spielen)? */
++    private static Object running(KitchenScreen screen) {
++        if (!get(screen, "mode").toString().equals("PLAYING") || number(screen, "intro") > 0.0f || number(screen, "between") >= 0.0f) {
++            return null;
 +        }
++        return ((List<?>) get(screen, "games")).get((int) number(screen, "gameIndex"));
++    }
 +
-+        private void lay(int x, int y, int z, Laid... things) {
-+            BlockPos pos = this.b.world(x, y, z);
-+            if (!this.b.inside(pos)) {
-+                return;
-+            }
-+            boolean light = java.util.Arrays.stream(things).anyMatch(thing -> thing.item().asItem() == Provisions.CANDLESTICK.get());
-+            this.b.set(x, y, z, Kitchen.SERVED_DISH.get().defaultBlockState().setValue(ServingBlock.LIT, light));
-+            if (this.b.level.getBlockEntity(pos) instanceof ServingBlockEntity table) {
-+                for (Laid thing : things) {
-+                    // (die Plätze drehen sich mit der Burg)
-+                    float px = thing.x();
-+                    float pz = thing.z();
-+                    float turned = 0.0f;
-+                    switch (this.b.rotation) {
-+                        case CLOCKWISE_90 -> {
-+                            px = 16.0f - thing.z();
-+                            pz = thing.x();
-+                            turned = 90.0f;
-+                        }
-+                        case CLOCKWISE_180 -> {
-+                            px = 16.0f - thing.x();
-+                            pz = 16.0f - thing.z();
-+                            turned = 180.0f;
-+                        }
-+                        case COUNTERCLOCKWISE_90 -> {
-+                            px = thing.z();
-+                            pz = 16.0f - thing.x();
-+                            turned = 270.0f;
-+                        }
-+                        default -> { }
++    static void tick(Minecraft minecraft) {
++        if (!(minecraft.gui.screen() instanceof KitchenScreen screen)) {
++            return;
++        }
++        Object game = running(screen);
++        if (game == null) {
++            hold(minecraft, screen, false);
++            return;
++        }
++        float time = number(game, "time");
++        switch (game.getClass().getSimpleName()) {
++            case "GrillGame" -> {
++                Object best = null;
++                for (Object piece : (List<?>) get(game, "pieces")) {
++                    if (!(boolean) get(piece, "gone") && number(piece, "moving") < 0.0f && (best == null || number(piece, "done") > number(best, "done"))) {
++                        best = piece;
 +                    }
-+                    table.put(new ItemStack(thing.item()), px, pz, (thing.yaw() + turned) % 360.0f);
++                }
++                if (best != null) {
++                    aim(minecraft, number(best, "x"), number(best, "y"));
++                    click(minecraft, screen, still >= 2 && number(best, "done") >= 0.88f);
++                }
++            }
++            case "SurgeGame" -> {
++                Object big = null;
++                for (Object bubble : (List<?>) get(game, "bubbles")) {
++                    if (big == null || number(bubble, "age") / number(bubble, "life") > number(big, "age") / number(big, "life")) {
++                        big = bubble;
++                    }
++                }
++                aim(minecraft, 142.0f + (big == null ? 0.0f : number(big, "u") * 82.0f), 74.0f + (big == null ? 0.0f : number(big, "v") * 54.0f));
++            }
++            case "ShoveGame" -> {
++                int next = (int) number(game, "next");
++                float[][] targets = (float[][]) get(game, "targets");
++                if (next < targets.length) {
++                    aim(minecraft, targets[next][0], 120.0f);
++                    boolean charging = (boolean) get(game, "charging");
++                    boolean ready = Math.abs(number(game, "peelX") - targets[next][0]) < 1.5f && number(game, "wait") <= 0.0f && number(game, "sliding") < 0.0f
++                            && number(game, "baking") < 0.0f;
++                    hold(minecraft, screen, charging ? call(game, "reach") > targets[next][1] + 3.0f : ready && !down);
++                } else {
++                    hold(minecraft, screen, false);
++                }
++            }
++            case "TurnGame" -> {
++                float[] done = (float[]) get(game, "done");
++                float below = 0.0f;
++                for (int i = 0; i < done.length; i++) {
++                    if (Math.abs(Mth.wrapDegrees(i * 360.0f / done.length + number(game, "angle"))) > 150.0f) {
++                        below = Math.max(below, done[i]);
++                    }
++                }
++                aim(minecraft, 142.0f, 70.0f);
++                hold(minecraft, screen, below > 0.30f + 0.55f * Math.min(1.0f, time / 10.0f));
++            }
++            case "RollGame" -> {
++                float[] goal = (float[]) get(game, "goal");
++                float[] radius = (float[]) get(game, "radius");
++                int worst = 0;
++                for (int i = 0; i < goal.length; i++) {
++                    if (goal[i] - radius[i] > goal[worst] - radius[worst]) {
++                        worst = i;
++                    }
++                }
++                float w = worst * Mth.TWO_PI / goal.length;
++                float t = time * 1.6f % 1.0f;
++                float r = Math.max(8.0f, radius[worst]) * (t < 0.7f ? t / 0.7f : 1.0f - (t - 0.7f) / 0.3f);
++                aim(minecraft, number(game, "CX") + Mth.cos(w) * r, number(game, "CY") + Mth.sin(w) * r);
++                hold(minecraft, screen, t < 0.7f && goal[worst] - radius[worst] > 0.0f);
++            }
++            case "GrindGame" -> {
++                // im Kreis, so schnell wie das grüne Feld es will
++                turned += call(game, "zone") * number(game, "FULL") / 20.0f;
++                aim(minecraft, number(game, "CX") + Mth.cos(turned) * 42.0f, number(game, "CY") + Mth.sin(turned) * 42.0f);
++            }
++            case "ChurnGame" -> {
++                float[] beats = (float[]) get(game, "beats");
++                int[] hits = (int[]) get(game, "hits");
++                boolean now = false;
++                for (int i = 0; i < beats.length; i++) {
++                    now |= hits[i] < 0 && time >= beats[i] - 0.02f && time < beats[i] + 0.1f;
++                }
++                aim(minecraft, 142.0f, 70.0f);
++                click(minecraft, screen, now);
++            }
++            case "FilletGame" -> {
++                float at = number(game, "at");
++                float[] p = (float[]) call(game, "point", at + (at == 0.0f && !(boolean) get(game, "cutting") ? 0.0f : 0.05f));
++                aim(minecraft, p[0], p[1]);
++                float dx = number(game, "knifeX") - p[0];
++                float dy = number(game, "knifeY") - p[1];
++                hold(minecraft, screen, down ? number(game, "between") <= 0.0f : dx * dx + dy * dy < 36.0f && number(game, "between") <= 0.0f);
++            }
++            case "DecorateGame" -> {
++                int[] order = (int[]) get(game, "order");
++                int placed = (int) number(game, "placed");
++                if (number(game, "turn") >= 0.0f && placed < order.length) {
++                    float[] spot = ((float[][]) get(game, "SPOTS"))[order[placed]];
++                    aim(minecraft, spot[0], spot[1]);
++                    click(minecraft, screen, still >= 4);
++                }
++            }
++            case "LayerGame" -> {
++                int layer = (int) number(game, "layer");
++                float[] made = (float[]) get(game, "made");
++                float[] goal = (float[]) get(game, "goal");
++                aim(minecraft, 142.0f, 40.0f);
++                hold(minecraft, screen, layer < goal.length && made[layer] < goal[layer] - 0.8f && (down || number(game, "wait") <= 0.0f));
++            }
++            case "SortGame" -> {
++                Object bad = null;
++                for (Object thing : (List<?>) get(game, "things")) {
++                    if ((boolean) get(thing, "bad") && number(thing, "gone") < 0.0f && time > number(thing, "start") && number(thing, "x") > 60.0f
++                            && (bad == null || number(thing, "x") > number(bad, "x"))) {
++                        bad = thing;
++                    }
++                }
++                if (bad != null) {
++                    aim(minecraft, number(bad, "x") + 3.0f, number(game, "Y"));
++                    click(minecraft, screen, true);
++                } else {
++                    click(minecraft, screen, false);
++                }
++            }
++            case "HerbsGame" -> {
++                int[] order = (int[]) get(game, "order");
++                int[] place = (int[]) get(game, "place");
++                int done = (int) number(game, "done");
++                if (done < order.length) {
++                    for (int slot = 0; slot < place.length; slot++) {
++                        if (place[slot] == order[done]) {
++                            aim(minecraft, 27.0f + slot * 46.0f, 40.0f);
++                        }
++                    }
++                    click(minecraft, screen, still >= 3 && number(game, "locked") <= 0.0f);
++                }
++            }
++            default -> { }
++        }
++    }
++
++    private static float turned;
++
++    /** Die Punkte ins Protokoll. */
++    static void report(Minecraft minecraft, String name) {
++        KingdomsAtWar.LOGGER.info("[Handspiel] {}: {}", name, minecraft.gui.screen() instanceof KitchenScreen screen ? Arrays.toString((int[]) get(screen, "scores")) + " " + get(screen, "mode") : "kein Fenster");
++    }
++
++    // ------------------------------------------------------------------ Maus und Taste
++
++    private static void aim(Minecraft minecraft, float x, float y) {
++        still = Math.abs(x - aimX) + Math.abs(y - aimY) < 0.5f ? still + 1 : 0;
++        aimX = x;
++        aimY = y;
++        // (das Fenster ist 316 × 222 groß und steht in der Mitte, die Bühne darin bei 16, 24)
++        KitchenShowcase.hover(minecraft, x - 142.0f, y - 87.0f);
++    }
++
++    private static MouseButtonEvent event(Minecraft minecraft) {
++        double x = minecraft.getWindow().getGuiScaledWidth() / 2.0 + aimX - 142.0f;
++        double y = minecraft.getWindow().getGuiScaledHeight() / 2.0 + aimY - 87.0f;
++        return new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
++    }
++
++    private static void hold(Minecraft minecraft, KitchenScreen screen, boolean want) {
++        if (want && !down) {
++            screen.mouseClicked(event(minecraft), false);
++        } else if (!want && down) {
++            screen.mouseReleased(event(minecraft));
++        }
++        down = want;
++    }
++
++    /** Ein kurzer Klick: drücken, beim nächsten Tick loslassen. */
++    private static void click(Minecraft minecraft, KitchenScreen screen, boolean want) {
++        hold(minecraft, screen, want && !down);
++        if (want) {
++            still = 0;
++        }
++    }
++
++    // ------------------------------------------------------------------ Hineinsehen
++
++    private static Field field(Class<?> type, String name) {
++        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
++            for (Field field : c.getDeclaredFields()) {
++                if (field.getName().equals(name)) {
++                    field.setAccessible(true);
++                    return field;
 +                }
 +            }
 +        }
++        throw new IllegalStateException(type + " hat kein Feld " + name);
++    }
 +
-         private static BlockState kitchen(net.minecraft.world.level.block.Block block, Direction facing) {
-             return block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing);
-         }
++    private static Object get(Object of, String name) {
++        try {
++            return field(of.getClass(), name).get(of);
++        } catch (IllegalAccessException e) {
++            throw new IllegalStateException(e);
++        }
++    }
++
++    private static float number(Object of, String name) {
++        return ((Number) get(of, name)).floatValue();
++    }
++
++    private static float call(Object of, String name) {
++        return ((Number) call(of, name, new Object[0])).floatValue();
++    }
++
++    private static Object call(Object of, String name, Object... with) {
++        try {
++            for (Method method : of.getClass().getDeclaredMethods()) {
++                if (method.getName().equals(name) && method.getParameterCount() == with.length) {
++                    method.setAccessible(true);
++                    return method.invoke(of, with);
++                }
++            }
++        } catch (ReflectiveOperationException e) {
++            throw new IllegalStateException(e);
++        }
++        throw new IllegalStateException(of.getClass() + " hat keine Methode " + name);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 04bff357..c1c2a604 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -253,6 +253,7 @@ final class Showcase {
+                 case "kochbuch" -> KitchenShowcase.cookbook(steps);      // seit 2.0: das aufgeschlagene Kochbuch
+                 case "burgkueche" -> CastleKitchenShowcase.tables(steps);   // seit 2.0: die fünfzehn Kochtische in der Welt
+                 case "minispiele" -> CastleKitchenShowcase.games(steps);    // seit 2.0: jedes Spiel der Tische
++                case "handspiel" -> CastleKitchenShowcase.byHand(steps);    // seit 2.0: die zwölf neuen Spiele mit Maus und Taste statt im Selbstlauf
+                 case "burgraum" -> CastleKitchenShowcase.room(steps);       // seit 2.0: eine ganze Burgküche mit gedeckter Tafel
+                 case "bergfried" -> CastleKitchenShowcase.keep(steps);      // seit 2.0: die Küche im Bergfried einer Stammburg
+                 case "gedeck" -> ServingShowcase.table(steps);           // seit 2.0: der gedeckte Tisch
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/kitchen/KitchenScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/kitchen/KitchenScreen.java
+index 32dfdebb..8d080798 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/kitchen/KitchenScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/kitchen/KitchenScreen.java
+@@ -563,6 +563,8 @@ public class KitchenScreen extends Screen {
+         if (this.mode == Mode.PLAYING) {
+             this.mouseDown |= event.button() == LEFT;
+             if (event.button() == LEFT && this.intro <= 0.0f && this.between < 0.0f) {
++                // (genau dort, wo geklickt wurde – nicht, wo die Maus im letzten Bild war)
++                this.games.get(this.gameIndex).mouse((float) mx - KitchenArt.STAGE_X, (float) my - KitchenArt.STAGE_Y);
+                 this.games.get(this.gameIndex).press();
+             }
+             return true;
