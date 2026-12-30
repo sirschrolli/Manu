@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
 
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Circle;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import java.util.ArrayList;
@@ -8,7 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.util.Mth;
+
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -43,6 +44,8 @@ public final class Engagement {
 
     private final List<Place> ring = new ArrayList<>();
     private int ordered = -1000;
+    /** Von welcher Seite sie kommen (Winkel um den Gegner). */
+    private double middle = Double.NaN;
     private int measured = -1000;
     private Vec3 last = Vec3.ZERO;
     private Vec3 speed = Vec3.ZERO;
@@ -101,20 +104,14 @@ public final class Engagement {
         }
         double[] stands = new double[n];
         this.ring.sort(Comparator.comparingDouble(p -> Math.atan2(p.who.getZ() - target.getZ(), p.who.getX() - target.getX())));
-        double sin = 0.0;
-        double cos = 0.0;
         for (int i = 0; i < n; i++) {
             Place p = this.ring.get(i);
             stands[i] = Math.atan2(p.who.getZ() - target.getZ(), p.who.getX() - target.getX());
-            // Um so viel müsste der ganze Kreis gedreht werden, damit dieser auf seinem Platz stünde; davon die Mitte
-            double off = stands[i] - Mth.TWO_PI * i / n;
-            sin += Math.sin(off);
-            cos += Math.cos(off);
         }
-        double turn = Math.atan2(sin, cos);
-        // Zu zweit und zu dritt schließen sie den Kreis nicht ganz: Sie nehmen ihn in die Zange
+        this.middle = Circle.middle(stands, this.middle);
+        double[] places = Circle.places(stands, this.middle);
         for (int i = 0; i < n; i++) {
-            this.ring.get(i).angle = turn + Mth.TWO_PI * i / n;
+            this.ring.get(i).angle = places[i];
         }
     }
 

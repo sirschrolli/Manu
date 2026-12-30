@@ -273,6 +273,9 @@ public final class Mind {
         this.place = at;
         if (fresh) {
             this.sign(level, player, true);
+            if (this.mob.getRandom().nextBoolean()) {
+                this.mob.playAmbientSound();
+            }
         }
     }
 
@@ -331,6 +334,7 @@ public final class Mind {
                 this.enter(Mood.TRACKING, player);
                 this.step = found;
                 this.sign(level, player, true);
+                Tip.TRACKED.tell(player);
                 return;
             }
         }
@@ -641,7 +645,7 @@ public final class Mind {
             its.opening = Math.max(its.opening, now + 24L);
         }
         boolean opening = its.opening > now;
-        if (can.melee() && far < 9.0 && this.ringed()) {
+        if (can.melee() && far < 16.0 && this.ringed()) {
             its.ring.join(this.mob, player, now, opening);
         }
         if (can.melee() || this.brawls()) {

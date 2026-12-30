@@ -58,7 +58,11 @@ final class MindShowcase {
             }
         })));
         RulerShowcase.prepare(steps, stage);
-        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
+        steps.add(Step.command("time set 12850"));
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            meadow(level, stage);
+        }));
         switch (scene) {
             case "film_mobs_spur" -> trail(steps, stage);
             case "film_mobs_ring" -> ring(steps, stage);
@@ -73,6 +77,60 @@ final class MindShowcase {
     // Hilfen
     // =====================================================================================
 
+    /** Eine Lichtung am Waldrand: Gras, ein paar Trampelpfade, Blumen, hohes Gras, Bäume ringsum und Laternen auf Pfählen. */
+    private static void meadow(ServerLevel level, Stage stage) {
+        java.util.Random random = new java.util.Random(20L);
+        for (int x = -26; x <= 26; x++) {
+            for (int z = -22; z <= 20; z++) {
+                boolean inside = Math.abs(x) <= 18 && z >= -12 && z <= 14;
+                double way = Math.abs(z - 2.0 - Math.sin(x * 0.25) * 1.6);
+                BlockState floor = way < 1.1 && inside ? Blocks.DIRT_PATH.defaultBlockState() : random.nextInt(9) == 0 ? Blocks.COARSE_DIRT.defaultBlockState()
+                        : random.nextInt(7) == 0 ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                soft(level, stage, x, -1, z, floor);
+                for (int y = 0; y < 13; y++) {
+                    soft(level, stage, x, y, z, Blocks.AIR.defaultBlockState());
+                }
+                if (floor.is(Blocks.GRASS_BLOCK) && (!inside || Math.abs(x) > 13 || z < -10 || z > 11)) {
+                    int plant = random.nextInt(14);
+                    if (plant < 5) {
+                        soft(level, stage, x, 0, z, Blocks.SHORT_GRASS.defaultBlockState());
+                    } else if (plant == 5) {
+                        soft(level, stage, x, 0, z, (random.nextBoolean() ? Blocks.CORNFLOWER : Blocks.OXEYE_DAISY).defaultBlockState());
+                    }
+                }
+            }
+        }
+        for (int[] tree : new int[][] {{-22, -15}, {-17, -17}, {-12, -16}, {-6, -18}, {0, -16}, {6, -18}, {12, -16}, {18, -17}, {23, -14}, {-23, -8}, {23, -6}, {-24, 0}, {24, 3}, {-22, 8}, {22, 11}}) {
+            tree(level, stage, tree[0], tree[1], 5 + random.nextInt(3), random);
+        }
+        for (int[] post : new int[][] {{-11, 0}, {11, 5}, {-4, -10}, {9, -9}}) {
+            soft(level, stage, post[0], 0, post[1], Blocks.SPRUCE_FENCE.defaultBlockState());
+            soft(level, stage, post[0], 1, post[1], Blocks.SPRUCE_FENCE.defaultBlockState());
+            soft(level, stage, post[0], 2, post[1], Blocks.LANTERN.defaultBlockState());
+        }
+    }
+
+    private static void tree(ServerLevel level, Stage stage, int x, int z, int height, java.util.Random random) {
+        for (int y = height - 3; y <= height + 2; y++) {
+            int r = y >= height + 1 ? 1 : y == height - 3 ? 2 : 3;
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (dx * dx + dz * dz <= r * r + 1 && random.nextInt(11) > 0) {
+                        soft(level, stage, x + dx, y, z + dz, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+                    }
+                }
+            }
+        }
+        for (int y = 0; y <= height; y++) {
+            soft(level, stage, x, y, z, Blocks.OAK_LOG.defaultBlockState());
+        }
+    }
+
+    /** Ohne die Nachbarn zu benachrichtigen (viele Blöcke auf einmal). */
+    private static void soft(ServerLevel level, Stage stage, int x, int y, int z, BlockState state) {
+        level.setBlock(new BlockPos(OX + x, stage.y + y, OZ + z), state, Block.UPDATE_CLIENTS);
+    }
+
     private static Vec3 at(Stage stage, double x, double z) {
         return new Vec3(OX + x, stage.y, OZ + z);
     }
@@ -86,7 +144,12 @@ final class MindShowcase {
             for (int z = z1; z <= z2; z++) {
                 for (int y = 0; y < height; y++) {
                     boolean top = y == height - 1;
-                    block(level, stage, x, y, z, top ? Blocks.STONE_BRICK_SLAB.defaultBlockState() : ((x * 5 + y * 3 + z) % 4 == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
+                    block(level, stage, x, y, z, top ? Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()
+                            : (switch (Math.floorMod(x * 5 + y * 3 + z * 7, 5)) {
+                                case 0 -> Blocks.CRACKED_STONE_BRICKS;
+                                case 1, 2 -> Blocks.MOSSY_STONE_BRICKS;
+                                default -> Blocks.STONE_BRICKS;
+                            }).defaultBlockState());
                 }
             }
         }
@@ -98,6 +161,7 @@ final class MindShowcase {
         guest.setHealth(400.0f);
         guest.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.8);
         guest.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(off));
+        guest.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         guest.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         guest.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
         guest.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
@@ -170,6 +234,74 @@ final class MindShowcase {
     }
 
     // =====================================================================================
+    // Eine ganze Nacht (Dauerprobe, ohne Bilder)
+    // =====================================================================================
+
+    /** Vier Minuten in der Nacht, auf schwer, mit allem, was von selbst erscheint: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
+    static void night(Deque<Step> steps) {
+        Stage stage = new Stage();
+        for (String command : new String[] {"gamerule spawn_monsters true", "difficulty hard", "gamerule advance_time false", "time set 18000", "weather clear",
+                "gamemode spectator", "tp @s " + OX + " 90 " + OZ}) {
+            steps.add(Step.command(command));
+        }
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.server(level -> {
+            stage.y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, OX, OZ);
+            join(level, stage, 0.5, 0.5, 0.0f, Items.IRON_SWORD, Items.SHIELD);
+        }));
+        steps.add(Step.waitTicks(20));
+        int[] tick = {0};
+        java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
+        steps.add(Step.once(minecraft -> NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Post.class, event -> {
+            if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || guest == null) {
+                return;
+            }
+            int t = tick[0]++;
+            guest.setHealth(Math.max(guest.getHealth(), t / 800 % 2 == 1 ? 120.0f : 260.0f));     // jede zweite Runde blutet er
+            int part = t / 400 % 4;
+            double a = t * 0.012;
+            Vec3 to = new Vec3(OX + Math.cos(a) * 26.0, guest.getY(), OZ + Math.sin(a) * 26.0);
+            double step = switch (part) {
+                case 0 -> 0.28;
+                case 1 -> 0.2;
+                case 2 -> 0.07;
+                default -> 0.0;
+            };
+            guest.setSprinting(part == 0);
+            guest.setShiftKeyDown(part == 2);
+            if (step > 0.0) {
+                stride(guest, to, step);
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, guest.getBlockX(), guest.getBlockZ());
+                guest.setPos(guest.getX(), y, guest.getZ());
+            }
+            guest.setOnGround(true);
+            if (part < 2 && t % 7 == 0) {
+                Senses.noise(level, guest, guest.position(), part == 0 ? 12.0f : 5.5f);
+            }
+            if (part == 3 && t % 400 == 330) {
+                guest.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE));
+                guest.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            guest.doTick();
+            List<Mob> near = level.getEntitiesOfClass(Mob.class, guest.getBoundingBox().inflate(48.0), m -> Minds.of(m) != null);
+            for (Mob mob : near) {
+                if (mob.getTarget() == guest && mob.distanceTo(guest) < 3.2f && t % 16 == 0) {
+                    mob.hurtServer(level, guest.damageSources().playerAttack(guest), 5.0f);
+                }
+                var held = Minds.step(mob);
+                seen.merge(mob.getTarget() == guest ? held == null ? "greift an" : held.name() : Minds.mood(mob).name(), 1, Integer::sum);
+            }
+            if (t % 200 == 199) {
+                long hunting = near.stream().filter(m -> m.getTarget() == guest).count();
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] MESSUNG mobs_nacht {} s: {} Monster, {} jagen ihn, Leben {}, {} ms je Tick, {}", t / 20, near.size(), hunting, Math.round(guest.getHealth()),
+                        Math.round(level.getServer().getAverageTickTimeNanos() / 100000.0) / 10.0, seen);
+                seen.clear();
+            }
+        })));
+        steps.add(Step.until(() -> tick[0] >= 4800, 9000));
+    }
+
+    // =====================================================================================
     // Szenen
     // =====================================================================================
 
@@ -224,7 +356,7 @@ final class MindShowcase {
             }
         }, (minecraft, frame) -> {
             double a = 0.9 + frame * 0.004;
-            view(minecraft, stage, Math.cos(a) * 9.5, 8.2, 1.0 + Math.sin(a) * 9.5, 0.0, 0.2, 0.6);
+            view(minecraft, stage, Math.cos(a) * 8.4, 6.6, 1.0 + Math.sin(a) * 8.4, 0.0, 0.3, 0.8 - Math.max(0.0, 2.0 - frame * 0.02));
         });
     }
 

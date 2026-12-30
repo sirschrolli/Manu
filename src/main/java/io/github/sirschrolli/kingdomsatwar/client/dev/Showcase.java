@@ -154,6 +154,7 @@ final class Showcase {
                 case "hof" -> RealmTroopShowcase.envoys(steps);
                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
                 case "zombies" -> ZombieShowcase.portraits(steps);
+                case "mobs_nacht" -> MindShowcase.night(steps);
                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
                 case "film_zombies_gang", "film_zombies_attacken", "film_zombies_attacken2", "film_zombies_horde", "film_zombies_treffer", "film_zombies_tode" -> ZombieShowcase.film(steps, scene);
                 case "krieg" -> WarPlanShowcase.war(steps);

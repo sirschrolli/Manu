@@ -137,6 +137,9 @@ final class Spots {
     /** Neben der Tür, durch die er verschwunden ist, auf der Seite des Monsters ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
     static @Nullable Vec3 besideDoor(ServerLevel level, Mob mob, Vec3 lost) {
         BlockPos center = BlockPos.containing(lost);
+        if (!level.hasChunksAt(center.offset(-6, -2, -6), center.offset(6, 2, 6))) {
+            return null;
+        }
         BlockPos door = null;
         double least = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-6, -2, -6), center.offset(6, 2, 6))) {

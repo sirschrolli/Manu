@@ -26,6 +26,9 @@ public final class Lessons {
     /** So oft höchstens (Ticks) nutzen sie, dass er isst oder trinkt. */
     private static final long POUNCE_REST = 160L;
 
+    /** Tests: Sonst lernt auf dem Testserver keiner (die anderen Tests rechnen mit den gewohnten Zufällen). */
+    public static boolean inTests;
+
     private static final Map<Mob, Lessons> ALL = new WeakHashMap<>();
     /** Angriffe, die schon einmal jemanden getroffen haben (nur bei denen heißt „nicht getroffen“ auch „danebengegangen“; ein Ruf nach Dienern trifft nie). */
     private static final Set<String> STRIKES = new HashSet<>();
@@ -43,7 +46,7 @@ public final class Lessons {
     }
 
     private static boolean learns(Mob boss) {
-        return !(boss.level().getServer() instanceof GameTestServer) && Minds.awake(boss.level());
+        return boss.level().getServer() instanceof GameTestServer ? inTests : Minds.awake(boss.level());
     }
 
     private static String name(Mob boss, Object attack) {
@@ -75,7 +78,7 @@ public final class Lessons {
     }
 
     /** Er hat einen Spieler getroffen. */
-    static void hit(Mob boss, ServerPlayer player, float damage) {
+    public static void hit(Mob boss, float damage) {
         Lessons lessons = ALL.get(boss);
         if (lessons != null && lessons.running != null && damage > 0.0f) {
             lessons.landed = true;

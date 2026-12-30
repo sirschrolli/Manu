@@ -42,6 +42,8 @@ final class Ring {
 
     private final List<Seat> seats = new ArrayList<>();
     private long ordered = -1000L;
+    /** Von welcher Seite sie kommen (Winkel um den Spieler). */
+    private double middle = Double.NaN;
 
     private @Nullable Seat seat(Mob who) {
         for (Seat seat : this.seats) {
@@ -92,16 +94,11 @@ final class Ring {
         }
         // Plätze: gleichmäßig rings um ihn, jeder ungefähr da, wo er schon steht (so kreuzen sich ihre Wege nicht)
         this.seats.sort(Comparator.comparingDouble(s -> angle(s.who, target)));
-        double sin = 0.0;
-        double cos = 0.0;
+        double[] stands = this.seats.stream().mapToDouble(s -> angle(s.who, target)).toArray();
+        this.middle = Circle.middle(stands, this.middle);
+        double[] places = Circle.places(stands, this.middle);
         for (int i = 0; i < n; i++) {
-            double off = angle(this.seats.get(i).who, target) - Mth.TWO_PI * i / n;
-            sin += Math.sin(off);
-            cos += Math.cos(off);
-        }
-        double turned = Math.atan2(sin, cos);
-        for (int i = 0; i < n; i++) {
-            this.seats.get(i).angle = turned + Mth.TWO_PI * i / n;
+            this.seats.get(i).angle = places[i];
         }
         // Reihenfolge
         int free = rush ? n : allowed(n, target.level().getDifficulty());
@@ -125,7 +122,10 @@ final class Ring {
                 Vec3 to = seat.who.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
                 double far = to.length();
                 double behind = far < 1.0e-3 ? 0.0 : -look.dot(to.scale(1.0 / far));
-                double score = 100.0 + (now - seat.since) * 0.05 - far * 1.2 + behind * 2.0;
+                if (far > 8.0) {
+                    continue;                                                     // so weit weg nützt es ihm nichts
+                }
+                double score = (now - seat.since) * 0.05 - far * 1.2 + behind * 2.0;
                 if (next == null || score > best) {
                     next = seat;
                     best = score;
@@ -139,10 +139,18 @@ final class Ring {
         }
     }
 
-    /** Ist er an der Reihe? */
+    /** Ist er an der Reihe? (Zu zweit warten sie nicht aufeinander.) */
     boolean turn(Mob who, long now) {
         Seat seat = this.seat(who);
-        return seat == null || seat.turn >= now;
+        return this.seats.size() <= LOOSE || seat == null || seat.turn >= now;
+    }
+
+    /** Der Spieler hat ihn getroffen, während er noch wartete: Das lässt er sich nicht bieten. */
+    void provoke(Mob who, long now) {
+        Seat seat = this.seat(who);
+        if (seat != null && seat.turn < now) {
+            seat.turn = now + TURN;
+        }
     }
 
     /** Er hat zugeschlagen: Gleich ist der Nächste dran. */
@@ -157,6 +165,16 @@ final class Ring {
     double place(Mob who, LivingEntity target) {
         Seat seat = this.seat(who);
         return seat == null ? angle(who, target) : seat.angle;
+    }
+
+    /** Für die Fehlersuche: wer wo steht (Grad, Blöcke), wohin er soll und ob er an der Reihe ist (+). */
+    String state(LivingEntity target, long now) {
+        StringBuilder out = new StringBuilder();
+        for (Seat seat : this.seats) {
+            out.append(Math.round(Math.toDegrees(angle(seat.who, target)))).append('/').append(Math.round(Mind.flat(seat.who, target) * 10.0) / 10.0).append("->")
+                    .append(Math.round(Mth.wrapDegrees(Math.toDegrees(seat.angle)))).append(seat.turn >= now ? "+" : "").append(Minds.step(seat.who) == null ? "" : Minds.step(seat.who).name().substring(0, 1)).append("  ");
+        }
+        return out.toString();
     }
 
     static double angle(Mob who, LivingEntity target) {

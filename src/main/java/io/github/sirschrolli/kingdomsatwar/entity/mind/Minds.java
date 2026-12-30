@@ -49,6 +49,10 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Minds {
     private static final Map<Mob, Mind> MINDS = new WeakHashMap<>();
+    /** Tests: Wird gemessen, was die Köpfe an Rechenzeit kosten, steht hier, wie viele Nanosekunden es für wie viele Ticks waren. */
+    public static boolean measured;
+    public static long spent;
+    public static long beats;
 
     private Minds() {}
 
@@ -100,6 +104,11 @@ public final class Minds {
     /** Tests und Vorführungen: Es lauert hier auf diesen Spieler und sieht dorthin. */
     public static void lurk(Mob mob, ServerPlayer player, Vec3 spot, Vec3 watch) {
         wake(mob, null).lurkAt(player, spot, watch, false);
+    }
+
+    /** Für die Fehlersuche: der Kreis um diesen Spieler. */
+    public static String ring(ServerPlayer player) {
+        return Prey.of(player).ring.state(player, player.level().getGameTime());
     }
 
     /** Was sie über die Kniffe dieses Spielers wissen. */
@@ -237,7 +246,7 @@ public final class Minds {
         if (victim instanceof ServerPlayer player) {
             Senses.noise(level, player, player.position(), 10.0f);
             if (source.getEntity() instanceof Mob mob) {
-                Lessons.hit(mob, player, event.getHealthDamage());
+                Lessons.hit(mob, event.getHealthDamage());
                 if (source.getDirectEntity() == mob) {
                     Prey.of(player).ring.struck(mob, level.getGameTime());
                 }
@@ -246,6 +255,7 @@ public final class Minds {
         }
         if (source.getEntity() instanceof ServerPlayer player && of(victim) != null) {
             Senses.noise(level, player, victim.position(), 13.0f);
+            Prey.of(player).ring.provoke((Mob) victim, level.getGameTime());
             Entity direct = source.getDirectEntity();
             if (direct instanceof AbstractArrow) {
                 learn(level, player, victim, Habits.Trick.ARROWS);
@@ -313,7 +323,14 @@ public final class Minds {
 
         @Override
         public void tick() {
+            if (!measured) {
+                this.mind.tick();
+                return;
+            }
+            long from = System.nanoTime();
             this.mind.tick();
+            spent += System.nanoTime() - from;
+            beats++;
         }
     }
 }

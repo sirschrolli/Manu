@@ -40,17 +40,20 @@ public final class Stealth {
 
     /** Der Anteil der Sichtweite, aus dem Monster ihn bemerken (höchstens 1: weiter als sonst sieht ihn keines). */
     static float visibility(ServerLevel level, ServerPlayer player, boolean torch, boolean bleeding) {
-        boolean low = player.isCrouching() || player.isVisuallyCrawling();
+        boolean glows = torch || player.isOnFire() || player.hasEffect(MobEffects.GLOWING);
+        return visibility(level.getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition())), player.isCrouching() || player.isVisuallyCrawling(),
+                covered(level, player), glows, bleeding);
+    }
+
+    /** Dasselbe für sich: Helligkeit, geduckt, im hohen Gras, leuchtend, blutend. */
+    public static float visibility(int light, boolean low, boolean covered, boolean glows, boolean bleeding) {
         float seen = 1.0f;
-        if (!torch && !player.isOnFire() && !player.hasEffect(MobEffects.GLOWING)) {
-            int light = level.getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition()));
-            if (light <= GLOOM) {
-                seen *= low ? 0.5f : 0.7f;
-            } else if (light <= DUSK) {
-                seen *= low ? 0.75f : 0.85f;
-            }
+        if (!glows && light <= GLOOM) {
+            seen *= low ? 0.5f : 0.7f;
+        } else if (!glows && light <= DUSK) {
+            seen *= low ? 0.75f : 0.85f;
         }
-        if (covered(level, player)) {
+        if (covered) {
             seen *= low ? 0.35f : 0.75f;
         }
         return bleeding ? Math.min(1.0f, seen * 1.25f) : seen;

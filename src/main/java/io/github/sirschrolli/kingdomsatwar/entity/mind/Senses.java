@@ -113,6 +113,9 @@ public final class Senses {
             double hears = Spots.clear(level, mob.getEyePosition(), at.add(0.0, 0.6, 0.0), mob) ? reach : reach * WALLS;
             if (far <= hears) {
                 mind.hear(level, player, at, (float) (1.0 - far / hears));
+                if (mind.mood() == Mind.Mood.CURIOUS) {
+                    Tip.HEARD.tell(player);
+                }
             }
         }
     }
@@ -130,6 +133,7 @@ public final class Senses {
             double far = mind.mob().position().distanceTo(player.position());
             if (far <= SMELL && Math.abs(mind.mob().getY() - player.getY()) <= 12.0 && mind.listens(level, player)) {
                 mind.notice(level, player, player.position(), 0.5f + 0.5f * (float) (1.0 - far / SMELL));
+                Tip.BLEEDING.tell(player);
             }
         }
     }

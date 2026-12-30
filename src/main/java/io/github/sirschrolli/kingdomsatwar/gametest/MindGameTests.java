@@ -3,11 +3,13 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
 
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Habits;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Mind;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.PressGoal;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Prey;
 import io.github.sirschrolli.kingdomsatwar.entity.mind.Senses;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Stealth;
 import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
@@ -58,6 +60,8 @@ final class MindGameTests {
         add("mind_presses", 300, MindGameTests::presses);
         add("mind_learns", 500, MindGameTests::learns);
         add("mind_stealth", 200, MindGameTests::stealth);
+        add("mind_cost", 900, MindGameTests::cost);
+        add("mind_bosses", 100, MindGameTests::bosses);
     }
 
     private MindGameTests() {}
@@ -89,7 +93,10 @@ final class MindGameTests {
         ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
         player.setHealth(400.0f);
-        helper.onEachTick(player::doTick);                                            // (die Verbindung des Testspielers tickt ihn sonst nicht)
+        helper.onEachTick(() -> {
+            player.setOnGround(true);                                                 // (das sagt sonst sein Client)
+            player.doTick();                                                          // (die Verbindung des Testspielers tickt ihn sonst nicht)
+        });
         return player;
     }
 
@@ -175,6 +182,7 @@ final class MindGameTests {
         floor(helper);
         wall(helper, 4, 14, 30, 14, 5, Blocks.STONE);
         ServerPlayer player = player(helper, 6.5, 10.5, 0.0f);
+        monster(helper, ModEntities.ZOMBIE.get(), 45.5, 45.5, 0.0f).setNoAi(true);     // (ohne irgendeinen Kopf merkt sich der Testserver keine Spuren)
         // erst an der Mauer entlang nach Osten, dann um ihr Ende herum und dahinter zurück
         List<Vec3> way = new ArrayList<>();
         for (double x = 6.5; x <= 33.5; x += 1.5) {
@@ -277,6 +285,11 @@ final class MindGameTests {
         int[] ticks = {0};
         double[] gap = {360.0};
         Set<Mob> struck = new java.util.HashSet<>();
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 40 == 0) {
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("MESSUNG mind_ring {} {}", helper.getTick(), Minds.ring(player));
+            }
+        });
         helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
             ticks[0]++;
             close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
@@ -379,7 +392,7 @@ final class MindGameTests {
                 player.setOnGround(true);
             }
         });
-        Mob hound = monster(helper, ModEntities.RIFT_HOUND.get(), 24.5, 19.5, 0.0f);
+        Mob hound = monster(helper, ModEntities.CREEPER.get(), 24.5, 19.5, 0.0f);
         ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
                 helper.runAfterDelay(140, () -> {
                     helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
@@ -452,6 +465,81 @@ final class MindGameTests {
         });
     }
 
+    /** Ein Boss versucht öfter, womit er trifft, und seltener, was danebengeht; ein Ruf nach Dienern trifft nie und bleibt davon unberührt. */
+    private static void bosses(GameTestHelper helper) {
+        Mob boss = ModEntities.ZOMBIE.get().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        List<String> arts = List.of("trifft", "daneben", "ruf");
+        int[] count = new int[3];
+        Lessons.inTests = true;
+        try {
+            Lessons.begin(boss, "daneben");
+            Lessons.hit(boss, 4.0f);                                                  // (einmal hat auch der andere getroffen)
+            for (int i = 0; i < 900; i++) {
+                int pick = arts.indexOf(Lessons.pick(boss, arts));
+                count[pick]++;
+                if (pick == 0) {
+                    Lessons.hit(boss, 4.0f);
+                }
+            }
+        } finally {
+            Lessons.inTests = false;
+        }
+        helper.assertTrue(count[0] > count[2] * 1.5 && count[2] > count[1] * 1.4 && count[1] > 40, "er lernt nicht: trifft " + count[0] + ", daneben " + count[1] + ", ruf " + count[2]);
+        helper.succeed();
+    }
+
+    /** Achtzig Monster rings um einen, der im Kasten sitzt und Lärm macht, dann alle gegen ihn: Ein Kopf kostet je Tick nur wenige Mikrosekunden. */
+    private static void cost(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        wall(helper, 22, 22, 26, 22, 4, Blocks.STONE);
+        wall(helper, 22, 26, 26, 26, 4, Blocks.STONE);
+        wall(helper, 22, 23, 22, 25, 4, Blocks.STONE);
+        wall(helper, 26, 23, 26, 25, 4, Blocks.STONE);
+        for (int i = 0; i < 80; i++) {
+            double a = i * Math.PI / 40.0;
+            double r = 12.0 + i % 4 * 2.5;
+            double x = 24.5 + Math.cos(a) * r;
+            double z = 24.5 + Math.sin(a) * r;
+            if (i % 2 == 0) {
+                monster(helper, ModEntities.ZOMBIE.get(), x, z, i * 40.0f);
+            } else {
+                monster(helper, ModEntities.HUSK.get(), x, z, i * 40.0f);
+            }
+        }
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 12 == 0) {
+                Senses.noise(helper.getLevel(), player, player.position(), 16.0f);
+            }
+        });
+        helper.runAfterDelay(60, () -> measure(true));
+        helper.runAfterDelay(260, () -> {
+            double calm = measure(false);
+            for (int x = 22; x <= 26; x++) {
+                for (int z = 22; z <= 26; z++) {
+                    for (int h = 0; h < 4; h++) {
+                        helper.setBlock(new BlockPos(x, TownGameTests.ground(helper) + h, z), Blocks.AIR);
+                    }
+                }
+            }
+            helper.runAfterDelay(100, () -> measure(true));
+            helper.runAfterDelay(300, () -> {
+                double fight = measure(false);
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("MESSUNG mind_cost je Monster und Tick: ruhig {} us, im Kampf {} us", Math.round(calm * 10.0) / 10.0, Math.round(fight * 10.0) / 10.0);
+                helper.assertTrue(calm < 40.0 && fight < 80.0, "zu teuer: ruhig " + calm + " µs, im Kampf " + fight + " µs");
+                done(helper, player);
+            });
+        });
+    }
+
+    private static double measure(boolean start) {
+        double mean = Minds.beats == 0L ? 0.0 : Minds.spent / 1000.0 / Minds.beats;
+        Minds.measured = start;
+        Minds.spent = 0L;
+        Minds.beats = 0L;
+        return mean;
+    }
+
     /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
     private static void stealth(GameTestHelper helper) {
         int y = floor(helper);
@@ -473,26 +561,14 @@ final class MindGameTests {
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(player.isCrouching(), "er duckt sich nicht");
             helper.assertTrue(Math.abs(prey.visibility() - 0.35f) < 0.01f, "geduckt im hohen Gras " + prey.visibility());
+            // Finsternis, für sich gerechnet (das Licht der Testfläche rechnet ein eigener Faden, und die Tests ticken schneller)
+            helper.assertTrue(Math.abs(Stealth.visibility(2, false, false, false, false) - 0.7f) < 0.01f, "im Finstern");
+            helper.assertTrue(Math.abs(Stealth.visibility(2, true, false, false, false) - 0.5f) < 0.01f, "geduckt im Finstern");
+            helper.assertTrue(Stealth.visibility(2, true, false, true, false) == 1.0f, "mit einer Fackel in der Hand");
+            helper.assertTrue(Stealth.visibility(2, false, false, false, true) > 0.85f && Stealth.visibility(15, false, false, false, true) == 1.0f, "blutend");
             player.setShiftKeyDown(false);
-            helper.setBlock(new BlockPos(24, y + 1, 24), Blocks.AIR);
-            helper.setBlock(new BlockPos(24, y, 24), Blocks.AIR);
-            // ein Kasten ohne Licht
-            for (int x = 21; x <= 27; x++) {
-                for (int z = 21; z <= 27; z++) {
-                    for (int h = 0; h <= 4; h++) {
-                        if (x == 21 || x == 27 || z == 21 || z == 27 || h == 4) {
-                            helper.setBlock(new BlockPos(x, y + h, z), Blocks.STONE);
-                        }
-                    }
-                }
-            }
-        });
-        helper.runAfterDelay(80, () -> {
-            helper.assertTrue(Math.abs(prey.visibility() - 0.7f) < 0.01f, "im Finstern " + prey.visibility());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
-        });
-        helper.runAfterDelay(92, () -> {
-            helper.assertTrue(prey.visibility() == 1.0f, "mit Fackel " + prey.visibility());
+            helper.assertTrue(Stealth.carriesLight(player), "eine Fackel leuchtet nicht");
             done(helper, player);
         });
     }

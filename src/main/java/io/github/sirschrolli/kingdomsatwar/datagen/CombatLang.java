@@ -17,6 +17,11 @@ final class CombatLang {
         text.add("message.kingdomsatwar.mind.spells", "They have seen through your spells and dodge them", "Sie haben deine Zauber durchschaut und weichen aus");
         text.add("message.kingdomsatwar.mind.shield", "They have seen through your shield and will knock it aside",
                 "Sie haben deinen Schild durchschaut und schlagen ihn beiseite");
+        text.add("message.kingdomsatwar.mind.tip.heard", "A monster has heard you and is coming to look. Sneaking is quiet, and in the dark or in tall grass it is harder to see you.",
+                "Ein Monster hat dich gehört und sieht nach. Schleichen ist leise, und im Dunkeln oder im hohen Gras sieht es dich schlechter.");
+        text.add("message.kingdomsatwar.mind.tip.tracked", "Something is following your trail. Water washes it away.", "Etwas folgt deiner Spur. Wasser verwischt sie.");
+        text.add("message.kingdomsatwar.mind.tip.bleeding", "You are bleeding. Monsters nearby can smell it, even through walls.",
+                "Du blutest. Das riechen Monster in der Nähe, sogar durch Wände.");
         text.add("kingdomsatwar.configuration.cleverMonsters", "Clever monsters", "Kluge Monster");
         text.add("kingdomsatwar.configuration.cleverMonsters.tooltip",
                 "Monsters hear, see light, smell blood and follow tracks, they search and lurk, surround players and adapt during a fight. Off: they behave as in Minecraft. Applies to monsters loaded afterwards.",

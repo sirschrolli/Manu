@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.entity.mind;
 
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
+import io.github.sirschrolli.kingdomsatwar.group.Downed;
+import io.github.sirschrolli.kingdomsatwar.group.Lobby;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -65,6 +67,8 @@ public final class Prey {
     /** Wann ihm zuletzt jemand den Schild beiseitegeschlagen, wann zuletzt jemand einen Stein geworfen hat. */
     long bashed = -10000L;
     long stoned = -10000L;
+    /** Welche Hinweise er schon bekommen hat ({@link Tip}). */
+    int told;
     /** Wann zuletzt ein Zeichen über einem Kopf erschien. */
     long signed;
     private boolean home;
@@ -86,9 +90,9 @@ public final class Prey {
         ALL.clear();
     }
 
-    /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus.) */
+    /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus, nicht im Warteraum, und nicht, wenn er verwundet am Boden liegt.) */
     static boolean fair(Player player) {
-        return player.isAlive() && !player.isRemoved() && !player.isCreative() && !player.isSpectator();
+        return player.isAlive() && !player.isRemoved() && !player.isCreative() && !player.isSpectator() && !Downed.is(player) && !Lobby.safe(player);
     }
 
     // =====================================================================================

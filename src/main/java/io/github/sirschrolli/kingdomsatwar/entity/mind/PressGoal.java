@@ -34,8 +34,11 @@ public final class PressGoal extends Goal {
         RING, FLANK, BASH, CUT, WEAVE, STONE, COVER
     }
 
-    /** Näher als das (Blöcke) hält es den Kreis. */
+    /** Näher als das (Blöcke) hält es den Kreis; sind es genug, fächern sie schon von so weit auf. */
     private static final double RING_FROM = 7.5;
+    private static final double FAN_FROM = 15.0;
+    /** So lange (Ticks) versucht es, um den Schild herumzukommen. */
+    private static final int FLANK_FOR = 76;
     /** So lange (Ticks) holt es aus, bis es den Schild beiseiteschlägt; so lange (Sekunden) ist er dann unten. */
     static final int BASH_WINDUP = 14;
     static final float BASH_SECONDS = 1.6f;
@@ -123,7 +126,7 @@ public final class PressGoal extends Goal {
     }
 
     private boolean waits(ServerPlayer player, Prey prey, double far, long now) {
-        return this.mind.ringed() && far < RING_FROM && prey.opening <= now && !prey.ring.turn(this.mob, now);
+        return this.mind.ringed() && far < (prey.ring.size() > Ring.LOOSE ? FAN_FROM : RING_FROM) && prey.opening <= now && !prey.ring.turn(this.mob, now);
     }
 
     private boolean bashes(Prey prey, long now) {
@@ -158,8 +161,8 @@ public final class PressGoal extends Goal {
         Prey prey = Prey.of(player);
         double far = Mind.flat(this.mob, player);
         return switch (this.step) {
-            case RING -> this.mind.stuck < Mind.STUCK && far < RING_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
-            case FLANK -> this.t < 50 && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
+            case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
+            case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
             case BASH -> this.t < BASH_WINDUP + 14;
             case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
             case WEAVE -> this.t < 200 && far > 4.4 && prey.habits.knows(Habits.Trick.ARROWS, now) && this.mob.getSensing().hasLineOfSight(player);
@@ -187,7 +190,7 @@ public final class PressGoal extends Goal {
     @Override
     public void stop() {
         ServerPlayer player = this.player();
-        if (this.step == Step.FLANK && this.t >= 50) {
+        if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
         }
         this.step = null;
@@ -225,16 +228,13 @@ public final class PressGoal extends Goal {
     /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. */
     private void ring(ServerPlayer player, double far) {
         double radius = 2.6 + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5 + this.mob.getId() % 3 * 0.25;
-        if (far > radius + 2.5) {
-            this.walk(player.position(), 1.0, 8);
-            return;
-        }
         double have = Ring.angle(this.mob, player);
         double off = Mth.wrapDegrees((Prey.of(player).ring.place(this.mob, player) - have) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
-        if (Math.abs(off) > 0.8) {
+        if (Math.abs(off) > 0.7 || far > radius + 2.0) {
+            // in einem Bogen heran: Je weiter außen, desto weiter schwenkt es schon zu seinem Platz
             double a = have + Mth.clamp(off, -0.8, 0.8);
-            double r = Math.max(radius + 0.3, Math.min(far, radius + 1.5));
-            this.walk(player.position().add(Math.cos(a) * r, 0.0, Math.sin(a) * r), 1.0, 6);
+            double r = Math.max(radius + 0.4, Math.min(far - 1.5, radius + 3.0));
+            this.walk(player.position().add(Math.cos(a) * r, 0.0, Math.sin(a) * r), Math.abs(off) > 0.7 ? 1.12 : 1.0, 6);
             return;
         }
         this.mob.getNavigation().stop();
@@ -400,9 +400,8 @@ public final class PressGoal extends Goal {
         if (this.mind.near(this.to, 1.6) || this.t >= 150) {
             this.done = true;
             this.mind.coverRest = level.getGameTime() + 100L;
-            Vec3 spot = this.mind.near(this.to, 1.6) ? this.to : this.mob.position();
             this.mind.drop();
-            this.mind.lurkAt(player, spot, player.position(), true);
+            this.mind.lurkAt(player, this.to, player.position(), true);       // (ist es noch nicht da, geht es von selbst weiter)
         }
     }
 }

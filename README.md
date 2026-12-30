@@ -37,6 +37,18 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 5 – Kluge Monster.** Gewünscht: „Für alle Mobs intelligentere AI, diese soll Spieler besser erkennen und sich dem Spieler besser
+> anpassen.“ **Sie nehmen dich wahr:** Sie hören dich rennen, graben, Truhen öffnen und kämpfen, sehen deine Fackel in der Nacht, riechen Blut
+> (unter halbem Leben tropfst du) und folgen deiner **Spur**, bis Wasser sie verwischt. Schleichen ist leise; Dunkelheit und hohes Gras verbergen
+> dich. **Verlieren sie dich**, laufen sie deiner Spur nach, sehen hinter den Ecken nach, rufen andere herbei, und manche legen sich auf die
+> **Lauer**, auch neben deiner Haustür. **Im Kampf** umzingeln sie dich und wechseln sich ab, gehen um deinen Schild herum, setzen nach, wenn du
+> isst oder trinkst, und schneiden dir den Weg ab. Stehst du auf einem Pfeiler, werfen sie Steine oder gehen in Deckung, bis du herunterkommst.
+> **Sie lernen dazu:** Wer dreimal kurz hintereinander denselben Kniff anwendet (Schüsse, Sprungschläge, Zauber, Schild), dem kommen sie auf die
+> Schliche – bis der Kampf vorbei ist. Auch die **Bosse** wählen öfter, womit sie dich treffen. Kleine **Zeichen** über den Köpfen zeigen, was
+> los ist: Fragezeichen (es hat etwas gehört), Ausrufezeichen (es hat dich entdeckt), Auge (den Kniff kennt es jetzt). Leben und Schaden bleiben
+> gleich, sie verändern keinen Block, und in deiner Siedlung lockst du keine an. Beides lässt sich abschalten: `cleverMonsters` (Server) und
+> `monsterSigns` (Client).
+
 > **1.1.6 – Keine Mimik mehr in Höhlen, dafür mehr in Bauwerken.** Gemeldet: „Die Mimiken spawnen immer noch in Höhlen! Die sollen nur häufiger
 > in Strukturen spawnen.“ Neue kamen dort seit 1.1.4 nicht mehr dazu, aber die **alten** aus 1.1 bis 1.1.3 sind in der Welt gespeichert und
 > standen weiter da. Sie **verschwinden jetzt von selbst**, sobald ihre Gegend geladen wird. Außerdem setzte sich eine Mimik, die jemandem aus
