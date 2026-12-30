@@ -15,7 +15,7 @@ exec 9> "$S/locks/bds.lock"; flock 9
 git -C "$M" fetch -q origin phase-1-grundprojekt
 if [ -n "${PATCH:-}" ]; then cp "$PATCH" "$NEU/aenderung.patch"
 else git -C "$M" add -N src gradle.properties build.gradle; git -C "$M" diff --binary origin/phase-1-grundprojekt -- src gradle.properties build.gradle > "$NEU/aenderung.patch"; fi
-printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\nEIGEN=%q\nTON=%q\nTONRATE=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" "${EIGEN:-}" "${TON:-}" "${TONRATE:-96}" > "$NEU/auftrag.env"
+printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\nEIGEN=%q\nTON=%q\nTONRATE=%q\nBEFEHL=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" "${EIGEN:-}" "${TON:-}" "${TONRATE:-96}" "${BEFEHL:-}" > "$NEU/auftrag.env"
 mv "$NEU/aenderung.patch" "$C/java/aenderung.patch"; mv "$NEU/auftrag.env" "$C/java/auftrag.env"; rmdir "$NEU"
 cd "$C" || exit 2
 git add java .github/workflows/java.yml && git commit -q --allow-empty -m "Java-Probe $NAME $(date +%H:%M:%S)

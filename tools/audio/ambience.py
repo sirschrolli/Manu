@@ -1661,20 +1661,21 @@ RETIRED_BEDS = {"leaves": bed_leaves, "reeds": bed_reeds, "birds_forest": bed_bi
                 "crickets": bed_crickets, "crickets_dry": bed_crickets_dry, "insects_day": bed_insects_day, "frogs": bed_frogs,
                 "wind_breeze": bed_wind_breeze, "wind_gale": bed_wind_gale, "wind_coast": bed_wind_coast, "wind_dry": bed_wind_dry,
                 "wind_moor": bed_wind_moor, "surf_gentle": bed_surf_gentle, "surf_storm": bed_surf_storm, "lagoon": bed_lagoon, "bog": bed_bog,
-                "embers": bed_embers, "lava": bed_lava, "ice": bed_ice, "drips": bed_drips}
+                "embers": bed_embers, "lava": bed_lava, "ice": bed_ice, "drips": bed_drips,
+                # seit 2.0 Vorschau 8: auch die fremden Welten klingen nach (verfremdeten) echten Aufnahmen und haben Richtungen (welten_tabelle.py)
+                "storm_charge": bed_storm_charge, "deep_water": bed_deep_water, "magic_grove": bed_magic_grove, "earth_rumble": bed_earth_rumble,
+                "shadow_forest": bed_shadow_forest, "shadow_wastes": bed_shadow_wastes, "shadow_crystal": bed_shadow_crystal,
+                "shadow_marsh": bed_shadow_marsh, "shadow_peaks": bed_shadow_peaks, "shadow_glimmer": bed_shadow_glimmer,
+                "shadow_sea": bed_shadow_sea, "shadow_isles": bed_shadow_isles, "shadow_depths": bed_shadow_depths, "whispers": bed_whispers,
+                "void_hum": bed_void_hum, "void_wind": bed_void_wind, "void_crystal": bed_void_crystal, "void_stardust": bed_void_stardust,
+                "void_ruins": bed_void_ruins, "void_remnants": bed_void_remnants, "abyss_chaos": bed_abyss_chaos}
 # Ebenso die Einzelklänge, für die es echte Aufnahmen gibt (EINZEL in aufnahmen_tabelle.py ersetzt gleichnamige von selbst) oder die
 # niemand mehr braucht
 RETIRED_SPOTS = ("bird_nightingale", "bird_curlew", "bird_bittern", "bird_buzzard", "rumble", "drip", "whisper", "wing_flutter", "shadow_creak",
                  "deep_moan", "bees", "parrot", "thunder")
 
-BEDS = {
-    "storm_charge": bed_storm_charge, "deep_water": bed_deep_water, "magic_grove": bed_magic_grove, "earth_rumble": bed_earth_rumble,
-    "shadow_forest": bed_shadow_forest, "shadow_wastes": bed_shadow_wastes, "shadow_crystal": bed_shadow_crystal,
-    "shadow_marsh": bed_shadow_marsh, "shadow_peaks": bed_shadow_peaks, "shadow_glimmer": bed_shadow_glimmer,
-    "shadow_sea": bed_shadow_sea, "shadow_isles": bed_shadow_isles, "shadow_depths": bed_shadow_depths, "whispers": bed_whispers,
-    "void_hum": bed_void_hum, "void_wind": bed_void_wind, "void_crystal": bed_void_crystal, "void_stardust": bed_void_stardust,
-    "void_ruins": bed_void_ruins, "void_remnants": bed_void_remnants, "abyss_chaos": bed_abyss_chaos,
-}
+# beidohrige Teppiche: keine mehr (seit 2.0 Vorschau 8)
+BEDS: dict = {}
 
 
 # =====================================================================================
@@ -1908,7 +1909,6 @@ def wrap_names(names: list[str], per_line: int = 6) -> str:
 
 def write_java() -> None:
     from aufnahmen_tabelle import SCHLEIFEN
-    beds = list(BEDS)
     loops = list(SCHLEIFEN)
     spots = list(subtitles())
     lines = [
@@ -1924,14 +1924,13 @@ def write_java() -> None:
         "import net.neoforged.neoforge.registries.DeferredRegister;",
         "",
         "/**",
-        " * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Teppiche der Fantasiewelten",
-        " * ({@code ambient.bed.*}, beidohrig), echte Schleifen, die einen Ort haben ({@code ambient.loop.*}: Wind, Wasser, Regen, Grillen …), und",
-        " * Einzelklänge ({@code ambient.spot.*}). Welche wo erklingen, steht in {@code world.ambience}: {@code Voices} und {@code AmbienceProfiles}.",
+        " * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Schleifen, die einen Ort haben",
+        " * ({@code ambient.loop.*}: Wind, Wasser, Regen, Grillen, das Dröhnen der Leere …), und Einzelklänge ({@code ambient.spot.*}). Welche wo",
+        " * erklingen, steht in {@code world.ambience}: {@code Voices}, {@code AmbienceProfiles} und {@code CaveFlavor}.",
         " */",
         "public final class AmbientSounds {",
         "    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, KingdomsAtWar.MODID);",
-        "    public static final List<String> BEDS = List.of(",
-        wrap_names(beds) + ");",
+
         "    public static final List<String> LOOPS = List.of(",
         wrap_names(loops) + ");",
         "    public static final List<String> SPOTS = List.of(",
@@ -1943,9 +1942,7 @@ def write_java() -> None:
         "    private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> EVENTS = new LinkedHashMap<>();",
         "",
         "    static {",
-        "        for (String bed : BEDS) {",
-        "            register(\"ambient.bed.\" + bed);",
-        "        }",
+
         "        for (String loop : LOOPS) {",
         "            register(\"ambient.loop.\" + loop);",
         "        }",
@@ -1960,11 +1957,7 @@ def write_java() -> None:
         "        EVENTS.put(id, SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(KingdomsAtWar.id(id))));",
         "    }",
         "",
-        "    /** Ein Teppich (Schleife). */",
-        "    public static SoundEvent bed(String name) {",
-        "        return EVENTS.get(\"ambient.bed.\" + name).get();",
-        "    }",
-        "",
+
         "    /** Eine Schleife mit einem Ort (einohrig). */",
         "    public static SoundEvent loop(String name) {",
         "        return EVENTS.get(\"ambient.loop.\" + name).get();",

@@ -93,5 +93,16 @@ Buchfink, Amsel, Möwen, Uhu). **Offen: sein Urteil** (Lautstärke, zu gruselig,
   Schnaufen aus dem nächsten Raum) · tiefer ist schlimmer (jede Ebene unheimlicher)
 - **Boss-Arenen:** reagiert auf den Kampf (wilder, je weniger Leben der Boss hat) · Stille nach dem Sieg · jede ganz eigen · **leise** (Musik und Treffer bleiben vorn)
 
+**Dazu um 15:49 (wörtlich):** „Auch die Standard Sounds von Minecraft sollen 3D sein“ → alles, was Minecraft selbst flach abspielt (Aufnahmen in Stereo wie die
+Schallplatten, Nether-Schleifen und -Zurufe, Unterwasser, Höhlenstimmung), bekommt einen echten Ort; zugesagt für Vorschau 8.
+
+**Dazu um 16:12 (wörtlich):** „Auch unter Wasser soll es neue 3d Sounds geben“ – Karten (16:20):
+
+- Stimmung: **oben schön, tief gruselig**
+- Leben: Wale singen (andere antworten) · Delfine (klicken, pfeifen, schwimmen vorbei) · Riffe knistern (wo wirklich Korallen stehen) · Fischschwärme huschen vorbei
+- Tiefe: etwas Großes unter dir · Gesang aus Ruinen (Tempel, versunkene Häuser) · der Druck knackt. **Nicht** gewählt: Wracks ächzen
+- Du selbst und oben: Blasen und Schwimmzüge · Regen und Donner von oben (dumpf) · Boote über dir. **Nicht** gewählt: Herzschlag bei Luftnot
+- Gewässer: Flüsse (Strömung, Kiesel) · Sümpfe (Schlamm gluckst, dumpfe Frösche) · Eismeer (Eis knackt und singt über einem) · geflutete Höhlen (hohl, Tropfen von oben)
+
 Versprochen (15:54): die künstlichen Hintergrundklänge dieser Welten werden durch verfremdete echte Aufnahmen ersetzt und kommen rings um einen aus einer Richtung;
 „heute Abend als Java 2.0 Vorschau 8“, wieder mit Hörprobe.

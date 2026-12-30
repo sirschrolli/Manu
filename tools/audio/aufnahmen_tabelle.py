@@ -490,3 +490,12 @@ SCHLEIFEN: dict[str, Schleife] = {
     # ---- Unter Wasser ------------------------------------------------------------------------------------------------
     "reef": W(esc("12", "1-17742-A", "5-193473-A", "5-193473-B"), 24, hoch=2600, eben=0.3, laut=-31),
 }
+
+# =====================================================================================================================
+# Nether, End und die Welten der Mod stehen in einer eigenen Tabelle (erst hier, denn sie braucht die Helfer von oben)
+# =====================================================================================================================
+
+from welten_tabelle import WELT_EINZEL, WELT_SCHLEIFEN  # noqa: E402
+
+EINZEL.update(WELT_EINZEL)
+SCHLEIFEN.update(WELT_SCHLEIFEN)
