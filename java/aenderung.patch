@@ -1,3 +1,59 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+index b0703998..9d322588 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
+@@ -197,6 +197,17 @@ public final class Minds {
+         return mind != null && mind.underway();
+     }
+ 
++    /** Wie viele schon hinter diesem Spieler her sind: die ihn suchen und die ihn jagen. */
++    static int after(ServerPlayer player) {
++        int count = Prey.of(player).seekers();
++        for (Mind mind : around(player.level(), player.position(), 32.0)) {
++            if (mind.hunted() == player) {
++                count++;
++            }
++        }
++        return count;
++    }
++
+     /** Wie viele in der Nähe dieses Spielers gerade auf ihn lauern. */
+     static int lurkers(ServerPlayer player) {
+         int count = 0;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
+index 1aab124c..99d08a83 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
+@@ -35,8 +35,9 @@ public final class Senses {
+     /** So weit (Blöcke) riechen sie Blut, so weit fällt ein Licht in der Nacht auf. */
+     static final double SMELL = 26.0;
+     static final double GLIMPSE = 60.0;
+-    /** Mehr als so viele lockt ein Licht nicht an. */
+-    private static final int MOST_DRAWN = 4;
++    /** Sind schon so viele hinter ihm her, lockt ein Licht niemanden mehr an, sind es so viele, auch Blut nicht mehr. */
++    private static final int DRAWN_BY_LIGHT = 4;
++    private static final int DRAWN_BY_BLOOD = 6;
+     /** Lauter als das hört auch, wer schleicht, nicht leiser. */
+     private static final float BLAST = 40.0f;
+ 
+@@ -128,7 +129,7 @@ public final class Senses {
+ 
+     /** Er blutet: Wer in der Nähe ist, wittert es, auch durch Wände. */
+     public static void smell(ServerLevel level, ServerPlayer player) {
+-        if (!Minds.awake(level)) {
++        if (!Minds.awake(level) || Minds.after(player) >= DRAWN_BY_BLOOD) {
+             return;
+         }
+         for (Mind mind : Minds.around(level, player.position(), SMELL)) {
+@@ -142,7 +143,7 @@ public final class Senses {
+ 
+     /** Sein Licht leuchtet in die Nacht: Wer es von weitem sieht, kommt näher. */
+     public static void glimpse(ServerLevel level, ServerPlayer player) {
+-        if (!Minds.awake(level) || Prey.of(player).seekers() >= MOST_DRAWN) {
++        if (!Minds.awake(level) || Minds.after(player) >= DRAWN_BY_LIGHT) {
+             return;
+         }
+         Vec3 eyes = player.getEyePosition();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BiomeBeastGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BiomeBeastGameTests.java
 index ef38f0ec..a34d65b0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BiomeBeastGameTests.java
@@ -14,6 +70,28 @@ index ef38f0ec..a34d65b0 100644
          helper.succeedWhen(() -> {
              helper.assertTrue(gull.getCarried().is(Items.COD), "Die Möwe hat den Fisch nicht");
              helper.assertTrue(fisher.getMainHandItem().isEmpty(), "Der Fisch ist noch in der Hand");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+index 15ece481..eada6e78 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
+@@ -182,12 +182,13 @@ final class MindGameTests {
+             Senses.noise(helper.getLevel(), player, at, 6.0f);
+             helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CALM, "so leise dürfte er es nicht hören");
+         });
+-        helper.runAfterDelay(40, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
++        // (ab hier das Ereignis des Spiels selbst: Ein Knall ist auch durch die Mauer zu hören)
++        helper.runAfterDelay(40, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
+         helper.runAfterDelay(42, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING || Minds.mood(zombie) == Mind.Mood.CURIOUS, "er horcht nicht auf: " + Minds.mood(zombie)));
+-        helper.runAfterDelay(52, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+-        helper.runAfterDelay(62, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
++        helper.runAfterDelay(52, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
++        helper.runAfterDelay(62, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
+         helper.runAfterDelay(72, () -> {
+-            Senses.noise(helper.getLevel(), player, at, 30.0f);
++            helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at);
+             helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er geht nicht nachsehen: " + Minds.mood(zombie));
+             ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (steht " + zombie.position().subtract(at) + ", " + Minds.mood(zombie) + ")",
+                     () -> done(helper, player));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
 index 2c0b37af..45844067 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RealmTroopGameTests.java
