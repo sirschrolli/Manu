@@ -1,8 +1,16 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
-index c270a974..2fe6df23 100644
+index c270a974..d370c5a3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
-@@ -58,7 +58,8 @@ final class MindShowcase {
+@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Mth;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.EquipmentSlot;
+@@ -58,7 +59,8 @@ final class MindShowcase {
              }
          })));
          RulerShowcase.prepare(steps, stage);
@@ -12,7 +20,7 @@ index c270a974..2fe6df23 100644
          steps.add(Step.server(level -> {
              RulerShowcase.clear(level, stage);
              meadow(level, stage);
-@@ -237,7 +238,11 @@ final class MindShowcase {
+@@ -237,7 +239,11 @@ final class MindShowcase {
      // Eine ganze Nacht (Dauerprobe, ohne Bilder)
      // =====================================================================================
  
@@ -25,7 +33,7 @@ index c270a974..2fe6df23 100644
      static void night(Deque<Step> steps) {
          Stage stage = new Stage();
          for (String command : new String[] {"gamerule spawn_monsters true", "difficulty hard", "gamerule advance_time false", "time set 18000", "weather clear",
-@@ -284,6 +289,16 @@ final class MindShowcase {
+@@ -284,6 +290,16 @@ final class MindShowcase {
              }
              guest.doTick();
              List<Mob> near = level.getEntitiesOfClass(Mob.class, guest.getBoundingBox().inflate(48.0), m -> Minds.of(m) != null);
@@ -42,7 +50,42 @@ index c270a974..2fe6df23 100644
              for (Mob mob : near) {
                  if (mob.getTarget() == guest && mob.distanceTo(guest) < 3.2f && t % 16 == 0) {
                      mob.hurtServer(level, guest.damageSources().playerAttack(guest), 5.0f);
-@@ -356,7 +371,7 @@ final class MindShowcase {
+@@ -309,24 +325,21 @@ final class MindShowcase {
+     private static void trail(Deque<Step> steps, Stage stage) {
+         List<Mob> all = new ArrayList<>();
+         steps.add(Step.server(level -> {
+-            wall(level, stage, -9, 0, 4, 0, 4);
+-            join(level, stage, -13.0, 3.5, -90.0f, Items.IRON_SWORD, Items.TORCH);
+-            all.add(spawn(level, stage, revenant(level, 0), -7.0, 9.0, 0.0f));
+-            all.add(spawn(level, stage, mummy(level, 1), -3.0, 11.5, 30.0f));
++            wall(level, stage, -5, 0, 3, 0, 4);
++            join(level, stage, -9.5, 2.6, -90.0f, Items.IRON_SWORD, Items.TORCH);
++            all.add(spawn(level, stage, revenant(level, 0), -4.0, 6.4, 0.0f));
++            all.add(spawn(level, stage, mummy(level, 1), 0.0, 8.0, 30.0f));
+         }));
+-        record(steps, "film_mobs_spur", 330, (level, frame) -> {
+-            Vec3[] way = {at(stage, 7.5, 3.0), at(stage, 8.0, -4.0), at(stage, -4.0, -5.0)};
+-            Vec3 next = frame < 78 ? way[0] : frame < 108 ? way[1] : way[2];
++        record(steps, "film_mobs_spur", 270, (level, frame) -> {
++            Vec3[] way = {at(stage, 5.2, 2.4), at(stage, 5.4, -2.8), at(stage, -3.4, -3.4)};
++            Vec3 next = frame < 58 ? way[0] : frame < 80 ? way[1] : way[2];
+             stride(guest, next, 0.27);
+-            if (frame < 150 && frame % 9 == 0) {
++            if (frame < 110 && frame % 9 == 0) {
+                 Senses.noise(level, guest, guest.position(), 14.0f);
+             }
+-            if (frame == 160) {
+-                guest.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+-            }
+         }, (minecraft, frame) -> {
+-            double t = Math.min(1.0, frame / 250.0);
+-            view(minecraft, stage, -3.0 + 3.0 * t, 9.5 + 2.0 * t, 14.0 - 2.0 * t, -2.5 + 2.0 * t, 0.2, 2.0 - 3.0 * t);
++            double t = Mth.smoothstep(Math.min(1.0, frame / 190.0));
++            view(minecraft, stage, -2.0 + 7.0 * t, 7.6 + 1.6 * t, 11.0 - 5.0 * t, -1.6 + 1.6 * t, 0.4, 1.4 - 2.8 * t);
+         });
+     }
+ 
+@@ -356,7 +369,7 @@ final class MindShowcase {
              }
          }, (minecraft, frame) -> {
              double a = 0.9 + frame * 0.004;
