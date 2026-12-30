@@ -112,7 +112,7 @@ final class Cookbook {
         this.search.setTextShadow(false);
         this.search.setTextColor(CookbookArt.INK);
         this.search.setMaxLength(40);
-        this.search.setHint(Component.translatable("kitchen.kingdomsatwar.search").withStyle(ChatFormatting.ITALIC).withColor(CookbookArt.INK_FAINT & 0xFFFFFF));
+
         this.search.setResponder(text -> {
             this.page = 0;
             this.sort();
@@ -457,14 +457,19 @@ final class Cookbook {
     }
 
     private void drawList(GuiGraphicsExtractor g, int left, int top, int mx, int my) {
-        ink(g, this.screen.getTitle(), left + SEARCH_X + 85 - this.font.width(this.screen.getTitle()) / 2, top + 14, CookbookArt.INK);
-        // die Suche, daneben die Gruppe
+        // oben die Kochstelle – oder die aufgeschlagene Gruppe
+        Component title = this.tab == Tab.ALL ? this.screen.getTitle() : this.tab.title();
+        ink(g, title, left + SEARCH_X + 85 - this.font.width(title) / 2, top + 14, CookbookArt.INK);
+        // die Suche, daneben, wie viele es sind
         CookbookArt.draw(g, left + SEARCH_X, top + SEARCH_Y, CookbookArt.SEARCH_U, CookbookArt.SEARCH_V, CookbookArt.SEARCH_W, CookbookArt.SEARCH_H);
         this.search.setX(left + SEARCH_X + 14);
         this.search.setY(top + SEARCH_Y + 3);
         this.search.extractRenderState(g, mx, my, 0.0f);
-        String group = this.screen.fit(this.tab.title().getString(), 62);
-        ink(g, Component.literal(group), left + GRID_X + 170 - this.font.width(group), top + SEARCH_Y + 3, CookbookArt.INK_GOLD);
+        if (this.search.getValue().isEmpty() && !this.search.isFocused()) {
+            ink(g, Component.translatable("kitchen.kingdomsatwar.search").withStyle(ChatFormatting.ITALIC), left + SEARCH_X + 15, top + SEARCH_Y + 3, CookbookArt.INK_FAINT);
+        }
+        Component count = Component.translatable(this.shown.size() == 1 ? "kitchen.kingdomsatwar.tab.count_one" : "kitchen.kingdomsatwar.tab.count", this.shown.size());
+        ink(g, count, left + GRID_X + 169 - this.font.width(count), top + SEARCH_Y + 3, CookbookArt.INK_GOLD);
         int hovered = this.cellAt(mx, my);
         for (int i = 0; i < PAGE; i++) {
             int x = left + GRID_X + i % COLUMNS * STEP_X;
@@ -564,7 +569,7 @@ final class Cookbook {
         Served served = Served.of(stack);
         if (served != null) {
             float wide = Math.max(served.width(), served.height() * 1.25f) / 16.0f;
-            float size = Math.min(76.0f, 62.0f / Math.max(0.4f, wide));
+            float size = Math.min(86.0f, 68.0f / Math.max(0.4f, wide));
             DishView.show(g, stack, bookX + Math.round((x + 6) * scale), bookY + Math.round((fy + 6) * scale), bookX + Math.round((x + CookbookArt.FRAME_W - 6) * scale),
                     bookY + Math.round((fy + CookbookArt.FRAME_H - 6) * scale), size * scale, this.age * 24.0f, 24.0f, served.height() / 32.0f + 0.04f);
         } else {
@@ -587,7 +592,8 @@ final class Cookbook {
         ny = Math.max(ny + 2, top + 36);
         Tab group = meal instanceof Dish dish ? Tab.valueOf(dish.world().name()) : Tab.HOME;
         CookbookArt.icon(g, group.ordinal(), nx, ny, 10);
-        ink(g, Component.literal(this.screen.fit(group.title().getString(), RIGHT_W - CookbookArt.FRAME_W - 18)), nx + 13, ny + 1, CookbookArt.INK_SOFT);
+        Component from = group == Tab.HOME ? Component.translatable("kitchen.kingdomsatwar.home.short") : group.title();
+        ink(g, Component.literal(this.screen.fit(from.getString(), RIGHT_W - CookbookArt.FRAME_W - 18)), nx + 13, ny + 1, CookbookArt.INK_SOFT);
         ny += 13;
         FoodProperties food = stack.get(DataComponents.FOOD);
         if (food != null) {

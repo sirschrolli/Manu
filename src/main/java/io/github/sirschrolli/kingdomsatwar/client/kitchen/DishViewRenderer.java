@@ -31,7 +31,8 @@ final class DishViewRenderer extends PictureInPictureRenderer<DishView> {
 
     @Override
     protected void renderToTexture(DishView view, PoseStack pose, SubmitNodeCollector collector) {
-        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+        // (das Licht der Figuren im Inventar kommt von vorn – mit dem der Gegenstände lägen die Seiten im Dunkeln)
+        Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         // im Fenster zeigt y nach unten: umdrehen, dann zum Betrachter neigen und drehen
         pose.rotate(Axis.XP.rotationDegrees(180.0f));
         pose.rotate(Axis.XP.rotationDegrees(view.tilt()));

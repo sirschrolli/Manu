@@ -125,6 +125,8 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.tab.ready", "Ready to cook", "Jetzt kochbar");
         text.add("kitchen.kingdomsatwar.tab.favourites", "Favourites", "Lieblinge");
         text.add("kitchen.kingdomsatwar.tab.count", "%s recipes", "%s Rezepte");
+        text.add("kitchen.kingdomsatwar.tab.count_one", "%s recipe", "%s Rezept");
+        text.add("kitchen.kingdomsatwar.home.short", "Simple", "Einfach");
         text.add("kitchen.kingdomsatwar.none_ready", "You do not have the ingredients for anything here yet", "Dafür fehlen dir hier noch überall Zutaten");
         text.add("kitchen.kingdomsatwar.none_favourite", "No favourites yet – click the ribbon on a recipe", "Noch keine Lieblinge – klicke bei einem Rezept auf das Bändchen");
         text.add("kitchen.kingdomsatwar.none_found", "Nothing found", "Nichts gefunden");
