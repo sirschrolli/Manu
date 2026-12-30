@@ -37,6 +37,28 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 10 – Zwölf Kochtische und eine ganze Küche.** Gewünscht: „füge mehr Koch Tische hinzu“. Teil zwei von zwei:
+> - **Zwölf neue Tische, jeder mit eigenem Minispiel:** *Grill* (jedes Stück im richtigen Augenblick wenden), *Großer Kessel* (Blasen glätten, ehe es
+>   überkocht), *Steinofen* (Laibe mit dem Schieber einschießen), *Drehspieß* (drehen, bis alles ringsum goldbraun ist), *Teigtisch* (ausrollen), *Mühle
+>   und Mörser* (im richtigen Tempo mahlen), *Butterfass und Käsepresse* (im Takt stampfen), *Fischtisch* (filetieren), *Zuckerbäckertisch* (Muster
+>   merken und verzieren), *Kühlfass* (Eis und Salz schichten), *Saftpresse* (Faules auslesen), *Kräutertisch* (Kräuter der Reihe nach zupfen). Herd,
+>   Backofen und Schneidebrett haben ein neues Aussehen, ihre vier Spiele neue Bilder.
+> - **Man sieht, was gekocht wird:** Die Zutaten liegen auf dem Tisch, das Fleisch auf dem Rost wird gewendet, die Laibe gehen auf und bräunen, der Braten
+>   dreht sich am Spieß, im Kessel zieht das Paddel seine Kreise; am Ende steht das Gericht da. **Am großen Kessel rühren Freunde mit** (Rechtsklick) und
+>   bekommen ihre eigene Schüssel.
+> - **Einundvierzig neue Gerichte und Getränke** wie auf einer Burg: Spanferkel, Gänsebraten, Hirschkeule, Rippchen, Fisch am Stock, Erbsensuppe mit
+>   Speck, Linseneintopf, Hirsebrei, Sauerbraten mit Knödeln, Wildpastete, Roggenlaib, Schmalzbrot, Honigwaffeln, Krapfen, Bratapfel … und aus **Holzkrug
+>   und Zinnkelch** Apfelmost, Buttermilch, Kräuterbier, Starkbier, Würzwein, Holunderwein. Viele alte Gerichte gehen auch an den neuen Tischen.
+> - **Vorräte:** Die Mühle macht aus einem Korn doppelt so viel Mehl und mahlt **Burggewürz** und **Lebkuchengewürz** – eine Prise bringt zehn Punkte mehr.
+>   Aus Milch werden Rahm, Butter, Quark und Käse, dazu Teig und Schmalz. Neue Feldfrüchte: **Erbsen, Linsen, Hirse** (im hohen Gras und in Dorftruhen).
+>   Wildgänse geben eine rohe Gans.
+> - **Möbel:** Der *Küchenschrank* mit Arbeitsplatte wird zur Zeile und läuft um die Ecke; *Hängeschrank*, *Eisschrank* und *Küchenregal* (sechs sichtbare
+>   Plätze) gehören dazu. **Aus allem, was sich berührt, nehmen die Kochtische ihre Zutaten.** *Spüle* (Eimer und Flaschen füllen, Wasser für den Teig),
+>   *Hängetöpfe*. Eichentisch, Stuhl und Bank sind neu gestaltet; ein Teppich auf dem Tisch wird zur **Tischdecke** in seiner Farbe, dazu *Holzteller*,
+>   *Zinnteller* und ein *Kerzenleuchter*, der Licht gibt.
+> - Für Bastler: Tische und Möbel zeichnet `tools/kueche/tische.py` und `teile.py`, die Bühnen der Spiele `buehnen.py`, die Decken `tischtuch.py`; im Spiel
+>   stehen sie in `kitchen/KitchenStation*`, `kitchen/Larder`, `client/kitchen/StationRenderer` und `client/kitchen/*Game`.
+
 > **2.0 Vorschau 9 – Die Burgküche.** Gewünscht: „Jetzt gehe das Essen durch gestalte das schöner … Alles soll sehr professionell aussehen“ und
 > „es muss essen und trinken sein was in die Zeit passt“. Teil eins von zwei:
 > - **Alle Speisen neu:** 270 Gerichte, Getränke und Zutaten und dazu das ganze Essen von Minecraft, jedes mit einem feinen Bild (32 × 32) und einem
@@ -1731,7 +1753,7 @@ Die laufende Jahreszeit geht an derselben Stelle weiter. Feste und Angelwettbewe
 Schicht um Schicht, Eis zu Wasser. Liegt irgendwo noch Schnee aus einem alten Winter, ist er weg, sobald du in die Gegend kommst. Der
 ewige Schnee der Berge und kalten Länder bleibt.
 
-**Essen kommt aus der Küche.** Alles, was man essen kann, entsteht an **Küchenherd, Backofen und Schneidebrett**, auch Minecrafts eigenes
+**Essen kommt aus der Küche.** Alles, was man essen kann, entsteht an den **Kochtischen** (Küchenherd, Backofen und Schneidebrett, seit 2.0 zwölf weitere), auch Minecrafts eigenes
 Essen: Steak, Brot, Kekse, Kuchen, Suppen, goldene Äpfel. Werkbank, Ofen, Räucherofen und Lagerfeuer machen kein Essen mehr und sagen
 dir, wohin du gehen musst. Im Kochbuch steht dafür zuoberst die **Einfache Küche**: Menge wählen (bis zu 64 auf einmal), ein kurzes
 Minispiel, fertig. Misslingt es, geht höchstens ein Viertel verloren; meisterhaft gekocht gibt es ein Achtel mehr. Herd und Backofen

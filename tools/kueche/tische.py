@@ -651,13 +651,9 @@ def _(sz):
 def _(sz):
     """Eine Kante ohne Nachbartisch: die Zarge darunter und eine Leiste mit Holznägeln."""
     sz(schnitt(kasten((8, 12.9, 14.4), (9, 1.1, 0.5)), IM_BLOCK), balken(EICHE_D, 0))
-    sz(schnitt(kasten((8, 15.0, 16.3), (9, 1.0, 0.3)), kasten((8, 8, 8), (8, 9, 9))), balken(TAFEL.mit(hell=-1.0), 0))
-    for x in (2.0, 6.0, 10.0, 14.0):
-        sz(walze_z((x, 15.0, 16.5), 0.36, 0.2), EICHE_D.mit(hell=-1.0), wichtig=2)
-
-
-def walze_z(m, r, h):
-    return gedreht(walze(m, r, h, 0.05), m, x=90)
+    # (die Nägel nur aufgemalt: Vorstehendes stäche durch die Tischdecke)
+    naegel = lambda p, n: (np.hypot((p[..., 0] - 2.0 + 2.0) % 4.0 - 2.0, p[..., 1] - 15.0) < 0.55) & (n[..., 2] > 0.5)
+    sz(schnitt(kasten((8, 15.0, 16.3), (9, 1.0, 0.3)), kasten((8, 8, 8), (8, 9, 9))), balken(TAFEL.mit(hell=-1.0), 0).mit(flecken=((naegel, EICHE_D.mit(hell=-1.0)),)))
 
 
 @tisch("table_leg")

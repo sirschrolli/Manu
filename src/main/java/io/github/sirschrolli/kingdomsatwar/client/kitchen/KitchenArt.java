@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.kitchen.Dish;
+import io.github.sirschrolli.kingdomsatwar.kitchen.KitchenParts;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Meal;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -174,63 +174,8 @@ final class KitchenArt {
 
     // ------------------------------------------------------------------ Farben
 
-    /** Die Farbe dessen, was im Topf ist: Brühe, Teig oder Kompott – je nach Gericht und Welt. */
+    /** Die Farbe dessen, was im Topf ist: Brühe, Teig oder Kompott – dieselbe wie im Kessel in der Welt. */
     static int soup(Meal meal) {
-        if (!(meal instanceof Dish dish)) {
-            // die einfache Küche (seit 1.1): Rote Bete, Pilze, Gemüse, Süßes
-            String id = meal.id();
-            return id.contains("beetroot") ? 0xA82A3A : id.contains("mushroom") || id.contains("suspicious") ? 0xC49A74 : id.contains("chili") || id.contains("tomato") ? 0xC8402A
-                    : id.contains("jam") || id.contains("berries") ? 0xB03A78 : id.contains("tea") ? 0xB8C86C : id.contains("pudding") || id.contains("candy") ? 0xF2E2B6 : 0xD08A40;
-        }
-        switch (dish.id()) {
-            case "pancakes", "soul_berry_pancakes", "farmhouse_bread", "cheesecake", "honey_cake" -> {
-                return 0xF2E2B6;
-            }
-            case "moon_cake" -> {
-                return 0xE8D0F0;
-            }
-            case "royal_fish_feast" -> {
-                return 0xF0C860;
-            }
-            case "truffle_risotto" -> {
-                return 0xE6D6A6;
-            }
-            case "potato_soup" -> {
-                return 0xE8CC80;
-            }
-            case "goulash" -> {
-                return 0x9A3818;
-            }
-            case "venison_ragout" -> {
-                return 0x74301A;
-            }
-            case "onion_soup" -> {
-                return 0xB87A34;
-            }
-            case "deep_sea_glow_soup" -> {
-                return 0x3CB0C8;
-            }
-            case "seafood_stew" -> {
-                return 0xDA6C3C;
-            }
-            case "mussels_in_wine" -> {
-                return 0xE8DCA4;
-            }
-            case "float_berry_compote" -> {
-                return 0xC89AE8;
-            }
-            default -> {
-            }
-        }
-        return switch (dish.world()) {
-            case OVERWORLD -> 0xD08A40;
-            case NETHER -> 0xC8402A;
-            case END -> 0xB88CD8;
-            case SHADOW -> 0x7C6CC0;
-            case FAE -> 0xF0A6CC;
-            case SEA -> 0x4CBCAA;
-            case ABYSS -> 0xB24E9E;
-            case LEGEND -> 0xE8C060;
-        };
+        return KitchenParts.soup(meal);
     }
 }

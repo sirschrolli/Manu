@@ -25,6 +25,8 @@ final class TurnGame extends CookingGame {
 
     private final float[] done = new float[FIELDS];
     private final List<float[]> drops = new ArrayList<>();
+    /** Der Braten: erst roh, dann (wenn er rundum Farbe hat) gebraten. */
+    private final ItemStack raw;
     private final ItemStack roast;
     private final float phase;
     /** Wie weit der Spieß gedreht ist (Grad) und wie schnell er sich dreht (Grad je Sekunde). */
@@ -41,6 +43,7 @@ final class TurnGame extends CookingGame {
         super(dish, seed, leeway, auto);
         this.phase = this.random.nextFloat() * 6.28f;
         this.roast = KitchenParts.roast(dish);
+        this.raw = KitchenParts.raw(dish);
         float a = this.random.nextFloat() * 6.28f;
         float b = this.random.nextFloat() * 6.28f;
         for (int i = 0; i < FIELDS; i++) {
@@ -165,7 +168,11 @@ final class TurnGame extends CookingGame {
             StageUi.line(g, x + p[0], y + p[1], x + p[0] + 1.0f, y + p[1] + 2.0f, 0xD0F8D890);
         }
         // der Braten in 3D am Spieß (Mitte zwischen den Gabeln)
-        DishView.spit(g, this.roast, x + 52, y + 4, x + 232, y + 104, 88.0f, this.angle);
+        float cooked = 0.0f;
+        for (float d : this.done) {
+            cooked += d / FIELDS;
+        }
+        DishView.spit(g, cooked < 0.55f ? this.raw : this.roast, x + 52, y + 4, x + 232, y + 104, 88.0f, this.angle);
         flame(frame % 4).draw(g, x + 142, y + 134, 0.7f, 0.36f + 0.26f * fire, 0.0f, 0xA8FFFFFF);
         StageArt.SPIT_CRANK.at(g, x + 234, y + 54, 0.9f, this.angle * Mth.DEG_TO_RAD, 0xFFFFFFFF);
         // das Rad: der Querschnitt, unten brennt es
@@ -177,7 +184,7 @@ final class TurnGame extends CookingGame {
         StageUi.meter(g, font, x + 268, y + 60, this.quality());
         StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());
         if (this.after >= 0.0f) {
-            g.centeredText(font, Component.translatable("kitchen.kingdomsatwar.turn.done"), x + 142, y + 10, 0xFFFFE8B4);
+            StageUi.plate(g, font, Component.translatable("kitchen.kingdomsatwar.turn.done"), x + 142, y + 8, 0xFFFFD870, 1.0f);
         }
     }
 

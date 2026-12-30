@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.worldgen.realm;
 
+import io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock;
+import io.github.sirschrolli.kingdomsatwar.registry.Kitchen;
 import io.github.sirschrolli.kingdomsatwar.war.CastleStyle;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.worldgen.umbrer.VillageBuilder;
@@ -846,11 +848,23 @@ public final class RealmCastle {
                 this.b.set(1, 1, z, VillageBuilder.stairs(this.s.woodStairs(), Direction.EAST, Half.BOTTOM));
             }
             this.b.set(0, 2, -18, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3));
-            // Küche: Räucherofen, Ofen, Kessel, Fässer und die Vorratstruhe
-            this.b.set(-8, 1, -23, Blocks.SMOKER.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH));
-            this.b.set(-7, 1, -23, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.SOUTH));
-            this.b.set(-6, 1, -23, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-            this.b.set(-9, 1, -23, Blocks.BARREL);
+            // die Burgküche (seit 2.0): an der Wand Herd, Arbeitsplatte, Spüle und Steinofen, um die Ecke weiter; davor Drehspieß und großer Kessel; Fässer und die Vorratstruhe
+            this.b.set(-9, 1, -23, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.SOUTH).setValue(CounterBlock.SHAPE, StairsShape.INNER_LEFT));
+            this.b.set(-8, 1, -23, kitchen(Kitchen.KITCHEN_STOVE.get(), Direction.SOUTH));
+            this.b.set(-7, 1, -23, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.SOUTH));
+            this.b.set(-7, 2, -23, kitchen(Kitchen.CUTTING_BOARD.get(), Direction.SOUTH));
+            this.b.set(-6, 1, -23, kitchen(Kitchen.KITCHEN_SINK.get(), Direction.SOUTH));
+            this.b.set(-5, 1, -23, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.SOUTH));
+            this.b.set(-4, 1, -23, kitchen(Kitchen.STONE_OVEN.get(), Direction.SOUTH));
+            this.b.set(-7, 3, -23, kitchen(Kitchen.WALL_CABINET.get(), Direction.SOUTH));
+            this.b.set(-6, 3, -23, kitchen(Kitchen.KITCHEN_SHELF.get(), Direction.SOUTH));
+            this.b.set(-5, 3, -23, kitchen(Kitchen.WALL_CABINET.get(), Direction.SOUTH));
+            this.b.set(-9, 1, -22, kitchen(Kitchen.KITCHEN_COUNTER.get(), Direction.EAST));
+            this.b.set(-9, 1, -21, kitchen(Kitchen.DOUGH_TABLE.get(), Direction.EAST));
+            this.b.set(-9, 1, -18, kitchen(Kitchen.BUTTER_CHURN.get(), Direction.EAST));
+            this.b.set(-5, 1, -20, kitchen(Kitchen.ROASTING_SPIT.get(), Direction.SOUTH));
+            this.b.set(-5, 1, -17, kitchen(Kitchen.GREAT_CAULDRON.get(), Direction.SOUTH));
+            this.b.set(-7, HALL - 1, -21, kitchen(Kitchen.POT_RACK.get(), Direction.SOUTH));
             this.b.set(-9, 1, -20, Blocks.BARREL);
             this.b.set(-9, 2, -20, Blocks.BARREL);
             this.b.set(-9, 1, -19, Blocks.BARREL);
@@ -868,6 +882,10 @@ public final class RealmCastle {
             this.b.hangingLantern(-4, 5, -17, Blocks.LANTERN);
             this.b.hangingLantern(4, 5, -17, Blocks.LANTERN);
             this.b.hangingLantern(-6, 5, -12, Blocks.LANTERN);
+        }
+
+        private static BlockState kitchen(net.minecraft.world.level.block.Block block, Direction facing) {
+            return block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing);
         }
 
         /** Freitreppe von der Hofseite hinauf zum offenen Portal des Thronsaals. */

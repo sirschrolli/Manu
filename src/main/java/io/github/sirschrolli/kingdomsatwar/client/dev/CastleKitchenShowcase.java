@@ -234,6 +234,47 @@ final class CastleKitchenShowcase {
         steps.add(Step.command("gamemode creative"));
     }
 
+    /** Die Küche im Bergfried einer Grafenburg, wie sie in der Welt entsteht. */
+    static void keep(Deque<Step> steps) {
+        int cx = X + 240;
+        int cz = R + 240;
+        quiet(steps);
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.server(level -> {
+            BlockPos center = new BlockPos(cx, Showcase.ground, cz);
+            var realm = io.github.sirschrolli.kingdomsatwar.war.Realm.lesser(-31, 17, 4711L);
+            var piece = new io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece(realm, center, net.minecraft.world.level.block.Rotation.NONE, 77L,
+                    io.github.sirschrolli.kingdomsatwar.war.CastleStyle.Climate.TEMPERATE);
+            var box = piece.getBoundingBox();
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    level.getChunk(x, z, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+                }
+            }
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    var part = new net.minecraft.world.level.levelgen.structure.BoundingBox(x << 4, level.getMinY(), z << 4, (x << 4) + 15, level.getMaxY(), (z << 4) + 15);
+                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1), part,
+                            new net.minecraft.world.level.ChunkPos(x, z), center);
+                }
+            }
+        }));
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.fov().set(75);
+            ShowcaseRunner.hideHand = true;
+        }));
+        steps.add(look(cx + 1.6, 1.4, cz - 14.2, cx - 6.4, 1.4, cz - 22.6));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(900));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.screenshot("bergfried_1"));
+        steps.add(look(cx - 4.0, 1.2, cz - 18.6, cx - 7.6, 1.2, cz - 22.6));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("bergfried_2"));
+        steps.add(Step.command("gamemode creative"));
+    }
+
     private static void at(ServerLevel level, int x, int y, int z, net.minecraft.world.level.block.state.BlockState state) {
         level.setBlock(new BlockPos(x, Showcase.ground + y, z), state, Block.UPDATE_ALL);
     }

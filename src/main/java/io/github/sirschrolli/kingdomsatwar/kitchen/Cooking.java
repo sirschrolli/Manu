@@ -595,8 +595,7 @@ public final class Cooking {
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y + 0.1, z, 8 + quality.ordinal() * 4, 0.35, 0.2, 0.35, 0.0);
             level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4f, 1.4f);
         }
-        player.sendOverlayMessage(Component.translatable("kitchen.kingdomsatwar.done", count, Component.translatable(dish.translationKey()),
-                Component.translatable(quality.translationKey())).withStyle(quality.color));
+        // (was es wurde, steht groß im Fenster)
         Achievements.grant(player, "kingdoms/first_dish");
         if (dish.world() != Dish.World.LEGEND) {
             Achievements.grantCriterion(player, "kingdoms/world_kitchen", dish.world().key());

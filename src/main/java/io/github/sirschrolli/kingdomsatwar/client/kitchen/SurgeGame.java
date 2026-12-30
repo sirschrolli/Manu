@@ -268,8 +268,8 @@ final class SurgeGame extends CookingGame {
             (s[3] < 0.5f ? StageArt.CAULDRON_STEAM_0 : StageArt.CAULDRON_STEAM_1).at(g, x + s[0], y + s[1] - s[2] * 34.0f, 0.7f + s[2] * 0.8f, 0.0f, StageUi.white(0.45f * (1.0f - s[2])));
         }
         if (this.helperAge < 1.6f) {
-            g.centeredText(font, Component.translatable("kitchen.kingdomsatwar.surge.help", this.helper), x + 142, y + 8,
-                    ARGB.color(Math.round(255 * Mth.clamp((1.6f - this.helperAge) * 2.0f, 0.0f, 1.0f)), 0xFFE8B4));
+            StageUi.plate(g, font, Component.translatable("kitchen.kingdomsatwar.surge.help", this.helper), x + 142, y + 8, 0xFFFFE8B4,
+                    Mth.clamp((1.6f - this.helperAge) * 2.0f, 0.0f, 1.0f));
         }
         StageUi.meter(g, font, x + 270, y + 62, this.judged == 0 ? 1.0f : this.points / this.judged / 100.0f);
         StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());

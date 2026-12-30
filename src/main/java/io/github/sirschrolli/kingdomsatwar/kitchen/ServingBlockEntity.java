@@ -247,6 +247,10 @@ public class ServingBlockEntity extends BlockEntity {
             bite.last = now;
             return;
         }
+        if (io.github.sirschrolli.kingdomsatwar.registry.Provisions.tableware(place.stack)) {
+            // Teller und Leuchter bleiben stehen (schleichend nimmt man sie wieder mit)
+            return;
+        }
         if (consumable == null) {
             // leere Schüsseln und Krüge, ein Käselaib: einfach nehmen
             this.take(player, place);

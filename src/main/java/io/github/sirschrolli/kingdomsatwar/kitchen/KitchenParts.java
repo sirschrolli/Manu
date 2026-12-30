@@ -35,11 +35,19 @@ public final class KitchenParts {
 
     /** Was sich am Spieß dreht: Ferkel, Gans, Keule oder Lamm. */
     public static ItemStack roast(Meal meal) {
+        return part(spit(meal));
+    }
+
+    /** Derselbe Braten, noch roh. */
+    public static ItemStack raw(Meal meal) {
+        return part(spit(meal) + "_raw");
+    }
+
+    private static String spit(Meal meal) {
         String id = meal.id();
-        String what = id.contains("goose") || id.contains("chicken") || id.contains("rabbit") ? "spit_goose"
+        return id.contains("goose") || id.contains("chicken") || id.contains("rabbit") ? "spit_goose"
                 : id.contains("haunch") || id.contains("venison") || id.contains("beef") ? "spit_haunch"
                 : id.contains("lamb") || id.contains("mutton") ? "spit_lamb" : "spit_pig";
-        return part(what);
     }
 
     /** Die Farbe dessen, was im Topf ist: Brühe, Teig oder Kompott – je nach Gericht und Welt. */

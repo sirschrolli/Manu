@@ -242,7 +242,7 @@ final class DecorateGame extends CookingGame {
                 g.text(font, Component.literal(Integer.toString(i + 1)), 0, 0, net.minecraft.util.ARGB.color(Math.round(255 * Math.min(alpha, Math.min(1.0f, out / 0.35f))), 0xFFF4D0), true);
                 g.pose().popMatrix();
             }
-            g.centeredText(font, Component.translatable("kitchen.kingdomsatwar.decorate.watch"), x + 142, y + 5, 0xFFB8323A);
+            StageUi.plate(g, font, Component.translatable("kitchen.kingdomsatwar.decorate.watch"), x + 142, y + 5, 0xFFFFD870, 1.0f);
         }
         for (int i = 0; i < this.placed; i++) {
             float[] spot = SPOTS[this.order[i]];

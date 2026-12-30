@@ -265,9 +265,8 @@ final class SennHut {
             this.b.set(-4, 1, -2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
             this.b.set(-4, 1, -3, Kit.s(Blocks.STONE_BRICKS));
             this.b.set(-4, 1, -1, Kit.s(Blocks.STONE_BRICKS));
-            // Butterfass: ein Fass mit dem Stößel
-            Kit.barrel(this.b, -4, 0, 1, Direction.UP);
-            this.b.set(-4, 1, 1, this.spruce.fence());
+            // das Butterfass (seit 2.0 ein richtiges: hier kann man buttern und Käse machen)
+            Kit.facing(this.b, -4, 0, 1, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.BUTTER_CHURN.get(), Direction.EAST);
             // Tisch mit Bank, darauf ein Käselaib und eine Kerze
             for (int x = 0; x <= 2; x++) {
                 this.b.set(x, 0, -2, this.dark.slab(SlabType.TOP));

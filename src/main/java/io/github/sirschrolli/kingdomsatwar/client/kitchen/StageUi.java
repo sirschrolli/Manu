@@ -17,6 +17,8 @@ final class StageUi {
 
     /** Das Messrohr mit der Mitte bei {@code x}, {@code y}: so gut lief es bisher (0–1), mit den Marken gut, köstlich und meisterhaft. */
     static void meter(GuiGraphicsExtractor g, Font font, float x, float y, float value) {
+        // (ein dunkles Brett dahinter: So hebt es sich von jeder Bühne ab)
+        board(g, Math.round(x) - 11, Math.round(y) - 52, Math.round(x) + 11, Math.round(y) + 67, 0.62f);
         StageArt.UI_METER.at(g, x, y);
         float v = Mth.clamp(value, 0.0f, 1.0f);
         int color = quality(v * 100.0f);
@@ -30,6 +32,7 @@ final class StageUi {
 
     /** Dasselbe Rohr als Anzeige (Tempo, Druck): der Stand und das grüne Feld, in dem er bleiben soll. */
     static void gauge(GuiGraphicsExtractor g, float x, float y, float value, float zone, float half, boolean right) {
+        board(g, Math.round(x) - 11, Math.round(y) - 52, Math.round(x) + 11, Math.round(y) + 52, 0.62f);
         StageArt.UI_METER.at(g, x, y);
         float lo = Mth.clamp(zone - half, 0.0f, 1.0f);
         float hi = Mth.clamp(zone + half, 0.0f, 1.0f);
@@ -44,6 +47,28 @@ final class StageUi {
         line(g, x - 4.5f, top, x + 4.5f, y + 46.0f, color);
         line(g, x - 4.5f, top, x - 2.5f, y + 46.0f, ARGB.color(90, 255, 255, 255));
         line(g, x + 2.5f, top, x + 4.5f, y + 46.0f, ARGB.color(70, 0, 0, 0));
+    }
+
+    /** Ein dunkles Brettchen mit abgerundeten Ecken. */
+    private static void board(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float alpha) {
+        int back = ARGB.color(Math.round(255 * alpha), 0x1C100A);
+        g.fill(x0 + 1, y0, x1 - 1, y1, back);
+        g.fill(x0, y0 + 1, x0 + 1, y1 - 1, back);
+        g.fill(x1 - 1, y0 + 1, x1, y1 - 1, back);
+    }
+
+    /** Ein Schildchen mit Schrift (Mitte bei {@code x}): dunkles Holz mit goldener Unterkante, damit man es auf jeder Bühne lesen kann. */
+    static void plate(GuiGraphicsExtractor g, Font font, Component text, float x, float y, int color, float alpha) {
+        if (alpha <= 0.04f) {
+            return;
+        }
+        int width = font.width(text);
+        int x0 = Math.round(x - width / 2.0f) - 5;
+        int y0 = Math.round(y) - 3;
+        int x1 = x0 + width + 10;
+        board(g, x0, y0, x1, y0 + 14, 0.78f * alpha);
+        g.fill(x0 + 2, y0 + 12, x1 - 2, y0 + 13, ARGB.color(Math.round(200 * alpha), 0xC89A4C));
+        g.text(font, text, x0 + 5, y0 + 3, ARGB.color(Math.round(255 * alpha), color), true);
     }
 
     /** Ein Rechteck auf halbe Punkte genau. */
@@ -68,18 +93,25 @@ final class StageUi {
         star.at(g, x, y, scale, 0.0f, points < 0 && !active ? 0xB0FFFFFF : 0xFFFFFFFF);
     }
 
-    /** Der Garkreis um eine Stelle: so weit ist es (0–1,2), und wo es genau richtig ist. */
+    /** Der Garkreis um eine Stelle: so weit ist es (0–1,2), und wo es genau richtig ist – ist es so weit, leuchtet der ganze Kreis golden und wird größer. */
     static void ring(GuiGraphicsExtractor g, float x, float y, float scale, float done, float zone, float half) {
+        boolean now = Math.abs(done - zone) <= half;
+        float size = now ? scale * 1.18f : scale;
+        for (int i = 0; i < 24; i++) {
+            StageArt.UI_RING.at(g, x + 0.6f, y + 0.8f, size * 1.04f, (i + 0.5f) * Mth.TWO_PI / 24.0f, 0xB0140A06);
+        }
         for (int i = 0; i < 24; i++) {
             float at = (i + 0.5f) / 24.0f * 1.2f;
             boolean golden = Math.abs(at - zone) <= half;
             int color;
-            if (at <= done) {
-                color = golden ? 0xFFFFD24A : at < zone ? 0xFFF4DCB8 : 0xFFD8482C;
+            if (now) {
+                color = 0xFFFFE270;
+            } else if (at <= done) {
+                color = golden ? 0xFFFFD24A : at < zone ? 0xFFFFF0D8 : 0xFFF0502C;
             } else {
-                color = golden ? 0xC0C89A28 : 0x90201410;
+                color = golden ? 0xFFE0A828 : 0xD0382418;
             }
-            StageArt.UI_RING.at(g, x, y, scale, (i + 0.5f) * Mth.TWO_PI / 24.0f, color);
+            StageArt.UI_RING.at(g, x, y, size, (i + 0.5f) * Mth.TWO_PI / 24.0f, color);
         }
     }
 
@@ -89,11 +121,7 @@ final class StageUi {
         if (age >= life) {
             return;
         }
-        int alpha = Math.round(255 * Mth.clamp((life - age) / 0.45f, 0.0f, 1.0f));
-        if (alpha < 8) {
-            return;
-        }
-        g.centeredText(font, text, Math.round(x), Math.round(y - age * 14.0f), ARGB.color(alpha, color));
+        plate(g, font, text, x, y - age * 14.0f, color, Mth.clamp((life - age) / 0.45f, 0.0f, 1.0f));
     }
 
     /** Weich von 0 nach 1 zwischen {@code lo} und {@code hi}. */

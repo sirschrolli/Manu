@@ -341,6 +341,7 @@ public final class ModGameTests {
         WishGameTests.init();   // seit 1.0 Beta 5: Spawner, Klingen gegen Spinnweben, Wölfe
         KitchenGameTests.init(); // seit 1.0 Beta 9: die große Küche
         CastleKitchenGameTests.init(); // seit 2.0: die Burgküche
+        KitchenFurnitureGameTests.init();
         ServingGameTests.init(); // seit 2.0: der gedeckte Tisch
         Fix11KuecheGameTests.init(); // seit 1.1: Essen nur noch an den Kochstellen
         DeathSleepGameTests.init(); // seit 1.0 Beta 11: Todeszähler und Schlafen im Mehrspieler
@@ -621,6 +622,7 @@ public final class ModGameTests {
         WishGameTests.register(event, environment);
         KitchenGameTests.register(event, environment);
         CastleKitchenGameTests.register(event, environment);
+        KitchenFurnitureGameTests.register(event, environment);
         ServingGameTests.register(event, environment);
         Fix11KuecheGameTests.register(event, environment);
         DeathSleepGameTests.register(event, environment);

@@ -185,7 +185,7 @@ final class HeatGame extends CookingGame {
             state = Component.translatable("kitchen.kingdomsatwar.heat.hot");
             color = 0xFFFF8C6C;
         }
-        g.centeredText(font, state, x + MOUTH_X, y + 5, color);
+        StageUi.plate(g, font, state, x + MOUTH_X, y + 5, color, 1.0f);
         float counted = Math.min(this.time, this.length()) - WARM_UP;
         StageUi.meter(g, font, x + 262, y + 62, counted <= 0.0f ? 1.0f : this.credit / counted);
         StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());

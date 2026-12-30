@@ -82,6 +82,11 @@ public final class Provisions {
     /** Hirse: für den Brei am Morgen. */
     public static final DeferredItem<BlockItem> MILLET = plantable("millet", MILLET_PLANT, null);
 
+    /** Gehört es zum gedeckten Tisch (Teller, Leuchter)? Das nimmt man nur schleichend wieder mit. */
+    public static boolean tableware(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(WOODEN_PLATE.get()) || stack.is(PEWTER_PLATE.get()) || stack.is(CANDLESTICK.get());
+    }
+
     /** Die drei neuen Feldfrüchte (für Modelle, Beute und Tests). */
     public static List<DeferredBlock<ModCropBlock>> crops() {
         return List.of(PEA_PLANT, LENTIL_PLANT, MILLET_PLANT);

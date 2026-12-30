@@ -162,7 +162,7 @@ final class GrindGame extends CookingGame {
         boolean right = Math.abs(off) <= this.half();
         StageUi.gauge(g, x + 18, y + 74, value, this.zone(), this.half(), right);
         Component state = Component.translatable(right ? "kitchen.kingdomsatwar.grind.right" : off < 0 ? "kitchen.kingdomsatwar.grind.slow" : "kitchen.kingdomsatwar.grind.fast");
-        g.centeredText(font, state, x + 30, y + 8, right ? 0xFF8CE88C : off < 0 ? 0xFF8CC8FF : 0xFFFF8C6C);
+        StageUi.plate(g, font, state, x + Math.max(34.0f, font.width(state) / 2.0f + 8.0f), y + 5, right ? 0xFF8CE88C : off < 0 ? 0xFF8CC8FF : 0xFFFF8C6C, 1.0f);
         float sofar = this.time <= WARM_UP ? 1.0f : this.credit / (Math.min(this.time, this.length()) - WARM_UP);
         StageUi.meter(g, font, x + 270, y + 62, sofar);
         StageUi.time(g, x + 142, y + 145, 1.0f - this.progress());

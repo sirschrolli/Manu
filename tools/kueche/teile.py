@@ -201,7 +201,8 @@ def _():
 
 def bauen(name: str) -> voxel.Modell:
     if name in TEILE:
-        return gewendet(voxel.modell(TEILE[name]()))
+        # (was sich am Spieß dreht, zeigt auch seine Unterseite: weniger gemalter Schatten)
+        return gewendet(voxel.modell(TEILE[name](), kontrast=0.55 if name.startswith("spit_") else 1.0))
     entwurf = next((k for k, v in BLOECKE.items() if v == name), name)
     return gewendet(voxel.modell(tische.bauen(entwurf)))
 
