@@ -11,9 +11,12 @@ if [ -n "${SIGNATUREN:-}" ]; then
   # (c:Klasse: auch die privaten Methoden und was sie tun)
   for c in $SIGNATUREN; do echo "== $c"; F=""; M=70; case $c in c:*) F="-p -c"; M=2600; c=${c#c:};; l:*) F="-protected"; M=600; c=${c#l:};; esac; javap $F -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -$M; done
 fi
-# Nur bestimmte Tests (TESTS='kingdomsatwar:realm_troop_*'), auf Wunsch vorher die Datengenerierung (DATEN=1)
+# Auf Wunsch zuerst die Datengenerierung (DATEN=1), dann nur bestimmte Tests (TESTS='kingdomsatwar:realm_troop_*')
+if [ "$R" = 0 ] && [ -n "${DATEN:-}" ]; then
+  ./gradlew runData --console=plain > ../daten.log 2>&1; echo "DATEN $?"
+  grep -aE "Exception|Caused by|ERROR\]" ../daten.log | cut -c1-260 | sort | uniq -c | sort -rn | head -12
+fi
 if [ "$R" = 0 ] && [ -n "${TESTS:-}" ]; then
-  if [ -n "${DATEN:-}" ]; then ./gradlew runData --console=plain > ../daten.log 2>&1; echo "DATEN $?"; fi
   for t in $TESTS; do
     JAVA_TOOL_OPTIONS="${EIGEN:-}" timeout "${SEKUNDEN:-1500}" ./gradlew runGameTestServer -Ptests="$t" --console=plain > ../tests.log 2>&1; echo "TESTS $t: $?"
     grep -aE "LogTestReporter\]: |required tests|All [0-9]+ required|GameTestServer\]:    - |GAME TESTS COMPLETE|MESSUNG " ../tests.log | cut -c1-900 | tail -160
