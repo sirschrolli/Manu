@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
-index c270a974..d68129d0 100644
+index c270a974..e56ffa7e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 @@ -58,7 +58,8 @@ final class MindShowcase {
@@ -12,6 +12,36 @@ index c270a974..d68129d0 100644
          steps.add(Step.server(level -> {
              RulerShowcase.clear(level, stage);
              meadow(level, stage);
+@@ -237,7 +238,11 @@ final class MindShowcase {
+     // Eine ganze Nacht (Dauerprobe, ohne Bilder)
+     // =====================================================================================
+ 
+-    /** Vier Minuten in der Nacht, auf schwer, mit allem, was von selbst erscheint: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
++    private static final String[] FOES = {"zombie", "zombie", "zombie", "husk", "zombie_villager", "skeleton", "skeleton", "stray", "bogged", "spider", "spider", "cave_spider", "creeper",
++            "creeper", "witch", "pillager", "vindicator", "bandit", "werewolf", "rift_hound", "thorn_wight", "mire_shambler", "shade_stalker", "crystal_crawler", "vampire", "enderman",
++            "cave_troll", "lindworm", "distortling", "night_ram"};
++
++    /** Vier Minuten in der Nacht, auf schwer, mit bis zu 24 Monstern aller Art ringsum: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
+     static void night(Deque<Step> steps) {
+         Stage stage = new Stage();
+         for (String command : new String[] {"gamerule spawn_monsters true", "difficulty hard", "gamerule advance_time false", "time set 18000", "weather clear",
+@@ -284,6 +289,16 @@ final class MindShowcase {
+             }
+             guest.doTick();
+             List<Mob> near = level.getEntitiesOfClass(Mob.class, guest.getBoundingBox().inflate(48.0), m -> Minds.of(m) != null);
++            if (t % 40 == 0 && near.size() < 24) {
++                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(
++                        io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(FOES[level.getRandom().nextInt(FOES.length)]));
++                double b = level.getRandom().nextDouble() * Math.PI * 2.0;
++                BlockPos where = BlockPos.containing(guest.getX() + Math.cos(b) * 28.0, guest.getY(), guest.getZ() + Math.sin(b) * 28.0);
++                where = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, where);
++                if (type.isPresent()) {
++                    type.get().spawn(level, where, EntitySpawnReason.NATURAL);
++                }
++            }
+             for (Mob mob : near) {
+                 if (mob.getTarget() == guest && mob.distanceTo(guest) < 3.2f && t % 16 == 0) {
+                     mob.hurtServer(level, guest.damageSources().playerAttack(guest), 5.0f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 index 7656f48c..7e541e7f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
