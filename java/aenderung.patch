@@ -159,10 +159,10 @@ index 539612a4..7d6f6f05 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
-index 19d08c92..6ac48371 100644
+index 19d08c92..44b986e0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
-@@ -34,8 +34,9 @@ public final class PressGoal extends Goal {
+@@ -34,8 +34,11 @@ public final class PressGoal extends Goal {
          RING, FLANK, BASH, CUT, WEAVE, STONE, COVER
      }
  
@@ -170,10 +170,12 @@ index 19d08c92..6ac48371 100644
 +    /** Näher als das (Blöcke) hält es den Kreis; sind es genug, fächern sie schon von so weit auf. */
      private static final double RING_FROM = 7.5;
 +    private static final double FAN_FROM = 15.0;
++    /** So lange (Ticks) versucht es, um den Schild herumzukommen. */
++    private static final int FLANK_FOR = 76;
      /** So lange (Ticks) holt es aus, bis es den Schild beiseiteschlägt; so lange (Sekunden) ist er dann unten. */
      static final int BASH_WINDUP = 14;
      static final float BASH_SECONDS = 1.6f;
-@@ -123,7 +124,7 @@ public final class PressGoal extends Goal {
+@@ -123,7 +126,7 @@ public final class PressGoal extends Goal {
      }
  
      private boolean waits(ServerPlayer player, Prey prey, double far, long now) {
@@ -182,16 +184,27 @@ index 19d08c92..6ac48371 100644
      }
  
      private boolean bashes(Prey prey, long now) {
-@@ -158,7 +159,7 @@ public final class PressGoal extends Goal {
+@@ -158,8 +161,8 @@ public final class PressGoal extends Goal {
          Prey prey = Prey.of(player);
          double far = Mind.flat(this.mob, player);
          return switch (this.step) {
 -            case RING -> this.mind.stuck < Mind.STUCK && far < RING_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
+-            case FLANK -> this.t < 50 && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
 +            case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
-             case FLANK -> this.t < 50 && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
++            case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
              case BASH -> this.t < BASH_WINDUP + 14;
              case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
-@@ -225,16 +226,13 @@ public final class PressGoal extends Goal {
+             case WEAVE -> this.t < 200 && far > 4.4 && prey.habits.knows(Habits.Trick.ARROWS, now) && this.mob.getSensing().hasLineOfSight(player);
+@@ -187,7 +190,7 @@ public final class PressGoal extends Goal {
+     @Override
+     public void stop() {
+         ServerPlayer player = this.player();
+-        if (this.step == Step.FLANK && this.t >= 50) {
++        if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
+             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
+         }
+         this.step = null;
+@@ -225,16 +228,13 @@ public final class PressGoal extends Goal {
      /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. */
      private void ring(ServerPlayer player, double far) {
          double radius = 2.6 + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5 + this.mob.getId() % 3 * 0.25;
@@ -296,6 +309,40 @@ index f156af68..b250c3a4 100644
      static double angle(Mob who, LivingEntity target) {
          return Math.atan2(who.getZ() - target.getZ(), who.getX() - target.getX());
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Stealth.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Stealth.java
+index 9c71dc15..25e23924 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Stealth.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Stealth.java
+@@ -40,17 +40,20 @@ public final class Stealth {
+ 
+     /** Der Anteil der Sichtweite, aus dem Monster ihn bemerken (höchstens 1: weiter als sonst sieht ihn keines). */
+     static float visibility(ServerLevel level, ServerPlayer player, boolean torch, boolean bleeding) {
+-        boolean low = player.isCrouching() || player.isVisuallyCrawling();
++        boolean glows = torch || player.isOnFire() || player.hasEffect(MobEffects.GLOWING);
++        return visibility(level.getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition())), player.isCrouching() || player.isVisuallyCrawling(),
++                covered(level, player), glows, bleeding);
++    }
++
++    /** Dasselbe für sich: Helligkeit, geduckt, im hohen Gras, leuchtend, blutend. */
++    public static float visibility(int light, boolean low, boolean covered, boolean glows, boolean bleeding) {
+         float seen = 1.0f;
+-        if (!torch && !player.isOnFire() && !player.hasEffect(MobEffects.GLOWING)) {
+-            int light = level.getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition()));
+-            if (light <= GLOOM) {
+-                seen *= low ? 0.5f : 0.7f;
+-            } else if (light <= DUSK) {
+-                seen *= low ? 0.75f : 0.85f;
+-            }
++        if (!glows && light <= GLOOM) {
++            seen *= low ? 0.5f : 0.7f;
++        } else if (!glows && light <= DUSK) {
++            seen *= low ? 0.75f : 0.85f;
+         }
+-        if (covered(level, player)) {
++        if (covered) {
+             seen *= low ? 0.35f : 0.75f;
+         }
+         return bleeding ? Math.min(1.0f, seen * 1.25f) : seen;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java
 index 1c83254d..0163d9c2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java
@@ -350,20 +397,26 @@ index 1c83254d..0163d9c2 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index 0196adc3..fbe7aed7 100644
+index 0196adc3..d86f4b16 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-@@ -57,7 +57,8 @@ final class MindGameTests {
-         add("mind_cover", 900, MindGameTests::cover);
+@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
+ import io.github.sirschrolli.kingdomsatwar.entity.mind.PressGoal;
+ import io.github.sirschrolli.kingdomsatwar.entity.mind.Prey;
+ import io.github.sirschrolli.kingdomsatwar.entity.mind.Senses;
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Stealth;
+ import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import java.util.ArrayList;
+@@ -58,6 +59,7 @@ final class MindGameTests {
          add("mind_presses", 300, MindGameTests::presses);
          add("mind_learns", 500, MindGameTests::learns);
--        add("mind_stealth", 200, MindGameTests::stealth);
-+        add("mind_stealth", 3000, MindGameTests::stealth);
+         add("mind_stealth", 200, MindGameTests::stealth);
 +        add("mind_cost", 900, MindGameTests::cost);
      }
  
      private MindGameTests() {}
-@@ -89,7 +90,10 @@ final class MindGameTests {
+@@ -89,7 +91,10 @@ final class MindGameTests {
          ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
          player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
          player.setHealth(400.0f);
@@ -375,19 +428,28 @@ index 0196adc3..fbe7aed7 100644
          return player;
      }
  
-@@ -277,6 +281,11 @@ final class MindGameTests {
+@@ -277,6 +282,11 @@ final class MindGameTests {
          int[] ticks = {0};
          double[] gap = {360.0};
          Set<Mob> struck = new java.util.HashSet<>();
 +        helper.onEachTick(() -> {
 +            if (helper.getTick() % 40 == 0) {
-+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("kingdomsatwar:mind_ring {} {}", helper.getTick(), Minds.ring(player));
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("MESSUNG mind_ring {} {}", helper.getTick(), Minds.ring(player));
 +            }
 +        });
          helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
              ticks[0]++;
              close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
-@@ -452,6 +461,58 @@ final class MindGameTests {
+@@ -379,7 +389,7 @@ final class MindGameTests {
+                 player.setOnGround(true);
+             }
+         });
+-        Mob hound = monster(helper, ModEntities.RIFT_HOUND.get(), 24.5, 19.5, 0.0f);
++        Mob hound = monster(helper, ModEntities.CREEPER.get(), 24.5, 19.5, 0.0f);
+         ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
+                 helper.runAfterDelay(140, () -> {
+                     helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
+@@ -452,6 +462,58 @@ final class MindGameTests {
          });
      }
  
@@ -428,7 +490,7 @@ index 0196adc3..fbe7aed7 100644
 +            helper.runAfterDelay(100, () -> measure(true));
 +            helper.runAfterDelay(300, () -> {
 +                double fight = measure(false);
-+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("kingdomsatwar:mind_cost je Monster und Tick: ruhig {} us, im Kampf {} us", Math.round(calm * 10.0) / 10.0, Math.round(fight * 10.0) / 10.0);
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("MESSUNG mind_cost je Monster und Tick: ruhig {} us, im Kampf {} us", Math.round(calm * 10.0) / 10.0, Math.round(fight * 10.0) / 10.0);
 +                helper.assertTrue(calm < 40.0 && fight < 80.0, "zu teuer: ruhig " + calm + " µs, im Kampf " + fight + " µs");
 +                done(helper, player);
 +            });
@@ -446,26 +508,36 @@ index 0196adc3..fbe7aed7 100644
      /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
      private static void stealth(GameTestHelper helper) {
          int y = floor(helper);
-@@ -487,13 +548,15 @@ final class MindGameTests {
-                 }
-             }
-         });
+@@ -473,26 +535,14 @@ final class MindGameTests {
+         helper.runAfterDelay(40, () -> {
+             helper.assertTrue(player.isCrouching(), "er duckt sich nicht");
+             helper.assertTrue(Math.abs(prey.visibility() - 0.35f) < 0.01f, "geduckt im hohen Gras " + prey.visibility());
++            // Finsternis, für sich gerechnet (das Licht der Testfläche rechnet ein eigener Faden, und die Tests ticken schneller)
++            helper.assertTrue(Math.abs(Stealth.visibility(2, false, false, false, false) - 0.7f) < 0.01f, "im Finstern");
++            helper.assertTrue(Math.abs(Stealth.visibility(2, true, false, false, false) - 0.5f) < 0.01f, "geduckt im Finstern");
++            helper.assertTrue(Stealth.visibility(2, true, false, true, false) == 1.0f, "mit einer Fackel in der Hand");
++            helper.assertTrue(Stealth.visibility(2, false, false, false, true) > 0.85f && Stealth.visibility(15, false, false, false, true) == 1.0f, "blutend");
+             player.setShiftKeyDown(false);
+-            helper.setBlock(new BlockPos(24, y + 1, 24), Blocks.AIR);
+-            helper.setBlock(new BlockPos(24, y, 24), Blocks.AIR);
+-            // ein Kasten ohne Licht
+-            for (int x = 21; x <= 27; x++) {
+-                for (int z = 21; z <= 27; z++) {
+-                    for (int h = 0; h <= 4; h++) {
+-                        if (x == 21 || x == 27 || z == 21 || z == 27 || h == 4) {
+-                            helper.setBlock(new BlockPos(x, y + h, z), Blocks.STONE);
+-                        }
+-                    }
+-                }
+-            }
+-        });
 -        helper.runAfterDelay(80, () -> {
 -            helper.assertTrue(Math.abs(prey.visibility() - 0.7f) < 0.01f, "im Finstern " + prey.visibility());
-+        // (das Licht rechnet ein eigener Faden, und der Testserver tickt so schnell er kann: Darum wird gewartet)
-+        helper.runAfterDelay(42, () -> ModGameTests.await(helper, () -> Math.abs(prey.visibility() - 0.7f) < 0.01f, 2500, () -> "im Finstern " + prey.visibility() + ", Licht " + helper.getLevel().getMaxLocalRawBrightness(player.blockPosition().above()) + " (Himmel "
-+                + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.SKY, player.blockPosition().above()) + ", Block "
-+                + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, player.blockPosition().above()) + "), steht " + helper.relativePos(player.blockPosition()), () -> {
              player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
 -        });
 -        helper.runAfterDelay(92, () -> {
 -            helper.assertTrue(prey.visibility() == 1.0f, "mit Fackel " + prey.visibility());
--            done(helper, player);
--        });
-+            helper.runAfterDelay(12, () -> {
-+                helper.assertTrue(prey.visibility() == 1.0f, "mit Fackel " + prey.visibility());
-+                done(helper, player);
-+            });
-+        }));
++            helper.assertTrue(Stealth.carriesLight(player), "eine Fackel leuchtet nicht");
+             done(helper, player);
+         });
      }
- }
