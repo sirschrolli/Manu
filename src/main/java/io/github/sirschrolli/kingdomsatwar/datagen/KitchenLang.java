@@ -118,6 +118,7 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.tooltip.food", "Food %s · saturation %s", "Nährwert %s · Sättigung %s");
         // das aufgeschlagene Kochbuch (2.0)
         text.add("kitchen.kingdomsatwar.search", "Search …", "Suchen …");
+        text.add("kitchen.kingdomsatwar.recipe_missing.short", "Recipe still missing", "Rezept fehlt noch");
         text.add("kitchen.kingdomsatwar.page", "%s / %s", "%s / %s");
         text.add("kitchen.kingdomsatwar.saturation", "+%s", "+%s");
         text.add("kitchen.kingdomsatwar.pieces", "For the table: %s pieces to share", "Für die Tafel: %s Stücke zum Teilen");

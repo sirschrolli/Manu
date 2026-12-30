@@ -28,3 +28,18 @@ Nur Java. Bedrock ruht.
   (Kräutertee, Honigmilch, Buttermilch)
 - Geschirr: nicht beantwortet. **Meine Annahme, ihm so gesagt:** Holz und Ton im Alltag, Zinn und Kupfer für Besseres, dicke Brotscheibe als Teller unter Braten, Silber und Gold nur für Festgerichte; kein weißes Porzellan.
 - Tische geändert: **Zuckerbäckertisch** (Lebkuchen, Marzipan) statt Konditortisch, **Kühlfass** (Butter, Sülze, kalte Getränke) statt Eisfass, **Kräutertisch** (Würzwein, Kräutertrank) statt Teetisch.
+
+## Stand 30.12., 20:30
+
+**Vorschau 9 (fertig, im CI):**
+- `tools/kueche`: jede Speise als Formbeschreibung (`speisen_*.py`, 325 Stück, davon 45 neue für Vorschau 10), daraus Bild (32 × 32, `bild.py`) und 3D-Modell (`voxel.py`, halbe Bildpunkte, eigenes Licht in der Textur).
+  `bauen.py setzen [NAME…]` schreibt Bilder, Modelle, angeschnittene Stufen (`anschnitt.py`), die Haltung je Speise (`halten.py`, mit denselben Winkeln wie `client/kitchen/ServePose`) und die Tabelle `kitchen/ServedTable.java`.
+  `bloecke.py`: Festmahl, Käselaib, Kuchen (auch mit Kerze) als Blockmodelle. `kochbuch.py`: das Kochbuch.
+- Java: `Served` (Tabelle), `ServingBlock`/`ServingBlockEntity`/`ServingEvents` (der gedeckte Tisch), `ServingRenderer`, `ServePose` (drei eigene Armhaltungen über `META-INF/enumextensions.json`), `EatenShare` (Modell je gegessenem Stück),
+  `Cookbook` + `CookbookArt` + `DishView(Renderer)` + `Favourites`. Datengenerierung: `ModModelProvider.served` (Bild im Inventar, sonst 3D; rohe Zutaten am Boden flach).
+- Tests: `serving_table`, `serving_eating`, `serving_shared`, `serving_looks`. Vorführungen: `gedeck`, `tragen`, `speisen`, `kochbuch`.
+- Regeln am Tisch (meine Festlegung, ihm so gesagt): Ein Stück von der großen Platte sättigt halb so viel wie die ganze Portion, die Wirkung bekommt jeder, der mitisst, einmal je Platte; angeschnittene Platten kann man nicht einpacken; im Kampf und hungrig auf
+  gewachsenem Boden isst man beim Schleichen, statt hinzustellen.
+
+**Vorschau 10 (Plan):** `tools/kueche/tische.py` hat die ersten Entwürfe aller zwölf Tische (dazu bewegte Teile: Spieß, Läuferstein, Stampfer, Pressschrauben). Danach: `Station` um die zwölf Tische erweitern, je Tisch ein eigenes Minispiel, Zutaten sichtbar auf dem Tisch,
+Gerichte und Getränke aus `speisen_neu.py` als Gegenstände, Zwischenprodukte (Butter, Rahm, Quark, Schmalz, Teig, Gewürze), Möbel (Schränke, Regale, Spüle, Esstisch mit Gedecken).

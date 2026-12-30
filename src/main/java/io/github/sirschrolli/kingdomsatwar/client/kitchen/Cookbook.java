@@ -634,7 +634,8 @@ final class Cookbook {
             ink(g, Component.translatable("kitchen.kingdomsatwar.portions", meal.portions() * this.screen.loads()), x + 2, top + BUTTON_Y + 5, CookbookArt.INK_SOFT);
         } else {
             CookbookArt.mark(g, Mark.LOCK, x + 1, top + BUTTON_Y + 4);
-            List<FormattedCharSequence> lines = this.font.split(Component.translatable("kitchen.kingdomsatwar.recipe_missing"), BUTTON_X - RIGHT - 16);
+            // (wo es das Rezept gibt, sagt der Hinweis unter dem Zeiger)
+            List<FormattedCharSequence> lines = this.font.split(Component.translatable("kitchen.kingdomsatwar.recipe_missing.short"), BUTTON_X - RIGHT - 16);
             for (int i = 0; i < Math.min(2, lines.size()); i++) {
                 g.text(this.font, lines.get(i), x + 13, top + BUTTON_Y + (lines.size() == 1 ? 5 : 0) + i * 9, CookbookArt.INK_RED, false);
             }
@@ -763,6 +764,10 @@ final class Cookbook {
         if (inside(mx, my, RIBBON_X, 2, CookbookArt.RIBBON_W, CookbookArt.RIBBON_H)) {
             g.setTooltipForNextFrame(this.font, Component.translatable(Favourites.is(meal.id()) ? "kitchen.kingdomsatwar.favourite.remove" : "kitchen.kingdomsatwar.favourite.add"), mouseX,
                     mouseY);
+            return;
+        }
+        if (!this.screen.known(meal) && inside(mx, my, RIGHT, BUTTON_Y, RIGHT_W, CookbookArt.BUTTON_H)) {
+            g.setTooltipForNextFrame(this.font, this.font.split(Component.translatable("kitchen.kingdomsatwar.recipe_missing"), 170), mouseX, mouseY);
             return;
         }
         if (inside(mx, my, RIGHT, FRAME_Y, CookbookArt.FRAME_W, CookbookArt.FRAME_H)) {

@@ -37,6 +37,22 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 9 – Die Burgküche.** Gewünscht: „Jetzt gehe das Essen durch gestalte das schöner … Alles soll sehr professionell aussehen“ und
+> „es muss essen und trinken sein was in die Zeit passt“. Teil eins von zwei:
+> - **Alle Speisen neu:** 270 Gerichte, Getränke und Zutaten und dazu das ganze Essen von Minecraft, jedes mit einem feinen Bild (32 × 32) und einem
+>   eigenen 3D-Modell – auf Holzteller, Tonschüssel, Zinnplatte, in Topf, Pfanne, Flasche oder Glas, je Welt mit eigenem Geschirr.
+> - **In der Hand:** Teller und Schüsseln trägt man auf der flachen Hand vor sich, Krüge und Flaschen vor der Brust, immer waagrecht; wer isst, führt die
+>   Hand zum Mund. Auch Bäcker und Wirte im Dorf.
+> - **Der gedeckte Tisch:** Schleichen und rechts klicken stellt eine Speise genau dorthin, wohin man zeigt, bis zu sechs auf einen Block. Rechte Maustaste
+>   halten: vom Tisch essen; Schüssel bleibt stehen. **Große Platten, Braten und Torten teilt man**: Sie werden Stück für Stück weniger, jedes Stück
+>   sättigt halb so viel wie die ganze Portion, und die Wirkung bekommt jeder, der mitisst. Schleichen mit leerer Hand räumt ab. Im Kampf stellt man nichts
+>   versehentlich hin, und was man pflanzen kann, wird gepflanzt.
+> - **Das neue Kochbuch:** aufgeschlagen auf zwei Pergamentseiten, zwanzig große Bilder je Seite, das gewählte Gericht dreht sich in 3D vor einem Gemälde.
+>   Lesezeichen für alles, was man gerade kochen kann, für Lieblinge (rotes Bändchen), die einfache Küche und jede Welt; die Suche findet Gerichte auch
+>   nach ihren Zutaten – einfach lostippen.
+> - Auch Kuchen (mit und ohne Kerze), Festmahl und Käselaib stehen fein gezeichnet in der Welt, der Marktstand zeigt seine Speisen in 3D.
+> - Für Bastler: Formen, Bilder und Modelle zeichnet `tools/kueche` (`bauen.py`, `bloecke.py`, `kochbuch.py`, `halten.py`), der Tisch ist `kitchen/Serving*`.
+
 > **2.0 Vorschau 8 – Alle Welten klingen echt.** Gewünscht: „Für alle Dimensionen“, „Auch die Standard Sounds von Minecraft sollen 3D sein“ und
 > „Auch unter Wasser soll es neue 3d Sounds geben“. Die alten, künstlichen Hintergrundklänge der anderen Welten sind weg; an ihrer Stelle stehen
 > verfremdete **echte Aufnahmen** (Wale rückwärts, ein Chor in halbem Tempo, reißendes Eis), und alles kommt aus einer Richtung.
