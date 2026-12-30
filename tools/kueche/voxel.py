@@ -121,7 +121,19 @@ class Modell:
 def _raster(sz: Szene, lo: V, n: V, teile, dick: float) -> tuple[V, V]:
     g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i], dtype=np.float32) + 0.5) * FEIN for i in range(3)], indexing="ij"), axis=-1)
     d = teile.abstand(g.reshape(-1, 3)).reshape(g.shape[:-1])
-    return g, d < dick
+    return g, _glatt(d < dick)
+
+
+def _nachbarn(v: V) -> V:
+    p = np.pad(v, 1).astype(np.int8)
+    return p[:-2, 1:-1, 1:-1] + p[2:, 1:-1, 1:-1] + p[1:-1, :-2, 1:-1] + p[1:-1, 2:, 1:-1] + p[1:-1, 1:-1, :-2] + p[1:-1, 1:-1, 2:]
+
+
+def _glatt(v: V) -> V:
+    """Schließt einzelne Löcher und nimmt einzelne Buckel weg: ruhigere Flächen, weniger Vierecke."""
+    v = v | (_nachbarn(v) >= 5)
+    v = v & (_nachbarn(v) >= 2)
+    return v | (_nachbarn(v) >= 5)
 
 
 def modell(sz: Szene, dick: float = 0.07, kontrast: float = 1.0, saat: int = 1, unten: bool = True) -> Modell:

@@ -17,3 +17,14 @@
   Kekse) · Hausmannskost (Rouladen, Knödel, Linseneintopf, Kartoffelpuffer, Sauerbraten)
 
 Nur Java. Bedrock ruht.
+
+**Berichtigung (30.12., 19:08, wörtlich):** „Stop es muss essen und trinken sein was in die Zeit passt“ (nach der Kostprobe mit Burger, Pizza, Spaghetti, Eisbecher, Kirschtorte). **Das gilt vor der Liste oben.** Karten (19:14):
+
+- **Mittelalter mit Minecraft-Zutaten:** Kartoffel, Kürbis, Tomate bleiben erlaubt; die Gerichte sehen aus wie aus einer Burgküche. Kein Burger, keine Pizza, keine Spaghetti, kein Eisbecher, keine Kirschtorte.
+- Moderne Gerichte, die schon in der Mod sind (Sushi, Paella, Curry …): **so lassen** (Name und Rezept), nur das neue Aussehen.
+- Neue Gerichte: **Vom Feuer** (Spanferkel am Spieß, Rippchen, Hirschkeule, Gans, Fisch am Stock) · **Kessel und Topf** (Linseneintopf, Erbsensuppe mit Speck, Hirsebrei, Sauerbraten mit Knödeln) · **Pasteten und Brot** (Wildpastete,
+  Flammkuchen, Roggenlaib, Schmalzbrot, Brezeln) · **Süßes** (Lebkuchen, Krapfen, Bratapfel, Marzipan, Honigwaffeln)
+- Getränke: **Met und Bier** (Honigmet, Starkbier, Kräuterbier im Krug mit Schaum) · **Würzwein** (heißer Wein mit Gewürzen, Holunderwein im Kelch) · **Most und Säfte** (Apfelmost, Birnenmost, Beerensaft) · **Kräutertrank und Milch**
+  (Kräutertee, Honigmilch, Buttermilch)
+- Geschirr: nicht beantwortet. **Meine Annahme, ihm so gesagt:** Holz und Ton im Alltag, Zinn und Kupfer für Besseres, dicke Brotscheibe als Teller unter Braten, Silber und Gold nur für Festgerichte; kein weißes Porzellan.
+- Tische geändert: **Zuckerbäckertisch** (Lebkuchen, Marzipan) statt Konditortisch, **Kühlfass** (Butter, Sülze, kalte Getränke) statt Eisfass, **Kräutertisch** (Würzwein, Kräutertrank) statt Teetisch.
