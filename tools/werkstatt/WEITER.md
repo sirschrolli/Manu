@@ -1,4 +1,4 @@
-# Stand 30.12.2026, 15:23 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 7
+# Stand 30.12.2026, 18:28 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 8
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,8 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 8 – Alle Welten klingen echt** (30.12., 18:28; Commit 10cad7c4, Lauf 52798636148, 1470 Spieltests grün; `kingdomsatwar-2.0.0-vorschau8.jar`, dazu der Film „Java 2.0 Vorschau 8 Hörprobe.mp4“). Seine Worte: „Für alle Dimensionen“ (15:45), „Auch die
+  Standard Sounds von Minecraft sollen 3D sein“ (15:49), „Auch unter Wasser soll es neue 3d Sounds geben“ (16:12). Auftrag, Wahl, Bauplan und Messungen in `KLANG_2_0.md`, Teil 2. **Offen: sein Urteil** (Lautstärke unter Wasser, zu gruselig, welche Welt fehlt noch).
 - **Java 2.0 Vorschau 7 – Die Welt klingt echt** (30.12., 15:23; Commit 7f5f8e08, Lauf 52765359452, 1468 Spieltests grün; `kingdomsatwar-2.0.0-vorschau7.jar`, dazu der Film „Java 2.0 Vorschau 7 Hörprobe.mp4“ mit Rundblick:
   was gerade von wo klingt). Alles dazu in `KLANG_2_0.md`. **Offen: sein Urteil** (Lautstärke, zu gruselig, welche Gegend gefällt nicht). Selbst anhören kann ich nichts; gemessen ist im Spiel (Pegel, links/rechts, Arten mit BirdNET, Rechenzeit höchstens 2 ms je Tick).
   Schalter unter „Musik & Geräusche“: 3D-Klang, Kopfhörer, Biom-Klänge, Unheimliches in Höhlen.
@@ -45,13 +47,14 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 4: Klänge (seit 30.12., 12:27)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`KLANG_2_0.md`** (Pakete `world/ambience`, `client/ambience`, `client/sound`). **Fertig und geschickt (Vorschau 7), sein Urteil ist offen.** Klagt er über Lautstärke: `BACKGROUND` in `Surround`, `LOUD` in `Singers` und
-`CaveAmbience`; über zu viel oder zu wenig Tiere: die Zahlen je Minute in `AmbienceProfiles` und `Chorus`; über Grusel: `CaveFlavor` (Raten) und `nextEerie` in `CaveAmbience`. So entsteht die Hörprobe: Läufe mit `TON=1` und `klangreise_…`, die Mitschrift `[SPUR]` im Protokoll
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KLANG_2_0.md`** (Pakete `world/ambience`, `client/ambience`, `client/sound`). **Fertig und geschickt (Vorschau 7 und 8), sein Urteil ist offen.** Klagt er über Lautstärke: `BACKGROUND` in `Surround`, `LOUD` in `Singers`, `CaveAmbience`, `Happenings`
+und `Diving`, unter Wasser auch `sunk` in `SpatialSound.filter`, Arenen `ARENA` in `BiomeAmbience`; über zu viel oder zu wenig Tiere: die Zahlen je Minute in `AmbienceProfiles` und `Chorus`; über Grusel: `CaveFlavor` (Raten), `nextEerie` in `CaveAmbience` und `Realm` (seltene Ereignisse je Minute). So entsteht die Hörprobe: Läufe mit `TON=1` und `klangreise_…` oder `klangwelten_…`, die Mitschrift `[SPUR]` im Protokoll
 und `tools/werkstatt/hoerprobe.py`.
 
 ## Teil 3: Kluge Monster (seit 30.12., 1:08)
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`KI_2_0.md`** (Paket `entity/mind`). **Fertig und geschickt (Vorschau 5 und 6), sein Urteil ist offen.** Wackelige Spieltests im vollen Lauf haben meist denselben Grund: Ein Wesen steht einen Block neben dem Testplatz oder treibt davon, und dort ist
-manchmal schon der nächste Chunk, in dem auf dem Testserver nichts tickt (so gerichtet: `triton_defends`, `nether_ghast_fireball`). Ein gescheiterter Lauf lässt sich mit `gh run rerun LAUF --failed` wiederholen.
+manchmal schon der nächste Chunk, in dem auf dem Testserver nichts tickt (so gerichtet: `triton_defends`, `nether_ghast_fireball`). Am 30.12. fielen drei weitere: `beast_ash_wraith` (hatte ein Opfer vom Nachbarfeld im Blick, wirft jetzt nach), `mind_doorstep` (zu knappe Frist),
+`soundscape_chorus` (Zufall hing an der Reihenfolge der Tafel). Push- und PR-Lauf beide laufen lassen: Das sind zwei Versuche auf einmal. Ein gescheiterter Lauf lässt sich mit `gh run rerun LAUF --failed` wiederholen.
 
 ## Teil 2: Die Zombies (seit 29.12., 21:53)
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. **Java ist fertig und geschickt (Vorschau 4), sein Urteil ist offen.** Seitdem im Hauptzweig: Fallende Zombies schlagen hörbar auf (`ZombieMotor.thud`, 11 Spieltests grün), noch nicht geschickt. Die Zombies für Bedrock ruhen

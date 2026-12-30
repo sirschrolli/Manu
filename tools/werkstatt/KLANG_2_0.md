@@ -107,3 +107,49 @@ Schallplatten, Nether-Schleifen und -Zurufe, Unterwasser, Höhlenstimmung), beko
 
 Versprochen (15:54): die künstlichen Hintergrundklänge dieser Welten werden durch verfremdete echte Aufnahmen ersetzt und kommen rings um einen aus einer Richtung;
 „heute Abend als Java 2.0 Vorschau 8“, wieder mit Hörprobe.
+
+## Bauplan Teil 2
+
+**Klänge:** `tools/audio/welten_tabelle.py` (54 Sätze Einzelklänge, 41 Schleifen), alles aus verfremdeten freien Aufnahmen; zusammengelegt mit `aufnahmen_tabelle.py`. Die 21
+beidohrigen Teppiche (`ambient.bed.*`) gibt es nicht mehr, `AmbienceProfile.Bed` ist immer ein Ring aus vier Schleifen. `indoor` sagt, wie viel davon drinnen bleibt:
+ab 0,3 kommt es dort aus den vier Richtungen, in die es am weitesten geht (`AirField.reaches`), sonst wie der Wind durch Tür und Fenster.
+
+| Klasse (allgemein) | Aufgabe |
+|---|---|
+| `Realm` | welche Welt, wie unheimlich (`scare`, im Dungeon je Ebene schlimmer), welche seltenen Ereignisse wie oft |
+| `Happening` | die Ereignisse: Beben, Brocken, Endermen, Verfolger, Riese, Riss (danach Totenstille), Stimmen, Feenchor, Riese der Tiefe |
+| `Landmark`, `Landmarks` | erkennt Festung, Bastion, Endstadt, Ruine, Riff an ihren Blöcken und merkt sich, wo sie stehen |
+| `Waters` | welches Gewässer, wie tief; `AmbienceProfiles.under(…)` und `gloom()` sagen, was dort klingt |
+| `PlantTone` | Blumen und Pilze, gestimmt auf eine Pentatonik, jede nach ihrem Platz |
+| `Surroundings.Kind.VOID`, `View.hollow` | der Rand der Inseln: Sog der Leere |
+| `CaveFlavor` (`NETHER` … `GEARS`, `walls`, `Where.DOOR`) | Nether und Dungeons sind „Höhlen“ mit eigenen Lauten; `walls`: gilt auch zwischen gemauerten Wänden |
+
+| Klasse (Spielfenster) | Aufgabe |
+|---|---|
+| `Happenings`, `Stalker`, `Plants`, `Diving`, `DungeonSounds` | Abläufe, Schritte hinter einem, Pflanzen, unter Wasser, der Wächter hinter der Wand |
+| `OpenAir` | Minecrafts flache Klänge: Schleifen als Ring, Zurufe und Höhlenstimmung an einer wirklichen Stelle |
+| `SpatialSound` | `AL_SOURCE_SPATIALIZE_SOFT` für Aufnahmen in Stereo; `sunk`: Quelle unter Wasser (beim Tauchen klar, vom Ufer aus dumpf; die Welt darüber beim Tauchen sehr dumpf) |
+| `Hearing` | die Flut läuft jetzt auch in Welten mit Decke (Nether, Dungeons): Dort kommt der Schall um Ecken |
+| `BiomeAmbience` | `EXTRAS` (Gewässer, Tiefe, Orte), Totenstille (`still`), in Arenen leise und mit der Wut des Bosses (`rage`) wilder, nach dem Sieg Stille |
+
+**Server:** `DungeonTraps.warn` (Klicken und Zischen kurz vorher, je Spieler die nächste Falle; nicht beim Fluch der stummen Fallen), `DungeonWorlds.echo` → `DungeonEchoPayload` (wo der
+Wächter wartet, alle zwei Sekunden). Beides freiwillige Nachrichten. Schalter „Unheimliche Klänge“ (früher „Unheimliches in Höhlen“, Schlüssel `caveScares` unverändert) gilt überall.
+
+**Prüfen:** Spieltests `soundscape_worlds`, `soundscape_marks`, `dungeon_journey`; Hörreise `klangwelten_nether+riff+…` (Orte: `WorldSoundShowcase.STOPS`, dazu `gruft`, `arena`, `mc`),
+Lauschprobe `klangweltruhe_…` (ruft nichts, eine Minute je Welt).
+
+## Stand Teil 2
+
+**Fertig und als Vorschau 8 geschickt** (30.12., 18:28; Commit 10cad7c4, Lauf 52798636148, 1470 Spieltests grün), dazu „Java 2.0 Vorschau 8 Hörprobe.mp4“. Gemessen im Spiel, **selbst angehört hat es niemand**:
+
+- Hörreisen durch alle Welten (`kw…` bis `kz…`): jeder gerufene Klang und jedes Ereignis fand einen Platz, keine Fehler; Rechenzeit 0,04 bis 0,2 ms je Tick, höchstens 4,4 ms. Lautheit −22 bis −36 LUFS (Leere, Gruft und Nether am lautesten,
+  Riff und Blumenwiese am leisesten; Arena −19 mit dem Kampf).
+- In allen Welten zwischen 4 und 19 Rufe je Minute (`soundscape_chorus` druckt die Tafel), eine Minute Lauschen ohne Zutun: Nether 21, Schattenwelt 24 Klänge; End und Leere wurden danach dichter gemacht.
+- Minecrafts Stereo-Aufnahmen (Wither, Drachentod, Endportal, Ziegenhorn, Schallplatte) zehn Blöcke rechts: rechtes Ohr rund 3 dB lauter, sie haben jetzt eine Richtung.
+- Unter Wasser: Regen ist in zwei Blöcken Tiefe das Lauteste (−33 LUFS) und deckt Kiesel zu. Ein gerudertes Boot hebt sich mit rund 5 dB aus dem Fluss; dafür hat `boat_wash` in `klangmass.py` ein eigenes Ziel („quelle“).
+- Blumen: durch dichte Wiesen zuerst drei bis vier Töne je Sekunde, dann ausgedünnt auf knapp zwei und leiser (`Plants.busy`); vorher waren es fast sieben.
+- **Speicher:** Alle 1105 Umgebungsklänge zusammen sind entpackt 455 MB, und Minecraft gibt nichts davon wieder her. `client/sound/SoundMemory` vergisst, was vier Minuten nicht klang (in den Hörreisen nach 20 Sekunden). Probe kz9: 78 Aufnahmen
+  mit 75 MB vergessen, kein Fehler von OpenAL, Wiederkehrendes klang ganz normal.
+- Der Feenchor richtet sich nach der Nacht der Oberwelt, weil im Feenreich immer Dämmerung ist.
+
+**Stellschrauben:** Raten der Ereignisse in `Realm.happenings`, Lautstärken `LOUD` in `Happenings`, `Diving`, `CaveAmbience`, Teppiche in `AmbienceProfiles` (`everywhere`), Arena-Pegel `ARENA` in `BiomeAmbience`, Dumpfheit unter Wasser in `SpatialSound.filter`.
