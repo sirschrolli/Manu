@@ -172,7 +172,7 @@ index f6f69712..44ac7a9d 100644
          float[] armor = LORD_PHASES;
          STYLES.put("ruler_harald", style("ruler_harald", 0xE2CCFF, armor, new Motes(Drift.DUST, 2.0f, 0xC8CCD8, 0x7A7E8C, 0x9A62DC)));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-index 2c5d50df..31498f8c 100644
+index 2c5d50df..8a097e3b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 @@ -12,7 +12,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
@@ -198,14 +198,15 @@ index 2c5d50df..31498f8c 100644
      /** Einer, der alles aushält und nur dasteht. */
      private static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
          Mob knight = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
-@@ -115,6 +123,44 @@ final class CreeperShowcase {
-                 }
-             }
+@@ -133,6 +141,45 @@ final class CreeperShowcase {
          }
+     }
+ 
++    /** Der Urkriecher wach und schlafend, daneben ein Mensch und ein Waldkriecher; dazu der Kopf als Block und auf dem Kopf. */
++    static void giants(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
 +        for (String what : new String[] {"kriecher_riese", "kriecher_riese_schlaf"}) {
-+            if (!Step.wanted(what)) {
-+                continue;
-+            }
 +            boolean sleeps = what.endsWith("schlaf");
 +            steps.add(Step.server(level -> {
 +                RulerShowcase.clear(level, stage);
@@ -225,25 +226,25 @@ index 2c5d50df..31498f8c 100644
 +            steps.add(Step.waitTicks(14));
 +            steps.add(Step.screenshot(what + "_nah"));
 +        }
-+        if (Step.wanted("kriecher_kopf")) {
-+            steps.add(Step.server(level -> {
-+                RulerShowcase.clear(level, stage);
-+                for (int i = 0; i < 3; i++) {
-+                    level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y, OZ), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
-+                    level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y + 1, OZ), (i == 0 ? Blocks.CREEPER_HEAD : i == 1 ? Blocks.ZOMBIE_HEAD : Blocks.CREEPER_HEAD).defaultBlockState()
-+                            .setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, i == 2 ? 6 : 0), Block.UPDATE_CLIENTS);
-+                }
-+                LivingEntity wearer = dummy(level, stage, 3.6, 0.0, 20.0f);
-+                wearer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CREEPER_HEAD));
-+            }));
-+            steps.add(RulerShowcase.at(stage, 0.6, 1.9, 4.6, 0.6, 1.2, 0.0));
-+            steps.add(Step.waitTicks(50));
-+            steps.add(Step.screenshot("kriecher_kopf"));
-+        }
-         if (Step.wanted("kriecher_aura")) {
-             steps.add(Step.server(level -> {
-                 RulerShowcase.clear(level, stage);
-@@ -149,6 +195,7 @@ final class CreeperShowcase {
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            for (int i = 0; i < 3; i++) {
++                level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y, OZ), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
++                level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y + 1, OZ), (i == 1 ? Blocks.ZOMBIE_HEAD : Blocks.CREEPER_HEAD).defaultBlockState()
++                        .setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, i == 2 ? 6 : 0), Block.UPDATE_CLIENTS);
++            }
++            LivingEntity wearer = dummy(level, stage, 3.6, 0.0, 20.0f);
++            wearer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CREEPER_HEAD));
++        }));
++        steps.add(RulerShowcase.at(stage, 0.6, 1.9, 4.6, 0.6, 1.2, 0.0));
++        steps.add(Step.waitTicks(50));
++        steps.add(Step.screenshot("kriecher_kopf"));
++    }
++
+     // =====================================================================================
+     // Filme (jeder in einem eigenen Lauf)
+     // =====================================================================================
+@@ -149,6 +196,7 @@ final class CreeperShowcase {
              case "film_kriecher_knall1" -> bursts(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE, Look.HOEHLE);
              case "film_kriecher_knall2" -> bursts(steps, stage, scene, Look.DSCHUNGEL, Look.SUMPF, Look.KUESTE, Look.BERG);
              case "film_kriecher_knall3" -> bursts(steps, stage, scene, Look.TIEFE, Look.GLUT, Look.LEERE);
@@ -251,7 +252,7 @@ index 2c5d50df..31498f8c 100644
              case "film_kriecher_gang" -> walk(steps, stage, scene);
              case "film_kriecher_tarnung" -> ambush(steps, stage, scene);
              default -> throw new IllegalArgumentException(scene);
-@@ -267,6 +314,31 @@ final class CreeperShowcase {
+@@ -267,6 +315,31 @@ final class CreeperShowcase {
          });
      }
  
@@ -284,12 +285,14 @@ index 2c5d50df..31498f8c 100644
      private static void walk(Deque<Step> steps, Stage stage, String name) {
          List<PlantCreeper> mobs = new ArrayList<>();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 4d21eb02..9634dfb9 100644
+index 4d21eb02..e4017615 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -155,7 +155,7 @@ final class Showcase {
+@@ -154,8 +154,9 @@ final class Showcase {
+                 case "hof" -> RealmTroopShowcase.envoys(steps);
                  case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
                  case "kriecher" -> CreeperShowcase.portraits(steps);
++                case "kriecher_riese" -> CreeperShowcase.giants(steps);
                  case "film_kriecher_angriff1", "film_kriecher_angriff2", "film_kriecher_angriff3", "film_kriecher_angriff4", "film_kriecher_knall1", "film_kriecher_knall2",
 -                        "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung" -> CreeperShowcase.film(steps, scene);
 +                        "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung", "film_kriecher_riese" -> CreeperShowcase.film(steps, scene);
