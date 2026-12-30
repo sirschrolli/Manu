@@ -270,6 +270,8 @@ final class Showcase {
                 case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 17: die Frage beim Start und der Warteraum
                 case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
                 case "klangreise" -> SoundscapeShowcase.travel(steps, "");     // seit 2.0: Hörproben aus echter Landschaft (TON=1)
+                case "klangruhe" -> SoundscapeShowcase.quiet(steps);           // seit 2.0: nur lauschen, wie oft sich etwas meldet (TON=1)
+                case "klangregler" -> SoundscapeShowcase.settings(steps);      // seit 2.0: die Schalter in „Musik & Geräusche“
                 case "waystone" -> WaystoneShowcase.waystones(steps);
                 case "audit" -> AuditShowcase.audit(steps);
                 case "veterans" -> VeteranShowcase.veterans(steps);

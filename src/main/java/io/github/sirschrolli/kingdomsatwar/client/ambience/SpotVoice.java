@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Heard;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import java.util.ArrayDeque;
@@ -81,7 +83,14 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
     }
 
     private static SpotVoice start(SpotVoice voice) {
-        Minecraft.getInstance().getSoundManager().play(voice);
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getSoundManager().play(voice);
+        if (BiomeAmbience.DEBUG) {
+            Vec3 way = voice.at().subtract(Hearing.ear(minecraft));
+            KingdomsAtWar.LOGGER.info("[Klang] + {} {} Blöcke, {} hoch, laut {}, dumpf {}", voice.identifier.getPath().replace("ambient.", ""), Math.round(way.length()), Math.round(way.y),
+                    Math.round(voice.volume * 100.0f) / 100.0f, Math.round(voice.dull * 100.0f) / 100.0f);
+            Trace.sound(voice.identifier.getPath().replace("ambient.", ""), voice.at(), voice.volume, voice.dull);
+        }
         return voice;
     }
 
@@ -117,6 +126,9 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
         this.y += this.speed.y;
         this.z += this.speed.z;
         this.shift(Hearing.ear(Minecraft.getInstance()));
+        if (Trace.ON) {
+            Trace.flies(System.identityHashCode(this), this.identifier.getPath().replace("ambient.", ""), this.at());
+        }
         if (this.looping && !this.leaving) {
             this.fade = Math.min(1.0f, this.fade + 0.08f);
         }

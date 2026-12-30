@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.music.BattleMusic;
 import io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient;
 import io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowstormClient;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.season.Season;
 import io.github.sirschrolli.kingdomsatwar.season.Seasons;
@@ -66,7 +67,7 @@ public final class BiomeAmbience {
     private static final int COLUMNS = 26;
 
     /** Nur zur Prüfung: alle paar Sekunden ins Log schreiben, was gerade klingt. */
-    private static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.ambienceDebug");
+    static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.ambienceDebug") || System.getProperty("kingdomsatwar.showcase", "").contains("klang");
     private static final Map<AmbienceProfile, Float> WEIGHTS = new HashMap<>();
     private static final Surroundings LAND = new Surroundings();
     private static @Nullable ClientLevel lastLevel;
@@ -92,6 +93,15 @@ public final class BiomeAmbience {
 
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
+        long begun = System.nanoTime();
+        play();
+        Hearing.spent(System.nanoTime() - begun);
+        if (Trace.ON && ticks % 2 == 0) {
+            Trace.look(Minecraft.getInstance());
+        }
+    }
+
+    private static void play() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         LocalPlayer player = minecraft.player;
@@ -314,11 +324,11 @@ public final class BiomeAmbience {
         AirField field = Hearing.field();
         List<AirField.Opening> openings = Hearing.openings();
         return String.format(Locale.ROOT, "%s | draußen %.2f, Öffnungen %d%s | Höhle %.2f, Grusel %.2f%s | Morgen %.2f Tag %.2f Abend %.2f Nacht %.2f %s | Regen %.2f, still %.2f, nass %.2f | "
-                        + "Bäume %.2f Wasser %.2f | singen %d | Orte %s",
+                        + "Bäume %.2f Wasser %.2f | singen %d | Orte %s | %s",
                 candidate == null ? "?" : candidate.identifier().getPath(), exposure, openings.size(),
                 openings.isEmpty() ? "" : String.format(Locale.ROOT, " (%.1f Blöcke, dumpf %.2f)", openings.getFirst().path(), openings.getFirst().dull()), CaveAmbience.cave(),
                 CaveAmbience.scare(), field == null ? "" : String.format(Locale.ROOT, " (Fels %.2f, %d Plätze)", field.natural(), field.size()), now.moment().dawn(), now.moment().day(),
                 now.moment().dusk(), now.moment().night(), now.moment().season().id(), rain, hush, RainSounds.wet(), now.land().trees(), now.land().water(), Singers.singing(),
-                Places.sounding());
+                Places.sounding(), Hearing.costs());
     }
 }

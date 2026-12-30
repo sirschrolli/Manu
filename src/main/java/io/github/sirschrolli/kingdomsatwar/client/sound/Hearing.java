@@ -54,10 +54,33 @@ public final class Hearing {
     private static final AirField SOURCE = new AirField();
     private static final Long2ObjectOpenHashMap<Enclosed> ENCLOSED = new Long2ObjectOpenHashMap<>();
 
+    /** Was das Hören je Tick kostet (Nanosekunden, geglättet) und das meiste, das es je gekostet hat – für die Vorführung. */
+    private static double cost;
+    private static long worst;
+
     private Hearing() {}
+
+    /** Rechenzeit eines Ticks vermerken (auch die der Umgebungsklänge). */
+    public static void spent(long nanos) {
+        cost += (nanos - cost) * 0.02;
+        worst = Math.max(worst, nanos);
+    }
+
+    /** „0,12 ms je Tick, höchstens 1,30“; fängt danach neu an zu zählen. */
+    public static String costs() {
+        String text = String.format(java.util.Locale.ROOT, "%.2f ms je Tick, höchstens %.2f", cost / 1.0e6, worst / 1.0e6);
+        worst = 0L;
+        return text;
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void onClientTick(ClientTickEvent.Post event) {
+        long begun = System.nanoTime();
+        listen();
+        spent(System.nanoTime() - begun);
+    }
+
+    private static void listen() {
         Minecraft minecraft = Minecraft.getInstance();
         Level level = minecraft.level;
         if (level != lastLevel) {

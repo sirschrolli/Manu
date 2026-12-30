@@ -4,7 +4,10 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.season.Season;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfiles;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Matter;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Moment;
@@ -13,7 +16,11 @@ import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voices;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.When;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -53,16 +60,147 @@ final class SoundscapeGameTests {
             ModGameTests.TEST_FUNCTIONS.register("soundscape_caves", () -> SoundscapeGameTests::caves);
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LAND =
             ModGameTests.TEST_FUNCTIONS.register("soundscape_land", () -> SoundscapeGameTests::land);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHORUS =
+            ModGameTests.TEST_FUNCTIONS.register("soundscape_chorus", () -> SoundscapeGameTests::chorus);
 
     private SoundscapeGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND)) {
+        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND, CHORUS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(),
                     new TestData<>(environment, Level.OVERWORLD, test == HABITATS || test == LAND || test == DOORS ? MEADOW : ARENA, 80, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
+    }
+
+    /** Einer im Chor der Rechnung unten. */
+    private static final class One {
+        private final Voice voice;
+        private int left;
+        private int wait;
+        private int sounding;
+
+        private One(Voice voice, int left) {
+            this.voice = voice;
+            this.left = left;
+        }
+    }
+
+    /** Was man in sechs Minuten hört: Laute je Minute, die längste Stille (Sekunden), wie viele Arten, Anteil der häufigsten, die meisten zugleich. */
+    private record Minutes(float calls, float silence, int kinds, float most, String often, int crowd) {}
+
+    /** Dieselbe Auswahl wie im Spiel ({@code Singers}), nur ohne Orte: Jeder findet einen Platz. */
+    private static Minutes listen(AmbienceProfile profile, Moment moment, RandomSource random) {
+        Chorus chorus = new Chorus();
+        List<One> active = new ArrayList<>();
+        Map<String, Integer> heard = new HashMap<>();
+        int ticks = 6 * 1200;
+        int next = 0;
+        int quiet = 0;
+        int longest = 0;
+        int calls = 0;
+        int crowd = 0;
+        for (int tick = 0; tick < ticks; tick++) {
+            boolean sound = false;
+            List<One> more = new ArrayList<>();
+            for (Iterator<One> it = active.iterator(); it.hasNext();) {
+                One one = it.next();
+                if (one.sounding > 0) {
+                    one.sounding--;
+                    sound = true;
+                    chorus.heard(tick);
+                    continue;
+                }
+                if (one.left <= 0) {
+                    it.remove();
+                    chorus.ends(one.voice);
+                    continue;
+                }
+                if (--one.wait > 0) {
+                    continue;
+                }
+                one.left--;
+                one.sounding = 36;
+                one.wait = Math.round((one.voice.pause() + random.nextFloat() * (one.voice.rest() - one.voice.pause())) * 20.0f);
+                calls++;
+                heard.merge(one.voice.sound(), 1, Integer::sum);
+                if (random.nextFloat() < one.voice.answer() * 0.12f && chorus.room(one.voice)) {
+                    One second = new One(one.voice, 1 + random.nextInt(Math.max(1, one.voice.max() - 1)));
+                    second.wait = 20 + random.nextInt(30);
+                    more.add(second);
+                    chorus.begins(one.voice, tick);
+                }
+            }
+            active.addAll(more);
+            quiet = sound ? 0 : quiet + 1;
+            longest = Math.max(longest, quiet);
+            crowd = Math.max(crowd, active.size());
+            if (tick < next) {
+                continue;
+            }
+            for (AmbienceProfile.Spot spot : profile.spots()) {
+                Voice voice = spot.voice();
+                if (random.nextFloat() >= spot.perMinute() / 1200.0f * voice.when().weight(moment) * chorus.eager(voice, tick)) {
+                    continue;
+                }
+                if (voice.speed() > 0.0f) {
+                    chorus.passes(voice, tick);
+                    calls++;
+                    heard.merge(voice.sound(), 1, Integer::sum);
+                    quiet = 0;
+                } else {
+                    active.add(new One(voice, voice.min() + random.nextInt(voice.max() - voice.min() + 1)));
+                    chorus.begins(voice, tick);
+                }
+                next = tick + 6 + random.nextInt(14);
+                break;
+            }
+        }
+        String often = heard.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("-");
+        return new Minutes(calls / 6.0f, longest / 20.0f, heard.size(), calls == 0 ? 0.0f : heard.getOrDefault(often, 0) / (float) calls, often, crowd);
+    }
+
+    /**
+     * In jeder Landschaft meldet sich zu jeder Zeit etwas, es wechselt sich ab, und nie schreien alle durcheinander: Die Auswahl läuft für jedes Biom
+     * sechs Minuten lang (morgens, tags, abends, nachts, im Frühling, Sommer und Winter). In den Höhlenbiomen kommen die Höhlenklänge dazu
+     * ({@code CaveAmbience}), dort darf es hier still sein.
+     */
+    private static void chorus(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(2026L);
+        List<String> wrong = new ArrayList<>();
+        var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        AmbienceProfiles.all().forEach((key, profile) -> {
+            if (profile.spots().isEmpty()) {
+                return;
+            }
+            boolean sun = biomes.get(key).map(holder -> holder.is(net.minecraft.tags.BiomeTags.IS_OVERWORLD)).orElse(false);
+            boolean seasonal = sun && biomes.get(key).map(holder -> io.github.sirschrolli.kingdomsatwar.season.Seasons.seasonal(holder.value())).orElse(false);
+            boolean under = List.of(net.minecraft.world.level.biome.Biomes.DEEP_DARK, net.minecraft.world.level.biome.Biomes.LUSH_CAVES, net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES,
+                    net.minecraft.world.level.biome.Biomes.SULFUR_CAVES).contains(key);
+            StringBuilder line = new StringBuilder();
+            for (Season season : seasonal ? List.of(Season.SPRING, Season.SUMMER, Season.WINTER) : List.of(Season.SPRING)) {
+                for (int hour : sun ? new int[] {0, 6000, 12700, 18000} : new int[] {-1}) {
+                    Minutes result = listen(profile, hour < 0 ? Moment.TIMELESS : Moment.of(hour, season, seasonal, 0.0f, 0.0f), random);
+                    line.append(String.format(java.util.Locale.ROOT, " %s%d:%.0f/%.0f/%d/%s/%.0f/%d", seasonal ? season.name().substring(0, 2) : "", hour / 1000, result.calls(),
+                            result.silence(), result.kinds(), result.often().replace("bird_", ""), result.most() * 100.0f, result.crowd()));
+                    String where = key.identifier().getPath() + " " + season + " " + hour + ": " + result;
+                    if (!under && (result.calls() < 1.5f || result.silence() > 90.0f)) {
+                        wrong.add("zu still: " + where);
+                    }
+                    if (result.crowd() > Chorus.MOST || result.calls() > 60.0f) {
+                        wrong.add("zu viel: " + where);
+                    }
+                    if (result.kinds() >= 5 && result.most() > 0.75f) {
+                        wrong.add("eintönig: " + where);
+                    }
+                }
+            }
+            // je Tageszeit: Laute je Minute / längste Stille (Sekunden) / Arten / die häufigste / ihr Anteil (%) / höchstens zugleich
+            KingdomsAtWar.LOGGER.info("MESSUNG Chor {}{}", key.identifier().getPath(), line);
+        });
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " Landschaften klingen nicht ausgewogen: " + wrong.subList(0, Math.min(12, wrong.size())));
+        helper.succeed();
     }
 
     /** Ein hohler Kasten von 9 × 6 × 9 Blöcken, um {@code in} Blöcke eingerückt (an den Seiten des Testplatzes stehen Barrieren). */
@@ -106,6 +244,20 @@ final class SoundscapeGameTests {
         helper.assertTrue(first.dull() < 0.1f && first.seen().x > helper.absoluteVec(new Vec3(8.5, 0, 0)).x && first.gain() > window.openings().getFirst().gain(),
                 "Die Tür ist nicht die beste Öffnung: " + door.openings());
         helper.assertTrue(door.exposure() > window.exposure() && door.exposure() < 0.9f, "Draußen kommt an: " + window.exposure() + " / " + door.exposure());
+        // ein Vordach macht die Tür nicht breiter
+        for (int z = 3; z <= 9; z++) {
+            helper.setBlock(new BlockPos(11, 4, z), Blocks.OAK_PLANKS);
+        }
+        AirField porch = flood(helper, ear);
+        helper.assertTrue(porch.openings().getFirst().width() <= 2, "Unter dem Vordach ist die Tür breiter: " + porch.openings());
+        // geschlossen: nur noch ein dumpfer Rest
+        var leaf = Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.EAST);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(10, 1, 6)), leaf, 2 | 16);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(10, 2, 6)), leaf.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2 | 16);
+        AirField closed = flood(helper, ear);
+        helper.assertTrue(closed.exposure() < porch.exposure() * 0.6f && closed.openings().stream().allMatch(o -> o.dull() > 0.4f),
+                "Durch die geschlossene Tür kommt zu viel: " + closed.exposure() + " statt " + porch.exposure() + ": " + closed.openings());
         // ohne Dach ist man draußen
         for (int x = 3; x <= 9; x++) {
             for (int z = 3; z <= 9; z++) {

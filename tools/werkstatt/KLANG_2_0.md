@@ -22,7 +22,7 @@ Versprochen: kommt als „Java 2.0 Vorschau 7“ in den Chat, dazu Hörproben.
 
 **Aufnahmen** (`tools/audio/`): `aufnahmen_tabelle.py` sagt, was aus welcher Aufnahme wird (Einzelklänge `ambient.spot.*`, Schleifen `ambient.loop.*`, alle
 einohrig), `aufnahmen.py` schneidet, entrauscht und webt sie (`aufnahme_dsp.py`), `ambience.py --events-only` trägt sie in `sounds.json` und
-`AmbientSounds.java` ein, `klangmass.py --apply --nur ambient/` gleicht die Pegel an. Quellen mit Urheber und Lizenz: `aufnahmen_quellen.tsv` → `sounds/AUFNAHMEN.txt`
+`AmbientSounds.java` ein, `klangmass.py --apply --nur ambient/` gleicht die Pegel an. Quellen mit Urheber und Lizenz: `aufnahmen_quellen.tsv` → `licenses/aufnahmen/AUFNAHMEN.txt` (nicht unter `assets/`: Dort mag das Spiel keine Großbuchstaben)
 (liegt der Mod bei). Nur CC0, gemeinfrei oder CC BY; nichts mit BY-SA, NC oder unklarer Herkunft. Die Rohdateien liegen außerhalb: `/home/claude/werk/klang/roh`
 (Umgebungsvariable `KAW_AUFNAHMEN`). Geprüft wird mit Bilderbögen (`--bogen`) und BirdNET (`/home/claude/werk/klang/bestimme.py`): Es erkennt die Arten in den Schnitten.
 
@@ -35,6 +35,7 @@ einohrig), `aufnahmen.py` schneidet, entrauscht und webt sie (`aufnahme_dsp.py`)
 | `Matter` | woraus ein Block ist (nach dem Namen, gilt auch für fremde Mods) |
 | `Habitat` | sucht echte Plätze: Krone, Stamm, Ufer, Blume, Fels, Eis … |
 | `Voice`, `Voices` | alle Stimmen: Klang, Platz, Entfernung, wann, Strophen, Pausen, Antwort |
+| `Chorus` | wer als Nächstes drankommt: höchstens sechs zugleich, zwei je Art, wer lange schwieg, drängt vor; nach dreieinhalb Sekunden Stille steigt die Lust |
 | `When`, `Moment`, `RainAhead` | Tageszeit, Jahreszeit, Regen, Stille kurz davor (der Server sagt es an) |
 | `AmbienceProfile(s)` | jedes Biom: Teppiche, Stimmen, Höhlen darunter; keine zwei Biome sind gleich |
 | `CaveFlavor` | Höhlenklänge je Gegend, `scare`: wie unheimlich (Tiefe, Dunkelheit) |
@@ -53,3 +54,18 @@ Viele alte Klangdateien (`ambient/bed/wind_*`, `surf_*`, `lagoon`, `bog`, `lava`
 
 ## Stand
 
+**Fertig** (30.12., Vorschau 7): 135 Landschaften, 22 Höhlengegenden, 742 Dateien aus 339 freien Aufnahmen, Wege des Schalls, Echo, Regenflächen, Orte, Schalter.
+
+**Was die Messungen im Spiel gezeigt haben** (Hörreise `klangreise_…` und die Lauschprobe `klangruhe`, die nichts ruft, sondern nur mitschreibt, was sich von allein
+meldet; mit `klang` im Szenennamen steht jeder Laut als `[Klang] + …` mit Ort, Lautstärke und Dumpfheit im Protokoll):
+
+- Am Morgen sangen acht Amseln zugleich (jede Antwort zog weitere nach sich) → `Chorus`, eine Antwort je Sänger, höchstens zwei derselben Art.
+- Nachts und mittags lagen bis zu dreißig Sekunden Stille zwischen zwei Lauten → der Chor wird nach dreieinhalb Sekunden Stille bis zu viermal eifriger.
+- Der Spieltest `soundscape_chorus` belauscht jede Landschaft vier Minuten lang zu jeder Tages- und Jahreszeit und druckt eine Tabelle (`MESSUNG Chor`):
+  Laute je Minute, längste Stille, Arten, Anteil der häufigsten. Neue Biome dort nachsehen.
+- Ein Vordach machte jede Tür zur breiten Öffnung → gezählt wird die engste Stelle des Weges (`AirField.narrowest`); geschlossene Türen dämpfen stärker.
+- Pegel: ruhiger Wald am Tag lag bei −38 LUFS, für „Deutlich“ zu leise → Teppiche +3 dB, Rufe und Höhlen +2 dB (`BACKGROUND`, `LOUD`).
+- Rechenzeit im Spielfenster (Hören, Landschaft, Sänger): 0,03 bis 0,14 ms je Tick, höchstens 1,1 ms (ein Tick hat 50 ms).
+
+**Anhören kann ich nicht selbst**; geprüft wird mit Spektrogrammen, Lautheit, links/rechts beim Drehen und der Artenbestimmung (BirdNET erkennt im Spielton Specht,
+Buchfink, Amsel, Möwen, Uhu). **Offen: sein Urteil** (Lautstärke, zu gruselig, welche Gegend gefällt nicht).

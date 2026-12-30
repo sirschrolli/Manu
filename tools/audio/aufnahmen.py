@@ -5,7 +5,8 @@ Höhlenklänge. Bis 1.x waren alle Umgebungsklänge am Rechner gebaut (``ambienc
 
 Benutzt werden nur Aufnahmen, deren Lizenz die Weitergabe erlaubt: CC0, gemeinfrei oder CC BY (mit Namensnennung). Woher jede stammt,
 steht in ``aufnahmen_quellen.tsv`` (Kürzel, Datei, Titel, Urheber, Lizenz, Fundort); dieses Skript schreibt daraus die Nennung, die mit der
-Mod ausgeliefert wird (``assets/kingdomsatwar/sounds/AUFNAHMEN.txt``). Die Rohdateien selbst liegen nicht im Repository (KAW_AUFNAHMEN).
+Mod ausgeliefert wird (``licenses/aufnahmen/AUFNAHMEN.txt``; nicht unter ``assets/``, dort mag das Spiel keine Großbuchstaben). Die Rohdateien
+selbst liegen nicht im Repository (KAW_AUFNAHMEN).
 
     KAW_AUFNAHMEN=/home/claude/werk/klang/roh python3 tools/audio/aufnahmen.py [--nur bird_robin,wind_leaves] [--bogen ORDNER]
 
@@ -32,6 +33,7 @@ from dsp import write_ogg  # noqa: E402
 
 HIER = Path(__file__).resolve().parent
 KLANG = HIER.parent.parent / "src" / "main" / "resources" / "assets" / "kingdomsatwar" / "sounds"
+NENNUNG = HIER.parent.parent / "src" / "main" / "resources" / "licenses" / "aufnahmen" / "AUFNAHMEN.txt"
 ROH = Path(os.environ.get("KAW_AUFNAHMEN", "/home/claude/werk/klang/roh"))
 ORCHESTER = Path(os.environ.get("KAW_ORCHESTER", "/home/claude/werk/orchester/pack"))
 
@@ -197,7 +199,9 @@ def main() -> None:
     ap.add_argument("--nennung", action="store_true", help="nur AUFNAHMEN.txt schreiben")
     args = ap.parse_args()
     args.ziel.mkdir(parents=True, exist_ok=True)
-    (args.ziel / "AUFNAHMEN.txt").write_text(nennung(), encoding="utf-8")
+    if args.nennung or args.ziel == KLANG:
+        NENNUNG.parent.mkdir(parents=True, exist_ok=True)
+        NENNUNG.write_text(nennung(), encoding="utf-8")
     if args.nennung:
         return
     dran, von = (int(z) for z in args.anteil.split("/"))

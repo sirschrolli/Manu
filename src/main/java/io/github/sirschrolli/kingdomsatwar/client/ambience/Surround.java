@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField.Opening;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
@@ -25,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Surround {
     private static final double AWAY = 14.0;
-    /** Der Teppich bleibt Teppich: Einzelne Rufe stehen davor. */
-    private static final float BACKGROUND = 0.7f;
+    /** Der Teppich bleibt Teppich: Einzelne Rufe stehen davor (im Spiel gemessen: ruhiger Wald am Tag etwa −34 LUFS, Rufe gut 12 dB darüber). */
+    private static final float BACKGROUND = 1.0f;
     private static final Map<String, Ring> RINGS = new HashMap<>();
     private static final Map<String, BedSound> BEDS = new HashMap<>();
     private static final Side[] SIDES = {new Side(), new Side(), new Side(), new Side()};
@@ -123,6 +124,9 @@ final class Surround {
         boolean[] taken = new boolean[4];
         if (!Hearing.outdoors()) {
             for (Opening opening : openings) {
+                if (Trace.ON && scene.ticks() % 10 == 0) {
+                    Trace.steady(opening.dull() < 0.2f ? "opening" : "window", opening.seen(), Math.max(0.1f, opening.gain()));
+                }
                 Vec3 way = opening.seen().subtract(ear);
                 double length = way.length();
                 Vec3 at = length < 0.5 ? opening.at() : ear.add(way.scale(Math.max(3.0, Math.min(length, AWAY)) / length));
@@ -135,7 +139,8 @@ final class Surround {
                 if (best >= 0) {
                     taken[best] = true;
                     SIDES[best].at = at;
-                    SIDES[best].gain = Math.min(1.7f, opening.gain() * 2.0f);
+                    // im Freien stehen vier Seiten ringsum, hier trägt oft eine einzige alles: nahe an der offenen Tür ist es fast so laut wie draußen
+                    SIDES[best].gain = Math.min(1.8f, opening.gain() * 2.7f);
                     SIDES[best].dull = opening.dull();
                 }
             }

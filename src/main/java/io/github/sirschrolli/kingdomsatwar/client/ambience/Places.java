@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings.Kind;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings.Place;
@@ -62,10 +63,10 @@ final class Places {
 
     private static float loudness(Kind kind, int size) {
         return switch (kind) {
-            case WATERFALL -> 0.55f + Math.min(0.45f, size * 0.09f);
+            case WATERFALL -> 0.45f + Math.min(0.45f, size * 0.09f);
             case SURF -> 0.8f;
-            case STREAM -> 0.2f + Math.min(0.45f, size * 0.04f);
-            case POND -> 0.4f;
+            case STREAM -> 0.14f + Math.min(0.36f, size * 0.03f);
+            case POND -> 0.3f;
             case LAVA -> 0.35f + Math.min(0.55f, size * 0.04f);
             case FIRE -> 0.45f + Math.min(0.4f, size * 0.1f);
         };
@@ -112,7 +113,7 @@ final class Places {
                 source.way = Hearing.way(scene.level(), ear, source.at);
             }
             float near = Mth.clamp(1.0f - source.way.path() / range(source.kind), 0.0f, 1.0f);
-            float volume = gone ? 0.0f : loudness(source.kind, source.size) * near * (0.35f + 0.65f * near) * scene.master() * 1.25f * under;
+            float volume = gone ? 0.0f : loudness(source.kind, source.size) * near * (0.3f + 0.7f * near) * scene.master() * 1.1f * under;
             if (source.voice != null && source.voice.over()) {
                 source.voice = null;
             }
@@ -121,6 +122,9 @@ final class Places {
             }
             if (source.voice != null) {
                 source.voice.aim(source.way.from(), volume, source.way.dull());
+            }
+            if (Trace.ON && scene.ticks() % 10 == 0 && volume > 0.03f) {
+                Trace.steady(loop(scene, source.kind, source.size), source.way.from(), volume);
             }
         }
     }
@@ -149,7 +153,7 @@ final class Places {
 
     private static void add(Scene scene, Kind kind, Vec3 at, int size, Map<Kind, Integer> counts) {
         double distance = at.distanceTo(scene.ear());
-        if (distance > range(kind) || counts.getOrDefault(kind, 0) >= (kind == Kind.SURF || kind == Kind.STREAM ? 3 : 2)) {
+        if (distance > range(kind) || counts.getOrDefault(kind, 0) >= (kind == Kind.SURF ? 3 : 2)) {
             return;
         }
         for (Source source : SOURCES) {

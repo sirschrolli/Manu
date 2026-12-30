@@ -40,7 +40,8 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > **2.0 Vorschau 7 – Die Welt klingt echt.** Gewünscht: „Verbesser alle 3D Sounds und füge mehr hinzu. Zudem mache Höhlensounds und für jedes
 > Biom welche.“ Fast alle Umgebungsklänge sind jetzt **echte Aufnahmen** (über 700, von Amsel bis Zaunkönig), und alles hat einen **Ort**: Die Amsel
 > sitzt in einem echten Baum, singt mehrere Strophen, eine zweite antwortet, und kommst du zu nahe, fliegt sie auf; Frösche quaken am echten
-> Ufer, Hummeln fliegen von Blume zu Blume, Gänse ziehen im Herbst über dich hinweg. Dieselbe Aufnahme kommt nie zweimal kurz hintereinander.
+> Ufer, Hummeln fliegen von Blume zu Blume, Gänse ziehen im Herbst über dich hinweg. Dieselbe Aufnahme kommt nie zweimal kurz hintereinander,
+> von einer Art singen höchstens zwei zugleich, und wer lange nicht zu hören war, ist als Nächstes dran.
 > **Jedes Biom klingt anders** (alle 135, auch Nether, End und die Welten der Mod) und richtet sich nach **Tageszeit** (morgens das Vogelkonzert,
 > abends Grillen, nachts Eulen), **Jahreszeit** (stiller Winter, raschelndes Herbstlaub) und **Wetter**: Kurz bevor es regnet, wird es still, danach
 > tropft es noch minutenlang von den Bäumen.
@@ -51,7 +52,7 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > unheimlicher**: Klopfen im Fels, Flüstern dicht hinter dir, Schritte, die dir folgen, bis du dich umdrehst, einstürzende Gänge und ein Brüllen
 > weit weg. Unter der Wüste rieselt Sand, unter Schnee arbeitet das Eis, unter dem Dschungel quakt und tropft es, unter dem Meer drückt die See in
 > den Fels. In gebauten Kellern bleibt es still. Neue Schalter unter „Musik & Geräusche“: **Kopfhörer** (aus für Lautsprecher) und **Unheimliches in
-> Höhlen**. Alle Aufnahmen sind frei; wer sie gemacht hat, steht in `assets/kingdomsatwar/sounds/AUFNAHMEN.txt`.
+> Höhlen**. Alle Aufnahmen sind frei; wer sie gemacht hat, steht in `licenses/aufnahmen/AUFNAHMEN.txt`.
 
 > **2.0 Vorschau 6 – Blut und Licht locken sie wirklich an.** Nachgebessert an den klugen Monstern: Dass sie dein **Blut** riechen und dein
 > **Licht** in der Nacht sehen, wirkte in Vorschau 5 nur aus nächster Nähe. Jetzt kommen sie: beim Blut aus bis zu **26 Blöcken**, auch durch
@@ -11126,7 +11127,7 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
 - **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
 - **Umgebungsklänge:** freie Aufnahmen (CC0, gemeinfrei, CC BY 2.0/3.0/4.0) vieler Menschen, vor allem von [Freesound](https://freesound.org) aus der
   Sammlung [ESC-50](https://github.com/karolpiczak/ESC-50) von Karol J. Piczak, dazu aus freien Klangpaketen, dem National Park Service der USA und
-  Sonic Pi. Alle Namen, Lizenzen und Fundorte: [AUFNAHMEN.txt](src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt); geschnitten, entrauscht,
+  Sonic Pi. Alle Namen, Lizenzen und Fundorte: [AUFNAHMEN.txt](src/main/resources/licenses/aufnahmen/AUFNAHMEN.txt); geschnitten, entrauscht,
   verfremdet und gemischt mit `tools/audio/aufnahmen.py`.
 - **Geräusche der Lebewesen:** nutzen die Original-Geräusche von Minecraft mit veränderter Tonhöhe;
   es werden keine Minecraft-Dateien mitgeliefert (siehe `tools/sound_events.py`).

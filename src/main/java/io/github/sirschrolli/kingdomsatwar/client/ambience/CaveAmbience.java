@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
@@ -35,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 final class CaveAmbience {
     /** Wie viel öfter als angegeben (die Raten sind vorsichtig). */
     private static final float DENSITY = 1.15f;
+    /** Wie die Rufe draußen: bei der üblichen Reglerstellung deutlich zu hören. */
+    private static final float LOUD = 1.25f;
     private static final Map<String, Integer> LAST = new HashMap<>();
     /** Der eigene Weg: alle paar Schritte eine Stelle, die letzte zuerst. */
     private static final ArrayDeque<Vec3> TRAIL = new ArrayDeque<>();
@@ -106,7 +110,9 @@ final class CaveAmbience {
             // gewachsener Fels ringsum und genug davon über dem Kopf
             float grown = Mth.clamp((field.natural() - 0.45f) / 0.25f, 0.0f, 1.0f);
             float deepEnough = Mth.clamp((surface - (float) scene.ear().y - 4.0f) / 7.0f, 0.0f, 1.0f);
-            goal = grown * deepEnough;
+            // ein Loch in der Erde ist noch keine Höhle
+            float roomy = Mth.clamp((field.size() - 30.0f) / 60.0f, 0.0f, 1.0f);
+            goal = grown * deepEnough * roomy;
         }
         cave += (goal - cave) * 0.04f;
         float fear = CaveFlavor.scare(scene.ear().y, surface, scene.level().getBrightness(LightLayer.BLOCK, at));
@@ -160,7 +166,7 @@ final class CaveAmbience {
                 draftPath = field.openings().getFirst().path();
             }
         }
-        float master = scene.master() * cave;
+        float master = scene.master() * cave * LOUD;
         Vec3 ear = scene.ear();
         Vec3 way = draftFrom.subtract(ear);
         Vec3 from = way.lengthSqr() < 1.0 ? ear.add(6.0, 1.0, 0.0) : ear.add(way.normalize().scale(9.0));
@@ -198,7 +204,7 @@ final class CaveAmbience {
     // =====================================================================================
 
     static boolean begin(Scene scene, AirField field, Sound sound, RandomSource random) {
-        float volume = sound.volume() * scene.master() * Mth.lerp(cave, 0.5f, 1.0f);
+        float volume = sound.volume() * scene.master() * LOUD * Mth.lerp(cave, 0.5f, 1.0f);
         Vec3 ear = scene.ear();
         switch (sound.where()) {
             case CEILING -> {
@@ -339,9 +345,13 @@ final class CaveAmbience {
         SoundType floor = scene.level().getBlockState(ground).getSoundType();
         RandomSource random = scene.level().getRandom();
         Hearing.Way heard = Hearing.way(scene.level(), scene.ear(), at.add(0.0, 0.3, 0.0));
-        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(floor.getStepSound().location(), BiomeAmbience.SOURCE, 0.34f * scene.master() * floor.getVolume(),
+        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(floor.getStepSound().location(), BiomeAmbience.SOURCE, 0.42f * scene.master() * floor.getVolume(),
                 floor.getPitch() * (0.86f + random.nextFloat() * 0.08f), SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR,
                 heard.from().x, heard.from().y, heard.from().z, false));
+        if (BiomeAmbience.DEBUG) {
+            KingdomsAtWar.LOGGER.info("[Klang] + Schritt hinter dir, {} Blöcke", Math.round(way.length() * 10.0) / 10.0);
+            Trace.sound("step", heard.from(), 0.42f, heard.dull());
+        }
         follower.left--;
         // er kommt näher, aber nie ganz heran
         follower.behind = Math.max(3, follower.behind - (follower.left % 2 == 0 ? 1 : 0));

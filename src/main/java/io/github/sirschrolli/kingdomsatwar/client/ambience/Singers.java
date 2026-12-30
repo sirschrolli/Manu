@@ -4,13 +4,12 @@ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -23,11 +22,12 @@ import org.jspecify.annotations.Nullable;
  * fliegen von Blume zu Blume, Gänse ziehen im Herbst über einen hinweg.
  */
 final class Singers {
-    /** So viele singen höchstens zugleich (am Morgen kommt es dahin). */
-    private static final int CHORUS = 8;
+    /** „Deutlich“ war sein Wunsch: Bei der üblichen Reglerstellung (70 %) sind die Rufe damit gut zu hören. */
+    private static final float LOUD = 1.3f;
+    /** Wer als Nächstes drankommt: sorgt für Abwechslung. */
+    private static final Chorus CHORUS = new Chorus();
     private static final List<Singer> ACTIVE = new ArrayList<>();
     private static final List<Passer> PASSING = new ArrayList<>();
-    private static final Map<String, Integer> LAST = new HashMap<>();
     private static int nextStart;
     private static boolean welcome;
 
@@ -39,6 +39,8 @@ final class Singers {
         private final float tone;
         private int left;
         private int wait;
+        /** Hat ihm schon einer geantwortet, oder ist er selbst die Antwort? */
+        private boolean answered;
         private @Nullable SpotVoice last;
 
         private Singer(Voice voice, Vec3 at, int phrases, int wait, RandomSource random) {
@@ -79,7 +81,7 @@ final class Singers {
         ACTIVE.clear();
         PASSING.forEach(Singers::end);
         PASSING.clear();
-        LAST.clear();
+        CHORUS.clear();
     }
 
     /** Ein neues Biom: Es grüßt sofort mit einer seiner Stimmen. */
@@ -115,15 +117,11 @@ final class Singers {
             if (!audible && !voice.home().anywhere()) {
                 continue;
             }
-            float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight;
+            float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight * CHORUS.eager(voice, scene.ticks());
             if (chance <= 0.0f || random.nextFloat() >= chance) {
                 continue;
             }
-            if (scene.ticks() - LAST.getOrDefault(voice.sound(), -200) < 70 || voice.max() > 1 && voice.speed() <= 0.0f && ACTIVE.size() >= CHORUS) {
-                continue;
-            }
             if (begin(scene, voice, random)) {
-                LAST.put(voice.sound(), scene.ticks());
                 nextStart = scene.ticks() + 6 + random.nextInt(14);
                 return;
             }
@@ -135,13 +133,12 @@ final class Singers {
         float most = 0.0f;
         for (AmbienceProfile.Spot spot : profile.spots()) {
             float fit = spot.perMinute() * spot.voice().when().weight(scene.moment()) * (0.5f + random.nextFloat());
-            if (fit > most && spot.voice().speed() <= 0.0f && scene.ticks() - LAST.getOrDefault(spot.sound(), -400) > 300) {
+            if (fit > most && spot.voice().speed() <= 0.0f && CHORUS.room(spot.voice()) && CHORUS.since(spot.voice(), scene.ticks()) > 300) {
                 most = fit;
                 best = spot.voice();
             }
         }
         if (best != null && begin(scene, best, random)) {
-            LAST.put(best.sound(), scene.ticks());
             nextStart = scene.ticks() + 12;
         }
     }
@@ -149,7 +146,11 @@ final class Singers {
     /** Sucht einen Platz und fängt an; {@code false}: Hier gibt es keinen. */
     private static boolean begin(Scene scene, Voice voice, RandomSource random) {
         if (voice.speed() > 0.0f) {
-            return Hearing.outdoors() && passBy(scene, voice, random);
+            if (!Hearing.outdoors() || !passBy(scene, voice, random)) {
+                return false;
+            }
+            CHORUS.passes(voice, scene.ticks());
+            return true;
         }
         Vec3 at = spot(scene, voice, random);
         if (at == null) {
@@ -157,6 +158,7 @@ final class Singers {
         }
         int phrases = voice.min() + random.nextInt(voice.max() - voice.min() + 1);
         ACTIVE.add(new Singer(voice, at, phrases, 0, random));
+        CHORUS.begins(voice, scene.ticks());
         return true;
     }
 
@@ -188,16 +190,19 @@ final class Singers {
             double distance = singer.at.distanceTo(scene.ear());
             if (singer.voice.home().shy() && distance < 4.5) {
                 it.remove();
+                CHORUS.ends(singer.voice);
                 if (flies(singer.voice.sound())) {
                     flush(scene, singer.at, random);
                 }
                 continue;
             }
             if (busy) {
+                CHORUS.heard(scene.ticks());
                 continue;
             }
             if (singer.left <= 0 || distance > singer.voice.far() + 40.0) {
                 it.remove();
+                CHORUS.ends(singer.voice);
                 continue;
             }
             // schlägt das Wetter um oder wird es Nacht, hört er mittendrin auf
@@ -206,16 +211,22 @@ final class Singers {
             }
             if (singer.voice.when().weight(scene.moment()) <= 0.03f) {
                 it.remove();
+                CHORUS.ends(singer.voice);
                 continue;
             }
             float inside = Hearing.outdoors() ? 1.0f : 0.9f;
-            singer.last = SpotVoice.play(singer.voice.sound(), singer.at, singer.voice.volume() * singer.loud * scene.master() * inside, singer.tone);
+            singer.last = SpotVoice.play(singer.voice.sound(), singer.at, singer.voice.volume() * singer.loud * scene.master() * inside * LOUD, singer.tone);
             singer.left--;
             singer.wait = Math.round((singer.voice.pause() + random.nextFloat() * (singer.voice.rest() - singer.voice.pause())) * 20.0f);
-            if (singer.voice.answer() > 0.0f && random.nextFloat() < singer.voice.answer() * 0.4f && ACTIVE.size() + more.size() < CHORUS) {
+            // einer antwortet – und dabei bleibt es, sonst ruft bald der ganze Wald dasselbe
+            if (!singer.answered && random.nextFloat() < singer.voice.answer() * 0.5f && CHORUS.room(singer.voice)) {
                 Vec3 other = spot(scene, singer.voice, random);
                 if (other != null && other.distanceTo(singer.at) > 10.0) {
-                    more.add(new Singer(singer.voice, other, 1 + random.nextInt(Math.max(1, singer.voice.max() - 1)), 20 + random.nextInt(30), random));
+                    singer.answered = true;
+                    Singer second = new Singer(singer.voice, other, 1 + random.nextInt(Math.max(1, singer.voice.max() - 1)), 20 + random.nextInt(30), random);
+                    second.answered = true;
+                    more.add(second);
+                    CHORUS.begins(singer.voice, scene.ticks());
                 }
             }
         }
@@ -230,7 +241,7 @@ final class Singers {
     private static void flush(Scene scene, Vec3 at, RandomSource random) {
         Vec3 away = at.subtract(scene.ear());
         Vec3 way = new Vec3(away.x, 0.0, away.z).normalize().add(0.0, 0.45, 0.0).yRot((random.nextFloat() - 0.5f) * 1.2f).normalize();
-        SpotVoice.fly("wing_small", false, at, way.scale(0.32), 0.9f * scene.master(), 0.95f);
+        SpotVoice.fly("wing_small", false, at, way.scale(0.32), 0.9f * scene.master() * LOUD, 0.95f);
     }
 
     // ------------------------------------------------------------------ was vorbeizieht
@@ -278,7 +289,7 @@ final class Singers {
                 passer.speed = passer.speed.yRot(passer.bend * (loop ? Mth.sin(passer.ticks / 9.0f) : 1.0f));
             }
             passer.at = passer.at.add(passer.speed);
-            float volume = voice.volume() * scene.master() * (Hearing.outdoors() ? 1.0f : 0.3f);
+            float volume = voice.volume() * scene.master() * LOUD * (Hearing.outdoors() ? 1.0f : 0.3f);
             if (loop) {
                 if (passer.sound == null) {
                     passer.sound = SpotVoice.fly(voice.sound(), true, passer.at, passer.speed, volume, voice.pitch());

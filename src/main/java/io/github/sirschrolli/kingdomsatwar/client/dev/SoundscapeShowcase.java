@@ -91,7 +91,10 @@ final class SoundscapeShowcase {
             cave(steps, "hoehle_oben", 34, Biomes.PLAINS, List.of("cave_drip", "cave_pebble", "bat_wings", "cave_wind"));
         }
         if (wanted.isEmpty() || wanted.contains("hoehle_unten")) {
-            cave(steps, "hoehle_unten", -44, Biomes.PLAINS, List.of("cave_drip", "cave_knock", "cave_roar_far", "cave_whisper", "cave_collapse", "trail", "cave_breath"));
+            cave(steps, "hoehle_unten", -44, Biomes.PLAINS, List.of("cave_drip", "cave_knock", "cave_roar_far", "cave_whisper", "cave_collapse", "cave_breath"));
+        }
+        if (wanted.isEmpty() || wanted.contains("hoehle_schritte")) {
+            cave(steps, "hoehle_schritte", -44, Biomes.PLAINS, List.of("cave_drip", "trail"));
         }
         if (wanted.isEmpty() || wanted.contains("hoehle_wueste")) {
             cave(steps, "hoehle_wueste", 30, Biomes.DESERT, List.of("cave_sand", "snake_rattle", "cave_sand"));
@@ -107,6 +110,39 @@ final class SoundscapeShowcase {
         steps.add(Step.hud(true));
     }
 
+    /**
+     * Nichts wird gerufen, nur gelauscht ({@code klangruhe}): derselbe Wald zu vier Tageszeiten, dann eine Höhle dicht unter der Oberfläche und eine
+     * tief unten – so zeigt sich, wie oft sich wirklich etwas meldet.
+     */
+    static void quiet(Deque<Step> steps) {
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.command("gamerule doMobSpawning false"));
+        steps.add(Step.command("gamerule doDaylightCycle false"));
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(1.0);
+        }));
+        String[] names = {"ruhe_morgen", "ruhe_tag", "ruhe_abend", "ruhe_nacht"};
+        int[] times = {23400, 6000, 12800, 18000};
+        double[] c = new double[3];
+        steps.add(Step.server(level -> find(level, Biomes.FOREST, c)));
+        steps.add(Step.until(() -> c[1] != 0.0, 1200));
+        steps.add(go(c, 0, 0.1, 0, 0));
+        steps.add(Step.waitForChunks(600));
+        for (int i = 0; i < names.length; i++) {
+            steps.add(Step.command("time set " + times[i]));
+            steps.add(Step.command("kaw jahreszeit " + (i == 3 ? "sommer" : "fruehling")));
+            steps.add(Step.waitTicks(200));
+            steps.add(mark(names[i], true));
+            steps.add(Step.waitTicks(600));
+            steps.add(mark(names[i], false));
+        }
+        cave(steps, "ruhe_hoehle_oben", 34, Biomes.PLAINS, List.of());
+        cave(steps, "ruhe_hoehle_unten", -44, Biomes.PLAINS, List.of());
+        steps.add(Step.hud(true));
+    }
+
     /** Wie viele Sekunden schon auf dem Band sind. */
     private static double tape() {
         try {
@@ -119,6 +155,9 @@ final class SoundscapeShowcase {
     private static Step mark(String name, boolean start) {
         return Step.once(minecraft -> {
             KingdomsAtWar.LOGGER.info("[TON] {} {} {}", name, start ? "von" : "bis", String.format(Locale.ROOT, "%.2f", tape()));
+            if (start) {
+                io.github.sirschrolli.kingdomsatwar.client.sound.Trace.mark(name, tape());
+            }
             KingdomsAtWar.LOGGER.info("[Klang] {}: {} | Echo {} | Raum {}", name, BiomeAmbience.report(), Echoes.walls(), io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.room());
         });
     }
@@ -133,18 +172,85 @@ final class SoundscapeShowcase {
         };
     }
 
+    /** Die Regler und Schalter in „Musik & Geräusche“, ans Ende gescrollt ({@code klangregler}). */
+    static void settings(Deque<Step> steps) {
+        steps.add(Step.screen(minecraft -> new net.minecraft.client.gui.screens.options.SoundOptionsScreen(null, minecraft.options)));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.once(minecraft -> {
+            for (var child : minecraft.gui.screen().children()) {
+                if (child instanceof net.minecraft.client.gui.components.OptionsList list) {
+                    list.setScrollAmount(list.maxScrollAmount());
+                }
+            }
+        }));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("ton_regler"));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+    }
+
+    /** Drei Blicke zur Auswahl. */
+    private static void views(Deque<Step> steps, String name) {
+        for (int i = 0; i < 3; i++) {
+            int view = i;
+            steps.add(Step.once(minecraft -> {
+                minecraft.player.setYRot(widest(minecraft, view));
+                minecraft.player.setXRot(-5.0f);
+            }));
+            steps.add(Step.waitTicks(4));
+            steps.add(Step.screenshot(name + "_" + i));
+        }
+    }
+
+    /** Die Richtung mit der weitesten Sicht, dann die nächstbeste, die woandershin zeigt. */
+    private static float widest(Minecraft minecraft, int rank) {
+        List<Float> chosen = new ArrayList<>();
+        for (int n = 0; n <= rank; n++) {
+            float best = n * 120.0f + 30.0f;
+            int most = -1;
+            for (int k = 0; k < 24; k++) {
+                float yaw = k * 15.0f;
+                if (chosen.stream().anyMatch(old -> Math.abs(net.minecraft.util.Mth.wrapDegrees(old - yaw)) < 70.0f)) {
+                    continue;
+                }
+                int open = 0;
+                for (int side = -2; side <= 2; side++) {
+                    open += Math.min(28, sight(minecraft.level, minecraft.player.getEyePosition(), yaw + side * 14.0f, 28)) * (3 - Math.abs(side));
+                }
+                if (open > most) {
+                    most = open;
+                    best = yaw;
+                }
+            }
+            chosen.add(best);
+        }
+        return chosen.getLast();
+    }
+
     private static void visit(Deque<Step> steps, Stop stop) {
         double[] c = new double[3];
-        steps.add(Step.command("time set " + stop.time()));
+        boolean dawn = stop.time() >= 23000;
+        boolean dark = stop.time() >= 13000 && !dawn;
+        steps.add(Step.command("time set " + (dawn ? 600 : stop.time())));
         steps.add(Step.command("kaw jahreszeit " + stop.season()));
         steps.add(Step.command(stop.rain() ? "weather rain" : "weather clear"));
+        if (dark) {
+            steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+        }
         steps.add(Step.server(level -> find(level, stop.biome(), c)));
         steps.add(Step.until(() -> c[1] != 0.0, 1200));
         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 0 -4", c[0], c[1], c[2]))));
         steps.add(Step.waitTicks(20));
         steps.add(Step.waitForChunks(500));
-        steps.add(Step.waitTicks(140));
-        steps.add(Step.screenshot("ton_" + stop.name()));
+        steps.add(Step.waitTicks(100));
+        views(steps, "ton_" + stop.name());
+        if (dark) {
+            steps.add(Step.command("effect clear @s"));
+        }
+        if (dawn) {
+            steps.add(Step.command("time set " + stop.time()));
+            steps.add(Step.command("kaw jahreszeit " + stop.season()));
+        }
+        steps.add(Step.waitTicks(120));
         steps.add(mark(stop.name(), true));
         int pause = Math.max(20, (stop.ticks() - 40) / (stop.voices().size() + 1));
         for (Voice voice : stop.voices()) {
@@ -156,6 +262,138 @@ final class SoundscapeShowcase {
     }
 
     /** Das Biom suchen und darin eine Stelle mit freiem Boden (keine Krone gleich über dem Kopf, kein Wasser). */
+    /** Ein Tal, in dem ringsum Felswände stehen – weit genug weg, dass ein Ruf als Echo zurückkommt (gleiche Regel wie in {@link Echoes}). */
+    private static void valley(ServerLevel level, double[] c) {
+        RandomSource random = RandomSource.create(4711L);
+        BlockPos best = null;
+        int most = -1;
+        for (ResourceKey<Biome> key : List.of(Biomes.JAGGED_PEAKS, Biomes.WINDSWEPT_HILLS, Biomes.ERODED_BADLANDS)) {
+            Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 90, 0), 6000, 32, 64);
+            if (found == null) {
+                continue;
+            }
+            int here = -1;
+            for (int i = 0; i < 60; i++) {
+                int x = found.getFirst().getX() + random.nextInt(150) - 75;
+                int z = found.getFirst().getZ() + random.nextInt(150) - 75;
+                level.getChunk(x >> 4, z >> 4);
+                BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+                if (!level.getFluidState(at.below()).isEmpty() || level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                    continue;
+                }
+                int walls = 0;
+                for (int k = 0; k < 16; k++) {
+                    walls += cliff(level, Vec3.atCenterOf(at).add(0.0, 1.9, 0.0), k * 22.5f) ? 1 : 0;
+                }
+                here = Math.max(here, walls);
+                if (walls > most) {
+                    most = walls;
+                    best = at;
+                }
+            }
+            KingdomsAtWar.LOGGER.info("[Klang] Tal in {}: bis zu {} Wände", key.identifier().getPath(), here);
+            if (most >= 9) {
+                break;
+            }
+        }
+        c[0] = (best == null ? 0 : best.getX()) + 0.5;
+        c[2] = (best == null ? 0 : best.getZ()) + 0.5;
+        c[1] = (best == null ? 120 : best.getY()) + 0.1;
+    }
+
+    private static boolean cliff(ServerLevel level, Vec3 eye, float yaw) {
+        double dx = -Math.sin(Math.toRadians(yaw));
+        double dz = Math.cos(Math.toRadians(yaw));
+        int low = 0;
+        for (int i = 1; i <= 84; i++) {
+            BlockPos pos = BlockPos.containing(eye.x + dx * i, eye.y + 0.05 * i, eye.z + dz * i);
+            level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            BlockState state = level.getBlockState(pos);
+            if (!state.getCollisionShape(level, pos).isEmpty()) {
+                var matter = io.github.sirschrolli.kingdomsatwar.world.ambience.Matter.of(state);
+                boolean hard = switch (matter) {
+                    case ROCK, MASONRY, ICE, EARTH, SAND -> true;
+                    default -> false;
+                };
+                if (i < 22 || !hard) {
+                    return false;
+                }
+                low = i;
+                break;
+            }
+        }
+        for (int i = 1; low > 0 && i <= low + 30; i++) {
+            BlockPos pos = BlockPos.containing(eye.x + dx * i, eye.y + 0.24 * i, eye.z + dz * i);
+            level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Eine gewachsene Höhle unter diesem Biom, möglichst weit, mit ein paar Fackeln für die Bilder; {@code false}: keine gefunden. */
+    private static boolean cavern(ServerLevel level, ResourceKey<Biome> key, int from, int to, double[] c, List<BlockPos> torches) {
+        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, (from + to) / 2, 0), 6000, 32, 64);
+        BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
+        RandomSource random = RandomSource.create(99L);
+        BlockPos best = null;
+        int most = 0;
+        for (int i = 0; i < 9000; i++) {
+            BlockPos at = new BlockPos(start.getX() + random.nextInt(110) - 55, from + random.nextInt(Math.max(1, to - from)), start.getZ() + random.nextInt(110) - 55);
+            level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+            if (!level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir() || !level.getBlockState(at.below()).isSolidRender()) {
+                continue;
+            }
+            Vec3 eye = Vec3.atCenterOf(at).add(0.0, 1.1, 0.0);
+            int sum = 0;
+            for (int k = 0; k < 16; k++) {
+                sum += sight(level, eye, k * 22.5f, 26);
+            }
+            // nicht gleich neben Lava, sonst hört man nur sie
+            if (sum > most && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) < 3 && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) == 0) {
+                most = sum;
+                best = at;
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Klang] Höhle unter {}: {} (Sicht {})", key.identifier().getPath(), best == null ? "keine" : best.toShortString(), most);
+        if (best == null) {
+            return false;
+        }
+        Vec3 eye = Vec3.atCenterOf(best).add(0.0, 1.1, 0.0);
+        for (int i = 0; i < 900 && torches.size() < 9; i++) {
+            BlockPos at = best.offset(random.nextInt(29) - 14, random.nextInt(9) - 5, random.nextInt(29) - 14);
+            if (at.closerThan(best, 3.5) || !level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isSolidRender() || torches.stream().anyMatch(o -> o.closerThan(at, 5.0))
+                    || level.clip(new net.minecraft.world.level.ClipContext(eye, Vec3.atCenterOf(at), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType()
+                            != net.minecraft.world.phys.HitResult.Type.MISS) {
+                continue;
+            }
+            level.setBlockAndUpdate(at, Blocks.TORCH.defaultBlockState());
+            torches.add(at);
+        }
+        c[0] = best.getX() + 0.5;
+        c[2] = best.getZ() + 0.5;
+        c[1] = best.getY();
+        return true;
+    }
+
+    /** Wie weit man in diese Richtung sieht, ehe Fels, Holz oder Laub kommt. */
+    private static int sight(net.minecraft.world.level.Level level, Vec3 eye, float yaw, int most) {
+        double dx = -Math.sin(Math.toRadians(yaw));
+        double dz = Math.cos(Math.toRadians(yaw));
+        for (int i = 1; i <= most; i++) {
+            BlockPos pos = BlockPos.containing(eye.x + dx * i, eye.y, eye.z + dz * i);
+            if (level instanceof ServerLevel) {
+                level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            }
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return i;
+            }
+        }
+        return most;
+    }
+
     private static void find(ServerLevel level, ResourceKey<Biome> key, double[] c) {
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 70, 0), 9000, 32, 64);
         BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
@@ -181,8 +419,14 @@ final class SoundscapeShowcase {
                 BlockPos crown = new BlockPos(lx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1, lz);
                 leaves += level.getBlockState(crown).is(net.minecraft.tags.BlockTags.LEAVES) ? 1 : level.getFluidState(crown).isEmpty() ? 0 : 1;
             }
-            if (leaves > most) {
-                most = leaves;
+            // und mit freier Sicht, sonst steckt man mitten im Laub
+            int sight = 0;
+            for (int k = 0; k < 16; k++) {
+                sight += Math.min(24, sight(level, Vec3.atCenterOf(at).add(0.0, 1.1, 0.0), k * 22.5f, 24));
+            }
+            int score = leaves * 6 + sight;
+            if (score > most) {
+                most = score;
                 best = at;
             }
         }
@@ -209,17 +453,57 @@ final class SoundscapeShowcase {
             int x = (int) Math.floor(c[0]);
             int y = (int) Math.floor(c[1]);
             int z = (int) Math.floor(c[2]);
-            Showcase.fill(level, new BlockPos(x - 4, y - 1, z - 4), new BlockPos(x + 4, y + 4, z + 4), Blocks.SPRUCE_PLANKS.defaultBlockState());
+            Showcase.fill(level, new BlockPos(x - 7, y, z - 7), new BlockPos(x + 7, y + 10, z + 14), Blocks.AIR.defaultBlockState());
+            Showcase.fill(level, new BlockPos(x - 7, y - 1, z - 7), new BlockPos(x + 7, y - 1, z + 14), Blocks.GRASS_BLOCK.defaultBlockState());
+            Showcase.fill(level, new BlockPos(x - 4, y - 1, z - 4), new BlockPos(x + 4, y + 3, z + 4), Blocks.SPRUCE_PLANKS.defaultBlockState());
             Showcase.fill(level, new BlockPos(x - 3, y, z - 3), new BlockPos(x + 3, y + 3, z + 3), Blocks.AIR.defaultBlockState());
-            Showcase.fill(level, new BlockPos(x - 1, y, z + 5), new BlockPos(x + 1, y + 3, z + 9), Blocks.AIR.defaultBlockState());
+            for (int side = 0; side < 4; side++) {
+                Showcase.fill(level, new BlockPos(x + (side < 2 ? -4 : 4), y - 1, z + (side % 2 == 0 ? -4 : 4)), new BlockPos(x + (side < 2 ? -4 : 4), y + 3, z + (side % 2 == 0 ? -4 : 4)),
+                        Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+            }
+            // Fenster zu beiden Seiten der Tür und an den Längsseiten
+            for (int[] at : new int[][] {{-2, 4}, {2, 4}, {-4, 0}, {4, 0}, {-4, 1}, {4, 1}}) {
+                level.setBlockAndUpdate(new BlockPos(x + at[0], y + 1, z + at[1]), Blocks.GLASS.defaultBlockState());
+            }
+            // ein Satteldach
+            for (int i = 0; i <= 5; i++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        level.setBlockAndUpdate(new BlockPos(x + side * (5 - i), y + 3 + i, z + dz), i == 5 ? Blocks.DARK_OAK_SLAB.defaultBlockState()
+                                : Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING,
+                                        side < 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST));
+                    }
+                }
+                if (i < 4) {
+                    for (int end = -4; end <= 4; end += 8) {
+                        Showcase.fill(level, new BlockPos(x - 3 + i, y + 4 + i, z + end), new BlockPos(x + 3 - i, y + 4 + i, z + end), Blocks.SPRUCE_PLANKS.defaultBlockState());
+                    }
+                }
+            }
+            Showcase.fill(level, new BlockPos(x, y - 1, z + 5), new BlockPos(x, y - 1, z + 13), Blocks.DIRT_PATH.defaultBlockState());
             door(level, new BlockPos(x, y, z + 4), true);
+            Showcase.fill(level, new BlockPos(x - 3, y + 4, z - 3), new BlockPos(x + 3, y + 4, z + 3), Blocks.SPRUCE_PLANKS.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x - 1, y + 2, z + 5), Blocks.WALL_TORCH.defaultBlockState().setValue(net.minecraft.world.level.block.WallTorchBlock.FACING,
+                    net.minecraft.core.Direction.SOUTH));
             level.setBlockAndUpdate(new BlockPos(x, y + 3, z), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+            level.setBlockAndUpdate(new BlockPos(x - 3, y, z - 3), Blocks.BOOKSHELF.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x - 3, y + 1, z - 3), Blocks.BOOKSHELF.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x + 3, y, z - 3), Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x + 2, y, z - 3), Blocks.CRAFTING_TABLE.defaultBlockState());
+            Showcase.fill(level, new BlockPos(x - 1, y, z - 1), new BlockPos(x + 1, y, z + 1), Blocks.CARPET.red().defaultBlockState());
         }));
         steps.add(Step.until(() -> c[1] != 0.0, 1200));
         steps.add(go(c, 0, 0, 7.5, 180));
         steps.add(Step.waitForChunks(500));
-        steps.add(Step.waitTicks(160));
+        steps.add(Step.waitTicks(60));
+        steps.add(go(c, 3.5, 0, 12.5, 160));
+        steps.add(Step.waitTicks(8));
         steps.add(Step.screenshot("ton_haus_draussen"));
+        steps.add(go(c, 2.2, 0, 2.2, 135));
+        steps.add(Step.waitTicks(8));
+        steps.add(Step.screenshot("ton_haus_drinnen"));
+        steps.add(go(c, 0, 0, 7.5, 180));
+        steps.add(Step.waitTicks(120));
         steps.add(mark("haus", true));
         steps.add(Step.waitTicks(100));
         for (int i = 0; i <= 30; i++) {
@@ -231,7 +515,6 @@ final class SoundscapeShowcase {
         steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Klang] haus offen: {}", BiomeAmbience.report())));
         steps.add(Step.server(level -> door(level, new BlockPos((int) Math.floor(c[0]), (int) Math.floor(c[1]), (int) Math.floor(c[2]) + 4), false)));
         steps.add(Step.waitTicks(130));
-        steps.add(Step.screenshot("ton_haus_drinnen"));
         steps.add(mark("haus", false));
         steps.add(Step.command("weather clear"));
     }
@@ -281,28 +564,19 @@ final class SoundscapeShowcase {
     /** Ein Talkessel aus Fels: Ein Drache brüllt, ein Wolf heult – und die Wände antworten. */
     private static void echo(Deque<Step> steps) {
         double[] c = new double[3];
-        steps.add(Step.command("time set 15000"));
+        steps.add(Step.command("time set 9000"));
         steps.add(Step.command("kaw jahreszeit herbst"));
-        steps.add(Step.server(level -> {
-            find(level, Biomes.PLAINS, c);
-            int x = (int) Math.floor(c[0]);
-            int y = (int) Math.floor(c[1]);
-            int z = (int) Math.floor(c[2]);
-            for (int side = -1; side <= 1; side += 2) {
-                Showcase.fill(level, new BlockPos(x + side * 44 - 2, y - 2, z - 40), new BlockPos(x + side * 44 + 2, y + 40, z + 40), Blocks.STONE.defaultBlockState());
-            }
-            Showcase.fill(level, new BlockPos(x - 40, y - 2, z - 62), new BlockPos(x + 40, y + 40, z - 58), Blocks.STONE.defaultBlockState());
-            Showcase.fill(level, new BlockPos(x - 41, y, z - 57), new BlockPos(x + 41, y + 12, z + 30), Blocks.AIR.defaultBlockState());
-        }));
-        steps.add(Step.until(() -> c[1] != 0.0, 1200));
+        steps.add(Step.server(level -> valley(level, c)));
+        steps.add(Step.until(() -> c[1] != 0.0, 6000));
         steps.add(go(c, 0, 0.1, 0, 180));
         steps.add(Step.waitForChunks(600));
         steps.add(Step.waitTicks(200));
-        steps.add(Step.screenshot("ton_echo"));
+        views(steps, "ton_echo");
         steps.add(mark("echo", true));
         for (String sound : List.of("ambient.spot.dragon_far", "ambient.spot.wolf_howl", "ambient.spot.thunder_far")) {
             steps.add(Step.once(minecraft -> {
                 Vec3 at = Hearing.ear(minecraft).add(12.0, 2.0, 8.0);
+                io.github.sirschrolli.kingdomsatwar.client.sound.Trace.sound(sound.replace("ambient.", ""), at, 1.0f, 0.0f);
                 minecraft.getSoundManager().play(new SimpleSoundInstance(KingdomsAtWar.id(sound), SoundSource.HOSTILE, 1.0f, 1.0f, RandomSource.create(3L), false, 0,
                         SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
             }));
@@ -314,8 +588,14 @@ final class SoundscapeShowcase {
     /** Eine Höhle in gewachsenem Fels unter dieser Gegend: ein Gang mit Nebengängen und einer Halle, ein See darin. */
     private static void cave(Deque<Step> steps, String name, int y, ResourceKey<Biome> biome, List<String> sounds) {
         double[] c = new double[3];
+        List<BlockPos> torches = new ArrayList<>();
+        boolean[] grown = new boolean[1];
         steps.add(Step.command("time set 6000"));
         steps.add(Step.server(level -> {
+            if (!sounds.contains("trail") && cavern(level, biome, y - 14, y + 12, c, torches)) {
+                grown[0] = true;
+                return;
+            }
             find(level, biome, c);
             int x = (int) Math.floor(c[0]);
             int z = (int) Math.floor(c[2]);
@@ -338,17 +618,34 @@ final class SoundscapeShowcase {
                     ball(level, at, 1.8 + random.nextDouble() * 0.8);
                 }
             }
+            if (sounds.contains("trail")) {
+                // ein gerader Stollen, lang genug für den Weg mit den Schritten im Rücken
+                Showcase.fill(level, new BlockPos(x + 1, y - 2, z - 1), new BlockPos(x + 33, y - 2, z + 1), rock);
+                Showcase.fill(level, new BlockPos(x + 1, y - 1, z - 1), new BlockPos(x + 33, y + 1, z + 1), Blocks.AIR.defaultBlockState());
+            }
+            Showcase.fill(level, new BlockPos(x - 2, y - 4, z + 1), new BlockPos(x + 1, y - 4, z + 3), rock);
             Showcase.fill(level, new BlockPos(x - 2, y - 3, z + 1), new BlockPos(x + 1, y - 3, z + 3), Blocks.WATER.defaultBlockState());
             c[1] = y - 1.0;
         }));
-        steps.add(Step.until(() -> c[1] == y - 1.0, 1200));
+        steps.add(Step.until(() -> c[1] == y - 1.0 || grown[0], 6000));
         steps.add(Step.waitTicks(10));
-        steps.add(go(c, 0, 0, -1, 90));
-        steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(
+                String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 90 0", c[0], c[1], c[2] - (grown[0] ? 0.0 : 1.0)))));
+        steps.add(Step.once(minecraft -> {
+            if (!grown[0]) {
+                minecraft.player.connection.sendCommand("effect give @s minecraft:night_vision infinite 0 true");
+            }
+        }));
         steps.add(Step.waitForChunks(500));
-        steps.add(Step.waitTicks(220));
-        steps.add(Step.screenshot("ton_" + name));
+        steps.add(Step.waitTicks(60));
+        views(steps, "ton_" + name);
+        // im Dunkeln weiter: Licht nimmt der Höhle ihren Schrecken
+        steps.add(Step.server(level -> torches.forEach(at -> level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState()))));
+        steps.add(Step.waitTicks(200));
         steps.add(mark(name, true));
+        if (sounds.isEmpty()) {
+            steps.add(Step.waitTicks(1200));
+        }
         for (String sound : sounds) {
             steps.add(Step.once(minecraft -> {
                 List<CaveFlavor.Sound> all = new ArrayList<>(CaveFlavor.EVERYWHERE);
@@ -360,14 +657,23 @@ final class SoundscapeShowcase {
         }
         if (sounds.contains("trail")) {
             // ein Stück gehen, dann folgt jemand
+            steps.add(go(c, 2, 0, 0, -90));
             steps.add(Step.command("gamemode adventure"));
-            steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(true)));
-            steps.add(Step.waitTicks(70));
+            steps.add(Step.waitTicks(20));
             steps.add(Step.once(minecraft -> {
-                CaveFlavor.EVERYWHERE.stream().filter(s -> s.sound().equals("trail")).findFirst()
-                        .ifPresent(s -> KingdomsAtWar.LOGGER.info("[Klang] {} Schritte hinter dir: {}", name, BiomeAmbience.call(s)));
+                minecraft.player.setYRot(-90.0f);
+                minecraft.player.setXRot(0.0f);
+                minecraft.options.keyUp.setDown(true);
             }));
             steps.add(Step.waitTicks(60));
+            steps.add(Step.once(minecraft -> {
+                CaveFlavor.EVERYWHERE.stream().filter(s -> s.sound().equals("trail")).findFirst()
+                        .ifPresent(s -> KingdomsAtWar.LOGGER.info("[Klang] {} Schritte hinter dir: {} (gegangen bis {})", name, BiomeAmbience.call(s), minecraft.player.position()));
+            }));
+            steps.add(Step.waitTicks(30));
+            // stehen bleiben: Die Schritte kommen noch ein Stück näher, dann ist Ruhe
+            steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(false)));
+            steps.add(Step.waitTicks(50));
             steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(false)));
             steps.add(Step.command("gamemode creative"));
         }

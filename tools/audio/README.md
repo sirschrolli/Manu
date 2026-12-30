@@ -78,7 +78,7 @@ Die Sprachsynthese (Soldaten) enthält Zufall – jede Neuerzeugung klingt minim
 
 Vögel, Grillen, Frösche, Wölfe, Wind, Wasser, Regen, Donner, Feuer und das Material der Höhlenklänge sind freie Aufnahmen (nur CC0, gemeinfrei oder
 CC BY). `aufnahmen_tabelle.py` sagt, was aus welcher Aufnahme wird, `aufnahmen_quellen.tsv` nennt Titel, Urheber, Lizenz und Fundort jeder einzelnen,
-`aufnahmen.py` schneidet, entrauscht und webt sie (`aufnahme_dsp.py`) und schreibt die Nennung (`sounds/AUFNAHMEN.txt`), die der Mod beiliegt. Die
+`aufnahmen.py` schneidet, entrauscht und webt sie (`aufnahme_dsp.py`) und schreibt die Nennung (`src/main/resources/licenses/aufnahmen/AUFNAHMEN.txt`), die der Mod beiliegt. Die
 Rohdateien liegen nicht im Repository.
 
 ```bash

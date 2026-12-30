@@ -112,7 +112,7 @@ final class RainSounds {
                     solid++;
                 }
             }
-            loud = volume * 0.75f * Mth.clamp(1.0f - (solid - 1) / 5.0f, 0.0f, 1.0f) * Mth.clamp(1.2f - (top - ear.getY()) / 30.0f, 0.15f, 1.0f);
+            loud = volume * 0.55f * Mth.clamp(1.0f - (solid - 1) / 5.0f, 0.0f, 1.0f) * Mth.clamp(1.2f - (top - ear.getY()) / 30.0f, 0.15f, 1.0f);
             dull = matter == Matter.LEAVES ? 0.0f : Mth.clamp(0.1f + 0.16f * (solid - 1), 0.0f, 0.9f);
         }
         if (roof != null && (roof.over() || loop != null && !roof.name().equals(loop))) {

@@ -71,6 +71,9 @@ public final class Echoes {
             List<Repeat> now = new ArrayList<>();
             COMING.removeIf(coming -> --coming.ticks <= 0 && now.add(coming.sound));
             now.forEach(minecraft.getSoundManager()::play);
+            if (Trace.ON) {
+                now.forEach(sound -> Trace.sound("echo", new Vec3(sound.getX(), sound.getY(), sound.getZ()), 0.5f, 0.5f));
+            }
         }
         ticks++;
         if (!SpatialSound.enabled() || !Hearing.outdoors()) {

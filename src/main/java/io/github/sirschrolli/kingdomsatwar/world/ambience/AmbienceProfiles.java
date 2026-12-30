@@ -169,9 +169,9 @@ public final class AmbienceProfiles {
         b.wind("wind_grass", 0.6f)
                 .air("crickets_field", 0.5f, When.SUNNY)
                 .air("crickets_night", 0.6f, When.CRICKETS)
-                .voice(GRASS_WIND, 1.4f).voice(GRASSHOPPER, 1.0f).voice(CRICKET, 1.4f)
+                .voice(GRASS_WIND, 1.4f).voice(GRASSHOPPER, 1.0f).voice(CRICKET, 1.0f)
                 .voice(WHITETHROAT, 0.4f).voice(CROW, 0.3f).voice(ROOKS, 0.2f)
-                .voice(OWL_PERCHED, 0.2f).voice(WOLVES, 0.08f)
+                .voice(OWL_PERCHED, 0.35f).voice(FOX, 0.2f).voice(BAT_PASS, 0.4f).voice(UNDERGROWTH, 0.3f).voice(WOLVES, 0.08f)
                 .voice(BEE_PASS, 0.4f).voice(BUMBLEBEE_PASS, 0.4f).voice(BIRD_PASS, 0.3f).voice(SWARM_PASS, 0.2f).voice(BEETLE_PASS, 0.25f).voice(GEESE_PASS, 0.2f)
                 .cave(CaveFlavor.PLAIN);
     }
@@ -191,7 +191,7 @@ public final class AmbienceProfiles {
     /** Verschneites Land: Der Wind singt, wenig regt sich, nachts die Wölfe. */
     private static void snow(Builder b) {
         b.wind("wind_snow", 0.7f)
-                .voice(WOLVES, 0.35f).voice(RAVEN, 0.2f).voice(ICE_CRACK, 0.4f).voice(ICE_ANYWHERE, 0.15f)
+                .voice(WOLVES, 0.35f).voice(RAVEN, 0.35f).voice(ICE_CRACK, 0.4f).voice(ICE_ANYWHERE, 0.3f)
                 .cave(CaveFlavor.ICE);
     }
 
@@ -299,8 +299,10 @@ public final class AmbienceProfiles {
                 .voice(CREAK, 1.3f).voice(TWIG, 1.0f).voice(UNDERGROWTH, 1.0f).voice(DRY_LEAVES, 0.8f).voice(LEAVES, 0.8f).voice(BAT_PASS, 0.7f)
                 .cave(CaveFlavor.ROOTS));
         // Blasser Garten: kein Vogel, keine Grille – nur Moos, das sich regt, und Holz, das knarrt
-        put(Biomes.PALE_GARDEN, b -> b.wind("wind_light", 0.3f)
-                .voice(PALE_MOSS, 1.6f).voice(EYEBLOSSOM.when(When.BY_NIGHT), 1.4f).voice(CREAK, 1.0f).voice(GROT_CREAK.when(When.BY_NIGHT), 0.3f)
+        // fast still, aber nicht stumm: nachts liegt etwas Tiefes in der Luft
+        put(Biomes.PALE_GARDEN, b -> b.wind("wind_light", 0.5f)
+                .air("cave_dread", 0.3f, When.BY_NIGHT)
+                .voice(PALE_MOSS, 1.8f).voice(EYEBLOSSOM.when(When.BY_NIGHT), 1.6f).voice(CREAK, 1.3f).voice(GROT_CREAK.when(When.BY_NIGHT), 0.4f)
                 .voice(WHISPER.when(When.BY_NIGHT), 0.35f).voice(STRINGS.when(When.BY_NIGHT), 0.12f)
                 .cave(CaveFlavor.PALE));
         put(Biomes.CHERRY_GROVE, b -> b.wind("wind_light", 0.55f)
@@ -329,7 +331,7 @@ public final class AmbienceProfiles {
         });
         put(Biomes.SNOWY_PLAINS, b -> {
             snow(b);
-            b.voice(CROW, 0.2f).voice(FOX, 0.2f).instead(WOLVES, 0.5f);
+            b.voice(CROW, 0.4f).voice(FOX, 0.35f).instead(WOLVES, 0.5f).voice(OWL_PERCHED, 0.3f).voice(MAGPIE, 0.2f).voice(GEESE_PASS, 0.2f).voice(UNDERGROWTH, 0.4f);
         });
         // Eisstacheln: Das Eis singt
         put(Biomes.ICE_SPIKES, b -> {
@@ -443,7 +445,8 @@ public final class AmbienceProfiles {
                 .cave(CaveFlavor.ICE));
         put(Biomes.BEACH, b -> b.wind("wind_sea", 0.5f)
                 .air("gulls_far", 0.5f, When.SHORE)
-                .voice(GULL, 1.0f).voice(GULL_PERCHED, 0.4f).voice(GULL_PASS, 0.4f).voice(LAPPING, 0.8f).voice(TURTLE, 0.3f).voice(DOLPHINS, 0.12f)
+                .voice(GULL, 0.8f).voice(GULL_PERCHED, 0.4f).voice(GULL_PASS, 0.5f).voice(LAPPING, 1.0f).voice(TURTLE, 0.4f).voice(DOLPHINS, 0.12f)
+                .voice(SAND, 0.7f).voice(FISH, 0.5f).voice(DUCK, 0.2f).voice(CRICKET, 0.4f)
                 .cave(CaveFlavor.SEA));
         put(Biomes.SNOWY_BEACH, b -> b.wind("wind_sea", 0.45f)
                 .wind("wind_snow", 0.4f)

@@ -60,13 +60,13 @@ public final class AirField {
      * @param at    der erste Platz draußen
      * @param seen  aus dieser Richtung kommt es an: der letzte Punkt des Weges, den man vom Ohr aus sieht
      * @param path  Weg vom Ohr bis dorthin (Blöcke)
-     * @param width wie viele Plätze sie breit ist
+     * @param width wie viele Plätze der Weg an seiner engsten Stelle breit ist (eine Tür: zwei, auch wenn sich davor ein Vordach öffnet)
      * @param dull  wie dumpf es wird (0 bis 1): Glas oder eine Tür dazwischen
      */
     public record Opening(Vec3 at, Vec3 seen, float path, int width, float dull) {
-        /** Wie viel von draußen hier ankommt (0 bis 1). */
+        /** Wie viel von draußen hier ankommt (0 bis 1): durch eine offene Tür gut die Hälfte, durch eine geschlossene nur noch ein Rest. */
         public float gain() {
-            return Mth.clamp(0.75f * (float) Math.sqrt(Math.min(this.width, 12) / 8.0f) / (1.0f + this.path / 9.0f) * (1.0f - 0.85f * this.dull), 0.0f, 1.0f);
+            return Mth.clamp(0.85f * (float) Math.pow(Math.min(this.width, 12) / 8.0, 0.4) / (1.0f + this.path / 9.0f) * (1.0f - this.dull) * (1.0f - 0.3f * this.dull), 0.0f, 1.0f);
         }
     }
 
@@ -392,7 +392,7 @@ public final class AirField {
         List<Opening> all = new ArrayList<>();
         for (int[] group : groups) {
             Route route = this.route(level, group[0]);
-            all.add(new Opening(this.center(group[0]), route.seen(), route.path(), group[1], route.dull()));
+            all.add(new Opening(this.center(group[0]), route.seen(), route.path(), Math.min(group[1], this.narrowest(group[0])), route.dull()));
         }
         all.sort((a, b) -> Float.compare(b.gain(), a.gain()));
         // zwei aus fast derselben Richtung hört man als eine
@@ -411,6 +411,32 @@ public final class AirField {
             }
         }
         return List.copyOf(kept);
+    }
+
+    /** Wie eng der Weg vom Ohr bis kurz vor diese Stelle wird: Plätze quer zur Richtung, höchstens zwölf. */
+    private int narrowest(int cell) {
+        int least = 12;
+        int left = this.steps[cell];
+        for (int at = this.from[cell]; at >= 0 && left-- > 0 && this.from[at] >= 0; at = this.from[at]) {
+            int along = Math.abs(at - this.from[at]);
+            least = Math.min(least, this.across(at, along == 1 ? W : 1) * this.across(at, along == W * W ? W : W * W));
+        }
+        return least;
+    }
+
+    /** Wie viele Plätze die Flut in dieser Richtung nebeneinander erreicht (höchstens drei zu jeder Seite). */
+    private int across(int cell, int step) {
+        int count = 1;
+        for (int way = -1; way <= 1; way += 2) {
+            for (int i = 1; i <= 3; i++) {
+                int next = cell + way * i * step;
+                if (next < 0 || next >= this.steps.length || this.steps[next] <= 0) {
+                    break;
+                }
+                count++;
+            }
+        }
+        return count;
     }
 
     private Vec3 center(int cell) {

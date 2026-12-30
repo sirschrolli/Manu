@@ -55,13 +55,13 @@ public final class Voices {
 
     // ------------------------------------------------------------------ Insekten und Frösche
 
-    public static final Voice CRICKET = sing("cricket", Habitat.GRASS, 3, 14).when(When.CRICKETS).sings(5, 12, 0.6f, 1.8f);
-    public static final Voice GRASSHOPPER = sing("grasshopper", Habitat.GRASS, 3, 12).when(When.SUNNY).sings(4, 9, 0.8f, 2.5f);
+    public static final Voice CRICKET = sing("cricket", Habitat.GRASS, 3, 14).when(When.CRICKETS).sings(3, 7, 0.8f, 2.6f);
+    public static final Voice GRASSHOPPER = sing("grasshopper", Habitat.GRASS, 3, 12).when(When.SUNNY).sings(3, 7, 0.8f, 2.8f);
     public static final Voice CICADA = sing("cicada", Habitat.TREE, 5, 24).when(When.CICADAS).sings(3, 7, 0.6f, 2.0f);
-    public static final Voice FROG = sing("frog", Habitat.SHORE, 4, 26).when(When.FROGS).sings(4, 10, 0.5f, 1.6f).answered(0.7f);
+    public static final Voice FROG = sing("frog", Habitat.SHORE, 4, 26).when(When.FROGS).sings(3, 7, 0.6f, 2.2f).answered(0.7f);
     public static final Voice WATER_FROGS = sing("frog_water", Habitat.WATER, 5, 30).when(When.FROGS).sings(2, 5, 1.0f, 3.0f).answered(0.5f);
     public static final Voice TOAD = sing("frog_deep", Habitat.SHORE, 8, 34).when(When.FROGS).sings(3, 7, 1.5f, 3.5f);
-    public static final Voice TREE_FROG = keep("tree_frog", sing("frog", Habitat.TREE, 5, 26).when(When.FROGS).sings(4, 9, 0.5f, 1.8f).answered(0.6f));
+    public static final Voice TREE_FROG = keep("tree_frog", sing("frog", Habitat.TREE, 5, 26).when(When.FROGS).sings(3, 6, 0.6f, 2.4f).answered(0.6f));
     public static final Voice FIREFLIES = one("fireflies", Habitat.GROUND, 2, 9).when(When.CRICKETS);
 
     // ------------------------------------------------------------------ vierbeinig, geschuppt, im Wasser
