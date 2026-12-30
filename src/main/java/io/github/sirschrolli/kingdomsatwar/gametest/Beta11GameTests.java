@@ -467,14 +467,18 @@ final class Beta11GameTests {
         player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         try {
             KitchenRecipes.forgetAll(server);
-            helper.assertValueEqual(KitchenRecipes.STARTERS.size(), 7, "Grundgerichte");
+            // (sieben seit Beta 11, dazu neun an den Tischen der Burgküche, 2.0)
+            helper.assertValueEqual(KitchenRecipes.STARTERS.size(), 16, "Grundgerichte");
             for (String id : KitchenRecipes.STARTERS) {
                 Dish dish = Dishes.byId(id);
                 helper.assertTrue(dish != null && dish.world() == Dish.World.OVERWORLD && KitchenRecipes.knows(server, dish), "Grundgericht " + id);
             }
             for (Station station : Station.values()) {
                 long count = KitchenRecipes.STARTERS.stream().filter(id -> Dishes.byId(id).station() == station).count();
-                helper.assertTrue(count >= 2 && count <= 3, "Grundgerichte am " + station + ": " + count);
+                helper.assertTrue(count >= (station.ordinal() <= Station.BOARD.ordinal() ? 2 : 0) && count <= 3, "Grundgerichte am " + station + ": " + count);
+                // an jedem Tisch geht von Anfang an etwas: ein Grundgericht oder einfache Kost
+                helper.assertTrue(Dishes.of(station).stream().anyMatch(dish -> KitchenRecipes.knows(server, dish))
+                        || !io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.of(station).isEmpty(), "Am " + station + " kann man anfangs nichts kochen");
             }
             Dish schnitzel = Dishes.SCHNITZEL;
             helper.assertFalse(KitchenRecipes.knows(server, schnitzel), "Schnitzel von Anfang an");

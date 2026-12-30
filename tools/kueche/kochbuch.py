@@ -520,16 +520,139 @@ def zeichen():
         s(gedreht(kasten((14.6, 2.4, 7.4), (2.2, 0.6, 0.8), 0.3), (8, 2.4, 7.4), y=28), HOLZ_DUNKEL)
         s(kapsel((3.6, 1.9, 11.2), (8.8, 1.9, 11.8), 1.0, 0.5), stoff("#e8782a", dunkel=0.2, hell=1.0))
     z("chop", schneiden, 46)
+
+    # die zwölf Spiele der Burgküche (2.0)
+    from buehnen import grillstueck, ofenstueck, bund
+    from teile import TEILE, spiess_
+    from speisen import weich
+
+    def dazu(s, sz, mass=1.0, ort=(8, 0, 8)):
+        """Eine fertige kleine Szene, verkleinert an ihren Platz gestellt."""
+        for t in sz.teile:
+            f = t.form
+            s(lambda p, f=f: f(((p - np.array(ort, np.float32)) / mass + np.array((8, 0, 8), np.float32)).astype(np.float32)) * mass, t.stoff, wichtig=t.wichtig)
+
+    def grillen(s):
+        for i in range(6):
+            s(kapsel((0.8, 1.6, 2.6 + i * 2.2), (15.2, 1.6, 2.6 + i * 2.2), 0.55), GUSS.mit(hell=1.6))
+        for x in (1.2, 14.8):
+            s(kapsel((x, 1.6, 2.0), (x, 1.6, 14.2), 0.75), GUSS.mit(hell=0.8))
+        for i in range(5):
+            s(kugel((2.8 + i * 2.6, -0.6, 8 + (i % 2) * 3.4 - 1.7), 1.3), stoff("#ff8a28", dunkel=0.4, hell=1.0, eigen=0.9))
+        s(weich(0.8, ei((7.0, 3.4, 8.4), (5.0, 1.5, 3.6)), ei((10.4, 3.4, 7.0), (2.8, 1.4, 2.8))), stoff("#a8582c", dunkel=0.18, hell=0.98, glanz=0.6, korn=0.4).mit(
+            flecken=((lambda p, n: (n[..., 1] > 0.4) & (np.abs(((p[..., 0] + p[..., 2] * 0.5) % 2.8) - 1.4) < 0.42), stoff("#4a2010", dunkel=0.1, hell=0.6)),)), wichtig=2)
+    z("grill", grillen, 52)
+
+    def kessel(s):
+        y, r = topf(s, 7.0, 6.6, GUSS)
+        fluessig(s, y, r, stoff("#c8702c", dunkel=0.18, hell=1.0, glanz=0.6))
+        for x, zz, g in ((5.4, 9.6, 2.3), (10.4, 6.4, 1.7), (10.6, 11.0, 1.2)):
+            s(kugel((x, y + 0.2, zz), g), stoff("#f0b060", dunkel=0.3, hell=1.0, glanz=1.0), wichtig=2)
+    z("surge", kessel, 40)
+
+    def schieber(s):
+        s(kasten((8, 1.0, 5.6), (4.8, 0.5, 4.6), 0.6), HOLZ_HELL)
+        s(kapsel((8, 1.0, 10.0), (8, 1.0, 20.4), 0.85), HOLZ)
+        s(laib(s, (8, 1.4, 5.4), 3.9, 2.8, 3.0, stoff("#c8873a", dunkel=0.16, hell=0.97, korn=0.4), schnitte=2)) if False else laib(s, (8, 1.4, 5.4), 3.9, 2.8, 3.0, stoff("#c8873a", dunkel=0.16, hell=0.97, korn=0.4), schnitte=2)
+    z("shove", schieber, 50, 38)
+
+    def drehen(s):
+        for x in (1.4, 14.6):
+            s(kapsel((x, 0, 8), (x, 8.8, 8), 0.75), GUSS.mit(hell=1.0))
+        s(kapsel((-0.4, 8.6, 8), (16.6, 8.6, 8), 0.6), GUSS.mit(hell=2.0))
+        s(weich(1.2, ei((9.4, 8.6, 8), (3.4, 3.3, 3.0)), ei((6.0, 8.6, 8), (2.4, 2.2, 2.2))), stoff("#a4481c", dunkel=0.2, hell=1.0, glanz=0.9))
+        s(kapsel((4.0, 9.4, 8), (2.4, 10.0, 8), 0.7, 0.85), stoff("#ead9bc", dunkel=0.34, hell=1.0), wichtig=2)
+        for i, (x, h) in enumerate(((5.4, 3.0), (8.2, 4.4), (11.0, 3.2))):
+            s(drehkoerper((x, 0, 8.6), [(0, 0), (1.4, 0.4), (1.5, 1.6), (0.2, h)], 0.2), stoff("#ff8a24" if i != 1 else "#ffc838", dunkel=0.4, hell=1.0, eigen=0.9))
+    z("turn", drehen, 14)
+
+    def rollen(s):
+        s(ei((8, 0.5, 8), (7.2, 1.0, 5.8)), stoff("#f2dcae", dunkel=0.3, hell=1.0, kuehl=20))
+        s(gedreht(kapsel((3.4, 2.6, 8), (12.6, 2.6, 8), 1.9), (8, 2.6, 8), y=32), HOLZ, wichtig=2)
+        for k in (-1, 1):
+            s(gedreht(kapsel((8 + k * 6.2, 2.6, 8), (8 + k * 8.0, 2.6, 8), 0.75), (8, 2.6, 8), y=32), HOLZ_DUNKEL, wichtig=2)
+    z("roll", rollen, 48)
+
+    def mahlen(s):
+        s(walze((8, 1.8, 8), 7.2, 1.8, 0.4), stoff("#8c8c92", dunkel=0.14, hell=0.96, korn=0.8, zelle=0.9))
+        s(walze((8, 5.0, 8), 6.2, 1.6, 0.4), stoff("#b0b0b4", dunkel=0.16, hell=0.98, korn=0.8, zelle=0.9))
+        s(walze((8, 6.7, 8), 1.5, 0.3), stoff("#2c2c30", dunkel=0.05, hell=0.4), wichtig=2)
+        s(kapsel((11.6, 6.4, 10.0), (11.6, 11.4, 10.0), 0.8), HOLZ, wichtig=2)
+        s(ei((3.4, 0.8, 13.6), (3.0, 1.1, 2.0)), stoff("#f8f4ea", dunkel=0.5, hell=1.0))
+    z("grind", mahlen, 32)
+
+    def stampfen(s):
+        s(drehkoerper((8, 0, 8), [(0, 0), (4.9, 0), (4.4, 6), (3.6, 10.4), (0, 10.4)], 0.2), HOLZ_HELL.mit(
+            muster=lambda p, n: np.where(np.abs(np.sin(np.arctan2(p[..., 2] - 8, p[..., 0] - 8) * 6)) < 0.2, -2.6, 0.0),
+            flecken=((lambda p, n: (np.abs(p[..., 1] - 1.8) < 0.65) | (np.abs(p[..., 1] - 7.8) < 0.65), GUSS.mit(hell=1.0)),)))
+        s(walze((8, 10.9, 8), 3.9, 0.6, 0.2), HOLZ)
+        s(kapsel((8, 11, 8), (8, 18.0, 8), 0.7), HOLZ_DUNKEL)
+        s(kapsel((5.8, 17.4, 8), (10.2, 17.4, 8), 0.6), HOLZ_DUNKEL)
+        s(ei((13.0, 1.4, 11.6), (2.6, 1.5, 1.9)), stoff("#ffe07a", dunkel=0.3, hell=1.0, glanz=0.6))
+    z("churn", stampfen, 14)
+
+    def filet(s):
+        s(weich(0.8, ei((7.0, 1.5, 9.0), (5.6, 1.4, 2.6)), ei((3.4, 1.4, 9.0), (2.4, 1.2, 1.9))), stoff("#7ab0c8", dunkel=0.2, hell=1.0, glanz=0.9, kuehl=205))
+        for k in (-1, 1):
+            s(gedreht(ei((14.0, 1.4, 9.0 + k * 1.5), (2.2, 0.8, 1.1)), (14.0, 1.4, 9.0 + k * 1.5), y=-k * 32), stoff("#5a90ac", dunkel=0.2, hell=0.96))
+        s(kugel((2.8, 2.6, 9.6), 0.6), stoff("#101820", dunkel=0.05, hell=0.5), wichtig=3)
+        s(gedreht(kasten((8.4, 3.8, 4.6), (5.0, 0.3, 1.4), 0.2), (8, 3.8, 5), y=24), SILBER, wichtig=2)
+        s(gedreht(kasten((15.0, 3.8, 4.6), (2.0, 0.6, 0.8), 0.3), (8, 3.8, 5), y=24), HOLZ_DUNKEL, wichtig=2)
+    z("fillet", filet, 58)
+
+    def herz(s):
+        teig_ = stoff("#8a4a20", dunkel=0.16, hell=0.96, korn=0.5)
+        punkte = [(math.sin(t) ** 3 * 7.4, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) * 0.45) for t in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+        s(vieleck((8, 1.2, 8), punkte, 1.0, 0.5), teig_)
+        for i in range(0, 28, 1):
+            x, y = punkte[i]
+            s(kugel((8 + x * 0.86, 2.4, 8 + y * 0.86 - 0.1), 0.55), stoff("#fff6e8", dunkel=0.5, hell=1.0))
+        s(kugel((8, 2.8, 7.4), 1.9), stoff("#d8242c", dunkel=0.2, hell=1.0, glanz=1.0), wichtig=2)
+    z("decorate", herz, 76)
+
+    def schichten(s):
+        s(kasten((6.4, 3.6, 8.6), (4.2, 3.6, 4.2), 0.7), stoff("#9cd4f0", dunkel=0.24, hell=1.0, glanz=1.0, kuehl=210))
+        s(gedreht(kasten((12.2, 2.4, 10.8), (2.5, 2.4, 2.5), 0.6), (12.2, 2.4, 10.8), y=24), stoff("#c4e8fa", dunkel=0.3, hell=1.0, glanz=1.0, kuehl=210))
+        s(ei((8.4, 7.4, 8.4), (3.0, 1.5, 2.8)), stoff("#ffffff", dunkel=0.6, hell=1.0))
+    z("layer", schichten, 30, 40)
+
+    def auslesen(s):
+        s(weich(0.6, kugel((6.8, 6.0, 8), 5.0), kugel((9.4, 6.0, 8), 4.9)), stoff("#d83a2c", dunkel=0.16, hell=1.0, glanz=0.9))
+        s(kapsel((8.0, 10.4, 8), (8.6, 13.4, 8), 0.55), HOLZ_DUNKEL, wichtig=2)
+        s(gedreht(ei((11.0, 12.4, 8), (2.4, 0.5, 1.2)), (11.0, 12.4, 8), z=20), gruen, wichtig=2)
+        s(kugel((5.8, 6.4, 12.6), 1.5), stoff("#3a1410", dunkel=0.05, hell=0.5), wichtig=2)
+        s(strang([(5.8, 6.4, 13.4), (4.4, 7.4, 14.6), (3.2, 6.8, 15.0), (2.4, 8.4, 15.0)], 0.85), stoff("#b4d84a", dunkel=0.24, hell=1.0), wichtig=3)
+    z("sort", auslesen, 10)
+
+    def kraeuter(s):
+        for i, (dx, h) in enumerate(((-3.6, 11.0), (-1.4, 13.0), (0.8, 12.4), (2.8, 13.4), (4.6, 10.6))):
+            s(kapsel((8 + dx * 0.25, 2.6, 8), (8 + dx, h, 8 + (i % 2) * 0.8), 0.4), stoff("#4a8a30", dunkel=0.2, hell=1.0))
+            for k in range(4):
+                t = 0.4 + k * 0.19
+                for q in (-1, 1):
+                    s(gedreht(ei((8 + dx * t + q * 1.1, 2.6 + (h - 2.6) * t, 8.4 + (i % 2) * 0.8), (1.5, 0.8, 0.7)), (8 + dx * t + q * 1.1, 2.6 + (h - 2.6) * t, 8.4), z=q * 32), gruen.mit(hell=(i % 3) - 1.0))
+        s(kapsel((6.6, 4.4, 8.6), (9.4, 4.4, 8.6), 0.8), stoff("#d8b878", dunkel=0.3, hell=1.0), wichtig=3)
+    z("herbs", kraeuter, 10)
     return aus
 
 
 GRUPPEN = ("alle", "kochbar", "lieblings", "einfach", "overworld", "nether", "end", "shadow", "fae", "sea", "abyss", "legend")
 FARBEN = {"alle": "#8a5a2c", "kochbar": "#4c8a3a", "lieblings": "#b03a2c", "einfach": "#b88a3c", "overworld": "#5c8a3c", "nether": "#94301c", "end": "#8a6cb8", "shadow": "#3c3c78",
           "fae": "#d070a4", "sea": "#2c8a90", "abyss": "#5c2470", "legend": "#c89a2c"}
-SPIELE = ("stir", "heat", "flip", "chop")
+SPIELE = ("stir", "heat", "flip", "chop", "grill", "surge", "shove", "turn", "roll", "grind", "churn", "fillet", "decorate", "layer", "sort", "herbs")
+
+
+def symbole(zei) -> None:
+    klein = Image.new("RGBA", (256, 128))
+    for i, g in enumerate(GRUPPEN + SPIELE):
+        klein.paste(zei[g], ((i % 8) * 30, (i // 8) * 30))
+    klein.save(ZIEL.with_name("cookbook_icons.png"), optimize=True)
 
 
 def main() -> None:
+    if "--symbole" in sys.argv:                 # nur die kleinen Zeichen
+        symbole(zeichen())
+        return
     blatt = Image.new("RGBA", (BREIT * D, HOCH * D))
     orte = {}
 
@@ -559,10 +682,7 @@ def main() -> None:
     blatt.save(ZIEL, optimize=True)
     # weich vergrößert (das Pergament hat keine Kanten, die springen dürften); die kleinen Zeichen liegen für sich und bleiben scharf
     Path(str(ZIEL) + ".mcmeta").write_text('{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n', encoding="utf8")
-    klein = Image.new("RGBA", (256, 64))
-    for i, g in enumerate(GRUPPEN + SPIELE):
-        klein.paste(zei[g], ((i % 8) * 30, (i // 8) * 30))
-    klein.save(ZIEL.with_name("cookbook_icons.png"), optimize=True)
+    symbole(zei)
     if "--schau" in sys.argv:
         g = Image.new("RGBA", blatt.size, (70, 90, 70, 255))
         g.alpha_composite(blatt)

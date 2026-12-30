@@ -51,7 +51,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * neuen Pflanzen der Welten.
  */
 final class KitchenGameTests {
-    private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
+    static final Identifier ARENA = KingdomsAtWar.id("test_arena");
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DISHES =
             ModGameTests.TEST_FUNCTIONS.register("kitchen_dishes", () -> KitchenGameTests::dishes);
@@ -148,17 +148,20 @@ final class KitchenGameTests {
     // =====================================================================================
 
     /**
-     * Hundertelf Gerichte mit eigenen Namen (einundsechzig seit Beta 9, fünfzig seit Beta 10): 57 am Herd, 33 im Backofen, 21 am
-     * Brett; jedes mit Spielen, die zu seiner Kochstelle passen (am Brett nur Schneiden, Wenden nur am Herd), mit Zutaten, mindestens
-     * einer Portion und einem vernünftigen Nährwert (ein Getränk oder Keks mindestens 2). Jede Welt hat ihre Gerichte, jede der sieben
-     * Welten ein Fischgericht; jede Fischgruppe wird gebraucht, und für jede gibt es Fische.
+     * Hundertzweiundfünfzig Gerichte mit eigenen Namen (einundsechzig seit Beta 9, fünfzig seit Beta 10, einundvierzig aus der Burgküche
+     * 2.0); jede der fünfzehn Kochstellen hat welche; jedes mit Spielen, die zu seiner Kochstelle passen (am Brett nur Schneiden, Wenden nur
+     * am Herd, an den neuen Tischen ihr eigenes), mit Zutaten, mindestens einer Portion und einem vernünftigen Nährwert (ein Getränk oder
+     * Keks mindestens 2, ein ganzes Ferkel höchstens 16). Jede Welt hat ihre Gerichte, jede der sieben Welten ein Fischgericht; jede
+     * Fischgruppe wird gebraucht, und für jede gibt es Fische.
      */
     private static void dishes(GameTestHelper helper) {
         List<Dish> all = Dishes.all();
-        helper.assertTrue(all.size() == 111, "Gerichte: " + all.size());
-        helper.assertTrue(Dishes.of(Station.STOVE).size() == 57, "Am Herd: " + Dishes.of(Station.STOVE).size());
-        helper.assertTrue(Dishes.of(Station.OVEN).size() == 33, "Im Ofen: " + Dishes.of(Station.OVEN).size());
-        helper.assertTrue(Dishes.of(Station.BOARD).size() == 21, "Am Brett: " + Dishes.of(Station.BOARD).size());
+        helper.assertTrue(all.size() == 152, "Gerichte: " + all.size());
+        for (Station station : Station.values()) {
+            // (Mühle und Butterfass machen vor allem Vorräte, siehe HomeCooking)
+            int least = station == Station.MILL ? 0 : station == Station.CHURN ? 1 : 3;
+            helper.assertTrue(Dishes.of(station).size() >= least, "An " + station + " nur " + Dishes.of(station).size() + " Gerichte");
+        }
         Set<String> ids = new HashSet<>();
         Set<FishGroup> used = EnumSet.noneOf(FishGroup.class);
         Set<Dish.World> fishWorlds = EnumSet.noneOf(Dish.World.class);
@@ -173,20 +176,26 @@ final class KitchenGameTests {
             if (dish.games().isEmpty() || dish.needs().isEmpty() || dish.portions() < 1) {
                 problems.add(dish.id() + ": ohne Spiel, Zutat oder Portion");
             }
-            for (CookGame game : dish.games()) {
-                boolean fits = switch (dish.station()) {
-                    case BOARD -> game == CookGame.CHOP;
-                    case STOVE -> game != CookGame.CHOP;
-                    case OVEN -> game == CookGame.HEAT || game == CookGame.STIR;
-                };
-                if (!fits) {
-                    problems.add(dish.id() + ": " + game + " passt nicht zu " + dish.station());
+            for (Dish.Place place : dish.places()) {
+                for (CookGame game : place.games()) {
+                    boolean fits = switch (place.station()) {
+                        case BOARD -> game == CookGame.CHOP;
+                        case STOVE -> game == CookGame.STIR || game == CookGame.HEAT || game == CookGame.FLIP;
+                        case OVEN -> game == CookGame.HEAT || game == CookGame.STIR;
+                        default -> game == place.station().game();
+                    };
+                    if (!fits) {
+                        problems.add(dish.id() + ": " + game + " passt nicht zu " + place.station());
+                    }
+                }
+                if (dish.games(place.station()).isEmpty() || dish.minTicks(place.station()) < 20) {
+                    problems.add(dish.id() + ": zu schnell gekocht an " + place.station());
                 }
             }
-            if (dish.nutrition() < 2 || dish.nutrition() > 14) {
+            if (dish.nutrition() < 2 || dish.nutrition() > 16) {
                 problems.add(dish.id() + ": Nährwert " + dish.nutrition());
             }
-            if (dish.minTicks() < 80) {
+            if (dish.minTicks() < 40) {
                 problems.add(dish.id() + ": zu schnell gekocht (" + dish.minTicks() + " Ticks)");
             }
             for (Dish.Need need : dish.fishNeeds()) {

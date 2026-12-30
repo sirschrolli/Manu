@@ -93,7 +93,7 @@ final class Fix11KuecheGameTests {
         }
         Set<String> ids = new HashSet<>();
         for (HomeDish dish : HomeCooking.all()) {
-            helper.assertTrue(ids.add(dish.id()), "Doppelt: " + dish.id());
+            helper.assertTrue(ids.add(dish.station() + " " + dish.id()), "Doppelt: " + dish.id() + " an " + dish.station());
             helper.assertTrue(!dish.needs().isEmpty() && dish.minTicks() > 0, "Unfertig: " + dish.id());
         }
         // Stichproben: wo man es sucht
@@ -104,8 +104,15 @@ final class Fix11KuecheGameTests {
         at(helper, "minecraft:cake", Items.CAKE, Station.OVEN);
         at(helper, "minecraft:golden_apple", Items.GOLDEN_APPLE, Station.BOARD);
         // von Räucherofen und Lagerfeuer bleibt keines übrig, aus drei Kaninchenragouts wird eines
-        helper.assertTrue(HomeCooking.all().stream().filter(dish -> dish.result().is(Items.COOKED_BEEF)).count() == 1, "Steak steht mehrmals da");
-        helper.assertTrue(HomeCooking.all().stream().filter(dish -> dish.result().is(Items.RABBIT_STEW)).count() == 1, "Kaninchenragout steht mehrmals da");
+        // (seit 2.0 gibt es das Steak auch auf dem Grill und den Eintopf auch aus dem Kessel, an jeder Kochstelle aber nur einmal)
+        for (Station station : Station.values()) {
+            helper.assertTrue(HomeCooking.all().stream().filter(dish -> dish.station() == station && dish.result().is(Items.COOKED_BEEF)).count() <= 1, "Steak steht mehrmals da: " + station);
+            helper.assertTrue(HomeCooking.all().stream().filter(dish -> dish.station() == station && dish.result().is(Items.RABBIT_STEW)).count() <= 1,
+                    "Kaninchenragout steht mehrmals da: " + station);
+        }
+        helper.assertTrue(HomeCooking.byId("minecraft:cooked_beef", Station.GRILL) != null, "Kein Steak vom Grill");
+        helper.assertTrue(HomeCooking.byId("minecraft:rabbit_stew", Station.CAULDRON) != null
+                || HomeCooking.all().stream().anyMatch(dish -> dish.station() == Station.CAULDRON && dish.result().is(Items.RABBIT_STEW)), "Kein Kaninchenragout aus dem Kessel");
         // Umpacken geht weiter wie bisher, und was kein Essen ist, bleibt in der Werkbank
         for (String stays : List.of("dried_kelp", "honey_bottle", "sugar_from_sugar_cane", "charcoal")) {
             helper.assertTrue(manager.byKey(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(stays))).isPresent(), "Fehlt: " + stays);

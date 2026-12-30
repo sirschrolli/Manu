@@ -2705,8 +2705,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output, key("juice_press"));
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.HERB_TABLE.get())
                 .pattern("HTH").pattern("SKS").pattern("P P")
-                .define('H', ItemTags.SMALL_FLOWERS).define('T', Items.STICK).define('K', Items.COPPER_INGOT).define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS)
-                .unlockedBy("has_flower", has(ItemTags.SMALL_FLOWERS))
+                .define('H', net.minecraft.tags.BlockItemTags.SMALL_FLOWERS.item()).define('T', Items.STICK).define('K', Items.COPPER_INGOT)
+                .define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_flower", has(net.minecraft.tags.BlockItemTags.SMALL_FLOWERS.item()))
                 .save(output, key("herb_table"));
         shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.WOODEN_MUG.get())
                 .requires(Items.BOWL).requires(Items.STICK)

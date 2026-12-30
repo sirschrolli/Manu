@@ -76,8 +76,8 @@ final class CookbookArt {
         draw(g, x, y, MARK_U + mark.ordinal() * 10, MARK_V, 9, 9);
     }
 
-    /** Ein Zeichen (14 × 14): die zwölf Gruppen, dahinter die vier Minispiele. */
+    /** Ein Zeichen (14 × 14): die zwölf Gruppen, dahinter die sechzehn Minispiele. */
     static void icon(GuiGraphicsExtractor g, int index, int x, int y, int size) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, index % 8 * 30.0f, index / 8 * 30.0f, size, size, 28, 28, 256, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, index % 8 * 30.0f, index / 8 * 30.0f, size, size, 28, 28, 256, 128);
     }
 }
