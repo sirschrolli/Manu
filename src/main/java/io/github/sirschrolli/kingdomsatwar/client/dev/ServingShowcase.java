@@ -65,7 +65,7 @@ final class ServingShowcase {
         steps.add(Step.screen(minecraft -> null));
     }
 
-    private static void put(ServerLevel level, int x, int y, int z, float px, float pz, float yaw, String name) {
+    static void put(ServerLevel level, int x, int y, int z, float px, float pz, float yaw, String name) {
         put(level, x, y, z, px, pz, yaw, name, 0);
     }
 

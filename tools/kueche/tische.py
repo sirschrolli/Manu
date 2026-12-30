@@ -423,8 +423,7 @@ def _herd(sz, brennt: bool):
         sz(kapsel((x, 12.4, 16.0), (x, 12.4, 17.0), 0.3), MESSING)
     # hinten rechts der Kupfertopf, vorn links die Pfanne
     y, r = topf(sz, 3.4, 4.4, KUPFER, ZINN, MESSING, m=(11.4, 14.2, 5.2))
-    fluessig(sz, y, r, stoff("#c8742c", dunkel=0.18, hell=1.0, glanz=0.7), m=(11.4, 14.2, 5.2))
-    sz(kapsel((10.6, y, 5.6), (13.6, y + 5.4, 3.0), 0.42), HOLZ_HELL, wichtig=1.5)
+    fluessig(sz, y, r, stoff("#c8742c", dunkel=0.18, hell=1.0, glanz=0.7), m=(11.4, 14.2, 5.2))      # (der Löffel bewegt sich und ist ein eigenes Teil)
     y = pfanne(sz, 3.1, 1.3, m=(4.6, 14.2, 10.4), winkel=20)
     spiegelei(sz, (4.6, y, 10.4), 2.1)
     # der Rauchfang hinten
@@ -634,6 +633,88 @@ def _(sz):
         sz(kapsel((x, 11.4, 15.5), (x, 11.4 - l, 15.5), 0.5, 0.15), EIS)
     sz(gedreht(kasten((5.2, 18.4, 6.4), (2.2, 1.6, 2.0), 0.3), (5.2, 18.4, 6.4), y=18), EIS)
     sz(gedreht(kasten((9.4, 17.9, 8.6), (1.5, 1.1, 1.4), 0.25), (9.4, 17.9, 8.6), y=-24), EIS.mit(hell=0.6))
+
+
+# ================================================================== Esstisch, Stuhl und Bank (nach dem Wenden: Nordwestbein und Nordkante)
+
+TAFEL = stoff("#a87444", dunkel=0.18, hell=0.9, kuehl=20)
+IM_BLOCK = kasten((8, 8, 8), (8, 8.0, 8))
+
+
+@tisch("table_top")
+def _(sz):
+    """Die Platte: vier breite Dielen, bis genau an den Rand des Blocks – so wird aus mehreren Tischen eine Tafel."""
+    sz(schnitt(kasten((8, 15.0, 8), (9, 1.0, 9)), IM_BLOCK), TAFEL.mit(muster=dielen(4.0, 0, 1.0, 0.16)))
+
+
+@tisch("table_edge")
+def _(sz):
+    """Eine Kante ohne Nachbartisch: die Zarge darunter und eine Leiste mit Holznägeln."""
+    sz(schnitt(kasten((8, 12.9, 14.4), (9, 1.1, 0.5)), IM_BLOCK), balken(EICHE_D, 0))
+    sz(schnitt(kasten((8, 15.0, 16.3), (9, 1.0, 0.3)), kasten((8, 8, 8), (8, 9, 9))), balken(TAFEL.mit(hell=-1.0), 0))
+    for x in (2.0, 6.0, 10.0, 14.0):
+        sz(walze_z((x, 15.0, 16.5), 0.36, 0.2), EICHE_D.mit(hell=-1.0), wichtig=2)
+
+
+def walze_z(m, r, h):
+    return gedreht(walze(m, r, h, 0.05), m, x=90)
+
+
+@tisch("table_leg")
+def _(sz):
+    """Ein gedrechseltes Bein mit Kopfband, an der Ecke hinten rechts (nach dem Wenden: Nordwest)."""
+    x, z = 13.6, 13.6
+    sz(kasten((x, 12.0, z), (1.5, 2.0, 1.5), 0.15), balken(EICHE))
+    sz(drehkoerper((x, 0, z), [(0, 0), (1.5, 0), (1.6, 0.9), (1.0, 1.6), (1.0, 2.2), (1.55, 3.4), (1.6, 5.6), (1.15, 7.6), (0.95, 8.8), (1.45, 9.4), (1.45, 10.0), (0, 10.2)], 0.1), balken(EICHE))
+    for dx, dz in ((-1, 0), (0, -1)):
+        sz(kapsel((x + dx * 0.8, 9.6, z + dz * 0.8), (x + dx * 4.0, 13.0, z + dz * 4.0), 0.55), balken(EICHE_D))
+
+
+@tisch("oak_table")
+def _(sz):
+    """Der einzelne Tisch, wie man ihn in der Hand hält."""
+    for name in ("table_top",):
+        TISCHE[name](sz)
+    for w in (0, 90, 180, 270):
+        for name in ("table_edge", "table_leg"):
+            teil_ = Szene()
+            TISCHE[name](teil_)
+            for t in teil_.teile:
+                sz(gedreht(t.form, (8, 0, 8), y=w), t.stoff, wichtig=t.wichtig)
+
+
+@tisch("oak_chair")
+def _(sz):
+    """Der Stuhl: gedrechselte Beine, ein Sitz aus geflochtenem Stroh und eine Leiterlehne mit Knäufen (vorn ist Süden)."""
+    bein = [(0, 0), (0.95, 0), (1.05, 0.8), (0.75, 1.4), (1.0, 2.6), (1.05, 4.6), (0.8, 5.8), (1.0, 6.6), (1.0, 8.4), (0, 8.4)]
+    for x in (3.4, 12.6):
+        sz(drehkoerper((x, 0, 12.8), bein, 0.1), balken(EICHE))
+        sz(drehkoerper((x, 0, 3.4), [(0, 0), (0.95, 0), (1.05, 0.8), (0.8, 1.6), (0.95, 9.0), (0.8, 12.0), (0.95, 17.4), (0.6, 18.0), (1.05, 18.9), (0.7, 19.9), (0, 20.2)], 0.1), balken(EICHE))
+        sz(kapsel((x, 3.4, 12.8), (x, 3.4, 3.4), 0.5), balken(EICHE_D, 2))
+    for z, y in ((12.8, 4.4), (3.4, 2.6)):
+        sz(kapsel((3.4, y, z), (12.6, y, z), 0.5), balken(EICHE_D, 0))
+    flecht = lambda p, n: np.where(np.abs(np.abs(p[..., 0] - 8) - np.abs(p[..., 2] - 8.1)) < 0.3, -2.6, np.where(np.abs(p[..., 0] - 8) > np.abs(p[..., 2] - 8.1), np.sin(p[..., 2] * 4.6), np.sin(p[..., 0] * 4.6)) * 1.3)
+    sz(kasten((8, 8.1, 8.1), (5.0, 0.85, 5.0), 0.5), STROH.mit(muster=flecht, korn=0.7))
+    for a, b in (((3.4, 8.0, 12.9), (12.6, 8.0, 12.9)), ((3.4, 8.0, 3.4), (12.6, 8.0, 3.4)), ((3.3, 8.0, 3.4), (3.3, 8.0, 12.8)), ((12.7, 8.0, 3.4), (12.7, 8.0, 12.8))):
+        sz(kapsel(a, b, 0.75), balken(EICHE, 0 if a[2] == b[2] else 2))
+    for i, y in enumerate((11.4, 13.9, 16.6)):
+        bogen_ = lambda p, y=y, h=(0.75, 0.8, 1.1)[i]: np.maximum(np.maximum(np.abs(p[..., 1] - y - 0.35 * np.cos((p[..., 0] - 8) / 4.6 * 1.57)) - h, np.abs(p[..., 2] - 3.1 + 0.5 * np.cos((p[..., 0] - 8) / 4.6 * 1.57)) - 0.36), np.abs(p[..., 0] - 8) - 4.6)
+        sz(bogen_, balken(EICHE.mit(hell=0.5), 0))
+
+
+@tisch("oak_bench")
+def _(sz):
+    """Die Bank: dicke Bohlen über die volle Breite, Wangen als Beine, eine niedrige Lehne – nebeneinander eine lange Bank."""
+    voll = lambda f: schnitt(f, IM_BLOCK)
+    for k, z in enumerate((5.6, 10.4)):
+        sz(voll(kasten((8, 8.0, z), (9, 0.95, 2.3), 0.25)), EICHE.mit(hell=0.4 - k * 0.6, muster=maserung(1.0, 0)))
+    for x in (2.2, 13.8):
+        wange = vereint(kasten((x, 3.6, 8.0), (0.9, 3.6, 3.6), 0.15))
+        sz(ohne(wange, gedreht(walze((x, 0.0, 8.0), 2.2, 2.0), (x, 0.0, 8.0), z=90)), balken(EICHE_D))
+        sz(kasten((x, 12.4, 3.0), (0.8, 3.6, 0.6), 0.15), balken(EICHE_D))
+    sz(voll(kasten((8, 3.6, 8.0), (9, 0.6, 0.5), 0.1)), balken(EICHE_D, 0))
+    sz(voll(kasten((8, 14.6, 3.0), (9, 1.2, 0.45), 0.15)), balken(EICHE.mit(hell=0.5), 0))
+    sz(voll(kasten((8, 11.4, 3.0), (9, 0.8, 0.4), 0.15)), balken(EICHE.mit(hell=0.1), 0))
 
 
 def bauen(name: str) -> Szene:

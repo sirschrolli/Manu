@@ -169,6 +169,191 @@ final class CastleKitchenShowcase {
         }
     }
 
+    // =====================================================================================
+    // Eine ganze Burgküche mit gedeckter Tafel
+    // =====================================================================================
+
+    private static final int R = 3520;
+
+    static void room(Deque<Step> steps) {
+        quiet(steps);
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.server(CastleKitchenShowcase::build));
+        steps.add(Step.hud(false));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.fov().set(72);
+            ShowcaseRunner.hideHand = true;
+        }));
+        steps.add(look(X - 5.6, 1.4, R - 3.4, X + 1.5, 0.9, R + 3.5));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.server(level -> {
+            for (int x = X - 7; x <= X + 7; x++) {
+                for (int z = R - 5; z <= R + 6; z++) {
+                    BlockPos at = new BlockPos(x, Showcase.ground, z);
+                    if (level.getBlockEntity(at) instanceof KitchenStationBlockEntity table) {
+                        if (table.station().fire()) {
+                            KitchenStationBlock.kindle(level, at);
+                        }
+                        Meal meal = switch (table.station()) {
+                            case STOVE -> Dishes.GOULASH;
+                            case SPIT -> Dishes.ROAST_GOOSE;
+                            case CAULDRON -> Dishes.LENTIL_STEW;
+                            case STONE_OVEN -> Dishes.RYE_LOAF;
+                            default -> null;
+                        };
+                        if (meal != null) {
+                            table.pretend(meal, things(meal), 300);
+                        }
+                    }
+                }
+            }
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.screenshot("raum_1_ganz"));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(60)));
+        steps.add(look(X + 0.6, 1.2, R + 0.4, X + 4.6, 0.9, R + 5.6));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_2_ecke"));
+        steps.add(look(X + 2.6, 0.9, R + 2.2, X + 3.4, 1.2, R + 5.6));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_3_spuele"));
+        steps.add(look(X - 5.2, 1.7, R - 3.0, X - 0.5, 0.7, R + 0.4));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_4_tafel"));
+        steps.add(look(X - 1.2, 1.0, R - 2.4, X - 0.6, 0.9, R + 0.3));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_5_gedeck"));
+        steps.add(look(X - 1.6, 0.9, R + 1.6, X - 4.4, 0.7, R + 5.4));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_6_feuer"));
+        // die Insel mit ihren vier Außenecken
+        steps.add(look(X + 9.0, 1.8, R - 3.0, X + 12.0, 0.4, R + 0.6));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("raum_7_insel"));
+        steps.add(Step.command("gamemode creative"));
+    }
+
+    private static void at(ServerLevel level, int x, int y, int z, net.minecraft.world.level.block.state.BlockState state) {
+        level.setBlock(new BlockPos(x, Showcase.ground + y, z), state, Block.UPDATE_ALL);
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState facing(Block block, Direction direction) {
+        return block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, direction);
+    }
+
+    private static void build(ServerLevel level) {
+        int g = Showcase.ground;
+        Showcase.fill(level, new BlockPos(X - 9, g - 1, R - 8), new BlockPos(X + 18, g - 1, R + 8), Blocks.COBBLESTONE.defaultBlockState());
+        Showcase.fill(level, new BlockPos(X - 9, g, R - 8), new BlockPos(X + 18, g + 8, R + 8), Blocks.AIR.defaultBlockState());
+        Showcase.fill(level, new BlockPos(X - 7, g - 1, R - 5), new BlockPos(X + 6, g - 1, R + 6), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        Showcase.fill(level, new BlockPos(X - 7, g, R + 6), new BlockPos(X + 6, g + 4, R + 6), Blocks.STONE_BRICKS.defaultBlockState());
+        Showcase.fill(level, new BlockPos(X + 6, g, R - 5), new BlockPos(X + 6, g + 4, R + 6), Blocks.STONE_BRICKS.defaultBlockState());
+        Showcase.fill(level, new BlockPos(X - 7, g + 5, R - 5), new BlockPos(X + 6, g + 5, R + 6), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        for (int x : new int[] {X - 6, X - 2, X + 2, X + 5}) {
+            Showcase.fill(level, new BlockPos(x, g + 4, R - 5), new BlockPos(x, g + 4, R + 5), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.Z));
+        }
+        for (int[] at : new int[][] {{X - 4, R - 2}, {X, R + 2}, {X + 4, R - 2}, {X - 4, R + 3}}) {
+            level.setBlockAndUpdate(new BlockPos(at[0], g + 4, at[1]), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        }
+        // die Zeile an der Wand, um die Ecke und die Seite entlang
+        Block counter = Kitchen.KITCHEN_COUNTER.get();
+        at(level, X + 5, 0, R + 5, facing(counter, Direction.NORTH));
+        at(level, X + 4, 0, R + 5, facing(counter, Direction.NORTH));
+        at(level, X + 3, 0, R + 5, facing(Kitchen.KITCHEN_SINK.get(), Direction.NORTH));
+        at(level, X + 2, 0, R + 5, facing(counter, Direction.NORTH));
+        at(level, X + 1, 0, R + 5, facing(Kitchen.KITCHEN_STOVE.get(), Direction.NORTH));
+        at(level, X, 0, R + 5, facing(counter, Direction.NORTH));
+        at(level, X - 1, 0, R + 5, facing(Kitchen.ICE_CHEST.get(), Direction.NORTH));
+        for (int z = R + 1; z <= R + 4; z++) {
+            at(level, X + 5, 0, z, facing(counter, Direction.WEST));
+        }
+        at(level, X + 5, 0, R, facing(Kitchen.DOUGH_TABLE.get(), Direction.WEST));
+        at(level, X + 5, 0, R - 1, facing(Kitchen.HAND_MILL.get(), Direction.WEST));
+        at(level, X + 5, 0, R - 2, facing(Kitchen.BUTTER_CHURN.get(), Direction.WEST));
+        at(level, X + 5, 1, R + 3, facing(Kitchen.CUTTING_BOARD.get(), Direction.WEST));
+        // am Feuer
+        at(level, X - 3, 0, R + 5, facing(Kitchen.STONE_OVEN.get(), Direction.NORTH));
+        at(level, X - 5, 0, R + 4, facing(Kitchen.ROASTING_SPIT.get(), Direction.NORTH));
+        at(level, X - 6, 0, R + 1, facing(Kitchen.GREAT_CAULDRON.get(), Direction.EAST));
+        // darüber Schränke und Regale
+        at(level, X + 5, 2, R + 5, facing(Kitchen.WALL_CABINET.get(), Direction.NORTH));
+        at(level, X + 4, 2, R + 5, facing(Kitchen.WALL_CABINET.get(), Direction.NORTH));
+        at(level, X + 3, 2, R + 5, facing(Kitchen.KITCHEN_SHELF.get(), Direction.NORTH));
+        at(level, X + 2, 2, R + 5, facing(Kitchen.WALL_CABINET.get(), Direction.NORTH));
+        at(level, X, 2, R + 5, facing(Kitchen.KITCHEN_SHELF.get(), Direction.NORTH));
+        at(level, X + 5, 2, R + 2, facing(Kitchen.KITCHEN_SHELF.get(), Direction.WEST));
+        at(level, X + 5, 2, R + 1, facing(Kitchen.WALL_CABINET.get(), Direction.WEST));
+        at(level, X + 2, 3, R + 2, facing(Kitchen.POT_RACK.get(), Direction.NORTH));
+        String[][] shelves = {{"honey_waffles", "castle_spice", "rye_loaf", "wooden_mug", "pewter_goblet", "butter"}, {"farmhouse_bread", "gingerbread_spice", "cheese", "wine", "mead", "apple_must"},
+                {"flour", "minecraft:honey_bottle", "minecraft:apple", "minecraft:sugar", "minecraft:potion", "curd"}};
+        BlockPos[] places = {new BlockPos(X + 3, g + 2, R + 5), new BlockPos(X, g + 2, R + 5), new BlockPos(X + 5, g + 2, R + 2)};
+        for (int i = 0; i < places.length; i++) {
+            if (level.getBlockEntity(places[i]) instanceof io.github.sirschrolli.kingdomsatwar.kitchen.ShelfBlockEntity shelf) {
+                for (int slot = 0; slot < 6; slot++) {
+                    String name = shelves[i][slot];
+                    shelf.setItem(slot, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(name.contains(":") ? name : "kingdomsatwar:" + name))));
+                }
+            }
+        }
+        ServingShowcase.put(level, X + 5, g + 1, R + 4, 8, 8, 30, "farmhouse_bread");
+        ServingShowcase.put(level, X + 5, g + 1, R + 1, 8, 8, 0, "butter");
+        ServingShowcase.put(level, X, g + 1, R + 5, 8, 8, 0, "braided_loaf");
+        // die Tafel mit roter Decke, Stühlen und Bänken
+        for (int x = X - 3; x <= X + 1; x++) {
+            for (int z = R - 1; z <= R; z++) {
+                at(level, x, 0, z, io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.OAK_TABLE.get().defaultBlockState()
+                        .setValue(io.github.sirschrolli.kingdomsatwar.block.TableBlock.CLOTH, io.github.sirschrolli.kingdomsatwar.block.TableCloth.RED));
+            }
+        }
+        for (int x = X - 3; x <= X + 1; x++) {
+            for (int z = R - 1; z <= R; z++) {
+                BlockPos pos = new BlockPos(x, g, z);
+                level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), Block.UPDATE_ALL);
+            }
+        }
+        for (int x = X - 3; x <= X + 1; x++) {
+            boolean bench = x == X - 2 || x == X - 1;
+            Block seat = bench ? io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.OAK_BENCH.get() : io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.OAK_CHAIR.get();
+            at(level, x, 0, R - 2, facing(seat, Direction.SOUTH));
+            at(level, x, 0, R + 1, facing(seat, Direction.NORTH));
+            boolean fine = x % 2 == 0;
+            ServingShowcase.put(level, x, g + 1, R - 1, 7.0f, 4.4f, 180, fine ? "pewter_plate" : "wooden_plate");
+            ServingShowcase.put(level, x, g + 1, R - 1, 13.6f, 9.0f, 0, fine ? "pewter_goblet" : "wooden_mug");
+            ServingShowcase.put(level, x, g + 1, R, 9.0f, 11.6f, 0, fine ? "pewter_plate" : "wooden_plate");
+        }
+        ServingShowcase.put(level, X - 1, g + 1, R, 8.0f, 3.0f, 0, "candlestick");
+        ServingShowcase.put(level, X - 3, g + 1, R, 8.0f, 3.0f, 20, "rye_loaf");
+        ServingShowcase.put(level, X + 1, g + 1, R, 8.0f, 3.0f, 0, "strong_beer");
+        ServingShowcase.put(level, X - 2, g + 1, R, 8.0f, 3.0f, 0, "spiced_wine");
+        ServingShowcase.put(level, X, g + 1, R, 8.0f, 3.0f, 0, "minecraft:apple");
+        // eine Kücheninsel daneben: vier Außenecken
+        for (int x = X + 11; x <= X + 13; x++) {
+            at(level, x, 0, R, facing(counter, Direction.NORTH));
+            at(level, x, 0, R + 1, facing(counter, Direction.SOUTH));
+        }
+        at(level, X + 14, 0, R, facing(counter, Direction.EAST));
+        at(level, X + 14, 0, R + 1, facing(counter, Direction.EAST));
+        at(level, X + 10, 0, R, facing(counter, Direction.WEST));
+        at(level, X + 10, 0, R + 1, facing(counter, Direction.WEST));
+        for (int x = X + 10; x <= X + 14; x++) {
+            for (int z = R; z <= R + 1; z++) {
+                BlockPos pos = new BlockPos(x, g, z);
+                level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), Block.UPDATE_ALL);
+            }
+        }
+        // (auch die Zeile im Raum: jeder Schrank richtet sich nach seinen Nachbarn)
+        for (int x = X - 1; x <= X + 5; x++) {
+            for (int z = R + 1; z <= R + 5; z++) {
+                BlockPos pos = new BlockPos(x, g, z);
+                if (level.getBlockState(pos).is(counter)) {
+                    level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
     private static void quiet(Deque<Step> steps) {
         steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.learnAll(level.getServer())));
         steps.add(Step.command("difficulty peaceful"));
@@ -207,16 +392,18 @@ final class CastleKitchenShowcase {
         for (Play play : plays()) {
             number++;
             String name = String.format(Locale.ROOT, "spiel_%02d_%s", number, play.station().key());
-            BlockPos pos = spots().stream().filter(spot -> spot.station() == play.station()).findFirst().orElseThrow().pos();
+            // (die Höhe des Bodens steht erst fest, wenn die Welt da ist: die Stelle immer frisch ausrechnen)
+            Spot spot = spots().stream().filter(each -> each.station() == play.station()).findFirst().orElseThrow();
+            double middle = X + spot.bay() * 12 + spot.x() + 0.5;
             steps.add(Step.server(level -> {
                 var inventory = player(level).getInventory();
                 inventory.clearContent();
                 things(play.meal()).forEach(inventory::add);
                 inventory.add(new ItemStack(net.minecraft.world.item.Items.BOWL, 4));
             }));
-            steps.add(look(pos.getX() + 0.5, 0.0, Z - 0.2, pos.getX() + 0.5, 0.9, Z + 2.5));
+            steps.add(look(middle, 0.0, Z - 0.2, middle, 0.9, Z + 2.5));
             steps.add(Step.waitTicks(10));
-            steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(pos, play.station()).auto(play.meal(), play.skill()))));
+            steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(spot.pos(), play.station()).auto(play.meal(), play.skill()))));
             steps.add(Step.waitTicks(8));
             steps.add(Step.once(minecraft -> hover(minecraft, 142, 93)));
             if (number == 1 || number == 6) {

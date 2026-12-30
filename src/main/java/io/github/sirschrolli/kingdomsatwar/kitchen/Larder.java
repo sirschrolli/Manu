@@ -78,9 +78,23 @@ public final class Larder {
         return new Larder(player, more);
     }
 
-    /** Auf dem Server: dazu die Schränke, die mit der Kochstelle bei {@code pos} verbunden sind. */
+    /** Auf dem Server: dazu die Schränke, die mit der Kochstelle bei {@code pos} verbunden sind, und das Wasser aus der Spüle (es wird nicht weniger). */
     public static Larder of(Player player, Level level, BlockPos pos) {
         List<Slot> more = new ArrayList<>();
+        if (water(level, pos)) {
+            more.add(new Slot() {
+                @Override
+                public ItemStack get() {
+                    return tap();
+                }
+
+                /** (nichts genommen: So bleibt auch kein leerer Eimer übrig) */
+                @Override
+                public ItemStack take(int count) {
+                    return ItemStack.EMPTY;
+                }
+            });
+        }
         for (Container box : cupboards(level, pos)) {
             for (int i = 0; i < box.getContainerSize(); i++) {
                 int slot = i;
@@ -122,6 +136,9 @@ public final class Larder {
     /** Was in den Schränken liegt (für das Fenster): Gleiches zusammengefasst, höchstens so viele verschiedene Sachen, wie die Nachricht trägt. */
     public static List<ItemStack> copy(Level level, BlockPos pos) {
         List<ItemStack> all = new ArrayList<>();
+        if (water(level, pos)) {
+            all.add(tap());
+        }
         for (Container box : cupboards(level, pos)) {
             for (int i = 0; i < box.getContainerSize(); i++) {
                 ItemStack stack = box.getItem(i);
@@ -150,6 +167,22 @@ public final class Larder {
      */
     public static List<Container> cupboards(Level level, BlockPos pos) {
         List<Container> found = new ArrayList<>();
+        walk(level, pos, found);
+        return found;
+    }
+
+    /** Gehört eine Spüle zur Küche? */
+    private static boolean water(Level level, BlockPos pos) {
+        return walk(level, pos, new ArrayList<>()).stream().anyMatch(at -> level.getBlockState(at).getBlock() instanceof SinkBlock);
+    }
+
+    /** Wasser, so viel man braucht. */
+    private static ItemStack tap() {
+        return new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET, 64);
+    }
+
+    /** Geht die ganze Küche ab, sammelt die Schränke in {@code found} und gibt alle Stellen zurück, die dazugehören. */
+    private static Set<BlockPos> walk(Level level, BlockPos pos, List<Container> found) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         open.add(pos.immutable());
@@ -178,6 +211,6 @@ public final class Larder {
                 open.add(above);
             }
         }
-        return found;
+        return seen;
     }
 }

@@ -9,19 +9,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@code datagen/FurnitureModels}.
  */
 public final class FurnitureShapes {
-    /** Stuhl: vier Beine, Sitzfläche auf 9 Pixel Höhe, Lehne. */
+    /** Stuhl: vier gedrechselte Beine, ein Strohsitz auf 9 Pixel Höhe, die Leiterlehne mit Knäufen. */
     public static final VoxelShape CHAIR = Shapes.or(
-            Block.box(2, 7, 2, 14, 9, 14),
-            Block.box(3, 0, 3, 5, 7, 5), Block.box(11, 0, 3, 13, 7, 5),
-            Block.box(3, 0, 11, 5, 7, 13), Block.box(11, 0, 11, 13, 7, 13),
-            Block.box(3, 9, 11, 13, 16, 13));
+            Block.box(2.6, 7.2, 2.6, 13.4, 9, 13.4),
+            Block.box(2.4, 0, 2.2, 4.4, 7.2, 4.2), Block.box(11.6, 0, 2.2, 13.6, 7.2, 4.2),
+            Block.box(2.4, 0, 11.6, 4.4, 20, 13.6), Block.box(11.6, 0, 11.6, 13.6, 20, 13.6),
+            Block.box(4.4, 10.6, 12.3, 11.6, 17.8, 13.6));
     public static final double CHAIR_SEAT = 9;
 
     /** Bank: über die volle Breite, damit mehrere nebeneinander eine lange Bank ergeben. */
     public static final VoxelShape BENCH = Shapes.or(
-            Block.box(0, 7, 3, 16, 9, 13),
-            Block.box(1, 0, 4, 3, 7, 12), Block.box(13, 0, 4, 15, 7, 12),
-            Block.box(0, 9, 11, 16, 16, 13));
+            Block.box(0, 7, 3.3, 16, 9, 12.7),
+            Block.box(1.3, 0, 4.4, 3.1, 7, 11.6), Block.box(12.9, 0, 4.4, 14.7, 7, 11.6),
+            Block.box(0, 9, 12.4, 16, 16, 13.6));
     public static final double BENCH_SEAT = 9;
 
     /** Thron: Sockel, Sitzkissen, Armlehnen und eine hohe Lehne mit goldener Krone. */

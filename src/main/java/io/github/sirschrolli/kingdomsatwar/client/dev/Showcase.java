@@ -253,6 +253,7 @@ final class Showcase {
                 case "kochbuch" -> KitchenShowcase.cookbook(steps);      // seit 2.0: das aufgeschlagene Kochbuch
                 case "burgkueche" -> CastleKitchenShowcase.tables(steps);   // seit 2.0: die fünfzehn Kochtische in der Welt
                 case "minispiele" -> CastleKitchenShowcase.games(steps);    // seit 2.0: jedes Spiel der Tische
+                case "burgraum" -> CastleKitchenShowcase.room(steps);       // seit 2.0: eine ganze Burgküche mit gedeckter Tafel
                 case "gedeck" -> ServingShowcase.table(steps);           // seit 2.0: der gedeckte Tisch
                 case "tragen" -> ServingShowcase.hands(steps);           // seit 2.0: Speisen in der Hand und beim Essen
                 case "speisen" -> ServingShowcase.icons(steps);          // seit 2.0: alle Bilder der Speisen

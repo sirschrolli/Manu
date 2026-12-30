@@ -539,6 +539,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         for (var table : io.github.sirschrolli.kingdomsatwar.registry.Kitchen.woodenTables()) {
             add(BlockTags.MINEABLE_WITH_AXE, table);
         }
+        add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.WALL_CABINET,
+                io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_SHELF, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.ICE_CHEST);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_SINK, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.POT_RACK);
         for (var crop : io.github.sirschrolli.kingdomsatwar.registry.Provisions.crops()) {
             add(BlockTags.CROPS, crop);
             add(BlockTags.MAINTAINS_FARMLAND, crop);

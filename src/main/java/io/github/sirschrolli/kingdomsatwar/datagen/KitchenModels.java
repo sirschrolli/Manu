@@ -30,6 +30,21 @@ final class KitchenModels {
             boolean fire = block.station() == Station.STOVE || block.station() == Station.OVEN;
             litStates(blocks, block, model, fire ? model.withSuffix("_lit") : model);
         }
+        // die Möbel (2.0): der Küchenschrank in seinen fünf Formen, die anderen nur gedreht
+        Block counter = Kitchen.KITCHEN_COUNTER.get();
+        PropertyDispatch.C1<net.minecraft.client.data.models.MultiVariant, net.minecraft.world.level.block.state.properties.StairsShape> shapes =
+                PropertyDispatch.initial(io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock.SHAPE);
+        for (net.minecraft.world.level.block.state.properties.StairsShape shape : net.minecraft.world.level.block.state.properties.StairsShape.values()) {
+            shapes.select(shape, BlockModelGenerators.plainVariant(ModModelProvider.kitchenModel("kitchen_counter"
+                    + (shape == net.minecraft.world.level.block.state.properties.StairsShape.STRAIGHT ? "" : "_" + shape.getSerializedName()))));
+        }
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(counter).with(shapes).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.itemModelOutput.accept(counter.asItem(), ItemModelUtils.plainModel(ModModelProvider.kitchenModel("kitchen_counter")));
+        for (Block block : java.util.List.<Block>of(Kitchen.WALL_CABINET.get(), Kitchen.KITCHEN_SHELF.get(), Kitchen.POT_RACK.get(), Kitchen.KITCHEN_SINK.get(), Kitchen.ICE_CHEST.get())) {
+            Identifier model = ModModelProvider.kitchenModel(BuiltInRegistries.BLOCK.getKey(block).getPath());
+            blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+            blocks.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
+        }
         // der gedeckte Tisch (2.0) zeigt nur seine Speisen (client/kitchen/ServingRenderer)
         blocks.createParticleOnlyBlock(Kitchen.SERVED_DISH.get(), net.minecraft.world.level.block.Blocks.OAK_PLANKS);
     }

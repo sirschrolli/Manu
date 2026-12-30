@@ -383,6 +383,11 @@ public class ServingBlockEntity extends BlockEntity {
         this.shape = null;
         super.setChanged();
         if (this.level != null && !this.level.isClientSide()) {
+            boolean lit = this.places.stream().anyMatch(place -> place.stack().is(io.github.sirschrolli.kingdomsatwar.registry.Provisions.CANDLESTICK.get()));
+            BlockState state = this.getBlockState();
+            if (state.hasProperty(ServingBlock.LIT) && state.getValue(ServingBlock.LIT) != lit && this.level.getBlockState(this.worldPosition) == state) {
+                this.level.setBlock(this.worldPosition, state.setValue(ServingBlock.LIT, lit), Block.UPDATE_ALL);
+            }
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
         }
     }

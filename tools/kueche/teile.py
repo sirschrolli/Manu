@@ -26,7 +26,12 @@ MOD = ASSETS / "kingdomsatwar"
 BLOECKE = {"kitchen_stove": "kitchen_stove", "kitchen_stove_lit": "kitchen_stove_lit", "bake_oven": "bake_oven", "bake_oven_lit": "bake_oven_lit", "cutting_board": "cutting_board",
            "grill": "grill", "cauldron": "great_cauldron", "stone_oven": "stone_oven", "spit": "roasting_spit", "dough_table": "dough_table", "mill": "hand_mill",
            "churn": "butter_churn", "fish_table": "fish_table", "confectionery": "confectionery", "cooling_barrel": "cooling_barrel", "juice_press": "juice_press",
-           "herb_table": "herb_table"}
+           "herb_table": "herb_table",
+           # die Möbel (Ecken: Bei Treppen heißt die linke Außenecke so, weil ihre hohe Seite links ist – die zweite Front liegt dann rechts)
+           "counter_straight": "kitchen_counter", "counter_inner_left": "kitchen_counter_inner_left", "counter_inner_right": "kitchen_counter_inner_right",
+           "counter_outer_right": "kitchen_counter_outer_left", "counter_outer_left": "kitchen_counter_outer_right", "wall_cabinet": "wall_cabinet", "spice_shelf": "kitchen_shelf",
+           "pot_rack": "pot_rack", "sink": "kitchen_sink", "ice_chest": "ice_chest",
+           "oak_table": "oak_table", "table_top": "oak_table_top", "table_edge": "oak_table_edge", "table_leg": "oak_table_leg", "oak_chair": "oak_chair", "oak_bench": "oak_bench"}
 TEILE = {}
 
 

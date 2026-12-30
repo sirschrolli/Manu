@@ -9,6 +9,7 @@ final class CastleKitchenLang {
 
     static void register(HeroLang.Text text) {
         tables(text);
+        furniture(text);
         games(text);
         window(text);
         provisions(text);
@@ -51,6 +52,32 @@ final class CastleKitchenLang {
         text.add("kitchen.kingdomsatwar.station." + key, en, de);
         text.add("lore.kingdomsatwar." + block + ".1", oneEn, oneDe);
         text.add("lore.kingdomsatwar." + block + ".2", twoEn, twoDe);
+    }
+
+    // =====================================================================================
+    // Die Möbel und das Geschirr
+    // =====================================================================================
+
+    private static void furniture(HeroLang.Text text) {
+        piece(text, "kitchen_counter", "Kitchen Counter", "Küchenschrank", "Lines up and turns corners – kitchen tables take ingredients from it",
+                "Wird zur Zeile und läuft um die Ecke – die Kochtische nehmen Zutaten daraus");
+        piece(text, "wall_cabinet", "Wall Cabinet", "Hängeschrank", "Hang it above the counter – kitchen tables take ingredients from it",
+                "Über die Arbeitsplatte hängen – die Kochtische nehmen Zutaten daraus");
+        piece(text, "kitchen_shelf", "Kitchen Shelf", "Küchenregal", "Six places: right-click to put something up, empty-handed to take it down",
+                "Sechs Plätze: Rechtsklick stellt etwas hin, mit leerer Hand nimmt man es herunter");
+        piece(text, "pot_rack", "Hanging Pots", "Hängetöpfe", "Hangs from the ceiling and rattles", "Hängt unter der Decke und klappert");
+        piece(text, "kitchen_sink", "Sink", "Spüle", "Fills buckets and bottles, and gives water for the dough", "Füllt Eimer und Flaschen und gibt Wasser für den Teig");
+        piece(text, "ice_chest", "Ice Chest", "Eisschrank", "Store meat and milk – kitchen tables take ingredients from it",
+                "Für Fleisch und Milch – die Kochtische nehmen Zutaten daraus");
+        with(text, "wooden_plate", "Wooden Plate", "Holzteller", "With spoon and knife – sneak and right-click to lay the table", "Mit Löffel und Messer – schleichen und Rechtsklick deckt den Tisch");
+        with(text, "pewter_plate", "Pewter Plate", "Zinnteller", "With a golden rim, for guests – sneak and right-click to lay the table",
+                "Mit Goldrand, für Gäste – schleichen und Rechtsklick deckt den Tisch");
+        with(text, "candlestick", "Candlestick", "Kerzenleuchter", "Lights up the table – sneak and right-click to set it down", "Bringt Licht auf den Tisch – schleichen und Rechtsklick stellt ihn hin");
+    }
+
+    private static void piece(HeroLang.Text text, String id, String en, String de, String loreEn, String loreDe) {
+        text.add("block.kingdomsatwar." + id, en, de);
+        text.add("lore.kingdomsatwar." + id + ".1", loreEn, loreDe);
     }
 
     // =====================================================================================

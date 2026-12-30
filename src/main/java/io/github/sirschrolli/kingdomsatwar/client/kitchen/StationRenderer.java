@@ -170,11 +170,11 @@ public class StationRenderer implements BlockEntityRenderer<KitchenStationBlockE
         float done = cooking ? table.done(partialTicks) : 0.0f;
         switch (station) {
             case STOVE -> {
+                float w = cooking ? t * 0.16f : 0.6f;
                 if (cooking) {
                     this.pot(table, state, t, 11.4f, 17.9f, 5.2f, 0.46f, 1.7f);
-                    float w = t * 0.16f;
-                    this.loose(state, table, "spoon", 11.4f + Mth.cos(w) * 1.2f, 17.4f, 5.2f + Mth.sin(w) * 1.2f, 0.7f).turn(-w * Mth.RAD_TO_DEG, 0.0f, 0.0f);
                 }
+                this.loose(state, table, "spoon", 11.4f + Mth.cos(w) * 1.2f, 17.4f, 5.2f + Mth.sin(w) * 1.2f, 0.7f).turn(-w * Mth.RAD_TO_DEG, 0.0f, 0.0f);
             }
             case OVEN -> {
                 if (cooking) {
@@ -221,17 +221,20 @@ public class StationRenderer implements BlockEntityRenderer<KitchenStationBlockE
                 }
             }
             case SPIT -> {
-                String part = !cooking || table.roast().isEmpty() ? "spit_empty" : done > 0.5f ? table.roast() : table.roast() + "_raw";
-                this.fixed(state, table, part, 8.0f, 13.0f, 8.0f).turn(0.0f, cooking ? -t * 4.0f : 0.0f, 0.0f);
+                // (der fertige Braten bleibt am Spieß, bis abgeräumt ist, und dreht sich gemächlich weiter)
+                String part = table.phase() == Phase.IDLE || table.roast().isEmpty() ? "spit_empty" : !cooking || done > 0.5f ? table.roast() : table.roast() + "_raw";
+                this.fixed(state, table, part, 8.0f, 13.0f, 8.0f).turn(0.0f, cooking ? -t * 4.0f : table.phase() == Phase.SERVED ? -t * 1.6f : 0.0f, 0.0f);
             }
             case DOUGH_TABLE -> {
                 float roll = cooking ? Mth.sin(t * 0.17f) : 0.0f;
                 float wide = cooking ? 0.62f + 0.62f * done : 0.62f;
-                this.loose(state, table, "dough", 7.6f, 14.0f, 9.8f, wide).size(wide * 1.15f, cooking ? 0.8f - 0.55f * done : 0.8f, wide);
+                if (table.phase() != Phase.SERVED) {
+                    this.loose(state, table, "dough", 7.6f, 14.0f, 9.8f, wide).size(wide * 1.15f, cooking ? 0.8f - 0.55f * done : 0.8f, wide);
+                }
                 if (cooking) {
                     this.loose(state, table, "rolling_pin", 7.6f, 14.9f, 9.8f + roll * 3.4f, 0.9f);
                 } else {
-                    this.loose(state, table, "rolling_pin", 9.6f, 14.0f, 14.0f, 0.86f).turn(6.0f, 0.0f, 0.0f);
+                    this.loose(state, table, "rolling_pin", 9.6f, 14.0f, 14.6f, 0.86f).turn(6.0f, 0.0f, 0.0f);
                 }
                 this.lay(table, state, new float[][] {{2.6f, 9.0f}, {13.6f, 9.4f}, {2.8f, 12.6f}, {13.4f, 12.8f}}, 14.0f, 2.8f);
             }
@@ -244,8 +247,11 @@ public class StationRenderer implements BlockEntityRenderer<KitchenStationBlockE
             }
             case CHURN -> {
                 float down = cooking ? 0.5f - 0.5f * Mth.cos(t * 0.57f) : 0.0f;
-                Shown dasher = this.fixed(state, table, "churn_dasher", 5.0f, 12.0f, 9.4f);
-                dasher.y -= down * 3.6f - (cooking ? 0.8f : 0.0f);
+                if (table.phase() != Phase.SERVED) {
+                    // (zum Anrichten ist der Stampfer herausgezogen)
+                    Shown dasher = this.fixed(state, table, "churn_dasher", 5.0f, 12.0f, 9.4f);
+                    dasher.y -= down * 3.6f - (cooking ? 0.8f : 0.0f);
+                }
                 Shown press = this.fixed(state, table, "press_screw", 12.2f, 12.0f, 6.0f);
                 press.y -= cooking ? done * 0.8f : 0.0f;
                 press.turn(cooking ? -done * 540.0f : 0.0f, 0.0f, 0.0f);
@@ -290,12 +296,12 @@ public class StationRenderer implements BlockEntityRenderer<KitchenStationBlockE
                 }
             }
         }
-        if (table.phase() == Phase.SERVED && !table.made().isEmpty()) {
+        if (table.phase() == Phase.SERVED && !table.made().isEmpty() && (station != Station.SPIT || table.roast().isEmpty())) {
             this.present(table, state, station, t);
         }
     }
 
-    /** Das fertige Gericht: springt hervor und dreht sich langsam, bis es verschwindet. */
+    /** Das fertige Gericht: springt hervor und dreht sich langsam, bis es verschwindet. Wo der Tisch voll steht, schwebt es darüber. */
     private void present(KitchenStationBlockEntity table, State state, Station station, float t) {
         float in = Mth.clamp(t / 6.0f, 0.0f, 1.0f);
         float out = Mth.clamp((KitchenStationBlockEntity.SHOW - t) / 8.0f, 0.0f, 1.0f);
@@ -306,17 +312,30 @@ public class StationRenderer implements BlockEntityRenderer<KitchenStationBlockE
         float x = switch (station) {
             case STOVE -> 6.4f;
             case CHURN -> 5.0f;
+            case MILL -> 5.8f;
+            case DOUGH_TABLE -> 7.0f;
+            case HERB_TABLE -> 10.6f;
             default -> 8.0f;
         };
         float z = switch (station) {
-            case STOVE -> 11.4f;
+            case STOVE, CONFECTIONERY -> 11.4f;
             case OVEN -> 9.0f;
             case STONE_OVEN -> 14.0f;
             case JUICE_PRESS -> 13.4f;
-            case HERB_TABLE, CONFECTIONERY, DOUGH_TABLE -> 11.6f;
+            case HERB_TABLE -> 12.0f;
+            case CHURN, DOUGH_TABLE -> 9.6f;
+            case MILL -> 6.4f;
             default -> 8.0f;
         };
-        float y = (float) KitchenStationBlockEntity.top(station) * 16.0f + 0.1f;
+        float above = switch (station) {
+            case STOVE -> 2.6f;
+            case BOARD, HERB_TABLE -> 3.0f;
+            case FISH_TABLE -> 3.4f;
+            case CONFECTIONERY -> 3.2f;
+            case COOLING_BARREL -> 3.6f;
+            default -> 0.0f;
+        };
+        float y = (float) KitchenStationBlockEntity.top(station) * 16.0f + 0.1f + (above > 0.0f ? above + 0.35f * Mth.sin(t * 0.13f) : 0.0f);
         this.thing(state, table, table.made(), x, y, z, station == Station.STONE_OVEN ? 6.0f : 8.4f).turn(t * 2.2f, 0.0f, 0.0f);
         Shown shown = state.things.get(state.count - 1);
         shown.size(shown.sx * pop, shown.sy * pop, shown.sz * pop);

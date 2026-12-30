@@ -990,28 +990,28 @@ public class ModModelProvider extends ModelProvider {
 
     /** Stuhl, Bank, Tisch und Thron. */
     private static void furniture(BlockModelGenerators blocks) {
-        Material oakPlanks = vanilla("oak_planks");
-        TextureMapping oak = new TextureMapping().put(DecorModels.WOOD, oakPlanks).put(DecorModels.FRAME, vanilla("stripped_oak_log"))
-                .put(TextureSlot.PARTICLE, oakPlanks);
-        Block chair = ModBlocks.OAK_CHAIR.get();
-        facing(blocks, chair, DecorModels.chair().create(chair, oak, blocks.modelOutput));
-        Block bench = ModBlocks.OAK_BENCH.get();
-        facing(blocks, bench, DecorModels.bench().create(bench, oak, blocks.modelOutput));
+        // (Stuhl, Bank und Tisch sind seit 2.0 fein geformt: models/block/kitchen, gebaut von tools/kueche/teile.py)
+        for (Block seat : java.util.List.<Block>of(ModBlocks.OAK_CHAIR.get(), ModBlocks.OAK_BENCH.get())) {
+            Identifier model = kitchenModel(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(seat).getPath());
+            facing(blocks, seat, model);
+            blocks.registerSimpleItemModel(seat, model);
+        }
 
-        // Tisch: Platte immer, Beine nur an Ecken ohne Nachbartisch
+        // Tisch: Platte immer, Zarge nur an freien Kanten, Beine nur an Ecken ohne Nachbartisch; darüber die Decke in ihrer Farbe
         Block table = ModBlocks.OAK_TABLE.get();
-        MultiVariant top = BlockModelGenerators.plainVariant(DecorModels.tableTop().createWithSuffix(table, "_top", oak, blocks.modelOutput));
-        MultiVariant leg = BlockModelGenerators.plainVariant(DecorModels.tableLeg().createWithSuffix(table, "_leg", oak, blocks.modelOutput));
-        blocks.blockStateOutput.accept(MultiPartGenerator.multiPart(table)
-                .with(top)
-                .with(BlockModelGenerators.condition().term(TableBlock.NORTH, false).term(TableBlock.WEST, false), leg)
-                .with(BlockModelGenerators.condition().term(TableBlock.NORTH, false).term(TableBlock.EAST, false),
-                        leg.with(BlockModelGenerators.Y_ROT_90))
-                .with(BlockModelGenerators.condition().term(TableBlock.SOUTH, false).term(TableBlock.EAST, false),
-                        leg.with(BlockModelGenerators.Y_ROT_180))
-                .with(BlockModelGenerators.condition().term(TableBlock.SOUTH, false).term(TableBlock.WEST, false),
-                        leg.with(BlockModelGenerators.Y_ROT_270)));
-        blocks.registerSimpleItemModel(table, DecorModels.tableItem().create(table, oak, blocks.modelOutput));
+        MultiPartGenerator parts = MultiPartGenerator.multiPart(table).with(BlockModelGenerators.plainVariant(kitchenModel("oak_table_top")));
+        tableSides(parts, BlockModelGenerators.plainVariant(kitchenModel("oak_table_edge")), null);
+        tableCorners(parts, BlockModelGenerators.plainVariant(kitchenModel("oak_table_leg")), null);
+        for (io.github.sirschrolli.kingdomsatwar.block.TableCloth cloth : io.github.sirschrolli.kingdomsatwar.block.TableCloth.values()) {
+            if (cloth != io.github.sirschrolli.kingdomsatwar.block.TableCloth.NONE) {
+                parts = parts.with(BlockModelGenerators.condition().term(TableBlock.CLOTH, cloth),
+                        BlockModelGenerators.plainVariant(kitchenModel("table_cloth_top_" + cloth.getSerializedName())));
+                tableSides(parts, BlockModelGenerators.plainVariant(kitchenModel("table_cloth_side_" + cloth.getSerializedName())), cloth);
+                tableCorners(parts, BlockModelGenerators.plainVariant(kitchenModel("table_cloth_corner_" + cloth.getSerializedName())), cloth);
+            }
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.registerSimpleItemModel(table, kitchenModel("oak_table"));
 
         Material darkOak = vanilla("dark_oak_planks");
         TextureMapping royal = new TextureMapping().put(DecorModels.WOOD, darkOak).put(DecorModels.CLOTH, vanilla("red_wool"))
@@ -1020,6 +1020,30 @@ public class ModModelProvider extends ModelProvider {
         facing(blocks, throne, DecorModels.throne().create(throne, royal, blocks.modelOutput));
         // der Sarg (2.0, Vampir-Modus)
         VampireModels.register(blocks);
+    }
+
+    static Identifier kitchenModel(String name) {
+        return KingdomsAtWar.id("block/kitchen/" + name);
+    }
+
+    /** Ein Teil des Tisches an jeder Kante ohne Nachbartisch (das Modell liegt an der Nordkante). */
+    private static void tableSides(MultiPartGenerator parts, MultiVariant north, io.github.sirschrolli.kingdomsatwar.block.@org.jspecify.annotations.Nullable TableCloth cloth) {
+        parts.with(tableTerm(cloth).term(TableBlock.NORTH, false), north);
+        parts.with(tableTerm(cloth).term(TableBlock.EAST, false), north.with(BlockModelGenerators.Y_ROT_90));
+        parts.with(tableTerm(cloth).term(TableBlock.SOUTH, false), north.with(BlockModelGenerators.Y_ROT_180));
+        parts.with(tableTerm(cloth).term(TableBlock.WEST, false), north.with(BlockModelGenerators.Y_ROT_270));
+    }
+
+    /** Ein Teil des Tisches an jeder Ecke, an der zwei freie Kanten zusammenstoßen (das Modell liegt an der Nordwestecke). */
+    private static void tableCorners(MultiPartGenerator parts, MultiVariant northWest, io.github.sirschrolli.kingdomsatwar.block.@org.jspecify.annotations.Nullable TableCloth cloth) {
+        parts.with(tableTerm(cloth).term(TableBlock.NORTH, false).term(TableBlock.WEST, false), northWest);
+        parts.with(tableTerm(cloth).term(TableBlock.NORTH, false).term(TableBlock.EAST, false), northWest.with(BlockModelGenerators.Y_ROT_90));
+        parts.with(tableTerm(cloth).term(TableBlock.SOUTH, false).term(TableBlock.EAST, false), northWest.with(BlockModelGenerators.Y_ROT_180));
+        parts.with(tableTerm(cloth).term(TableBlock.SOUTH, false).term(TableBlock.WEST, false), northWest.with(BlockModelGenerators.Y_ROT_270));
+    }
+
+    private static net.minecraft.client.data.models.blockstates.ConditionBuilder tableTerm(io.github.sirschrolli.kingdomsatwar.block.@org.jspecify.annotations.Nullable TableCloth cloth) {
+        return cloth == null ? BlockModelGenerators.condition() : BlockModelGenerators.condition().term(TableBlock.CLOTH, cloth);
     }
 
     /** Block, der sich nach der Blickrichtung beim Setzen dreht (Modell mit Blick nach Norden). */

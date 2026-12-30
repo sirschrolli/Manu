@@ -2709,6 +2709,52 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS)
                 .unlockedBy("has_flower", has(net.minecraft.tags.BlockItemTags.SMALL_FLOWERS.item()))
                 .save(output, key("herb_table"));
+        // die Möbel
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get())
+                .pattern("CCC").pattern("P P").pattern("PPP")
+                .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_kitchen_stove", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_STOVE.get())).unlockedBy("has_chest", has(Items.CHEST))
+                .save(output, key("kitchen_counter"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.WALL_CABINET.get())
+                .pattern("PPP").pattern("P P").pattern("SSS")
+                .define('S', ItemTags.WOODEN_SLABS).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_kitchen_counter", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get()))
+                .save(output, key("wall_cabinet"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_SHELF.get(), 2)
+                .pattern("SSS").pattern("T T").pattern("SSS")
+                .define('S', ItemTags.WOODEN_SLABS).define('T', Items.STICK)
+                .unlockedBy("has_kitchen_counter", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get()))
+                .save(output, key("kitchen_shelf"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.POT_RACK.get())
+                .pattern("NIN").pattern("K K")
+                .define('N', Items.IRON_NUGGET).define('I', Items.IRON_INGOT).define('K', Items.COPPER_INGOT)
+                .unlockedBy("has_kitchen_counter", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get()))
+                .save(output, key("pot_rack"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_SINK.get())
+                .pattern("CEC").pattern("P P").pattern("PPP")
+                .define('C', ItemTags.STONE_CRAFTING_MATERIALS).define('E', Items.BUCKET).define('P', ItemTags.PLANKS)
+                .unlockedBy("has_kitchen_counter", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get()))
+                .save(output, key("kitchen_sink"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Kitchen.ICE_CHEST.get())
+                .pattern("EEE").pattern("NBN")
+                .define('E', net.minecraft.world.item.crafting.Ingredient.of(Items.SNOWBALL, Items.ICE, Items.PACKED_ICE, Items.BLUE_ICE)).define('N', Items.IRON_NUGGET)
+                .define('B', Items.CHEST)
+                .unlockedBy("has_kitchen_counter", has(io.github.sirschrolli.kingdomsatwar.registry.Kitchen.KITCHEN_COUNTER.get()))
+                .save(output, key("ice_chest"));
+        // zum Tischdecken
+        shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.WOODEN_PLATE.get(), 2)
+                .requires(ItemTags.WOODEN_SLABS).requires(Items.STICK).requires(Items.IRON_NUGGET)
+                .unlockedBy("has_oak_table", has(ModBlocks.OAK_TABLE.get()))
+                .save(output, key("wooden_plate"));
+        shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEWTER_PLATE.get(), 2)
+                .requires(Items.IRON_INGOT).requires(Items.GOLD_NUGGET).requires(Items.STICK)
+                .unlockedBy("has_oak_table", has(ModBlocks.OAK_TABLE.get()))
+                .save(output, key("pewter_plate"));
+        shaped(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.CANDLESTICK.get())
+                .pattern("CCC").pattern("NGN").pattern(" G ")
+                .define('C', Items.CANDLE).define('N', Items.GOLD_NUGGET).define('G', Items.COPPER_INGOT)
+                .unlockedBy("has_candle", has(Items.CANDLE))
+                .save(output, key("candlestick"));
         shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Provisions.WOODEN_MUG.get())
                 .requires(Items.BOWL).requires(Items.STICK)
                 .unlockedBy("has_bowl", has(Items.BOWL))

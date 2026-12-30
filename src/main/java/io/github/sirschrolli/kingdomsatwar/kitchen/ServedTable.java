@@ -42,6 +42,7 @@ final class ServedTable {
             kingdomsatwar:cabbage_rolls PLATE 0 16.0 5.0
             kingdomsatwar:candied_almonds FRUIT 0 9.0 11.0
             kingdomsatwar:candied_fruit PLATE 0 13.0 6.0
+            kingdomsatwar:candlestick MUG 0 14.0 16.5
             kingdomsatwar:candy_apple LOLLY 0 10.0 15.5
             kingdomsatwar:cane_wine BOTTLE 0 6.0 13.5
             kingdomsatwar:castle_spice FRUIT 0 9.0 7.0
@@ -175,6 +176,7 @@ final class ServedTable {
             kingdomsatwar:pears_beans_bacon PLATE 0 14.0 4.0
             kingdomsatwar:peas FRUIT 0 14.0 2.5
             kingdomsatwar:pewter_goblet MUG 0 8.0 11.0
+            kingdomsatwar:pewter_plate PLATE 0 16.0 1.5
             kingdomsatwar:pickled_beets JAR 0 10.0 9.0
             kingdomsatwar:pickled_fish JAR 0 10.0 9.0
             kingdomsatwar:pickled_garlic JAR 0 10.0 9.0
@@ -287,6 +289,7 @@ final class ServedTable {
             kingdomsatwar:wheat_beer BOTTLE 0 8.0 12.5
             kingdomsatwar:wine BOTTLE 0 6.0 13.5
             kingdomsatwar:wooden_mug MUG 0 14.0 9.0
+            kingdomsatwar:wooden_plate PLATE 0 16.0 1.5
             minecraft:apple FRUIT 0 11.0 13.0
             minecraft:baked_potato FRUIT 0 13.0 8.5
             minecraft:beef FRUIT 0 12.0 3.5

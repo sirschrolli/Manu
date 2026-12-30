@@ -106,6 +106,47 @@ public final class Kitchen {
             ModBlockEntities.BLOCK_ENTITIES.register("kitchen_station", () -> new BlockEntityType<>(
                     io.github.sirschrolli.kingdomsatwar.kitchen.KitchenStationBlockEntity::new, stations().toArray(net.minecraft.world.level.block.Block[]::new)));
 
+    // ---------------------------------------------------------------- die Möbel der Küche (2.0): Aus den Schränken nehmen die Kochstellen ihre Zutaten
+
+    /** Küchenschrank mit Arbeitsplatte: wird zur Zeile und läuft um die Ecke. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock> KITCHEN_COUNTER = furniture("kitchen_counter",
+            io.github.sirschrolli.kingdomsatwar.kitchen.CounterBlock::new, MapColor.WOOD, SoundType.WOOD);
+    /** Hängeschrank. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlock> WALL_CABINET = furniture("wall_cabinet",
+            p -> new io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlock(net.minecraft.world.phys.shapes.Shapes.or(net.minecraft.world.level.block.Block.box(0, 2.8, 7, 16, 16, 16),
+                    net.minecraft.world.level.block.Block.box(1, 0, 8, 15, 2.8, 11)), net.minecraft.sounds.SoundEvents.BARREL_OPEN, p), MapColor.WOOD, SoundType.WOOD);
+    /** Küchenregal: Was daraufsteht, sieht man. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.ShelfBlock> KITCHEN_SHELF = furniture("kitchen_shelf",
+            io.github.sirschrolli.kingdomsatwar.kitchen.ShelfBlock::new, MapColor.WOOD, SoundType.WOOD);
+    /** Hängetöpfe unter der Decke. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.PotRackBlock> POT_RACK = furniture("pot_rack",
+            io.github.sirschrolli.kingdomsatwar.kitchen.PotRackBlock::new, MapColor.METAL, SoundType.LANTERN);
+    /** Spüle mit Handpumpe: Wasser, so viel man will. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.SinkBlock> KITCHEN_SINK = furniture("kitchen_sink",
+            io.github.sirschrolli.kingdomsatwar.kitchen.SinkBlock::new, MapColor.STONE, SoundType.STONE);
+    /** Eisschrank. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlock> ICE_CHEST = furniture("ice_chest",
+            p -> new io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlock(net.minecraft.world.level.block.Block.box(0, 0, 0.4, 16, 17, 16),
+                    net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_OPEN, p), MapColor.WOOD, SoundType.WOOD);
+
+    private static <T extends net.minecraft.world.level.block.Block> DeferredBlock<T> furniture(String name,
+            java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, T> make, MapColor color, SoundType sound) {
+        return ModBlocks.blockWithItem(name, make, p -> p.mapColor(color).instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f).sound(sound).noOcclusion(),
+                ip -> ip.component(DataComponents.LORE, ModItems.lore(name, 1)), TAB);
+    }
+
+    /** Alle Möbel der Küche (für Beute, Modelle und Tests). */
+    public static List<DeferredBlock<? extends net.minecraft.world.level.block.Block>> furniture() {
+        return List.of(KITCHEN_COUNTER, WALL_CABINET, KITCHEN_SHELF, POT_RACK, KITCHEN_SINK, ICE_CHEST);
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlockEntity>> CUPBOARD_ENTITY =
+            ModBlockEntities.BLOCK_ENTITIES.register("kitchen_cupboard", () -> new BlockEntityType<>(
+                    io.github.sirschrolli.kingdomsatwar.kitchen.CupboardBlockEntity::new, KITCHEN_COUNTER.get(), WALL_CABINET.get(), ICE_CHEST.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<io.github.sirschrolli.kingdomsatwar.kitchen.ShelfBlockEntity>> SHELF_ENTITY =
+            ModBlockEntities.BLOCK_ENTITIES.register("kitchen_shelf", () -> new BlockEntityType<>(
+                    io.github.sirschrolli.kingdomsatwar.kitchen.ShelfBlockEntity::new, KITCHEN_SHELF.get()));
+
     /** So viele Stücke einer großen Platte sind schon gegessen (2.0; nur am gedeckten Tisch – danach richtet sich das Modell). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> DISH_EATEN =
             ModDataComponents.COMPONENTS.registerComponentType("dish_eaten", builder -> builder
@@ -113,7 +154,7 @@ public final class Kitchen {
 
     /** Was auf dem Tisch steht (2.0): Teller, Krüge, Braten und Torten ({@link ServingBlock}). Es gibt ihn nicht als Gegenstand – man stellt die Speisen hin. */
     public static final DeferredBlock<ServingBlock> SERVED_DISH = ModBlocks.BLOCKS.registerBlock("served_dish", ServingBlock::new,
-            p -> p.mapColor(MapColor.NONE).instabreak().sound(SoundType.WOOD).noOcclusion().noCollision().dynamicShape().noLootTable()
+            p -> p.mapColor(MapColor.NONE).instabreak().sound(SoundType.WOOD).noOcclusion().noCollision().dynamicShape().noLootTable().lightLevel(ServingBlock::light)
                     .pushReaction(PushReaction.POPPED));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ServingBlockEntity>> SERVED_DISH_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("served_dish", () -> new BlockEntityType<>(ServingBlockEntity::new, SERVED_DISH.get()));

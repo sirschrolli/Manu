@@ -123,6 +123,7 @@ public class KitchenStationBlockEntity extends BlockEntity {
         this.lying.clear();
         this.made = meal.icon().copyWithCount(1);
         this.soup = KitchenParts.soup(meal);
+        this.roast = this.station() == Station.SPIT ? roast(meal) : "";
         this.stamp();
     }
 
@@ -196,7 +197,10 @@ public class KitchenStationBlockEntity extends BlockEntity {
         Station station = table.station();
         if (table.phase == Phase.SERVED) {
             if (table.age(0.0f) < 40.0f && random.nextInt(3) == 0) {
-                level.addParticle(ParticleTypes.WHITE_SMOKE, x + spread(random, 0.3), y + top(station) + 0.35, z + spread(random, 0.3), 0.0, 0.03, 0.0);
+                // was vom Feuer kommt, dampft; alles andere funkelt kurz
+                boolean hot = station.fire() || station == Station.HERB_TABLE;
+                level.addParticle(hot ? ParticleTypes.WHITE_SMOKE : ParticleTypes.WAX_OFF, x + spread(random, hot ? 0.3 : 0.7), y + top(station) + (hot ? 0.35 : 0.2 + random.nextDouble() * 0.4),
+                        z + spread(random, hot ? 0.3 : 0.7), 0.0, hot ? 0.03 : 0.0, 0.0);
             }
             return;
         }
@@ -344,6 +348,10 @@ public class KitchenStationBlockEntity extends BlockEntity {
         this.lying.clear();
         for (ItemStack stack : input.listOrEmpty("lying", ItemStack.CODEC)) {
             this.lying.add(stack);
+        }
+        if (this.level != null && this.level.isClientSide()) {
+            // (eine Kochstelle aus der Zeit vor 2.0 bekommt ihren Inhalt erst jetzt: Der Abschnitt muss neu gezeichnet werden, sonst bliebe er unsichtbar)
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
         }
     }
 

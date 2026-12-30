@@ -20,6 +20,9 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,10 +35,22 @@ import org.jspecify.annotations.Nullable;
  * ein Stück, bis nichts mehr da ist. Schleichen und mit leerer Hand: wieder mitnehmen. Inhalt und Regeln: {@link ServingBlockEntity}.
  */
 public class ServingBlock extends Block implements EntityBlock {
+    /** Steht ein Leuchter dabei? Dann gibt der gedeckte Tisch Licht. */
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final VoxelShape EMPTY = Block.box(4, 0, 4, 12, 2, 12);
 
     public ServingBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT);
+    }
+
+    public static int light(BlockState state) {
+        return state.getValue(LIT) ? 13 : 0;
     }
 
     @Override
@@ -115,6 +130,17 @@ public class ServingBlock extends Block implements EntityBlock {
             return;
         }
         for (ServingBlockEntity.Place place : table.places()) {
+            if (place.stack().is(io.github.sirschrolli.kingdomsatwar.registry.Provisions.CANDLESTICK.get())) {
+                // die Kerzen knistern und rußen ein wenig
+                if (random.nextInt(4) == 0) {
+                    level.addParticle(ParticleTypes.SMOKE, pos.getX() + place.x() / 16.0, pos.getY() + place.top() / 16.0 + 0.02, pos.getZ() + place.z() / 16.0, 0.0, 0.0, 0.0);
+                }
+                if (random.nextInt(24) == 0) {
+                    level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, net.minecraft.sounds.SoundEvents.CANDLE_AMBIENT, net.minecraft.sounds.SoundSource.BLOCKS,
+                            1.0f + random.nextFloat(), random.nextFloat() * 0.7f + 0.3f, false);
+                }
+                continue;
+            }
             if (random.nextInt(3) == 0 && place.steams(level.getGameTime())) {
                 level.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + place.x() / 16.0 + (random.nextDouble() - 0.5) * 0.16, pos.getY() + place.top() / 16.0 + 0.02,
                         pos.getZ() + place.z() / 16.0 + (random.nextDouble() - 0.5) * 0.16, 0.0, 0.012, 0.0);

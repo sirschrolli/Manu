@@ -71,6 +71,51 @@ def _():
     return sz
 
 
+# ------------------------------------------------------------------ zum Tischdecken (2.0): leere Teller mit Besteck und ein Leuchter
+
+def besteck(sz, x=None, s=ZINN, griff=HOLZ_DUNKEL):
+    """Messer rechts, Löffel links vom Teller."""
+    sz(kapsel((14.9, 0.45, 12.4), (14.9, 0.45, 9.0), 0.42, 0.5), griff)
+    sz(kasten((14.9, 0.42, 6.0), (0.5, 0.16, 3.0), 0.12), s)
+    sz(kapsel((1.1, 0.4, 12.4), (1.1, 0.4, 6.4), 0.32), s if griff is HOLZ_DUNKEL else griff)
+    sz(ei((1.1, 0.42, 5.0), (0.95, 0.42, 1.35)), s if griff is HOLZ_DUNKEL else griff)
+
+
+@speise("wooden_plate", "teller", neigung=42)
+def _():
+    sz = Szene()
+    teller(sz, 5.6, 0.1, HOLZ.mit(muster=lambda p, n: np.sin(np.hypot(p[..., 0] - 8, p[..., 2] - 8) * 3.1) * 0.7 + (rauschen(p, 1.0, 3) - 0.5) * 1.2))
+    besteck(sz, griff=HOLZ_HELL, s=ZINN)
+    return sz
+
+
+@speise("pewter_plate", "teller", neigung=42)
+def _():
+    sz = Szene()
+    teller(sz, 5.6, 0.1, ZINN.mit(hell=0.4), GOLD)
+    besteck(sz, griff=HOLZ_DUNKEL, s=ZINN.mit(hell=0.6))
+    return sz
+
+
+@speise("candlestick", "krug", neigung=16)
+def _():
+    """Ein dreiarmiger Leuchter aus Messing, die Kerzen brennen."""
+    sz = Szene()
+    sz.gefaess = (8, 8, 7.8)
+    messing = stoff("#d0a040", dunkel=0.16, hell=1.0, glanz=0.9, kuehl=15)
+    wachs = stoff("#f4ead0", dunkel=0.42, hell=1.0, kuehl=40)
+    sz(drehkoerper((8, 0, 8), [(0, 0), (3.6, 0), (3.4, 0.7), (1.6, 1.3), (0.7, 2.4), (0.7, 3.4), (1.3, 4.0), (0.6, 4.8), (0.6, 7.2), (1.2, 7.8), (0.6, 8.4), (0.6, 9.2), (0, 9.4)], 0.08), messing)
+    for k in (-1, 1):
+        sz(strang([(8 + k * 0.4, 5.6, 8), (8 + k * 2.6, 5.0, 8), (8 + k * 4.6, 5.8, 8), (8 + k * 5.2, 7.8, 8)], 0.45), messing)
+    for x, y, h in ((8, 9.2, 4.2), (2.8, 7.8, 3.4), (13.2, 7.8, 3.8)):
+        sz(drehkoerper((x, y, 8), [(0, 0), (1.5, 0.3), (1.7, 0.9), (0.9, 0.9), (0, 0.9)], 0.08), messing)
+        sz(walze((x, y + 0.8 + h / 2, 8), 0.72, h / 2, 0.15), wachs)
+        sz(kapsel((x + 0.5, y + h - 0.4, 8.4), (x + 0.55, y + h - 1.4, 8.45), 0.24), wachs.mit(hell=0.6))
+        sz(drehkoerper((x, y + 0.8 + h, 8), [(0, 0), (0.62, 0.7), (0.5, 1.5), (0.1, 2.6)], 0.1), stoff("#ffb428", dunkel=0.5, hell=1.0, eigen=0.95), wichtig=2)
+        sz(kugel((x, y + 1.5 + h, 8.3), 0.42), stoff("#fff4b8", dunkel=0.7, hell=1.0, eigen=1.0), wichtig=2)
+    return sz
+
+
 @speise("butter", "frucht")
 def _():
     sz = Szene()

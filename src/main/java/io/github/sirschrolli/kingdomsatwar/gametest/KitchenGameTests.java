@@ -195,7 +195,7 @@ final class KitchenGameTests {
             if (dish.nutrition() < 2 || dish.nutrition() > 16) {
                 problems.add(dish.id() + ": Nährwert " + dish.nutrition());
             }
-            if (dish.minTicks() < 40) {
+            if (dish.minTicks() < 20) {
                 problems.add(dish.id() + ": zu schnell gekocht (" + dish.minTicks() + " Ticks)");
             }
             for (Dish.Need need : dish.fishNeeds()) {

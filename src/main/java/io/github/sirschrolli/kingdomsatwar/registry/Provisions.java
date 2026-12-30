@@ -62,6 +62,15 @@ public final class Provisions {
     /** Zinnkelch: für Würzwein und Kräutertrank. */
     public static final DeferredItem<Item> PEWTER_GOBLET = item("pewter_goblet", p -> p.component(DataComponents.LORE, ModItems.lore("pewter_goblet", 1)));
 
+    // ---------------------------------------------------------------- Zum Tischdecken (hinstellen wie die Speisen: schleichen und rechts klicken)
+
+    /** Holzteller mit Löffel und Messer. */
+    public static final DeferredItem<Item> WOODEN_PLATE = item("wooden_plate", p -> p.component(DataComponents.LORE, ModItems.lore("wooden_plate", 1)));
+    /** Zinnteller mit Goldrand. */
+    public static final DeferredItem<Item> PEWTER_PLATE = item("pewter_plate", p -> p.component(DataComponents.LORE, ModItems.lore("pewter_plate", 1)));
+    /** Dreiarmiger Leuchter: Auf dem Tisch gibt er Licht. */
+    public static final DeferredItem<Item> CANDLESTICK = item("candlestick", p -> p.component(DataComponents.LORE, ModItems.lore("candlestick", 1)));
+
     // ---------------------------------------------------------------- Feldfrüchte (die Frucht ist zugleich der Samen)
 
     public static final DeferredBlock<ModCropBlock> PEA_PLANT = crop("pea_plant", () -> Provisions.PEAS.get());
@@ -80,7 +89,8 @@ public final class Provisions {
 
     /** Alles, was kein Gericht ist (für Modelle, Texte und Tests). */
     public static List<DeferredItem<? extends Item>> all() {
-        return List.of(CREAM, BUTTER, CURD, LARD, DOUGH, CASTLE_SPICE, GINGERBREAD_SPICE, RAW_GOOSE, WOODEN_MUG, PEWTER_GOBLET, PEAS, LENTILS, MILLET);
+        return List.of(CREAM, BUTTER, CURD, LARD, DOUGH, CASTLE_SPICE, GINGERBREAD_SPICE, RAW_GOOSE, WOODEN_MUG, PEWTER_GOBLET, WOODEN_PLATE, PEWTER_PLATE, CANDLESTICK, PEAS,
+                LENTILS, MILLET);
     }
 
     private static DeferredBlock<ModCropBlock> crop(String name, Supplier<? extends ItemLike> seed) {
