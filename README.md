@@ -41,12 +41,12 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Biom welche.“ Fast alle Umgebungsklänge sind jetzt **echte Aufnahmen** (über 700, von Amsel bis Zaunkönig), und alles hat einen **Ort**: Die Amsel
 > sitzt in einem echten Baum, singt mehrere Strophen, eine zweite antwortet, und kommst du zu nahe, fliegt sie auf; Frösche quaken am echten
 > Ufer, Hummeln fliegen von Blume zu Blume, Gänse ziehen im Herbst über dich hinweg. Dieselbe Aufnahme kommt nie zweimal kurz hintereinander.
-> **Jedes Biom klingt anders** (alle 108, auch Nether, End und die Welten der Mod) und richtet sich nach **Tageszeit** (morgens das Vogelkonzert,
+> **Jedes Biom klingt anders** (alle 135, auch Nether, End und die Welten der Mod) und richtet sich nach **Tageszeit** (morgens das Vogelkonzert,
 > abends Grillen, nachts Eulen), **Jahreszeit** (stiller Winter, raschelndes Herbstlaub) und **Wetter**: Kurz bevor es regnet, wird es still, danach
 > tropft es noch minutenlang von den Bäumen.
 > **3D-Klang:** Geräusche kommen durch die offene **Tür** und um die **Ecke** statt durch die Wand, Wind und Regen drinnen vom Fenster her; der
 > Regen klingt auf Laub, Wasser, Glas, Metall, Zelt und Dach verschieden; **Wasserfälle, Bäche, Brandung, Lava und Feuer** rauschen von dort, wo
-> sie sind; zwischen Felswänden werfen Donner, Drachen und Wölfe ein **Echo**, und ferner Donner braucht seine Zeit.
+> sie sind; zwischen Felswänden werfen Donner, Drachen und Wölfe ein **Echo**, und ferner Donner braucht seine Zeit. Im Kampf treten die Klänge zurück.
 > **Höhlen:** Tropfen von echten Decken, Luftzug aus dem weitesten Gang, Fledermäuse, die an dir vorbeiflattern – und **je tiefer, desto
 > unheimlicher**: Klopfen im Fels, Flüstern dicht hinter dir, Schritte, die dir folgen, bis du dich umdrehst, einstürzende Gänge und ein Brüllen
 > weit weg. Unter der Wüste rieselt Sand, unter Schnee arbeitet das Eis, unter dem Dschungel quakt und tropft es, unter dem Meer drückt die See in
