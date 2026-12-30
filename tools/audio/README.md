@@ -74,7 +74,26 @@ Die Sprachsynthese (Soldaten) enthält Zufall – jede Neuerzeugung klingt minim
 > Library“ von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
 > **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
 
-## Umgebungsklänge der Biome (`ambience.py`)
+## Echte Aufnahmen für die Umgebung (`aufnahmen.py`, seit 2.0)
+
+Vögel, Grillen, Frösche, Wölfe, Wind, Wasser, Regen, Donner, Feuer und das Material der Höhlenklänge sind freie Aufnahmen (nur CC0, gemeinfrei oder
+CC BY). `aufnahmen_tabelle.py` sagt, was aus welcher Aufnahme wird, `aufnahmen_quellen.tsv` nennt Titel, Urheber, Lizenz und Fundort jeder einzelnen,
+`aufnahmen.py` schneidet, entrauscht und webt sie (`aufnahme_dsp.py`) und schreibt die Nennung (`sounds/AUFNAHMEN.txt`), die der Mod beiliegt. Die
+Rohdateien liegen nicht im Repository.
+
+```bash
+KAW_AUFNAHMEN=/pfad/roh python3 tools/audio/aufnahmen.py                       # alles neu (etwa 15 Minuten; --anteil 0/2 und 1/2 zu zweit)
+python3 tools/audio/aufnahmen.py --nur "bird_*,wind_leaves" --bogen /tmp/bogen   # einzelne, mit Spektrogrammen
+python3 tools/audio/ambience.py --events-only                                 # in sounds.json und AmbientSounds.java eintragen, Altes löschen
+python3 tools/audio/klangmass.py --apply --nur ambient/                       # Pegel angleichen
+```
+
+Einzelklänge stehen in `…/sounds/ambient/spot/`, Schleifen in `…/sounds/ambient/loop/`; alle sind einohrig, weil sie im Spiel einen Ort haben.
+
+## Umgebungsklänge fremder Welten (`ambience.py`)
+
+Seit 2.0 gilt das Folgende nur noch für die Teppiche und Klänge der Fantasiewelten (Schattenwelt, Leere, Feenreich, Abgrund) und ein paar Laute, für die es
+keine freie Aufnahme gab (Kuckuck, Drache, Dampf).
 
 `ambience.py` erzeugt alle Klangteppiche und Einzelklänge der Biome ohne Aufnahmen – nur aus Rauschen und Tönen
 (Bausteine in `ambience_dsp.py`): Wind mit Böen und Pfeifen, Laub und Schilf, Grillen, Grashüpfer, Hummeln, Vogelstimmen

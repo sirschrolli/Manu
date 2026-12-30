@@ -40,6 +40,18 @@ public final class Echoes {
     private static int ticks;
     private static @Nullable Level lastLevel;
     private static int lastEcho = -100;
+    /** Was unterwegs ist: Minecrafts eigene Warteschlange wird gerade durchlaufen, wenn ein Geräusch gemeldet wird – darum eine eigene. */
+    private static final List<Coming> COMING = new ArrayList<>();
+
+    private static final class Coming {
+        private final Repeat sound;
+        private int ticks;
+
+        private Coming(Repeat sound, int ticks) {
+            this.sound = sound;
+            this.ticks = ticks;
+        }
+    }
 
     private Echoes() {}
 
@@ -50,11 +62,20 @@ public final class Echoes {
         if (level != lastLevel) {
             lastLevel = level;
             java.util.Arrays.fill(WALLS, null);
+            COMING.clear();
         }
-        if (level == null || minecraft.isPaused() || !SpatialSound.enabled() || !Hearing.outdoors()) {
+        if (level == null || minecraft.isPaused()) {
             return;
         }
+        if (!COMING.isEmpty()) {
+            List<Repeat> now = new ArrayList<>();
+            COMING.removeIf(coming -> --coming.ticks <= 0 && now.add(coming.sound));
+            now.forEach(minecraft.getSoundManager()::play);
+        }
         ticks++;
+        if (!SpatialSound.enabled() || !Hearing.outdoors()) {
+            return;
+        }
         if (ticks % 2 == 0) {
             look(level, Hearing.ear(minecraft));
         }
@@ -111,7 +132,7 @@ public final class Echoes {
             float gain = Mth.lerp(far, 1.0f, 0.5f);
             Repeat thunder = new Repeat(sound, way.from(), gain, Math.max(way.dull() * 0.7f, far * 0.72f), true);
             event.setSound(null);
-            minecraft.getSoundManager().playDelayed(thunder, Math.max(1, late));
+            COMING.add(new Coming(thunder, late));
         }
         float loud = loudness(name);
         if (loud <= 0.0f || !Hearing.outdoors() || ticks - lastEcho < 4) {
@@ -134,7 +155,7 @@ public final class Echoes {
                 continue;
             }
             float dull = Mth.clamp(0.32f + (float) detour / 420.0f, 0.0f, 0.8f);
-            minecraft.getSoundManager().playDelayed(new Repeat(sound, ear.add(direction(ear, wall).scale(24.0)), gain, dull, false), late + delay);
+            COMING.add(new Coming(new Repeat(sound, ear.add(direction(ear, wall).scale(24.0)), gain, dull, false), late + delay));
             lastEcho = ticks;
             if (++count == 3) {
                 return;

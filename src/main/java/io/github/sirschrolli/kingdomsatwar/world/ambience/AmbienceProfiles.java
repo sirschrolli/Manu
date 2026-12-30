@@ -154,7 +154,7 @@ public final class AmbienceProfiles {
     /** Laubwald: das große Vogelkonzert am Morgen, Spechte am Tag, Eulen in der Nacht. */
     private static void woodland(Builder b) {
         b.wind("wind_leaves", 0.55f)
-                .air("birds_far", 0.6f, When.SONG)
+                .air("birds_far", 0.33f, When.SONG)
                 .air("crickets_night", 0.4f, When.CRICKETS)
                 .voice(BLACKBIRD, 0.8f).voice(SONGTHRUSH, 0.6f).voice(ROBIN, 0.6f).voice(CHAFFINCH, 0.7f).voice(TIT, 0.7f)
                 .voice(WOODPECKER, 0.35f).voice(CUCKOO, 0.18f).voice(JAY, 0.15f).voice(CROW, 0.2f)
@@ -179,7 +179,7 @@ public final class AmbienceProfiles {
     /** Nadelwald: dunkler, stiller; Raben, Spechte, Eichhörnchen, nachts Eulen und Wölfe. */
     private static void conifers(Builder b) {
         b.wind("wind_leaves", 0.65f)
-                .air("birds_far", 0.35f, When.SONG)
+                .air("birds_far", 0.19f, When.SONG)
                 .air("crickets_night", 0.2f, When.CRICKETS)
                 .voice(RAVEN, 0.45f).voice(WOODPECKER, 0.5f).voice(TIT, 0.6f).voice(WREN, 0.5f).voice(ROBIN, 0.4f).voice(SQUIRREL, 0.4f).voice(JAY, 0.2f)
                 .voice(OWL, 0.7f).voice(WOLVES, 0.3f).voice(FOX, 0.2f)
@@ -292,7 +292,7 @@ public final class AmbienceProfiles {
         });
         // Dunkler Wald: Raben, Häher, viele Eulen; es knarrt, es raschelt, und nicht immer war es ein Tier
         put(Biomes.DARK_FOREST, b -> b.wind("wind_leaves", 0.4f)
-                .air("birds_far", 0.2f, When.SONG)
+                .air("birds_far", 0.11f, When.SONG)
                 .air("crickets_night", 0.25f, When.CRICKETS)
                 .voice(RAVEN, 0.6f).voice(JAY, 0.4f).voice(WOODPECKER, 0.4f).voice(WREN, 0.4f).voice(WOODTHRUSH, 0.3f)
                 .voice(OWL, 1.3f).voice(WOLVES, 0.25f).voice(FOX, 0.25f)
@@ -304,7 +304,7 @@ public final class AmbienceProfiles {
                 .voice(WHISPER.when(When.BY_NIGHT), 0.35f).voice(STRINGS.when(When.BY_NIGHT), 0.12f)
                 .cave(CaveFlavor.PALE));
         put(Biomes.CHERRY_GROVE, b -> b.wind("wind_light", 0.55f)
-                .air("birds_far", 0.5f, When.SONG)
+                .air("birds_far", 0.28f, When.SONG)
                 .air("crickets_night", 0.4f, When.CRICKETS)
                 .voice(CANARY, 1.1f).voice(TIT, 0.7f).voice(BLACKCAP, 0.6f).voice(CUCKOO, 0.3f).voice(DOVE, 0.3f).voice(ROBIN, 0.5f)
                 .voice(LEAVES, 1.8f).voice(BEE_PASS, 1.4f).voice(BUMBLEBEE_PASS, 1.0f).air("bees", 0.3f, When.SUNNY).voice(OWL, 0.3f).voice(BIRD_PASS, 0.5f)
@@ -433,7 +433,7 @@ public final class AmbienceProfiles {
 
     private static void waters() {
         put(Biomes.RIVER, b -> b.wind("wind_light", 0.35f)
-                .air("birds_far", 0.35f, When.SONG)
+                .air("birds_far", 0.19f, When.SONG)
                 .air("crickets_night", 0.4f, When.CRICKETS)
                 .voice(REEDBUNTING, 0.7f).voice(WREN, 0.4f).voice(BLACKCAP, 0.3f).voice(DUCK, 0.7f).voice(FISH, 0.8f).voice(FROG, 0.9f).voice(WATER_FROGS, 0.5f)
                 .voice(LAPPING, 0.8f).voice(PLOP, 0.4f).voice(OWL, 0.2f).voice(FLY_PASS, 0.4f).voice(BIRD_PASS, 0.4f).voice(BAT_PASS, 0.5f).voice(GEESE_PASS, 0.15f)
@@ -543,7 +543,7 @@ public final class AmbienceProfiles {
         // Königsauen: Bienen, Finken, Kuckuck, Pfauen im Gras; abends Grillen und Glühwürmchen
         put(OverworldBiomes.ROYAL_MEADOWS, b -> {
             grassland(b);
-            b.without(ROOKS).air("birds_far", 0.4f, When.SONG).air("bees", 0.35f, When.SUNNY).voice(CHAFFINCH, 0.6f).voice(BLACKBIRD, 0.5f).voice(CANARY, 0.5f)
+            b.without(ROOKS).air("birds_far", 0.22f, When.SONG).air("bees", 0.35f, When.SUNNY).voice(CHAFFINCH, 0.6f).voice(BLACKBIRD, 0.5f).voice(CANARY, 0.5f)
                     .voice(CUCKOO, 0.3f).voice(PEACOCK, 0.35f).voice(DOVE, 0.4f).instead(BEE_PASS, 1.4f).instead(BUMBLEBEE_PASS, 1.2f).voice(FIREFLIES, 0.8f);
         });
         // Nebelmoor: hohler Wind, gluckernder Torf, Kröten, Rohrammern, ziehende Gänse
@@ -575,7 +575,7 @@ public final class AmbienceProfiles {
                 .cave(CaveFlavor.MOUNTAIN));
         put(ModBiomes.ANCIENT_GROVE, b -> b.everywhere("magic_grove", 0.22f, 0.0f)
                 .wind("wind_leaves", 0.45f)
-                .air("birds_far", 0.4f, When.SONG)
+                .air("birds_far", 0.22f, When.SONG)
                 .voice(WOODTHRUSH, 1.0f).voice(BLACKBIRD, 0.5f).voice(WOODPECKER, 0.4f).voice(FAE_BIRD, 0.3f).voice(CREAK, 1.0f).voice(LEAVES, 1.4f).voice(OWL, 0.9f)
                 .voice(SPARKLE, 0.6f).voice(FIREFLIES, 1.0f).voice(DRAGON_FAR, 0.25f).voice(DRAGON_PASS, 0.25f)
                 .cave(CaveFlavor.ROOTS));

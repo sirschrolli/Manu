@@ -27,6 +27,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue BATTLE_MUSIC;
     /** Raumklang: Geräusche aus ihrer Richtung, Nachhall je Raum, dumpf hinter Wänden und unter Wasser (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND;
+    /** Mit Kopfhörern (Kopfmodell) oder über Lautsprecher (links und rechts)? (seit 2.0) */
+    public static final ModConfigSpec.BooleanValue HEADPHONES;
     /** Unheimliche Höhlenklänge (seit 2.0). */
     public static final ModConfigSpec.BooleanValue CAVE_SCARES;
     /** Die Zeichen über den Köpfen der Monster (seit 2.0). */
@@ -97,6 +99,11 @@ public final class ModClientConfig {
                         + " Toneinstellungen von Minecraft.")
                 .translation("kingdomsatwar.configuration.spatialSound")
                 .define("spatialSound", true);
+        HEADPHONES = builder
+                .comment("An: 3D-Klang für Kopfhörer (oben, unten, hinten). Aus: für Lautsprecher – dort klingen die Richtungen so klarer. Hall, Wege"
+                        + " durch Türen und Dämpfung bleiben. Derselbe Schalter steht in den Musik- und Toneinstellungen von Minecraft.")
+                .translation("kingdomsatwar.configuration.headphones")
+                .define("headphones", true);
         CAVE_SCARES = builder
                 .comment("Unheimliches in Höhlen: Klopfen im Fels, Flüstern, Schritte hinter dir – je tiefer, desto mehr. Aus: Tropfen, Wind und"
                         + " Tiere bleiben, das Gruseln nicht. Derselbe Schalter steht in den Musik- und Toneinstellungen von Minecraft.")

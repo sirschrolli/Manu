@@ -98,6 +98,11 @@ public final class BattleMusic {
         return null;
     }
 
+    /** Kämpft der Spieler gerade gegen einen Boss? Dann treten die Klänge der Umgebung zurück (seit 2.0). */
+    public static boolean fighting() {
+        return last != null;
+    }
+
     /** Der Übersetzungsschlüssel einer Leiste ({@code null}: ein fester Name). */
     public static @Nullable String key(Component name) {
         return name.getContents() instanceof TranslatableContents translatable ? translatable.getKey() : null;

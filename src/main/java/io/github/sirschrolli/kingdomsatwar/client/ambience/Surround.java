@@ -25,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Surround {
     private static final double AWAY = 14.0;
+    /** Der Teppich bleibt Teppich: Einzelne Rufe stehen davor. */
+    private static final float BACKGROUND = 0.7f;
     private static final Map<String, Ring> RINGS = new HashMap<>();
     private static final Map<String, BedSound> BEDS = new HashMap<>();
     private static final Side[] SIDES = {new Side(), new Side(), new Side(), new Side()};
@@ -86,13 +88,15 @@ final class Surround {
         float under = Mth.lerp(scene.water(), 1.0f, 0.1f);
         for (Map.Entry<AmbienceProfile, Float> entry : scene.weights().entrySet()) {
             for (AmbienceProfile.Bed bed : entry.getKey().beds()) {
-                float volume = bed.volume() * entry.getValue() * bed.when().weight(scene.moment()) * (1.0f + bed.high() * scene.altitude()) * under * scene.master();
+                // zur besten Zeit singen mehr Vögel, aber der ferne Chor wird nicht lauter als alles andere
+                float now = Math.min(1.15f, bed.when().weight(scene.moment()));
+                float volume = bed.volume() * BACKGROUND * entry.getValue() * now * (1.0f + bed.high() * scene.altitude()) * under * scene.master();
                 if (bed.around()) {
                     around.merge(bed.sound(), volume, Float::sum);
                     gusts.merge(bed.sound(), bed.gust(), Math::max);
                 } else {
                     float shelter = bed.indoor() >= 0.99f ? 1.0f : Mth.lerp(scene.exposure(), bed.indoor(), 1.0f) * (1.0f - scene.buried());
-                    everywhere.merge(bed.sound(), volume * shelter * 0.8f, Float::sum);
+                    everywhere.merge(bed.sound(), volume * shelter * 1.1f, Float::sum);
                 }
             }
         }

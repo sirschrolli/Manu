@@ -128,7 +128,8 @@ final class CaveAmbience {
             }
             boolean grim = sound.kind() == Kind.EERIE || sound.kind() == Kind.DANGER;
             int pause = sound.where() == Where.CEILING ? 12 : grim ? 900 : 240;
-            if (grim && scene.ticks() < nextEerie || scene.ticks() - LAST.getOrDefault(sound.sound(), -2000) < pause) {
+            // mitten im Kampf spukt es nicht: Da soll man hören, was wirklich da ist
+            if (grim && (scene.ticks() < nextEerie || BiomeAmbience.fight() > 0.25f) || scene.ticks() - LAST.getOrDefault(sound.sound(), -2000) < pause) {
                 continue;
             }
             if (begin(scene, field, sound, random)) {

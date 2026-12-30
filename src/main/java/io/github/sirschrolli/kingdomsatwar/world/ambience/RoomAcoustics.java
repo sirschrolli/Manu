@@ -163,8 +163,16 @@ public final class RoomAcoustics {
         Vec3 middle = ear.lerp(source, 0.5);
         for (Vec3 bend : new Vec3[] {new Vec3(0, 2.5, 0), side.scale(2.5), side.scale(-2.5)}) {
             Vec3 around = middle.add(bend);
-            if (blocked(level, ear, around) <= 0.0f && blocked(level, around, source) <= 0.0f) {
+            if (blocked(level, ear, around) < 0.12f && blocked(level, around, source) < 0.12f) {
                 return direct * 0.45f;
+            }
+        }
+        // draußen über den Hügel oder das Haus hinweg (seit 2.0)
+        double distance = ear.distanceTo(source);
+        if (distance > 9.0) {
+            Vec3 over = middle.add(0.0, Math.min(18.0, distance * 0.42), 0.0);
+            if (blocked(level, ear, over) < 0.12f && blocked(level, over, source) < 0.12f) {
+                return direct * 0.6f;
             }
         }
         return direct;

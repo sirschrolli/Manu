@@ -64,7 +64,7 @@ class Schleife:
     lang: bool = False           # eine lange Aufnahme am Stück (nur Anfang und Ende verblendet)
     wechsel: bool = False        # die Aufnahmen nacheinander statt alle zugleich (Wellen, ein einzelnes Insekt)
     tiefe: float = 0.6           # wie sehr die Schichten abwechselnd vortreten
-    halb: bool = False           # halbe Abtastrate (nur tiefe Töne darin): halb so viel Speicher im Spiel
+
     teil: tuple | None = None
     dazu: Callable | None = None
 
@@ -446,7 +446,7 @@ SCHLEIFEN: dict[str, Schleife] = {
     "wind_grass": W(["bl/wind"] + esc("16", "1-51037-A"), 30, hoch=130, laut=-28),
     # ---- Wasser --------------------------------------------------------------------------------------------------------
     "stream": W(["bl/stream"], 40, hoch=140, lang=True, eben=0.4, teil=(8, 60), laut=-25),
-    "river": W(["bl/stream", "en/water1", "en/water2", "en/water3", "en/water4"], 30, hoch=90, tief=5200, ton=0.8, laut=-25, halb=True),
+    "river": W(["bl/stream", "en/water1", "en/water2", "en/water3", "en/water4"], 30, hoch=90, tief=5200, ton=0.8, laut=-25),
     "waterfall": W(["lu/waterfall"] + esc("10", "3-157615-A", "1-50060-A"), 26, hoch=70, laut=-24, tiefe=0.3),
     "surf_gentle": W(["bl/waves"], 48, hoch=60, lang=True, eben=0.0, teil=(5, 80), laut=-25),
     "surf_heavy": W(esc("11", "2-132157-A", "2-132157-B", "4-195497-A", "4-195497-B", "4-167063-A", "4-167063-B", "4-167063-C"), 44, hoch=45, eben=0.15, korn=(3.4, 4.2), blende=0.9, laut=-24, wechsel=True),
@@ -481,11 +481,11 @@ SCHLEIFEN: dict[str, Schleife] = {
     "gulls_far": W(["ms/seagulls", "ms/seagull_01"], 34, hoch=700, rausch=0.8, eben=0.0, korn=(2.4, 3.6), blende=0.4, laut=-32, tiefe=0.8, dazu=weit_weg(70, 1.8, 0.3)),
     # ---- Feuer --------------------------------------------------------------------------------------------------------
     "fire": W(["bl/fireplace"], 20, hoch=60, lang=True, eben=0.2, laut=-27),
-    "lava": W(["en/lava1", "en/lava2"], 24, hoch=35, tief=5200, ton=1.7, eben=0.4, laut=-25, halb=True, dazu=mische(("esc/4-161519-A-19", 0.45, 0.7, 2), ("esc/4-168155-A-15", 0.35, 0.5, 3))),
+    "lava": W(["en/lava1", "en/lava2"], 24, hoch=35, tief=5200, ton=1.7, eben=0.4, laut=-25, dazu=mische(("esc/4-161519-A-19", 0.45, 0.7, 2), ("esc/4-168155-A-15", 0.35, 0.5, 3))),
     # ---- Höhlen -------------------------------------------------------------------------------------------------------
-    "cave_draft": W(["lu/wind", "ms/wind"] + esc("16", "2-109374-A", "2-104952-A", "2-104952-B"), 40, hoch=45, tief=900, ton=0.82, korn=(3.4, 5.0), blende=1.4, laut=-29, halb=True, dazu=im_raum(2.8, 0.4)),
-    "cave_deep": W(["lu/wind"] + esc("16", "5-157204-A", "5-157204-B"), 44, hoch=28, tief=420, ton=0.5, korn=(4.5, 6.5), blende=2.0, laut=-28, halb=True, dazu=mische(("or/gong1_hit_0002", 0.35, 0.5, 3), ("esc/4-161519-A-19", 0.36, 0.6, 2))),
-    "cave_dread": W(["sp/ambi_haunted_hum", "sp/ambi_drone", "sp/ambi_dark_woosh"], 48, hoch=30, tief=1400, ton=0.5, korn=(4.5, 6.5), blende=2.2, laut=-29, halb=True, dazu=mische(("or/celli_trem_0004", 0.42, 0.4, 4), ("or/suscymbal_hit_0004", 0.36, 0.12, 2))),
+    "cave_draft": W(["lu/wind", "ms/wind"] + esc("16", "2-109374-A", "2-104952-A", "2-104952-B"), 40, hoch=45, tief=900, ton=0.82, korn=(3.4, 5.0), blende=1.4, laut=-29, dazu=im_raum(2.8, 0.4)),
+    "cave_deep": W(["lu/wind"] + esc("16", "5-157204-A", "5-157204-B"), 44, hoch=28, tief=420, ton=0.5, korn=(4.5, 6.5), blende=2.0, laut=-28, dazu=mische(("or/gong1_hit_0002", 0.35, 0.5, 3), ("esc/4-161519-A-19", 0.36, 0.6, 2))),
+    "cave_dread": W(["sp/ambi_haunted_hum", "sp/ambi_drone", "sp/ambi_dark_woosh"], 48, hoch=30, tief=1400, ton=0.5, korn=(4.5, 6.5), blende=2.2, laut=-29, dazu=mische(("or/celli_trem_0004", 0.42, 0.4, 4), ("or/suscymbal_hit_0004", 0.36, 0.12, 2))),
     "drips": W(esc("15", "3-166326-A", "2-64963-A", "1-23094-A", "5-262641-A"), 30, hoch=300, eben=0.0, korn=(3.0, 4.2), laut=-33, rausch=0.8, dazu=im_raum(3.0, 0.45)),
     # ---- Unter Wasser ------------------------------------------------------------------------------------------------
     "reef": W(esc("12", "1-17742-A", "5-193473-A", "5-193473-B"), 24, hoch=2600, eben=0.3, laut=-31),

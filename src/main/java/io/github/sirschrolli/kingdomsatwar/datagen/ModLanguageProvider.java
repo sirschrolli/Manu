@@ -457,6 +457,12 @@ public class ModLanguageProvider extends LanguageProvider {
                 + " animals stay, the scares do not.";
         String scaresDe = "Klopfen im Fels, Flüstern, Schritte hinter dir: je tiefer, desto schlimmer. Aus: Tropfen, Wind und Tiere bleiben, das"
                 + " Gruseln nicht.";
+        String phonesEn = "On: 3D sound for headphones, with above, below and behind. Off: for speakers, where directions are clearer that way.";
+        String phonesDe = "An: 3D-Klang für Kopfhörer, mit oben, unten und hinten. Aus: für Lautsprecher, dort sind die Richtungen so klarer.";
+        text("kingdomsatwar.configuration.headphones", "Headphones", "Kopfhörer");
+        text("kingdomsatwar.configuration.headphones.tooltip", phonesEn, phonesDe);
+        text("kingdomsatwar.options.headphones", "Headphones", "Kopfhörer");
+        text("kingdomsatwar.options.headphones.tooltip", phonesEn, phonesDe);
         text("kingdomsatwar.configuration.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");
         text("kingdomsatwar.configuration.caveScares.tooltip", scaresEn, scaresDe);
         text("kingdomsatwar.options.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");

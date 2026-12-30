@@ -44,6 +44,7 @@ def quellen() -> dict[str, tuple[str, ...]]:
     return aus
 
 
+VORN = 4.0          # dB, um die alle Einzelklänge lauter sind als in der Tabelle angegeben
 QUELLEN = quellen()
 _schon: dict[str, np.ndarray] = {}
 benutzt: set[str] = set()
@@ -106,7 +107,8 @@ def einzel(name: str, e) -> list[np.ndarray]:
         x = stille_weg(x, -44.0 if e.raum else -40.0)
         if len(x) > e.kurz * SR:
             x = raender(x[:int(e.kurz * SR)], 0.0, e.kurz * 0.35)
-        fertig.append(raender(pegle(x, e.laut, -2.0), 0.004, 0.05 if not e.raum else 0.2))
+        # die Rufe stehen deutlich vor dem Teppich aus Wind und Grillen (so gemessen in der Aufnahme aus dem Spiel)
+        fertig.append(raender(pegle(x, e.laut + VORN, -1.5), 0.004, 0.05 if not e.raum else 0.2))
     return fertig
 
 
@@ -139,6 +141,22 @@ def endlos(name: str, w) -> np.ndarray:
     if p > 0.8:
         y = np.where(np.abs(y) > 0.5, np.sign(y) * (0.5 + 0.3 * np.tanh((np.abs(y) - 0.5) / 0.3)), y)
     return y
+
+
+def schreibe(x: np.ndarray, ziel: Path, guete: float, schleife: bool) -> None:
+    """Wo über 9 kHz nichts mehr klingt, reicht die halbe Abtastrate: halb so viel Speicher im Spiel."""
+    s = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    if s[f > 9000].sum() < s.sum() * 2e-6:
+        if schleife:
+            # zwei Runden hintereinander umrechnen und die zweite nehmen: So bleibt die Naht glatt
+            h = resample_poly(np.concatenate([x, x]), 1, 2)
+            x = h[len(h) // 2:]
+        else:
+            x = resample_poly(x, 1, 2)
+        write_ogg(np.clip(x, -0.98, 0.98).astype(np.float32), SR // 2, ziel, quality=guete + 1.0)
+    else:
+        write_ogg(x.astype(np.float32), SR, ziel, quality=guete)
 
 
 def genannte() -> set[str]:
@@ -195,7 +213,7 @@ def main() -> None:
             continue
         fertig = einzel(name, e)
         for i, x in enumerate(fertig):
-            write_ogg(x.astype(np.float32), SR, args.ziel / "ambient" / "spot" / f"{name}{i + 1}.ogg", quality=3.0)
+            schreibe(x, args.ziel / "ambient" / "spot" / f"{name}{i + 1}.ogg", 3.0, False)
             bilder.append((f"{name}{i + 1}", x))
         for alt in range(len(fertig) + 1, 40):
             (args.ziel / "ambient" / "spot" / f"{name}{alt}.ogg").unlink(missing_ok=True)
@@ -204,13 +222,7 @@ def main() -> None:
         if not will(name):
             continue
         x = endlos(name, w)
-        ziel = args.ziel / "ambient" / "loop" / f"{name}.ogg"
-        if w.halb:
-            # zwei Runden hintereinander umrechnen und die zweite nehmen: So bleibt die Naht glatt
-            h = resample_poly(np.concatenate([x, x]), 1, 2)
-            write_ogg(h[len(h) // 2:].astype(np.float32), SR // 2, ziel, quality=3.0)
-        else:
-            write_ogg(x.astype(np.float32), SR, ziel, quality=2.5)
+        schreibe(x, args.ziel / "ambient" / "loop" / f"{name}.ogg", 2.5, True)
         bilder.append((name, x))
         print(f"  Schleife {name}: {len(x) / SR:.0f} s, Naht {naht(x):.2f}", flush=True)
     if args.bogen:

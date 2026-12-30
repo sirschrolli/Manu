@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -77,8 +78,10 @@ public final class Hearing {
         Vec3 ear = ear(minecraft);
         BlockPos at = BlockPos.containing(ear);
         if (ticks % 4 == 0 || !known && !building) {
-            // unter einem Himmel ohne Ende (Nether) gibt es kein Draußen, das hereinkommt: Dort gilt alles als offen
-            outdoors = level.dimensionType().hasCeiling() || AirField.outside(level, at.getX(), at.getY(), at.getZ());
+            // in einer Welt mit Decke (Nether) gibt es kein Draußen, das hereinkommt: Dort gilt alles als offen – und im Wasser, solange kein
+            // Fels darüber ist
+            outdoors = level.dimensionType().hasCeiling() || AirField.outside(level, at.getX(), at.getY(), at.getZ())
+                    || level.getFluidState(at).is(FluidTags.WATER) && !AirField.roofed(level, at.getX(), at.getY(), at.getZ());
         }
         if (outdoors) {
             known = false;
@@ -86,7 +89,7 @@ public final class Hearing {
             return;
         }
         age++;
-        if (!building && (!known || age > 30 || ready.ear().distanceToSqr(ear) > 2.0)) {
+        if (!building && (!known || age > 50 || ready.ear().distanceToSqr(ear) > 2.0)) {
             coming.start(level, ear);
             building = true;
         }

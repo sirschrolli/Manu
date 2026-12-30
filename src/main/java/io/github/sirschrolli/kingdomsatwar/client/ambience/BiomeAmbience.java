@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.music.BattleMusic;
 import io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient;
 import io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowstormClient;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
@@ -146,6 +147,11 @@ public final class BiomeAmbience {
         hush = 0.0f;
     }
 
+    /** Wird gerade gekämpft (0 bis 1, klingt langsam ab)? */
+    static float fight() {
+        return fight;
+    }
+
     /** Laufen die Umgebungsklänge gerade? */
     static boolean running() {
         return scene != null;
@@ -204,7 +210,8 @@ public final class BiomeAmbience {
         wetWeather = approach(wetWeather, kind == Biome.Precipitation.NONE ? 0.0f : falling, 0.03f);
         altitude = approach(altitude, Mth.clamp(((float) ear.y - 100.0f) / 90.0f, 0.0f, 1.0f), 0.03f);
         underwater = approach(underwater, player.isEyeInFluid(FluidTags.WATER) ? 1.0f : 0.0f, 0.15f);
-        fight = approach(fight, player.hurtTime > 0 ? 1.0f : 0.0f, player.hurtTime > 0 ? 0.25f : 0.006f);
+        boolean fighting = player.hurtTime > 0 || BattleMusic.fighting();
+        fight = approach(fight, fighting ? 1.0f : 0.0f, fighting ? 0.2f : 0.006f);
         if (rainIn >= 0) {
             rainIn--;
         }

@@ -125,6 +125,10 @@ public final class Surroundings {
         if (!level.hasChunk(x >> 4, z >> 4)) {
             return;
         }
+        if (level.dimensionType().hasCeiling()) {
+            this.under(level, x, z);
+            return;
+        }
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
         BlockPos pos = new BlockPos(x, top, z);
         BlockState state = level.getBlockState(pos);
@@ -157,6 +161,26 @@ public final class Surroundings {
             if (above.is(BlockTags.FIRE)) {
                 this.add(Kind.FIRE, new Vec3(x + 0.5, top + 1.5, z + 0.5));
             }
+        }
+    }
+
+    /** In Welten mit Decke (Nether) kennt die Höhenkarte nur die Decke: von Ohrhöhe nach unten bis zum Boden – oder bis zur Lava. */
+    private void under(Level level, int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        boolean air = false;
+        for (int y = Mth.floor(this.ear.y) + 8; y > this.ear.y - 26.0; y--) {
+            pos.set(x, y, z);
+            BlockState state = level.getBlockState(pos);
+            if (!state.isAir() && air) {
+                if (state.getFluidState().is(FluidTags.LAVA)) {
+                    this.add(Kind.LAVA, new Vec3(x + 0.5, y + 0.8, z + 0.5));
+                } else if (state.is(BlockTags.FIRE)) {
+                    this.add(Kind.FIRE, new Vec3(x + 0.5, y + 0.5, z + 0.5));
+                }
+                this.seen++;
+                return;
+            }
+            air = state.isAir();
         }
     }
 

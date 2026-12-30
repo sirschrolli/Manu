@@ -66,7 +66,7 @@ public final class AirField {
     public record Opening(Vec3 at, Vec3 seen, float path, int width, float dull) {
         /** Wie viel von draußen hier ankommt (0 bis 1). */
         public float gain() {
-            return Mth.clamp((float) Math.sqrt(Math.min(this.width, 12) / 5.0f) / (1.0f + this.path / 9.0f) * (1.0f - 0.55f * this.dull), 0.0f, 1.0f);
+            return Mth.clamp(0.75f * (float) Math.sqrt(Math.min(this.width, 12) / 8.0f) / (1.0f + this.path / 9.0f) * (1.0f - 0.85f * this.dull), 0.0f, 1.0f);
         }
     }
 

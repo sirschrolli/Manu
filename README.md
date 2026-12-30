@@ -37,6 +37,22 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 7 – Die Welt klingt echt.** Gewünscht: „Verbesser alle 3D Sounds und füge mehr hinzu. Zudem mache Höhlensounds und für jedes
+> Biom welche.“ Fast alle Umgebungsklänge sind jetzt **echte Aufnahmen** (über 700, von Amsel bis Zaunkönig), und alles hat einen **Ort**: Die Amsel
+> sitzt in einem echten Baum, singt mehrere Strophen, eine zweite antwortet, und kommst du zu nahe, fliegt sie auf; Frösche quaken am echten
+> Ufer, Hummeln fliegen von Blume zu Blume, Gänse ziehen im Herbst über dich hinweg. Dieselbe Aufnahme kommt nie zweimal kurz hintereinander.
+> **Jedes Biom klingt anders** (alle 108, auch Nether, End und die Welten der Mod) und richtet sich nach **Tageszeit** (morgens das Vogelkonzert,
+> abends Grillen, nachts Eulen), **Jahreszeit** (stiller Winter, raschelndes Herbstlaub) und **Wetter**: Kurz bevor es regnet, wird es still, danach
+> tropft es noch minutenlang von den Bäumen.
+> **3D-Klang:** Geräusche kommen durch die offene **Tür** und um die **Ecke** statt durch die Wand, Wind und Regen drinnen vom Fenster her; der
+> Regen klingt auf Laub, Wasser, Glas, Metall, Zelt und Dach verschieden; **Wasserfälle, Bäche, Brandung, Lava und Feuer** rauschen von dort, wo
+> sie sind; zwischen Felswänden werfen Donner, Drachen und Wölfe ein **Echo**, und ferner Donner braucht seine Zeit.
+> **Höhlen:** Tropfen von echten Decken, Luftzug aus dem weitesten Gang, Fledermäuse, die an dir vorbeiflattern – und **je tiefer, desto
+> unheimlicher**: Klopfen im Fels, Flüstern dicht hinter dir, Schritte, die dir folgen, bis du dich umdrehst, einstürzende Gänge und ein Brüllen
+> weit weg. Unter der Wüste rieselt Sand, unter Schnee arbeitet das Eis, unter dem Dschungel quakt und tropft es, unter dem Meer drückt die See in
+> den Fels. In gebauten Kellern bleibt es still. Neue Schalter unter „Musik & Geräusche“: **Kopfhörer** (aus für Lautsprecher) und **Unheimliches in
+> Höhlen**. Alle Aufnahmen sind frei; wer sie gemacht hat, steht in `assets/kingdomsatwar/sounds/AUFNAHMEN.txt`.
+
 > **2.0 Vorschau 6 – Blut und Licht locken sie wirklich an.** Nachgebessert an den klugen Monstern: Dass sie dein **Blut** riechen und dein
 > **Licht** in der Nacht sehen, wirkte in Vorschau 5 nur aus nächster Nähe. Jetzt kommen sie: beim Blut aus bis zu **26 Blöcken**, auch durch
 > Wände (nahe nach vier Sekunden, am Rand nach acht), beim Licht aus bis zu **60 Blöcken**, wenn nichts dazwischensteht. Sind schon vier hinter
@@ -11108,6 +11124,10 @@ Der ganze Plan steht in [docs/DAS_SIEGEL.md](docs/DAS_SIEGEL.md):
   [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) und [Versilian Community Sample Library](https://github.com/sgossner/VCSL)
   von Versilian Studios (CC0) und dem Soundfont FluidR3_GM von Frank Wen (MIT-Lizenz).
 - **Raumklang der Musik:** Messungen am Kunstkopf KEMAR von Bill Gardner und Keith Martin (MIT Media Lab, 1994).
+- **Umgebungsklänge:** freie Aufnahmen (CC0, gemeinfrei, CC BY 2.0/3.0/4.0) vieler Menschen, vor allem von [Freesound](https://freesound.org) aus der
+  Sammlung [ESC-50](https://github.com/karolpiczak/ESC-50) von Karol J. Piczak, dazu aus freien Klangpaketen, dem National Park Service der USA und
+  Sonic Pi. Alle Namen, Lizenzen und Fundorte: [AUFNAHMEN.txt](src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt); geschnitten, entrauscht,
+  verfremdet und gemischt mit `tools/audio/aufnahmen.py`.
 - **Geräusche der Lebewesen:** nutzen die Original-Geräusche von Minecraft mit veränderter Tonhöhe;
   es werden keine Minecraft-Dateien mitgeliefert (siehe `tools/sound_events.py`).
 - **Streicheln:** die Hand und die drei Tätscheltöne stammen aus der Mod [PatPat](https://modrinth.com/mod/patpat) von

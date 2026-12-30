@@ -64,7 +64,7 @@ final class Places {
         return switch (kind) {
             case WATERFALL -> 0.55f + Math.min(0.45f, size * 0.09f);
             case SURF -> 0.8f;
-            case STREAM -> 0.35f + Math.min(0.35f, size * 0.03f);
+            case STREAM -> 0.2f + Math.min(0.45f, size * 0.04f);
             case POND -> 0.4f;
             case LAVA -> 0.35f + Math.min(0.55f, size * 0.04f);
             case FIRE -> 0.45f + Math.min(0.4f, size * 0.1f);
@@ -139,7 +139,7 @@ final class Places {
                 add(scene, Kind.LAVA, Vec3.atCenterOf(pos), 4, counts);
             }
             for (BlockPos pos : field.falls()) {
-                add(scene, Kind.STREAM, Vec3.atCenterOf(pos), 5, counts);
+                add(scene, Kind.STREAM, Vec3.atCenterOf(pos), 1, counts);
             }
             for (BlockPos pos : field.fires()) {
                 add(scene, Kind.FIRE, Vec3.atCenterOf(pos), 2, counts);

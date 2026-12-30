@@ -129,6 +129,33 @@ public final class SpatialSound {
         } catch (IllegalStateException e) {
             KingdomsAtWar.LOGGER.debug("Einstellungen noch nicht geladen – Raumklang nicht gespeichert");
         }
+        directions(on && headphones());
+    }
+
+    /** Hört man mit Kopfhörern? Über Lautsprecher verwischt das Kopfmodell die Richtungen, dort ist links einfach links. */
+    public static boolean headphones() {
+        try {
+            return ModClientConfig.HEADPHONES.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    /** Stellt um zwischen Kopfhörern und Lautsprechern. */
+    public static void headphones(boolean on) {
+        try {
+            ModClientConfig.HEADPHONES.set(on);
+            ModClientConfig.HEADPHONES.save();
+        } catch (IllegalStateException e) {
+            KingdomsAtWar.LOGGER.debug("Einstellungen noch nicht geladen – Kopfhörer nicht gespeichert");
+        }
+        if (enabled()) {
+            directions(on);
+        }
+    }
+
+    /** Die Einstellung „Richtungsabhängiger Ton“ von Minecraft. */
+    private static void directions(boolean on) {
         var option = Minecraft.getInstance().options.directionalAudio();
         if (option.get() != on) {
             option.set(on);

@@ -135,15 +135,14 @@ final class SoundscapeShowcase {
 
     private static void visit(Deque<Step> steps, Stop stop) {
         double[] c = new double[3];
-        steps.add(Step.command("kaw jahreszeit " + stop.season()));
         steps.add(Step.command("time set " + stop.time()));
+        steps.add(Step.command("kaw jahreszeit " + stop.season()));
         steps.add(Step.command(stop.rain() ? "weather rain" : "weather clear"));
         steps.add(Step.server(level -> find(level, stop.biome(), c)));
         steps.add(Step.until(() -> c[1] != 0.0, 1200));
         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f 0 -4", c[0], c[1], c[2]))));
         steps.add(Step.waitTicks(20));
         steps.add(Step.waitForChunks(500));
-        steps.add(Step.command("time set " + stop.time()));
         steps.add(Step.waitTicks(140));
         steps.add(Step.screenshot("ton_" + stop.name()));
         steps.add(mark(stop.name(), true));
@@ -202,8 +201,8 @@ final class SoundscapeShowcase {
     /** Ein Holzhaus im Regenwald: draußen im Regen, dann durch die offene Tür hinein, dann fällt die Tür zu. */
     private static void house(Deque<Step> steps) {
         double[] c = new double[3];
-        steps.add(Step.command("kaw jahreszeit sommer"));
         steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("kaw jahreszeit sommer"));
         steps.add(Step.command("weather rain"));
         steps.add(Step.server(level -> {
             find(level, Biomes.FOREST, c);
@@ -251,8 +250,8 @@ final class SoundscapeShowcase {
     /** Ein Wasserfall: von weit weg heran, dann im Kreis. */
     private static void waterfall(Deque<Step> steps) {
         double[] c = new double[3];
-        steps.add(Step.command("kaw jahreszeit sommer"));
         steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("kaw jahreszeit sommer"));
         steps.add(Step.server(level -> {
             find(level, Biomes.PLAINS, c);
             int x = (int) Math.floor(c[0]);
@@ -282,8 +281,8 @@ final class SoundscapeShowcase {
     /** Ein Talkessel aus Fels: Ein Drache brüllt, ein Wolf heult – und die Wände antworten. */
     private static void echo(Deque<Step> steps) {
         double[] c = new double[3];
-        steps.add(Step.command("kaw jahreszeit herbst"));
         steps.add(Step.command("time set 15000"));
+        steps.add(Step.command("kaw jahreszeit herbst"));
         steps.add(Step.server(level -> {
             find(level, Biomes.PLAINS, c);
             int x = (int) Math.floor(c[0]);
@@ -358,6 +357,19 @@ final class SoundscapeShowcase {
                         .ifPresent(s -> KingdomsAtWar.LOGGER.info("[Klang] {} ruft {}: {}", name, sound, BiomeAmbience.call(s)));
             }));
             steps.add(Step.waitTicks(sounds.size() > 5 ? 75 : 90));
+        }
+        if (sounds.contains("trail")) {
+            // ein Stück gehen, dann folgt jemand
+            steps.add(Step.command("gamemode adventure"));
+            steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(true)));
+            steps.add(Step.waitTicks(70));
+            steps.add(Step.once(minecraft -> {
+                CaveFlavor.EVERYWHERE.stream().filter(s -> s.sound().equals("trail")).findFirst()
+                        .ifPresent(s -> KingdomsAtWar.LOGGER.info("[Klang] {} Schritte hinter dir: {}", name, BiomeAmbience.call(s)));
+            }));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(false)));
+            steps.add(Step.command("gamemode creative"));
         }
         steps.add(Step.waitTicks(40));
         steps.add(mark(name, false));

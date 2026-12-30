@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * eine Zeile „Kingdoms at War“ mit dem Regler <b>Biom-Klänge</b> (0 % = aus). Er schreibt denselben Wert wie die Einstellung
  * der Mod ({@link ModClientConfig#BIOME_AMBIENCE_VOLUME}) und wirkt sofort – die Klangwelten hängen damit nicht mehr am
  * Regler „Umgebung“. Darunter die Schalter <b>Musik der Welten</b> (seit 4.0.10, {@link ModClientConfig#WORLD_MUSIC}) und
- * <b>Musik der Kämpfe</b> (seit 4.0.11, {@link ModClientConfig#BATTLE_MUSIC}).
+ * <b>Musik der Kämpfe</b> (seit 4.0.11, {@link ModClientConfig#BATTLE_MUSIC}); seit 2.0 auch <b>Kopfhörer</b> und <b>Unheimliches in Höhlen</b>.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class SoundSettings {
@@ -51,6 +51,13 @@ public final class SoundSettings {
                 }
             });
 
+    /** Kopfhörer oder Lautsprecher (seit 2.0). */
+    private static final OptionInstance<Boolean> HEADPHONES = OptionInstance.createBoolean("kingdomsatwar.options.headphones",
+            OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.headphones.tooltip")), true, value -> {
+                if (!loading) {
+                    io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.headphones(value);
+                }
+            });
     /** Unheimliches in Höhlen (seit 2.0): wer sich nicht gruseln mag, schaltet es ab. */
     private static final OptionInstance<Boolean> SCARES = OptionInstance.createBoolean("kingdomsatwar.options.caveScares",
             OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.caveScares.tooltip")), true, value -> {
@@ -75,11 +82,12 @@ public final class SoundSettings {
                     BATTLE_MUSIC.set(currentMusic(ModClientConfig.BATTLE_MUSIC));
                     SPATIAL.set(currentMusic(ModClientConfig.SPATIAL_SOUND));
                     SCARES.set(currentMusic(ModClientConfig.CAVE_SCARES));
+                    HEADPHONES.set(currentMusic(ModClientConfig.HEADPHONES));
                 } finally {
                     loading = false;
                 }
                 list.addHeader(Component.translatable("kingdomsatwar.options.sounds"));
-                list.addBig(SPATIAL);
+                list.addSmall(SPATIAL, HEADPHONES);
                 list.addBig(BIOME_VOLUME);
                 list.addBig(SCARES);
                 list.addSmall(WORLD_MUSIC, BATTLE_MUSIC);
