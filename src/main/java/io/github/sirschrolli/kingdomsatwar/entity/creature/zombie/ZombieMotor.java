@@ -202,6 +202,14 @@ public final class ZombieMotor {
         return !this.mob.isBaby() && !crawls(this.mob) && !this.mob.isPassenger() && this.mob.onGround() && !this.mob.isInWater() && this.stiff <= 0;
     }
 
+    private static final java.util.Set<ZombieClip> BLOWS = java.util.EnumSet.of(ZombieClip.HIEB, ZombieClip.HIEB_L, ZombieClip.DOPPELHIEB, ZombieClip.BISS,
+            ZombieClip.KRIECHT_HIEB, ZombieClip.KRIECHT_HIEB_L);
+
+    /** Tut er gerade etwas, bei dem er bleiben muss, wo er ist? Bei einem Schlag nur, bis er getroffen hat; im Nachschwung darf er schon wieder gehen. */
+    public boolean occupied() {
+        return this.clip != null && (this.prey != null || !BLOWS.contains(this.clip));
+    }
+
     /** Hat er noch beide Arme? */
     public boolean bothArms() {
         return !body(this.mob).lacks(ZombieBody.LEFT_ARM | ZombieBody.RIGHT_ARM);

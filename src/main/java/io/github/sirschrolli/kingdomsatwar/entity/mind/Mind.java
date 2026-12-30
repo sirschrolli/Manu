@@ -154,7 +154,7 @@ public final class Mind {
     /** Tut es gerade etwas Eigenes, bei dem man es nicht stört (ein besonderer Angriff, eine Kunst, eine Bewegung der Zombies)? */
     boolean busy() {
         return Combat.current(this.mob) != null || this.mob instanceof DungeonMonster dungeon && dungeon.busy()
-                || this.mob instanceof Shambler shambler && shambler.motor().clip() != null
+                || this.mob instanceof Shambler shambler && shambler.motor().occupied()
                 || this.mob instanceof RealmWarriorEntity warrior && warrior.fighter() != null && warrior.fighter().busy();
     }
 
