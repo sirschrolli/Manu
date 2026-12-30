@@ -425,6 +425,53 @@ final class CastleKitchenShowcase {
                 new Play(Station.OVEN, Dishes.CHEESECAKE, 90, 0.4f, 0.7f), new Play(Station.BOARD, Dishes.FARMERS_SALAD, 92, 0.4f, 0.85f));
     }
 
+    /** Jedes Spiel der neuen Tische von Hand ({@link HandPlayer}): Hört es auf Maus und Taste? Die Punkte stehen im Protokoll. */
+    static void byHand(Deque<Step> steps) {
+        quiet(steps);
+        steps.add(Step.server(CastleKitchenShowcase::stage));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(look(X + 0.5, 0.0, Z - 0.4, X + 0.5, 0.9, Z + 2.5));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(600));
+        for (Play play : plays()) {
+            if (play.station().ordinal() < Station.GRILL.ordinal()) {
+                continue;
+            }
+            String name = "hand_" + play.station().key();
+            Spot spot = spots().stream().filter(each -> each.station() == play.station()).findFirst().orElseThrow();
+            double middle = X + spot.bay() * 12 + spot.x() + 0.5;
+            steps.add(Step.server(level -> {
+                var inventory = player(level).getInventory();
+                inventory.clearContent();
+                things(play.meal()).forEach(inventory::add);
+                inventory.add(new ItemStack(net.minecraft.world.item.Items.BOWL, 4));
+            }));
+            steps.add(look(middle, 0.0, Z - 0.2, middle, 0.9, Z + 2.5));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.once(minecraft -> {
+                HandPlayer.reset();
+                KitchenScreen screen = new KitchenScreen(spot.pos(), play.station());
+                minecraft.gui.setScreen(screen);
+                screen.select(play.meal());
+            }));
+            steps.add(Step.waitTicks(10));
+            steps.add(Step.once(minecraft -> screen().cook()));
+            steps.add(Step.until(() -> {
+                HandPlayer.tick(net.minecraft.client.Minecraft.getInstance());
+                return screen() != null && screen().playing(0, 0.6f) || screen() == null || screen().shown();
+            }, 1800));
+            steps.add(Step.screenshot(name));
+            steps.add(Step.until(() -> {
+                HandPlayer.tick(net.minecraft.client.Minecraft.getInstance());
+                return screen() == null || screen().shown();
+            }, 1800));
+            steps.add(Step.once(minecraft -> HandPlayer.report(minecraft, name)));
+            steps.add(Step.screen(minecraft -> null));
+            steps.add(Step.waitTicks(6));
+        }
+        steps.add(Step.command("gamemode creative"));
+    }
+
     static void games(Deque<Step> steps) {
         quiet(steps);
         steps.add(Step.server(CastleKitchenShowcase::stage));

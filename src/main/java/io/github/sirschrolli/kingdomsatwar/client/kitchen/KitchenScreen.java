@@ -563,6 +563,8 @@ public class KitchenScreen extends Screen {
         if (this.mode == Mode.PLAYING) {
             this.mouseDown |= event.button() == LEFT;
             if (event.button() == LEFT && this.intro <= 0.0f && this.between < 0.0f) {
+                // (genau dort, wo geklickt wurde – nicht, wo die Maus im letzten Bild war)
+                this.games.get(this.gameIndex).mouse((float) mx - KitchenArt.STAGE_X, (float) my - KitchenArt.STAGE_Y);
                 this.games.get(this.gameIndex).press();
             }
             return true;
