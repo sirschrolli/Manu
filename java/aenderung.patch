@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
-index 52a9f290..69dece12 100644
+index 52a9f290..724afb40 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 @@ -87,6 +87,8 @@ public final class Mind {
@@ -72,15 +72,6 @@ index 52a9f290..69dece12 100644
              this.weary = level.getGameTime() + 240L + this.mob.getRandom().nextInt(200);
              this.calm();
          }
-@@ -515,7 +537,7 @@ public final class Mind {
-         }
-         Vec3 lost = this.lastSeen.distanceToSqr(this.mob.position()) < 24.0 * 24.0 ? this.lastSeen : this.place;
-         Vec3 spot = Spots.besideDoor(level, this.mob, lost);
--        if (spot == null) {
-+        if (spot == null || !Spots.reaches(this.mob, spot)) {
-             spot = Spots.hide(level, this.mob, player.getEyePosition(), 3.0, 30.0);
-         }
-         if (spot == null || this.stays(level, spot)) {
 @@ -561,12 +583,13 @@ public final class Mind {
              return;
          }
@@ -216,6 +207,42 @@ index 85133521..1aab124c 100644
              }
          }
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
+index 1d34abd9..164a115a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
+@@ -149,7 +149,7 @@ final class Spots {
+         return path != null && path.canReach();
+     }
+ 
+-    /** Neben der Tür, durch die er verschwunden ist, auf der Seite des Monsters ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
++    /** Neben der Tür, durch die er verschwunden ist, auf der Seite, auf die es kommt ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
+     static @Nullable Vec3 besideDoor(ServerLevel level, Mob mob, Vec3 lost) {
+         BlockPos center = BlockPos.containing(lost);
+         if (!level.hasChunksAt(center.offset(-6, -2, -6), center.offset(6, 2, 6))) {
+@@ -176,9 +176,20 @@ final class Spots {
+         if (normal.dot(mob.position().subtract(middle)) < 0.0) {
+             normal = normal.scale(-1.0);
+         }
+-        Vec3 along = new Vec3(-normal.z, 0.0, normal.x).scale(mob.getRandom().nextBoolean() ? 1.0 : -1.0);
++        // erst die Seite, auf der es steht; hat es ihn rings ums Haus gesucht, ist das womöglich die falsche
++        for (Vec3 front : new Vec3[] {normal, normal.scale(-1.0)}) {
++            Vec3 spot = beside(level, mob, middle.add(front), front);
++            if (spot != null && reaches(mob, spot)) {
++                return spot;
++            }
++        }
++        return null;
++    }
++
++    private static @Nullable Vec3 beside(ServerLevel level, Mob mob, Vec3 step, Vec3 front) {
++        Vec3 along = new Vec3(-front.z, 0.0, front.x).scale(mob.getRandom().nextBoolean() ? 1.0 : -1.0);
+         for (double side : new double[] {1.7, -1.7, 2.6, -2.6}) {
+-            Vec3 at = middle.add(normal.scale(1.0)).add(along.scale(side));
++            Vec3 at = step.add(along.scale(side));
+             Vec3 spot = stand(level, mob, at.x, at.y, at.z, 1);
+             if (spot != null) {
+                 return spot;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java
 index a1cb9a37..2bfdfacd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Wits.java
@@ -239,7 +266,7 @@ index a1cb9a37..2bfdfacd 100644
          return new Wits(walks, melee, ranged, hands(mob), climbs, hunts && !(mob instanceof Mimic));
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index 3678ac92..853c3c12 100644
+index 3678ac92..15ece481 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 @@ -53,6 +53,11 @@ final class MindGameTests {
@@ -281,7 +308,7 @@ index 3678ac92..853c3c12 100644
          return mob;
      }
  
-@@ -293,6 +302,110 @@ final class MindGameTests {
+@@ -293,6 +302,111 @@ final class MindGameTests {
          });
      }
  
@@ -290,6 +317,7 @@ index 3678ac92..853c3c12 100644
 +        floor(helper);
 +        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
 +        Mob archer = monster(helper, ModEntities.SKELETON.get(), 9.5, 10.5, -90.0f);
++        archer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 +        Minds.lurk(archer, player, archer.position(), player.position());
 +        helper.runAfterDelay(80, () -> {
 +            helper.assertTrue(archer.getTarget() == null && Minds.mood(archer) == Mind.Mood.LURKING, "er verrät sich: " + Minds.mood(archer));
@@ -379,7 +407,7 @@ index 3678ac92..853c3c12 100644
 +    private static void rooted(GameTestHelper helper) {
 +        floor(helper);
 +        ServerPlayer player = player(helper, 24.5, 40.5, 180.0f);
-+        Mob shulker = monster(helper, net.minecraft.world.entity.EntityTypes.SHULKER, 24.5, 14.5, 0.0f);
++        Mob shulker = monster(helper, ModEntities.SHULKER.get(), 24.5, 14.5, 0.0f);
 +        for (int i = 1; i <= 6; i++) {
 +            helper.runAfterDelay(i * 10L, () -> {
 +                Senses.noise(helper.getLevel(), player, shulker.position().add(3.0, 0.0, 0.0), 20.0f);
