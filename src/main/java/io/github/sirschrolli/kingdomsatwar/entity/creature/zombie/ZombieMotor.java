@@ -5,7 +5,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -253,6 +256,11 @@ public final class ZombieMotor {
             return;
         }
         this.time++;
+        for (float at : this.clip.at("fall")) {
+            if (Math.round(at) == this.time) {
+                this.thud(level);
+            }
+        }
         if (this.prey != null) {
             this.strike(level);
         }
@@ -497,6 +505,15 @@ public final class ZombieMotor {
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.BONE), this.mob.getX(), this.mob.getY() + height, this.mob.getZ(), 4, 0.15, 0.1, 0.15, 0.07);
         this.sound(SoundEvents.BONE_BLOCK_BREAK, 1.1f, 0.75f);
         this.sound(SoundEvents.SLIME_SQUISH, 0.9f, 0.6f);
+    }
+
+    /** Knie oder Leib schlagen am Boden auf. */
+    private void thud(ServerLevel level) {
+        BlockState below = level.getBlockState(BlockPos.containing(this.mob.getX(), this.mob.getY() - 0.2, this.mob.getZ()));
+        if (!below.isAir()) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, below), this.mob.getX(), this.mob.getY() + 0.1, this.mob.getZ(), 8, 0.35, 0.03, 0.35, 0.05);
+        }
+        this.sound(SoundEvents.PLAYER_SMALL_FALL, 0.5f, 0.7f);
     }
 
     /** Ohne Beine: langsamer, springt nicht mehr und zieht sich dafür über eine Stufe. */

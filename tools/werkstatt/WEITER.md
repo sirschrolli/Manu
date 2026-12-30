@@ -1,4 +1,6 @@
-# Stand 29.12.2026, nachts – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 3; in Arbeit: die Zombies für 2.0
+# Stand 30.12.2026, 1:10 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 4
+
+**BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
 **Sicher:** alles, was auf `phase-1-grundprojekt` liegt. Am 28.12. um 1:20 wurde die Umgebung ausgetauscht; dabei gingen /home/claude/werk (Werkzeuge, Blätter, Java-Entwicklungsumgebung, fertige Pakete), örtliche Zweige (agent/*, wip/*) und der geparkte Anfang der
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
@@ -36,7 +38,8 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 2: Die Zombies (seit 29.12., 21:53)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. Java ist fertig und geschickt (Vorschau 4). **Jetzt: dieselben Zombies für Bedrock** (Abschnitt „Bedrock“ dort).
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`ZOMBIES_2_0.md`**. **Java ist fertig und geschickt (Vorschau 4), sein Urteil ist offen.** Seitdem im Hauptzweig: Fallende Zombies schlagen hörbar auf (`ZombieMotor.thud`, 11 Spieltests grün), noch nicht geschickt. Die Zombies für Bedrock ruhen
+(siehe ganz oben); wo es dort weitergeht, steht am Ende von `ZOMBIES_2_0.md`.
 
 ## Teil 1: Die Reiche (seit 29.12., 1:50)
 **Teil 1 ist in Java (Vorschau 3) und Bedrock (1.0.16) geschickt.** Als Nächstes: auf seine Rückmeldung eingehen (Java zuerst, Bedrock folgt mit einem neuen Bau); schreibt er „weiter“, die Fragerunden 6 bis 16 (`RUNDEN_2_0.md`) für die weiteren Teile von 2.0. Stand am Ende von `REICHE_2_0.md`.

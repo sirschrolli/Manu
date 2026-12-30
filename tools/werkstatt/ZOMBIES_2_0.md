@@ -28,7 +28,11 @@ Angefangen am 29.12.2026, 21:55. Java zuerst, Bedrock danach. Erst ein Film der 
 - **Tempo:** Temperament und Raserei wirken bei Zombies halb so stark (`Family.pace`). Wer eine Tür einschlägt, holt sichtbar aus.
 - **Proben:** `ZombieGameTests` (11), Vorführung `zombies` und sechs Filme `film_zombies_*` (`client/dev/ZombieShowcase`, je Film ein Lauf von `java_cloud.sh` mit `BREITE=1280`).
 
-## Bedrock (angefangen 29.12., 23:45, für Bedrock-Addon 1.0.17)
+## Bedrock (angefangen 29.12., 23:45, für Bedrock-Addon 1.0.17) – RUHT seit 30.12., 1:06, bis der Nutzer es ausdrücklich sagt
+**Stand beim Anhalten (Commit ef194275):** Bild, Verhalten und Kampf sind geschrieben und auf dem Testserver geprüft (`tests/untote.js`, `untote_wandel.js`: Leben 80, 1,71 Blöcke je Sekunde statt 2,28, kriechend 0,89, alle fünf Attacken, Taumeln, abgefallene Glieder, sechs Arten zu sterben,
+Umwandlungen, Heilung, Zombies aus einer nachgestellten alten Welt). **Ungeprüft ist die letzte Änderung:** Der letzte Treffer zählt, sobald einer fällt, nicht erst, wenn er vergeht (`countHit` in `core/damage.js`, auch für die Krieger der Reiche). **Es fehlen noch:** diese Prüfung (`untote,untote_wandel,erlegt,monster`),
+der volle Bau von 1.0.17 samt `check.py`, Formeln, Gesamtläufe, Umzug von 1.0.16 (Zombies stehen schon in `hinterlassen.js` und `umzug.js`), Ausliefern. Mit in 1.0.17: Mimiken wie Java 1.1.6 samt der Regel mit dem Fels.
+
 **Weg:** Die fünf Zombies bleiben die Wesen von Minecraft (`zombie`, `husk`, `drowned`, `zombie_villager_v2`, `zombie_pigman`), bekommen aber **eigenes Verhalten** wie schon Rind, Schwein und Fuchs (`entity_minds.OWN_MIND`): Nur so gibt es Eigenschaften, die jeder Mitspieler
 sieht (was fehlt, welche Gestalt), einen flachen Kasten fürs Kriechen und das richtige Leben. Gruppen und Ereignisse heißen wie bei Minecraft, damit Zombies aus alten Welten sie wiederfinden. Nichts daraus abschreiben: selbst formulieren (`tools/kaw/untote.py`).
 1. **Bild** (`tools/kaw/untote.py`): Gelenke in die fertige Geometrie schneiden (`gelenke`), Bewegungen aus `zombie.moves` mit `reichsleute.Motion/animation`, Stümpfe und fehlende Glieder über die Eigenschaft `kingdomsatwar:lost`, Rüstung selbst gezeichnet und mitgeteilt (`hide_armor`,
