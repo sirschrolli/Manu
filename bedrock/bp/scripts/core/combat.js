@@ -6,6 +6,13 @@ import { dist, norm, sub } from "./vec.js";
 
 /** Wer schon besiegt ist und nur noch zu Boden geht (Kennungen): Niemand schlägt mehr nach ihm. */
 export const fallen = new Set();
+/**
+ * Wer erst fällt und dann stirbt (Zombies, Krieger der Reiche): Kennung -> { tick, weapon } des letzten Treffers. Er zählte schon, als er fiel (`countHit` in core/damage.js); was ihn danach
+ * wirklich sterben lässt (`finish`), ist kein Treffer mehr. Womit und wann er besiegt wurde, richtet sich nach jenem Augenblick.
+ */
+export const felled = new Map();
+export const fellAt = entity => felled.get(entity.id)?.tick ?? system.currentTick;
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => felled.delete(removedEntityId));
 export const alive = entity => {
   if (!entity?.isValid || fallen.has(entity.id)) return false;
   const health = entity.getComponent("minecraft:health");
@@ -134,7 +141,7 @@ export function pierce(target, amount, source, cause = EntityDamageCause.entityA
 /** Der letzte Treffer eines Wesens, schon ganz durchgerechnet (companions/farewell.js): Keine Regel, keine Rüstung und kein Fenster hält ihn mehr auf. */
 export function finish(target, amount, source, cause = EntityDamageCause.entityAttack, projectile) {
   const before = standing;
-  standing = { cause, projectile, force: amount };
+  standing = { cause, projectile, force: amount, told: felled.has(target.id) };
   try {
     return target.applyDamage(amount, source?.isValid ? { cause: EntityDamageCause.override, damagingEntity: source } : { cause: EntityDamageCause.override });
   } finally {

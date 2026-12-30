@@ -18,6 +18,8 @@ probe("erlegt", async ({ equal, player, dimension, at, wait }) => {
     if (struck) beast.applyDamage(1, { cause: "entityAttack", damagingEntity: me });
     await wait(later);
     beast.applyDamage(1000, end);
+    // (ein Zombie fällt erst und stirbt dann: seit 2.0, mobs/untote/body.js)
+    for (let i = 0; i < 80 && beast.isValid && beast.getComponent("minecraft:health").currentValue > 0; i++) await wait(1);
     await wait(4);
     return tally().map((n, i) => n - before[i]);
   };
@@ -26,6 +28,8 @@ probe("erlegt", async ({ equal, player, dimension, at, wait }) => {
   equal(await gains("minecraft:husk", { end: { cause: "entityAttack", damagingEntity: me } }), [1, 1], "selbst erschlagen: nur einmal gezählt");
   equal(await gains("minecraft:husk", { struck: false }), [0, 0], "nie berührt");
   equal(await gains("minecraft:husk", { later: 110 }), [0, 0], "vor mehr als fünf Sekunden angeschlagen");
+  // Bis er liegt und vergeht, dauert es über zwei Sekunden: Es zählt, wann ihn der letzte Treffer traf
+  equal(await gains("minecraft:husk", { later: 80 }), [1, 1], "vor vier Sekunden angeschlagen, dann verbrannt");
   equal(await gains("minecraft:cow"), [0, 1], "ein Tier: nur unter allen Siegen");
   const dummy = (typeId, world) => ({ typeId, dimension: { id: `minecraft:${world}` }, getComponent: () => undefined });
   equal([matches("nether", dummy("minecraft:hoglin", "nether")), matches("end", dummy("minecraft:ender_dragon", "the_end")), matches("nether", dummy("minecraft:strider", "nether")), matches("end", dummy("minecraft:hoglin", "nether"))],

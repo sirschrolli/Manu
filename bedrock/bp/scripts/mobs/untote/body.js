@@ -3,7 +3,7 @@
 // dabei geschieht. Ihr Leben und ihr Tempo stehen im Verhalten (tools/kaw/untote_minds.py), ihre Attacken in moves.js.
 import { system, world } from "@minecraft/server";
 import { alive, fallen, finish, health } from "../../core/combat.js";
-import { onDamage } from "../../core/damage.js";
+import { countHit, onDamage } from "../../core/damage.js";
 import { particle } from "../../core/fx.js";
 import { late, waiting } from "../../core/lag.js";
 import { dismount, mountBelow } from "../../core/riding.js";
@@ -336,7 +336,11 @@ export class Zombie {
     const from = sourceOf(hit), { attacker: by, cause, projectile } = hit, heavy = hit.amount >= 12 || blast(hit);
     this.dying = { by, cause };
     fallen.add(this.id);
-    soon(() => this.mob.isValid && this.drops(this.end(from, heavy, !!projectile || cause === "projectile"), from), "Zombie fällt");
+    soon(() => {
+      if (!this.mob.isValid) return;
+      countHit(hit);
+      this.drops(this.end(from, heavy, !!projectile || cause === "projectile"), from);
+    }, "Zombie fällt");
   }
   end(from, heavy, shot) {
     const { mob } = this;

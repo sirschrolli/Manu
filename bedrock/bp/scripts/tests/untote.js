@@ -310,8 +310,11 @@ probe("Zombies: Treffer und Tod", async t => {
   const orbs = () => dimension.getEntities({ type: "minecraft:xp_orb", location: spot, maxDistance: 24 }).length;
   for (const id of KINDS) {
     const { mob } = await calm(t, id, east(2.5)), name = mob.id, since = system.currentTick;
+    log.length = 0;
     strike(mob, 500);
     await wait(2);
+    // Wer auf Treffer hört, erfährt den letzten, wenn er fällt – mit dem, was er war – und danach nichts mehr
+    equal(log.filter(h => h.to === name).map(h => [h.by === me.id, h.amount >= 80 && h.amount <= 500, h.cause]), [[true, true, "entityAttack"]], `${id}: der letzte Treffer`);
     const n = zug(mob), end = Object.keys(CLIPS).find(k => CLIPS[k][0] === n), stands = mob.isValid && !alive(mob), at0 = mob.isValid ? mob.location : undefined;
     log.length = 0;
     await wait(10);
@@ -325,6 +328,7 @@ probe("Zombies: Treffer und Tod", async t => {
     ok(dead && dead.tick - since >= 38 && dead.tick - since <= 62, `${id}: tot nach ${dead ? dead.tick - since : "–"} Ticks`);
     ok(dead?.by === me.id, `${id}: Wer ihn erschlug, ist nicht mehr bekannt`);
     equal(ends[id].hits, 0, `${id}: schlägt noch im Fallen`);
+    equal(log.filter(h => h.to === name).map(h => h.amount), [], `${id}: Treffer, nachdem er schon fiel`);
     await wait(3);
   }
   await wait(10);

@@ -441,6 +441,7 @@ function cry(f, what) {
   if (entity.isValid) sound(entity.dimension, id, entity.location, { pitch: (0.94 + Math.random() * 0.1) * pitch });
 }
 function hurt(f, hit) {
+  if ((f.brain ?? f.man)?._dying) return;                                  // (der letzte Hieb: Er fällt schon, `countHit`)
   const foe = hit.attacker;
   f.man?._hurt();
   cry(f, "hurt");

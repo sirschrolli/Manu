@@ -5,7 +5,7 @@
 import { system, world } from "@minecraft/server";
 import { ARCHERS, ARMED, FAMILIES, MEMBERS, MOVES, ODD, RULES, STEADY, TEMPERS } from "../data/combat.js";
 import { hasPose, play, pose } from "../core/body.js";
-import { alive, health } from "../core/combat.js";
+import { alive, fallen, health } from "../core/combat.js";
 import { afterDamage, onDamage } from "../core/damage.js";
 import { kind } from "../core/kinds.js";
 import { late, waiting } from "../core/lag.js";
@@ -489,7 +489,7 @@ onDamage("Kampfstile: Ziel", 110, hit => {
 
 afterDamage("Kampfstile", hit => {
   const hurt = fights.get(hit.target.id);
-  if (hurt) {
+  if (hurt && !fallen.has(hurt.id)) {                                        // (wer schon fällt, wird nicht mehr zornig)
     hurt.taken += hit.amount;
     if (hurt.style.temper === "RASEND" && !hurt.frenzied) {
       const life = health(hurt.mob);

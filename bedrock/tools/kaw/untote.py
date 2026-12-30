@@ -16,6 +16,7 @@ import re
 import numpy as np
 
 from . import reichsleute, untote_minds
+from .common import BEDROCK
 from .reichsleute import Motion, angles, moving, turning
 from .rig import rnd, vec
 
@@ -643,7 +644,8 @@ def heap(ctx, plain) -> None:
                             "properties": {f"kingdomsatwar:{key}": {"type": "int", "range": [0, most], "default": 0, "client_sync": True} for key, most in properties.items()}},
             "components": {"minecraft:type_family": {"family": ["kaw", name, "inanimate"]}, "minecraft:transient": {}, "minecraft:conditional_bandwidth_optimization": {}, **more}}})
         ctx.text_from(f"entity.kingdomsatwar:{name}.name", f"entity.kingdomsatwar.{name}")
-    arm = json.loads((ctx.bp / "entities/monster_shot.json").read_text(encoding="utf-8"))
+    # (nach der Vorlage von Hand: Die erzeugte vergeht noch beim Einschlag, ehe das Spiel den Treffer meldet – wie beim Feuertopf, reichskampf.py)
+    arm = json.loads((BEDROCK / "bp/entities/monster_shot.json").read_text(encoding="utf-8"))
     arm["minecraft:entity"]["description"] = {"identifier": "kingdomsatwar:thrown_arm", "is_spawnable": False, "is_summonable": True,
                                               "properties": {"kingdomsatwar:look": {"type": "int", "range": [0, count - 1], "default": 0, "client_sync": True}}}
     flight = arm["minecraft:entity"]["components"]["minecraft:projectile"]

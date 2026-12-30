@@ -6,6 +6,7 @@
 import { system } from "@minecraft/server";
 import { emit } from "../../core/bus.js";
 import { fallen, finish } from "../../core/combat.js";
+import { countHit } from "../../core/damage.js";
 import { particle } from "../../core/fx.js";
 import { groundY } from "../../core/ray.js";
 import { soon } from "../../core/time.js";
@@ -273,6 +274,7 @@ export class Trooper extends RealmWarriorEntity {
     fallen.add(this.id);
     soon(() => {
       if (!this.e.isValid) return;
+      countHit(hit);
       halt(this.f);
       const { mount } = this.f;
       if (mount?.isValid) mount.getComponent("minecraft:rideable")?.ejectRider(this.e);

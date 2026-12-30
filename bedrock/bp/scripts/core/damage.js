@@ -19,7 +19,7 @@
 import { system, world } from "@minecraft/server";
 import { DAMAGE } from "../data/shots.js";
 import { unarmored, warded, wornBy } from "./armor.js";
-import { alive, blow, culprit, guarded, isQuiet, isScripted, landed, owe, passed, reckoning, shut, standsFor } from "./combat.js";
+import { alive, blow, culprit, felled, guarded, isQuiet, isScripted, landed, owe, passed, reckoning, shut, standsFor } from "./combat.js";
 import { report } from "./time.js";
 
 /** Hier steht fest, wie hart die Waffe schlug; was Talente, Wirkungen und das Ziel daran ändern, kommt erst danach. Glieder und Arme von Bossen fangen einen Treffer an dieser
@@ -168,14 +168,7 @@ function scriptMark(event) {
   return i >= 0 ? marks.splice(i, 1)[0] : undefined;
 }
 
-world.afterEvents.entityHurt.subscribe(event => {
-  if (!event.hurtEntity?.isValid) return;
-  const mark = scriptMark(event);
-  if (!after.length) return;
-  const hit = hitOf(event, mark?.stands);
-  for (const fn of measures) hit.amount = fn(hit.target, hit.amount);
-  hit.scripted = !!mark?.scripted;
-  hit.quiet = !!mark?.quiet;
+function tell(hit) {
   for (const { name, fn } of after) {
     try {
       fn(hit);
@@ -183,4 +176,27 @@ world.afterEvents.entityHurt.subscribe(event => {
       report(`nach Schaden ${name}`, error);
     }
   }
+}
+world.afterEvents.entityHurt.subscribe(event => {
+  if (!event.hurtEntity?.isValid) return;
+  const mark = scriptMark(event);
+  if (!after.length || mark?.stands?.told) return;                          // (`told`: Er fiel schon, und da zählte der Treffer: `countHit`)
+  const hit = hitOf(event, mark?.stands);
+  for (const fn of measures) hit.amount = fn(hit.target, hit.amount);
+  hit.scripted = !!mark?.scripted;
+  hit.quiet = !!mark?.quiet;
+  tell(hit);
 });
+/**
+ * Der letzte Treffer eines Wesens, das erst fällt und dann stirbt (`felled`): In `onDamage` hielt ihn einer auf, aber getroffen hat er. Alle, die auf Treffer hören, erfahren es jetzt – mit
+ * dem, was er wirklich war, und nicht erst, wenn das Wesen am Ende vergeht. (Nicht in `onDamage` selbst rufen, sondern gleich danach mit `soon`.)
+ */
+export function countHit(hit) {
+  if (!hit.target.isValid) return;
+  const done = Object.defineProperties({}, Object.getOwnPropertyDescriptors(hit));
+  done.cancel = false;
+  if (!done.attacker?.isValid) done.attacker = undefined;
+  if (!done.projectile?.isValid) done.projectile = undefined;
+  felled.set(hit.target.id, { tick: system.currentTick, weapon: done.attacker && hit.weapon });
+  tell(done);
+}

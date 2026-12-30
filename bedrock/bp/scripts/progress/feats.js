@@ -1,7 +1,7 @@
 // Kunststücke (wie `Feats` in Java): nicht dass, sondern wie jemand ein Ungeheuer besiegt – und die Enden der Welt.
 import { EntityDamageCause, EquipmentSlot, MoonPhase, system, world } from "@minecraft/server";
 import { emit, on } from "../core/bus.js";
-import { culprit } from "../core/combat.js";
+import { culprit, fellAt } from "../core/combat.js";
 import { afterDamage } from "../core/damage.js";
 import { everyone } from "../core/everyone.js";
 import { owner } from "../core/owner.js";
@@ -71,7 +71,7 @@ function felled(killer, victim, source) {
 }
 world.afterEvents.entityDie.subscribe(guard("Kunststücke", ({ deadEntity: victim, damageSource: source }) => {
   if (!victim.isValid || victim.typeId === "minecraft:player") return;
-  const killer = source.damagingEntity, last = struck.get(victim.id), foe = monster(victim), hunter = last?.player.isValid && system.currentTick - last.at <= 100 ? last.player : undefined;
+  const killer = source.damagingEntity, last = struck.get(victim.id), foe = monster(victim), hunter = last?.player.isValid && fellAt(victim) - last.at <= 100 ? last.player : undefined;
   // Verbrennt, stürzt oder ertrinkt es kurz nach seinem Hieb, oder kommt ihm ein Gefolgsmann zuvor, hat doch er es erlegt (Java: `getKillCredit`)
   if (hunter && culprit(source)?.id !== hunter.id) emit("credited", { player: hunter, id: victim.typeId, foe });
   // (ging der letzte Hieb durch das Trefferfenster eines anderen, weiß nur `struck`, womit er fiel: core/combat.js)

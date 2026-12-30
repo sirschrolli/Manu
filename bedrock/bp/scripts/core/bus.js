@@ -185,7 +185,7 @@
 //   regeneration       entity, quiet                Leben je Sekunde für ein verwundetes Monster oder einen     Bosse (sonst mobs/hardness.js:
 //                                                   Boss; quiet: Ticks seit seiner letzten Wunde                0,5 nach fünf Sekunden Ruhe)
 import { world } from "@minecraft/server";
-import { culprit, meant } from "./combat.js";
+import { culprit, felled, meant } from "./combat.js";
 import { guard, report } from "./time.js";
 
 const listeners = new Map();
@@ -233,7 +233,8 @@ export function ask(name, data = {}, fallback) {
 world.afterEvents.entityDie.subscribe(guard("enemy_killed", event => {
   const killer = culprit(event.damageSource);
   if (killer?.isValid && killer.typeId === "minecraft:player" && event.deadEntity.isValid) {
-    const weapon = killer.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
+    // (wer erst noch fiel, starb an dem, was sein Bezwinger da in der Hand hatte – nicht an dem, was er inzwischen hält)
+    const fell = felled.get(event.deadEntity.id), weapon = fell ? fell.weapon : killer.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
     emit("enemy_killed", { player: killer, entity: event.deadEntity, id: event.deadEntity.typeId, weapon, cause: meant(event.deadEntity, event.damageSource.cause) });
   }
 }));

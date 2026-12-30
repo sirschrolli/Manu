@@ -1,7 +1,9 @@
 // Zombies haben seit 2.0 ihr eigenes Verhalten (tools/kaw/untote_minds.py). Was sie bei Minecraft werden können, müssen sie weiter werden: Wer untergeht, ertrinkt, die Mumie wird im Wasser zum
 // Zombie, der Dorfbewohner lässt sich heilen und behält seinen Beruf, und aus dem Dorfbewohner, den ein Zombie erschlägt, wird einer. Dazu: Manche schlagen Türen ein.
 import { ItemStack, world } from "@minecraft/server";
+import { lookKeys } from "../core/body.js";
 import { fightOf } from "../mobs/fight.js";
+import { CRAFTS, VILLAGER } from "../town/villagers.js";
 import { probe } from "./lib/probe.js";
 
 const M = id => `minecraft:${id}`;
@@ -46,13 +48,14 @@ probe("Zombies: was aus ihnen wird", async ({ ok, equal, player, dimension, at, 
     await wait(20);
     if (bitten < 0 && !folk.isValid) bitten = t;
     for (const { from, into, spot } of pools) if (!done[from] && near(into, spot).length && !near(from, spot).length) done[from] = [t, near(into, spot)[0].runCommand("testfor @s[hasitem={item=iron_helmet,location=slot.armor.head}]").successCount];
-    if (!done.heal && near("villager_v2", ill, 4).length) done.heal = [t, near("villager_v2", ill, 4)[0].getComponent("minecraft:variant")?.value];
+    const [well] = done.heal ? [] : dimension.getEntities({ type: VILLAGER, location: ill, maxDistance: 4 });      // (geheilt ist er einer von unseren: town/infection.js)
+    if (well) done.heal = [t, (lookKeys(well)[0] ?? "").split("/")[0]];
   }
   console.warn(`[KAW] WANDEL ${JSON.stringify({ ...done, job, gebissen: bitten, dort: dimension.getEntities({ type: M("zombie_villager_v2"), location: { x: at.x + 8.5, y: at.y, z: at.z - 9.5 }, maxDistance: 12 }).length })}`);
   ok(done.zombie?.[1] === 1, `Zombie ertrinkt: ${JSON.stringify(done.zombie)}`);
   ok(done.husk?.[1] === 1, `Mumie im Wasser: ${JSON.stringify(done.husk)}`);
   ok(done.heal, "Der Dorfbewohner wird nicht geheilt");
-  equal(done.heal?.[1], job, "Sein Beruf");
+  equal(done.heal?.[1], Object.keys(CRAFTS)[job], "Sein Beruf");
   ok(bitten >= 0, "Der Dorfbewohner lebt noch");
   world.setTimeOfDay(time);
 }, { seconds: 340 });

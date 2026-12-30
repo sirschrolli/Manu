@@ -6,6 +6,7 @@
 // Er denkt jeden Tick, solange jemand in der Nähe ist, der ihn sehen kann. Wen er für einen Feind hält und wann er heimgeht, weiß weiter warriors.js.
 import { system } from "@minecraft/server";
 import { fallen, finish as last } from "../../core/combat.js";
+import { countHit } from "../../core/damage.js";
 import { everyone } from "../../core/everyone.js";
 import { groundY } from "../../core/ray.js";
 import { read, write } from "../../core/store.js";
@@ -293,7 +294,9 @@ export class Lord extends RealmLordEntity {
     this._ending = true;
     soon(() => {
       this._ending = false;
-      if (this.e.isValid && this.fate() === RealmLordEntity.FREE) this.die(new DamageSource(by, by, hit.cause));
+      if (!this.e.isValid || this.fate() !== RealmLordEntity.FREE) return;
+      this.die(new DamageSource(by, by, hit.cause));
+      countHit(hit);
     }, "Herrscher besiegt");
   }
   /** Er sinkt in die Knie und fällt vornüber; dann bleibt nur Staub – und seine Beute. */

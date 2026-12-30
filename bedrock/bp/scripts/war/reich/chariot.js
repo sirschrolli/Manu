@@ -3,6 +3,7 @@
 // zwischen Bäume und Häuser lockt, ist im Vorteil. Fällt der Lenker, greift der Schütze nach den Zügeln; fallen beide, gehen die Rosse durch, bis der Wagen bricht. Bricht er vorher, kämpfen
 // die beiden zu Fuß weiter.
 import { fallen, finish } from "../../core/combat.js";
+import { countHit } from "../../core/damage.js";
 import { particle } from "../../core/fx.js";
 import { soon } from "../../core/time.js";
 import { groundAt } from "../../world/ground.js";
@@ -253,6 +254,7 @@ export class Chariot extends Beast {
   }
   _last(hit) {
     hit.cancel = true;
+    if (!this._dying) soon(() => countHit(hit), "Streitwagen getroffen");
     this._break(hit.attacker);
   }
   _break(by) {
