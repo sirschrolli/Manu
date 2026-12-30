@@ -66,4 +66,6 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
     echo "BILD BEGINNT $B"; base64 -w 900 "/tmp/$B.jpg"; echo "BILD ENDET $B"
   done
 fi
+# eigener Diagnosebefehl (BEFEHL='…'), läuft zuletzt im Ordner der Mod
+if [ -n "${BEFEHL:-}" ]; then echo "BEFEHL BEGINNT"; bash -c "$BEFEHL" 2>&1 | cut -c1-300 | head -400; echo "BEFEHL ENDET"; fi
 echo "PROBE ENDET"
