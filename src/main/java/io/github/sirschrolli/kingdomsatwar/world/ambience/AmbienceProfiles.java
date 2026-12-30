@@ -45,7 +45,7 @@ public final class AmbienceProfiles {
     /** Orte, die etwas zu ihrem Biom dazutun. */
     private static final Map<Landmark, AmbienceProfile> PLACES = new EnumMap<>(Landmark.class);
     /** Was in jedem Wasser dazukommt, je tiefer man taucht (ihr Anteil: {@link Waters#gloom}). */
-    private static final AmbienceProfile GLOOM = build(b -> b.everywhere("deep_water", 0.6f, 1.0f)
+    private static final AmbienceProfile GLOOM = build(b -> b.everywhere("deep_water", 0.78f, 1.0f)
             .voice(PRESSURE, 1.6f).voice(WHALE_DEEP.at(Habitat.BELOW, 14, 40), 0.25f).voice(WAIL.at(Habitat.HORIZON, 30, 70), 0.25f).voice(RUMBLE.loud(0.7f), 0.3f)
             .cave(CaveFlavor.NONE));
 
@@ -601,7 +601,7 @@ public final class AmbienceProfiles {
                 .everywhere("storm_charge", 0.28f, 0.0f)
                 .voice(THUNDER, 1.6f).voice(ZAP, 0.6f).voice(GULL, 0.3f).voice(PEBBLES, 0.5f).voice(DRAGON_FAR, 0.35f).voice(DRAGON_PASS, 0.35f)
                 .cave(CaveFlavor.MOUNTAIN));
-        put(ModBiomes.ABYSSAL_GROTTO, b -> b.everywhere("sunken_air", 0.45f, 1.0f)
+        put(ModBiomes.ABYSSAL_GROTTO, b -> b.everywhere("sunken_air", 0.59f, 1.0f)
                 .voice(DRIP, 4.0f).voice(GROT_WAVE, 1.2f).voice(WHALE, 0.4f).voice(WHALE_DEEP, 0.3f).voice(BOG, 0.4f).voice(WAIL, 0.15f).voice(DRAGON_FAR, 0.25f)
                 .cave(CaveFlavor.SEA));
     }
@@ -612,46 +612,46 @@ public final class AmbienceProfiles {
 
     /** Die Schattenwelt: Nichts klingt, wie es sollte. Lieder laufen rückwärts, etwas ruft, und niemand antwortet. */
     private static void shadowWorld() {
-        put(ShadowBiomes.SHADOW_FOREST, b -> b.everywhere("shadow_forest", 0.5f, 0.5f)
+        put(ShadowBiomes.SHADOW_FOREST, b -> b.everywhere("shadow_forest", 0.65f, 0.5f)
                 .everywhere("whispers", 0.16f, 0.4f)
                 .wind("wind_leaves", 0.25f)
                 .voice(SHADOW_CALL, 0.5f).voice(SHADOW_OWL, 0.6f).voice(SHADOW_RAVEN, 0.6f).voice(PALE_MOSS, 0.9f).voice(WARPED_CREAK, 0.6f).voice(GROT_CREAK, 0.6f)
                 .voice(UNDERGROWTH, 0.6f).voice(WHISPER, 0.4f).voice(REVERSE_SONG, 0.25f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.PALE_WASTES, b -> b.everywhere("shadow_wastes", 0.55f, 0.4f)
+        put(ShadowBiomes.PALE_WASTES, b -> b.everywhere("shadow_wastes", 0.72f, 0.4f)
                 .wind("wind_howl", 0.35f)
                 .voice(WOLVES.when(When.ALWAYS), 0.35f).voice(SHADOW_RAVEN, 0.35f).voice(SHADOW_CALL, 0.4f).voice(RUMBLE, 0.3f).voice(SOUL_VOICES, 0.4f).voice(BONES, 0.4f)
                 .voice(WAIL, 0.25f).voice(GIANT_BREATH, 0.08f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.CRYSTAL_CHASMS, b -> b.everywhere("shadow_crystal", 0.5f, 0.7f)
+        put(ShadowBiomes.CRYSTAL_CHASMS, b -> b.everywhere("shadow_crystal", 0.65f, 0.7f)
                 .wind("wind_rocks", 0.3f)
                 .voice(CRYSTAL, 1.2f).voice(AMETHYST, 0.7f).voice(PEBBLES_ANYWHERE, 0.7f).voice(ROCKFALL, 0.2f).voice(ROCK_GRIND, 0.3f).voice(WAIL, 0.25f).voice(REVERSE_SONG, 0.25f)
                 .cave(CaveFlavor.CRYSTAL));
-        put(ShadowBiomes.SOUL_MARSH, b -> b.everywhere("shadow_marsh", 0.5f, 0.4f)
+        put(ShadowBiomes.SOUL_MARSH, b -> b.everywhere("shadow_marsh", 0.65f, 0.4f)
                 .everywhere("soul_air", 0.25f, 0.3f)
                 .air("frogs_deep", 0.3f, When.ALWAYS)
                 .voice(SOUL_WAIL, 0.6f).voice(SOUL_VOICES, 0.7f).voice(SOUL_WHISPER, 0.7f).voice(BOG, 1.2f).voice(BOG_GROUND, 0.8f).voice(TOAD.when(When.ALWAYS).pitched(0.8f), 0.6f)
                 .voice(FLY_PASS.when(When.ALWAYS), 0.4f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.SHADOW_PEAKS, b -> b.everywhere("shadow_peaks", 0.55f, 0.15f, 0.8f, When.ALWAYS)
+        put(ShadowBiomes.SHADOW_PEAKS, b -> b.everywhere("shadow_peaks", 0.72f, 0.15f, 0.8f, When.ALWAYS)
                 .wind("wind_howl", 0.4f)
                 .voice(WOLVES.when(When.ALWAYS), 0.45f).voice(SHADOW_RAVEN, 0.5f).voice(SHADOW_CALL, 0.4f).voice(PEBBLES_ANYWHERE, 0.8f).voice(ROCKFALL, 0.25f)
                 .voice(BIG_WINGS_PASS, 0.35f).voice(DRAGON_FAR, 0.15f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.GLIMMER_MEADOWS, b -> b.everywhere("shadow_glimmer", 0.5f, 0.4f)
+        put(ShadowBiomes.GLIMMER_MEADOWS, b -> b.everywhere("shadow_glimmer", 0.65f, 0.4f)
                 .air("crickets_night", 0.25f, When.ALWAYS)
                 .voice(SPARKLE, 1.2f).voice(CHIMES, 0.5f).voice(BIRD_PASS.when(When.ALWAYS), 0.6f).voice(SHADOW_OWL, 0.3f).voice(FIREFLIES.when(When.ALWAYS), 1.0f)
                 .voice(BEETLE_PASS.when(When.ALWAYS), 0.5f).voice(REVERSE_SONG, 0.2f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.ABYSSAL_SEA, b -> b.everywhere("shadow_sea", 0.55f, 0.4f)
+        put(ShadowBiomes.ABYSSAL_SEA, b -> b.everywhere("shadow_sea", 0.72f, 0.4f)
                 .wind("wind_sea", 0.3f)
                 .voice(WHALE_SONG.pitched(0.7f), 0.5f).voice(WHALE_DEEP, 0.3f).voice(WAIL, 0.3f).voice(LAPPING, 0.8f).voice(SUNKEN_SONG.at(Habitat.HORIZON, 30, 70), 0.25f)
                 .cave(CaveFlavor.SEA));
-        put(ShadowBiomes.FLOATING_ISLES, b -> b.everywhere("shadow_isles", 0.5f, 0.35f)
+        put(ShadowBiomes.FLOATING_ISLES, b -> b.everywhere("shadow_isles", 0.65f, 0.35f)
                 .wind("wind_howl", 0.35f)
                 .voice(BIG_WINGS_PASS, 0.6f).voice(DRAGON_PASS, 0.25f).voice(CRYSTAL, 0.5f).voice(SHADOW_CALL, 0.4f).voice(SHADOW_RAVEN, 0.4f).voice(ROCK_GRIND, 0.5f)
                 .cave(CaveFlavor.SHADOW));
-        put(ShadowBiomes.SHADOW_DEPTHS, b -> b.everywhere("shadow_depths", 0.55f, 1.0f)
+        put(ShadowBiomes.SHADOW_DEPTHS, b -> b.everywhere("shadow_depths", 0.72f, 1.0f)
                 .everywhere("whispers", 0.18f, 1.0f)
                 .voice(DRIP, 2.0f).voice(WAIL, 0.4f).voice(WHISPER, 0.5f).voice(SOUL_VOICES, 0.5f).voice(BONES, 0.4f).voice(RUMBLE, 0.3f)
                 .cave(CaveFlavor.SHADOW));
@@ -663,30 +663,30 @@ public final class AmbienceProfiles {
 
     /** Die Leere: das schwebende Dröhnen des Nichts; treibende Felsen schaben, etwas singt rückwärts, Sternenrochen ziehen vorbei. */
     private static void theVoid() {
-        put(VoidBiomes.EXPANSE, b -> b.everywhere("void_hum", 0.5f, 0.7f)
-                .everywhere("void_wind", 0.35f, 0.15f)
-                .voice(STAR_SONG, 0.6f).voice(VOID_SONG, 0.4f).voice(ROCK_GRIND, 0.5f).voice(SPARKLE, 0.4f).voice(REVERSE_SONG, 0.3f)
+        put(VoidBiomes.EXPANSE, b -> b.everywhere("void_hum", 0.65f, 0.7f)
+                .everywhere("void_wind", 0.5f, 0.15f)
+                .voice(STAR_SONG, 0.9f).voice(VOID_SONG, 0.6f).voice(ROCK_GRIND, 1.0f).voice(SPARKLE, 0.8f).voice(REVERSE_SONG, 0.5f).voice(WHISPER, 0.3f)
                 .cave(CaveFlavor.VOID));
-        put(VoidBiomes.CRYSTAL_FOREST, b -> b.everywhere("void_hum", 0.35f, 0.5f)
-                .everywhere("void_crystal", 0.5f, 0.6f)
-                .voice(CRYSTAL, 1.4f).voice(AMETHYST, 0.7f).voice(CHIMES, 0.5f).voice(GLITCH, 0.3f).voice(STAR_SONG, 0.3f)
+        put(VoidBiomes.CRYSTAL_FOREST, b -> b.everywhere("void_hum", 0.45f, 0.5f)
+                .everywhere("void_crystal", 0.6f, 0.6f)
+                .voice(CRYSTAL, 2.0f).voice(AMETHYST, 1.0f).voice(CHIMES, 0.7f).voice(GLITCH, 0.4f).voice(STAR_SONG, 0.5f)
                 .cave(CaveFlavor.CRYSTAL));
-        put(VoidBiomes.WEIGHTLESS_RUINS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
-                .everywhere("void_ruins", 0.5f, 0.7f)
+        put(VoidBiomes.WEIGHTLESS_RUINS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
+                .everywhere("void_ruins", 0.6f, 0.7f)
                 .everywhere("void_wind", 0.2f, 0.1f)
                 .voice(VOID_CHOIR, 0.4f).voice(REVERSE_SONG, 0.35f).voice(ROCK_GRIND, 0.9f).voice(BELL, 0.2f).voice(WHISPER, 0.4f).voice(PEBBLES_ANYWHERE, 0.4f)
                 .cave(CaveFlavor.VOID));
-        put(VoidBiomes.STARDUST_FIELDS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
-                .everywhere("void_stardust", 0.5f, 0.5f)
-                .voice(SPARKLE, 1.2f).voice(CHIMES, 0.6f).voice(STAR_SONG, 0.5f).voice(BIG_WINGS_PASS, 0.3f)
+        put(VoidBiomes.STARDUST_FIELDS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
+                .everywhere("void_stardust", 0.6f, 0.5f)
+                .voice(SPARKLE, 1.8f).voice(CHIMES, 0.8f).voice(STAR_SONG, 0.8f).voice(BIG_WINGS_PASS, 0.4f)
                 .cave(CaveFlavor.VOID));
-        put(VoidBiomes.SHARD_CLIFFS, b -> b.everywhere("void_hum", 0.4f, 0.6f)
-                .everywhere("void_wind", 0.45f, 0.15f)
-                .everywhere("void_crystal", 0.2f, 0.3f)
-                .voice(SHARDS, 0.7f).voice(CRYSTAL, 0.7f).voice(ROCK_GRIND, 0.7f).voice(PEBBLES_ANYWHERE, 0.5f).voice(WAIL, 0.25f)
+        put(VoidBiomes.SHARD_CLIFFS, b -> b.everywhere("void_hum", 0.5f, 0.6f)
+                .everywhere("void_wind", 0.6f, 0.15f)
+                .everywhere("void_crystal", 0.25f, 0.3f)
+                .voice(SHARDS, 1.0f).voice(CRYSTAL, 1.0f).voice(ROCK_GRIND, 1.0f).voice(PEBBLES_ANYWHERE, 0.8f).voice(WAIL, 0.35f)
                 .cave(CaveFlavor.VOID));
-        put(VoidBiomes.WORLD_REMNANTS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
-                .everywhere("void_remnants", 0.5f, 0.6f)
+        put(VoidBiomes.WORLD_REMNANTS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
+                .everywhere("void_remnants", 0.6f, 0.6f)
                 // Nachhall verlorener Welten: Vögel, Glocken und Kinderspiel einer Uhr, die es nicht mehr gibt
                 .voice(FAE_BIRD_ANYWHERE.pitched(0.8f), 0.4f).voice(BELL, 0.25f).voice(CLOCK, 0.4f).voice(GLITCH, 0.5f).voice(VOID_CHOIR, 0.2f).voice(REVERSE_SONG, 0.5f)
                 .cave(CaveFlavor.VOID));
@@ -714,7 +714,7 @@ public final class AmbienceProfiles {
         });
         put(FaeBiomes.MUSHROOM_GROVE, b -> {
             faeAir(b, 0.3f);
-            b.everywhere("shadow_glimmer", 0.15f, 0.3f)
+            b.everywhere("shadow_glimmer", 0.2f, 0.3f)
                     .voice(DRIP, 1.6f).voice(BOG_GROUND, 1.0f).voice(SPARKLE, 1.2f).voice(EYEBLOSSOM, 0.7f).voice(AMETHYST, 0.5f).voice(TREE_FROG.when(When.ALWAYS), 0.5f)
                     .voice(FIREFLIES.when(When.ALWAYS), 1.0f);
         });
@@ -744,24 +744,24 @@ public final class AmbienceProfiles {
 
     /** Der Abgrund: Unter allem liegt das schiefe Dröhnen des Chaos, die Welt reißt weiter auf; je Biom klingt nach, woher seine Trümmer stammen. */
     private static void abyss() {
-        put(AbyssBiomes.FRACTURED_LANDS, b -> b.everywhere("abyss_chaos", 0.5f, 0.6f)
+        put(AbyssBiomes.FRACTURED_LANDS, b -> b.everywhere("abyss_chaos", 0.65f, 0.6f)
                 .wind("wind_howl", 0.35f)
                 .voice(WORLD_TEAR, 0.5f).voice(ROCK_GRIND, 0.7f).voice(ROCKFALL, 0.4f).voice(PEBBLES_ANYWHERE, 0.5f).voice(SHARDS, 0.4f).voice(SHADOW_RAVEN, 0.3f).voice(REVERSE_SONG, 0.25f)
                 .cave(CaveFlavor.VOID));
-        put(AbyssBiomes.EMBER_FALLS, b -> b.everywhere("abyss_chaos", 0.4f, 0.5f)
+        put(AbyssBiomes.EMBER_FALLS, b -> b.everywhere("abyss_chaos", 0.52f, 0.5f)
                 .everywhere("forge_air", 0.3f, 0.5f)
                 .voice(WORLD_TEAR, 0.5f).voice(STEAM, 0.8f).voice(LAVA_GLUG, 1.2f).voice(BASALT, 0.7f).voice(RUMBLE, 0.6f).voice(NETHER_SCREAM, 0.3f)
                 .cave(CaveFlavor.EMBER));
-        put(AbyssBiomes.STAR_WRECK, b -> b.everywhere("abyss_chaos", 0.4f, 0.5f)
+        put(AbyssBiomes.STAR_WRECK, b -> b.everywhere("abyss_chaos", 0.52f, 0.5f)
                 .everywhere("void_crystal", 0.25f, 0.4f)
                 .voice(WORLD_TEAR, 0.4f).voice(SHARDS, 0.9f).voice(CRYSTAL, 0.8f).voice(GLITCH, 0.4f).voice(STAR_SONG, 0.3f).voice(REVERSE_SONG, 0.3f)
                 .cave(CaveFlavor.VOID));
-        put(AbyssBiomes.SHADOW_CHASM, b -> b.everywhere("abyss_chaos", 0.35f, 0.5f)
-                .everywhere("shadow_depths", 0.35f, 0.6f)
+        put(AbyssBiomes.SHADOW_CHASM, b -> b.everywhere("abyss_chaos", 0.45f, 0.5f)
+                .everywhere("shadow_depths", 0.45f, 0.6f)
                 .everywhere("whispers", 0.16f, 0.4f)
                 .voice(WORLD_TEAR, 0.4f).voice(SHADOW_CALL, 0.4f).voice(SHADOW_OWL, 0.4f).voice(SOUL_VOICES, 0.6f).voice(WAIL, 0.5f).voice(WHISPER, 0.4f)
                 .cave(CaveFlavor.SHADOW));
-        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.6f, 0.7f)
+        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.9f, 0.7f)
                 .everywhere("error_air", 0.15f, 0.3f)
                 .voice(WORLD_TEAR, 0.9f).voice(ZAP, 0.8f).voice(GLITCH, 0.6f).voice(RUMBLE, 0.5f).voice(VOID_CHOIR, 0.25f).voice(STRINGS, 0.25f).voice(WHISPER, 0.4f)
                 .cave(CaveFlavor.VOID));
@@ -783,7 +783,7 @@ public final class AmbienceProfiles {
         });
         put(UrmeerBiomes.TRENCH, b -> {
             sea(b);
-            b.without(GULL).without(GULL_PASS).wind("wind_howl", 0.3f).everywhere("deep_water", 0.35f, 0.5f).voice(WHALE_SONG.pitched(0.8f), 0.5f).voice(WHALE_DEEP, 0.4f)
+            b.without(GULL).without(GULL_PASS).wind("wind_howl", 0.3f).everywhere("deep_water", 0.45f, 0.5f).voice(WHALE_SONG.pitched(0.8f), 0.5f).voice(WHALE_DEEP, 0.4f)
                     .voice(WAIL, 0.3f).voice(RUMBLE, 0.2f);
         });
         put(UrmeerBiomes.ISLES, b -> b.wind("wind_sea", 0.6f)
@@ -806,7 +806,7 @@ public final class AmbienceProfiles {
         });
         put(UrmeerBiomes.GLOW_DEPTHS, b -> {
             sea(b);
-            b.without(GULL).without(GULL_PASS).everywhere("deep_water", 0.3f, 0.5f).voice(WHALE_SONG, 0.4f).voice(WHALE_DEEP, 0.5f).voice(WAIL, 0.25f).voice(CRYSTAL, 0.3f);
+            b.without(GULL).without(GULL_PASS).everywhere("deep_water", 0.39f, 0.5f).voice(WHALE_SONG, 0.4f).voice(WHALE_DEEP, 0.5f).voice(WAIL, 0.25f).voice(CRYSTAL, 0.3f);
         });
     }
 
@@ -816,24 +816,24 @@ public final class AmbienceProfiles {
 
     /** Unter Wasser: oben hell und lebendig, unten dunkel und bedrohlich; jedes Gewässer anders. Regen, Boote, Riffe und Ruinen kommen von dort, wo sie sind. */
     private static void underWater() {
-        under(Waters.SEA, b -> b.everywhere("under_sea", 0.55f, 1.0f)
+        under(Waters.SEA, b -> b.everywhere("under_sea", 0.72f, 1.0f)
                 .voice(WHALE_SONG, 0.6f).voice(DOLPHIN_PASS, 0.35f).voice(FISH_PASS, 1.0f).voice(DIVE_BUBBLES, 1.0f));
-        under(Waters.REEF, b -> b.everywhere("under_sea", 0.4f, 1.0f)
+        under(Waters.REEF, b -> b.everywhere("under_sea", 0.52f, 1.0f)
                 .voice(DOLPHIN_PASS, 0.7f).voice(FISH_PASS, 2.4f).voice(DIVE_BUBBLES, 1.8f).voice(WHALE_SONG, 0.25f).voice(PEBBLE_ROLL, 0.4f));
-        under(Waters.ICE, b -> b.everywhere("under_sea", 0.4f, 1.0f)
+        under(Waters.ICE, b -> b.everywhere("under_sea", 0.52f, 1.0f)
                 .everywhere("ice_air", 0.4f, 1.0f)
                 .voice(ICE_OVERHEAD, 1.6f).voice(ICE_SONG_OVERHEAD, 0.8f).voice(ICE_GROAN_OVERHEAD, 0.8f).voice(WHALE_SONG, 0.4f).voice(SEALS_ICE.at(Habitat.SURFACE, 20, 60), 0.2f)
                 .voice(FISH_PASS, 0.5f));
-        under(Waters.RIVER, b -> b.everywhere("river_under", 0.7f, 1.0f)
+        under(Waters.RIVER, b -> b.everywhere("river_under", 0.91f, 1.0f)
                 .voice(PEBBLE_ROLL, 2.6f).voice(FISH_PASS, 1.0f).voice(DIVE_BUBBLES, 1.4f));
-        under(Waters.SWAMP, b -> b.everywhere("swamp_under", 0.6f, 1.0f)
+        under(Waters.SWAMP, b -> b.everywhere("swamp_under", 0.78f, 1.0f)
                 .voice(MUD_BELOW, 2.4f).voice(GURGLE_BELOW, 0.8f).voice(FROGS_OVERHEAD, 0.9f).voice(DIVE_BUBBLES, 1.6f).voice(FISH_PASS, 0.4f));
-        under(Waters.LAKE, b -> b.everywhere("under_sea", 0.35f, 1.0f)
+        under(Waters.LAKE, b -> b.everywhere("under_sea", 0.45f, 1.0f)
                 .voice(DIVE_BUBBLES, 1.2f).voice(FISH_PASS, 0.8f).voice(PEBBLE_ROLL, 0.5f).voice(DRIPS_OVERHEAD, 0.4f));
-        under(Waters.CAVE, b -> b.everywhere("sunken_air", 0.55f, 1.0f)
+        under(Waters.CAVE, b -> b.everywhere("sunken_air", 0.72f, 1.0f)
                 .voice(DRIPS_OVERHEAD, 2.6f).voice(GURGLE_BELOW, 1.0f).voice(PRESSURE, 0.8f).voice(DIVE_BUBBLES, 0.8f).voice(PEBBLE_ROLL, 0.5f));
-        under(Waters.DARK, b -> b.everywhere("shadow_depths", 0.5f, 1.0f)
-                .everywhere("under_sea", 0.3f, 1.0f)
+        under(Waters.DARK, b -> b.everywhere("shadow_depths", 0.65f, 1.0f)
+                .everywhere("under_sea", 0.39f, 1.0f)
                 .voice(WHALE_SONG.pitched(0.62f), 0.4f).voice(PRESSURE, 0.8f).voice(SOUL_VOICES, 0.4f).voice(SUNKEN_SONG, 0.4f));
     }
 
@@ -883,9 +883,9 @@ public final class AmbienceProfiles {
     // =====================================================================================
 
     private static void end(Builder b) {
-        b.everywhere("void_hum", 0.45f, 0.6f)
-                .everywhere("void_wind", 0.35f, 0.15f)
-                .voice(END_CALL, 0.4f).voice(END_CHATTER, 0.3f).voice(VOID_SONG, 0.2f).voice(STAR_SONG, 0.3f).voice(ROCK_GRIND, 0.5f)
+        b.everywhere("void_hum", 0.6f, 0.6f)
+                .everywhere("void_wind", 0.5f, 0.15f)
+                .voice(END_CALL, 0.7f).voice(END_CHATTER, 0.7f).voice(VOID_SONG, 0.3f).voice(STAR_SONG, 0.5f).voice(ROCK_GRIND, 0.9f)
                 .cave(CaveFlavor.VOID);
     }
 
@@ -904,11 +904,11 @@ public final class AmbienceProfiles {
         });
         put(Biomes.SMALL_END_ISLANDS, b -> {
             end(b);
-            b.instead(ROCK_GRIND, 1.0f).instead(VOID_SONG, 0.4f).voice(ROCKFALL, 0.2f);
+            b.instead(ROCK_GRIND, 1.4f).instead(VOID_SONG, 0.6f).voice(ROCKFALL, 0.3f);
         });
         put(Biomes.END_BARRENS, b -> {
             end(b);
-            b.instead(END_CALL, 0.25f).voice(WAIL, 0.2f).voice(PEBBLES_ANYWHERE, 0.3f);
+            b.instead(END_CALL, 0.45f).voice(WAIL, 0.3f).voice(PEBBLES_ANYWHERE, 0.5f);
         });
         put(EndRealms.ENDER_FOREST, b -> {
             end(b);
@@ -968,7 +968,7 @@ public final class AmbienceProfiles {
                 .voice(LAVA_GLUG, 1.4f).voice(BASALT, 0.4f).voice(RUMBLE, 0.4f).cave(CaveFlavor.FORGE));
         put(DungeonTheme.ICE.biome(), b -> b.everywhere("ice_air", 0.5f, 1.0f)
                 .voice(ICE_CRACK.at(Habitat.ANY, 6, 24), 0.8f).voice(ICE_SONG.at(Habitat.ANY, 8, 28), 0.3f).cave(CaveFlavor.FROST));
-        put(DungeonTheme.SUNKEN.biome(), b -> b.everywhere("sunken_air", 0.55f, 1.0f)
+        put(DungeonTheme.SUNKEN.biome(), b -> b.everywhere("sunken_air", 0.72f, 1.0f)
                 .voice(DRIP, 1.4f).voice(GROT_WAVE, 1.0f).voice(WHALE, 0.15f).voice(GROT_CREAK, 0.3f).cave(CaveFlavor.SUNKEN));
         put(DungeonTheme.TOMB.biome(), b -> b.everywhere("tomb_air", 0.5f, 1.0f)
                 .voice(SAND.at(Habitat.ANY, 4, 18), 1.0f).voice(WAIL.at(Habitat.ANY, 16, 40), 0.15f).cave(CaveFlavor.BURIED));
@@ -996,7 +996,7 @@ public final class AmbienceProfiles {
                 .voice(GLITCH, 1.6f).voice(ZAP, 0.9f).voice(REVERSE_SONG, 0.3f).cave(CaveFlavor.NONE));
         put(BossArenaKind.KING.biome(), b -> b.everywhere("void_ruins", 0.55f, 1.0f).everywhere("void_hum", 0.25f, 1.0f)
                 .voice(VOID_CHOIR, 0.6f).voice(ROCK_GRIND, 0.5f).voice(CHAIN.at(Habitat.HORIZON, 24, 50), 0.5f).voice(BELL, 0.3f).voice(WHISPER, 0.3f).cave(CaveFlavor.NONE));
-        put(BossArenaKind.WORLD_EATER.biome(), b -> b.everywhere("maw_air", 0.6f, 1.0f).everywhere("abyss_chaos", 0.3f, 1.0f)
+        put(BossArenaKind.WORLD_EATER.biome(), b -> b.everywhere("maw_air", 0.6f, 1.0f).everywhere("abyss_chaos", 0.39f, 1.0f)
                 .voice(WORLD_TEAR, 0.7f).voice(HEARTBEAT, 1.4f).voice(GIANT_BREATH, 0.5f).voice(ROCK_GRIND, 0.5f).cave(CaveFlavor.NONE));
         put(BossArenaKind.CREATOR.biome(), b -> b.everywhere("creation_air", 0.55f, 1.0f).wind("wind_light", 0.25f)
                 .voice(VOID_CHOIR.pitched(1.25f), 0.5f).voice(STAR_SONG, 0.4f).voice(SPARKLE, 0.8f).voice(CHIMES, 0.6f).cave(CaveFlavor.NONE));

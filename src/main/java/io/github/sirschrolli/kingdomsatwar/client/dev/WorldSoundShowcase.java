@@ -75,6 +75,8 @@ final class WorldSoundShowcase {
             new Stop("nether", Level.NETHER, Biomes.NETHER_WASTES, Spot.CAVERN, "", 6000, 130, List.of("nether_scream", Happening.QUAKE)),
             new Stop("seelental", Level.NETHER, Biomes.SOUL_SAND_VALLEY, Spot.CAVERN, "", 6000, 70, List.of("soul_whisper", Voices.SOUL_WAIL, Voices.SOUL_WHISPER)),
             new Stop("festung", Level.NETHER, Biomes.NETHER_WASTES, Spot.BUILT, "minecraft:fortress", 6000, 75, List.of(Voices.CHAIN, Voices.HAMMER, "nether_scream")),
+            new Stop("karmesin", Level.NETHER, Biomes.CRIMSON_FOREST, Spot.CAVERN, "", 6000, 90, List.of("piglin_grunt", Voices.GROT_CREAK)),
+            new Stop("wirrwald", Level.NETHER, Biomes.WARPED_FOREST, Spot.CAVERN, "", 6000, 90, List.of("end_chatter", "end_blink")),
             new Stop("bastion", Level.NETHER, Biomes.CRIMSON_FOREST, Spot.BUILT, "minecraft:bastion_remnant", 6000, 90, List.of(Voices.PIGLIN_DRUM, Voices.PIGLIN_GRUNT)),
             new Stop("end", Level.END, Biomes.END_HIGHLANDS, Spot.LAND, "", 6000, 150, List.of(Happening.ENDERMEN, Happening.BOULDER)),
             new Stop("endstadt", Level.END, Biomes.END_HIGHLANDS, Spot.BUILT, "minecraft:end_city", 6000, 70, List.of(Voices.PURPUR_CHIME, Voices.SHULKER_CLACK, Voices.PURPUR_CHIME)),
@@ -90,6 +92,8 @@ final class WorldSoundShowcase {
             new Stop("eismeer", Level.OVERWORLD, Biomes.DEEP_FROZEN_OCEAN, Spot.WATER, "", 6000, 80, List.of(Voices.ICE_OVERHEAD, Voices.ICE_SONG_OVERHEAD, Voices.ICE_GROAN_OVERHEAD)),
             new Stop("fluss", Level.OVERWORLD, Biomes.RIVER, Spot.WATER, "", 6000, 80, List.of("regen", Voices.PEBBLE_ROLL, "boot")),
             new Stop("ruine", Level.OVERWORLD, Biomes.LUKEWARM_OCEAN, Spot.WATER, "minecraft:ocean_ruin_warm", 6000, 170, List.of(Voices.SUNKEN_SONG)),
+            new Stop("sumpfwasser", Level.OVERWORLD, Biomes.SWAMP, Spot.WATER, "", 13000, 80, List.of(Voices.MUD_BELOW, Voices.FROGS_OVERHEAD, Voices.GURGLE_BELOW)),
+            new Stop("flut", Level.OVERWORLD, Biomes.PLAINS, Spot.WATER, "", 6000, 80, List.of(Voices.DRIPS_OVERHEAD, Voices.PRESSURE, Voices.DRIPS_OVERHEAD)),
             new Stop("urmeer", UrmeerDimension.LEVEL, UrmeerBiomes.TRENCH, Spot.WATER, "", 18000, 150, List.of(Voices.WHALE_SONG, Happening.DEEP_GIANT)));
 
     private WorldSoundShowcase() {}
@@ -111,6 +115,12 @@ final class WorldSoundShowcase {
         }
         if (wanted.isEmpty() || wanted.contains("gruft")) {
             crypt(steps);
+        }
+        if (wanted.isEmpty() || wanted.contains("mc")) {
+            vanilla(steps);
+        }
+        if (wanted.isEmpty() || wanted.contains("arena")) {
+            BossArenaShowcase.listen(steps, io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.KING);
         }
         steps.add(Step.command("weather clear"));
         steps.add(Step.hud(true));
@@ -138,8 +148,22 @@ final class WorldSoundShowcase {
         }
         steps.add(Step.server(any -> stand(any.getServer().getLevel(stop.world()), stop, around[0], c)));
         steps.add(Step.until(() -> c[3] != 0.0, 2400));
+        if (stop.name().equals("verfolger")) {
+            // ein ebener Weg nach Süden
+            steps.add(Step.server(any -> {
+                ServerLevel level = any.getServer().getLevel(stop.world());
+                BlockPos feet = BlockPos.containing(c[0], c[1], c[2]);
+                BlockState ground = level.getBlockState(feet.below());
+                for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-2, -1, -1), feet.offset(2, 4, 44))) {
+                    level.setBlock(pos, pos.getY() < feet.getY() ? ground : Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }));
+        }
         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in %s run tp @s %.2f %.2f %.2f 0 -4", dim, c[0], c[1], c[2]))));
-        steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+        if (stop.world() != Level.NETHER) {
+            // im Nether macht Nachtsicht den Dunst grell
+            steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+        }
         if (diving) {
             steps.add(Step.command("effect give @s minecraft:water_breathing infinite 0 true"));
             steps.add(Step.once(minecraft -> minecraft.player.getAbilities().flying = true));
@@ -190,7 +214,8 @@ final class WorldSoundShowcase {
     /** Ein Stück laufen (oder schwimmen); in der Schattenwelt folgt danach etwas. */
     private static void walk(Deque<Step> steps, Stop stop, boolean diving) {
         steps.add(Step.once(minecraft -> {
-            minecraft.player.setXRot(diving ? 4.0f : 0.0f);
+            minecraft.player.setYRot(diving ? SoundscapeShowcase.widest(minecraft, 0) : 0.0f);
+            minecraft.player.setXRot(diving ? -14.0f : 0.0f);
             if (!diving) {
                 minecraft.player.getAbilities().flying = false;
                 minecraft.player.onUpdateAbilities();
@@ -231,12 +256,31 @@ final class WorldSoundShowcase {
     // =====================================================================================
 
     private static BlockPos region(ServerLevel level, Stop stop) {
-        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(stop.biome()), new BlockPos(stop.world() == Level.END ? 1400 : 0, 70, 0), 9000, 32, 64);
+        int from = stop.world() == Level.END ? 1400 : stop.name().equals("bastion") ? 900 : 0;
+        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(stop.biome()), new BlockPos(from, 70, stop.name().equals("bastion") ? 900 : 0), 9000, 32, 64);
         KingdomsAtWar.LOGGER.info("[Klang] {} {}", stop.biome().identifier(), found == null ? "nicht gefunden" : found.getFirst().toShortString());
         return found == null ? new BlockPos(0, 70, 0) : found.getFirst();
     }
 
     private static void stand(ServerLevel level, Stop stop, BlockPos around, double[] c) {
+        if (stop.name().equals("flut")) {
+            // eine geflutete Höhle im Fels, oben ein wenig Luft
+            BlockPos middle = new BlockPos(around.getX(), 24, around.getZ());
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    level.getChunk((middle.getX() >> 4) + dx, (middle.getZ() >> 4) + dz);
+                }
+            }
+            for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-16, -10, -16), middle.offset(16, 10, 16))) {
+                double way = Math.sqrt(pos.distSqr(middle));
+                level.setBlock(pos, (way > 9.0 ? Blocks.STONE : pos.getY() > middle.getY() + 5 ? Blocks.CAVE_AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
+            }
+            c[0] = middle.getX() + 0.5;
+            c[1] = middle.getY() - 2.0;
+            c[2] = middle.getZ() + 0.5;
+            c[3] = 1.0;
+            return;
+        }
         BlockPos best = null;
         int most = -1;
         boolean wide = stop.spot() != Spot.BUILT;
@@ -260,20 +304,33 @@ final class WorldSoundShowcase {
                 case CAVERN, BUILT -> {
                     boolean end = stop.world() == Level.END;
                     int y = end ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - random.nextInt(24) : 34 + random.nextInt(66);
+                    if (!wide) {
+                        // im Bauwerk: von oben den ersten Boden aus seinem Stoff, über dem man stehen kann
+                        y = end ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : 100;
+                        for (int down = 0; down < 70 && y > level.getMinY() + 3 && (Landmark.of(level.getBlockState(new BlockPos(x, y - 1, z))) == null
+                                || !level.getBlockState(new BlockPos(x, y, z)).isAir() || !level.getBlockState(new BlockPos(x, y + 1, z)).isAir()); down++) {
+                            y--;
+                        }
+                    }
                     at = new BlockPos(x, y, z);
                     BlockState floor = level.getBlockState(at.below());
                     if (y > level.getMinY() + 2 && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && floor.isSolid() && level.getFluidState(at.below()).isEmpty()) {
-                        score = wide ? sight(level, at, 24) : built(level, at) * 20 + Math.min(120, sight(level, at, 10));
+                        // im Bauwerk: auf seinem Boden, mit seinen Mauern ringsum
+                        score = wide ? sight(level, at, 24) : Landmark.of(floor) == null ? 0 : built(level, at) * 20 + Math.min(160, sight(level, at, 14));
                     }
                 }
                 case WATER -> {
                     int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
                     int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                     int depth = top - bottom;
-                    int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + 2 : bottom + 3;
+                    int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + (stop.name().equals("sumpfwasser") ? 0 : 2)
+                            : bottom + 3;
                     at = new BlockPos(x, y, z);
-                    if (depth >= 4 && level.getBiome(at).is(stop.biome()) && level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.above()).is(FluidTags.WATER)) {
-                        score = depth * (stop.name().equals("riff") || !stop.structure().isEmpty() ? 1 : 6) + marks(level, at) * 12;
+                    boolean river = stop.name().equals("fluss");
+                    if (depth >= (stop.name().equals("sumpfwasser") ? 2 : 4) && (!river || depth <= 11) && level.getBiome(at).is(stop.biome()) && level.getFluidState(at).is(FluidTags.WATER)
+                            && level.getFluidState(at.above()).is(FluidTags.WATER)) {
+                        score = river ? sight(level, at, 20) : depth * (stop.name().equals("riff") || !stop.structure().isEmpty() ? 1 : 6)
+                                + marks(level, at, stop.structure().isEmpty() ? Landmark.REEF : Landmark.RUIN) * 12;
                     }
                 }
             }
@@ -308,10 +365,10 @@ final class WorldSoundShowcase {
     }
 
     /** Korallen oder Mauern in der Nähe. */
-    private static int marks(ServerLevel level, BlockPos at) {
+    private static int marks(ServerLevel level, BlockPos at, Landmark wanted) {
         int count = 0;
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-7, -3, -7), at.offset(7, 4, 7))) {
-            count += Landmark.of(level.getBlockState(pos)) == null ? 0 : 1;
+            count += Landmark.of(level.getBlockState(pos)) == wanted ? 1 : 0;
         }
         return Math.min(count, 60);
     }
@@ -373,6 +430,36 @@ final class WorldSoundShowcase {
         steps.add(SoundscapeShowcase.turn(120));
         steps.add(SoundscapeShowcase.mark("gruft", false));
         steps.add(Step.command("effect clear @s"));
+    }
+
+    /**
+     * Klänge von Minecraft, die in Stereo aufgenommen sind, zehn Blöcke rechts vom Spieler ({@code klangwelten_mc}): Jeder wird für sich aufgenommen, damit sich
+     * messen lässt, ob er wirklich von rechts kommt.
+     */
+    private static void vanilla(Deque<Step> steps) {
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.command("execute in minecraft:overworld run tp @s 0 200 0 0 0"));
+        steps.add(Step.once(minecraft -> {
+            minecraft.player.getAbilities().flying = true;
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(0.0);
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(500));
+        steps.add(Step.waitTicks(80));
+        for (String sound : List.of("entity.wither.spawn", "item.goat_horn.sound.3", "entity.ender_dragon.death", "block.end_portal.spawn", "music_disc.cat", "block.anvil.land")) {
+            String name = "mc_" + sound.replace("entity.", "").replace("block.", "").replace("item.", "").replace('.', '_');
+            steps.add(SoundscapeShowcase.mark(name, true));
+            steps.add(Step.once(minecraft -> {
+                Vec3 at = io.github.sirschrolli.kingdomsatwar.client.sound.Hearing.ear(minecraft).add(-10.0, 0.0, 0.0);
+                minecraft.getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(net.minecraft.resources.Identifier.withDefaultNamespace(sound), SoundSource.RECORDS,
+                        1.0f, 1.0f, RandomSource.create(3L), false, 0, net.minecraft.client.resources.sounds.SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
+            }));
+            steps.add(Step.waitTicks(80));
+            steps.add(SoundscapeShowcase.mark(name, false));
+            steps.add(Step.once(minecraft -> minecraft.getSoundManager().stop()));
+            steps.add(Step.waitTicks(30));
+        }
+        steps.add(Step.once(minecraft -> minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT).set(1.0)));
     }
 
     /** Nichts rufen, nur lauschen ({@code klangweltruhe}): jede Welt eine Minute – so zeigt sich, was sich von selbst meldet und wie laut es ist. */

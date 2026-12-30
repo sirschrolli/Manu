@@ -40,7 +40,7 @@ public enum Waters {
         if (name.contains("frozen") || name.contains("snowy") || name.contains("ice") && !name.contains("spice")) {
             return ICE;
         }
-        if (name.contains("coral") || name.contains("reef") || name.contains("warm_ocean") || name.contains("pearl") || name.contains("kelp")) {
+        if (name.contains("coral") || name.contains("reef") || name.equals("warm_ocean") || name.contains("pearl") || name.contains("kelp")) {
             return REEF;
         }
         if (biome.is(BiomeTags.IS_RIVER)) {

@@ -202,7 +202,7 @@ final class SoundscapeShowcase {
     }
 
     /** Die Richtung mit der weitesten Sicht, dann die nächstbeste, die woandershin zeigt. */
-    private static float widest(Minecraft minecraft, int rank) {
+    static float widest(Minecraft minecraft, int rank) {
         List<Float> chosen = new ArrayList<>();
         for (int n = 0; n <= rank; n++) {
             float best = n * 120.0f + 30.0f;

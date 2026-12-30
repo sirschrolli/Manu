@@ -1631,7 +1631,7 @@ public final class DungeonWorlds {
     }
 
     /** Wo der Wächter dieser Ebene wartet ({@code null}: Er ist besiegt, kämpft schon, oder es gibt keinen). */
-    static @Nullable Vec3 waiting(ServerLevel realm, Dungeon dungeon, int floor) {
+    public static @Nullable Vec3 waiting(ServerLevel realm, Dungeon dungeon, int floor) {
         Room lair = floor < 0 || dungeon.gateOpen(floor) ? null : dungeon.plan().lair(floor);
         if (lair == null) {
             return null;

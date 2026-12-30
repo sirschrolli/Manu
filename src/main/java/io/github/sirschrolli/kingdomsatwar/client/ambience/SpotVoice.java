@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+import io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Heard;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
@@ -31,6 +32,8 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
 
     private final float dull;
     private final float tone;
+    /** Was beginnt, während man taucht, gehört zur Welt unter Wasser. */
+    private final boolean sunk = SpatialSound.diving();
     private @Nullable Vec3 speed;
     private float fade = 1.0f;
     private boolean leaving;
@@ -182,5 +185,10 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
     @Override
     public float dull() {
         return this.dull;
+    }
+
+    @Override
+    public boolean sunk() {
+        return this.sunk;
     }
 }

@@ -13,6 +13,11 @@ public interface Heard {
         return 1.0f;
     }
 
+    /** Klingt er unter Wasser? Dann hört man ihn beim Tauchen klar und vom Ufer aus nur dumpf. */
+    default boolean sunk() {
+        return false;
+    }
+
     /** Schleifen beginnen an dieser Stelle (0 bis 1 der Länge) – sonst klängen vier gleiche ringsum wie eine einzige in der Mitte. */
     default float start() {
         return 0.0f;

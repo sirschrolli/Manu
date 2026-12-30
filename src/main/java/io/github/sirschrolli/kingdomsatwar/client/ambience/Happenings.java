@@ -112,8 +112,8 @@ final class Happenings {
             case GIANT -> giant(scene, now, way, random);
             case BREAK -> {
                 Vec3 at = ear.add(way.scale(38.0)).add(0.0, 10.0, 0.0);
-                spot(now, "world_swell", at, 0.85f, 1.0f);
-                spot(now + 50, "world_crack", at, 1.0f, 1.0f);
+                through(now, "world_swell", at, 0.85f, 1.0f, 0.15f);
+                through(now + 50, "world_crack", at, 1.0f, 1.0f, 0.12f);
                 later(now + 54, s -> SpotVoice.playAt("cave_rumble", s.ear().add(0.0, -14.0, 0.0), 0.8f * s.master() * LOUD, 0.9f, 0.1f));
                 later(now + 60, s -> CaveAmbience.dust(s, s.level().getRandom(), 20));
                 // und dann: nichts mehr
@@ -145,9 +145,9 @@ final class Happenings {
     /** Der Fels bebt: Grollen von unten, dann reißt es an zwei Stellen, und von der Decke kommen Glut und Steine. */
     private static void quake(Scene scene, int now, Vec3 way, RandomSource random) {
         Vec3 ear = scene.ear();
-        spot(now, "cave_rumble", ear.add(way.scale(6.0)).add(0.0, -14.0, 0.0), 1.0f, 0.92f);
-        spot(now + 16, "nether_crack", ear.add(way.scale(17.0)).add(0.0, 3.0, 0.0), 0.95f, 1.0f);
-        spot(now + 58, "nether_crack", ear.add(way.yRot(2.2f).scale(30.0)), 0.9f, 0.86f);
+        through(now, "cave_rumble", ear.add(way.scale(6.0)).add(0.0, -14.0, 0.0), 1.0f, 0.92f, 0.2f);
+        through(now + 16, "nether_crack", ear.add(way.scale(17.0)).add(0.0, 3.0, 0.0), 0.95f, 1.0f, 0.25f);
+        through(now + 58, "nether_crack", ear.add(way.yRot(2.2f).scale(30.0)), 0.9f, 0.86f, 0.4f);
         for (int i = 0; i < 6; i++) {
             int at = now + 22 + i * 13 + random.nextInt(8);
             String sound = i % 3 == 2 ? "cave_pebble" : "ember_fall";
@@ -173,13 +173,13 @@ final class Happenings {
         for (int i = 0; i < steps; i++) {
             Vec3 at = from.add(way.scale(88.0 * i / (steps - 1)));
             if (!flies) {
-                spot(now + i * pace, "giant_step", at.add(0.0, -3.0, 0.0), 0.95f, i % 2 == 0 ? 1.0f : 0.94f);
+                through(now + i * pace, "giant_step", at.add(0.0, -3.0, 0.0), 0.95f, i % 2 == 0 ? 1.0f : 0.94f, 0.4f);
             } else if (i % 3 == 0) {
                 Vec3 high = at.add(0.0, 14.0, 0.0);
                 later(now + i * pace, s -> SpotVoice.fly("dragon_wings", false, high, way.scale(88.0 / (steps - 1) / pace), s.master() * LOUD, 0.72f));
             }
             if (i == 3 || i == 8) {
-                spot(now + i * pace + 12, "giant_breath", at.add(0.0, 9.0, 0.0), 0.9f, 1.0f);
+                through(now + i * pace + 12, "giant_breath", at.add(0.0, 9.0, 0.0), 0.9f, 1.0f, 0.4f);
             }
         }
     }
@@ -194,12 +194,13 @@ final class Happenings {
     private static boolean choir(Scene scene, int now, RandomSource random) {
         int[][] chords = {{0, 7, 4, 12}, {5, 9, 0, 12}, {-5, 7, 2, 11}, {0, 4, 7, 16}};
         List<Vec3> seats = new ArrayList<>();
-        for (int i = 0; i < 9 && seats.size() < 4; i++) {
+        for (int i = 0; i < 16 && seats.size() < 4; i++) {
             Vec3 at = Habitat.TREE.find(scene.level(), scene.ear(), 9, 32, random);
             if (at == null) {
                 at = Habitat.GROUND.find(scene.level(), scene.ear(), 12, 30, random);
             }
-            if (at != null) {
+            // eine Insel tiefer ist zu weit für ein gemeinsames Lied
+            if (at != null && Math.abs(at.y - scene.ear().y) < 17.0) {
                 Vec3 seat = at;
                 if (seats.stream().noneMatch(other -> other.distanceToSqr(seat) < 64.0)) {
                     seats.add(seat);
@@ -220,6 +221,14 @@ final class Happenings {
 
     private static void spot(int at, String sound, Vec3 place, float volume, float tone) {
         later(at, scene -> SpotVoice.play(sound, place, volume * scene.master() * LOUD, tone));
+    }
+
+    /** Was so gewaltig ist, geht durch Berge hindurch: höchstens so dumpf ({@code most}). */
+    private static void through(int at, String sound, Vec3 place, float volume, float tone, float most) {
+        later(at, scene -> {
+            Hearing.Way way = Hearing.way(scene.level(), scene.ear(), place);
+            SpotVoice.playAt(sound, way.from(), volume * scene.master() * LOUD, tone, Math.min(most, way.dull()));
+        });
     }
 
     private static void later(int at, Consumer<Scene> act) {

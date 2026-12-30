@@ -68,8 +68,8 @@ public enum Habitat {
         }
         for (int i = 0; i < this.tries; i++) {
             Vec3 spot = this.at(level, ear, column(ear, near, far, random), random);
-            // sehr viel höher oder tiefer (die Schlucht nebenan) hört man ihn nicht
-            if (spot != null && (this == BELOW || Math.abs(spot.y - ear.y) < 44.0)) {
+            // sehr viel höher oder tiefer (die Schlucht nebenan, die Insel darunter) hört man ihn nicht
+            if (spot != null && (this == BELOW || this == SURFACE || Math.abs(spot.y - ear.y) < 30.0)) {
                 return spot;
             }
         }

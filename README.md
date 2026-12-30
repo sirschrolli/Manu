@@ -37,6 +37,25 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 8 – Alle Welten klingen echt.** Gewünscht: „Für alle Dimensionen“, „Auch die Standard Sounds von Minecraft sollen 3D sein“ und
+> „Auch unter Wasser soll es neue 3d Sounds geben“. Die alten, künstlichen Hintergrundklänge der anderen Welten sind weg; an ihrer Stelle stehen
+> verfremdete **echte Aufnahmen** (Wale rückwärts, ein Chor in halbem Tempo, reißendes Eis), und alles kommt aus einer Richtung.
+> **Nether:** Etwas schreit hinter den Wänden, der Fels reißt, Glut rieselt von der Decke, manchmal bebt alles; im Seelensandtal flüstert es dicht an
+> deinem Ohr; in **Festungen** klirren Ketten, in **Bastionen** trommeln und grunzen Piglins. **End:** Am Rand der Inseln zieht die Leere, und du hörst,
+> auf welcher Seite; Endermen schnarren in der Ferne, verschwinden und sind woanders; Brocken stürzen ohne Aufschlag; in **Endstädten** summt der Purpur.
+> **Schattenwelt, Leere, Abgrund:** Schritte und Atem folgen dir, bis du dich umdrehst; Riesen stapfen in fünfzig Blöcken Entfernung vorbei; Stimmen
+> rufen; die Welt reißt auf, und danach ist es **totenstill**. **Feenreich:** Ist in der Oberwelt Nacht, singen Feen reihum aus den Bäumen, und jede
+> **Blume** und jeder **Pilz** hat einen eigenen Ton, wenn du vorbeigehst.
+> **Unter Wasser** ist es oben schön und in der Tiefe unheimlich: Wale antworten einander, Delfine und Fischschwärme ziehen vorbei, Riffe knistern dort,
+> wo lebende Korallen stehen, aus Ruinen und Tempeln kommt leiser Gesang, und in der Tiefe gleitet etwas Riesiges unter dir durch. Du hörst deine
+> Schwimmzüge und Blasen, Regen und Donner dumpf von oben und **Boote** dort, wo sie fahren. Fluss, Sumpf, Riff, Eismeer, See und geflutete Höhle klingen
+> jeweils anders.
+> **Dungeons:** Der Wächter atmet hinter den Mauern, und nahe genug hörst du sein Herz; **Fallen** klicken und zischen, kurz bevor sie zuschlagen (außer
+> beim Fluch der stummen Fallen); hinter Türen kratzt und schnauft es, und jede Ebene ist unheimlicher als die darüber. **Boss-Arenen** klingen jede für
+> sich, leise unter Musik und Treffern, werden wilder, je weniger Leben der Boss hat, und schweigen nach dem Sieg.
+> **Minecrafts eigene Klänge:** Was bisher flach auf beiden Ohren lag (Nether, Unterwasser, Höhlenstimmung, Wither, Drache, manche Hörner), kommt jetzt von
+> dort, wo es ist. Beim Tauchen klingt die Welt darüber dumpf und die unter Wasser klar. Der Schalter heißt nun **Unheimliche Klänge** und gilt für alle Welten.
+
 > **2.0 Vorschau 7 – Die Welt klingt echt.** Gewünscht: „Verbesser alle 3D Sounds und füge mehr hinzu. Zudem mache Höhlensounds und für jedes
 > Biom welche.“ Fast alle Umgebungsklänge sind jetzt **echte Aufnahmen** (über 700, von Amsel bis Zaunkönig), und alles hat einen **Ort**: Die Amsel
 > sitzt in einem echten Baum, singt mehrere Strophen, eine zweite antwortet, und kommst du zu nahe, fliegt sie auf; Frösche quaken am echten

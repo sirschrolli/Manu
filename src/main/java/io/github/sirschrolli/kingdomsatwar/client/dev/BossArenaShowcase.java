@@ -67,9 +67,85 @@ final class BossArenaShowcase {
         return kind.home();
     }
 
+    /** Eine Hörprobe aus der Arena (seit 2.0, {@code klangwelten_arena}): zu Beginn, mit fast besiegtem Boss, und die Stille danach. */
+    static void listen(Deque<Step> steps, BossArenaKind kind) {
+        steps.add(Step.command("difficulty normal"));
+        Spot spot = new Spot();
+        enter(steps, kind, spot);
+        steps.add(Step.waitTicks(100));
+        steps.add(camera(kind, "view"));
+        steps.add(Step.waitTicks(3));
+        steps.add(Step.screenshot("ton_arena_0"));
+        steps.add(SoundscapeShowcase.mark("arena_voll", true));
+        steps.add(Step.waitTicks(240));
+        steps.add(SoundscapeShowcase.mark("arena_voll", false));
+        steps.add(boss(kind, (arena, boss) -> boss.setHealth(boss.getMaxHealth() * 0.05f)));
+        steps.add(Step.waitTicks(120));
+        steps.add(SoundscapeShowcase.mark("arena_wild", true));
+        steps.add(Step.waitTicks(240));
+        steps.add(SoundscapeShowcase.mark("arena_wild", false));
+        steps.add(SoundscapeShowcase.mark("arena_sieg", true));
+        steps.add(boss(kind, (arena, boss) -> {
+            boss.setLastHurtByPlayer(arena.getServer().getPlayerList().getPlayers().getFirst(), 100);
+            boss.kill(arena);
+        }));
+        steps.add(Step.waitTicks(220));
+        steps.add(SoundscapeShowcase.mark("arena_sieg", false));
+    }
+
+    private static Step boss(BossArenaKind kind, java.util.function.BiConsumer<ServerLevel, LivingEntity> act) {
+        return Step.server(any -> {
+            ServerLevel arena = any.getServer().getLevel(kind.level());
+            ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();
+            BossFights.Fight fight = BossFights.of(any.getServer()).byFighter(player.getUUID());
+            if (arena != null && fight != null && arena.getBlockEntity(fight.trigger()) instanceof BossLair replica && replica.arenaBoss(arena) instanceof LivingEntity boss) {
+                act.accept(arena, boss);
+                KingdomsAtWar.LOGGER.info("[Klang] Arena: {} mit {} von {} Leben", boss.getName().getString(), boss.getHealth(), boss.getMaxHealth());
+            } else {
+                KingdomsAtWar.LOGGER.info("[Klang] Arena: kein Boss gefunden");
+            }
+        });
+    }
+
     private static void arena(Deque<Step> steps, BossArenaKind kind) {
         Spot spot = new Spot();
         String name = "arena_" + kind.id();
+        enter(steps, kind, spot);
+        // der Blick vom Ankunftsplatz zur Mitte des Horts, weit über der Insel (der fremde Himmel), der Boss vor dem Himmel
+        // und von unten: jedes Mal erst die Chunks um die Kamera laden lassen (Himmel und Dunst kommen vom Biom dort)
+        for (String mode : new String[] {"view", "wide", "boss", "low"}) {
+            steps.add(camera(kind, mode));
+            steps.add(Step.waitTicks(mode.equals("view") ? 50 : 16));
+            steps.add(Step.waitForChunks(300));
+            steps.add(camera(kind, mode));
+            steps.add(Step.waitTicks(3));
+            steps.add(Step.screenshot(name + "_" + mode));
+        }
+        // er fällt: alle kehren zurück
+        steps.add(boss(kind, (arena, boss) -> {
+            boss.setLastHurtByPlayer(arena.getServer().getPlayerList().getPlayers().getFirst(), 100);
+            boss.kill(arena);
+        }));
+        steps.add(Step.until(() -> {
+            var minecraft = net.minecraft.client.Minecraft.getInstance();
+            return minecraft.level != null && minecraft.level.dimension() == home(kind);
+        }, 900));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(any -> {
+            ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();
+            player.getAbilities().invulnerable = false;
+            player.getAbilities().flying = false;
+            player.getAbilities().mayfly = false;
+            player.onUpdateAbilities();
+            ServerLevel level = any.getServer().getLevel(home(kind));
+            if (level != null && spot.lair != null && level.getBlockEntity(spot.lair) instanceof BossLair lair) {
+                KingdomsAtWar.LOGGER.info("[Showcase] {}: zurück am Hort, besiegt: {}", kind.id(), lair.arenaDefeated());
+            }
+        }));
+    }
+
+    /** Sucht den Hort, stellt sich davor und lässt sich hineinziehen. */
+    private static void enter(Deque<Step> steps, BossArenaKind kind, Spot spot) {
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.server(any -> locate(any.getServer().getLevel(home(kind)), kind, spot)));
         steps.add(Step.until(() -> spot.state != 0, 12000));
@@ -106,43 +182,6 @@ final class BossArenaShowcase {
         }, 600));
         steps.add(Step.waitTicks(30));
         steps.add(Step.waitForChunks(800));
-        // der Blick vom Ankunftsplatz zur Mitte des Horts, weit über der Insel (der fremde Himmel), der Boss vor dem Himmel
-        // und von unten: jedes Mal erst die Chunks um die Kamera laden lassen (Himmel und Dunst kommen vom Biom dort)
-        for (String mode : new String[] {"view", "wide", "boss", "low"}) {
-            steps.add(camera(kind, mode));
-            steps.add(Step.waitTicks(mode.equals("view") ? 50 : 16));
-            steps.add(Step.waitForChunks(300));
-            steps.add(camera(kind, mode));
-            steps.add(Step.waitTicks(3));
-            steps.add(Step.screenshot(name + "_" + mode));
-        }
-        // er fällt: alle kehren zurück
-        steps.add(Step.server(any -> {
-            ServerLevel arena = any.getServer().getLevel(kind.level());
-            ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();
-            BossFights.Fight fight = BossFights.of(any.getServer()).byFighter(player.getUUID());
-            if (arena != null && fight != null && arena.getBlockEntity(fight.trigger()) instanceof BossLair replica
-                    && replica.arenaBoss(arena) instanceof LivingEntity boss) {
-                boss.setLastHurtByPlayer(player, 100);
-                boss.kill(arena);
-            }
-        }));
-        steps.add(Step.until(() -> {
-            var minecraft = net.minecraft.client.Minecraft.getInstance();
-            return minecraft.level != null && minecraft.level.dimension() == home(kind);
-        }, 900));
-        steps.add(Step.waitTicks(20));
-        steps.add(Step.server(any -> {
-            ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();
-            player.getAbilities().invulnerable = false;
-            player.getAbilities().flying = false;
-            player.getAbilities().mayfly = false;
-            player.onUpdateAbilities();
-            ServerLevel level = any.getServer().getLevel(home(kind));
-            if (level != null && spot.lair != null && level.getBlockEntity(spot.lair) instanceof BossLair lair) {
-                KingdomsAtWar.LOGGER.info("[Showcase] {}: zurück am Hort, besiegt: {}", kind.id(), lair.arenaDefeated());
-            }
-        }));
     }
 
     /**

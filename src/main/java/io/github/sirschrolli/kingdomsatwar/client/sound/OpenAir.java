@@ -75,9 +75,10 @@ public final class OpenAir {
             event.setSound(null);       // läuft in tick() weiter, viermal ringsum
             taken = true;
         } else if (name.contains("additions") && sound.isRelative()) {
-            Vec3 at = somewhere(minecraft.level, Hearing.ear(minecraft), name.startsWith("ambient.underwater"), minecraft.level.getRandom());
+            boolean below = name.startsWith("ambient.underwater");
+            Vec3 at = somewhere(minecraft.level, Hearing.ear(minecraft), below, minecraft.level.getRandom());
             Hearing.Way way = Hearing.way(minecraft.level, Hearing.ear(minecraft), at);
-            replace(event, new Repeat(sound, way.from(), 1.0f, way.dull() * 0.7f, true), way.dull());
+            replace(event, new Repeat(sound, way.from(), 1.0f, way.dull() * 0.7f, true).sunk(below), way.dull());
         } else if (!sound.isRelative() && (name.equals("ambient.cave") || name.endsWith(".mood"))) {
             // Minecraft hat eine dunkle Stelle gefunden, spielt aber dicht am Kopf: hinausrücken bis dorthin
             Vec3 ear = Hearing.ear(minecraft);
@@ -180,12 +181,14 @@ public final class OpenAir {
     /** Eine von vier Schleifen ringsum: dieselbe Aufnahme, an anderer Stelle begonnen. Vier zusammen sind so laut wie vorher die eine. */
     private static final class FlatLoop extends AbstractTickableSoundInstance implements Heard {
         private final float start;
+        private final boolean sunk;
         private final long born = Util.getMillis();
         private boolean wanted = true;
 
         private FlatLoop(SoundEvent event, float start) {
             super(event, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
             this.start = start;
+            this.sunk = event == SoundEvents.AMBIENT_UNDERWATER_LOOP;
             this.looping = true;
             this.delay = 0;
             this.volume = 0.0f;
@@ -234,6 +237,11 @@ public final class OpenAir {
         @Override
         public float start() {
             return this.start;
+        }
+
+        @Override
+        public boolean sunk() {
+            return this.sunk;
         }
 
         private boolean over() {

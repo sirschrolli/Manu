@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class Diving {
     private static final float LOUD = 1.25f;
-    /** Nach so vielen Blöcken kommt der nächste Schwimmzug. */
+    /** Nach so vielen Blöcken kommt der nächste Schwimmzug (wer schneller schwimmt, zieht weiter durch). */
     private static final double STROKE = 1.9;
     private static final Surround.Ring RAIN = new Surround.Ring();
     private static final Surround.Side[] ABOVE = {new Surround.Side(), new Surround.Side(), new Surround.Side(), new Surround.Side()};
@@ -90,7 +90,7 @@ final class Diving {
             return;     // hingesetzt, nicht geschwommen
         }
         swum += moved;
-        if (swum < STROKE) {
+        if (swum < STROKE + moved * 7.0) {
             return;
         }
         swum = 0.0;
@@ -112,7 +112,7 @@ final class Diving {
             return;     // die Schleife blendet von selbst aus
         }
         double away = at.distanceTo(scene.ear());
-        float volume = 0.75f * strength * (float) Mth.clamp(1.15 - away / 18.0, 0.15, 1.0) * scene.master();
+        float volume = 1.4f * (float) Math.sqrt(strength) * (float) Mth.clamp(1.15 - away / 18.0, 0.15, 1.0) * scene.master();
         // nicht näher als zwei Blöcke, sonst springt es zwischen den Ohren hin und her
         Vec3 way = at.subtract(scene.ear());
         Vec3 from = away < 2.5 ? scene.ear().add(away < 0.2 ? new Vec3(0.0, -2.5, 0.0) : way.scale(2.5 / away)) : at;

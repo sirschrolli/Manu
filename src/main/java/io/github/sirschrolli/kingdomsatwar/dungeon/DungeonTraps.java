@@ -634,14 +634,10 @@ public final class DungeonTraps {
                 }
             }
             if (!silent) {
-                List<BlockPos> tense = new ArrayList<>();
-                for (Dart dart : layout.darts()) {
-                    if ((now + dart.phase()) % DART_PERIOD == DART_PERIOD - WARNING) {
-                        tense.add(dart.pos());
-                    }
-                }
+                // es klickt nur der Schlitz, der einem am nächsten ist, kurz bevor er schießt
+                List<BlockPos> tense = layout.darts().stream().filter(dart -> (now + dart.phase()) % DART_PERIOD == DART_PERIOD - WARNING).map(Dart::pos).toList();
                 if (!tense.isEmpty()) {
-                    warn(realm, corner, tense, "trap_tick", 0.8f);
+                    warn(realm, corner, layout.darts().stream().map(Dart::pos).toList(), "trap_tick", 0.8f, tense::contains);
                 }
             }
         }
@@ -649,18 +645,22 @@ public final class DungeonTraps {
 
     /** Fallen hört man, bevor sie zuschlagen (seit 2.0): jeder in der Nähe die nächste, aus ihrer Richtung. Der Fluch der stummen Fallen nimmt einem auch das. */
     private static void warn(ServerLevel realm, BlockPos corner, List<BlockPos> spots, String sound, float volume) {
+        warn(realm, corner, spots, sound, volume, spot -> true);
+    }
+
+    private static void warn(ServerLevel realm, BlockPos corner, List<BlockPos> spots, String sound, float volume, java.util.function.Predicate<BlockPos> soon) {
         for (ServerPlayer player : realm.players()) {
-            BlockPos nearest = null;
+            BlockPos next = null;
             double least = 15.0 * 15.0;
             for (BlockPos local : spots) {
-                BlockPos pos = corner.offset(local);
-                double far = pos.distToCenterSqr(player.getEyePosition());
+                double far = corner.offset(local).distToCenterSqr(player.getEyePosition());
                 if (far < least) {
                     least = far;
-                    nearest = pos;
+                    next = local;
                 }
             }
-            if (nearest != null && player.connection != null) {
+            if (next != null && soon.test(next) && player.connection != null) {
+                BlockPos nearest = corner.offset(next);
                 player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(AmbientSounds.spot(sound)), SoundSource.BLOCKS, nearest.getX() + 0.5,
                         nearest.getY() + 0.8, nearest.getZ() + 0.5, volume, 0.95f + realm.getRandom().nextFloat() * 0.1f, realm.getRandom().nextLong()));
             }

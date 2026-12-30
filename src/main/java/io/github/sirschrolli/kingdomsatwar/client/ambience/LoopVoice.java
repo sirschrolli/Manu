@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
 import io.github.sirschrolli.kingdomsatwar.client.sound.Heard;
+import io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -18,6 +19,8 @@ final class LoopVoice extends AbstractTickableSoundInstance implements Heard {
     private final String name;
     private final float start;
     private final long born = Util.getMillis();
+    /** Was beginnt, während man taucht, gehört zur Welt unter Wasser. */
+    private final boolean sunk = SpatialSound.diving();
     private float speed = 0.06f;
     private Vec3 at;
     private Vec3 aim;
@@ -90,6 +93,11 @@ final class LoopVoice extends AbstractTickableSoundInstance implements Heard {
     @Override
     public float echo() {
         return this.echo;
+    }
+
+    @Override
+    public boolean sunk() {
+        return this.sunk;
     }
 
     @Override

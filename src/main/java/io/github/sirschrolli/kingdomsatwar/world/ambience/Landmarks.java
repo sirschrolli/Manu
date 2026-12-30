@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sucht nach {@link Landmark}: Jeden Tick werden ein paar zufällige Blöcke ringsum angesehen (nahe öfter als ferne). Was oft vorkommt, prägt den
+ * Sucht nach {@link Landmark}: Jeden Tick werden ein paar zufällige Blöcke ringsum angesehen. Was oft vorkommt, prägt den
  * Ort – und weil sich die Suche merkt, wo sie fündig wurde, kommt der Klang auch von dort.
  */
 public final class Landmarks {
@@ -45,7 +45,7 @@ public final class Landmarks {
         int[] hits = new int[ALL.length];
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < LOOKS; i++) {
-            // das Quadrat zieht die Blicke nach innen
+            // gleichmäßig über die Fläche, in der Höhe eher auf Augenhöhe
             double reach = (sunken ? 24.0 : 14.0) * Math.sqrt(random.nextDouble());
             double angle = random.nextDouble() * Math.PI * 2.0;
             double up = (random.nextDouble() + random.nextDouble() - 1.0) * (sunken ? 14.0 : 8.0);

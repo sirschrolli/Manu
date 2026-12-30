@@ -33,12 +33,23 @@ NAMEN = [  # Anfang des Klangs → was es ist
     ('lapping', 'Ufer', 'wasser'), ('opening', 'Regen durch die Tür', 'wasser'), ('window', 'dumpf durchs Fenster', 'wasser'), ('lava', 'Lava', 'grusel'), ('fire', 'Feuer', 'grusel'), ('thunder', 'Donner', 'natur'), ('dragon', 'Drache', 'grusel'), ('echo', 'Echo', 'echo'), ('step', 'Schritte', 'grusel'),
     ('cave_drip', 'Tropfen', 'wasser'), ('cave_trickle', 'Rinnsal', 'wasser'), ('cave_pebble', 'Steinchen', 'natur'), ('cave_wind', 'Luftzug', 'natur'), ('cave_sand', 'Rieselnder Sand', 'natur'), ('cave_ice', 'Eis', 'natur'), ('cave_frog', 'Frosch', 'tier'),
     ('cave_cricket', 'Höhlengrille', 'tier'), ('cave_rat', 'Ratte', 'tier'), ('cave_scuttle', 'Krabbeln', 'tier'), ('cave_knock', 'Klopfen im Fels', 'grusel'), ('cave_roar', 'Brüllen', 'grusel'), ('cave_growl', 'Knurren', 'grusel'), ('cave_whisper', 'Flüstern', 'grusel'),
-    ('cave_collapse', 'Ein Gang stürzt ein', 'grusel'), ('cave_rockfall', 'Steinschlag', 'natur'), ('cave_breath', 'Atmen', 'grusel'), ('cave_wail', 'Klagen', 'grusel'), ('cave_strings', 'Etwas summt', 'grusel'), ('cave_bones', 'Knochen', 'grusel'), ('cave_bell', 'Glocke', 'grusel'), ('cave_wood', 'Altes Holz', 'natur'), ('cave_sea', 'Die See im Fels', 'wasser'), ('cave_wings', 'Flügel', 'tier'), ('cave_gurgle', 'Gurgeln', 'wasser'), ('cave_steps', 'Schritte', 'grusel'), ('cave_rumble', 'Grollen', 'grusel'), ('cave', 'Höhle', 'grusel')]
+    ('cave_collapse', 'Ein Gang stürzt ein', 'grusel'), ('cave_rockfall', 'Steinschlag', 'natur'), ('cave_breath', 'Atmen', 'grusel'), ('cave_wail', 'Klagen', 'grusel'), ('cave_strings', 'Etwas summt', 'grusel'), ('cave_bones', 'Knochen', 'grusel'), ('cave_bell', 'Glocke', 'grusel'), ('cave_wood', 'Altes Holz', 'natur'), ('cave_sea', 'Die See im Fels', 'wasser'), ('cave_wings', 'Flügel', 'tier'), ('cave_gurgle', 'Gurgeln', 'wasser'), ('cave_steps', 'Schritte', 'grusel'), ('cave_rumble', 'Grollen', 'grusel'), ('cave', 'Höhle', 'grusel'),
+    # die anderen Welten und unter Wasser (seit 2.0 Vorschau 8)
+    ('nether_scream', 'Schrei', 'grusel'), ('nether_crack', 'Der Fels reißt', 'natur'), ('nether_groan', 'Stöhnen', 'grusel'), ('ember_fall', 'Glut rieselt', 'natur'), ('chain', 'Ketten', 'natur'), ('hammer_far', 'Schmiedehammer', 'natur'),
+    ('piglin_drum', 'Trommeln', 'grusel'), ('piglin_grunt', 'Grunzen', 'grusel'), ('soul_whisper', 'Seelen flüstern', 'grusel'), ('soul_wail', 'Seele klagt', 'grusel'), ('soul_voices', 'Stimmen', 'grusel'), ('basalt', 'Fels bröckelt', 'natur'),
+    ('steam_vent', 'Dampf', 'natur'), ('lava_glug', 'Lava', 'grusel'), ('end_chatter', 'Enderman', 'grusel'), ('end_blink', 'Verschwindet', 'grusel'), ('end_call', 'Ruf', 'grusel'), ('void_fall', 'Brocken stürzt', 'natur'), ('void_pull', 'Sog der Leere', 'wasser'),
+    ('purpur_chime', 'Purpur klingt', 'natur'), ('shulker_clack', 'Shulker', 'tier'), ('giant_step', 'Riesenschritt', 'grusel'), ('giant_breath', 'Riese atmet', 'grusel'), ('world_swell', 'Es zieht sich zusammen', 'grusel'), ('world_crack', 'Die Welt reißt', 'grusel'),
+    ('world_tear', 'Riss', 'grusel'), ('reverse_song', 'Lied rückwärts', 'grusel'), ('shadow_call', 'Ruf', 'grusel'), ('shadow_owl', 'Schattenkauz', 'grusel'), ('shadow_raven', 'Schattenrabe', 'grusel'), ('warped_creak', 'Verzerrtes Holz', 'natur'),
+    ('fae_choir', 'Fee singt', 'echo'), ('fae_bird', 'Feenvogel', 'tier'), ('fae_chime', 'Glöckchen', 'echo'), ('sparkle', 'Glitzern', 'echo'), ('plant_chime', 'Blume', 'echo'), ('mushroom_hum', 'Pilz', 'echo'), ('crystal_chime', 'Kristall', 'echo'),
+    ('amethyst', 'Kristall', 'echo'), ('star_song', 'Sterne', 'echo'), ('void_song', 'Gesang', 'echo'), ('void_choir', 'Ferner Chor', 'echo'), ('rock_grind', 'Stein reibt', 'natur'), ('glitch_far', 'Es stottert', 'grusel'), ('zap', 'Funken', 'natur'),
+    ('whale', 'Wal', 'tier'), ('fish_dart', 'Fischschwarm', 'tier'), ('dive_bubbles', 'Blasen', 'wasser'), ('swim_stroke', 'Schwimmzug', 'wasser'), ('pebble_roll', 'Kiesel', 'natur'), ('sub_creak', 'Der Druck knackt', 'grusel'), ('ruin_song', 'Gesang aus der Ruine', 'echo'),
+    ('deep_giant', 'Etwas Großes', 'grusel'), ('reef', 'Riff knistert', 'natur'), ('boat_wash', 'Boot', 'natur'), ('boss_breath', 'Der Wächter atmet', 'grusel'), ('boss_heart', 'Sein Herz', 'grusel'), ('door_scratch', 'Kratzen an der Tür', 'grusel'),
+    ('door_snort', 'Schnaufen nebenan', 'grusel'), ('dungeon_moan', 'Stöhnen', 'grusel'), ('pale_moss', 'Rascheln', 'natur'), ('mc.', 'Minecraft', 'natur'), ('clock', 'Uhrwerk', 'natur')]
 
 EIGEN = {}
 
 def heisst(klang):
-    k = klang.split('.')[-1]
+    k = klang if klang.startswith('mc.') else klang.split('.')[-1]
     if k in EIGEN:
         return EIGEN[k], 'wasser' if 'Regen' in EIGEN[k] else 'natur'
     for anfang, name, art in sorted(NAMEN, key=lambda n: -len(n[0])):

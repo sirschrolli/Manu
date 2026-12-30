@@ -50,7 +50,8 @@ Schalter: „3D-Klang“, Regler „Biom-Klänge“, neu „Unheimliches in Höh
 ## Folgen für Bedrock (ruht, erst wenn er es sagt)
 
 Viele alte Klangdateien (`ambient/bed/wind_*`, `surf_*`, `lagoon`, `bog`, `lava`, `ice`, `drips`; `ambient/spot/rumble`, `drip`, `whisper`, `deep_moan` …) gibt es nicht mehr;
-`bedrock/tools/kaw/audio.py` und `sounds.py` lesen sie. Wenn es dort weitergeht: auf die neuen Namen umstellen.
+`bedrock/tools/kaw/audio.py` und `sounds.py` lesen sie. Wenn es dort weitergeht: auf die neuen Namen umstellen. Seit Vorschau 8 gibt es `ambient/bed/` gar nicht mehr
+(alle 21 Teppiche der fremden Welten sind jetzt einohrige Schleifen unter `ambient/loop/`, meist mit demselben Namen; `magic_grove` → `fae_air` und `fae_night`).
 
 ## Stand
 

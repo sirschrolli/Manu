@@ -16,6 +16,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.client.sounds.ChannelAccess.ChannelHandle;
 import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
@@ -69,7 +70,7 @@ public final class SpatialSound {
 
     private static final RoomAcoustics ACOUSTICS = new RoomAcoustics();
     /** Auf welchem Weg ein Geräusch ankommt (im Spiel-Thread berechnet, im Klang-Thread gelesen). */
-    private static final Map<SoundInstance, Hearing.Way> WAYS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<SoundInstance, Arrival> WAYS = Collections.synchronizedMap(new WeakHashMap<>());
     /** Was gerade spielt und nachgeführt werden will. */
     private static final Map<SoundInstance, Follow> FOLLOWED = new IdentityHashMap<>();
 
@@ -89,18 +90,23 @@ public final class SpatialSound {
     private static boolean wasUnderWater;
     private static int ticks;
 
+    /** @param sunk die Quelle ist unter Wasser */
+    private record Arrival(Hearing.Way way, boolean sunk) {}
+
     /** Ein laufender Klang: was zuletzt eingestellt war und wann wieder nachgesehen wird. */
     private static final class Follow {
         private final int since;
         private int next;
         private float dull = -1.0f;
         private boolean water;
+        private boolean sunk;
         private Vec3 at;
 
-        private Follow(int since, int wait, Vec3 at) {
+        private Follow(int since, int wait, Vec3 at, boolean sunk) {
             this.since = since;
             this.next = since + wait;
             this.at = at;
+            this.sunk = sunk;
         }
     }
 
@@ -322,8 +328,8 @@ public final class SpatialSound {
         if (sound == null || !ready || !enabled() || minecraft.level == null || !minecraft.isSameThread()) {
             return;
         }
-        if (sound instanceof Heard) {
-            FOLLOWED.put(sound, new Follow(ticks, 3, Vec3.ZERO));
+        if (sound instanceof Heard voice) {
+            FOLLOWED.put(sound, new Follow(ticks, 3, Vec3.ZERO, voice.sunk()));
             return;     // der weiß schon selbst, wie er ankommt
         }
         if (!placed(sound)) {
@@ -334,9 +340,21 @@ public final class SpatialSound {
         if (ear.distanceToSqr(source) < 4.0) {
             return;
         }
-        WAYS.put(sound, Hearing.way(minecraft.level, ear, source));
+        boolean sunk = sunk(minecraft.level, source);
+        WAYS.put(sound, new Arrival(Hearing.way(minecraft.level, ear, source), sunk));
         // was sich wiederholt oder lange dauert, wird weiter verfolgt
-        FOLLOWED.put(sound, new Follow(ticks, 14, source));
+        FOLLOWED.put(sound, new Follow(ticks, 14, source, sunk));
+    }
+
+    /** Klingt es unter Wasser? (Was auf der Oberfläche schwimmt, ein Boot oder der Schwimmer der Angel, nicht.) */
+    private static boolean sunk(Level level, Vec3 source) {
+        BlockPos at = BlockPos.containing(source);
+        return level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.above()).is(FluidTags.WATER);
+    }
+
+    /** Ist das Ohr gerade unter Wasser? */
+    public static boolean diving() {
+        return underWater;
     }
 
     /** Im Klang-Thread, sobald es spielt: durch den Raum schicken und dämpfen. */
@@ -378,22 +396,24 @@ public final class SpatialSound {
         }
         if (sound instanceof Heard voice) {
             spatialize(source);
-            filter(source, voice.dull(), 0.0f, voice.echo());
+            filter(source, voice.dull(), 0.0f, voice.echo(), voice.sunk());
             return;
         }
         if (!placed(sound)) {
             return;
         }
         spatialize(source);
-        Hearing.Way way = WAYS.remove(sound);
-        if (way == null) {
-            filter(source, 0.0f, 0.0f, 0.75f);
+        Arrival arrival = WAYS.remove(sound);
+        if (arrival == null) {
+            // gleich neben dem Ohr: im selben Wasser oder in derselben Luft
+            filter(source, 0.0f, 0.0f, 0.75f, underWater);
             return;
         }
+        Hearing.Way way = arrival.way();
         if (!(sound instanceof TickableSoundInstance)) {
             place(source, way.from());
         }
-        filter(source, way.dull(), way.path(), nearness(way.path()));
+        filter(source, way.dull(), way.path(), nearness(way.path()), arrival.sunk());
     }
 
     /** Manche Klänge von Minecraft sind in Stereo aufgenommen (Hörner, der Wither, Trockengras): Auch sie sollen von dort kommen, wo sie sind. */
@@ -414,13 +434,19 @@ public final class SpatialSound {
         AL10.alGetError();
     }
 
-    /** Stellt ein, wie dumpf und wie verhallt eine Quelle klingt (im Klang-Thread). */
-    private static void filter(int source, float dull, float path, float echo) {
+    /**
+     * Stellt ein, wie dumpf und wie verhallt eine Quelle klingt (im Klang-Thread). {@code sunk}: Sie ist unter Wasser. Wer selbst taucht, hört dort unten
+     * recht klar, aber fast nichts mehr von der Welt darüber – und wer am Ufer steht, das Wasser nur dumpf.
+     */
+    private static void filter(int source, float dull, float path, float echo, boolean sunk) {
         float highs = (1.0f - 0.93f * dull) * (float) Math.exp(-path / AIR);
         float level = 1.0f - 0.45f * dull;
         if (underWater) {
-            highs *= 0.16f;
-            level *= 0.85f;
+            highs *= sunk ? 0.55f : 0.09f;
+            level *= sunk ? 1.0f : 0.62f;
+        } else if (sunk) {
+            highs *= 0.3f;
+            level *= 0.75f;
         }
         int filter = EXTEfx.alGenFilters();
         EXTEfx.alFilteri(filter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
@@ -469,7 +495,8 @@ public final class SpatialSound {
                     follow.dull = dull;
                     follow.water = underWater;
                     float echo = voice.echo();
-                    handle.execute(channel -> filter(((ChannelAccess) channel).kingdomsatwar$source(), dull, 0.0f, echo));
+                    boolean sunk = follow.sunk;
+                    handle.execute(channel -> filter(((ChannelAccess) channel).kingdomsatwar$source(), dull, 0.0f, echo, sunk));
                 }
             } else if (searches < 2) {
                 // kurze Laute sind längst vorbei; was jetzt noch spielt, spielt länger
@@ -478,16 +505,18 @@ public final class SpatialSound {
                 Vec3 source = new Vec3(sound.getX(), sound.getY(), sound.getZ());
                 Hearing.Way way = Hearing.way(level, ear, source);
                 boolean moves = sound instanceof TickableSoundInstance;
-                if (Math.abs(way.dull() - follow.dull) > 0.03f || follow.water != underWater || way.from().distanceToSqr(follow.at) > 0.5) {
+                boolean sunk = sunk(level, source);
+                if (Math.abs(way.dull() - follow.dull) > 0.03f || follow.water != underWater || follow.sunk != sunk || way.from().distanceToSqr(follow.at) > 0.5) {
                     follow.dull = way.dull();
                     follow.water = underWater;
+                    follow.sunk = sunk;
                     follow.at = way.from();
                     handle.execute(channel -> {
                         int id = ((ChannelAccess) channel).kingdomsatwar$source();
                         if (!moves) {
                             place(id, way.from());
                         }
-                        filter(id, way.dull(), way.path(), nearness(way.path()));
+                        filter(id, way.dull(), way.path(), nearness(way.path()), sunk);
                     });
                 }
             }

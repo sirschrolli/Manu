@@ -100,7 +100,7 @@ final class Singers {
         sing(scene);
         pass(scene);
         AmbienceProfile profile = scene.profile();
-        if (profile == null || scene.ticks() < nextStart && !welcome) {
+        if (profile == null || scene.ticks() < nextStart && !welcome || BiomeAmbience.stillness() > 0.3f) {
             return;
         }
         RandomSource random = scene.level().getRandom();
@@ -189,7 +189,9 @@ final class Singers {
     private static @Nullable Vec3 spot(Scene scene, Voice voice, RandomSource random) {
         Habitat home = voice.home();
         if (scene.water() > 0.5f) {
-            return home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
+            Vec3 at = home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
+            // nicht über der Oberfläche
+            return at == null || home != Habitat.ANY ? at : new Vec3(at.x, Math.min(at.y, scene.ear().y + scene.depth() - 0.8), at.z);
         }
         if (scene.level().dimensionType().hasCeiling() && home != Habitat.HORIZON && home != Habitat.BELOW) {
             // in Gängen und Hallen dorthin, wo man auch hinkäme

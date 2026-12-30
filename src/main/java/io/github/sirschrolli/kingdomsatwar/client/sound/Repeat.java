@@ -13,6 +13,7 @@ final class Repeat extends AbstractSoundInstance implements Heard {
     private final float gain;
     private final float dull;
     private final boolean titled;
+    private boolean sunk;
     private float loud = 1.0f;
     private float tone = 1.0f;
 
@@ -27,6 +28,12 @@ final class Repeat extends AbstractSoundInstance implements Heard {
         this.x = at.x;
         this.y = at.y;
         this.z = at.z;
+    }
+
+    /** Es klingt unter Wasser (Blasen, Knarren); der Donner über einem nicht. */
+    Repeat sunk(boolean below) {
+        this.sunk = below;
+        return this;
     }
 
     @Override
@@ -61,5 +68,10 @@ final class Repeat extends AbstractSoundInstance implements Heard {
     @Override
     public float dull() {
         return this.dull;
+    }
+
+    @Override
+    public boolean sunk() {
+        return this.sunk;
     }
 }

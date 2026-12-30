@@ -188,8 +188,7 @@ public final class BiomeAmbience {
         MARKS.reset();
         WEIGHTS.clear();
         EXTRAS.clear();
-        stillUntil = 0;
-        still = 0.0f;
+        // die Stille nach dem Sieg reist mit nach Hause
         rage = 0.0f;
         current = null;
         candidate = null;
@@ -317,6 +316,10 @@ public final class BiomeAmbience {
             Season season = Seasons.current(level);
             boolean seasonal = Seasons.seasonal(level.getBiome(player.blockPosition()).value());
             return Moment.of(level.getOverworldClockTime(), season, seasonal, wetWeather, hush);
+        }
+        if (Realm.of(level.dimension()) == Realm.FAE) {
+            // dort ist immer Abendrot; wer wann singt, richtet sich nach der Nacht in der Oberwelt
+            return Moment.of(level.getOverworldClockTime(), Season.SUMMER, false, wetWeather, hush);
         }
         // andere Welten: so hell, wie ihr Himmel ist
         float light = Mth.clamp((level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL) - 5.0f) / 9.0f, 0.0f, 1.0f);

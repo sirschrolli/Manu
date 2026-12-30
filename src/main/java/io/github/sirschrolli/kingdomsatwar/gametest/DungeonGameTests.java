@@ -536,6 +536,10 @@ final class DungeonGameTests {
                 + player.getData(ModAttachments.DUNGEON_BANE));
         check(helper, cleanup, done(player, "adventure/dungeon") && !done(player, "adventure/dungeon_loot"),
                 "der Fortschritt „Hinab ins Dunkel“ fehlt (oder „Mit heiler Haut“ kam zu früh)");
+        // seit 2.0 hört man den Wächter durch die Wände: Er wartet in seiner Halle, auch wenn er noch nicht erschienen ist
+        Vec3 waiting = DungeonWorlds.waiting(level, dungeon, 0);
+        check(helper, cleanup, waiting != null && DungeonRealm.room(plan, dungeon.index(), waiting.x, waiting.y, waiting.z) == plan.lair(0),
+                "der Wächter wartet nicht in seiner Halle: " + waiting);
         teleport(player, spot(level, dungeon, plan.lair(0)));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(guardian(level, dungeon, 0) != null, "kein Wächter in der Halle der obersten Ebene"))
@@ -552,6 +556,7 @@ final class DungeonGameTests {
                         check(helper, cleanup, level.getBlockState(bar).isAir(), "im Gitter steht noch " + level.getBlockState(bar));
                     }
                     check(helper, cleanup, !dungeon.bossSlain(), "nach dem ersten Wächter gilt der Endgegner als gefallen");
+                    check(helper, cleanup, DungeonWorlds.waiting(level, dungeon, 0) == null, "der besiegte Wächter ist noch zu hören");
                 })
                 // (durch denselben Schlund nicht gleich wieder: kurz warten)
                 .thenIdle(45)
