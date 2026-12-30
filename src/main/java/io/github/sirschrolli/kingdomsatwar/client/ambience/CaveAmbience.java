@@ -260,7 +260,7 @@ final class CaveAmbience {
                 if (follower != null || TRAIL.size() < 7) {
                     return false;
                 }
-                follower = new Follower(4 + random.nextInt(4), Math.min(TRAIL.size() - 1, 7 + random.nextInt(3)));
+                follower = new Follower(5 + random.nextInt(4), Math.min(TRAIL.size() - 1, 6 + random.nextInt(3)));
                 return true;
             }
             case PASS -> {
@@ -354,7 +354,7 @@ final class CaveAmbience {
         }
         follower.left--;
         // er kommt näher, aber nie ganz heran
-        follower.behind = Math.max(3, follower.behind - (follower.left % 2 == 0 ? 1 : 0));
+        follower.behind = Math.max(2, follower.behind - 1);
         follower.wait = 6 + random.nextInt(3) + (follower.left == 1 ? 14 : 0);
     }
 }
