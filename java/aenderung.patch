@@ -33,7 +33,7 @@ index 69856abe..d0900df1 100644
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java
 new file mode 100644
-index 00000000..431259dc
+index 00000000..e2c1b8b5
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java
 @@ -0,0 +1,58 @@
@@ -47,7 +47,7 @@ index 00000000..431259dc
 + */
 +public final class Circle {
 +    /** Erst wenn sie so deutlich von einer Seite kommen (0: ringsum verteilt, 1: alle am selben Fleck), richtet sich der Kreis neu aus. */
-+    private static final double ONE_SIDED = 0.22;
++    private static final double ONE_SIDED = 0.34;
 +
 +    private Circle() {}
 +
@@ -397,7 +397,7 @@ index 1c83254d..0163d9c2 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index 0196adc3..d86f4b16 100644
+index 0196adc3..760cc26e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 @@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
@@ -428,7 +428,15 @@ index 0196adc3..d86f4b16 100644
          return player;
      }
  
-@@ -277,6 +282,11 @@ final class MindGameTests {
+@@ -175,6 +180,7 @@ final class MindGameTests {
+         floor(helper);
+         wall(helper, 4, 14, 30, 14, 5, Blocks.STONE);
+         ServerPlayer player = player(helper, 6.5, 10.5, 0.0f);
++        monster(helper, ModEntities.ZOMBIE.get(), 45.5, 45.5, 0.0f).setNoAi(true);     // (ohne irgendeinen Kopf merkt sich der Testserver keine Spuren)
+         // erst an der Mauer entlang nach Osten, dann um ihr Ende herum und dahinter zurück
+         List<Vec3> way = new ArrayList<>();
+         for (double x = 6.5; x <= 33.5; x += 1.5) {
+@@ -277,6 +283,11 @@ final class MindGameTests {
          int[] ticks = {0};
          double[] gap = {360.0};
          Set<Mob> struck = new java.util.HashSet<>();
@@ -440,7 +448,7 @@ index 0196adc3..d86f4b16 100644
          helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
              ticks[0]++;
              close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
-@@ -379,7 +389,7 @@ final class MindGameTests {
+@@ -379,7 +390,7 @@ final class MindGameTests {
                  player.setOnGround(true);
              }
          });
@@ -449,7 +457,7 @@ index 0196adc3..d86f4b16 100644
          ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
                  helper.runAfterDelay(140, () -> {
                      helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
-@@ -452,6 +462,58 @@ final class MindGameTests {
+@@ -452,6 +463,58 @@ final class MindGameTests {
          });
      }
  
@@ -508,7 +516,7 @@ index 0196adc3..d86f4b16 100644
      /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
      private static void stealth(GameTestHelper helper) {
          int y = floor(helper);
-@@ -473,26 +535,14 @@ final class MindGameTests {
+@@ -473,26 +536,14 @@ final class MindGameTests {
          helper.runAfterDelay(40, () -> {
              helper.assertTrue(player.isCrouching(), "er duckt sich nicht");
              helper.assertTrue(Math.abs(prey.visibility() - 0.35f) < 0.01f, "geduckt im hohen Gras " + prey.visibility());
