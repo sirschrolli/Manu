@@ -67,9 +67,49 @@ index b443fc5c..0d48b32b 100644
          Vec3 way = at.subtract(scene.ear());
          Vec3 from = away < 2.5 ? scene.ear().add(away < 0.2 ? new Vec3(0.0, -2.5, 0.0) : way.scale(2.5 / away)) : at;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Happenings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Happenings.java
-index 08676266..98291e6a 100644
+index 08676266..1f259d3c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Happenings.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Happenings.java
+@@ -112,8 +112,8 @@ final class Happenings {
+             case GIANT -> giant(scene, now, way, random);
+             case BREAK -> {
+                 Vec3 at = ear.add(way.scale(38.0)).add(0.0, 10.0, 0.0);
+-                spot(now, "world_swell", at, 0.85f, 1.0f);
+-                spot(now + 50, "world_crack", at, 1.0f, 1.0f);
++                through(now, "world_swell", at, 0.85f, 1.0f, 0.15f);
++                through(now + 50, "world_crack", at, 1.0f, 1.0f, 0.12f);
+                 later(now + 54, s -> SpotVoice.playAt("cave_rumble", s.ear().add(0.0, -14.0, 0.0), 0.8f * s.master() * LOUD, 0.9f, 0.1f));
+                 later(now + 60, s -> CaveAmbience.dust(s, s.level().getRandom(), 20));
+                 // und dann: nichts mehr
+@@ -145,9 +145,9 @@ final class Happenings {
+     /** Der Fels bebt: Grollen von unten, dann reißt es an zwei Stellen, und von der Decke kommen Glut und Steine. */
+     private static void quake(Scene scene, int now, Vec3 way, RandomSource random) {
+         Vec3 ear = scene.ear();
+-        spot(now, "cave_rumble", ear.add(way.scale(6.0)).add(0.0, -14.0, 0.0), 1.0f, 0.92f);
+-        spot(now + 16, "nether_crack", ear.add(way.scale(17.0)).add(0.0, 3.0, 0.0), 0.95f, 1.0f);
+-        spot(now + 58, "nether_crack", ear.add(way.yRot(2.2f).scale(30.0)), 0.9f, 0.86f);
++        through(now, "cave_rumble", ear.add(way.scale(6.0)).add(0.0, -14.0, 0.0), 1.0f, 0.92f, 0.2f);
++        through(now + 16, "nether_crack", ear.add(way.scale(17.0)).add(0.0, 3.0, 0.0), 0.95f, 1.0f, 0.25f);
++        through(now + 58, "nether_crack", ear.add(way.yRot(2.2f).scale(30.0)), 0.9f, 0.86f, 0.4f);
+         for (int i = 0; i < 6; i++) {
+             int at = now + 22 + i * 13 + random.nextInt(8);
+             String sound = i % 3 == 2 ? "cave_pebble" : "ember_fall";
+@@ -173,13 +173,13 @@ final class Happenings {
+         for (int i = 0; i < steps; i++) {
+             Vec3 at = from.add(way.scale(88.0 * i / (steps - 1)));
+             if (!flies) {
+-                spot(now + i * pace, "giant_step", at.add(0.0, -3.0, 0.0), 0.95f, i % 2 == 0 ? 1.0f : 0.94f);
++                through(now + i * pace, "giant_step", at.add(0.0, -3.0, 0.0), 0.95f, i % 2 == 0 ? 1.0f : 0.94f, 0.4f);
+             } else if (i % 3 == 0) {
+                 Vec3 high = at.add(0.0, 14.0, 0.0);
+                 later(now + i * pace, s -> SpotVoice.fly("dragon_wings", false, high, way.scale(88.0 / (steps - 1) / pace), s.master() * LOUD, 0.72f));
+             }
+             if (i == 3 || i == 8) {
+-                spot(now + i * pace + 12, "giant_breath", at.add(0.0, 9.0, 0.0), 0.9f, 1.0f);
++                through(now + i * pace + 12, "giant_breath", at.add(0.0, 9.0, 0.0), 0.9f, 1.0f, 0.4f);
+             }
+         }
+     }
 @@ -194,12 +194,13 @@ final class Happenings {
      private static boolean choir(Scene scene, int now, RandomSource random) {
          int[][] chords = {{0, 7, 4, 12}, {5, 9, 0, 12}, {-5, 7, 2, 11}, {0, 4, 7, 16}};
@@ -86,6 +126,21 @@ index 08676266..98291e6a 100644
                  Vec3 seat = at;
                  if (seats.stream().noneMatch(other -> other.distanceToSqr(seat) < 64.0)) {
                      seats.add(seat);
+@@ -222,6 +223,14 @@ final class Happenings {
+         later(at, scene -> SpotVoice.play(sound, place, volume * scene.master() * LOUD, tone));
+     }
+ 
++    /** Was so gewaltig ist, geht durch Berge hindurch: höchstens so dumpf ({@code most}). */
++    private static void through(int at, String sound, Vec3 place, float volume, float tone, float most) {
++        later(at, scene -> {
++            Hearing.Way way = Hearing.way(scene.level(), scene.ear(), place);
++            SpotVoice.playAt(sound, way.from(), volume * scene.master() * LOUD, tone, Math.min(most, way.dull()));
++        });
++    }
++
+     private static void later(int at, Consumer<Scene> act) {
+         CUES.add(new Cue(at, act));
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/LoopVoice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/LoopVoice.java
 index 54b07637..d81d4ca2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/LoopVoice.java
@@ -322,7 +377,7 @@ index 5bb8924d..2e6d0a04 100644
          for (int n = 0; n <= rank; n++) {
              float best = n * 120.0f + 30.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
-index 17d2dd44..868fbb6a 100644
+index 17d2dd44..ba8827c1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 @@ -75,6 +75,8 @@ final class WorldSoundShowcase {
@@ -334,7 +389,16 @@ index 17d2dd44..868fbb6a 100644
              new Stop("bastion", Level.NETHER, Biomes.CRIMSON_FOREST, Spot.BUILT, "minecraft:bastion_remnant", 6000, 90, List.of(Voices.PIGLIN_DRUM, Voices.PIGLIN_GRUNT)),
              new Stop("end", Level.END, Biomes.END_HIGHLANDS, Spot.LAND, "", 6000, 150, List.of(Happening.ENDERMEN, Happening.BOULDER)),
              new Stop("endstadt", Level.END, Biomes.END_HIGHLANDS, Spot.BUILT, "minecraft:end_city", 6000, 70, List.of(Voices.PURPUR_CHIME, Voices.SHULKER_CLACK, Voices.PURPUR_CHIME)),
-@@ -112,6 +114,12 @@ final class WorldSoundShowcase {
+@@ -90,6 +92,8 @@ final class WorldSoundShowcase {
+             new Stop("eismeer", Level.OVERWORLD, Biomes.DEEP_FROZEN_OCEAN, Spot.WATER, "", 6000, 80, List.of(Voices.ICE_OVERHEAD, Voices.ICE_SONG_OVERHEAD, Voices.ICE_GROAN_OVERHEAD)),
+             new Stop("fluss", Level.OVERWORLD, Biomes.RIVER, Spot.WATER, "", 6000, 80, List.of("regen", Voices.PEBBLE_ROLL, "boot")),
+             new Stop("ruine", Level.OVERWORLD, Biomes.LUKEWARM_OCEAN, Spot.WATER, "minecraft:ocean_ruin_warm", 6000, 170, List.of(Voices.SUNKEN_SONG)),
++            new Stop("sumpfwasser", Level.OVERWORLD, Biomes.SWAMP, Spot.WATER, "", 13000, 80, List.of(Voices.MUD_BELOW, Voices.FROGS_OVERHEAD, Voices.GURGLE_BELOW)),
++            new Stop("flut", Level.OVERWORLD, Biomes.PLAINS, Spot.WATER, "", 6000, 80, List.of(Voices.DRIPS_OVERHEAD, Voices.PRESSURE, Voices.DRIPS_OVERHEAD)),
+             new Stop("urmeer", UrmeerDimension.LEVEL, UrmeerBiomes.TRENCH, Spot.WATER, "", 18000, 150, List.of(Voices.WHALE_SONG, Happening.DEEP_GIANT)));
+ 
+     private WorldSoundShowcase() {}
+@@ -112,6 +116,12 @@ final class WorldSoundShowcase {
          if (wanted.isEmpty() || wanted.contains("gruft")) {
              crypt(steps);
          }
@@ -347,7 +411,7 @@ index 17d2dd44..868fbb6a 100644
          steps.add(Step.command("weather clear"));
          steps.add(Step.hud(true));
      }
-@@ -138,8 +146,22 @@ final class WorldSoundShowcase {
+@@ -138,8 +148,22 @@ final class WorldSoundShowcase {
          }
          steps.add(Step.server(any -> stand(any.getServer().getLevel(stop.world()), stop, around[0], c)));
          steps.add(Step.until(() -> c[3] != 0.0, 2400));
@@ -371,7 +435,7 @@ index 17d2dd44..868fbb6a 100644
          if (diving) {
              steps.add(Step.command("effect give @s minecraft:water_breathing infinite 0 true"));
              steps.add(Step.once(minecraft -> minecraft.player.getAbilities().flying = true));
-@@ -190,7 +212,8 @@ final class WorldSoundShowcase {
+@@ -190,7 +214,8 @@ final class WorldSoundShowcase {
      /** Ein Stück laufen (oder schwimmen); in der Schattenwelt folgt danach etwas. */
      private static void walk(Deque<Step> steps, Stop stop, boolean diving) {
          steps.add(Step.once(minecraft -> {
@@ -381,7 +445,7 @@ index 17d2dd44..868fbb6a 100644
              if (!diving) {
                  minecraft.player.getAbilities().flying = false;
                  minecraft.player.onUpdateAbilities();
-@@ -231,7 +254,8 @@ final class WorldSoundShowcase {
+@@ -231,12 +256,31 @@ final class WorldSoundShowcase {
      // =====================================================================================
  
      private static BlockPos region(ServerLevel level, Stop stop) {
@@ -391,7 +455,30 @@ index 17d2dd44..868fbb6a 100644
          KingdomsAtWar.LOGGER.info("[Klang] {} {}", stop.biome().identifier(), found == null ? "nicht gefunden" : found.getFirst().toShortString());
          return found == null ? new BlockPos(0, 70, 0) : found.getFirst();
      }
-@@ -260,10 +284,19 @@ final class WorldSoundShowcase {
+ 
+     private static void stand(ServerLevel level, Stop stop, BlockPos around, double[] c) {
++        if (stop.name().equals("flut")) {
++            // eine geflutete Höhle im Fels, oben ein wenig Luft
++            BlockPos middle = new BlockPos(around.getX(), 24, around.getZ());
++            for (int dx = -2; dx <= 2; dx++) {
++                for (int dz = -2; dz <= 2; dz++) {
++                    level.getChunk((middle.getX() >> 4) + dx, (middle.getZ() >> 4) + dz);
++                }
++            }
++            for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-16, -10, -16), middle.offset(16, 10, 16))) {
++                double way = Math.sqrt(pos.distSqr(middle));
++                level.setBlock(pos, (way > 9.0 ? Blocks.STONE : pos.getY() > middle.getY() + 5 ? Blocks.CAVE_AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
++            }
++            c[0] = middle.getX() + 0.5;
++            c[1] = middle.getY() - 2.0;
++            c[2] = middle.getZ() + 0.5;
++            c[3] = 1.0;
++            return;
++        }
+         BlockPos best = null;
+         int most = -1;
+         boolean wide = stop.spot() != Spot.BUILT;
+@@ -260,20 +304,33 @@ final class WorldSoundShowcase {
                  case CAVERN, BUILT -> {
                      boolean end = stop.world() == Level.END;
                      int y = end ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - random.nextInt(24) : 34 + random.nextInt(66);
@@ -412,21 +499,24 @@ index 17d2dd44..868fbb6a 100644
                      }
                  }
                  case WATER -> {
-@@ -272,8 +305,11 @@ final class WorldSoundShowcase {
+                     int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                     int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                      int depth = top - bottom;
-                     int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + 2 : bottom + 3;
+-                    int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + 2 : bottom + 3;
++                    int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + (stop.name().equals("sumpfwasser") ? 0 : 2)
++                            : bottom + 3;
                      at = new BlockPos(x, y, z);
 -                    if (depth >= 4 && level.getBiome(at).is(stop.biome()) && level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.above()).is(FluidTags.WATER)) {
 -                        score = depth * (stop.name().equals("riff") || !stop.structure().isEmpty() ? 1 : 6) + marks(level, at) * 12;
 +                    boolean river = stop.name().equals("fluss");
-+                    if (depth >= 4 && (!river || depth <= 11) && level.getBiome(at).is(stop.biome()) && level.getFluidState(at).is(FluidTags.WATER)
++                    if (depth >= (stop.name().equals("sumpfwasser") ? 2 : 4) && (!river || depth <= 11) && level.getBiome(at).is(stop.biome()) && level.getFluidState(at).is(FluidTags.WATER)
 +                            && level.getFluidState(at.above()).is(FluidTags.WATER)) {
 +                        score = river ? sight(level, at, 20) : depth * (stop.name().equals("riff") || !stop.structure().isEmpty() ? 1 : 6)
 +                                + marks(level, at, stop.structure().isEmpty() ? Landmark.REEF : Landmark.RUIN) * 12;
                      }
                  }
              }
-@@ -308,10 +344,10 @@ final class WorldSoundShowcase {
+@@ -308,10 +365,10 @@ final class WorldSoundShowcase {
      }
  
      /** Korallen oder Mauern in der Nähe. */
@@ -439,7 +529,7 @@ index 17d2dd44..868fbb6a 100644
          }
          return Math.min(count, 60);
      }
-@@ -375,6 +411,36 @@ final class WorldSoundShowcase {
+@@ -375,6 +432,36 @@ final class WorldSoundShowcase {
          steps.add(Step.command("effect clear @s"));
      }
  
@@ -824,7 +914,7 @@ index 0ddaff7f..cac260bf 100644
                  // (durch denselben Schlund nicht gleich wieder: kurz warten)
                  .thenIdle(45)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
-index 39ee987e..30a7efd6 100644
+index 39ee987e..3e083113 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
 @@ -45,7 +45,7 @@ public final class AmbienceProfiles {
@@ -901,6 +991,54 @@ index 39ee987e..30a7efd6 100644
                  .everywhere("whispers", 0.18f, 1.0f)
                  .voice(DRIP, 2.0f).voice(WAIL, 0.4f).voice(WHISPER, 0.5f).voice(SOUL_VOICES, 0.5f).voice(BONES, 0.4f).voice(RUMBLE, 0.3f)
                  .cave(CaveFlavor.SHADOW));
+@@ -663,30 +663,30 @@ public final class AmbienceProfiles {
+ 
+     /** Die Leere: das schwebende Dröhnen des Nichts; treibende Felsen schaben, etwas singt rückwärts, Sternenrochen ziehen vorbei. */
+     private static void theVoid() {
+-        put(VoidBiomes.EXPANSE, b -> b.everywhere("void_hum", 0.5f, 0.7f)
+-                .everywhere("void_wind", 0.35f, 0.15f)
+-                .voice(STAR_SONG, 0.6f).voice(VOID_SONG, 0.4f).voice(ROCK_GRIND, 0.5f).voice(SPARKLE, 0.4f).voice(REVERSE_SONG, 0.3f)
++        put(VoidBiomes.EXPANSE, b -> b.everywhere("void_hum", 0.65f, 0.7f)
++                .everywhere("void_wind", 0.5f, 0.15f)
++                .voice(STAR_SONG, 0.9f).voice(VOID_SONG, 0.6f).voice(ROCK_GRIND, 1.0f).voice(SPARKLE, 0.8f).voice(REVERSE_SONG, 0.5f).voice(WHISPER, 0.3f)
+                 .cave(CaveFlavor.VOID));
+-        put(VoidBiomes.CRYSTAL_FOREST, b -> b.everywhere("void_hum", 0.35f, 0.5f)
+-                .everywhere("void_crystal", 0.5f, 0.6f)
+-                .voice(CRYSTAL, 1.4f).voice(AMETHYST, 0.7f).voice(CHIMES, 0.5f).voice(GLITCH, 0.3f).voice(STAR_SONG, 0.3f)
++        put(VoidBiomes.CRYSTAL_FOREST, b -> b.everywhere("void_hum", 0.45f, 0.5f)
++                .everywhere("void_crystal", 0.6f, 0.6f)
++                .voice(CRYSTAL, 2.0f).voice(AMETHYST, 1.0f).voice(CHIMES, 0.7f).voice(GLITCH, 0.4f).voice(STAR_SONG, 0.5f)
+                 .cave(CaveFlavor.CRYSTAL));
+-        put(VoidBiomes.WEIGHTLESS_RUINS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
+-                .everywhere("void_ruins", 0.5f, 0.7f)
++        put(VoidBiomes.WEIGHTLESS_RUINS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
++                .everywhere("void_ruins", 0.6f, 0.7f)
+                 .everywhere("void_wind", 0.2f, 0.1f)
+                 .voice(VOID_CHOIR, 0.4f).voice(REVERSE_SONG, 0.35f).voice(ROCK_GRIND, 0.9f).voice(BELL, 0.2f).voice(WHISPER, 0.4f).voice(PEBBLES_ANYWHERE, 0.4f)
+                 .cave(CaveFlavor.VOID));
+-        put(VoidBiomes.STARDUST_FIELDS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
+-                .everywhere("void_stardust", 0.5f, 0.5f)
+-                .voice(SPARKLE, 1.2f).voice(CHIMES, 0.6f).voice(STAR_SONG, 0.5f).voice(BIG_WINGS_PASS, 0.3f)
++        put(VoidBiomes.STARDUST_FIELDS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
++                .everywhere("void_stardust", 0.6f, 0.5f)
++                .voice(SPARKLE, 1.8f).voice(CHIMES, 0.8f).voice(STAR_SONG, 0.8f).voice(BIG_WINGS_PASS, 0.4f)
+                 .cave(CaveFlavor.VOID));
+-        put(VoidBiomes.SHARD_CLIFFS, b -> b.everywhere("void_hum", 0.4f, 0.6f)
+-                .everywhere("void_wind", 0.45f, 0.15f)
+-                .everywhere("void_crystal", 0.2f, 0.3f)
+-                .voice(SHARDS, 0.7f).voice(CRYSTAL, 0.7f).voice(ROCK_GRIND, 0.7f).voice(PEBBLES_ANYWHERE, 0.5f).voice(WAIL, 0.25f)
++        put(VoidBiomes.SHARD_CLIFFS, b -> b.everywhere("void_hum", 0.5f, 0.6f)
++                .everywhere("void_wind", 0.6f, 0.15f)
++                .everywhere("void_crystal", 0.25f, 0.3f)
++                .voice(SHARDS, 1.0f).voice(CRYSTAL, 1.0f).voice(ROCK_GRIND, 1.0f).voice(PEBBLES_ANYWHERE, 0.8f).voice(WAIL, 0.35f)
+                 .cave(CaveFlavor.VOID));
+-        put(VoidBiomes.WORLD_REMNANTS, b -> b.everywhere("void_hum", 0.35f, 0.5f)
+-                .everywhere("void_remnants", 0.5f, 0.6f)
++        put(VoidBiomes.WORLD_REMNANTS, b -> b.everywhere("void_hum", 0.45f, 0.5f)
++                .everywhere("void_remnants", 0.6f, 0.6f)
+                 // Nachhall verlorener Welten: Vögel, Glocken und Kinderspiel einer Uhr, die es nicht mehr gibt
+                 .voice(FAE_BIRD_ANYWHERE.pitched(0.8f), 0.4f).voice(BELL, 0.25f).voice(CLOCK, 0.4f).voice(GLITCH, 0.5f).voice(VOID_CHOIR, 0.2f).voice(REVERSE_SONG, 0.5f)
+                 .cave(CaveFlavor.VOID));
 @@ -714,7 +714,7 @@ public final class AmbienceProfiles {
          });
          put(FaeBiomes.MUSHROOM_GROVE, b -> {
@@ -937,7 +1075,7 @@ index 39ee987e..30a7efd6 100644
                  .voice(WORLD_TEAR, 0.4f).voice(SHADOW_CALL, 0.4f).voice(SHADOW_OWL, 0.4f).voice(SOUL_VOICES, 0.6f).voice(WAIL, 0.5f).voice(WHISPER, 0.4f)
                  .cave(CaveFlavor.SHADOW));
 -        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.6f, 0.7f)
-+        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.78f, 0.7f)
++        put(AbyssBiomes.THE_SEAM, b -> b.everywhere("abyss_chaos", 0.9f, 0.7f)
                  .everywhere("error_air", 0.15f, 0.3f)
                  .voice(WORLD_TEAR, 0.9f).voice(ZAP, 0.8f).voice(GLITCH, 0.6f).voice(RUMBLE, 0.5f).voice(VOID_CHOIR, 0.25f).voice(STRINGS, 0.25f).voice(WHISPER, 0.4f)
                  .cave(CaveFlavor.VOID));
@@ -993,6 +1131,33 @@ index 39ee987e..30a7efd6 100644
                  .voice(WHALE_SONG.pitched(0.62f), 0.4f).voice(PRESSURE, 0.8f).voice(SOUL_VOICES, 0.4f).voice(SUNKEN_SONG, 0.4f));
      }
  
+@@ -883,9 +883,9 @@ public final class AmbienceProfiles {
+     // =====================================================================================
+ 
+     private static void end(Builder b) {
+-        b.everywhere("void_hum", 0.45f, 0.6f)
+-                .everywhere("void_wind", 0.35f, 0.15f)
+-                .voice(END_CALL, 0.4f).voice(END_CHATTER, 0.3f).voice(VOID_SONG, 0.2f).voice(STAR_SONG, 0.3f).voice(ROCK_GRIND, 0.5f)
++        b.everywhere("void_hum", 0.6f, 0.6f)
++                .everywhere("void_wind", 0.5f, 0.15f)
++                .voice(END_CALL, 0.7f).voice(END_CHATTER, 0.7f).voice(VOID_SONG, 0.3f).voice(STAR_SONG, 0.5f).voice(ROCK_GRIND, 0.9f)
+                 .cave(CaveFlavor.VOID);
+     }
+ 
+@@ -904,11 +904,11 @@ public final class AmbienceProfiles {
+         });
+         put(Biomes.SMALL_END_ISLANDS, b -> {
+             end(b);
+-            b.instead(ROCK_GRIND, 1.0f).instead(VOID_SONG, 0.4f).voice(ROCKFALL, 0.2f);
++            b.instead(ROCK_GRIND, 1.4f).instead(VOID_SONG, 0.6f).voice(ROCKFALL, 0.3f);
+         });
+         put(Biomes.END_BARRENS, b -> {
+             end(b);
+-            b.instead(END_CALL, 0.25f).voice(WAIL, 0.2f).voice(PEBBLES_ANYWHERE, 0.3f);
++            b.instead(END_CALL, 0.45f).voice(WAIL, 0.3f).voice(PEBBLES_ANYWHERE, 0.5f);
+         });
+         put(EndRealms.ENDER_FOREST, b -> {
+             end(b);
 @@ -968,7 +968,7 @@ public final class AmbienceProfiles {
                  .voice(LAVA_GLUG, 1.4f).voice(BASALT, 0.4f).voice(RUMBLE, 0.4f).cave(CaveFlavor.FORGE));
          put(DungeonTheme.ICE.biome(), b -> b.everywhere("ice_air", 0.5f, 1.0f)
