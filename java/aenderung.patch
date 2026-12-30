@@ -13,7 +13,7 @@ index f5b4d0b5..f127be46 100644
      private static boolean learns(Mob boss) {
          return boss.level().getServer() instanceof GameTestServer ? inTests : Minds.awake(boss.level());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
-index 1e43d5aa..489b633b 100644
+index 1e43d5aa..52a9f290 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 @@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
@@ -24,16 +24,165 @@ index 1e43d5aa..489b633b 100644
  import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DungeonMonster;
  import io.github.sirschrolli.kingdomsatwar.entity.monster.VampireEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
-@@ -528,7 +529,7 @@ public final class Mind {
+@@ -77,6 +78,9 @@ public final class Mind {
+     /** So schnell setzt es nach, wenn er sich heilt oder isst (Zuschlag aufs Tempo), und so schnell springt es aus dem Versteck. */
+     static final double PRESS = 0.25;
+     static final double AMBUSH = 0.35;
++    /** Wer einen Spieler jagt oder sucht, sieht sich weiter nach einem Weg um (viele Monster fänden mit 12 bis 16 Blöcken nicht einmal um eine Mauer herum). */
++    private static final float WAY = 32.0f;
++    private static final float WAY_CALM = 16.0f;
+ 
+     private final Mob mob;
+     private Wits wits = Wits.NONE;
+@@ -105,6 +109,8 @@ public final class Mind {
+     private boolean settled;
+     private boolean eager;
+     private boolean springs;
++    private int watched;
++    private long hides;
+     private long signed = -10000L;
+     /** Bis dahin schnuppert es keiner Spur mehr nach (es hat gerade erst vergeblich gesucht). */
+     private long weary;
+@@ -192,6 +198,7 @@ public final class Mind {
+         if (this.hunted != null) {
+             ServerPlayer was = this.hunted;
+             this.hunted = null;
++            this.mob.getNavigation().setRequiredPathLength(WAY_CALM);
+             Prey.of(was).ring.leave(this.mob);
+             if (target == null) {
+                 this.lost(level, was, now);
+@@ -293,6 +300,8 @@ public final class Mind {
+         this.stalled = 0;
+         this.walking = null;
+         this.settled = false;
++        this.watched = 0;
++        this.mob.getNavigation().setRequiredPathLength(WAY);
+         if (next == Mood.CURIOUS || next == Mood.TRACKING || next == Mood.SEARCHING) {
+             Prey.of(player).seeks(this.mob);
+         }
+@@ -305,6 +314,7 @@ public final class Mind {
+     }
+ 
+     private void forget() {
++        this.mob.getNavigation().setRequiredPathLength(WAY_CALM);
+         this.mood = Mood.CALM;
+         this.prey = null;
+         this.spots.clear();
+@@ -321,6 +331,15 @@ public final class Mind {
+         Signs.show(level, this.mob, Prey.of(player), wonders ? ModParticles.SIGN_WONDER.get() : ModParticles.SIGN_ALERT.get());
+     }
+ 
++    /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
++    String nose(ServerPlayer player) {
++        long now = this.level().getGameTime();
++        Prey its = Prey.of(player);
++        return this.mood + ", Punkt " + its.find(this.mob.position(), 4.5, now - Prey.BLOOD_SCENT) + " von " + its.trailLength() + ", müde " + Math.max(0L, this.weary - now)
++                + ", horcht " + this.listens(this.level(), player) + ", bleibt " + this.stays(this.level(), this.mob.position()) + ", geht " + this.wits().walks() + ", Platz "
++                + its.room(this.mob) + ", will " + Wits.wants(this.level(), this.mob, player);
++    }
++
+     /** Liegt hier die Spur eines Spielers, den es jagen würde? */
+     private void sniff(ServerLevel level, long now) {
+         for (ServerPlayer player : level.players()) {
+@@ -528,7 +547,7 @@ public final class Mind {
              this.mob.ambientSoundTime = -this.mob.getAmbientSoundInterval();      // kein Laut
          }
          if (!this.settled) {
 -            this.settled = this.near(this.place, 1.3) || this.t > 240 || !this.walk(this.place, 1.1);
-+            this.settled = this.near(this.place, 0.8) || this.t > 240 || !this.walk(this.place, 1.1);
++            this.settled = this.there(this.place) || ++this.onWay > 240 || !this.walk(this.place, 1.1, 0);
          } else {
              this.mob.getNavigation().stop();
              this.look(this.heading.add(0.0, 1.0, 0.0));
-@@ -738,7 +739,7 @@ public final class Mind {
+@@ -538,11 +557,47 @@ public final class Mind {
+             this.spring(level, player);
+             return;
+         }
+-        if (this.t % 5 == 0 && far < SPRING && (far < 2.5 || this.mob.getSensing().hasLineOfSight(player)) && this.canReach(player)) {
++        if (this.t % 5 != 0) {
++            return;
++        }
++        boolean sees = this.mob.getSensing().hasLineOfSight(player);
++        if (far < SPRING && (far < 2.5 || sees) && this.canReach(player)) {
+             this.spring(level, player);
++        } else if (this.settled && sees && far < 28.0) {
++            // Sieht er es dort eine gute Sekunde lang an, ist es entdeckt
++            this.watched = looksAt(player, this.mob) ? this.watched + 5 : Math.max(0, this.watched - 5);
++            if (this.watched >= 25 && this.canReach(player)) {
++                this.spring(level, player);
++            } else if (this.watched >= 25 || this.eager) {
++                this.rehide(level, player);
++            }
++        } else {
++            this.watched = 0;
++        }
++    }
++
++    /** Man sieht es dort, und es kommt nicht an ihn heran: Es sucht sich ein besseres Versteck. */
++    private void rehide(ServerLevel level, ServerPlayer player) {
++        long now = level.getGameTime();
++        this.watched = 0;
++        if (now < this.hides) {
++            return;
++        }
++        this.hides = now + 100L;
++        Vec3 spot = Spots.hide(level, this.mob, player.getEyePosition(), 5.0, 36.0);
++        if (spot != null && !this.stays(level, spot)) {
++            this.place = spot;
++            this.settled = false;
++            this.onWay = 0;
+         }
+     }
+ 
++    /** Sieht er genau dorthin? */
++    private static boolean looksAt(ServerPlayer player, Mob mob) {
++        Vec3 to = mob.getBoundingBox().getCenter().subtract(player.getEyePosition());
++        return to.lengthSqr() < 1.0 || player.getViewVector(1.0f).dot(to.normalize()) > 0.965;
++    }
++
+     /** Er ist nahe genug: Es bricht aus dem Versteck. */
+     private void spring(ServerLevel level, ServerPlayer player) {
+         this.springs = true;
+@@ -586,8 +641,17 @@ public final class Mind {
+         return dx * dx + dz * dz < by * by && Math.abs(to.y - this.mob.getY()) < 3.0;
+     }
+ 
+-    /** Geht dorthin (der Weg wird nur alle paar Ticks neu gesucht). {@code false}: Es kommt nicht hin. */
++    /** Steht es genau dort (die Breiten kommen nicht ganz bis zur Mitte)? */
++    boolean there(Vec3 to) {
++        return this.near(to, 0.8 + Math.max(0.0, this.mob.getBbWidth() - 0.9));
++    }
++
+     private boolean walk(Vec3 to, double speed) {
++        return this.walk(to, speed, 1);
++    }
++
++    /** Geht dorthin, bis auf {@code by} Blöcke heran (der Weg wird nur alle paar Ticks neu gesucht). {@code false}: Es kommt nicht hin. */
++    private boolean walk(Vec3 to, double speed, int by) {
+         if (this.walking == null || this.walking.distanceToSqr(to) > 1.0) {
+             this.walking = to;
+             this.failed = 0;
+@@ -601,10 +665,10 @@ public final class Mind {
+         this.repath = 8;
+         if (Wits.brain(this.mob)) {
+             // Borstlinge und Keiler laufen nur, wohin ihr Gedächtnis sie schickt
+-            this.mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, (float) speed, 1));
++            this.mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, (float) speed, by));
+             return ++this.failed < 10;
+         }
+-        if (!this.mob.getNavigation().moveTo(to.x, to.y, to.z, speed) || this.mob.getNavigation().isDone()) {
++        if (!this.mob.getNavigation().moveTo(to.x, to.y, to.z, by, speed) || this.mob.getNavigation().isDone()) {
+             this.failed++;
+         }
+         return ++this.failed < 6;
+@@ -622,6 +686,7 @@ public final class Mind {
+         this.seenAt = now;
+         this.stuck = 0;
+         this.dim = 0;
++        this.mob.getNavigation().setRequiredPathLength(WAY);
+         if (this.wits().walks()) {
+             this.sign(level, player, false);
+         }
+@@ -738,7 +803,7 @@ public final class Mind {
  
      /** Es kennt seine Kniffe schon: Vor Geschossen springt es zur Seite, vor Sprungschlägen zurück. */
      private void evade(ServerLevel level, ServerPlayer player, Prey its, long now, double far) {
@@ -43,7 +192,7 @@ index 1e43d5aa..489b633b 100644
          }
          boolean slow = this.mob instanceof Shambler;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
-index 7e541e7f..ac3ae3ba 100644
+index 7e541e7f..9f319130 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 @@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -55,7 +204,20 @@ index 7e541e7f..ac3ae3ba 100644
  import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  import org.jspecify.annotations.Nullable;
  
-@@ -209,12 +209,6 @@ public final class Minds {
+@@ -96,6 +96,12 @@ public final class Minds {
+         return mind != null && mind.stuck >= Mind.STUCK;
+     }
+ 
++    /** Für die Tests: warum es seine Spur (nicht) aufnimmt. */
++    public static String nose(Mob mob, ServerPlayer player) {
++        Mind mind = MINDS.get(mob);
++        return mind == null ? "ohne Kopf" : mind.nose(player);
++    }
++
+     /** Heilt er sich gerade, isst oder trinkt er? Dann bedrängen ihn alle zugleich. */
+     public static boolean opening(LivingEntity target) {
+         return target instanceof ServerPlayer player && awake(player.level()) && Prey.of(player).opening > player.level().getGameTime();
+@@ -209,12 +215,6 @@ public final class Minds {
          Prey.drop(event.getEntity());
      }
  
@@ -69,15 +231,50 @@ index 7e541e7f..ac3ae3ba 100644
      /** Dunkelheit und hohes Gras verbergen ihn vor den Monstern, Licht und Blut verraten ihn. */
      @SubscribeEvent
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
-index 5b3f9c85..1f9470ee 100644
+index 5b3f9c85..af28290c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
-@@ -413,7 +413,7 @@ public final class PressGoal extends Goal {
+@@ -174,7 +174,7 @@ public final class PressGoal extends Goal {
+         return switch (this.step) {
+             case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
+             case ARC -> this.t < ARC_FOR && far > 2.4 && far < 14.0 && prey.opening <= now && Math.abs(this.off(player, prey)) > 0.4;
+-            case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
++            case FLANK -> this.t < this.flankFor() && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
+             case BASH -> this.t < BASH_WINDUP + 14;
+             case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
+             case WEAVE -> this.t < 200 && far > 4.4 && prey.habits.knows(Habits.Trick.ARROWS, now) && this.mob.getSensing().hasLineOfSight(player);
+@@ -205,7 +205,7 @@ public final class PressGoal extends Goal {
+         if (this.step == Step.ARC) {
+             this.mind.arcRest = this.mob.level().getGameTime() + 160L;
+         }
+-        if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
++        if (this.step == Step.FLANK && this.t >= this.flankFor()) {
+             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
+         }
+         this.step = null;
+@@ -279,6 +279,11 @@ public final class PressGoal extends Goal {
+         }
+     }
+ 
++    /** So lange versucht es, um ihn herumzukommen (wer langsam ist, braucht länger). */
++    private int flankFor() {
++        return (int) (FLANK_FOR * Mth.clamp(0.26 / Math.max(this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED), 0.05), 1.0, 1.7));
++    }
++
+     /** Um den Schild herum, auf der Seite, die näher an seinem Rücken liegt. */
+     private void flank(ServerPlayer player) {
+         Vec3 look = player.getViewVector(1.0f);
+@@ -412,8 +417,11 @@ public final class PressGoal extends Goal {
+         if (this.to == null) {
              return;
          }
-         this.walk(this.to, 1.15, 14);
+-        this.walk(this.to, 1.15, 14);
 -        if (this.mind.near(this.to, 1.6) || this.t >= 150) {
-+        if (this.mind.near(this.to, 1.0) || this.t >= 150) {
++        if (--this.repath <= 0 || this.mob.getNavigation().isDone()) {
++            this.repath = 14;
++            this.mob.getNavigation().moveTo(this.to.x, this.to.y, this.to.z, 0, 1.15);      // (genau dorthin: Einen Block davor stünde es vielleicht noch zu sehen)
++        }
++        if (this.mind.there(this.to) || this.t >= 150) {
              this.done = true;
              this.mind.coverRest = level.getGameTime() + 100L;
              this.mind.drop();
@@ -96,37 +293,125 @@ index 6647ca41..e0dadd65 100644
      /** Kümmert er die Monster überhaupt? (Nicht im Kreativ- und Zuschauermodus, nicht im Warteraum, und nicht, wenn er verwundet am Boden liegt.) */
      static boolean fair(Player player) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
-index 0087f8de..7d5c7352 100644
+index 0087f8de..1d34abd9 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Spots.java
-@@ -114,7 +114,8 @@ final class Spots {
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.mind;
+ 
+ import java.util.ArrayList;
++import java.util.Comparator;
+ import java.util.List;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+@@ -13,6 +14,7 @@ import net.minecraft.world.level.ClipContext;
+ import net.minecraft.world.level.block.DoorBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
++import net.minecraft.world.level.pathfinder.Path;
+ import net.minecraft.world.phys.HitResult;
+ import net.minecraft.world.phys.Vec3;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+@@ -112,9 +114,8 @@ final class Spots {
+     /** Ein Versteck vor diesen Augen, zwischen {@code min} und {@code max} Blöcken davon entfernt und nicht zu weit von ihm ({@code null}: keines gefunden). */
+     static @Nullable Vec3 hide(ServerLevel level, Mob mob, Vec3 eyes, double min, double max) {
          RandomSource random = mob.getRandom();
-         Vec3 best = null;
-         double least = Double.MAX_VALUE;
+-        Vec3 best = null;
+-        double least = Double.MAX_VALUE;
 -        for (int i = 0; i < 26; i++) {
-+        int found = 0;
-+        for (int i = 0; i < 60 && found < 4; i++) {
++        List<Vec3> found = new ArrayList<>();
++        for (int i = 0; i < 60 && found.size() < 4; i++) {
              double a = random.nextDouble() * Mth.TWO_PI;
              double r = 2.0 + random.nextDouble() * 13.0;
              Vec3 at = stand(level, mob, mob.getX() + Math.cos(a) * r, mob.getY(), mob.getZ() + Math.sin(a) * r, 4);
-@@ -125,6 +126,12 @@ final class Spots {
+@@ -125,13 +126,27 @@ final class Spots {
              if (far < min || far > max || !hidden(level, eyes, at, mob)) {
                  continue;
              }
+-            double cost = at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0;
+-            if (cost < least) {
+-                least = cost;
+-                best = at;
 +            // nicht genau auf der Kante: Auch ein Stück weiter links und rechts muss es verdeckt sein
 +            Vec3 across = new Vec3(eyes.z - at.z, 0.0, at.x - eyes.x).normalize().scale(0.7);
 +            if (!hidden(level, eyes, at.add(across), mob) || !hidden(level, eyes, at.subtract(across), mob)) {
 +                continue;
 +            }
-+            found++;
-             double cost = at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0;
-             if (cost < least) {
-                 least = cost;
++            found.add(at);
++        }
++        // das nächste, zu dem es auch wirklich einen Weg gibt
++        found.sort(Comparator.comparingDouble(at -> at.distanceTo(mob.position()) + Math.abs(at.y - mob.getY()) * 2.0));
++        for (Vec3 at : found) {
++            if (reaches(mob, at)) {
++                return at;
+             }
+         }
+-        return best;
++        return null;
++    }
++
++    /** Kommt es zu Fuß genau dorthin? */
++    static boolean reaches(Mob mob, Vec3 at) {
++        Path path = mob.getNavigation().createPath(BlockPos.containing(at), 0);
++        return path != null && path.canReach();
+     }
+ 
+     /** Neben der Tür, durch die er verschwunden ist, auf der Seite des Monsters ({@code null}: keine Tür in der Nähe, kein Platz daneben). */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index af68ca7b..6bf0cee0 100644
+index af68ca7b..9dea956a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-@@ -310,7 +310,7 @@ final class MindGameTests {
+@@ -52,8 +52,9 @@ final class MindGameTests {
+         add("mind_tracks", 900, MindGameTests::tracks);
+         add("mind_searches", 900, MindGameTests::searches);
+         add("mind_lurks", 500, MindGameTests::lurks);
++        add("mind_caught", 400, MindGameTests::caught);
+         add("mind_ring", 700, MindGameTests::ring);
+-        add("mind_shield", 700, MindGameTests::shield);
++        add("mind_shield", 900, MindGameTests::shield);
+         add("mind_bash", 500, MindGameTests::bash);
+         add("mind_stones", 700, MindGameTests::stones);
+         add("mind_cover", 900, MindGameTests::cover);
+@@ -215,7 +216,7 @@ final class MindGameTests {
+                 moods.add(Minds.mood(zombie));
+                 corner[0] |= zombie.getX() > helper.absoluteVec(new Vec3(29.5, 0.0, 0.0)).x;
+             });
+-            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + moods + ")", () ->
++            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + Minds.nose(zombie, player) + ")", () ->
+                     ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er folgt ihr nicht bis zum Ende (" + moods + ", Ecke " + corner[0] + ")", () -> {
+                         helper.assertTrue(corner[0], "er kam nicht um die Ecke");
+                         done(helper, player);
+@@ -260,7 +261,7 @@ final class MindGameTests {
+     /** Er lauert still, obwohl er ihn sieht, und springt erst los, wenn er nahe genug ist. */
+     private static void lurks(GameTestHelper helper) {
+         floor(helper);
+-        ServerPlayer player = player(helper, 24.5, 10.5, 90.0f);
++        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
+         Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
+         Minds.lurk(zombie, player, zombie.position(), player.position());
+         boolean[] seen = {false};
+@@ -276,6 +277,20 @@ final class MindGameTests {
+         });
+     }
+ 
++    /** Sieht man einem Lauernden eine Weile zu, merkt er, dass er entdeckt ist, und kommt. */
++    private static void caught(GameTestHelper helper) {
++        floor(helper);
++        ServerPlayer player = player(helper, 24.5, 10.5, -90.0f);
++        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
++        Minds.lurk(zombie, player, zombie.position(), player.position());
++        helper.runAfterDelay(60, () -> {
++            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING, "er lauert nicht: " + Minds.mood(zombie));
++            Vec3 at = player.position();
++            player.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
++            ModGameTests.await(helper, () -> zombie.getTarget() == player, 90, () -> "er bleibt stehen, obwohl er ihn ansieht (" + Minds.mood(zombie) + ")", () -> done(helper, player));
++        });
++    }
++
+     // =====================================================================================
+     // Im Kampf
+     // =====================================================================================
+@@ -310,7 +325,7 @@ final class MindGameTests {
          }));
          helper.runAfterDelay(560, () -> {
              double mean = close[0] / ticks[0];
@@ -135,7 +420,30 @@ index af68ca7b..6bf0cee0 100644
              helper.assertTrue(mean > 0.4 && mean < 5.4, "so viele stehen im Mittel dicht an ihm: " + mean);
              helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
              helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
-@@ -439,9 +439,10 @@ final class MindGameTests {
+@@ -342,7 +357,7 @@ final class MindGameTests {
+                 most[0] = Math.max(most[0], off(player, zombie));
+             }
+         });
+-        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 420, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
++        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 600, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
+                 ModGameTests.await(helper, () -> player.getHealth() < 399.0f, 200, () -> "am Schild vorbei trifft er trotzdem nicht", () -> done(helper, player)));
+     }
+ 
+@@ -400,10 +415,11 @@ final class MindGameTests {
+             }
+         });
+         Mob hound = monster(helper, ModEntities.CREEPER.get(), 24.5, 19.5, 0.0f);
+-        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
++        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING && !hound.hasLineOfSight(player), 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", "
++                        + Minds.mood(hound) + ", zu sehen: " + hound.hasLineOfSight(player) + ")", () ->
+                 helper.runAfterDelay(140, () -> {
+                     helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
+-                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht");
++                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht (" + hound.position().subtract(top) + ")");
+                     up[0] = false;
+                     Vec3 near = hound.position().add(0.0, 0.0, -4.0);
+                     player.snapTo(near.x, near.y, near.z, 0.0f, 0.0f);
+@@ -439,9 +455,10 @@ final class MindGameTests {
      private static void learns(GameTestHelper helper) {
          int y = floor(helper);
          ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
