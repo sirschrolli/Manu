@@ -29,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
@@ -59,6 +60,9 @@ public class ServingBlockEntity extends BlockEntity {
     private static final int PAUSE = 7;
     /** So lange (Ticks) dampft, was frisch hingestellt ist: vier Minuten. */
     private static final int STEAM = 4800;
+
+    /** Was kalt auf den Tisch kommt, obwohl es an Herd oder Ofen entsteht (Teile der Namen). */
+    private static final List<String> COLD = List.of("cake", "tart", "cookies", "gugelhupf", "marzipan", "compote", "pudding", "caramel", "cold", "bread", "helene");
 
     /** Eine Speise auf dem Tisch: ihr Platz (Bildpunkte im Block), ihre Drehung (Grad), wie viele Stücke fehlen, wer schon davon hatte. */
     public static final class Place {
@@ -124,10 +128,14 @@ public class ServingBlockEntity extends BlockEntity {
             return served == null ? 3.0f : served.top();
         }
 
-        /** Dampft es noch: Suppen, Pfannen und Braten, die eben erst hingestellt wurden? */
+        /** Dampft es noch: Suppen, Pfannen und Braten, die eben erst hingestellt wurden (Kuchen und Süßes nicht)? */
         boolean steams(long now) {
-            return this.since > 0L && now - this.since < STEAM && this.stack.getItem() instanceof DishItem dish && dish.dish().station() != Station.BOARD
-                    && dish.dish().vessel() != Dish.Vessel.BOTTLE;
+            if (this.since <= 0L || now - this.since >= STEAM || !(this.stack.getItem() instanceof DishItem item) || item.dish().station() == Station.BOARD
+                    || item.dish().vessel() == Dish.Vessel.BOTTLE) {
+                return false;
+            }
+            String id = item.dish().id();
+            return COLD.stream().noneMatch(id::contains) || id.equals("pancakes") || id.equals("fish_cakes") || id.equals("crab_cakes");
         }
     }
 
@@ -338,9 +346,23 @@ public class ServingBlockEntity extends BlockEntity {
             return;
         }
         this.places.remove(place);
-        player.getInventory().placeItemBackInInventory(place.stack, Prediction.SERVER_ONLY);
+        pack(player, place.stack);
         player.level().playSound(null, this.worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4f, 1.3f);
         this.changed();
+    }
+
+    /** Ins Gepäck – aber möglichst nicht in die leere Hand: So räumt man mit der Hand gleich das Nächste ab. */
+    private static void pack(ServerPlayer player, ItemStack stack) {
+        Inventory inventory = player.getInventory();
+        if (inventory.getSlotWithRemainingSpace(stack) < 0 && player.getMainHandItem().isEmpty()) {
+            for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+                if (slot != inventory.getSelectedSlot() && inventory.getItem(slot).isEmpty()) {
+                    inventory.setItem(slot, stack);
+                    return;
+                }
+            }
+        }
+        inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 
     // =====================================================================================

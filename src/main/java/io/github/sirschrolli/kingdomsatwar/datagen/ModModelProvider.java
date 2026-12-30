@@ -324,7 +324,14 @@ public class ModModelProvider extends ModelProvider {
 
         // --- Feldfrüchte: 8 Altersstufen, 4 Texturen ---
         for (DeferredBlock<? extends CropBlock> crop : ModBlocks.CROPS) {
-            blocks.createCropBlock(crop.get(), CropBlock.AGE, 0, 0, 1, 1, 2, 2, 2, 3);
+            Item planted = crop.get().asItem();
+            if (io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(planted) != null) {
+                // Zwiebel, Knoblauch, Hopfen, Trauben pflanzt man selbst: Der Gegenstand ist die Frucht und hat ihr 3D-Modell (seit 2.0)
+                stages(blocks, crop.get(), CropBlock.AGE, false, 0, 0, 1, 1, 2, 2, 2, 3);
+                flat(items, planted);
+            } else {
+                blocks.createCropBlock(crop.get(), CropBlock.AGE, 0, 0, 1, 1, 2, 2, 2, 3);
+            }
         }
 
         // --- Zierblumen mit Blumentopf ---
@@ -333,31 +340,24 @@ public class ModModelProvider extends ModelProvider {
 
         // --- Festmahl: vier Stufen, dreht sich zum Spieler ---
         Block feast = ModBlocks.FEAST.get();
-        TextureMapping feastTextures = new TextureMapping().put(DecorModels.BOARD, vanilla("spruce_planks"))
-                .put(DecorModels.FOOD, new Material(KingdomsAtWar.id("block/feast"))).put(TextureSlot.PARTICLE, vanilla("spruce_planks"));
+
         PropertyDispatch.C1<MultiVariant, Integer> servings = PropertyDispatch.initial(io.github.sirschrolli.kingdomsatwar.block.FeastBlock.EATEN);
         for (int eaten = 0; eaten < io.github.sirschrolli.kingdomsatwar.block.FeastBlock.SERVINGS; eaten++) {
-            Identifier model = DecorModels.feast(eaten).createWithSuffix(feast, eaten == 0 ? "" : "_eaten_" + eaten, feastTextures,
-                    blocks.modelOutput);
-            servings.select(eaten, BlockModelGenerators.plainVariant(model));
+            // (die Modelle zeichnet tools/kueche/bloecke.py, seit 2.0)
+            servings.select(eaten, BlockModelGenerators.plainVariant(KingdomsAtWar.id("block/kitchen/feast" + (eaten == 0 ? "" : "_eaten_" + eaten))));
         }
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(feast).with(servings).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blocks.registerSimpleFlatItemModel(feast.asItem());
 
         // --- die Küche der Welten (1.16): der Käselaib (vier Stufen, dreht sich zum Spieler), die Glutschote, die Speisen ---
         Block wheel = io.github.sirschrolli.kingdomsatwar.registry.Cuisine.CHEESE_WHEEL.get();
-        TextureMapping cheeseTextures = new TextureMapping().put(TextureSlot.TOP, new Material(KingdomsAtWar.id("block/cheese_wheel_top")))
-                .put(TextureSlot.SIDE, new Material(KingdomsAtWar.id("block/cheese_wheel_side")))
-                .put(DecorModels.INNER, new Material(KingdomsAtWar.id("block/cheese_wheel_inner")))
-                .put(TextureSlot.PARTICLE, new Material(KingdomsAtWar.id("block/cheese_wheel_side")));
+
         PropertyDispatch.C1<MultiVariant, Integer> slices = PropertyDispatch.initial(io.github.sirschrolli.kingdomsatwar.block.CheeseWheelBlock.EATEN);
         for (int eaten = 0; eaten < io.github.sirschrolli.kingdomsatwar.block.CheeseWheelBlock.SERVINGS; eaten++) {
-            Identifier model = DecorModels.cheeseWheel(eaten).createWithSuffix(wheel, eaten == 0 ? "" : "_slice_" + eaten, cheeseTextures,
-                    blocks.modelOutput);
-            slices.select(eaten, BlockModelGenerators.plainVariant(model));
+            slices.select(eaten, BlockModelGenerators.plainVariant(KingdomsAtWar.id("block/kitchen/cheese_wheel" + (eaten == 0 ? "" : "_eaten_" + eaten))));
         }
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(wheel).with(slices).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
-        blocks.registerSimpleFlatItemModel(wheel.asItem());
+        flat(items, wheel.asItem());
         // die Pflanzen (Stufen ohne eigenes Gegenstandsmodell – das kommt mit den Speisen über flat(), plastisch in der Hand):
         // Glutschote und Schattenknollen als Feldfrucht, Meertrauben und die Sträucher im Kreuz, der Reis hoch aus dem Wasser
         stages(blocks, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.EMBER_PEPPERS.get(), net.minecraft.world.level.block.NetherWartBlock.AGE,

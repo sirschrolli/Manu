@@ -206,8 +206,8 @@ final class ShadowModels {
                 BlockModelGenerators.PlantType.NOT_TINTED);
 
         // Seelenbeeren und Glimmerranken
-        blocks.createCrossBlock(ShadowBlocks.SOUL_BERRY_BUSH.get(), BlockModelGenerators.PlantType.NOT_TINTED,
-                io.github.sirschrolli.kingdomsatwar.block.SoulBerryBushBlock.AGE, 0, 1, 2, 3);
+        ModModelProvider.stages(blocks, ShadowBlocks.SOUL_BERRY_BUSH.get(), io.github.sirschrolli.kingdomsatwar.block.SoulBerryBushBlock.AGE, true, 0, 1, 2, 3);
+        ModModelProvider.flat(items, ShadowBlocks.SOUL_BERRY_BUSH.get().asItem());
         blocks.createGrowingPlant(ShadowBlocks.GLIMMER_VINES.get(), ShadowBlocks.GLIMMER_VINES_PLANT.get(),
                 BlockModelGenerators.PlantType.NOT_TINTED);
         blocks.registerSimpleFlatItemModel(ShadowBlocks.GLIMMER_VINES.get(), "_plant");

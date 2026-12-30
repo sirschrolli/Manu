@@ -76,7 +76,7 @@ public record Served(Identifier id, Hold hold, int pieces, float width, float he
             case MUG, BOTTLE, JAR -> 0.5f;
             case SKEWER -> 0.55f;
             case LOLLY -> 0.42f;
-            case FRUIT -> 0.42f;
+            case FRUIT -> 0.36f;
         };
     }
 

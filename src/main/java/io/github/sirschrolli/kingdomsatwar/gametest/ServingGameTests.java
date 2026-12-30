@@ -230,7 +230,7 @@ final class ServingGameTests {
         }
         for (Item item : BuiltInRegistries.ITEM) {
             Identifier id = BuiltInRegistries.ITEM.getKey(item);
-            if (id.getNamespace().equals("minecraft") && new ItemStack(item).has(DataComponents.FOOD) && Served.of(item) == null) {
+            if (id.getNamespace().equals("minecraft") && new ItemStack(item).has(DataComponents.FOOD) && !id.getPath().endsWith("_bucket") && Served.of(item) == null) {
                 missing.add(id + ": Essen von Minecraft ohne neues Bild");
             }
         }

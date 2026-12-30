@@ -1,13 +1,16 @@
 package io.github.sirschrolli.kingdomsatwar.client.kitchen;
 
+import io.github.sirschrolli.kingdomsatwar.kitchen.Served;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Wie die Figur Speisen trägt (2.0, eingetragen in {@code META-INF/enumextensions.json}): Teller, Schüsseln und Bretter auf der flachen Hand vor sich, Krüge und
@@ -31,6 +34,12 @@ public final class ServePose {
     /** Etwas in der Faust, das man gerade isst (ein Apfel, ein Spieß). */
     public static final EnumProxy<HumanoidModel.ArmPose> EAT = new EnumProxy<>(HumanoidModel.ArmPose.class, false, false,
             (IArmPoseTransformer) (model, state, arm) -> pose(model, state, arm, 18.0f, 6.0f, 80.0f));
+
+    /** Wie Dorfbewohner, Bürger und Soldaten tragen, was sie in der Hand halten ({@code null}: keine Speise, die man so trägt). */
+    public static HumanoidModel.@Nullable ArmPose of(ItemStack held) {
+        Served served = Served.of(held);
+        return served == null ? null : served.hold().carried() ? SERVE.getValue() : served.hold().cup() ? CUP.getValue() : null;
+    }
 
     private static void pose(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm, float lift, float turn, float toMouth) {
         ModelPart part = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;

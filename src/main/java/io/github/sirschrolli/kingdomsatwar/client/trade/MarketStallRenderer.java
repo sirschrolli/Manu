@@ -30,6 +30,7 @@ public class MarketStallRenderer implements BlockEntityRenderer<MarketStallBlock
     private static final float[] X = {4.0f, 8.0f, 12.0f, 4.5f, 8.0f, 11.5f};
     private static final float[] Z = {3.6f, 3.4f, 3.6f, 6.9f, 7.1f, 6.9f};
     private static final float SCALE = 0.3f;
+    private static final float SERVED_SCALE = 0.27f;
 
     private final ItemModelResolver items;
 
@@ -38,6 +39,8 @@ public class MarketStallRenderer implements BlockEntityRenderer<MarketStallBlock
         final int[] counts = new int[SHOWN];
         /** Blöcke (Kürbis, Heuballen, Melone) stehen, alles andere liegt flach. */
         final boolean[] standing = new boolean[SHOWN];
+        /** Speisen stehen als 3D-Modell auf der Theke (seit 2.0). */
+        final boolean[] served = new boolean[SHOWN];
         final ItemStackRenderState coin = new ItemStackRenderState();
         int coins;
         int shown;
@@ -71,7 +74,8 @@ public class MarketStallRenderer implements BlockEntityRenderer<MarketStallBlock
             if (stack.isEmpty()) {
                 continue;
             }
-            this.items.updateForTopItem(state.goods[state.shown], stack, ItemDisplayContext.FIXED, stall.getLevel(), null, seed + i);
+            state.served[state.shown] = io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(stack) != null;
+            this.items.updateForTopItem(state.goods[state.shown], stack, state.served[state.shown] ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED, stall.getLevel(), null, seed + i);
             state.counts[state.shown] = stack.getCount();
             state.standing[state.shown] = stack.getItem() instanceof net.minecraft.world.item.BlockItem;
             state.shown++;
@@ -102,6 +106,15 @@ public class MarketStallRenderer implements BlockEntityRenderer<MarketStallBlock
                 pose.translate(0.5f, 0.0f, 0.5f);
                 // das Modell blickt nach Norden; gedreht wie der Blockzustand
                 pose.rotate(Axis.YP.rotationDegrees(180.0f - state.facing));
+                if (state.served[i]) {
+                    // ein Gericht, ein Laib, ein Krug: steht auf der Theke, vom selben mehr daneben und dahinter
+                    pose.translate(X[i] / 16.0f - 0.5f + (layer - (layers - 1) * 0.5f) * 0.075f, TOP / 16.0f + SERVED_SCALE * 0.5f, Z[i] / 16.0f - 0.5f + (layer % 2) * 0.07f);
+                    pose.rotate(Axis.YP.rotationDegrees(180.0f + (i * 37) % 30 - 15.0f + layer * 41.0f));
+                    pose.scale(SERVED_SCALE, SERVED_SCALE, SERVED_SCALE);
+                    state.goods[i].submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                    pose.popPose();
+                    continue;
+                }
                 if (state.standing[i]) {
                     // ein Block steht auf der Platte (im Rahmen halb so groß, also 0,15 Blöcke hoch); ein großer Stapel türmt sich
                     if (layer > 0) {

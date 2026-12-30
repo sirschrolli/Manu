@@ -70,6 +70,11 @@ public class VillagerRenderer extends HumanoidMobRenderer<VillagerEntity, Citize
         if (held.isEmpty()) {
             return HumanoidModel.ArmPose.EMPTY;
         }
+        // Brot, Ale und andere Speisen tragen sie vor sich (seit 2.0)
+        HumanoidModel.ArmPose serving = io.github.sirschrolli.kingdomsatwar.client.kitchen.ServePose.of(held);
+        if (serving != null) {
+            return serving;
+        }
         return arm == villager.getMainArm() ? HumanoidModel.ArmPose.ITEM : HumanoidModel.ArmPose.EMPTY;
     }
 
