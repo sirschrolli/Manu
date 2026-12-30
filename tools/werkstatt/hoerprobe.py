@@ -44,7 +44,8 @@ NAMEN = [  # Anfang des Klangs → was es ist
     ('amethyst', 'Kristall', 'echo'), ('star_song', 'Sterne', 'echo'), ('void_song', 'Gesang', 'echo'), ('void_choir', 'Ferner Chor', 'echo'), ('rock_grind', 'Stein reibt', 'natur'), ('glitch_far', 'Es stottert', 'grusel'), ('zap', 'Funken', 'natur'),
     ('whale', 'Wal', 'tier'), ('fish_dart', 'Fischschwarm', 'tier'), ('dive_bubbles', 'Blasen', 'wasser'), ('swim_stroke', 'Schwimmzug', 'wasser'), ('pebble_roll', 'Kiesel', 'natur'), ('sub_creak', 'Der Druck knackt', 'grusel'), ('ruin_song', 'Gesang aus der Ruine', 'echo'),
     ('deep_giant', 'Etwas Großes', 'grusel'), ('reef', 'Riff knistert', 'natur'), ('boat_wash', 'Boot', 'natur'), ('boss_breath', 'Der Wächter atmet', 'grusel'), ('boss_heart', 'Sein Herz', 'grusel'), ('door_scratch', 'Kratzen an der Tür', 'grusel'),
-    ('door_snort', 'Schnaufen nebenan', 'grusel'), ('dungeon_moan', 'Stöhnen', 'grusel'), ('pale_moss', 'Rascheln', 'natur'), ('mc.', 'Minecraft', 'natur'), ('clock', 'Uhrwerk', 'natur')]
+    ('door_snort', 'Schnaufen nebenan', 'grusel'), ('dungeon_moan', 'Stöhnen', 'grusel'), ('pale_moss', 'Rascheln', 'natur'), ('mc.', 'Minecraft', 'natur'), ('clock', 'Uhrwerk', 'natur'),
+    ('abyss_shards', 'Splitter', 'echo'), ('eyeblossom', 'Augenblüte', 'natur'), ('trap_hiss', 'Falle zischt', 'grusel'), ('trap_tick', 'Falle tickt', 'grusel')]
 
 EIGEN = {}
 

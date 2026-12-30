@@ -13,15 +13,19 @@ final class Plants {
     /** Wann welche Pflanze zuletzt geklungen hat. */
     private static final Long2IntOpenHashMap RUNG = new Long2IntOpenHashMap();
     private static int next;
+    /** Wie dicht es gerade klingt (0 bis 1): Wer durch ein Blumenfeld läuft, hört ein leises Perlen, kein Glockenspiel. */
+    private static float busy;
 
     private Plants() {}
 
     static void reset() {
         RUNG.clear();
         next = 0;
+        busy = 0.0f;
     }
 
     static void tick(Scene scene) {
+        busy = Math.max(0.0f, busy - 0.012f);
         if (scene.ticks() < next || scene.water() > 0.5f || scene.realm() != Realm.FAE && !scene.level().getBiome(scene.player().blockPosition()).is(ShadowBiomes.GLIMMER_MEADOWS)) {
             return;
         }
@@ -49,8 +53,9 @@ final class Plants {
                         continue;
                     }
                     RUNG.put(key, scene.ticks());
-                    next = scene.ticks() + 3;
-                    SpotVoice.exactly(tone.sound(), new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5), 0.5f * scene.master(), PlantTone.pitch(pos));
+                    next = scene.ticks() + 4 + Math.round(busy * 7.0f) + scene.level().getRandom().nextInt(3);
+                    SpotVoice.exactly(tone.sound(), new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5), (0.5f - 0.2f * busy) * scene.master(), PlantTone.pitch(pos));
+                    busy = Math.min(1.0f, busy + 0.22f);
                     return;
                 }
             }

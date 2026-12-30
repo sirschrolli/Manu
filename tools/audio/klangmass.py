@@ -62,13 +62,16 @@ ARTEN: dict[str, tuple[float, float, float]] = {
     "flügel": (-14.5, -20.0, -10.0),
     "umgebung": (-14.5, -20.5, -9.5),    # einzelne Klänge der Biome (Vögel, Knacken, Funkeln …)
     "teppich": (-23.0, -27.0, -19.5),    # Umgebungsschleifen (integriert)
+    "quelle": (-18.5, -20.5, -16.0),     # Schleifen, die von einem einzigen Ding kommen und sich gegen die Teppiche behaupten müssen (integriert)
     "gerät": (-13.5, -19.5, -8.5),       # Blöcke, Gegenstände, Anzeigen
     "sanft": (-22.0, -30.0, -14.0),      # mit Absicht leise: Summen, Ticken, Schrollis warme Klänge
     "musik": (-20.0, -22.5, -17.5),      # integriert
     "erzähler": (-11.5, -14.5, -9.0),    # Erzähler des Intros und der Kapitel
     "sprache": (-11.5, -14.5, -9.0),     # Sprachzeilen der Soldaten
 }
-INTEGRIERT = {"teppich", "musik"}
+INTEGRIERT = {"teppich", "quelle", "musik"}
+# das Boot über einem Taucher: ein Punkt gegen vier Schleifen ringsum (seit 2.0)
+QUELLEN = {"ambient.loop.boat_wash"}
 # eine Abwandlung darf so weit von ihren Geschwistern abweichen, sonst rückt sie heran (bis auf NAEHER)
 STREUUNG = 4.5
 NAEHER = 3.0
@@ -120,6 +123,8 @@ def art(key: str) -> str:
         return "erzähler"
     if key.startswith("voice."):
         return "sprache"
+    if key in QUELLEN:
+        return "quelle"
     if key.startswith(("ambient.bed.", "ambient.loop.")):
         return "teppich"
     if any(p.search(key) for p in SANFT):
