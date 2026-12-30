@@ -116,6 +116,20 @@ final class KitchenLang {
         text.add("kitchen.kingdomsatwar.away", "You walked away from the kitchen", "Du bist von der Kochstelle weggegangen");
         text.add("kitchen.kingdomsatwar.rushed", "Too hasty – nothing came of it", "Zu hastig – daraus ist nichts geworden");
         text.add("kitchen.kingdomsatwar.tooltip.food", "Food %s · saturation %s", "Nährwert %s · Sättigung %s");
+        // das aufgeschlagene Kochbuch (2.0)
+        text.add("kitchen.kingdomsatwar.search", "Search …", "Suchen …");
+        text.add("kitchen.kingdomsatwar.page", "%s / %s", "%s / %s");
+        text.add("kitchen.kingdomsatwar.saturation", "+%s", "+%s");
+        text.add("kitchen.kingdomsatwar.pieces", "For the table: %s pieces to share", "Für die Tafel: %s Stücke zum Teilen");
+        text.add("kitchen.kingdomsatwar.tab.all", "All recipes", "Alle Rezepte");
+        text.add("kitchen.kingdomsatwar.tab.ready", "Ready to cook", "Jetzt kochbar");
+        text.add("kitchen.kingdomsatwar.tab.favourites", "Favourites", "Lieblinge");
+        text.add("kitchen.kingdomsatwar.tab.count", "%s recipes", "%s Rezepte");
+        text.add("kitchen.kingdomsatwar.none_ready", "You do not have the ingredients for anything here yet", "Dafür fehlen dir hier noch überall Zutaten");
+        text.add("kitchen.kingdomsatwar.none_favourite", "No favourites yet – click the ribbon on a recipe", "Noch keine Lieblinge – klicke bei einem Rezept auf das Bändchen");
+        text.add("kitchen.kingdomsatwar.none_found", "Nothing found", "Nichts gefunden");
+        text.add("kitchen.kingdomsatwar.favourite.add", "Mark as a favourite", "Als Liebling merken");
+        text.add("kitchen.kingdomsatwar.favourite.remove", "No longer a favourite", "Nicht mehr als Liebling merken");
         // der gedeckte Tisch (2.0)
         text.add("block.kingdomsatwar.served_dish", "Laid Table", "Gedeckter Tisch");
         text.add("kitchen.kingdomsatwar.table.full", "You are full", "Du bist satt");

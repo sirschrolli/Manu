@@ -232,7 +232,8 @@ def gemaelde() -> tuple[Image.Image, Image.Image]:
     licht = np.exp(-(((x / w - 0.30) / 0.55) ** 2 + ((y / h - 0.28) / 0.5) ** 2))
     wand = 0.26 + 0.62 * licht + (wolken(h, w, 26, 91, 4) - 0.5) * 0.35
     tisch = y > h * 0.66
-    brett = 0.62 - 0.35 * (y - h * 0.66) / (h * 0.34) + 0.10 * np.sin(y * 0.9 + 3 * rauschen(h, w, 30, 12)) + (rauschen(h, w, 3, 14) - 0.5) * 0.12
+    maser = np.asarray(Image.fromarray((rauschen(h, 24, 2.2, 14) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+    brett = 0.58 - 0.30 * (y - h * 0.66) / (h * 0.34) + (maser - 0.5) * 0.22 - 0.22 * (np.abs((y - h * 0.66) - h * 0.15) < 0.9)
     kante = np.clip(1.3 - np.abs(y - h * 0.66), 0, 1)
     ton = np.where(tisch, brett * (0.55 + 0.6 * np.exp(-((x / w - 0.42) / 0.5) ** 2)), wand)
     ton = ton + kante * 0.25
@@ -543,10 +544,7 @@ def main() -> None:
         for z in range(3):
             leg(f"tab_{g}_{z}", lesezeichen(FARBEN[g], z), z * (TAB_W + 1), 234 + i * (TAB_H + 1))
     zei = zeichen()
-    for i, g in enumerate(GRUPPEN):
-        leg(f"zeichen_{g}", zei[g], 96 + (i % 6) * 15, 234 + (i // 6) * 15)
-    for i, g in enumerate(SPIELE):
-        leg(f"spiel_{g}", zei[g], 96 + i * 15, 264)
+
     for z in range(3):
         leg(f"knopf_{z}", knopf(z), 190, 234 + z * (KNOPF_H + 1))
         leg(f"feld_{z}", feld(z), 270 + z * (FELD + 1), 234)
@@ -559,6 +557,12 @@ def main() -> None:
     leg("suche", suche(), 190, 308)
     ZIEL.parent.mkdir(parents=True, exist_ok=True)
     blatt.save(ZIEL, optimize=True)
+    # weich vergrößert (das Pergament hat keine Kanten, die springen dürften); die kleinen Zeichen liegen für sich und bleiben scharf
+    Path(str(ZIEL) + ".mcmeta").write_text('{\n  "texture": {\n    "blur": true,\n    "clamp": true\n  }\n}\n', encoding="utf8")
+    klein = Image.new("RGBA", (256, 64))
+    for i, g in enumerate(GRUPPEN + SPIELE):
+        klein.paste(zei[g], ((i % 8) * 30, (i // 8) * 30))
+    klein.save(ZIEL.with_name("cookbook_icons.png"), optimize=True)
     if "--schau" in sys.argv:
         g = Image.new("RGBA", blatt.size, (70, 90, 70, 255))
         g.alpha_composite(blatt)

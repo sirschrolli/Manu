@@ -14,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -32,6 +33,12 @@ public final class ServeClient {
     @SubscribeEvent
     static void registerEaten(RegisterRangeSelectItemModelPropertyEvent event) {
         event.register(EatenShare.ID, EatenShare.MAP_CODEC);
+    }
+
+    /** Das Gericht, das sich im Kochbuch dreht. */
+    @SubscribeEvent
+    static void registerView(RegisterPictureInPictureRenderersEvent event) {
+        event.register(DishView.class, DishViewRenderer::new);
     }
 
     /** Für alle Speisen der Tabelle, auch die von Minecraft (hat eine andere Mod dort schon etwas eingetragen, bleibt es dabei). */

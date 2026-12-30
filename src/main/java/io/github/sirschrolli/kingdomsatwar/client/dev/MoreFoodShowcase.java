@@ -109,7 +109,7 @@ final class MoreFoodShowcase {
         steps.add(Step.waitTicks(20));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE).auto(Dishes.MINT_TEA, 92))));
         steps.add(Step.waitTicks(6));
-        steps.add(Step.once(minecraft -> KitchenShowcase.hover(minecraft, 108, 79)));
+        steps.add(Step.once(minecraft -> KitchenShowcase.hover(minecraft, 142, 93)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("essen10_7_kochbuch"));
         steps.add(Step.once(minecraft -> KitchenShowcase.screen().cook()));
@@ -123,7 +123,7 @@ final class MoreFoodShowcase {
         steps.add(Step.waitTicks(10));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(board(), Station.BOARD).auto(Dishes.GLOW_PEAR_JUICE, 90))));
         steps.add(Step.waitTicks(6));
-        steps.add(Step.once(minecraft -> KitchenShowcase.hover(minecraft, 108, 79)));
+        steps.add(Step.once(minecraft -> KitchenShowcase.hover(minecraft, 142, 93)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("essen10_10_brett"));
         steps.add(Step.screen(minecraft -> null));

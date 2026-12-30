@@ -250,6 +250,7 @@ final class Showcase {
                 case "raeucherei" -> PantryShowcase.pantry(steps);
                 case "schmiede" -> SmithingShowcase.smithy(steps);
                 case "kueche" -> KitchenShowcase.kitchen(steps);         // seit 1.0 Beta 9: die große Küche
+                case "kochbuch" -> KitchenShowcase.cookbook(steps);      // seit 2.0: das aufgeschlagene Kochbuch
                 case "gedeck" -> ServingShowcase.table(steps);           // seit 2.0: der gedeckte Tisch
                 case "tragen" -> ServingShowcase.hands(steps);           // seit 2.0: Speisen in der Hand und beim Essen
                 case "speisen" -> ServingShowcase.icons(steps);          // seit 2.0: alle Bilder der Speisen

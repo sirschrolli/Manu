@@ -60,6 +60,54 @@ final class KitchenShowcase {
         return new BlockPos(X + 2, Showcase.ground + 1, Z + 2);
     }
 
+    /** Das aufgeschlagene Kochbuch (2.0, „-Pshowcase=kochbuch“): alle Rezepte, was gerade geht, eine Suche, eine fremde Welt, ein gesperrtes Rezept, das Ergebnis. */
+    static void cookbook(Deque<Step> steps) {
+        steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.kitchen.KitchenRecipes.learnAll(level.getServer())));
+        steps.add(Step.command("difficulty peaceful"));
+        steps.add(Step.command("gamerule advance_time false"));
+        steps.add(Step.command("time set 6000"));
+        steps.add(Step.server(level -> stage(level, Showcase.ground)));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("clear @s"));
+        steps.add(Step.server(level -> pantry(player(level))));
+        steps.add(look(X + 0.5, 0.0, Z - 0.6, X + 0.5, 0.9, Z + 2.5));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE))));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> screen().select(Dishes.GOULASH)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kochbuch_1_alle"));
+        steps.add(Step.once(minecraft -> screen().show("READY", "")));
+        steps.add(Step.once(minecraft -> hover(minecraft, 142, 93)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kochbuch_2_kochbar"));
+        steps.add(Step.once(minecraft -> screen().show("ALL", "fisch")));
+        steps.add(Step.once(minecraft -> hover(minecraft, -120, -40)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kochbuch_3_suche"));
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(oven(), Station.OVEN).knowing(java.util.Set.of("cheesecake", "moon_cake", "fire_fig_tart")))));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> screen().show("ALL", "")));
+        steps.add(Step.once(minecraft -> screen().select(Dishes.MOON_CAKE)));
+        steps.add(Step.once(minecraft -> hover(minecraft, 400, 300)));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kochbuch_4_ofen"));
+        steps.add(Step.once(minecraft -> screen().show("NETHER", "")));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("kochbuch_5_nether"));
+        steps.add(Step.screen(minecraft -> null));
+        steps.add(look(X - 1.5, 0.0, Z - 0.2, X - 1.5, 0.9, Z + 2.5));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE).auto(Dishes.SCHNITZEL, 96))));
+        steps.add(Step.waitTicks(10));
+        steps.add(Step.once(minecraft -> screen().cook()));
+        steps.add(Step.until(() -> screen() != null && screen().shown(), 1200));
+        steps.add(Step.screenshot("kochbuch_6_ergebnis"));
+        steps.add(Step.screen(minecraft -> null));
+    }
+
     /**
      * Zur Fehlersuche (1.0 Beta 11, beim Testen gemeldet: „man kann die Rezepte nicht anklicken und nicht kochen“): die Küche am Herd
      * offen, eine Minute lang – Zeit für echte Klicks von außen (XTest); alle fünf Sekunden ein Bild.
@@ -146,7 +194,7 @@ final class KitchenShowcase {
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE).auto(Dishes.RIVER_FISH_SOUP, 96))));
         // die Maus über dem Knopf (so verdeckt kein Hinweis die Zutaten) – erst, wenn das Fenster sie freigegeben hat
         steps.add(Step.waitTicks(6));
-        steps.add(Step.once(minecraft -> hover(minecraft, 108, 79)));
+        steps.add(Step.once(minecraft -> hover(minecraft, 142, 93)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("kueche_5_kochbuch"));
         // Rühren
@@ -196,7 +244,7 @@ final class KitchenShowcase {
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(stove(), Station.STOVE)
                 .auto(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.byId("minecraft:cooked_beef"), 96).amount(12))));
         steps.add(Step.waitTicks(6));
-        steps.add(Step.once(minecraft -> hover(minecraft, 108, 79)));
+        steps.add(Step.once(minecraft -> hover(minecraft, 142, 93)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("kueche_14_einfach"));
         steps.add(Step.once(minecraft -> screen().cook()));
@@ -208,7 +256,7 @@ final class KitchenShowcase {
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new KitchenScreen(board(), Station.BOARD)
                 .auto(io.github.sirschrolli.kingdomsatwar.kitchen.HomeCooking.byId("kingdomsatwar:feast"), 96))));
         steps.add(Step.waitTicks(6));
-        steps.add(Step.once(minecraft -> hover(minecraft, 108, 79)));
+        steps.add(Step.once(minecraft -> hover(minecraft, 142, 93)));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("kueche_17_einfach_festmahl"));
         steps.add(Step.screen(minecraft -> null));
