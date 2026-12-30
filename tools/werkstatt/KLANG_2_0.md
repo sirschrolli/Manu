@@ -69,3 +69,29 @@ meldet; mit `klang` im Szenennamen steht jeder Laut als `[Klang] + …` mit Ort,
 
 **Anhören kann ich nicht selbst**; geprüft wird mit Spektrogrammen, Lautheit, links/rechts beim Drehen und der Artenbestimmung (BirdNET erkennt im Spielton Specht,
 Buchfink, Amsel, Möwen, Uhu). **Offen: sein Urteil** (Lautstärke, zu gruselig, welche Gegend gefällt nicht).
+
+---
+
+# Teil 2: Alle Dimensionen (Java 2.0 Vorschau 8)
+
+## Auftrag (30.12., 15:45, wörtlich)
+
+„Für alle Dimensionen“ (Antwort auf Vorschau 7; dieselben Verbesserungen für Nether, End und alle Welten der Mod)
+
+## Seine Wahl (Karten, 15:52) – er hat alles angeklickt
+
+- Stimmung: **jede Welt passend** (Feenreich schön, Schattenwelt und Abgrund richtig gruselig)
+- **Nether:** ferne Schreie (etwas klagt und brüllt hinter den Wänden) · Festung und Bastion (Ketten, Feuer, Trommeln der Piglins) · der Fels lebt (Risse, Beben,
+  Steinschlag, Glut rieselt) · Seelen flüstern (im Seelensandtal rings um einen)
+- **End:** Sog der Leere (am Rand der Inseln lauter, aus dieser Richtung) · Endermen in der Ferne (Schnarren, Verschwinden) · die Inseln ächzen (Stein reibt, Brocken
+  fallen ins Nichts) · Endstädte klingen eigen (Purpur summt, Glöckchen, etwas klappert)
+- **Schattenwelt, Leere, Abgrund:** etwas verfolgt dich (Schritte und Atem, bis du dich umdrehst) · Riesen ziehen vorbei (große Flügel, schwere Schritte, weit weg) ·
+  die Welt reißt auf (Beben und Risse, danach Totenstille) · Stimmen rufen (Flüstern, rückwärts gesungene Lieder)
+- **Feenreich, Urmeer:** Feenchor bei Nacht (leiser Gesang zwischen den Bäumen) · Pflanzen klingen (Blumen und Pilze läuten, wenn man vorbeigeht) · Leben unter
+  Wasser (Riffe knistern, Wale antworten einander) · etwas Großes unter dir (zieht in der Tiefe vorbei)
+- **Dungeons:** Boss durch die Wände (je näher, desto deutlicher) · Fallen vorher hören (Klicken und Zischen aus ihrer Richtung) · etwas hinter der Tür (Scharren,
+  Schnaufen aus dem nächsten Raum) · tiefer ist schlimmer (jede Ebene unheimlicher)
+- **Boss-Arenen:** reagiert auf den Kampf (wilder, je weniger Leben der Boss hat) · Stille nach dem Sieg · jede ganz eigen · **leise** (Musik und Treffer bleiben vorn)
+
+Versprochen (15:54): die künstlichen Hintergrundklänge dieser Welten werden durch verfremdete echte Aufnahmen ersetzt und kommen rings um einen aus einer Richtung;
+„heute Abend als Java 2.0 Vorschau 8“, wieder mit Hörprobe.
