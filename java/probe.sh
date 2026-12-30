@@ -24,7 +24,13 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers imagemagick > ../apt.log 2>&1 || tail -3 ../apt.log
   mkdir -p run
   printf '%s\n' onboardAccessibility:false tutorialStep:none narrator:0 skipMultiplayerWarning:true joinedFirstServer:true "renderDistance:${SICHT:-10}" simulationDistance:6 guiScale:2 \
-    maxFps:30 enableVsync:false pauseOnLostFocus:false overrideWidth:1280 overrideHeight:720 soundCategory_master:0.0 lang:de_de > run/options.txt
+    maxFps:30 enableVsync:false pauseOnLostFocus:false overrideWidth:1280 overrideHeight:720 soundCategory_master:$([ -n "${TON:-}" ] && echo 1.0 || echo 0.0) lang:de_de > run/options.txt
+  # TON=1: Das Spiel spielt in eine Datei (beidohrig, mit Kopfmodell); die Vorführung meldet „[TON] NAME von SEKUNDE“ und „[TON] NAME bis SEKUNDE“, daraus werden Ausschnitte
+  if [ -n "${TON:-}" ]; then
+    printf '%s\n' soundCategory_music:0.0 directionalAudio:true >> run/options.txt
+    printf '%s\n' '[general]' 'drivers = wave' 'channels = stereo' 'stereo-mode = headphones' 'frequency = 44100' 'sample-type = int16' '[wave]' 'file = /tmp/spielton.wav' > /tmp/alsoft.conf
+    export ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=wave
+  fi
   # Hängt das Spiel (seit 30.12. gesucht), stehen nach 5,5 und 7 Minuten die Aufrufe der beiden wichtigen Fäden im Protokoll
   ( for W in ${WACHE:-330 420}; do sleep "$W"; for P in $(jps -q); do jstack "$P" 2>/dev/null | grep -aE -A34 '^"(Server thread|Render thread)"' | sed "s/^/WACHE $W: /"; done; done ) & WACHT=$!
   JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=$SZENEN" LIBGL_ALWAYS_SOFTWARE=1 timeout "${SEKUNDEN:-1500}" xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > ../client.log 2>&1
@@ -32,6 +38,15 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   [ "$C" = 0 ] || tail -25 ../client.log | cut -c1-240 | sed 's/^/ENDE: /'
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
   grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
+  if [ -n "${TON:-}" ]; then
+    ls -la /tmp/spielton.wav; grep -aE "\[TON\]|\[Klang\]|\[KLANG\]|OpenAL|Raumklang" ../client.log | cut -c1-520 | head -400
+    command -v ffmpeg > /dev/null || sudo apt-get install -y -q ffmpeg > ../apt2.log 2>&1 || tail -3 ../apt2.log
+    grep -aoE "\[TON\] [a-z0-9_]+ von [0-9.]+" ../client.log | awk '{print $2, $4}' | while read -r T A; do
+      B=$(grep -aoE "\[TON\] $T bis [0-9.]+" ../client.log | head -1 | awk '{print $4}'); [ -n "$B" ] || continue
+      ffmpeg -loglevel error -y -nostdin -ss "$A" -to "$B" -i /tmp/spielton.wav -c:a libopus -b:a "${TONRATE:-96}k" "/tmp/$T.opus" || continue
+      echo "TON BEGINNT $T"; base64 -w 900 "/tmp/$T.opus"; echo "TON ENDET $T"
+    done
+  fi
   # Filme: Bildfolgen film_NAME_0000.png … werden hier zum Film (das Protokoll fasst je Lauf nur ein paar Megabyte: kurz halten)
   if ls run/screenshots/film_*_0000.png > /dev/null 2>&1; then
     sudo apt-get install -y -q ffmpeg > ../apt2.log 2>&1 || tail -3 ../apt2.log
