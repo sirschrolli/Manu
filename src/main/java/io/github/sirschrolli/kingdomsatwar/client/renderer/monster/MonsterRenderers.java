@@ -2,9 +2,10 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.creeper.CreeperRenderers;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.BonesGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.CamelHuskGeometry;
-import io.github.sirschrolli.kingdomsatwar.client.model.geom.CreeperGeometry;
+
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.PhantomGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SilverfishGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SlimeGeometry;
@@ -62,7 +63,7 @@ public final class MonsterRenderers {
             new ModelLayerLocation(KingdomsAtWar.id("humanoid_baby_armor"), "leggings"),
             new ModelLayerLocation(KingdomsAtWar.id("humanoid_baby_armor"), "boots"));
     public static final ModelLayerLocation BONES = layer("bones");
-    public static final ModelLayerLocation CREEPER = layer("creeper");
+
     public static final ModelLayerLocation SPIDER = layer("spider");
     public static final ModelLayerLocation CAVE_SPIDER = layer("cave_spider");
     /** Arachnophobie-Modus: der Moosling (Moosball mit Stummelfüßen; die Größe setzt sein Renderer je Spinne). */
@@ -145,7 +146,7 @@ public final class MonsterRenderers {
         event.registerLayerDefinition(HUMANOID_BABY_ARMOR.legs(), babyArmor::legs);
         event.registerLayerDefinition(HUMANOID_BABY_ARMOR.feet(), babyArmor::feet);
         event.registerLayerDefinition(BONES, BonesGeometry::createLayer);
-        event.registerLayerDefinition(CREEPER, CreeperGeometry::createLayer);
+
         event.registerLayerDefinition(SPIDER, SpiderGeometry::createLayer);
         event.registerLayerDefinition(CAVE_SPIDER, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.CaveSpiderGeometry.createLayer()
                 .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
@@ -193,6 +194,7 @@ public final class MonsterRenderers {
         event.registerEntityRenderer(ModEntities.BOGGED.get(), context -> new BonesRenderer<>(context, new String[] {"moorgebein"}, s -> 0));
         event.registerEntityRenderer(ModEntities.PARCHED.get(), context -> new BonesRenderer<>(context, new String[] {"doerrgebein"}, s -> 0));
         event.registerEntityRenderer(ModEntities.CREEPER.get(), PlantCreeperRenderer::new);
+        CreeperRenderers.register(event);
         event.registerEntityRenderer(ModEntities.SPIDER.get(),
                 context -> new WildSpiderRenderer<WildSpider>(context, SPIDER, 0.8f, SPIDER_NAMES, s -> s.getLook().ordinal(),
                         new net.minecraft.client.renderer.entity.SpiderRenderer<WildSpider>(context), false));

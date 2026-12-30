@@ -32,7 +32,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Creeper;
+
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -68,8 +68,8 @@ final class CombatGameTests {
             ModGameTests.TEST_FUNCTIONS.register("combat_arrows", () -> CombatGameTests::arrows);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WEB =
             ModGameTests.TEST_FUNCTIONS.register("combat_web", () -> CombatGameTests::web);
-    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CREEPER =
-            ModGameTests.TEST_FUNCTIONS.register("combat_creeper", () -> CombatGameTests::creeper);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VINE =
+            ModGameTests.TEST_FUNCTIONS.register("combat_vine", () -> CombatGameTests::vine);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CURSE =
             ModGameTests.TEST_FUNCTIONS.register("combat_curse", () -> CombatGameTests::curse);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FANGS =
@@ -113,7 +113,7 @@ final class CombatGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(STYLES, LUNGE, SLAM, SWEEP, CHARGE, GRAB, GUARD, ARROWS, WEB, CREEPER, CURSE, FANGS, FIRE, ROAR, BURST, AMBUSH,
+        for (var test : List.of(STYLES, LUNGE, SLAM, SWEEP, CHARGE, GRAB, GUARD, ARROWS, WEB, VINE, CURSE, FANGS, FIRE, ROAR, BURST, AMBUSH,
                 TRIP, BACKHAND, HEADBUTT, DISARM, LEECH, SUNDER, QUAKE, FROST, NET, SPEAR, SHARDS, LIGHTNING)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
@@ -398,29 +398,19 @@ final class CombatGameTests {
                 });
     }
 
-    /** Kriecher: die Finte bläht ihn auf, ohne dass er knallt; die Ranke zieht den Ritter heran. */
-    private static void creeper(GameTestHelper helper) {
+    /** Dornenwicht: Die Ranke zieht den Ritter heran. (Die Kriecher hatten sie bis 1.1.6; ihre eigenen Attacken prüft CreeperGameTests.) */
+    private static void vine(GameTestHelper helper) {
         floor(helper);
         LivingEntity knight = knight(helper, 7.5, 4.5);
-        Creeper mob = monster(helper, ModEntities.CREEPER.get(), 1.5, 4.5, Temper.LAUERND, MoveKind.FEINT, MoveKind.VINE);
-        boolean[] swelled = {false};
-        helper.assertTrue(Combat.force(mob, MoveKind.FEINT, knight), "kein Kampf");
-        ModGameTests.await(helper, () -> {
-            swelled[0] |= mob.getSwelling(1.0f) > 0.3f;
-            return Combat.current(mob) == null;
-        }, 60, () -> "Finte endet nicht", () -> {
-            helper.assertTrue(swelled[0], "Finte blähte nicht auf");
-            helper.assertTrue(mob.isAlive() && mob.getSwellDir() <= 0, "Finte knallte (oder brennt weiter)");
-            double before = knight.distanceTo(mob);
-            helper.assertTrue(Combat.force(mob, MoveKind.VINE, knight), "kein Kampf");
-            ModGameTests.await(helper, () -> knight.distanceTo(mob) < before - 2.0, 60,
-                    () -> "Ranke zog nicht: " + before + " -> " + knight.distanceTo(mob), () -> {
-                        mob.setSwellDir(-1);
-                        Combat.pause(mob, 100000);
-                        mob.discard();
-                        helper.succeed();
-                    });
-        });
+        Mob mob = monster(helper, ModEntities.THORN_WIGHT.get(), 1.5, 4.5, Temper.LAUERND, MoveKind.VINE);
+        double before = knight.distanceTo(mob);
+        helper.assertTrue(Combat.force(mob, MoveKind.VINE, knight), "kein Kampf");
+        ModGameTests.await(helper, () -> knight.distanceTo(mob) < before - 2.0, 60,
+                () -> "Ranke zog nicht: " + before + " -> " + knight.distanceTo(mob), () -> {
+                    Combat.pause(mob, 100000);
+                    mob.discard();
+                    helper.succeed();
+                });
     }
 
     /** Fluchkreis: wer drin steht, wird langsam und schwach. */

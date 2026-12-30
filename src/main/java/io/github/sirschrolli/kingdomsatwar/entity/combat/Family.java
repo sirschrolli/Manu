@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.combat;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AIMED;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AMBUSH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.ARM_THROW;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.AVALANCHE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKHAND;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BACKSTEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BARRAGE;
@@ -10,21 +11,25 @@ import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BASH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BILE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BITE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BLINK;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BOULDER;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.BURST;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CHARGE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CIRCLE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CRYSTALS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.CURSE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.DISARM;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.EMBERS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FANGS;
-import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FEINT;
+
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FIRE_RING;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FROST_BREATH;
-import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.FUSE_LEAP;
+
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GRAB;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GRAVE_HANDS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.GUARD;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.HEADBUTT;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.HORDE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.KELP_ROPE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LEECH;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LIGHTNING;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.LUNGE;
@@ -32,20 +37,26 @@ import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.NET;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.PILLAR;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.QUAKE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.ROAR;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.ROOTS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SCREECH;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SEEDS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SHARDS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SKITTER;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SLAM;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SMOKE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPEAR;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPINES;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPIT;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPORES;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SPORE_CLOUD;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SUNDER;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SWAMP_GAS;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.SWEEP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.THROW;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.TOPPLE;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.TRIP;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VINE;
+import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VOID_PULL;
 import static io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind.VOLLEY;
 
 import io.github.sirschrolli.kingdomsatwar.entity.creature.CaveTrollEntity;
@@ -111,7 +122,18 @@ public enum Family {
     /** Brandgebeine – Schwertkämpfer der Festungen. */
     BRANDGEBEIN(0xFF7A1A, Kind.MELEE, List.of(SWEEP, LUNGE, SLAM, THROW, DISARM, SUNDER, SPEAR)),
     SPINNE(0xB02020, Kind.MELEE, List.of(SPIT, LUNGE, BITE, SKITTER, LEECH)),
-    KRIECHER(0x6FBF3F, Kind.OTHER, List.of(FEINT, FUSE_LEAP, SPORES, VINE)),
+    // Kriecher: seit 2.0 hat jede Art ihre eigene Attacke
+    KRIECHER_WALD(0xFFB03A, Kind.OTHER, List.of(ROOTS)),
+    KRIECHER_WUESTE(0xFF9A2E, Kind.OTHER, List.of(SPINES)),
+    KRIECHER_SCHNEE(0x9FE8FF, Kind.OTHER, List.of(AVALANCHE)),
+    KRIECHER_HOEHLE(0x6FF5E8, Kind.OTHER, List.of(SPORE_CLOUD)),
+    KRIECHER_DSCHUNGEL(0xE8C83A, Kind.OTHER, List.of(SEEDS)),
+    KRIECHER_SUMPF(0xC9E04A, Kind.OTHER, List.of(SWAMP_GAS)),
+    KRIECHER_KUESTE(0x5CFFF0, Kind.OTHER, List.of(KELP_ROPE)),
+    KRIECHER_BERG(0xFFB648, Kind.OTHER, List.of(BOULDER)),
+    KRIECHER_TIEFE(0x9A7AF0, Kind.OTHER, List.of(CRYSTALS)),
+    KRIECHER_GLUT(0xFF8420, Kind.OTHER, List.of(EMBERS)),
+    KRIECHER_LEERE(0xC060FF, Kind.OTHER, List.of(VOID_PULL)),
     HEXE(0x9B4FC8, Kind.RANGED, List.of(BARRAGE, CURSE, BLINK, LIGHTNING)),
     PLUENDERER(0x8B5A2B, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, NET, SPEAR)),
     DIENER(0x5B6B6B, Kind.MELEE, List.of(SWEEP, CHARGE, SLAM, ROAR, DISARM, SUNDER, BACKHAND, GUARD)),
@@ -129,11 +151,11 @@ public enum Family {
     NACHTMAHR(0x4B3F8C, Kind.OVERLAY, List.of(SCREECH, LIGHTNING, FROST_BREATH, SHARDS)),
     // ---- eigene Monster (sie haben schon ihre eigenen Angriffe; dazu kommt einer aus dieser Auswahl)
     WERWOLF(0x6B5B4B, Kind.MELEE, List.of(SWEEP, GRAB, LEECH, BACKHAND, CIRCLE)),
-    MOORSCHLURFER(0x4B5B2B, Kind.MELEE, List.of(SLAM, QUAKE, BACKHAND, GRAB)),
+    MOORSCHLURFER(0x4B5B2B, Kind.MELEE, List.of(SLAM, QUAKE, BACKHAND, GRAB, SPORES)),
     RISSJAEGER(0x9A40E0, Kind.MELEE, List.of(LUNGE, HEADBUTT, CIRCLE, BITE)),
     HOEHLENTROLL(0x7A7A6A, Kind.MELEE, List.of(SLAM, SWEEP, THROW, QUAKE, BACKHAND)),
     LINDWURM(0x4A8A3A, Kind.MELEE, List.of(LUNGE, BITE, SWEEP, CIRCLE)),
-    DORNENWICHT(0x5A7A2A, Kind.MELEE, List.of(SWEEP, GRAB, TRIP, DISARM)),
+    DORNENWICHT(0x5A7A2A, Kind.MELEE, List.of(SWEEP, GRAB, TRIP, DISARM, VINE)),
     SCHATTENPIRSCHER(0x3A2A5A, Kind.MELEE, List.of(LUNGE, BLINK, LEECH, AMBUSH)),
     KRISTALLKRABBLER(0x9AD0FF, Kind.MELEE, List.of(SKITTER, BITE, SHARDS, FROST_BREATH)),
     SPLITTERWAECHTER(0xB070FF, Kind.MELEE, List.of(SLAM, SWEEP, SHARDS, QUAKE)),
@@ -227,8 +249,20 @@ public enum Family {
         if (mob instanceof WildSpider || mob instanceof WildCaveSpider) {
             return SPINNE;
         }
-        if (mob instanceof PlantCreeper) {
-            return KRIECHER;
+        if (mob instanceof PlantCreeper creeper) {
+            return switch (creeper.getLook()) {
+                case WALD -> KRIECHER_WALD;
+                case WUESTE -> KRIECHER_WUESTE;
+                case SCHNEE -> KRIECHER_SCHNEE;
+                case HOEHLE -> KRIECHER_HOEHLE;
+                case DSCHUNGEL -> KRIECHER_DSCHUNGEL;
+                case SUMPF -> KRIECHER_SUMPF;
+                case KUESTE -> KRIECHER_KUESTE;
+                case BERG -> KRIECHER_BERG;
+                case TIEFE -> KRIECHER_TIEFE;
+                case GLUT -> KRIECHER_GLUT;
+                case LEERE -> KRIECHER_LEERE;
+            };
         }
         if (mob instanceof Hag) {
             return HEXE;

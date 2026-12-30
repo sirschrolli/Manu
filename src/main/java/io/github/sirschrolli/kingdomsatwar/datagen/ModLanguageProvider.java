@@ -35,6 +35,7 @@ public class ModLanguageProvider extends LanguageProvider {
         WarLang.register(this::text);
         RulerLang.register(this::text);
         TroopLang.register(this::text);
+        CreeperLang.register(this::text);
         ArchitectLang.register(this::text);
         SiegeLang.register(this::text);
         HeroLang.register(this::text);
@@ -2506,7 +2507,10 @@ public class ModLanguageProvider extends LanguageProvider {
         creature(ModEntities.CREEPER, ModItems.CREEPER_SPAWN_EGG, "Creepling", "Kriecher", "Kriecher");
         breeds(ModEntities.CREEPER, new String[][]{{"wald", "Forest Creepling", "Waldkriecher"}, {"wueste", "Desert Creepling", "Wüstenkriecher"},
                 {"schnee", "Snow Creepling", "Schneekriecher"}, {"hoehle", "Cave Creepling", "Höhlenkriecher"},
-                {"dschungel", "Jungle Creepling", "Dschungelkriecher"}});
+                {"dschungel", "Jungle Creepling", "Dschungelkriecher"}, {"sumpf", "Swamp Creepling", "Sumpfkriecher"},
+                {"kueste", "Coast Creepling", "Küstenkriecher"}, {"berg", "Mountain Creepling", "Bergkriecher"},
+                {"tiefe", "Crystal Creepling", "Kristallkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
+                {"leere", "Void Creepling", "Leerenkriecher"}});
         creature(ModEntities.SPIDER, ModItems.SPIDER_SPAWN_EGG, "Spider", "Spinne", "Spinnen");
         breeds(ModEntities.SPIDER, new String[][]{{"wald", "Wolf Spider", "Waldspinne"}, {"wueste", "Desert Tarantula", "Wüstenspinne"},
                 {"dschungel", "Jungle Spider", "Dschungelspinne"}, {"schnee", "Snow Spider", "Schneespinne"}});

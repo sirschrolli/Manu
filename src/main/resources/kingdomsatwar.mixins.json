@@ -10,6 +10,7 @@
     "BiomeMixin",
     "BucketItemMixin",
     "CraftingMenuMixin",
+    "CreeperMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "EntityGroupMixin",

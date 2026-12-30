@@ -1303,7 +1303,7 @@ public final class ModEntities {
         event.put(STRAY.get(), net.minecraft.world.entity.monster.skeleton.AbstractSkeleton.createAttributes().build());
         event.put(BOGGED.get(), net.minecraft.world.entity.monster.skeleton.Bogged.createAttributes().build());
         event.put(PARCHED.get(), net.minecraft.world.entity.monster.skeleton.Parched.createAttributes().build());
-        event.put(CREEPER.get(), net.minecraft.world.entity.monster.Creeper.createAttributes().build());
+        event.put(CREEPER.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper.attributes().build());
         event.put(SPIDER.get(), net.minecraft.world.entity.monster.spider.Spider.createAttributes().build());
         event.put(CAVE_SPIDER.get(), net.minecraft.world.entity.monster.spider.CaveSpider.createCaveSpider().build());
         event.put(SLIME.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());

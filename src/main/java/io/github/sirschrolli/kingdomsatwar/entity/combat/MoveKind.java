@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.combat;
 
 import com.mojang.serialization.Codec;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.CreeperMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.MeleeMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.RangedMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpecialMoves;
@@ -60,9 +61,9 @@ public enum MoveKind implements StringRepresentable {
     /** Kampfschrei: Artgenossen ringsum werden schneller und stärker und stürzen sich auf dasselbe Ziel. */
     ROAR("Kampfschrei", true, true, Pose.REAR, SpecialMoves.Roar::new),
     /** Zischt und bläht sich auf – und weicht dann doch zurück (Kriecher). */
-    FEINT("Finte", true, false, Pose.NONE, SpecialMoves.Feint::new),
+    FEINT("Finte", true, false, Pose.NONE, SpecialMoves.Retired::new),
     /** Springt das Ziel mit brennender Lunte an (Kriecher). */
-    FUSE_LEAP("Sprungzünder", true, true, Pose.CROUCH, SpecialMoves.FuseLeap::new),
+    FUSE_LEAP("Sprungzünder", true, true, Pose.CROUCH, SpecialMoves.Retired::new),
     /** Ein Stoß Sporen: übel und langsam (Kriecher). */
     SPORES("Sporenstoß", true, true, Pose.REAR, SpecialMoves.Spores::new),
     /** Eine Ranke schnellt hervor und zieht das Ziel heran (Kriecher). */
@@ -118,7 +119,31 @@ public enum MoveKind implements StringRepresentable {
     /** Rammt die Arme in die Erde: Unter dem Ziel greifen Hände nach den Füßen und halten fest. */
     GRAVE_HANDS("Hände aus dem Boden", true, true, Pose.NONE, ZombieMoves.HandsFromBelow::new),
     /** Stöhnt so laut, dass alle Zombies der Umgebung herbeieilen. */
-    HORDE("Die Horde rufen", true, true, Pose.NONE, ZombieMoves.Horde::new);
+    HORDE("Die Horde rufen", true, true, Pose.NONE, ZombieMoves.Horde::new),
+
+    // ---- seit 2.0: die Kriecher, je Art eine (ihre Haltung kommt aus ihren eigenen Bewegungen, siehe CreeperAct)
+    /** Rammt die Vorderwurzeln in den Boden; unter dem Ziel brechen sie heraus und halten es fest. */
+    ROOTS("Wurzelgriff", true, true, Pose.NONE, CreeperMoves.Roots::new),
+    /** Ein Fächer aus Stacheln. */
+    SPINES("Stachelsalve", true, true, Pose.NONE, CreeperMoves.Spines::new),
+    /** Scharrt, senkt die Hörner und stürmt los. */
+    AVALANCHE("Lawinensturm", true, true, Pose.NONE, CreeperMoves.Avalanche::new),
+    /** Zwei Wolken, in denen man nichts mehr sieht. */
+    SPORE_CLOUD("Sporenwolke", true, true, Pose.NONE, CreeperMoves.Spores::new),
+    /** Schleudert eine Kapsel, die aufspringt, glüht und explodiert. */
+    SEEDS("Samenwurf", true, true, Pose.NONE, CreeperMoves.Seeds::new),
+    /** Bläst Faulgas aus, das sich entzündet. */
+    SWAMP_GAS("Faulgas", true, true, Pose.NONE, CreeperMoves.Gas::new),
+    /** Zieht das Ziel am Tangseil heran. */
+    KELP_ROPE("Tangseil", true, true, Pose.NONE, CreeperMoves.Rope::new),
+    /** Rollt sich zu einem Felsblock zusammen und walzt alles nieder. */
+    BOULDER("Steinrolle", true, true, Pose.NONE, CreeperMoves.Roll::new),
+    /** Eine Reihe Kristallspeere schießt aus dem Boden. */
+    CRYSTALS("Kristallspeere", true, true, Pose.NONE, CreeperMoves.Spears::new),
+    /** Rennt mitten durch das Ziel; hinter ihm brennt der Boden. */
+    EMBERS("Glutlauf", true, true, Pose.NONE, CreeperMoves.Embers::new),
+    /** Zieht alles ringsum zu sich heran, dann schlagen die Schalen zu. */
+    VOID_PULL("Sog der Leere", true, true, Pose.NONE, CreeperMoves.Pull::new);
 
     public static final Codec<MoveKind> CODEC = StringRepresentable.fromEnum(MoveKind::values);
 

@@ -28,7 +28,6 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.level.block.state.BlockState;
@@ -166,127 +165,18 @@ public final class SpecialMoves {
         }
     }
 
-    // ---- Kriecher
+    // ---- Pflanzenwesen (Dornenwicht, Moorschlurfer; bis 1.1.6 auch die Kriecher)
 
-    static boolean calm(Mob mob) {
-        return mob instanceof Creeper creeper && !creeper.isIgnited() && creeper.getSwelling(1.0f) < 0.05f && creeper.getSwellDir() <= 0;
-    }
-
-    static void swell(Mob mob, int dir) {
-        if (mob instanceof Creeper creeper) {
-            creeper.setSwellDir(dir);
-        }
-    }
-
-    /** Finte: zischt und bläht sich auf wie vor dem Knall – und weicht dann doch zurück. Beim nächsten Mal vielleicht nicht. */
-    public static final class Feint extends Move {
-        public static final int SWELL = 14;
-
+    /** Eine Attacke, die es nicht mehr gibt (Finte und Sprungzünder der Kriecher bis 1.1.6): Sie steht noch in alten Spielständen, gewählt wird sie nie. */
+    public static final class Retired extends Move {
         @Override
         public boolean ready(Fight f, double dist) {
-            return dist >= 2.0 && dist <= 6.5 && f.mob.onGround() && calm(f.mob);
-        }
-
-        @Override
-        public int windup(Fight f) {
-            return 1;
+            return false;
         }
 
         @Override
         public boolean act(Fight f, int t) {
-            Mob mob = f.mob;
-            if (t == 0) {
-                swell(mob, 1);
-                f.sound(SoundEvents.CREEPER_PRIMED, 1.0f, 0.5f);
-            }
-            if (t == SWELL) {
-                swell(mob, -1);
-                f.sound(SoundEvents.FIRE_EXTINGUISH, 0.5f, 1.8f);
-                f.particles(ParticleTypes.POOF, mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0), 8, 0.3, 0.02);
-            }
-            if (t > SWELL && f.target != null && mob.onGround()) {
-                Vec3 away = mob.position().subtract(f.target.position()).multiply(1.0, 0.0, 1.0);
-                if (away.lengthSqr() > 1.0e-4) {
-                    away = away.normalize().scale(0.22);
-                    mob.setDeltaMovement(away.x, mob.getDeltaMovement().y, away.z);
-                }
-            }
-            return t < SWELL + 12;
-        }
-
-        @Override
-        public void end(Fight f) {
-            swell(f.mob, -1);
-        }
-
-        @Override
-        public int recover(Fight f) {
-            return 4;
-        }
-
-        @Override
-        public int cooldown(RandomSource random) {
-            return 220 + random.nextInt(100);
-        }
-    }
-
-    /** Sprungzünder: duckt sich – und springt das Ziel mit brennender Lunte an. */
-    public static final class FuseLeap extends Move {
-        @Override
-        public boolean ready(Fight f, double dist) {
-            LivingEntity t = f.target;
-            return dist >= 3.5 && dist <= 7.5 && f.mob.onGround() && calm(f.mob) && Math.abs(t.getY() - f.mob.getY()) < 2.0 && MeleeMoves.sees(f, t);
-        }
-
-        @Override
-        public int windup(Fight f) {
-            return 11;
-        }
-
-        @Override
-        public boolean tracks(Fight f, int t) {
-            return t < 8;
-        }
-
-        @Override
-        public void warn(Fight f, int t) {
-            if (t % 3 == 0) {
-                MeleeMoves.groundDust(f, f.mob.position(), 6, 0.3, 0.05);
-            }
-        }
-
-        @Override
-        public boolean act(Fight f, int t) {
-            Mob mob = f.mob;
-            if (t == 0) {
-                double h = Math.max(0.5, MeleeMoves.flat(mob.position(), f.target.position()) - 1.0);
-                double speed = Math.min(1.15, MeleeMoves.leap(mob, h, 12));
-                Vec3 dir = f.forward();
-                mob.setDeltaMovement(dir.x * speed, 0.48, dir.z * speed);
-                mob.needsSync = true;
-                swell(mob, 1);
-                f.sound(SoundEvents.CREEPER_PRIMED, 1.0f, 1.0f);
-                MeleeMoves.groundDust(f, mob.position(), 12, 0.4, 0.12);
-                return true;
-            }
-            return !(mob.onGround() && t > 3) && t < 24;
-        }
-
-        @Override
-        public void end(Fight f) {
-            if (f.target == null || !f.target.isAlive() || f.mob.distanceTo(f.target) > 3.2) {
-                swell(f.mob, -1);
-            }
-        }
-
-        @Override
-        public int recover(Fight f) {
-            return 1;
-        }
-
-        @Override
-        public int cooldown(RandomSource random) {
-            return 220 + random.nextInt(100);
+            return false;
         }
     }
 
@@ -296,7 +186,7 @@ public final class SpecialMoves {
 
         @Override
         public boolean ready(Fight f, double dist) {
-            return dist <= 5.0 && calm(f.mob) && MeleeMoves.sees(f, f.target);
+            return dist <= 5.0 && MeleeMoves.sees(f, f.target);
         }
 
         @Override
@@ -306,15 +196,11 @@ public final class SpecialMoves {
 
         @Override
         public void begin(Fight f) {
-            swell(f.mob, 1);
             f.sound(SoundEvents.PUFFER_FISH_BLOW_UP, 1.0f, 0.7f);
         }
 
         @Override
         public void warn(Fight f, int t) {
-            if (t == 8) {
-                swell(f.mob, 0);
-            }
             if (t % 2 == 0) {
                 f.particles(new DustParticleOptions(0x8FD04F, 0.9f), f.mob.position().add(0.0, f.mob.getBbHeight() + 0.1, 0.0), 3, 0.25, 0.0);
             }
@@ -323,7 +209,6 @@ public final class SpecialMoves {
         @Override
         public boolean act(Fight f, int t) {
             Mob mob = f.mob;
-            swell(mob, -1);
             ServerLevel level = f.level();
             Vec3 origin = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0);
             Vec3 dir = f.forward();
@@ -349,11 +234,6 @@ public final class SpecialMoves {
         }
 
         @Override
-        public void end(Fight f) {
-            swell(f.mob, -1);
-        }
-
-        @Override
         public int recover(Fight f) {
             return 8;
         }
@@ -364,13 +244,13 @@ public final class SpecialMoves {
         }
     }
 
-    /** Rankenzug: eine Ranke tastet sich zum Ziel – dann reißt sie es heran, und die Lunte brennt. */
+    /** Rankenzug: eine Ranke tastet sich zum Ziel – dann reißt sie es heran. */
     public static final class Vine extends Move {
         public static final int WINDUP = 16;
 
         @Override
         public boolean ready(Fight f, double dist) {
-            return dist >= 4.0 && dist <= 9.5 && calm(f.mob) && MeleeMoves.sees(f, f.target);
+            return dist >= 4.0 && dist <= 9.5 && MeleeMoves.sees(f, f.target);
         }
 
         @Override
@@ -428,8 +308,6 @@ public final class SpecialMoves {
                 f.level().sendParticles(ParticleTypes.COMPOSTER, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
             }
             f.sound(SoundEvents.FISHING_BOBBER_RETRIEVE, 1.2f, 0.6f);
-            swell(mob, 1);
-            f.sound(SoundEvents.CREEPER_PRIMED, 1.0f, 1.0f);
             return false;
         }
 

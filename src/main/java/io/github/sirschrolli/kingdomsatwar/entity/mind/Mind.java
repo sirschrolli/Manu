@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Dodge;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
 import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.DungeonMonster;
@@ -165,6 +166,7 @@ public final class Mind {
     boolean busy() {
         return Combat.current(this.mob) != null || this.mob instanceof DungeonMonster dungeon && dungeon.busy()
                 || this.mob instanceof Shambler shambler && shambler.motor().occupied()
+                || this.mob instanceof PlantCreeper creeper && (creeper.motor().busy() || creeper.getSwelling(1.0f) > 0.0f)
                 || this.mob instanceof RealmWarriorEntity warrior && warrior.fighter() != null && warrior.fighter().busy();
     }
 

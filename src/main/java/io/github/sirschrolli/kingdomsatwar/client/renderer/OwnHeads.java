@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModel;
+import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.end.EndRenderers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MonsterRenderers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.nether.NetherRenderers;
@@ -32,17 +34,24 @@ public final class OwnHeads {
             SkullBlock.Types.SKELETON, new Look(MonsterRenderers.BONES, KingdomsAtWar.id("textures/entity/skeleton/gerippe_knochen.png")),
             SkullBlock.Types.WITHER_SKELETON, new Look(MonsterRenderers.BONES, KingdomsAtWar.id("textures/entity/skeleton/brandgebein.png")),
             SkullBlock.Types.ZOMBIE, new Look(MonsterRenderers.UNDEAD, KingdomsAtWar.id("textures/entity/undead/zombie_bauer.png")),
-            SkullBlock.Types.CREEPER, new Look(MonsterRenderers.CREEPER, KingdomsAtWar.id("textures/entity/creeper/kriecher_wald.png")),
             SkullBlock.Types.PIGLIN, new Look(NetherRenderers.BORSTLING, KingdomsAtWar.id("textures/entity/piglin/karmesin.png")),
             SkullBlock.Types.DRAGON, new Look(EndRenderers.STERNENFRESSER, KingdomsAtWar.id("textures/entity/ender_dragon/sternenfresser.png")));
+
+    /** Der Creeperkopf ist seit 2.0 der Kopf eines Waldkriechers – so fein, wie man ihn aus der Nähe sieht. */
+    private static final String CREEPER = "kriecher_wald";
+    private static final int CREEPER_DETAIL = 1;
 
     /** Die Texturen der Köpfe eintragen (bevor Blöcke und Gegenstände sie zum ersten Mal brauchen). */
     public static void install() {
         LOOKS.forEach((type, look) -> SkullBlockRenderer.SKIN_BY_TYPE.put(type, look.texture()));
+        SkullBlockRenderer.SKIN_BY_TYPE.put(SkullBlock.Types.CREEPER, KingdomsAtWar.id("textures/entity/beast/" + CREEPER + "_" + CREEPER_DETAIL + ".png"));
     }
 
     /** Das Modell für einen Kopf von Vanilla (oder {@code null}: dann bleibt es beim Vanilla-Modell). */
     public static @Nullable SkullModelBase create(EntityModelSet models, SkullBlock.Type type) {
+        if (type == SkullBlock.Types.CREEPER) {
+            return new Head(new ModelPart(List.of(), Map.of("head", BeastModel.piece(BeastShape.of(CREEPER), CREEPER_DETAIL, "kopf", 10.5f))));
+        }
         if (!(type instanceof SkullBlock.Types vanilla) || !LOOKS.containsKey(vanilla)) {
             return null;
         }

@@ -3,6 +3,8 @@ Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} 
 {@code textures/entity/beast}. Gelesen wird sie von client/beast/BeastShape.
 
     python3 ausgeben.py kriecher [ART …]
+    python3 ausgeben.py felder [NAME …]
+    python3 ausgeben.py zeiten                 (CreeperClips.java)
 
 Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
 """
@@ -178,5 +180,62 @@ def kriecher(arten) -> None:
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
 
 
+def zeiten(_=None) -> None:
+    """Die Dauer aller Bewegungen und wann darin etwas geschieht, für den Server."""
+    from kriecher_clips import CLIPS, alle
+    ziel = WURZEL.parents[2] / "java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperClips.java"
+    z = []
+    for a in CLIPS:
+        for c in alle(a).values():
+            if c.name in ("ruhe", "umsehen", "gang", "lauf", "treffer", "zuenden", "schwimmen"):
+                continue
+            m = ", ".join(f'"{k}", {int(v)}' for k, v in c.marken.items())
+            z.append(f'            Map.entry("{a}/{c.name}", new Time({int(c.dauer)}, Map.of({m})))')
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    ziel.write_text('''package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
+
+import java.util.Map;
+
+/**
+ * Wie lange die Bewegungen der Kriecher dauern (Ticks) und wann darin etwas geschieht, für den Server. Die Bewegungen selbst stehen in
+ * {@code assets/kingdomsatwar/beast/kriecher_<art>.beast}.
+ *
+ * <p>ERZEUGT von tools/wesen/ausgeben.py – nicht von Hand ändern.
+ */
+public final class CreeperClips {
+    /** Dauer und Marken einer Bewegung. */
+    public record Time(int ticks, Map<String, Integer> marks) {
+        /** Wann (Tick) das geschieht. */
+        public int at(String mark) {
+            return this.marks.getOrDefault(mark, this.ticks);
+        }
+    }
+
+    private static final Time NONE = new Time(20, Map.of());
+
+    private static final Map<String, Time> ALL = Map.ofEntries(
+''' + ",\n".join(z) + ''');
+
+    private CreeperClips() {}
+
+    /** Die Bewegung {@code clip} der Art {@code kind} („wald“, „riese“ …). */
+    public static Time of(String kind, String clip) {
+        return ALL.getOrDefault(kind + "/" + clip, NONE);
+    }
+}
+''')
+    print(ziel, len(z))
+
+
+def felder(namen) -> None:
+    from felder import DINGE
+    for n in namen or list(DINGE):
+        t = time.time()
+        w, clips = DINGE[n]()
+        fein = w.info.get("fein", 0.5)
+        r = schreibe(w, clips, n, (fein, fein * 2) if fein >= 1 else (fein, fein * 2, fein * 4), blick={w.reihe()[0]: (0.0, 0.0)})
+        print(f"{n:14s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
+
+
 if __name__ == "__main__":
-    {"kriecher": kriecher}[sys.argv[1]](sys.argv[2:])
+    {"kriecher": kriecher, "felder": felder, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

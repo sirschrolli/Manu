@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
@@ -651,6 +652,18 @@ public final class ModSounds {
         for (DragonType type : DragonType.values()) {
             DRAGON_BREATH.put(type, register("entity.dragon.breath." + type.id()));
         }
+    }
+
+    // ---------------------------------------------------------------- Kriecher (2.0): jede Art hat ihre eigene Stimme
+    /** Die Arten in der Reihenfolge von PlantCreeper.Look. */
+    public static final List<String> CREEPER_KINDS = List.of("wald", "wueste", "schnee", "hoehle", "dschungel", "sumpf", "kueste", "berg", "tiefe", "glut", "leere");
+    /** Knarren, Rasseln, Grollen, Schmatzen … je Art. */
+    public static final List<DeferredHolder<SoundEvent, SoundEvent>> CREEPER_CALLS = creepers("call");
+    public static final List<DeferredHolder<SoundEvent, SoundEvent>> CREEPER_HURTS = creepers("hurt");
+    public static final List<DeferredHolder<SoundEvent, SoundEvent>> CREEPER_DEATHS = creepers("death");
+
+    private static List<DeferredHolder<SoundEvent, SoundEvent>> creepers(String what) {
+        return CREEPER_KINDS.stream().map(kind -> register("entity.creeper." + kind + "." + what)).toList();
     }
 
     // ---------------------------------------------------------------- Himmelswacht der Bosse (0.82)

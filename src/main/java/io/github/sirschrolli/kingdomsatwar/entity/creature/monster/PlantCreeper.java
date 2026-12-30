@@ -1,44 +1,158 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature.monster;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.ReplacesVanilla;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.Aftermath;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperAct;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperEffects;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperGoals;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperMotor;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.Detonation;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmAnimals;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Kriecher (statt Creeper): ein pflanzenartiges Wesen, je nach Gegend ein moosgrüner Waldkriecher, ein stacheliger
- * Wüstenkriecher, ein bereifter Schneekriecher, ein Höhlenkriecher mit Flechten und leuchtenden Pilzflecken oder ein
- * blühender Dschungelkriecher. Zischt, explodiert und lässt sich vom Blitz aufladen wie der Vanilla-Creeper.
+ * Kriecher (statt Creeper). Seit 2.0 ist jede Art ein eigenes Wesen mit eigenem Körper, eigenen Bewegungen, eigener Attacke und eigenem Verhalten: der Stumpf im
+ * Wald packt mit Wurzeln, der Kaktus schießt Stacheln, das Eisvieh stürmt, der blinde Leuchtpilz horcht … Alle können sich tarnen, alle halten viel mehr aus –
+ * und keiner sprengt mehr Löcher in die Welt: Wo einer zerplatzt, bleibt dafür etwas zurück ({@link Aftermath}).
  */
 public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVanilla {
     private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(PlantCreeper.class, EntityDataSerializers.INT);
+    /** Was er gerade tut: unten die Nummer ({@link CreeperAct}), darüber die Spielzeit, zu der es begann. */
+    private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(PlantCreeper.class, EntityDataSerializers.INT);
+    private static final Identifier KIND_ARMOR = KingdomsAtWar.id("creeper_kind");
+    private static final int TIME = 0xFFFFFF;
+    /** So lange (Ticks) fliegen seine Teile, wenn er zerplatzt ist. */
+    public static final int SCATTERS = 29;
 
+    /**
+     * Die Arten. Leben vor der Härte (die verdoppelt es), Tempo, Größe, Rüstung, Standfestigkeit; Schaden und Reichweite der Explosion (Schaden vor der Härte und
+     * der Schwierigkeit, zusammen gut das Doppelte).
+     */
     public enum Look implements FarmAnimals.Breed {
-        WALD, WUESTE, SCHNEE, HOEHLE, DSCHUNGEL
+        WALD(44.0, 0.225, 0.85f, 1.8f, 4.0, 0.5, 15.0f, 4.6),
+        WUESTE(38.0, 0.25, 0.8f, 1.75f, 2.0, 0.2, 14.0f, 4.8),
+        SCHNEE(50.0, 0.25, 1.2f, 1.35f, 2.0, 0.7, 14.5f, 4.8),
+        HOEHLE(36.0, 0.25, 0.85f, 1.75f, 0.0, 0.0, 13.5f, 4.6),
+        DSCHUNGEL(36.0, 0.26, 0.9f, 1.8f, 0.0, 0.2, 13.5f, 4.6),
+        SUMPF(46.0, 0.26, 1.15f, 1.2f, 0.0, 0.3, 14.5f, 5.2),
+        KUESTE(42.0, 0.25, 0.9f, 1.9f, 8.0, 0.3, 14.0f, 4.6),
+        BERG(60.0, 0.2, 1.25f, 1.2f, 12.0, 0.9, 16.5f, 4.6),
+        TIEFE(46.0, 0.24, 0.9f, 1.85f, 8.0, 0.4, 15.0f, 4.8),
+        GLUT(40.0, 0.28, 0.8f, 1.7f, 2.0, 0.2, 14.5f, 4.8),
+        LEERE(36.0, 0.27, 0.8f, 1.95f, 4.0, 0.2, 14.0f, 5.0);
+
+        public final double health;
+        public final double speed;
+        public final float width;
+        public final float height;
+        public final double armor;
+        public final double steady;
+        public final float damage;
+        public final double reach;
+
+        Look(double health, double speed, float width, float height, double armor, double steady, float damage, double reach) {
+            this.health = health;
+            this.speed = speed;
+            this.width = width;
+            this.height = height;
+            this.armor = armor;
+            this.steady = steady;
+            this.damage = damage;
+            this.reach = reach;
+        }
+
+        /** Woraus er gemacht ist – danach klingt er. */
+        public SoundEvent call() {
+            return ModSounds.CREEPER_CALLS.get(this.ordinal()).get();
+        }
+
+        public SoundEvent pain() {
+            return ModSounds.CREEPER_HURTS.get(this.ordinal()).get();
+        }
     }
+
+    /** Nur auf dem Server. */
+    private final @Nullable CreeperMotor motor;
+    /** Beim ersten Tick schon getarnt? */
+    private boolean lurks;
+    private boolean gone;
 
     public PlantCreeper(EntityType<? extends PlantCreeper> type, Level level) {
         super(type, level);
+        this.motor = level instanceof ServerLevel ? new CreeperMotor(this) : null;
+        this.xpReward = 12;
+        this.suit();
+    }
+
+    /** Die Grundwerte, bevor die Art feststeht. */
+    public static AttributeSupplier.Builder attributes() {
+        return Creeper.createAttributes().add(Attributes.MAX_HEALTH, Look.WALD.health).add(Attributes.MOVEMENT_SPEED, Look.WALD.speed).add(Attributes.ATTACK_DAMAGE, 4.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        CreeperGoals.register(this, this.goalSelector, this.targetSelector);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_LOOK, 0);
+        builder.define(DATA_ACT, 0);
     }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (DATA_LOOK.equals(data)) {
+            this.refreshDimensions();
+        }
+    }
+
+    /** Der Antrieb (nur auf dem Server). */
+    public CreeperMotor motor() {
+        if (this.motor == null) {
+            throw new IllegalStateException("nur auf dem Server");
+        }
+        return this.motor;
+    }
+
+    // =====================================================================================
+    // Art
+    // =====================================================================================
 
     public Look getLook() {
         return FarmAnimals.byId(Look.values(), this.entityData.get(DATA_LOOK));
@@ -46,19 +160,74 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
 
     public void setLook(Look look) {
         this.entityData.set(DATA_LOOK, look.ordinal());
+        this.suit();
+        this.refreshDimensions();
+        if (this.level() instanceof ServerLevel) {
+            Combat.reconsider(this);
+        }
+    }
+
+    /** Leben, Tempo, Rüstung seiner Art – mit demselben Anteil an Leben wie vorher (auch für alle aus älteren Spielständen). */
+    private void suit() {
+        Look look = this.getLook();
+        float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
+        base(this, Attributes.MAX_HEALTH, look.health);
+        base(this, Attributes.MOVEMENT_SPEED, look.speed);
+        AttributeInstance armor = this.getAttribute(Attributes.ARMOR);
+        if (armor != null) {
+            armor.addOrReplacePermanentModifier(new AttributeModifier(KIND_ARMOR, look.armor, AttributeModifier.Operation.ADD_VALUE));
+        }
+        base(this, Attributes.KNOCKBACK_RESISTANCE, look.steady);
+        if (look == Look.KUESTE || look == Look.SUMPF) {
+            base(this, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.9);
+        }
+        if (this.isAlive()) {
+            this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
+        }
+    }
+
+    private static void base(LivingEntity mob, Holder<Attribute> attribute, double value) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        Look look = this.getLook();
+        return EntityDimensions.scalable(look.width, look.height).withEyeHeight(look.height * 0.82f);
     }
 
     @Override
     public void chooseLook(ServerLevelAccessor level, BlockPos pos) {
-        this.setLook(lookFor(level.getBiome(pos), Monsters.underground(level, pos)));
+        this.setLook(lookFor(level, pos));
+    }
+
+    /** Welche Art hier zu Hause ist. */
+    public static Look lookFor(ServerLevelAccessor level, BlockPos pos) {
+        Holder<Biome> biome = level.getBiome(pos);
+        if (biome.is(BiomeTags.IS_NETHER)) {
+            return Look.GLUT;
+        }
+        if (biome.is(BiomeTags.IS_END)) {
+            return Look.LEERE;
+        }
+        boolean underground = Monsters.underground(level, pos);
+        return underground && pos.getY() < 0 ? Look.TIEFE : lookFor(biome, underground);
     }
 
     /** Unter Tage Höhlenkriecher, sonst nach dem Biom. */
-    public static Look lookFor(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, boolean underground) {
-        return underground ? Look.HOEHLE
+    public static Look lookFor(Holder<Biome> biome, boolean underground) {
+        return biome.is(BiomeTags.IS_NETHER) ? Look.GLUT
+                : biome.is(BiomeTags.IS_END) ? Look.LEERE
+                : underground ? Look.HOEHLE
                 : Monsters.snowy(biome) ? Look.SCHNEE
+                : biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_OCEAN) ? Look.KUESTE
                 : Monsters.dry(biome) ? Look.WUESTE
-                : Monsters.jungle(biome) || Monsters.wet(biome) ? Look.DSCHUNGEL
+                : Monsters.jungle(biome) ? Look.DSCHUNGEL
+                : Monsters.wet(biome) ? Look.SUMPF
+                : biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) ? Look.BERG
                 : Look.WALD;
     }
 
@@ -66,6 +235,10 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
             @Nullable SpawnGroupData groupData) {
         this.chooseLook(level, this.blockPosition());
+        this.setHealth(this.getMaxHealth());
+        if ((reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) && this.random.nextFloat() < 0.55f) {
+            this.lurks = true;
+        }
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 
@@ -73,16 +246,175 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("Look", this.getLook().id());
+        if (this.lurks || this.motor != null && this.motor.hidden()) {
+            output.putBoolean("Lurks", true);
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        // (die Grundwerte aus dem Spielstand können noch die von vor 2.0 sein: setLook gibt ihm die seiner Art)
         this.setLook(FarmAnimals.byName(Look.values(), input.getStringOr("Look", "wald"), Look.WALD));
+        this.lurks = input.getBooleanOr("Lurks", false);
     }
 
     @Override
     protected Component getTypeName() {
         return Monsters.typeName(this.getType(), this.getLook());
+    }
+
+    // =====================================================================================
+    // Was er tut
+    // =====================================================================================
+
+    /** Sagt allen, die ihn sehen, welche Bewegung er jetzt macht. */
+    public void announce(CreeperAct act) {
+        this.entityData.set(DATA_ACT, act.ordinal() | ((int) this.level().getGameTime() & TIME) << 8 >>> 0);
+    }
+
+    public CreeperAct act() {
+        return CreeperAct.byId(this.entityData.get(DATA_ACT) & 0xFF);
+    }
+
+    /** Wie lange (Ticks) die Bewegung schon läuft (für das Bild). */
+    public float actTime(float partialTicks) {
+        int start = this.entityData.get(DATA_ACT) >>> 8;
+        int since = (int) this.level().getGameTime() - start & TIME;
+        return (since > TIME - 200 ? 0 : since) + partialTicks;
+    }
+
+    /** Verbirgt er sich gerade? */
+    public boolean lurking() {
+        CreeperAct act = this.act();
+        return act == CreeperAct.HIDDEN || act == CreeperAct.HIDE;
+    }
+
+    public boolean bursting() {
+        return this.act() == CreeperAct.BURST;
+    }
+
+    @Override
+    public void tick() {
+        if (this.motor != null && this.isAlive() && !this.isNoAi()) {
+            if (this.lurks) {
+                this.lurks = false;
+                if (this.getTarget() == null && !this.motor.busy()) {
+                    this.motor.hide(true);
+                }
+            }
+            this.motor.tick();
+        }
+        super.tick();
+        if (this.level().isClientSide() && this.isAlive()) {
+            CreeperEffects.tick(this);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.lurking() && this.motor != null) {
+            this.setDeltaMovement(0.0, Math.min(0.0, this.getDeltaMovement().y), 0.0);
+        }
+    }
+
+    /** Statt der Explosion von Minecraft (siehe CreeperMixin): kein Block nimmt Schaden, dafür trifft es härter und lässt etwas zurück. */
+    public void burst() {
+        if (!(this.level() instanceof ServerLevel level) || this.gone) {
+            return;
+        }
+        this.gone = true;
+        Look look = this.getLook();
+        Detonation.of(level, this, this.position().add(0.0, this.getBbHeight() * 0.5, 0.0), look.reach * (this.isPowered() ? 1.4 : 1.0), look.damage * (this.isPowered() ? 1.5f : 1.0f))
+                .knock(1.0).go();
+        CreeperEffects.burst(level, this);
+        Aftermath.leave(level, this, look, this.position(), this.isPowered() ? 1.35f : 1.0f);
+        this.dead = true;
+        this.setHealth(0.0f);
+        this.setSwellDir(-1);
+        this.motor().play(CreeperAct.BURST);
+        this.triggerOnDeathMobEffects(level, RemovalReason.KILLED);
+    }
+
+    /** Er kippt nicht um wie bei Minecraft: Er fällt, wie es seine Art tut, und bleibt einen Augenblick liegen – oder seine Teile fliegen. */
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.level() instanceof ServerLevel level && !this.isRemoved() && this.deathTime >= (this.bursting() ? SCATTERS : 38)) {
+            if (!this.bursting()) {
+                level.broadcastEntityEvent(this, net.minecraft.world.entity.EntityEvent.POOF);
+            }
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    @Override
+    public boolean isPushable() {
+        return super.isPushable() && !this.lurking() && !this.bursting();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        Look look = this.getLook();
+        // Kristall und Fels: Pfeile prallen oft ab
+        if ((look == Look.TIEFE || look == Look.BERG && this.act() == CreeperAct.RUSH) && source.is(DamageTypeTags.IS_PROJECTILE) && !source.is(DamageTypeTags.BYPASSES_ARMOR)
+                && this.random.nextFloat() < (look == Look.BERG ? 1.0f : 0.5f)) {
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), look.pain(), this.getSoundSource(), 1.0f, 1.6f);
+            CreeperEffects.glance(level, this);
+            return false;
+        }
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && this.motor != null && this.isAlive()) {
+            if (this.motor.hidden()) {
+                this.motor.rise(source.getEntity() instanceof LivingEntity living ? living : null);
+            }
+            // Stacheln: Wer ihn aus der Nähe schlägt, sticht sich
+            if (look == Look.WUESTE && source.getDirectEntity() instanceof LivingEntity attacker && source.isDirect() && attacker.distanceTo(this) < 4.0f && this.random.nextFloat() < 0.4f) {
+                attacker.hurtServer(level, this.damageSources().thorns(this), 1.0f);
+            }
+        }
+        return hurt;
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return super.fireImmune() || this.getLook() == Look.GLUT;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        Look look = this.getLook();
+        return look == Look.KUESTE || look == Look.SUMPF || super.canBreatheUnderwater();
+    }
+
+    @Override
+    public boolean causeFallDamage(double distance, float factor, DamageSource source) {
+        // (er fällt weich genug; bei Minecraft zündet ein Sturz die Lunte an)
+        return this.getLook() != Look.LEERE && super.causeFallDamage(distance, factor, source);
+    }
+
+    // =====================================================================================
+    // Stimme
+    // =====================================================================================
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return this.lurking() ? null : this.getLook().call();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 170;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return this.getLook().pain();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.CREEPER_DEATHS.get(this.getLook().ordinal()).get();
     }
 }

@@ -62,7 +62,7 @@ final class CombatShowcase {
             new Scene("spider_web", () -> ModEntities.SPIDER.get(), new double[] {-4.0, 0.0}, Items.AIR, MoveKind.SPIT,
                     Blocks.MOSS_BLOCK.defaultBlockState(), new double[][] {{3.5, 0.0}}, new double[] {0.0, 2.6, 6.0},
                     new double[] {0.0, 1.0, 0.0}, 18, 0),
-            new Scene("creeper_vine", () -> ModEntities.CREEPER.get(), new double[] {-3.5, 0.0}, Items.AIR, MoveKind.VINE,
+            new Scene("creeper_roots", () -> ModEntities.CREEPER.get(), new double[] {-3.5, 0.0}, Items.AIR, MoveKind.ROOTS,
                     Blocks.GRASS_BLOCK.defaultBlockState(), new double[][] {{4.0, 0.0}}, new double[] {0.0, 2.6, 6.0},
                     new double[] {0.0, 1.0, 0.0}, 14, 0),
             new Scene("butcher_sweep", () -> ModEntities.VINDICATOR.get(), new double[] {0.0, 0.0}, Items.IRON_AXE, MoveKind.SWEEP,

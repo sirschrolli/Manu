@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.mind;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieMotor;
@@ -53,6 +54,10 @@ public record Wits(boolean walks, boolean melee, boolean ranged, boolean hands, 
             Goal goal = wrapped.getGoal();
             melee |= goal instanceof MeleeAttackGoal;
             ranged |= goal instanceof RangedBowAttackGoal<?> || goal instanceof RangedCrossbowAttackGoal<?> || goal instanceof RangedAttackGoal;
+        }
+        if (mob instanceof PlantCreeper creeper && creeper.getLook() == PlantCreeper.Look.DSCHUNGEL) {
+            melee = false;                                      // er bleibt auf Abstand und wirft
+            ranged = true;
         }
         boolean hunts = false;
         for (WrappedGoal wrapped : mob.targetSelector.getAvailableGoals()) {

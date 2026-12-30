@@ -105,6 +105,17 @@ public final class Combat {
         fight.frenzy(false);
     }
 
+    /** Es gehört jetzt zu einer anderen Familie (ein Kriecher anderer Art): Es kämpft von nun an wie sie. */
+    public static void reconsider(Mob mob) {
+        Fight fight = FIGHTS.get(mob);
+        if (fight == null || Family.of(mob) == fight.family) {
+            return;
+        }
+        fight.dispose();
+        FIGHTS.remove(mob);
+        attach(mob);
+    }
+
     /** Erzwingt einen Angriff gegen dieses Ziel (Tests, Vorführungen) – ohne Rücksicht auf Abstand und Wartezeit. */
     public static boolean force(Mob mob, MoveKind kind, LivingEntity target) {
         Fight fight = FIGHTS.get(mob);
