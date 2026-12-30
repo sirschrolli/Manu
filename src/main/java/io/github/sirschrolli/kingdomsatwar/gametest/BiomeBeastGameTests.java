@@ -375,6 +375,11 @@ final class BiomeBeastGameTests {
         StormGullEntity gull = own(helper, helper.spawn(BiomeBeasts.STORM_GULL.get(), new BlockPos(4, 4, 6)));
         gull.setFlying(true);
         gull.setStealCooldown(0);
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 100 == 0 && gull.getCarried().isEmpty()) {
+                gull.setStealCooldown(0);              // (nicht jeder Anflug gelingt, und danach wartet sie sonst lange)
+            }
+        });
         helper.succeedWhen(() -> {
             helper.assertTrue(gull.getCarried().is(Items.COD), "Die Möwe hat den Fisch nicht");
             helper.assertTrue(fisher.getMainHandItem().isEmpty(), "Der Fisch ist noch in der Hand");

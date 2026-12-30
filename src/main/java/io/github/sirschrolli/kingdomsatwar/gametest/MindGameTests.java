@@ -182,12 +182,13 @@ final class MindGameTests {
             Senses.noise(helper.getLevel(), player, at, 6.0f);
             helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CALM, "so leise dürfte er es nicht hören");
         });
-        helper.runAfterDelay(40, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+        // (ab hier das Ereignis des Spiels selbst: Ein Knall ist auch durch die Mauer zu hören)
+        helper.runAfterDelay(40, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
         helper.runAfterDelay(42, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING || Minds.mood(zombie) == Mind.Mood.CURIOUS, "er horcht nicht auf: " + Minds.mood(zombie)));
-        helper.runAfterDelay(52, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
-        helper.runAfterDelay(62, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+        helper.runAfterDelay(52, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
+        helper.runAfterDelay(62, () -> helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at));
         helper.runAfterDelay(72, () -> {
-            Senses.noise(helper.getLevel(), player, at, 30.0f);
+            helper.getLevel().gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.EXPLODE, at);
             helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er geht nicht nachsehen: " + Minds.mood(zombie));
             ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (steht " + zombie.position().subtract(at) + ", " + Minds.mood(zombie) + ")",
                     () -> done(helper, player));

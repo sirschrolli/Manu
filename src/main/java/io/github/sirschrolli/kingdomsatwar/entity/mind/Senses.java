@@ -35,8 +35,9 @@ public final class Senses {
     /** So weit (Blöcke) riechen sie Blut, so weit fällt ein Licht in der Nacht auf. */
     static final double SMELL = 26.0;
     static final double GLIMPSE = 60.0;
-    /** Mehr als so viele lockt ein Licht nicht an. */
-    private static final int MOST_DRAWN = 4;
+    /** Sind schon so viele hinter ihm her, lockt ein Licht niemanden mehr an, sind es so viele, auch Blut nicht mehr. */
+    private static final int DRAWN_BY_LIGHT = 4;
+    private static final int DRAWN_BY_BLOOD = 6;
     /** Lauter als das hört auch, wer schleicht, nicht leiser. */
     private static final float BLAST = 40.0f;
 
@@ -128,7 +129,7 @@ public final class Senses {
 
     /** Er blutet: Wer in der Nähe ist, wittert es, auch durch Wände. */
     public static void smell(ServerLevel level, ServerPlayer player) {
-        if (!Minds.awake(level)) {
+        if (!Minds.awake(level) || Minds.after(player) >= DRAWN_BY_BLOOD) {
             return;
         }
         for (Mind mind : Minds.around(level, player.position(), SMELL)) {
@@ -142,7 +143,7 @@ public final class Senses {
 
     /** Sein Licht leuchtet in die Nacht: Wer es von weitem sieht, kommt näher. */
     public static void glimpse(ServerLevel level, ServerPlayer player) {
-        if (!Minds.awake(level) || Prey.of(player).seekers() >= MOST_DRAWN) {
+        if (!Minds.awake(level) || Minds.after(player) >= DRAWN_BY_LIGHT) {
             return;
         }
         Vec3 eyes = player.getEyePosition();

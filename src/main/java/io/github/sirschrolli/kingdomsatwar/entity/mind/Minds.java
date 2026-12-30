@@ -197,6 +197,17 @@ public final class Minds {
         return mind != null && mind.underway();
     }
 
+    /** Wie viele schon hinter diesem Spieler her sind: die ihn suchen und die ihn jagen. */
+    static int after(ServerPlayer player) {
+        int count = Prey.of(player).seekers();
+        for (Mind mind : around(player.level(), player.position(), 32.0)) {
+            if (mind.hunted() == player) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Wie viele in der Nähe dieses Spielers gerade auf ihn lauern. */
     static int lurkers(ServerPlayer player) {
         int count = 0;

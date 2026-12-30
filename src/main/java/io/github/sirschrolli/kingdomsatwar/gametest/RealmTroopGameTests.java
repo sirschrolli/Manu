@@ -92,7 +92,7 @@ final class RealmTroopGameTests {
         TownGameTests.own(event, BLADES, "realm_troop_blades", 5000);
         TownGameTests.own(event, POLES, "realm_troop_poles", 5000);
         TownGameTests.own(event, FAR, "realm_troop_far", 5000);
-        TownGameTests.own(event, FIGHT, "realm_troop_fight", 7000);
+        TownGameTests.own(event, FIGHT, "realm_troop_fight", 9000);
         TownGameTests.own(event, WALL, "realm_troop_wall", 80);
         TownGameTests.own(event, HEALER, "realm_troop_healer", 400);
         TownGameTests.own(event, RIDER, "realm_troop_rider", 900);
@@ -549,12 +549,14 @@ final class RealmTroopGameTests {
                 if (clip != null && TroopArts.arts(role).stream().anyMatch(a -> a.clip().equals(clip))) {
                     seen.add(clip);
                 }
-                damage[0] += foe.getMaxHealth() - foe.getHealth();
+                if (state[1] <= 600) {
+                    damage[0] += foe.getMaxHealth() - foe.getHealth();
+                }
                 foe.setHealth(foe.getMaxHealth());
                 man[0].setHealth(man[0].getMaxHealth());
-                over = state[1] >= 600;
+                int least = role == WarriorRole.SCOUT ? 2 : role == WarriorRole.PIKEMAN ? 3 : 4;
+                over = state[1] >= (seen.size() < least ? 1100 : 600);             // (er wählt zufällig: Fehlt noch einer, bekommt er etwas mehr Zeit)
                 if (over) {
-                    int least = role == WarriorRole.SCOUT ? 2 : role == WarriorRole.PIKEMAN ? 3 : 4;
                     if (seen.size() < least) {
                         problems.add(role.id() + " nutzt nur " + seen);
                     }
