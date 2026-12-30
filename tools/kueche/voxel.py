@@ -6,6 +6,7 @@ Heraus kommen ein gewöhnliches Minecraft-Modell (JSON) und eine Textur.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -136,7 +137,23 @@ def _glatt(v: V) -> V:
     return v | (_nachbarn(v) >= 5)
 
 
+def ohne_beiwerk(sz: Szene) -> Szene:
+    """Was im Bild neben Flasche, Krug oder Säckchen liegt, kommt nicht mit in die Hand."""
+    if sz.gefaess is None:
+        return sz
+    x, z, r = sz.gefaess
+    bleibt = []
+    for i, t in enumerate(sz.teile):
+        a, _ = Szene([t]).raum(0.5)
+        b = Szene([t]).raum(0.5)[1]
+        mx, mz = (a[0] + b[0]) / 2, (a[2] + b[2]) / 2
+        if math.hypot(mx - x, mz - z) < r * 0.98 or a[1] > 6.0:
+            bleibt.append(t)
+    return Szene(bleibt)
+
+
 def modell(sz: Szene, dick: float = 0.07, kontrast: float = 1.0, saat: int = 1, unten: bool = True) -> Modell:
+    sz = ohne_beiwerk(sz)
     lo, hi = sz.raum()
     lo = np.floor(lo / FEIN) * FEIN
     lo[1] = max(lo[1], 0.0)
@@ -201,9 +218,13 @@ def _lage(sz: Szene, voll: V, zu: V, alles: V, lo: V, kontrast: float, saat: int
             glanz = np.where(gl > 0, np.clip((lam - (0.985 - 0.045 * gl)) / 0.02, 0, 1) * gl * 2.6 * (ao > 0.8), 0.0)
             stufe = np.clip(np.rint(GRUND + um + hell * (1 - eigen) + glanz), 1, STUFEN - 1).astype(int)
             f = farben(sz.stoffe)
-            al = np.array([s.alpha for s in sz.stoffe])
+            al = np.array([s.alpha for s in sz.stoffe])[wahl]
+            # Glas: fast klar, nur wo es glänzt und an den Rändern kräftiger
+            klar = al < 255
+            al = np.where(klar, np.where(stufe >= 9, 150, np.where(np.abs(nn[:, 1]) > 0.72, 84, 52)), al)
+            stufe = np.where(klar, np.maximum(stufe, 7), stufe)
             bild[idx[:, 0], idx[:, 1], idx[:, 2], :3] = f[wahl, stufe]
-            bild[idx[:, 0], idx[:, 1], idx[:, 2], 3] = al[wahl]
+            bild[idx[:, 0], idx[:, 1], idx[:, 2], 3] = al
         farbe[seite] = bild
     elemente, flicken = [], []
     for seite, (achse, r) in SEITEN.items():

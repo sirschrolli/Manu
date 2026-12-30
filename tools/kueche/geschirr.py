@@ -1,4 +1,7 @@
-"""Geschirr: Teller, Schüsseln, Bretter, Pfannen, Gläser. Jede Welt hat ihr eigenes – daran erkennt man, woher ein Gericht kommt."""
+"""
+Geschirr, wie es in eine Burg passt: Holzteller, Tonschüsseln, Zinn und Kupfer, die Brotscheibe als Teller, Silber und Gold nur fürs Fest. Kein Porzellan.
+Jede andere Welt hat ihr eigenes – daran erkennt man, woher ein Gericht kommt.
+"""
 from __future__ import annotations
 
 import math
@@ -10,6 +13,20 @@ from form import _v
 from szene import Stoff, Szene, stoff
 
 M = (8.0, 0.0, 8.0)
+
+
+def geschirr(f):
+    """Kennzeichnet alles, was die Funktion hinstellt, als Geschirr: Es bleibt stehen, wenn vom Gericht schon gegessen ist."""
+    import functools
+
+    @functools.wraps(f)
+    def g(sz, *a, **k):
+        n = len(sz.teile)
+        aus = f(sz, *a, **k)
+        for t in sz.teile[n:]:
+            t.geschirr = True
+        return aus
+    return g
 
 
 def maserung(staerke: float = 1.1, achse: int = 0, zelle: float = 0.8, saat: int = 3):
@@ -48,8 +65,9 @@ def band(unten: float, oben: float, wer: Stoff):
 
 
 # ------------------------------------------------------------------ Stoffe
-PORZELLAN = stoff("#dcdad2", dunkel=0.36, hell=1.0, glanz=0.35, kuehl=270, bunt_dunkel=2.6)
-BLAU = stoff("#4a74b0", dunkel=0.2, glanz=0.3)
+ZINN = stoff("#a3a7ad", dunkel=0.2, hell=0.98, glanz=0.7, kuehl=270, bunt_dunkel=2.0, korn=0.25, zelle=1.4)
+SILBER = stoff("#c9cfd8", dunkel=0.26, hell=1.0, glanz=1.0, kuehl=265, bunt_dunkel=2.2)
+GOLD = stoff("#e8b13a", dunkel=0.24, hell=1.0, glanz=1.0, kuehl=25)
 HOLZ = stoff("#a8713e", dunkel=0.2, hell=0.88, kuehl=20, muster=maserung())
 HOLZ_DUNKEL = stoff("#6e4426", dunkel=0.14, hell=0.78, kuehl=10, muster=maserung())
 HOLZ_HELL = stoff("#cfa061", dunkel=0.28, hell=0.95, kuehl=30, muster=maserung(0.9))
@@ -65,7 +83,36 @@ LACK = stoff("#2b2227", dunkel=0.08, hell=0.72, glanz=0.8, kuehl=330)
 
 # ------------------------------------------------------------------ Teller und Schüsseln
 
-def teller(sz: Szene, r: float = 6.6, tief: float = 0.0, s: Stoff = PORZELLAN, rand: Stoff | None = BLAU, m=M) -> float:
+def _gedrechselt(m, dichte: float = 4.4, staerke: float = 0.7):
+    """Die feinen Ringe eines gedrechselten Tellers, dazu die Maserung."""
+    m, mas = _v(m), maserung(0.8)
+    return lambda p, n: np.sin(np.hypot(p[..., 0] - m[0], p[..., 2] - m[2]) * dichte) * staerke * (n[..., 1] > 0.4) + mas(p, n)
+
+
+@geschirr
+def holzteller(sz: Szene, r: float = 6.6, tief: float = 0.0, s: Stoff = HOLZ, m=M) -> float:
+    """Ein gedrechselter Holzteller mit breitem Rand."""
+    h = 1.35 + tief
+    prof = [(0, 0), (r * 0.62, 0), (r - 0.3, h * 0.45), (r, h - 0.15), (r - 0.25, h), (r - 1.2, h), (r - 1.7, 0.75), (0, 0.75)]
+    sz(drehkoerper(m, prof, 0.1), s.mit(muster=_gedrechselt(m)))
+    return m[1] + 0.8
+
+
+@geschirr
+def brotteller(sz: Szene, bx: float = 6.2, bz: float = 5.2, dreh: float = 0.0, m=M, saft: bool = True) -> float:
+    """Die dicke Scheibe altes Brot, die an der Burgtafel den Teller ersetzt; der Bratensaft zieht hinein."""
+    from zutaten import KRUME, KRUSTE
+    f = kasten((m[0], m[1] + 0.75, m[2]), (bx, 0.75, bz), 0.6)
+    ecke = kasten((m[0], m[1] + 0.75, m[2]), (bx - 0.75, 3, bz - 0.75), 1.6)
+    fl = [(lambda p, n: (n[..., 1] > 0.5) & (ecke(p) < 0), KRUME.mit(hell=-0.4, korn=0.9, zelle=0.55))]
+    if saft:
+        fl.insert(0, (lambda p, n: (n[..., 1] > 0.5) & (np.hypot((p[..., 0] - m[0]) / bx, (p[..., 2] - m[2]) / bz) + (rauschen(p, 1.6, 6) - 0.5) * 0.5 < 0.62), KRUME.mit(hell=-2.2, korn=0.6)))
+    sz(gedreht(f, m, y=dreh), KRUSTE.mit(flecken=tuple(fl), hell=-0.8))
+    return m[1] + 1.5
+
+
+@geschirr
+def teller(sz: Szene, r: float = 6.6, tief: float = 0.0, s: Stoff = ZINN, rand: Stoff | None = None, m=M) -> float:
     """Ein flacher Teller mit Fahne und Farbring; {@code tief} macht einen Suppenteller daraus. Gibt die Höhe zurück, auf der das Essen liegt."""
     b = r * 0.66
     h = 1.25 + tief
@@ -76,7 +123,8 @@ def teller(sz: Szene, r: float = 6.6, tief: float = 0.0, s: Stoff = PORZELLAN, r
     return m[1] + 0.72
 
 
-def platte(sz: Szene, rx: float = 7.4, rz: float = 5.2, s: Stoff = PORZELLAN, rand: Stoff | None = BLAU, m=M) -> float:
+@geschirr
+def platte(sz: Szene, rx: float = 7.4, rz: float = 5.2, s: Stoff = ZINN, rand: Stoff | None = None, m=M) -> float:
     """Eine ovale Servierplatte."""
     k = rz / rx
     um = _v(m)
@@ -98,6 +146,7 @@ def platte(sz: Szene, rx: float = 7.4, rz: float = 5.2, s: Stoff = PORZELLAN, ra
     return m[1] + 0.72
 
 
+@geschirr
 def schuessel(sz: Szene, r: float = 5.6, h: float = 4.4, s: Stoff = TON, innen: Stoff | None = GLASUR, streif: Stoff | None = GLASUR, m=M, fuss: float = 2.6, rand: float = 0.55) -> tuple[float, float]:
     """Eine bauchige Schüssel. Gibt zurück, wie hoch die Suppe steht und wie weit sie dort reicht."""
     prof_a = [(0, 0), (fuss, 0), (fuss, 0.45), (fuss + 0.35, 0.6), (r * 0.8, h * 0.32), (r * 0.965, h * 0.66), (r, h)]
@@ -114,10 +163,11 @@ def schuessel(sz: Szene, r: float = 5.6, h: float = 4.4, s: Stoff = TON, innen: 
 
 def fluessig(sz: Szene, y: float, r: float, s: Stoff, m=M, wellig: float = 0.12) -> None:
     """Die Oberfläche einer Suppe oder Soße in der Schüssel."""
-    f = walze((m[0], y - 1.2, m[2]), r, 1.2, 0.05)
+    f = walze((m[0], y - 0.55, m[2]), r, 0.55, 0.05)
     sz(huckelig(f, wellig, 1.9, 5) if wellig else f, s, kontur=False)
 
 
+@geschirr
 def brett(sz: Szene, bx: float = 7.0, bz: float = 5.0, h: float = 1.1, s: Stoff = HOLZ, griff: bool = False, m=M, rund: float = 0.5) -> float:
     """Ein Holzbrett aus Leisten, auf Wunsch mit Griff und Loch."""
     holz = s.mit(muster=dielen(bz * 2 / 3, 0, versatz=m[2] - bz))
@@ -128,6 +178,7 @@ def brett(sz: Szene, bx: float = 7.0, bz: float = 5.0, h: float = 1.1, s: Stoff 
     return m[1] + h
 
 
+@geschirr
 def rundbrett(sz: Szene, r: float = 7.0, h: float = 0.9, s: Stoff = HOLZ, griff: bool = False, m=M) -> float:
     f = walze((m[0], m[1] + h / 2, m[2]), r, h / 2, 0.25)
     if griff:
@@ -136,7 +187,8 @@ def rundbrett(sz: Szene, r: float = 7.0, h: float = 0.9, s: Stoff = HOLZ, griff:
     return m[1] + h
 
 
-def tortenplatte(sz: Szene, r: float = 6.6, h: float = 3.0, s: Stoff = PORZELLAN, rand: Stoff | None = MESSING, m=M) -> float:
+@geschirr
+def tortenplatte(sz: Szene, r: float = 6.6, h: float = 3.0, s: Stoff = ZINN, rand: Stoff | None = None, m=M) -> float:
     """Eine Platte auf einem Fuß."""
     prof = [(0, 0), (3.0, 0), (3.0, 0.4), (1.5, 0.9), (0.95, h * 0.5), (1.4, h - 0.7), (r - 0.4, h - 0.35), (r, h), (r, h + 0.35), (r - 0.4, h + 0.35), (r - 0.55, h + 0.05), (0, h + 0.05)]
     if rand is not None:
@@ -146,6 +198,7 @@ def tortenplatte(sz: Szene, r: float = 6.6, h: float = 3.0, s: Stoff = PORZELLAN
     return m[1] + h + 0.05
 
 
+@geschirr
 def pfanne(sz: Szene, r: float = 5.4, h: float = 1.9, s: Stoff = GUSS, griff: Stoff | None = HOLZ_DUNKEL, m=M, winkel: float = -38.0) -> float:
     """Eine Pfanne mit Stiel nach hinten rechts."""
     prof = [(0, 0), (r - 0.9, 0), (r, h), (r - 0.5, h), (r - 1.2, 0.55), (0, 0.55)]

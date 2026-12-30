@@ -74,10 +74,22 @@ def verteilt(rng: random.Random, n: int, r: float, abstand: float, m=(8.0, 8.0),
 
 # ------------------------------------------------------------------ Kleines obendrauf
 
+def oben(sz: Szene, x: float, z: float, bis: float = 0.0) -> float | None:
+    """Wie hoch die Oberfläche an dieser Stelle gerade liegt ({@code None}: dort ist nichts)."""
+    ys = np.arange(15.5, bis, -0.12, dtype=np.float32)
+    d = sz.abstand(np.stack([np.full(ys.shape, x, np.float32), ys, np.full(ys.shape, z, np.float32)], axis=-1))
+    da = np.flatnonzero(d < 0.04)
+    return float(ys[da[0]]) if len(da) else None
+
+
 def kraeuter(sz: Szene, punkte, y: float, s: Stoff = KRAUT, gross: float = 0.52, saat: int = 1, wichtig: float = 2.2) -> None:
-    """Gehackte Petersilie: kleine grüne Flecken."""
+    """Gehackte Petersilie: kleine grüne Flecken, die wirklich auf dem liegen, was darunter ist."""
     rng = random.Random(saat)
-    for x, z in punkte:
+    lage = [(x, z, oben(sz, x, z)) for x, z in punkte]
+    for x, z, h in lage:
+        if h is None or h < y - 2.2:
+            continue
+        y = h + 0.08 if h is not None else y
         g = gross * (0.8 + rng.random() * 0.5)
         sz(ei((x, y, z), (g, g * 0.45, g * 0.8)), s.mit(hell=rng.choice((-0.8, 0.2, 1.0))), wichtig=wichtig, kontur=False)
 

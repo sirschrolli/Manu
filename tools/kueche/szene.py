@@ -47,11 +47,13 @@ class Teil:
     stoff: Stoff
     wichtig: float = 1.0                    # Kleines, das man im Bild sehen soll (Kräuter, Körner), setzt sich gegen Großes durch
     kontur: bool = True                     # bekommt im Bild eine dunkle Kante gegen das, was dahinter liegt
+    geschirr: bool = False                  # bleibt stehen, wenn vom Gericht schon gegessen ist
 
 
 @dataclass
 class Szene:
     teile: list[Teil] = field(default_factory=list)
+    gefaess: tuple[float, float, float] | None = None       # Mitte und Halbmesser der Flasche, des Krugs, des Säckchens
 
     def __call__(self, form: Sdf, stoff: Stoff, wichtig: float = 1.0, kontur: bool = True) -> "Szene":
         self.teile.append(Teil(form, stoff, wichtig, kontur))
@@ -61,10 +63,19 @@ class Szene:
         self.teile += andere.teile
         return self
 
-    def geschnitten(self, weg: Sdf, innen: dict | None = None) -> "Szene":
-        """Schneidet überall {@code weg} heraus (das Stück, das schon gegessen ist)."""
+    def geschnitten(self, weg: Sdf, innen: "Stoff | None" = None) -> "Szene":
+        """Schneidet {@code weg} aus dem Essen heraus (das Stück, das schon gegessen ist); das Geschirr bleibt. {@code innen}: so sieht das Fleisch an der Schnittfläche aus."""
         from form import ohne
-        return Szene([replace(t, form=ohne(t.form, weg)) for t in self.teile])
+        aus = []
+        for t in self.teile:
+            if t.geschirr:
+                aus.append(t)
+                continue
+            s = t.stoff
+            if innen is not None and s.glanz >= 0.6:
+                s = s.mit(flecken=((lambda p, n: weg(p) < 0.4, innen),) + s.flecken)
+            aus.append(replace(t, form=ohne(t.form, weg), stoff=s))
+        return Szene(aus, self.gefaess)
 
     # -------------------------------------------------------------- auswerten
     def abstand(self, p: V) -> V:
@@ -130,7 +141,7 @@ class Szene:
         if s.muster:
             v += s.muster(q, k)
         um[m] = v
-        for maske, anders in s.flecken:
+        for maske, anders in reversed(s.flecken):        # der erste Fleck in der Liste liegt obenauf
             f = np.zeros(m.shape, bool)
             f[m] = maske(q, k)
             if f.any():
@@ -145,6 +156,8 @@ class Szene:
         g = np.stack(np.meshgrid(np.arange(-12, 28.01, fein), np.arange(-2, 34.01, fein), np.arange(-12, 28.01, fein), indexing="ij"), axis=-1).astype(np.float32)
         drin = self.abstand(g.reshape(-1, 3)).reshape(g.shape[:-1]) < fein * 0.5
         idx = np.argwhere(drin)
+        if not len(idx):
+            return _v((8, 0, 8)), _v((8, 0, 8))
         lo, hi = idx.min(axis=0) * fein, idx.max(axis=0) * fein
         return lo + _v((-12, -2, -12)) - fein, hi + _v((-12, -2, -12)) + fein
 

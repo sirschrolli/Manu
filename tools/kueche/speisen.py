@@ -15,7 +15,6 @@ from zutaten import _achse
 
 # ------------------------------------------------------------------ Geschirr der Welten: (Schüssel, innen, Streifen, Teller, Tellerrand)
 NETHERZIEGEL = stoff("#4a262c", dunkel=0.09, hell=0.7, glanz=0.25, korn=0.5, zelle=0.8, kuehl=350)
-GOLD = stoff("#e8b13a", dunkel=0.24, hell=1.0, glanz=1.0, kuehl=25)
 GLUT = stoff("#ff8a2a", dunkel=0.34, hell=1.0, kuehl=15, eigen=0.8)
 PURPUR = stoff("#a676ae", dunkel=0.24, hell=0.97, glanz=0.35, korn=0.35, zelle=0.9, kuehl=290)
 ENDSTEIN = stoff("#e4e2a6", dunkel=0.34, hell=1.0, glanz=0.2, kuehl=70)
@@ -33,7 +32,7 @@ STEINGUT = stoff("#8a5a3a", dunkel=0.15, hell=0.88, glanz=0.6, kuehl=10)
 CREME = stoff("#eadfc4", dunkel=0.36, hell=1.0, glanz=0.5, kuehl=40)
 
 WELTEN = {
-    "oberwelt": (TON, GLASUR, GLASUR, PORZELLAN, BLAU),
+    "oberwelt": (TON, GLASUR, GLASUR, ZINN, None),
     "nether": (NETHERZIEGEL, NETHERZIEGEL.mit(hell=0.6), GOLD, NETHERZIEGEL, GOLD),
     "end": (PURPUR, ENDSTEIN, ENDSTEIN, ENDSTEIN, PURPUR),
     "schatten": (NACHT, NACHT.mit(hell=1.0), MONDSILBER, NACHT, MONDSILBER),
@@ -43,6 +42,7 @@ WELTEN = {
 }
 
 
+@geschirr
 def napf(sz: Szene, welt: str = "oberwelt", r: float = 5.6, h: float = 4.4, **k) -> tuple[float, float]:
     """Die Schüssel einer Welt; im Feenreich mit gewelltem Blütenrand."""
     a, i, s, _, _ = WELTEN[welt]
@@ -55,6 +55,7 @@ def napf(sz: Szene, welt: str = "oberwelt", r: float = 5.6, h: float = 4.4, **k)
     return schuessel(sz, r, h, a, i, s, **k)
 
 
+@geschirr
 def tell(sz: Szene, welt: str = "oberwelt", r: float = 6.6, tief: float = 0.0, **k) -> float:
     _, _, _, t, rd = WELTEN[welt]
     if welt == "feen":
@@ -72,6 +73,7 @@ def tell(sz: Szene, welt: str = "oberwelt", r: float = 6.6, tief: float = 0.0, *
     return teller(sz, r, tief, t, rd, **k)
 
 
+@geschirr
 def topf(sz: Szene, r: float = 5.6, h: float = 4.6, s: Stoff = GUSS, innen: Stoff | None = None, henkel: Stoff | None = None, m=M, voll: float = 0.8) -> tuple[float, float]:
     """Ein gerader Topf mit zwei Henkeln."""
     prof = [(0, 0), (r - 0.7, 0), (r - 0.25, 0.4), (r - 0.1, h - 0.4), (r + 0.15, h - 0.3), (r + 0.15, h), (r - 0.55, h), (r - 0.6, 0.9), (0, 0.9)]
@@ -85,6 +87,7 @@ def topf(sz: Szene, r: float = 5.6, h: float = 4.6, s: Stoff = GUSS, innen: Stof
     return m[1] + h * voll, r - 0.6
 
 
+@geschirr
 def auflauf(sz: Szene, bx: float = 6.6, bz: float = 4.6, h: float = 3.0, s: Stoff = EMAIL, innen: Stoff = CREME, m=M) -> tuple[float, float, float]:
     """Eine ovale oder eckige Auflaufform mit Griffen. Gibt Höhe der Füllung und halbe Innenmaße zurück."""
     aus = kasten((m[0], m[1] + h / 2, m[2]), (bx, h / 2, bz), 1.1)
@@ -110,10 +113,10 @@ def fisch(sz: Szene, m, l: float = 9.0, s: Stoff = LACHS, bauch: Stoff | None = 
     bfl = vieleck((x - l * 0.02, y + d, z + h * 0.92), [(-l * 0.1, -h * 0.3), (l * 0.0, h * 0.36), (l * 0.09, -h * 0.3)], d * 0.24, 0.1)
     zu = _achse(m, neig, dreh, 0)
     fl = []
-    if bauch is not None:
-        fl.append((lambda p, n: zu(p)[..., 2] > h * 0.28, bauch))
     dunkel = s.mit(hell=s.hell - 2.6)
     fl.append((lambda p, n: (np.abs(np.hypot(zu(p)[..., 0] + l * 0.12, zu(p)[..., 2] * 0.8) - l * 0.135) < 0.17) & (zu(p)[..., 0] < -l * 0.12), dunkel))
+    if bauch is not None:
+        fl.append((lambda p, n: zu(p)[..., 2] > h * 0.28, bauch))
     if marken:
         br = stoff("#3a1c10", dunkel=0.08, hell=0.6)
         fl.insert(0, (lambda p, n: (np.abs(((zu(p)[..., 0] + zu(p)[..., 2] * 0.55) / 1.75 + 100.25) % 1.0 - 0.5) < 0.13) & (zu(p)[..., 0] > -l * 0.17) & (zu(p)[..., 0] < l * 0.27) & (n[..., 1] > 0.35), br))
@@ -125,8 +128,12 @@ def fisch(sz: Szene, m, l: float = 9.0, s: Stoff = LACHS, bauch: Stoff | None = 
         sz(gedreht(f, m, x=neig, y=dreh), w)
     sz(gedreht(rumpf, m, x=neig, y=dreh), st_)
     if auge:
-        sz(gedreht(kugel((x - l * 0.37, y + d * 1.62, z - h * 0.12), 0.42), m, x=neig, y=dreh), stoff("#f4f0e8", dunkel=0.4, glanz=0.4), wichtig=2.2)
-        sz(gedreht(kugel((x - l * 0.375, y + d * 1.62 + 0.3, z - h * 0.12), 0.27), m, x=neig, y=dreh), stoff("#1a1614", dunkel=0.05, hell=0.6), wichtig=3.0)
+        ax, az, g = x - l * 0.365, z - h * 0.16, max(0.4, l * 0.042)
+        ys = np.arange(y + 2.4 * d, y, -0.05, dtype=np.float32)
+        da = np.flatnonzero(rumpf(np.stack([np.full(ys.shape, ax, np.float32), ys, np.full(ys.shape, az, np.float32)], axis=-1)) < 0.0)
+        ay = float(ys[da[0]]) if len(da) else y + d * 1.8
+        sz(gedreht(ei((ax, ay, az), (g, g * 0.55, g)), m, x=neig, y=dreh), stoff("#f4f0e8", dunkel=0.4, glanz=0.4), wichtig=2.0)
+        sz(gedreht(ei((ax, ay + g * 0.4, az), (g * 0.6, g * 0.4, g * 0.6)), m, x=neig, y=dreh), stoff("#1a1614", dunkel=0.05, hell=0.6), wichtig=3.0)
 
 
 def filet(sz: Szene, m, l: float = 5.0, b: float = 2.0, dick: float = 1.1, s: Stoff = LACHS, haut: Stoff | None = None, dreh: float = 0.0, marken: bool = False) -> None:
@@ -183,8 +190,8 @@ def krebsschere(sz: Szene, m, g: float = 1.0, dreh: float = 0.0, s: Stoff | None
     s = s or stoff("#d8482e", dunkel=0.18, hell=0.95, glanz=0.6, kuehl=5)
     x, y, z = m
     arm = kapsel((x - 2.6 * g, y + 0.7 * g, z), (x - 1.0 * g, y + 0.8 * g, z), 0.5 * g, 0.62 * g)
-    hand = weich(0.4 * g, ei((x + 0.2 * g, y + 0.9 * g, z), (1.5 * g, 0.85 * g, 1.15 * g)), strang([(x + 1.0 * g, y + 0.9 * g, z - 0.6 * g), (x + 2.3 * g, y + 0.9 * g, z - 0.9 * g), (x + 3.2 * g, y + 0.9 * g, z - 0.25 * g)], 0.58 * g, 0.2 * g),
-                 strang([(x + 1.0 * g, y + 0.8 * g, z + 0.6 * g), (x + 2.2 * g, y + 0.8 * g, z + 0.75 * g), (x + 3.0 * g, y + 0.8 * g, z + 0.3 * g)], 0.45 * g, 0.18 * g))
+    hand = weich(0.2 * g, ei((x + 0.1 * g, y + 0.9 * g, z), (1.45 * g, 0.85 * g, 1.3 * g)), strang([(x + 0.9 * g, y + 0.9 * g, z - 0.9 * g), (x + 2.1 * g, y + 0.9 * g, z - 1.35 * g), (x + 3.3 * g, y + 0.9 * g, z - 0.75 * g)], 0.6 * g, 0.16 * g),
+                 strang([(x + 0.9 * g, y + 0.8 * g, z + 0.8 * g), (x + 2.0 * g, y + 0.8 * g, z + 1.0 * g), (x + 2.9 * g, y + 0.8 * g, z + 0.35 * g)], 0.45 * g, 0.15 * g))
     sz(gedreht(weich(0.3, arm, hand), m, y=dreh), s.mit(muster=lambda p, n: (rauschen(p, 0.8, 3) - 0.5) * 1.6))
 
 
@@ -419,6 +426,7 @@ def flasche(sz: Szene, inhalt: Stoff, art: str = "bauch", m=M, voll: float = 0.7
             "schlank": [(0, 0), (2.5, 0), (2.7, 0.4), (2.7, 6.0), (1.35, 8.4), (1.15, h - 0.6), (1.5, h - 0.5), (1.5, h), (0, h)],
             "krug": [(0, 0), (3.6, 0), (4.0, 0.6), (4.0, 6.4), (2.6, 8.0), (1.7, 8.6), (1.7, h - 0.6), (2.05, h - 0.5), (2.05, h), (0, h)]}[art]
     glas = drehkoerper((x, y, z), prof, 0.08)
+    sz.gefaess = (x, z, {"bauch": 4.8, "milch": 3.3, "schlank": 2.7, "krug": 4.0}[art])
     spiegel = y + (h - 2.6) * voll
     sz(schnitt(dicker(glas, -0.42), halbraum((x, spiegel, z), (0, 1, 0))), inhalt)
     sz(glas, GLAS)
@@ -433,8 +441,9 @@ def flasche(sz: Szene, inhalt: Stoff, art: str = "bauch", m=M, voll: float = 0.7
 def einmachglas(sz: Szene, inhalt, m=M, r: float = 4.0, h: float = 8.2, deckel: Stoff | None = None, fluss: Stoff | None = None, stoffdeckel: bool = False) -> None:
     """Ein Einmachglas; {@code inhalt(szene, r, unten, oben)} füllt es, {@code fluss} ist der Sud."""
     x, y, z = m
+    sz.gefaess = (x, z, r)
     prof = [(0, 0), (r - 0.4, 0), (r, 0.5), (r, h - 1.6), (r - 0.7, h - 0.6), (r - 0.7, h), (0, h)]
-    inhalt(sz, r - 0.7, y + 0.5, y + h - 2.0)
+    inhalt(sz, r - 0.32, y + 0.4, y + h - 1.9)
     if fluss is not None:
         sz(walze((x, y + (h - 2.0) / 2 + 0.2, z), r - 0.55, (h - 2.2) / 2, 0.2), fluss)
     sz(drehkoerper((x, y, z), prof, 0.08), GLAS)
@@ -463,11 +472,12 @@ def becher(sz: Szene, inhalt: Stoff, s: Stoff = HOLZ, reif: Stoff | None = None,
     return y + h - 0.6
 
 
-def tasse(sz: Szene, inhalt: Stoff, s: Stoff = PORZELLAN, rand: Stoff | None = BLAU, m=M, r: float = 3.3, h: float = 4.2) -> float:
-    """Eine Tasse mit Untertasse."""
-    teller(sz, 5.2, 0.0, s, rand, m=m)
+def tasse(sz: Szene, inhalt: Stoff, s: Stoff = TON, rand: Stoff | None = GLASUR, m=M, r: float = 3.3, h: float = 4.2, unter: bool = True) -> float:
+    """Ein Tonbecher mit Henkel auf einem kleinen Holzteller."""
     x, y, z = m
-    y += 0.8
+    if unter:
+        holzteller(sz, 5.0, m=m)
+        y += 0.8
     prof = [(0, 0), (1.5, 0), (1.6, 0.4), (r * 0.8, h * 0.35), (r, h * 0.75), (r + 0.1, h), (r - 0.4, h), (r - 0.45, h * 0.75), (r * 0.8 - 0.5, h * 0.4), (0, 0.8)]
     fl = ((lambda p, n: (p[..., 1] > y + h * 0.7) & (p[..., 1] < y + h * 0.84), rand),) if rand else ()
     sz(strang([(x + r - 0.1, y + h * 0.82, z), (x + r + 1.3, y + h * 0.8, z), (x + r + 1.3, y + h * 0.45, z), (x + r * 0.8, y + h * 0.35, z)], 0.36), s)
