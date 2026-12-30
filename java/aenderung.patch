@@ -11,7 +11,7 @@ index 1f4b871f..0725c38d 100644
  mod_group_id=io.github.sirschrolli.kingdomsatwar
  mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
-index 69856abe..d0900df1 100644
+index 69856abe..3bc72358 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 @@ -98,6 +98,7 @@ final class MindShowcase {
@@ -22,7 +22,82 @@ index 69856abe..d0900df1 100644
          guest.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
          guest.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
          guest.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
-@@ -224,7 +225,7 @@ final class MindShowcase {
+@@ -169,6 +170,74 @@ final class MindShowcase {
+         RulerShowcase.look(minecraft, new Vec3(OX + x, stage.y + y, OZ + z), new Vec3(OX + tx, stage.y + ty, OZ + tz));
+     }
+ 
++    // =====================================================================================
++    // Eine ganze Nacht (Dauerprobe, ohne Bilder)
++    // =====================================================================================
++
++    /** Vier Minuten in der Nacht, auf schwer, mit allem, was von selbst erscheint: Er rennt, geht, schleicht, isst und kämpft. Das Protokoll sagt, was los ist. */
++    static void night(Deque<Step> steps) {
++        Stage stage = new Stage();
++        for (String command : new String[] {"gamerule spawn_monsters true", "difficulty hard", "gamerule advance_time false", "time set 18000", "weather clear",
++                "gamemode spectator", "tp @s " + OX + " 90 " + OZ}) {
++            steps.add(Step.command(command));
++        }
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.server(level -> {
++            stage.y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, OX, OZ);
++            join(level, stage, 0.5, 0.5, 0.0f, Items.IRON_SWORD, Items.SHIELD);
++        }));
++        steps.add(Step.waitTicks(20));
++        int[] tick = {0};
++        java.util.Map<String, Integer> seen = new java.util.TreeMap<>();
++        steps.add(Step.once(minecraft -> NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Post.class, event -> {
++            if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || guest == null) {
++                return;
++            }
++            int t = tick[0]++;
++            guest.setHealth(Math.max(guest.getHealth(), t / 800 % 2 == 1 ? 120.0f : 260.0f));     // jede zweite Runde blutet er
++            int part = t / 400 % 4;
++            double a = t * 0.012;
++            Vec3 to = new Vec3(OX + Math.cos(a) * 26.0, guest.getY(), OZ + Math.sin(a) * 26.0);
++            double step = switch (part) {
++                case 0 -> 0.28;
++                case 1 -> 0.2;
++                case 2 -> 0.07;
++                default -> 0.0;
++            };
++            guest.setSprinting(part == 0);
++            guest.setShiftKeyDown(part == 2);
++            if (step > 0.0) {
++                stride(guest, to, step);
++                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, guest.getBlockX(), guest.getBlockZ());
++                guest.setPos(guest.getX(), y, guest.getZ());
++            }
++            guest.setOnGround(true);
++            if (part < 2 && t % 7 == 0) {
++                Senses.noise(level, guest, guest.position(), part == 0 ? 12.0f : 5.5f);
++            }
++            if (part == 3 && t % 400 == 330) {
++                guest.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE));
++                guest.startUsingItem(InteractionHand.MAIN_HAND);
++            }
++            guest.doTick();
++            List<Mob> near = level.getEntitiesOfClass(Mob.class, guest.getBoundingBox().inflate(48.0), m -> Minds.of(m) != null);
++            for (Mob mob : near) {
++                if (mob.getTarget() == guest && mob.distanceTo(guest) < 3.2f && t % 16 == 0) {
++                    mob.hurtServer(level, guest.damageSources().playerAttack(guest), 5.0f);
++                }
++                var held = Minds.step(mob);
++                seen.merge(mob.getTarget() == guest ? held == null ? "greift an" : held.name() : Minds.mood(mob).name(), 1, Integer::sum);
++            }
++            if (t % 200 == 199) {
++                long hunting = near.stream().filter(m -> m.getTarget() == guest).count();
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] MESSUNG mobs_nacht {} s: {} Monster, {} jagen ihn, Leben {}, {} ms je Tick, {}", t / 20, near.size(), hunting, Math.round(guest.getHealth()),
++                        Math.round(level.getServer().getAverageTickTimeNanos() / 100000.0) / 10.0, seen);
++                seen.clear();
++            }
++        })));
++        steps.add(Step.until(() -> tick[0] >= 4800, 9000));
++    }
++
+     // =====================================================================================
+     // Szenen
+     // =====================================================================================
+@@ -224,7 +293,7 @@ final class MindShowcase {
              }
          }, (minecraft, frame) -> {
              double a = 0.9 + frame * 0.004;
@@ -31,6 +106,18 @@ index 69856abe..d0900df1 100644
          });
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 64ba3bda..483da05d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -154,6 +154,7 @@ final class Showcase {
+                 case "hof" -> RealmTroopShowcase.envoys(steps);
+                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
+                 case "zombies" -> ZombieShowcase.portraits(steps);
++                case "mobs_nacht" -> MindShowcase.night(steps);
+                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
+                 case "film_zombies_gang", "film_zombies_attacken", "film_zombies_attacken2", "film_zombies_horde", "film_zombies_treffer", "film_zombies_tode" -> ZombieShowcase.film(steps, scene);
+                 case "krieg" -> WarPlanShowcase.war(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java
 new file mode 100644
 index 00000000..e2c1b8b5
@@ -96,10 +183,20 @@ index 00000000..e2c1b8b5
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
-index f76f5515..8c57df5d 100644
+index f76f5515..bf375ef2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
-@@ -641,7 +641,7 @@ public final class Mind {
+@@ -273,6 +273,9 @@ public final class Mind {
+         this.place = at;
+         if (fresh) {
+             this.sign(level, player, true);
++            if (this.mob.getRandom().nextBoolean()) {
++                this.mob.playAmbientSound();
++            }
+         }
+     }
+ 
+@@ -641,7 +644,7 @@ public final class Mind {
              its.opening = Math.max(its.opening, now + 24L);
          }
          boolean opening = its.opening > now;
