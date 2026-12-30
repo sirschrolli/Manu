@@ -29,7 +29,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
+
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -365,39 +365,13 @@ public final class Fight {
 
     /** Ein Lauernder sieht ein Geschoss kommen und springt zur Seite. */
     private void dodgeProjectiles(ServerLevel level) {
-        Vec3 me = this.mob.position().add(0.0, this.mob.getBbHeight() * 0.5, 0.0);
-        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, this.mob.getBoundingBox().inflate(7.0))) {
-            Entity owner = shot.getOwner();
-            if (owner == this.mob || owner instanceof Enemy || shot.onGround()) {
-                continue;
-            }
-            Vec3 v = shot.getDeltaMovement();
-            double speed = v.length();
-            if (speed < 0.4) {
-                continue;
-            }
-            Vec3 rel = me.subtract(shot.position());
-            double along = rel.dot(v) / speed;
-            if (along <= 0.0 || along > 7.0) {
-                continue;
-            }
-            Vec3 closest = shot.position().add(v.scale(along / speed));
-            if (closest.distanceTo(me) > 1.3) {
-                continue;
-            }
-            this.dodgeCooldown = 50;
-            if (this.random().nextFloat() > 0.65f) {
-                return;
-            }
-            Vec3 side = new Vec3(-v.z, 0.0, v.x).normalize();
-            if (this.random().nextBoolean()) {
-                side = side.scale(-1.0);
-            }
-            this.mob.setDeltaMovement(side.x * 0.75, 0.32, side.z * 0.75);
-            this.mob.needsSync = true;
-            level.sendParticles(ParticleTypes.CLOUD, this.mob.getX(), this.mob.getY() + 0.1, this.mob.getZ(), 6, 0.25, 0.05, 0.25, 0.02);
-            this.sound(SoundEvents.BREEZE_JUMP, 0.5f, 1.4f);
+        Vec3 side = Dodge.side(level, this.mob, 7.0);
+        if (side == null) {
             return;
+        }
+        this.dodgeCooldown = 50;
+        if (this.random().nextFloat() <= 0.65f) {
+            Dodge.jump(level, this.mob, side, 0.75, 0.32);
         }
     }
 

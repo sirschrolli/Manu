@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.fae;
 
 import io.github.sirschrolli.kingdomsatwar.block.fae.KeeperStoneBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
@@ -445,7 +446,7 @@ public class StoneKeeperEntity extends Monster implements io.github.sirschrolli.
             } else {
                 this.getNavigation().stop();
             }
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(target));
             }
@@ -578,7 +579,7 @@ public class StoneKeeperEntity extends Monster implements io.github.sirschrolli.
         if (options.isEmpty()) {
             options.add(distance < 6.0 ? Attack.STOMP : Attack.BOULDER);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private Vec3 forward() {

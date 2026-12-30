@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.nether;
 import io.github.sirschrolli.kingdomsatwar.block.nether.GlutAnvilBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Brandgebein;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -408,7 +409,7 @@ public class GlutschmiedEntity extends Monster implements io.github.sirschrolli.
             } else {
                 this.getNavigation().stop();
             }
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(level, target));
             }
@@ -561,7 +562,7 @@ public class GlutschmiedEntity extends Monster implements io.github.sirschrolli.
         if (options.isEmpty()) {
             options.add(distance < 6.0 ? Attack.SLAM : Attack.GLOBS);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private int apprentices(ServerLevel level) {

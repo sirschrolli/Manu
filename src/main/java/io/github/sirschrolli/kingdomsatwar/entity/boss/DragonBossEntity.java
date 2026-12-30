@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.boss;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
 import java.util.ArrayList;
@@ -848,7 +849,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
             return;
         }
         this.moveInFight(level, target);
-        if (--this.idleTicks <= 0) {
+        if (--this.idleTicks <= 0 || Lessons.pounces(this, this.getTarget())) {
             this.tryStartAttack(level, target);
         }
     }
@@ -983,6 +984,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
             if (w > 0 && attack.minPhase() > 1) {
                 w *= 1.0f + this.rage();   // die großen Angriffe kommen in Wut häufiger
             }
+            w *= Lessons.liking(this, attack.name());   // seit 2.0: was in diesem Kampf trifft, kommt öfter
             if (w > 0) {
                 options.add(attack);
                 weights.add(w);
@@ -1038,6 +1040,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
         if (this.currentAttack != null) {
             this.endAttack(level);
         }
+        Lessons.begin(this, attack.name());
         this.currentAttack = attack;
         this.attackTick = 0;
         this.tempoCarry = 0.0f;

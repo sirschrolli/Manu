@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.end;
 
 import io.github.sirschrolli.kingdomsatwar.block.end.StarstoneBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
@@ -425,7 +426,7 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
         if (this.attack == Attack.NONE) {
             this.circle(target);
             this.faceMotion(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(target));
             }
             return;
@@ -595,7 +596,7 @@ public class AsteriaEntity extends Monster implements io.github.sirschrolli.king
             options.add(Attack.BLACK_HOLE);
         }
         options.removeIf(a -> a == this.lastAttack);
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private Vec3 forward() {

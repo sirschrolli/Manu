@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.abyss;
 
 import io.github.sirschrolli.kingdomsatwar.block.abyss.ClockHeartBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.item.abyss.TimewardenArmor;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ClockTower;
@@ -571,7 +572,7 @@ public class HourWardenEntity extends Monster implements io.github.sirschrolli.k
                 this.begin(Attack.REWIND);
                 return;
             }
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(level, target));
             }
@@ -748,7 +749,7 @@ public class HourWardenEntity extends Monster implements io.github.sirschrolli.k
         if (options.isEmpty()) {
             options.add(distance < 5.0 ? Attack.SWEEP : Attack.GEARS);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     void sound(ServerLevel level, SoundEvent sound, float volume, float pitch) {

@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
 
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -148,7 +149,7 @@ public final class Engagement {
                 busy++;
             }
         }
-        if (busy >= limit(target)) {
+        if (busy >= limit(target) + (Minds.opening(target) ? 2 : 0)) {
             return false;
         }
         if (mine != null) {

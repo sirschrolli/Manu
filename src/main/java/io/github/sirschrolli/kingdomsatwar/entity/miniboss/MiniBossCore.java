@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -171,7 +172,7 @@ public final class MiniBossCore {
             return;
         }
         this.homeward = 0;
-        if (--this.global > 0) {
+        if (--this.global > 0 && !Lessons.pounces(this.mob, target)) {
             return;
         }
         MiniSpecial pick = this.choose(target);
@@ -184,21 +185,21 @@ public final class MiniBossCore {
 
     private @Nullable MiniSpecial choose(LivingEntity target) {
         double distance = this.mob.distanceTo(target);
-        int total = 0;
+        float total = 0.0f;
         List<MiniSpecial> ready = new ArrayList<>();
         for (MiniSpecial special : this.specials) {
             if (special.cooldown <= 0 && (!special.enragedOnly() || this.boss.isEnraged()) && special.ready(target, distance)) {
                 ready.add(special);
-                total += special.weight();
+                total += special.weight() * Lessons.liking(this.mob, special.id());
             }
         }
         if (ready.isEmpty()) {
             return null;
         }
-        int roll = this.mob.getRandom().nextInt(total);
+        float roll = this.mob.getRandom().nextFloat() * total;
         for (MiniSpecial special : ready) {
-            roll -= special.weight();
-            if (roll < 0) {
+            roll -= special.weight() * Lessons.liking(this.mob, special.id());   // seit 2.0: was in diesem Kampf trifft, kommt öfter
+            if (roll < 0.0f) {
                 return special;
             }
         }
@@ -206,6 +207,7 @@ public final class MiniBossCore {
     }
 
     private void startSpecial(ServerLevel level, MiniSpecial special, LivingEntity target) {
+        Lessons.begin(this.mob, special.id());
         this.current = special;
         this.specialTarget = target;
         this.t = 0;

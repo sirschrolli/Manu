@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.block.arena.ArenaSealBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.block.arena.GladiatorNetBlock;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -456,7 +457,7 @@ public class VentorEntity extends Monster implements SkyWarden, io.github.sirsch
             this.idleTicks = 0;
             this.getLookControl().setLookAt(target, 30.0f, 30.0f);
             this.approach(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -672,7 +673,7 @@ public class VentorEntity extends Monster implements SkyWarden, io.github.sirsch
         if (options.isEmpty()) {
             options.add(Attack.GUST);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Aufsteigen, Zurücksinken, der entfesselte Sturm

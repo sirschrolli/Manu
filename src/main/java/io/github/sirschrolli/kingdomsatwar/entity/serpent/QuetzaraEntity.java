@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.serpent;
 import io.github.sirschrolli.kingdomsatwar.block.serpent.SerpentAltarBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.item.serpent.SerpentFangItem;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -1030,7 +1031,7 @@ public class QuetzaraEntity extends Monster implements SkyWarden, io.github.sirs
             }
             this.idleTicks = 0;
             this.approach(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -1212,7 +1213,7 @@ public class QuetzaraEntity extends Monster implements SkyWarden, io.github.sirs
         if (options.isEmpty()) {
             options.add(Attack.BITE);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Schlafen, Erwachen, Heimkehr

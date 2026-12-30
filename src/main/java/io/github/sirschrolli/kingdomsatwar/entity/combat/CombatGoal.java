@@ -1,6 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.entity.combat;
 
+import io.github.sirschrolli.kingdomsatwar.entity.mind.PressGoal;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.SeekGoal;
 import java.util.EnumSet;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.DoorInteractGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
@@ -31,7 +34,7 @@ final class CombatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return this.fight.phase == Fight.Phase.WAIT && this.fight.controlled() && this.othersAllow();
+        return this.fight.phase == Fight.Phase.WAIT && this.fight.controlled() && othersAllow(this.fight.mob, this);
     }
 
     @Override
@@ -68,9 +71,9 @@ final class CombatGoal extends Goal {
     }
 
     /** Läuft gerade nichts, das nicht unterbrochen werden darf? */
-    private boolean othersAllow() {
-        for (WrappedGoal wrapped : this.fight.mob.goalSelector.getAvailableGoals()) {
-            if (!wrapped.isRunning() || wrapped.getGoal() == this) {
+    static boolean othersAllow(Mob mob, Goal self) {
+        for (WrappedGoal wrapped : mob.goalSelector.getAvailableGoals()) {
+            if (!wrapped.isRunning() || wrapped.getGoal() == self) {
                 continue;
             }
             EnumSet<Goal.Flag> flags = wrapped.getFlags();
@@ -86,7 +89,7 @@ final class CombatGoal extends Goal {
 
     /** Das gewohnte Laufen, Umsehen und Zuschlagen darf ruhen. */
     static boolean interruptible(Goal goal) {
-        if (goal instanceof MeleeAttackGoal || goal instanceof RangedBowAttackGoal<?> || goal instanceof RangedCrossbowAttackGoal<?>
+        if (goal instanceof PressGoal || goal instanceof SeekGoal || goal instanceof MeleeAttackGoal || goal instanceof RangedBowAttackGoal<?> || goal instanceof RangedCrossbowAttackGoal<?>
                 || goal instanceof RangedAttackGoal || goal instanceof LeapAtTargetGoal || goal instanceof MoveTowardsTargetGoal
                 || goal instanceof RandomStrollGoal || goal instanceof LookAtPlayerGoal || goal instanceof RandomLookAroundGoal
                 || goal instanceof MoveThroughVillageGoal || goal instanceof DoorInteractGoal || goal instanceof RestrictSunGoal) {
@@ -95,6 +98,7 @@ final class CombatGoal extends Goal {
         // eigene Angriffs- und Laufziele einiger Vanilla-Monster (innere Klassen)
         String name = goal.getClass().getName();
         return name.endsWith("HoldGroundAttackGoal") || name.endsWith("RaiderMoveThroughVillageGoal")
+                || name.endsWith("RealmWarriorEntity$PatrolGoal")          // seit 2.0: Eine Streife bleibt stehen und horcht
                 || name.endsWith("CubeMobAttackGoal") || name.endsWith("CubeMobRandomDirectionGoal")
                 || name.endsWith("CubeMobKeepOnJumpingGoal");
     }

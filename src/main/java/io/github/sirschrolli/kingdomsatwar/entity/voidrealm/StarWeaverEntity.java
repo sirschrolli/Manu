@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.voidrealm;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.voidrealm.WeaverNestBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.end.StarfallEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -452,7 +453,7 @@ public class StarWeaverEntity extends Monster implements io.github.sirschrolli.k
         }
         if (this.attack == Attack.NONE) {
             this.move(level, target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(target));
             }
@@ -639,7 +640,7 @@ public class StarWeaverEntity extends Monster implements io.github.sirschrolli.k
         if (options.isEmpty()) {
             options.add(distance < 5.0 ? Attack.BITE : Attack.THREAD);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private int brood(ServerLevel level) {

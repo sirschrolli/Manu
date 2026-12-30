@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.sea;
 
 import io.github.sirschrolli.kingdomsatwar.block.sea.WitchCauldronBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.fae.CrystalLine;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -396,7 +397,7 @@ public class SeaWitchEntity extends Monster implements io.github.sirschrolli.kin
         this.face(target);
         if (this.attack == Attack.NONE) {
             this.hover(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -570,7 +571,7 @@ public class SeaWitchEntity extends Monster implements io.github.sirschrolli.kin
         if (options.isEmpty()) {
             options.add(Attack.INK);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Trance und Erwachen

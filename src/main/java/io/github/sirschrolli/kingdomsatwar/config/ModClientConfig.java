@@ -27,6 +27,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue BATTLE_MUSIC;
     /** Raumklang: Geräusche aus ihrer Richtung, Nachhall je Raum, dumpf hinter Wänden und unter Wasser (seit 1.0 Beta 17). */
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND;
+    /** Die Zeichen über den Köpfen der Monster (seit 2.0). */
+    public static final ModConfigSpec.BooleanValue MONSTER_SIGNS;
     /** Ob die Mod den Raumklang schon einmal eingeschaltet hat (danach entscheidet nur noch der Spieler). */
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND_SET;
 
@@ -93,6 +95,11 @@ public final class ModClientConfig {
                         + " Toneinstellungen von Minecraft.")
                 .translation("kingdomsatwar.configuration.spatialSound")
                 .define("spatialSound", true);
+        MONSTER_SIGNS = builder
+                .comment("Zeigt kurz ein Zeichen über dem Kopf eines Monsters: Fragezeichen (es hat etwas gehört), Ausrufezeichen (es hat dich entdeckt),"
+                        + " Auge (es hat einen deiner Kniffe durchschaut).")
+                .translation("kingdomsatwar.configuration.monsterSigns")
+                .define("monsterSigns", true);
         SPATIAL_SOUND_SET = builder
                 .comment("Merkt sich, dass die Mod den Raumklang schon einmal eingeschaltet hat (nicht ändern).")
                 .translation("kingdomsatwar.configuration.spatialSoundSet")

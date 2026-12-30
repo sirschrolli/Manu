@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.glitch;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.glitch.ErrorCoreBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -577,7 +578,7 @@ public class AnniTrollEntity extends Monster implements io.github.sirschrolli.ki
         this.idleTicks = 0;
         if (this.attack == Attack.NONE) {
             this.chase(level, target);
-            if (--this.cooldown <= 0 && this.stutter <= 0 && this.clipTicks == 0) {
+            if ((--this.cooldown <= 0 || Lessons.pounces(this, target)) && this.stutter <= 0 && this.clipTicks == 0) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(level, target));
             }
@@ -794,7 +795,7 @@ public class AnniTrollEntity extends Monster implements io.github.sirschrolli.ki
             options.removeIf(a -> a == Attack.CLONES);
         }
         options.removeIf(a -> a == this.lastAttack);
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Laden und Gehen

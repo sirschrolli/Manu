@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
 
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Stones;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
@@ -15,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -92,6 +95,8 @@ public final class TroopFighter {
     private int repath;
     /** Seit so vielen Ticks sieht er sein Ziel ununterbrochen (0: gerade nicht). */
     int seen;
+    /** In so vielen Ticks fliegt der Stein, zu dem er ausholt (0: keiner). */
+    private int stone;
 
     // Sprung
     private Vec3 leapFrom = Vec3.ZERO;
@@ -425,6 +430,9 @@ public final class TroopFighter {
         if (distance < 9.0) {
             ring.join(this.me, target);
         }
+        if (this.pelts(level, target, distance)) {
+            return;
+        }
         if (this.pause <= 0 && this.thinks()) {
             TroopAct next = this.choose(level, this.judge(level, target, distance));
             if (next != null && this.start(level, next)) {
@@ -434,6 +442,23 @@ public final class TroopFighter {
         if (!this.rooted()) {
             this.footwork(target, distance, ring);
         }
+    }
+
+    /** Er kommt nicht zu ihm hinauf: Statt unten in die Luft zu schlagen, tritt er zurück, hebt Steine auf und wirft. */
+    private boolean pelts(ServerLevel level, LivingEntity target, double distance) {
+        if (this.stone > 0 && --this.stone == 0 && target instanceof ServerPlayer player) {
+            Stones.hurl(level, this.me, player);
+        }
+        if (!(target instanceof ServerPlayer player) || !Minds.stuck(this.me) || distance > 17.0) {
+            return false;
+        }
+        if (this.stone == 0 && this.seen > 0 && distance > 2.0 && Stones.begin(level, this.me, player)) {
+            this.gesture("jubelt");
+            this.stone = 9;
+        }
+        this.me.getNavigation().stop();
+        this.circle(target, distance, 6.5, 0.0);
+        return true;
     }
 
     /** Er überlegt nicht in jedem Tick (und nicht alle im selben). */

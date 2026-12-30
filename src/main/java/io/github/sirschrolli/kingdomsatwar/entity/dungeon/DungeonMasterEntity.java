@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonMastery;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonWorlds;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
@@ -478,7 +479,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
         if (this.attack == Attack.NONE) {
             this.move(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.choose(target));
             }
         }
@@ -580,7 +581,7 @@ public class DungeonMasterEntity extends Monster implements io.github.sirschroll
             add(pool, Attack.MOVE, d > 8.0 ? 1 : 0);
         }
         pool.removeIf(a -> a == this.lastAttack);
-        return pool.isEmpty() ? Attack.DIE : pool.get(this.random.nextInt(pool.size()));
+        return pool.isEmpty() ? Attack.DIE : Lessons.pick(this, pool);
     }
 
     private static void add(List<Attack> pool, Attack attack, int weight) {

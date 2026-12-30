@@ -48,6 +48,11 @@ public final class ModParticles {
 
     private ModParticles() {}
 
+    /** Über den Köpfen der Monster (seit 2.0): „Da war doch etwas“, „Da ist er!“, „Den Kniff kenne ich jetzt“. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_WONDER = simple("sign_wonder");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_ALERT = simple("sign_alert");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_LEARNED = simple("sign_learned");
+
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));
     }

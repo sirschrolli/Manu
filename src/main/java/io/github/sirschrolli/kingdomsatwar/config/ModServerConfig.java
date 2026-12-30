@@ -36,6 +36,8 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue ASK_FIRST_PLAYER;
     /** Wird am Lagerfeuer noch Essen gar (seit 1.1 von Haus aus nicht – gekocht wird an den Kochstellen)? */
     public static final ModConfigSpec.BooleanValue CAMPFIRE_COOKS_FOOD;
+    /** Klügere Monster (seit 2.0): Sinne, Suchen, Lauern, Umzingeln, Dazulernen. */
+    public static final ModConfigSpec.BooleanValue CLEVER_MONSTERS;
     /** So viele Tage dauert eine Jahreszeit (seit 1.1; vorher waren es immer acht). */
     public static final ModConfigSpec.IntValue SEASON_DAYS;
 
@@ -97,6 +99,11 @@ public final class ModServerConfig {
                         "Gilt nach /reload oder beim nächsten Start.")
                 .translation("kingdomsatwar.configuration.campfireCooksFood")
                 .define("campfireCooksFood", false);
+        CLEVER_MONSTERS = builder
+                .comment("Monster hören, sehen Licht, riechen Blut und folgen Spuren, suchen und lauern, umzingeln den Spieler und stellen sich im Kampf auf ihn",
+                        "ein. Aus: Sie verhalten sich wie in Minecraft. Gilt für Monster, die danach geladen werden.")
+                .translation("kingdomsatwar.configuration.cleverMonsters")
+                .define("cleverMonsters", true);
         SEASON_DAYS = builder
                 .comment("So viele Tage dauert eine Jahreszeit (ein Jahr hat vier). Beim Ändern springt nichts: Die laufende Jahreszeit geht an derselben",
                         "Stelle weiter.")

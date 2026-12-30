@@ -1,0 +1,499 @@
+package io.github.sirschrolli.kingdomsatwar.gametest;
+
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Habits;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Mind;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.PressGoal;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Prey;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Senses;
+import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Tests der klügeren Monster von 2.0: hören, spüren, suchen, lauern, umzingeln, um den Schild herum, Steine und Deckung, wenn sie nicht herankommen,
+ * nachsetzen, dazulernen, und wie gut Dunkelheit und hohes Gras verbergen.
+ */
+final class MindGameTests {
+    private static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> TESTS = new ArrayList<>();
+    private static final List<String> NAMES = new ArrayList<>();
+    private static final List<Integer> TICKS = new ArrayList<>();
+
+    static {
+        add("mind_hears", 700, MindGameTests::hears);
+        add("mind_tracks", 900, MindGameTests::tracks);
+        add("mind_searches", 900, MindGameTests::searches);
+        add("mind_lurks", 500, MindGameTests::lurks);
+        add("mind_ring", 700, MindGameTests::ring);
+        add("mind_shield", 700, MindGameTests::shield);
+        add("mind_bash", 500, MindGameTests::bash);
+        add("mind_stones", 700, MindGameTests::stones);
+        add("mind_cover", 900, MindGameTests::cover);
+        add("mind_presses", 300, MindGameTests::presses);
+        add("mind_learns", 500, MindGameTests::learns);
+        add("mind_stealth", 200, MindGameTests::stealth);
+    }
+
+    private MindGameTests() {}
+
+    private static void add(String name, int ticks, Consumer<GameTestHelper> test) {
+        TESTS.add(ModGameTests.TEST_FUNCTIONS.register(name, () -> test));
+        NAMES.add(name);
+        TICKS.add(ticks);
+    }
+
+    static void init() {}
+
+    static void register(RegisterGameTestsEvent event) {
+        for (int i = 0; i < TESTS.size(); i++) {
+            TownGameTests.own(event, TESTS.get(i), NAMES.get(i), TICKS.get(i));
+        }
+    }
+
+    // =====================================================================================
+    // Hilfen
+    // =====================================================================================
+
+    private static int floor(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        return TownGameTests.ground(helper);
+    }
+
+    private static ServerPlayer player(GameTestHelper helper, double x, double z, float yaw) {
+        ServerPlayer player = Fix11WesenGameTests.player(helper, "test-mind", helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z)), yaw);
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+        player.setHealth(400.0f);
+        helper.onEachTick(player::doTick);                                            // (die Verbindung des Testspielers tickt ihn sonst nicht)
+        return player;
+    }
+
+    /** Ein Monster mit Kopf, das keine besonderen Angriffe beginnt. */
+    private static <T extends Mob> T monster(GameTestHelper helper, EntityType<T> type, double x, double z, float yaw) {
+        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
+        T mob = type.create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        helper.assertTrue(mob != null, "kein " + type);
+        mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
+        mob.setYBodyRot(yaw);
+        mob.setYHeadRot(yaw);
+        mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        mob.setPersistenceRequired();
+        helper.assertTrue(helper.getLevel().addFreshEntity(mob), "die Welt nimmt es nicht an");
+        Combat.pause(mob, 100000);
+        Minds.wake(mob, null);
+        return mob;
+    }
+
+    private static void wall(GameTestHelper helper, int x1, int z1, int x2, int z2, int height, Block block) {
+        int y = TownGameTests.ground(helper);
+        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+            for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+                for (int h = 0; h < height; h++) {
+                    helper.setBlock(new BlockPos(x, y + h, z), block);
+                }
+            }
+        }
+    }
+
+    private static void put(GameTestHelper helper, ServerPlayer player, double x, double z) {
+        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
+        player.snapTo(at.x, at.y, at.z, player.getYRot(), player.getXRot());
+        player.setOnGround(true);
+    }
+
+    private static void done(GameTestHelper helper, ServerPlayer player) {
+        Fix11WesenGameTests.leave(player);
+        helper.succeed();
+    }
+
+    private static double flat(Mob mob, ServerPlayer player) {
+        return Math.hypot(mob.getX() - player.getX(), mob.getZ() - player.getZ());
+    }
+
+    /** Winkel (Grad) zwischen dem Blick des Spielers und dem Monster: 0 vor ihm, 180 hinter ihm. */
+    private static double off(ServerPlayer player, Mob mob) {
+        Vec3 look = Vec3.directionFromRotation(0.0f, player.getYRot());
+        Vec3 to = mob.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
+        return Math.toDegrees(Math.acos(Math.clamp(look.dot(to), -1.0, 1.0)));
+    }
+
+    // =====================================================================================
+    // Ohne Ziel
+    // =====================================================================================
+
+    /** Hinter der Mauer wird gegraben: Er horcht auf, geht außen herum und findet ihn. Wer schleicht, ist leise. */
+    private static void hears(GameTestHelper helper) {
+        floor(helper);
+        wall(helper, 20, 2, 20, 18, 5, Blocks.STONE);
+        ServerPlayer player = player(helper, 25.5, 10.5, 90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 14.5, 10.5, 90.0f);
+        Vec3 at = player.position();
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(zombie.getTarget() == null && Minds.mood(zombie) == Mind.Mood.CALM, "er weiß schon von ihm: " + Minds.mood(zombie));
+            Senses.noise(helper.getLevel(), player, at, 6.0f);
+            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CALM, "so leise dürfte er es nicht hören");
+        });
+        helper.runAfterDelay(40, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+        helper.runAfterDelay(42, () -> helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LISTENING || Minds.mood(zombie) == Mind.Mood.CURIOUS, "er horcht nicht auf: " + Minds.mood(zombie)));
+        helper.runAfterDelay(52, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+        helper.runAfterDelay(62, () -> Senses.noise(helper.getLevel(), player, at, 30.0f));
+        helper.runAfterDelay(72, () -> {
+            Senses.noise(helper.getLevel(), player, at, 30.0f);
+            helper.assertTrue(Minds.mood(zombie) == Mind.Mood.CURIOUS, "er geht nicht nachsehen: " + Minds.mood(zombie));
+            ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er findet ihn nicht (steht " + zombie.position().subtract(at) + ", " + Minds.mood(zombie) + ")",
+                    () -> done(helper, player));
+        });
+    }
+
+    /** Er kommt an einer Spur vorbei und folgt ihr um die Ecke bis zu dem, der sie gelegt hat. */
+    private static void tracks(GameTestHelper helper) {
+        floor(helper);
+        wall(helper, 4, 14, 30, 14, 5, Blocks.STONE);
+        ServerPlayer player = player(helper, 6.5, 10.5, 0.0f);
+        // erst an der Mauer entlang nach Osten, dann um ihr Ende herum und dahinter zurück
+        List<Vec3> way = new ArrayList<>();
+        for (double x = 6.5; x <= 33.5; x += 1.5) {
+            way.add(new Vec3(x, 0.0, 10.5));
+        }
+        for (double z = 12.0; z <= 20.0; z += 1.5) {
+            way.add(new Vec3(33.5, 0.0, z));
+        }
+        for (double x = 32.0; x >= 14.0; x -= 1.5) {
+            way.add(new Vec3(x, 0.0, 20.5));
+        }
+        for (int i = 0; i < way.size(); i++) {
+            Vec3 step = way.get(i);
+            helper.runAfterDelay(4 + i * 4L, () -> put(helper, player, step.x, step.z));
+        }
+        int end = 4 + way.size() * 4 + 6;
+        helper.runAfterDelay(end, () -> {
+            helper.assertTrue(Prey.of(player).trailLength() > 14, "keine Spur: " + Prey.of(player).trailLength());
+            Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 8.5, 9.5, 180.0f);
+            boolean[] corner = {false};
+            Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
+            helper.onEachTick(() -> {
+                moods.add(Minds.mood(zombie));
+                corner[0] |= zombie.getX() > helper.absoluteVec(new Vec3(29.5, 0.0, 0.0)).x;
+            });
+            ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.TRACKING, 220, () -> "er nimmt die Spur nicht auf (" + moods + ")", () ->
+                    ModGameTests.await(helper, () -> zombie.getTarget() == player, 520, () -> "er folgt ihr nicht bis zum Ende (" + moods + ", Ecke " + corner[0] + ")", () -> {
+                        helper.assertTrue(corner[0], "er kam nicht um die Ecke");
+                        done(helper, player);
+                    }));
+        });
+    }
+
+    /** Der Spieler verschwindet: Er folgt ihm, sucht mehrere Stellen ab und ruft einen anderen herbei. */
+    private static void searches(GameTestHelper helper) {
+        floor(helper);
+        wall(helper, 18, 4, 18, 28, 5, Blocks.STONE);
+        ServerPlayer player = player(helper, 14.5, 14.5, 90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 8.5, 14.5, -90.0f);
+        Mob other = monster(helper, ModEntities.ZOMBIE.get(), 6.5, 30.5, 0.0f);
+        wall(helper, 2, 24, 14, 24, 5, Blocks.STONE);
+        Set<Mind.Mood> moods = EnumSet.noneOf(Mind.Mood.class);
+        Set<Mind.Mood> others = EnumSet.noneOf(Mind.Mood.class);
+        ModGameTests.await(helper, () -> zombie.getTarget() == player, 100, () -> "er sieht ihn nicht", () -> {
+            // er ist weg: weit hinter der Mauer, und dort eingemauert
+            put(helper, player, 40.5, 40.5);
+            wall(helper, 39, 39, 41, 39, 4, Blocks.STONE);
+            wall(helper, 39, 41, 41, 41, 4, Blocks.STONE);
+            wall(helper, 39, 40, 39, 40, 4, Blocks.STONE);
+            wall(helper, 41, 40, 41, 40, 4, Blocks.STONE);
+            helper.onEachTick(() -> {
+                moods.add(Minds.mood(zombie));
+                others.add(Minds.mood(other));
+            });
+            ModGameTests.await(helper, () -> moods.contains(Mind.Mood.SEARCHING), 260, () -> "er sucht nicht: " + moods + " Ziel " + zombie.getTarget(), () -> {
+                Vec3 from = zombie.position();
+                double[] far = {0.0};
+                helper.onEachTick(() -> far[0] = Math.max(far[0], zombie.position().distanceTo(from)));
+                ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.CALM || Minds.mood(zombie) == Mind.Mood.LURKING, 720, () -> "er hört nicht auf zu suchen", () -> {
+                    helper.assertTrue(far[0] > 3.0, "er sieht sich nicht um: " + far[0]);
+                    helper.assertTrue(others.contains(Mind.Mood.CURIOUS), "er ruft keinen herbei: " + others);
+                    done(helper, player);
+                });
+            });
+        });
+    }
+
+    /** Er lauert still, obwohl er ihn sieht, und springt erst los, wenn er nahe genug ist. */
+    private static void lurks(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 10.5, 90.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 10.5, 10.5, -90.0f);
+        Minds.lurk(zombie, player, zombie.position(), player.position());
+        boolean[] seen = {false};
+        helper.onEachTick(() -> seen[0] |= zombie.getTarget() != null);
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(!seen[0] && Minds.mood(zombie) == Mind.Mood.LURKING, "er verrät sich: " + Minds.mood(zombie) + " " + seen[0]);
+            put(helper, player, 15.5, 10.5);
+            ModGameTests.await(helper, () -> zombie.getTarget() == player, 60, () -> "er springt nicht los (" + Minds.mood(zombie) + ")", () -> {
+                helper.assertTrue(Minds.of(zombie).rushing(), "er springt nicht schneller los");
+                // getroffen hält er nicht länger still
+                done(helper, player);
+            });
+        });
+    }
+
+    // =====================================================================================
+    // Im Kampf
+    // =====================================================================================
+
+    /** Sieben gegen einen: Sie umzingeln ihn, und nur wenige sind zugleich an ihm dran. */
+    private static void ring(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 0.0f);
+        List<Mob> pack = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            pack.add(monster(helper, ModEntities.ZOMBIE.get(), 20.5 + i * 1.3, 14.5, 0.0f));
+        }
+        double[] close = {0.0};
+        int[] ticks = {0};
+        double[] gap = {360.0};
+        Set<Mob> struck = new java.util.HashSet<>();
+        helper.runAfterDelay(200, () -> helper.onEachTick(() -> {
+            ticks[0]++;
+            close[0] += pack.stream().filter(z -> flat(z, player) < 1.9).count();
+            double[] angles = pack.stream().mapToDouble(z -> Math.toDegrees(Math.atan2(z.getZ() - player.getZ(), z.getX() - player.getX()))).sorted().toArray();
+            double widest = 360.0 - angles[angles.length - 1] + angles[0];
+            for (int i = 1; i < angles.length; i++) {
+                widest = Math.max(widest, angles[i] - angles[i - 1]);
+            }
+            gap[0] = Math.min(gap[0], widest);
+            pack.stream().filter(z -> flat(z, player) < 1.7).forEach(struck::add);
+        }));
+        helper.runAfterDelay(560, () -> {
+            double mean = close[0] / ticks[0];
+            helper.assertTrue(gap[0] < 125.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
+            helper.assertTrue(mean > 0.4 && mean < 4.2, "so viele stehen im Mittel dicht an ihm: " + mean);
+            helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
+            helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
+            done(helper, player);
+        });
+    }
+
+    private static ServerPlayer shielded(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        helper.onEachTick(() -> {
+            if (!player.isUsingItem() && !player.getCooldowns().isOnCooldown(player.getOffhandItem())) {
+                player.startUsingItem(InteractionHand.OFF_HAND);
+            }
+        });
+        return player;
+    }
+
+    /** Vor einem erhobenen Schild geht er außen herum und kommt von der Seite oder von hinten. */
+    private static void shield(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = shielded(helper);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 17.5, 0.0f);
+        boolean[] flanks = {false};
+        double[] most = {0.0};
+        helper.onEachTick(() -> {
+            flanks[0] |= Minds.step(zombie) == PressGoal.Step.FLANK;
+            if (flat(zombie, player) < 3.5) {
+                most[0] = Math.max(most[0], off(player, zombie));
+            }
+        });
+        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 420, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
+                ModGameTests.await(helper, () -> player.getHealth() < 399.0f, 200, () -> "am Schild vorbei trifft er trotzdem nicht", () -> done(helper, player)));
+    }
+
+    /** Kennen sie den Schild schon, schlägt einer ihn beiseite. */
+    private static void bash(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = shielded(helper);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 20.5, 0.0f);
+        Minds.habits(player).teach(Habits.Trick.SHIELD, helper.getLevel().getGameTime());
+        ItemStack shield = player.getOffhandItem();
+        ModGameTests.await(helper, () -> player.getCooldowns().isOnCooldown(shield), 360, () -> "der Schild bleibt oben (zuletzt " + Minds.step(zombie) + ")", () -> {
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(!player.getCooldowns().isOnCooldown(shield), "er bleibt zu lange unten");
+                done(helper, player);
+            });
+        });
+    }
+
+    /** Er steht auf einem Pfeiler: Der Zombie wirft Steine. */
+    private static void stones(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        wall(helper, 24, 24, 24, 24, 5, Blocks.STONE);
+        Vec3 top = helper.absoluteVec(new Vec3(24.5, y + 5, 24.5));
+        helper.onEachTick(() -> {
+            player.snapTo(top.x, top.y, top.z, 180.0f, 0.0f);
+            player.setOnGround(true);
+        });
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
+        int[] stones = {0};
+        Set<Integer> known = new java.util.HashSet<>();
+        helper.onEachTick(() -> {
+            for (MonsterShot shot : helper.getLevel().getEntitiesOfClass(MonsterShot.class, new AABB(top, top).inflate(24.0))) {
+                if (known.add(shot.getId())) {
+                    stones[0]++;
+                }
+            }
+        });
+        ModGameTests.await(helper, () -> stones[0] >= 3 && player.getHealth() < 400.0f, 600,
+                () -> stones[0] + " Steine, Leben " + player.getHealth() + ", " + Minds.step(zombie) + ", Abstand " + Math.round(flat(zombie, player)), () -> done(helper, player));
+    }
+
+    /** Wer keine Hände hat, geht in Deckung und lauert; kommt er herunter und näher, greift es wieder an. */
+    private static void cover(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        wall(helper, 24, 24, 24, 24, 5, Blocks.STONE);
+        wall(helper, 19, 16, 29, 16, 9, Blocks.STONE);
+        Vec3 top = helper.absoluteVec(new Vec3(24.5, y + 5, 24.5));
+        boolean[] up = {true};
+        helper.onEachTick(() -> {
+            if (up[0]) {
+                player.snapTo(top.x, top.y, top.z, 180.0f, 0.0f);
+                player.setOnGround(true);
+            }
+        });
+        Mob hound = monster(helper, ModEntities.RIFT_HOUND.get(), 24.5, 19.5, 0.0f);
+        ModGameTests.await(helper, () -> Minds.mood(hound) == Mind.Mood.LURKING, 420, () -> "er geht nicht in Deckung (" + Minds.step(hound) + ", " + Minds.mood(hound) + ")", () ->
+                helper.runAfterDelay(140, () -> {
+                    helper.assertTrue(hound.getTarget() == null, "er kommt schon wieder hervor");
+                    helper.assertTrue(!hound.hasLineOfSight(player), "er lauert, wo man ihn sieht");
+                    up[0] = false;
+                    Vec3 near = hound.position().add(0.0, 0.0, -4.0);
+                    player.snapTo(near.x, near.y, near.z, 0.0f, 0.0f);
+                    player.setOnGround(true);
+                    ModGameTests.await(helper, () -> hound.getTarget() == player, 80, () -> "er springt nicht hervor (" + Minds.mood(hound) + ", Abstand " + flat(hound, player) + ")",
+                            () -> done(helper, player));
+                }));
+    }
+
+    /** Er isst mitten im Kampf: Da setzen sie nach. */
+    private static void presses(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 13.5, 0.0f);
+        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
+            helper.assertTrue(!Minds.of(zombie).rushing(), "er eilt schon");
+            double pace = zombie.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            player.getFoodData().setFoodLevel(6);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+            player.startUsingItem(InteractionHand.MAIN_HAND);
+            ModGameTests.await(helper, () -> Minds.of(zombie).rushing(), 12, () -> "er setzt nicht nach (isst: " + player.isUsingItem() + ")", () -> {
+                helper.assertTrue(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) > pace * 1.08, "aber nicht schneller");
+                player.stopUsingItem();
+                ModGameTests.await(helper, () -> !Minds.of(zombie).rushing(), 60, () -> "er eilt immer weiter", () -> {
+                    helper.assertTrue(Math.abs(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) - pace) < 1.0e-4, "er bleibt schneller");
+                    done(helper, player);
+                });
+            });
+        });
+    }
+
+    /** Dreimal derselbe Kniff, dann kennen sie ihn: Vor Pfeilen springen sie zur Seite. Nach dem Kampf haben sie es vergessen. */
+    private static void learns(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerPlayer player = player(helper, 24.5, 34.5, 180.0f);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 24.5, 14.5, 0.0f);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(300.0);
+        zombie.setHealth(300.0f);
+        Habits habits = Minds.habits(player);
+        int[] shots = {0};
+        double[] aside = {0.0};
+        double line = helper.absoluteVec(new Vec3(24.5, y, 0.0)).x;
+        ModGameTests.await(helper, () -> zombie.getTarget() == player, 80, () -> "er sieht ihn nicht", () -> {
+            helper.assertTrue(!habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()), "sie kennen es schon");
+            helper.onEachTick(() -> {
+                if (helper.getTick() % 22 == 0 && shots[0] < 14) {
+                    shots[0]++;
+                    Vec3 from = zombie.position().add(0.0, 1.0, 9.0);
+                    Arrow arrow = new Arrow(helper.getLevel(), from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+                    arrow.setOwner(player);
+                    arrow.shoot(0.0, 0.02, -1.0, 1.7f, 0.0f);
+                    helper.getLevel().addFreshEntity(arrow);
+                }
+                if (habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()) && !zombie.onGround() && Math.abs(zombie.getDeltaMovement().x) > 0.12) {
+                    aside[0] = Math.max(aside[0], Math.abs(zombie.getDeltaMovement().x));
+                }
+            });
+            ModGameTests.await(helper, () -> habits.knows(Habits.Trick.ARROWS, helper.getLevel().getGameTime()), 200, () -> "nach " + shots[0] + " Pfeilen nichts gelernt", () -> {
+                helper.assertTrue(shots[0] >= Habits.LESSON, "zu früh gelernt");
+                ModGameTests.await(helper, () -> aside[0] > 0.12, 220, () -> "er weicht nicht aus (" + shots[0] + " Pfeile)", () -> {
+                    long later = helper.getLevel().getGameTime() + 1300L;
+                    helper.assertTrue(!habits.knows(Habits.Trick.ARROWS, later), "sie vergessen es nie");
+                    done(helper, player);
+                });
+            });
+        });
+    }
+
+    /** Dunkelheit und hohes Gras verbergen, geduckt noch mehr; eine Fackel verrät. */
+    private static void stealth(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+        Prey prey = Prey.of(player);
+        Mob zombie = monster(helper, ModEntities.ZOMBIE.get(), 4.5, 4.5, 180.0f);
+        zombie.setNoAi(true);
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(prey.visibility() == 1.0f, "am hellen Tag " + prey.visibility());
+            BlockPos at = new BlockPos(24, y, 24);
+            helper.setBlock(at.below(), Blocks.GRASS_BLOCK);
+            helper.setBlock(at, Blocks.TALL_GRASS.defaultBlockState());
+            helper.setBlock(at.above(), Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
+        });
+        helper.runAfterDelay(24, () -> {
+            helper.assertTrue(Math.abs(prey.visibility() - 0.75f) < 0.01f, "im hohen Gras " + prey.visibility());
+            player.setShiftKeyDown(true);
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(player.isCrouching(), "er duckt sich nicht");
+            helper.assertTrue(Math.abs(prey.visibility() - 0.35f) < 0.01f, "geduckt im hohen Gras " + prey.visibility());
+            player.setShiftKeyDown(false);
+            helper.setBlock(new BlockPos(24, y + 1, 24), Blocks.AIR);
+            helper.setBlock(new BlockPos(24, y, 24), Blocks.AIR);
+            // ein Kasten ohne Licht
+            for (int x = 21; x <= 27; x++) {
+                for (int z = 21; z <= 27; z++) {
+                    for (int h = 0; h <= 4; h++) {
+                        if (x == 21 || x == 27 || z == 21 || z == 27 || h == 4) {
+                            helper.setBlock(new BlockPos(x, y + h, z), Blocks.STONE);
+                        }
+                    }
+                }
+            }
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(Math.abs(prey.visibility() - 0.7f) < 0.01f, "im Finstern " + prey.visibility());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+        });
+        helper.runAfterDelay(92, () -> {
+            helper.assertTrue(prey.visibility() == 1.0f, "mit Fackel " + prey.visibility());
+            done(helper, player);
+        });
+    }
+}

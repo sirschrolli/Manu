@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.fae;
 
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
@@ -325,7 +326,7 @@ public class MothQueenEntity extends Monster implements io.github.sirschrolli.ki
         this.lookAt(target, 20.0f, 20.0f);
         if (this.attack == Attack.NONE) {
             this.circle(target, 1.0);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(target));
             }
             return;
@@ -402,7 +403,7 @@ public class MothQueenEntity extends Monster implements io.github.sirschrolli.ki
         if (this.distanceTo(target) > 18.0) {
             options.remove(Attack.GUST);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Erwachen

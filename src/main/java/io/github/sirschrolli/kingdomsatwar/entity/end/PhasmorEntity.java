@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.end;
 
 import io.github.sirschrolli.kingdomsatwar.block.end.VoidThroneBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.item.end.VoidwalkerArmor;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -468,7 +469,7 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
         if (this.attack == Attack.NONE) {
             this.approach(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -665,7 +666,7 @@ public class PhasmorEntity extends Monster implements PhasmorLike, io.github.sir
         if (options.isEmpty()) {
             options.add(distance < 5.5 ? Attack.SLASH : Attack.BLINK);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private int illusions(ServerLevel level) {

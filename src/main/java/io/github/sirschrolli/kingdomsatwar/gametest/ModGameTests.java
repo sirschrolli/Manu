@@ -348,6 +348,7 @@ public final class ModGameTests {
         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
         Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
         ZombieGameTests.init(); // seit 2.0: die Zombies mit eigenen Bewegungen und Attacken
+        MindGameTests.init();   // seit 2.0: die klügeren Monster
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
@@ -624,6 +625,7 @@ public final class ModGameTests {
         Fix114GameTests.register(event);
         Fix116GameTests.register(event);
         ZombieGameTests.register(event);
+        MindGameTests.register(event);
         RulerGameTests.register(event);
         RealmTroopGameTests.register(event);
         DynastyGameTests.register(event);

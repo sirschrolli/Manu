@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.realm.ruler;
 
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
@@ -596,7 +597,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
 
     private void fight(ServerLevel level, LivingEntity target) {
         double distance = this.flat(target);
-        if (this.pause > 0) {
+        if (this.pause > 0 && !Lessons.pounces(this, target)) {
             this.pause--;
             this.footwork(target, distance);
             return;
@@ -649,7 +650,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
             if (this.ready.getOrDefault(attack.clip(), 0L) > time || !now.seen()) {
                 continue;
             }
-            wish[i] = attack.wish(now, this.phase()) * (attack.clip().equals(this.lastAttack) ? 0.3 : 1.0);
+            wish[i] = attack.wish(now, this.phase()) * (attack.clip().equals(this.lastAttack) ? 0.3 : 1.0) * Lessons.liking(this, attack.clip());
             sum += wish[i];
         }
         if (sum <= 0.0) {
@@ -671,6 +672,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.setDeltaMovement(0.0, this.getDeltaMovement().y, 0.0);
         this.leapTicks = 0;
         this.setNoGravity(false);
+        Lessons.begin(this, attack.clip());
         this.attack = attack;
         this.lastAttack = attack.clip();
         this.ready.put(attack.clip(), level.getGameTime() + Math.round(attack.cooldown() * (this.isBroken() ? 0.7f : 1.0f)));

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.sea;
 
 import io.github.sirschrolli.kingdomsatwar.block.sea.KrakenCoreBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
@@ -542,7 +543,7 @@ public class KrakenEntity extends Monster implements io.github.sirschrolli.kingd
         if (this.debugHold) {
             return;
         }
-        if (--this.cooldown <= 0) {
+        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
             this.chooseAttack(level, target);
         }
     }
@@ -732,7 +733,7 @@ public class KrakenEntity extends Monster implements io.github.sirschrolli.kingd
             options.add(Attack.CAGE);
         }
         options.removeIf(a -> a == this.last && options.stream().anyMatch(b -> b != this.last));
-        this.begin(level, options.get(this.random.nextInt(options.size())), target);
+        this.begin(level, Lessons.pick(this, options), target);
     }
 
     private double horizontalTo(Entity e) {

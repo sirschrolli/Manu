@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.shadow;
 
 import io.github.sirschrolli.kingdomsatwar.block.shadow.SoulBellBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
@@ -397,7 +398,7 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
             } else {
                 this.getNavigation().stop();
             }
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.getNavigation().stop();
                 this.begin(this.chooseAttack(target));
             }
@@ -557,7 +558,7 @@ public class SoulShepherdEntity extends Monster implements io.github.sirschrolli
         if (options.isEmpty()) {
             options.add(distance < 5.0 ? Attack.LANTERN : Attack.HOOK);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private void sound(ServerLevel level, SoundEvent sound, float volume, float pitch) {

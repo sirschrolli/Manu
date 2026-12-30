@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.deep;
 import io.github.sirschrolli.kingdomsatwar.block.deep.OrganDeskBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.ArrayList;
@@ -520,7 +521,7 @@ public class SordinEntity extends Monster implements SkyWarden, io.github.sirsch
         }
         if (this.attack == Attack.NONE) {
             this.approach(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(target));
             }
             return;
@@ -716,7 +717,7 @@ public class SordinEntity extends Monster implements SkyWarden, io.github.sirsch
         if (options.isEmpty()) {
             options.add(distance < 5.0 ? Attack.SWING : Attack.SONIC);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     // ------------------------------------------------------------------ Spielen und Erwachen

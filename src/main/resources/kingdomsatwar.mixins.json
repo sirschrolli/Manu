@@ -26,6 +26,7 @@
     "ServerPlayerShoulderAccess",
     "SpongeBlockMixin",
     "SpreadingPlacementAccess",
+    "TargetGoalAccess",
     "StructureSpacingMixin",
     "TheEndBiomeSourceMixin",
     "WebBlockMixin"

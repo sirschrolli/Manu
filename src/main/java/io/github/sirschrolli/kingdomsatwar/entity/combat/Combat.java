@@ -78,6 +78,11 @@ public final class Combat {
         return fight == null ? null : fight.current();
     }
 
+    /** Läuft gerade kein eigenes Ziel dieses Wesens, das man nicht unterbrechen darf (nur Laufen, Umsehen, gewohntes Zuschlagen)? */
+    public static boolean free(Mob mob, Goal self) {
+        return CombatGoal.othersAllow(mob, self);
+    }
+
     /** Läuft gerade die Ausführung (nach der Vorwarnung)? */
     public static boolean acting(Mob mob) {
         Fight fight = FIGHTS.get(mob);

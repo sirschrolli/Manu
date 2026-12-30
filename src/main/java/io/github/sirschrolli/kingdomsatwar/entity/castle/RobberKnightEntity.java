@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.block.castle.RavenBannerBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyTheme;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.sky.SkyWarden;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmHorse;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.Warhorse;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -515,7 +516,7 @@ public class RobberKnightEntity extends Monster implements SkyWarden, io.github.
         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
         if (this.attack == Attack.NONE) {
             this.approach(target);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -729,7 +730,7 @@ public class RobberKnightEntity extends Monster implements SkyWarden, io.github.
         if (options.isEmpty()) {
             options.add(this.isMounted() ? Attack.CHARGE : Attack.SMASH);
         }
-        Attack next = options.get(this.random.nextInt(options.size()));
+        Attack next = Lessons.pick(this, options);
         if (next == Attack.CHARGE) {
             this.chargeDir = this.toward(target);
             this.chargeStart = this.position();

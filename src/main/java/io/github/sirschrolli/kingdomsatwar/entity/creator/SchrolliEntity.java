@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.creator;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.creator.CreatorAltarBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.creator.Godslayer;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -936,7 +937,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
                 // hoch über ihm fliegt)
                 this.stalk(target, 5.2 * this.getScale(), this.isTrueForm() ? 0.34 : 0.28);
                 boolean flying = target.getY() - this.getY() > 8.0;
-                if (--this.cooldown <= 0 || flying && this.cooldown < 10) {
+                if (--this.cooldown <= 0 || flying && this.cooldown < 10 || Lessons.pounces(this, target)) {
                     this.begin(this.stanceArts >= this.stanceBudget || this.forcedPending() || flying ? Attack.RISE : this.chooseOnGround(target));
                 }
                 return;
@@ -946,7 +947,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             Attack forced = this.forcedArt();
             if (forced != null) {
                 this.begin(forced);
-            } else if (--this.cooldown <= 0) {
+            } else if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.choose(target));
             }
             return;
@@ -1136,7 +1137,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         if (pool.isEmpty()) {
             return Attack.LANCES;
         }
-        return pool.get(this.random.nextInt(pool.size()));
+        return Lessons.pick(this, pool);
     }
 
     /** Wählt die nächste Kunst am Boden: nach Abstand gewichtet, nie eine der letzten beiden. */
@@ -1167,7 +1168,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         if (pool.isEmpty()) {
             return Attack.STRIKE;
         }
-        return pool.get(this.random.nextInt(pool.size()));
+        return Lessons.pick(this, pool);
     }
 
     private static void add(List<Attack> pool, Attack attack, int weight) {

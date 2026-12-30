@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.nether;
 import io.github.sirschrolli.kingdomsatwar.block.nether.FlameAltarBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Glutgeist;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -437,7 +438,7 @@ public class IgnaraEntity extends Monster implements io.github.sirschrolli.kingd
         this.getLookControl().setLookAt(target, 30.0f, 30.0f);
         if (this.attack == Attack.NONE) {
             this.hover(target, 1.0);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -670,7 +671,7 @@ public class IgnaraEntity extends Monster implements io.github.sirschrolli.kingd
         if (options.isEmpty()) {
             options.add(distance < 6.0 ? Attack.LASH : Attack.PILLARS);
         }
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private int spirits(ServerLevel level) {

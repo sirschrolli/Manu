@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.ElementalBoss;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.magic.Spell;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
@@ -881,7 +882,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             if (this.pressure >= 3 && this.cooldowns.getOrDefault(Attack.BLINK, 0) <= 0) {
                 this.pressure = 0;
                 this.start(Attack.BLINK);
-            } else if (--this.idle <= 0) {
+            } else if (--this.idle <= 0 || Lessons.pounces(this, target)) {
                 this.chooseAttack(level, target);
             }
         }
@@ -1072,6 +1073,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
             if (this.cooldowns.getOrDefault(e.getKey(), 0) > 0) {
                 e.setValue(0.0f);
             }
+            e.setValue(e.getValue() * Lessons.liking(this, e.getKey()));   // seit 2.0: was in diesem Kampf trifft, kommt öfter
             total += e.getValue();
         }
         if (total <= 0.0f) {
@@ -1082,6 +1084,7 @@ public class MageBossEntity extends Monster implements Enemy, ElementalBoss, Mag
         for (Map.Entry<Attack, Float> e : weights.entrySet()) {
             roll -= e.getValue();
             if (roll <= 0.0f && e.getValue() > 0.0f) {
+                Lessons.begin(this, e.getKey());
                 this.start(e.getKey());
                 return;
             }

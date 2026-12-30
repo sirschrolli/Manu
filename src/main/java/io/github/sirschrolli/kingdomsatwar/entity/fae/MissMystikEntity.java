@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.fae;
 
 import io.github.sirschrolli.kingdomsatwar.block.fae.StageHatBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -472,7 +473,7 @@ public class MissMystikEntity extends Monster implements io.github.sirschrolli.k
         if (this.attack == Attack.NONE) {
             this.hover(target);
             this.faceTarget(target, 10.0f);
-            if (--this.cooldown <= 0) {
+            if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
                 this.begin(this.chooseAttack(level, target));
             }
             return;
@@ -659,7 +660,7 @@ public class MissMystikEntity extends Monster implements io.github.sirschrolli.k
             options.add(Attack.DOVES);
         }
         options.removeIf(a -> a == this.lastAttack);
-        return options.get(this.random.nextInt(options.size()));
+        return Lessons.pick(this, options);
     }
 
     private Vec3 forward() {

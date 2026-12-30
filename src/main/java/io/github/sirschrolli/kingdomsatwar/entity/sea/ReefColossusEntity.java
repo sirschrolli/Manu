@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.sea;
 
 import io.github.sirschrolli.kingdomsatwar.block.sea.AtollCoreBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
@@ -505,7 +506,7 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
             this.walkTo(this.clampToArena(target.position().add(away.scale(4.0)).add(side)), 0.7);
             this.face(target.position(), 8.0f);
         }
-        if (--this.cooldown <= 0) {
+        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
             this.chooseAttack(level, target);
         }
     }
@@ -607,7 +608,7 @@ public class ReefColossusEntity extends Monster implements io.github.sirschrolli
             options.add(Attack.BUBBLES);
         }
         options.removeIf(a -> a == this.last && options.stream().anyMatch(b -> b != this.last));
-        Attack next = options.get(this.random.nextInt(options.size()));
+        Attack next = Lessons.pick(this, options);
         this.begin(level, next, target);
     }
 

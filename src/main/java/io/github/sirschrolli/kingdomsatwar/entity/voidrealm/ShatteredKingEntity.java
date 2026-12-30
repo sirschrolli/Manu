@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.voidrealm;
 
 import io.github.sirschrolli.kingdomsatwar.block.voidrealm.ThroneSealBlockEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.mind.Lessons;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -396,7 +397,7 @@ public class ShatteredKingEntity extends Monster implements io.github.sirschroll
         away = away.lengthSqr() < 1.0e-4 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
         Vec3 wanted = target.position().add(away.scale(6.0)).add(0.0, 2.5, 0.0);
         this.hover(this.clampToArena(wanted), target);
-        if (--this.cooldown <= 0) {
+        if (--this.cooldown <= 0 || Lessons.pounces(this, target)) {
             this.chooseAttack(level, target);
         }
     }
@@ -542,7 +543,7 @@ public class ShatteredKingEntity extends Monster implements io.github.sirschroll
         if (hp < 0.25f) {
             options.add(Attack.BEAM);
         }
-        Attack next = options.get(this.random.nextInt(options.size()));
+        Attack next = Lessons.pick(this, options);
         switch (next) {
             case SLAM -> {
                 this.leftHand = !this.leftHand;
