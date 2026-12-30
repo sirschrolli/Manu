@@ -258,7 +258,8 @@ final class MerfolkGameTests {
         zombie.discard();
         triton.setTarget(null);
         helper.assertTrue(ModEntities.SHARK.get().builtInRegistryHolder().is(ModTags.EntityTypes.MERFOLK_THREATS), "Haie bedrohen das Meervolk nicht");
-        SharkEntity shark = helper.spawn(ModEntities.SHARK.get(), new BlockPos(9, 3, 4));
+        // (innerhalb des Testplatzes: Einen Block daneben beginnt manchmal der nächste Chunk, und dort stünde er still und merkte nicht einmal das Wasser)
+        SharkEntity shark = helper.spawn(ModEntities.SHARK.get(), new BlockPos(7, 3, 4));
         // der Hai bleibt im Becken (sonst schwimmt er mitunter aus der Sicht der Wache, ehe sie ihn bemerkt)
         shark.setNoAi(true);
         // Die Wache späht weit (28 Blöcke): Schwimmt sie an den Beckenrand, kann ihr ein Hai, Anglerfisch oder Ertrunkener aus

@@ -432,7 +432,11 @@ final class NetherGameTests {
         Rauchqualle qualle = helper.spawn(ModEntities.GHAST.get(), new BlockPos(4, 4, 7));
         var target = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 1));
         boolean[] charged = new boolean[1];
+        var start = qualle.position();
         helper.onEachTick(() -> {
+            if (qualle.distanceToSqr(start) > 36.0) {
+                qualle.snapTo(start.x, start.y, start.z);           // (sie treibt umher: Im nächsten Chunk stünde sie auf dem Testserver still und schösse nie)
+            }
             qualle.setTarget(target);
             charged[0] |= qualle.isCharging();
         });
