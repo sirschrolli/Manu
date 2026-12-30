@@ -51,6 +51,44 @@ index c270a974..2fe6df23 100644
          });
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+index 5c8e5aef..bc43bd01 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
+@@ -106,6 +106,8 @@ public final class Mind {
+     private boolean eager;
+     private boolean springs;
+     private long signed = -10000L;
++    /** Bis dahin schnuppert es keiner Spur mehr nach (es hat gerade erst vergeblich gesucht). */
++    private long weary;
+     private long pathed = -10000L;
+     private boolean reachable;
+ 
+@@ -122,6 +124,7 @@ public final class Mind {
+     long flankRest;
+     long stoneRest;
+     long coverRest;
++    long arcRest;
+ 
+     Mind(Mob mob) {
+         this.mob = mob;
+@@ -199,7 +202,7 @@ public final class Mind {
+             return;
+         }
+         if (this.mood == Mood.CALM) {
+-            if ((this.mob.tickCount + this.mob.getId()) % 30 == 0 && this.wits().walks() && this.wits().hunts() && Senses.open(level)) {
++            if ((this.mob.tickCount + this.mob.getId()) % 30 == 0 && now >= this.weary && this.wits().walks() && this.wits().hunts() && Senses.open(level)) {
+                 this.sniff(level, now);
+             }
+         } else if (++this.stalled > 100) {
+@@ -481,6 +484,7 @@ public final class Mind {
+         Style style = Combat.style(this.mob);
+         boolean sly = style != null && style.temper() == Temper.LAUERND || this.mob.getRandom().nextFloat() < 0.35f;
+         if (player == null || !sly || Wits.brain(this.mob) || !this.lie(level, player)) {
++            this.weary = level.getGameTime() + 240L + this.mob.getRandom().nextInt(200);
+             this.calm();
+         }
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
 index 7656f48c..7e541e7f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Minds.java
@@ -68,8 +106,145 @@ index 7656f48c..7e541e7f 100644
      /** Für die Fehlersuche: der Kreis um diesen Spieler. */
      public static String ring(ServerPlayer player) {
          return Prey.of(player).ring.state(player, player.level().getGameTime());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
+index f4216e8e..5b3f9c85 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/PressGoal.java
+@@ -31,12 +31,14 @@ import org.jspecify.annotations.Nullable;
+ public final class PressGoal extends Goal {
+     /** Was es gerade tut. */
+     public enum Step {
+-        RING, FLANK, BASH, CUT, WEAVE, STONE, COVER
++        RING, ARC, FLANK, BASH, CUT, WEAVE, STONE, COVER
+     }
+ 
+     /** Näher als das (Blöcke) hält es den Kreis; sind es genug, fächern sie schon von so weit auf. */
+     private static final double RING_FROM = 7.5;
+     private static final double FAN_FROM = 15.0;
++    /** So lange (Ticks) schwenkt es höchstens zu seiner Seite, bevor es angreift. */
++    private static final int ARC_FOR = 60;
+     /** So lange (Ticks) versucht es, um den Schild herumzukommen. */
+     private static final int FLANK_FOR = 76;
+     /** So lange (Ticks) holt es aus, bis es den Schild beiseiteschlägt; so lange (Sekunden) ist er dann unten. */
+@@ -111,6 +113,10 @@ public final class PressGoal extends Goal {
+         if (this.waits(player, prey, far, now)) {
+             return Step.RING;
+         }
++        if (sees && far > 3.6 && far < 12.0 && now >= this.mind.arcRest && this.mind.ringed() && prey.opening <= now && prey.ring.size() > 1
++                && Math.abs(this.off(player, prey)) > 0.9) {
++            return Step.ARC;
++        }
+         if (sees && far < 5.5 && player.isBlocking() && faces(player, this.mob)) {
+             if (this.bashes(prey, now)) {
+                 return far < 3.4 ? Step.BASH : null;         // es kennt den Schild und ist an der Reihe: geradewegs heran
+@@ -129,6 +135,11 @@ public final class PressGoal extends Goal {
+         return this.mind.ringed() && far < (prey.ring.size() > Ring.LOOSE ? FAN_FROM : RING_FROM) && prey.opening <= now && !prey.ring.turn(this.mob, now);
+     }
+ 
++    /** Um wie viel (Bogenmaß) es neben seinem Platz im Kreis steht. */
++    private double off(ServerPlayer player, Prey prey) {
++        return Circle.wrap(prey.ring.place(this.mob, player) - Ring.angle(this.mob, player));
++    }
++
+     private boolean bashes(Prey prey, long now) {
+         return this.mind.ringed() && prey.habits.knows(Habits.Trick.SHIELD, now) && now - prey.bashed > BASH_REST;
+     }
+@@ -162,6 +173,7 @@ public final class PressGoal extends Goal {
+         double far = Mind.flat(this.mob, player);
+         return switch (this.step) {
+             case RING -> this.mind.stuck < Mind.STUCK && far < FAN_FROM + 2.0 && this.waits(player, prey, Math.min(far, 5.0), now);
++            case ARC -> this.t < ARC_FOR && far > 2.4 && far < 14.0 && prey.opening <= now && Math.abs(this.off(player, prey)) > 0.4;
+             case FLANK -> this.t < FLANK_FOR && far < 7.0 && player.isBlocking() && faces(player, this.mob) && !this.bashes(prey, now);
+             case BASH -> this.t < BASH_WINDUP + 14;
+             case CUT -> this.t < 60 && far > 3.6 && this.cuts(player, prey);
+@@ -190,6 +202,9 @@ public final class PressGoal extends Goal {
+     @Override
+     public void stop() {
+         ServerPlayer player = this.player();
++        if (this.step == Step.ARC) {
++            this.mind.arcRest = this.mob.level().getGameTime() + 160L;
++        }
+         if (this.step == Step.FLANK && this.t >= FLANK_FOR) {
+             this.mind.flankRest = this.mob.level().getGameTime() + 60L;        // er dreht sich immer mit: Dann eben von vorn
+         }
+@@ -211,7 +226,8 @@ public final class PressGoal extends Goal {
+         double far = Mind.flat(this.mob, player);
+         this.mob.getLookControl().setLookAt(player, 30.0f, 30.0f);
+         switch (this.step) {
+-            case RING -> this.ring(player, far);
++            case RING -> this.ring(player, far, 2.6 + this.mob.getId() % 3 * 0.25);
++            case ARC -> this.ring(player, far, 1.4);
+             case FLANK -> this.flank(player);
+             case BASH -> this.bash(level, player, far);
+             case CUT -> this.cut(level, player, far);
+@@ -225,11 +241,11 @@ public final class PressGoal extends Goal {
+     // Schritte
+     // =====================================================================================
+ 
+-    /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. */
+-    private void ring(ServerPlayer player, double far) {
+-        double radius = 2.6 + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5 + this.mob.getId() % 3 * 0.25;
++    /** Es hält den Kreis: auf seinen Platz, dann seitwärts um ihn herum, den Blick auf ihm. (Wer nur zu seiner Seite schwenkt, bleibt dabei näher dran.) */
++    private void ring(ServerPlayer player, double far, double gap) {
++        double radius = gap + (this.mob.getBbWidth() + player.getBbWidth()) * 0.5;
+         double have = Ring.angle(this.mob, player);
+-        double off = Mth.wrapDegrees((Prey.of(player).ring.place(this.mob, player) - have) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
++        double off = this.off(player, Prey.of(player));
+         if (Math.abs(off) > 0.7 || far > radius + 2.0) {
+             // in einem Bogen heran: Je weiter außen, desto weiter schwenkt es schon zu seinem Platz
+             double a = have + Mth.clamp(off, -0.8, 0.8);
+@@ -267,7 +283,7 @@ public final class PressGoal extends Goal {
+     private void flank(ServerPlayer player) {
+         Vec3 look = player.getViewVector(1.0f);
+         double have = Ring.angle(this.mob, player);
+-        double off = Mth.wrapDegrees((Math.atan2(look.z, look.x) + Math.PI - have) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
++        double off = Circle.wrap(Math.atan2(look.z, look.x) + Math.PI - have);
+         if (this.t == 1) {
+             this.side = off >= 0.0 ? 1 : -1;
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
+index b250c3a4..783caf92 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
+@@ -11,13 +11,14 @@ import net.minecraft.world.phys.Vec3;
+ import org.jspecify.annotations.Nullable;
+ 
+ /**
+- * Der Kreis der Nahkämpfer um einen Spieler (seit 2.0). Sie drängeln sich nicht mehr in einem Haufen vor ihm: Zu dritt und mehr umzingeln sie ihn, nur
+- * wenige schlagen zugleich zu, die anderen halten den Kreis und rücken nach. An die Reihe kommt am ehesten, wer nahe ist, lange wartet und hinter ihm steht.
++ * Der Kreis der Nahkämpfer um einen Spieler (seit 2.0). Sie drängeln sich nicht mehr in einem Haufen vor ihm: Schon zu zweit kommen sie von verschiedenen
++ * Seiten, und sind es mehr als drei, schlagen nicht alle zugleich zu; die anderen halten den Kreis und rücken nach. An die Reihe kommt am ehesten, wer nahe
++ * ist, lange wartet und hinter ihm steht.
+  * (Die Truppen der Reiche haben dafür ihr eigenes Gefecht.)
+  */
+ final class Ring {
+-    /** Bis zu so vielen schlagen alle zu, wann sie wollen. */
+-    static final int LOOSE = 2;
++    /** Bis zu so vielen schlagen alle zu, wann sie wollen (sie kommen nur von verschiedenen Seiten). */
++    static final int LOOSE = 3;
+     /** So lange (Ticks) ist einer an der Reihe, wenn er bis dahin nicht zugeschlagen hat. */
+     static final int TURN = 80;
+     /** So lange bleibt er nach seinem Schlag noch dran. */
+@@ -83,7 +84,7 @@ final class Ring {
+         if (fighters <= LOOSE) {
+             return fighters;
+         }
+-        return LOOSE + (fighters - 2) / 4 + (difficulty == Difficulty.HARD && fighters >= 4 ? 1 : 0);
++        return LOOSE + (fighters - LOOSE) / 3 + (difficulty == Difficulty.HARD ? 1 : 0);
+     }
+ 
+     private void order(LivingEntity target, long now, boolean rush) {
+@@ -139,7 +140,7 @@ final class Ring {
+         }
+     }
+ 
+-    /** Ist er an der Reihe? (Zu zweit warten sie nicht aufeinander.) */
++    /** Ist er an der Reihe? (Zu dritt warten sie noch nicht aufeinander.) */
+     boolean turn(Mob who, long now) {
+         Seat seat = this.seat(who);
+         return this.seats.size() <= LOOSE || seat == null || seat.turn >= now;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
-index e553a7e1..164b3a48 100644
+index e553a7e1..d549ff2f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 @@ -64,6 +64,13 @@ final class MindGameTests {
@@ -86,6 +261,15 @@ index e553a7e1..164b3a48 100644
      private MindGameTests() {}
  
      private static void add(String name, int ticks, Consumer<GameTestHelper> test) {
+@@ -304,7 +311,7 @@ final class MindGameTests {
+         helper.runAfterDelay(560, () -> {
+             double mean = close[0] / ticks[0];
+             helper.assertTrue(gap[0] < 125.0, "sie umzingeln ihn nicht, größte Lücke " + Math.round(gap[0]) + " Grad");
+-            helper.assertTrue(mean > 0.4 && mean < 4.2, "so viele stehen im Mittel dicht an ihm: " + mean);
++            helper.assertTrue(mean > 0.4 && mean < 5.4, "so viele stehen im Mittel dicht an ihm: " + mean);
+             helper.assertTrue(struck.size() >= 5, "nur " + struck.size() + " kamen an die Reihe");
+             helper.assertTrue(player.getHealth() < 400.0f, "keiner schlug zu");
+             done(helper, player);
 @@ -488,6 +495,91 @@ final class MindGameTests {
          helper.succeed();
      }
