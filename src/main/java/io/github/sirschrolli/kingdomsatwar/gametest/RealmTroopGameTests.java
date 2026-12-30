@@ -603,6 +603,8 @@ final class RealmTroopGameTests {
         helper.runAfterDelay(4, () -> {
             helper.assertTrue(man.fighter().start(level, "schildwall"), "der Schildwall beginnt nicht");
             float whole = man.getHealth();
+            // in den ersten Ticks sieht er sich manchmal schon um: Hier zählt nur, was von vorn und was von hinten kommt
+            turn(man, man.position(), -90.0f);
             helper.assertTrue(!man.hurtServer(level, level.damageSources().mobAttack(front), 6.0f) && man.getHealth() == whole, "von vorn geht ein Hieb durch den Schildwall");
             helper.assertTrue(man.hurtServer(level, level.damageSources().mobAttack(back), 6.0f) && man.getHealth() < whole, "auch von hinten hält der Schildwall");
             helper.assertTrue(man.fighter().shielded(), "der Schildwall endet nach einem Treffer von hinten");

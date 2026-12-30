@@ -1,4 +1,4 @@
-# Stand 30.12.2026, 5:10 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 6
+# Stand 30.12.2026, 15:23 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 7
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 7 – Die Welt klingt echt** (30.12., 15:23; Commit 7f5f8e08, Lauf 52765359452, 1468 Spieltests grün; `kingdomsatwar-2.0.0-vorschau7.jar`, dazu der Film „Java 2.0 Vorschau 7 Hörprobe.mp4“ mit Rundblick:
+  was gerade von wo klingt). Alles dazu in `KLANG_2_0.md`. **Offen: sein Urteil** (Lautstärke, zu gruselig, welche Gegend gefällt nicht). Selbst anhören kann ich nichts; gemessen ist im Spiel (Pegel, links/rechts, Arten mit BirdNET, Rechenzeit höchstens 2 ms je Tick).
+  Schalter unter „Musik & Geräusche“: 3D-Klang, Kopfhörer, Biom-Klänge, Unheimliches in Höhlen.
 - **Java 2.0 Vorschau 6** (30.12., 5:06; Commit bc79bda7, Lauf 52674441078, 1461 Spieltests grün; `kingdomsatwar-2.0.0-vorschau6.jar`): Beim Nachlesen gefunden, dass Blut und Licht in Vorschau 5 nur aus nächster Nähe anlockten (die Aufmerksamkeit verflog schneller, als das nächste Wittern
   kam); dazu Lauern neben der Haustür auf der richtigen Seite, keine lauernden Creeper, Schützen brechen früher aus dem Versteck, Shulker bleiben sitzen. **Lehre:** Jede versprochene Fähigkeit braucht einen eigenen Spieltest, der die Wirkung prüft (kommt es wirklich?), nicht nur die Rechnung.
 - **Java 2.0 Vorschau 5 – Kluge Monster** (30.12., 4:10; Commit c8ec4820, Lauf 52663625638, 1456 Spieltests grün; `kingdomsatwar-2.0.0-vorschau5.jar`, dazu der Film „Java 2.0 Kluge Monster im Spiel.mp4“). Alles dazu in `KI_2_0.md`. **Offen: sein Urteil** (zu schwer, zu leicht,
@@ -41,7 +44,12 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 3: Kluge Monster (seit 30.12., 1:08)
+## Woran gerade gearbeitet wird: Version 2.0, Teil 4: Klänge (seit 30.12., 12:27)
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KLANG_2_0.md`** (Pakete `world/ambience`, `client/ambience`, `client/sound`). **Fertig und geschickt (Vorschau 7), sein Urteil ist offen.** Klagt er über Lautstärke: `BACKGROUND` in `Surround`, `LOUD` in `Singers` und
+`CaveAmbience`; über zu viel oder zu wenig Tiere: die Zahlen je Minute in `AmbienceProfiles` und `Chorus`; über Grusel: `CaveFlavor` (Raten) und `nextEerie` in `CaveAmbience`. So entsteht die Hörprobe: Läufe mit `TON=1` und `klangreise_…`, die Mitschrift `[SPUR]` im Protokoll
+und `tools/werkstatt/hoerprobe.py`.
+
+## Teil 3: Kluge Monster (seit 30.12., 1:08)
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`KI_2_0.md`** (Paket `entity/mind`). **Fertig und geschickt (Vorschau 5 und 6), sein Urteil ist offen.** Wackelige Spieltests im vollen Lauf haben meist denselben Grund: Ein Wesen steht einen Block neben dem Testplatz oder treibt davon, und dort ist
 manchmal schon der nächste Chunk, in dem auf dem Testserver nichts tickt (so gerichtet: `triton_defends`, `nether_ghast_fireball`). Ein gescheiterter Lauf lässt sich mit `gh run rerun LAUF --failed` wiederholen.
 
