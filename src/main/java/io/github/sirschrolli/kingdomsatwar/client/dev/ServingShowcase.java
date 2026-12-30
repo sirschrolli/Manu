@@ -1,10 +1,12 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
+import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.kitchen.Served;
 import io.github.sirschrolli.kingdomsatwar.kitchen.ServingBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Kitchen;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
@@ -44,7 +46,7 @@ final class ServingShowcase {
     }
 
     /** Alle Bilder fürs Inventar, je hundertzwanzig auf einer Tafel. */
-    static void icons(List<Step> steps) {
+    static void icons(Deque<Step> steps) {
         steps.add(Step.waitForChunks(400));
         List<ItemStack> all = new ArrayList<>();
         for (Served served : Served.all()) {
@@ -135,7 +137,7 @@ final class ServingShowcase {
         put(level, X + 6, y, Z + 7, 8, 8, 0, "game_pie", 1);
     }
 
-    static void table(List<Step> steps) {
+    static void table(Deque<Step> steps) {
         steps.add(Step.command("difficulty peaceful"));
         steps.add(Step.command("gamerule advance_time false"));
         steps.add(Step.command("weather clear"));
@@ -170,7 +172,7 @@ final class ServingShowcase {
     }
 
     /** Wie man die Speisen trägt: von vorn, von der Seite und aus den eigenen Augen, dazu beim Essen. */
-    static void hands(List<Step> steps) {
+    static void hands(Deque<Step> steps) {
         steps.add(Step.command("difficulty peaceful"));
         steps.add(Step.command("gamerule advance_time false"));
         steps.add(Step.command("weather clear"));
