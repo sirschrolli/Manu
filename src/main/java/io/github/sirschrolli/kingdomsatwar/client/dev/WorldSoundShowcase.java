@@ -226,6 +226,8 @@ final class WorldSoundShowcase {
         }));
         if (!diving) {
             steps.add(Step.command("gamemode adventure"));
+            // über Stufen und Büsche hinweg, statt daran hängen zu bleiben
+            steps.add(Step.command("attribute @s minecraft:step_height base set 1.6"));
         }
         steps.add(Step.waitTicks(10));
         steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(true)));

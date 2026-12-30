@@ -48,6 +48,7 @@
     "client.LivingEntityRendererInvoker",
     "client.ModelPartAccess",
     "client.SkullBlockRendererMixin",
+    "client.SoundBufferAccess",
     "client.SoundEngineAccess"
   ],
   "injectors": {

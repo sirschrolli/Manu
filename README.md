@@ -55,6 +55,7 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > sich, leise unter Musik und Treffern, werden wilder, je weniger Leben der Boss hat, und schweigen nach dem Sieg.
 > **Minecrafts eigene Klänge:** Was bisher flach auf beiden Ohren lag (Nether, Unterwasser, Höhlenstimmung, Wither, Drache, manche Hörner), kommt jetzt von
 > dort, wo es ist. Beim Tauchen klingt die Welt darüber dumpf und die unter Wasser klar. Der Schalter heißt nun **Unheimliche Klänge** und gilt für alle Welten.
+> Umgebungsklänge, die ein paar Minuten nicht mehr zu hören waren, räumt die Mod wieder aus dem **Arbeitsspeicher**, damit lange Reisen ihn nicht füllen.
 
 > **2.0 Vorschau 7 – Die Welt klingt echt.** Gewünscht: „Verbesser alle 3D Sounds und füge mehr hinzu. Zudem mache Höhlensounds und für jedes
 > Biom welche.“ Fast alle Umgebungsklänge sind jetzt **echte Aufnahmen** (über 700, von Amsel bis Zaunkönig), und alles hat einen **Ort**: Die Amsel

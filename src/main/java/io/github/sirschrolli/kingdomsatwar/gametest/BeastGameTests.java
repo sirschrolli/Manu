@@ -329,6 +329,22 @@ final class BeastGameTests {
     // =====================================================================================
 
     /**
+     * Wartet Takt für Takt, bis das Seelenfeuer trifft, und lässt den Aschengeist notfalls nachlegen: In der vollen Testreihe hatte er am 30.12.2026
+     * einmal schon ein anderes Opfer auf einem Nachbarfeld im Blick, als er warf.
+     */
+    private static void scorched(GameTestHelper helper, AshWraithEntity wraith, VillagerEntity villager, int ticks, Runnable then) {
+        if (villager.hasEffect(MobEffects.WEAKNESS)) {
+            then.run();
+            return;
+        }
+        helper.assertTrue(ticks < 130, "Das Seelenfeuer trifft nicht (Ziel " + wraith.getTarget() + ")");
+        if (ticks % 40 == 39) {
+            wraith.forceBolt(villager);
+        }
+        helper.runAfterDelay(1, () -> scorched(helper, wraith, villager, ticks + 1, then));
+    }
+
+    /**
      * Der Aschengeist schleudert Seelenfeuer (fliegt gerade, schwächt), lässt eine Aschewolke um sein Opfer aufwallen
      * (blendet) und verweht zu Asche (unsichtbar, unverwundbar), bis er sich wieder zusammensetzt.
      */
@@ -343,9 +359,7 @@ final class BeastGameTests {
                 var bolts = level.getEntitiesOfClass(MonsterShot.class, area(helper), s -> s.kind() == MonsterShot.Kind.SOUL);
                 helper.assertFalse(bolts.isEmpty(), "Kein Seelenfeuer");
                 helper.assertTrue(bolts.getFirst().getGravity() == 0.0, "Das Seelenfeuer fällt");
-                // (seit 1.0 Beta 8 Takt für Takt: in der vollen Testreihe ticken Geschoss und Test nicht immer im Gleichschritt –
-                // bei Beta 7 kam der Treffer einmal nach den bis dahin festen 20 Takten)
-                ModGameTests.await(helper, () -> villager.hasEffect(MobEffects.WEAKNESS), 40, () -> "Das Seelenfeuer trifft nicht", () -> {
+                scorched(helper, wraith, villager, 0, () -> {
                     villager.removeAllEffects();
                     villager.clearFire();
                     villager.setHealth(villager.getMaxHealth());

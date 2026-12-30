@@ -205,6 +205,9 @@ public final class SpatialSound {
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         introduce(minecraft);
+        if (engine != null) {
+            SoundMemory.tick(engine);
+        }
         if (!open()) {
             return;
         }
