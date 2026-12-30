@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/kaiserschmarrn"
+      "model": "kingdomsatwar:item/kitchen/kaiserschmarrn"
     },
     "property": "minecraft:display_context"
   }

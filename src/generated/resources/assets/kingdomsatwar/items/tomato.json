@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/tomato"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/tomato"
+      "model": "kingdomsatwar:item/kitchen/tomato"
     },
     "property": "minecraft:display_context"
   }

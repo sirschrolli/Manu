@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/primal_sashimi"
+      "model": "kingdomsatwar:item/kitchen/primal_sashimi"
     },
     "property": "minecraft:display_context"
   }

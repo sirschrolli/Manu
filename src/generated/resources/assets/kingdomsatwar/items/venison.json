@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/venison"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/venison"
+      "model": "kingdomsatwar:item/kitchen/venison"
     },
     "property": "minecraft:display_context"
   }

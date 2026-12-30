@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/salt"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/salt"
+      "model": "kingdomsatwar:item/kitchen/salt"
     },
     "property": "minecraft:display_context"
   }

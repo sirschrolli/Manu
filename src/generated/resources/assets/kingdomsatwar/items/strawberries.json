@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/strawberries"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/strawberries"
+      "model": "kingdomsatwar:item/kitchen/strawberries"
     },
     "property": "minecraft:display_context"
   }

@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/shadow_tea"
+      "model": "kingdomsatwar:item/kitchen/shadow_tea"
     },
     "property": "minecraft:display_context"
   }

@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/sugar_caps"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/sugar_caps"
+      "model": "kingdomsatwar:item/kitchen/sugar_caps"
     },
     "property": "minecraft:display_context"
   }

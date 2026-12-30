@@ -11,8 +11,21 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/star_anise_chicken"
+      "type": "minecraft:range_dispatch",
+      "entries": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/star_anise_chicken_eaten_1"
+          },
+          "threshold": 1.0
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/kitchen/star_anise_chicken"
+      },
+      "property": "kingdomsatwar:eaten"
     },
     "property": "minecraft:display_context"
   }

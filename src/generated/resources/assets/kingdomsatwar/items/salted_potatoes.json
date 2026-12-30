@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/salted_potatoes"
+      "model": "kingdomsatwar:item/kitchen/salted_potatoes"
     },
     "property": "minecraft:display_context"
   }

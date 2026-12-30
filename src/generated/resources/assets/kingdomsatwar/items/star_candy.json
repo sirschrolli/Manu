@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/star_candy"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/star_candy"
+      "model": "kingdomsatwar:item/kitchen/star_candy"
     },
     "property": "minecraft:display_context"
   }

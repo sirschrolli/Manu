@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/salted_fish"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/salted_fish"
+      "model": "kingdomsatwar:item/kitchen/salted_fish"
     },
     "property": "minecraft:display_context"
   }

@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/cave_fish_pan"
+      "model": "kingdomsatwar:item/kitchen/cave_fish_pan"
     },
     "property": "minecraft:display_context"
   }

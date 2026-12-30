@@ -11,8 +11,28 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/bread_platter"
+      "type": "minecraft:range_dispatch",
+      "entries": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/bread_platter_eaten_1"
+          },
+          "threshold": 1.0
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/bread_platter_eaten_2"
+          },
+          "threshold": 2.0
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/kitchen/bread_platter"
+      },
+      "property": "kingdomsatwar:eaten"
     },
     "property": "minecraft:display_context"
   }

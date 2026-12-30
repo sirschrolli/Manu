@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/sea_grapes"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/sea_grapes"
+      "model": "kingdomsatwar:item/kitchen/sea_grapes"
     },
     "property": "minecraft:display_context"
   }

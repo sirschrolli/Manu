@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/ash_leek_soup"
+      "model": "kingdomsatwar:item/kitchen/ash_leek_soup"
     },
     "property": "minecraft:display_context"
   }

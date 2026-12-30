@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/blaze_caramels"
+      "model": "kingdomsatwar:item/kitchen/blaze_caramels"
     },
     "property": "minecraft:display_context"
   }

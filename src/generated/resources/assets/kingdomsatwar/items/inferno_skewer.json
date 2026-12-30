@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/inferno_skewer"
+      "model": "kingdomsatwar:item/kitchen/inferno_skewer"
     },
     "property": "minecraft:display_context"
   }

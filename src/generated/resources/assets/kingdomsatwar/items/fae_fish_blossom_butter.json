@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/fae_fish_blossom_butter"
+      "model": "kingdomsatwar:item/kitchen/fae_fish_blossom_butter"
     },
     "property": "minecraft:display_context"
   }

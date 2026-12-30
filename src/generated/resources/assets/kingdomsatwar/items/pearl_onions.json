@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/pearl_onions"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/pearl_onions"
+      "model": "kingdomsatwar:item/kitchen/pearl_onions"
     },
     "property": "minecraft:display_context"
   }

@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/sugar_cap_omelette"
+      "model": "kingdomsatwar:item/kitchen/sugar_cap_omelette"
     },
     "property": "minecraft:display_context"
   }

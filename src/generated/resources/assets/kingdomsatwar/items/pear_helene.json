@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/pear_helene"
+      "model": "kingdomsatwar:item/kitchen/pear_helene"
     },
     "property": "minecraft:display_context"
   }

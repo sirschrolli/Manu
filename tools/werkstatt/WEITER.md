@@ -6,6 +6,7 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 9 – Die Burgküche** (30.12., 21:03; Commit 93262955, Lauf 52826613337 grün; `kingdomsatwar-2.0.0-vorschau9.jar`, dazu das Bild „Vorschau 9 Essen.jpg“). Alles Essen neu, tragen, hinstellen, teilen, neues Kochbuch. **Offen: sein Urteil.** Stand und Plan in `KUECHE_2_0.md`.
 - **Java 2.0 Vorschau 8 – Alle Welten klingen echt** (30.12., 18:28; Commit 10cad7c4, Lauf 52798636148, 1470 Spieltests grün; `kingdomsatwar-2.0.0-vorschau8.jar`, dazu der Film „Java 2.0 Vorschau 8 Hörprobe.mp4“). Seine Worte: „Für alle Dimensionen“ (15:45), „Auch die
   Standard Sounds von Minecraft sollen 3D sein“ (15:49), „Auch unter Wasser soll es neue 3d Sounds geben“ (16:12). Auftrag, Wahl, Bauplan und Messungen in `KLANG_2_0.md`, Teil 2. **Offen: sein Urteil** (Lautstärke unter Wasser, zu gruselig, welche Welt fehlt noch).
 - **Java 2.0 Vorschau 7 – Die Welt klingt echt** (30.12., 15:23; Commit 7f5f8e08, Lauf 52765359452, 1468 Spieltests grün; `kingdomsatwar-2.0.0-vorschau7.jar`, dazu der Film „Java 2.0 Vorschau 7 Hörprobe.mp4“ mit Rundblick:

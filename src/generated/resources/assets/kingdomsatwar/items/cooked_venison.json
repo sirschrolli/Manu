@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/cooked_venison"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/cooked_venison"
+      "model": "kingdomsatwar:item/kitchen/cooked_venison"
     },
     "property": "minecraft:display_context"
   }

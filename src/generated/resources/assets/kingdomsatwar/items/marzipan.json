@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/marzipan"
+      "model": "kingdomsatwar:item/kitchen/marzipan"
     },
     "property": "minecraft:display_context"
   }

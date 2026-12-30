@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/ember_pepper"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/ember_pepper"
+      "model": "kingdomsatwar:item/kitchen/ember_pepper"
     },
     "property": "minecraft:display_context"
   }

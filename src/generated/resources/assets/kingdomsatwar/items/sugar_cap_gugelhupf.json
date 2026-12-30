@@ -11,8 +11,35 @@
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/sugar_cap_gugelhupf"
+      "type": "minecraft:range_dispatch",
+      "entries": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/sugar_cap_gugelhupf_eaten_1"
+          },
+          "threshold": 1.0
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/sugar_cap_gugelhupf_eaten_2"
+          },
+          "threshold": 2.0
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/sugar_cap_gugelhupf_eaten_3"
+          },
+          "threshold": 3.0
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/kitchen/sugar_cap_gugelhupf"
+      },
+      "property": "kingdomsatwar:eaten"
     },
     "property": "minecraft:display_context"
   }

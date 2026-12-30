@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/table_laid",
+  "criteria": {
+    "shared": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.shared_meal.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:roast_chicken"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.shared_meal.title"
+    }
+  },
+  "requirements": [
+    [
+      "shared"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

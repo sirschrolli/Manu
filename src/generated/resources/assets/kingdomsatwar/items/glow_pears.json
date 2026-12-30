@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/glow_pears"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/glow_pears"
+      "model": "kingdomsatwar:item/kitchen/glow_pears"
     },
     "property": "minecraft:display_context"
   }

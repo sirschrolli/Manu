@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/truffle_risotto"
+      "model": "kingdomsatwar:item/kitchen/truffle_risotto"
     },
     "property": "minecraft:display_context"
   }

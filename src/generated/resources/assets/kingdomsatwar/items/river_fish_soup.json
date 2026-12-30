@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/river_fish_soup"
+      "model": "kingdomsatwar:item/kitchen/river_fish_soup"
     },
     "property": "minecraft:display_context"
   }

@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/cured_meat"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/cured_meat"
+      "model": "kingdomsatwar:item/kitchen/cured_meat"
     },
     "property": "minecraft:display_context"
   }

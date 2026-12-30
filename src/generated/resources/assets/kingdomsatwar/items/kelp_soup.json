@@ -12,7 +12,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/kelp_soup"
+      "model": "kingdomsatwar:item/kitchen/kelp_soup"
     },
     "property": "minecraft:display_context"
   }

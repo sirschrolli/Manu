@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/first_dish",
+  "criteria": {
+    "laid": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.table_laid.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:oak_table"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.table_laid.title"
+    }
+  },
+  "requirements": [
+    [
+      "laid"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

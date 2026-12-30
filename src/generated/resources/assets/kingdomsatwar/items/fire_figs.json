@@ -7,12 +7,15 @@
           "type": "minecraft:model",
           "model": "kingdomsatwar:item/fire_figs"
         },
-        "when": "gui"
+        "when": [
+          "gui",
+          "ground"
+        ]
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "kingdomsatwar:item/relief/fire_figs"
+      "model": "kingdomsatwar:item/kitchen/fire_figs"
     },
     "property": "minecraft:display_context"
   }
