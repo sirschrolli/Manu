@@ -1,8 +1,30 @@
+diff --git a/gradle.properties b/gradle.properties
+index 8491a5a0..2475305e 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau7
++mod_version=2.0.0-vorschau8
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
-index a0c35107..4cfbdddf 100644
+index a0c35107..ab51cea6 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
-@@ -318,6 +318,10 @@ public final class BiomeAmbience {
+@@ -188,8 +188,7 @@ public final class BiomeAmbience {
+         MARKS.reset();
+         WEIGHTS.clear();
+         EXTRAS.clear();
+-        stillUntil = 0;
+-        still = 0.0f;
++        // die Stille nach dem Sieg reist mit nach Hause
+         rage = 0.0f;
+         current = null;
+         candidate = null;
+@@ -318,6 +317,10 @@ public final class BiomeAmbience {
              boolean seasonal = Seasons.seasonal(level.getBiome(player.blockPosition()).value());
              return Moment.of(level.getOverworldClockTime(), season, seasonal, wetWeather, hush);
          }
@@ -14,15 +36,33 @@ index a0c35107..4cfbdddf 100644
          float light = Mth.clamp((level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL) - 5.0f) / 9.0f, 0.0f, 1.0f);
          return new Moment(1.0f - light, 0.0f, light, 0.0f, Season.SUMMER, false, wetWeather, hush);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Diving.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Diving.java
-index b443fc5c..a88ddbf8 100644
+index b443fc5c..0d48b32b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Diving.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Diving.java
+@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
+  */
+ final class Diving {
+     private static final float LOUD = 1.25f;
+-    /** Nach so vielen Blöcken kommt der nächste Schwimmzug. */
++    /** Nach so vielen Blöcken kommt der nächste Schwimmzug (wer schneller schwimmt, zieht weiter durch). */
+     private static final double STROKE = 1.9;
+     private static final Surround.Ring RAIN = new Surround.Ring();
+     private static final Surround.Side[] ABOVE = {new Surround.Side(), new Surround.Side(), new Surround.Side(), new Surround.Side()};
+@@ -90,7 +90,7 @@ final class Diving {
+             return;     // hingesetzt, nicht geschwommen
+         }
+         swum += moved;
+-        if (swum < STROKE) {
++        if (swum < STROKE + moved * 7.0) {
+             return;
+         }
+         swum = 0.0;
 @@ -112,7 +112,7 @@ final class Diving {
              return;     // die Schleife blendet von selbst aus
          }
          double away = at.distanceTo(scene.ear());
 -        float volume = 0.75f * strength * (float) Mth.clamp(1.15 - away / 18.0, 0.15, 1.0) * scene.master();
-+        float volume = 1.2f * strength * (float) Mth.clamp(1.15 - away / 18.0, 0.15, 1.0) * scene.master();
++        float volume = 1.4f * (float) Math.sqrt(strength) * (float) Mth.clamp(1.15 - away / 18.0, 0.15, 1.0) * scene.master();
          // nicht näher als zwei Blöcke, sonst springt es zwischen den Ohren hin und her
          Vec3 way = at.subtract(scene.ear());
          Vec3 from = away < 2.5 ? scene.ear().add(away < 0.2 ? new Vec3(0.0, -2.5, 0.0) : way.scale(2.5 / away)) : at;
@@ -80,7 +120,7 @@ index 54b07637..d81d4ca2 100644
      public float start() {
          return this.start;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
-index 6cf91f43..7b94ea32 100644
+index 6cf91f43..c4092929 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
 @@ -100,7 +100,7 @@ final class Singers {
@@ -92,6 +132,17 @@ index 6cf91f43..7b94ea32 100644
              return;
          }
          RandomSource random = scene.level().getRandom();
+@@ -189,7 +189,9 @@ final class Singers {
+     private static @Nullable Vec3 spot(Scene scene, Voice voice, RandomSource random) {
+         Habitat home = voice.home();
+         if (scene.water() > 0.5f) {
+-            return home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
++            Vec3 at = home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
++            // nicht über der Oberfläche
++            return at == null || home != Habitat.ANY ? at : new Vec3(at.x, Math.min(at.y, scene.ear().y + scene.depth() - 0.8), at.z);
+         }
+         if (scene.level().dimensionType().hasCeiling() && home != Habitat.HORIZON && home != Habitat.BELOW) {
+             // in Gängen und Hallen dorthin, wo man auch hinkäme
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
 index 35fdc539..dfbe5cee 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
@@ -271,7 +322,7 @@ index 5bb8924d..2e6d0a04 100644
          for (int n = 0; n <= rank; n++) {
              float best = n * 120.0f + 30.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
-index 17d2dd44..a51c2abd 100644
+index 17d2dd44..868fbb6a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WorldSoundShowcase.java
 @@ -75,6 +75,8 @@ final class WorldSoundShowcase {
@@ -296,9 +347,21 @@ index 17d2dd44..a51c2abd 100644
          steps.add(Step.command("weather clear"));
          steps.add(Step.hud(true));
      }
-@@ -139,7 +147,10 @@ final class WorldSoundShowcase {
+@@ -138,8 +146,22 @@ final class WorldSoundShowcase {
+         }
          steps.add(Step.server(any -> stand(any.getServer().getLevel(stop.world()), stop, around[0], c)));
          steps.add(Step.until(() -> c[3] != 0.0, 2400));
++        if (stop.name().equals("verfolger")) {
++            // ein ebener Weg nach Süden
++            steps.add(Step.server(any -> {
++                ServerLevel level = any.getServer().getLevel(stop.world());
++                BlockPos feet = BlockPos.containing(c[0], c[1], c[2]);
++                BlockState ground = level.getBlockState(feet.below());
++                for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-2, -1, -1), feet.offset(2, 4, 44))) {
++                    level.setBlock(pos, pos.getY() < feet.getY() ? ground : Blocks.AIR.defaultBlockState(), 2 | 16);
++                }
++            }));
++        }
          steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in %s run tp @s %.2f %.2f %.2f 0 -4", dim, c[0], c[1], c[2]))));
 -        steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
 +        if (stop.world() != Level.NETHER) {
@@ -308,17 +371,17 @@ index 17d2dd44..a51c2abd 100644
          if (diving) {
              steps.add(Step.command("effect give @s minecraft:water_breathing infinite 0 true"));
              steps.add(Step.once(minecraft -> minecraft.player.getAbilities().flying = true));
-@@ -190,6 +201,9 @@ final class WorldSoundShowcase {
+@@ -190,7 +212,8 @@ final class WorldSoundShowcase {
      /** Ein Stück laufen (oder schwimmen); in der Schattenwelt folgt danach etwas. */
      private static void walk(Deque<Step> steps, Stop stop, boolean diving) {
          steps.add(Step.once(minecraft -> {
-+            if (!stop.name().equals("feen_blumen")) {
-+                minecraft.player.setYRot(SoundscapeShowcase.widest(minecraft, 0));
-+            }
-             minecraft.player.setXRot(diving ? 4.0f : 0.0f);
+-            minecraft.player.setXRot(diving ? 4.0f : 0.0f);
++            minecraft.player.setYRot(diving ? SoundscapeShowcase.widest(minecraft, 0) : 0.0f);
++            minecraft.player.setXRot(diving ? -14.0f : 0.0f);
              if (!diving) {
                  minecraft.player.getAbilities().flying = false;
-@@ -231,7 +245,8 @@ final class WorldSoundShowcase {
+                 minecraft.player.onUpdateAbilities();
+@@ -231,7 +254,8 @@ final class WorldSoundShowcase {
      // =====================================================================================
  
      private static BlockPos region(ServerLevel level, Stop stop) {
@@ -328,7 +391,18 @@ index 17d2dd44..a51c2abd 100644
          KingdomsAtWar.LOGGER.info("[Klang] {} {}", stop.biome().identifier(), found == null ? "nicht gefunden" : found.getFirst().toShortString());
          return found == null ? new BlockPos(0, 70, 0) : found.getFirst();
      }
-@@ -263,7 +278,8 @@ final class WorldSoundShowcase {
+@@ -260,10 +284,19 @@ final class WorldSoundShowcase {
+                 case CAVERN, BUILT -> {
+                     boolean end = stop.world() == Level.END;
+                     int y = end ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - random.nextInt(24) : 34 + random.nextInt(66);
++                    if (!wide) {
++                        // im Bauwerk: von oben den ersten Boden aus seinem Stoff, über dem man stehen kann
++                        y = end ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : 100;
++                        for (int down = 0; down < 70 && y > level.getMinY() + 3 && (Landmark.of(level.getBlockState(new BlockPos(x, y - 1, z))) == null
++                                || !level.getBlockState(new BlockPos(x, y, z)).isAir() || !level.getBlockState(new BlockPos(x, y + 1, z)).isAir()); down++) {
++                            y--;
++                        }
++                    }
                      at = new BlockPos(x, y, z);
                      BlockState floor = level.getBlockState(at.below());
                      if (y > level.getMinY() + 2 && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && floor.isSolid() && level.getFluidState(at.below()).isEmpty()) {
@@ -338,7 +412,7 @@ index 17d2dd44..a51c2abd 100644
                      }
                  }
                  case WATER -> {
-@@ -272,8 +288,11 @@ final class WorldSoundShowcase {
+@@ -272,8 +305,11 @@ final class WorldSoundShowcase {
                      int depth = top - bottom;
                      int y = stop.structure().isEmpty() ? stop.name().equals("tiefsee") || stop.name().equals("urmeer") ? bottom + 8 : bottom + 2 : bottom + 3;
                      at = new BlockPos(x, y, z);
@@ -352,7 +426,7 @@ index 17d2dd44..a51c2abd 100644
                      }
                  }
              }
-@@ -308,10 +327,10 @@ final class WorldSoundShowcase {
+@@ -308,10 +344,10 @@ final class WorldSoundShowcase {
      }
  
      /** Korallen oder Mauern in der Nähe. */
@@ -365,7 +439,7 @@ index 17d2dd44..a51c2abd 100644
          }
          return Math.min(count, 60);
      }
-@@ -375,6 +394,36 @@ final class WorldSoundShowcase {
+@@ -375,6 +411,36 @@ final class WorldSoundShowcase {
          steps.add(Step.command("effect clear @s"));
      }
  
@@ -419,10 +493,23 @@ index a5b07f1b..ff5eb65b 100644
      default float start() {
          return 0.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/OpenAir.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/OpenAir.java
-index 3a355844..944ae884 100644
+index 3a355844..65bb9f2d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/OpenAir.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/OpenAir.java
-@@ -180,12 +180,14 @@ public final class OpenAir {
+@@ -75,9 +75,10 @@ public final class OpenAir {
+             event.setSound(null);       // läuft in tick() weiter, viermal ringsum
+             taken = true;
+         } else if (name.contains("additions") && sound.isRelative()) {
+-            Vec3 at = somewhere(minecraft.level, Hearing.ear(minecraft), name.startsWith("ambient.underwater"), minecraft.level.getRandom());
++            boolean below = name.startsWith("ambient.underwater");
++            Vec3 at = somewhere(minecraft.level, Hearing.ear(minecraft), below, minecraft.level.getRandom());
+             Hearing.Way way = Hearing.way(minecraft.level, Hearing.ear(minecraft), at);
+-            replace(event, new Repeat(sound, way.from(), 1.0f, way.dull() * 0.7f, true), way.dull());
++            replace(event, new Repeat(sound, way.from(), 1.0f, way.dull() * 0.7f, true).sunk(below), way.dull());
+         } else if (!sound.isRelative() && (name.equals("ambient.cave") || name.endsWith(".mood"))) {
+             // Minecraft hat eine dunkle Stelle gefunden, spielt aber dicht am Kopf: hinausrücken bis dorthin
+             Vec3 ear = Hearing.ear(minecraft);
+@@ -180,12 +181,14 @@ public final class OpenAir {
      /** Eine von vier Schleifen ringsum: dieselbe Aufnahme, an anderer Stelle begonnen. Vier zusammen sind so laut wie vorher die eine. */
      private static final class FlatLoop extends AbstractTickableSoundInstance implements Heard {
          private final float start;
@@ -437,7 +524,7 @@ index 3a355844..944ae884 100644
              this.looping = true;
              this.delay = 0;
              this.volume = 0.0f;
-@@ -236,6 +238,11 @@ public final class OpenAir {
+@@ -236,6 +239,11 @@ public final class OpenAir {
              return this.start;
          }
  
@@ -450,18 +537,31 @@ index 3a355844..944ae884 100644
              return this.isStopped() || Util.getMillis() - this.born > 4000L && !Minecraft.getInstance().getSoundManager().isActive(this);
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Repeat.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Repeat.java
-index be2b9144..d731184b 100644
+index be2b9144..d7a5d1f5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Repeat.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Repeat.java
 @@ -13,6 +13,7 @@ final class Repeat extends AbstractSoundInstance implements Heard {
      private final float gain;
      private final float dull;
      private final boolean titled;
-+    private final boolean sunk = SpatialSound.diving();
++    private boolean sunk;
      private float loud = 1.0f;
      private float tone = 1.0f;
  
-@@ -62,4 +63,9 @@ final class Repeat extends AbstractSoundInstance implements Heard {
+@@ -29,6 +30,12 @@ final class Repeat extends AbstractSoundInstance implements Heard {
+         this.z = at.z;
+     }
+ 
++    /** Es klingt unter Wasser (Blasen, Knarren); der Donner über einem nicht. */
++    Repeat sunk(boolean below) {
++        this.sunk = below;
++        return this;
++    }
++
+     @Override
+     public @Nullable WeighedSoundEvents getOrResolve(SoundManager manager) {
+         // dieselbe Aufnahme wie das Original
+@@ -62,4 +69,9 @@ final class Repeat extends AbstractSoundInstance implements Heard {
      public float dull() {
          return this.dull;
      }
@@ -472,7 +572,7 @@ index be2b9144..d731184b 100644
 +    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SpatialSound.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SpatialSound.java
-index 73322327..c6cc26cf 100644
+index 73322327..cbaa4f1e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SpatialSound.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/SpatialSound.java
 @@ -16,6 +16,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
@@ -598,7 +698,7 @@ index 73322327..c6cc26cf 100644
          if (underWater) {
 -            highs *= 0.16f;
 -            level *= 0.85f;
-+            highs *= sunk ? 0.42f : 0.09f;
++            highs *= sunk ? 0.55f : 0.09f;
 +            level *= sunk ? 1.0f : 0.62f;
 +        } else if (sunk) {
 +            highs *= 0.3f;
@@ -636,6 +736,56 @@ index 73322327..c6cc26cf 100644
 +                        filter(id, way.dull(), way.path(), nearness(way.path()), sunk);
                      });
                  }
+             }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonTraps.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonTraps.java
+index ba6f9f3c..fe50322b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonTraps.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonTraps.java
+@@ -634,14 +634,10 @@ public final class DungeonTraps {
+                 }
+             }
+             if (!silent) {
+-                List<BlockPos> tense = new ArrayList<>();
+-                for (Dart dart : layout.darts()) {
+-                    if ((now + dart.phase()) % DART_PERIOD == DART_PERIOD - WARNING) {
+-                        tense.add(dart.pos());
+-                    }
+-                }
++                // es klickt nur der Schlitz, der einem am nächsten ist, kurz bevor er schießt
++                List<BlockPos> tense = layout.darts().stream().filter(dart -> (now + dart.phase()) % DART_PERIOD == DART_PERIOD - WARNING).map(Dart::pos).toList();
+                 if (!tense.isEmpty()) {
+-                    warn(realm, corner, tense, "trap_tick", 0.8f);
++                    warn(realm, corner, layout.darts().stream().map(Dart::pos).toList(), "trap_tick", 0.8f, tense::contains);
+                 }
+             }
+         }
+@@ -649,18 +645,22 @@ public final class DungeonTraps {
+ 
+     /** Fallen hört man, bevor sie zuschlagen (seit 2.0): jeder in der Nähe die nächste, aus ihrer Richtung. Der Fluch der stummen Fallen nimmt einem auch das. */
+     private static void warn(ServerLevel realm, BlockPos corner, List<BlockPos> spots, String sound, float volume) {
++        warn(realm, corner, spots, sound, volume, spot -> true);
++    }
++
++    private static void warn(ServerLevel realm, BlockPos corner, List<BlockPos> spots, String sound, float volume, java.util.function.Predicate<BlockPos> soon) {
+         for (ServerPlayer player : realm.players()) {
+-            BlockPos nearest = null;
++            BlockPos next = null;
+             double least = 15.0 * 15.0;
+             for (BlockPos local : spots) {
+-                BlockPos pos = corner.offset(local);
+-                double far = pos.distToCenterSqr(player.getEyePosition());
++                double far = corner.offset(local).distToCenterSqr(player.getEyePosition());
+                 if (far < least) {
+                     least = far;
+-                    nearest = pos;
++                    next = local;
+                 }
+             }
+-            if (nearest != null && player.connection != null) {
++            if (next != null && soon.test(next) && player.connection != null) {
++                BlockPos nearest = corner.offset(next);
+                 player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(AmbientSounds.spot(sound)), SoundSource.BLOCKS, nearest.getX() + 0.5,
+                         nearest.getY() + 0.8, nearest.getZ() + 0.5, volume, 0.95f + realm.getRandom().nextFloat() * 0.1f, realm.getRandom().nextLong()));
              }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonWorlds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/dungeon/DungeonWorlds.java
 index d304a1ad..2390f517 100644
@@ -876,6 +1026,28 @@ index da68cb58..2c0c1646 100644
                  return spot;
              }
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Landmarks.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Landmarks.java
+index 5c0da6ed..453ca021 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Landmarks.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Landmarks.java
+@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
+ import org.jspecify.annotations.Nullable;
+ 
+ /**
+- * Sucht nach {@link Landmark}: Jeden Tick werden ein paar zufällige Blöcke ringsum angesehen (nahe öfter als ferne). Was oft vorkommt, prägt den
++ * Sucht nach {@link Landmark}: Jeden Tick werden ein paar zufällige Blöcke ringsum angesehen. Was oft vorkommt, prägt den
+  * Ort – und weil sich die Suche merkt, wo sie fündig wurde, kommt der Klang auch von dort.
+  */
+ public final class Landmarks {
+@@ -45,7 +45,7 @@ public final class Landmarks {
+         int[] hits = new int[ALL.length];
+         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+         for (int i = 0; i < LOOKS; i++) {
+-            // das Quadrat zieht die Blicke nach innen
++            // gleichmäßig über die Fläche, in der Höhe eher auf Augenhöhe
+             double reach = (sunken ? 24.0 : 14.0) * Math.sqrt(random.nextDouble());
+             double angle = random.nextDouble() * Math.PI * 2.0;
+             double up = (random.nextDouble() + random.nextDouble() - 1.0) * (sunken ? 14.0 : 8.0);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Waters.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Waters.java
 index 4d796b09..3dec097b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Waters.java
