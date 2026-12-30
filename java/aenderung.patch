@@ -1,0 +1,274 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
+index 7f7a497c..8834b618 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
+@@ -66,7 +66,7 @@ public final class BiomeAmbience {
+     private static final int COLUMNS = 26;
+ 
+     /** Nur zur Prüfung: alle paar Sekunden ins Log schreiben, was gerade klingt. */
+-    private static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.ambienceDebug");
++    static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.ambienceDebug") || System.getProperty("kingdomsatwar.showcase", "").contains("klang");
+     private static final Map<AmbienceProfile, Float> WEIGHTS = new HashMap<>();
+     private static final Surroundings LAND = new Surroundings();
+     private static @Nullable ClientLevel lastLevel;
+@@ -92,6 +92,12 @@ public final class BiomeAmbience {
+ 
+     @SubscribeEvent
+     static void onClientTick(ClientTickEvent.Post event) {
++        long begun = System.nanoTime();
++        play();
++        Hearing.spent(System.nanoTime() - begun);
++    }
++
++    private static void play() {
+         Minecraft minecraft = Minecraft.getInstance();
+         ClientLevel level = minecraft.level;
+         LocalPlayer player = minecraft.player;
+@@ -314,11 +320,11 @@ public final class BiomeAmbience {
+         AirField field = Hearing.field();
+         List<AirField.Opening> openings = Hearing.openings();
+         return String.format(Locale.ROOT, "%s | draußen %.2f, Öffnungen %d%s | Höhle %.2f, Grusel %.2f%s | Morgen %.2f Tag %.2f Abend %.2f Nacht %.2f %s | Regen %.2f, still %.2f, nass %.2f | "
+-                        + "Bäume %.2f Wasser %.2f | singen %d | Orte %s",
++                        + "Bäume %.2f Wasser %.2f | singen %d | Orte %s | %s",
+                 candidate == null ? "?" : candidate.identifier().getPath(), exposure, openings.size(),
+                 openings.isEmpty() ? "" : String.format(Locale.ROOT, " (%.1f Blöcke, dumpf %.2f)", openings.getFirst().path(), openings.getFirst().dull()), CaveAmbience.cave(),
+                 CaveAmbience.scare(), field == null ? "" : String.format(Locale.ROOT, " (Fels %.2f, %d Plätze)", field.natural(), field.size()), now.moment().dawn(), now.moment().day(),
+                 now.moment().dusk(), now.moment().night(), now.moment().season().id(), rain, hush, RainSounds.wet(), now.land().trees(), now.land().water(), Singers.singing(),
+-                Places.sounding());
++                Places.sounding(), Hearing.costs());
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
+index b6ffcde8..4d3bfdcc 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
+@@ -106,7 +106,9 @@ final class CaveAmbience {
+             // gewachsener Fels ringsum und genug davon über dem Kopf
+             float grown = Mth.clamp((field.natural() - 0.45f) / 0.25f, 0.0f, 1.0f);
+             float deepEnough = Mth.clamp((surface - (float) scene.ear().y - 4.0f) / 7.0f, 0.0f, 1.0f);
+-            goal = grown * deepEnough;
++            // ein Loch in der Erde ist noch keine Höhle
++            float roomy = Mth.clamp((field.size() - 30.0f) / 60.0f, 0.0f, 1.0f);
++            goal = grown * deepEnough * roomy;
+         }
+         cave += (goal - cave) * 0.04f;
+         float fear = CaveFlavor.scare(scene.ear().y, surface, scene.level().getBrightness(LightLayer.BLOCK, at));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
+index ba4f629d..900468aa 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
+@@ -62,10 +62,10 @@ final class Places {
+ 
+     private static float loudness(Kind kind, int size) {
+         return switch (kind) {
+-            case WATERFALL -> 0.55f + Math.min(0.45f, size * 0.09f);
++            case WATERFALL -> 0.45f + Math.min(0.45f, size * 0.09f);
+             case SURF -> 0.8f;
+-            case STREAM -> 0.2f + Math.min(0.45f, size * 0.04f);
+-            case POND -> 0.4f;
++            case STREAM -> 0.14f + Math.min(0.36f, size * 0.03f);
++            case POND -> 0.3f;
+             case LAVA -> 0.35f + Math.min(0.55f, size * 0.04f);
+             case FIRE -> 0.45f + Math.min(0.4f, size * 0.1f);
+         };
+@@ -112,7 +112,7 @@ final class Places {
+                 source.way = Hearing.way(scene.level(), ear, source.at);
+             }
+             float near = Mth.clamp(1.0f - source.way.path() / range(source.kind), 0.0f, 1.0f);
+-            float volume = gone ? 0.0f : loudness(source.kind, source.size) * near * (0.35f + 0.65f * near) * scene.master() * 1.25f * under;
++            float volume = gone ? 0.0f : loudness(source.kind, source.size) * near * (0.3f + 0.7f * near) * scene.master() * 1.1f * under;
+             if (source.voice != null && source.voice.over()) {
+                 source.voice = null;
+             }
+@@ -149,7 +149,7 @@ final class Places {
+ 
+     private static void add(Scene scene, Kind kind, Vec3 at, int size, Map<Kind, Integer> counts) {
+         double distance = at.distanceTo(scene.ear());
+-        if (distance > range(kind) || counts.getOrDefault(kind, 0) >= (kind == Kind.SURF || kind == Kind.STREAM ? 3 : 2)) {
++        if (distance > range(kind) || counts.getOrDefault(kind, 0) >= (kind == Kind.SURF ? 3 : 2)) {
+             return;
+         }
+         for (Source source : SOURCES) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
+index 1a5456f3..084b0c3b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.client.ambience;
+ 
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+ import io.github.sirschrolli.kingdomsatwar.client.sound.Heard;
+ import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
+@@ -81,7 +82,13 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
+     }
+ 
+     private static SpotVoice start(SpotVoice voice) {
+-        Minecraft.getInstance().getSoundManager().play(voice);
++        Minecraft minecraft = Minecraft.getInstance();
++        minecraft.getSoundManager().play(voice);
++        if (BiomeAmbience.DEBUG) {
++            Vec3 way = voice.at().subtract(Hearing.ear(minecraft));
++            KingdomsAtWar.LOGGER.info("[Klang] + {} {} Blöcke, {} hoch, laut {}, dumpf {}", voice.identifier.getPath().replace("ambient.", ""), Math.round(way.length()), Math.round(way.y),
++                    Math.round(voice.volume * 100.0f) / 100.0f, Math.round(voice.dull * 100.0f) / 100.0f);
++        }
+         return voice;
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 1aa6f426..e290ab0a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -270,6 +270,7 @@ final class Showcase {
+                 case "gemeinsam" -> LobbyShowcase.together(steps);       // seit 1.0 Beta 17: die Frage beim Start und der Warteraum
+                 case "klang" -> SoundShowcase.rooms(steps);              // seit 1.0 Beta 17: Hörprüfung des Raumklangs
+                 case "klangreise" -> SoundscapeShowcase.travel(steps, "");     // seit 2.0: Hörproben aus echter Landschaft (TON=1)
++                case "klangruhe" -> SoundscapeShowcase.quiet(steps);           // seit 2.0: nur lauschen, wie oft sich etwas meldet (TON=1)
+                 case "waystone" -> WaystoneShowcase.waystones(steps);
+                 case "audit" -> AuditShowcase.audit(steps);
+                 case "veterans" -> VeteranShowcase.veterans(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index e53984bc..738d646e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -87,7 +87,7 @@ public final class ShowcaseRunner {
+                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
+                 || SCENES.contains("herold") || SCENES.contains("karawane") || SCENES.contains("steckbrief") || SCENES.contains("questreihen")
+                 || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor") || SCENES.contains("dorffest")
+-                || SCENES.contains("haendler") || SCENES.contains("vulkan_suche") || SCENES.contains("klangreise"));
++                || SCENES.contains("haendler") || SCENES.contains("vulkan_suche") || SCENES.contains("klangreise") || SCENES.contains("klangruhe"));
+         try {
+             String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
+             LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
+index a0b3a0b9..ab1f497f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
+@@ -107,6 +107,39 @@ final class SoundscapeShowcase {
+         steps.add(Step.hud(true));
+     }
+ 
++    /**
++     * Nichts wird gerufen, nur gelauscht ({@code klangruhe}): derselbe Wald zu vier Tageszeiten, dann eine Höhle dicht unter der Oberfläche und eine
++     * tief unten – so zeigt sich, wie oft sich wirklich etwas meldet.
++     */
++    static void quiet(Deque<Step> steps) {
++        steps.add(Step.command("gamemode creative"));
++        steps.add(Step.command("gamerule doMobSpawning false"));
++        steps.add(Step.command("gamerule doDaylightCycle false"));
++        steps.add(Step.hud(false));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
++            minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(1.0);
++        }));
++        String[] names = {"ruhe_morgen", "ruhe_tag", "ruhe_abend", "ruhe_nacht"};
++        int[] times = {23400, 6000, 12800, 18000};
++        double[] c = new double[3];
++        steps.add(Step.server(level -> find(level, Biomes.FOREST, c)));
++        steps.add(Step.until(() -> c[1] != 0.0, 1200));
++        steps.add(go(c, 0, 0.1, 0, 0));
++        steps.add(Step.waitForChunks(600));
++        for (int i = 0; i < names.length; i++) {
++            steps.add(Step.command("time set " + times[i]));
++            steps.add(Step.command("kaw jahreszeit " + (i == 3 ? "sommer" : "fruehling")));
++            steps.add(Step.waitTicks(200));
++            steps.add(mark(names[i], true));
++            steps.add(Step.waitTicks(600));
++            steps.add(mark(names[i], false));
++        }
++        cave(steps, "ruhe_hoehle_oben", 34, Biomes.PLAINS, List.of());
++        cave(steps, "ruhe_hoehle_unten", -44, Biomes.PLAINS, List.of());
++        steps.add(Step.hud(true));
++    }
++
+     /** Wie viele Sekunden schon auf dem Band sind. */
+     private static double tape() {
+         try {
+@@ -133,6 +166,19 @@ final class SoundscapeShowcase {
+         };
+     }
+ 
++    /** Drei Blicke zur Auswahl. */
++    private static void views(Deque<Step> steps, String name) {
++        for (int i = 0; i < 3; i++) {
++            int view = i;
++            steps.add(Step.once(minecraft -> {
++                minecraft.player.setYRot(view * 120.0f + 30.0f);
++                minecraft.player.setXRot(-6.0f);
++            }));
++            steps.add(Step.waitTicks(4));
++            steps.add(Step.screenshot(name + "_" + i));
++        }
++    }
++
+     private static void visit(Deque<Step> steps, Stop stop) {
+         double[] c = new double[3];
+         steps.add(Step.command("time set " + stop.time()));
+@@ -144,7 +190,7 @@ final class SoundscapeShowcase {
+         steps.add(Step.waitTicks(20));
+         steps.add(Step.waitForChunks(500));
+         steps.add(Step.waitTicks(140));
+-        steps.add(Step.screenshot("ton_" + stop.name()));
++        views(steps, "ton_" + stop.name());
+         steps.add(mark(stop.name(), true));
+         int pause = Math.max(20, (stop.ticks() - 40) / (stop.voices().size() + 1));
+         for (Voice voice : stop.voices()) {
+@@ -338,6 +384,7 @@ final class SoundscapeShowcase {
+                     ball(level, at, 1.8 + random.nextDouble() * 0.8);
+                 }
+             }
++            Showcase.fill(level, new BlockPos(x - 2, y - 4, z + 1), new BlockPos(x + 1, y - 4, z + 3), rock);
+             Showcase.fill(level, new BlockPos(x - 2, y - 3, z + 1), new BlockPos(x + 1, y - 3, z + 3), Blocks.WATER.defaultBlockState());
+             c[1] = y - 1.0;
+         }));
+@@ -347,8 +394,11 @@ final class SoundscapeShowcase {
+         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+         steps.add(Step.waitForChunks(500));
+         steps.add(Step.waitTicks(220));
+-        steps.add(Step.screenshot("ton_" + name));
++        views(steps, "ton_" + name);
+         steps.add(mark(name, true));
++        if (sounds.isEmpty()) {
++            steps.add(Step.waitTicks(1200));
++        }
+         for (String sound : sounds) {
+             steps.add(Step.once(minecraft -> {
+                 List<CaveFlavor.Sound> all = new ArrayList<>(CaveFlavor.EVERYWHERE);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java
+index 32e826a9..e268f195 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java
+@@ -54,10 +54,33 @@ public final class Hearing {
+     private static final AirField SOURCE = new AirField();
+     private static final Long2ObjectOpenHashMap<Enclosed> ENCLOSED = new Long2ObjectOpenHashMap<>();
+ 
++    /** Was das Hören je Tick kostet (Nanosekunden, geglättet) und das meiste, das es je gekostet hat – für die Vorführung. */
++    private static double cost;
++    private static long worst;
++
+     private Hearing() {}
+ 
++    /** Rechenzeit eines Ticks vermerken (auch die der Umgebungsklänge). */
++    public static void spent(long nanos) {
++        cost += (nanos - cost) * 0.02;
++        worst = Math.max(worst, nanos);
++    }
++
++    /** „0,12 ms je Tick, höchstens 1,30“; fängt danach neu an zu zählen. */
++    public static String costs() {
++        String text = String.format(java.util.Locale.ROOT, "%.2f ms je Tick, höchstens %.2f", cost / 1.0e6, worst / 1.0e6);
++        worst = 0L;
++        return text;
++    }
++
+     @SubscribeEvent(priority = EventPriority.HIGH)
+     static void onClientTick(ClientTickEvent.Post event) {
++        long begun = System.nanoTime();
++        listen();
++        spent(System.nanoTime() - begun);
++    }
++
++    private static void listen() {
+         Minecraft minecraft = Minecraft.getInstance();
+         Level level = minecraft.level;
+         if (level != lastLevel) {
