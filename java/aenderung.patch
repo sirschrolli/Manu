@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 1f4b871f..0725c38d 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau4
++mod_version=2.0.0-vorschau5
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
 index 69856abe..d0900df1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MindShowcase.java
@@ -19,6 +31,70 @@ index 69856abe..d0900df1 100644
          });
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java
+new file mode 100644
+index 00000000..431259dc
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Circle.java
+@@ -0,0 +1,58 @@
++package io.github.sirschrolli.kingdomsatwar.entity.mind;
++
++import net.minecraft.util.Mth;
++
++/**
++ * Die Plätze rings um einen Gegner (seit 2.0): gleichmäßig verteilt, symmetrisch zu der Seite, von der die meisten kommen. Die äußeren schwenken links und
++ * rechts herum, bis der Kreis geschlossen ist; niemandes Weg kreuzt den eines anderen.
++ */
++public final class Circle {
++    /** Erst wenn sie so deutlich von einer Seite kommen (0: ringsum verteilt, 1: alle am selben Fleck), richtet sich der Kreis neu aus. */
++    private static final double ONE_SIDED = 0.22;
++
++    private Circle() {}
++
++    /** Die Mitte ihrer Seite (Winkel um den Gegner, Bogenmaß); stehen sie schon ringsum, bleibt es bei der bisherigen. */
++    public static double middle(double[] angles, double before) {
++        double x = 0.0;
++        double z = 0.0;
++        for (double a : angles) {
++            x += Math.cos(a);
++            z += Math.sin(a);
++        }
++        return Double.isNaN(before) || Math.sqrt(x * x + z * z) > ONE_SIDED * angles.length ? Math.atan2(z, x) : before;
++    }
++
++    /** Für jeden sein Platz. {@code sorted}: wo sie gerade stehen, aufsteigend. */
++    public static double[] places(double[] sorted, double middle) {
++        int n = sorted.length;
++        double step = Mth.TWO_PI / n;
++        int best = 0;
++        double least = Double.MAX_VALUE;
++        for (int shift = 0; shift < n; shift++) {
++            double way = 0.0;
++            for (int i = 0; i < n; i++) {
++                double off = wrap(sorted[i] - place(middle, step, (i + shift) % n, n));
++                way += off * off;
++            }
++            if (way < least) {
++                least = way;
++                best = shift;
++            }
++        }
++        double[] out = new double[n];
++        for (int i = 0; i < n; i++) {
++            out[i] = place(middle, step, (i + best) % n, n);
++        }
++        return out;
++    }
++
++    private static double place(double middle, double step, int index, int n) {
++        return middle + (index - (n - 1) * 0.5) * step;
++    }
++
++    public static double wrap(double angle) {
++        double a = angle % Mth.TWO_PI;
++        return a > Math.PI ? a - Mth.TWO_PI : a < -Math.PI ? a + Mth.TWO_PI : a;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
 index f76f5515..8c57df5d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Mind.java
@@ -137,10 +213,40 @@ index 19d08c92..6ac48371 100644
          }
          this.mob.getNavigation().stop();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
-index f156af68..fd0934de 100644
+index f156af68..b250c3a4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Ring.java
-@@ -125,7 +125,10 @@ final class Ring {
+@@ -42,6 +42,8 @@ final class Ring {
+ 
+     private final List<Seat> seats = new ArrayList<>();
+     private long ordered = -1000L;
++    /** Von welcher Seite sie kommen (Winkel um den Spieler). */
++    private double middle = Double.NaN;
+ 
+     private @Nullable Seat seat(Mob who) {
+         for (Seat seat : this.seats) {
+@@ -92,16 +94,11 @@ final class Ring {
+         }
+         // Plätze: gleichmäßig rings um ihn, jeder ungefähr da, wo er schon steht (so kreuzen sich ihre Wege nicht)
+         this.seats.sort(Comparator.comparingDouble(s -> angle(s.who, target)));
+-        double sin = 0.0;
+-        double cos = 0.0;
++        double[] stands = this.seats.stream().mapToDouble(s -> angle(s.who, target)).toArray();
++        this.middle = Circle.middle(stands, this.middle);
++        double[] places = Circle.places(stands, this.middle);
+         for (int i = 0; i < n; i++) {
+-            double off = angle(this.seats.get(i).who, target) - Mth.TWO_PI * i / n;
+-            sin += Math.sin(off);
+-            cos += Math.cos(off);
+-        }
+-        double turned = Math.atan2(sin, cos);
+-        for (int i = 0; i < n; i++) {
+-            this.seats.get(i).angle = turned + Mth.TWO_PI * i / n;
++            this.seats.get(i).angle = places[i];
+         }
+         // Reihenfolge
+         int free = rush ? n : allowed(n, target.level().getDifficulty());
+@@ -125,7 +122,10 @@ final class Ring {
                  Vec3 to = seat.who.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
                  double far = to.length();
                  double behind = far < 1.0e-3 ? 0.0 : -look.dot(to.scale(1.0 / far));
@@ -152,7 +258,7 @@ index f156af68..fd0934de 100644
                  if (next == null || score > best) {
                      next = seat;
                      best = score;
-@@ -139,10 +142,18 @@ final class Ring {
+@@ -139,10 +139,18 @@ final class Ring {
          }
      }
  
@@ -173,7 +279,7 @@ index f156af68..fd0934de 100644
      }
  
      /** Er hat zugeschlagen: Gleich ist der Nächste dran. */
-@@ -159,6 +170,16 @@ final class Ring {
+@@ -159,6 +167,16 @@ final class Ring {
          return seat == null ? angle(who, target) : seat.angle;
      }
  
@@ -190,6 +296,59 @@ index f156af68..fd0934de 100644
      static double angle(Mob who, LivingEntity target) {
          return Math.atan2(who.getZ() - target.getZ(), who.getX() - target.getX());
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java
+index 1c83254d..0163d9c2 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/Engagement.java
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
+ 
++import io.github.sirschrolli.kingdomsatwar.entity.mind.Circle;
+ import io.github.sirschrolli.kingdomsatwar.entity.mind.Minds;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+ import java.util.ArrayList;
+@@ -8,7 +9,7 @@ import java.util.Iterator;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.WeakHashMap;
+-import net.minecraft.util.Mth;
++
+ import net.minecraft.world.Difficulty;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.player.Player;
+@@ -43,6 +44,8 @@ public final class Engagement {
+ 
+     private final List<Place> ring = new ArrayList<>();
+     private int ordered = -1000;
++    /** Von welcher Seite sie kommen (Winkel um den Gegner). */
++    private double middle = Double.NaN;
+     private int measured = -1000;
+     private Vec3 last = Vec3.ZERO;
+     private Vec3 speed = Vec3.ZERO;
+@@ -101,20 +104,14 @@ public final class Engagement {
+         }
+         double[] stands = new double[n];
+         this.ring.sort(Comparator.comparingDouble(p -> Math.atan2(p.who.getZ() - target.getZ(), p.who.getX() - target.getX())));
+-        double sin = 0.0;
+-        double cos = 0.0;
+         for (int i = 0; i < n; i++) {
+             Place p = this.ring.get(i);
+             stands[i] = Math.atan2(p.who.getZ() - target.getZ(), p.who.getX() - target.getX());
+-            // Um so viel müsste der ganze Kreis gedreht werden, damit dieser auf seinem Platz stünde; davon die Mitte
+-            double off = stands[i] - Mth.TWO_PI * i / n;
+-            sin += Math.sin(off);
+-            cos += Math.cos(off);
+         }
+-        double turn = Math.atan2(sin, cos);
+-        // Zu zweit und zu dritt schließen sie den Kreis nicht ganz: Sie nehmen ihn in die Zange
++        this.middle = Circle.middle(stands, this.middle);
++        double[] places = Circle.places(stands, this.middle);
+         for (int i = 0; i < n; i++) {
+-            this.ring.get(i).angle = turn + Mth.TWO_PI * i / n;
++            this.ring.get(i).angle = places[i];
+         }
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
 index 0196adc3..fbe7aed7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MindGameTests.java
