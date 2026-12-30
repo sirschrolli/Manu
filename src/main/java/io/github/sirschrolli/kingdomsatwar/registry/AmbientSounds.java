@@ -10,17 +10,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Teppiche der Fantasiewelten
- * ({@code ambient.bed.*}, beidohrig), echte Schleifen, die einen Ort haben ({@code ambient.loop.*}: Wind, Wasser, Regen, Grillen …), und
- * Einzelklänge ({@code ambient.spot.*}). Welche wo erklingen, steht in {@code world.ambience}: {@code Voices} und {@code AmbienceProfiles}.
+ * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Schleifen, die einen Ort haben
+ * ({@code ambient.loop.*}: Wind, Wasser, Regen, Grillen, das Dröhnen der Leere …), und Einzelklänge ({@code ambient.spot.*}). Welche wo
+ * erklingen, steht in {@code world.ambience}: {@code Voices}, {@code AmbienceProfiles} und {@code CaveFlavor}.
  */
 public final class AmbientSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, KingdomsAtWar.MODID);
-    public static final List<String> BEDS = List.of(
-            "storm_charge", "deep_water", "magic_grove", "earth_rumble", "shadow_forest", "shadow_wastes",
-            "shadow_crystal", "shadow_marsh", "shadow_peaks", "shadow_glimmer", "shadow_sea", "shadow_isles",
-            "shadow_depths", "whispers", "void_hum", "void_wind", "void_crystal", "void_stardust",
-            "void_ruins", "void_remnants", "abyss_chaos");
     public static final List<String> LOOPS = List.of(
             "wind_light", "wind_leaves", "wind_bamboo", "wind_desert", "wind_rocks", "wind_snow",
             "wind_howl", "wind_sea", "wind_grass", "stream", "river", "waterfall",
@@ -29,7 +24,14 @@ public final class AmbientSounds {
             "crickets_night", "crickets_field", "crickets_warm", "cicadas", "frogs", "frogs_deep",
             "bees", "bee", "bumblebee", "fly", "flies", "beetle",
             "birds_far", "jungle_far", "gulls_far", "fire", "lava", "cave_draft",
-            "cave_deep", "cave_dread", "drips", "reef");
+            "cave_deep", "cave_dread", "drips", "reef", "soul_air", "void_pull",
+            "purpur_hum", "shadow_forest", "shadow_wastes", "shadow_crystal", "shadow_marsh", "shadow_peaks",
+            "shadow_glimmer", "shadow_sea", "shadow_isles", "shadow_depths", "whispers", "void_hum",
+            "void_wind", "void_crystal", "void_ruins", "void_stardust", "void_remnants", "fae_air",
+            "fae_night", "abyss_chaos", "earth_rumble", "storm_charge", "under_sea", "deep_water",
+            "river_under", "swamp_under", "rain_under", "boat_wash", "crypt_air", "forge_air",
+            "ice_air", "sunken_air", "tomb_air", "nest_air", "fungal_air", "clock_air",
+            "maw_air", "error_air", "creation_air");
     public static final List<String> SPOTS = List.of(
             "bird_blackbird", "bird_tit", "bird_finch", "bird_cuckoo", "woodpecker", "bird_owl",
             "bird_crow", "bird_gull", "wolf_howl", "wood_creak", "twig_snap", "ice_crack",
@@ -55,7 +57,13 @@ public final class AmbientSounds {
             "cave_roar_far", "cave_bones", "cave_scrape", "cave_pick", "cave_sand", "cave_wood",
             "cave_ice", "cave_sea", "cave_crystal", "lava_glug", "fae_bird", "fae_chime",
             "shadow_owl", "shadow_raven", "void_song", "end_call", "abyss_shards", "nether_groan",
-            "clock_far");
+            "clock_far", "nether_scream", "nether_crack", "ember_fall", "chain", "piglin_drum",
+            "piglin_grunt", "hammer_far", "soul_whisper", "end_chatter", "end_blink", "void_fall",
+            "purpur_chime", "shulker_clack", "giant_step", "giant_breath", "world_crack", "world_swell",
+            "reverse_song", "fae_choir", "plant_chime", "mushroom_hum", "whale_song", "deep_giant",
+            "sub_creak", "dive_bubbles", "fish_dart", "swim_stroke", "pebble_roll", "ruin_song",
+            "boss_breath", "boss_heart", "trap_tick", "trap_hiss", "door_scratch", "door_snort",
+            "dungeon_moan");
     /** Untertitel der Einzelklänge: Englisch, Deutsch. */
     public static final Map<String, List<String>> SUBTITLES = Map.ofEntries(
             Map.entry("bird_blackbird", List.of("Blackbird sings", "Amsel singt")),
@@ -72,31 +80,31 @@ public final class AmbientSounds {
             Map.entry("ice_crack", List.of("Ice cracks", "Eis knackt")),
             Map.entry("ice_creak", List.of("Ice groans", "Eis ächzt")),
             Map.entry("pebbles", List.of("Pebbles fall", "Steine rieseln")),
-            Map.entry("steam_vent", List.of("Vent hisses", "Glutspalte faucht")),
+            Map.entry("steam_vent", List.of("Steam hisses from a vent", "Dampf zischt aus einer Spalte")),
             Map.entry("thunder_far", List.of("Distant thunder", "Donner in der Ferne")),
-            Map.entry("zap", List.of("Sparks crackle", "Funken knistern")),
+            Map.entry("zap", List.of("Electricity crackles", "Es knistert elektrisch")),
             Map.entry("bog_burp", List.of("The bog gurgles", "Das Moor gluckst")),
             Map.entry("whale_far", List.of("A humpback whale sings", "Ein Buckelwal singt")),
-            Map.entry("sparkle", List.of("Chimes sparkle", "Glöckchen funkeln")),
-            Map.entry("shadow_call", List.of("Shadow bird wails", "Schattenvogel klagt")),
-            Map.entry("soul_wail", List.of("Souls wail", "Seelen klagen")),
-            Map.entry("crystal_chime", List.of("Crystal chimes", "Kristall singt")),
-            Map.entry("star_song", List.of("Distant star ray song", "Sternenrochen singt in der Ferne")),
+            Map.entry("sparkle", List.of("The air glitters", "Es glitzert in der Luft")),
+            Map.entry("shadow_call", List.of("Something calls from the shadows", "Etwas ruft aus den Schatten")),
+            Map.entry("soul_wail", List.of("A soul laments", "Eine Seele klagt")),
+            Map.entry("crystal_chime", List.of("Crystals chime", "Kristalle klingen")),
+            Map.entry("star_song", List.of("Stars sing", "Sterne singen")),
             Map.entry("rock_grind", List.of("Rock grinds on rock", "Fels schabt auf Fels")),
-            Map.entry("glitch_far", List.of("Something glitches", "Etwas flackert")),
-            Map.entry("void_choir", List.of("A distant choir", "Ein ferner Chor")),
-            Map.entry("world_tear", List.of("The world tears in the distance", "Die Welt reißt in der Ferne")),
-            Map.entry("dragon_far", List.of("Distant dragon roar", "Drache brüllt in der Ferne")),
-            Map.entry("dragon_wings", List.of("Great wings beat", "Schwingen rauschen")),
+            Map.entry("glitch_far", List.of("The world stutters", "Die Welt stottert")),
+            Map.entry("void_choir", List.of("A choir out of nowhere", "Ein Chor aus dem Nichts")),
+            Map.entry("world_tear", List.of("A rift runs through the world", "Ein Riss geht durch die Welt")),
+            Map.entry("dragon_far", List.of("A dragon roars in the distance", "Ein Drache brüllt in der Ferne")),
+            Map.entry("dragon_wings", List.of("Vast wings beat", "Gewaltige Schwingen schlagen")),
             Map.entry("fireflies", List.of("Fireflies buzz", "Glühwürmchen summen")),
             Map.entry("amethyst", List.of("Crystal resonates", "Kristall schwingt")),
-            Map.entry("soul_voices", List.of("Voices", "Stimmen")),
+            Map.entry("soul_voices", List.of("Lost voices murmur", "Verlorene Stimmen murmeln")),
             Map.entry("basalt", List.of("Rock crumbles", "Fels bröckelt")),
             Map.entry("dolphin", List.of("Dolphin whistles", "Delfin pfeift")),
             Map.entry("frog", List.of("Tree frog croaks", "Laubfrosch quakt")),
             Map.entry("whale", List.of("Whale song", "Walgesang")),
             Map.entry("pale_moss", List.of("Something rustles", "Etwas raschelt")),
-            Map.entry("warped_creak", List.of("Shadow wood creaks", "Schattenholz knarrt")),
+            Map.entry("warped_creak", List.of("Warped wood groans", "Verzerrtes Holz ächzt")),
             Map.entry("leaves_rustle", List.of("Leaves rustle", "Blätter rascheln")),
             Map.entry("grass_wind", List.of("Wind in the grass", "Wind streicht durchs Gras")),
             Map.entry("sand_wind", List.of("Sand trickles", "Sand rieselt")),
@@ -202,14 +210,47 @@ public final class AmbientSounds {
             Map.entry("end_call", List.of("A call out of nowhere", "Ein Ruf aus dem Nichts")),
             Map.entry("abyss_shards", List.of("Shards of the world clatter", "Scherben der Welt klirren")),
             Map.entry("nether_groan", List.of("The Nether groans", "Der Nether stöhnt")),
-            Map.entry("clock_far", List.of("Clockwork ticks", "Ein Uhrwerk tickt"))
+            Map.entry("clock_far", List.of("Clockwork ticks", "Ein Uhrwerk tickt")),
+            Map.entry("nether_scream", List.of("Something screams beyond the fire", "Etwas schreit hinter dem Feuer")),
+            Map.entry("nether_crack", List.of("The rock splits", "Der Fels reißt")),
+            Map.entry("ember_fall", List.of("Embers trickle down", "Glut rieselt")),
+            Map.entry("chain", List.of("Chains rattle", "Ketten klirren")),
+            Map.entry("piglin_drum", List.of("Piglin drums", "Trommeln der Piglins")),
+            Map.entry("piglin_grunt", List.of("A grunt behind the wall", "Ein Grunzen hinter der Mauer")),
+            Map.entry("hammer_far", List.of("Someone is forging, far away", "Jemand schmiedet, weit weg")),
+            Map.entry("soul_whisper", List.of("Souls whisper", "Seelen flüstern")),
+            Map.entry("end_chatter", List.of("Something chitters in the distance", "Etwas schnarrt in der Ferne")),
+            Map.entry("end_blink", List.of("Something vanishes", "Etwas verschwindet")),
+            Map.entry("void_fall", List.of("A boulder drops into nothing", "Ein Brocken stürzt ins Nichts")),
+            Map.entry("purpur_chime", List.of("Purpur rings", "Purpur klingt")),
+            Map.entry("shulker_clack", List.of("Something clatters in its shell", "Etwas klappert in seiner Schale")),
+            Map.entry("giant_step", List.of("A gigantic footstep", "Ein riesiger Schritt")),
+            Map.entry("giant_breath", List.of("Something gigantic breathes", "Etwas Riesiges atmet")),
+            Map.entry("world_crack", List.of("The world tears open", "Die Welt reißt auf")),
+            Map.entry("world_swell", List.of("Something draws together", "Etwas zieht sich zusammen")),
+            Map.entry("reverse_song", List.of("A song runs backwards", "Ein Lied läuft rückwärts")),
+            Map.entry("fae_choir", List.of("Fae voices sing", "Feen singen")),
+            Map.entry("plant_chime", List.of("A flower chimes", "Eine Blume klingt")),
+            Map.entry("mushroom_hum", List.of("A mushroom hums", "Ein Pilz brummt")),
+            Map.entry("whale_song", List.of("A whale sings", "Ein Wal singt")),
+            Map.entry("deep_giant", List.of("Something vast glides beneath you", "Etwas Riesiges gleitet unter dir")),
+            Map.entry("sub_creak", List.of("The pressure of the deep creaks", "Der Druck der Tiefe knackt")),
+            Map.entry("dive_bubbles", List.of("Bubbles rise", "Blasen steigen auf")),
+            Map.entry("fish_dart", List.of("A shoal of fish darts by", "Ein Fischschwarm huscht vorbei")),
+            Map.entry("swim_stroke", List.of("A swimming stroke", "Ein Schwimmzug")),
+            Map.entry("pebble_roll", List.of("Pebbles roll along the bed", "Kiesel rollen am Grund")),
+            Map.entry("ruin_song", List.of("Singing from the deep", "Gesang aus der Tiefe")),
+            Map.entry("boss_breath", List.of("Something mighty breathes beyond the wall", "Etwas Mächtiges atmet hinter der Mauer")),
+            Map.entry("boss_heart", List.of("A heart beats beyond the wall", "Ein Herz schlägt hinter der Mauer")),
+            Map.entry("trap_tick", List.of("Something clicks beneath the floor", "Etwas klickt im Boden")),
+            Map.entry("trap_hiss", List.of("A hiss from the wall", "Es zischt aus der Wand")),
+            Map.entry("door_scratch", List.of("Something scratches next door", "Etwas kratzt nebenan")),
+            Map.entry("door_snort", List.of("A snort from next door", "Ein Schnaufen von nebenan")),
+            Map.entry("dungeon_moan", List.of("A moan in the halls", "Ein Stöhnen in den Gängen"))
     );
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> EVENTS = new LinkedHashMap<>();
 
     static {
-        for (String bed : BEDS) {
-            register("ambient.bed." + bed);
-        }
         for (String loop : LOOPS) {
             register("ambient.loop." + loop);
         }
@@ -222,11 +263,6 @@ public final class AmbientSounds {
 
     private static void register(String id) {
         EVENTS.put(id, SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(KingdomsAtWar.id(id))));
-    }
-
-    /** Ein Teppich (Schleife). */
-    public static SoundEvent bed(String name) {
-        return EVENTS.get("ambient.bed." + name).get();
     }
 
     /** Eine Schleife mit einem Ort (einohrig). */

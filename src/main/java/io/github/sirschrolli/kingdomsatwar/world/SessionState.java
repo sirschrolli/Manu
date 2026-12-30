@@ -152,7 +152,8 @@ public final class SessionState {
             "world.ambience.AmbienceProfiles#PROFILES",
             "world.ambience.AmbienceProfiles#FALLBACKS", "world.music.BattleThemes#BOSSES", "world.music.BattleThemes#MINI_BOSSES",
             // alle Stimmen der Landschaft und woraus ein Block ist
-            "world.ambience.Voices#ALL", "world.ambience.Matter#KNOWN",
+            "world.ambience.Voices#ALL", "world.ambience.Matter#KNOWN", "world.ambience.AmbienceProfiles#UNDER", "world.ambience.AmbienceProfiles#PLACES",
+            "world.ambience.Landmark#KNOWN",
             "worldgen.lair.LairDesigns#DESIGNS", "worldgen.overworld.OverworldFeatures#ENTRIES", "worldgen.overworld.StandardBiomes#TOUCHES",
             "worldgen.overworld.StandardBiomes#PARTICLES", "worldgen.overworld.StandardBiomes#COLORS", "worldgen.realm.CastleDesign#CACHE",
             "worldgen.site.Wonders#ALL", "world.SessionState#FIELDS", "entity.creature.farm.FarmAnimalConversion$Originals#MAP",

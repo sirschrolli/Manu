@@ -18,8 +18,13 @@ import net.minecraft.util.Mth;
  * @param loop   eine Schleife ringsum ({@code ambient.loop.*}), leer: keine
  * @param volume ihre Lautstärke
  * @param own    was nur hier klingt
+ * @param walls  gilt auch zwischen gemauerten Wänden (Dungeons); sonst nur in gewachsenem Fels
  */
-public record CaveFlavor(String name, float drips, float wind, float alive, float dread, String loop, float volume, List<Sound> own) {
+public record CaveFlavor(String name, float drips, float wind, float alive, float dread, String loop, float volume, List<Sound> own, boolean walls) {
+
+    public CaveFlavor(String name, float drips, float wind, float alive, float dread, String loop, float volume, List<Sound> own) {
+        this(name, drips, wind, alive, dread, loop, volume, own, false);
+    }
 
     /** Woher ein Höhlenklang kommt. */
     public enum Where {
@@ -40,7 +45,9 @@ public record CaveFlavor(String name, float drips, float wind, float alive, floa
         /** fliegt durch den Gang an einem vorbei */
         PASS,
         /** von unten */
-        BELOW
+        BELOW,
+        /** hinter einer Tür, im Raum nebenan */
+        DOOR
     }
 
     /** Welche Art Klang es ist (danach richten sich Regionen und der Schalter für Unheimliches). */
@@ -182,12 +189,76 @@ public record CaveFlavor(String name, float drips, float wind, float alive, floa
     public static final CaveFlavor VOID = flavor("void", 0.0f, 1.2f, 0.0f, 1.2f,
             sound("rock_grind", Kind.STONE, Where.ROCK, 0.9f, 0.9f), sound("void_song", Kind.EERIE, Where.FAR, 0.4f, 0.7f),
             sound("cave_crystal", Kind.STONE, Where.AIR, 0.8f, 0.8f));
+    // ------------------------------------------------------------------ der Nether: Dort ist überall Höhle
+
+    /** Nether: Der Fels lebt – er reißt, Glut rieselt von der Decke, und hinter den Wänden schreit etwas. */
+    public static final CaveFlavor NETHER = flavor("nether", 0.0f, 0.5f, 0.0f, 0.55f,
+            sound("ember_fall", Kind.STONE, Where.CEILING, 2.4f, 0.9f), sound("nether_crack", Kind.STONE, Where.ROCK, 0.6f, 0.9f),
+            sound("nether_scream", Kind.EERIE, Where.FAR, 0.6f, 0.95f));
+    /** Seelensandtal: Rings um einen flüstern Seelen, Knochen klappern. */
+    public static final CaveFlavor SOULS = flavor("souls", 0.0f, 1.2f, 0.0f, 0.9f,
+            sound("soul_whisper", Kind.EERIE, Where.BEHIND, 1.2f, 0.9f), sound("soul_whisper", Kind.EERIE, Where.AIR, 1.4f, 0.8f),
+            sound("cave_bones", Kind.STONE, Where.HIDDEN, 0.6f, 0.8f), sound("cave_sand", Kind.STONE, Where.CEILING, 1.0f, 0.8f),
+            sound("nether_scream", Kind.EERIE, Where.FAR, 0.3f, 0.85f));
+    /** Karmesinwald: Es krabbelt im Dickicht, hinter den Stämmen grunzt etwas. */
+    public static final CaveFlavor CRIMSON = flavor("crimson", 0.0f, 0.4f, 0.0f, 0.6f,
+            sound("cave_scuttle", Kind.ANIMAL, Where.HIDDEN, 1.2f, 0.9f), sound("piglin_grunt", Kind.DANGER, Where.HIDDEN, 0.45f, 0.8f),
+            sound("ember_fall", Kind.STONE, Where.CEILING, 0.8f, 0.8f), sound("nether_scream", Kind.EERIE, Where.FAR, 0.35f, 0.85f));
+    /** Wirrwald: Etwas schnarrt und ist gleich darauf woanders. */
+    public static final CaveFlavor WARPED = flavor("warped", 0.0f, 0.5f, 0.0f, 0.6f,
+            sound("end_chatter", Kind.EERIE, Where.FAR, 0.5f, 0.85f), sound("end_blink", Kind.EERIE, Where.HIDDEN, 0.4f, 0.8f),
+            sound("warped_creak", Kind.STONE, Where.ROCK, 0.7f, 0.9f));
+    /** Basaltdeltas: Der Boden reißt, Dampf faucht, es rieselt ohne Pause. */
+    public static final CaveFlavor DELTAS = flavor("deltas", 0.0f, 0.7f, 0.0f, 0.5f,
+            sound("ember_fall", Kind.STONE, Where.CEILING, 3.4f, 0.9f), sound("nether_crack", Kind.STONE, Where.ROCK, 1.0f, 0.95f),
+            sound("steam_vent", Kind.STONE, Where.HIDDEN, 1.0f, 0.8f), sound("rock_grind", Kind.STONE, Where.ROCK, 0.4f, 0.8f));
+
+    // ------------------------------------------------------------------ die Dungeons: gemauert, und jede Ebene unheimlicher
+
+    /** Gruft: Stöhnen in den Gängen, etwas kratzt nebenan am Holz. */
+    public static final CaveFlavor CRYPT = halls("crypt", 0.8f, 0.6f, 0.4f, 1.1f,
+            sound("dungeon_moan", Kind.EERIE, Where.FAR, 0.7f, 0.9f), sound("door_scratch", Kind.EERIE, Where.DOOR, 0.7f, 0.95f),
+            sound("door_snort", Kind.DANGER, Where.DOOR, 0.35f, 0.9f), sound("cave_bones", Kind.STONE, Where.HIDDEN, 0.6f, 0.8f),
+            sound("chain", Kind.STONE, Where.HIDDEN, 0.3f, 0.7f));
+    /** Schmiede: Weit hinten schlägt jemand auf Metall, Ketten, Glut, etwas Großes schnaubt. */
+    public static final CaveFlavor FORGE = halls("forge", 0.0f, 0.3f, 0.0f, 0.9f,
+            sound("hammer_far", Kind.STONE, Where.FAR, 0.9f, 0.9f), sound("chain", Kind.STONE, Where.HIDDEN, 0.8f, 0.85f),
+            sound("ember_fall", Kind.STONE, Where.CEILING, 1.6f, 0.85f), sound("steam_vent", Kind.STONE, Where.HIDDEN, 0.8f, 0.75f),
+            sound("door_snort", Kind.DANGER, Where.DOOR, 0.7f, 0.95f), sound("nether_crack", Kind.STONE, Where.ROCK, 0.25f, 0.8f));
+    /** Eisgruft: Die Wände knacken und singen, es zieht eisig. */
+    public static final CaveFlavor FROST = halls("frost", 0.3f, 1.2f, 0.0f, 0.9f,
+            sound("cave_ice", Kind.STONE, Where.ROCK, 1.5f, 0.95f), sound("ice_sing", Kind.STONE, Where.FAR, 0.5f, 0.8f),
+            sound("ice_creak", Kind.STONE, Where.ROCK, 0.6f, 0.9f), sound("door_scratch", Kind.EERIE, Where.DOOR, 0.5f, 0.9f),
+            sound("door_snort", Kind.DANGER, Where.DOOR, 0.35f, 0.9f));
+    /** Versunken: Das Wasser drückt gegen die Mauern, leiser Gesang. */
+    public static final CaveFlavor SUNKEN = halls("sunken", 2.0f, 0.4f, 0.3f, 0.9f,
+            sound("sub_creak", Kind.STONE, Where.ROCK, 0.8f, 0.9f), sound("cave_gurgle", Kind.WATER, Where.ROCK, 1.4f, 0.9f),
+            sound("ruin_song", Kind.EERIE, Where.FAR, 0.45f, 0.8f), sound("door_snort", Kind.DANGER, Where.DOOR, 0.5f, 0.9f));
+    /** Sandgrab: Sand rieselt aus der Decke, es krabbelt und zischt. */
+    public static final CaveFlavor BURIED = halls("buried", 0.0f, 0.7f, 0.3f, 1.0f,
+            sound("cave_sand", Kind.STONE, Where.CEILING, 2.4f, 0.95f), sound("cave_scuttle", Kind.ANIMAL, Where.HIDDEN, 1.2f, 0.9f),
+            sound("snake_hiss", Kind.ANIMAL, Where.HIDDEN, 0.3f, 0.8f), sound("rock_grind", Kind.STONE, Where.ROCK, 0.4f, 0.85f),
+            sound("door_scratch", Kind.EERIE, Where.DOOR, 0.8f, 0.95f), sound("dungeon_moan", Kind.EERIE, Where.FAR, 0.35f, 0.85f));
+    /** Spinnennest: Überall krabbelt es, auch in den Wänden. */
+    public static final CaveFlavor WEBS = halls("webs", 0.6f, 0.2f, 0.4f, 1.1f,
+            sound("cave_scuttle", Kind.ANIMAL, Where.HIDDEN, 2.6f, 0.95f), sound("cave_scuttle", Kind.ANIMAL, Where.ROCK, 1.6f, 0.9f),
+            sound("pale_moss", Kind.STONE, Where.HIDDEN, 0.7f, 0.7f), sound("door_scratch", Kind.EERIE, Where.DOOR, 1.1f, 0.95f));
+    /** Pilzhöhle: Es ploppt und brummt weich, etwas Schweres schläft nebenan. */
+    public static final CaveFlavor SPORES = halls("spores", 1.3f, 0.3f, 0.5f, 0.8f,
+            sound("bog_burp", Kind.WATER, Where.HIDDEN, 1.4f, 0.8f), sound("mushroom_hum", Kind.STONE, Where.HIDDEN, 1.0f, 0.8f),
+            sound("water_plop", Kind.WATER, Where.HIDDEN, 0.8f, 0.7f), sound("door_snort", Kind.DANGER, Where.DOOR, 0.6f, 0.9f));
+    /** Uhrwerk: Es tickt, schlägt und zischt hinter den Wänden. */
+    public static final CaveFlavor GEARS = halls("gears", 0.0f, 0.2f, 0.0f, 0.7f,
+            sound("clock_far", Kind.STONE, Where.ROCK, 1.8f, 0.9f), sound("hammer_far", Kind.STONE, Where.FAR, 0.7f, 0.85f),
+            sound("steam_vent", Kind.STONE, Where.HIDDEN, 0.8f, 0.75f), sound("chain", Kind.STONE, Where.ROCK, 0.6f, 0.85f),
+            sound("zap", Kind.STONE, Where.HIDDEN, 0.3f, 0.7f), sound("door_scratch", Kind.EERIE, Where.DOOR, 0.35f, 0.9f));
+
     /** Gebautes: Dort gelten nur die Klänge des Bioms. */
     public static final CaveFlavor NONE = flavor("none", 0.0f, 0.0f, 0.0f, 0.0f);
 
     /** Alle Gegenden. */
     public static final List<CaveFlavor> ALL = List.of(PLAIN, ROOTS, SAND, MESA, ICE, JUNGLE, MUD, MOUNTAIN, SEA, DRY, FUNGAL, PALE, EMBER, DRIPSTONE, LUSH,
-            CRYSTAL, SULFUR, DEEP_DARK, SHADOW, FAE, VOID, NONE);
+            CRYSTAL, SULFUR, DEEP_DARK, SHADOW, FAE, VOID, NETHER, SOULS, CRIMSON, WARPED, DELTAS, CRYPT, FORGE, FROST, SUNKEN, BURIED, WEBS, SPORES, GEARS, NONE);
 
     private static Sound sound(String sound, Kind kind, Where where, float perMinute, float volume) {
         return new Sound(sound, kind, where, perMinute, 0.0f, 1.0f, volume);
@@ -197,6 +268,10 @@ public record CaveFlavor(String name, float drips, float wind, float alive, floa
         return new CaveFlavor(name, drips, wind, alive, dread, "", 0.0f, List.of(own));
     }
 
+    private static CaveFlavor halls(String name, float drips, float wind, float alive, float dread, Sound... own) {
+        return new CaveFlavor(name, drips, wind, alive, dread, "", 0.0f, List.of(own), true);
+    }
+
     /** Die Klänge dieser Gegend bei diesem Grad des Unheimlichen: Fundament und Eigenes, mit ihrer Häufigkeit je Minute. */
     public Map<Sound, Float> rates(float scare, float wet, boolean eerie) {
         Map<Sound, Float> all = new LinkedHashMap<>();
@@ -204,7 +279,9 @@ public record CaveFlavor(String name, float drips, float wind, float alive, floa
             all.put(sound, sound.rate(scare) * this.share(sound, wet, eerie));
         }
         for (Sound sound : this.own) {
-            all.put(sound, sound.rate(scare) * (sound.kind() == Kind.EERIE && !eerie ? 0.0f : 1.0f));
+            // Was hinter der Tür scharrt, wird mit jeder Ebene unruhiger
+            float worse = this.walls && (sound.kind() == Kind.EERIE || sound.kind() == Kind.DANGER) ? 0.5f + scare : 1.0f;
+            all.put(sound, sound.rate(scare) * worse * (sound.kind() == Kind.EERIE && !eerie ? 0.0f : 1.0f));
         }
         all.values().removeIf(rate -> rate <= 0.0f);
         return all;
@@ -214,7 +291,7 @@ public record CaveFlavor(String name, float drips, float wind, float alive, floa
         return switch (sound.kind()) {
             case WATER -> this.drips * (0.55f + 0.9f * wet);
             case WIND -> this.wind;
-            case STONE -> this == NONE ? 0.0f : 1.0f;
+            case STONE -> this == NONE ? 0.0f : this.walls ? 0.5f : 1.0f;
             case ANIMAL -> this.alive;
             case EERIE -> eerie ? this.dread : 0.0f;
             case DANGER -> eerie ? this.dread : this.dread * 0.35f;

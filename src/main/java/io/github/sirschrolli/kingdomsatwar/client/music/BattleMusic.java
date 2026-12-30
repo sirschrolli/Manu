@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.music;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.ambience.BiomeAmbience;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes;
 import java.lang.reflect.Field;
@@ -78,6 +79,9 @@ public final class BattleMusic {
         if (playing != null && playing.startsWith(KingdomsAtWar.MODID + ".music/battle_")) {
             minecraft.getMusicManager().stopPlaying();
         }
+        if (before.progress() <= BattleThemes.FALLEN && minecraft.player != null && minecraft.player.isAlive()) {
+            BiomeAmbience.victory();
+        }
         if (before.progress() <= BattleThemes.FALLEN && minecraft.player != null && minecraft.player.isAlive() && enabled()) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forMusic(music(BattleThemes.VICTORY).sound().value()));
         }
@@ -101,6 +105,12 @@ public final class BattleMusic {
     /** Kämpft der Spieler gerade gegen einen Boss? Dann treten die Klänge der Umgebung zurück (seit 2.0). */
     public static boolean fighting() {
         return last != null;
+    }
+
+    /** Wie viel Leben der Boss noch hat (0 bis 1; ohne Kampf 1). */
+    public static float progress() {
+        Fight now = last;
+        return now == null ? 1.0f : now.progress();
     }
 
     /** Der Übersetzungsschlüssel einer Leiste ({@code null}: ein fester Name). */

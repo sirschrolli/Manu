@@ -51,7 +51,9 @@ public final class Surroundings {
         SURF,
         /** ein See, ein Teich: nur leises Plätschern am Ufer */
         POND,
-        LAVA, FIRE
+        LAVA, FIRE,
+        /** der Rand einer Insel, unter dem nichts mehr kommt (End, Leere, Abgrund) */
+        VOID
     }
 
     /**
@@ -71,9 +73,10 @@ public final class Surroundings {
      * @param rock   Anteil nackter Fels
      * @param places Orte, die klingen (die nächsten zuerst)
      * @param rain   worauf es in jeder der acht Richtungen regnet (Osten zuerst, dann im Uhrzeigersinn)
+     * @param hollow Anteil der Säulen, in denen gar nichts ist (über dem Nichts)
      */
-    public record View(float trees, float water, float rock, List<Place> places, Matter[] rain) {
-        public static final View EMPTY = new View(0.0f, 0.0f, 0.0f, List.of(), new Matter[SECTORS]);
+    public record View(float trees, float water, float rock, List<Place> places, Matter[] rain, float hollow) {
+        public static final View EMPTY = new View(0.0f, 0.0f, 0.0f, List.of(), new Matter[SECTORS], 0.0f);
     }
 
     private int next;
@@ -82,6 +85,7 @@ public final class Surroundings {
     private int leaves;
     private int wet;
     private int stony;
+    private int hollow;
     private final List<Place> found = new ArrayList<>();
     private final int[][] rain = new int[SECTORS][Matter.values().length];
     private View view = View.EMPTY;
@@ -104,6 +108,7 @@ public final class Surroundings {
             this.leaves = 0;
             this.wet = 0;
             this.stony = 0;
+            this.hollow = 0;
             this.found.clear();
             for (int[] sector : this.rain) {
                 java.util.Arrays.fill(sector, 0);
@@ -130,6 +135,13 @@ public final class Surroundings {
             return;
         }
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+        if (top < level.getMinY()) {
+            // hier ist die Insel zu Ende: Der Sog kommt von unten herauf
+            this.seen++;
+            this.hollow++;
+            this.add(Kind.VOID, new Vec3(x + 0.5, this.ear.y - 5.0, z + 0.5));
+            return;
+        }
         BlockPos pos = new BlockPos(x, top, z);
         BlockState state = level.getBlockState(pos);
         Matter matter = Matter.of(state);
@@ -267,8 +279,12 @@ public final class Surroundings {
         List<Place> places = new ArrayList<>();
         Vec3 here = this.ear;
         this.found.sort(Comparator.comparingDouble(place -> place.at().distanceToSqr(here)));
+        int edges = 0;
         for (Place place : this.found) {
-            double apart = place.kind() == Kind.SURF || place.kind() == Kind.STREAM || place.kind() == Kind.LAVA ? 14.0 : 9.0;
+            if (place.kind() == Kind.VOID && ++edges > 160) {
+                continue;       // weiter draußen ist nur noch mehr Nichts
+            }
+            double apart = place.kind() == Kind.SURF || place.kind() == Kind.STREAM || place.kind() == Kind.LAVA ? 14.0 : place.kind() == Kind.VOID ? 22.0 : 9.0;
             boolean known = false;
             for (int i = 0; i < places.size(); i++) {
                 Place other = places.get(i);
@@ -282,6 +298,6 @@ public final class Surroundings {
                 places.add(place);
             }
         }
-        this.view = new View(this.leaves / all, this.wet / all, this.stony / all, List.copyOf(places), rain);
+        this.view = new View(this.leaves / all, this.wet / all, this.stony / all, List.copyOf(places), rain, this.hollow / all);
     }
 }

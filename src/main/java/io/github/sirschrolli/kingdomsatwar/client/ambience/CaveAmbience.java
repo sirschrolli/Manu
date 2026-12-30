@@ -1,28 +1,20 @@
 package io.github.sirschrolli.kingdomsatwar.client.ambience;
 
-import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
-import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor.Kind;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor.Sound;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor.Where;
-import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -40,8 +32,6 @@ final class CaveAmbience {
     /** Wie die Rufe draußen: bei der üblichen Reglerstellung deutlich zu hören. */
     private static final float LOUD = 1.25f;
     private static final Map<String, Integer> LAST = new HashMap<>();
-    /** Der eigene Weg: alle paar Schritte eine Stelle, die letzte zuerst. */
-    private static final ArrayDeque<Vec3> TRAIL = new ArrayDeque<>();
 
     private static float cave;
     private static float scare;
@@ -53,19 +43,6 @@ final class CaveAmbience {
     private static @Nullable LoopVoice region;
     private static Vec3 draftFrom = Vec3.ZERO;
     private static float draftPath = 20.0f;
-    private static @Nullable Follower follower;
-
-    /** Schritte auf dem eigenen Weg: Jemand folgt – bis man sich umdreht. */
-    private static final class Follower {
-        private int left;
-        private int wait;
-        private int behind;
-
-        private Follower(int left, int behind) {
-            this.left = left;
-            this.behind = behind;
-        }
-    }
 
     private CaveAmbience() {}
 
@@ -76,8 +53,6 @@ final class CaveAmbience {
         deep = null;
         dread = null;
         region = null;
-        follower = null;
-        TRAIL.clear();
         LAST.clear();
     }
 
@@ -100,30 +75,24 @@ final class CaveAmbience {
     }
 
     static void tick(Scene scene) {
-        remember(scene);
         AirField field = Hearing.field();
         CaveFlavor flavor = scene.profile() == null ? CaveFlavor.NONE : scene.profile().cave();
         BlockPos at = BlockPos.containing(scene.ear());
         int surface = scene.level().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
         float goal = 0.0f;
         if (field != null && flavor != CaveFlavor.NONE && scene.water() < 0.5f) {
-            // gewachsener Fels ringsum und genug davon über dem Kopf
-            float grown = Mth.clamp((field.natural() - 0.45f) / 0.25f, 0.0f, 1.0f);
-            float deepEnough = Mth.clamp((surface - (float) scene.ear().y - 4.0f) / 7.0f, 0.0f, 1.0f);
+            // gewachsener Fels ringsum und genug davon über dem Kopf (die Gänge der Dungeons sind gemauert, dort zählt das nicht)
+            float grown = flavor.walls() ? 1.0f : Mth.clamp((field.natural() - 0.45f) / 0.25f, 0.0f, 1.0f);
+            float deepEnough = flavor.walls() ? 1.0f : Mth.clamp((surface - (float) scene.ear().y - 4.0f) / 7.0f, 0.0f, 1.0f);
             // ein Loch in der Erde ist noch keine Höhle
             float roomy = Mth.clamp((field.size() - 30.0f) / 60.0f, 0.0f, 1.0f);
             goal = grown * deepEnough * roomy;
         }
         cave += (goal - cave) * 0.04f;
-        float fear = CaveFlavor.scare(scene.ear().y, surface, scene.level().getBrightness(LightLayer.BLOCK, at));
+        float fear = scene.realm().scare(scene.ear().y, surface, scene.level().getBrightness(LightLayer.BLOCK, at));
         scare += (fear - scare) * 0.03f;
         loops(scene, field, flavor);
-        if (cave < 0.25f || field == null) {
-            follower = null;
-            return;
-        }
-        walk(scene);
-        if (scene.ticks() < next) {
+        if (cave < 0.25f || field == null || scene.ticks() < next) {
             return;
         }
         RandomSource random = scene.level().getRandom();
@@ -257,11 +226,15 @@ final class CaveAmbience {
                 return SpotVoice.playAt(sound.sound(), ear.add(back.scale(2.2 + random.nextDouble() * 1.4)), volume * 0.85f, 1.0f, 0.0f) != null;
             }
             case TRAIL -> {
-                if (follower != null || TRAIL.size() < 7) {
-                    return false;
+                return Stalker.begin(random, false);
+            }
+            case DOOR -> {
+                // hinter der Tür; steht keine im Weg, dann eben im Raum nebenan
+                Vec3 at = field.behindDoor(20, random);
+                if (at == null) {
+                    at = field.somewhere(scene.level(), 8, 20, true, random);
                 }
-                follower = new Follower(5 + random.nextInt(4), Math.min(TRAIL.size() - 1, 6 + random.nextInt(3)));
-                return true;
+                return at != null && SpotVoice.play(sound.sound(), at, volume, 1.0f) != null;
             }
             case PASS -> {
                 AirField.Route route = field.farthest(scene.level());
@@ -284,7 +257,7 @@ final class CaveAmbience {
     }
 
     /** Von der Decke rieselt Staub, wenn der Berg sich rührt. */
-    private static void dust(Scene scene, RandomSource random, int grains) {
+    static void dust(Scene scene, RandomSource random, int grains) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < grains; i++) {
             int x = Mth.floor(scene.ear().x) + random.nextInt(17) - 8;
@@ -301,60 +274,5 @@ final class CaveAmbience {
                 }
             }
         }
-    }
-
-    // =====================================================================================
-    // Schritte hinter einem
-    // =====================================================================================
-
-    private static void remember(Scene scene) {
-        Vec3 at = scene.player().position();
-        if (scene.player().onGround() && (TRAIL.isEmpty() || TRAIL.getFirst().distanceToSqr(at) > 0.9)) {
-            if (!TRAIL.isEmpty() && TRAIL.getFirst().distanceToSqr(at) > 100.0) {
-                TRAIL.clear();
-            }
-            TRAIL.addFirst(at);
-            while (TRAIL.size() > 24) {
-                TRAIL.removeLast();
-            }
-        }
-    }
-
-    private static void walk(Scene scene) {
-        if (follower == null || --follower.wait > 0) {
-            return;
-        }
-        Vec3 at = null;
-        int index = 0;
-        Iterator<Vec3> it = TRAIL.iterator();
-        while (it.hasNext() && index <= follower.behind) {
-            at = it.next();
-            index++;
-        }
-        if (at == null || follower.left <= 0 || index <= follower.behind) {
-            follower = null;
-            return;
-        }
-        Vec3 way = at.add(0.0, 1.2, 0.0).subtract(scene.ear());
-        // umgedreht? Dann ist da niemand
-        if (way.normalize().dot(scene.player().getViewVector(1.0f)) > 0.45 || way.length() > 16.0) {
-            follower = null;
-            return;
-        }
-        BlockPos ground = BlockPos.containing(at.x, at.y - 0.2, at.z);
-        SoundType floor = scene.level().getBlockState(ground).getSoundType();
-        RandomSource random = scene.level().getRandom();
-        Hearing.Way heard = Hearing.way(scene.level(), scene.ear(), at.add(0.0, 0.3, 0.0));
-        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(floor.getStepSound().location(), BiomeAmbience.SOURCE, 0.42f * scene.master() * floor.getVolume(),
-                floor.getPitch() * (0.86f + random.nextFloat() * 0.08f), SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR,
-                heard.from().x, heard.from().y, heard.from().z, false));
-        if (BiomeAmbience.DEBUG) {
-            KingdomsAtWar.LOGGER.info("[Klang] + Schritt hinter dir, {} Blöcke", Math.round(way.length() * 10.0) / 10.0);
-            Trace.sound("step", heard.from(), 0.42f, heard.dull());
-        }
-        follower.left--;
-        // er kommt näher, aber nie ganz heran
-        follower.behind = Math.max(2, follower.behind - 1);
-        follower.wait = 6 + random.nextInt(3) + (follower.left == 1 ? 14 : 0);
     }
 }

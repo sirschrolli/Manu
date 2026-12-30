@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -99,16 +100,29 @@ final class Singers {
         sing(scene);
         pass(scene);
         AmbienceProfile profile = scene.profile();
-        if (profile == null || scene.water() > 0.5f || scene.ticks() < nextStart && !welcome) {
+        if (profile == null || scene.ticks() < nextStart && !welcome) {
             return;
+        }
+        RandomSource random = scene.level().getRandom();
+        // was zum Biom dazukommt: das Gewässer, in dem man taucht, die Festung, in der man steht
+        for (Map.Entry<AmbienceProfile, Float> extra : scene.extras().entrySet()) {
+            for (AmbienceProfile.Spot spot : extra.getKey().spots()) {
+                if (dares(scene, spot, extra.getValue(), random)) {
+                    return;
+                }
+            }
+        }
+        if (scene.water() > 0.5f) {
+            welcome = false;
+            return;     // unter Wasser singt kein Vogel
         }
         // drinnen hört man nur, was durch eine Öffnung kommt – außer in Welten und Verliesen, die selbst drinnen liegen; im Haus und tief im Berg
         // raschelt kein Laub, und kein Fuchs bellt neben einem (für die Höhlen sorgt CaveAmbience)
         boolean audible = scene.exposure() > 0.06f;
-        boolean enclosed = profile.cave() == CaveFlavor.NONE || scene.level().dimensionType().hasCeiling() || !scene.level().dimensionType().hasSkyLight();
+        boolean enclosed = profile.cave() == CaveFlavor.NONE || profile.cave().walls() || scene.level().dimensionType().hasCeiling() || !scene.level().dimensionType().hasSkyLight();
         boolean cavern = CaveAmbience.cave() > 0.3f;
-        float weight = Math.max(0.5f, scene.weights().getOrDefault(profile, 0.0f));
-        RandomSource random = scene.level().getRandom();
+        // in den Kampfdimensionen wird es wilder, je weniger Leben der Boss noch hat
+        float weight = Math.max(0.5f, scene.weights().getOrDefault(profile, 0.0f)) * (1.0f + 2.2f * scene.rage());
         if (welcome) {
             welcome = false;
             if (audible) {
@@ -121,15 +135,21 @@ final class Singers {
             if (!audible && !(voice.home().anywhere() && (enclosed || cavern && voice.home() == Habitat.ANY))) {
                 continue;
             }
-            float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight * CHORUS.eager(voice, scene.ticks());
-            if (chance <= 0.0f || random.nextFloat() >= chance) {
-                continue;
-            }
-            if (begin(scene, voice, random)) {
-                nextStart = scene.ticks() + 6 + random.nextInt(14);
+            if (dares(scene, spot, weight, random)) {
                 return;
             }
         }
+    }
+
+    /** Fängt einer an? Wer lange nicht dran war, eher (siehe {@link Chorus}). */
+    private static boolean dares(Scene scene, AmbienceProfile.Spot spot, float weight, RandomSource random) {
+        Voice voice = spot.voice();
+        float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight * CHORUS.eager(voice, scene.ticks());
+        if (chance <= 0.0f || random.nextFloat() >= chance || !begin(scene, voice, random)) {
+            return false;
+        }
+        nextStart = scene.ticks() + 6 + random.nextInt(14);
+        return true;
     }
 
     private static void welcome(Scene scene, AmbienceProfile profile, RandomSource random) {
@@ -168,7 +188,16 @@ final class Singers {
 
     private static @Nullable Vec3 spot(Scene scene, Voice voice, RandomSource random) {
         Habitat home = voice.home();
+        if (scene.water() > 0.5f) {
+            return home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
+        }
         if (scene.level().dimensionType().hasCeiling() && home != Habitat.HORIZON && home != Habitat.BELOW) {
+            // in Gängen und Hallen dorthin, wo man auch hinkäme
+            AirField air = Hearing.field();
+            Vec3 there = air == null || home != Habitat.ANY ? null : air.somewhere(scene.level(), Math.min(voice.near(), 14), voice.far(), false, random);
+            if (there != null) {
+                return there;
+            }
             Vec3 floor = Habitat.floor(scene.level(), scene.ear(), voice.near(), voice.far(), random);
             return floor != null || home != Habitat.ANY ? floor : home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
         }
@@ -265,7 +294,7 @@ final class Singers {
             }
             middle = flower.add(0.0, 0.5, 0.0);
         } else {
-            double height = voice.home() == Habitat.SKY ? 9.0 + random.nextDouble() * 14.0 : 0.6 + random.nextDouble() * 3.0;
+            double height = scene.water() > 0.5f ? random.nextDouble() * 6.0 - 3.5 : voice.home() == Habitat.SKY ? 9.0 + random.nextDouble() * 14.0 : 0.6 + random.nextDouble() * 3.0;
             middle = scene.ear().add(aside).add(0.0, height, 0.0);
         }
         boolean loop = AmbientSounds.has("ambient.loop." + voice.sound());

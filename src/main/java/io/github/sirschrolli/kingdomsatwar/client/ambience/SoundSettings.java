@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * eine Zeile „Kingdoms at War“ mit dem Regler <b>Biom-Klänge</b> (0 % = aus). Er schreibt denselben Wert wie die Einstellung
  * der Mod ({@link ModClientConfig#BIOME_AMBIENCE_VOLUME}) und wirkt sofort – die Klangwelten hängen damit nicht mehr am
  * Regler „Umgebung“. Darunter die Schalter <b>Musik der Welten</b> (seit 4.0.10, {@link ModClientConfig#WORLD_MUSIC}) und
- * <b>Musik der Kämpfe</b> (seit 4.0.11, {@link ModClientConfig#BATTLE_MUSIC}); seit 2.0 auch <b>Kopfhörer</b> und <b>Unheimliches in Höhlen</b>.
+ * <b>Musik der Kämpfe</b> (seit 4.0.11, {@link ModClientConfig#BATTLE_MUSIC}); seit 2.0 auch <b>Kopfhörer</b> und <b>Unheimliche Klänge</b>.
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class SoundSettings {
@@ -58,7 +58,7 @@ public final class SoundSettings {
                     io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.headphones(value);
                 }
             });
-    /** Unheimliches in Höhlen (seit 2.0): wer sich nicht gruseln mag, schaltet es ab. */
+    /** Unheimliche Klänge (seit 2.0): wer sich nicht gruseln mag, schaltet sie ab – in Höhlen wie in allen anderen Welten. */
     private static final OptionInstance<Boolean> SCARES = OptionInstance.createBoolean("kingdomsatwar.options.caveScares",
             OptionInstance.cachedConstantTooltip(Component.translatable("kingdomsatwar.options.caveScares.tooltip")), true, value -> {
                 if (!loading) {

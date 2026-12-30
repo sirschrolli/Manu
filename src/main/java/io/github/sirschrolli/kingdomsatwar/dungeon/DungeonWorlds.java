@@ -1328,6 +1328,7 @@ public final class DungeonWorlds {
                 visited.computeIfAbsent(dungeon, d -> new ArrayList<>()).add(player);
                 awakenAround(realm, worlds, dungeon, player);
                 roomTick(realm, worlds, dungeon, player);
+                echo(realm, dungeon, player);
             }
             for (Map.Entry<Dungeon, List<ServerPlayer>> entry : visited.entrySet()) {
                 Dungeon dungeon = entry.getKey();
@@ -1616,6 +1617,39 @@ public final class DungeonWorlds {
         String tag = DungeonFurnisher.FLOOR_TAG + floor;
         return realm.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.entityTags().contains(DungeonFurnisher.BOSS_TAG)
                 && e.entityTags().contains(tag));
+    }
+
+    /** Sagt dem Spieler alle zwei Sekunden, wo der Wächter seiner Ebene wartet: Er hört ihn durch die Wände atmen (seit 2.0). */
+    private static void echo(ServerLevel realm, Dungeon dungeon, ServerPlayer player) {
+        if (realm.getGameTime() % 40 >= 10) {
+            return;
+        }
+        Vec3 at = waiting(realm, dungeon, DungeonRealm.floorOf(player.getY() + 0.1));
+        if (at != null) {
+            io.github.sirschrolli.kingdomsatwar.network.ModNetwork.send(player, new io.github.sirschrolli.kingdomsatwar.network.DungeonEchoPayload(at.x, at.y, at.z));
+        }
+    }
+
+    /** Wo der Wächter dieser Ebene wartet ({@code null}: Er ist besiegt, kämpft schon, oder es gibt keinen). */
+    static @Nullable Vec3 waiting(ServerLevel realm, Dungeon dungeon, int floor) {
+        Room lair = floor < 0 || dungeon.gateOpen(floor) ? null : dungeon.plan().lair(floor);
+        if (lair == null) {
+            return null;
+        }
+        if (!dungeon.populated(lair)) {
+            // Erschienen ist er noch nicht, aber dort drin wartet er: mitten in seiner Halle
+            BlockPos corner = DungeonRealm.corner(dungeon.index);
+            return new Vec3(corner.getX() + (lair.i0 + lair.i1 + 1) * DungeonRealm.CELL / 2.0, DungeonRealm.floorY(floor) + 1.6,
+                    corner.getZ() + (lair.j0 + lair.j1 + 1) * DungeonRealm.CELL / 2.0);
+        }
+        Vec3 at = null;
+        for (LivingEntity one : guardians(realm, dungeon, floor)) {
+            if (one instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() != null) {
+                return null;
+            }
+            at = at == null ? one.getEyePosition() : at;
+        }
+        return at;
     }
 
     /** Was der Raum tut, in dem der Spieler steht: Spiegelkammern erwachen; ein verschwundener Wächter öffnet sein Gitter doch. */

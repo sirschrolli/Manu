@@ -635,6 +635,10 @@ final class Showcase {
                         AmbienceShowcase.listen(steps, scene.substring(9));
                     } else if (scene.startsWith("klangreise_")) {
                         SoundscapeShowcase.travel(steps, scene.substring(11));
+                    } else if (scene.startsWith("klangwelten")) {
+                        WorldSoundShowcase.travel(steps, scene.length() > 12 ? scene.substring(12) : "");
+                    } else if (scene.startsWith("klangweltruhe")) {
+                        WorldSoundShowcase.quiet(steps, scene.length() > 14 ? scene.substring(14) : "");
                     } else if (scene.startsWith("worldsiteaudit")) {
                         SiteAudit.audit(steps, scene.length() > 15 ? scene.substring(15) : "");
                     } else if (scene.equals("worldsites")) {

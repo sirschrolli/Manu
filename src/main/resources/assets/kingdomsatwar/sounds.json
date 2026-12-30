@@ -1,148 +1,8 @@
 {
-  "ambient.bed.abyss_chaos": {
+  "ambient.loop.abyss_chaos": {
     "sounds": [
       {
-        "name": "kingdomsatwar:ambient/bed/abyss_chaos"
-      }
-    ]
-  },
-  "ambient.bed.deep_water": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/deep_water"
-      }
-    ]
-  },
-  "ambient.bed.earth_rumble": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/earth_rumble"
-      }
-    ]
-  },
-  "ambient.bed.magic_grove": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/magic_grove"
-      }
-    ]
-  },
-  "ambient.bed.shadow_crystal": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_crystal"
-      }
-    ]
-  },
-  "ambient.bed.shadow_depths": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_depths"
-      }
-    ]
-  },
-  "ambient.bed.shadow_forest": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_forest"
-      }
-    ]
-  },
-  "ambient.bed.shadow_glimmer": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_glimmer"
-      }
-    ]
-  },
-  "ambient.bed.shadow_isles": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_isles"
-      }
-    ]
-  },
-  "ambient.bed.shadow_marsh": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_marsh"
-      }
-    ]
-  },
-  "ambient.bed.shadow_peaks": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_peaks"
-      }
-    ]
-  },
-  "ambient.bed.shadow_sea": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_sea"
-      }
-    ]
-  },
-  "ambient.bed.shadow_wastes": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/shadow_wastes"
-      }
-    ]
-  },
-  "ambient.bed.storm_charge": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/storm_charge"
-      }
-    ]
-  },
-  "ambient.bed.void_crystal": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_crystal"
-      }
-    ]
-  },
-  "ambient.bed.void_hum": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_hum"
-      }
-    ]
-  },
-  "ambient.bed.void_remnants": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_remnants"
-      }
-    ]
-  },
-  "ambient.bed.void_ruins": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_ruins"
-      }
-    ]
-  },
-  "ambient.bed.void_stardust": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_stardust"
-      }
-    ]
-  },
-  "ambient.bed.void_wind": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/void_wind"
-      }
-    ]
-  },
-  "ambient.bed.whispers": {
-    "sounds": [
-      {
-        "name": "kingdomsatwar:ambient/bed/whispers"
+        "name": "kingdomsatwar:ambient/loop/abyss_chaos"
       }
     ]
   },
@@ -171,6 +31,13 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/birds_far"
+      }
+    ]
+  },
+  "ambient.loop.boat_wash": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/boat_wash"
       }
     ]
   },
@@ -209,6 +76,20 @@
       }
     ]
   },
+  "ambient.loop.clock_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/clock_air"
+      }
+    ]
+  },
+  "ambient.loop.creation_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/creation_air"
+      }
+    ]
+  },
   "ambient.loop.crickets_field": {
     "sounds": [
       {
@@ -230,10 +111,52 @@
       }
     ]
   },
+  "ambient.loop.crypt_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/crypt_air"
+      }
+    ]
+  },
+  "ambient.loop.deep_water": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/deep_water"
+      }
+    ]
+  },
   "ambient.loop.drips": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/drips"
+      }
+    ]
+  },
+  "ambient.loop.earth_rumble": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/earth_rumble"
+      }
+    ]
+  },
+  "ambient.loop.error_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/error_air"
+      }
+    ]
+  },
+  "ambient.loop.fae_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/fae_air"
+      }
+    ]
+  },
+  "ambient.loop.fae_night": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/fae_night"
       }
     ]
   },
@@ -258,6 +181,13 @@
       }
     ]
   },
+  "ambient.loop.forge_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/forge_air"
+      }
+    ]
+  },
   "ambient.loop.frogs": {
     "sounds": [
       {
@@ -272,10 +202,24 @@
       }
     ]
   },
+  "ambient.loop.fungal_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/fungal_air"
+      }
+    ]
+  },
   "ambient.loop.gulls_far": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/gulls_far"
+      }
+    ]
+  },
+  "ambient.loop.ice_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/ice_air"
       }
     ]
   },
@@ -297,6 +241,27 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/lava"
+      }
+    ]
+  },
+  "ambient.loop.maw_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/maw_air"
+      }
+    ]
+  },
+  "ambient.loop.nest_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/nest_air"
+      }
+    ]
+  },
+  "ambient.loop.purpur_hum": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/purpur_hum"
       }
     ]
   },
@@ -349,6 +314,13 @@
       }
     ]
   },
+  "ambient.loop.rain_under": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/rain_under"
+      }
+    ]
+  },
   "ambient.loop.rain_water": {
     "sounds": [
       {
@@ -370,6 +342,13 @@
       }
     ]
   },
+  "ambient.loop.river_under": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/river_under"
+      }
+    ]
+  },
   "ambient.loop.sea_cave": {
     "sounds": [
       {
@@ -377,10 +356,94 @@
       }
     ]
   },
+  "ambient.loop.shadow_crystal": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_crystal"
+      }
+    ]
+  },
+  "ambient.loop.shadow_depths": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_depths"
+      }
+    ]
+  },
+  "ambient.loop.shadow_forest": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_forest"
+      }
+    ]
+  },
+  "ambient.loop.shadow_glimmer": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_glimmer"
+      }
+    ]
+  },
+  "ambient.loop.shadow_isles": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_isles"
+      }
+    ]
+  },
+  "ambient.loop.shadow_marsh": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_marsh"
+      }
+    ]
+  },
+  "ambient.loop.shadow_peaks": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_peaks"
+      }
+    ]
+  },
+  "ambient.loop.shadow_sea": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_sea"
+      }
+    ]
+  },
+  "ambient.loop.shadow_wastes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/shadow_wastes"
+      }
+    ]
+  },
+  "ambient.loop.soul_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/soul_air"
+      }
+    ]
+  },
+  "ambient.loop.storm_charge": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/storm_charge"
+      }
+    ]
+  },
   "ambient.loop.stream": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/stream"
+      }
+    ]
+  },
+  "ambient.loop.sunken_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/sunken_air"
       }
     ]
   },
@@ -398,10 +461,87 @@
       }
     ]
   },
+  "ambient.loop.swamp_under": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/swamp_under"
+      }
+    ]
+  },
+  "ambient.loop.tomb_air": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/tomb_air"
+      }
+    ]
+  },
+  "ambient.loop.under_sea": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/under_sea"
+      }
+    ]
+  },
+  "ambient.loop.void_crystal": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_crystal"
+      }
+    ]
+  },
+  "ambient.loop.void_hum": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_hum"
+      }
+    ]
+  },
+  "ambient.loop.void_pull": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_pull"
+      }
+    ]
+  },
+  "ambient.loop.void_remnants": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_remnants"
+      }
+    ]
+  },
+  "ambient.loop.void_ruins": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_ruins"
+      }
+    ]
+  },
+  "ambient.loop.void_stardust": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_stardust"
+      }
+    ]
+  },
+  "ambient.loop.void_wind": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/void_wind"
+      }
+    ]
+  },
   "ambient.loop.waterfall": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/loop/waterfall"
+      }
+    ]
+  },
+  "ambient.loop.whispers": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/loop/whispers"
       }
     ]
   },
@@ -1658,6 +1798,64 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.bog_burp"
   },
+  "ambient.spot.boss_breath": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath3",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath4",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath5",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath6",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath7",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_breath8",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.boss_breath"
+  },
+  "ambient.spot.boss_heart": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_heart1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_heart2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_heart3",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/boss_heart4",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.boss_heart"
+  },
   "ambient.spot.bubbles": {
     "sounds": [
       {
@@ -2663,6 +2861,39 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.cave_wood"
   },
+  "ambient.spot.chain": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/chain1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain4",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain5",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain6",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/chain7",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.chain"
+  },
   "ambient.spot.cicada": {
     "sounds": [
       {
@@ -2775,26 +3006,59 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/crystal_chime1",
-        "attenuation_distance": 40
+        "attenuation_distance": 32
       },
       {
         "name": "kingdomsatwar:ambient/spot/crystal_chime2",
-        "attenuation_distance": 40
+        "attenuation_distance": 32
       },
       {
         "name": "kingdomsatwar:ambient/spot/crystal_chime3",
-        "attenuation_distance": 40
+        "attenuation_distance": 32
       },
       {
         "name": "kingdomsatwar:ambient/spot/crystal_chime4",
-        "attenuation_distance": 40
+        "attenuation_distance": 32
       },
       {
         "name": "kingdomsatwar:ambient/spot/crystal_chime5",
-        "attenuation_distance": 40
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/crystal_chime6",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/crystal_chime7",
+        "attenuation_distance": 32
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.crystal_chime"
+  },
+  "ambient.spot.deep_giant": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/deep_giant1",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/deep_giant2",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/deep_giant3",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/deep_giant4",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/deep_giant5",
+        "attenuation_distance": 112
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.deep_giant"
   },
   "ambient.spot.desert_brush": {
     "sounds": [
@@ -2867,6 +3131,39 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.desert_brush"
   },
+  "ambient.spot.dive_bubbles": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles6",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dive_bubbles7",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.dive_bubbles"
+  },
   "ambient.spot.dolphin": {
     "sounds": [
       {
@@ -2932,23 +3229,101 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.dolphin"
   },
+  "ambient.spot.door_scratch": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch3",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch4",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch5",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch6",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_scratch7",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.door_scratch"
+  },
+  "ambient.spot.door_snort": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort1",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort2",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort3",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort4",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort5",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort6",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/door_snort7",
+        "attenuation_distance": 44
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.door_snort"
+  },
   "ambient.spot.dragon_far": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/dragon_far1",
-        "attenuation_distance": 128
+        "attenuation_distance": 176
       },
       {
         "name": "kingdomsatwar:ambient/spot/dragon_far2",
-        "attenuation_distance": 128
+        "attenuation_distance": 176
       },
       {
         "name": "kingdomsatwar:ambient/spot/dragon_far3",
-        "attenuation_distance": 128
+        "attenuation_distance": 176
       },
       {
         "name": "kingdomsatwar:ambient/spot/dragon_far4",
-        "attenuation_distance": 128
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dragon_far5",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dragon_far6",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dragon_far7",
+        "attenuation_distance": 176
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.dragon_far"
@@ -2957,18 +3332,59 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/dragon_wings1",
-        "attenuation_distance": 96
+        "attenuation_distance": 72
       },
       {
         "name": "kingdomsatwar:ambient/spot/dragon_wings2",
-        "attenuation_distance": 96
+        "attenuation_distance": 72
       },
       {
         "name": "kingdomsatwar:ambient/spot/dragon_wings3",
-        "attenuation_distance": 96
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dragon_wings4",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dragon_wings5",
+        "attenuation_distance": 72
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.dragon_wings"
+  },
+  "ambient.spot.dungeon_moan": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan1",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan2",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan3",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan4",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan5",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan6",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/dungeon_moan7",
+        "attenuation_distance": 104
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.dungeon_moan"
   },
   "ambient.spot.elephant_far": {
     "sounds": [
@@ -2986,6 +3402,64 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.elephant_far"
+  },
+  "ambient.spot.ember_fall": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall3",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall4",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall5",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ember_fall6",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.ember_fall"
+  },
+  "ambient.spot.end_blink": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink4",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink5",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_blink6",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.end_blink"
   },
   "ambient.spot.end_call": {
     "sounds": [
@@ -3015,6 +3489,43 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.end_call"
+  },
+  "ambient.spot.end_chatter": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter3",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter4",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter5",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter6",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter7",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/end_chatter8",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.end_chatter"
   },
   "ambient.spot.eyeblossom": {
     "sounds": [
@@ -3119,6 +3630,27 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.fae_chime"
   },
+  "ambient.spot.fae_choir": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/fae_choir1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fae_choir2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fae_choir3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fae_choir4",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.fae_choir"
+  },
   "ambient.spot.fireflies": {
     "sounds": [
       {
@@ -3189,6 +3721,39 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.fireflies"
+  },
+  "ambient.spot.fish_dart": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart1",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart2",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart3",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart4",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart5",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart6",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/fish_dart7",
+        "attenuation_distance": 30
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.fish_dart"
   },
   "ambient.spot.fish_jump": {
     "sounds": [
@@ -3359,19 +3924,105 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.frog_water"
   },
+  "ambient.spot.giant_breath": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath1",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath2",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath3",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath4",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath5",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_breath6",
+        "attenuation_distance": 144
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.giant_breath"
+  },
+  "ambient.spot.giant_step": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step1",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step2",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step3",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step4",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step5",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step6",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step7",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/giant_step8",
+        "attenuation_distance": 176
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.giant_step"
+  },
   "ambient.spot.glitch_far": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/glitch_far1",
-        "attenuation_distance": 32
+        "attenuation_distance": 64
       },
       {
         "name": "kingdomsatwar:ambient/spot/glitch_far2",
-        "attenuation_distance": 32
+        "attenuation_distance": 64
       },
       {
         "name": "kingdomsatwar:ambient/spot/glitch_far3",
-        "attenuation_distance": 32
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/glitch_far4",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/glitch_far5",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/glitch_far6",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/glitch_far7",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/glitch_far8",
+        "attenuation_distance": 64
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.glitch_far"
@@ -3538,6 +4189,35 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.grasshopper"
+  },
+  "ambient.spot.hammer_far": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far1",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far2",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far3",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far4",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far5",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/hammer_far6",
+        "attenuation_distance": 88
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.hammer_far"
   },
   "ambient.spot.hyena": {
     "sounds": [
@@ -3967,6 +4647,60 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.monkey"
   },
+  "ambient.spot.mushroom_hum": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/mushroom_hum1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/mushroom_hum2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/mushroom_hum3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/mushroom_hum4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.mushroom_hum"
+  },
+  "ambient.spot.nether_crack": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack1",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack2",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack3",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack4",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack5",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack6",
+        "attenuation_distance": 88
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_crack7",
+        "attenuation_distance": 88
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.nether_crack"
+  },
   "ambient.spot.nether_groan": {
     "sounds": [
       {
@@ -3991,6 +4725,43 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.nether_groan"
+  },
+  "ambient.spot.nether_scream": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream1",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream2",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream3",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream4",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream5",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream6",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream7",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/nether_scream8",
+        "attenuation_distance": 144
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.nether_scream"
   },
   "ambient.spot.pale_moss": {
     "sounds": [
@@ -4087,6 +4858,39 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.pale_moss"
   },
+  "ambient.spot.pebble_roll": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll6",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/pebble_roll7",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.pebble_roll"
+  },
   "ambient.spot.pebbles": {
     "sounds": [
       {
@@ -4119,6 +4923,159 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.pebbles"
+  },
+  "ambient.spot.piglin_drum": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum3",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum4",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum5",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_drum6",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.piglin_drum"
+  },
+  "ambient.spot.piglin_grunt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt3",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt4",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt5",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt6",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/piglin_grunt7",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.piglin_grunt"
+  },
+  "ambient.spot.plant_chime": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/plant_chime1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/plant_chime2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/plant_chime3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/plant_chime4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.plant_chime"
+  },
+  "ambient.spot.purpur_chime": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime1",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime2",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime3",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime4",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime5",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime6",
+        "attenuation_distance": 44
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/purpur_chime7",
+        "attenuation_distance": 44
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.purpur_chime"
+  },
+  "ambient.spot.reverse_song": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song1",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song2",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song3",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song4",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song5",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song6",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song7",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/reverse_song8",
+        "attenuation_distance": 144
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.reverse_song"
   },
   "ambient.spot.rock_grind": {
     "sounds": [
@@ -4156,6 +5113,35 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.rock_grind"
+  },
+  "ambient.spot.ruin_song": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song3",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song4",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song5",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/ruin_song6",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.ruin_song"
   },
   "ambient.spot.sand_wind": {
     "sounds": [
@@ -4317,15 +5303,27 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/shadow_call1",
-        "attenuation_distance": 80
+        "attenuation_distance": 128
       },
       {
         "name": "kingdomsatwar:ambient/spot/shadow_call2",
-        "attenuation_distance": 80
+        "attenuation_distance": 128
       },
       {
         "name": "kingdomsatwar:ambient/spot/shadow_call3",
-        "attenuation_distance": 80
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shadow_call4",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shadow_call5",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shadow_call6",
+        "attenuation_distance": 128
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.shadow_call"
@@ -4383,6 +5381,39 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.shadow_raven"
+  },
+  "ambient.spot.shulker_clack": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack3",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack4",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack5",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack6",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/shulker_clack7",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.shulker_clack"
   },
   "ambient.spot.snake_hiss": {
     "sounds": [
@@ -4454,82 +5485,32 @@
   "ambient.spot.soul_voices": {
     "sounds": [
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/voices1",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices1",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/voices2",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices2",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/voices3",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices3",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/voices4",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices4",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/voices5",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices5",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper1",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices6",
+        "attenuation_distance": 56
       },
       {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper2",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper3",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper4",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper5",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper6",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper7",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
-      },
-      {
-        "name": "minecraft:ambient/nether/soulsand_valley/whisper8",
-        "pitch": 0.85,
-        "volume": 0.5,
-        "attenuation_distance": 48
+        "name": "kingdomsatwar:ambient/spot/soul_voices7",
+        "attenuation_distance": 56
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.soul_voices"
@@ -4538,32 +5519,105 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/soul_wail1",
-        "attenuation_distance": 64
+        "attenuation_distance": 96
       },
       {
         "name": "kingdomsatwar:ambient/spot/soul_wail2",
-        "attenuation_distance": 64
+        "attenuation_distance": 96
       },
       {
         "name": "kingdomsatwar:ambient/spot/soul_wail3",
-        "attenuation_distance": 64
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_wail4",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_wail5",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_wail6",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_wail7",
+        "attenuation_distance": 96
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.soul_wail"
+  },
+  "ambient.spot.soul_whisper": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper3",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper4",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper5",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper6",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper7",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper8",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/soul_whisper9",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.soul_whisper"
   },
   "ambient.spot.sparkle": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/sparkle1",
-        "attenuation_distance": 20
+        "attenuation_distance": 18
       },
       {
         "name": "kingdomsatwar:ambient/spot/sparkle2",
-        "attenuation_distance": 20
+        "attenuation_distance": 18
       },
       {
         "name": "kingdomsatwar:ambient/spot/sparkle3",
-        "attenuation_distance": 20
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sparkle4",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sparkle5",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sparkle6",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sparkle7",
+        "attenuation_distance": 18
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.sparkle"
@@ -4614,6 +5668,14 @@
       {
         "name": "kingdomsatwar:ambient/spot/star_song4",
         "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/star_song5",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/star_song6",
+        "attenuation_distance": 128
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.star_song"
@@ -4622,14 +5684,96 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/steam_vent1",
-        "attenuation_distance": 32
+        "attenuation_distance": 40
       },
       {
         "name": "kingdomsatwar:ambient/spot/steam_vent2",
-        "attenuation_distance": 32
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/steam_vent3",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/steam_vent4",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/steam_vent5",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/steam_vent6",
+        "attenuation_distance": 40
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.steam_vent"
+  },
+  "ambient.spot.sub_creak": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak3",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak4",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak5",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/sub_creak6",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.sub_creak"
+  },
+  "ambient.spot.swim_stroke": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke4",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke5",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke6",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke7",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/swim_stroke8",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.swim_stroke"
   },
   "ambient.spot.thunder_far": {
     "sounds": [
@@ -4675,6 +5819,60 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.thunder_far"
+  },
+  "ambient.spot.trap_hiss": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_hiss1",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_hiss2",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_hiss3",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_hiss4",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_hiss5",
+        "attenuation_distance": 18
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.trap_hiss"
+  },
+  "ambient.spot.trap_tick": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick1",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick2",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick3",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick4",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick5",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/trap_tick6",
+        "attenuation_distance": 18
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.trap_tick"
   },
   "ambient.spot.tree_drip": {
     "sounds": [
@@ -4806,18 +6004,55 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/void_choir1",
-        "attenuation_distance": 96
+        "attenuation_distance": 144
       },
       {
         "name": "kingdomsatwar:ambient/spot/void_choir2",
-        "attenuation_distance": 96
+        "attenuation_distance": 144
       },
       {
         "name": "kingdomsatwar:ambient/spot/void_choir3",
-        "attenuation_distance": 96
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_choir4",
+        "attenuation_distance": 144
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_choir5",
+        "attenuation_distance": 144
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.void_choir"
+  },
+  "ambient.spot.void_fall": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall1",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall2",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall3",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall4",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall5",
+        "attenuation_distance": 104
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/void_fall6",
+        "attenuation_distance": 104
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.void_fall"
   },
   "ambient.spot.void_song": {
     "sounds": [
@@ -4851,33 +6086,31 @@
   "ambient.spot.warped_creak": {
     "sounds": [
       {
-        "name": "minecraft:ambient/nether/warped_forest/creak1",
-        "pitch": 0.75,
-        "volume": 0.6,
+        "name": "kingdomsatwar:ambient/spot/warped_creak1",
         "attenuation_distance": 40
       },
       {
-        "name": "minecraft:ambient/nether/warped_forest/creak2",
-        "pitch": 0.75,
-        "volume": 0.6,
+        "name": "kingdomsatwar:ambient/spot/warped_creak2",
         "attenuation_distance": 40
       },
       {
-        "name": "minecraft:ambient/nether/warped_forest/creak3",
-        "pitch": 0.75,
-        "volume": 0.6,
+        "name": "kingdomsatwar:ambient/spot/warped_creak3",
         "attenuation_distance": 40
       },
       {
-        "name": "minecraft:ambient/nether/warped_forest/creak4",
-        "pitch": 0.75,
-        "volume": 0.6,
+        "name": "kingdomsatwar:ambient/spot/warped_creak4",
         "attenuation_distance": 40
       },
       {
-        "name": "minecraft:ambient/nether/warped_forest/creak5",
-        "pitch": 0.75,
-        "volume": 0.6,
+        "name": "kingdomsatwar:ambient/spot/warped_creak5",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/warped_creak6",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/warped_creak7",
         "attenuation_distance": 40
       }
     ],
@@ -4972,6 +6205,43 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.whale_far"
+  },
+  "ambient.spot.whale_song": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song3",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song4",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song5",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song6",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song7",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song8",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.whale_song"
   },
   "ambient.spot.wing_flock": {
     "sounds": [
@@ -5143,23 +6413,69 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.woodpecker"
   },
+  "ambient.spot.world_crack": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/world_crack1",
+        "attenuation_distance": 256
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_crack2",
+        "attenuation_distance": 256
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_crack3",
+        "attenuation_distance": 256
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_crack4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.world_crack"
+  },
+  "ambient.spot.world_swell": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/world_swell1",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_swell2",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_swell3",
+        "attenuation_distance": 176
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_swell4",
+        "attenuation_distance": 176
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.ambient.world_swell"
+  },
   "ambient.spot.world_tear": {
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/world_tear1",
-        "attenuation_distance": 128
+        "attenuation_distance": 160
       },
       {
         "name": "kingdomsatwar:ambient/spot/world_tear2",
-        "attenuation_distance": 128
+        "attenuation_distance": 160
       },
       {
         "name": "kingdomsatwar:ambient/spot/world_tear3",
-        "attenuation_distance": 128
+        "attenuation_distance": 160
       },
       {
         "name": "kingdomsatwar:ambient/spot/world_tear4",
-        "attenuation_distance": 128
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/world_tear5",
+        "attenuation_distance": 160
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.world_tear"
@@ -5168,15 +6484,27 @@
     "sounds": [
       {
         "name": "kingdomsatwar:ambient/spot/zap1",
-        "attenuation_distance": 24
+        "attenuation_distance": 28
       },
       {
         "name": "kingdomsatwar:ambient/spot/zap2",
-        "attenuation_distance": 24
+        "attenuation_distance": 28
       },
       {
         "name": "kingdomsatwar:ambient/spot/zap3",
-        "attenuation_distance": 24
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/zap4",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/zap5",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/zap6",
+        "attenuation_distance": 28
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.ambient.zap"

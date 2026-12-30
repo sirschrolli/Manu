@@ -12,9 +12,14 @@ import io.github.sirschrolli.kingdomsatwar.season.Seasons;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfiles;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Happening;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Landmark;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Landmarks;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Moment;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Realm;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Waters;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -48,7 +53,10 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link Singers} – Tiere in echten Bäumen, am echten Ufer, an Blumen; sie antworten einander, fliegen auf und ziehen vorbei,</li>
  * <li>{@link Places} – Wasserfälle, Bäche, Brandung, Lava und Feuer von dort, wo sie sind,</li>
  * <li>{@link RainSounds} – Regen je nach dem, worauf er fällt,</li>
- * <li>{@link CaveAmbience} – die Höhlen: je tiefer, desto unheimlicher.</li>
+ * <li>{@link CaveAmbience} – die Höhlen: je tiefer, desto unheimlicher; ebenso der Nether und die Gänge der Dungeons,</li>
+ * <li>{@link Happenings} – was in fremden Welten alle paar Minuten geschieht: Riesen ziehen vorbei, die Welt reißt auf, Feen singen,</li>
+ * <li>{@link Diving} – unter Wasser: Riffe, Boote, Regen von oben, der Gesang versunkener Ruinen,</li>
+ * <li>{@link Stalker}, {@link Plants} – Schritte hinter einem; Blumen, die läuten, wenn man vorbeigeht.</li>
  * </ul>
  *
  * <p>Wer singt, richtet sich nach Uhrzeit, Jahreszeit und Wetter ({@link Moment}): Morgens gibt es ein Vogelkonzert, kurz bevor es regnet, wird es
@@ -65,11 +73,18 @@ public final class BiomeAmbience {
     private static final float BLEND_STEP = 1.0f / 50.0f;
     /** So viele Säulen der Landschaft je Tick (eine Runde dauert damit knapp zwei Sekunden). */
     private static final int COLUMNS = 26;
+    /** In den Kampfdimensionen haben Musik und Treffer Vorrang: Die Klänge ringsum bleiben leise (sein Wunsch). */
+    private static final float ARENA = 0.5f;
+    /** So lange (Ticks) schweigt alles, wenn der Boss gefallen ist. */
+    private static final int VICTORY = 170;
 
     /** Nur zur Prüfung: alle paar Sekunden ins Log schreiben, was gerade klingt. */
     static final boolean DEBUG = Boolean.getBoolean("kingdomsatwar.ambienceDebug") || System.getProperty("kingdomsatwar.showcase", "").contains("klang");
     private static final Map<AmbienceProfile, Float> WEIGHTS = new HashMap<>();
+    /** Was zum Biom dazukommt: Gewässer, Tiefe, Orte mit eigenem Klang. */
+    private static final Map<AmbienceProfile, Float> EXTRAS = new HashMap<>();
     private static final Surroundings LAND = new Surroundings();
+    private static final Landmarks MARKS = new Landmarks();
     private static @Nullable ClientLevel lastLevel;
     private static @Nullable AmbienceProfile current;
     private static @Nullable ResourceKey<Biome> candidate;
@@ -88,6 +103,13 @@ public final class BiomeAmbience {
     /** So viele Ticks, bis es zu regnen anfängt (der Server sagt es kurz vorher), sonst -1. */
     private static int rainIn = -1;
     private static float hush;
+    /** Totenstille: bis wann, und wie sehr gerade. */
+    private static int stillUntil;
+    private static float still;
+    private static float rage;
+    private static float depth;
+    private static float room;
+    private static Waters water = Waters.LAKE;
 
     private BiomeAmbience() {}
 
@@ -114,7 +136,7 @@ public final class BiomeAmbience {
         }
         if (!enabled()) {
             if (scene != null) {
-                Surround.hush(ticks);
+                Surround.hush();
                 reset();
             }
             return;
@@ -123,20 +145,29 @@ public final class BiomeAmbience {
         Vec3 ear = Hearing.ear(minecraft);
         if (ear.distanceToSqr(lastEar) > 2500.0) {
             LAND.reset();
+            MARKS.reset();
             Places.reset();
         }
         lastEar = ear;
+        Realm realm = Realm.of(level.dimension());
         chooseProfile(level, player);
-        sense(level, player, ear);
+        sense(level, player, ear, realm);
         LAND.advance(level, ear, COLUMNS);
-        scene = new Scene(level, player, ear, ticks, current, WEIGHTS, moment(level, player), LAND.view(), master() * Mth.lerp(fight, 1.0f, 0.62f), exposure, buried, altitude,
-                underwater, Math.max(SandstormClient.strength(1.0f), SnowstormClient.strength(1.0f)));
+        MARKS.look(level, ear, underwater > 0.5f, level.getRandom());
+        extras(level, ear);
+        float loud = realm == Realm.ARENA ? ARENA * (1.0f + 0.5f * rage) : Mth.lerp(fight, 1.0f, 0.62f);
+        scene = new Scene(level, player, ear, ticks, current, WEIGHTS, EXTRAS, realm, MARKS, moment(level, player), LAND.view(), master() * loud * (1.0f - still), exposure, buried,
+                altitude, underwater, depth, room, Math.max(SandstormClient.strength(1.0f), SnowstormClient.strength(1.0f)), rage);
         Surround.tick(scene);
         Places.tick(scene);
         RainSounds.tick(scene, rain);
         CaveAmbience.tick(scene);
+        Stalker.tick(scene);
+        Happenings.tick(scene);
+        Plants.tick(scene);
+        Diving.tick(scene);
+        DungeonSounds.tick(scene);
         Singers.tick(scene);
-        underwater(scene);
         if (DEBUG && ticks % 100 == 0) {
             KingdomsAtWar.LOGGER.info("[Klang] {}", report());
         }
@@ -148,8 +179,18 @@ public final class BiomeAmbience {
         Places.reset();
         RainSounds.reset();
         CaveAmbience.reset();
+        Stalker.reset();
+        Happenings.reset();
+        Plants.reset();
+        Diving.reset();
+        DungeonSounds.reset();
         LAND.reset();
+        MARKS.reset();
         WEIGHTS.clear();
+        EXTRAS.clear();
+        stillUntil = 0;
+        still = 0.0f;
+        rage = 0.0f;
         current = null;
         candidate = null;
         scene = null;
@@ -160,6 +201,29 @@ public final class BiomeAmbience {
     /** Wird gerade gekämpft (0 bis 1, klingt langsam ab)? */
     static float fight() {
         return fight;
+    }
+
+    /** Wie stark es gerade regnet, wo der Spieler ist (0 bis 1). */
+    static float rain() {
+        return rain;
+    }
+
+    /** Totenstille für so viele Ticks: Die Welt hat gerade Schlimmes erlebt – oder der Boss ist gefallen. */
+    static void still(int length) {
+        stillUntil = Math.max(stillUntil, ticks + length);
+    }
+
+    /** Wie still es gerade gehalten wird (0 bis 1). */
+    static float stillness() {
+        return still;
+    }
+
+    /** Der Boss ist besiegt: In seiner Arena (und im Dungeon) hält alles den Atem an. */
+    public static void victory() {
+        if (scene != null && (scene.realm() == Realm.ARENA || scene.realm() == Realm.DUNGEON)) {
+            still(VICTORY);
+            Stalker.vanish();
+        }
     }
 
     /** Laufen die Umgebungsklänge gerade? */
@@ -206,7 +270,7 @@ public final class BiomeAmbience {
 
     // ------------------------------------------------------------------ Umstände
 
-    private static void sense(ClientLevel level, LocalPlayer player, Vec3 ear) {
+    private static void sense(ClientLevel level, LocalPlayer player, Vec3 ear, Realm realm) {
         BlockPos at = BlockPos.containing(ear);
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ());
         boolean ceiling = level.dimensionType().hasCeiling();
@@ -222,6 +286,20 @@ public final class BiomeAmbience {
         underwater = approach(underwater, player.isEyeInFluid(FluidTags.WATER) ? 1.0f : 0.0f, 0.15f);
         boolean fighting = player.hurtTime > 0 || BattleMusic.fighting();
         fight = approach(fight, fighting ? 1.0f : 0.0f, fighting ? 0.2f : 0.006f);
+        rage = approach(rage, realm == Realm.ARENA && BattleMusic.fighting() ? 1.0f - BattleMusic.progress() : 0.0f, 0.02f);
+        // schnell verstummen, langsam wieder erwachen
+        still = ticks < stillUntil ? approach(still, 1.0f, 0.1f) : Math.max(0.0f, still - 0.012f);
+        if (underwater > 0.02f && ticks % 5 == 0) {
+            depth = approach(depth, Waters.depth(level, at), 0.4f);
+            int below = 0;
+            while (below < 40 && level.getFluidState(at.below(below + 1)).is(FluidTags.WATER)) {
+                below++;
+            }
+            room = below;
+            if (player.isEyeInFluid(FluidTags.WATER)) {
+                water = Waters.of(level, at);
+            }
+        }
         if (rainIn >= 0) {
             rainIn--;
         }
@@ -249,26 +327,23 @@ public final class BiomeAmbience {
         return value + (target - value) * rate;
     }
 
-    // ------------------------------------------------------------------ unter Wasser
+    // ------------------------------------------------------------------ was dazukommt
 
-    private static @Nullable LoopVoice reef;
-
-    /** Unter Wasser in warmen Meeren knistert das Riff. */
-    private static void underwater(Scene now) {
-        boolean warm = now.level().getBiome(now.player().blockPosition()).unwrapKey().map(key -> {
-            String name = key.identifier().getPath();
-            return name.contains("warm_ocean") || name.contains("coral") || name.contains("reef") || name.contains("pearl") || name.contains("kelp");
-        }).orElse(false);
-        if (reef != null && reef.over()) {
-            reef = null;
+    /** Unter Wasser das Gewässer und die Tiefe, sonst Orte mit eigenem Klang (Festung, Bastion, Endstadt). */
+    private static void extras(ClientLevel level, Vec3 ear) {
+        EXTRAS.clear();
+        if (underwater > 0.02f) {
+            EXTRAS.put(AmbienceProfiles.under(water), underwater);
+            float gloom = underwater * Waters.gloom(depth);
+            if (gloom > 0.02f) {
+                EXTRAS.put(AmbienceProfiles.gloom(), gloom);
+            }
         }
-        float volume = warm ? now.water() * 0.5f * now.master() : 0.0f;
-        Vec3 at = now.ear().add(4.0 * Math.cos(ticks / 300.0), -3.0, 4.0 * Math.sin(ticks / 300.0));
-        if (reef == null && volume > 0.01f) {
-            reef = LoopVoice.play("reef", SOURCE, at, 0.3f);
-        }
-        if (reef != null) {
-            reef.aim(at, volume, 0.0f);
+        for (Landmark mark : Landmark.values()) {
+            float strength = MARKS.strength(mark) * (mark.sunken() ? underwater : 1.0f - underwater);
+            if (strength > 0.03f) {
+                EXTRAS.merge(AmbienceProfiles.place(mark), strength, Math::max);
+            }
         }
     }
 
@@ -315,6 +390,11 @@ public final class BiomeAmbience {
         return scene != null && field != null && CaveAmbience.begin(scene, field, sound, scene.level().getRandom());
     }
 
+    /** Lässt ein seltenes Ereignis sofort beginnen. */
+    public static boolean call(Happening what) {
+        return scene != null && Happenings.begin(scene, what, scene.level().getRandom());
+    }
+
     /** In einer Zeile: was gerade gilt und klingt. */
     public static String report() {
         Scene now = scene;
@@ -323,12 +403,24 @@ public final class BiomeAmbience {
         }
         AirField field = Hearing.field();
         List<AirField.Opening> openings = Hearing.openings();
+        StringBuilder places = new StringBuilder();
+        for (Landmark mark : Landmark.values()) {
+            if (now.marks().strength(mark) > 0.02f) {
+                places.append(String.format(Locale.ROOT, " %s %.2f", mark.name().toLowerCase(Locale.ROOT), now.marks().strength(mark)));
+            }
+        }
+        if (now.water() > 0.5f) {
+            places.append(String.format(Locale.ROOT, " tauchen: %s %.0f tief, %.0f darunter", water.name().toLowerCase(Locale.ROOT), depth, room));
+        }
+        if (now.land().hollow() > 0.0f || still > 0.01f || rage > 0.01f) {
+            places.append(String.format(Locale.ROOT, " Nichts %.2f, Stille %.2f, Wut %.2f", now.land().hollow(), still, rage));
+        }
         return String.format(Locale.ROOT, "%s | draußen %.2f, Öffnungen %d%s | Höhle %.2f, Grusel %.2f%s | Morgen %.2f Tag %.2f Abend %.2f Nacht %.2f %s | Regen %.2f, still %.2f, nass %.2f | "
-                        + "Bäume %.2f Wasser %.2f | singen %d | Orte %s | %s",
+                        + "Bäume %.2f Wasser %.2f%s | singen %d | Orte %s | %s",
                 candidate == null ? "?" : candidate.identifier().getPath(), exposure, openings.size(),
                 openings.isEmpty() ? "" : String.format(Locale.ROOT, " (%.1f Blöcke, dumpf %.2f)", openings.getFirst().path(), openings.getFirst().dull()), CaveAmbience.cave(),
                 CaveAmbience.scare(), field == null ? "" : String.format(Locale.ROOT, " (Fels %.2f, %d Plätze)", field.natural(), field.size()), now.moment().dawn(), now.moment().day(),
-                now.moment().dusk(), now.moment().night(), now.moment().season().id(), rain, hush, RainSounds.wet(), now.land().trees(), now.land().water(), Singers.singing(),
+                now.moment().dusk(), now.moment().night(), now.moment().season().id(), rain, hush, RainSounds.wet(), now.land().trees(), now.land().water(), places, Singers.singing(),
                 Places.sounding(), Hearing.costs());
     }
 }

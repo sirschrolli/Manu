@@ -134,8 +134,42 @@ public final class Voices {
     public static final Voice LAVA_GLUG = one("lava_glug", Habitat.GROUND, 4, 20);
     public static final Voice NETHER_GROAN = one("nether_groan", Habitat.HORIZON, 40, 90);
 
+    public static final Voice NETHER_SCREAM = one("nether_scream", Habitat.HORIZON, 46, 100);
+    public static final Voice NETHER_CRACK = one("nether_crack", Habitat.GROUND, 12, 44);
+    public static final Voice EMBERS = one("ember_fall", Habitat.ANY, 4, 18);
+    public static final Voice CHAIN = one("chain", Habitat.ANY, 7, 32);
+    public static final Voice HAMMER = one("hammer_far", Habitat.ANY, 22, 60);
+    public static final Voice PIGLIN_DRUM = one("piglin_drum", Habitat.HORIZON, 26, 70);
+    public static final Voice PIGLIN_GRUNT = one("piglin_grunt", Habitat.ANY, 9, 34);
+    public static final Voice SOUL_WHISPER = one("soul_whisper", Habitat.ANY, 3, 14);
+
+    // ------------------------------------------------------------------ unter Wasser
+
+    public static final Voice WHALE_SONG = sing("whale_song", Habitat.HORIZON, 30, 90).sings(1, 3, 6.0f, 13.0f).answered(1.6f);
+    public static final Voice DOLPHIN_PASS = keep("dolphin_pass", one("dolphin", Habitat.ANY, 16, 26).sings(4, 7, 0.3f, 1.3f).passing(6.5f));
+    public static final Voice FISH_PASS = one("fish_dart", Habitat.ANY, 5, 10).passing(5.0f);
+    public static final Voice DIVE_BUBBLES = one("dive_bubbles", Habitat.BELOW, 5, 18).loud(0.7f);
+    public static final Voice PRESSURE = one("sub_creak", Habitat.ANY, 8, 34);
+    public static final Voice PEBBLE_ROLL = one("pebble_roll", Habitat.ANY, 3, 12);
+    public static final Voice SUNKEN_SONG = one("ruin_song", Habitat.ANY, 12, 40);
+    /** Von unten gehört: Das Eis arbeitet über einem. */
+    public static final Voice ICE_OVERHEAD = keep("ice_overhead", one("ice_crack", Habitat.SURFACE, 8, 44));
+    public static final Voice ICE_SONG_OVERHEAD = keep("ice_song_overhead", sing("ice_sing", Habitat.SURFACE, 10, 50).sings(1, 3, 2.0f, 6.0f));
+    public static final Voice ICE_GROAN_OVERHEAD = keep("ice_groan_overhead", one("ice_creak", Habitat.SURFACE, 10, 46));
+    public static final Voice FROGS_OVERHEAD = keep("frogs_overhead", sing("frog_deep", Habitat.SURFACE, 8, 26).when(When.FROGS).sings(2, 5, 1.5f, 3.5f).loud(0.8f));
+    public static final Voice DRIPS_OVERHEAD = keep("drips_overhead", one("water_plop", Habitat.SURFACE, 3, 16));
+    public static final Voice MUD_BELOW = keep("mud_below", one("bog_burp", Habitat.BELOW, 4, 18));
+    public static final Voice GURGLE_BELOW = keep("gurgle_below", one("cave_gurgle", Habitat.BELOW, 6, 24));
+
     // ------------------------------------------------------------------ Fantasiewelten
 
+    public static final Voice FAE_SINGER = sing("fae_choir", Habitat.TREE, 10, 34).when(When.BY_NIGHT).sings(1, 3, 2.0f, 5.0f).answered(1.0f).loud(0.8f);
+    public static final Voice END_CHATTER = one("end_chatter", Habitat.HORIZON, 26, 70);
+    public static final Voice PURPUR_CHIME = one("purpur_chime", Habitat.ANY, 4, 24);
+    public static final Voice SHULKER_CLACK = one("shulker_clack", Habitat.ANY, 5, 22);
+    public static final Voice REVERSE_SONG = one("reverse_song", Habitat.HORIZON, 28, 76);
+    public static final Voice GIANT_BREATH = one("giant_breath", Habitat.HORIZON, 50, 90);
+    public static final Voice HEARTBEAT = one("boss_heart", Habitat.BELOW, 10, 24);
     public static final Voice SPARKLE = one("sparkle", Habitat.ANY, 3, 10);
     public static final Voice CHIMES = one("fae_chime", Habitat.ANY, 6, 24);
     public static final Voice CRYSTAL = one("crystal_chime", Habitat.ANY, 8, 28);

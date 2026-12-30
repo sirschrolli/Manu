@@ -58,6 +58,7 @@ final class Places {
             case POND -> 13.0f;
             case LAVA -> 26.0f;
             case FIRE -> 14.0f;
+            case VOID -> 34.0f;
         };
     }
 
@@ -69,6 +70,8 @@ final class Places {
             case POND -> 0.3f;
             case LAVA -> 0.35f + Math.min(0.55f, size * 0.04f);
             case FIRE -> 0.45f + Math.min(0.4f, size * 0.1f);
+            // der Sog der Leere: am Rand deutlich, auf der Insel nur ein Hauch
+            case VOID -> 0.5f + Math.min(0.35f, size * 0.02f);
         };
     }
 
@@ -80,6 +83,7 @@ final class Places {
             case POND -> "lapping";
             case LAVA -> "lava";
             case FIRE -> "fire";
+            case VOID -> "void_pull";
         };
     }
 
@@ -157,11 +161,11 @@ final class Places {
             return;
         }
         for (Source source : SOURCES) {
-            if (source.kind == kind && source.at.closerThan(at, kind == Kind.SURF || kind == Kind.STREAM ? 11.0 : 7.0)) {
+            if (source.kind == kind && source.at.closerThan(at, kind == Kind.VOID ? 18.0 : kind == Kind.SURF || kind == Kind.STREAM ? 11.0 : 7.0)) {
                 source.seen = scene.ticks();
                 source.size = size;
-                // das Ufer läuft mit, wenn man daran entlanggeht
-                if (distance < source.at.distanceTo(scene.ear()) - 1.0) {
+                // das Ufer läuft mit, wenn man daran entlanggeht (und der Rand der Insel, wenn man springt oder klettert)
+                if (distance < source.at.distanceTo(scene.ear()) - 1.0 || kind == Kind.VOID && Math.abs(at.y - source.at.y) > 2.0) {
                     source.at = at;
                 }
                 counts.merge(kind, 1, Integer::sum);

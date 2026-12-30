@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.block.dungeon.DungeonSpikesBlock;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Kind;
 import io.github.sirschrolli.kingdomsatwar.dungeon.DungeonPlan.Room;
+import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.registry.Dungeons;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
 import java.util.ArrayList;
@@ -17,7 +18,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -83,6 +86,8 @@ public final class DungeonTraps {
 
     /** Takt der Pfeile (Ticks zwischen zwei Schüssen eines Schlitzes). */
     static final int DART_PERIOD = 40;
+    /** So viele Ticks vorher klickt es. */
+    static final int WARNING = 11;
     /** Takt der Düsen: Gruppe A feuert in [0, 30), Gruppe B in [40, 70). */
     static final int VENT_PERIOD = 80;
     /** So lange nach dem Betreten bricht eine Bröckelplatte weg, und so lange bleibt sie fort. */
@@ -554,6 +559,11 @@ public final class DungeonTraps {
                         any |= out;
                     }
                 }
+                if (!silent && (layout.type() == Type.CORRIDOR ? now % 60 == 48 : now % 16 == 0)) {
+                    // gleich kommen sie heraus: Es klickt dort, wo der nächste Dorn ist
+                    warn(realm, corner, layout.type() == Type.CORRIDOR ? layout.spikes()
+                            : layout.spikes().stream().filter(local -> Math.floorMod(local.getX() + local.getZ() - step - 1, 6) == 1).toList(), "trap_tick", 0.7f);
+                }
                 if (any && !silent && now % 8 == 0) {
                     BlockPos middle = corner.offset((layout.x0() + layout.x1()) / 2, layout.y0(), (layout.z0() + layout.z1()) / 2);
                     realm.playSound(null, middle, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.35f, 0.6f);
@@ -565,6 +575,9 @@ public final class DungeonTraps {
                 boolean bOn = t >= 40 && t < 70;
                 boolean aWarn = t >= 70;
                 boolean bWarn = t >= 30 && t < 40;
+                if (!silent && (t == 68 || t == 28)) {
+                    warn(realm, corner, t == 68 ? layout.ventsA() : layout.ventsB(), "trap_hiss", 0.9f);
+                }
                 if (now % 4 == 0 || aWarn || bWarn) {
                     for (BlockPos local : layout.ventsA()) {
                         if (aOn && now % 4 == 0 || aWarn && now % 3 == 0) {
@@ -579,6 +592,10 @@ public final class DungeonTraps {
                 }
             }
             case PIT -> {
+                if (!silent && now % 70 == 0) {
+                    // unter den brüchigen Platten rieselt es schon
+                    warn(realm, corner, List.copyOf(layout.crumble()), "cave_pebble", 0.5f);
+                }
                 for (ServerPlayer player : realm.players()) {
                     if (immune(player) || !player.onGround()) {
                         continue;
@@ -615,6 +632,37 @@ public final class DungeonTraps {
                 if (volley || (now + dart.phase()) % DART_PERIOD == 0) {
                     fire(realm, corner.offset(dart.pos()), dart.facing(), silent);
                 }
+            }
+            if (!silent) {
+                List<BlockPos> tense = new ArrayList<>();
+                for (Dart dart : layout.darts()) {
+                    if ((now + dart.phase()) % DART_PERIOD == DART_PERIOD - WARNING) {
+                        tense.add(dart.pos());
+                    }
+                }
+                if (!tense.isEmpty()) {
+                    warn(realm, corner, tense, "trap_tick", 0.8f);
+                }
+            }
+        }
+    }
+
+    /** Fallen hört man, bevor sie zuschlagen (seit 2.0): jeder in der Nähe die nächste, aus ihrer Richtung. Der Fluch der stummen Fallen nimmt einem auch das. */
+    private static void warn(ServerLevel realm, BlockPos corner, List<BlockPos> spots, String sound, float volume) {
+        for (ServerPlayer player : realm.players()) {
+            BlockPos nearest = null;
+            double least = 15.0 * 15.0;
+            for (BlockPos local : spots) {
+                BlockPos pos = corner.offset(local);
+                double far = pos.distToCenterSqr(player.getEyePosition());
+                if (far < least) {
+                    least = far;
+                    nearest = pos;
+                }
+            }
+            if (nearest != null && player.connection != null) {
+                player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(AmbientSounds.spot(sound)), SoundSource.BLOCKS, nearest.getX() + 0.5,
+                        nearest.getY() + 0.8, nearest.getZ() + 0.5, volume, 0.95f + realm.getRandom().nextFloat() * 0.1f, realm.getRandom().nextLong()));
             }
         }
     }

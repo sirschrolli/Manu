@@ -15,18 +15,17 @@ import java.util.List;
 public record AmbienceProfile(List<Bed> beds, List<Spot> spots, CaveFlavor cave) {
 
     /**
-     * Ein Teppich.
+     * Ein Teppich: vier Schleifen ringsum in der Welt. Er hat also Richtungen und kommt drinnen durch Tür und Fenster – oder, was überall in der Luft
+     * liegt (das Dröhnen der Leere), aus den vier Richtungen, in die es am weitesten geht.
      *
-     * @param sound  Name: {@code ambient.loop.*} ({@code around}) oder {@code ambient.bed.*}
-     * @param around steht mit vier Schleifen ringsum in der Welt (hat also Richtungen und kommt drinnen durch Tür und Fenster); sonst ein
-     *               beidohriger Teppich, der überall ist (fremde Welten)
+     * @param sound  Name: {@code ambient.loop.*}
      * @param volume Lautstärke im Freien
      * @param when   wann
-     * @param indoor nur ohne {@code around}: Anteil, der in Häusern und Höhlen bleibt (1 = überall gleich laut, auch tief unter der Erde)
+     * @param indoor Anteil, der in Häusern und Höhlen bleibt (0 = kommt nur von draußen herein, 1 = überall gleich laut, auch tief unter der Erde)
      * @param high   Zuwachs hoch über dem Land (Wind auf Gipfeln)
      * @param gust   wie stark er in Böen an- und abschwillt (0 bis 1)
      */
-    public record Bed(String sound, boolean around, float volume, When when, float indoor, float high, float gust) {}
+    public record Bed(String sound, float volume, When when, float indoor, float high, float gust) {}
 
     /**
      * Eine Stimme, die hier zu Hause ist.
@@ -56,25 +55,24 @@ public record AmbienceProfile(List<Bed> beds, List<Spot> spots, CaveFlavor cave)
 
         /** Wind ringsum: in Böen, auf Gipfeln stärker. */
         public Builder wind(String loop, float volume) {
-            this.beds.add(new Bed(loop, true, volume, WINDY, 0.0f, 0.7f, 0.7f));
+            this.beds.add(new Bed(loop, volume, WINDY, 0.0f, 0.7f, 0.7f));
             return this;
         }
 
         /** Etwas, das ringsum in der Luft liegt (Grillen, ferne Vögel, Zikaden). */
         public Builder air(String loop, float volume, When when) {
-            this.beds.add(new Bed(loop, true, volume, when, 0.0f, 0.0f, 0.2f));
+            this.beds.add(new Bed(loop, volume, when, 0.0f, 0.0f, 0.2f));
             return this;
         }
 
-        /** Ein beidohriger Teppich fremder Welten ({@code indoor} = Anteil drinnen, 1 = auch tief unter der Erde). */
-        public Builder everywhere(String bed, float volume, float indoor) {
-            this.beds.add(new Bed(bed, false, volume, When.ALWAYS, indoor, 0.0f, 0.0f));
-            return this;
+        /** Was in fremden Welten überall in der Luft liegt ({@code indoor} = Anteil drinnen, 1 = auch tief unter der Erde); schwillt langsam an und ab. */
+        public Builder everywhere(String loop, float volume, float indoor) {
+            return this.everywhere(loop, volume, indoor, 0.0f, When.ALWAYS);
         }
 
-        /** Ein beidohriger Teppich, der hoch oben lauter wird. */
-        public Builder bed(float volume, String bed, float indoor, float high) {
-            this.beds.add(new Bed(bed, false, volume, When.ALWAYS, indoor, high, 0.0f));
+        /** Dasselbe, hoch oben lauter ({@code high}) und nur zu bestimmten Zeiten. */
+        public Builder everywhere(String loop, float volume, float indoor, float high, When when) {
+            this.beds.add(new Bed(loop, volume, when, indoor, high, 0.35f));
             return this;
         }
 

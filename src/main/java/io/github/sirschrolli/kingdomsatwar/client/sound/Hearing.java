@@ -47,6 +47,8 @@ public final class Hearing {
     private static boolean known;
     private static boolean building;
     private static boolean outdoors = true;
+    /** Eine Welt mit Decke (Nether, Dungeons): Dort gibt es kein Draußen, aber überall Wände, um die der Schall herum muss. */
+    private static boolean closed;
     private static int age;
     private static int ticks;
     private static int searches;
@@ -100,13 +102,14 @@ public final class Hearing {
         }
         Vec3 ear = ear(minecraft);
         BlockPos at = BlockPos.containing(ear);
+        closed = level.dimensionType().hasCeiling();
         if (ticks % 4 == 0 || !known && !building) {
             // in einer Welt mit Decke (Nether) gibt es kein Draußen, das hereinkommt: Dort gilt alles als offen – und im Wasser, solange kein
             // Fels darüber ist
-            outdoors = level.dimensionType().hasCeiling() || AirField.outside(level, at.getX(), at.getY(), at.getZ())
+            outdoors = closed || AirField.outside(level, at.getX(), at.getY(), at.getZ())
                     || level.getFluidState(at).is(FluidTags.WATER) && !AirField.roofed(level, at.getX(), at.getY(), at.getZ());
         }
-        if (outdoors) {
+        if (outdoors && !closed) {
             known = false;
             building = false;
             return;
@@ -135,9 +138,9 @@ public final class Hearing {
         return outdoors;
     }
 
-    /** Die Luft ringsum; {@code null}: im Freien, oder sie ist noch nicht vermessen. */
+    /** Die Luft ringsum; {@code null}: im Freien, oder sie ist noch nicht vermessen. In Nether und Dungeons gibt es sie immer. */
     public static @Nullable AirField field() {
-        return known && !outdoors ? ready : null;
+        return known && (!outdoors || closed) ? ready : null;
     }
 
     /** Wo es ins Freie geht (leer im Freien und tief im Berg). */

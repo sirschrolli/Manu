@@ -151,6 +151,8 @@ public final class ModNetwork {
         toClient(registrar.optional(), ServerVersionPayload.TYPE, ServerVersionPayload.STREAM_CODEC);
         // seit 2.0: gleich regnet es. Ebenso freiwillig
         toClient(registrar.optional(), RainAheadPayload.TYPE, RainAheadPayload.STREAM_CODEC);
+        // seit 2.0: wo der Wächter der Ebene wartet (man hört ihn atmen). Ebenso freiwillig
+        toClient(registrar.optional(), DungeonEchoPayload.TYPE, DungeonEchoPayload.STREAM_CODEC);
     }
 
     private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type,

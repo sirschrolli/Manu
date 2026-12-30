@@ -3,16 +3,12 @@ package io.github.sirschrolli.kingdomsatwar.client.ambience;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
 import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField.Opening;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -22,15 +18,18 @@ import net.minecraft.world.phys.Vec3;
  * bleibt der Wind, wo er war, und Böen ziehen von einer Seite zur anderen. Unter einem Dach rücken die vier dorthin, wo es offen ist: Der
  * Wind kommt durch die Tür, die Grillen durchs Fenster; ist alles zu, bleibt nur ein dumpfer Hauch.
  *
- * <p>Die beidohrigen Teppiche fremder Welten (Leere, Schattenwelt …) laufen daneben wie bisher.
+ * <p>Was in fremden Welten überall in der Luft liegt (das Dröhnen der Leere, der Atem einer Gruft), kommt drinnen aus den vier Richtungen, in die es am
+ * weitesten geht: Man hört, wohin der Gang führt.
  */
 final class Surround {
     private static final double AWAY = 14.0;
     /** Der Teppich bleibt Teppich: Einzelne Rufe stehen davor (im Spiel gemessen: ruhiger Wald am Tag etwa −34 LUFS, Rufe gut 12 dB darüber). */
     private static final float BACKGROUND = 1.0f;
     private static final Map<String, Ring> RINGS = new HashMap<>();
-    private static final Map<String, BedSound> BEDS = new HashMap<>();
+    /** Von draußen. */
     private static final Side[] SIDES = {new Side(), new Side(), new Side(), new Side()};
+    /** Aus den Gängen. */
+    private static final Side[] INNER = {new Side(), new Side(), new Side(), new Side()};
 
     /** Eine der vier Richtungen: von wo, wie viel, wie dumpf. */
     static final class Side {
@@ -65,15 +64,17 @@ final class Surround {
         }
     }
 
+    /** Alles, was von einem Teppich gerade verlangt wird (zwei Biome gehen ineinander über, ein Ort tut etwas dazu). */
+    private static final class Layer {
+        private float volume;
+        private float gust;
+        private float indoor;
+    }
+
     private Surround() {}
 
     static void reset() {
         RINGS.clear();
-        Minecraft minecraft = Minecraft.getInstance();
-        for (BedSound bed : BEDS.values()) {
-            minecraft.getSoundManager().stop(bed);
-        }
-        BEDS.clear();
     }
 
     /** Die vier Richtungen in diesem Tick (auch der Regen fragt danach). */
@@ -83,38 +84,42 @@ final class Surround {
 
     static void tick(Scene scene) {
         place(scene);
-        Map<String, Float> around = new HashMap<>();
-        Map<String, Float> gusts = new HashMap<>();
-        Map<String, Float> everywhere = new HashMap<>();
-        float under = Mth.lerp(scene.water(), 1.0f, 0.1f);
-        for (Map.Entry<AmbienceProfile, Float> entry : scene.weights().entrySet()) {
-            for (AmbienceProfile.Bed bed : entry.getKey().beds()) {
-                // zur besten Zeit singen mehr Vögel, aber der ferne Chor wird nicht lauter als alles andere
-                float now = Math.min(1.15f, bed.when().weight(scene.moment()));
-                float volume = bed.volume() * BACKGROUND * entry.getValue() * now * (1.0f + bed.high() * scene.altitude()) * under * scene.master();
-                if (bed.around()) {
-                    around.merge(bed.sound(), volume, Float::sum);
-                    gusts.merge(bed.sound(), bed.gust(), Math::max);
-                } else {
-                    float shelter = bed.indoor() >= 0.99f ? 1.0f : Mth.lerp(scene.exposure(), bed.indoor(), 1.0f) * (1.0f - scene.buried());
-                    everywhere.merge(bed.sound(), volume * shelter * 1.1f, Float::sum);
-                }
-            }
-        }
+        inner(scene);
+        Map<String, Layer> layers = new HashMap<>();
+        // unter Wasser ist von der Luft darüber fast nichts mehr zu hören
+        float under = Mth.lerp(scene.water(), 1.0f, 0.06f);
+        scene.weights().forEach((profile, weight) -> add(scene, layers, profile, weight * under));
+        scene.extras().forEach((profile, weight) -> add(scene, layers, profile, weight));
         if (scene.storm() > 0.01f) {
-            around.merge("wind_howl", scene.storm() * 1.4f * under * scene.master(), Float::sum);
-            gusts.merge("wind_howl", 0.9f, Math::max);
+            more(layers, "wind_howl", scene.storm() * 1.4f * under * scene.master(), 0.9f, 0.0f);
         }
         // auf See schwappt es rings ums Boot
         if (scene.land().water() > 0.5f && scene.buried() < 0.1f) {
-            around.merge("lapping", (scene.land().water() - 0.5f) * 1.1f * under * scene.master(), Float::sum);
+            more(layers, "lapping", (scene.land().water() - 0.5f) * 1.1f * under * scene.master(), 0.0f, 0.0f);
         }
-        for (Map.Entry<String, Float> entry : around.entrySet()) {
-            RINGS.computeIfAbsent(entry.getKey(), k -> new Ring())
-                    .tick(scene.ticks(), BiomeAmbience.SOURCE, new String[] {entry.getKey()}, Math.min(1.6f, entry.getValue()), gusts.getOrDefault(entry.getKey(), 0.0f), SIDES);
+        layers.forEach((loop, layer) -> {
+            // was überall in der Luft liegt, bleibt auch drinnen – und kommt dann aus den Gängen
+            boolean within = layer.indoor >= 0.3f;
+            float shelter = !within ? 1.0f : layer.indoor >= 0.99f ? 1.0f : Mth.lerp(scene.exposure(), layer.indoor, 1.0f) * (1.0f - scene.buried() * (1.0f - layer.indoor));
+            RINGS.computeIfAbsent(loop, k -> new Ring())
+                    .tick(scene.ticks(), BiomeAmbience.SOURCE, new String[] {loop}, Math.min(1.6f, layer.volume) * shelter, layer.gust, within ? INNER : SIDES);
+        });
+        RINGS.keySet().removeIf(loop -> !layers.containsKey(loop));
+    }
+
+    private static void add(Scene scene, Map<String, Layer> layers, AmbienceProfile profile, float weight) {
+        for (AmbienceProfile.Bed bed : profile.beds()) {
+            // zur besten Zeit singen mehr Vögel, aber der ferne Chor wird nicht lauter als alles andere
+            float now = Math.min(1.15f, bed.when().weight(scene.moment()));
+            more(layers, bed.sound(), bed.volume() * BACKGROUND * weight * now * (1.0f + bed.high() * scene.altitude()) * scene.master(), bed.gust(), bed.indoor());
         }
-        RINGS.entrySet().removeIf(entry -> !around.containsKey(entry.getKey()));
-        beds(scene.ticks(), everywhere);
+    }
+
+    private static void more(Map<String, Layer> layers, String loop, float volume, float gust, float indoor) {
+        Layer layer = layers.computeIfAbsent(loop, k -> new Layer());
+        layer.volume += volume;
+        layer.gust = Math.max(layer.gust, gust);
+        layer.indoor = Math.max(layer.indoor, indoor);
     }
 
     /** Stellt die vier Richtungen auf: im Freien ringsum, unter Dach an die Öffnungen. */
@@ -130,12 +135,7 @@ final class Surround {
                 Vec3 way = opening.seen().subtract(ear);
                 double length = way.length();
                 Vec3 at = length < 0.5 ? opening.at() : ear.add(way.scale(Math.max(3.0, Math.min(length, AWAY)) / length));
-                int best = -1;
-                for (int i = 0; i < 4; i++) {
-                    if (!taken[i] && (best < 0 || SIDES[i].at.distanceToSqr(at) < SIDES[best].at.distanceToSqr(at))) {
-                        best = i;
-                    }
-                }
+                int best = nearest(SIDES, taken, at);
                 if (best >= 0) {
                     taken[best] = true;
                     SIDES[best].at = at;
@@ -173,6 +173,48 @@ final class Surround {
         }
     }
 
+    /** Stellt auf, was überall in der Luft liegt: im Freien ringsum, in Gängen und Hallen dorthin, wo es am weitesten hineingeht. */
+    private static void inner(Scene scene) {
+        Vec3 ear = scene.ear();
+        AirField field = Hearing.field();
+        boolean[] taken = new boolean[4];
+        if (field != null) {
+            for (AirField.Route reach : field.reaches()) {
+                Vec3 way = reach.seen().subtract(ear);
+                double length = way.length();
+                if (length < 0.5) {
+                    continue;
+                }
+                Vec3 at = ear.add(way.scale(Mth.clamp(length, 4.0, AWAY) / length));
+                int best = nearest(INNER, taken, at);
+                if (best >= 0) {
+                    taken[best] = true;
+                    INNER[best].at = at;
+                    INNER[best].gain = 0.5f + 0.6f * Math.min(1.0f, reach.path() / 22.0f);
+                    INNER[best].dull = Math.min(0.5f, reach.dull() * 0.6f);
+                }
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            if (!taken[i]) {
+                Vec3 compass = compass(i);
+                INNER[i].at = ear.add(compass.x * AWAY, 2.0, compass.z * AWAY);
+                INNER[i].gain = field == null ? 1.0f : 0.3f;
+                INNER[i].dull = field == null ? 0.0f : 0.6f;
+            }
+        }
+    }
+
+    private static int nearest(Side[] sides, boolean[] taken, Vec3 at) {
+        int best = -1;
+        for (int i = 0; i < 4; i++) {
+            if (!taken[i] && (best < 0 || sides[i].at.distanceToSqr(at) < sides[best].at.distanceToSqr(at))) {
+                best = i;
+            }
+        }
+        return best;
+    }
+
     private static Vec3 compass(int side) {
         double angle = side * Math.PI / 2.0 + 0.35;
         return new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
@@ -187,69 +229,8 @@ final class Surround {
         return (float) Mth.lerp(gust, 1.0, Mth.clamp(wave, 0.0, 1.0) * (0.75 + 0.85 * facing));
     }
 
-    // ------------------------------------------------------------------ beidohrige Teppiche
-
-    private static void beds(int ticks, Map<String, Float> targets) {
-        Minecraft minecraft = Minecraft.getInstance();
-        Iterator<Map.Entry<String, BedSound>> it = BEDS.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<String, BedSound> entry = it.next();
-            BedSound sound = entry.getValue();
-            if (sound.isStopped() || !minecraft.getSoundManager().isActive(sound) && ticks - sound.createdAt > 40) {
-                it.remove();
-                continue;
-            }
-            sound.target = Math.min(1.0f, targets.getOrDefault(entry.getKey(), 0.0f));
-        }
-        for (Map.Entry<String, Float> entry : targets.entrySet()) {
-            if (entry.getValue() > 0.004f && !BEDS.containsKey(entry.getKey()) && AmbientSounds.has("ambient.bed." + entry.getKey())) {
-                BedSound sound = new BedSound(AmbientSounds.bed(entry.getKey()));
-                sound.target = Math.min(1.0f, entry.getValue());
-                sound.createdAt = ticks;
-                BEDS.put(entry.getKey(), sound);
-                minecraft.getSoundManager().play(sound);
-            }
-        }
-    }
-
-    /** Nichts davon soll mehr klingen (abgeschaltet). */
-    static void hush(int ticks) {
-        beds(ticks, Map.of());
+    /** Nichts davon soll mehr klingen (abgeschaltet): Die Schleifen blenden von selbst aus. */
+    static void hush() {
         RINGS.clear();
-    }
-
-    /** Ein beidohriger Teppich: läuft endlos und folgt sanft seiner Ziel-Lautstärke; verstummt er ganz, endet er. */
-    static final class BedSound extends AbstractTickableSoundInstance {
-        float target;
-        int createdAt;
-        private int silent;
-
-        BedSound(SoundEvent event) {
-            super(event, BiomeAmbience.SOURCE, SoundInstance.createUnseededRandom());
-            this.looping = true;
-            this.delay = 0;
-            this.volume = 0.0f;
-            this.relative = true;
-            this.attenuation = SoundInstance.Attenuation.NONE;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
-        }
-
-        @Override
-        public void tick() {
-            float diff = this.target - this.volume;
-            float step = Math.max(Math.abs(diff) * 0.05f, 0.004f);
-            this.volume = Math.abs(diff) <= step ? this.target : this.volume + Math.signum(diff) * step;
-            if (this.target <= 0.0f && this.volume <= 0.001f) {
-                if (++this.silent > 20) {
-                    this.stop();
-                }
-            } else {
-                this.silent = 0;
-            }
-        }
     }
 }

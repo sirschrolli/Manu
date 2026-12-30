@@ -152,7 +152,7 @@ final class SoundscapeShowcase {
         }
     }
 
-    private static Step mark(String name, boolean start) {
+    static Step mark(String name, boolean start) {
         return Step.once(minecraft -> {
             KingdomsAtWar.LOGGER.info("[TON] {} {} {}", name, start ? "von" : "bis", String.format(Locale.ROOT, "%.2f", tape()));
             if (start) {
@@ -163,7 +163,7 @@ final class SoundscapeShowcase {
     }
 
     /** Dreht den Kopf langsam einmal ganz herum: So hört man, dass alles seinen Ort behält. */
-    private static Step turn(int ticks) {
+    static Step turn(int ticks) {
         return (minecraft, tick) -> {
             if (minecraft.player != null) {
                 minecraft.player.setYRot(minecraft.player.getYRot() + 360.0f / ticks);
@@ -189,7 +189,7 @@ final class SoundscapeShowcase {
     }
 
     /** Drei Blicke zur Auswahl. */
-    private static void views(Deque<Step> steps, String name) {
+    static void views(Deque<Step> steps, String name) {
         for (int i = 0; i < 3; i++) {
             int view = i;
             steps.add(Step.once(minecraft -> {
@@ -379,7 +379,7 @@ final class SoundscapeShowcase {
     }
 
     /** Wie weit man in diese Richtung sieht, ehe Fels, Holz oder Laub kommt. */
-    private static int sight(net.minecraft.world.level.Level level, Vec3 eye, float yaw, int most) {
+    static int sight(net.minecraft.world.level.Level level, Vec3 eye, float yaw, int most) {
         double dx = -Math.sin(Math.toRadians(yaw));
         double dz = Math.cos(Math.toRadians(yaw));
         for (int i = 1; i <= most; i++) {

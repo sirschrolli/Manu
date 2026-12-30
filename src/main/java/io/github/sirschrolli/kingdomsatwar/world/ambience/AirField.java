@@ -101,6 +101,7 @@ public final class AirField {
     private int icy;
     private int beyond;
     private List<Opening> openings = List.of();
+    private List<Route> reaches = List.of();
 
     // =====================================================================================
     // Die Flut
@@ -114,6 +115,7 @@ public final class AirField {
         this.falls.clear();
         this.fires.clear();
         this.openings = List.of();
+        this.reaches = List.of();
         this.head = 0;
         this.tail = 0;
         this.natural = 0;
@@ -189,6 +191,7 @@ public final class AirField {
         if (!this.finished) {
             this.finished = true;
             this.openings = this.findOpenings(level);
+            this.reaches = this.findReaches(level);
         }
     }
 
@@ -549,6 +552,56 @@ public final class AirField {
     /** Der weiteste Gang: aus dieser Richtung zieht die Luft (der letzte sichtbare Punkt dorthin). */
     public @Nullable Route farthest(Level level) {
         return !this.finished || this.tail < 60 ? null : this.route(level, this.queue[this.tail - 1]);
+    }
+
+    /** Wohin es in den vier Himmelsrichtungen am weitesten geht: Von dort kommt, was in Gängen und Hallen in der Luft liegt (höchstens vier). */
+    public List<Route> reaches() {
+        return this.reaches;
+    }
+
+    private List<Route> findReaches(Level level) {
+        // hinten in der Warteschlange liegt das Weiteste
+        int[] best = {-1, -1, -1, -1};
+        int count = 0;
+        for (int i = this.tail - 1; i > 0 && count < 4; i--) {
+            int cell = this.queue[i];
+            int dx = cell % W - REACH;
+            int dz = cell / W % W - REACH;
+            if (dx * dx + dz * dz < 4) {
+                continue;
+            }
+            int sector = Math.abs(dx) >= Math.abs(dz) ? dx > 0 ? 0 : 2 : dz > 0 ? 1 : 3;
+            if (best[sector] < 0) {
+                best[sector] = cell;
+                count++;
+            }
+        }
+        List<Route> all = new ArrayList<>();
+        for (int cell : best) {
+            if (cell >= 0) {
+                all.add(this.route(level, cell));
+            }
+        }
+        return List.copyOf(all);
+    }
+
+    /** Irgendwo hinter einer geschlossenen Tür, höchstens {@code far} Blöcke Weg vom Ohr ({@code null}: Hier ist keine). */
+    public @Nullable Vec3 behindDoor(int far, RandomSource random) {
+        if (!this.finished) {
+            return null;
+        }
+        int last = this.firstAt((int) (far / STRIDE) + 2);
+        if (last < 8) {
+            return null;
+        }
+        int start = random.nextInt(last);
+        for (int i = 0; i < last; i++) {
+            int cell = this.queue[(start + i) % last];
+            if (this.thin[cell] > 0) {
+                return this.center(cell);
+            }
+        }
+        return null;
     }
 
     /** Unter der Decke: von hier fällt ein Tropfen auf den Boden darunter ({@code null}: keine passende Stelle gefunden). */

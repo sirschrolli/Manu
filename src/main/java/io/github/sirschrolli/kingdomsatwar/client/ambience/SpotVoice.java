@@ -60,6 +60,15 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
         return start(new SpotVoice(spot, false, BiomeAmbience.SOURCE, way.from(), volume, pitch * wobble(minecraft.level.getRandom()), way.dull()));
     }
 
+    /** Spielt einen Laut genau in dieser Tonhöhe (die Blumen des Feenreichs sind gestimmt). */
+    static @Nullable SpotVoice exactly(String spot, Vec3 at, float volume, float pitch) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || volume <= 0.004f) {
+            return null;
+        }
+        return start(new SpotVoice(spot, false, BiomeAmbience.SOURCE, at, volume, pitch, 0.0f));
+    }
+
     /** Spielt einen Laut genau hier, so dumpf (wer den Weg schon kennt oder mitten im Fels klopft). */
     static @Nullable SpotVoice playAt(String spot, Vec3 at, float volume, float pitch, float dull) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -72,7 +81,7 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
     /** Etwas zieht vorbei: ab hier, mit dieser Geschwindigkeit (Blöcke je Tick); {@code loop}: eine Schleife (Bienen, Fliegen). */
     static @Nullable SpotVoice fly(String sound, boolean loop, Vec3 at, Vec3 speed, float volume, float pitch) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
+        if (minecraft.level == null || volume <= 0.004f) {
             return null;
         }
         SpotVoice voice = new SpotVoice(sound, loop, BiomeAmbience.SOURCE, at, volume, pitch * wobble(minecraft.level.getRandom()), 0.0f);

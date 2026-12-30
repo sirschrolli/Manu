@@ -160,7 +160,7 @@ final class AbyssGameTests {
         for (ResourceKey<Biome> biome : AbyssBiomes.ALL) {
             helper.assertTrue(AmbienceProfiles.of(biome) != null, "Keine Klangwelt im Biom " + biome.identifier());
         }
-        helper.assertTrue(AmbientSounds.has("ambient.bed.abyss_chaos") && AmbientSounds.has("ambient.spot.world_tear"),
+        helper.assertTrue(AmbientSounds.has("ambient.loop.abyss_chaos") && AmbientSounds.has("ambient.spot.world_tear"),
                 "Die Klänge des Abgrunds fehlen");
 
         // der Zerbrochene König lässt den Rissschlüssel fallen (genau einen)

@@ -51,7 +51,9 @@ public enum Habitat {
     /** Irgendwo ringsum. */
     ANY(1),
     /** Tief unter den Füßen. */
-    BELOW(1);
+    BELOW(1),
+    /** Von unter Wasser aus: oben, wo das Wasser aufhört. */
+    SURFACE(12);
 
     private final int tries;
 
@@ -109,7 +111,7 @@ public enum Habitat {
 
     /** Gibt es diesen Platz auch in Räumen und Höhlen? */
     public boolean anywhere() {
-        return this == ANY || this == GROUND || this == HORIZON || this == BELOW;
+        return this == ANY || this == GROUND || this == HORIZON || this == BELOW || this == SURFACE;
     }
 
     /** Eine zufällige Säule im Ring (gleichmäßig über die Fläche). */
@@ -144,6 +146,9 @@ public enum Habitat {
         if (this == BELOW) {
             return new Vec3(ear.x + (x - ear.x) * 0.4, ear.y - 10.0 - random.nextDouble() * 14.0, ear.z + (z - ear.z) * 0.4);
         }
+        if (this == SURFACE) {
+            return known ? surface(level, x, Mth.floor(ear.y), z) : null;
+        }
         int top = known ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1 : Mth.floor(ear.y) - 2;
         if (this == SKY) {
             return new Vec3(x + 0.5, Math.max(ear.y, Math.min(top, ear.y + 20.0)) + 12.0 + random.nextDouble() * 18.0, z + 0.5);
@@ -173,6 +178,18 @@ public enum Habitat {
             case GROUND -> water ? null : above;
             default -> null;
         };
+    }
+
+    /** Die Wasseroberfläche (oder das Eis darauf) über dieser Stelle; {@code null}: Dort ist gar kein Wasser. */
+    private static @Nullable Vec3 surface(Level level, int x, int y, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
+        for (int up = 0; up < 48; up++) {
+            pos.setY(y + up);
+            if (!level.getFluidState(pos).is(FluidTags.WATER)) {
+                return up == 0 ? null : new Vec3(x + 0.5, y + up + 0.1, z + 0.5);
+            }
+        }
+        return null;
     }
 
     /** Der Stamm unter dieser Krone. */

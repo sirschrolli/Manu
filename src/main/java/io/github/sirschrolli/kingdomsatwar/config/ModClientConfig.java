@@ -29,7 +29,7 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND;
     /** Mit Kopfhörern (Kopfmodell) oder über Lautsprecher (links und rechts)? (seit 2.0) */
     public static final ModConfigSpec.BooleanValue HEADPHONES;
-    /** Unheimliche Höhlenklänge (seit 2.0). */
+    /** Unheimliche Klänge in Höhlen, Dungeons, unter Wasser und in fremden Welten (seit 2.0). */
     public static final ModConfigSpec.BooleanValue CAVE_SCARES;
     /** Die Zeichen über den Köpfen der Monster (seit 2.0). */
     public static final ModConfigSpec.BooleanValue MONSTER_SIGNS;
@@ -105,8 +105,9 @@ public final class ModClientConfig {
                 .translation("kingdomsatwar.configuration.headphones")
                 .define("headphones", true);
         CAVE_SCARES = builder
-                .comment("Unheimliches in Höhlen: Klopfen im Fels, Flüstern, Schritte hinter dir – je tiefer, desto mehr. Aus: Tropfen, Wind und"
-                        + " Tiere bleiben, das Gruseln nicht. Derselbe Schalter steht in den Musik- und Toneinstellungen von Minecraft.")
+                .comment("Unheimliche Klänge: Schritte hinter dir, Flüstern, Klopfen im Fels, Stimmen aus der Tiefe – in Höhlen, Dungeons, unter Wasser und"
+                        + " in fremden Welten. Aus: Tropfen, Wind und Tiere bleiben, das Gruseln nicht. Derselbe Schalter steht in den Musik- und"
+                        + " Toneinstellungen von Minecraft.")
                 .translation("kingdomsatwar.configuration.caveScares")
                 .define("caveScares", true);
         MONSTER_SIGNS = builder

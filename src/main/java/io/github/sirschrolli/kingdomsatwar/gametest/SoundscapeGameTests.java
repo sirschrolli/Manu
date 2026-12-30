@@ -9,12 +9,18 @@ import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfiles;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Happening;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Landmark;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Landmarks;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Matter;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Moment;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.PlantTone;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.RainAhead;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Realm;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voices;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.Waters;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.When;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,15 +68,164 @@ final class SoundscapeGameTests {
             ModGameTests.TEST_FUNCTIONS.register("soundscape_land", () -> SoundscapeGameTests::land);
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHORUS =
             ModGameTests.TEST_FUNCTIONS.register("soundscape_chorus", () -> SoundscapeGameTests::chorus);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORLDS =
+            ModGameTests.TEST_FUNCTIONS.register("soundscape_worlds", () -> SoundscapeGameTests::worlds);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARKS =
+            ModGameTests.TEST_FUNCTIONS.register("soundscape_marks", () -> SoundscapeGameTests::marks);
 
     private SoundscapeGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND, CHORUS)) {
-            event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(),
-                    new TestData<>(environment, Level.OVERWORLD, test == HABITATS || test == LAND || test == DOORS ? MEADOW : ARENA, 80, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND, CHORUS, WORLDS, MARKS)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), new TestData<>(environment, Level.OVERWORLD,
+                    test == HABITATS || test == LAND || test == DOORS || test == MARKS ? MEADOW : ARENA, 80, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    /** Jede Welt hat ihre seltenen Ereignisse, jedes Gewässer und jeder Ort seinen Klang; im Dungeon ist jede Ebene unheimlicher als die darüber. */
+    private static void worlds(GameTestHelper helper) {
+        helper.assertTrue(Realm.of(Level.OVERWORLD) == Realm.OVERWORLD && Realm.of(Level.NETHER) == Realm.NETHER && Realm.of(Level.END) == Realm.END
+                && Realm.of(io.github.sirschrolli.kingdomsatwar.world.ShadowGate.SHADOW_WORLD) == Realm.SHADOW
+                && Realm.of(io.github.sirschrolli.kingdomsatwar.fae.FaeGate.FAE_REALM) == Realm.FAE
+                && Realm.of(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension.LEVEL) == Realm.SEA
+                && Realm.of(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonTheme.CRYPT.level()) == Realm.DUNGEON
+                && Realm.of(io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.KING.level()) == Realm.ARENA, "Eine Welt wird falsch erkannt");
+        for (Happening what : Happening.values()) {
+            helper.assertTrue(java.util.Arrays.stream(Realm.values()).anyMatch(realm -> realm.happenings().containsKey(what)), "Geschieht nirgends: " + what);
+            for (String sound : what.sounds()) {
+                helper.assertTrue(AmbientSounds.has("ambient.spot." + sound), "Klang fehlt: " + sound + " für " + what);
+            }
+        }
+        helper.assertTrue(Realm.FAE.happenings().keySet().stream().noneMatch(Happening::eerie), "Das Feenreich ist unheimlich");
+        helper.assertTrue(Realm.ARENA.happenings().isEmpty() && Realm.ARENA.scare(60.0, 70.0, 0) == 0.0f, "In der Arena spukt es");
+        float last = 0.0f;
+        for (int floor = 0; floor < 5; floor++) {
+            float scare = Realm.DUNGEON.scare(io.github.sirschrolli.kingdomsatwar.dungeon.DungeonRealm.floorY(floor) + 1.6, 230.0, 0);
+            helper.assertTrue(scare > last, "Ebene " + (floor + 1) + " ist nicht unheimlicher als die darüber: " + scare + " / " + last);
+            last = scare;
+        }
+        // Gewässer: jedes klingt anders, und nur mit Klängen, die es gibt
+        java.util.Set<Object> different = new java.util.HashSet<>();
+        for (Waters water : Waters.values()) {
+            check(helper, AmbienceProfiles.under(water), "Gewässer " + water, 1);
+            helper.assertTrue(different.add(AmbienceProfiles.under(water)), "Zwei Gewässer klingen gleich: " + water);
+        }
+        check(helper, AmbienceProfiles.gloom(), "Tiefe", 1);
+        for (Landmark mark : Landmark.values()) {
+            check(helper, AmbienceProfiles.place(mark), "Ort " + mark, mark.sunken() ? 0 : 1);
+        }
+        helper.assertTrue(Waters.gloom(3.0f) == 0.0f && Waters.gloom(20.0f) > 0.3f && Waters.gloom(40.0f) == 1.0f, "In der Tiefe wird es nicht unheimlicher");
+        // die Blumen sind gestimmt, und jede behält ihren Ton
+        for (int i = 0; i < 40; i++) {
+            BlockPos pos = new BlockPos(i * 3, 64, i * 7);
+            float tone = PlantTone.pitch(pos);
+            helper.assertTrue(tone >= 0.5f && tone <= 2.0f && tone == PlantTone.pitch(pos), "Ein Ton außerhalb dessen, was Minecraft spielen kann: " + tone);
+            double half = Math.log(tone) / Math.log(2.0) * 12.0;
+            helper.assertTrue(Math.abs(half - Math.round(half)) < 0.001, "Verstimmt: " + half);
+        }
+        helper.assertTrue(PlantTone.of(Blocks.POPPY.defaultBlockState()) == PlantTone.FLOWER && PlantTone.of(Blocks.RED_MUSHROOM.defaultBlockState()) == PlantTone.MUSHROOM
+                && PlantTone.of(Blocks.STONE.defaultBlockState()) == null, "Pflanzen falsch erkannt");
+        helper.succeed();
+    }
+
+    private static void check(GameTestHelper helper, AmbienceProfile profile, String what, int beds) {
+        helper.assertTrue(profile != null && profile.beds().size() >= beds && !profile.spots().isEmpty(), what + " ist stumm");
+        for (AmbienceProfile.Bed bed : profile.beds()) {
+            helper.assertTrue(AmbientSounds.LOOPS.contains(bed.sound()), what + ": Schleife fehlt: " + bed.sound());
+        }
+        for (AmbienceProfile.Spot spot : profile.spots()) {
+            helper.assertTrue(AmbientSounds.SPOTS.contains(spot.sound()), what + ": Stimme fehlt: " + spot.sound());
+        }
+    }
+
+    /** Festung, Endstadt, Riff und Ruine werden erkannt, und ihr Klang kommt von dort; unter Wasser weiß man, wie tief man ist; hinter der Tür scharrt es hinter der Tür. */
+    private static void marks(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        RandomSource random = RandomSource.create(21L);
+        Vec3 ear = new Vec3(6.5, 2.5, 6.5);
+        box(helper, Blocks.NETHER_BRICKS, 2);
+        Landmarks marks = new Landmarks();
+        look(marks, level, helper.absoluteVec(ear), false, random);
+        helper.assertTrue(marks.strength(Landmark.FORTRESS) > 0.4f && marks.strength(Landmark.END_CITY) == 0.0f, "Festung nicht erkannt: " + marks.strength(Landmark.FORTRESS));
+        Vec3 wall = marks.spot(Landmark.FORTRESS, helper.absoluteVec(ear), false, random);
+        helper.assertTrue(wall != null && level.getBlockState(BlockPos.containing(wall)).is(Blocks.NETHER_BRICKS), "Der Klang kommt nicht von der Mauer: " + wall);
+        box(helper, Blocks.PURPUR_BLOCK, 2);
+        look(marks, level, helper.absoluteVec(ear), false, random);
+        helper.assertTrue(marks.strength(Landmark.END_CITY) > 0.4f && marks.strength(Landmark.FORTRESS) < 0.1f, "Endstadt nicht erkannt: " + marks.strength(Landmark.END_CITY) + " / "
+                + marks.strength(Landmark.FORTRESS));
+        // die Gänge: Es geht nach allen Seiten bis zur Wand
+        AirField room = flood(helper, ear);
+        helper.assertTrue(room.reaches().size() == 4 && room.reaches().stream().allMatch(r -> r.path() > 2.0f && r.path() < 9.0f), "Wie weit es geht: " + room.reaches());
+        helper.assertTrue(room.behindDoor(20, random) == null, "Eine Tür, wo keine ist");
+        // eine geschlossene Tür in einer Zwischenwand: dahinter ist ein Platz
+        for (int x = 3; x <= 9; x++) {
+            for (int y = 1; y <= 4; y++) {
+                helper.setBlock(new BlockPos(x, y, 8), Blocks.PURPUR_BLOCK);
+            }
+        }
+        var leaf = Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        level.setBlock(helper.absolutePos(new BlockPos(6, 1, 8)), leaf, 2 | 16);
+        level.setBlock(helper.absolutePos(new BlockPos(6, 2, 8)), leaf.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2 | 16);
+        Vec3 behind = flood(helper, ear).behindDoor(20, random);
+        helper.assertTrue(behind != null && behind.z >= helper.absoluteVec(new Vec3(0, 0, 8.0)).z - 0.01, "Hinter der Tür ist kein Platz: " + behind);
+        // ein Becken mit Korallen auf der einen und Prismarin auf der anderen Seite
+        for (int x = 0; x <= 13; x++) {
+            for (int z = 0; z <= 13; z++) {
+                for (int y = 1; y <= 9; y++) {
+                    boolean edge = x == 0 || x == 13 || z == 0 || z == 13 || y == 1;
+                    level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), (edge ? Blocks.STONE : Blocks.WATER).defaultBlockState(), 2 | 16);
+                }
+            }
+        }
+        for (int z = 2; z <= 11; z++) {
+            for (int y = 2; y <= 6; y++) {
+                level.setBlock(helper.absolutePos(new BlockPos(1, y, z)), Blocks.TUBE_CORAL_BLOCK.defaultBlockState(), 2 | 16);
+                level.setBlock(helper.absolutePos(new BlockPos(12, y, z)), Blocks.PRISMARINE.defaultBlockState(), 2 | 16);
+            }
+        }
+        Vec3 diver = helper.absoluteVec(new Vec3(7.0, 4.5, 7.0));
+        helper.assertTrue(Waters.depth(level, BlockPos.containing(diver)) == 6, "Tiefe falsch gemessen: " + Waters.depth(level, BlockPos.containing(diver)));
+        helper.assertTrue(Waters.of(level, BlockPos.containing(diver)) != Waters.CAVE, "Ein offenes Becken gilt als Höhle");
+        marks.reset();
+        look(marks, level, diver, true, random);
+        helper.assertTrue(marks.strength(Landmark.REEF) > 0.1f && marks.strength(Landmark.RUIN) > 0.3f, "Riff und Ruine nicht erkannt: " + marks.strength(Landmark.REEF) + " / "
+                + marks.strength(Landmark.RUIN));
+        Vec3 reef = marks.spot(Landmark.REEF, diver, true, random);
+        Vec3 ruin = marks.spot(Landmark.RUIN, diver, false, random);
+        helper.assertTrue(reef != null && reef.x < diver.x - 4.0 && ruin != null && ruin.x > diver.x + 4.0, "Riff links, Ruine rechts: " + reef + " / " + ruin);
+        helper.assertTrue(Landmark.of(Blocks.DEAD_TUBE_CORAL_BLOCK.defaultBlockState()) == null, "Tote Korallen knistern");
+        // mit Steindecke darüber ist es eine geflutete Höhle, mit Eisdecke nicht
+        for (int x = 0; x <= 13; x++) {
+            for (int z = 0; z <= 13; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 10, z)), Blocks.STONE.defaultBlockState(), 2 | 16);
+            }
+        }
+        helper.assertTrue(Waters.of(level, BlockPos.containing(diver)) == Waters.CAVE, "Unter Fels gilt es nicht als geflutete Höhle");
+        for (int x = 0; x <= 13; x++) {
+            for (int z = 0; z <= 13; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 10, z)), Blocks.ICE.defaultBlockState(), 2 | 16);
+            }
+        }
+        helper.assertTrue(Waters.of(level, BlockPos.containing(diver)) != Waters.CAVE, "Eine Eisdecke gilt als Höhle");
+        Vec3 top = Habitat.SURFACE.find(level, diver, 1, 4, random);
+        helper.assertTrue(top != null && Math.abs(top.y - helper.absoluteVec(new Vec3(0, 10.1, 0)).y) < 0.05, "Das Eis liegt nicht über einem: " + top);
+        // aufräumen: Das Wasser soll nicht in den nächsten Test laufen
+        for (int x = 0; x <= 13; x++) {
+            for (int z = 0; z <= 13; z++) {
+                for (int y = 10; y >= 1; y--) {
+                    level.setBlock(helper.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void look(Landmarks marks, Level level, Vec3 ear, boolean sunken, RandomSource random) {
+        for (int i = 0; i < 260; i++) {
+            marks.look(level, ear, sunken, random);
         }
     }
 

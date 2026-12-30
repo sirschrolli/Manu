@@ -60,6 +60,8 @@ import org.lwjgl.openal.EXTEfx;
 public final class SpatialSound {
     /** AL_DIRECT_CHANNELS_SOFT: Stereo nicht noch einmal durch das Kopfmodell schicken. */
     private static final int DIRECT_CHANNELS = 0x1033;
+    /** AL_SOURCE_SPATIALIZE_SOFT: Auch Aufnahmen in Stereo bekommen Richtung und Entfernung (sonst spielt OpenAL sie flach). */
+    private static final int SPATIALIZE = 0x1214;
     private static final int RAYS_PER_TICK = 4;
     private static final float WET = 0.95f;
     /** So weit (Blöcke), bis die Luft gut zwei Drittel der Höhen geschluckt hat. */
@@ -80,6 +82,7 @@ public final class SpatialSound {
 
     private static long context;
     private static volatile boolean ready;
+    private static volatile boolean spatializes;
     private static volatile boolean underWater;
     private static int slot;
     private static int effect;
@@ -109,6 +112,11 @@ public final class SpatialSound {
         } catch (IllegalStateException e) {
             return true;
         }
+    }
+
+    /** Bekommt gerade wirklich alles eine Richtung, auch Aufnahmen in Stereo? */
+    static boolean directional() {
+        return ready && spatializes && enabled();
     }
 
     /** Der Raum, in dem man gerade steht (für die Vorführung und Messungen). */
@@ -259,6 +267,7 @@ public final class SpatialSound {
             EXTEfx.alAuxiliaryEffectSlotf(slot, EXTEfx.AL_EFFECTSLOT_GAIN, 0.0f);
             sent = new Room(-1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             ready = AL10.alGetError() == AL10.AL_NO_ERROR;
+            spatializes = AL10.alIsExtensionPresent("AL_SOFT_source_spatialize");
             return ready;
         } catch (IllegalStateException e) {
             KingdomsAtWar.LOGGER.warn("Raumklang: Der Hall lässt sich nicht einrichten", e);
@@ -368,12 +377,14 @@ public final class SpatialSound {
             return;
         }
         if (sound instanceof Heard voice) {
+            spatialize(source);
             filter(source, voice.dull(), 0.0f, voice.echo());
             return;
         }
         if (!placed(sound)) {
             return;
         }
+        spatialize(source);
         Hearing.Way way = WAYS.remove(sound);
         if (way == null) {
             filter(source, 0.0f, 0.0f, 0.75f);
@@ -383,6 +394,14 @@ public final class SpatialSound {
             place(source, way.from());
         }
         filter(source, way.dull(), way.path(), nearness(way.path()));
+    }
+
+    /** Manche Klänge von Minecraft sind in Stereo aufgenommen (Hörner, der Wither, Trockengras): Auch sie sollen von dort kommen, wo sie sind. */
+    private static void spatialize(int source) {
+        if (spatializes) {
+            AL10.alSourcei(source, SPATIALIZE, AL10.AL_TRUE);
+            AL10.alGetError();
+        }
     }
 
     /** Nahes klingt trocken, Fernes nach dem Raum dazwischen. */

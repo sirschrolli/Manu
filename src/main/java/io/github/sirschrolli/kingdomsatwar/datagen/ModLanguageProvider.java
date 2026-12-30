@@ -453,19 +453,19 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.options.spatialSound", "3D sound", "3D-Klang");
         text("kingdomsatwar.options.spatialSound.tooltip", spatialEn, spatialDe);
         // seit 2.0: das Unheimliche in den Höhlen
-        String scaresEn = "Knocking inside the rock, whispers, footsteps behind you: the deeper you go, the worse it gets. Off: dripping water, wind and"
-                + " animals stay, the scares do not.";
-        String scaresDe = "Klopfen im Fels, Flüstern, Schritte hinter dir: je tiefer, desto schlimmer. Aus: Tropfen, Wind und Tiere bleiben, das"
-                + " Gruseln nicht.";
+        String scaresEn = "Footsteps behind you, whispers, knocking inside the rock, voices from the depths: in caves, dungeons, under water and in strange"
+                + " worlds. Off: dripping water, wind and animals stay, the scares do not.";
+        String scaresDe = "Schritte hinter dir, Flüstern, Klopfen im Fels, Stimmen aus der Tiefe: in Höhlen, Dungeons, unter Wasser und in fremden Welten."
+                + " Aus: Tropfen, Wind und Tiere bleiben, das Gruseln nicht.";
         String phonesEn = "On: 3D sound for headphones, with above, below and behind. Off: for speakers, where directions are clearer that way.";
         String phonesDe = "An: 3D-Klang für Kopfhörer, mit oben, unten und hinten. Aus: für Lautsprecher, dort sind die Richtungen so klarer.";
         text("kingdomsatwar.configuration.headphones", "Headphones", "Kopfhörer");
         text("kingdomsatwar.configuration.headphones.tooltip", phonesEn, phonesDe);
         text("kingdomsatwar.options.headphones", "Headphones", "Kopfhörer");
         text("kingdomsatwar.options.headphones.tooltip", phonesEn, phonesDe);
-        text("kingdomsatwar.configuration.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");
+        text("kingdomsatwar.configuration.caveScares", "Eerie sounds", "Unheimliche Klänge");
         text("kingdomsatwar.configuration.caveScares.tooltip", scaresEn, scaresDe);
-        text("kingdomsatwar.options.caveScares", "Eerie cave sounds", "Unheimliches in Höhlen");
+        text("kingdomsatwar.options.caveScares", "Eerie sounds", "Unheimliche Klänge");
         text("kingdomsatwar.options.caveScares.tooltip", scaresEn, scaresDe);
         text("kingdomsatwar.configuration.spatialSoundSet", "3D sound was set up", "3D-Klang wurde eingerichtet");
         text("kingdomsatwar.configuration.spatialSoundSet.tooltip", "The mod remembers here that it has switched on 3D sound once.",
