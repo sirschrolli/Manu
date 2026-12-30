@@ -13,17 +13,17 @@ index df9b2f88..eeba006f 100644
          shark.setNoAi(true);
          // Die Wache späht weit (28 Blöcke): Schwimmt sie an den Beckenrand, kann ihr ein Hai, Anglerfisch oder Ertrunkener aus
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
-index 1bfee4df..6ea89599 100644
+index 1bfee4df..f4503bb8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NetherGameTests.java
 @@ -432,7 +432,11 @@ final class NetherGameTests {
          Rauchqualle qualle = helper.spawn(ModEntities.GHAST.get(), new BlockPos(4, 4, 7));
          var target = helper.spawnWithNoFreeWill(ModEntities.HUSK.get(), new BlockPos(4, 1, 1));
          boolean[] charged = new boolean[1];
-+        Vec3 start = qualle.position();
++        var start = qualle.position();
          helper.onEachTick(() -> {
 +            if (qualle.distanceToSqr(start) > 36.0) {
-+                qualle.snapTo(start);           // (sie treibt umher: Im nächsten Chunk stünde sie auf dem Testserver still und schösse nie)
++                qualle.snapTo(start.x, start.y, start.z);           // (sie treibt umher: Im nächsten Chunk stünde sie auf dem Testserver still und schösse nie)
 +            }
              qualle.setTarget(target);
              charged[0] |= qualle.isCharging();
