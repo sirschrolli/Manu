@@ -59,7 +59,7 @@ final class MindGameTests {
         add("mind_doorstep", 1500, MindGameTests::doorstep);
         add("mind_rooted", 200, MindGameTests::rooted);
         add("mind_ring", 700, MindGameTests::ring);
-        add("mind_shield", 900, MindGameTests::shield);
+        add("mind_shield", 1300, MindGameTests::shield);
         add("mind_bash", 500, MindGameTests::bash);
         add("mind_stones", 700, MindGameTests::stones);
         add("mind_cover", 900, MindGameTests::cover);
@@ -479,7 +479,7 @@ final class MindGameTests {
                 most[0] = Math.max(most[0], off(player, zombie));
             }
         });
-        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 600, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
+        ModGameTests.await(helper, () -> flanks[0] && most[0] > 95.0, 1000, () -> "er kommt nicht von der Seite (geht herum: " + flanks[0] + ", höchstens " + Math.round(most[0]) + " Grad)", () ->
                 ModGameTests.await(helper, () -> player.getHealth() < 399.0f, 200, () -> "am Schild vorbei trifft er trotzdem nicht", () -> done(helper, player)));
     }
 

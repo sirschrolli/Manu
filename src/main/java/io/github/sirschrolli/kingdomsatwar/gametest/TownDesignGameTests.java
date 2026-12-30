@@ -72,7 +72,8 @@ final class TownDesignGameTests {
         blocks.sort(Comparator.<Blueprint.Entry>comparingInt(e -> e.pos().getY()).thenComparingInt(e -> e.pos().getZ()).thenComparingInt(e -> e.pos().getX()));
         int h = 1;
         for (Blueprint.Entry e : blocks) {
-            h = 31 * h + (e.pos().toShortString() + " " + BlockStateParser.serialize(e.state())).hashCode();
+            // (die Tischdecke gibt es erst seit 2.0: Ein Tisch ohne Decke ist derselbe wie vorher)
+            h = 31 * h + (e.pos().toShortString() + " " + BlockStateParser.serialize(e.state()).replace("cloth=none,", "")).hashCode();
         }
         List<net.minecraft.core.BlockPos> ground = new ArrayList<>(plan.footprint());
         ground.sort(Comparator.<net.minecraft.core.BlockPos>comparingInt(p -> p.getZ()).thenComparingInt(p -> p.getX()));

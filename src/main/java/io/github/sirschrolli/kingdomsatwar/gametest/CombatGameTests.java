@@ -246,9 +246,10 @@ final class CombatGameTests {
     }
 
     private static void rollMany(GameTestHelper helper, ServerLevel level, Set<Temper> tempers, Set<List<MoveKind>> sets) {
-        for (int i = 0; i < 40; i++) {
+        // (hundertfünfzigmal: Bei vierzig fehlte einmal in anderthalbtausend Läufen eine der fünf Attacken)
+        for (int i = 0; i < 150; i++) {
             Mob mob = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
-            Vec3 at = helper.absoluteVec(new Vec3(1.5 + i % 7, 1.0, 1.5 + i / 7));
+            Vec3 at = helper.absoluteVec(new Vec3(1.5 + i % 7, 1.0, 1.5 + i / 7 % 6));
             mob.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
             mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
             level.addFreshEntity(mob);
