@@ -106,6 +106,155 @@ index ba4f629d..900468aa 100644
              return;
          }
          for (Source source : SOURCES) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
+index 87008d8d..2db27760 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Singers.java
+@@ -4,13 +4,12 @@ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
+ import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
++import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
+ import java.util.ArrayList;
+-import java.util.HashMap;
+ import java.util.Iterator;
+ import java.util.List;
+-import java.util.Map;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.util.Mth;
+ import net.minecraft.util.RandomSource;
+@@ -23,11 +22,10 @@ import org.jspecify.annotations.Nullable;
+  * fliegen von Blume zu Blume, Gänse ziehen im Herbst über einen hinweg.
+  */
+ final class Singers {
+-    /** So viele singen höchstens zugleich (am Morgen kommt es dahin). */
+-    private static final int CHORUS = 8;
++    /** Wer als Nächstes drankommt: sorgt für Abwechslung. */
++    private static final Chorus CHORUS = new Chorus();
+     private static final List<Singer> ACTIVE = new ArrayList<>();
+     private static final List<Passer> PASSING = new ArrayList<>();
+-    private static final Map<String, Integer> LAST = new HashMap<>();
+     private static int nextStart;
+     private static boolean welcome;
+ 
+@@ -39,6 +37,8 @@ final class Singers {
+         private final float tone;
+         private int left;
+         private int wait;
++        /** Hat ihm schon einer geantwortet, oder ist er selbst die Antwort? */
++        private boolean answered;
+         private @Nullable SpotVoice last;
+ 
+         private Singer(Voice voice, Vec3 at, int phrases, int wait, RandomSource random) {
+@@ -79,7 +79,7 @@ final class Singers {
+         ACTIVE.clear();
+         PASSING.forEach(Singers::end);
+         PASSING.clear();
+-        LAST.clear();
++        CHORUS.clear();
+     }
+ 
+     /** Ein neues Biom: Es grüßt sofort mit einer seiner Stimmen. */
+@@ -115,15 +115,11 @@ final class Singers {
+             if (!audible && !voice.home().anywhere()) {
+                 continue;
+             }
+-            float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight;
++            float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight * CHORUS.eager(voice, scene.ticks());
+             if (chance <= 0.0f || random.nextFloat() >= chance) {
+                 continue;
+             }
+-            if (scene.ticks() - LAST.getOrDefault(voice.sound(), -200) < 70 || voice.max() > 1 && voice.speed() <= 0.0f && ACTIVE.size() >= CHORUS) {
+-                continue;
+-            }
+             if (begin(scene, voice, random)) {
+-                LAST.put(voice.sound(), scene.ticks());
+                 nextStart = scene.ticks() + 6 + random.nextInt(14);
+                 return;
+             }
+@@ -135,13 +131,12 @@ final class Singers {
+         float most = 0.0f;
+         for (AmbienceProfile.Spot spot : profile.spots()) {
+             float fit = spot.perMinute() * spot.voice().when().weight(scene.moment()) * (0.5f + random.nextFloat());
+-            if (fit > most && spot.voice().speed() <= 0.0f && scene.ticks() - LAST.getOrDefault(spot.sound(), -400) > 300) {
++            if (fit > most && spot.voice().speed() <= 0.0f && CHORUS.room(spot.voice()) && CHORUS.since(spot.voice(), scene.ticks()) > 300) {
+                 most = fit;
+                 best = spot.voice();
+             }
+         }
+         if (best != null && begin(scene, best, random)) {
+-            LAST.put(best.sound(), scene.ticks());
+             nextStart = scene.ticks() + 12;
+         }
+     }
+@@ -149,7 +144,11 @@ final class Singers {
+     /** Sucht einen Platz und fängt an; {@code false}: Hier gibt es keinen. */
+     private static boolean begin(Scene scene, Voice voice, RandomSource random) {
+         if (voice.speed() > 0.0f) {
+-            return Hearing.outdoors() && passBy(scene, voice, random);
++            if (!Hearing.outdoors() || !passBy(scene, voice, random)) {
++                return false;
++            }
++            CHORUS.passes(voice, scene.ticks());
++            return true;
+         }
+         Vec3 at = spot(scene, voice, random);
+         if (at == null) {
+@@ -157,6 +156,7 @@ final class Singers {
+         }
+         int phrases = voice.min() + random.nextInt(voice.max() - voice.min() + 1);
+         ACTIVE.add(new Singer(voice, at, phrases, 0, random));
++        CHORUS.begins(voice, scene.ticks());
+         return true;
+     }
+ 
+@@ -188,16 +188,19 @@ final class Singers {
+             double distance = singer.at.distanceTo(scene.ear());
+             if (singer.voice.home().shy() && distance < 4.5) {
+                 it.remove();
++                CHORUS.ends(singer.voice);
+                 if (flies(singer.voice.sound())) {
+                     flush(scene, singer.at, random);
+                 }
+                 continue;
+             }
+             if (busy) {
++                CHORUS.heard(scene.ticks());
+                 continue;
+             }
+             if (singer.left <= 0 || distance > singer.voice.far() + 40.0) {
+                 it.remove();
++                CHORUS.ends(singer.voice);
+                 continue;
+             }
+             // schlägt das Wetter um oder wird es Nacht, hört er mittendrin auf
+@@ -206,16 +209,22 @@ final class Singers {
+             }
+             if (singer.voice.when().weight(scene.moment()) <= 0.03f) {
+                 it.remove();
++                CHORUS.ends(singer.voice);
+                 continue;
+             }
+             float inside = Hearing.outdoors() ? 1.0f : 0.9f;
+             singer.last = SpotVoice.play(singer.voice.sound(), singer.at, singer.voice.volume() * singer.loud * scene.master() * inside, singer.tone);
+             singer.left--;
+             singer.wait = Math.round((singer.voice.pause() + random.nextFloat() * (singer.voice.rest() - singer.voice.pause())) * 20.0f);
+-            if (singer.voice.answer() > 0.0f && random.nextFloat() < singer.voice.answer() * 0.4f && ACTIVE.size() + more.size() < CHORUS) {
++            // einer antwortet – und dabei bleibt es, sonst ruft bald der ganze Wald dasselbe
++            if (!singer.answered && random.nextFloat() < singer.voice.answer() * 0.5f && CHORUS.room(singer.voice)) {
+                 Vec3 other = spot(scene, singer.voice, random);
+                 if (other != null && other.distanceTo(singer.at) > 10.0) {
+-                    more.add(new Singer(singer.voice, other, 1 + random.nextInt(Math.max(1, singer.voice.max() - 1)), 20 + random.nextInt(30), random));
++                    singer.answered = true;
++                    Singer second = new Singer(singer.voice, other, 1 + random.nextInt(Math.max(1, singer.voice.max() - 1)), 20 + random.nextInt(30), random);
++                    second.answered = true;
++                    more.add(second);
++                    CHORUS.begins(singer.voice, scene.ticks());
+                 }
+             }
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
 index 1a5456f3..084b0c3b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
@@ -158,7 +307,7 @@ index e53984bc..738d646e 100644
              String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
              LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
-index a0b3a0b9..aa57ea98 100644
+index a0b3a0b9..00ab73c7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 @@ -107,6 +107,39 @@ final class SoundscapeShowcase {
@@ -297,7 +446,7 @@ index a0b3a0b9..aa57ea98 100644
 +            int walls = 0;
 +            for (int k = 0; k < 16; k++) {
 +                for (int up = 2; up <= 14; up += 6) {
-+                    int far = sight(level, at.getCenter().add(0.0, up, 0.0), k * 22.5f, 72);
++                    int far = sight(level, Vec3.atCenterOf(at).add(0.0, up, 0.0), k * 22.5f, 72);
 +                    walls += far >= 20 && far < 72 ? 1 : far < 9 ? -1 : 0;
 +                }
 +            }
@@ -321,7 +470,7 @@ index a0b3a0b9..aa57ea98 100644
 +            if (level instanceof ServerLevel) {
 +                level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
 +            }
-+            if (level.getBlockState(pos).blocksMotion()) {
++            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
 +                return i;
 +            }
 +        }
@@ -340,7 +489,7 @@ index a0b3a0b9..aa57ea98 100644
 +            // und mit freier Sicht, sonst steckt man mitten im Laub
 +            int sight = 0;
 +            for (int k = 0; k < 16; k++) {
-+                sight += Math.min(24, sight(level, at.getCenter().add(0.0, 1.1, 0.0), k * 22.5f, 24));
++                sight += Math.min(24, sight(level, Vec3.atCenterOf(at).add(0.0, 1.1, 0.0), k * 22.5f, 24));
 +            }
 +            int score = leaves * 6 + sight;
 +            if (score > most) {
@@ -537,6 +686,193 @@ index 32e826a9..e268f195 100644
          Minecraft minecraft = Minecraft.getInstance();
          Level level = minecraft.level;
          if (level != lastLevel) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
+index c60a2f64..139423e1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
+@@ -4,7 +4,10 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
+ import io.github.sirschrolli.kingdomsatwar.season.Season;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
++import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
++import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfiles;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
++import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Matter;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Moment;
+@@ -13,7 +16,11 @@ import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Voices;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.When;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.Iterator;
+ import java.util.List;
++import java.util.Map;
+ import java.util.function.Consumer;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Holder;
+@@ -53,18 +60,145 @@ final class SoundscapeGameTests {
+             ModGameTests.TEST_FUNCTIONS.register("soundscape_caves", () -> SoundscapeGameTests::caves);
+     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LAND =
+             ModGameTests.TEST_FUNCTIONS.register("soundscape_land", () -> SoundscapeGameTests::land);
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHORUS =
++            ModGameTests.TEST_FUNCTIONS.register("soundscape_chorus", () -> SoundscapeGameTests::chorus);
+ 
+     private SoundscapeGameTests() {}
+ 
+     static void init() {}
+ 
+     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+-        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND)) {
++        for (var test : List.of(DOORS, CORNERS, HABITATS, MOMENTS, CAVES, LAND, CHORUS)) {
+             event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(),
+                     new TestData<>(environment, Level.OVERWORLD, test == HABITATS || test == LAND || test == DOORS ? MEADOW : ARENA, 80, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+         }
+     }
+ 
++    /** Einer im Chor der Rechnung unten. */
++    private static final class One {
++        private final Voice voice;
++        private int left;
++        private int wait;
++        private int sounding;
++
++        private One(Voice voice, int left) {
++            this.voice = voice;
++            this.left = left;
++        }
++    }
++
++    /** Was man in vier Minuten hört: Laute je Minute, die längste Stille (Sekunden), wie viele Arten, Anteil der häufigsten, die meisten zugleich. */
++    private record Minutes(float calls, float silence, int kinds, float most, String often, int crowd) {}
++
++    /** Dieselbe Auswahl wie im Spiel ({@code Singers}), nur ohne Orte: Jeder findet einen Platz. */
++    private static Minutes listen(AmbienceProfile profile, Moment moment, RandomSource random) {
++        Chorus chorus = new Chorus();
++        List<One> active = new ArrayList<>();
++        Map<String, Integer> heard = new HashMap<>();
++        int ticks = 4 * 1200;
++        int next = 0;
++        int quiet = 0;
++        int longest = 0;
++        int calls = 0;
++        int crowd = 0;
++        for (int tick = 0; tick < ticks; tick++) {
++            boolean sound = false;
++            List<One> more = new ArrayList<>();
++            for (Iterator<One> it = active.iterator(); it.hasNext();) {
++                One one = it.next();
++                if (one.sounding > 0) {
++                    one.sounding--;
++                    sound = true;
++                    chorus.heard(tick);
++                    continue;
++                }
++                if (one.left <= 0) {
++                    it.remove();
++                    chorus.ends(one.voice);
++                    continue;
++                }
++                if (--one.wait > 0) {
++                    continue;
++                }
++                one.left--;
++                one.sounding = 36;
++                one.wait = Math.round((one.voice.pause() + random.nextFloat() * (one.voice.rest() - one.voice.pause())) * 20.0f);
++                calls++;
++                heard.merge(one.voice.sound(), 1, Integer::sum);
++                if (random.nextFloat() < one.voice.answer() * 0.12f && chorus.room(one.voice)) {
++                    One second = new One(one.voice, 1 + random.nextInt(Math.max(1, one.voice.max() - 1)));
++                    second.wait = 20 + random.nextInt(30);
++                    more.add(second);
++                    chorus.begins(one.voice, tick);
++                }
++            }
++            active.addAll(more);
++            quiet = sound ? 0 : quiet + 1;
++            longest = Math.max(longest, quiet);
++            crowd = Math.max(crowd, active.size());
++            if (tick < next) {
++                continue;
++            }
++            for (AmbienceProfile.Spot spot : profile.spots()) {
++                Voice voice = spot.voice();
++                if (random.nextFloat() >= spot.perMinute() / 1200.0f * voice.when().weight(moment) * chorus.eager(voice, tick)) {
++                    continue;
++                }
++                if (voice.speed() > 0.0f) {
++                    chorus.passes(voice, tick);
++                    calls++;
++                    heard.merge(voice.sound(), 1, Integer::sum);
++                    quiet = 0;
++                } else {
++                    active.add(new One(voice, voice.min() + random.nextInt(voice.max() - voice.min() + 1)));
++                    chorus.begins(voice, tick);
++                }
++                next = tick + 6 + random.nextInt(14);
++                break;
++            }
++        }
++        String often = heard.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("-");
++        return new Minutes(calls / 4.0f, longest / 20.0f, heard.size(), calls == 0 ? 0.0f : heard.getOrDefault(often, 0) / (float) calls, often, crowd);
++    }
++
++    /**
++     * In jeder Landschaft meldet sich zu jeder Zeit etwas, es wechselt sich ab, und nie schreien alle durcheinander: Die Auswahl läuft für jedes Biom
++     * vier Minuten lang (morgens, tags, abends, nachts, im Frühling und im Winter).
++     */
++    private static void chorus(GameTestHelper helper) {
++        RandomSource random = RandomSource.create(2026L);
++        List<String> wrong = new ArrayList<>();
++        var biomes = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
++        AmbienceProfiles.all().forEach((key, profile) -> {
++            if (profile.spots().isEmpty()) {
++                return;
++            }
++            boolean sun = biomes.get(key).map(holder -> holder.is(net.minecraft.tags.BiomeTags.IS_OVERWORLD)).orElse(false);
++            boolean seasonal = sun && biomes.get(key).map(holder -> io.github.sirschrolli.kingdomsatwar.season.Seasons.seasonal(holder.value())).orElse(false);
++            StringBuilder line = new StringBuilder();
++            for (Season season : seasonal ? List.of(Season.SPRING, Season.SUMMER, Season.WINTER) : List.of(Season.SPRING)) {
++                for (int hour : sun ? new int[] {0, 6000, 12700, 18000} : new int[] {-1}) {
++                    Minutes result = listen(profile, hour < 0 ? Moment.TIMELESS : Moment.of(hour, season, seasonal, 0.0f, 0.0f), random);
++                    line.append(String.format(java.util.Locale.ROOT, " | %s%s %.0f/min still %.0fs %d Arten %s %.0f%% zugleich %d", seasonal ? season.name().charAt(0) + "" + season.name().charAt(1) + " " : "",
++                            hour < 0 ? "" : hour / 1000 + 6 + "h", result.calls(), result.silence(), result.kinds(), result.often(), result.most() * 100.0f, result.crowd()));
++                    String where = key.identifier().getPath() + " " + season + " " + hour + ": " + result;
++                    if (result.calls() < 1.2f || result.silence() > 75.0f) {
++                        wrong.add("zu still: " + where);
++                    }
++                    if (result.crowd() > Chorus.MOST || result.calls() > 60.0f) {
++                        wrong.add("zu viel: " + where);
++                    }
++                    if (result.kinds() >= 5 && result.most() > 0.66f) {
++                        wrong.add("eintönig: " + where);
++                    }
++                }
++            }
++            KingdomsAtWar.LOGGER.info("[Chor] {}{}", key.identifier().getPath(), line);
++        });
++        helper.assertTrue(wrong.isEmpty(), wrong.size() + " Landschaften klingen nicht ausgewogen: " + wrong.subList(0, Math.min(12, wrong.size())));
++        helper.succeed();
++    }
++
+     /** Ein hohler Kasten von 9 × 6 × 9 Blöcken, um {@code in} Blöcke eingerückt (an den Seiten des Testplatzes stehen Barrieren). */
+     private static void box(GameTestHelper helper, Block wall, int in) {
+         for (int x = 0; x <= 8; x++) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 525bca7b..ac4117a3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -151,6 +151,8 @@ public final class SessionState {
+             "shadow.ShadowFeatures#ENTRIES", "voidrealm.VoidFeatures#ENTRIES", "war.Realm#LESSER", "war.RealmNames#HEIRS",
+             "world.ambience.AmbienceProfiles#PROFILES",
+             "world.ambience.AmbienceProfiles#FALLBACKS", "world.music.BattleThemes#BOSSES", "world.music.BattleThemes#MINI_BOSSES",
++            // alle Stimmen der Landschaft und woraus ein Block ist
++            "world.ambience.Voices#ALL", "world.ambience.Matter#KNOWN",
+             "worldgen.lair.LairDesigns#DESIGNS", "worldgen.overworld.OverworldFeatures#ENTRIES", "worldgen.overworld.StandardBiomes#TOUCHES",
+             "worldgen.overworld.StandardBiomes#PARTICLES", "worldgen.overworld.StandardBiomes#COLORS", "worldgen.realm.CastleDesign#CACHE",
+             "worldgen.site.Wonders#ALL", "world.SessionState#FIELDS", "entity.creature.farm.FarmAnimalConversion$Originals#MAP",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
 index 2f9731a8..6dd2e55f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
@@ -554,6 +890,102 @@ index 2f9731a8..6dd2e55f 100644
                  .voice(WHISPER.when(When.BY_NIGHT), 0.35f).voice(STRINGS.when(When.BY_NIGHT), 0.12f)
                  .cave(CaveFlavor.PALE));
          put(Biomes.CHERRY_GROVE, b -> b.wind("wind_light", 0.55f)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Chorus.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Chorus.java
+new file mode 100644
+index 00000000..785596e3
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/Chorus.java
+@@ -0,0 +1,90 @@
++package io.github.sirschrolli.kingdomsatwar.world.ambience;
++
++import java.util.HashMap;
++import java.util.Map;
++import net.minecraft.util.Mth;
++
++/**
++ * Wer als Nächstes drankommt (seit 2.0): Die Profile sagen, wie oft sich eine Stimme meldet, der Chor sorgt für Abwechslung. Wer eben erst sang,
++ * hält sich zurück, wer lange nicht zu hören war, drängt nach vorn; von derselben Art singen höchstens zwei zugleich, und schweigt die Landschaft
++ * eine Weile, meldet sich bald jemand – aber nie schreit alles durcheinander.
++ */
++public final class Chorus {
++    /** So viele singen höchstens zugleich (am Morgen kommt es dahin). */
++    public static final int MOST = 6;
++    /** So viele derselben Art höchstens. */
++    public static final int SAME = 2;
++
++    private final Map<String, Integer> started = new HashMap<>();
++    private final Map<String, Integer> singing = new HashMap<>();
++    private int crowd;
++    private int heard = Integer.MIN_VALUE / 2;
++
++    public void clear() {
++        this.started.clear();
++        this.singing.clear();
++        this.crowd = 0;
++        this.heard = Integer.MIN_VALUE / 2;
++    }
++
++    /** Irgendetwas war gerade zu hören. */
++    public void heard(int tick) {
++        this.heard = tick;
++    }
++
++    /** Diese Stimme meldet sich einmal (sie zieht vorbei, sie knackt) und bleibt nicht. */
++    public void passes(Voice voice, int tick) {
++        this.started.put(voice.sound(), tick);
++        this.heard = tick;
++    }
++
++    /** Einer setzt sich und singt. */
++    public void begins(Voice voice, int tick) {
++        this.passes(voice, tick);
++        this.singing.merge(voice.sound(), 1, Integer::sum);
++        this.crowd++;
++    }
++
++    /** Einer hört auf. */
++    public void ends(Voice voice) {
++        if (this.singing.getOrDefault(voice.sound(), 0) > 0) {
++            this.singing.merge(voice.sound(), -1, Integer::sum);
++            this.crowd--;
++        }
++    }
++
++    public int crowd() {
++        return this.crowd;
++    }
++
++    /** Darf noch einer dieser Art dazu (auch als Antwort)? */
++    public boolean room(Voice voice) {
++        return this.crowd < MOST && this.singing.getOrDefault(voice.sound(), 0) < SAME;
++    }
++
++    /** Seit wie vielen Ticks sich diese Stimme nicht neu gemeldet hat. */
++    public int since(Voice voice, int tick) {
++        return tick - this.started.getOrDefault(voice.sound(), tick - 4000);
++    }
++
++    /** Wie gern sie jetzt anfinge: 0 gar nicht, 1 so oft wie im Profil, mehr, wenn sie lange nicht dran war oder alles schweigt. */
++    public float eager(Voice voice, int tick) {
++        int since = this.since(voice, tick);
++        if (since < 70 || !this.room(voice)) {
++            return 0.0f;
++        }
++        float fresh = since < 700 ? Mth.lerp(since / 700.0f, 0.15f, 1.0f) : Math.min(1.7f, 1.0f + (since - 700) / 2600.0f);
++        if (this.singing.getOrDefault(voice.sound(), 0) > 0) {
++            fresh *= 0.4f;
++        }
++        float room = switch (this.crowd) {
++            case 0, 1 -> 1.0f;
++            case 2 -> 0.75f;
++            case 3 -> 0.5f;
++            default -> 0.25f;
++        };
++        // dreieinhalb Sekunden Stille sind schön, zehn sind genug
++        float silence = 1.0f + 3.4f * Mth.clamp((tick - this.heard - 70.0f) / 140.0f, 0.0f, 1.0f);
++        return fresh * room * silence;
++    }
++}
 diff --git a/src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt b/src/main/resources/licenses/aufnahmen/AUFNAHMEN.txt
 similarity index 100%
 rename from src/main/resources/assets/kingdomsatwar/sounds/AUFNAHMEN.txt
