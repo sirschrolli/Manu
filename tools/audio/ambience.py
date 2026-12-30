@@ -1655,14 +1655,20 @@ def dragon_wings(sr: int, seed: int) -> np.ndarray:
 
 # Seit 0.61 nicht mehr dabei (künstlich und auf Dauer anstrengend): Laubrauschen, Schilf, Vogelchor, Grillen, Insektensummen
 # und Froschchor – an ihre Stelle treten Einzelklänge, viele davon echte Naturaufnahmen von Minecraft (VANILLA_SPOTS).
+# Seit 2.0 auch Wind, Brandung, Wasser, Glut, Eis und Tropfen: Sie sind jetzt echte Aufnahmen (aufnahmen.py), stehen als einohrige Schleifen
+# (ambient.loop.*) ringsum in der Welt und haben damit eine Richtung.
 RETIRED_BEDS = {"leaves": bed_leaves, "reeds": bed_reeds, "birds_forest": bed_birds_forest, "birds_meadow": bed_birds_meadow,
-                "crickets": bed_crickets, "crickets_dry": bed_crickets_dry, "insects_day": bed_insects_day, "frogs": bed_frogs}
+                "crickets": bed_crickets, "crickets_dry": bed_crickets_dry, "insects_day": bed_insects_day, "frogs": bed_frogs,
+                "wind_breeze": bed_wind_breeze, "wind_gale": bed_wind_gale, "wind_coast": bed_wind_coast, "wind_dry": bed_wind_dry,
+                "wind_moor": bed_wind_moor, "surf_gentle": bed_surf_gentle, "surf_storm": bed_surf_storm, "lagoon": bed_lagoon, "bog": bed_bog,
+                "embers": bed_embers, "lava": bed_lava, "ice": bed_ice, "drips": bed_drips}
+# Ebenso die Einzelklänge, für die es echte Aufnahmen gibt (EINZEL in aufnahmen_tabelle.py ersetzt gleichnamige von selbst) oder die
+# niemand mehr braucht
+RETIRED_SPOTS = ("bird_nightingale", "bird_curlew", "bird_bittern", "bird_buzzard", "rumble", "drip", "whisper", "wing_flutter", "shadow_creak",
+                 "deep_moan")
 
 BEDS = {
-    "wind_breeze": bed_wind_breeze, "wind_gale": bed_wind_gale, "wind_coast": bed_wind_coast, "wind_dry": bed_wind_dry,
-    "wind_moor": bed_wind_moor, "surf_gentle": bed_surf_gentle, "surf_storm": bed_surf_storm, "lagoon": bed_lagoon, "bog": bed_bog,
-    "embers": bed_embers, "lava": bed_lava, "ice": bed_ice, "storm_charge": bed_storm_charge, "drips": bed_drips,
-    "deep_water": bed_deep_water, "magic_grove": bed_magic_grove, "earth_rumble": bed_earth_rumble,
+    "storm_charge": bed_storm_charge, "deep_water": bed_deep_water, "magic_grove": bed_magic_grove, "earth_rumble": bed_earth_rumble,
     "shadow_forest": bed_shadow_forest, "shadow_wastes": bed_shadow_wastes, "shadow_crystal": bed_shadow_crystal,
     "shadow_marsh": bed_shadow_marsh, "shadow_peaks": bed_shadow_peaks, "shadow_glimmer": bed_shadow_glimmer,
     "shadow_sea": bed_shadow_sea, "shadow_isles": bed_shadow_isles, "shadow_depths": bed_shadow_depths, "whispers": bed_whispers,
@@ -1823,21 +1829,36 @@ def main() -> None:
     args = ap.parse_args()
     only = set(filter(None, args.only.split(",")))
     if args.events_only:
+        from aufnahmen_tabelle import EINZEL, SCHLEIFEN
         events: dict = {}
         for name in BEDS:
             events[f"ambient.bed.{name}"] = {"sounds": [{"name": f"kingdomsatwar:ambient/bed/{name}"}]}
+        for name in SCHLEIFEN:
+            events[f"ambient.loop.{name}"] = {"sounds": [{"name": f"kingdomsatwar:ambient/loop/{name}"}]}
         for name, spec in SPOTS.items():
+            if name in EINZEL or name in RETIRED_SPOTS:
+                continue
             files = [f"kingdomsatwar:ambient/spot/{name}{i + 1}" for i in range(spec[1])]
             events[f"ambient.spot.{name}"] = {"sounds": [{"name": f, "attenuation_distance": spec[3]} for f in files],
                                               "subtitle": subtitle_key(name)}
         for name, (paths, pitch, volume, reach, _, _) in VANILLA_SPOTS.items():
+            if name in EINZEL:
+                continue
             events[f"ambient.spot.{name}"] = {"sounds": [{"name": f"minecraft:{p}", "pitch": pitch, "volume": volume,
                                                           "attenuation_distance": reach} for p in paths],
                                               "subtitle": subtitle_key(name)}
+        for name, e in EINZEL.items():
+            # so viele Aufnahmen, wie aufnahmen.py geschrieben hat
+            files = [f"{name}{i}" for i in range(1, 40) if (OUT / "spot" / f"{name}{i}.ogg").exists()]
+            events[f"ambient.spot.{name}"] = {"sounds": [{"name": f"kingdomsatwar:ambient/spot/{f}", "attenuation_distance": e.weit} for f in files],
+                                              "subtitle": subtitle_key(name)}
         data = json.loads(SOUNDS_JSON.read_text(encoding="utf-8")) if SOUNDS_JSON.exists() else {}
-        for name in RETIRED_BEDS:
-            data.pop(f"ambient.bed.{name}", None)
-            (OUT / "bed" / f"{name}.ogg").unlink(missing_ok=True)
+        data = {k: v for k, v in data.items() if not k.startswith(("ambient.bed.", "ambient.spot.", "ambient.loop."))}
+        used = {s["name"].split("/", 1)[1] for e in events.values() for s in e["sounds"] if s["name"].startswith("kingdomsatwar:ambient/")}
+        for path in sorted(OUT.glob("*/*.ogg")):
+            if f"{path.parent.name}/{path.stem}" not in used:
+                path.unlink()
+                print("  nicht mehr gebraucht:", path.name)
         data.update(events)
         SOUNDS_JSON.write_text(json.dumps(dict(sorted(data.items())), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         write_java()
@@ -1873,8 +1894,10 @@ def main() -> None:
 
 
 def subtitles() -> dict:
-    subs = {name: (spec[5], spec[4]) for name, spec in SPOTS.items()}
+    from aufnahmen_tabelle import EINZEL
+    subs = {name: (spec[5], spec[4]) for name, spec in SPOTS.items() if name not in RETIRED_SPOTS}
     subs.update({name: (spec[5], spec[4]) for name, spec in VANILLA_SPOTS.items()})
+    subs.update({name: (e.en, e.de) for name, e in EINZEL.items()})
     return subs
 
 
@@ -1884,8 +1907,10 @@ def wrap_names(names: list[str], per_line: int = 6) -> str:
 
 
 def write_java() -> None:
+    from aufnahmen_tabelle import SCHLEIFEN
     beds = list(BEDS)
-    spots = list(SPOTS) + list(VANILLA_SPOTS)
+    loops = list(SCHLEIFEN)
+    spots = list(subtitles())
     lines = [
         "package io.github.sirschrolli.kingdomsatwar.registry;",
         "",
@@ -1899,14 +1924,16 @@ def write_java() -> None:
         "import net.neoforged.neoforge.registries.DeferredRegister;",
         "",
         "/**",
-        " * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Teppiche",
-        " * ({@code ambient.bed.*}, nahtlose Schleifen) und Einzelklänge ({@code ambient.spot.*}, an zufälligen Orten um den",
-        " * Spieler). Welche wo erklingen, steht in {@code client.ambience.AmbienceProfiles}.",
+        " * Klangereignisse der Umgebungsklänge (erzeugt von tools/audio/ambience.py – nicht von Hand ändern): Teppiche der Fantasiewelten",
+        " * ({@code ambient.bed.*}, beidohrig), echte Schleifen, die einen Ort haben ({@code ambient.loop.*}: Wind, Wasser, Regen, Grillen …), und",
+        " * Einzelklänge ({@code ambient.spot.*}). Welche wo erklingen, steht in {@code world.ambience}: {@code Voices} und {@code AmbienceProfiles}.",
         " */",
         "public final class AmbientSounds {",
         "    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, KingdomsAtWar.MODID);",
         "    public static final List<String> BEDS = List.of(",
         wrap_names(beds) + ");",
+        "    public static final List<String> LOOPS = List.of(",
+        wrap_names(loops) + ");",
         "    public static final List<String> SPOTS = List.of(",
         wrap_names(spots) + ");",
         "    /** Untertitel der Einzelklänge: Englisch, Deutsch. */",
@@ -1918,6 +1945,9 @@ def write_java() -> None:
         "    static {",
         "        for (String bed : BEDS) {",
         "            register(\"ambient.bed.\" + bed);",
+        "        }",
+        "        for (String loop : LOOPS) {",
+        "            register(\"ambient.loop.\" + loop);",
         "        }",
         "        for (String spot : SPOTS) {",
         "            register(\"ambient.spot.\" + spot);",
@@ -1933,6 +1963,11 @@ def write_java() -> None:
         "    /** Ein Teppich (Schleife). */",
         "    public static SoundEvent bed(String name) {",
         "        return EVENTS.get(\"ambient.bed.\" + name).get();",
+        "    }",
+        "",
+        "    /** Eine Schleife mit einem Ort (einohrig). */",
+        "    public static SoundEvent loop(String name) {",
+        "        return EVENTS.get(\"ambient.loop.\" + name).get();",
         "    }",
         "",
         "    /** Ein Satz Einzelklänge. */",

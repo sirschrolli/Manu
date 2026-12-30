@@ -120,7 +120,7 @@ def art(key: str) -> str:
         return "erzähler"
     if key.startswith("voice."):
         return "sprache"
-    if key.startswith("ambient.bed."):
+    if key.startswith(("ambient.bed.", "ambient.loop.")):
         return "teppich"
     if any(p.search(key) for p in SANFT):
         return "sanft"
@@ -314,6 +314,7 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="Ausreißer angleichen (Dateien neu kodieren)")
     ap.add_argument("--check", action="store_true", help="Fehlercode 1, wenn etwas außerhalb liegt oder fehlt")
     ap.add_argument("--json", type=Path, help="alle Messwerte in diese Datei schreiben")
+    ap.add_argument("--nur", default="", help="nur Dateien, deren Pfad so beginnt, angleichen (ambient/)")
     args = ap.parse_args()
 
     ereignisse, dateien, fehlen = laden()
@@ -343,7 +344,7 @@ def main() -> int:
         draussen = sum(1 for w in werte if w < lo or w > hi)
         print(f"  {name:9s} {len(werte):4d} Ereignisse, Mitte {statistics.median(werte):6.1f} (Ziel {ziel:5.1f}, {lo:5.1f} … {hi:5.1f}),"
               f" außerhalb {draussen}")
-    aendern = {r: g for r, g in plan.items() if not math.isnan(g[0])}
+    aendern = {r: g for r, g in plan.items() if not math.isnan(g[0]) and r.startswith(args.nur)}
     bleibt = {r: g for r, g in plan.items() if math.isnan(g[0])}
     print(f"anzugleichen: {len(aendern)} Dateien" + (f", {len(bleibt)} widersprüchlich (bleiben)" if bleibt else ""))
     for rel, (g, gruende) in sorted(aendern.items(), key=lambda t: t[1][0]):
