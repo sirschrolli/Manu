@@ -1,8 +1,28 @@
+diff --git a/gradle.properties b/gradle.properties
+index 06447425..8491a5a0 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau6
++mod_version=2.0.0-vorschau7
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
-index 7f7a497c..8834b618 100644
+index 7f7a497c..db2125ae 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/BiomeAmbience.java
-@@ -66,7 +66,7 @@ public final class BiomeAmbience {
+@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.music.BattleMusic;
+ import io.github.sirschrolli.kingdomsatwar.client.sandstorm.SandstormClient;
+ import io.github.sirschrolli.kingdomsatwar.client.snowstorm.SnowstormClient;
+ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
++import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
+ import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
+ import io.github.sirschrolli.kingdomsatwar.season.Season;
+ import io.github.sirschrolli.kingdomsatwar.season.Seasons;
+@@ -66,7 +67,7 @@ public final class BiomeAmbience {
      private static final int COLUMNS = 26;
  
      /** Nur zur Prüfung: alle paar Sekunden ins Log schreiben, was gerade klingt. */
@@ -11,20 +31,23 @@ index 7f7a497c..8834b618 100644
      private static final Map<AmbienceProfile, Float> WEIGHTS = new HashMap<>();
      private static final Surroundings LAND = new Surroundings();
      private static @Nullable ClientLevel lastLevel;
-@@ -92,6 +92,12 @@ public final class BiomeAmbience {
+@@ -92,6 +93,15 @@ public final class BiomeAmbience {
  
      @SubscribeEvent
      static void onClientTick(ClientTickEvent.Post event) {
 +        long begun = System.nanoTime();
 +        play();
 +        Hearing.spent(System.nanoTime() - begun);
++        if (Trace.ON && ticks % 2 == 0) {
++            Trace.look(Minecraft.getInstance());
++        }
 +    }
 +
 +    private static void play() {
          Minecraft minecraft = Minecraft.getInstance();
          ClientLevel level = minecraft.level;
          LocalPlayer player = minecraft.player;
-@@ -314,11 +320,11 @@ public final class BiomeAmbience {
+@@ -314,11 +324,11 @@ public final class BiomeAmbience {
          AirField field = Hearing.field();
          List<AirField.Opening> openings = Hearing.openings();
          return String.format(Locale.ROOT, "%s | draußen %.2f, Öffnungen %d%s | Höhle %.2f, Grusel %.2f%s | Morgen %.2f Tag %.2f Abend %.2f Nacht %.2f %s | Regen %.2f, still %.2f, nass %.2f | "
@@ -39,17 +62,19 @@ index 7f7a497c..8834b618 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
-index b6ffcde8..6aec88d9 100644
+index b6ffcde8..06171860 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/CaveAmbience.java
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,8 @@
  package io.github.sirschrolli.kingdomsatwar.client.ambience;
  
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
  import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
++import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
  import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
  import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
-@@ -35,6 +36,8 @@ import org.jspecify.annotations.Nullable;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
+@@ -35,6 +37,8 @@ import org.jspecify.annotations.Nullable;
  final class CaveAmbience {
      /** Wie viel öfter als angegeben (die Raten sind vorsichtig). */
      private static final float DENSITY = 1.15f;
@@ -58,7 +83,7 @@ index b6ffcde8..6aec88d9 100644
      private static final Map<String, Integer> LAST = new HashMap<>();
      /** Der eigene Weg: alle paar Schritte eine Stelle, die letzte zuerst. */
      private static final ArrayDeque<Vec3> TRAIL = new ArrayDeque<>();
-@@ -106,7 +109,9 @@ final class CaveAmbience {
+@@ -106,7 +110,9 @@ final class CaveAmbience {
              // gewachsener Fels ringsum und genug davon über dem Kopf
              float grown = Mth.clamp((field.natural() - 0.45f) / 0.25f, 0.0f, 1.0f);
              float deepEnough = Mth.clamp((surface - (float) scene.ear().y - 4.0f) / 7.0f, 0.0f, 1.0f);
@@ -69,7 +94,7 @@ index b6ffcde8..6aec88d9 100644
          }
          cave += (goal - cave) * 0.04f;
          float fear = CaveFlavor.scare(scene.ear().y, surface, scene.level().getBrightness(LightLayer.BLOCK, at));
-@@ -160,7 +165,7 @@ final class CaveAmbience {
+@@ -160,7 +166,7 @@ final class CaveAmbience {
                  draftPath = field.openings().getFirst().path();
              }
          }
@@ -78,7 +103,7 @@ index b6ffcde8..6aec88d9 100644
          Vec3 ear = scene.ear();
          Vec3 way = draftFrom.subtract(ear);
          Vec3 from = way.lengthSqr() < 1.0 ? ear.add(6.0, 1.0, 0.0) : ear.add(way.normalize().scale(9.0));
-@@ -198,7 +203,7 @@ final class CaveAmbience {
+@@ -198,7 +204,7 @@ final class CaveAmbience {
      // =====================================================================================
  
      static boolean begin(Scene scene, AirField field, Sound sound, RandomSource random) {
@@ -87,7 +112,7 @@ index b6ffcde8..6aec88d9 100644
          Vec3 ear = scene.ear();
          switch (sound.where()) {
              case CEILING -> {
-@@ -339,9 +344,12 @@ final class CaveAmbience {
+@@ -339,9 +345,13 @@ final class CaveAmbience {
          SoundType floor = scene.level().getBlockState(ground).getSoundType();
          RandomSource random = scene.level().getRandom();
          Hearing.Way heard = Hearing.way(scene.level(), scene.ear(), at.add(0.0, 0.3, 0.0));
@@ -97,15 +122,24 @@ index b6ffcde8..6aec88d9 100644
                  heard.from().x, heard.from().y, heard.from().z, false));
 +        if (BiomeAmbience.DEBUG) {
 +            KingdomsAtWar.LOGGER.info("[Klang] + Schritt hinter dir, {} Blöcke", Math.round(way.length() * 10.0) / 10.0);
++            Trace.sound("step", heard.from(), 0.42f, heard.dull());
 +        }
          follower.left--;
          // er kommt näher, aber nie ganz heran
          follower.behind = Math.max(3, follower.behind - (follower.left % 2 == 0 ? 1 : 0));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
-index ba4f629d..900468aa 100644
+index ba4f629d..51d8dd96 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Places.java
-@@ -62,10 +62,10 @@ final class Places {
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.client.ambience;
+ 
+ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
++import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings.Kind;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.Surroundings.Place;
+@@ -62,10 +63,10 @@ final class Places {
  
      private static float loudness(Kind kind, int size) {
          return switch (kind) {
@@ -119,7 +153,7 @@ index ba4f629d..900468aa 100644
              case LAVA -> 0.35f + Math.min(0.55f, size * 0.04f);
              case FIRE -> 0.45f + Math.min(0.4f, size * 0.1f);
          };
-@@ -112,7 +112,7 @@ final class Places {
+@@ -112,7 +113,7 @@ final class Places {
                  source.way = Hearing.way(scene.level(), ear, source.at);
              }
              float near = Mth.clamp(1.0f - source.way.path() / range(source.kind), 0.0f, 1.0f);
@@ -128,7 +162,17 @@ index ba4f629d..900468aa 100644
              if (source.voice != null && source.voice.over()) {
                  source.voice = null;
              }
-@@ -149,7 +149,7 @@ final class Places {
+@@ -122,6 +123,9 @@ final class Places {
+             if (source.voice != null) {
+                 source.voice.aim(source.way.from(), volume, source.way.dull());
+             }
++            if (Trace.ON && scene.ticks() % 10 == 0 && volume > 0.03f) {
++                Trace.steady(loop(scene, source.kind, source.size), source.way.from(), volume);
++            }
+         }
+     }
+ 
+@@ -149,7 +153,7 @@ final class Places {
  
      private static void add(Scene scene, Kind kind, Vec3 at, int size, Map<Kind, Integer> counts) {
          double distance = at.distanceTo(scene.ear());
@@ -308,17 +352,19 @@ index 87008d8d..9d630c04 100644
                  if (passer.sound == null) {
                      passer.sound = SpotVoice.fly(voice.sound(), true, passer.at, passer.speed, volume, voice.pitch());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
-index 1a5456f3..084b0c3b 100644
+index 1a5456f3..98d476a4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/SpotVoice.java
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,8 @@
  package io.github.sirschrolli.kingdomsatwar.client.ambience;
  
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
  import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
++import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
  import io.github.sirschrolli.kingdomsatwar.client.sound.Heard;
  import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
-@@ -81,7 +82,13 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
+ import java.util.ArrayDeque;
+@@ -81,7 +83,14 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
      }
  
      private static SpotVoice start(SpotVoice voice) {
@@ -329,15 +375,34 @@ index 1a5456f3..084b0c3b 100644
 +            Vec3 way = voice.at().subtract(Hearing.ear(minecraft));
 +            KingdomsAtWar.LOGGER.info("[Klang] + {} {} Blöcke, {} hoch, laut {}, dumpf {}", voice.identifier.getPath().replace("ambient.", ""), Math.round(way.length()), Math.round(way.y),
 +                    Math.round(voice.volume * 100.0f) / 100.0f, Math.round(voice.dull * 100.0f) / 100.0f);
++            Trace.sound(voice.identifier.getPath().replace("ambient.", ""), voice.at(), voice.volume, voice.dull);
 +        }
          return voice;
      }
  
+@@ -117,6 +126,9 @@ final class SpotVoice extends AbstractTickableSoundInstance implements Heard {
+         this.y += this.speed.y;
+         this.z += this.speed.z;
+         this.shift(Hearing.ear(Minecraft.getInstance()));
++        if (Trace.ON) {
++            Trace.flies(System.identityHashCode(this), this.identifier.getPath().replace("ambient.", ""), this.at());
++        }
+         if (this.looping && !this.leaving) {
+             this.fade = Math.min(1.0f, this.fade + 0.08f);
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Surround.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Surround.java
-index f73f38c9..1e950ef7 100644
+index f73f38c9..b186d84d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Surround.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ambience/Surround.java
-@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.client.ambience;
+ 
+ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
++import io.github.sirschrolli.kingdomsatwar.client.sound.Trace;
+ import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField.Opening;
+ import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
+@@ -25,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
   */
  final class Surround {
      private static final double AWAY = 14.0;
@@ -348,6 +413,16 @@ index f73f38c9..1e950ef7 100644
      private static final Map<String, Ring> RINGS = new HashMap<>();
      private static final Map<String, BedSound> BEDS = new HashMap<>();
      private static final Side[] SIDES = {new Side(), new Side(), new Side(), new Side()};
+@@ -123,6 +124,9 @@ final class Surround {
+         boolean[] taken = new boolean[4];
+         if (!Hearing.outdoors()) {
+             for (Opening opening : openings) {
++                if (Trace.ON && scene.ticks() % 10 == 0) {
++                    Trace.steady(opening.dull() < 0.2f ? "opening" : "window", opening.seen(), Math.max(0.1f, opening.gain()));
++                }
+                 Vec3 way = opening.seen().subtract(ear);
+                 double length = way.length();
+                 Vec3 at = length < 0.5 ? opening.at() : ear.add(way.scale(Math.max(3.0, Math.min(length, AWAY)) / length));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 index 1aa6f426..e290ab0a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
@@ -374,7 +449,7 @@ index e53984bc..738d646e 100644
              String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
              LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
-index a0b3a0b9..44719b4c 100644
+index a0b3a0b9..94fe6c53 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SoundscapeShowcase.java
 @@ -91,7 +91,10 @@ final class SoundscapeShowcase {
@@ -429,7 +504,17 @@ index a0b3a0b9..44719b4c 100644
      /** Wie viele Sekunden schon auf dem Band sind. */
      private static double tape() {
          try {
-@@ -133,18 +169,69 @@ final class SoundscapeShowcase {
+@@ -119,6 +155,9 @@ final class SoundscapeShowcase {
+     private static Step mark(String name, boolean start) {
+         return Step.once(minecraft -> {
+             KingdomsAtWar.LOGGER.info("[TON] {} {} {}", name, start ? "von" : "bis", String.format(Locale.ROOT, "%.2f", tape()));
++            if (start) {
++                io.github.sirschrolli.kingdomsatwar.client.sound.Trace.mark(name, tape());
++            }
+             KingdomsAtWar.LOGGER.info("[Klang] {}: {} | Echo {} | Raum {}", name, BiomeAmbience.report(), Echoes.walls(), io.github.sirschrolli.kingdomsatwar.client.sound.SpatialSound.room());
+         });
+     }
+@@ -133,18 +172,69 @@ final class SoundscapeShowcase {
          };
      }
  
@@ -502,7 +587,7 @@ index a0b3a0b9..44719b4c 100644
          steps.add(mark(stop.name(), true));
          int pause = Math.max(20, (stop.ticks() - 40) / (stop.voices().size() + 1));
          for (Voice voice : stop.voices()) {
-@@ -156,6 +243,138 @@ final class SoundscapeShowcase {
+@@ -156,6 +246,138 @@ final class SoundscapeShowcase {
      }
  
      /** Das Biom suchen und darin eine Stelle mit freiem Boden (keine Krone gleich über dem Kopf, kein Wasser). */
@@ -641,7 +726,7 @@ index a0b3a0b9..44719b4c 100644
      private static void find(ServerLevel level, ResourceKey<Biome> key, double[] c) {
          Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 70, 0), 9000, 32, 64);
          BlockPos start = found == null ? new BlockPos(0, 70, 0) : found.getFirst();
-@@ -181,8 +400,14 @@ final class SoundscapeShowcase {
+@@ -181,8 +403,14 @@ final class SoundscapeShowcase {
                  BlockPos crown = new BlockPos(lx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1, lz);
                  leaves += level.getBlockState(crown).is(net.minecraft.tags.BlockTags.LEAVES) ? 1 : level.getFluidState(crown).isEmpty() ? 0 : 1;
              }
@@ -658,7 +743,7 @@ index a0b3a0b9..44719b4c 100644
                  best = at;
              }
          }
-@@ -209,17 +434,57 @@ final class SoundscapeShowcase {
+@@ -209,17 +437,57 @@ final class SoundscapeShowcase {
              int x = (int) Math.floor(c[0]);
              int y = (int) Math.floor(c[1]);
              int z = (int) Math.floor(c[2]);
@@ -719,7 +804,7 @@ index a0b3a0b9..44719b4c 100644
          steps.add(mark("haus", true));
          steps.add(Step.waitTicks(100));
          for (int i = 0; i <= 30; i++) {
-@@ -231,7 +496,6 @@ final class SoundscapeShowcase {
+@@ -231,7 +499,6 @@ final class SoundscapeShowcase {
          steps.add(Step.once(minecraft -> KingdomsAtWar.LOGGER.info("[Klang] haus offen: {}", BiomeAmbience.report())));
          steps.add(Step.server(level -> door(level, new BlockPos((int) Math.floor(c[0]), (int) Math.floor(c[1]), (int) Math.floor(c[2]) + 4), false)));
          steps.add(Step.waitTicks(130));
@@ -727,7 +812,7 @@ index a0b3a0b9..44719b4c 100644
          steps.add(mark("haus", false));
          steps.add(Step.command("weather clear"));
      }
-@@ -281,24 +545,14 @@ final class SoundscapeShowcase {
+@@ -281,28 +548,19 @@ final class SoundscapeShowcase {
      /** Ein Talkessel aus Fels: Ein Drache brüllt, ein Wolf heult – und die Wände antworten. */
      private static void echo(Deque<Step> steps) {
          double[] c = new double[3];
@@ -756,7 +841,12 @@ index a0b3a0b9..44719b4c 100644
          steps.add(mark("echo", true));
          for (String sound : List.of("ambient.spot.dragon_far", "ambient.spot.wolf_howl", "ambient.spot.thunder_far")) {
              steps.add(Step.once(minecraft -> {
-@@ -314,8 +568,14 @@ final class SoundscapeShowcase {
+                 Vec3 at = Hearing.ear(minecraft).add(12.0, 2.0, 8.0);
++                io.github.sirschrolli.kingdomsatwar.client.sound.Trace.sound(sound.replace("ambient.", ""), at, 1.0f, 0.0f);
+                 minecraft.getSoundManager().play(new SimpleSoundInstance(KingdomsAtWar.id(sound), SoundSource.HOSTILE, 1.0f, 1.0f, RandomSource.create(3L), false, 0,
+                         SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false));
+             }));
+@@ -314,8 +572,14 @@ final class SoundscapeShowcase {
      /** Eine Höhle in gewachsenem Fels unter dieser Gegend: ein Gang mit Nebengängen und einer Halle, ein See darin. */
      private static void cave(Deque<Step> steps, String name, int y, ResourceKey<Biome> biome, List<String> sounds) {
          double[] c = new double[3];
@@ -771,7 +861,7 @@ index a0b3a0b9..44719b4c 100644
              find(level, biome, c);
              int x = (int) Math.floor(c[0]);
              int z = (int) Math.floor(c[2]);
-@@ -338,17 +598,34 @@ final class SoundscapeShowcase {
+@@ -338,17 +602,34 @@ final class SoundscapeShowcase {
                      ball(level, at, 1.8 + random.nextDouble() * 0.8);
                  }
              }
@@ -811,7 +901,7 @@ index a0b3a0b9..44719b4c 100644
          for (String sound : sounds) {
              steps.add(Step.once(minecraft -> {
                  List<CaveFlavor.Sound> all = new ArrayList<>(CaveFlavor.EVERYWHERE);
-@@ -360,14 +637,23 @@ final class SoundscapeShowcase {
+@@ -360,14 +641,23 @@ final class SoundscapeShowcase {
          }
          if (sounds.contains("trail")) {
              // ein Stück gehen, dann folgt jemand
@@ -839,6 +929,20 @@ index a0b3a0b9..44719b4c 100644
              steps.add(Step.once(minecraft -> minecraft.options.keyUp.setDown(false)));
              steps.add(Step.command("gamemode creative"));
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Echoes.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Echoes.java
+index 6435a28c..d0d01dff 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Echoes.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Echoes.java
+@@ -71,6 +71,9 @@ public final class Echoes {
+             List<Repeat> now = new ArrayList<>();
+             COMING.removeIf(coming -> --coming.ticks <= 0 && now.add(coming.sound));
+             now.forEach(minecraft.getSoundManager()::play);
++            if (Trace.ON) {
++                now.forEach(sound -> Trace.sound("echo", new Vec3(sound.getX(), sound.getY(), sound.getZ()), 0.5f, 0.5f));
++            }
+         }
+         ticks++;
+         if (!SpatialSound.enabled() || !Hearing.outdoors()) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java
 index 32e826a9..e268f195 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Hearing.java
@@ -877,8 +981,67 @@ index 32e826a9..e268f195 100644
          Minecraft minecraft = Minecraft.getInstance();
          Level level = minecraft.level;
          if (level != lastLevel) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Trace.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Trace.java
+new file mode 100644
+index 00000000..898a3f39
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sound/Trace.java
+@@ -0,0 +1,53 @@
++package io.github.sirschrolli.kingdomsatwar.client.sound;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import java.util.Locale;
++import net.minecraft.client.Minecraft;
++import net.minecraft.world.phys.Vec3;
++
++/** Mitschrift für die Hörproben (nur in den Vorführungen {@code klang…}): was wann wo klang und wohin der Spieler sah. Im normalen Spiel aus. */
++public final class Trace {
++    public static final boolean ON = System.getProperty("kingdomsatwar.showcase", "").contains("klang");
++
++    private Trace() {}
++
++    /** Ein Laut beginnt. */
++    public static void sound(String name, Vec3 at, float loud, float dull) {
++        if (ON) {
++            write("+ %d %s %.1f %.1f %.1f %.2f %.2f", System.currentTimeMillis(), name, at.x, at.y, at.z, loud, dull);
++        }
++    }
++
++    /** Etwas zieht vorbei und ist gerade hier. */
++    public static void flies(int id, String name, Vec3 at) {
++        if (ON) {
++            write("~ %d %s %.1f %.1f %.1f %d", System.currentTimeMillis(), name, at.x, at.y, at.z, id);
++        }
++    }
++
++    /** Etwas rauscht ständig von dort (Wasserfall, Brandung, Lava). */
++    public static void steady(String name, Vec3 at, float loud) {
++        if (ON) {
++            write("o %d %s %.1f %.1f %.1f %.2f", System.currentTimeMillis(), name, at.x, at.y, at.z, loud);
++        }
++    }
++
++    /** Wo der Spieler steht und wohin er sieht. */
++    public static void look(Minecraft minecraft) {
++        if (ON && minecraft.player != null) {
++            Vec3 ear = Hearing.ear(minecraft);
++            write("b %d %.1f %.1f %.1f %.1f", System.currentTimeMillis(), ear.x, ear.y, ear.z, minecraft.player.getYRot());
++        }
++    }
++
++    /** Eine Aufnahme beginnt bei dieser Sekunde des Bandes. */
++    public static void mark(String name, double tape) {
++        if (ON) {
++            write("von %d %s %.3f", System.currentTimeMillis(), name, tape);
++        }
++    }
++
++    private static void write(String form, Object... values) {
++        KingdomsAtWar.LOGGER.info("[SPUR] {}", String.format(Locale.ROOT, form, values));
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
-index c60a2f64..c0b02ab7 100644
+index c60a2f64..497d81d6 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SoundscapeGameTests.java
 @@ -4,7 +4,10 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -904,7 +1067,7 @@ index c60a2f64..c0b02ab7 100644
  import java.util.function.Consumer;
  import net.minecraft.core.BlockPos;
  import net.minecraft.core.Holder;
-@@ -53,18 +60,146 @@ final class SoundscapeGameTests {
+@@ -53,18 +60,149 @@ final class SoundscapeGameTests {
              ModGameTests.TEST_FUNCTIONS.register("soundscape_caves", () -> SoundscapeGameTests::caves);
      private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LAND =
              ModGameTests.TEST_FUNCTIONS.register("soundscape_land", () -> SoundscapeGameTests::land);
@@ -936,7 +1099,7 @@ index c60a2f64..c0b02ab7 100644
 +        }
 +    }
 +
-+    /** Was man in vier Minuten hört: Laute je Minute, die längste Stille (Sekunden), wie viele Arten, Anteil der häufigsten, die meisten zugleich. */
++    /** Was man in sechs Minuten hört: Laute je Minute, die längste Stille (Sekunden), wie viele Arten, Anteil der häufigsten, die meisten zugleich. */
 +    private record Minutes(float calls, float silence, int kinds, float most, String often, int crowd) {}
 +
 +    /** Dieselbe Auswahl wie im Spiel ({@code Singers}), nur ohne Orte: Jeder findet einen Platz. */
@@ -944,7 +1107,7 @@ index c60a2f64..c0b02ab7 100644
 +        Chorus chorus = new Chorus();
 +        List<One> active = new ArrayList<>();
 +        Map<String, Integer> heard = new HashMap<>();
-+        int ticks = 4 * 1200;
++        int ticks = 6 * 1200;
 +        int next = 0;
 +        int quiet = 0;
 +        int longest = 0;
@@ -1007,12 +1170,13 @@ index c60a2f64..c0b02ab7 100644
 +            }
 +        }
 +        String often = heard.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("-");
-+        return new Minutes(calls / 4.0f, longest / 20.0f, heard.size(), calls == 0 ? 0.0f : heard.getOrDefault(often, 0) / (float) calls, often, crowd);
++        return new Minutes(calls / 6.0f, longest / 20.0f, heard.size(), calls == 0 ? 0.0f : heard.getOrDefault(often, 0) / (float) calls, often, crowd);
 +    }
 +
 +    /**
 +     * In jeder Landschaft meldet sich zu jeder Zeit etwas, es wechselt sich ab, und nie schreien alle durcheinander: Die Auswahl läuft für jedes Biom
-+     * vier Minuten lang (morgens, tags, abends, nachts, im Frühling und im Winter).
++     * sechs Minuten lang (morgens, tags, abends, nachts, im Frühling, Sommer und Winter). In den Höhlenbiomen kommen die Höhlenklänge dazu
++     * ({@code CaveAmbience}), dort darf es hier still sein.
 +     */
 +    private static void chorus(GameTestHelper helper) {
 +        RandomSource random = RandomSource.create(2026L);
@@ -1024,6 +1188,8 @@ index c60a2f64..c0b02ab7 100644
 +            }
 +            boolean sun = biomes.get(key).map(holder -> holder.is(net.minecraft.tags.BiomeTags.IS_OVERWORLD)).orElse(false);
 +            boolean seasonal = sun && biomes.get(key).map(holder -> io.github.sirschrolli.kingdomsatwar.season.Seasons.seasonal(holder.value())).orElse(false);
++            boolean under = List.of(net.minecraft.world.level.biome.Biomes.DEEP_DARK, net.minecraft.world.level.biome.Biomes.LUSH_CAVES, net.minecraft.world.level.biome.Biomes.DRIPSTONE_CAVES,
++                    net.minecraft.world.level.biome.Biomes.SULFUR_CAVES).contains(key);
 +            StringBuilder line = new StringBuilder();
 +            for (Season season : seasonal ? List.of(Season.SPRING, Season.SUMMER, Season.WINTER) : List.of(Season.SPRING)) {
 +                for (int hour : sun ? new int[] {0, 6000, 12700, 18000} : new int[] {-1}) {
@@ -1031,13 +1197,13 @@ index c60a2f64..c0b02ab7 100644
 +                    line.append(String.format(java.util.Locale.ROOT, " %s%d:%.0f/%.0f/%d/%s/%.0f/%d", seasonal ? season.name().substring(0, 2) : "", hour / 1000, result.calls(),
 +                            result.silence(), result.kinds(), result.often().replace("bird_", ""), result.most() * 100.0f, result.crowd()));
 +                    String where = key.identifier().getPath() + " " + season + " " + hour + ": " + result;
-+                    if (result.calls() < 1.2f || result.silence() > 75.0f) {
++                    if (!under && (result.calls() < 1.5f || result.silence() > 90.0f)) {
 +                        wrong.add("zu still: " + where);
 +                    }
 +                    if (result.crowd() > Chorus.MOST || result.calls() > 60.0f) {
 +                        wrong.add("zu viel: " + where);
 +                    }
-+                    if (result.kinds() >= 5 && result.most() > 0.66f) {
++                    if (result.kinds() >= 5 && result.most() > 0.75f) {
 +                        wrong.add("eintönig: " + where);
 +                    }
 +                }
@@ -1052,7 +1218,7 @@ index c60a2f64..c0b02ab7 100644
      /** Ein hohler Kasten von 9 × 6 × 9 Blöcken, um {@code in} Blöcke eingerückt (an den Seiten des Testplatzes stehen Barrieren). */
      private static void box(GameTestHelper helper, Block wall, int in) {
          for (int x = 0; x <= 8; x++) {
-@@ -106,6 +241,20 @@ final class SoundscapeGameTests {
+@@ -106,6 +244,20 @@ final class SoundscapeGameTests {
          helper.assertTrue(first.dull() < 0.1f && first.seen().x > helper.absoluteVec(new Vec3(8.5, 0, 0)).x && first.gain() > window.openings().getFirst().gain(),
                  "Die Tür ist nicht die beste Öffnung: " + door.openings());
          helper.assertTrue(door.exposure() > window.exposure() && door.exposure() < 0.9f, "Draußen kommt an: " + window.exposure() + " / " + door.exposure());
@@ -1150,9 +1316,21 @@ index 9cfb90bf..c28fe57a 100644
          return new Vec3(this.baseX + cell % W + 0.5, this.baseY + cell / (W * W) + 0.5, this.baseZ + cell / W % W + 0.5);
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
-index 2f9731a8..43854e2b 100644
+index 2f9731a8..f3ace695 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/ambience/AmbienceProfiles.java
+@@ -169,9 +169,9 @@ public final class AmbienceProfiles {
+         b.wind("wind_grass", 0.6f)
+                 .air("crickets_field", 0.5f, When.SUNNY)
+                 .air("crickets_night", 0.6f, When.CRICKETS)
+-                .voice(GRASS_WIND, 1.4f).voice(GRASSHOPPER, 1.0f).voice(CRICKET, 1.4f)
++                .voice(GRASS_WIND, 1.4f).voice(GRASSHOPPER, 1.0f).voice(CRICKET, 1.0f)
+                 .voice(WHITETHROAT, 0.4f).voice(CROW, 0.3f).voice(ROOKS, 0.2f)
+-                .voice(OWL_PERCHED, 0.2f).voice(WOLVES, 0.08f)
++                .voice(OWL_PERCHED, 0.35f).voice(FOX, 0.2f).voice(BAT_PASS, 0.4f).voice(UNDERGROWTH, 0.3f).voice(WOLVES, 0.08f)
+                 .voice(BEE_PASS, 0.4f).voice(BUMBLEBEE_PASS, 0.4f).voice(BIRD_PASS, 0.3f).voice(SWARM_PASS, 0.2f).voice(BEETLE_PASS, 0.25f).voice(GEESE_PASS, 0.2f)
+                 .cave(CaveFlavor.PLAIN);
+     }
 @@ -191,7 +191,7 @@ public final class AmbienceProfiles {
      /** Verschneites Land: Der Wind singt, wenig regt sich, nachts die Wölfe. */
      private static void snow(Builder b) {

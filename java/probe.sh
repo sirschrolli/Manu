@@ -40,6 +40,8 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
   if [ -n "${TON:-}" ]; then
     ls -la /tmp/spielton.wav; grep -aE "\[TON\]|\[Klang\]|\[KLANG\]|OpenAL|Raumklang" ../client.log | cut -c1-520 | head -400
+    # was wann wo klang und wohin der Spieler sah (für die Hörproben)
+    grep -aoE "\[SPUR\] .*" ../client.log | cut -c1-110 | head -9000
     command -v ffmpeg > /dev/null || sudo apt-get install -y -q ffmpeg > ../apt2.log 2>&1 || tail -3 ../apt2.log
     grep -aoE "\[TON\] [a-z0-9_]+ von [0-9.]+" ../client.log | awk '{print $2, $4}' | while read -r T A; do
       B=$(grep -aoE "\[TON\] $T bis [0-9.]+" ../client.log | head -1 | awk '{print $4}'); [ -n "$B" ] || continue
