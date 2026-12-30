@@ -160,6 +160,17 @@ final class Surround {
                 SIDES[i].dull = 0.88f;
             }
         }
+        // unter einem Vordach ist es nach allen Seiten offen – aber nie lauter als draußen
+        float all = 0.0f;
+        for (Side side : SIDES) {
+            all += side.gain * side.gain;
+        }
+        if (all > 3.4f) {
+            float less = (float) Math.sqrt(3.4f / all);
+            for (Side side : SIDES) {
+                side.gain *= Hearing.outdoors() ? 1.0f : less;
+            }
+        }
     }
 
     private static Vec3 compass(int side) {
