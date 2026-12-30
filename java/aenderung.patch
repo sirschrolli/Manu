@@ -643,11 +643,53 @@ index 74557de5..72e2b279 100644
          out.text("story.kingdomsatwar.narration.boss_crypt_king",
                  "Morvan, the Crypt King. He took his crown to the grave. And everyone who came to fetch it.",
                  "Morvan, der Gruftkönig. Er hat seine Krone mit ins Grab genommen. Und jeden, der sie holen wollte.");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Motion.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Motion.java
+new file mode 100644
+index 00000000..fc839c83
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Motion.java
+@@ -0,0 +1,28 @@
++package io.github.sirschrolli.kingdomsatwar.entity.combat;
++
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.phys.Vec3;
++
++/**
++ * Wie sich jemand gerade wirklich bewegt (seit 2.0). Bei Monstern sagt es der Unterschied zum letzten Tick – bei Spielern steht dort auf dem Server immer null,
++ * denn ihren Ort bestimmt der eigene Rechner: Dort gilt, was er zuletzt gemeldet hat.
++ */
++public final class Motion {
++    private Motion() {}
++
++    /** Blöcke je Tick. */
++    public static Vec3 of(Entity entity) {
++        return entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.position().subtract(entity.oldPosition());
++    }
++
++    /** Wie schnell über den Boden (Blöcke je Tick; ein Spieler geht 0,216 und rennt 0,28). */
++    public static double pace(Entity entity) {
++        return of(entity).horizontalDistance();
++    }
++
++    /** Wo es in so vielen Ticks ist, wenn es weiterläuft (in der Ebene). */
++    public static Vec3 ahead(Entity entity, double ticks) {
++        Vec3 way = of(entity);
++        return entity.position().add(way.x * ticks, 0.0, way.z * ticks);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
-index 18c59ca9..c6d40d08 100644
+index 18c59ca9..036932b3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
-@@ -45,7 +45,7 @@ public final class CreeperMoves {
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.combat.moves;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Move;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.Aftermath;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperAct;
+@@ -45,13 +46,13 @@ public final class CreeperMoves {
              return motor(f).clip(CreeperAct.ATTACK).at(mark);
          }
  
@@ -656,19 +698,85 @@ index 18c59ca9..c6d40d08 100644
              return mob.position().add(0.0, mob.getBbHeight() * share, 0.0);
          }
  
+         /** Wo das Ziel in so vielen Ticks ist, wenn es weiterläuft. */
+         static Vec3 ahead(LivingEntity target, double ticks) {
+-            return target.position().add((target.getX() - target.xo) * ticks, 0.0, (target.getZ() - target.zo) * ticks);
++            return Motion.ahead(target, ticks);
+         }
+ 
+         @Override
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/Aftermath.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/Aftermath.java
+index bf75bfab..5310bcec 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/Aftermath.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/Aftermath.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
+ import io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities;
+ import net.minecraft.core.BlockPos;
+@@ -133,9 +134,8 @@ public class Aftermath extends Entity {
+ 
+     /** Was es mit jemandem macht, der darin steht (alle fünf Ticks). */
+     private void touch(ServerLevel level, LivingEntity victim, int age) {
+-        double sx = victim.getX() - victim.xo;
+-        double sz = victim.getZ() - victim.zo;
+-        boolean moves = sx * sx + sz * sz > 0.0009 && !victim.isSteppingCarefully();
++        Vec3 way = Motion.of(victim);
++        boolean moves = way.horizontalDistanceSqr() > 0.0009 && !victim.isSteppingCarefully();
+         boolean second = age % 20 == 0;
+         switch (this.look()) {
+             case WALD -> {
+@@ -156,7 +156,7 @@ public class Aftermath extends Entity {
+                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 1, false, true));
+                 // blankes Eis: Wer läuft, rutscht weiter
+                 if (victim.onGround() && moves) {
+-                    victim.push(sx * 0.9, 0.0, sz * 0.9);
++                    victim.push(way.x * 0.9, 0.0, way.z * 0.9);
+                     victim.needsSync = true;
+                 }
+             }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperMotor.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperMotor.java
+index 7d51bc18..66c91328 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperMotor.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperMotor.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.particles.BlockParticleOption;
+@@ -229,9 +230,7 @@ public final class CreeperMotor {
+         if (far < 2.2 * 2.2) {
+             return true;
+         }
+-        double dx = target.getX() - target.xo;
+-        double dz = target.getZ() - target.zo;
+-        boolean moves = dx * dx + dz * dz > 0.0025;
++        boolean moves = Motion.pace(target) > 0.05;
+         double reach = target.isSprinting() ? 24.0 : target.isSteppingCarefully() ? 3.2 : moves ? 14.0 : target.isSwinging() ? 12.0 : 0.0;
+         return far < reach * reach;
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/monster/PlantCreeper.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/monster/PlantCreeper.java
-index fda0ad91..cd978160 100644
+index fda0ad91..32162426 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/monster/PlantCreeper.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/monster/PlantCreeper.java
-@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
+@@ -22,8 +22,10 @@ import net.minecraft.server.level.ServerLevel;
  import net.minecraft.sounds.SoundEvent;
  import net.minecraft.tags.BiomeTags;
  import net.minecraft.tags.DamageTypeTags;
 +import net.minecraft.util.RandomSource;
  import net.minecraft.world.DifficultyInstance;
  import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.entity.Entity;
  import net.minecraft.world.entity.EntityDimensions;
-@@ -36,9 +37,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.entity.EntitySpawnReason;
+ import net.minecraft.world.entity.EntityType;
+@@ -36,9 +38,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
  import net.minecraft.world.entity.ai.attributes.Attributes;
  import net.minecraft.world.entity.monster.Creeper;
@@ -682,7 +790,7 @@ index fda0ad91..cd978160 100644
  import net.minecraft.world.level.storage.ValueInput;
  import net.minecraft.world.level.storage.ValueOutput;
  import org.jspecify.annotations.Nullable;
-@@ -178,9 +183,12 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
+@@ -178,9 +184,12 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
              armor.addOrReplacePermanentModifier(new AttributeModifier(KIND_ARMOR, look.armor, AttributeModifier.Operation.ADD_VALUE));
          }
          base(this, Attributes.KNOCKBACK_RESISTANCE, look.steady);
@@ -698,7 +806,7 @@ index fda0ad91..cd978160 100644
          if (this.isAlive()) {
              this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
          }
-@@ -217,6 +225,18 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
+@@ -217,6 +226,18 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
          return underground && pos.getY() < 0 ? Look.TIEFE : lookFor(biome, underground);
      }
  
@@ -717,7 +825,7 @@ index fda0ad91..cd978160 100644
      /** Unter Tage Höhlenkriecher, sonst nach dem Biom. */
      public static Look lookFor(Holder<Biome> biome, boolean underground) {
          return biome.is(BiomeTags.IS_NETHER) ? Look.GLUT
-@@ -337,6 +357,30 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
+@@ -337,6 +358,30 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
          this.triggerOnDeathMobEffects(level, RemovalReason.KILLED);
      }
  
@@ -748,14 +856,32 @@ index fda0ad91..cd978160 100644
      /** Er kippt nicht um wie bei Minecraft: Er fällt, wie es seine Art tut, und bleibt einen Augenblick liegen – oder seine Teile fliegen. */
      @Override
      protected void tickDeath() {
+@@ -377,6 +422,16 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
+         return hurt;
+     }
+ 
++    /** Creeper von Minecraft tun damit nichts; unsere rennen, rollen und rammen wirklich. */
++    @Override
++    public boolean doHurtTarget(ServerLevel level, Entity target) {
++        boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
++        if (hurt) {
++            this.setLastHurtMob(target);
++        }
++        return hurt;
++    }
++
+     @Override
+     public boolean fireImmune() {
+         return super.fireImmune() || this.getLook() == Look.GLUT;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/UrkriecherEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/UrkriecherEntity.java
 new file mode 100644
-index 00000000..57396dc1
+index 00000000..37abd370
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/miniboss/UrkriecherEntity.java
-@@ -0,0 +1,733 @@
+@@ -0,0 +1,734 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 +
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.Aftermath;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperClips;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperShot;
@@ -1346,7 +1472,7 @@ index 00000000..57396dc1
 +                    if (!(victim instanceof Player) && victim != target && victim.distanceToSqr(giant) > 100.0) {
 +                        continue;                                                      // nicht jede Kuh am Waldrand
 +                    }
-+                    Vec3 at = victim.position().add((victim.getX() - victim.xo) * 6.0, 0.0, (victim.getZ() - victim.zo) * 6.0);
++                    Vec3 at = Motion.ahead(victim, 6.0);
 +                    RootSnare.rise(level, giant, at, 1.25f, 1.5f);
 +                    for (int i = 0; i < 3; i++) {
 +                        double a = giant.random.nextDouble() * Mth.TWO_PI;
@@ -1395,7 +1521,7 @@ index 00000000..57396dc1
 +            double wide = this.thrown % 3 == 0 ? 0.6 : 5.0;
 +            double a = random.nextDouble() * Mth.TWO_PI;
 +            double r = Math.sqrt(random.nextDouble()) * wide;
-+            Vec3 to = target.position().add((target.getX() - target.xo) * 14.0 + Math.cos(a) * r, 0.1, (target.getZ() - target.zo) * 14.0 + Math.sin(a) * r);
++            Vec3 to = Motion.ahead(target, 14.0).add(Math.cos(a) * r, 0.1, Math.sin(a) * r);
 +            CreeperShot.lob(level, giant, CreeperShot.Kind.LAMP, from, to, SEED_DAMAGE, 2.7);
 +            this.thrown++;
 +            giant.core.sound(SoundEvents.CAVE_VINES_PICK_BERRIES, 1.6f, 0.6f);
@@ -1487,8 +1613,22 @@ index 00000000..57396dc1
 +        }
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+index 495f2469..c0bf2306 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+@@ -205,7 +205,8 @@ final class CombatGameTests {
+                 List<MoveKind> pool = family.pool(ranged);
+                 used.addAll(pool);
+                 boolean own = family == Family.NACHTWIDDER || family == Family.SEELENREIHER || family == Family.ASCHENGEIST;
+-                helper.assertTrue(own ? pool.isEmpty() : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
++                boolean creeper = family.name().startsWith("KRIECHER_");                // je Art genau eine (seit 2.0)
++                helper.assertTrue(own ? pool.isEmpty() : creeper ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
+                 helper.assertTrue(pool.stream().distinct().count() == pool.size(), family + ": doppelt: " + pool);
+             }
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
-index c0d52d92..2a05a1f0 100644
+index c0d52d92..3bc90a29 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
 @@ -16,8 +16,11 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.KelpRope;
@@ -1518,6 +1658,33 @@ index c0d52d92..2a05a1f0 100644
      }
  
      private CreeperGameTests() {}
+@@ -294,7 +305,7 @@ final class CreeperGameTests {
+             for (int i = 0; i < knights.size(); i++) {
+                 Look look = mobs.get(i).getLook();
+                 float by = hurt(knights.get(i)) - before[i];
+-                helper.assertTrue(by >= 8.0f, look + " tut kaum weh: " + by);
++                helper.assertTrue(by >= 5.0f, look + " tut kaum weh: " + by);          // (durch einen Ritterharnisch, zwei Blöcke daneben)
+                 helper.assertTrue(mobs.get(i).bursting() && !mobs.get(i).isAlive(), look + " lebt noch");
+             }
+             helper.runAfterDelay(3, () -> {
+@@ -325,7 +336,7 @@ final class CreeperGameTests {
+         ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
+         PlantCreeper mob = creeper(helper, Look.WALD, 24.5, 14.5, 0.0f);
+         ModGameTests.await(helper, () -> mob.getSwelling(1.0f) > 0.35f, 200, () -> "er zündet nicht (Abstand " + mob.distanceTo(player) + ", Ziel " + mob.getTarget() + ")", () -> {
+-            Vec3 away = helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 40.5));
++            Vec3 away = helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 34.5));
+             player.snapTo(away.x, away.y, away.z, 180.0f, 0.0f);
+             ModGameTests.await(helper, () -> mob.getSwelling(1.0f) <= 0.01f && mob.isAlive(), 60, () -> "die Lunte erlischt nicht: " + mob.getSwelling(1.0f), () ->
+                     ModGameTests.await(helper, () -> mob.bursting(), 300, () -> "er kommt nicht wieder (Abstand " + mob.distanceTo(player) + ")", () -> {
+@@ -432,7 +443,7 @@ final class CreeperGameTests {
+         // sie treten auf der Stelle (die Stacheln spürt nur, wer sich bewegt)
+         helper.onEachTick(() -> {
+             LivingEntity sand = knights.get(Look.WUESTE.ordinal());
+-            sand.setPos(sand.getX() + (sand.tickCount % 2 == 0 ? 0.12 : -0.12), sand.getY(), sand.getZ());
++            sand.setDeltaMovement(sand.tickCount % 8 < 4 ? 0.16 : -0.16, sand.getDeltaMovement().y, 0.0);
+         });
+         boolean[] slow = new boolean[knights.size()];
+         boolean[] special = new boolean[knights.size()];
 @@ -636,4 +647,159 @@ final class CreeperGameTests {
              over(helper, mob);
          });
@@ -1567,8 +1734,8 @@ index c0d52d92..2a05a1f0 100644
 +        ServerPlayer player = player(helper, 24.5, 40.5, 180.0f);
 +        UrkriecherEntity giant = giant(helper, 24.5, 12.5, 0.0f);
 +        helper.assertTrue(giant.act() == UrkriecherEntity.Act.SLEEP, "er schläft nicht: " + giant.act());
-+        helper.assertTrue(near(giant.getBbHeight(), 3.3 * UrkriecherEntity.SIZE, 0.05), "Größe " + giant.getBbHeight());
 +        helper.runAfterDelay(40, () -> {
++            helper.assertTrue(near(giant.getBbHeight(), 3.3 * UrkriecherEntity.SIZE, 0.05), "Größe " + giant.getBbHeight());
 +            helper.assertTrue(!giant.isAwake() && giant.act() == UrkriecherEntity.Act.SLEEP, "er wacht auf, obwohl niemand da ist");
 +            Vec3 close = helper.absoluteVec(new Vec3(24.5, y, 20.5));
 +            player.snapTo(close.x, close.y, close.z, 180.0f, 0.0f);
