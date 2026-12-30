@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.client.sound.Hearing;
 import io.github.sirschrolli.kingdomsatwar.registry.AmbientSounds;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AirField;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.AmbienceProfile;
+import io.github.sirschrolli.kingdomsatwar.world.ambience.CaveFlavor;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Chorus;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Habitat;
 import io.github.sirschrolli.kingdomsatwar.world.ambience.Voice;
@@ -101,8 +102,11 @@ final class Singers {
         if (profile == null || scene.water() > 0.5f || scene.ticks() < nextStart && !welcome) {
             return;
         }
-        // drinnen hört man nur, was durch eine Öffnung kommt
+        // drinnen hört man nur, was durch eine Öffnung kommt – außer in Welten und Verliesen, die selbst drinnen liegen; im Haus und tief im Berg
+        // raschelt kein Laub, und kein Fuchs bellt neben einem (für die Höhlen sorgt CaveAmbience)
         boolean audible = scene.exposure() > 0.06f;
+        boolean enclosed = profile.cave() == CaveFlavor.NONE || scene.level().dimensionType().hasCeiling() || !scene.level().dimensionType().hasSkyLight();
+        boolean cavern = CaveAmbience.cave() > 0.3f;
         float weight = Math.max(0.5f, scene.weights().getOrDefault(profile, 0.0f));
         RandomSource random = scene.level().getRandom();
         if (welcome) {
@@ -114,7 +118,7 @@ final class Singers {
         }
         for (AmbienceProfile.Spot spot : profile.spots()) {
             Voice voice = spot.voice();
-            if (!audible && !voice.home().anywhere()) {
+            if (!audible && !(voice.home().anywhere() && (enclosed || cavern && voice.home() == Habitat.ANY))) {
                 continue;
             }
             float chance = spot.perMinute() / 1200.0f * voice.when().weight(scene.moment()) * weight * CHORUS.eager(voice, scene.ticks());
@@ -176,7 +180,9 @@ final class Singers {
             }
             return home.anywhere() ? home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random) : null;
         }
-        return home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
+        Vec3 at = home.find(scene.level(), scene.ear(), voice.near(), voice.far(), random);
+        // unten im Schacht zählt auch der Weg nach oben: Der Baum fünfzig Blöcke über einem ist zu weit
+        return at == null || home == Habitat.HORIZON || home == Habitat.BELOW || at.distanceTo(scene.ear()) < voice.far() + 14.0 ? at : null;
     }
 
     private static void sing(Scene scene) {

@@ -498,9 +498,9 @@ public final class AmbienceProfiles {
 
     /** Höhlenbiome: Draußen gibt es sie nicht; was dort klingt, steht in {@link CaveFlavor}. Der Hauch gilt für offene Schächte. */
     private static void caves() {
-        put(Biomes.DRIPSTONE_CAVES, b -> b.wind("wind_light", 0.2f).voice(DRIP, 1.0f).voice(PEBBLES_ANYWHERE, 0.4f).cave(CaveFlavor.DRIPSTONE));
+        put(Biomes.DRIPSTONE_CAVES, b -> b.wind("wind_light", 0.2f).voice(DRIP, 1.0f).voice(PEBBLES_ANYWHERE.at(Habitat.ANY, 6, 24), 0.4f).cave(CaveFlavor.DRIPSTONE));
         put(Biomes.LUSH_CAVES, b -> b.wind("wind_light", 0.2f).voice(DRIP, 0.8f).voice(TREE_FROG, 0.4f).cave(CaveFlavor.LUSH));
-        put(Biomes.SULFUR_CAVES, b -> b.wind("wind_light", 0.2f).voice(STEAM, 0.6f).voice(DRIP, 0.5f).cave(CaveFlavor.SULFUR));
+        put(Biomes.SULFUR_CAVES, b -> b.wind("wind_light", 0.2f).voice(STEAM.at(Habitat.ANY, 5, 22), 0.6f).voice(DRIP, 0.5f).cave(CaveFlavor.SULFUR));
         put(Biomes.DEEP_DARK, b -> b.wind("wind_light", 0.1f).voice(DRIP, 0.4f).voice(WAIL, 0.1f).cave(CaveFlavor.DEEP_DARK));
     }
 
