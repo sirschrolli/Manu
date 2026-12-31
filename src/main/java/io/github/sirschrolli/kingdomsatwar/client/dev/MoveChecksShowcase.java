@@ -79,6 +79,28 @@ final class MoveChecksShowcase {
         end(steps, set);
     }
 
+    /** Dieselben Hiebe durch die eigenen Augen, drei je Waffe. */
+    static void own(Deque<Step> steps, int from, int to) {
+        RulerShowcase.Stage stage = new RulerShowcase.Stage();
+        HeroMovesShowcase.eyes(steps, stage);
+        Arm[] all = java.util.Arrays.stream(ARMS).flatMap(java.util.Arrays::stream).toArray(Arm[]::new);
+        for (int i = from; i < to; i++) {
+            Arm arm = all[i];
+            String name = arm.item.isEmpty() ? "faust" : arm.item;
+            float[] start = {100.0f};
+            steps.add(Step.server(level -> level.players().getFirst().setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, arm.item.isEmpty() ? ItemStack.EMPTY : item(arm.item))));
+            steps.add(Step.waitTicks(16));
+            steps.add(Step.record("film_ich_" + name, 14 + 3 * arm.delay() + 6, f -> {
+                if (f == 0) {
+                    start[0] = HeroMoves.devClock;
+                }
+                if (f >= 14 && (f - 14) % arm.delay() == 0 && (f - 14) / arm.delay() < 3) {
+                    HeroMovesShowcase.swing(Minecraft.getInstance().player);
+                }
+            }, f -> f < 12 ? 1 : 3, t -> HeroMoves.devClock = start[0] + 0.01f + (float) t));
+        }
+    }
+
     private static void end(Deque<Step> steps, Set set) {
         steps.add(Step.once(minecraft -> HeroMoves.devWay = null));
         HeroFilmShowcase.close(steps, set);

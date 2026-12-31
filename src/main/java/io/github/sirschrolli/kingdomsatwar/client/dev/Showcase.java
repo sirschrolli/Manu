@@ -223,6 +223,9 @@ final class Showcase {
                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
                 case "schau_4" -> MoveChecksShowcase.combos(steps, 3);
+                case "schau_ich1" -> MoveChecksShowcase.own(steps, 0, 4);
+                case "schau_ich2" -> MoveChecksShowcase.own(steps, 4, 8);
+                case "schau_ich3" -> MoveChecksShowcase.own(steps, 8, 12);
                 case "schau_gang" -> MoveChecksShowcase.gaits(steps, "", "film_gang");
                 case "schau_gang2" -> MoveChecksShowcase.gaits(steps, "steel_sword", "film_waffengang");
                 case "seite_a" -> MoveStylesShowcase.side(steps, "a");
