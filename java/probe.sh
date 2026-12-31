@@ -40,6 +40,7 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   C=$?; echo "CLIENT $C"; kill "$WACHT" 2>/dev/null
   [ "$C" = 0 ] || tail -25 ../client.log | cut -c1-240 | sed 's/^/ENDE: /'
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
+  grep -aoE "GELENK .*" ../client.log | cut -c1-1800 | head -4000
   grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
   if [ -n "${TON:-}" ]; then
     ls -la /tmp/spielton.wav; grep -aE "\[TON\]|\[Klang\]|\[KLANG\]|OpenAL|Raumklang" ../client.log | cut -c1-520 | head -400

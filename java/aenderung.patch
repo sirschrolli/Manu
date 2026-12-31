@@ -148,7 +148,7 @@ index 00000000..17c6f09c
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 6b4b9b8f..c373cf0a 100644
+index 6b4b9b8f..8cc13e77 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 @@ -5,6 +5,7 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
@@ -183,7 +183,7 @@ index 6b4b9b8f..c373cf0a 100644
          d.setNoAi(true);
          d.setPersistenceRequired();
          d.applyStage(age, false);
-@@ -93,6 +108,52 @@ final class DragonLooksShowcase {
+@@ -93,6 +108,102 @@ final class DragonLooksShowcase {
          }
      }
  
@@ -233,10 +233,60 @@ index 6b4b9b8f..c373cf0a 100644
 +        }
 +    }
 +
++    /** Der Zwergdrache auf der Schulter: von vorn, von hinten, geduckt, und wie er hinaufklettert (Film). */
++    static void shoulder(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        DragonEntity[] who = new DragonEntity[3];
++        Mannequin[] men = new Mannequin[3];
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            floor(level, stage, ground(DragonBreed.PYGMY), 26, true);
++            DragonStage[] ages = {DragonStage.HATCHLING, DragonStage.ADULT, DragonStage.ELDER};
++            for (int i = 0; i < 3; i++) {
++                Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
++                man.setPos(OX - 1.7 + i * 1.7, stage.y, OZ);
++                man.setYRot(-12.0f);
++                man.setYBodyRot(-12.0f);
++                man.setYHeadRot(-12.0f);
++                level.addFreshEntity(man);
++                stage.cast.add(man);
++                men[i] = man;
++                who[i] = put(level, stage, DragonBreed.PYGMY, ages[i], -1.7 + i * 1.7, 0.0, 1.0, 0.0f);
++                who[i].setOwner(man);
++                who[i].setTame(true, false);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.4, 1.9, 3.9, 0.0, 1.45, 0.0));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.server(level -> {
++            for (int i = 0; i < 3; i++) {
++                io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch.climb(who[i], men[i]);
++            }
++        }));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.screenshot("schulter_vorn"));
++        steps.add(RulerShowcase.at(stage, 1.6, 2.1, -3.2, 0.0, 1.35, 0.0));
++        steps.add(Step.waitTicks(12));
++        steps.add(Step.screenshot("schulter_hinten"));
++        steps.add(RulerShowcase.at(stage, -0.75, 1.75, 1.35, 0.1, 1.62, 0.0));
++        steps.add(Step.waitTicks(12));
++        steps.add(Step.screenshot("schulter_nah"));
++        steps.add(Step.server(level -> {
++            for (Mannequin man : men) {
++                man.setPose(net.minecraft.world.entity.Pose.CROUCHING);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, -3.2, 1.6, 1.6, 0.0, 1.2, 0.0));
++        steps.add(Step.waitTicks(12));
++        steps.add(Step.screenshot("schulter_geduckt"));
++    }
++
      static void ages(Deque<Step> steps) {
          Stage stage = new Stage();
          RulerShowcase.prepare(steps, stage);
-@@ -174,7 +235,7 @@ final class DragonLooksShowcase {
+@@ -174,7 +285,7 @@ final class DragonLooksShowcase {
      static void ride(Deque<Step> steps, boolean bare) {
          Stage stage = new Stage();
          RulerShowcase.prepare(steps, stage);
@@ -245,7 +295,7 @@ index 6b4b9b8f..c373cf0a 100644
          DragonEntity[] who = {null};
          steps.add(Step.server(level -> {
              RulerShowcase.clear(level, stage);
-@@ -226,6 +287,240 @@ final class DragonLooksShowcase {
+@@ -226,6 +337,240 @@ final class DragonLooksShowcase {
          }));
      }
  
@@ -486,7 +536,7 @@ index 6b4b9b8f..c373cf0a 100644
      /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
      static void window(Deque<Step> steps) {
          Stage stage = new Stage();
-@@ -261,6 +556,30 @@ final class DragonLooksShowcase {
+@@ -261,6 +606,30 @@ final class DragonLooksShowcase {
          }
      }
  
@@ -518,15 +568,16 @@ index 6b4b9b8f..c373cf0a 100644
      static void blows(Deque<Step> steps) {
          Stage stage = new Stage();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 2291998d..79154811 100644
+index 2291998d..768b5c8b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -176,7 +176,11 @@ final class Showcase {
+@@ -176,7 +176,12 @@ final class Showcase {
                  case "drachen_alter" -> DragonLooksShowcase.ages(steps);
                  case "drachen_hang" -> DragonLooksShowcase.slopes(steps);
                  case "drachen_zeug" -> DragonLooksShowcase.gear(steps);
 +                case "boss_gelenke" -> BossSkeletons.dump(steps);
 +                case "drachen_selten" -> DragonLooksShowcase.rare(steps);
++                case "drachen_schulter" -> DragonLooksShowcase.shoulder(steps);
                  case "drachen_fenster" -> DragonLooksShowcase.window(steps);
 +                case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
 +                case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
@@ -693,10 +744,10 @@ index 00000000..09f24edf
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
-index 63c3a31d..ac92c0ed 100644
+index 63c3a31d..f3e09daa 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
-@@ -49,6 +49,8 @@ public final class DragonPoser {
+@@ -49,8 +49,12 @@ public final class DragonPoser {
          /** Wohin er schaut (Grad, vom Leib aus). */
          public float lookYaw;
          public float lookPitch;
@@ -704,8 +755,12 @@ index 63c3a31d..ac92c0ed 100644
 +        public boolean aims;
          /** Sitzt jemand auf ihm? Dann schaut er nach vorn und schwankt weniger. */
          public boolean ridden;
++        /** Er sitzt auf einer Schulter (nur der Zwergdrache). */
++        public boolean perched;
          /** Trägt er Sattel oder Reiter, legen sich die Stacheln zwischen den Schultern an (0 bis 1, weich). */
-@@ -79,6 +81,12 @@ public final class DragonPoser {
+         public float mount;
+         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
+@@ -79,6 +83,12 @@ public final class DragonPoser {
      /** Je Knochen der Bewegungen: seine Nummer im Drachen (−1: keiner) und zu welcher Gruppe er gehört. */
      private final int[] into;
      private final int[] group;
@@ -718,7 +773,7 @@ index 63c3a31d..ac92c0ed 100644
      private final int[] feet = new int[4];
      private final int[][] legs = new int[4][];
      private final int seed;
-@@ -124,9 +132,12 @@ public final class DragonPoser {
+@@ -124,9 +134,12 @@ public final class DragonPoser {
          int n = this.moves.bones.length;
          this.into = new int[n];
          this.group = new int[n];
@@ -731,7 +786,7 @@ index 63c3a31d..ac92c0ed 100644
              this.group[i] = name.startsWith("z_") ? FEET : name.startsWith("v") || name.startsWith("ho_") || name.startsWith("hu_") || name.startsWith("hm_") || name.startsWith("hz_") ? LEGS
                      : name.startsWith("schwanz") ? TAIL : name.startsWith("f") ? WINGS : name.equals("wurzel") || name.equals("brust") || name.equals("becken") ? BODY : UPPER;
          }
-@@ -145,6 +156,7 @@ public final class DragonPoser {
+@@ -145,6 +158,7 @@ public final class DragonPoser {
          this.act = this.moves.rest();
          this.ref = this.moves.rest();
          this.frozen = this.moves.rest();
@@ -739,7 +794,7 @@ index 63c3a31d..ac92c0ed 100644
          int m = shape.bones.length;
          this.frames = new Matrix3f[m];
          this.turns = new Quaternionf[m];
-@@ -178,6 +190,10 @@ public final class DragonPoser {
+@@ -178,6 +192,10 @@ public final class DragonPoser {
              this.soar(in, dt, fresh);
              this.join(up);
          }
@@ -750,7 +805,16 @@ index 63c3a31d..ac92c0ed 100644
          this.perform(in, up, dt, fresh);
          System.arraycopy(this.pose, 0, this.frozen, 0, this.pose.length);
          this.assemble(in, up, dt, fresh);
-@@ -458,6 +474,35 @@ public final class DragonPoser {
+@@ -256,7 +274,7 @@ public final class DragonPoser {
+         this.glow = idle.glow(in.time + shift);
+         this.tight = 1.0f;
+         if (in.sit > 0.001f) {
+-            this.over("sitzen", in.time + shift, smooth(in.sit));
++            this.over(in.perched ? "schulter" : "sitzen", in.time + shift, smooth(in.sit));
+         }
+         if (in.sleep > 0.001f) {
+             this.over("schlafen", in.time + shift, smooth(in.sleep));
+@@ -458,6 +476,35 @@ public final class DragonPoser {
      private final Quaternionf r = new Quaternionf();
      private final Vector3f v = new Vector3f();
  
@@ -786,7 +850,7 @@ index 63c3a31d..ac92c0ed 100644
      private void assemble(Input in, float up, float dt, boolean fresh) {
          float[] b = this.out.bones;
          for (int i = 0; i < this.into.length; i++) {
-@@ -465,12 +510,15 @@ public final class DragonPoser {
+@@ -465,12 +512,15 @@ public final class DragonPoser {
                  System.arraycopy(this.pose, i * STEP, b, this.into[i] * STEP, STEP);
              }
          }
@@ -803,7 +867,7 @@ index 63c3a31d..ac92c0ed 100644
          this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
          this.headPitch += (Mth.clamp(in.lookPitch, -50.0f, 50.0f) * share - this.headPitch) * follow;
          float turning = -this.before(this.pastYaw, in.yaw, 4.0f) / 4.0f;                 // Grad je Tick, > 0 nach rechts
-@@ -520,10 +568,17 @@ public final class DragonPoser {
+@@ -520,10 +570,17 @@ public final class DragonPoser {
          if (eyes < 0 || in.death > 0.0f || in.sleep > 0.4f) {
              return;
          }
@@ -823,7 +887,7 @@ index 63c3a31d..ac92c0ed 100644
          if (t >= 0.0f && t < 6.0f) {
              b[eyes * STEP + 8] *= Math.max(0.05f, 1.0f - 1.2f * Mth.sin(t / 6.0f * Mth.PI));
          }
-@@ -537,9 +592,16 @@ public final class DragonPoser {
+@@ -537,9 +594,16 @@ public final class DragonPoser {
          if (name.startsWith("hals")) {
              yaw = this.headYaw * 0.13f + this.lead * 0.16f;
              pitch = this.headPitch * 0.12f;
@@ -841,7 +905,7 @@ index 63c3a31d..ac92c0ed 100644
          } else if (name.startsWith("schwanz")) {
              int k = name.charAt(7) - '0';
              float near = (k - 1) * TRAIL;
-@@ -695,6 +757,11 @@ public final class DragonPoser {
+@@ -695,6 +759,11 @@ public final class DragonPoser {
          return dest.set(q.x, -q.y, -q.z, q.w);
      }
  
@@ -854,7 +918,7 @@ index 63c3a31d..ac92c0ed 100644
      public Vector3f point(String bone, float x, float y, float z, Vector3f dest) {
          int i = this.shape.bone(bone);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
-index b4f979c8..d14859ee 100644
+index b4f979c8..0f42aae1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
 @@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
@@ -868,12 +932,54 @@ index b4f979c8..d14859ee 100644
  
      private static final ContextKey<Seat> SEAT = new ContextKey<>(KingdomsAtWar.id("dragon_seat"));
      private static final ContextKey<Boolean> PUSHED = new ContextKey<>(KingdomsAtWar.id("dragon_seat_pushed"));
-@@ -60,7 +60,22 @@ public final class DragonRiders {
-         double dx = Mth.lerp(partial, dragon.xo, dragon.getX()) - state.x;
-         double dy = Mth.lerp(partial, dragon.yo, dragon.getY()) - state.y;
-         double dz = Mth.lerp(partial, dragon.zo, dragon.getZ()) - state.z;
+@@ -40,15 +40,25 @@ public final class DragonRiders {
+     @SubscribeEvent
+     static void registerModifiers(RegisterRenderStateModifiersEvent event) {
+         event.registerEntityModifier(new TypeToken<LivingEntityRenderer<? extends LivingEntity, LivingEntityRenderState, ?>>() {},
+-                (entity, state) -> state.setRenderData(SEAT, seat(entity, state)));
++                (entity, state) -> state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z)));
+     }
+ 
+-    private static @Nullable Seat seat(LivingEntity rider, LivingEntityRenderState state) {
++    /** Wo ein Punkt an {@code rider} wirklich ist, wenn der auf einem Drachen sitzt (sonst: unverändert). */
++    static Vec3 lift(LivingEntity rider, Vec3 point, float partial) {
++        Vec3 at = rider.getPosition(partial);
++        Seat seat = seat(rider, partial, at.x, at.y, at.z);
++        if (seat == null) {
++            return point;
++        }
++        Vector3f p = point.subtract(at).toVector3f().sub(0.0f, seat.hip, 0.0f).rotate(seat.turn);
++        return at.add(seat.x + p.x, seat.y + p.y, seat.z + p.z);
++    }
++
++    private static @Nullable Seat seat(LivingEntity rider, float partial, double x, double y, double z) {
+         if (!(rider.getVehicle() instanceof DragonEntity dragon)
+                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon) instanceof DragonRenderer renderer)) {
+             return null;
+         }
+-        float partial = state.partialTick;
+         DragonPoser poser = renderer.pose(dragon, partial);
+         float size = dragon.getScale();
+         float yaw = Mth.rotLerp(partial, dragon.yBodyRotO, dragon.yBodyRot);
+@@ -57,10 +67,32 @@ public final class DragonRiders {
+         Vector3f at = poser.seat((float) plain.x, (float) plain.y, (float) plain.z, new Vector3f()).mul(size).rotateY(-yaw * Mth.DEG_TO_RAD);
+         Quaternionf turn = new Quaternionf().rotationY(-yaw * Mth.DEG_TO_RAD).mul(poser.seatTurn(new Quaternionf())).rotateY(yaw * Mth.DEG_TO_RAD);
+         float hip = (float) rider.getVehicleAttachmentPoint(dragon).y;
+-        double dx = Mth.lerp(partial, dragon.xo, dragon.getX()) - state.x;
+-        double dy = Mth.lerp(partial, dragon.yo, dragon.getY()) - state.y;
+-        double dz = Mth.lerp(partial, dragon.zo, dragon.getZ()) - state.z;
 -        return new Seat((float) dx + at.x, (float) dy + at.y, (float) dz + at.z, turn, hip);
++        double dx = Mth.lerp(partial, dragon.xo, dragon.getX()) - x;
++        double dy = Mth.lerp(partial, dragon.yo, dragon.getY()) - y;
++        double dz = Mth.lerp(partial, dragon.zo, dragon.getZ()) - z;
 +        return new Seat((float) dx + at.x, (float) dy + at.y, (float) dz + at.z, turn, hip, dragon.getFirstPassenger() == rider);
++    }
++
++    /** Wo der Zwergdrache gerade auf der Schulter von {@code owner} sitzt (in der Welt). */
++    public static Vec3 perch(LivingEntity owner, boolean right, float partial) {
++        float yaw = Mth.rotLerp(partial, owner.yBodyRotO, owner.yBodyRot);
++        Vec3 at = owner.getPosition(partial).add(io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch.shoulder(owner, right, yaw, owner.getXRot(partial)));
++        return lift(owner, at, partial);
 +    }
 +
 +    /** Rittlings: die Beine zu beiden Seiten hinab, wer lenkt, hält sich vorn am Knauf (solange die Arme nichts anderes tun). */
@@ -928,19 +1034,39 @@ index 83c08ac1..ba3ac1ad 100644
      /** Sein Panzer und sein Sattelzeug in derselben Haltung ({@code null}: trägt er nicht). */
      public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose armorPose;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
-index 0e684af1..a556990e 100644
+index 0e684af1..82c58f1c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
-@@ -10,7 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
+@@ -9,14 +9,17 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
+ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonGear;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonPoser;
++import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin;
 -import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
  import java.util.HashMap;
-@@ -44,28 +44,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+ import java.util.Map;
+ import java.util.WeakHashMap;
++import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.culling.Frustum;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+ import net.minecraft.client.renderer.entity.MobRenderer;
+@@ -28,7 +31,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.ARGB;
+ import net.minecraft.util.Mth;
++import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
+ 
+ /**
+  * Zeichnet die Drachen (seit 2.0 geformt wie auf dem Bild, mit dem die Mod begann): je Art und Altersstufe eine eigene Gestalt aus tools/wesen/drache.py,
+@@ -44,28 +49,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
      private final DragonPoser.Input in = new DragonPoser.Input();
  
      public DragonRenderer(EntityRendererProvider.Context context) {
@@ -973,7 +1099,23 @@ index 0e684af1..a556990e 100644
          DragonPoser poser = this.posers.get(dragon);
          if (poser == null || poser.shape != shape) {
              poser = new DragonPoser(shape, dragon.getUUID().hashCode());
-@@ -89,9 +81,9 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+@@ -82,6 +79,15 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+     @Override
+     public void extractRenderState(DragonEntity dragon, DragonRenderState state, float partialTicks) {
+         super.extractRenderState(dragon, state, partialTicks);
++        LivingEntity owner = dragon.perchedOn();
++        if (owner != null) {
++            // genau dort, wo die Schulter in diesem Bild ist (sein eigener Platz hinkt der Bewegung des Spielers hinterher)
++            Vec3 at = DragonRiders.perch(owner, dragon.perchRight(), partialTicks);
++            state.x = at.x;
++            state.y = at.y;
++            state.z = at.z;
++            state.bodyRot = Mth.rotLerp(partialTicks, owner.yBodyRotO, owner.yBodyRot);
++        }
+         state.dragonType = dragon.getDragonType();
+         state.stage = dragon.getStage();
+         state.armor = dragon.getBodyArmorItem();
+@@ -89,9 +95,9 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
          state.pose = poser.out;
          state.pose.cull = BeastView.culls();
          state.skin = new DragonSkin(poser);
@@ -985,7 +1127,24 @@ index 0e684af1..a556990e 100644
          if (state.saddlePose != null) {
              poser.show(state.saddlePose, "taschen", dragon.hasBags());
          }
-@@ -125,6 +117,12 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+@@ -100,6 +106,16 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         }
+     }
+ 
++    /** Auf der eigenen Schulter sieht man ihn nur von außen, nicht mit den eigenen Augen (sonst stünde er mitten im Bild). */
++    @Override
++    public boolean shouldRender(DragonEntity dragon, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
++        Minecraft minecraft = Minecraft.getInstance();
++        if (dragon.isPerched() && dragon.perchedOn() == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
++            return false;
++        }
++        return super.shouldRender(dragon, culler, camX, camY, camZ, partialTicks);
++    }
++
+     /** Seine Haltung in diesem Augenblick (wer zuerst fragt, rechnet; danach steht sie für dieses Bild fest). */
+     public DragonPoser pose(DragonEntity dragon, float partialTicks) {
+         DragonPoser poser = this.poser(dragon);
+@@ -125,11 +141,32 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
          in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
          in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
          in.lookPitch = dragon.getXRot(partialTicks);
@@ -995,10 +1154,31 @@ index 0e684af1..a556990e 100644
 +            in.lookYaw = Mth.wrapDegrees((float) (-Mth.atan2(aim.x(), aim.z()) * Mth.RAD_TO_DEG) - in.yaw);
 +            in.lookPitch = (float) (-Mth.atan2(aim.y(), Mth.sqrt(aim.x() * aim.x() + aim.z() * aim.z())) * Mth.RAD_TO_DEG);
 +        }
++        in.perched = dragon.isPerched();
++        LivingEntity owner = dragon.perchedOn();
++        if (owner != null) {
++            in.x = Mth.lerp(partialTicks, owner.xo, owner.getX());
++            in.y = Mth.lerp(partialTicks, owner.yo, owner.getY());
++            in.z = Mth.lerp(partialTicks, owner.zo, owner.getZ());
++            in.yaw = Mth.rotLerp(partialTicks, owner.yBodyRotO, owner.yBodyRot);
++            in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
++            in.speed = 0.0f;
++            in.climb = 0.0f;
++        }
          in.ridden = dragon.isVehicle();
          in.mount = Mth.lerp(partialTicks, dragon.mountBlendO, dragon.mountBlend);
          in.act = dragon.act();
-@@ -159,7 +157,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         in.since = in.act == null ? 0.0f : dragon.actTime(partialTicks);
+-        DragonFooting.fill(in.ground, dragon, in.yaw, in.scale);
++        if (in.perched) {
++            java.util.Arrays.fill(in.ground, 0.0f);
++        } else {
++            DragonFooting.fill(in.ground, dragon, in.yaw, in.scale);
++        }
+         poser.update(in);
+         return poser;
+     }
+@@ -159,7 +196,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
  
      @Override
      protected AABB getBoundingBoxForCulling(DragonEntity dragon, float partialTicks) {
@@ -1069,7 +1249,7 @@ index 4066e0fc..81bbf37e 100644
                  .add(ModEntities.VOLTARION.key()).add(ModEntities.THALASSA.key()).add(ModEntities.NYXAR.key()).add(ModEntities.LINDWORM.key())
                  .add(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.withDefaultNamespace("ender_dragon")));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-index cb31888c..1c83ac2c 100644
+index cb31888c..99651b5f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
 @@ -1,6 +1,7 @@
@@ -1116,7 +1296,19 @@ index cb31888c..1c83ac2c 100644
          text("key.category.kingdomsatwar.dragons", "Kingdoms at War: Dragons", "Kingdoms at War: Drachen");
          text("key.kingdomsatwar.dragon_breath", "Dragon Breath (while riding)", "Drachenodem (beim Reiten)");
          text("message.kingdomsatwar.dragon_hatched", "The %s has hatched and chosen you!", "Der %s ist geschlüpft und hat dich erwählt!");
-@@ -3363,6 +3382,19 @@ public class ModLanguageProvider extends LanguageProvider {
+@@ -349,6 +368,11 @@ public class ModLanguageProvider extends LanguageProvider {
+         // --- Geräusche (Untertitel) ---
+         // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe VoiceLang)
+         subtitle("entity.dragon.baby_ambient", "Young dragon chirps", "Junger Drache fiept");
++        subtitle("entity.dragon.hiss", "Little dragon hisses", "Kleiner Drache faucht");
++        subtitle("entity.dragon.purr", "Little dragon purrs", "Kleiner Drache schnurrt");
++        text("message.kingdomsatwar.pygmy_warns", "%s hisses: Behind you!", "%s faucht: Hinter dir!");
++        text("message.kingdomsatwar.pygmy_perch", "%s sits on your shoulder. To set him down: sneak and click a block with an empty hand",
++                "%s sitzt auf deiner Schulter. Absetzen: schleichen und mit leerer Hand auf einen Block klicken");
+         subtitle("entity.dragon.flap", "Dragon flaps its wings", "Drache schlägt mit den Flügeln");
+         subtitle("entity.dragon.step", "Dragon walks", "Drache läuft");
+         subtitle("entity.dragon.eat", "Dragon eats", "Drache frisst");
+@@ -3363,6 +3387,19 @@ public class ModLanguageProvider extends LanguageProvider {
          item(ModItems.DRAGON_SPAWN_EGGS.get(type), english + " Spawn Egg", germanStem + "-Spawn-Ei");
      }
  
@@ -1225,7 +1417,7 @@ index a5cdbc46..2385eb7c 100644
                  .pattern("LDL")
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/dragon/DragonBreed.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/dragon/DragonBreed.java
 new file mode 100644
-index 00000000..d2fcce3f
+index 00000000..613b801e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/dragon/DragonBreed.java
 @@ -0,0 +1,131 @@
@@ -1256,7 +1448,7 @@ index 00000000..d2fcce3f
 +    TWIN("twin", DragonType.FIRE, "zwilling", 0xFF9A5A, 0.90f);
 +
 +    public static final Codec<DragonBreed> CODEC = StringRepresentable.fromEnum(DragonBreed::values);
-+    private static final float[] PYGMY_SIZE = {0.11f, 0.14f, 0.17f, 0.20f, 0.23f};
++    private static final float[] PYGMY_SIZE = {0.065f, 0.078f, 0.09f, 0.10f, 0.115f};
 +    private static final double[] PYGMY_HEALTH = {8, 12, 16, 22, 30};
 +
 +    private final String id;
@@ -1469,7 +1661,7 @@ index 44cb58b1..997970e7 100644
 -    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index 5cc83527..9c260cda 100644
+index 5cc83527..3c0c6687 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -1,6 +1,7 @@
@@ -1480,16 +1672,18 @@ index 5cc83527..9c260cda 100644
  import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
  import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
  import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
-@@ -97,6 +98,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -97,6 +98,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** Eigene Entity-Ereignisse (weit oberhalb der von Minecraft benutzten Nummern). */
      private static final byte EVENT_ROAR = 110;
      private static final EntityDataAccessor<Boolean> DATA_BAGS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
 +    /** Wohin der Odem gerade geht (Richtung), damit Kopf und Strahl auf dem Bildschirm dorthin zeigen. */
 +    private static final EntityDataAccessor<org.joml.Vector3fc> DATA_AIM = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.VECTOR3);
++    /** Auf wessen Schulter der Zwergdrache sitzt: Nummer des Spielers + 1, positiv rechts, negativ links (0: auf keiner). */
++    private static final EntityDataAccessor<Integer> DATA_PERCH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
      /** So viele Stapel passen in die Satteltaschen. */
      public static final int BAG_SLOTS = 27;
  
-@@ -158,6 +161,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -158,6 +163,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      public float idleSide = 1.0f;
      private int nextIdleEvent = 80;
  
@@ -1497,9 +1691,15 @@ index 5cc83527..9c260cda 100644
      private final DragonType dragonType;
      /** Was in den Satteltaschen steckt (nur auf dem Server; gezeigt wird es im Drachenfenster). */
      private final net.minecraft.world.SimpleContainer bags = new net.minecraft.world.SimpleContainer(BAG_SLOTS);
-@@ -188,9 +192,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -187,10 +193,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     private static final float SHY_JUVENILE = 0.6f;
      private static final float SHY_UNTIL = 0.85f;
      private boolean shy;
++    /** Möchte der Zwergdrache (wieder) auf die Schulter? */
++    private boolean wantsPerch;
++    /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
++    private @Nullable LivingEntity stare;
++    int warnAgain;
  
 -    public DragonEntity(EntityType<? extends DragonEntity> type, Level level, DragonType dragonType) {
 +    public DragonEntity(EntityType<? extends DragonEntity> type, Level level, DragonBreed breed) {
@@ -1510,24 +1710,36 @@ index 5cc83527..9c260cda 100644
          this.moveControl = new DragonWalkControl(this);
          this.groundMoveControl = this.moveControl;
          this.flyingMoveControl = new DragonFlyControl(this);
-@@ -227,6 +232,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -227,6 +239,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          builder.define(DATA_BREATH, 0);
          builder.define(DATA_MODE, (byte) MODE_FOLLOW);
          builder.define(DATA_BAGS, false);
 +        builder.define(DATA_AIM, new org.joml.Vector3f(0.0f, 0.0f, 1.0f));
++        builder.define(DATA_PERCH, 0);
      }
  
      @Override
-@@ -258,7 +264,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -236,6 +250,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         output.putInt("DragonGrowth", this.growth);
+         output.putInt("DragonMode", this.getMode());
+         output.putBoolean("DragonFlying", this.isFlying());
++        if (this.wantsPerch) {
++            output.putBoolean("DragonPerch", true);
++        }
+         if (this.hasBags()) {
+             output.putBoolean("DragonBags", true);
+             net.minecraft.world.ContainerHelper.saveAllItems(output.child("DragonLuggage"), this.bags.getItems());
+@@ -258,7 +275,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          this.applyStage(DragonStage.byNumber(input.getIntOr("DragonStage", 1)), false);
          this.growth = input.getIntOr("DragonGrowth", 0);
          this.setMode(input.getIntOr("DragonMode", MODE_FOLLOW));
 -        this.setFlying(input.getBooleanOr("DragonFlying", false) && this.getStage().canFly());
 +        this.setFlying(input.getBooleanOr("DragonFlying", false) && this.canFly());
++        this.wantsPerch = input.getBooleanOr("DragonPerch", false);
          this.entityData.set(DATA_BAGS, input.getBooleanOr("DragonBags", false));
          this.bags.clearContent();
          if (this.hasBags()) {
-@@ -270,10 +276,35 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -270,10 +288,35 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          this.orderUntil = input.getLongOr("OrderUntil", 0L);
      }
  
@@ -1563,7 +1775,7 @@ index 5cc83527..9c260cda 100644
      public DragonStage getStage() {
          return DragonStage.byNumber(this.entityData.get(DATA_STAGE));
      }
-@@ -286,6 +317,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -286,6 +329,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          return this.entityData.get(DATA_BREATH) > 0;
      }
  
@@ -1580,7 +1792,84 @@ index 5cc83527..9c260cda 100644
      public int getMode() {
          return this.entityData.get(DATA_MODE);
      }
-@@ -342,10 +383,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -321,6 +374,76 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         }
+     }
+ 
++    // =====================================================================================
++    // Der Zwergdrache auf der Schulter (siehe Perch)
++    // =====================================================================================
++
++    public boolean isPerched() {
++        return this.entityData.get(DATA_PERCH) != 0;
++    }
++
++    /** Auf wessen Schulter er sitzt. */
++    public @Nullable LivingEntity perchedOn() {
++        int id = this.entityData.get(DATA_PERCH);
++        return id != 0 && this.level().getEntity(Math.abs(id) - 1) instanceof net.minecraft.world.entity.Avatar owner ? owner : null;
++    }
++
++    public boolean perchRight() {
++        return this.entityData.get(DATA_PERCH) > 0;
++    }
++
++    void setPerch(@Nullable LivingEntity owner, boolean right) {
++        this.entityData.set(DATA_PERCH, owner == null ? 0 : (owner.getId() + 1) * (right ? 1 : -1));
++        this.stare = null;
++        if (owner != null) {
++            this.wantsPerch = true;
++            this.setFlying(false);
++            this.setMode(MODE_FOLLOW);
++            this.navigation.stop();
++            this.clearFire();
++        }
++    }
++
++    boolean wantsPerch() {
++        return this.wantsPerch;
++    }
++
++    void wantsPerch(boolean wish) {
++        this.wantsPerch = wish;
++    }
++
++    void stareAt(@Nullable LivingEntity target) {
++        this.stare = target;
++    }
++
++    @Override
++    public boolean isPushable() {
++        return !this.isPerched() && super.isPushable();
++    }
++
++    @Override
++    protected void pushEntities() {
++        if (!this.isPerched()) {
++            super.pushEntities();
++        }
++    }
++
++    /** Oben auf der Schulter ist er niemandem im Weg: nicht seinem Herrn beim Zielen, nicht Pfeilen. */
++    @Override
++    public boolean isPickable() {
++        return !this.isPerched() && super.isPickable();
++    }
++
++    @Override
++    public boolean canBeSeenAsEnemy() {
++        return !this.isPerched() && super.canBeSeenAsEnemy();
++    }
++
++    @Override
++    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
++        return !(this.isPerched() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurtServer(level, source, damage);
++    }
++
+     /** Die Inventartaste öffnet auf seinem Rücken das Drachenfenster. */
+     @Override
+     public void openCustomInventoryScreen(Player player) {
+@@ -342,10 +465,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** Setzt die Wachstumsstufe und passt Größe, Leben, Schaden und Rüstung an. */
      public void applyStage(DragonStage stage, boolean effects) {
          this.entityData.set(DATA_STAGE, stage.number());
@@ -1595,7 +1884,7 @@ index 5cc83527..9c260cda 100644
          setStageModifier(Attributes.CAMERA_DISTANCE, stage.cameraDistance() - 4.0);
          setStageModifier(Attributes.FLYING_SPEED, stage.number() >= 4 ? 0.12 : 0.0);
          this.refreshDimensions();
-@@ -354,7 +395,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -354,7 +477,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          } else if (this.getHealth() > this.getMaxHealth()) {
              this.setHealth(this.getMaxHealth());
          }
@@ -1604,7 +1893,7 @@ index 5cc83527..9c260cda 100644
              this.setFlying(false);
          }
      }
-@@ -434,7 +475,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -434,7 +557,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      /** Hebt ab (falls die Stufe fliegen kann). */
      public void takeOff() {
@@ -1613,7 +1902,17 @@ index 5cc83527..9c260cda 100644
              this.setFlying(true);
              this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.5, 0.0));
              this.playSound(ModSounds.DRAGON_FLAP.get(), 1.2f, this.getVoicePitch());
-@@ -610,10 +651,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -443,6 +566,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+ 
+     @Override
+     public void travel(Vec3 input) {
++        if (this.isPerched()) {
++            return;                                                                    // (er hält sich fest, siehe Perch)
++        }
+         if (this.isFlying()) {
+             float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
+             // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
+@@ -610,10 +736,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      /** Startet einen Odem-Angriff in Blickrichtung (bzw. Richtung {@code direction}). */
      public boolean startBreath(@Nullable Vec3 direction) {
@@ -1626,7 +1925,7 @@ index 5cc83527..9c260cda 100644
          this.entityData.set(DATA_BREATH, BREATH_DURATION);
          // im Kriegsflug holt er schneller wieder Luft (ein Sturzflug dauert kaum länger als der Odem)
          this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 12 : 52);
-@@ -636,12 +678,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -636,12 +763,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          } else if (this.getControllingPassenger() instanceof Player rider) {
              dir = rider.getLookAngle();
          }
@@ -1641,7 +1940,7 @@ index 5cc83527..9c260cda 100644
          Vec3 forward = Vec3.directionFromRotation(0, this.yBodyRot);
          double ahead = 5.0;
          double up = 3.9;
-@@ -661,7 +704,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -661,7 +789,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      /** Wo {@code target} vom Drachen aus steht: vor ihm (negativ: hinter ihm), neben ihm (positiv: links), je der nächste Punkt; in Blöcken seiner Größe. */
      private Vec2 bearing(LivingEntity target) {
@@ -1650,7 +1949,7 @@ index 5cc83527..9c260cda 100644
          Vec3 ahead = Vec3.directionFromRotation(0, this.yBodyRot);
          Vec3 to = target.position().subtract(this.position());
          double half = target.getBbWidth() * 0.5;
-@@ -674,7 +717,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -674,15 +802,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      /** Steht {@code target} so, dass er es von unten bis {@code up} (Blöcke seiner Größe) erreicht? */
      private boolean inHeight(LivingEntity target, double down, double up) {
@@ -1659,8 +1958,11 @@ index 5cc83527..9c260cda 100644
          return target.getY() - this.getY() < up * scale && target.getY() + target.getBbHeight() - this.getY() > -down * scale - 0.3;
      }
  
-@@ -682,7 +725,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     /** Erreicht das Maul {@code target} (vor dem Drachen, vom Boden bis hoch über seinen Kopf)? */
      public boolean canBite(LivingEntity target) {
++        if (this.breed == DragonBreed.PYGMY) {
++            return this.getBoundingBox().inflate(0.35).intersects(target.getBoundingBox());
++        }
          if (this.isFlying()) {
              Vec3 mouth = this.headPosition();
 -            float scale = this.getStage().scale();
@@ -1668,7 +1970,7 @@ index 5cc83527..9c260cda 100644
              return target.getBoundingBox().distanceToSqr(mouth) < Math.pow(2.3 * scale + 0.5, 2) || this.isWithinMeleeAttackRange(target);
          }
          Vec2 at = this.bearing(target);
-@@ -738,7 +781,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -738,7 +869,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          }
          if (this.blowKind == 2) {
              // der Schwanz fegt alles um, was ihm feind ist und dort steht
@@ -1677,7 +1979,7 @@ index 5cc83527..9c260cda 100644
                  if (e != this && (e == target || DragonWar.isEnemy(this, e)) && this.blowFor(e) == 2) {
                      this.land(level, e, 1.1);
                  }
-@@ -750,7 +793,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -750,7 +881,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      private void land(ServerLevel level, LivingEntity target, double push) {
          if (super.doHurtTarget(level, target) && push > 0.0) {
@@ -1686,7 +1988,7 @@ index 5cc83527..9c260cda 100644
                      this.damageSources().mobAttack(this), 1.0f);
          }
      }
-@@ -931,7 +974,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -931,7 +1062,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  }
              }
          }
@@ -1695,7 +1997,46 @@ index 5cc83527..9c260cda 100644
          double dx = this.getX() - this.xo;
          double dy = this.getY() - this.yo;
          double dz = this.getZ() - this.zo;
-@@ -1061,7 +1104,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -949,22 +1080,24 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         // Flügelschlag: kräftig beim Steigen und Schweben, im Sinkflug gleitet der Drache
+         this.flapPhaseO = this.flapPhase;
+         boolean gliding = this.flightPitch < -8.0f;
+-        this.flapPhase += flying ? (gliding ? 0.07f : 0.3f) : 0.0f;
+-        if (flying && !gliding && Mth.sin(this.flapPhase) > 0.98f && Mth.sin(this.flapPhaseO) <= 0.98f) {
++        boolean small = this.breed == DragonBreed.PYGMY;                                // (kleine Flügel schlagen schneller und leiser)
++        float phase = Mth.positiveModulo(this.flapPhase, Mth.TWO_PI);
++        this.flapPhase += (flying ? (gliding ? 0.07f : 0.3f) : 0.0f) * (small ? 1.9f : 1.0f);
++        if (flying && !gliding && phase < Mth.HALF_PI && phase + this.flapPhase - this.flapPhaseO >= Mth.HALF_PI) {
+             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), ModSounds.DRAGON_FLAP.get(), this.getSoundSource(),
+-                    0.6f + scale * 0.6f, this.getVoicePitch(), false);
++                    small ? 0.18f : 0.6f + scale * 0.6f, this.getVoicePitch(), false);
+         }
+ 
+         // Abheben und Landen, Hinsetzen und Aufstehen fließen ineinander
+         this.airBlendO = this.airBlend;
+         this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
+         this.sitBlendO = this.sitBlend;
+-        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() ? 1.0f : 0.0f, 0.06f);
++        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
+         this.mountBlendO = this.mountBlend;
+         this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() ? 1.0f : 0.0f, 0.10f);
+ 
+         // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
+-        float moved = flying || this.isPassenger() ? 0.0f
++        float moved = flying || this.isPassenger() || this.isPerched() ? 0.0f
+                 : (float) horizontal + Math.abs(turn) * Mth.DEG_TO_RAD * 0.5f * scale;
+         this.strideSpeedO = this.strideSpeed;
+         this.strideSpeed += (Mth.clamp(moved / (0.26f * scale), 0.0f, 1.0f) - this.strideSpeed) * 0.3f;
+@@ -1041,6 +1174,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             } else if (this.isVehicle()) {
+                 // mit Reiter: nichts, was den Blick vom Weg nimmt
+                 choices = new int[] {BossAnims.MOOD_SNORT, BossAnims.MOOD_SHAKE, BossAnims.MOOD_TAIL_FLICK};
++            } else if (this.isPerched()) {
++                choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_GLANCE, BossAnims.MOOD_YAWN, BossAnims.MOOD_SHAKE};
+             } else if (this.isInSittingPose()) {
+                 choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_GLANCE, BossAnims.MOOD_YAWN, BossAnims.MOOD_TAIL_FLICK,
+                         BossAnims.MOOD_SNORT, BossAnims.MOOD_SHRUG};
+@@ -1061,7 +1196,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      /** Rauch (und ein Hauch des Elements) aus den Nüstern beim Schnauben. */
      private void snortParticles() {
@@ -1704,16 +2045,35 @@ index 5cc83527..9c260cda 100644
          Vec3 mouth = this.headPosition();
          Vec3 dir = Vec3.directionFromRotation(15.0f, this.yHeadRot);
          net.minecraft.core.particles.ParticleOptions element = switch (this.dragonType) {
-@@ -1168,7 +1211,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1091,6 +1226,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         if (this.breathCooldown > 0) {
+             this.breathCooldown--;
+         }
++        if (this.isPerched()) {
++            Perch.tick(level, this);
++        }
+         this.tickBreath(level);
+         this.tickBlow(level);
+         if (this.hasBags() && !this.isSaddled()) {
+@@ -1133,7 +1271,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         }
+         if (--this.roarCooldown <= 0) {
+             this.roarCooldown = 600 + this.random.nextInt(1200);
+-            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && this.random.nextInt(3) == 0) {
++            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && this.random.nextInt(3) == 0) {
+                 this.roar();
+             }
+         }
+@@ -1168,7 +1306,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** Brüllen mit Animation. */
      public void roar() {
          this.level().broadcastEntityEvent(this, EVENT_ROAR);
 -        this.playSound(ModSounds.dragon(this.dragonType).roar(), 1.0f + this.getStage().scale(), this.getVoicePitch());
-+        this.playSound(ModSounds.dragon(this.dragonType).roar(), 1.0f + this.size(), this.getVoicePitch());
++        this.playSound(ModSounds.dragon(this.dragonType).roar(), this.breed == DragonBreed.PYGMY ? 0.4f : 1.0f + this.size(), this.getVoicePitch());
      }
  
      @Override
-@@ -1198,8 +1241,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1198,8 +1336,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** Der Kopf schnellt dorthin, wo das Ziel ist: hinab zu kleinen Gegnern, hinauf zu fliegenden. */
      private void showBite(ServerLevel level, Entity target) {
          double middle = this.isFlying() ? 3.0 : 2.6;                                    // (so hoch beißt er geradeaus)
@@ -1724,7 +2084,7 @@ index 5cc83527..9c260cda 100644
          level.broadcastEntityEvent(this, (byte) (EVENT_BITE_AIMED + aim));
          this.playSound(ModSounds.DRAGON_BITE.get(), 1.0f, this.getVoicePitch());
      }
-@@ -1265,7 +1308,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1265,7 +1403,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              if (!this.isEquippableInSlot(stack, slot)) {
                  if (!this.level().isClientSide()) {
                      boolean saddle = slot == EquipmentSlot.SADDLE;
@@ -1733,16 +2093,22 @@ index 5cc83527..9c260cda 100644
                              : saddle ? "message.kingdomsatwar.dragon_saddle_too_young" : "message.kingdomsatwar.dragon_armor_too_young", this.getDisplayName()));
                  }
                  return InteractionResult.FAIL;
-@@ -1307,7 +1350,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1307,7 +1445,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              return InteractionResult.SUCCESS;
          }
  
 -        if (owner && stack.isEmpty() && !this.getStage().rideable() && !player.isSecondaryUseActive()) {
++        if (owner && stack.isEmpty() && this.breed == DragonBreed.PYGMY && !player.isSecondaryUseActive()) {
++            if (!this.level().isClientSide() && Perch.climb(this, player)) {
++                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.pygmy_perch", this.getDisplayName()));
++            }
++            return InteractionResult.SUCCESS;
++        }
 +        if (owner && stack.isEmpty() && !this.rideable() && !player.isSecondaryUseActive()) {
              // zum Reiten noch zu jung: ein Blick ins Drachenfenster
              if (!this.level().isClientSide()) {
                  this.openCustomInventoryScreen(player);
-@@ -1325,13 +1368,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1325,13 +1469,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  }
                  return InteractionResult.SUCCESS;
              }
@@ -1758,7 +2124,7 @@ index 5cc83527..9c260cda 100644
                  }
                  return InteractionResult.SUCCESS;
              }
-@@ -1345,7 +1388,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1345,7 +1489,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public boolean canUseSlot(EquipmentSlot slot) {
@@ -1767,12 +2133,20 @@ index 5cc83527..9c260cda 100644
      }
  
      /** Nur der Besitzer kann den Panzer mit einer Schere abnehmen. */
-@@ -1453,12 +1496,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1387,6 +1531,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     @Override
+     protected void registerGoals() {
+         this.goalSelector.addGoal(0, new FloatGoal(this));
++        this.goalSelector.addGoal(0, new PerchGoal(this));
+         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+         this.goalSelector.addGoal(1, new WarFlightGoal(this));
+         // seit 0.87 ein eigener Kampf am Boden und in der Luft (Biss und Odem) statt des Nahkampfs von Minecraft, der
+@@ -1453,12 +1598,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
       * näher heran, und der Kopf stünde im Herrn oder der Schwanz fegte über ihn.
       */
      double keepDistance() {
 -        return 2.0 + this.getBbWidth() + 3.4 * this.getStage().scale();
-+        return 2.0 + this.getBbWidth() + 3.4 * this.size();
++        return this.breed == DragonBreed.PYGMY ? 1.2 : 2.0 + this.getBbWidth() + 3.4 * this.size();
      }
  
      /** Wie weit der Drache in einem Tick höchstens wendet (Grad): je größer, desto gemächlicher, in der Luft weiter ausholend. */
@@ -1782,7 +2156,7 @@ index 5cc83527..9c260cda 100644
          return flying ? Mth.clamp(13.0f / scale, 8.0f, 30.0f) : Mth.clamp(24.0f / scale, 14.0f, 45.0f);
      }
  
-@@ -1622,7 +1665,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1622,7 +1767,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      @Override
      protected void playStepSound(BlockPos pos, BlockState state) {
          if (this.getStage().number() >= 3) {
@@ -1791,7 +2165,7 @@ index 5cc83527..9c260cda 100644
          } else {
              super.playStepSound(pos, state);
          }
-@@ -1630,18 +1673,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1630,30 +1775,31 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public float getVoicePitch() {
@@ -1810,20 +2184,125 @@ index 5cc83527..9c260cda 100644
      @Override
      protected float getSoundVolume() {
 -        return 0.6f + this.getStage().scale() * 0.6f;
-+        return 0.6f + this.size() * 0.6f;
++        return this.breed == DragonBreed.PYGMY ? 0.4f : 0.6f + this.size() * 0.6f;
      }
  
      @Override
-@@ -1715,7 +1759,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     public int getAmbientSoundInterval() {
+-        return 240;
++        return this.isPerched() ? 1200 : 240;                                          // (dicht am Ohr piept er nur selten)
+     }
+ 
+     @Override
+     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+         super.dropCustomDeathLoot(level, source, killedByPlayer);
+         this.dropBags(level);
+-        int count = this.getStage().number() * 2 + this.random.nextInt(3);
++        int count = this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() * 2 + this.random.nextInt(3);
+         this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
+     }
+ 
+@@ -1661,6 +1807,38 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     // Ziele (Goals)
+     // =====================================================================================
+ 
++    /** Auf der Schulter: hält still und schaut, wohin sein Herr schaut – oder auf das, was sich anschleicht. */
++    static class PerchGoal extends Goal {
++        private final DragonEntity dragon;
++
++        PerchGoal(DragonEntity dragon) {
++            this.dragon = dragon;
++            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
++        }
++
++        @Override
++        public boolean canUse() {
++            return this.dragon.isPerched();
++        }
++
++        @Override
++        public boolean requiresUpdateEveryTick() {
++            return true;
++        }
++
++        @Override
++        public void tick() {
++            LivingEntity stare = this.dragon.stare;
++            LivingEntity owner = this.dragon.perchedOn();
++            if (stare != null && stare.isAlive()) {
++                this.dragon.getLookControl().setLookAt(stare, 40.0f, 40.0f);
++            } else if (owner != null) {
++                Vec3 at = this.dragon.getEyePosition().add(owner.getLookAngle().scale(8.0));
++                this.dragon.getLookControl().setLookAt(at.x, at.y, at.z, 12.0f, 40.0f);
++            }
++        }
++    }
++
+     /** Folgt dem Besitzer – zu Fuß oder fliegend, wenn er weit weg oder hoch oben ist. */
+     static class FollowOwnerGoal extends Goal {
+         private final DragonEntity dragon;
+@@ -1678,17 +1856,41 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             if (owner == null || owner.isSpectator() || this.dragon.unableToMoveToOwner() || this.dragon.getMode() != MODE_FOLLOW) {
+                 return false;
+             }
+-            if (this.dragon.distanceToSqr(owner) < sq(this.dragon.keepDistance() + 2.5)) {
++            if (!this.climbs(owner) && this.dragon.distanceToSqr(owner) < sq(this.dragon.keepDistance() + 2.5)) {
+                 return false;
+             }
+             this.owner = owner;
+             return true;
+         }
+ 
++        /** Will er hinauf auf die Schulter, und ist dort Platz? */
++        private boolean climbs(@Nullable LivingEntity owner) {
++            return owner != null && this.dragon.wantsPerch() && Perch.carries(owner) && Perch.on(owner) == null;
++        }
++
++        /** Hin zur Schulter; nah genug, springt er hinauf. */
++        private void climb(LivingEntity owner) {
++            Vec3 at = owner.position().add(0.0, 1.4 * owner.getScale(), 0.0);
++            double dist = this.dragon.position().distanceTo(at);
++            if (dist < Perch.REACH) {
++                Perch.climb(this.dragon, owner);
++            } else if (dist > 40.0) {
++                this.dragon.tryToTeleportToOwner();
++            } else if (this.dragon.canFly()) {
++                if (!this.dragon.isFlying()) {
++                    this.dragon.takeOff();
++                }
++                this.dragon.getMoveControl().setWantedPosition(at.x, at.y + 0.3, at.z, 1.1);
++            } else if (--this.recalc <= 0) {
++                this.recalc = this.adjustedTickDelay(10);
++                this.dragon.getNavigation().moveTo(owner, 1.2);
++            }
++        }
++
+         @Override
+         public boolean canContinueToUse() {
+             return this.owner != null && !this.dragon.unableToMoveToOwner() && this.dragon.getMode() == MODE_FOLLOW
+-                    && this.dragon.distanceToSqr(this.owner) > sq(this.dragon.keepDistance());
++                    && (this.climbs(this.owner) || this.dragon.distanceToSqr(this.owner) > sq(this.dragon.keepDistance()));
+         }
+ 
+         @Override
+@@ -1713,9 +1915,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+                 return;
+             }
              this.dragon.getLookControl().setLookAt(this.owner, 10.0f, this.dragon.getMaxHeadXRot());
++            if (this.climbs(this.owner)) {
++                this.climb(this.owner);
++                return;
++            }
              double dist = this.dragon.distanceToSqr(this.owner);
-             boolean farOrHigh = dist > 14 * 14 || this.owner.getY() - this.dragon.getY() > 4;
+-            boolean farOrHigh = dist > 14 * 14 || this.owner.getY() - this.dragon.getY() > 4;
 -            if (farOrHigh && this.dragon.getStage().canFly() && !this.dragon.isFlying()) {
++            // (auf kurzen Beinen kommt ein Zwergdrache nicht mit: Er fliegt lieber)
++            boolean farOrHigh = dist > (this.dragon.getBreed() == DragonBreed.PYGMY ? 16.0 : 14 * 14) || this.owner.getY() - this.dragon.getY() > 4;
 +            if (farOrHigh && this.dragon.canFly() && !this.dragon.isFlying()) {
                  this.dragon.takeOff();
              }
              if (dist > 40 * 40) {
-@@ -1754,7 +1798,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1754,7 +1961,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
          @Override
          public boolean canUse() {
@@ -1832,7 +2311,7 @@ index 5cc83527..9c260cda 100644
                      || this.dragon.getTarget() != null) {
                  return false;
              }
-@@ -1883,7 +1927,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1883,7 +2090,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  // über dem Ort des Luftangriffs kreisen (oder auf der Stelle, bis das nächste Ziel feststeht)
                  Vec3 c = d.strikePos() != null ? Vec3.atBottomCenterOf(d.strikePos()) : d.position();
                  this.orbit += 0.045f;
@@ -1841,7 +2320,7 @@ index 5cc83527..9c260cda 100644
                  double x = c.x + Mth.cos(this.orbit) * r;
                  double z = c.z + Mth.sin(this.orbit) * r;
                  this.flyTo(x, d.groundAt(c.x, c.z) + 15.0, z, 1.0);
-@@ -1900,7 +1944,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1900,7 +2107,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  case APPROACH -> {
                      // seitlich versetzt hinauf, gut zehn Blöcke über dem Ziel und sechzehn davor
                      Vec3 offset = away.yRot((float) (this.side * 0.5));
@@ -1850,7 +2329,7 @@ index 5cc83527..9c260cda 100644
                      this.flyTo(p.x, p.y, p.z, 1.2);
                      d.getLookControl().setLookAt(target, 10.0f, 30.0f);
                      boolean placed = height > 7.0 && horizontal > 9.0 && horizontal < 22.0;
-@@ -1918,7 +1962,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1918,7 +2125,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                      // sonst pendelte er über dem Ziel hin und her); während er speit, gleitet er langsamer
                      boolean close = d.distanceTo(target) < range + 3.0;
                      if (this.diveEnd == null || !close) {
@@ -1859,7 +2338,16 @@ index 5cc83527..9c260cda 100644
                      }
                      Vec3 p = this.diveEnd;
                      this.flyTo(p.x, p.y, p.z, d.isBreathing() ? 0.8 : 1.5);
-@@ -2027,7 +2071,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1992,7 +2199,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+ 
+         @Override
+         public void start() {
+-            this.air = this.dragon.isFlying();
++            this.air = this.dragon.isFlying() || this.dragon.getBreed() == DragonBreed.PYGMY && this.dragon.canFly();
+             this.phase = CIRCLE;
+             this.phaseTicks = 0;
+             this.recalc = 0;
+@@ -2027,7 +2234,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              this.phaseTicks++;
              d.getLookControl().setLookAt(target, 30.0f, 40.0f);
              double dist = d.distanceTo(target);
@@ -1868,7 +2356,7 @@ index 5cc83527..9c260cda 100644
              double lift = target.getY() - d.groundAt(target.getX(), target.getZ());
              boolean high = lift > 2.5 || target.getY() - d.getY() > 4.0;
              if (!this.air && canFly && (high || this.noPath >= 3 || this.stuck >= 40)) {
-@@ -2061,7 +2105,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2061,7 +2268,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          private void ground(LivingEntity target, double dist) {
              DragonEntity d = this.dragon;
              // so weit heran, dass das Ziel vor dem Maul steht (nicht unter dem Hals)
@@ -1877,7 +2365,7 @@ index 5cc83527..9c260cda 100644
              if (--this.recalc <= 0) {
                  this.recalc = 5;
                  if (dist > reach && !d.canBite(target)) {
-@@ -2077,7 +2121,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2077,7 +2284,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  this.lastPos = d.position();
              }
              double flat = target.position().subtract(d.position()).horizontalDistance();
@@ -1886,7 +2374,7 @@ index 5cc83527..9c260cda 100644
                  // das Ziel steht unter dem Hals: ein, zwei Schritte zurück, damit es wieder vor dem Maul ist
                  d.getNavigation().stop();
                  d.getMoveControl().strafe(-0.55f, 0.0f);
-@@ -2096,7 +2140,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2096,17 +2303,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          private void air(LivingEntity target) {
              DragonEntity d = this.dragon;
              Vec3 t = target.position();
@@ -1894,8 +2382,22 @@ index 5cc83527..9c260cda 100644
 +            float scale = d.size();
              if (this.phase == CIRCLE) {
                  this.orbit += 0.045f;
-                 double r = 6.0 + 4.0 * scale;
-@@ -2131,11 +2175,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+-                double r = 6.0 + 4.0 * scale;
+-                double h = 3.5 + 2.5 * scale;
++                boolean small = d.breed == DragonBreed.PYGMY;                           // (der Kleine bleibt dran und sticht immer wieder zu)
++                double r = small ? 2.4 : 6.0 + 4.0 * scale;
++                double h = small ? 1.9 : 3.5 + 2.5 * scale;
+                 // der Punkt auf dem Kreis ein Stück voraus: so fliegt er den Kreis entlang, statt einem Punkt nachzujagen
+                 double x = t.x + Mth.cos(this.orbit + 0.6f) * r;
+                 double z = t.z + Mth.sin(this.orbit + 0.6f) * r;
+                 this.flyTo(x, Math.max(t.y, d.groundAt(x, z)) + h, z, 1.1);
+                 boolean breathed = d.breathCooldown > 0 && !d.isBreathing();
+-                if (this.phaseTicks > 30 && breathed || this.phaseTicks > 70) {
++                if (this.phaseTicks > 30 && breathed || this.phaseTicks > (small ? 22 : 70)) {
+                     this.phase(SWOOP);
+                 }
+             } else {
+@@ -2131,11 +2339,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          /** Der Odem, wenn das Ziel in Reichweite und vor dem Maul ist. */
          private void breathe(LivingEntity target, double dist) {
              DragonEntity d = this.dragon;
@@ -1912,6 +2414,42 @@ index 5cc83527..9c260cda 100644
                  return;
              }
              Vec3 to = target.getEyePosition().subtract(d.headPosition());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
+index 35f3132e..273485a8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
+@@ -51,6 +51,7 @@ public class DragonMenu extends AbstractContainerMenu {
+                 new SimpleContainer(DragonEntity.BAG_SLOTS), new SimpleContainerData(DATA));
+     }
+ 
++
+     private DragonMenu(int id, Inventory inventory, @Nullable DragonEntity dragon, Container worn, Container bags, ContainerData data) {
+         super(ModMenus.DRAGON.get(), id);
+         this.dragon = dragon;
+@@ -69,7 +70,12 @@ public class DragonMenu extends AbstractContainerMenu {
+ 
+     /** Öffnet das Fenster für diesen Spieler. */
+     public static void open(ServerPlayer player, DragonEntity dragon) {
+-        boolean owner = dragon.isOwnedBy(player);
++        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> of(id, inventory, dragon), dragon.getDisplayName()), buf -> buf.writeVarInt(dragon.getId()));
++    }
++
++    /** Das Fenster dieses Drachen, wie der Server es führt. */
++    public static DragonMenu of(int id, Inventory inventory, DragonEntity dragon) {
++        boolean owner = dragon.isOwnedBy(inventory.player);
+         ContainerData data = new ContainerData() {
+             @Override
+             public int get(int index) {
+@@ -89,8 +95,7 @@ public class DragonMenu extends AbstractContainerMenu {
+                 return DATA;
+             }
+         };
+-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new DragonMenu(id, inventory, dragon, new Worn(dragon), dragon.bags(), data),
+-                dragon.getDisplayName()), buf -> buf.writeVarInt(dragon.getId()));
++        return new DragonMenu(id, inventory, dragon, new Worn(dragon), dragon.bags(), data);
+     }
+ 
+     public @Nullable DragonEntity dragon() {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStage.java
 index 536e6ad9..d1638775 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStage.java
@@ -1940,19 +2478,257 @@ index d7ad8ef3..becd3451 100644
      }
  
      /** Die eigenen kampffähigen Drachen des Spielers {@code owner} im Umkreis {@code range} um {@code center}. */
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
+new file mode 100644
+index 00000000..c78033d4
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
+@@ -0,0 +1,230 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.Avatar;
++import net.minecraft.world.entity.HumanoidArm;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.monster.Enemy;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.level.portal.TeleportTransition;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.player.PlayerEvent;
++import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
++import net.neoforged.neoforge.event.server.ServerStoppedEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Der Zwergdrache auf der Schulter (seit 2.0): Ein Klick mit leerer Hand, und er klettert hinauf. Dort reist er mit, wohin sein Herr auch geht – auch durch Portale –,
++ * faucht, wenn sich von hinten etwas anschleicht, und springt herunter, sobald es Streit gibt; danach kommt er von selbst zurück. Geduckt mit leerer Hand auf den Boden
++ * geklickt, setzt ihn sein Herr dort ab.
++ *
++ * <p>Er sitzt nicht wie auf einem Reittier (Spieler tragen im Spiel niemanden), sondern hält sich jeden Tick an der Schulter fest; auf dem Bildschirm steht er genau dort,
++ * wo die Schulter in diesem Bild ist ({@code DragonRenderer}).
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class Perch {
++    /** So nah muss er seinem Herrn sein, um hinaufzuspringen. */
++    static final double REACH = 2.2;
++    /** Wie weit er nach Gefahr späht und wie lange er danach still ist. */
++    private static final double WATCH = 12.0;
++    private static final int WARN_PAUSE = 200;
++    private static final Map<UUID, DragonEntity> SITTING = new HashMap<>();
++
++    private Perch() {}
++
++    /** Die Schulter von {@code owner}, von seinen Füßen aus; {@code yaw}, {@code pitch}: wohin Leib und Blick zeigen. */
++    public static Vec3 shoulder(LivingEntity owner, boolean right, float yaw, float pitch) {
++        double size = owner.getScale();
++        Vec3 ahead = Vec3.directionFromRotation(0.0f, yaw);
++        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x).scale(right ? 0.34 : -0.34);
++        if (owner.isFallFlying()) {
++            // im Gleitflug liegt sein Herr in der Luft: Er klammert sich oben auf den Rücken
++            Vec3 along = Vec3.directionFromRotation(pitch, yaw);
++            Vec3 back = Vec3.directionFromRotation(pitch - 90.0f, yaw);
++            return along.scale(1.22).add(back.scale(0.16)).add(side.scale(0.4)).scale(size);
++        }
++        return side.add(ahead.scale(owner.isCrouching() ? 0.03 : -0.01)).add(0.0, owner.isCrouching() ? 1.10 : 1.41, 0.0).scale(size);
++    }
++
++    /** Kann {@code owner} ihn gerade tragen? */
++    static boolean carries(@Nullable LivingEntity owner) {
++        return owner instanceof Avatar && owner.isAlive() && !owner.isSpectator() && !owner.isSleeping() && !owner.isUnderWater() && !owner.isSwimming();
++    }
++
++    /** Wer auf der Schulter von {@code owner} sitzt. */
++    public static @Nullable DragonEntity on(LivingEntity owner) {
++        if (!owner.level().isClientSide()) {
++            DragonEntity dragon = SITTING.get(owner.getUUID());
++            return dragon != null && dragon.isAlive() && dragon.perchedOn() == owner ? dragon : null;
++        }
++        for (DragonEntity dragon : owner.level().getEntitiesOfClass(DragonEntity.class, owner.getBoundingBox().inflate(3.0))) {
++            if (dragon.perchedOn() == owner) {
++                return dragon;
++            }
++        }
++        return null;
++    }
++
++    /** Hinauf auf die Schulter: auf die freie Seite, nicht auf die des Waffenarms. */
++    public static boolean climb(DragonEntity dragon, LivingEntity owner) {
++        DragonEntity other = on(owner);
++        if (dragon.getBreed() != DragonBreed.PYGMY || !dragon.isOwnedBy(owner) || !carries(owner) || other != null && other != dragon) {
++            return false;
++        }
++        dragon.setPerch(owner, owner.getMainArm() == HumanoidArm.LEFT);
++        SITTING.put(owner.getUUID(), dragon);
++        hold(dragon, owner);
++        dragon.playSound(ModSounds.DRAGON_PURR.get(), 0.4f, 1.0f);
++        return true;
++    }
++
++    /** Herunter; {@code wish}: Er möchte bei nächster Gelegenheit wieder hinauf. */
++    static void leave(DragonEntity dragon, boolean wish) {
++        LivingEntity owner = dragon.perchedOn();
++        if (owner != null) {
++            SITTING.remove(owner.getUUID(), dragon);
++        }
++        dragon.setPerch(null, false);
++        dragon.wantsPerch(wish);
++    }
++
++    private static void hold(DragonEntity dragon, LivingEntity owner) {
++        Vec3 at = owner.position().add(shoulder(owner, dragon.perchRight(), owner.yBodyRot, owner.getXRot()));
++        dragon.setPos(at.x, at.y, at.z);
++        dragon.setDeltaMovement(Vec3.ZERO);
++        dragon.fallDistance = 0.0;
++        dragon.setYRot(owner.yBodyRot);
++        dragon.yBodyRot = owner.yBodyRot;
++    }
++
++    /** Jeden Tick, solange er oben sitzt (Server). */
++    static void tick(ServerLevel level, DragonEntity dragon) {
++        LivingEntity owner = dragon.perchedOn();
++        if (owner == null || !carries(owner) || !dragon.isOwnedBy(owner)) {
++            leave(dragon, owner != null || dragon.wantsPerch());
++            return;
++        }
++        LivingEntity foe = dragon.getTarget();
++        if (foe != null && foe.isAlive() && dragon.canFly() && dragon.canAttack(foe) && foe.distanceToSqr(owner) < 14.0 * 14.0) {
++            // hinab und drauf
++            leave(dragon, true);
++            dragon.takeOff();
++            dragon.playSound(ModSounds.DRAGON_HISS.get(), 0.7f, 1.0f);
++            return;
++        }
++        dragon.getNavigation().stop();
++        hold(dragon, owner);
++        if (dragon.tickCount % 10 == 0) {
++            watch(level, dragon, owner);
++        }
++    }
++
++    /** Er passt auf: Schleicht sich von hinten etwas an seinen Herrn heran, dreht er den Kopf dorthin und faucht. */
++    private static void watch(ServerLevel level, DragonEntity dragon, LivingEntity owner) {
++        Mob found = null;
++        double nearest = WATCH * WATCH;
++        Vec3 look = Vec3.directionFromRotation(0.0f, owner.getYHeadRot());
++        for (Mob mob : level.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(WATCH, 5.0, WATCH),
++                m -> m instanceof Enemy && m.isAlive() && m.getTarget() == owner)) {
++            Vec3 to = mob.position().subtract(owner.position());
++            double flat = to.horizontalDistance();
++            double d = mob.distanceToSqr(owner);
++            if (d < nearest && flat > 0.8 && (to.x * look.x + to.z * look.z) / flat < 0.15 && owner.hasLineOfSight(mob)) {
++                nearest = d;
++                found = mob;
++            }
++        }
++        dragon.stareAt(found);
++        if (found != null && dragon.tickCount >= dragon.warnAgain) {
++            dragon.warnAgain = dragon.tickCount + WARN_PAUSE;
++            level.playSound(null, dragon.getX(), dragon.getY(), dragon.getZ(), ModSounds.DRAGON_HISS.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
++            if (owner instanceof Player player) {
++                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.pygmy_warns", dragon.getDisplayName()).withStyle(ChatFormatting.RED));
++            }
++        }
++    }
++
++    /** Geduckt mit leerer Hand auf einen Block geklickt: dort setzt er sich hin. */
++    @SubscribeEvent
++    static void onClickBlock(PlayerInteractEvent.RightClickBlock event) {
++        Player player = event.getEntity();
++        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || !player.getMainHandItem().isEmpty()) {
++            return;
++        }
++        DragonEntity dragon = on(player);
++        if (dragon == null) {
++            return;
++        }
++        event.setCanceled(true);
++        event.setCancellationResult(InteractionResult.SUCCESS);
++        if (!player.level().isClientSide()) {
++            set(player, event.getPos(), event.getFace() == null ? Direction.UP : event.getFace());
++        }
++    }
++
++    /** Setzt ihn von der Schulter auf diese Seite des Blocks; dort bleibt er. */
++    public static void set(Player player, BlockPos block, Direction face) {
++        DragonEntity dragon = on(player);
++        if (dragon == null) {
++            return;
++        }
++        BlockPos at = block.relative(face);
++        double floor = player.level().getBlockState(block).getCollisionShape(player.level(), block).max(Direction.Axis.Y);
++        double y = face == Direction.UP && floor > 0.0 ? block.getY() + floor : at.getY();
++        leave(dragon, false);
++        dragon.setPos(at.getX() + 0.5, y, at.getZ() + 0.5);
++        dragon.setYRot(Mth.wrapDegrees(player.getYRot() + 180.0f));
++        dragon.yBodyRot = dragon.getYRot();
++        dragon.setMode(DragonEntity.MODE_SIT);
++        player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_mode." + DragonEntity.MODE_SIT, dragon.getDisplayName()));
++    }
++
++    /** Durch ein Portal nimmt ihn sein Herr mit. */
++    private static void bring(ServerPlayer owner) {
++        DragonEntity dragon = SITTING.remove(owner.getUUID());
++        if (dragon != null && dragon.isAlive() && !dragon.isRemoved() && dragon.level() != owner.level()) {
++            dragon.setPerch(null, false);
++            Vec3 at = owner.position().add(shoulder(owner, dragon.perchRight(), owner.yBodyRot, 0.0f));
++            if (dragon.teleport(new TeleportTransition(owner.level(), at, Vec3.ZERO, owner.getYRot(), 0.0f, TeleportTransition.DO_NOTHING)) instanceof DragonEntity here) {
++                climb(here, owner);
++            }
++        }
++    }
++
++    @SubscribeEvent
++    static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
++        if (event.getEntity() instanceof ServerPlayer owner) {
++            bring(owner);
++        }
++    }
++
++    @SubscribeEvent
++    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
++        if (event.isEndConquered() && event.getEntity() instanceof ServerPlayer owner) {
++            bring(owner);
++        }
++    }
++
++    @SubscribeEvent
++    static void onStopped(ServerStoppedEvent event) {
++        SITTING.clear();
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 new file mode 100644
-index 00000000..f758d12d
+index 00000000..d12cfcc8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-@@ -0,0 +1,221 @@
+@@ -0,0 +1,384 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch;
 +import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -1990,6 +2766,10 @@ index 00000000..f758d12d
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAGS = test("dragon_bags", DragonGearGameTests::bags);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WINDOW = test("dragon_window", DragonGearGameTests::window);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOWS = test("dragon_blows", DragonGearGameTests::blows);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY = test("dragon_pygmy", DragonGearGameTests::pygmy);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY_FIGHT = test("dragon_pygmy_fight", DragonGearGameTests::pygmyFight);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE = test("dragon_rare", DragonGearGameTests::rare);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE_EGGS = test("dragon_rare_eggs", DragonGearGameTests::rareEggs);
 +
 +    private DragonGearGameTests() {}
 +
@@ -2000,17 +2780,174 @@ index 00000000..f758d12d
 +    static void init() {}
 +
 +    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS)) {
++        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS)) {
 +            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
-+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 200, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
++                    new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
 +        }
 +    }
 +
++    /** Der Zwergdrache klettert auf die Schulter, geht mit, ist dort sicher und niemandem im Weg, lässt sich absetzen und kommt nach dem Laden zurück. */
++    private static void pygmy(GameTestHelper helper) {
++        DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.JUVENILE);
++        ServerPlayer owner = player(helper, dragon);
++        ServerLevel level = helper.getLevel();
++        dragon.setNoAi(false);
++        dragon.tame(owner);
++        helper.assertTrue(dragon.getBbWidth() < 0.6f && !dragon.rideable() && dragon.canFly(), "Ein Zwergdrache ist zu groß, zu stark oder kann nicht fliegen");
++        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++        helper.assertTrue(dragon.perchedOn() == owner && Perch.on(owner) == dragon, "Er sitzt nicht auf der Schulter");
++        helper.runAfterDelay(5, () -> owner.setPos(owner.getX() + 4.0, owner.getY(), owner.getZ() + 2.0));
++        helper.runAfterDelay(9, () -> {
++            helper.assertTrue(dragon.distanceTo(owner) < 1.7f && dragon.getY() > owner.getY() + 1.0, "Er geht nicht mit");
++            helper.assertTrue(!dragon.isPickable() && !dragon.hurtServer(level, level.damageSources().inWall(), 2.0f), "Er ist im Weg oder nimmt dort oben Schaden");
++            Perch.set(owner, helper.absolutePos(new BlockPos(20, TownGameTests.ground(helper) - 1, 20)), net.minecraft.core.Direction.UP);
++            helper.assertTrue(!dragon.isPerched() && dragon.getMode() == DragonEntity.MODE_SIT, "Er lässt sich nicht absetzen");
++            helper.assertTrue(dragon.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(20, TownGameTests.ground(helper), 20)))) < 0.5,
++                    "Er sitzt woanders");
++            owner.setPos(dragon.getX() + 2.0, dragon.getY(), dragon.getZ());
++            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
++            dragon.saveWithoutId(out);
++            DragonEntity again = ModEntities.dragonType(DragonBreed.PYGMY).create(level, EntitySpawnReason.LOAD);
++            again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
++            dragon.discard();
++            helper.assertTrue(!again.isPerched(), "Er sitzt nach dem Laden in der Luft");
++            again.setUUID(java.util.UUID.randomUUID());
++            level.addFreshEntity(again);
++            helper.succeedWhen(() -> {
++                helper.assertTrue(Perch.on(owner) == again, "Nach dem Laden kommt er nicht zurück auf die Schulter");
++                again.discard();
++                owner.discard();
++            });
++        });
++    }
++
++    /** Greift etwas seinen Herrn an, springt er herunter, kämpft und kommt danach von selbst zurück. */
++    private static void pygmyFight(GameTestHelper helper) {
++        DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.ADULT);
++        ServerPlayer owner = player(helper, dragon);
++        ServerLevel level = helper.getLevel();
++        dragon.setNoAi(false);
++        dragon.tame(owner);
++        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++        helper.assertTrue(dragon.isPerched(), "Er sitzt nicht auf der Schulter");
++        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
++        zombie.snapTo(owner.getX() + 5.0, owner.getY(), owner.getZ(), 90.0f, 0.0f);
++        zombie.setNoAi(true);
++        zombie.setPersistenceRequired();
++        level.addFreshEntity(zombie);
++        float full = zombie.getHealth();
++        boolean[] left = {false};
++        helper.runAfterDelay(4, () -> dragon.setTarget(zombie));
++        helper.onEachTick(() -> {
++            left[0] |= !dragon.isPerched();
++            if (zombie.isAlive() && zombie.getHealth() < full - 2.0f) {
++                zombie.discard();
++                dragon.setTarget(null);
++            }
++        });
++        helper.succeedWhen(() -> {
++            helper.assertTrue(left[0], "Er bleibt sitzen, obwohl sein Herr einen Gegner hat");
++            helper.assertTrue(zombie.isRemoved(), "Er trifft den Gegner nicht (Leben " + zombie.getHealth() + ", Abstand " + dragon.distanceTo(zombie) + ")");
++            helper.assertTrue(dragon.isPerched(), "Nach dem Kampf kommt er nicht zurück (Abstand " + dragon.distanceTo(owner) + ")");
++            dragon.discard();
++            owner.discard();
++        });
++    }
++
++    /** Die seltenen Drachen: Größe, Leben, Panzer, Odem. */
++    private static void rare(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        for (DragonBreed breed : DragonBreed.values()) {
++            if (!breed.rare()) {
++                continue;
++            }
++            DragonEntity dragon = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
++            helper.assertTrue(dragon.getBreed() == breed && dragon.getStage() == DragonStage.HATCHLING, breed + ": falsche Art");
++            for (DragonStage stage : DragonStage.values()) {
++                dragon.applyStage(stage, true);
++                helper.assertTrue(Math.abs(dragon.getMaxHealth() - breed.health(stage)) < 0.01, breed + ": Leben " + dragon.getMaxHealth());
++                helper.assertTrue(Math.abs(dragon.getScale() - breed.size(stage)) < 0.001, breed + ": Größe " + dragon.getScale());
++            }
++            helper.assertTrue(dragon.rideable() == (breed != DragonBreed.PYGMY), breed + ": Reiten");
++            dragon.discard();
++        }
++        // der Knochendrache zehrt, der Kristalldrache geht durch die Rüstung
++        breath(helper, DragonBreed.BONE, (dragon, zombie) ->
++                helper.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
++        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, zombie) -> {
++            double each = dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35 * 0.9;
++            helper.assertTrue(400.0f - zombie.getHealth() > each * 3.0, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - zombie.getHealth()) + " statt je " + each);
++            helper.runAfterDelay(5, helper::succeed);
++        }));
++    }
++
++    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Zombie; danach wird nachgesehen. */
++    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, net.minecraft.world.entity.monster.zombie.Zombie> check) {
++        ServerLevel level = helper.getLevel();
++        DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
++        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
++        zombie.snapTo(dragon.getX(), dragon.getY(), dragon.getZ() + 10.0, 180.0f, 0.0f);
++        zombie.setNoAi(true);
++        zombie.setPersistenceRequired();
++        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
++        zombie.setHealth(400.0f);
++        zombie.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
++        level.addFreshEntity(zombie);
++        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(zombie.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
++        helper.runAfterDelay(55, () -> {
++            helper.assertTrue(zombie.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
++            check.accept(dragon, zombie);
++            zombie.discard();
++            dragon.discard();
++        });
++    }
++
++    /** Jedes seltene Ei weiß, was darin steckt, und braucht seinen eigenen Platz zum Ausbrüten. */
++    private static void rareEggs(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos at = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper) + 1, 20));
++        for (DragonBreed breed : DragonBreed.values()) {
++            if (!breed.rare()) {
++                continue;
++            }
++            var egg = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.dragonEgg(breed);
++            helper.assertTrue(egg.getBreed() == breed, breed + ": falsches Ei");
++            level.setBlockAndUpdate(at, egg.defaultBlockState());
++            helper.assertTrue(!egg.canIncubate(level, at, level.getBlockState(at)), breed + ": brütet auf nacktem Boden");
++            java.util.List<BlockPos> around = java.util.List.of(at.east(), at.west());
++            level.setBlockAndUpdate(around.get(0), (switch (breed) {
++                case CRYSTAL -> net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK;
++                case BONE -> net.minecraft.world.level.block.Blocks.SOUL_LANTERN;
++                case TWIN -> net.minecraft.world.level.block.Blocks.MAGMA_BLOCK;
++                default -> net.minecraft.world.level.block.Blocks.GLOWSTONE;
++            }).defaultBlockState());
++            if (breed == DragonBreed.TWIN) {
++                helper.assertTrue(!egg.canIncubate(level, at, level.getBlockState(at)), "Das Zwillingsei brütet auch ohne Eis");
++                level.setBlockAndUpdate(around.get(1), net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState());
++            } else if (breed == DragonBreed.PYGMY) {
++                level.setBlockAndUpdate(at.west().below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
++                level.setBlockAndUpdate(around.get(1), net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState());
++            }
++            if (breed != DragonBreed.PYGMY) {                                             // (das Licht kommt erst einen Tick später an)
++                helper.assertTrue(egg.canIncubate(level, at, level.getBlockState(at)), breed + ": brütet nicht am rechten Ort");
++            }
++            around.forEach(p -> level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
++        }
++        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
++        helper.succeed();
++    }
++
 +    private static DragonEntity dragon(GameTestHelper helper, DragonStage stage) {
++        return dragon(helper, DragonBreed.ICE, stage);
++    }
++
++    private static DragonEntity dragon(GameTestHelper helper, DragonBreed breed, DragonStage stage) {
 +        ServerLevel level = helper.getLevel();
 +        TownGameTests.clearArea(helper);
 +        BlockPos at = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper), 20));
-+        DragonEntity dragon = ModEntities.DRAGONS.get(DragonType.ICE).get().create(level, EntitySpawnReason.COMMAND);
++        DragonEntity dragon = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
 +        dragon.applyStage(stage, true);
 +        dragon.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
 +        dragon.setYBodyRot(0.0f);
@@ -2109,9 +3046,9 @@ index 00000000..f758d12d
 +            owner.getInventory().setItem(1, new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()));
 +            owner.getInventory().setItem(2, new ItemStack(ModItems.STEEL_DRAGON_ARMOR.get()));
 +            owner.getInventory().setItem(3, new ItemStack(Items.APPLE, 5));
-+            DragonMenu.open(owner, dragon);
-+            helper.assertTrue(owner.containerMenu instanceof DragonMenu, "Das Fenster öffnet sich nicht");
-+            DragonMenu menu = (DragonMenu) owner.containerMenu;
++            // (ein Testspieler hat keine Leitung, über die sich ein Fenster öffnen ließe)
++            DragonMenu menu = DragonMenu.of(1, owner.getInventory(), dragon);
++            owner.containerMenu = menu;
 +            int hotbar = 3 + DragonEntity.BAG_SLOTS + 27;
 +            for (int i = 0; i < 4; i++) {
 +                menu.quickMoveStack(owner, hotbar + i);
@@ -2140,8 +3077,8 @@ index 00000000..f758d12d
 +        DragonEntity dragon = dragon(helper, DragonStage.ADULT);
 +        ServerLevel level = helper.getLevel();
 +        SoldierEntity knight = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
-+        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(4000.0);
-+        knight.setHealth(4000.0f);
++        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
++        knight.setHealth(1000.0f);
 +        knight.setNoAi(true);
 +        level.addFreshEntity(knight);
 +        double[][] at = {{0.0, 5.4}, {0.6, 2.6}, {0.8, -4.4}, {0.0, 5.4}};
@@ -2152,15 +3089,15 @@ index 00000000..f758d12d
 +            helper.runAtTickTime(start, () -> {
 +                knight.snapTo(dragon.getX() + at[n][0], dragon.getY(), dragon.getZ() + at[n][1], 180.0f, 0.0f);
 +                knight.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
-+                knight.setHealth(4000.0f);
++                knight.setHealth(1000.0f);
 +                knight.damageCooldownTime = 0;
 +                helper.assertTrue(dragon.strike(level, knight) > 0, "Hieb " + n + " erreicht ihn nicht");
-+                helper.assertTrue(knight.getHealth() >= 4000.0f, "Hieb " + n + " trifft ohne Ausholen");
++                helper.assertTrue(knight.getHealth() >= 1000.0f, "Hieb " + n + " trifft ohne Ausholen");
 +            });
 +            if (n == 3) {
 +                helper.runAtTickTime(start + 2, () -> knight.snapTo(dragon.getX() + 9.0, dragon.getY(), dragon.getZ() + 9.0, 180.0f, 0.0f));
 +            }
-+            helper.runAtTickTime(start + lands[i] + 2, () -> helper.assertTrue(knight.getHealth() < 4000.0f == (n != 3),
++            helper.runAtTickTime(start + lands[i] + 2, () -> helper.assertTrue(knight.getHealth() < 1000.0f == (n != 3),
 +                    n == 3 ? "Er trifft, obwohl das Ziel weggesprungen ist" : "Hieb " + n + " trifft nicht"));
 +            start += 40;
 +        }
@@ -2286,7 +3223,7 @@ index 473d4392..b346a267 100644
  
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
-index f388a1e6..c2813e4d 100644
+index f388a1e6..44935cea 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
 @@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.shadow.MoonStagEntity;
@@ -2305,7 +3242,7 @@ index f388a1e6..c2813e4d 100644
  import java.util.Map;
  import net.minecraft.world.entity.EntityType;
  import net.minecraft.world.entity.MobCategory;
-@@ -84,14 +86,31 @@ public final class ModEntities {
+@@ -84,14 +86,40 @@ public final class ModEntities {
      /** Ein Typ je Soldatenart (gleiche Klasse, eigene Werte, Ausrüstung und Aussehen). */
      public static final Map<SoldierType, DeferredHolder<EntityType<?>, EntityType<SoldierEntity>>> SOLDIERS = new EnumMap<>(SoldierType.class);
  
@@ -2315,7 +3252,11 @@ index f388a1e6..c2813e4d 100644
 +    private static DeferredHolder<EntityType<?>, EntityType<DragonEntity>> dragon(DragonBreed breed) {
 +        return ENTITIES.registerEntityType(breed.id() + "_dragon", (entityType, level) -> new DragonEntity(entityType, level, breed), MobCategory.CREATURE,
 +                builder -> {
-+                    builder.sized(2.2f, 2.1f).eyeHeight(1.9f).clientTrackingRange(12);
++                    if (breed == DragonBreed.PYGMY) {
++                        builder.sized(5.6f, 5.6f).eyeHeight(4.8f).clientTrackingRange(8);          // (er wird auf ein Zehntel verkleinert)
++                    } else {
++                        builder.sized(2.2f, 2.1f).eyeHeight(1.9f).clientTrackingRange(12);
++                    }
 +                    return breed == DragonBreed.FIRE || breed == DragonBreed.TWIN ? builder.fireImmune() : builder;
 +                });
 +    }
@@ -2340,10 +3281,15 @@ index f388a1e6..c2813e4d 100644
 -                        return type == DragonType.FIRE ? builder.fireImmune() : builder;
 -                    }));
 +            DRAGONS.put(type, dragon(DragonBreed.of(type)));
++        }
++        for (DragonBreed breed : DragonBreed.values()) {
++            if (breed.rare()) {
++                RARE_DRAGONS.put(breed, dragon(breed));
++            }
          }
          for (SoldierType type : SoldierType.values()) {
              SOLDIERS.put(type, ENTITIES.registerEntityType(type.id(),
-@@ -1273,7 +1292,7 @@ public final class ModEntities {
+@@ -1273,7 +1301,7 @@ public final class ModEntities {
          event.put(MYCELIUM_MOTHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity.createAttributes().build());
          event.put(BRASS_SENTINEL.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.BrassSentinelEntity.createAttributes().build());
          event.put(CLOCKMAKER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ClockmakerEntity.createAttributes().build());
@@ -2402,6 +3348,276 @@ index e9a433ee..d061a4a8 100644
                                      .map(type -> (Holder<EntityType<?>>) type).toList()))
                              .setCanBeSheared(true).build())
                      .component(DataComponents.LORE, lore(name, 2));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java
+index a9864695..9b84c6d9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java
+@@ -20,6 +20,9 @@ public final class ModSounds {
+     // ---------------------------------------------------------------- Drachen
+     // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe DRAGON_VOICES; der Schlüpfling zirpt für alle)
+     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_BABY_AMBIENT = register("entity.dragon.baby_ambient");
++    /** Der Zwergdrache auf der Schulter: faucht bei Gefahr, schnurrt, wenn er hinauf darf (seit 2.0). */
++    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_HISS = register("entity.dragon.hiss");
++    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_PURR = register("entity.dragon.purr");
+     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_FLAP = register("entity.dragon.flap");
+     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_STEP = register("entity.dragon.step");
+     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_EAT = register("entity.dragon.eat");
+diff --git a/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast b/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast
+index 3f5662cb1eba87caccb9292e62202dd363b3f072..c39ea1cf09cf7247a654fb46445afbe6e68d56f6 100644
+GIT binary patch
+delta 21182
+zcmc({2XqtH_wT!BEX%fJ!<cGW79G=UBd|>kB|t(F5+ET!8ekI)rX-<RvWJ;Dgl^M&
+z2qbg}5PAzWv;eUUqKG1iUTx8gZE%ri_FZShaR2wd_wIUk-MfAOYkxH(&CEHU{oP+J
+z7G?j2h(!+5j+%i?t=$oUrFkT6)cBOKUF!faK!2<P;OMUacvhVrOG_Dm5cMs84Mutp
+ztf;j@t>tPhQERbU3)K2lt$AvFpw>HT^{DllTFE6<&Z{+Bt*6y`Laj&DdPuDY)Vg1-
+zd)2x}t-JqA^`G&-yH7p;ms<UIIHJBjuGUj(Jxf%{RqI8yUQw%Ct+&*AU#*YT`b4cS
+z)LNw0*J>?Ot52=6T2)T}mE8X;Kl=PP087=&Ua9q^TA!=ctJa5Vy{p!nYQ3&jr&=9q
+z%~9(awVqV#F|{66>p`{p`T5!G0s8#^0iYkIAEW<6{tNsU`)}mGss91~hxs4uUxa@_
+z{>Awh>R+^f1OCnUH%2!};LVQxyZ2kkZ!5pW{?{1&sQuXeE%3L)-x`0L{4Mjh&)-Ua
+zTh$hmH~sea-tU96Dk#4}{ATeR$8RFPq5N$A|Jcya&u?D;9sH*D8=Uyv?svX_3j7n{
+z9}oYi_{YXSLjG~`kCuPT{3GWdzyAflKqwzcH%9I-9K8KWfMYq915U^3IN*Y~APzVK
+zXW)RV%vI)qtHxF1fHQF>4!GJ}Z4S6-E}8=_mW$<pOW+bX;M#NTIpDf*T{z%A=04_t
+z>&^A%fa}lo=YSi?4dj6Pp8K8yZa6ob1MWxeM-I5L+*l5DTpE|Qkeo6vTy;txkilgv
+z3_oq|k;0{Lz$I}>9B^NAUvt3q;rejEead~x0rvs-0S8<Mt^)^LE3Op>Tyw5D2V7&W
+zF$Y{dt{w-RnKN_1)!=F@y?Zgx9Kdqy!aH2`g|S6V11y|nVeM1ZNn5Th2V7^aGY4FE
+zt~&=@Pp&5iTwks)2i&*Zw;XVTxxpN8!?<A_aHF_U9B^Z}F&uE?x$zuucFxWLm%(Ll
+z!0{Z<0XKo0@b<O;y#F))&-<_S-)C5idQ<-c{15X#*uMz>g8YkX%e7rN=yY{;;m-@(
+zhA<rMAj`2!xqO|uM-8sV+YS3S?+4+B;s@l1<p<}7=m+YD>j#~}r7S(RJ<v?Muyj?v
+zuKL1Nr$RqZ<I=QVz3H33hyH&0d+YDBzvuq``@P`zh2JB7zeID<3&)(UPW;~T`^@h-
+zzyJJRRP71CFrGx}SpFAJ2lQe&zufa7Ucn;%H&0JIhR^twp1!ylAMtBE18_0k;n#VF
+z;6!xu8$2U%Bs%#&JY%pwp654v(y<Gk<+pf5jKdTBR^pkAW<1Pq^US~?+{f?m%vOqV
+z2fx!ZU%7`{_+6gGiUT+ByFJU4qqvIS<5{6>#pV27&q`$lF5&ljRx7h`0l&|)RuOPE
+zzt6K?`2jQe{hkfVAe^G==Qxqy@7btyLs30$gBkoj&juw1Z9JhD)Wfm-Ue8*kCjP|l
+z^{i1U;V6EOXQdK|Blz8(-(&@c@w+^~$|ab>@ANE@3-Eh>hi8HO1PAlmJ#*won8a`M
+zWXkt(5dWuVihKtL@>@JazJ&w$O`Z(-1`gmidd8``-ZM(owVo9EKH*n;2FiDE0Kd}H
+zU%rn6`QJRf<i|LOU+(EHKfxq^nWvNd5(o23Jgwvs9KtX1#L5Z|<>z}ED0)og=X%Ua
+zWgNlJ@`Ni9_yeEm30CUiXnvYoQDSi%KgC_Fv_%{LvpZk;0C`?=-&VdriJ#!Uq9h@i
+z#HYKnl^<~$pXUBs5iyG&>)xx(#<~1Y?#;??xQHL+Ua4%wW&CjWBIR%VogeDXQZC?H
+zez2P;_wWyXkbAuH3b*m!xrbvg?%}_74?;5@<omh5#O8R6@8kXiyW(lSx4Sd;$6Wq1
+zcOs6$OZ+G9W;l_ci|_8Pi;M9#-_0F?TksM8zPl10!>4>lcc5yr_O1$if@ORgm-=PG
+zw{ks!>JY@oyY4|V2;;3TH*|(-e4Oht^aV5D%#{Nppf2CUbqWYH<{P<=z#@p_8@Tqv
+zCP?J#xpu-4XwTPiZ2@u-y70AJ8{h$a#9Lgep%i-ZX4eYF2w(Ch*Ds6(zTqQWi<ssx
+zh_B(A&%6&Qe0A3x<_j3XS98r|2E%B+sw<Nj3u$~6*K}qQ@O-#yDl;D>o^wrMR>EXe
+z|AgtP9)OvAW!DtuADGKmc1<PBMOesJc1>e$z!JW)YdZ4?mhqe`lX(Fvc+NG8DTS4M
+zxN8mzu$m8d&1ZvPEnmg8m<@yVd{x&nwhC<ItGRw-Yr-FV4c8jh44e3xu8nLh*vy+;
+zf3kI83m@s)#ny!_e3a`iwjONZYq|bbkL$R|X|@h*=Igo6sTVYKIaxFO!8dZ<U~9rg
+zzKQDrTNO6&F|Ma<7_8%)yI!$Du!e8pl39S2e1cogl)-O&Yd6Ofz^{Bew~2WSOZg7&
+z`pivO#CLYbFqdE+-_6~MISsS;?(WXaL72gR;_kt0g(-Yb;_l0=f{Fa+?m^6an81JO
+z9>GioJO7n?JTnf)^541%^F92)4{~QQeIS(|>|VsY4}<xk?v;!c2Jpk(o0(eBpC9Gk
+z!x-Unezf~<D1}e?aqfTNA$-W&-A=d&oq67U3ywfrUUcWfCWz;Mb{D~7h~>!?w+s`Z
+z5kK9dhmlZ+&+>544<h;5o=E5nRrz_I`l`tmdSajk==sGA;|&D|G>}Z*ns5l}NM>(c
+z*Z>yE;*EiMV3KNkTfqdVF4ggNh7<^w>UlqbUQkJD;QbQXf<cP*4uJZgml}D8LKp#7
+zYU2F~OHh%TdDHPO`lJ}|M9jewDb|~bd$CAr?wyA#u|TqVf5A+ADz)&g#POIXwe)Vl
+zf%s60_in|H@vfBM-HnNOOG@+}z&hxbT6vFRC|;9VdrvB*=#<)c&nge`g4D*Ft6ai!
+zQd{o@h5U`#Qd_T6*@|bRcHV2s3OpsX^SYFoctUFDy`fCNzoquxo61N$EVcLER=&f7
+zQhV<m<ulx`YG>Rlwe#Ll;&HdC(YRA;=e@0%al6#cdrRSPtJKzeL($_Fsjb&7SKwx;
+zjrY1-jDJXNyjO_)6gNt(y%*(&xIt>|JulzJby6$uzp@+GN{QZo<SV#VO7I?&FX0*~
+z-g`)P;A*L*cdvX7S4%Ct+vQwbEm^&PsM_4ST0I}<{Z;*3taqV&5m!qw-kI_hTq8C0
+zPL^G`Mrz{a<y*K`YV0Lr<p;P<iuMkdpWu3_p*Kk`#0^q?Z$H_G8>M>Q&lDYQlInW9
+zDwS}vRNLEDG2x$*#T%zIz->~Lw}E2C9a5y%q;$YtlF3_H>4AHsnqHmqHSUwD=a(s|
+zctEO_|6EDOLsFIe`^pSFDslPOm1THbszmb7DVy<>6qbKNIgDo{WBz`{f!R_>{-4TS
+zJSPR^uU1~+MJX_U2?nE6(&f*@D7+@I`4h1PdL+nC!w>MbsN|2tZ}6Td=O^Q6d?fnv
+z`{7jdie>qq;&Oa0mgINAomeQo&Torn@U>W+-yCmZxkw80qp=7T@nyaRLVy)t<X3~*
+zpckLzhe9G4#HaZ>=mC{PZ(ao?LlrSUuNZ7lLwua~3}!*3_$coYtcF_R!@N7N59*5d
+z^W2aF4aIwTPPh$C#JhP8D1un=PF^+>1TDnddH*nxkRaa5JI=&H8zSD!JHm8^_Tr7a
+z1I!oDQS{{PW4?zjqC0O7Gafz=U3t5hDe#f#%G<##f*#`ayzR_d=qX;$+s5pK-s1JV
+zt<2xhN4%D|mC1#^;<dbO%ysxmyq33}c>v#t*Yb8SFW@`zTHY?E3<iqV^7gPS3=*&9
+z?PHBVlEv$J2iU4GSiGKhgf+qUqATwhTL*@SuDpNPhL9q<^ZsR<z);bXcb<)fVd9NE
+zC)-?A7uy1ciMR4@vn^qmcsuWrs(139sd_iBn6<(%@m`*fjf0`$gZu!tDWr%G^NnmY
+z3=tpaS7qxG_+HG*k7CU*SoG#MWUE24_%uI`4TC}A^ZYif4hD!X^518C@SXTFzX$UY
+zz7dP^`!bK=EAdtSAjSiI#ghEtj05_JW%=Wo6Y#m{%a@qF&{LH2Gnoz0LxTK8%u@JB
+zV)IurGvGr>m%o`whpv)7e=kFZK_@9V{}|H`-jfXZIZQWbD~0A?Wm-ZjsZ#!3rZ%*c
+z!t<XpMrbZo%`bscXeL$nGVlNzOEnqBsAHz#Ei&0ynMuPtWRfwG8G?7oBx6J73%o~u
+zHnw0o;{!6$_#P9B4+$}LXCm=2k&It3L6}b@VjKWP=p~{t6>i~EA{fWPzxbR?FiNlo
+z3kYwV0V}bPWEdAhCKi))<8LqyUy*d<Mi_`C#BSUP-LZ_=jEA5F`be7b6qr#V<BjJ)
+z2SCOdui|rH$vER}ybd}t*7z7tfS!yo7T^{LCS<g+1Q&yW{A5HV5K4Xu)#C`LM1Bkn
+z!!Lm&KZI7rPEdu63N>L<s76MG*2Wr8gNzJqfGk9i5ur_#=MYIogvKduh$6#7TPkOu
+z7D)|lrR;?|BsH|HvKH!+VWICS3!pw37TQty85)wIp`Dd65KYL?&@M_cG$unsyDDEm
+z6Ot0zP3Z>BRBZ(@sy2aGRV@%lQbM~ZRlrJ8Lf=<{pan?@?Ig?4lB9%okc(AqCqIFB
+zk`mflegFw1B{W{XscLiiIwX>m&}Q;wNF+l;qvi8JT9Kilb>$prMTUi%<$qPJE}wx`
+zBsH}18x2-<cqk*Eg;r#Qv0ToEL^8ryD4&BwGScXkFG2ztWxOX}fduk{(ItBzp8ROM
+zDBp#a<R{}<IS*Qr(Z-{40kj}vjC<uWu#&OHElL1^=4704wGsw#WV~^y5&<zJ%{WVG
+z0L_TaI7w*%O^MxTS2{vtl5QNOd<u<7hA~<B7NQAn?5B)?21GFSP<W_ML}O=VCe$U8
+zF;Q6owFxmcRklGbGSOIDIR;T=lChd{86wGKW3ciFBFGejtdKIONv0YKF$}7cX@<vG
+z52}*shMU+L!pRK7CHxdBlT5=IOolL$WjKO%2qiNOyKxp6$SlJjxCVmBY{N=C0D3aV
+zuoxYnBXbQi@gcBeo?#MJ0FZfx45)%g<{L&sW0c7PLn?GaA6Z~XBG4Dh$U?(cFcM41
+zBE#qKGrlH^3?IW1EGCN$UExnGB#RC2!Et;^mKa*WReV8~7_9IFpOGboW`OvVEHOkg
+zRnbe98tO99m`|1(EKFN`OqLo<Ob>iSmKtg>1MmS^YN*Qmg!jo(LpU=L?~$bjQkj{D
+zcgRvh7_$m*lck1GW;@;@OASWm2;NjR2XCl)9X+Z(KsQ-p2xVTNi!3ozV#@J4Sz_Q=
+z9bO|#3{}`Lyhauqs<YMcDp_oZU@drsEHaqc`l{Auo1l{{GBjZ0&`A~&Lld?oUM33-
+zacnEROcog8**2=SW!vH<GT+ddZKvvos?IZfrk<Z?=*zaoOJuI$J2pYpA*>ZIkvWDR
+z*k*W{%r>O4(W**pZM;lo8K$!l=p?fY^H~m^WTxR)HVCf}l4V%OD0qcr8MZM+c$H)t
+z{$ld*8ku1@$=tx}WV+!Ta{*msy5Tx=0^MYq;XbnmJ!GokIkO&bkg0|;W(nRTQy3<y
+z8&igJgiBF9nHM-uxDeH!d4LOq^HGBt7cLTVqee03aH)_TWn+%vufmzApPAhRe-r+R
+zn#rukRl>=rCCn0BD;$qn%}mD)!qKQd89Qzk4oB^0hT&G>VAKhwAMO<PN1bE3;a*{H
+z)ODsM9uRg%-Dhg!5n)Hvb0!o|2-~7cp$tz8e_8_IA?661ES2CQI)sfD6C6ROu-;N1
+z{y>+o#u5u;A>I;JS=xYv_l4grT_6?ngyohV&<CFh%Pf7N0~QKPEd!wumI#Y2!yp_h
+zgoT#TSOJVM-;#lkKrhU({EQdCD9o~C;Xw!&W?JUsdZ-~}T9)BlFbmTytB{8}!c@yf
+zOo4{NWXo3U4NZkfmfZx~LvvxG<p4H<1VOU=ja8woAX-i#KnFpvoK>De7lF5&Q{3>O
+zkYTx?oPi!fy2YvNgI<E&a!pwWeFU4utt^86LYn1<G8w)V(k!=>@i0gjZ@I0c!1uy9
+z%N?a33{~}G7%q&n+*RI#AB3?Maz|+nqlK}S+e!l%D~z?=QcRF0jJ4cUDuZ1ZXYnY3
+zzzgFn*JT+5VVvcP{0c;2yycSo9Egx+IWOnIL?O+RE#HGlg3WSTz6Fy7yXCm-hRH&@
+z<*<AWrU<-cpL_+T2oo$jWG74&1j}YsC1P1CJ7J1IEGy)zFh%&;vRJ+jlZDBa*|G;F
+z2~#ao<=gPHFx?``4`8B@X-Sj4APF-qqvQe*h1r(x<r0`6%(Z+YBV-5*EWMRrunUVU
+z-IXdZURYx3phUqKVVNafX$(IJ%Pmcmco-%8ZmFeohT#HPZK<Yw1}VZ?ONjC<3>G#-
+zp)vvn3Y(&el??b+*b<emWI}&oThuM(SLh?`jJm9BhF-$%sI$sp=ppQjI;xz9?!tkn
+z-O63)A{>hPLn(re!qKSTFbLWT$D<aY84`t)Q8TbPScTJ3B6fvl!r7>C_!UGGAtx#o
+ze}KBexu}6S2`s{es4sCTL<pCnKEbU}Rd7bVk0+s$a4o7ex*$YwMaAKB&<UQXhM+?f
+zZbn%k63d0#QPseTuY|i%q3|IV2=}9O@Etx89++hqgO7zr=2tKs?+K61FJJ}U6!Oh^
+zuoH<(@S5+zKj;*mm~Vg^9l|s7Rd|j$!gKRQhQTw!3-dXqI-U>;%x9TKcvL7bpJLkK
+zLE)wOIP)p)6AH~onE|+4C^R2pe#GrUk@)~4;TECDyq}qae+Wh9z07a8PAD?(VYc9E
+zRS)3rLXmklbDH3C^~7adrs^$RA{3hUGWobjC^YY9ig3PAXg<KmI9GUSKEwv%Y@xt>
+zlnuj~LV@`>TMe^>7v_K1NSq-&H~-7l!Rf*?^Le%bP7|J*FR_hrs_?{ooo$9wgnaW&
+zHWsG{dFK0U98MM<o4qWdFCLl;*jSt_JTRBAF*rrIXGXRuP7&@#>Dg$UBHWIu#MZ;9
+z!p*3ftOchDo~YVv1Wp&+QH|Mf%oMIiwO|dHC0vba$Fev}a59YP6x$qUi{F}Z*jSt`
+zeq*}KHp4mMS0*>x2<M3XP50UQI9KdTOix$~&J+8XirJbtU;M%(vm7oEdq?Wo5L_ho
+zjI7K8E*3wHG%+Q(RO}I1pLvGM#E&CmnR~cg>>k;gxr)DwA4I;-WaBEaYviZQ5nL<2
+zAK8!Dj_buvk;%+z{6p*zIf_|;Tg3K}c4iW86Wc~kV#eYwk+h1O%_QSqF(L97rZ*lC
+zTSl&BI^to`8o7;$!DC`v<N?Nnr^J}ZQ;Z(ZicKONP>8u=qevIr!V6-<$On*(SH${}
+zFJLda#JZ7XunKRAwaq%1iT6Z{xf0m$v1m3&KoUL?Bg}Q-6D$yGn43W&z9M2Za{|=H
+zGO>!e1B9R=a^?@Q2m-`P=3aOcg2ga%e>?-BqR~7EcS5)rVjhMopoSP^{t>5vSqwC%
+z;TWhb>dXRu2Mt8lJPEr)6Ol2`z?Kjzpm`3~f|i0}UWf*0CCKJqloDt!_{_g44}f$M
+z%FU~li_ldlGp|?vhVDYC`443)^bktSTa*>hOL%SGs?3Bw!fW$(WdigQUYU0)qu?8%
+z*t|;_00V?#^KPXVBvC&rUEq6F6Je;TO(0b$GVf9>Fj6Qo?@+434?>Z7yAlGUg(CBx
+z3J@406q`58B`{7XHgA**AWe8>UMuH=O?YKqDc^^5;k9|Wd<!y!67y2o4H-hId4YTl
+zc%jTZOLoEpq1-%8z628lpLwFHvYA&^F^`ik122Mkl<WjvWXwb4YmgxZm<PyiNEZXm
+zU&`b**hRhhQ~3ed#9(tb*$d-EgSox@62^(4=9Y3Pj1eoF8!HU_B!-)7D+c&MtZJ^V
+zRD%&>b+b{a4XI*;nNjHP>>?vel-BUQ7!~<c=>|z+?Z|t|=P*F58+lC`1Ye5{B6F1=
+zp`REXd0dg8kJuz~KT+mDFR@wVpUO(;A;v|nR(3#l(Hgl#IRV|o_{f=x6FQ5DkrS22
+z&|Yj4nWmIOYq4GA2&@G0Vu#2<SPz<uog({UD`+adANdLPfM~H>WM@o*dg6zXtuPHN
+z;zyCqFbhm#kH~ts3aW{pMMmIW;KW{$q!Q+UQT#kI5buIs>|?6H5@5x?rXmPKS?q7}
+zLVYX~zcSr}wpc8FV{$_;ED*mlU4j&RA`UR+0FRHwL8enM5ATUdrX#Q(Z;8pKeQ*%n
+z;`gQ<a2~IULrk0DK3)=2OzYt_o)?FjRxt+57Kakka>jzE#bKtUj1^CasiuWY7d$Ga
+zn&vTI;vsRkX*QFB`^Dj=nT!qhh$Bohm}$6E9ATQyEXJ+k2-8$%9d1^2H~t}xFil~O
+z;d)ii;TrY43s<T75PuVgo2D}_aJe|#G=nL_Wg<y6&16|zDyEudvqoGZ4l~VTtKcGW
+zsA&;v!i8drX(?M9=Zh((6>I~XCk`>KVjJUJ@q5#HHPHr}wy<$HM@%y9P!n&EX+LYl
+z+2TOc5mg5;aO*bxvy%yH80LPWQj8~refJZU^LT(NQ8wdFVekD`N+xbnbp)<a^)p-{
+z?781ciN__XM&UeFgK?Iy`#$}%fElXh;}lhI;UrbB;Y4BA{Z{hjw@TFGt8b2P;w1I>
+zv3eb8B^Tp#dZD7jnW{$MTvg+6k@~=o@K;rb;A(YYlkpE>@BKt&9qv%|4F09==qVnf
+zidFGnRomlbVgLO^Ou-wf&c#Qn9>fAwA7Qz$pWIJ`Dxjk$paWD=H5DRMT?qA5JpwVR
+zK7>SiV<r?js@f8|tJ)8G(S<Q~=&$M$7^v!Q7(y4$oP!anK7i4xmcn?tK{f=^1wvoc
+z1VKGf4<uEafQpcfeXBoHWNgzn$Mr!{k4<l`3xy1N9a8~ms^-BMRWHFP^?`rEP*qpJ
+zAa!9Pd_~DI-$8GpzGw>{sXM6#ovFezXszl$5UcKdIW$mp3`DB>A#kcjf}Scq#|l+X
+zVxg+PV4kW!;4M|VqEl5f=Ft287ZVcIh40RU<c)jZl?jRJ!gpsvqPp<inUJV1{Lh<^
+zVG2?!x?mQO<bvT9)p4riD;Vy3juWNwg5kdNC`e@m!+m=(Ln<v8?puR)RhM9zR8lb9
+zH~)<;e4{JSrk?*3)78(N#0l#4cTuAEs|du&^!^piafVb;kXkVa=SXrvYQ<tCizO^b
+zt+<FQ2vd+MhvPcJ7NpAk@K2&E7$&d6y(F+;nEVX?Ci;S5N(cOx1Q!fb=HX=$QZP(;
+zgg1$yU>J75JXIHC5iu4F!{?|_h3*id>ME#4--lADMV09ZP3ZN^8Upe3hD;H3AVCGg
+z*e=kW=nGQW+0dKl3Q}1od`$uhQUhv0GF@Om9~e%cAT?kX{3Iy_sR2j9MhONyfeCbn
+zx+<U&)U|{ulz^@WOs7P210hq@5ipaI(*5*C$q#Q{41p~5jW1z_`oRt`RlPxNm_!i<
+z_&}r&2)GF86k)(>7)ucbjD(StU_f&iLKn!sfbS?lb~AiQ39?DhgA!z`!uymUa}rvs
+z8y*d@lmKBOp}vadBt)n>62equRe)7d9>5Y+lkh2hAA|88Rb>}mQ(G_)&#5g5!;_St
+zd=w8*g7P@rK?%w+xRDa9@Zw6kz>2N7loG5MkMkv^fT%8fcP1pN3*Vgy{VsfWCM2rq
+z-kk}F>cV$tLPA~0Futs^FYpvO>dPwY`9}NUDe|{3t1K1&QFRKQCdYkQWt;H~IqAzP
+z^WeYaA755^b<81WeOcvS<2jP!%Pe1y7sz>EW_dYYCYOAfzW#WXT=8Z44xyX4e3=!|
+zc#GWdWmYW3d*rr{WXhHB5xM8flrzyw9{MtsV0=y<`!ba*EF$^78CVHRiPtv+7hwf?
+z;+p|xU{qZVda6t#Fc7aVli3WFNuDp0Z3b1zBVQ)F2_nb?UuHl(h$44=nE^|o4!Pya
+z)CEEV;_+qbeuT#48u4Z79MFt7eVKtxAdXz{Wd`!lf}HbZ1)hWilI_dV2S6)w#+RjU
+z2W`kHUzUC-v?V8eS^7+9M~?Zj^sAvgC8Xa5?@@yKU2k+Vyr-W3<<0v7w4(&|{h%!+
+zsBZ|Z2}KzA1QIF2z>N@35e9w>R*EoC53v-XZWA=62z4JoG({NThI$lXz;LKVZu>IX
+zLWraUSv%CA1esE(LJ2Z92%`j{5P~T|7zH{?3?Cw@Ita@NeWAGUHASfO!<Q7Hd<CCT
+zgmQn(qX;W*;RA}WVmRKR2z@@hK@s{E;B|7%m+5PPS17^qYj}wgET4uBO0c{G=2C)X
+zGG<ePWvB5hC0O<=o}mQG>_|>igk^)?nCw4pLZZ6x-I<W6E_`<;B&rMFoe9Yd)rIfO
+zghX}We=#A$=+a7_!AE4XF0Hf^d_cDAY^A?L7qUlZD+_^+<e<)0CecaO*~%1}3_5%H
+zbeb4CyUzqM<g(80+f4^mXRqi3b;&KAy`mh<<etthuZQa7q0X*+Nux@aj)6czh*y`6
+ze?b6wqDzNSG~;yXOl>-lIy-X#3rL>M&Pp^Jb@qV9bP#p+fOB|@+|=21qv!zY?16za
+zY<0H4#dx0N>TLQb{Fj{8+4R5CxzgE!D&cW*KxYfG;SsW1mlkvh50Y)VwBULK_mfS!
+zwBQunOV;Vqf|uiNvRaoGd<u7w-*suhw{a&~p-T&Xf;-4^U0SgBjk<9s`AwG=d<1uq
+zmAbUx1#hnV8uya*y0qY`_!lJ@bQ}*+f<c4vC?%*b!4s6AeiHpQ(b@EbrO}|X2WHU7
+z(Ajm5(Mb{NKBHe3I(xuYyiE}X=<y*%$bO4YC<*3I8dbV<@L>rh2p^$L$>AcJak_Nn
+zF8x-}*%d2rl%PC`W~0ttah-k}=<F5oP>&KMzD4wFKxZ%a(XiFo%11&=im>bfw5ABl
+zhSK!b*-8tc6Gd2>1zjn^(m42#A}qNDA5(%Q%b^D)Sds#tQGzA!K~GAsq%QQL1WT$z
+zZ%VMF#v6@>UgS3&Nh|3JJt@MHAKzTK5qeOB{}~e!)rIfQgnk#kLldele0L@!stezp
+z35n{${|^%~jIlwP4Hl68#)joqm_(9{(d9)jh731G`;NjOGTPXvVjg@(Y{o|NFla{v
+zV`HTYG$O><80$hcGRfFj{f7orZ{t&{%u#d^Vr;}N!_!1Cl12feaW}CUqjg<yH5qM;
+z4h+M&WVo?m;02UOlCgn43x6d2jrD`t;y}{VSTE=%_9oqo^@7J^SJKW{HyE)sX<@7r
+zG67>qV`J@*Jgi6R7;76oz(^8dtYuh$RY?_NErSCqkuamhP>u!?Vzd~mVK50IMvKvc
+zK}4^ec>4kE0__Ic4Ydbo57ZW*El69SwqR`o+J>|Z`Zr7wz9FC?(Ga~wrXkdjzCo-Z
+z*IJ;pL~D`OGOdO6OV7X>O0cv(?4SfoX2B6c5tcCUFGcuzDmW>^*AZ}wB7AiS9#Mp^
+zeuQTf;j0!<ND;o$!)uDL_$ic<Afu)DK9o^{+VPwBwa;tUYxmRcPoGEV1GNSCSJdw9
+z3bhq$JJ5Ed?NHmXMnEH?5qe8ZBl!O`AyHkZwctN*LZZ6x-I<WQ89R-@f7*mZ>$&EE
+z|F8+k+Xre3&=#bP$r}?gO!x(b{w2jD;TJFoYDmYzFThBANtH>%T<K`IgB5Y3bTHfz
+z@H0-5_Jp6)5gaJ}8J-(x!}p{$;o15j7%43c|2ODkrCiDiKNDP6AvYv3{GZ@w%HPuH
+z@RK21ly%bJ@Z*NBm08l4;eQ)S6r1#6_z~k2Ww6vP{IF3`K9`z@9}FF;bdef{9|%3D
+zw34F2{|YTvVx=14e}y$v8cE^d`@`N-8c3DH_lI><^{=pIO0>j<{}rZFVx;Qf2SU#(
+z36eSdU}!o~I!X1z4~JG$K9gd?j~IVb21;$h|29@r#z@`5j~jSpy7YPY$q<LKQW_Ng
+zPe?W8fb>K7ncyDERcS)_*`PF~Seg-@tzU>$rA6Vnfg3PUS`~gyw-ftIo5Rls?7<1r
+zu5bst6IV(H!Y?rN?;0NozW}SyOUWTw43+5%WhNw0gz{wgnj)+qAW?+ApJ5F}Se^x^
+zD8jN8@Q5NT-OuPL!jjue14^)@D)T-i__{Ci9VPf`BQu^7d=<iEQG&$+^E)M2%re_4
+z!J=Q8qm&>i`jE+{2#fU0Ws0!S!?-BI!c)u*im>p6s(%$;VcZm9VFlx)2#eY<xfEg1
+z4CXi`SoD<HO$io%&#a*Yi=Q%cDZy9Mm<&qrbqgk$5`6uX=}rlj>}8rt6T->a(wR&s
+zMOgL&JfjH9zkwWz(ANt#QG^wr!c>Y-?ghyd;s0F|64iz8&V)pD;kz>-QC;}%Oh{B0
+zzB>~V)rJ3?CS;h1p@AEe$KsTT@Ab!&9ilxVDafHr5Qjw!2)?9zEcT1|I^?txDRzzM
+zXV@Y?6I(=lVVo$R5^F{D4DBNSE`~<*2rZBWp*(_o6qY3q6uc21RH`g@6Fd=JD@k&5
+z;e5pVm9EIOgi{fnD%X(1g~JgYD|eDZg#8g6EBBK1!rq9El|Pb$g?$m7DmRfU2?rxO
+zS1ObvgyRuiDy@|p3)vCfDs`0G3s)n$hn<l72oEAY3A4(hg`$YhLbK#~qAucdqeI>!
+z)+7;M8d>><*d*dBLjxs9d@thLkVK`G*fU~Ka2sWqm=rNMC{9@}j*dvtM<^FX5;06y
+zh9Tmth~WVjv5UAQVkEl`Me+BDQOsEUOI#Z<3OZu3xISVOhJaOE7co-43ZukT5hE%#
+z!bb7eh*X~lcg1-TL(9KmOd^>Q@qJlmrZ+`c+Jc!%5thU;`zgZL?U+Xt;j6xERf@29
+zBKsaiSag&fOc54w>=dCq;-f+vyM_{c`I0?M3BH`fUZezHHe>Hmf(2go1tnN;oGqaQ
+z3wE;QlwiSMY$>4#3$C$+6yeKCY#v4UasYdsB7Av*{f8nf?8t7V2n#Q;^C-e18#|gJ
+zEN;PmD%OnnvRGjoP=c>+FlChB>l`MV5-d5(ETaTVFEJ^UU|Am1oD%c}K?x;T(HzK8
+zictOzCR2pU9QcSL#1jxo5kd)Gpa|KfxQHSQ_!_^a2z8UOHbwY<ZbG8E@ZFh^s4jeW
+zCM2p0-<=7G>cV$tLZZ6x|G<O{6LaPD`k;U9AH*Cj2?^R^?;o?SWOUF%`-qqsC7z)1
+zb}42=>Bm7|*cZfnQhF#T*1j>Oaar>qz5Pgxu56>8+^}D6cB{Oueuv%LY+w2B`k&L8
+zX0v@3{paZs&60h;>uaT3n<Z4#4a`sP-Yl?UL*TCTflaT-F@YKBwx;XkJ%Jt5XEz<A
+zbO>bA*Ea2_oYwu5exRuVKi5r7cQm<z9^D7&51Ookp}K(dvL++pWx%nF&?c>z2?0Vz
+z?IsKxNCH}Cv}k;eox{G&=+byuKn-?t#utr;2CQJe&q!*VsH@AGGk$Cws9Vom%HSJa
+z4UA?oGp07$6u5!ulrguFq^}RJGJa{)PyZWi&RE%~c~CV-%2?khG$<3QXKaps5>$@a
+z8C#>z1rJA(u|0ZM@MTQM*dG0BNIS)wu|0ZP2>DG}nXxrGEu=!}o3SZ6)zDutW~`4M
+zXxJv7$XFTul@a8Oj9;Sr8GFhtGUi41H!iKn&zK%P!04%1lOaYA4K-H`$QT<vF0@}o
+zM8?qQDWNlc&Wx|3mxUhoEy(yJdS_^!@AHiJqR)j@_JwD}L_ZC)mOC?|8dVPatbA#P
+zu~8xk8&W<Xy{yr|Fk5-U^v8{|!X}qJPruUWKv-7U!SoZ2o`lUVn~}b~aqY0Ivai#Z
+zH|`rYsVpXaM&sFGX=QBs_{L|#2A6u$lbWz$Jxcebf7+x|So6}w>1~>bVU<el=?$A4
+z4t-quU3z#EU+Ce|Zg!<<`_NgX&FxQ{P6+*~w3gk~lpG4JT^epb+tg>gTdKG3Yu3)V
+zvJ~tanq?TjDv|Aro9#1(mB{vK&58_1OIf=;CeARj)L<VTlWM3|THXF#%*v1hr48)8
+zW3GgJTiV+GL2O8HS?Oo?cCqb)7nTmQTVqEAH!YoFZydWc=xFIWd!5)5LA^@P+D)<f
+z`kSRM>{UoyW&Q9nlRYf1MPOmshxXvO-ht_5HhW;)54wu7O?EbJx{j3Hwqe}w0a#ws
+zro`<EkjlTX$#JJxU-?{HMcgIUUVh$I5qFCz^i{UWae2%rUmu$i_Z%Miez9R(5e)L(
+zwli_B@LEM9dq7+<_O2LX*Toeo|5hBf6MfusrHdS54~cs$AC~*sjd8c-*7ACLSlrc$
+z-Ey(LQd~}jRq1Bu;{Nt+Qx@67<97L)D-Z2e<JOh$#Mbtzaf{0nafZEG+|;r|=(bmj
+zODpRJ&Ft0UQc5p?Xs;UgW$8dTZ?6*9t)zgdWe<;wFPX~xWUm}ozr?~ECHBy`s;>{Q
+zVRl2D?)BH~w|0H(t5+55CVN2aqgQL$S2m1wz3LUv+2)JQEyjQ>+w0h4#k&J8*$QL#
+z7LU@IY|mo16gSlkvOSJnQ}k4~)^;y;S<!CYL)*>R1w|yVq3wF?tfJn5Lu{8~rxis9
+zuCkqr{kaGN-L|u_V&PpqsbV`B%NL&3e`NbR)?T<nKf!h=Hmz`#ev55??D)dPdY5fa
+z?6|_YK|0&c*s+CkgJNylW5*OO3hHCq8aul1_n<V}*4Up4w+1b?ZH@i0@I=rq+qT#r
+z3OzwNw(YSa3(JG<*>=UI7S#%RW!o2<Qq(;-&~`93xhO5TitSkJw?&&i4UV#%iS1i-
+zC%B&NeC%h%mf(iAYq8ym2L(5@-HmNmygs<D?P+XW@rz)ytu(gItB%3pc6}`OYC&*-
+zy;_X&${SQ<uOIW|^#?(B?D0!Gch~h;&?AKC9c8)p<e|=BM@jCu<RQ*bM^Wy`<RoXf
+z<3(<A@;A<!j{Mv&llwSpJMQInOYY%p<Z$Q4CwFnSa9qr-o!r{_p5shzNOFv`yW>bs
+zVRCI}AIGj7cXAbHl4E1e@#H|~D97@gKaxtE8IE~5bCU9%(;QQC(vogC7dZHw0ZHeH
+z^LNKjIUgh)cW!c|<isWIb?$L|mlK(^*?Gj#CnqRrrSr7o)9lwtOPuE%A7npHn&Z6e
+z=$!3In&G_ecrW`>(j=$H(Kb6bi8yaMT4$e465r|#N1N>IB+2P=w99rR{p`Hr=$L&y
+zX`0jF=$d^$X_oV><Kyg?No1k(n4@<NleEIQ-|=-$)uav1t&YJtjgodc*EmMybVxel
+zT;j0h^i9fkW;uS&`620=Q*_MAnU?g>ImYoz&dQ`B=Mcx*oCC?=?C;o?b1Au!vxnnA
+zjyKut?Cdy|%O*E=COXdNMkL2On>nuK#w2%i)^*&@?UekH)8u%Z+lwTB?yTx~mOCK%
+zD`%LaFgG=MpfkkrI(KyPV5i<unrll=aRxfda?_KCz0sl0AV+EL_~ao@gX2~1kIBi-
+z%8r8El;rQ6)g4cAze?`sjB-54{Uo`kvw`DgZrkJ!oN*3kZgg^cXB$UOZg{fQ+0}6@
+zr#!j7vzKFE4!M_H)A^laOHOujh%?o(GG|9pg)_~uC}(NXbLS+-j2tQHj&qJf%t=YQ
+z?EKX+Hs`aX)6NZ!)SOmH2b?<`gL3L5ZF3%U^velLTI)RN=$Y+HTIS4gbkBa8G~apA
+z@qYI0q%7xEM~CbyNmHC|N89XkNfVtn9Idne^|y*-pGgwmp3pv^U7+1SyP@^~?Sa|?
+zv;}Dk)E2C5K--YEL2bjm9AsY(C7>bE5NXIXgc?!}v4&i0fz}d#tA@U9nbtzBrCN)%
+zmYWDQLGtHsO`(}YGmT~<%~YDnG}CD&)J&<FR5Pt+V$IZ=$u-jx{}?QMI~LlQXk(*|
+z(f>SN+SqAhsEwsIrrOwQW2}v}Hs)`}o@hbvHW;*^(1Jq?5-nJ?pwWUy3nDF;w4l<0
+zOA9hB*tDSY2Ol$ZVR-)9rFBBs5TdsR#b?qew1&jbrcr1Oi(gEm&>9}Ul18DmX8fNt
+z3az!`57Q{LM#rC{QD|)*f0ss~wQYO}jY4bJgi16DtvwT>X%t$&PUu9V(3+C)6^%mc
+z=!CH}3at|oX3{9MPD@y;Mxk|n!XX-k*5wJ8XcSu4B|M^0Xx*AnMx)TWC(%Ho(0VA*
+zM5EApEU_VtLhGr-I2wi4Gl>Z_3a$SpwxRR&MsHZpCbptcXg!_Sf<~eBL}Ftah1Mg9
+z78-@t{fU*;D75ZKKpKVCjS0_a6k2~zaM38VE=o8_qtKd_u!TmUl_V^rQD_~Xz|$zS
+zrY0oQD6|ep=uV^1`b9z<jY4bpgc>vot?$JvGzzUP<MU_~TARc>X%t%P#vi9qXf?&}
+zRHM*ZHGVCPLTjb?UuYCs4e|466k3DhvuG4rgW_k<C{%T*GsqeoKZ{18)fm5kMxm99
+zUrwXYT0Q;`8im%V_<b}At@Y#2&?vOV#Jgz}S`*`6&?vNaPSDdRw0@F6YSAdP_DyI-
+zqtKe1(3?h~byUJ|8im&Mgh@0Ct&<a$(<rpgN!U%J(E3Y4HjP5->V!Kq3ay(Hif9yC
+zcO?eWD6}3(tVW~I`gdYo8im%AiOpyfTF)fL(<rq5o7mdlDw5ciM&X+i+6S}?v>RwQ
+z)E=NcP+NeuAZ>x#g0&538`3tYZMc_}e3C#3Xh<|f8Zr%`hEzkWA=g@<wM1)?)-tVy
+zT1&MSYb`esY62RCZ%m<?L^F+MBF$8q$u!exCe%!+nN%~aW@63Mn#ncO6aN@2d^;A}
+zm}q08jgdB1nrdUGjiEM{+L&r%tBtWX*4miA8GE7y!P{Waf<g-pEl9Lr(Sk+`9xaHp
+zVA6t03ob3lv|!VM&L4ct(1qil4QQiG1TfP7O)@x>13fSk0mA<KAx;D+p@)^)(syAZ
+kK<PyFaB|4==^@XV=^@YA=^@VpriVP&?GJe#7}xN>0h6ZnHvj+t
+
+delta 42
+ycmbPoUUK^~i4EecjIx_0Sbw}|&vjyK&vjyI&vjyM&vjyH&vjzmp6kS>t_lECdk$d$
+
 diff --git a/src/main/resources/assets/kingdomsatwar/beast/drache_blitz_0.beast b/src/main/resources/assets/kingdomsatwar/beast/drache_blitz_0.beast
 index 765e892aa88d4b9be7f386bac61b738e90b14bc6..4a2334ff0d836dd2a40b485523532a6dc0216014 100644
 GIT binary patch
@@ -121487,6 +122703,67 @@ l9F-A|`nF=&X*^!GRC|mUZt2T<RHHAsa0br)Z|F+^|1SwGk^%q#
 literal 0
 HcmV?d00001
 
+diff --git a/src/main/resources/assets/kingdomsatwar/sounds.json b/src/main/resources/assets/kingdomsatwar/sounds.json
+index 611801d1..8d8b8403 100644
+--- a/src/main/resources/assets/kingdomsatwar/sounds.json
++++ b/src/main/resources/assets/kingdomsatwar/sounds.json
+@@ -10114,6 +10114,56 @@
+     ],
+     "subtitle": "subtitles.kingdomsatwar.entity.dragon.grow"
+   },
++  "entity.dragon.hiss": {
++    "sounds": [
++      {
++        "name": "minecraft:mob/cat/hiss1",
++        "pitch": 1.45
++      },
++      {
++        "name": "minecraft:mob/cat/hiss2",
++        "pitch": 1.45
++      },
++      {
++        "name": "minecraft:mob/cat/hiss3",
++        "pitch": 1.45
++      },
++      {
++        "name": "minecraft:mob/fox/aggro1",
++        "pitch": 1.5,
++        "volume": 0.5
++      }
++    ],
++    "subtitle": "subtitles.kingdomsatwar.entity.dragon.hiss"
++  },
++  "entity.dragon.purr": {
++    "sounds": [
++      {
++        "name": "minecraft:mob/cat/purreow1",
++        "pitch": 1.5
++      },
++      {
++        "name": "minecraft:mob/cat/purreow2",
++        "pitch": 1.5
++      },
++      {
++        "name": "minecraft:mob/parrot/idle1",
++        "pitch": 0.7,
++        "volume": 0.6
++      },
++      {
++        "name": "minecraft:mob/parrot/idle2",
++        "pitch": 0.7,
++        "volume": 0.6
++      },
++      {
++        "name": "minecraft:mob/parrot/idle3",
++        "pitch": 0.7,
++        "volume": 0.6
++      }
++    ],
++    "subtitle": "subtitles.kingdomsatwar.entity.dragon.purr"
++  },
+   "entity.dragon.step": {
+     "sounds": [
+       {
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/bone_dragon_egg.png b/src/main/resources/assets/kingdomsatwar/textures/block/bone_dragon_egg.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..918329e841c48d014be476abed122577c527b86e
