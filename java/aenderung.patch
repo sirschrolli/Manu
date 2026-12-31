@@ -47,7 +47,7 @@ index 37c863c5..1b9e61fe 100644
          event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
          event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
-index a6c37b0a..db9d953c 100644
+index a6c37b0a..84957818 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
 @@ -87,8 +87,10 @@ final class CannonShowcase {
@@ -109,8 +109,21 @@ index a6c37b0a..db9d953c 100644
      private static double[] mix(double[] a, double[] b, double t) {
          double s = Math.clamp(t, 0.0, 1.0);
          s = s * s * (3.0 - 2.0 * s);
-@@ -213,8 +247,8 @@ final class CannonShowcase {
-                     cannon.fire(level, null);
+@@ -204,17 +238,19 @@ final class CannonShowcase {
+             // zwei Salven: erst drei Schüsse nebeneinander, dann noch einmal
+             int[] when = {8, 14, 20, 74, 80, 86};
+             for (int k = 0; k < when.length; k++) {
+-                if (f == when[k] && level.getEntity(ids[k % 3]) instanceof SiegeWeaponEntity cannon) {
++                if (f <= when[k] && f > when[k] - 8 && level.getEntity(ids[k % 3]) instanceof SiegeWeaponEntity cannon) {
+                     int lane = k % 3 - 1;
+                     cannon.devPose(1000);
+                     Vec3 goal = spot(c, 30.5, k < 3 ? 2.4 : 3.6, lane * (k < 3 ? 2.6 : 2.0));
+                     cannon.turnToward(yaw(cannon.position(), goal), 180.0f);
+                     cannon.aimAt(goal);
+-                    cannon.fire(level, null);
++                    if (f == when[k]) {
++                        cannon.fire(level, null);
++                    }
                  }
              }
 -        }), t -> t < 92 ? mix(first, new double[] {47.0, 6.4, 13.0, 31.0, 4.0, 0.0}, t / 92.0) : mix(new double[] {47.0, 6.4, 13.0, 31.0, 4.0, 0.0}, new double[] {41.0, 6.0, 8.0, 29.0, 3.4, 0.0},
@@ -120,7 +133,7 @@ index a6c37b0a..db9d953c 100644
          steps.add(Step.waitTicks(60));
          steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Burg: {} Blöcke anders, läuft noch: {}", WallCollapse.damage(level, Realm.EISENMARK), WallCollapse.running())));
          double[][] views = {{47.0, 7.0, 9.0, 30.0, 3.0, 0.0}, {38.0, 5.0, 2.0, 28.0, 3.0, 0.0}, {18.0, 6.0, 6.0, 30.0, 3.0, 0.0}, {34.0, 16.0, 14.0, 30.0, 2.0, 0.0}};
-@@ -252,7 +286,8 @@ final class CannonShowcase {
+@@ -252,7 +288,8 @@ final class CannonShowcase {
                      }
                  }
              }
@@ -201,10 +214,10 @@ index e29f898f..b07b588f 100644
                  || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastFx.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastFx.java
 new file mode 100644
-index 00000000..704a6f62
+index 00000000..42097db4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastFx.java
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,262 @@
 +package io.github.sirschrolli.kingdomsatwar.client.siege;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -303,21 +316,21 @@ index 00000000..704a6f62
 +                fire.shape((0.42f - 0.16f * (float) far) * power, (1.0f - 0.35f * (float) far) * power, 9).drag(0.80f, -0.01f);
 +            }
 +        }
-+        int ring = count(18 * power);
++        int ring = count(16 * power);
 +        for (int i = 0; i < ring; i++) {
 +            double a = Math.PI * 2.0 * i / ring;
 +            Vec3 out = u.scale(Math.cos(a)).add(v.scale(Math.sin(a)));
 +            BlastParticle puff = add(POWDER, at.add(out.scale(0.2 * power)), out.scale(0.17 * power).add(dir.scale(0.30 * power)));
 +            if (puff != null) {
-+                puff.shape(0.22f * power, 0.62f * power, 26).after(1);
++                puff.shape(0.20f * power, 0.52f * power, 24).after(1);
 +            }
 +        }
-+        for (int i = count(38 * power); i > 0; i--) {
++        for (int i = count(27 * power); i > 0; i--) {
 +            double far = random.nextDouble();
 +            Vec3 side = u.scale(random.nextGaussian()).add(v.scale(random.nextGaussian())).scale(0.035 + 0.055 * far);
 +            BlastParticle puff = add(POWDER, at.add(dir.scale(0.3)), dir.scale((0.08 + 0.78 * far) * power).add(side.scale(power)));
 +            if (puff != null) {
-+                puff.shape((0.45f + 0.15f * (float) far) * power, (1.25f + 0.55f * random.nextFloat()) * power, 74).drag(0.83f, -0.004f).after(1 + random.nextInt(2));
++                puff.shape((0.38f + 0.14f * (float) far) * power, (0.80f + 0.35f * random.nextFloat()) * power, 50).drag(0.83f, -0.005f).after(1 + random.nextInt(2));
 +            }
 +        }
 +        for (int i = count(26 * power); i > 0; i--) {
@@ -331,12 +344,12 @@ index 00000000..704a6f62
 +            // unter dem Geschütz
 +            Vec3 under = at.subtract(dir.scale(1.6));
 +            BlockPos ground = BlockPos.containing(under.x, under.y - 1.6, under.z);
-+            for (int i = count(18); i > 0; i--) {
++            for (int i = count(13); i > 0; i--) {
 +                double a = random.nextDouble() * Math.PI * 2.0;
 +                Vec3 out = new Vec3(Math.cos(a), 0.0, Math.sin(a));
 +                BlastParticle dust = add(DUST, under.x + out.x * 0.8, ground.getY() + 1.15, under.z + out.z * 0.8, out.x * 0.17, 0.02, out.z * 0.17);
 +                if (dust != null) {
-+                    dust.shape(0.3f, 0.95f, 44);
++                    dust.shape(0.25f, 0.68f, 32);
 +                    tint(dust, level, level.getBlockState(ground), 0.6f);
 +                }
 +            }
@@ -350,11 +363,11 @@ index 00000000..704a6f62
 +        if (flash != null) {
 +            flash.shape(0.9f * power, 1.3f * power, 3);
 +        }
-+        for (int i = count(30 * power); i > 0; i--) {
++        for (int i = count(21 * power); i > 0; i--) {
 +            Vec3 way = ball(random).scale(0.24).add(back.scale(0.08 + 0.34 * random.nextDouble()));
 +            BlastParticle dust = add(DUST, at.add(ball(random).scale(0.5)), way.scale(power));
 +            if (dust != null) {
-+                dust.shape(0.42f * power, 1.35f * power, 52);
++                dust.shape(0.36f * power, 0.95f * power, 38);
 +                tint(dust, level, stone, 0.75f);
 +            }
 +        }
@@ -387,7 +400,7 @@ index 00000000..704a6f62
 +                flash.shape((3.4f + i) * power, (5.0f + i) * power, 4);
 +            }
 +        }
-+        for (int i = count(52 * power); i > 0; i--) {
++        for (int i = count(46 * power); i > 0; i--) {
 +            Vec3 way = ball(random);
 +            way = new Vec3(way.x, Math.abs(way.y) * 0.95 + 0.08, way.z).scale((0.12 + 0.40 * random.nextDouble()) * power);
 +            BlastParticle fire = add(FIRE, at.add(way.scale(1.2)), way);
@@ -395,23 +408,23 @@ index 00000000..704a6f62
 +                fire.shape(0.85f * power, 2.1f * power, 20).after(random.nextInt(3));
 +            }
 +        }
-+        for (int i = count(44 * power); i > 0; i--) {
++        for (int i = count(32 * power); i > 0; i--) {
 +            double r = 1.5 * Math.sqrt(random.nextDouble()) * power;
 +            double a = random.nextDouble() * Math.PI * 2.0;
 +            BlastParticle soot = add(SOOT, at.x + Math.cos(a) * r, at.y + 0.6 + random.nextDouble() * 1.6 * power, at.z + Math.sin(a) * r, Math.cos(a) * 0.05,
 +                    (0.10 + 0.30 * random.nextDouble()) * power, Math.sin(a) * 0.05);
 +            if (soot != null) {
-+                soot.shape(0.95f * power, 2.7f * power, 86).drag(0.93f, -0.008f).after(7 + random.nextInt(9));
++                soot.shape(0.85f * power, 2.0f * power, 66).drag(0.93f, -0.009f).after(7 + random.nextInt(9));
 +            }
 +        }
 +        BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.8, at.z));
-+        int ring = count(34 * power);
++        int ring = count(28 * power);
 +        for (int i = 0; i < ring; i++) {
 +            double a = Math.PI * 2.0 * (i + random.nextDouble() * 0.6) / ring;
 +            double speed = (0.42 + 0.18 * random.nextDouble()) * power;
 +            BlastParticle dust = add(DUST, at.x + Math.cos(a) * 0.9, at.y + 0.35, at.z + Math.sin(a) * 0.9, Math.cos(a) * speed, 0.015, Math.sin(a) * speed);
 +            if (dust != null) {
-+                dust.shape(0.7f * power, 1.9f * power, 50).drag(0.88f, 0.0f).after(1);
++                dust.shape(0.55f * power, 1.35f * power, 36).drag(0.88f, 0.0f).after(1);
 +                tint(dust, level, ground, 0.55f);
 +            }
 +        }
@@ -431,7 +444,7 @@ index 00000000..704a6f62
 +
 +    /** Stürzendes Mauerwerk: {@code half} ist das halbe Maß der Stelle; der Staub quillt nach allen Seiten heraus und rollt über den Boden. */
 +    private static void rubble(ClientLevel level, RandomSource random, Vec3 at, Vec3 half, float power, BlockState stone) {
-+        for (int i = count(26 * power); i > 0; i--) {
++        for (int i = count(13 * power); i > 0; i--) {
 +            double x = (random.nextDouble() * 2.0 - 1.0) * half.x;
 +            double z = (random.nextDouble() * 2.0 - 1.0) * half.z;
 +            Vec3 out = new Vec3(x + random.nextGaussian() * 0.6, 0.0, z + random.nextGaussian() * 0.6);
@@ -439,7 +452,7 @@ index 00000000..704a6f62
 +            double speed = 0.10 + 0.26 * random.nextDouble();
 +            BlastParticle dust = add(DUST, at.x + x, at.y + (random.nextDouble() * 2.0 - 1.0) * half.y, at.z + z, out.x * speed, 0.01 + 0.07 * random.nextDouble(), out.z * speed);
 +            if (dust != null) {
-+                dust.shape(0.8f, 2.4f, 78).drag(0.91f, -0.001f).after(random.nextInt(4));
++                dust.shape(0.55f, 1.55f, 50).drag(0.91f, -0.001f).after(2 + random.nextInt(8));
 +                tint(dust, level, stone, 0.75f);
 +            }
 +        }
@@ -458,16 +471,18 @@ index 00000000..704a6f62
 +        if (c == 0) {
 +            return;
 +        }
-+        // heller als der Stein selbst: So sieht Staub aus
-+        float r = Mth.lerp(share, 1.0f, ((c >> 16 & 255) * 0.55f + 105.0f) / 160.0f);
-+        float g = Mth.lerp(share, 1.0f, ((c >> 8 & 255) * 0.55f + 105.0f) / 152.0f);
-+        float b = Mth.lerp(share, 1.0f, ((c & 255) * 0.55f + 105.0f) / 136.0f);
-+        dust.dye(r, g, b);
++        // etwas heller und viel blasser als der Stein selbst: So sieht Staub aus (die Bilder sind im Mittel 178/169/150)
++        float red = c >> 16 & 255;
++        float green = c >> 8 & 255;
++        float blue = c & 255;
++        float gray = (red * 0.30f + green * 0.59f + blue * 0.11f) * 0.7f;
++        dust.dye(Mth.lerp(share, 1.0f, ((red * 0.3f + gray) * 0.55f + 78.0f) / 178.0f), Mth.lerp(share, 1.0f, ((green * 0.3f + gray) * 0.55f + 74.0f) / 169.0f),
++                Mth.lerp(share, 1.0f, ((blue * 0.3f + gray) * 0.55f + 68.0f) / 150.0f));
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastParticle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastParticle.java
 new file mode 100644
-index 00000000..371d8c1a
+index 00000000..354a65e1
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/siege/BlastParticle.java
 @@ -0,0 +1,218 @@
@@ -497,7 +512,7 @@ index 00000000..371d8c1a
 +        SOOT(4, 50, 100, 0.8f, 2.6f, 0.90f, -0.0060f, true),
 +        DUST(5, 40, 80, 0.6f, 2.2f, 0.87f, 0.0015f, true),
 +        FLASH(3, 3, 4, 2.4f, 3.4f, 1.0f, 0.0f, false),
-+        EMBER(3, 18, 44, 0.11f, 0.05f, 0.985f, 0.55f, true);
++        EMBER(3, 10, 24, 0.055f, 0.025f, 0.975f, 0.55f, true);
 +
 +        final int variants;
 +        final int minLife;
@@ -861,10 +876,23 @@ index 00000000..e2ee2693
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java
-index 2e91844a..9d585327 100644
+index 2e91844a..3c00d31e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java
-@@ -271,13 +271,7 @@ public class PowderKegEntity extends Entity {
+@@ -170,8 +170,10 @@ public class PowderKegEntity extends Entity {
+                 Vec3 at = this.vent();
+                 this.level().addParticle(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 0.0, 0.02, 0.0);
+                 this.level().addParticle(ParticleTypes.SMOKE, at.x, at.y + 0.05, at.z, 0.0, 0.05, 0.0);
+-                if (this.random.nextInt(3) == 0) {
+-                    this.level().addParticle(ParticleTypes.LAVA, at.x, at.y, at.z, 0.0, 0.0, 0.0);
++                // die Lunte sprüht
++                for (int i = this.random.nextInt(3); i > 0; i--) {
++                    this.level().addParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.BLAST_EMBER.get(), at.x, at.y, at.z, (this.random.nextDouble() - 0.5) * 0.22,
++                            0.10 + this.random.nextDouble() * 0.16, (this.random.nextDouble() - 0.5) * 0.22);
+                 }
+             }
+         }
+@@ -271,13 +273,7 @@ public class PowderKegEntity extends Entity {
              }
          }
          SiegeImpacts.powder(level, at, HOLE, owner);
@@ -931,7 +959,7 @@ index 7e0cecff..5140ee33 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/WallCollapse.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/WallCollapse.java
-index d867bba9..bcf4ee8d 100644
+index d867bba9..afe14860 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/WallCollapse.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/WallCollapse.java
 @@ -409,7 +409,7 @@ public final class WallCollapse {
@@ -951,8 +979,8 @@ index d867bba9..bcf4ee8d 100644
 -            level.sendParticles(ParticleTypes.POOF, x, y, z, 2, 0.7, 0.5, 0.7, 0.06);
 -            if (!fall.stone.isEmpty()) {
 -                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, fall.stone.get(random.nextInt(fall.stone.size()))), x, y, z, 6, 0.6, 0.5, 0.6, 0.15);
-+            if (i % 4 == 0) {
-+                Blasts.rubble(level, new Vec3(x, y + 0.4, z), new Vec3(1.6, 1.0, 1.6), count > 8 ? 0.9f : 0.55f,
++            if (i % 6 == 0) {
++                Blasts.rubble(level, new Vec3(x, y + 0.4, z), new Vec3(1.6, 1.0, 1.6), count > 8 ? 1.0f : 0.5f,
 +                        fall.stone.isEmpty() ? Blocks.STONE_BRICKS.defaultBlockState() : fall.stone.get(random.nextInt(fall.stone.size())));
              }
          }
