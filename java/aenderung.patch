@@ -1,135 +1,527 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/FinalBlow.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/FinalBlow.java
-index 30255acf..ba2d430b 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/FinalBlow.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/FinalBlow.java
-@@ -47,6 +47,7 @@ public final class FinalBlow {
-         if (!(boss.level() instanceof ServerLevel level) || !Hardness.isBoss(boss)) {
-             return;
-         }
-+        boss.extinguishFire();                                                          // (sonst steht über dem Gefallenen eine Säule aus Feuer)
-         List<ServerPlayer> victors = KillCredit.victors(event);
-         if (!victors.isEmpty()) {
-             slow(level, boss, victors);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-index a3ea2b08..14c1ad2d 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-@@ -467,6 +467,10 @@ final class HeroArmsFilm {
-                 LivingEntity hero = play.cast.get(i * 2);
-                 LivingEntity foe = play.cast.get(i * 2 + 1);
-                 int start = 4 + i * CUT;
-+                if (f == i * CUT && f > 0) {
-+                    foe.setPos(OX + i * 4.0 - 10.0, play.set.stage.y, OZ - 0.7);        // (der Blitz nebenan hat ihn fortgestoßen)
-+                    foe.setDeltaMovement(Vec3.ZERO);
-+                }
-                 for (int k = 0; k < 2; k++) {
-                     if (f == start + k * 14) {
-                         swing(hero);
-@@ -543,19 +547,19 @@ final class HeroArmsFilm {
-         Play play = new Play();
-         begin(steps, play);
-         steps.add(Step.server(level -> {
--            Mannequin hero = hero(level, play, 15, 0.0, 0.4, -90.0f, item("fire_dragonbone_sword"), "steel_chestplate", "steel_leggings", "steel_boots", "steel_helmet");
-+            Mannequin hero = hero(level, play, 15, 0.0, 0.4, -90.0f, item("lightning_dragonbone_sword"), "steel_chestplate", "steel_leggings", "steel_boots", "steel_helmet");
-             hero.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
-             hero.setHealth(1000.0f);
-             hero.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
--            RealmLordEntity lord = RulerShowcase.lord(level, play.set.stage, RulerLook.HARALD, 2.9, 0.4, 90.0f, false);
--            lord.forcePhase(2);
--            lord.setHealth(lord.getMaxHealth() * 0.34f);
-+            RealmLordEntity lord = RulerShowcase.lord(level, play.set.stage, RulerLook.HARALD, 3.1, 0.4, 90.0f, false);
-+            lord.forcePhase(1);
-             lord.setTarget(hero);
-             lord.setNoAi(true);
-             play.cast.add(lord);
-         }));
-+        steps.add(Step.once(minecraft -> ShowcaseRunner.bareHud = true));               // (nur die Balken der Zeitlupe)
-         steps.add(Step.hud(true));
--        steps.add(Step.waitTicks(240));                                                 // (bis der Erzähler ihn vorgestellt hat)
-+        steps.add(Step.waitTicks(20));
-         steps.add(Step.command("tick freeze"));
-         int hit = Math.round(RulerLook.HARALD.moves().get("hieb").at("hit")[0]);
-         int back = Math.round(RulerLook.HARALD.moves().get("rueckhand").at("hit")[0]);
-@@ -584,7 +588,7 @@ final class HeroArmsFilm {
-                 }
-                 // beide auf einer Linie: Er weicht bei jedem Treffer zurück und geht am Ende auf ihn los
-                 double gap = lord.getX() - OX;
--                double want = f >= answer - 9 ? gap - 2.1 : -0.42 * ((f > hits[0] ? 1 : 0) + (f > hits[1] ? 1 : 0) + (f > hits[2] ? 1 : 0));
-+                double want = f >= answer - 9 ? gap - 2.45 : -0.42 * ((f > hits[0] ? 1 : 0) + (f > hits[1] ? 1 : 0) + (f > hits[2] ? 1 : 0));
-                 stand[0] += Math.clamp(want - stand[0], -0.14, 0.24);
-                 hero.setPos(OX + stand[0], play.set.stage.y, OZ + 0.4);
-                 hero.setDeltaMovement(0.0, 0.0, 0.0);
-@@ -592,7 +596,7 @@ final class HeroArmsFilm {
-                 hero.setYBodyRot(-90.0f);
-                 hero.setYHeadRot(-90.0f);
-                 if (f < last) {
--                    lord.setPos(Math.max(lord.getX(), OX + stand[0] + 1.9), play.set.stage.y, OZ + 0.4);
-+                    lord.setPos(Math.max(lord.getX(), OX + stand[0] + 2.3), play.set.stage.y, OZ + 0.4);
-                 }
-                 for (int i = 0; i < 3; i++) {
-                     if (f == starts[i]) {
-@@ -609,7 +613,7 @@ final class HeroArmsFilm {
-                         hurt(level, hero, lord, 0.5f, 0.0);
-                     }
-                 }
--                if (f == hits[2] + 12) {
-+                if (f == hits[2] + 7) {
-                     lord.interrupt(400);
-                     lord.setNoAi(true);
-                 }
-@@ -620,15 +624,14 @@ final class HeroArmsFilm {
-                     }
-                     if (f == blows[i] + 3 && i < 2) {
-                         hurt(level, lord, hero, 1.0f, 0.0);
--                        lord.setHealth(lord.getMaxHealth() * (i == 0 ? 0.20f : 0.08f));
--                        Dragonbone.strike(level, DragonType.FIRE, lord, hero, hero.position());
-+                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, lord.getX() - 0.4, lord.getY() + 1.5, lord.getZ(), 26, 0.25, 0.5, 0.25, 0.5);
-                     }
-                 }
-                 if (f == last) {
-                     lord.setNoAi(false);
-                     Vec3 c = lord.getBoundingBox().getCenter();
--                    level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 40, 0.3, 0.5, 0.3, 0.12);
--                    level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 26, 0.3, 0.4, 0.3, 0.5);
-+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x - 0.4, c.y, c.z, 60, 0.3, 0.5, 0.3, 0.9);
-+                    level.sendParticles(ParticleTypes.CRIT, c.x - 0.4, c.y, c.z, 30, 0.3, 0.4, 0.3, 0.6);
-                     lord.setHealth(0.0f);
-                     lord.die(level.damageSources().mobAttack(hero));
-                 }
-@@ -638,14 +641,20 @@ final class HeroArmsFilm {
-             float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
-             io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);
-             double x = follow.between(play, 0, 1, 1.45);
--            Vec3 wide = lerp(new Vec3(-1.4, 1.7, 4.3), new Vec3(1.0, 1.5, 4.0), t / 80.0);
--            Vec3 near = lerp(new Vec3(0.2, 1.25, 3.3), new Vec3(-1.0, 1.05, 2.7), since / 12.0);
-+            Vec3 wide = lerp(new Vec3(-1.6, 1.75, 5.0), new Vec3(1.2, 1.55, 4.6), t / 80.0);
-+            Vec3 near = lerp(new Vec3(0.3, 1.3, 3.9), new Vec3(-1.1, 1.0, 3.2), since / 12.0);
-             Vec3 eye = since < -6.0 ? wide : lerp(wide, near, (since + 6.0) / 6.0);
-+            if (since > 14.0) {
-+                eye = lerp(eye, new Vec3(-1.5, 1.9, 5.2), (since - 14.0) / 34.0);
-+            }
-             play.set.eye = new Vec3(x, 0.0, 0.4).add(eye.x, eye.y, eye.z - 0.4);
-             play.set.aim = new Vec3(x + (since > 0.0 ? 0.35 : 0.0), since > 16.0 ? Math.max(0.75, 1.3 - (since - 16.0) * 0.02) : 1.3, 0.4);
-             RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
-         }));
--        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = Float.NaN));
-+        steps.add(Step.once(minecraft -> {
-+            io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = Float.NaN;
-+            ShowcaseRunner.bareHud = false;
-+        }));
-         steps.add(Step.hud(false));
-         steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
-         steps.add(Step.waitTicks(4));
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
-index 88634c56..b07b588f 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
-@@ -110,7 +110,7 @@ public final class ShowcaseRunner {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+index 23fad246..17da43b1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
+  * tools/entitygen/held), hier werden sie gemischt.
+  */
+ final class HeroAnimator {
+-    static final RulerMotion MOTION = RulerMotion.at("held/held");
++    static RulerMotion MOTION = RulerMotion.at("held/held");
+     private static final int CHEST = HeroPose.CHEST;
+     private static final int ARMS = HeroPose.ARM_R;
+     private static final int ALL = HeroPose.BONES;
+@@ -63,28 +63,126 @@ final class HeroAnimator {
+         HOLD
+     }
  
-     @SubscribeEvent
-     static void onRenderGuiLayer(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
--        if (enabled() && bareHud) {
-+        if (enabled() && bareHud && !event.getName().getPath().equals("final_blow")) {
-             event.setCanceled(true);
+-    /** Eine Haltung, in die alles Neue weich übergeht. */
++    /**
++     * Eine Haltung, in die alles Neue fließt: Beim Wechsel nimmt er seinen Schwung mit. Gemerkt wird nur, wie weit die alte Bewegung von der neuen entfernt ist und
++     * wie schnell sie war; dieser Rest verklingt wie eine gedämpfte Feder. So gibt es keinen Ruck, egal wann der nächste Hieb kommt.
++     */
+     private static final class Blend {
++        /** So schnell darf ein Rest höchstens weiterlaufen (Bogenmaß je Tick). */
++        private static final float FASTEST = 1.2f;
+         final float[] now = new float[MOTION.size()];
+-        private final float[] was = new float[MOTION.size()];
+-        private float left;
+-        private float ticks = 1.0f;
++        private final float[] before = new float[MOTION.size()];
++        private final float[] gap = new float[ALL * 3 + MOTION.moved * 3];
++        private final float[] drift = new float[ALL * 3 + MOTION.moved * 3];
++        private final float[] a = new float[3];
++        private final float[] b = new float[3];
++        private float step = 1.0f;
++        private float stiff;
++        private boolean cut;
+ 
++        /** Ab jetzt kommt etwas anderes; nach so vielen Ticks ist davon nichts mehr zu sehen. */
+         void cut(float ticks) {
+-            System.arraycopy(this.now, 0, this.was, 0, this.was.length);
+-            this.left = 1.0f;
+-            this.ticks = ticks;
++            this.cut = true;
++            this.stiff = 4.6f / ticks;
+         }
+ 
+         void show(float[] next, float dt, boolean fresh) {
+-            System.arraycopy(next, 0, this.now, 0, this.now.length);
+             if (fresh) {
+-                this.left = 0.0f;
++                System.arraycopy(next, 0, this.now, 0, this.now.length);
++                System.arraycopy(next, 0, this.before, 0, this.before.length);
++                this.stiff = 0.0f;
++                this.cut = false;
++                return;
++            }
++            int turns = ALL * 4;
++            if (this.cut) {
++                this.cut = false;
++                for (int i = 0; i < ALL; i++) {
++                    apart(this.now, next, i * 4, this.a);
++                    apart(this.before, next, i * 4, this.b);
++                    for (int c = 0; c < 3; c++) {
++                        this.gap[i * 3 + c] = this.a[c];
++                        this.drift[i * 3 + c] = Mth.clamp((this.a[c] - this.b[c]) / this.step, -FASTEST, FASTEST);
++                    }
++                }
++                for (int i = 0; i < MOTION.moved * 3; i++) {
++                    this.gap[ALL * 3 + i] = this.now[turns + i] - next[turns + i];
++                    this.drift[ALL * 3 + i] = Mth.clamp((this.now[turns + i] - this.before[turns + i]) / this.step, -3.0f, 3.0f);
++                }
++            }
++            if (dt > 1.0e-4f) {
++                System.arraycopy(this.now, 0, this.before, 0, this.before.length);
++                this.step = dt;
++            }
++            System.arraycopy(next, 0, this.now, 0, this.now.length);
++            if (this.stiff == 0.0f) {
++                return;
+             }
+-            if (this.left > 0.0f) {
+-                MOTION.mix(this.now, this.was, this.left * this.left * (3.0f - 2.0f * this.left));
+-                this.left = Math.max(0.0f, this.left - dt / this.ticks);
++            float fade = (float) Math.exp(-this.stiff * dt);
++            float most = 0.0f;
++            for (int i = 0; i < this.gap.length; i++) {
++                float more = (this.drift[i] + this.stiff * this.gap[i]) * dt;
++                this.drift[i] = (this.drift[i] - this.stiff * more) * fade;
++                this.gap[i] = (this.gap[i] + more) * fade;
++                most = Math.max(most, Math.abs(this.gap[i]) + Math.abs(this.drift[i]));
++            }
++            for (int i = 0; i < ALL; i++) {
++                push(this.now, i * 4, this.gap[i * 3], this.gap[i * 3 + 1], this.gap[i * 3 + 2]);
++            }
++            for (int i = 0; i < MOTION.moved * 3; i++) {
++                this.now[turns + i] += this.gap[ALL * 3 + i];
++            }
++            if (most < 1.0e-4f) {
++                this.stiff = 0.0f;
++            }
++        }
++
++        /** Welche Drehung (Achse mal Winkel) führt von {@code to} zu {@code from}? */
++        private static void apart(float[] from, float[] to, int o, float[] out) {
++            float bx = -to[o];
++            float by = -to[o + 1];
++            float bz = -to[o + 2];
++            float bw = to[o + 3];
++            float ax = from[o];
++            float ay = from[o + 1];
++            float az = from[o + 2];
++            float aw = from[o + 3];
++            float x = aw * bx + ax * bw + ay * bz - az * by;
++            float y = aw * by - ax * bz + ay * bw + az * bx;
++            float z = aw * bz + ax * by - ay * bx + az * bw;
++            float w = aw * bw - ax * bx - ay * by - az * bz;
++            if (w < 0.0f) {
++                x = -x;
++                y = -y;
++                z = -z;
++                w = -w;
++            }
++            float n = Mth.sqrt(x * x + y * y + z * z);
++            float k = n < 1.0e-6f ? 0.0f : 2.0f * (float) Math.atan2(n, w) / n;
++            out[0] = x * k;
++            out[1] = y * k;
++            out[2] = z * k;
++        }
++
++        /** Dreht den Knochen um diesen Rest weiter. */
++        private static void push(float[] pose, int o, float rx, float ry, float rz) {
++            float angle = Mth.sqrt(rx * rx + ry * ry + rz * rz);
++            if (angle < 1.0e-5f) {
++                return;
+             }
++            float s = (float) Math.sin(angle * 0.5f) / angle;
++            float ax = rx * s;
++            float ay = ry * s;
++            float az = rz * s;
++            float aw = (float) Math.cos(angle * 0.5f);
++            float bx = pose[o];
++            float by = pose[o + 1];
++            float bz = pose[o + 2];
++            float bw = pose[o + 3];
++            pose[o] = aw * bx + ax * bw + ay * bz - az * by;
++            pose[o + 1] = aw * by - ax * bz + ay * bw + az * bx;
++            pose[o + 2] = aw * bz + ax * by - ay * bx + az * bw;
++            pose[o + 3] = aw * bw - ax * bx - ay * by - az * bz;
          }
      }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/SoftCube.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/SoftCube.java
+new file mode 100644
+index 00000000..89db0240
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/SoftCube.java
+@@ -0,0 +1,265 @@
++package io.github.sirschrolli.kingdomsatwar.client.moves;
++
++import com.mojang.blaze3d.vertex.PoseStack;
++import com.mojang.blaze3d.vertex.VertexConsumer;
++import java.util.ArrayList;
++import java.util.EnumSet;
++import java.util.List;
++import net.minecraft.client.model.geom.ModelPart;
++import net.minecraft.core.Direction;
++import net.minecraft.util.Mth;
++import org.joml.Matrix4f;
++import org.joml.Quaternionf;
++import org.joml.Vector3f;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Ein Arm, ein Bein, ein Leib, der sich weich biegt (seit 2.0): Statt an Ellbogen, Knie und Taille in zwei Kisten zu zerfallen, läuft der Quader dort in einem
++ * runden Bogen weiter. Wie weit, sagen die Gelenke, die am Glied hängen („forearm“, „shin“ …): Vor dem Bogen liegt alles wie das Glied selbst, dahinter genau
++ * wie das Gelenk – was der Spieler in der Hand hält, passt darum immer. Das Bild der Haut bleibt, wie es ist, und biegt sich mit.
++ */
++public final class SoftCube extends ModelPart.Cube {
++    /**
++     * Ein Gelenk im Glied.
++     *
++     * @param part  das Teil, das dahinter hängt (seine Drehung biegt)
++     * @param x     die Mitte des Glieds
++     * @param y     so weit unten im Glied sitzt es
++     * @param reach so weit davor und dahinter reicht der Bogen
++     */
++    public record Joint(ModelPart part, float x, float y, float reach) {}
++
++    /** In so viele Stücke ist ein Bogen geteilt. */
++    private static final int PIECES = 7;
++
++    private final Joint[] joints;
++    /** Die Höhen der Ringe, von oben nach unten. */
++    private final float[] rings;
++    /** Je Seitenfläche zwei Kanten: x, z, u oben, v oben, u unten, v unten; dann die Normale (x, z) und ob die Ecken unten beginnen. */
++    private final float[][] sides;
++    private final ModelPart.@Nullable Polygon[] caps;
++
++    private final Quaternionf[] turn;
++    private final Vector3f[] shift;
++    private final Quaternionf[] bend;
++    private final float[] angle;
++    private final float[] twist;
++    private final Vector3f[] axis;
++    private final Vector3f[] toward;
++    /** Je Ring: Mitte und Lage. */
++    private final Vector3f[] middle;
++    private final Quaternionf[] way;
++
++    public SoftCube(ModelPart.Cube cube, Joint... joints) {
++        super(0, 0, cube.minX, cube.minY, cube.minZ, cube.maxX - cube.minX, cube.maxY - cube.minY, cube.maxZ - cube.minZ, 0.0f, 0.0f, 0.0f, false, 64.0f, 64.0f,
++                faces(cube.polygons.length));
++        System.arraycopy(cube.polygons, 0, this.polygons, 0, this.polygons.length);
++        this.joints = joints;
++        float lo = Float.MAX_VALUE;
++        float hi = -Float.MAX_VALUE;
++        for (ModelPart.Polygon polygon : cube.polygons) {
++            for (ModelPart.Vertex vertex : polygon.vertices()) {
++                lo = Math.min(lo, vertex.y());
++                hi = Math.max(hi, vertex.y());
++            }
++        }
++        this.rings = rings(lo, hi, joints);
++        List<float[]> sides = new ArrayList<>();
++        this.caps = new ModelPart.Polygon[2];
++        for (ModelPart.Polygon polygon : cube.polygons) {
++            if (Math.abs(polygon.normal().y()) > 0.5f) {
++                this.caps[polygon.vertices()[0].y() < (lo + hi) * 0.5f ? 0 : 1] = polygon;
++            } else {
++                sides.add(side(polygon, lo, hi));
++            }
++        }
++        this.sides = sides.toArray(float[][]::new);
++        int count = joints.length;
++        this.turn = quaternions(count + 1);
++        this.shift = vectors(count + 1);
++        this.bend = quaternions(count);
++        this.angle = new float[count];
++        this.twist = new float[count];
++        this.axis = vectors(count);
++        this.toward = vectors(count);
++        this.middle = vectors(this.rings.length);
++        this.way = quaternions(this.rings.length);
++    }
++
++    private static EnumSet<Direction> faces(int count) {
++        EnumSet<Direction> faces = EnumSet.noneOf(Direction.class);
++        for (Direction direction : Direction.values()) {
++            if (faces.size() < count) {
++                faces.add(direction);
++            }
++        }
++        return faces;
++    }
++
++    private static Quaternionf[] quaternions(int count) {
++        Quaternionf[] out = new Quaternionf[count];
++        for (int i = 0; i < count; i++) {
++            out[i] = new Quaternionf();
++        }
++        return out;
++    }
++
++    private static Vector3f[] vectors(int count) {
++        Vector3f[] out = new Vector3f[count];
++        for (int i = 0; i < count; i++) {
++            out[i] = new Vector3f();
++        }
++        return out;
++    }
++
++    private static float[] rings(float lo, float hi, Joint[] joints) {
++        List<Float> out = new ArrayList<>();
++        out.add(lo);
++        for (Joint joint : joints) {
++            for (int i = 0; i <= PIECES; i++) {
++                float y = joint.y - joint.reach + 2.0f * joint.reach * i / PIECES;
++                if (y > out.getLast() + 0.01f && y < hi - 0.01f) {
++                    out.add(y);
++                }
++            }
++        }
++        out.add(hi);
++        float[] rings = new float[out.size()];
++        for (int i = 0; i < rings.length; i++) {
++            rings[i] = out.get(i);
++        }
++        return rings;
++    }
++
++    private static float[] side(ModelPart.Polygon polygon, float lo, float hi) {
++        ModelPart.Vertex[] v = polygon.vertices();
++        int s = Math.abs(v[0].y() - v[1].y()) < 1.0e-3f ? 0 : 1;
++        ModelPart.Vertex a = v[s];
++        ModelPart.Vertex b = v[(s + 1) % 4];
++        ModelPart.Vertex c = v[(s + 2) % 4];
++        ModelPart.Vertex d = v[(s + 3) % 4];
++        boolean below = a.y() > c.y();
++        // a–d und b–c sind die senkrechten Kanten
++        ModelPart.Vertex at = below ? d : a;
++        ModelPart.Vertex ab = below ? a : d;
++        ModelPart.Vertex bt = below ? c : b;
++        ModelPart.Vertex bb = below ? b : c;
++        return new float[] {a.x(), a.z(), at.u(), at.v(), ab.u(), ab.v(), b.x(), b.z(), bt.u(), bt.v(), bb.u(), bb.v(), polygon.normal().x(), polygon.normal().z(), below ? 1.0f : 0.0f};
++    }
++
++    // =====================================================================================
++    // Biegen
++    // =====================================================================================
++
++    private final Quaternionf work = new Quaternionf();
++    private final Vector3f point = new Vector3f();
++    private final Vector3f normal = new Vector3f();
++
++    /** Wohin jeder Ring gerade gehört. */
++    private void bend() {
++        this.turn[0].identity();
++        this.shift[0].set(0.0f);
++        for (int k = 0; k < this.joints.length; k++) {
++            Joint joint = this.joints[k];
++            Quaternionf r = this.bend[k].rotationZYX(joint.part.zRot, joint.part.yRot, joint.part.xRot);
++            r.transform(this.point.set(0.0f, 1.0f, 0.0f));
++            float sin = Mth.sqrt(this.point.x * this.point.x + this.point.z * this.point.z);
++            this.angle[k] = (float) Math.atan2(sin, this.point.y);
++            if (sin > 1.0e-4f) {
++                this.toward[k].set(this.point.x / sin, 0.0f, this.point.z / sin);
++            } else {
++                this.toward[k].set(0.0f, 0.0f, -1.0f);
++            }
++            // die Achse, um die sich „nach unten“ dorthin dreht
++            this.axis[k].set(0.0f, 1.0f, 0.0f).cross(this.toward[k]);
++            this.work.rotationAxis(this.angle[k], this.axis[k].x, this.axis[k].y, this.axis[k].z).conjugate().mul(r);
++            this.twist[k] = Mth.wrapDegrees(2.0f * (float) Math.atan2(this.work.y, this.work.w) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
++            r.transform(this.point.set(joint.x, joint.y, 0.0f)).negate().add(joint.x, joint.y, 0.0f);
++            this.turn[k].transform(this.point);
++            this.shift[k + 1].set(this.shift[k]).add(this.point);
++            this.turn[k + 1].set(this.turn[k]).mul(r);
++        }
++        for (int i = 0; i < this.rings.length; i++) {
++            this.ring(i);
++        }
++    }
++
++    private void ring(int i) {
++        float y = this.rings[i];
++        int piece = 0;
++        for (int k = 0; k < this.joints.length; k++) {
++            Joint joint = this.joints[k];
++            if (y >= joint.y + joint.reach - 1.0e-3f) {
++                piece = k + 1;
++                continue;
++            }
++            float t = (y - joint.y + joint.reach) / (2.0f * joint.reach);
++            if (t <= 0.0f) {
++                break;
++            }
++            // im Bogen: ein Kreisstück, das vorn und hinten genau an die geraden Stücke anschließt
++            float whole = this.angle[k];
++            float part = whole * t;
++            Vector3f c = this.middle[i].set(joint.x, joint.y - joint.reach, 0.0f);
++            if (whole < 0.02f) {
++                c.y += 2.0f * joint.reach * t;
++            } else {
++                float radius = joint.reach / (float) Math.tan(whole * 0.5f);
++                float along = radius * Mth.sin(part);
++                float off = radius * (1.0f - Mth.cos(part));
++                c.add(this.toward[k].x * off, along, this.toward[k].z * off);
++            }
++            this.turn[k].transform(c).add(this.shift[k]);
++            this.way[i].set(this.turn[k]).mul(this.work.rotationAxis(part, this.axis[k].x, this.axis[k].y, this.axis[k].z)).mul(this.work.rotationY(this.twist[k] * t));
++            return;
++        }
++        float x = this.joints.length > 0 ? this.joints[0].x : 0.0f;
++        this.turn[piece].transform(this.middle[i].set(x, y, 0.0f)).add(this.shift[piece]);
++        this.way[i].set(this.turn[piece]);
++    }
++
++    @Override
++    public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
++        this.bend();
++        Matrix4f matrix = pose.pose();
++        int last = this.rings.length - 1;
++        float lo = this.rings[0];
++        float span = this.rings[last] - lo;
++        for (float[] side : this.sides) {
++            boolean below = side[14] > 0.5f;
++            for (int i = 0; i < last; i++) {
++                int first = below ? i + 1 : i;
++                int second = below ? i : i + 1;
++                this.corner(pose, matrix, buffer, side, 0, first, (this.rings[first] - lo) / span, light, overlay, color);
++                this.corner(pose, matrix, buffer, side, 6, first, (this.rings[first] - lo) / span, light, overlay, color);
++                this.corner(pose, matrix, buffer, side, 6, second, (this.rings[second] - lo) / span, light, overlay, color);
++                this.corner(pose, matrix, buffer, side, 0, second, (this.rings[second] - lo) / span, light, overlay, color);
++            }
++        }
++        for (int end = 0; end < 2; end++) {
++            ModelPart.Polygon cap = this.caps[end];
++            if (cap == null) {
++                continue;
++            }
++            int ring = end == 0 ? 0 : last;
++            for (ModelPart.Vertex v : cap.vertices()) {
++                this.way[ring].transform(this.normal.set(cap.normal()));
++                this.put(pose, matrix, buffer, ring, v.x(), v.z(), v.u(), v.v(), light, overlay, color);
++            }
++        }
++    }
++
++    private void corner(PoseStack.Pose pose, Matrix4f matrix, VertexConsumer buffer, float[] side, int edge, int ring, float down, int light, int overlay, int color) {
++        this.way[ring].transform(this.normal.set(side[12], 0.0f, side[13]));
++        this.put(pose, matrix, buffer, ring, side[edge], side[edge + 1], Mth.lerp(down, side[edge + 2], side[edge + 4]), Mth.lerp(down, side[edge + 3], side[edge + 5]),
++                light, overlay, color);
++    }
++
++    private void put(PoseStack.Pose pose, Matrix4f matrix, VertexConsumer buffer, int ring, float x, float z, float u, float v, int light, int overlay, int color) {
++        float mid = this.joints.length > 0 ? this.joints[0].x : 0.0f;
++        this.way[ring].transform(this.point.set(x - mid, 0.0f, z)).add(this.middle[ring]).div(16.0f);
++        matrix.transformPosition(this.point);
++        pose.transformNormal(this.normal, this.normal);
++        buffer.addVertex(this.point.x, this.point.y, this.point.z, color, u, v, overlay, light, this.normal.x, this.normal.y, this.normal.z);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java
+index daf8f5a0..fd66d4aa 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
++import io.github.sirschrolli.kingdomsatwar.client.moves.SoftCube;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
+ import io.github.sirschrolli.kingdomsatwar.mixin.client.ModelPartAccess;
+ import java.util.ArrayList;
+@@ -134,26 +135,31 @@ public final class ZombieJoints {
+     /** Dasselbe Modell mit Gelenken. */
+     public static ModelPart split(ModelPart root, Build build) {
+         Map<String, ModelPart> parts = new HashMap<>(children(root));
+-        parts.putAll(limbs(root, build));
++        parts.putAll(limbs(root, build, false));
+         return part(cubes(root), parts, root.getInitialPose());
+     }
+ 
+-    private static Map<String, ModelPart> limbs(ModelPart root, Build build) {
++    /** So weit vor und hinter dem Gelenk reicht der Bogen eines weichen Glieds: Taille, Ellbogen, Knie, Knöchel. */
++    private static final float[] SOFT_WAIST = {2.6f};
++    private static final float[] SOFT_ELBOW = {2.7f};
++    private static final float[] SOFT_KNEE = {2.7f, 1.4f};
++
++    private static Map<String, ModelPart> limbs(ModelPart root, Build build, boolean soft) {
+         Map<String, ModelPart> limbs = new HashMap<>();
+-        limbs.put("body", cut(root.getChild("body"), 0.0f, build, new float[] {build.waist}, "pelvis"));
+-        limbs.put("right_arm", cut(root.getChild("right_arm"), -build.armX, build, new float[] {build.elbow}, "forearm"));
+-        limbs.put("left_arm", cut(root.getChild("left_arm"), build.armX, build, new float[] {build.elbow}, "forearm"));
+-        limbs.put("right_leg", cut(root.getChild("right_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
+-        limbs.put("left_leg", cut(root.getChild("left_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
++        limbs.put("body", cut(root.getChild("body"), 0.0f, build, soft ? SOFT_WAIST : null, new float[] {build.waist}, "pelvis"));
++        limbs.put("right_arm", cut(root.getChild("right_arm"), -build.armX, build, soft ? SOFT_ELBOW : null, new float[] {build.elbow}, "forearm"));
++        limbs.put("left_arm", cut(root.getChild("left_arm"), build.armX, build, soft ? SOFT_ELBOW : null, new float[] {build.elbow}, "forearm"));
++        limbs.put("right_leg", cut(root.getChild("right_leg"), 0.0f, build, soft ? SOFT_KNEE : null, new float[] {build.knee, build.ankle}, "shin", "foot"));
++        limbs.put("left_leg", cut(root.getChild("left_leg"), 0.0f, build, soft ? SOFT_KNEE : null, new float[] {build.knee, build.ankle}, "shin", "foot"));
+         return limbs;
+     }
+ 
+     /**
+      * Teilt ein Modell an Ort und Stelle: Alles, was Minecraft (oder eine andere Mod) schon kennt – Arme, Beine, Ärmel, Jacke –, bleibt dasselbe Teil und
+-     * verliert nur sein unteres Stück an ein neues Kind.
++     * verliert nur sein unteres Stück an ein neues Kind. Die Glieder biegen sich weich ({@link SoftCube}).
+      */
+     public static void splitInPlace(ModelPart root, Build build) {
+-        limbs(root, build).forEach((name, cut) -> {
++        limbs(root, build, true).forEach((name, cut) -> {
+             ModelPart limb = root.getChild(name);
+             Map<String, ModelPart> now = new HashMap<>(children(cut));
+             children(limb).forEach((child, old) -> {
+@@ -182,13 +188,18 @@ public final class ZombieJoints {
+      * Teilt ein Glied an diesen Höhen. Jedes Stück hängt am vorigen, sein Drehpunkt ist das Gelenk.
+      *
+      * @param middle so weit neben dem Drehpunkt des Glieds liegt seine Mitte
++     * @param soft   so weit reicht an jedem Gelenk der Bogen (null: Das Glied zerfällt dort in zwei Stücke)
+      */
+-    private static ModelPart cut(ModelPart limb, float middle, Build build, float[] joints, String... names) {
++    private static ModelPart cut(ModelPart limb, float middle, Build build, float @Nullable [] soft, float[] joints, String... names) {
+         int count = joints.length + 1;
+         List<List<ModelPart.Cube>> cubes = new ArrayList<>();
+         List<Map<String, ModelPart>> layers = new ArrayList<>();
++        // was sich weich biegt, bleibt ganz (und wird erst gebaut, wenn die Gelenke stehen); alles andere wird verteilt
++        List<ModelPart.Cube> whole = soft == null ? List.of() : cubes(limb).stream().filter(cube -> seams(span(cube), build, joints).length > 2).toList();
++        List<ModelPart.Cube> rest = whole.isEmpty() ? cubes(limb) : cubes(limb).stream().filter(cube -> !whole.contains(cube)).toList();
++        Map<String, List<ModelPart.Cube>> wholeLayers = new HashMap<>();
+         for (int i = 0; i < count; i++) {
+-            cubes.add(pieces(cubes(limb), middle, build, joints, i));
++            cubes.add(pieces(rest, middle, build, joints, i));
+             layers.add(new HashMap<>());
+         }
+         children(limb).forEach((name, layer) -> {
+@@ -198,15 +209,27 @@ public final class ZombieJoints {
+                 layers.getFirst().put(name, layer);
+                 return;
+             }
++            if (soft != null) {
++                wholeLayers.put(name, cubes(layer));
++                return;
++            }
+             for (int i = 0; i < count; i++) {
+                 layers.get(i).put(i == 0 ? name : name + TWIN, part(pieces(cubes(layer), middle, build, joints, i), Map.of(), PartPose.ZERO));
+             }
+         });
++        SoftCube.Joint[] bends = new SoftCube.Joint[count - 1];
+         for (int i = count - 1; i > 0; i--) {
+             PartPose pose = i == 1 ? PartPose.offset(middle, joints[0], 0.0f) : PartPose.offset(0.0f, joints[i - 1] - joints[i - 2], 0.0f);
+-            layers.get(i - 1).put(names[i - 1], part(cubes.get(i), layers.get(i), pose));
++            ModelPart lower = part(cubes.get(i), layers.get(i), pose);
++            layers.get(i - 1).put(names[i - 1], lower);
++            if (soft != null) {
++                bends[i - 1] = new SoftCube.Joint(lower, middle, joints[i - 1], soft[i - 1] * build.size);
++            }
+         }
+-        return part(cubes.getFirst(), layers.getFirst(), limb.getInitialPose());
++        List<ModelPart.Cube> first = new ArrayList<>(cubes.getFirst());
++        whole.forEach(cube -> first.add(new SoftCube(cube, bends)));
++        wholeLayers.forEach((name, layer) -> layers.getFirst().put(name, part(layer.stream().map(cube -> (ModelPart.Cube) new SoftCube(cube, bends)).toList(), Map.of(), PartPose.ZERO)));
++        return part(first, layers.getFirst(), limb.getInitialPose());
+     }
+ 
+     /** Hängt dieses Teil am Leib unterhalb der Taille? */
