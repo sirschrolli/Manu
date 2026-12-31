@@ -2,7 +2,7 @@
 Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} (Knochen, Vierecke in drei Feinheiten, Bewegungen) und ihre Bilder in
 {@code textures/entity/beast}. Gelesen wird sie von client/beast/BeastShape.
 
-    python3 ausgeben.py kriecher [ART …]
+    python3 ausgeben.py creeper [ART …]        (nur Einzelheiten und Bewegungen: Körper, Gesicht und Haut holt sich das Spiel beim Spieler, siehe client/beast/CreeperHide)
     python3 ausgeben.py felder [NAME …]
     python3 ausgeben.py zeiten                 (CreeperClips.java)
 
@@ -62,7 +62,7 @@ def _spur(s: Schreiber, werte: np.ndarray, faktor: float, art: str) -> None:
     s.reihe(v[:1] if still else v, art)
 
 
-def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None) -> dict:
+def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, ohne_puppe=False) -> dict:
     namen = w.reihe()
     nr = {n: i for i, n in enumerate(namen)}
     s = Schreiber()
@@ -98,7 +98,7 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None) -
     zahl = []
     s.byte(len(feinheiten))
     for stufe, fein in enumerate(feinheiten):
-        nz = netz(w, fein)
+        nz = netz(w, fein, ohne_puppe=ohne_puppe)
         f = nz.flaechen
         leucht = np.asarray(nz.leuchten)[..., 3]
         s.ukurz(nz.textur.width)
@@ -167,22 +167,21 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None) -
     return {"vierecke": zahl, "bytes": len(daten)}
 
 
-def kriecher(arten) -> None:
-    from kriecher import ARTEN
-    from kriecher_clips import CLIPS, alle
-    blicke = {"dschungel": {"hals": (0.25, 0.2), "hals2": (0.25, 0.2), "kopf": (0.4, 0.45)}, "berg": {"kopf": (0.5, 0.45)}, "riese": {"kopf": (0.6, 0.6)}, "sumpf": {"kopf": (0.4, 0.4)},
-              "leere": {"kopf": (0.95, 0.9)}}
+def creeper(arten) -> None:
+    from creeper import ARTEN
+    from creeper_clips import CLIPS, alle
+    blicke = {"riese": {"brust": (0.2, 0.15), "kopf": (0.6, 0.65)}, "berg": {"brust": (0.1, 0.1), "kopf": (0.7, 0.7)}}
     for a in arten or list(CLIPS):
         t = time.time()
         w = ARTEN[a][0]()
         fein = w.info.get("fein", 0.5)
-        r = schreibe(w, list(alle(a).values()), f"kriecher_{a}", (fein, fein * 2, fein * 4), blick=blicke.get(a))
+        r = schreibe(w, list(alle(a).values()), f"creeper_{a}", (fein, fein * 2, fein * 4), blick=blicke.get(a, {"brust": (0.2, 0.12), "kopf": (0.78, 0.8)}), ohne_puppe=True)
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
 
 
 def zeiten(_=None) -> None:
     """Die Dauer aller Bewegungen und wann darin etwas geschieht, für den Server."""
-    from kriecher_clips import CLIPS, alle
+    from creeper_clips import CLIPS, alle
     ziel = WURZEL.parents[2] / "java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperClips.java"
     z = []
     for a in CLIPS:
@@ -198,7 +197,7 @@ import java.util.Map;
 
 /**
  * Wie lange die Bewegungen der Kriecher dauern (Ticks) und wann darin etwas geschieht, für den Server. Die Bewegungen selbst stehen in
- * {@code assets/kingdomsatwar/beast/kriecher_<art>.beast}.
+ * {@code assets/kingdomsatwar/beast/creeper_<art>.beast}.
  *
  * <p>ERZEUGT von tools/wesen/ausgeben.py – nicht von Hand ändern.
  */
@@ -238,4 +237,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"kriecher": kriecher, "felder": felder, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

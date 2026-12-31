@@ -120,6 +120,11 @@ final class CreeperShowcase {
                     steps.add(RulerShowcase.at(stage, x + 0.4, 1.75, 3.7, x, 0.95, 0.0));
                     steps.add(Step.waitTicks(14));
                     steps.add(Step.screenshot(name + "_" + all[from + i].id()));
+                    if (!hidden) {
+                        steps.add(RulerShowcase.at(stage, x - 0.6, 2.0, -3.4, x, 1.0, 0.0));
+                        steps.add(Step.waitTicks(14));
+                        steps.add(Step.screenshot(name + "_" + all[from + i].id() + "_hinten"));
+                    }
                 }
             }
         }

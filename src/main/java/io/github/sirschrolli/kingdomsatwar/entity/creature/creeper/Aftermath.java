@@ -161,7 +161,7 @@ public class Aftermath extends Entity {
                 }
             }
             case HOEHLE -> {
-                victim.addEffect(new MobEffectInstance(MobEffects.POISON, 45, 0, false, true));
+                poison(victim);
                 victim.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 90, 0, false, true));
             }
             case DSCHUNGEL -> {
@@ -171,7 +171,7 @@ public class Aftermath extends Entity {
                 }
             }
             case SUMPF -> {
-                victim.addEffect(new MobEffectInstance(MobEffects.POISON, 45, 0, false, true));
+                poison(victim);
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 1, false, true));
             }
             case KUESTE -> {
@@ -206,6 +206,14 @@ public class Aftermath extends Entity {
                     this.hurt(level, victim, 2.0f);
                 }
             }
+        }
+    }
+
+    /** Gift tut nur alle 25 Ticks weh: Erst wenn es fast vorbei ist, kommt neues dazu – sonst käme es nie dazu. */
+    private static void poison(LivingEntity victim) {
+        MobEffectInstance now = victim.getEffect(MobEffects.POISON);
+        if (now == null || !now.isInfiniteDuration() && now.getDuration() < 25) {
+            victim.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0, false, true));
         }
     }
 

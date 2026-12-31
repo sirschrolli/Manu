@@ -141,6 +141,9 @@ class Haltung:
 
     def fuss(self, k: str, ziel, gewicht: float = 1.0) -> None:
         """Stellt das Bein k so, dass sein Fuß am Ort {@code ziel} steht (in den Maßen des Wesens). Erst den Leib stellen, dann die Füße."""
+        if self.w.info.get("stummel"):
+            self._stummel(k, ziel, gewicht)
+            return
         hu, kn, fu = (np.array(p, float) for p in self.w.info["beine"][k])
         eltern = self.w.knochen["ober_" + k].eltern
         m, t = self.lage(eltern)
@@ -170,6 +173,33 @@ class Haltung:
         if gewicht < 1.0:
             ro, ru = misch(self.r.get("ober_" + k, EINS), ro, gewicht), misch(self.r.get("unter_" + k, EINS), ru, gewicht)
         self.r["ober_" + k], self.r["unter_" + k] = ro, ru
+
+    def _stummel(self, k: str, ziel, gewicht: float) -> None:
+        """
+        Kurze, dicke Beine (Creeper): Sie bleiben gerade und stauchen sich ein wenig; erst wenn das nicht reicht, knickt das Knie nach vorn ein. So stehen sie da, wie man sie kennt.
+        """
+        hu, kn, fu = (np.array(p, float) for p in self.w.info["beine"][k])
+        m, t = self.lage(self.w.knochen["ober_" + k].eltern)
+        d = np.linalg.inv(m) @ (np.array(ziel, float) - t) - hu
+        l = float(np.linalg.norm(d))
+        a, b = float(hu[1] - kn[1]), float(kn[1] - fu[1])
+        s = min(max(l / (a + b), 0.80), 1.10)
+        self.fehlt = max(self.fehlt, l - 1.10 * (a + b))
+        beuge = 0.0
+        if l < s * (a + b) - 1e-6:
+            lo, hi = 0.0, math.pi * 0.96
+            for _ in range(24):                                                     # wie weit muss das Knie einknicken, damit der Fuß dort ankommt?
+                beuge = (lo + hi) / 2
+                lang = math.hypot(s * (a + b * math.cos(beuge)), b * math.sin(beuge))
+                lo, hi = (beuge, hi) if lang > l else (lo, beuge)
+        v = np.array([0.0, -s * (a + b * math.cos(beuge)), -b * math.sin(beuge)])
+        ro = _arc(v, d if l > 1e-3 else np.array([0, -1.0, 0]))
+        ru = drehung(math.degrees(beuge), 0, 0)
+        if gewicht < 1.0:
+            ro, ru = misch(self.r.get("ober_" + k, EINS), ro, gewicht), misch(self.r.get("unter_" + k, EINS), ru, gewicht)
+            s = 1 + (s - 1) * gewicht
+        self.r["ober_" + k], self.r["unter_" + k] = ro, ru
+        self.s["ober_" + k] = np.array([1.0, s, 1.0])
 
     def fuesse(self, orte: dict | None = None) -> None:
         """Alle Füße auf ihre Plätze ({@code orte}: Bein -> Versatz)."""

@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from formen import (SEITE, V, Sdf, _v, bein, bogen, dicker, drehkoerper, ei, fetzen, flecken, gedreht, kapsel, kasten, kristall, kugel, laub, ohne, pilz, rau, rauschen, rippen,  # noqa: E402, F401
+from formen import (SEITE, V, Sdf, _v, bein, bogen, brocken, dicker, drehkoerper, ei, fetzen, flecken, gedreht, kapsel, kasten, kristall, kugel, laub, ohne, pilz, rau, rauschen, rippen,  # noqa: E402, F401
                     schnitt, stachel, stoff, strang, streifen, ueber, unter, vereint, walze, weich, wo, zapfen, zotteln, zweig)
 from gestalt import Wesen  # noqa: E402
 
@@ -40,7 +40,7 @@ class Puppe:
     """Das Maß: acht Kästen an ihren Knochen."""
 
     def __init__(self, name: str, farbe: str, weit=26, fein=0.5, gross=1.0):
-        self.w = Wesen(name, weit=weit, fein=fein, verborgen=["tarnung"])
+        self.w = Wesen(name, weit=weit, fein=fein, verborgen=["tarnung"], stummel=True)
         grau = stoff(farbe, dunkel=0.2, hell=0.85, korn=0.4, zelle=1.0)
         self.k = {}
         eltern = None
@@ -50,6 +50,14 @@ class Puppe:
             eltern = n
         self.k["kopf"] = self.w.k("kopf", "brust", (0, 18, 0))
         self._kasten(self.k["kopf"], (-4, 18, -4), (4, 26, 4), grau)
+        # Was in Augen und Maul glüht, liegt auf eigenen Knochen (im Spiel genau dort, wo sein Bild die dunklen Löcher hat; hier nur Anhaltspunkte)
+        glut = stoff("#ffe04a", dunkel=0.7, hell=1.0, eigen=1.0)
+        self.k["augen"] = self.w.k("augen", "kopf", (0, 23.0, 3.4))
+        self.k["rachen"] = self.w.k("rachen", "kopf", (0, 20.0, 3.4))
+        for s in (1, -1):
+            self.k["augen"](kasten((s * 2.0, 23.0, 3.9), (0.6, 0.6, 0.3), 0.0), glut)
+        self.k["rachen"](kasten((0, 20.0, 3.9), (0.8, 0.8, 0.3), 0.0), glut)
+        self.k["augen"].puppe, self.k["rachen"].puppe = {0, 1}, {0}
         for s, q in SEITE:
             for v, r in (("v", 1), ("h", -1)):
                 o, u = bein(self.w, "huefte", v + q, (2 * s, 6, 4 * r), (2 * s, 3, 4 * r), (2 * s, 0, 4 * r))
@@ -132,7 +140,7 @@ def buschig(sz, m, r, s, s2, saat, n=26, gross=1.6, unten=0.0) -> None:
 
 
 def felsen(m, h, dreh=(0, 0, 0), r=0.5, saat=0, rund=0.6) -> Sdf:
-    return rau(gedreht(kasten(m, h, rund), m, *dreh), r, (1.7, 1.7, 1.7), saat)
+    return brocken(m, h, dreh, r, saat, rund)
 
 
 # ================================================================== Wald und Wiese: der normale Creeper, dazu ein wenig Grün
@@ -354,8 +362,8 @@ def _():
     blatt = stoff("#2f8a3a", dunkel=0.14, hell=0.94, korn=0.4, zelle=0.9, kuehl=170, glanz=0.4)
     hell = stoff("#8ed040", dunkel=0.26, hell=1.0, korn=0.4, zelle=0.8, kuehl=130, glanz=0.4)
     liane = stoff("#6f8a34", dunkel=0.16, hell=0.9, kuehl=130)
-    samen = stoff("#ff8a24", dunkel=0.4, hell=1.0, eigen=0.7, glanz=0.8)
-    huelle = stoff("#c45a18", dunkel=0.24, hell=0.98, kuehl=0)
+    samen = stoff("#f58426", dunkel=0.26, hell=1.0, eigen=0.34, glanz=0.9, kuehl=10)
+    huelle = stoff("#b04e16", dunkel=0.2, hell=0.94, kuehl=0)
     pink = stoff("#f06ac0", dunkel=0.32, hell=1.0, kuehl=320)
     lila = stoff("#9a44c0", dunkel=0.22, hell=0.98, kuehl=300)
     gelb = stoff("#fff06a", dunkel=0.5, hell=1.0)
@@ -418,7 +426,7 @@ def _():
     rose = stoff("#3f8f3e", dunkel=0.17, hell=0.94, korn=0.4, kuehl=160, glanz=0.4)
     rand = stoff("#8cc04a", dunkel=0.28, hell=1.0, kuehl=130)
     alge = stoff("#5a7a2e", dunkel=0.14, hell=0.9, glanz=0.6, korn=0.6, zelle=0.8, kuehl=150, muster=streifen((0.6, 3.0, 0.6), 1.2, 4))
-    gas = stoff("#cfe64a", dunkel=0.4, hell=1.0, eigen=0.62, glanz=1.0)
+    gas = stoff("#bcd63e", dunkel=0.26, hell=1.0, eigen=0.30, glanz=1.0, kuehl=120)
     schlamm = stoff("#4c3b26", dunkel=0.1, hell=0.72, glanz=0.9, korn=0.6, zelle=0.9, kuehl=30)
     rohr = stoff("#6b4526", dunkel=0.14, hell=0.84, korn=0.5, zelle=0.5)
     halm = stoff("#93a84c", dunkel=0.24, hell=0.98)
@@ -440,12 +448,16 @@ def _():
     # Gasblasen am Rücken, einzeln, damit sie pulsieren können
     for i, (n, x, y, z, r) in enumerate((("brust", -1.7, 16.2, -2.6, 1.9), ("bauch", 1.8, 14.0, -2.7, 2.2), ("bauch", -2.4, 12.8, -2.5, 1.5), ("taille", 0.2, 10.6, -2.6, 1.7), ("huefte", 2.6, 8.0, -2.4, 1.2)), 1):
         b = p.neu(f"blase{i}", n, (x, y, -2.0))
-        b(kugel((x, y, z), r), gas.mit(flecken=(wo(lambda q, nn, m=(x - r * 0.4, y + r * 0.5, z - r * 0.5), r=r: np.linalg.norm(q - _v(m), axis=-1) < r * 0.5, stoff("#fbffb0", dunkel=0.7, hell=1.0, eigen=0.9)),)))
+        b(kugel((x, y, z), r), gas.mit(flecken=(wo(lambda q, nn, m=(x - r * 0.4, y + r * 0.5, z - r * 0.5), r=r: np.linalg.norm(q - _v(m), axis=-1) < r * 0.5, stoff("#f6ffa0", dunkel=0.6, hell=1.0, eigen=0.6)),)))
         b(schnitt(rau(ei((x, y, -2.0), (r * 1.15, r * 1.15, 0.9)), 0.3, (0.8, 0.8, 0.8), i), lambda q: q[..., 2] + 1.8), schlamm)
-    for x, z, h, n in ((-3.3, -3.2, 8.6, -7), (-1.9, -3.6, 6.4, 3), (3.4, -3.4, 7.2, 8)):          # Schilf auf dem Rücken
-        o = (x + n * 0.25, 17.0 + h, z - 0.6)
-        p["brust"](kapsel((x, 16.6, -2.2), o, 0.34, 0.28), halm)
-        p["brust"](gedreht(kapsel((o[0], o[1] - 2.6, o[2]), (o[0], o[1], o[2]), 0.85), o, z=-n), rohr)
+    sch = p.neu("schilf", "kopf", (1.6, 26, -2.4), schwingt=(0.10, 0.86, 1.0))       # Schilf, das ihm hinten aus dem Kopf wächst
+    for x, z, h, n in ((2.0, -2.8, 8.0, 5), (3.1, -1.9, 5.8, 12), (0.4, -3.3, 6.4, -4)):
+        o = (x + n * 0.14, 26.0 + h, z - 0.4)
+        sch(strang([(x, 25.8, z), ((x + o[0]) / 2 - 0.1, 26 + h * 0.5, z - 0.1), o], 0.32, 0.24), halm)
+        sch(gedreht(kapsel((o[0], o[1] - 2.7, o[2]), (o[0], o[1] - 0.5, o[2]), 0.78), o, z=-n * 0.6), rohr)
+        sch(kapsel((o[0], o[1], o[2]), (o[0] + n * 0.03, o[1] + 1.0, o[2]), 0.24, 0.16), halm)
+    for x, z, h, n in ((1.2, -2.2, 5.0, -16), (2.6, -3.2, 5.4, 20)):                  # zwei schmale Blätter dazu
+        sch(strang([(x, 25.8, z), (x + n * 0.05, 26 + h * 0.6, z - 0.3), (x + n * 0.14, 26 + h, z - 0.8)], 0.42, 0.18), rose)
     for n, x, z in (("vl", 2, 4), ("vr", -2, 4), ("hl", 2, -4), ("hr", -2, -4)):
         p["u_" + n](schnitt(rau(kasten((x, 0.8, z), (2.5, 1.3, 2.5), 0.7), 0.6, (1.3, 1.0, 1.3), int(x + z * 2)), ueber(0.0)), schlamm)
         for j in range(3):
@@ -641,8 +653,8 @@ def _():
     p = Puppe("creeper_glut", "#4a352e")
     kruste = stoff("#3a2c2c", dunkel=0.06, hell=0.74, korn=1.0, zelle=0.7, kuehl=330)
     kruste2 = stoff("#5a4444", dunkel=0.1, hell=0.84, korn=0.9, zelle=0.7, kuehl=340)
-    lava = stoff("#ff8420", dunkel=0.5, hell=1.0, eigen=1.0, muster=lambda q, n: (rauschen(q, 1.6, 8) - 0.45) * 7.5)
-    lava2 = stoff("#ffd04a", dunkel=0.6, hell=1.0, eigen=1.0)
+    lava = stoff("#f86a14", dunkel=0.42, hell=0.94, eigen=1.0, muster=lambda q, n: (rauschen(q, 1.6, 8) - 0.56) * 6.0)
+    lava2 = stoff("#ffc03a", dunkel=0.56, hell=0.98, eigen=1.0)
     flamme = stoff("#ff9a24", dunkel=0.5, hell=1.0, eigen=1.0, muster=lambda q, n: (q[..., 1] - 28.5) * -0.8 + (rauschen(q, 1.2, 3) - 0.5) * 2)
     risse = lambda ab, s: wo(lambda q, n: np.abs(rauschen(q, 2.6, s) - 0.5) < ab, lava)  # noqa: E731
     k = p["kopf"]
@@ -709,7 +721,14 @@ def _():
     for i, (x, y, z, g) in enumerate(((6.8, 21.0, 1.4, 1.25), (-7.0, 23.6, -1.0, 1.1), (6.2, 13.6, -2.6, 1.0), (-6.4, 14.4, 2.2, 1.15)), 1):
         s = p.neu(f"scherbe{i}", None, (x, y, z))
         s(rau(gedreht(kasten((x, y, z), (0.75 * g, 1.7 * g, 0.75 * g), 0.2), (x, y, z), 18, 30 * i, 14), 0.35, (1, 1, 1), i), (endstein if i % 2 else endstein2).mit(flecken=(wo(lambda q, n, i=i: np.abs(rauschen(q, 1.6, 40 + i) - 0.5) < 0.08, glut),)))
-    p["bauch"](ei((0, 13.4, 2.2), (1.9, 1.9, 0.8)), stoff("#1c0f30", dunkel=0.05, hell=0.4, kuehl=300).mit(flecken=(wo(lambda q, n: rauschen(q, 0.55, 5) > 0.80, sterne),)))
+    nacht = stoff("#1c0f30", dunkel=0.05, hell=0.4, kuehl=300).mit(flecken=(wo(lambda q, n: rauschen(q, 0.55, 5) > 0.80, sterne),))
+    p["bauch"](ei((0, 13.4, 2.2), (1.9, 1.9, 0.8)), nacht)
+    # was in ihm ist: eine Säule aus Nacht und Sternen, die man nur sieht, wenn seine Stücke auseinandergehen
+    kern = p.neu("kern", "huefte", (0, 6.5, 0), verborgen=True)
+    kern(rau(kapsel((0, 7.0, 0), (0, 19.0, 0), 1.5, 1.7), 0.5, (1.2, 2.4, 1.2), 3), stoff("#7a2ad0", dunkel=0.3, hell=1.0, eigen=0.8, muster=lambda q, n: (rauschen(q, 1.5, 9) - 0.5) * 5).mit(
+        flecken=(wo(lambda q, n: rauschen(q, 0.7, 15) > 0.74, sterne), wo(lambda q, n: rauschen(q, 1.4, 25) < 0.36, stoff("#1c0f30", dunkel=0.1, hell=0.5, kuehl=300)))))
+    for y, r in ((9.0, 2.5), (12.0, 2.9), (15.0, 2.5), (18.0, 2.1)):
+        kern(gedreht(ohne(walze((0, y, 0), r, 0.22, 0.1), walze((0, y, 0), r - 0.7, 1.0, 0.0)), (0, y, 0), x=12 * math.sin(y), z=10 * math.cos(y)), glut)
     for i in range(6):
         a = i / 6 * TAU + 0.3
         p["bauch"](gedreht(kasten((math.cos(a) * 2.2, 13.4 + math.sin(a) * 2.2, 2.6), (0.5, 0.95, 0.5), 0.15), (math.cos(a) * 2.2, 13.4 + math.sin(a) * 2.2, 2.6), z=math.degrees(a) + 90), endstein if i % 2 else endstein2)

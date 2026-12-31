@@ -50,9 +50,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Kriecher (statt Creeper). Seit 2.0 ist jede Art ein eigenes Wesen mit eigenem Körper, eigenen Bewegungen, eigener Attacke und eigenem Verhalten: der Stumpf im
- * Wald packt mit Wurzeln, der Kaktus schießt Stacheln, das Eisvieh stürmt, der blinde Leuchtpilz horcht … Alle können sich tarnen, alle halten viel mehr aus –
- * und keiner sprengt mehr Löcher in die Welt: Wo einer zerplatzt, bleibt dafür etwas zurück ({@link Aftermath}).
+ * Kriecher (statt Creeper). Seit 2.0 hat jede Gegend ihre eigene Art – der vertraute Creeper, aber mit Farben und Einzelheiten seiner Heimat, mit eigenen
+ * Bewegungen, eigener Attacke und eigenem Verhalten: Der im Wald packt mit Wurzeln, der in der Wüste schießt Stacheln, der im Schnee stürmt, der in der Höhle
+ * horcht … Alle können sich tarnen, alle halten viel mehr aus – und keiner sprengt mehr Löcher in die Welt: Wo einer zerplatzt, bleibt dafür etwas zurück
+ * ({@link Aftermath}).
  */
 public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVanilla {
     private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(PlantCreeper.class, EntityDataSerializers.INT);
@@ -62,38 +63,36 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
     private static final int TIME = 0xFFFFFF;
     /** So lange (Ticks) fliegen seine Teile, wenn er zerplatzt ist. */
     public static final int SCATTERS = 29;
+    private static final EntityDimensions UPRIGHT = EntityDimensions.scalable(0.6f, 1.7f).withEyeHeight(1.45f);
+    private static final EntityDimensions LOW = EntityDimensions.scalable(0.8f, 0.95f).withEyeHeight(0.8f);
 
     /**
-     * Die Arten. Leben vor der Härte (die verdoppelt es), Tempo, Größe, Rüstung, Standfestigkeit; Schaden und Reichweite der Explosion (Schaden vor der Härte und
-     * der Schwierigkeit, zusammen gut das Doppelte).
+     * Die Arten. Leben vor der Härte (die verdoppelt es), Tempo, Rüstung, Standfestigkeit; Schaden und Reichweite der Explosion (Schaden vor der Härte und der
+     * Schwierigkeit, zusammen gut das Doppelte).
      */
     public enum Look implements FarmAnimals.Breed {
-        WALD(44.0, 0.225, 0.85f, 1.8f, 4.0, 0.5, 15.0f, 4.6),
-        WUESTE(38.0, 0.25, 0.8f, 1.75f, 2.0, 0.2, 14.0f, 4.8),
-        SCHNEE(50.0, 0.25, 1.2f, 1.35f, 2.0, 0.7, 14.5f, 4.8),
-        HOEHLE(36.0, 0.25, 0.85f, 1.75f, 0.0, 0.0, 13.5f, 4.6),
-        DSCHUNGEL(36.0, 0.26, 0.9f, 1.8f, 0.0, 0.2, 13.5f, 4.6),
-        SUMPF(46.0, 0.26, 1.15f, 1.2f, 0.0, 0.3, 14.5f, 5.2),
-        KUESTE(42.0, 0.25, 0.9f, 1.9f, 8.0, 0.3, 14.0f, 4.6),
-        BERG(60.0, 0.2, 1.25f, 1.2f, 12.0, 0.9, 16.5f, 4.6),
-        TIEFE(46.0, 0.24, 0.9f, 1.85f, 8.0, 0.4, 15.0f, 4.8),
-        GLUT(40.0, 0.28, 0.8f, 1.7f, 2.0, 0.2, 14.5f, 4.8),
-        LEERE(36.0, 0.27, 0.8f, 1.95f, 4.0, 0.2, 14.0f, 5.0);
+        WALD(44.0, 0.225, 4.0, 0.5, 15.0f, 4.6),
+        WUESTE(38.0, 0.25, 2.0, 0.2, 14.0f, 4.8),
+        SCHNEE(50.0, 0.25, 2.0, 0.7, 14.5f, 4.8),
+        HOEHLE(36.0, 0.25, 0.0, 0.0, 13.5f, 4.6),
+        DSCHUNGEL(36.0, 0.26, 0.0, 0.2, 13.5f, 4.6),
+        SUMPF(46.0, 0.24, 0.0, 0.3, 14.5f, 5.2),
+        KUESTE(42.0, 0.25, 8.0, 0.3, 14.0f, 4.6),
+        BERG(60.0, 0.2, 12.0, 0.9, 16.5f, 4.6),
+        TIEFE(46.0, 0.24, 8.0, 0.4, 15.0f, 4.8),
+        GLUT(40.0, 0.28, 2.0, 0.2, 14.5f, 4.8),
+        LEERE(36.0, 0.27, 4.0, 0.2, 14.0f, 5.0);
 
         public final double health;
         public final double speed;
-        public final float width;
-        public final float height;
         public final double armor;
         public final double steady;
         public final float damage;
         public final double reach;
 
-        Look(double health, double speed, float width, float height, double armor, double steady, float damage, double reach) {
+        Look(double health, double speed, double armor, double steady, float damage, double reach) {
             this.health = health;
             this.speed = speed;
-            this.width = width;
-            this.height = height;
             this.armor = armor;
             this.steady = steady;
             this.damage = damage;
@@ -143,7 +142,7 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
         super.onSyncedDataUpdated(data);
-        if (DATA_LOOK.equals(data)) {
+        if (DATA_ACT.equals(data)) {
             this.refreshDimensions();
         }
     }
@@ -167,7 +166,6 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
     public void setLook(Look look) {
         this.entityData.set(DATA_LOOK, look.ordinal());
         this.suit();
-        this.refreshDimensions();
         if (this.level() instanceof ServerLevel) {
             Combat.reconsider(this);
         }
@@ -202,10 +200,10 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
         }
     }
 
+    /** So groß wie jeder Creeper; in der Tarnung (als Busch, Schneehaufen, Felsblock) nur noch halb so hoch. */
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        Look look = this.getLook();
-        return EntityDimensions.scalable(look.width, look.height).withEyeHeight(look.height * 0.82f);
+        return this.act() == CreeperAct.HIDDEN ? LOW : UPRIGHT;
     }
 
     @Override

@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Die Attacken der Kriecher (seit 2.0): jede Art hat genau eine, und keine zwei haben dieselbe. Sie alle bringen ihr Opfer in Reichweite der Explosion – oder
- * bestrafen es dafür, dass es davonläuft. Die Bewegungen dazu stehen in tools/wesen/kriecher_clips.py, ihre Zeiten in CreeperClips.
+ * bestrafen es dafür, dass es davonläuft. Die Bewegungen dazu stehen in tools/wesen/creeper_clips.py, ihre Zeiten in CreeperClips.
  */
 public final class CreeperMoves {
     private CreeperMoves() {}
@@ -86,7 +86,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Waldkriecher: Er rammt die Vorderwurzeln in den Boden; unter dem Ziel schnellen sie wieder heraus und halten es fest. */
+    /** Waldkriecher: Er rammt die Vorderbeine in den Boden; unter dem Ziel brechen Wurzeln heraus und halten es fest. */
     public static final class Roots extends Performed {
         @Override
         public boolean ready(Fight f, double dist) {
@@ -155,7 +155,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Schneekriecher: Er scharrt, senkt die Hörner und stürmt los wie eine Lawine; wen er trifft, den wirft er hoch. */
+    /** Schneekriecher: Er scharrt, senkt den Kopf wie ein Widder und stürmt los wie eine Lawine; wen er trifft, den wirft er hoch. */
     public static final class Avalanche extends Performed {
         private static final int RUN = 34;
 
@@ -238,7 +238,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Höhlenkriecher: Er presst den Hut zusammen und stößt zweimal eine Wolke aus, in der man nichts mehr sieht. */
+    /** Höhlenkriecher: Er presst sich zusammen und stößt zweimal eine Wolke Sporen aus, in der man nichts mehr sieht. */
     public static final class Spores extends Performed {
         public static final double REACH = 4.6;
 
@@ -270,7 +270,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Dschungelkriecher: Er pflückt eine Kapsel von seinem Bauch und schleudert sie; sie springt einmal auf, glüht und geht hoch. */
+    /** Dschungelkriecher: Er biegt sich zurück wie ein Katapult und schleudert eine Samenkapsel von seinem Rücken; sie springt einmal auf, glüht und geht hoch. */
     public static final class Seeds extends Performed {
         public static final float DAMAGE = 6.0f;
 
@@ -439,7 +439,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Kristallkriecher: Er stößt die Beine in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
+    /** Kristallkriecher: Er springt und schlägt mit allen vieren in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
     public static final class Spears extends Performed {
         public static final float DAMAGE = 5.0f;
         private static final int COUNT = 9;
@@ -528,7 +528,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Leerenkriecher: Die Schalen klappen auf, und alles ringsum wird auf ihn zugezogen; dann schlagen sie wieder zu. */
+    /** Leerenkriecher: Seine Stücke gehen auseinander, dazwischen klafft die Leere und zieht alles heran; dann schlagen sie wieder zusammen. */
     public static final class Pull extends Performed {
         public static final double REACH = 8.5;
 

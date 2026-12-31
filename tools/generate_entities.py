@@ -323,7 +323,7 @@ def main():
     write_model(bones, "BonesGeometry",
                 "Geometrie von Gerippe, Frostgebein, Moorgebein und Dörrgebein (Skelett-Knochen wie bei Vanilla, Pilze am Kopf).",
                 "skeleton", bones.PALETTES, preview)
-    # (die Kriecher entstehen seit 2.0 in tools/wesen: kriecher.py, kriecher_clips.py, felder.py, ausgeben.py)
+    # (die Kriecher entstehen seit 2.0 in tools/wesen: creeper.py, creeper_clips.py, felder.py, ausgeben.py – und ihre Haut erst im Spiel, siehe client/beast/CreeperHide)
     write_model(spider, "SpiderGeometry", "Geometrie der Spinnen (seit 1.0 Beta 2 naturgetreu: Kopfbrust, Stiel und Hinterleib, "
                 "acht Beine aus Schenkel, Schiene und Fuß; Knochen siehe SpiderRig).", "spider", spider.PALETTES, preview)
     write_model(cave_spider, "CaveSpiderGeometry", "Geometrie der Höhlenspinne (seit 1.0 Beta 2: Skelett der Spinne mit sehr langen, "

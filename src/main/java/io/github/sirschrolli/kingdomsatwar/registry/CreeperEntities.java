@@ -58,7 +58,7 @@ public final class CreeperEntities {
     /** Der Urkriecher: ein Mini-Boss, der als Hügel im Wald schläft (im Spiel 1,2-fach – der Rahmen wächst mit). */
     public static final DeferredHolder<EntityType<?>, EntityType<UrkriecherEntity>> URKRIECHER = ModEntities.ENTITIES.registerEntityType(
             "urkriecher", UrkriecherEntity::new, MobCategory.MONSTER,
-            builder -> builder.sized(2.4f, 3.3f).eyeHeight(2.5f).notInPeaceful().clientTrackingRange(12).updateInterval(2));
+            builder -> builder.sized(1.4f, 3.6f).eyeHeight(3.05f).notInPeaceful().clientTrackingRange(12).updateInterval(2));
 
     public static final DeferredItem<SpawnEggItem> URKRIECHER_SPAWN_EGG = ModItems.ITEMS.registerItem("urkriecher_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(URKRIECHER.get()));

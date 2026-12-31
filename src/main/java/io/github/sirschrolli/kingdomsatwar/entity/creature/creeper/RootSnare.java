@@ -171,16 +171,18 @@ public class RootSnare extends Entity {
     // ---- Festhalten
 
     private static void hold(LivingEntity victim) {
-        modify(victim, Attributes.MOVEMENT_SPEED, -1.0);
-        modify(victim, Attributes.JUMP_STRENGTH, -1.0);
+        modify(victim, Attributes.MOVEMENT_SPEED, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        modify(victim, Attributes.JUMP_STRENGTH, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        modify(victim, Attributes.KNOCKBACK_RESISTANCE, 1.0, AttributeModifier.Operation.ADD_VALUE);             // (der Griff soll niemanden wegstoßen)
     }
 
     private static void release(LivingEntity victim) {
-        modify(victim, Attributes.MOVEMENT_SPEED, 0.0);
-        modify(victim, Attributes.JUMP_STRENGTH, 0.0);
+        for (Holder<Attribute> attribute : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH, Attributes.KNOCKBACK_RESISTANCE)) {
+            modify(victim, attribute, 0.0, AttributeModifier.Operation.ADD_VALUE);
+        }
     }
 
-    private static void modify(LivingEntity victim, Holder<Attribute> attribute, double amount) {
+    private static void modify(LivingEntity victim, Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
         AttributeInstance instance = victim.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -188,7 +190,7 @@ public class RootSnare extends Entity {
         if (amount == 0.0) {
             instance.removeModifier(HOLD);
         } else if (instance.getModifier(HOLD) == null) {
-            instance.addTransientModifier(new AttributeModifier(HOLD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            instance.addTransientModifier(new AttributeModifier(HOLD, amount, operation));
         }
     }
 

@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastAnimator;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModel;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
+import io.github.sirschrolli.kingdomsatwar.client.beast.CreeperHide;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperAct;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,15 +18,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Kriecher (seit 2.0): elf ganz verschiedene Körper, jeder aus Tausenden kleiner Vierecke geformt ({@link BeastShape}), jeder mit eigenen Bewegungen
- * ({@link BeastAnimator}). Weißes Blinken und die Blitz-Aura kennt man von Minecraft.
+ * Kriecher (seit 2.0): der Creeper, wie man ihn kennt, aber mit dreidimensionaler Haut ({@link CreeperHide}: Form, Gesicht und Bild kommen aus dem Spiel), in den
+ * Farben seiner Gegend, mit geformten Einzelheiten und einem biegsamen Rücken – und jede Art bewegt sich anders ({@link BeastAnimator}). Weißes Blinken und
+ * die Blitz-Aura kennt man von Minecraft.
  */
 public class PlantCreeperRenderer extends BeastRenderer<PlantCreeper, PlantCreeperRenderState> {
     private static final Identifier AURA = Identifier.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
-    private static final float[] SHADOWS = {0.6f, 0.55f, 0.8f, 0.6f, 0.65f, 0.8f, 0.65f, 0.8f, 0.6f, 0.55f, 0.5f};
+    private static final float SHADOW = 0.5f;
 
     public PlantCreeperRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlantCreeperRenderState(), 0.6f);
+        super(context, new PlantCreeperRenderState(), SHADOW);
+        CreeperHide.reset();                                                                          // (neue Ressourcen, neue Haut)
         this.addLayer(new Aura());
     }
 
@@ -36,7 +39,7 @@ public class PlantCreeperRenderer extends BeastRenderer<PlantCreeper, PlantCreep
 
     @Override
     protected BeastShape shape(PlantCreeper mob) {
-        return BeastShape.of("kriecher_" + mob.getLook().id());
+        return CreeperHide.of(mob.getLook().id());
     }
 
     @Override
@@ -66,10 +69,10 @@ public class PlantCreeperRenderer extends BeastRenderer<PlantCreeper, PlantCreep
 
     @Override
     protected float getShadowRadius(PlantCreeperRenderState state) {
-        return state.burst ? 0.0f : SHADOWS[Mth.clamp(state.look, 0, SHADOWS.length - 1)] * state.scale;
+        return state.burst ? 0.0f : SHADOW * state.scale;
     }
 
-    /** Hörner, Ranken und fliegende Teile ragen über seinen Kasten hinaus. */
+    /** Pilze, Ranken, sein Versteck und fliegende Teile ragen über seinen Kasten hinaus. */
     @Override
     protected AABB getBoundingBoxForCulling(PlantCreeper mob, float partialTicks) {
         return super.getBoundingBoxForCulling(mob, partialTicks).inflate(mob.bursting() ? 4.0 : 1.0, mob.bursting() ? 2.5 : 0.7, mob.bursting() ? 4.0 : 1.0);

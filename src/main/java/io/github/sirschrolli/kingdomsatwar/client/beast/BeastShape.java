@@ -50,8 +50,25 @@ public final class BeastShape {
     public final Detail[] details;
     private final Map<String, Clip> clips = new HashMap<>();
     private final Map<String, Integer> index = new HashMap<>();
+    /** Eigene Bilder (sonst die aus {@code textures/entity/beast}), je Feinheit. */
+    private final Identifier @Nullable [] textures;
+    private final Identifier @Nullable [] glows;
+
+    /** Dasselbe Wesen – Knochen und Bewegungen –, aber mit anderen Vierecken und Bildern (die Creeper bekommen ihre Haut erst im Spiel, siehe {@link CreeperHide}). */
+    BeastShape(BeastShape bare, String name, Detail[] details, Identifier[] textures, Identifier[] glows) {
+        this.name = name;
+        this.bones = bare.bones;
+        this.looks = bare.looks;
+        this.details = details;
+        this.clips.putAll(bare.clips);
+        this.index.putAll(bare.index);
+        this.textures = textures;
+        this.glows = glows;
+    }
 
     private BeastShape(DataInputStream in) throws IOException {
+        this.textures = null;
+        this.glows = null;
         if (in.readInt() != MAGIC || in.readUnsignedByte() != VERSION) {
             throw new IOException("kein Wesen");
         }
@@ -145,7 +162,7 @@ public final class BeastShape {
         return new Detail(width, height, all, glow, total);
     }
 
-    /** Das Wesen {@code name} („kriecher_wald“, „feld_glut“ …). */
+    /** Das Wesen {@code name}, wie es in der Datei steht („feld_glut“; die Creeper haben dort noch keine Haut: {@link CreeperHide#of}). */
     public static BeastShape of(String name) {
         return LOADED.computeIfAbsent(name, key -> {
             String path = "/assets/kingdomsatwar/beast/" + key + ".beast";
@@ -162,12 +179,12 @@ public final class BeastShape {
 
     /** Das Bild einer Feinheit. */
     public Identifier texture(int detail) {
-        return KingdomsAtWar.id("textures/entity/beast/" + this.name + "_" + detail + ".png");
+        return this.textures != null ? this.textures[detail] : KingdomsAtWar.id("textures/entity/beast/" + this.name + "_" + detail + ".png");
     }
 
     /** Was daran von selbst leuchtet. */
     public Identifier glow(int detail) {
-        return KingdomsAtWar.id("textures/entity/beast/" + this.name + "_" + detail + "_glow.png");
+        return this.glows != null ? this.glows[detail] : KingdomsAtWar.id("textures/entity/beast/" + this.name + "_" + detail + "_glow.png");
     }
 
     public int size() {

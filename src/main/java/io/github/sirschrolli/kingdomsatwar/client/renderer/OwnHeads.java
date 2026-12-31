@@ -1,8 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModel;
-import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
+
 import io.github.sirschrolli.kingdomsatwar.client.renderer.end.EndRenderers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MonsterRenderers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.nether.NetherRenderers;
@@ -20,10 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Köpfe und Schädel im Aussehen der eigenen Wesen: Der Skelettschädel ist der Schädel eines Gerippes, der
- * Witherskelettschädel der eines Brandgebeins (mit Flammen), der Zombiekopf der eines Wiedergängers, der Creeperkopf der
- * eines Kriechers, der Piglinkopf der eines Borstlings (mit wackelnden Ohren) und der Drachenkopf der des Sternenfressers
- * (mit klappendem Kiefer). Gebaut aus den Köpfen der Wesen selbst – derselben Geometrie, derselben Textur –, als Block, als
- * Gegenstand und auf dem Kopf getragen. Die Blöcke bleiben die von Vanilla (Witherbeschwörung, Masken, Notenblöcke).
+ * Witherskelettschädel der eines Brandgebeins (mit Flammen), der Zombiekopf der eines Wiedergängers, der Piglinkopf der eines
+ * Borstlings (mit wackelnden Ohren) und der Drachenkopf der des Sternenfressers (mit klappendem Kiefer). Gebaut aus den Köpfen
+ * der Wesen selbst – derselben Geometrie, derselben Textur –, als Block, als Gegenstand und auf dem Kopf getragen. Die Blöcke
+ * bleiben die von Vanilla (Witherbeschwörung, Masken, Notenblöcke); der Creeperkopf ist auch im Aussehen der von Vanilla.
  */
 public final class OwnHeads {
     private OwnHeads() {}
@@ -37,21 +36,16 @@ public final class OwnHeads {
             SkullBlock.Types.PIGLIN, new Look(NetherRenderers.BORSTLING, KingdomsAtWar.id("textures/entity/piglin/karmesin.png")),
             SkullBlock.Types.DRAGON, new Look(EndRenderers.STERNENFRESSER, KingdomsAtWar.id("textures/entity/ender_dragon/sternenfresser.png")));
 
-    /** Der Creeperkopf ist seit 2.0 der Kopf eines Waldkriechers – so fein, wie man ihn aus der Nähe sieht. */
-    private static final String CREEPER = "kriecher_wald";
-    private static final int CREEPER_DETAIL = 1;
 
     /** Die Texturen der Köpfe eintragen (bevor Blöcke und Gegenstände sie zum ersten Mal brauchen). */
     public static void install() {
         LOOKS.forEach((type, look) -> SkullBlockRenderer.SKIN_BY_TYPE.put(type, look.texture()));
-        SkullBlockRenderer.SKIN_BY_TYPE.put(SkullBlock.Types.CREEPER, KingdomsAtWar.id("textures/entity/beast/" + CREEPER + "_" + CREEPER_DETAIL + ".png"));
+
     }
 
     /** Das Modell für einen Kopf von Vanilla (oder {@code null}: dann bleibt es beim Vanilla-Modell). */
     public static @Nullable SkullModelBase create(EntityModelSet models, SkullBlock.Type type) {
-        if (type == SkullBlock.Types.CREEPER) {
-            return new Head(new ModelPart(List.of(), Map.of("head", BeastModel.piece(BeastShape.of(CREEPER), CREEPER_DETAIL, "kopf", 10.5f))));
-        }
+
         if (!(type instanceof SkullBlock.Types vanilla) || !LOOKS.containsKey(vanilla)) {
             return null;
         }

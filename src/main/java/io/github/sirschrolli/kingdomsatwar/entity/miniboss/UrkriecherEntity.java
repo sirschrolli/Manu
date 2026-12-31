@@ -53,8 +53,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Der Urkriecher (2.0): der Älteste seiner Art, ein wandelnder Hügel mit Moos, Bäumchen und Ranken voller Lampensamen. Er schläft im Wald, und wer nicht genau
- * hinsieht, hält ihn für Gelände. Geweckt stemmt er sich aus der Erde und kämpft mit dem ganzen Wald:
+ * Der Urkriecher (2.0): der Älteste seiner Art, ein gewöhnlicher Creeper, nur gut doppelt so groß – auf Kopf und Rücken wachsen ihm Moos, Bäumchen und Ranken
+ * voller Lampensamen. Er schläft im Wald, und wer nicht genau hinsieht, hält ihn für einen Hügel. Geweckt stemmt er sich aus der Erde und kämpft mit dem ganzen
+ * Wald:
  * <ul>
  *     <li><b>Erdstoß</b> – er bäumt sich auf (ein Warnkreis zeigt, wohin er fällt) und stampft; eine Welle läuft über den Boden, über die man springen kann;</li>
  *     <li><b>Wurzelwald</b> – er stemmt sich in die Erde, und unter jedem in der Nähe wölbt sie sich: Wer stehen bleibt, den halten Wurzeln fest;</li>
@@ -72,15 +73,15 @@ public class UrkriecherEntity extends Monster implements MiniBoss {
     public static final double WAVE_REACH = 10.0;
     public static final float FIRE_FACTOR = 1.5f;
     public static final float AXE_FACTOR = 1.25f;
-    /** So viel größer als seine Gestalt aus der Werkstatt steht er in der Welt. */
-    public static final float SIZE = 1.2f;
+    /** So viel größer als ein gewöhnlicher Creeper wird er gezeichnet (sein Kasten passt dazu: siehe CreeperEntities). */
+    public static final float GROWN = 2.15f;
     /** Bernstein – die Farbe seiner Augen und Lampensamen (Warnkreise, Bossleiste). */
     public static final int COLOR = 0xFFB03A;
     /** So lange (Ticks) fällt er, dann vergeht er. */
     public static final int FALLS = 96;
     private static final int TIME = 0xFFFFFF;
 
-    /** Was er gerade tut, und welche Bewegung dazu gehört (siehe tools/wesen/kriecher_clips.py). */
+    /** Was er gerade tut, und welche Bewegung dazu gehört (siehe tools/wesen/creeper_clips.py). */
     public enum Act {
         NONE(null), SLEEP("tarn"), WAKE("auf"), STOMP("angriff"), ROOTS("wurzeln"), SEEDS("samen"), ROAR("bruellen");
 
@@ -130,8 +131,7 @@ public class UrkriecherEntity extends Monster implements MiniBoss {
                 .add(Attributes.FOLLOW_RANGE, 34.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.STEP_HEIGHT, 1.6)
-                .add(Attributes.SAFE_FALL_DISTANCE, 9.0)
-                .add(Attributes.SCALE, SIZE);
+                .add(Attributes.SAFE_FALL_DISTANCE, 9.0);
     }
 
     @Override

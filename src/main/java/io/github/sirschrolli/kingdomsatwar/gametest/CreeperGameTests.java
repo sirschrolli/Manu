@@ -693,7 +693,7 @@ final class CreeperGameTests {
         UrkriecherEntity giant = giant(helper, 24.5, 12.5, 0.0f);
         helper.assertTrue(giant.act() == UrkriecherEntity.Act.SLEEP, "er schläft nicht: " + giant.act());
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(near(giant.getBbHeight(), 3.3 * UrkriecherEntity.SIZE, 0.05), "Größe " + giant.getBbHeight());
+            helper.assertTrue(near(giant.getBbHeight(), 3.6, 0.05), "Größe " + giant.getBbHeight());
             helper.assertTrue(!giant.isAwake() && giant.act() == UrkriecherEntity.Act.SLEEP, "er wacht auf, obwohl niemand da ist");
             Vec3 close = helper.absoluteVec(new Vec3(24.5, y, 20.5));
             player.snapTo(close.x, close.y, close.z, 180.0f, 0.0f);

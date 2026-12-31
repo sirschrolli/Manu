@@ -64,62 +64,6 @@ public final class BeastModel<S extends EntityRenderState> extends EntityModel<S
         return new BeastModel<>(shape, new Build(new ModelPart(List.of(), top), parts, view, loose), pose);
     }
 
-    /**
-     * Nur ein Körperteil (mit allem, was daran hängt) als stilles Modell, mittig und mit der Unterseite auf null, {@code size} Modelleinheiten breit – für
-     * Köpfe als Block und Gegenstand. Knochen, deren Name mit {@code lid} beginnt, gehören zur Tarnung und bleiben fort.
-     */
-    public static ModelPart piece(BeastShape shape, int detail, String bone, float size) {
-        float[][][] quads = shape.details[Math.min(detail, shape.details.length - 1)].quads();
-        int from = shape.bone(bone);
-        int count = shape.bones.length;
-        boolean[] in = new boolean[count];
-        float[][] at = new float[count][3];
-        float[] low = {1.0e9f, 1.0e9f, 1.0e9f};
-        float[] high = {-1.0e9f, -1.0e9f, -1.0e9f};
-        BeastCube.View view = new BeastCube.View();
-        ModelPart[] parts = new ModelPart[count];
-        List<Map<String, ModelPart>> children = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            BeastShape.Bone b = shape.bones[i];
-            children.add(new LinkedHashMap<>());
-            in[i] = i == from || b.parent() >= 0 && in[b.parent()] && !b.name().startsWith("lid");
-            if (!in[i]) {
-                continue;
-            }
-            parts[i] = new ModelPart(List.of(new BeastCube(quads[i], view)), children.get(i));
-            if (i != from) {
-                at[i] = new float[] {at[b.parent()][0] + b.x(), at[b.parent()][1] + b.y(), at[b.parent()][2] + b.z()};
-                parts[i].x = b.x();
-                parts[i].y = b.y();
-                parts[i].z = b.z();
-                children.get(b.parent()).put(b.name(), parts[i]);
-            }
-            for (int side = 0; side < 6; side++) {
-                int axis = side >> 1;
-                float[] q = quads[i][side];
-                for (int k = 0; k < q.length; k += 9) {
-                    grow(low, high, axis, at[i][axis] + q[k] * 16.0f, 0.0f);
-                    int one = axis == 0 ? 1 : 0;
-                    int two = axis == 2 ? 1 : 2;
-                    grow(low, high, one, at[i][one] + q[k + 1] * 16.0f, q[k + 3] * 16.0f);
-                    grow(low, high, two, at[i][two] + q[k + 2] * 16.0f, q[k + 4] * 16.0f);
-                }
-            }
-        }
-        ModelPart piece = parts[from];
-        float scale = size / Math.max(1.0f, high[0] - low[0]);
-        piece.xScale = piece.yScale = piece.zScale = scale;
-        piece.x = -(low[0] + high[0]) * 0.5f * scale;
-        piece.y = -high[1] * scale;
-        piece.z = -(low[2] + high[2]) * 0.5f * scale;
-        return new ModelPart(List.of(), Map.of("piece", piece));
-    }
-
-    private static void grow(float[] low, float[] high, int axis, float from, float length) {
-        low[axis] = Math.min(low[axis], Math.min(from, from + length));
-        high[axis] = Math.max(high[axis], Math.max(from, from + length));
-    }
-
     /** Dieselben Vierecke, ringsum etwas nach außen gerückt; das Bild liegt nach dem Ort darauf, damit die Aura über den ganzen Körper zieht. */
     private static float[][] swell(float[][] sides, float x, float y, float z) {
         float[][] out = new float[6][];

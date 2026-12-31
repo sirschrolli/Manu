@@ -150,6 +150,11 @@ def kristall(m, richtung, lang: float, r: float, kanten: int = 6, spitze: float 
     return f
 
 
+def brocken(m, h, dreh=(0, 0, 0), rau_=0.55, saat=0, rund=1.0) -> Sdf:
+    """Ein kantiger Felsbrocken."""
+    return rau(gedreht(kasten(m, h, rund), m, *dreh), rau_, (1.7, 1.7, 1.7), saat)
+
+
 def zapfen(x, y, z, lang: float, r: float) -> Sdf:
     """Ein Eiszapfen, der von (x, y, z) herabhängt."""
     return kapsel((x, y, z), (x, y - lang, z), r, r * 0.12)

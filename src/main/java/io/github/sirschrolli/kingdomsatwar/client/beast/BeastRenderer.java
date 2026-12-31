@@ -55,6 +55,7 @@ public abstract class BeastRenderer<T extends Mob, S extends BeastState> extends
         BeastView.fill(this.in, mob, state, partialTicks);
         state.burst = false;
         this.animate(mob, state, this.in, partialTicks);
+        this.in.scale *= state.size;
         state.pose = this.animator(mob).update(this.in);
         state.pose.cull = BeastView.culls();
         if (state.burst || mob.deathTime > 9) {
@@ -64,7 +65,7 @@ public abstract class BeastRenderer<T extends Mob, S extends BeastState> extends
 
     @Override
     public void submit(S state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
-        state.pose.detail(state.distanceToCameraSq, state.scale);
+        state.pose.detail(state.distanceToCameraSq, state.scale * state.size);
         this.model = this.models.get(state.pose, BeastModel.Layer.BODY);
         super.submit(state, poses, collector, camera);
     }
@@ -77,6 +78,11 @@ public abstract class BeastRenderer<T extends Mob, S extends BeastState> extends
     @Override
     public Identifier getTextureLocation(S state) {
         return state.pose.shape.texture(state.pose.detail);
+    }
+
+    @Override
+    protected void scale(S state, PoseStack poses) {
+        poses.scale(state.size, state.size, state.size);
     }
 
     /** Es fällt, wie es seine Bewegung sagt, und kippt nicht zur Seite. */

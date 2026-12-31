@@ -18,7 +18,7 @@ from bewegung import Clip, kf, nach, sanft  # noqa: E402
 from formen import (bogen, dicker, ei, fetzen, flecken, gedreht, kapsel, kasten, kristall, kugel, laub, ohne, pilz, rau, rauschen, rippen, schnitt, stachel, stoff, strang, streifen,  # noqa: E402
                     ueber, unter, vereint, vieleck, walze, weich, wo, zahn, zapfen)
 from gestalt import Wesen  # noqa: E402
-from kriecher import brocken  # noqa: E402
+from formen import brocken  # noqa: E402
 
 DINGE: dict[str, tuple] = {}
 TAU = 2 * math.pi
