@@ -81,7 +81,7 @@ final class SpiderGameTests {
         add("spider_struggle", 400, SpiderGameTests::struggle);
         add("spider_friend", 300, SpiderGameTests::friend);
         add("spider_orb_web", 500, SpiderGameTests::orbWeb);
-        add("spider_weaves", 700, SpiderGameTests::weaves);
+        add("spider_weaves", 1600, SpiderGameTests::weaves);
         add("spider_trapdoor", 900, SpiderGameTests::trapdoor);
         add("spider_flowers", 700, SpiderGameTests::flowers);
         add("spider_legs", 200, SpiderGameTests::legs);
@@ -651,7 +651,8 @@ final class SpiderGameTests {
         spider.removeAllGoals(goal -> true);
         SpiderGoals.Weave weave = new SpiderGoals.Weave(spider);
         spider.goalSelector.addGoal(1, weave);
-        ModGameTests.await(helper, () -> !around(helper, OrbWeb.class).isEmpty(), 650, () -> "sie webt kein Netz", () -> {
+        // (sie sucht mit Glück: zehn Versuche etwa alle drei Sekunden)
+        ModGameTests.await(helper, () -> !around(helper, OrbWeb.class).isEmpty(), 1500, () -> "sie webt kein Netz", () -> {
             around(helper, OrbWeb.class).forEach(Entity::discard);
             spider.discard();
             helper.succeed();

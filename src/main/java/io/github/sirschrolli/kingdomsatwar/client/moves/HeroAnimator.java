@@ -310,7 +310,7 @@ final class HeroAnimator {
                 HeroPose.mirror(MOTION, this.act, this.spare);
             }
             own.take(MOTION, this.act);
-            own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f);
+            own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f).wide(this.sweep);
             own.tame = this.tame;
             own.holding = pose.holding;
             own.trail = pose.trail;
@@ -989,6 +989,7 @@ final class HeroAnimator {
             }
             busy = false;
         }
+        this.sweep += ((busy && this.swing && now != HeroStyle.TOOL ? 1.0f : 0.0f) - this.sweep) * this.follow(dt, fresh, 0.75f);
         if (busy) {
             this.clip.sample(this.at, this.act);
             still(this.act);
@@ -1027,6 +1028,8 @@ final class HeroAnimator {
 
     private boolean returned;
     private float tame = 1.0f;
+    /** Wie weit die Klinge aus der eigenen Sicht gerade ausholen darf (1: mitten im Hieb). */
+    private float sweep;
 
     /** Wann die Klinge zum letzten Mal beim Gegner ist. */
     private static float last(RulerMotion.Clip clip) {

@@ -31,6 +31,11 @@ final class OwnView {
         static Limits of(HeroStyle style, boolean digging) {
             return digging || style == HeroStyle.TOOL ? TOOL : style == HeroStyle.POLE || style == HeroStyle.STAFF ? POLE : style.two ? HEAVY : PLAIN;
         }
+
+        /** Mitten im Hieb ({@code k} = 1) darf die Klinge weit ausholen, auch einmal aus dem Bild heraus. */
+        Limits wide(float k) {
+            return k < 0.01f ? this : new Limits(this.near, this.floor - 0.14f * k, this.rim + 0.10f * k, this.side + 24.0f * k, this.up + 8.0f * k);
+        }
     }
 
     /** So weit (Grad) darf die Spitze unter die Bildmitte. */
@@ -53,6 +58,7 @@ final class OwnView {
 
     /** Hält die Hand im Bild; {@code eye}: wo das Auge zur Seite sitzt. */
     static void keep(Limits limits, float eye, Vector3f palm) {
+        float wide = 0.95f + 0.20f * Mth.clamp((limits.side - 43.0f) / 24.0f, 0.0f, 1.0f);
         float ahead = EYE_Z - palm.z;
         if (ahead < limits.near) {
             ahead = limits.near - soft(limits.near - ahead, 0.0f, 3.0f);
@@ -60,7 +66,7 @@ final class OwnView {
         float down = soft((palm.y - EYE_Y) / ahead, limits.rim - 0.14f, limits.rim);
         down = -soft(-down, -limits.floor - 0.16f, -limits.floor);
         float aside = (palm.x - eye) / ahead;
-        aside = Math.copySign(soft(Math.abs(aside), 0.76f, 0.95f), aside);
+        aside = Math.copySign(soft(Math.abs(aside), wide - 0.19f, wide), aside);
         palm.set(eye + aside * ahead, EYE_Y + down * ahead, EYE_Z - ahead);
     }
 

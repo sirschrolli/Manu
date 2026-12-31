@@ -127,7 +127,8 @@ public final class FirstPersonMoves {
         if (!avatar.isInvisible) {
             boolean both = two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || fists;
             arm(arms, right, SHOULDER, palm, fists ? null : turn, avatar, stack, collector, light);
-            if (both) {
+            // (mitten im Ausholen läge der zweite Arm dicht vor dem Auge und verdeckte alles)
+            if (both && (fists || OwnView.EYE_Z - other.z > 9.5f)) {
                 arm(arms, !right, fists ? SHOULDER : SECOND, other, fists ? null : turn, avatar, stack, collector, light);
             }
         }
