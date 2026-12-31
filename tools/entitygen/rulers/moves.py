@@ -368,11 +368,17 @@ class Clip:
             src = fine + lead
             src = np.mod(src, self.t) if self.loop else np.minimum(src, self.t)
             w = np.stack([np.interp(src, ts, v[:, j]) for j in range(v.shape[1])], axis=1)
+            if k in ("rq", "lq"):
+                for i in range(1, len(w)):
+                    if w[i] @ w[i - 1] < 0:
+                        w[i] = -w[i]
             if self.smooth > 0 and k not in ("adv", "spin"):
                 r = 12
                 ker = np.exp(-0.5 * (np.arange(-r, r + 1) * 0.125 / (self.smooth * 0.5)) ** 2)
                 ker /= ker.sum()
-                pad = np.concatenate([w[-r - 1:-1], w, w[1:r + 1]]) if self.loop else np.concatenate([np.repeat(w[:1], r, 0), w, np.repeat(w[-1:], r, 0)])
+                # (nach einer ganzen Umdrehung steht dieselbe Lage mit umgekehrtem Vorzeichen da)
+                um = -1.0 if k in ("rq", "lq") and w[-1] @ w[0] < 0 else 1.0
+                pad = np.concatenate([w[-r - 1:-1] * um, w, w[1:r + 1] * um]) if self.loop else np.concatenate([np.repeat(w[:1], r, 0), w, np.repeat(w[-1:], r, 0)])
                 w = np.stack([np.convolve(pad[:, j], ker, "valid") for j in range(w.shape[1])], axis=1)
             idx = np.clip(np.round(times / 0.125).astype(int), 0, len(fine) - 1)
             for i in range(n):

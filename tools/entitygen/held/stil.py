@@ -66,6 +66,18 @@ def schulter(s: State, sx: int) -> np.ndarray:
     return np.array(PIVOTS["hips"][1]) + s["hip"] + huefte @ np.array(PIVOTS["chest"][1]) + brust @ (SHOULDER * np.array([sx, 1, 1]))
 
 
+def frei(hand: np.ndarray, sch: np.ndarray, nah: float = 5.4) -> np.ndarray:
+    """Die Faust kommt der Schulter nicht zu nahe: Überholt der Leib die Hand, geht sie vor ihm her, statt durch die Schulter hindurch."""
+    v = hand - sch
+    d = float(np.linalg.norm(v))
+    if d >= nah + 2.0:
+        return hand
+    w = weich((nah + 2.0 - d) / (nah + 0.5))
+    v = v + np.array([0.0, 0.45, -0.9]) * (w * nah)
+    d = float(np.linalg.norm(v))
+    return sch + v * (max(d, nah * w + d * (1 - w)) / max(d, 1e-6))
+
+
 #: Die Schulter eines aufrechten Mannes
 SCHULTER_R = np.array([-6.0, 2.0, 0.0])
 
@@ -153,9 +165,10 @@ FOLGE = {"hip": 2.05, "hipr": 2.05, "belly": 2.2, "chest": 2.3, "look": 2.0, "rh
 class Kette:
     """Eine Folge von Hieben: Wo einer endet, beginnt der nächste."""
 
-    def __init__(self, art: str, wacht: Rig, takt: float = 12.5, lang: float = 12.0, feder: float = 0.0, tempo: float = 1.0):
+    def __init__(self, art: str, wacht: Rig, takt: float = 12.5, lang: float = 12.0, feder: float = 0.0, tempo: float = 1.0, einseitig: bool = False):
         """``takt``: so viele Ticks liegen zwischen zwei Hieben, für die sie gezeichnet ist; ``lang``: von der Faust bis zur Spitze."""
         self.art, self.wacht, self.takt, self.lang, self.feder, self.tempo = art, wacht, takt, lang, feder, tempo
+        self.einseitig = einseitig
         self.halten, self.dauer = takt * 0.92, takt * 1.28 + 6.0
         self.tau = 3.1 * (takt / 12.5) ** 0.55
         self.wo = State.of(wacht)
@@ -201,8 +214,9 @@ class Kette:
             def auf(k):
                 v = fu(k)
                 return v / np.linalg.norm(v)
-            # die Schneide voran – ohne dass sich die Klinge im Griff umdreht
-            proben, kante = [], -m0[:, 2]
+            # die Schneide voran: Sie dreht sich im Griff nur so schnell, wie ein Handgelenk es kann, und beim geraden Stoß gar nicht. Wer nur eine Schneide hat
+            # (Axt, Hammer, Hellebarde), wendet die Waffe beim Ausholen; ein Schwert trifft mit der, die gerade vorn ist
+            proben, kante, dreh = [], -m0[:, 2], 0.0
             for i in range(65):
                 k = i / 64
                 u = auf(k)
@@ -210,13 +224,16 @@ class Kette:
                 v = v - u * float(v @ u)
                 alt = kante - u * float(kante @ u)
                 alt = alt / max(1e-6, np.linalg.norm(alt))
-                if np.linalg.norm(v) > 1e-4:
-                    v = v / np.linalg.norm(v)
-                    v = v if float(v @ alt) >= 0 else -v
-                    f = min(1.0, k * 4.0)
-                    alt = alt * (1 - f) + v * f
-                    alt = alt / max(1e-6, np.linalg.norm(alt))
-                kante = alt
+                n = float(np.linalg.norm(v))
+                soll = 0.0
+                if n > 1e-4:
+                    v = v / n
+                    if not self.einseitig and float(v @ alt) < 0:
+                        v = -v
+                    w = math.degrees(math.atan2(float(u @ np.cross(alt, v)), float(alt @ v)))
+                    soll = max(-11.0, min(11.0, w * 0.35)) * min(1.0, n / 0.045) * min(1.0, 0.25 + k * 5.0)
+                dreh += (soll - dreh) * 0.45
+                kante = rot(u, dreh) @ alt
                 proben.append(quat(frame(u, kante)))
             proben = np.array(proben)
             for i in range(1, 65):
@@ -301,6 +318,7 @@ class Kette:
             vor = max(0.0, float(matrix(s["rq"])[2, 1]))
             s["rh"] = s["rh"] + (schulter(s, mitte) - ruhe_r) * (0.45 + 0.50 * weich(vor * 1.15))
             s["lh"] = s["lh"] + (schulter(s, L) - ruhe_l) * 0.45
+            s["rh"], s["lh"] = frei(s["rh"], schulter(s, R)), frei(s["lh"], schulter(s, L))
             return s
         c = Clip(f"{self.art}_{name}", self.wacht)
         dauer = self.dauer / self.tempo
@@ -378,6 +396,10 @@ def fassung_b(steif: bool = False) -> list[Clip]:
     k.hieb("4", Rig(hip=(0.0, 3.0, -2.6), hipr=(20, -6, 0), chest=(16, -10, 0), lh=(8.2, 9.0, 2.4), fr=(-2.9, 3.9, 22, 34, 0), fl=(2.8, -5.2, 2, 0, 0)),
            [((2.8, 0.6, -4.6), (0.52, -0.60, 0.60)), ((-3.6, -3.4, -1.6), (-0.06, -0.62, 0.78)), ((-4.6, -1.0, -7.2), (-0.04, -0.94, -0.34)), ((-3.2, 4.6, -10.6), (-0.02, -0.12, -0.99)),
             ((-2.4, 10.2, -7.6), (0.02, 0.60, -0.80))], tau=3.7, treffer=3.6, zurueck=[((-4.4, 8.0, -7.6), (0.0, -0.20, -0.98)), ((-6.2, 5.6, -6.2), (-0.10, -0.86, -0.42))])
+    # 5: einmal um sich selbst, von links nach rechts
+    k.hieb("5", Rig(hip=(-0.6, 2.2, -2.0), hipr=(6, 20, 0), chest=(0, 30, -2), lh=(6.8, 7.4, -4.6), **dict(fr=(-2.8, -4.2, 4, 0, 0), fl=(2.9, 3.4, 30, 22, 0))),
+           [((2.8, 8.4, -6.8), (0.72, 0.24, -0.65)), ((-2.6, 5.8, -9.8), (0.0, 0.0, -1)), ((-7.8, 4.6, -6.6), (-0.80, -0.10, -0.59)), ((-9.8, 4.0, -2.0), (-0.82, -0.26, 0.50))], tau=3.9, wirbel=-360.0, treffer=3.4,
+           zurueck=[((-9.0, 4.0, -3.4), (-0.50, -0.78, 0.38))])
     out += k.clips
     return out
 

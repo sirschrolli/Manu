@@ -423,8 +423,15 @@ final class WildDragonGameTests {
         foe.setTarget(rider);
         boolean[] was = {false};
         int[] tick = {0};
+        int[] waits = {0};
         helper.onEachTick(() -> {
             boolean locked = own.isLocked();
+            if (!was[0] && ++waits[0] % 50 == 0 && foe.distanceTo(own) > 12.0f) {
+                // (er ist erst einmal abgedreht: wieder vor ihn setzen)
+                foe.wild().awake(level, null);
+                foe.setPos(middle.getX() + 3.0, middle.getY() + 24.0, middle.getZ() + 0.5);
+                foe.setFlying(true);
+            }
             if (!was[0]) {
                 own.setDeltaMovement(Vec3.ZERO);
                 own.setFlying(true);

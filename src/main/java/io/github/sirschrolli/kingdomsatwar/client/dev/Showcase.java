@@ -219,6 +219,12 @@ final class Showcase {
                 case "film16_bogen" -> HeroArmsFilm.bows(steps);
                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                 case "film16_finale" -> HeroArmsFilm.finale(steps);
+                case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
+                case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
+                case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
+                case "schau_4" -> MoveChecksShowcase.combos(steps, 3);
+                case "schau_gang" -> MoveChecksShowcase.gaits(steps, "", "film_gang");
+                case "schau_gang2" -> MoveChecksShowcase.gaits(steps, "steel_sword", "film_waffengang");
                 case "seite_a" -> MoveStylesShowcase.side(steps, "a");
                 case "seite_b" -> MoveStylesShowcase.side(steps, "b");
                 case "seite_c" -> MoveStylesShowcase.side(steps, "c");

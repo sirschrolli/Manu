@@ -106,7 +106,7 @@ def schwert() -> list:
 
 def axt() -> list:
     W = Rig(hip=(0, 1.2, 0.2), hipr=(5, 16, 0), chest=(3, 14, 0), rh=(-8.0, 4.6, -3.0), rup=(-0.24, -0.86, 0.45), redge=(0, -0.46, -0.89), lh=(5.2, 7.4, -6.0), fr=(-2.8, 3.0, 26, 8, 0), fl=(2.5, -3.0, 6, 0, 0))
-    k = Kette("axt", W, takt=20, lang=11)
+    k = Kette("axt", W, takt=20, lang=11, einseitig=True)
     k.hieb("1", Rig(hip=(0.4, 2.9, -2.4), hipr=(17, -16, 0), chest=(15, -24, 2), lh=HIN, **links_vor(5.0, 3.8, 30)),
            [((-7.8, 0.4, -2.2), (-0.46, -0.78, 0.42)), ((-5.6, 0.8, -7.6), (-0.34, -0.78, -0.52)), ((-1.8, 5.8, -10.0), (-0.02, 0.0, -1)), ((2.0, 9.6, -7.4), (0.50, 0.62, -0.60)), ((3.8, 10.8, -4.0), (0.66, 0.74, 0.10))],
            zurueck=[((0.6, 8.6, -7.0), (0.62, 0.10, -0.78)), ((-5.0, 5.8, -7.0), (-0.04, -0.90, -0.42))])
@@ -170,7 +170,7 @@ def gross() -> list:
 def hammer() -> list:
     G = dict(lhold=1.0, lgrip=-5.0)
     W = Rig(hip=(0, 1.5, 0.4), hipr=(6, 22, 0), chest=(5, 18, 0), rh=(-3.8, 4.8, -5.0), rup=(-0.34, -0.84, 0.42), redge=(0, -0.45, -0.89), fr=(-3.0, 3.4, 28, 8, 0), fl=(2.7, -3.4, 6, 0, 0), **G)
-    k = Kette("hammer", W, takt=25, lang=15)
+    k = Kette("hammer", W, takt=25, lang=15, einseitig=True)
     # 1: hoch über den Kopf und in den Boden
     k.hieb("1", Rig(hip=(0, 4.6, -3.2), hipr=(29, -2, 0), chest=(23, -2, 0), **links_vor(5.6, 4.4, 36), **G),
            [((-3.6, -1.4, -3.4), (-0.18, -0.64, 0.75)), ((-1.8, -5.0, -1.6), (0, -0.26, 0.97)), ((-1.8, -3.2, -6.8), (0, -0.90, -0.44)), ((-1.4, 3.8, -10.0), (0, -0.06, -1)), ((-1.0, 11.2, -7.8), (0, 0.60, -0.80))],
@@ -189,7 +189,7 @@ def stange() -> list:
     G = dict(lhold=1.0, lgrip=6.4)
     E = dict(relb=(-0.75, 0.60, 0.25))
     W = Rig(hip=(0, 1.6, 0.2), hipr=(5, 26, 0), chest=(3, 20, 0), rh=(-5.4, 8.4, 0.8), rup=(0.36, -0.20, -0.91), redge=(0, 0.98, -0.20), fr=(-3.0, 3.4, 32, 6, 0), fl=(2.6, -3.2, 6, 0, 0), **G, **E)
-    k = Kette("stange", W, takt=18, lang=19)
+    k = Kette("stange", W, takt=18, lang=19, einseitig=True)
     # 1: der Stoß
     k.hieb("1", Rig(hip=(0.3, 2.8, -3.2), hipr=(14, 6, 0), chest=(8, -6, 0), lhold=1.0, lgrip=3.6, **links_vor(6.0, 4.4, 34), **E),
            [((-6.4, 7.8, 3.6), (0.32, -0.12, -0.94)), ((-4.6, 6.8, -1.2), (0.22, -0.06, -0.97)), ((-2.4, 6.0, -5.6), (0.12, -0.02, -0.99))], zurueck=[((-4.0, 7.4, -2.4), (0.24, -0.12, -0.96))])
@@ -348,11 +348,70 @@ def zauber() -> list:
 
 def werkzeug() -> list:
     W = STAND.but(hip=(0, 0.6, 0), hipr=(5, 12, 0), chest=(4, 8, 0), rh=(-7.0, 6.2, -4.0), rup=(-0.06, -0.82, -0.57), redge=(0, 0.57, -0.82), lh=(5.4, 8.6, -3.6), fr=(-2.6, 2.2, 18, 0, 0), fl=(2.4, -2.2, 6, 0, 0))
-    k = Kette("werkzeug", W, takt=12.5, lang=11)
+    k = Kette("werkzeug", W, takt=12.5, lang=11, einseitig=True)
     k.hieb("1", Rig(hip=(0.3, 2.0, -1.8), hipr=(15, -12, 0), chest=(13, -18, 1), lh=(8.0, 8.4, 2.0), **links_vor(4.0, 3.2, 22)),
            [((-7.2, 1.0, -2.0), (-0.24, -0.74, 0.62)), ((-6.0, 0.8, -6.6), (-0.16, -0.90, -0.40)), ((-3.8, 5.0, -9.0), (-0.02, -0.02, -1)), ((-2.6, 9.0, -6.8), (0.06, 0.62, -0.78))], zurueck=[((-4.8, 7.2, -6.4), (0.0, -0.24, -0.97))])
     ruhe = STAND.but(rh=arm(R, 3, 18, 6), rup=(-0.06, 0.46, -0.88), redge=(0, 0.88, 0.46), fr=(-2.3, 1.0, 12, 0, 0))
     return tragen("werkzeug", ruhe, W, (-7.8, 9.4, -1.2), (-0.20, 0.30, -0.93), (-9.0, 8.6, 2.2), (-0.34, 0.30, 0.89)) + k.clips
 
 
-ALLE = ("schwert", "dolch", "gross", "axt", "hammer", "stange", "rapier", "stab", "faust", "zauber", "werkzeug")
+def rohr() -> list:
+    """Das Blasrohr als Knüppel und sein Gang (Zielen und Schießen: neu.rohr)."""
+    beide = dict(lhold=1.0, lgrip=3.6)
+    W = Rig(hip=(0, 1.3, 0.2), hipr=(5, 14, 0), chest=(4, 8, 0), rh=(-5.0, 7.4, -4.6), rup=(0.34, -0.42, -0.84), redge=(0, 0.89, -0.45), relb=(-0.7, 0.7, 0.2), fr=(-2.8, 2.8, 26, 6, 0), fl=(2.5, -2.8, 6, 0, 0), **beide)
+    k = Kette("rohr", W, takt=12.5, lang=9)
+    k.hieb("1", Rig(hip=(0.4, 2.0, -1.8), hipr=(12, -14, 0), chest=(9, -24, 1), lh=(7.8, 8.2, 2.0), **links_vor(4.2, 3.4, 24)),
+           [((-7.4, 1.6, -2.2), (-0.36, -0.78, 0.51)), ((-6.2, 1.6, -6.6), (-0.36, -0.80, -0.48)), ((-2.6, 5.4, -9.0), (0.06, -0.06, -1)), ((1.2, 8.4, -6.8), (0.62, 0.40, -0.68))], zurueck=[((-3.4, 7.2, -6.8), (0.40, -0.30, -0.87))])
+    return schwer("rohr", W) + k.clips
+
+
+def buechse() -> list:
+    """Die Donnerbüchse: quer vor der Brust getragen; mit dem Kolben zugestoßen (Zielen, Schießen, Laden: neu.buechse)."""
+    from .moves import frame, quat, rot
+    from .neu import buechse as alt
+    import numpy as np
+    from .stil import SCHULTER_R, schulter
+    alte = {c.name: c for c in alt()}
+    ruhe, wacht = alte["buechse_steht"].frames[0][1].rig(), alte["buechse_wacht"].frames[0][1].rig()
+
+    def trag(w):
+        def fn(s, a, mitte, last):
+            k = -math.cos(a - 0.4)
+            m = (schulter(s, R) + schulter(s, L)) / 2 - (SCHULTER_R * [0, 1, 1])
+            s["rh"] = m + np.array(ruhe.rh) + np.array([0.7 * k, 0.45 * math.cos(2 * a - 1.0), -0.5 * k])
+            s["rq"] = quat(rot((0, 0, 1), w * k) @ frame(ruhe.rup, ruhe.redge))
+        return fn
+    b = STAND.but(rup=ruhe.rup, redge=ruhe.redge, relb=ruhe.relb, lelb=ruhe.lelb, lhold=1.0, lgrip=ruhe.lgrip)
+    k = Kette("buechse", wacht, takt=14, lang=-9)
+    k.hieb("1", Rig(hip=(0.3, 2.5, -2.4), hipr=(12, -18, 0), chest=(8, -26, 0), relb=(-0.85, 0.5, 0.2), lelb=wacht.lelb, lhold=1.0, lgrip=5.0, **links_vor(4.8, 3.6, 28)),
+           [((-6.6, 6.6, -0.4), (0.40, -0.72, -0.57)), ((-5.4, 6.4, -4.0), (0.42, -0.90, -0.10)), ((-3.0, 5.6, -8.0), (0.36, -0.62, 0.70))], zurueck=[((-4.4, 6.6, -5.6), (0.42, -0.88, 0.0))])
+    return [gang("buechse_laeuft", b, *LAUF, arme=trag(4.0), **{**LAUF_KW, "gegen": 5}), gang("buechse_rennt", b, *RENN, arme=trag(6.5), **{**RENN_KW, "gegen": 6})] + k.clips
+
+
+def fern() -> list:
+    """Armbrust und Wurfspeer: der Rückstoß, der Wurf mit dem ganzen Leib."""
+    from .grund import schluessel
+    from .mehr import fernkampf
+    alte = {c.name: c for c in fernkampf()}
+    ziel, wurf = alte["armbrust_zielt"].frames[0][1].rig(), alte["wurf_zielt"].frames[0][1].rig()
+
+    def plus(r, **kw):
+        return r.but(**{k: tuple(a + b for a, b in zip(getattr(r, k), v)) for k, v in kw.items()})
+    ruck = plus(ziel, hip=(0, 0.1, 0.9), chest=(-6, 3, 0), rh=(-0.2, -1.0, 2.0), lh=(0, -1.1, 1.9))
+    los = schluessel("armbrust_los", [(0, ziel), (1.0, ruck.but(rup=(0.03, -0.96, 0.28))), (3.0, plus(ziel, chest=(-1.5, 1, 0), rh=(0, 0.3, 0.5), lh=(0, 0.3, 0.5))), (7.0, ziel)], treffer=0.9)
+    from .moves import State
+    from .stil import schulter
+    import numpy as np
+
+    def am_arm(r, rel):
+        """Die Rechte so weit von der Schulter, wo immer der Leib gerade ist."""
+        return r.but(rh=tuple(schulter(State.of(r), R) + np.array(rel, float)))
+    wirft = schluessel("wurf_los", [(0, wurf), (1.0, am_arm(wurf.but(hipr=(4, 14, 0), chest=(-2, 12, 0), lh=(4.6, 4.6, -7.6)), (-1.4, -6.8, -0.4))),
+                                    (2.0, am_arm(wurf.but(hip=(0.3, 2.2, -2.2), hipr=(16, -14, 0), chest=(12, -20, 0), lh=(7.6, 7.2, -0.6), **links_vor(4.6, 3.6, 28)), (0.2, -2.6, -8.2))),
+                                    (3.4, am_arm(wurf.but(hip=(0.4, 2.6, -2.4), hipr=(20, -20, 0), chest=(15, -28, 0), lh=(8.0, 8.0, 2.2), **links_vor(4.6, 3.6, 30)), (3.4, 5.2, -6.2))),
+                                    (6.5, am_arm(wurf.but(hip=(0.2, 1.6, -1.2), hipr=(12, -12, 0), chest=(8, -16, 0), lh=(7.0, 9.4, 0.6), **links_vor(3.4, 2.6, 14)), (1.6, 7.8, -3.0))),
+                                    (12.0, STAND.but(rup=wurf.rup, redge=wurf.redge))], treffer=1.6)
+    return [los, wirft]
+
+
+ALLE = ("schwert", "dolch", "gross", "axt", "hammer", "stange", "rapier", "stab", "faust", "zauber", "werkzeug", "rohr", "buechse", "fern")

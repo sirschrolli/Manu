@@ -527,9 +527,14 @@ final class HeroAnimator {
             next = this.style.hits[this.combo % this.style.hits.length];
         }
         this.lastHit = this.time;
+        // jeder Hieb ist für einen bestimmten Takt gezeichnet; wer schneller oder langsamer schlägt, für den läuft er schneller oder langsamer
         RulerMotion.Clip hit = clip(next);
-        // (die langen Hiebe sind für ein Schwert gezeichnet: 12,5 Ticks bis zum nächsten)
-        this.play(next, hit.ticks > 18.0f ? Mth.clamp(12.5f / delay, 0.75f, 1.6f) : Mth.clamp(hit.ticks / Math.max(6.0f, delay + 2.0f), 0.90f, 1.7f), true, false);
+        this.play(next, Mth.clamp((entry(hit, "takt") ? hit.hides[1].from() : hit.ticks - 2.0f) / Math.max(5.0f, delay), 0.75f, 1.7f), true, false);
+    }
+
+    /** Steht an zweiter Stelle dieser Eintrag? */
+    private static boolean entry(RulerMotion.Clip clip, String name) {
+        return clip.hides.length > 1 && clip.hides[1].bone().equals(name);
     }
 
     /** Eine kurze Bewegung, die kein Hieb ist: die Parade, der Stoß ins Blasrohr, der Schuss der Donnerbüchse. */

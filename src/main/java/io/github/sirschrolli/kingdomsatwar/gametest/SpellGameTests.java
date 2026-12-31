@@ -318,7 +318,8 @@ final class SpellGameTests {
                     helper.assertTrue(storm.getHealth() >= stormBefore + storm.getMaxHealth() * 0.05f, "Blitzableiter heilt nicht");
                     helper.assertTrue(dummy.getHealth() < dummyBefore, "Entladung trifft niemanden");
                     storm.discard();
-                    // Dornenhaut: wer zuschlägt, sticht sich
+                    // Dornenhaut: wer zuschlägt, sticht sich (der Todesstoß an Ignatius hat ihn eben noch geschützt)
+                    io.github.sirschrolli.kingdomsatwar.arms.FinalBlow.devForget(player);
                     MageBossEntity nature = still(helper, DragonType.NATURE, new BlockPos(4, 1, 4), player, mages);
                     player.teleportTo(level, nature.getX() + 2.0, nature.getY(), nature.getZ(), java.util.Set.of(), 0.0f, 0.0f, true);
                     mark[0] = player.getHealth();

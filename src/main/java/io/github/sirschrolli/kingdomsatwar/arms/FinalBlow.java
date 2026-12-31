@@ -41,6 +41,11 @@ public final class FinalBlow {
         return player.level().getGameTime() <= SAFE.getOrDefault(player.getUUID(), Long.MIN_VALUE);
     }
 
+    /** Für die Spieltests: ab sofort wieder verwundbar. */
+    public static void devForget(Player player) {
+        SAFE.remove(player.getUUID());
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDeath(LivingDeathEvent event) {
         LivingEntity boss = event.getEntity();
