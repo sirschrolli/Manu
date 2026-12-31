@@ -131,10 +131,20 @@ index a6c37b0a..db9d953c 100644
          steps.add(stand(c, new double[] {6.0, 5.0, 46.0, 0.0, 3.0, 32.0}));
          steps.add(Step.waitTicks(30));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
-index a3dbd77d..aa10b972 100644
+index a3dbd77d..7e287e36 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
-@@ -145,7 +145,7 @@ final class CaptainShowcase {
+@@ -81,6 +81,9 @@ final class CaptainShowcase {
+             steps.add(Step.waitTicks(16));
+             steps.add(Step.screenshot("hauptleute_" + i + "_" + CAST.get(i).name.toLowerCase(java.util.Locale.ROOT)));
+         }
++        // einmal an allen vorbei
++        steps.add(Step.waitTicks(10));
++        film(steps, stage, "film_reihe", 130, f -> { }, t -> new Vec3[] {mix(new Vec3(left - 0.9, 1.9, 3.5), new Vec3(-left + 1.3, 1.9, 3.3), t), mix(new Vec3(left - 0.1, 1.4, 0.0), new Vec3(-left + 0.2, 1.42, 0.0), t)});
+     }
+ 
+     /** Die Kamera steht für dieses eine Bild genau hier (auch zwischen zwei Ticks). */
+@@ -145,7 +148,7 @@ final class CaptainShowcase {
                      }
                  });
              }
@@ -143,7 +153,7 @@ index a3dbd77d..aa10b972 100644
      }
  
      private static SoldierEntity foe(ServerLevel level, Stage stage, double x, double z, float yaw) {
-@@ -179,9 +179,18 @@ final class CaptainShowcase {
+@@ -179,9 +182,18 @@ final class CaptainShowcase {
          steps.add(Step.waitTicks(100));
          steps.add(Step.waitForChunks(400));
          steps.add(Step.screenshot("duell_kreis"));
