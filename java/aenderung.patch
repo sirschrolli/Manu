@@ -1,180 +1,81 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-index 14c1ad2d..2ff2967a 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-@@ -90,7 +90,7 @@ final class HeroArmsFilm {
- 
-         double between(Play play, int a, int b, double fallback) {
-             double to = play.cast.size() > Math.max(a, b) ? (play.cast.get(a).getX() + play.cast.get(b).getX()) * 0.5 - OX : fallback;
--            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.12;
-+            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.042;
-             return this.x;
-         }
-     }
-@@ -145,20 +145,21 @@ final class HeroArmsFilm {
-     }
- 
-     /** {@code before} Ticks Vorlauf, dann {@code frames} Bilder; die Kamera folgt {@code set.eye} und {@code set.aim}. */
--    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.IntConsumer camera) {
--        int[] frame = {0};
-+    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.DoubleConsumer camera) {
-         steps.add(Step.once(minecraft -> {
-             camera.accept(0);
-             RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
-         }));
-         steps.add(Step.waitTicks(16));
--        steps.add(Step.record("film_" + name, frames, minecraft -> {
--            int f = frame[0]++;
-+        // (seit 31.12.: 60 echte Bilder je Sekunde, drei je Tick)
-+        steps.add(Step.record("film_" + name, frames, f -> {
-+            Minecraft minecraft = Minecraft.getInstance();
-             var server = minecraft.getSingleplayerServer();
-             server.execute(() -> script.at(server.overworld(), f));
--            camera.accept(f);
-             HeroFilmShowcase.quiet(minecraft);
--            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
-+        }, f -> 3, t -> {
-+            camera.accept(t);
-+            RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
-         }));
-         steps.add(Step.server(level -> {
-             RulerShowcase.clear(level, play.set.stage);
-@@ -417,11 +418,9 @@ final class HeroArmsFilm {
-         }));
-         steps.add(RulerShowcase.at(play.set.stage, 0.0, 1.62, 0.4, 4.0, 1.25, 0.4));
-         steps.add(Step.waitTicks(24));
--        int[] frame = {0};
--        steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
--            int f = frame[0]++;
-+        steps.add(Step.record("film_buechse_ich", 100, f -> {
-+            Minecraft minecraft = Minecraft.getInstance();
-             HeroFilmShowcase.quiet(minecraft);
--            HeroMoves.devClock += 1.0f;
-             minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
-             var server = minecraft.getSingleplayerServer();
-             server.execute(() -> {
-@@ -436,7 +435,7 @@ final class HeroArmsFilm {
-                     }
-                 }
-             });
--        }));
-+        }, f -> 3, t -> HeroMoves.devClock = 101.0f + (float) t));
-         steps.add(Step.once(minecraft -> {
-             minecraft.options.keyUse.setDown(false);
-             HeroMoves.devClock = Float.NaN;
-@@ -484,9 +483,9 @@ final class HeroArmsFilm {
-                 }
-             }
-         }, f -> {
--            int i = Math.clamp(f / CUT, 0, 5);
-+            int i = Math.clamp((int) (f / CUT), 0, 5);
-             double x = -10.0 + i * 4.0;
--            double t = (f - i * CUT) / (double) CUT;
-+            double t = (f - i * CUT) / CUT;
-             play.set.eye = new Vec3(x + 2.7 - 0.35 * t, 1.75 - 0.15 * t, 2.35 - 0.35 * t);
-             play.set.aim = new Vec3(x + 0.05, 1.12, 0.1);
-         });
-@@ -636,7 +635,7 @@ final class HeroArmsFilm {
-                     lord.die(level.damageSources().mobAttack(hero));
-                 }
-             });
--        }, f -> f > last && f <= last + SLOW.length ? SLOW[f - last - 1] : 1, t -> {
-+        }, f -> f > last && f <= last + SLOW.length ? 3 * SLOW[f - last - 1] : 3, t -> {
-             double since = t - last;
-             float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
-             io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
-index df737547..9e887a54 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
-@@ -105,8 +105,9 @@ public final class FirstPersonMoves {
-         }
-         int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
-         int free = right ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
--        Vector3f palm = new Vector3f(pose.place[weapon]);
--        Vector3f other = new Vector3f(pose.place[free]);
-+        Vector3f lean = OwnView.lean(pose.place[HeroPose.CHEST], pose.turn[HeroPose.CHEST]);
-+        Vector3f palm = new Vector3f(pose.place[weapon]).sub(lean);
-+        Vector3f other = new Vector3f(pose.place[free]).sub(lean);
-         Quaternionf turn = new Quaternionf(pose.turn[weapon]);
-         boolean fists = pose.style == HeroStyle.FIST;
-         boolean two = pose.style.two || pose.holding && pose.style == HeroStyle.BLOWPIPE;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
-index 19f9a3f9..ec38937b 100644
+index ec38937b..b34012c1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
-@@ -991,6 +991,7 @@ final class HeroAnimator {
-         }
-         if (busy) {
-             this.clip.sample(this.at, this.act);
-+            still(this.act);
-         } else if (this.dig > 0.0f) {
-             clip(this.digging).sample(this.loop, this.act);
-         } else {
-@@ -999,6 +1000,31 @@ final class HeroAnimator {
-         this.hands.show(this.act, dt, fresh);
-     }
- 
-+    /** Dreht er sich im Hieb um sich selbst, bleibt sein eigener Blick doch vorn: Die Drehung des ganzen Leibs fällt für die eigene Sicht weg. */
-+    private static void still(float[] pose) {
-+        float around = 2.0f * (float) Math.atan2(pose[1], pose[3]);
-+        around = Mth.wrapDegrees(around * Mth.RAD_TO_DEG);
-+        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
-+        if (k <= 0.0f) {
-+            return;
-+        }
-+        float back = -around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
-+        Quaternionf turn = new Quaternionf().rotationY(back);
-+        Quaternionf hips = new Quaternionf(pose[0], pose[1], pose[2], pose[3]).premul(turn);
-+        pose[0] = hips.x;
-+        pose[1] = hips.y;
-+        pose[2] = hips.z;
-+        pose[3] = hips.w;
-+        int at = MOTION.bones[0].moved();
-+        if (at >= 0) {
-+            int o = ALL * 4 + at * 3;
-+            Vector3f off = turn.transform(new Vector3f(pose[o], pose[o + 1], pose[o + 2]));
-+            pose[o] = off.x;
-+            pose[o + 1] = off.y;
-+            pose[o + 2] = off.z;
-+        }
-+    }
-+
-     private boolean returned;
-     private float tame = 1.0f;
- 
-@@ -1101,11 +1127,15 @@ final class HeroAnimator {
-                 break;
-             }
-             this.clip.sample(at, this.act);
-+            if (own != null) {
-+                still(this.act);
-+            }
-             if (left) {
+@@ -310,7 +310,7 @@ final class HeroAnimator {
                  HeroPose.mirror(MOTION, this.act, this.spare);
              }
-             HeroPose.place(MOTION, this.act, TURN, PLACE);
-             if (own != null) {
-+                PLACE[bone].sub(OwnView.lean(PLACE[CHEST], TURN[CHEST]));
-                 OwnView.tame(own, left ? -OwnView.EYE_X : OwnView.EYE_X, reach, PLACE[bone], TURN[bone], null);
+             own.take(MOTION, this.act);
+-            own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f);
++            own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f).wide(this.sweep);
+             own.tame = this.tame;
+             own.holding = pose.holding;
+             own.trail = pose.trail;
+@@ -989,6 +989,7 @@ final class HeroAnimator {
              }
-             TURN[bone].transform(up.set(0.0f, -1.0f, 0.0f));
+             busy = false;
+         }
++        this.sweep += ((busy && this.swing && now != HeroStyle.TOOL ? 1.0f : 0.0f) - this.sweep) * this.follow(dt, fresh, 0.75f);
+         if (busy) {
+             this.clip.sample(this.at, this.act);
+             still(this.act);
+@@ -1027,6 +1028,8 @@ final class HeroAnimator {
+ 
+     private boolean returned;
+     private float tame = 1.0f;
++    /** Wie weit die Klinge aus der eigenen Sicht gerade ausholen darf (1: mitten im Hieb). */
++    private float sweep;
+ 
+     /** Wann die Klinge zum letzten Mal beim Gegner ist. */
+     private static float last(RulerMotion.Clip clip) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
-index 948c162f..282c03f4 100644
+index 282c03f4..0cf4674b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
-@@ -43,6 +43,14 @@ final class OwnView {
-         return x <= from ? x : from + (to - from) * (1.0f - (float) Math.exp(-(x - from) / (to - from)));
+@@ -31,6 +31,11 @@ final class OwnView {
+         static Limits of(HeroStyle style, boolean digging) {
+             return digging || style == HeroStyle.TOOL ? TOOL : style == HeroStyle.POLE || style == HeroStyle.STAFF ? POLE : style.two ? HEAVY : PLAIN;
+         }
++
++        /** Mitten im Hieb ({@code k} = 1) darf die Klinge weit ausholen, auch einmal aus dem Bild heraus. */
++        Limits wide(float k) {
++            return k < 0.01f ? this : new Limits(this.near, this.floor - 0.14f * k, this.rim + 0.10f * k, this.side + 24.0f * k, this.up + 8.0f * k);
++        }
      }
  
-+    /**
-+     * Beugt er sich in den Hieb, geht das Auge mit: So weit sind die Schultern gerade von ihrer Ruhelage weg. Ohne das würde die Waffe mitten im Hieb klein, weil
-+     * nur die Arme mit dem Leib nach vorn gehen.
-+     */
-+    static Vector3f lean(Vector3f chest, Quaternionf turn) {
-+        return turn.transform(new Vector3f(0.0f, -7.0f, 0.0f)).add(chest).sub(0.0f, 2.0f, 0.0f).mul(0.9f);
-+    }
-+
+     /** So weit (Grad) darf die Spitze unter die Bildmitte. */
+@@ -53,14 +58,18 @@ final class OwnView {
+ 
      /** Hält die Hand im Bild; {@code eye}: wo das Auge zur Seite sitzt. */
      static void keep(Limits limits, float eye, Vector3f palm) {
++        keep(limits, limits.floor, limits.side > 50.0f ? 1.15f : 0.95f, eye, palm);
++    }
++
++    private static void keep(Limits limits, float floor, float wide, float eye, Vector3f palm) {
          float ahead = EYE_Z - palm.z;
+         if (ahead < limits.near) {
+             ahead = limits.near - soft(limits.near - ahead, 0.0f, 3.0f);
+         }
+         float down = soft((palm.y - EYE_Y) / ahead, limits.rim - 0.14f, limits.rim);
+-        down = -soft(-down, -limits.floor - 0.16f, -limits.floor);
++        down = -soft(-down, -floor - 0.16f, -floor);
+         float aside = (palm.x - eye) / ahead;
+-        aside = Math.copySign(soft(Math.abs(aside), 0.76f, 0.95f), aside);
++        aside = Math.copySign(soft(Math.abs(aside), wide - 0.19f, wide), aside);
+         palm.set(eye + aside * ahead, EYE_Y + down * ahead, EYE_Z - ahead);
+     }
+ 
+@@ -75,7 +84,12 @@ final class OwnView {
+             beside = way.sub(along);
+             beside.mul(Mth.clamp((beside.length() - 4.0f) / 3.0f, 0.0f, 1.0f));
+         }
+-        keep(limits, eye, palm);
++        // über die Schulter geholt: Hände und Waffe verschwinden nach oben und kommen mit dem Hieb von dort herunter
++        float back = Mth.clamp((up.z - 0.10f) / 0.55f, 0.0f, 1.0f) * Mth.clamp((-up.y + 0.45f) / 0.5f, 0.0f, 1.0f) * Mth.clamp((limits.side - 43.0f) / 20.0f, 0.0f, 1.0f);
++        keep(limits, Mth.lerp(back, limits.floor, -1.25f), limits.side > 50.0f ? 1.15f : 0.95f, eye, palm);
++        if (back > 0.0f) {
++            palm.y -= 9.0f * back;
++        }
+         Vector3f hand = new Vector3f(palm.x - eye, palm.y - EYE_Y, palm.z - EYE_Z);
+         Vector3f tip = new Vector3f(up).mul(reach).add(hand).normalize();
+         // wie weit die Spitze von der Bildmitte weg ist und in welche Richtung
