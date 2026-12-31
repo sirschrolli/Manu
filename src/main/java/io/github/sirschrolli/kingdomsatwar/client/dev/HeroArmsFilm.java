@@ -194,6 +194,12 @@ final class HeroArmsFilm {
             foe.setYRot(90.0f);
             foe.setYBodyRot(90.0f);
             foe.setYHeadRot(90.0f);
+            // (sie halten Abstand: Sonst schiebt sich einer in den anderen, und man sieht die Klingen nicht)
+            double gap = foe.getX() - hero.getX();
+            if (gap < 2.0 && f < 100) {
+                foe.setDeltaMovement(Math.max(foe.getDeltaMovement().x, (2.0 - gap) * 0.4), foe.getDeltaMovement().y, 0.0);
+                foe.needsSync = true;
+            }
             int[] starts = {6, 52};
             for (int i = 0; i < starts.length; i++) {
                 int start = starts[i];
@@ -215,7 +221,6 @@ final class HeroArmsFilm {
                 }
                 if (f == hit + 10) {
                     swing(hero);
-                    hero.setDeltaMovement(0.22, 0.0, 0.0);
                 }
                 if (f == hit + 12) {
                     float share = i == 0 ? 0.62f : 0.36f;
@@ -291,8 +296,8 @@ final class HeroArmsFilm {
                 }
             }
         }, f -> {
-            play.set.eye = lerp(new Vec3(2.6, 1.7, 4.4), new Vec3(1.6, 1.9, 5.2), (f - 50) / 40.0);
-            play.set.aim = lerp(new Vec3(1.0, 1.25, 0.4), new Vec3(1.6, 1.05, 0.4), (f - 50) / 40.0);
+            play.set.eye = lerp(new Vec3(2.1, 1.6, 3.4), new Vec3(1.5, 1.75, 4.5), (f - 50) / 40.0);
+            play.set.aim = lerp(new Vec3(0.75, 1.2, 0.4), new Vec3(1.35, 1.05, 0.4), (f - 50) / 40.0);
         });
     }
 

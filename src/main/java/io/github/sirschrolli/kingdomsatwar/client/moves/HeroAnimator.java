@@ -956,6 +956,15 @@ final class HeroAnimator {
         this.chest.set(from[CHEST * 4], from[CHEST * 4 + 1], from[CHEST * 4 + 2], from[CHEST * 4 + 3]).premul(this.hip);
         MOTION.mix(this.base, from, 1.0f - legs, 0, CHEST);
         MOTION.mix(this.base, from, 1.0f, CHEST, ALL);
+        float around = this.swing && legs > 0.01f ? around(from) * legs : 0.0f;
+        if (around != 0.0f) {
+            // dreht er sich im Hieb um sich selbst, drehen sich die laufenden Beine mit – sonst säße der Rumpf wie ein Kreisel auf der Hüfte
+            this.waist.set(this.base[0], this.base[1], this.base[2], this.base[3]).premul(new Quaternionf().rotationY(around));
+            this.base[0] = this.waist.x;
+            this.base[1] = this.waist.y;
+            this.base[2] = this.waist.z;
+            this.base[3] = this.waist.w;
+        }
         this.waist.set(this.base[0], this.base[1], this.base[2], this.base[3]).conjugate().mul(this.chest);
         this.base[CHEST * 4] = this.waist.x;
         this.base[CHEST * 4 + 1] = this.waist.y;
@@ -1003,14 +1012,11 @@ final class HeroAnimator {
 
     /** Dreht er sich im Hieb um sich selbst, bleibt sein eigener Blick doch vorn: Die Drehung des ganzen Leibs fällt für die eigene Sicht weg. */
     private static void still(float[] pose) {
-        float around = 2.0f * (float) Math.atan2(pose[1], pose[3]);
-        around = Mth.wrapDegrees(around * Mth.RAD_TO_DEG);
-        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
-        if (k <= 0.0f) {
+        float around = around(pose);
+        if (around == 0.0f) {
             return;
         }
-        float back = -around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
-        Quaternionf turn = new Quaternionf().rotationY(back);
+        Quaternionf turn = new Quaternionf().rotationY(-around);
         Quaternionf hips = new Quaternionf(pose[0], pose[1], pose[2], pose[3]).premul(turn);
         pose[0] = hips.x;
         pose[1] = hips.y;
@@ -1024,6 +1030,13 @@ final class HeroAnimator {
             pose[o + 1] = off.y;
             pose[o + 2] = off.z;
         }
+    }
+
+    /** Wie weit sich der ganze Leib in dieser Haltung um sich selbst gedreht hat (Bogenmaß; 0, solange er nur ausholt). */
+    private static float around(float[] pose) {
+        float around = Mth.wrapDegrees(2.0f * (float) Math.atan2(pose[1], pose[3]) * Mth.RAD_TO_DEG);
+        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
+        return around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
     }
 
     private boolean returned;
