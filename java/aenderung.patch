@@ -172,7 +172,7 @@ index be91e8da..198afece 100644
          in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
          in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index a0901865..f0c03bb4 100644
+index a0901865..042914e1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -158,6 +158,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
@@ -207,7 +207,28 @@ index a0901865..f0c03bb4 100644
  
          FightGoal(DragonEntity dragon) {
              this.dragon = dragon;
-@@ -2778,9 +2786,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2677,7 +2685,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             if (d.helpless()) {
+                 return;
+             }
+-            if (target instanceof DragonEntity foe && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
++            // (wer auf einem Drachen reitet, für den steht sein Drache ein)
++            DragonEntity foe = target instanceof DragonEntity other ? other : target.getVehicle() instanceof DragonEntity mount && !mount.grips() ? mount : null;
++            if (foe != null && foe != d && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
+                 return;
+             }
+             this.phaseTicks++;
+@@ -2709,6 +2719,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             } else {
+                 this.ground(target, dist);
+             }
++            if (this.phase == SWOOP && this.grabs) {
++                return;                                                                        // (jetzt gelten nur die Klauen: Ein Biss vorweg, und er drehte wieder ab)
++            }
+             this.breathe(target, dist);
+             this.bite(target);
+         }
+@@ -2778,9 +2791,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                      this.phase(SWOOP);
                      this.grabs = d.wild().wantsGrip(target);
                      this.aim = null;
@@ -219,7 +240,7 @@ index a0901865..f0c03bb4 100644
                  }
              } else if (this.grabs) {
                  this.grab(target);
-@@ -2793,9 +2800,38 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2793,9 +2805,38 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
          }
  
@@ -258,7 +279,7 @@ index a0901865..f0c03bb4 100644
              double far = d.position().distanceTo(target.position());
              if (this.aim == null && far < 9.0) {
                  Vec3 way = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0).normalize();
-@@ -2803,14 +2839,15 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2803,14 +2844,15 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
              Vec3 to = this.aim != null ? this.aim : target.position();
              d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
@@ -331,30 +352,31 @@ index 866380cc..c70f42d6 100644
          return WildRaids.over(level, pos);
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-index 9e493dc1..1ee4cc8a 100644
+index 9e493dc1..19d41c2f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-@@ -41,6 +41,8 @@ final class WildDragonGameTests {
+@@ -41,6 +41,9 @@ final class WildDragonGameTests {
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAG = test("wild_dragon_crag", WildDragonGameTests::crag);
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIDER = test("wild_dragon_rider", WildDragonGameTests::rider);
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIVAL = test("wild_dragon_rival", WildDragonGameTests::rival);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CARRY = test("wild_dragon_carry", WildDragonGameTests::carry);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WINDOW = test("wild_dragon_dodge", WildDragonGameTests::dodge);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DUEL = test("wild_dragon_duel", WildDragonGameTests::duel);
  
      private WildDragonGameTests() {}
  
-@@ -52,8 +54,8 @@ final class WildDragonGameTests {
+@@ -52,8 +55,8 @@ final class WildDragonGameTests {
  
      /** Jeder für sich: Ein wilder Drache nähme sonst Spieler und Drachen aus dem Test nebenan aufs Korn. */
      static void register(RegisterGameTestsEvent event) {
 -        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL)) {
 -            TownGameTests.own(event, test, test.getId().getPath(), 600);
-+        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL, CARRY, WINDOW)) {
++        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL, CARRY, WINDOW, DUEL)) {
 +            TownGameTests.own(event, test, test.getId().getPath(), test == CARRY || test == WINDOW ? 1600 : 600);
          }
      }
  
-@@ -169,6 +171,97 @@ final class WildDragonGameTests {
+@@ -169,6 +172,97 @@ final class WildDragonGameTests {
          });
      }
  
@@ -451,6 +473,61 @@ index 9e493dc1..1ee4cc8a 100644
 +
      /** Er kommt aus der Richtung seines Horts, kreist über dem Ort, und wer ihn hart trifft, vertreibt ihn. */
      private static void raid(GameTestHelper helper) {
+         ServerLevel level = helper.getLevel();
+@@ -300,6 +394,54 @@ final class WildDragonGameTests {
+         });
+     }
+ 
++    /** Der Spieler im Sattel: Der Wilde verkrallt sich in seinen Drachen, auch wenn er es auf ihn selbst abgesehen hat; wer schnell drückt, gewinnt. */
++    private static void duel(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos middle = spot(helper, 24, 24);
++        BlockPos nest = spot(helper, 24, 8);
++        ServerPlayer rider = player(helper, Vec3.atBottomCenterOf(middle));
++        DragonEntity own = ModEntities.dragonType(DragonBreed.FIRE).create(level, EntitySpawnReason.COMMAND);
++        own.applyStage(DragonStage.ADULT, false);
++        own.setHealth(own.getMaxHealth());
++        own.bondWith(rider);
++        own.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_SADDLE.get()));
++        own.snapTo(middle.getX() - 2.0, middle.getY() + 24.0, middle.getZ() + 0.5, -90.0f, 0.0f);
++        level.addFreshEntity(own);
++        own.setFlying(true);
++        rider.startRiding(own, true, true);
++        DragonEntity foe = wild(helper, DragonBreed.ICE, nest);
++        foe.wild().awake(level, null);
++        foe.setPos(middle.getX() + 3.0, middle.getY() + 24.0, middle.getZ() + 0.5);
++        foe.setFlying(true);
++        foe.setTarget(rider);
++        boolean[] was = {false};
++        int[] tick = {0};
++        helper.onEachTick(() -> {
++            boolean locked = own.isLocked();
++            if (!was[0]) {
++                own.setDeltaMovement(Vec3.ZERO);
++                own.setFlying(true);
++                if (foe.getTarget() != rider) {
++                    foe.setTarget(rider);
++                }
++            }
++            was[0] |= locked;
++            boolean presses = locked && ++tick[0] % 4 < 2;
++            rider.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, presses, false, false));
++        });
++        ModGameTests.await(helper, () -> own.isLocked() && foe.isLocked(), 300, () -> "Er verkrallt sich nicht: " + WildTestAccess.state(foe) + ", Drache bei " + own.blockPosition(), () ->
++                ModGameTests.await(helper, () -> !own.isLocked(), 140, () -> "Sie lassen nicht los", () -> {
++                    helper.assertTrue(foe.isStunned() && !own.isStunned(), "Das Drücken hilft nicht");
++                    helper.assertTrue(rider.getVehicle() == own, "Er ist aus dem Sattel gefallen");
++                    rider.stopRiding();
++                    own.discard();
++                    gone(level, foe, nest.below(3));
++                    Fix11WesenGameTests.leave(rider);
++                    helper.succeed();
++                }));
++    }
++
+     /** Jeder Drachenfels: Kern, Gold, Truhen mit Beute, das Ei – und alles über Chunkgrenzen hinweg wie in einem Zug gebaut. */
+     private static void crag(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 index f82aafb0..35ba080f 100644
