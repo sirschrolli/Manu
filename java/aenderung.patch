@@ -1982,6 +1982,19 @@ index f212cd34..86f3ca68 100644
      /** Gibt ihm eine Kennung, zu der dieses Wesen gehört. */
      private static void as(DragonEntity dragon, DragonCharacter character, DragonStage stage) {
          java.util.UUID id = java.util.UUID.randomUUID();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index fd07a43b..45f62a7c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -1107,7 +1107,7 @@ public final class ModGameTests {
+         float previousScale = 0;
+         for (DragonStage stage : DragonStage.values()) {
+             helper.assertTrue(dragon.getStage() == stage, "Erwartet Stufe " + stage + ", ist " + dragon.getStage());
+-            helper.assertValueEqual((float) dragon.getMaxHealth(), (float) stage.maxHealth(), "Leben in Stufe " + stage);
++            helper.assertTrue(Math.abs(dragon.getMaxHealth() - stage.maxHealth() * dragon.character().health()) < 0.01, "Leben in Stufe " + stage + ": " + dragon.getMaxHealth());
+             helper.assertTrue(dragon.getScale() > previousScale, "Drache wird in Stufe " + stage + " nicht größer");
+             helper.assertTrue(stage.rideable() == (stage.number() >= 4), "Reiten ab Stufe 4");
+             previousScale = dragon.getScale();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 1307da62..554038ea 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
