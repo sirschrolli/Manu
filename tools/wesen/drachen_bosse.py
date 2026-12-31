@@ -16,6 +16,7 @@ import numpy as np
 from formen import V, _v, brocken, ei, gedreht, kapsel, kristall, kugel, rau, rauschen, stoff, strang, vereint, weich, wo
 
 SEITEN = ((1, "l"), (-1, "r"))
+BOSSE = ("pyrrhon", "glaciara", "verdantis", "terragon", "voltarion", "thalassa", "nyxar")
 
 #             Kopf  Hals  Beine Horn  Stachel Flügel Auge  Schwanz Schuppe Würfel Rumpf Dicke der Beine
 GROSS = dict(kopf=1.05, hals=1.10, bein=1.02, horn=1.0, stachel=1.0, fluegel=1.20, auge=0.84, schwanz=1.08, schuppe=0.86, fein=1.15, rumpf=1.08, dick=1.10, schnauze=1.06)
@@ -170,7 +171,7 @@ def anmelden(dr) -> None:
 
     ARTEN["glaciara"] = Bau(
         "Glaciara, die Frostkönigin", breit=0.96, hals=1.28, halsdick=0.94, beine=0.96, schwanz=1.18, kopf=1.0, schnauze=1.08, fluegel=1.12, schuppe=0.96, stachelhoch=1.0, akz=(0.10, 0.62, 0.12), masse=gross(),
-        grund=stoff("#c4e6ff", dunkel=0.64, hell=1.0, korn=0.22, glanz=0.5, kuehl=262, warm=222, bunt_hell=0.7),
+        grund=stoff("#aadcff", dunkel=0.62, hell=1.0, korn=0.22, glanz=0.5, kuehl=262, warm=218, bunt_hell=0.6),
         akzent=stoff("#6fc2f8", dunkel=0.44, hell=1.0, korn=0.22, glanz=0.9, kuehl=265, warm=210),
         bauch=stoff("#a9dcfa", dunkel=0.52, hell=1.0, korn=0.22, glanz=0.6, kuehl=262, warm=218),
         horn=eis, stachel=stoff("#a8dcfb", dunkel=0.36, hell=1.0, glanz=1.0, kuehl=262, warm=205), spitze=firn,
@@ -447,3 +448,271 @@ def anmelden(dr) -> None:
         haut=dict(dunkel="#43332a", mitte="#745745", hell="#a98360", ader="#5a4436", saum="#5f4a3a", loecher=0.0, streu=0.2),
         glut=gold, glutwo=lambda d: (lambda p, n: np.abs(rauschen(p, 9.0, 9) - 0.5) < 0.035),
         kopfputz=stirnschild, kopfraum=(8.0, 0.0, 0.0), ruecken=gebirge, schwanzende=bergkeule, schmuck=felsschmuck)
+
+    # =================================================================== Voltarion
+    blitz = stoff("#ffe94a", dunkel=0.66, hell=1.0, eigen=1.0, schein=(255, 232, 80, 1.0))
+    funke = stoff("#fffbd0", dunkel=0.8, hell=1.0, eigen=1.0, schein=(255, 250, 190, 1.0))
+    kupfer = stoff("#c8803a", dunkel=0.24, hell=0.98, glanz=0.9, korn=0.3, kuehl=20, warm=48)
+
+    def zickzack(a_, e_, rng, teile=5, weit=2.4):
+        """Ein Funke von {@code a_} nach {@code e_}: eine gezackte Linie."""
+        a_, e_ = np.asarray(a_, float), np.asarray(e_, float)
+        pk = [a_] + [a_ + (e_ - a_) * (i / teile) + np.array([rng.uniform(-weit, weit) for _ in range(3)]) for i in range(1, teile)] + [e_]
+        return vereint(*[kapsel(tuple(x), tuple(y), 0.62, 0.62) for x, y in zip(pk, pk[1:])])
+
+    class Wyvern(Drache):
+        """Zwei Beine und zwei Flügel: Am Boden stützt er sich auf die Handgelenke."""
+        def vorderbein(self, v, n) -> None:
+            a = self.a
+            self.vorn = dict(l1=14.0 * a["bein"], l2=13.6 * a["bein"], hoch=5.4, z=14.0, y=self.h - 2.5, x=10.2 * self.b.breit * a["rumpf"])
+            x, y, z = v * self.vorn["x"], self.vorn["y"], 14.0                          # wo sonst das Bein säße: ein starker Brustmuskel
+            self.brust(rau(ei((x * 0.80, y - 1.0, z - 1.0), (4.6, 7.4, 8.0)), 0.4, (2, 2, 2), 7), self.stoff_brust)
+            self.brust(rau(ei((-x * 0.80, y - 1.0, z - 1.0), (4.6, 7.4, 8.0)), 0.4, (2, 2, 2), 7), self.stoff_brust)
+
+    KLASSEN["voltarion"] = Wyvern
+
+    def ableiter(d, sz, o, ri, lg, r):
+        """Ein Blitzableiter: ein kupferner Stab mit Ringen, an der Spitze eine Kugel, in der es knistert. Gibt die Spitze zurück."""
+        o, ri = np.asarray(o, float), np.asarray(ri, float) / np.linalg.norm(ri)
+        e = o + ri * lg
+        ringe = lambda p, n: np.where(((p - _v(o)) @ _v(ri)) % 3.4 < 1.3, 1.1, -0.9)  # noqa: E731
+        sz(kapsel(tuple(o - ri), tuple(e), r, r * 0.55), kupfer.mit(muster=ringe))
+        sz(kugel(tuple(e), r * 1.15), blitz)
+        return e
+
+    def sturmkrone(d, k, w, q):
+        """Sechs lange Hörner, gerade nach hinten gestellt wie Blitzableiter; zwischen ihnen springen Funken."""
+        b = d.b
+        rng = random.Random(6)
+        spitzen = []
+        for (a_, e_), r in ((((4.0, 7.2, 1.4), (9.0, 22.0, -26.0)), 2.3), (((6.0, 5.4, 0.4), (17.0, 13.0, -23.0)), 1.9), (((6.6, 2.4, 0.2), (17.5, 1.0, -16.0)), 1.6), (((1.8, 8.4, 2.2), (3.4, 22.0, -12.0)), 1.6)):
+            for v, _ in SEITEN:
+                a0, e0 = np.array(w(v * a_[0], a_[1], a_[2])), np.array(w(v * e_[0], e_[1], e_[2]))
+                ri = (e0 - a0) / np.linalg.norm(e0 - a0)
+                lg = float(np.linalg.norm(e0 - a0))
+                k(dorn(tuple(a0), tuple(e0), r * q, tuple(a0 + ri * lg * 0.5 + np.array([v * 1.4, -1.6, 0]) * q), 0.12), b.horn.mit(flecken=(wo(lambda p, n, a0=_v(a0), ri=_v(ri), lg=lg: (((p - a0) @ ri) > lg * 0.62) & (((p - a0) @ ri) < lg * 0.76), kupfer), wo(lambda p, n, a0=_v(a0), ri=_v(ri), lg=lg: ((p - a0) @ ri) > lg * 0.76, blitz))))
+                spitzen.append(e0)
+        fu = d.k("funke1", "kopf", w(0, 6, -4), (-24 * q, -10 * q, -34 * q), (24 * q, 24 * q, 12 * q))
+        for i, j in ((0, 1), (0, 6), (1, 7), (0, 2), (1, 3)):
+            fu(zickzack(spitzen[i], spitzen[j], rng, 5, 2.2 * q), funke if i == j - 1 else blitz)
+        kf = d.w.knochen["kiefer"].szene
+        for v, _ in SEITEN:
+            for z, l in ((16.0, 5.0), (10.5, 7.5), (5.0, 9.5)):
+                kf(dorn(w(v * 3.4, -4.6, z), w(v * 5.4, -4.6 - l * 0.6, z - l * 1.2), 1.15 * q, w(v * 5.0, -4.6 - l * 0.55, z - l * 0.4)), b.horn.mit(flecken=(wo(lambda p, n, zz=w(0, 0, z - l * 0.75)[2]: p[..., 2] < zz, blitz),)))
+
+    def sturmruecken(d, sz, r, von, bis, hoch):
+        """Klingen und dazwischen Blitzableiter; die Funken zwischen ihnen hängen an eigenen Knochen und flackern im Spiel."""
+        a, b = d.a, d.b
+        rng = random.Random(int(von * 10) + d.saat)
+        weit = 8.0 * a["schuppe"]
+        d.stangen = getattr(d, "stangen", [])
+        for z, i in dr._z(d, r, von, bis, weit):
+            l = hoch * (1.15 if i % 2 == 0 else 0.8) * b.stachelhoch
+            if i % 2 == 0:
+                o, n = d.auf(r, z, 0.0, 1.0)
+                spitze = ableiter(d, sz, o, n + np.array([0, 0, -0.55]), l * 1.45 + 2.0, max(1.0, l * 0.09))
+                d.stangen.append((getattr(sz, "name", None) or sz, spitze))
+            else:
+                d.zacke(sz, r, z, 0.0, l, weit * 1.0, b.stachel, b.spitze, zurueck=0.95)
+            for v in (1, -1):
+                d.zacke(sz, r, z - weit * 0.4, v * 0.66, l * 0.55 + 0.6, weit * 0.8, b.akzent, b.spitze, zurueck=0.95)
+        return True
+
+    def blitzschwanz(d, sz, o, m):
+        """Eine dreizackige Gabel, die Spitzen glühen."""
+        b = d.b
+        rng = random.Random(2)
+        for ri, l in (((0, 0.10, -1.0), 20.0), ((0.62, 0.30, -1.0), 16.0), ((-0.62, 0.30, -1.0), 16.0), ((0, -0.55, -1.0), 12.0)):
+            ri = np.array(ri) / np.linalg.norm(ri)
+            sz(dorn(tuple(o + np.array([0, 0, 3.0])), tuple(o + ri * l * m), 2.0 * m, tuple(o + ri * l * 0.5 * m + np.array([ri[0], ri[1], 0]) * 3.0 * m), 0.12), kupfer.mit(flecken=(wo(lambda p, n, g=l * 0.6 * m: np.linalg.norm(p - _v(o), axis=-1) > g, blitz),)))
+        fu = d.k("funke4", "schwanz8", tuple(o), (-16, -14, -24), (16, 16, 6))
+        fu(vereint(zickzack(o + np.array([0, 2.0, -18.0]) * m, o + np.array([8.4, 4.0, -13.6]) * m, rng), zickzack(o + np.array([0, 2.0, -18.0]) * m, o + np.array([-8.4, 4.0, -13.6]) * m, rng)), blitz)
+
+    def sturmschmuck(d):
+        """Funken zwischen den Stangen auf Hals, Rücken und Schwanz, und Ableiter an den Flügelgelenken."""
+        q = d.b.breit * d.a["rumpf"]
+        rng = random.Random(14)
+        rumpf = [p for _, p in d.stangen if -30 < p[2] < 26]
+        rumpf.sort(key=lambda p: -p[2])
+        f2 = d.k("funke2", "brust", (0, d.h + 10, 8), (-14, -8, -20), (14, 34, 26))
+        f3 = d.k("funke3", "becken", (0, d.h + 10, -14), (-14, -8, -24), (14, 34, 16))
+        for x, y in zip(rumpf, rumpf[1:]):
+            (f2 if (x[2] + y[2]) / 2 > -2 else f3)(zickzack(x, y, rng, 4, 1.8), blitz if rng.random() < 0.6 else funke)
+        um = d.fl["um"]
+        o = np.array([um[0] + d.fl["l1"], um[1] + 1.6, um[2] - 0.8])
+        ableiter(d, d.w.knochen["fu_l"].szene, o, (0.3, 0.9, -0.8), 15.0, 1.5)
+        ableiter(d, d.w.knochen["fu_l"].szene, o + np.array([d.fl["l2"] * 0.22, 0, 0.6]), (0.2, 0.9, -0.8), 10.0, 1.2)
+        m_ = d.hint
+        for dy, dz, l in ((5.0, -2.0, 13.0), (1.0, -4.4, 9.0)):
+            ableiter(d, d.w.knochen["ho_l"].szene, np.array([m_["x"] + 5.0 * q, m_["y"] + dy, m_["z"] + dz]), (0.6, 0.6, -0.9), l, 1.35)
+
+    ARTEN["voltarion"] = Bau(
+        "Voltarion, der Sturmbringer", breit=1.06, hals=1.16, halsdick=1.04, beine=1.20, schwanz=1.18, kopf=1.06, schnauze=1.14, fluegel=1.26, schuppe=1.0, schuppehoch=1.15, stachelhoch=1.0, akz=(0.18, 0.44, 0.20), masse=gross(),
+        grund=stoff("#1f2a42", dunkel=0.07, hell=0.66, korn=0.45, glanz=0.45, kuehl=265, warm=225), akzent=stoff("#3f6cb4", dunkel=0.14, hell=0.82, korn=0.4, glanz=0.6, kuehl=268, warm=215),
+        bauch=stoff("#7f98c0", dunkel=0.24, hell=0.94, korn=0.35, glanz=0.3, kuehl=262, warm=225),
+        horn=stoff("#28324a", dunkel=0.08, hell=0.74, glanz=0.6, kuehl=262, warm=225), stachel=stoff("#2f4470", dunkel=0.10, hell=0.78, glanz=0.5, kuehl=265, warm=220),
+        spitze=stoff("#ffe04a", dunkel=0.4, hell=1.0, eigen=0.8, schein=(255, 226, 80, 0.9), kuehl=50, warm=62), kralle=stoff("#d7dce8", dunkel=0.34, hell=1.0, glanz=0.6),
+        arm=stoff("#22304e", dunkel=0.07, hell=0.68, korn=0.4, glanz=0.4, kuehl=265, warm=225), armakzent=stoff("#3f6cb4", dunkel=0.14, hell=0.80, glanz=0.5, kuehl=268, warm=215),
+        auge="#fff36a", schlund=blitz, maul=stoff("#4a5a94", dunkel=0.14, hell=0.84, glanz=0.4),
+        haut=dict(dunkel="#101a34", mitte="#1f3564", hell="#3c67ac", ader="#5f8fd8", saum="#ffe04a", blitz="#fff06a", blitze=6, blitzhell=255, loecher=0.05, fuge=0.72),
+        glut=blitz, glutwo=lambda d: (lambda p, n, y=d.h: (np.abs(rauschen(p, 7.0, 19) - 0.5) < 0.040)),
+        kopfputz=sturmkrone, kopfraum=(4.0, 4.0, 4.0), ruecken=sturmruecken, schwanzende=blitzschwanz, schmuck=sturmschmuck)
+
+    # =================================================================== Thalassa
+    meer = stoff("#7dfff0", dunkel=0.6, hell=1.0, eigen=1.0, schein=(110, 255, 235, 0.95))
+    koralle = stoff("#ff6a62", dunkel=0.26, hell=0.98, glanz=0.4, eigen=0.22, schein=(255, 110, 96, 0.3), kuehl=335, warm=32)
+
+    class Schlange(Drache):
+        """Eine Seeschlange: fünf Glieder Hals, sechzehn Glieder Leib, zwei Brustflossen, ein Kragen aus Flossenstrahlen."""
+        SCHWANZ = 16
+        GLIEDER = (9.5, 9.3, 9.1, 8.9, 8.7, 8.5, 8.3, 8.1, 7.9, 7.7, 7.5, 7.3, 7.1, 6.9, 6.7, 9.0)
+        HALSGLIEDER = (7.5, 7.2, 7.0, 6.6, 6.0)
+
+        def rumpf(self) -> None:
+            b = self.b
+            self.h, self.bf = 10.0, 1.0
+            h = self.h
+            self.w.k("wurzel", None, (0, h, 0))
+            st = [(17, h + 1.8, 7.0, 7.2, 7.8), (12, h + 1.0, 8.8, 8.4, 9.0), (4, h + 0.2, 9.8, 9.0, 9.6), (-5, h, 9.6, 8.8, 9.2), (-16, h, 9.0, 8.4, 8.6)]
+            r = self.r_rumpf = Rohr(st)
+            k = self.brust = self.k("brust", "wurzel", (0, h, 0), (-17, -16, -18), (17, 34, 22))
+            f, stv = self.fell(Rohr(st, von=-13.6, bis=15.0), self.sch(hoch=1.6 * b.schuppehoch), glut=True)
+            k(f, stv)
+            self.stoff_brust = stv
+            self.becken = k
+            self._grat(k, r, 13.0, -12.0, 12.0, 1.0)
+
+        def hals(self) -> None:
+            b, h = self.b, self.h
+            z, y0 = 13.5, h + 2.0
+            ges = sum(self.HALSGLIEDER)
+            st = [(z - 4 + (ges + 8) * t, y0, (7.6 - 2.4 * t ** 0.8) * b.halsdick, (7.8 - 2.4 * t ** 0.8) * b.halsdick, (8.4 - 2.6 * t ** 0.8) * b.halsdick) for t in np.linspace(0, 1, 6)]
+            self.r_hals = Rohr(st)
+            eltern = "brust"
+            s = self.sch(lang=4.6 * b.schuppe, breit=4.8 * b.schuppe, hoch=1.25 * b.schuppehoch, kamm=0.8, kammhoch=1.4, bauch=2.05)
+            for i, lang in enumerate(self.HALSGLIEDER):
+                sz = self.k(f"hals{i + 1}", eltern, (0, y0, z), (-13, -14, -9), (13, 30, lang + 9))
+                f, stf = self.fell(Rohr(st, von=z - (2.0 if i else 4.0), bis=z + lang + 0.5), replace(s, saat=s.saat + i), glut=True)
+                sz(f, stf)
+                self._grat(sz, self.r_hals, z + lang * 0.72, z + lang * 0.05, 11.0 - 0.7 * i, 1.0)
+                eltern = f"hals{i + 1}"
+                z += lang
+            self.kopf_um = (0, y0 + 0.4, z)
+
+        def schwanz(self) -> None:
+            b, h = self.b, self.h
+            z, ges = -12.5, sum(self.GLIEDER)
+            dick = lambda t: 7.6 * (1 - t) ** 0.80 + 1.3  # noqa: E731
+            st = [(z + 4 - (ges + 4) * t, h, dick(t), dick(t) * 1.02, dick(t) * 1.02) for t in np.linspace(0, 1, 14)]
+            self.r_schwanz = Rohr(st)
+            eltern = "brust"
+            s = self.sch(kamm=0.7, kammhoch=1.2)
+            for i, lang in enumerate(self.GLIEDER):
+                letzt = i == len(self.GLIEDER) - 1
+                t = (i + 0.5) / len(self.GLIEDER)
+                sz = self.k(f"schwanz{i + 1}", eltern, (0, h, z), (-13, -14 - (10 if letzt else 0), -lang - 8 - (26 if letzt else 0)), (13, 26, 7))
+                m = 1.0 - 0.36 * t
+                f, stf = self.fell(Rohr(st, von=z - lang - (0.4 if not letzt else 0), bis=z + 2.2), replace(s, lang=s.lang * m, breit=s.breit * m, hoch=s.hoch * (1 - 0.4 * t), saat=s.saat + 20 + i), glut=True)
+                sz(f, stf)
+                self._grat(sz, self.r_schwanz, z - 1.0, z - lang + 1.5, 12.0 * (1 - 0.45 * t), 1.0)
+                eltern = f"schwanz{i + 1}"
+                if letzt:
+                    b.schwanzende(self, sz, np.array([0, h, z - lang]), 1.0)
+                z -= lang
+
+        def vorderbein(self, v, n) -> None:
+            """Eine Brustflosse in drei Gliedern: fleischiger Ansatz, dann ein breites Blatt mit Strahlen."""
+            b, h = self.b, self.h
+            x, y, z = v * 7.5, h - 3.5, 7.5
+            self.vorn = dict(l1=8.5, l2=7.8, hoch=3.0, z=z, y=y, x=abs(x))
+            strahl = lambda p, n_: np.where(np.abs(np.sin((p[..., 2] - z + (y - p[..., 1]) * 0.35) * 1.25)) < 0.34, -2.2, 0.4)  # noqa: E731
+            haut_ = b.stachel.mit(muster=strahl)
+            o = self.k("vo_" + n, "brust", (x, y, z), (-7, -14, -14), (7, 7, 9))
+            o(ei((x, y - 2.0, z - 0.4), (2.8, 5.8, 5.0)), b.grund.mit(flecken=(wo(lambda p, n_: rauschen(p, 2.2, 5) > 0.66, b.akzent),)))
+            fein = self.a["fein"]
+            platte = lambda pk, y0, dick: gedreht(dr.gesetzt(dr.blatt(pk, dick, 0.12), (x, y0, z)), (x, y0, z))  # noqa: E731
+            o(platte([(0.0, 3.0), (0.0, -6.0), (-9.6, -10.0), (-9.6, 4.0)], y, 0.8 * fein), haut_)
+            y2 = y - 8.5
+            u = self.k("vu_" + n, "vo_" + n, (x, y2, z), (-5, -12, -20), (5, 4, 9))
+            u(platte([(1.0, 4.0), (1.0, -10.0), (-9.0, -15.0), (-9.0, 4.4)], y2, 0.72 * fein), haut_)
+            u(kapsel((x, y2 + 1.0, z + 3.4), (x, y2 - 8.6, z + 3.9), 1.5, 1.2), b.akzent)
+            y3 = y2 - 7.8
+            hd = self.k("vh_" + n, "vu_" + n, (x, y3, z), (-5, -24, -30), (5, 4, 9))
+            hd(platte([(1.0, 4.4), (1.0, -14.8), (-7.0, -21.0), (-9.0, -14.0), (-13.0, -15.0), (-13.4, -8.0), (-18.0, -7.0), (-15.6, 0.0), (-8.0, 4.0)], y3, 0.66 * fein), haut_.mit(flecken=(wo(lambda p, n_: np.hypot(p[..., 1] - y3, p[..., 2] - z) > 11.5, b.spitze),)))
+            hd(dorn((x, y3 + 1.0, z + 3.9), (x, y3 - 15.0, z + 0.6), 1.2, (x, y3 - 8.0, z + 4.6)), b.akzent)
+
+        def hinterbein(self, v, n) -> None:
+            self.hint = dict(l1=1.0, l2=1.0, l3=1.0, hoch=1.0, z=0.0, y=self.h, x=1.0)
+
+        def fluegel(self, v, n) -> None:
+            self.fl = None
+
+    KLASSEN["thalassa"] = Schlange
+
+    def meerkrone(d, k, w, q):
+        """Ein Kragen aus sieben Flossenfächern (eigene Knochen: im Spiel stellt er sich auf), ein Kamm, Barteln."""
+        b = d.b
+        dr._hoerner([((3.4, 7.6, 1.5), (9.0, 17.0, -17.0), (8.0, 10.0, -8.5), 1.8), ((1.5, 8.4, 2.6), (2.6, 17.0, -9.0), (2.4, 12.6, -1.0), 1.4), ((6.0, 4.4, 1.0), (14.0, 8.0, -13.0), (11.6, 4.0, -5.0), 1.5)])(d, k, w, q)
+        mitte = np.array(w(0, 1.6, -1.2))
+        for i, wi in enumerate((0, 40, -40, 80, -80, 118, -118)):
+            r_ = math.radians(wi)
+            aus, quer = np.array([math.sin(r_), math.cos(r_), 0.0]), np.array([math.cos(r_), -math.sin(r_), 0.0])
+            sz = d.k(f"kragen{i + 1}", "kopf", tuple(mitte), (-28 * q, -26 * q, -26 * q), (28 * q, 28 * q, 8 * q))
+            lg = (23.0, 21.5, 21.5, 19.0, 19.0, 15.0, 15.0)[i] * q
+            fuss = mitte + aus * 4.6 * q
+            grate = [fuss + (aus * math.cos(g) + quer * math.sin(g)) * lg * l_ + np.array([0, 0, -0.42 * lg * l_]) for g, l_ in ((-0.42, 0.80), (-0.21, 0.94), (0.0, 1.0), (0.21, 0.94), (0.42, 0.80))]
+            for j, e in enumerate(grate):
+                sz(dorn(tuple(fuss), tuple(e), 0.95 * q if j == 2 else 0.7 * q, None, 0.30), koralle if j == 2 else b.akzent)
+            for e, f in zip(grate, grate[1:]):
+                m_ = fuss + ((e + f) / 2 - fuss) * 0.82
+                for A, B, C in ((fuss, e, m_), (fuss, m_, f)):
+                    n_ = np.cross(B - A, C - A)
+                    n_ /= np.linalg.norm(n_)
+                    kanten = [(P, np.cross(Q - P, n_) / np.linalg.norm(np.cross(Q - P, n_))) for P, Q in ((A, B), (B, C), (C, A))]
+                    sgn = [1.0 if ((A + B + C) / 3 - P) @ g < 0 else -1.0 for P, g in kanten]
+                    sz(lambda p, A=A, n_=n_, kanten=kanten, sgn=sgn: np.maximum(np.abs((p - _v(A)) @ _v(n_)) - 0.42 * q, np.max(np.stack([((p - _v(P)) @ _v(g)) * z for (P, g), z in zip(kanten, sgn)], -1), -1)),
+                       b.stachel.mit(flecken=(wo(lambda p, nn, O=_v(fuss), g=lg * 0.74: np.linalg.norm(p - O, axis=-1) > g, koralle), wo(lambda p, nn, O=_v(fuss): (np.abs(np.linalg.norm(p - O, axis=-1) % (4.6 * q) - 2.0 * q) < 0.5 * q) & (rauschen(p, 1.6, 7) > 0.5), meer))))
+        for v, s in SEITEN:                                                          # Barteln in zwei Gliedern
+            a_ = w(v * 3.8, 0.0, 23.0)
+            e_ = (a_[0] + v * 3.4, a_[1] - 7.0, a_[2] - 2.6)
+            b1 = d.k(f"bartel1_{s}", "kopf", a_, (-9, -11, -9), (9, 5, 6))
+            b1(strang([a_, (a_[0] + v * 2.6, a_[1] - 2.6, a_[2] + 0.6), e_], 0.95 * q, 0.7 * q), koralle)
+            b2 = d.k(f"bartel2_{s}", f"bartel1_{s}", e_, (-8, -13, -9), (8, 4, 6))
+            f_ = (e_[0] - v * 0.6, e_[1] - 8.5, e_[2] - 2.4)
+            b2(strang([e_, (e_[0] + v * 0.8, e_[1] - 4.0, e_[2] - 0.6), f_], 0.7 * q, 0.35 * q), koralle)
+            b2(kugel(f_, 1.0 * q), meer)
+
+    def segel(d, sz, r, von, bis, hoch):
+        """Ein Segel den ganzen Leib entlang; jeder Strahl endet in einem Dorn, die Haut dazwischen leuchtet in Tupfen."""
+        a, b = d.a, d.b
+        weit = 5.2
+        for z, i in dr._z(d, r, von, bis, weit):
+            l = hoch * 1.35 * (1.0 + 0.16 * math.sin(z * 0.23))
+            o, _ = d.auf(r, z, 0.0, 1.2)
+            g = weit * 1.04
+            f = dr.blatt([(-1.2, 0.8), (-1.2, -g), (l * 0.66, -g - l * 0.34), (l * 0.56, -g * 0.5 - l * 0.34), (l, -l * 0.56), (l * 0.5, -l * 0.10)], 0.62 * a["fein"], 0.1)
+            strahl = lambda p, n, z=z: np.where(np.abs(p[..., 2] - z + (p[..., 1] - o[1]) * 0.52) < 0.85 * a["fein"], -2.4, 0.3)  # noqa: E731,B023
+            sz(dr.gesetzt(f, tuple(o)), b.stachel.mit(muster=strahl, flecken=(wo(lambda p, n, y=o[1] + l * 0.66: p[..., 1] > y, koralle), wo(lambda p, n, y=o[1] + l * 0.36: (np.abs(p[..., 1] - y) < 1.0) & (rauschen(p, 1.8, 3) > 0.45), meer))))
+            for v in (1, -1):
+                d.zacke(sz, r, z - weit * 0.4, v * 0.9, l * 0.24 + 1.0, weit * 0.8, b.akzent, b.spitze)
+        return True
+
+    def seefluke(d, sz, o, m):
+        """Eine große, zweiflügelige Schwanzflosse, senkrecht wie bei einem Hai, daneben zwei kleine waagerechte."""
+        b = d.b
+        u = [(1.0, 8.0), (4.0, 1.0), (13.0, -12.0), (18.0, -25.0), (10.0, -18.0), (6.0, -22.0), (2.0, -14.0), (-3.0, -20.0), (-7.0, -14.5), (-13.0, -19.0), (-10.0, -8.0), (-3.4, 1.0)]
+        strahl = lambda p, n: np.where(np.abs(np.sin(np.arctan2(np.hypot(p[..., 0] - o[0], p[..., 1] - o[1]), -(p[..., 2] - o[2] - 6.0)) * 10.0)) < 0.24, -2.4, 0.3)  # noqa: E731
+        for kipp, g in ((0, 1.0), (90, 0.55), (270, 0.55)):
+            sz(dr.gesetzt(dr.blatt([(y * g, z * g) for y, z in (u if kipp == 0 else u[:8])], 0.66 * d.a["fein"], 0.1), tuple(o), kipp),
+               b.stachel.mit(muster=strahl, flecken=(wo(lambda p, n, g=g: np.linalg.norm(p - _v(o), axis=-1) > 16.0 * g, koralle), wo(lambda p, n, g=g: (np.abs(np.linalg.norm(p - _v(o), axis=-1) - 10.0 * g) < 1.0) & (rauschen(p, 1.8, 3) > 0.45), meer))))
+
+    ARTEN["thalassa"] = Bau(
+        "Thalassa, die Herrin der Tiefe", kopf=1.12, schnauze=1.06, schuppe=1.0, schuppehoch=1.0, halsdick=1.0, akz=(0.18, 0.66, 0.2), masse=gross(),
+        grund=stoff("#14507c", dunkel=0.12, hell=0.80, korn=0.35, glanz=0.7, kuehl=262, warm=205, bunt_hell=0.8), akzent=stoff("#25a5b4", dunkel=0.2, hell=0.94, korn=0.35, glanz=0.8, kuehl=235, warm=178, bunt_hell=0.75),
+        bauch=stoff("#b4eee0", dunkel=0.34, hell=1.0, korn=0.3, glanz=0.5, kuehl=210, warm=165),
+        horn=stoff("#e8f3ea", dunkel=0.34, hell=1.0, glanz=0.6, kuehl=200, warm=60), stachel=stoff("#1f9db8", dunkel=0.2, hell=0.95, glanz=0.6, kuehl=245, warm=180), spitze=koralle,
+        kralle=stoff("#e6fbf8", dunkel=0.4, hell=1.0, glanz=0.6), arm=stoff("#14507c", dunkel=0.12, hell=0.8), armakzent=stoff("#25a5b4", dunkel=0.2, hell=0.94),
+        auge="#ffe04a", schlund=meer, maul=stoff("#c4506e", dunkel=0.16, hell=0.9, glanz=0.5),
+        haut=dict(dunkel="#123f70", mitte="#1d7ea8", hell="#63d3de", ader="#a6f3f3", saum="#c9fbff"),
+        glut=meer, glutwo=lambda d: (lambda p, n, y=d.h: (np.abs(p[..., 1] - (y + 1.0 + 1.4 * np.sin(p[..., 2] * 0.24))) < 1.9) & (rauschen(p, 2.4, 6) > 0.40)),
+        kopfputz=meerkrone, kopfraum=(0.0, 0.0, 0.0), ruecken=segel, schwanzende=seefluke)

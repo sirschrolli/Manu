@@ -36,6 +36,12 @@ public class BossRenderState extends LivingEntityRenderState {
     public float idleTime;
     public float idleSide = 1.0f;
 
+    /** Stehen, Gehen, Fliegen und Launen kommen aus den Bewegungen aller Drachen (DragonPoser); {@link DragonMotion} gibt nur dazu, was der Boss sonst noch tut. */
+    public boolean living;
+    /** Seine Haltung in diesem Bild und seine Flughaut (die neuen Boss-Drachen, seit 2.0). */
+    public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose beast;
+    public io.github.sirschrolli.kingdomsatwar.client.dragon.@org.jspecify.annotations.Nullable DragonSkin skin;
+
     // ---- Ergebnis der Federn (DragonRig) – das Modell wendet es an
     private static final float[] NONE = new float[0];
     public float[] neckPitch = NONE;

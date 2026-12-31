@@ -733,6 +733,10 @@ final class Showcase {
                         TowerShowcase.towerWorld(steps, java.util.List.of(DragonType.byId(scene.substring(11))));
                     } else if (scene.startsWith("townplan_")) {
                         TownShowcase.plans(steps, scene.substring(9));
+                    } else if (scene.startsWith("boss_neu")) {
+                        BossLooksShowcase.looks(steps, scene.substring(8));
+                    } else if (scene.startsWith("boss_film_")) {
+                        BossLooksShowcase.film(steps, scene.substring(10));
                     } else if (scene.startsWith("bossmotion_")) {
                         bossMotion(steps, DragonType.byId(scene.substring(11)), false);
                     } else if (scene.startsWith("bossrage_")) {

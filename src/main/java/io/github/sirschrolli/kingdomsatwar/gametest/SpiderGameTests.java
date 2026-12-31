@@ -378,6 +378,12 @@ final class SpiderGameTests {
         return mob;
     }
 
+    /** Sie sieht nur bis zum Rand ihres eigenen Testfelds: Spieler aus dem Test nebenan gehen sie nichts an. */
+    private static void alone(WildSpider spider) {
+        spider.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(9.0);
+        spider.setTarget(null);
+    }
+
     /** Die Jagdspinne läuft trocken über einen Teich; fällt sie hinein, treibt sie nach oben und steht dann auf dem Wasser. */
     private static void water(GameTestHelper helper) {
         int y = room(helper);
@@ -642,6 +648,7 @@ final class SpiderGameTests {
     private static void trapdoor(GameTestHelper helper) {
         ground(helper, Blocks.SAND);
         WildSpider spider = wild(helper, Look.WUESTE, 24.5, 24.5, 0.0f);
+        alone(spider);
         ServerPlayer player = player(helper, "test-spinne-falltuer", 34.5, 24.5, 90.0f);
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(spider.motor().canHide(), "sie kann sich hier nicht eingraben");
@@ -668,6 +675,7 @@ final class SpiderGameTests {
             helper.setBlock(new BlockPos(24 + i, y, 26), Blocks.POPPY);
         }
         WildSpider spider = wild(helper, Look.BLUETE, 24.5, 24.5, 0.0f);
+        alone(spider);
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(spider.motor().canHide(), "sie sieht die Blumen nicht");
             spider.motor().hide(false);

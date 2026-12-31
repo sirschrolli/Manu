@@ -55,15 +55,19 @@ public class DragonMotion {
         p.fold = ground;
         p.flapAmp = air;
         p.flap = s.flapPhase;
-        this.idle(s, p, t, air);
-        this.look(s, p);
-        if (air > 0.01f) {
-            this.flight(s, p, air);
+        if (s.living) {
+            p.fold = 1.0f;                                                             // (in der Luft breitet der Drache seine Flügel von selbst aus)
+        } else {
+            this.idle(s, p, t, air);
+            this.look(s, p);
+            if (air > 0.01f) {
+                this.flight(s, p, air);
+            }
+            if (ground > 0.01f) {
+                this.walk(s, p, ground);
+            }
+            this.mood(s, p);
         }
-        if (ground > 0.01f) {
-            this.walk(s, p, ground);
-        }
-        this.mood(s, p);
         this.attack(s, p);
         switch (s.bossState) {
             case AWAKENING -> this.awakening(s, p, s.stateTime);
@@ -76,7 +80,7 @@ public class DragonMotion {
         }
         // Richtet sich der Rumpf auf, kippt der Schwanz nicht mit hinab in den Boden, sondern behält seine Richtung
         // (den Rest besorgt TailGround)
-        if (p.bodyPitch < 0.0f && this.tails > 1) {
+        if (p.bodyPitch < 0.0f && this.tails > 1 && !s.living) {
             p.tailPitch[0] -= 0.6f * p.bodyPitch * ground;
             p.tailPitch[1] -= 0.4f * p.bodyPitch * ground;
         }

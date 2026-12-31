@@ -59,6 +59,38 @@ public final class DragonPoser {
         public float mount;
         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
         public final float[] ground = new float[4];
+        /** Was ein Boss über seine gewöhnlichen Bewegungen legt (sonst {@code null}). */
+        public @Nullable Extra extra;
+    }
+
+    /**
+     * Die Haltung eines Angriffs, wie sie die Boss-Drachen kennen (client/boss/DragonMotion, geglättet von DragonRig): Sie kommt als Zusatz auf Stehen, Gehen und
+     * Fliegen. Winkel im Bogenmaß, Längen in Modelleinheiten.
+     */
+    public static final class Extra {
+        /** Der Leib: wie weit er sich senkt, nickt, sich dreht und neigt; wie weit sich die Brust hebt (1: wie immer). */
+        public float sink;
+        public float pitch;
+        public float yaw;
+        public float roll;
+        public float chest = 1.0f;
+        public final float[][] neck = new float[3][5];
+        public final float[] head = new float[3];
+        public float jaw;
+        public final float[][] tail = new float[3][8];
+        /** Je Fuß: wie weit zur Seite, hinauf und nach vorn er geht und wie er kippt (vorn links, vorn rechts, hinten links, hinten rechts). */
+        public final float[][] feet = new float[4][4];
+        /** Je Flügel: wie weit Oberarm, Unterarm und Hand am Boden offen sind (0 angelegt, 1 weit). */
+        public final float[][] open = new float[2][3];
+        public float raise;
+        public float sweep;
+        /** Flügelschlag am Boden: wie stark, und wo im Schlag er ist. */
+        public float beat;
+        public float flap;
+        /** Wie sehr der Flügelschlag in der Luft ruht (0 schlägt, 1 gleitet). */
+        public float still;
+        /** Wie weit die Augen geschlossen sind. */
+        public float shut;
     }
 
     private static final int STEP = BeastShape.STEP;
@@ -95,6 +127,12 @@ public final class DragonPoser {
     private final int chest;
     private final int mane;
     private final float bf;
+    /** Geht er auf seinen Flügeln (keine Vorderbeine)? Dann hier je Seite die Knochen des Arms: im Drachen und in den Bewegungen. */
+    private final boolean wyvern;
+    private final int[][] arms = new int[2][];
+    private final int[][] armMoves = new int[2][];
+    /** Funken, die zwischen seinen Hörnern und Stacheln springen. */
+    private final int[] sparks;
     // Haltungen in der Reihenfolge der Bewegungen
     private final float[] pose;
     private final float[] air;
@@ -153,6 +191,16 @@ public final class DragonPoser {
                 this.legs[k][i] = this.moves.bone(names[i]);
             }
         }
+        this.wyvern = shape.bone("vo_l") < 0 && shape.bone("fo_l") >= 0 && shape.measures.length > 22;
+        for (int k = 0; k < 2; k++) {
+            this.arms[k] = new int[ARM.length];
+            this.armMoves[k] = new int[ARM.length];
+            for (int i = 0; i < ARM.length; i++) {
+                this.arms[k][i] = shape.bone(ARM[i] + sides[k]);
+                this.armMoves[k][i] = this.moves.bone(ARM[i] + sides[k]);
+            }
+        }
+        this.sparks = java.util.stream.IntStream.range(0, shape.bones.length).filter(i -> shape.bones[i].name().startsWith("funke")).toArray();
         this.pose = this.moves.rest();
         this.air = this.moves.rest();
         this.act = this.moves.rest();
@@ -198,6 +246,9 @@ public final class DragonPoser {
         }
         this.perform(in, up, dt, fresh);
         System.arraycopy(this.pose, 0, this.frozen, 0, this.pose.length);
+        if (in.extra != null) {
+            this.spread(in, in.extra, up);
+        }
         this.assemble(in, up, dt, fresh);
         this.out.glow = this.glow;
         this.wind = (this.tight - 1.0f) * 40.0f;
@@ -333,7 +384,7 @@ public final class DragonPoser {
         float at = Mth.positiveModulo(in.flap, 1.0f);
         beat.sample(at * beat.ticks, this.air);
         this.tightAir = beat.tight(at * beat.ticks);
-        float w = this.gliding;
+        float w = in.extra == null ? this.gliding : Math.max(this.gliding, in.extra.still);
         this.lay("gleiten", in.time + (this.seed & 63), w);
         BeastShape.Clip still = this.moves.clip("schweben", "ruhe");
         this.lay("schweben", at * still.ticks, this.hovering);
@@ -519,6 +570,20 @@ public final class DragonPoser {
         if (this.mane >= 0 && in.mount > 0.0f) {
             b[this.mane * STEP + 8] *= Mth.lerp(smooth(in.mount), 1.0f, 0.1f);
         }
+        Extra extra = in.extra;
+        if (extra != null) {
+            b[this.chest * STEP + 7] *= extra.chest;
+            b[this.chest * STEP + 8] *= 1.0f + (extra.chest - 1.0f) * 0.7f;
+            int eyes = this.shape.bone("augen");
+            if (eyes >= 0) {
+                b[eyes * STEP + 8] *= 1.0f - 0.95f * extra.shut;
+            }
+        }
+        for (int i : this.sparks) {
+            // jeder Funke springt nur für einen Augenblick über
+            boolean on = (Mth.floor(in.time * 0.5f) * 0x9E3779B1 + i * 0x85EBCA77 >>> 11 & 7) < 3;
+            java.util.Arrays.fill(b, i * STEP + 7, i * STEP + 10, on ? 1.0f : 0.0f);
+        }
         float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.30f);
         float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
         this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
@@ -548,12 +613,22 @@ public final class DragonPoser {
                 b[o + 6] *= this.bf;
                 this.q.premul(this.r.rotationZ(in.bank * up * Mth.DEG_TO_RAD - tilt));
                 this.q.premul(this.r.rotationX(-in.pitch * up * (1.0f - 0.75f * this.hovering) * Mth.DEG_TO_RAD - slope));
+                if (extra != null) {
+                    b[o + 5] += extra.sink;
+                    this.q.premul(this.r.rotationZYX(extra.roll, extra.yaw, extra.pitch));
+                }
             } else {
                 this.bend(bone, in, up);
+                if (extra != null) {
+                    this.add(i, bone, extra, up);
+                }
             }
             int leg = this.leg(i);
             if (leg >= 0) {
-                this.step(leg, b, up);
+                this.step(leg, b, up, extra);
+                this.q.set(b[o], b[o + 1], b[o + 2], b[o + 3]);
+            } else if (this.wyvern && up < 0.999f && (i == this.arms[0][0] || i == this.arms[1][0])) {
+                this.prop(i == this.arms[0][0] ? 0 : 1, b, up, extra);
                 this.q.set(b[o], b[o + 1], b[o + 2], b[o + 3]);
             }
             this.place(i, bone, b, o);
@@ -621,6 +696,150 @@ public final class DragonPoser {
         this.q.premul(this.p).premul(this.r.rotationYXZ(yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, 0.0f)).premul(this.p.conjugate());
     }
 
+    /** Was der Angriff mit Hals, Kopf, Kiefer und Schwanz macht (die Drehung steht in {@link #q}). */
+    private void add(int i, BeastShape.Bone bone, Extra extra, float up) {
+        String name = bone.name();
+        if (name.startsWith("hals")) {
+            int k = Mth.clamp(name.charAt(4) - '1', 0, 4);
+            this.q.premul(this.r.rotationZYX(extra.neck[2][k], extra.neck[1][k], extra.neck[0][k]));
+        } else if (name.equals("kopf")) {
+            this.q.premul(this.r.rotationZYX(extra.head[2], extra.head[1], extra.head[0]));
+        } else if (name.equals("kiefer")) {
+            this.q.premul(this.r.rotationX(extra.jaw));
+        } else if (name.startsWith("schwanz")) {
+            int k = Mth.clamp(name.charAt(7) - '1', 0, 7);
+            this.q.premul(this.r.rotationZYX(extra.tail[2][k], extra.tail[1][k], extra.tail[0][k]));
+            if (up < 0.5f) {
+                this.keepUp(i, bone);
+            }
+        }
+    }
+
+    /** Der Schwanz sinkt nicht in den Boden: Zeigt dieses Glied unter die Erde, hebt es sich. */
+    private void keepUp(int i, BeastShape.Bone bone) {
+        int parent = bone.parent();
+        this.frames[parent].transform(this.v.set(bone.x(), bone.y(), bone.z())).add(this.places[parent * 3], this.places[parent * 3 + 1], this.places[parent * 3 + 2]);
+        float joint = this.v.y;
+        float len = 11.0f * this.bf;
+        this.p.set(this.turns[parent]).mul(this.q).transform(this.v.set(0.0f, 0.0f, 1.0f));
+        float floor = 24.0f - 3.0f;
+        float low = joint + this.v.y * len - floor;
+        if (low > 0.0f) {
+            float flat = Math.max(0.05f, Mth.sqrt(this.v.x * this.v.x + this.v.z * this.v.z));
+            float want = Mth.clamp((floor - joint) / len, -0.9f, 0.9f);
+            float turn = (float) (Math.atan2(this.v.y, flat) - Math.asin(want));
+            this.p.set(this.turns[parent]);
+            // um die waagerechte Achse quer zu diesem Glied
+            this.q.premul(this.p).premul(this.r.rotationAxis(-turn, -this.v.z / flat, 0.0f, this.v.x / flat)).premul(this.p.conjugate());
+        }
+    }
+
+    private static final String[] ARM = {"fo_", "fu_", "fh_", "f1_", "f1b_", "f2_", "f2b_", "f3_", "f3b_", "f4_", "f4b_"};
+
+    /** Öffnet die Flügel am Boden (Drohen, Aufbäumen), hebt sie und schlägt mit ihnen. */
+    private void spread(Input in, Extra extra, float up) {
+        boolean any = this.wyvern || Math.abs(extra.raise) + Math.abs(extra.sweep) > 0.001f;
+        for (int k = 0; k < 2 && !any; k++) {
+            any = extra.open[k][0] + extra.open[k][1] + extra.open[k][2] > 0.002f;
+        }
+        if (!any) {
+            return;
+        }
+        this.play("gleiten", in.time * 0.7f + (this.seed & 63), this.act);
+        float stroke = io.github.sirschrolli.kingdomsatwar.client.boss.BossAnim.stroke(extra.flap);
+        float after = io.github.sirschrolli.kingdomsatwar.client.boss.BossAnim.stroke(extra.flap - 0.7f);
+        for (int side = 0; side < 2; side++) {
+            float s = side == 0 ? 1.0f : -1.0f;
+            float[] open = extra.open[side];
+            for (int i = 0; i < ARM.length; i++) {
+                int o = this.armMoves[side][i] * STEP;
+                float k = (this.wyvern ? 1.0f : smooth(open[Math.min(i, 2)])) * (1.0f - up);
+                if (k > 0.001f) {
+                    mix(this.pose, this.act, o, k);
+                }
+            }
+            float wide = Math.max(up, open[0]);
+            float beat = extra.beat * (1.0f - up) * open[0];
+            float lift = -extra.raise * 0.6f * wide - (stroke > 0.0f ? stroke * 0.85f : stroke * 0.4f) * beat;
+            this.twist(this.armMoves[side][0] * STEP, lift * s, -extra.sweep * 0.6f * s * wide);
+            this.twist(this.armMoves[side][1] * STEP, -after * 0.3f * beat * s, 0.0f);
+            this.twist(this.armMoves[side][2] * STEP, -after * 0.35f * beat * s, 0.0f);
+        }
+    }
+
+    /** Dreht einen Knochen der Haltung in den Achsen dessen, woran er hängt: um die Längsachse des Leibes und um die Hochachse. */
+    private void twist(int o, float roll, float yaw) {
+        this.q.set(this.pose[o], this.pose[o + 1], this.pose[o + 2], this.pose[o + 3]).premul(this.r.rotationZYX(roll, yaw, 0.0f));
+        this.pose[o] = this.q.x;
+        this.pose[o + 1] = this.q.y;
+        this.pose[o + 2] = this.q.z;
+        this.pose[o + 3] = this.q.w;
+    }
+
+    private static final float[] PROP_FINGERS = {150.0f, 7.0f, 162.0f, 7.0f, 172.0f, 7.0f, 182.0f, 7.0f};
+    private final Vector3f elbow = new Vector3f();
+    private final Vector3f pole = new Vector3f();
+    private final Quaternionf upperArm = new Quaternionf();
+    private final Quaternionf foreArm = new Quaternionf();
+    private final Matrix3f axes = new Matrix3f();
+
+    /** Der Flügel als Arm (nur ein Drache ohne Vorderbeine): Das Handgelenk steht, wo sonst der Vorderfuß stünde, der Ellbogen ragt hinten empor, die Finger liegen an. */
+    private void prop(int side, float[] b, float up, @Nullable Extra extra) {
+        float[] m = this.shape.measures;
+        float s = side == 0 ? 1.0f : -1.0f;
+        BeastShape.Bone bone = this.shape.bones[this.arms[side][0]];
+        int parent = bone.parent();
+        this.frames[parent].transform(this.hip.set(bone.x(), bone.y(), bone.z())).add(this.places[parent * 3], this.places[parent * 3 + 1], this.places[parent * 3 + 2]);
+        this.hip.set(this.hip.x, 24.0f - this.hip.y, -this.hip.z);
+        int f = this.feet[side] * STEP;
+        float height = this.ground[side] * (1.0f - up) * this.unit();
+        this.goal.set(s * (m[18] + 14.0f) + this.pose[f + 4] * this.bf, 4.5f - this.pose[f + 5] * this.bf + height, m[20] + 17.0f - this.pose[f + 6] * this.bf);
+        if (extra != null) {
+            this.goal.add(extra.feet[side][0], extra.feet[side][1], extra.feet[side][2]);
+        }
+        this.goal.sub(this.hip);
+        float l1 = m[21];
+        float l2 = m[22];
+        float len = Mth.clamp(this.goal.length(), Math.abs(l1 - l2) + 0.5f, (l1 + l2) * 0.999f);
+        this.goal.normalize();
+        this.pole.set(s * 0.55f, 0.75f, -1.0f);
+        this.pole.sub(this.v.set(this.goal).mul(this.pole.dot(this.goal))).normalize();
+        float along = (l1 * l1 + len * len - l2 * l2) / (2.0f * len);
+        float out = Mth.sqrt(Math.max(0.0f, l1 * l1 - along * along));
+        this.elbow.set(this.goal).mul(along).add(this.v.set(this.pole).mul(out));
+        this.toward(this.v.set(this.elbow).mul(s / l1), s * 0.6f, -0.2f, 1.0f, this.upperArm);
+        this.toward(this.v.set(this.goal).mul(len).sub(this.elbow).normalize().mul(s), s * 0.75f, 0.1f, 0.6f, this.foreArm);
+        this.solved[0].set(this.turns[parent]).conjugate().mul(this.upperArm);
+        this.solved[1].set(this.upperArm).conjugate().mul(this.foreArm);
+        this.solved[2].identity();
+        for (int i = 0; i < ARM.length; i++) {
+            float share = (1.0f - up) * (extra == null ? 1.0f : 1.0f - smooth(extra.open[side][Math.min(i, 2)]));
+            if (share <= 0.001f) {
+                continue;
+            }
+            int o = this.arms[side][i] * STEP;
+            Quaternionf now = i < 3 ? this.solved[i] : this.solved[3].rotationY(-s * PROP_FINGERS[i - 3] * Mth.DEG_TO_RAD);
+            if (share < 0.999f) {
+                now.slerp(this.r.set(b[o], b[o + 1], b[o + 2], b[o + 3]), 1.0f - share);
+            }
+            b[o] = now.x;
+            b[o + 1] = now.y;
+            b[o + 2] = now.z;
+            b[o + 3] = now.w;
+        }
+    }
+
+    /** Eine Drehung aus zwei Richtungen (y nach oben, z nach vorn): wohin der linke Arm zeigt ({@code x}) und wohin ungefähr seine Vorderkante; ins Modell übertragen. */
+    private void toward(Vector3f x, float zx, float zy, float zz, Quaternionf dest) {
+        float dot = x.x * zx + x.y * zy + x.z * zz;
+        this.pole.set(zx - x.x * dot, zy - x.y * dot, zz - x.z * dot).normalize();
+        float yx = this.pole.y * x.z - this.pole.z * x.y;
+        float yy = this.pole.z * x.x - this.pole.x * x.z;
+        float yz = this.pole.x * x.y - this.pole.y * x.x;
+        dest.setFromNormalized(this.axes.set(x.x, x.y, x.z, yx, yy, yz, this.pole.x, this.pole.y, this.pole.z));
+        dest.set(dest.x, -dest.y, -dest.z, dest.w);
+    }
+
     /** Beginnt mit diesem Knochen ein Bein? (dessen Nummer, sonst −1) */
     private int leg(int bone) {
         for (int k = 0; k < 4; k++) {
@@ -658,7 +877,7 @@ public final class DragonPoser {
     private final Quaternionf low = new Quaternionf();
     private final Quaternionf[] solved = {new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf()};
 
-    private void step(int k, float[] b, float up) {
+    private void step(int k, float[] b, float up, @Nullable Extra extra) {
         float[] m = this.shape.measures;
         boolean fore = k < 2;
         float side = (k & 1) == 0 ? 1.0f : -1.0f;
@@ -679,6 +898,10 @@ public final class DragonPoser {
         float height = this.ground[k] * (1.0f - up) * this.unit();
         this.goal.set(side * (fore ? m[4] : m[11]) + this.pose[f + 4] * this.bf, -this.pose[f + 5] * this.bf + height,
                 (fore ? m[6] + 0.5f : m[13] + 3.0f * this.bf) - this.pose[f + 6] * this.bf);
+        if (extra != null) {
+            this.goal.add(extra.feet[k][0], extra.feet[k][1], extra.feet[k][2]);
+            tilt += extra.feet[k][3];
+        }
         float bend = 0.0f;
         if (fore) {
             roll(this.goal, tilt, high, 4.0f);

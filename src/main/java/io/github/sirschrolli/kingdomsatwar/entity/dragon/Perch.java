@@ -28,7 +28,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,6 +46,7 @@ public final class Perch {
     /** Wie weit er nach Gefahr späht und wie lange er danach still ist. */
     private static final double WATCH = 12.0;
     private static final int WARN_PAUSE = 200;
+    /** Wer auf wessen Schulter sitzt (nur für die laufende Welt, siehe SessionState). */
     private static final Map<UUID, DragonEntity> SITTING = new HashMap<>();
 
     private Perch() {}
@@ -223,8 +224,4 @@ public final class Perch {
         }
     }
 
-    @SubscribeEvent
-    static void onStopped(ServerStoppedEvent event) {
-        SITTING.clear();
-    }
 }

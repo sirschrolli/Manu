@@ -62,6 +62,18 @@ public class DragonBossRenderer<T extends DragonBossEntity, M extends DragonBoss
     @Override
     public void extractRenderState(T entity, BossRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
+        read(entity, state, partialTicks);
+        // Zielhaltung bestimmen und mit den Federn dieses Bosses glätten
+        this.motion.pose(state, this.pose);
+        DragonRig rig = this.rigs.computeIfAbsent(entity, e -> this.getModel().createRig());
+        rig.update(state, this.pose, state.ageInTicks / 20.0f, state.bodyRot, entity.hurtTime);
+        state.glow = glowLevel(state);
+        // Kein rotes Aufblinken bei jedem Treffer (ein ganzes Heer trifft ständig) und kein Rot im Tod
+        state.hasRedOverlay = false;
+    }
+
+    /** Was der Boss gerade tut (für jeden, der ihn zeichnet). */
+    static void read(DragonBossEntity entity, BossRenderState state, float partialTicks) {
         state.bossState = entity.getBossState();
         state.moveMode = entity.getMoveMode();
         state.attack = entity.getAttackAnim();
@@ -86,16 +98,9 @@ public class DragonBossRenderer<T extends DragonBossEntity, M extends DragonBoss
         state.idleEvent = entity.idleEvent;
         state.idleTime = entity.idleEvent == 0 ? 0.0f : (entity.tickCount - entity.idleEventStart + partialTicks) / 20.0f;
         state.idleSide = entity.idleSide;
-        // Zielhaltung bestimmen und mit den Federn dieses Bosses glätten
-        this.motion.pose(state, this.pose);
-        DragonRig rig = this.rigs.computeIfAbsent(entity, e -> this.getModel().createRig());
-        rig.update(state, this.pose, state.ageInTicks / 20.0f, state.bodyRot, entity.hurtTime);
-        state.glow = this.glowLevel(state);
-        // Kein rotes Aufblinken bei jedem Treffer (ein ganzes Heer trifft ständig) und kein Rot im Tod
-        state.hasRedOverlay = false;
     }
 
-    private float glowLevel(BossRenderState state) {
+    static float glowLevel(BossRenderState state) {
         // je wütender, desto heller und schneller pulsiert das Glühen
         float pulse = 0.12f + 0.3f * state.rage;
         float g = 0.82f + 0.18f * Mth.sin(state.ageInTicks * pulse) + 0.25f * state.rage;

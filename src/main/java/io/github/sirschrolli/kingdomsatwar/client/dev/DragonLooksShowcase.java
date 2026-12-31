@@ -39,7 +39,7 @@ final class DragonLooksShowcase {
         };
     }
 
-    private static void floor(ServerLevel level, Stage stage, Block[] blocks, int wide, boolean hills) {
+    static void floor(ServerLevel level, Stage stage, Block[] blocks, int wide, boolean hills) {
         for (int x = -wide; x <= wide; x++) {
             for (int z = -wide; z <= wide; z++) {
                 double r = Math.sqrt(x * x + z * z);
@@ -118,13 +118,17 @@ final class DragonLooksShowcase {
                 continue;
             }
             DragonEntity[] who = {null};
-            float f = Math.max(0.24f, breed.size(DragonStage.ADULT));
+            float f = Math.max(0.12f, breed.size(DragonStage.ADULT));
             steps.add(Step.server(level -> {
                 RulerShowcase.clear(level, stage);
                 floor(level, stage, ground(breed), 26, true);
                 who[0] = put(level, stage, breed, DragonStage.ADULT, 0.0, 0.0, 0.0, 0.0f);
             }));
-            steps.add(RulerShowcase.at(stage, 6.5 * f, 3.0 * f, 8.5 * f, 0.0, 2.7 * f, 1.2 * f));
+            if (breed == DragonBreed.TWIN) {
+                steps.add(RulerShowcase.at(stage, 2.6, 3.6, 11.6, 0.0, 2.9, 1.5));           // von vorn, damit man beide Köpfe sieht
+            } else {
+                steps.add(RulerShowcase.at(stage, 6.5 * f, 3.0 * f, 8.5 * f, 0.0, 2.7 * f, 1.2 * f));
+            }
             steps.add(Step.waitTicks(60));
             steps.add(Step.waitForChunks(800));
             steps.add(Step.screenshot(id));
@@ -142,12 +146,12 @@ final class DragonLooksShowcase {
             steps.add(Step.screenshot(id + "_flug"));
             steps.add(Step.server(level -> {
                 RulerShowcase.clear(level, stage);
-                double[] at = breed == DragonBreed.PYGMY ? new double[] {-2.0, -1.1, 0.0, 1.3, 2.8} : new double[] {-10.0, -7.4, -3.6, 1.8, 9.4};
+                double[] at = breed == DragonBreed.PYGMY ? new double[] {-1.1, -0.6, -0.05, 0.6, 1.4} : new double[] {-10.0, -7.4, -3.6, 1.8, 9.4};
                 for (DragonStage age : DragonStage.values()) {
                     put(level, stage, breed, age, at[age.ordinal()], 0.0, 0.0, -38.0f);
                 }
             }));
-            double g = breed == DragonBreed.PYGMY ? 0.27 : 1.0;
+            double g = breed == DragonBreed.PYGMY ? 0.14 : 1.0;
             steps.add(RulerShowcase.at(stage, -1.0 * g, 4.4 * g + 0.2, 17.0 * g, 0.0, 2.2 * g, 0.0));
             steps.add(Step.waitTicks(30));
             steps.add(Step.screenshot(id + "_alter"));

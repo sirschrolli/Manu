@@ -1,9 +1,15 @@
 package io.github.sirschrolli.kingdomsatwar.client;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.boss.BossDragonRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.boss.BossProjectileRenderer;
-import io.github.sirschrolli.kingdomsatwar.client.boss.DragonBossModel;
-import io.github.sirschrolli.kingdomsatwar.client.boss.DragonBossRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.boss.DragonMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.GlaciaraMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.NyxarMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.TerragonMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.ThalassaMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.VerdantisMotion;
+import io.github.sirschrolli.kingdomsatwar.client.boss.VoltarionMotion;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.PyrrhonGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.CaveTrollGeometry;
@@ -463,34 +469,13 @@ public final class ClientSetup {
                         KingdomsAtWar.id("textures/entity/owl/eagle_owl.png"), KingdomsAtWar.id("textures/entity/owl/snowy_owl.png")));
         event.registerEntityRenderer(ModEntities.MONSTER_SHOT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MonsterShotRenderer::new);
         // Drachen-Bosse (Modell in Grundgröße, im Spiel ×2,1)
-        event.registerEntityRenderer(ModEntities.PYRRHON.get(), context -> new DragonBossRenderer<>(context,
-                new DragonBossModel(context.bakeLayer(ModModelLayers.PYRRHON), 6, 8, true, 4, 32.0f),
-                KingdomsAtWar.id("textures/entity/boss/pyrrhon.png"), KingdomsAtWar.id("textures/entity/boss/pyrrhon_glow.png"),
-                2.1f, 4.4f, 4.5f));
-        event.registerEntityRenderer(ModEntities.GLACIARA.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.GlaciaraModel(context.bakeLayer(ModModelLayers.GLACIARA)),
-                KingdomsAtWar.id("textures/entity/boss/glaciara.png"), KingdomsAtWar.id("textures/entity/boss/glaciara_glow.png"),
-                2.1f, 4.8f, 4.0f));
-        event.registerEntityRenderer(ModEntities.VERDANTIS.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.VerdantisModel(context.bakeLayer(ModModelLayers.VERDANTIS)),
-                KingdomsAtWar.id("textures/entity/boss/verdantis.png"), KingdomsAtWar.id("textures/entity/boss/verdantis_glow.png"),
-                2.0f, 4.2f, 4.8f));
-        event.registerEntityRenderer(ModEntities.TERRAGON.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.TerragonModel(context.bakeLayer(ModModelLayers.TERRAGON)),
-                KingdomsAtWar.id("textures/entity/boss/terragon.png"), KingdomsAtWar.id("textures/entity/boss/terragon_glow.png"),
-                2.2f, 4.3f, 5.0f));
-        event.registerEntityRenderer(ModEntities.VOLTARION.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.VoltarionModel(context.bakeLayer(ModModelLayers.VOLTARION)),
-                KingdomsAtWar.id("textures/entity/boss/voltarion.png"), KingdomsAtWar.id("textures/entity/boss/voltarion_glow.png"),
-                2.1f, 4.2f, 4.2f));
-        event.registerEntityRenderer(ModEntities.THALASSA.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.ThalassaModel(context.bakeLayer(ModModelLayers.THALASSA)),
-                KingdomsAtWar.id("textures/entity/boss/thalassa.png"), KingdomsAtWar.id("textures/entity/boss/thalassa_glow.png"),
-                2.0f, 1.5f, 4.0f));
-        event.registerEntityRenderer(ModEntities.NYXAR.get(), context -> new DragonBossRenderer<>(context,
-                new io.github.sirschrolli.kingdomsatwar.client.boss.NyxarModel(context.bakeLayer(ModModelLayers.NYXAR)),
-                KingdomsAtWar.id("textures/entity/boss/nyxar.png"), KingdomsAtWar.id("textures/entity/boss/nyxar_glow.png"),
-                2.3f, 4.8f, 5.0f));
+        event.registerEntityRenderer(ModEntities.PYRRHON.get(), context -> new BossDragonRenderer<>(context, "pyrrhon", () -> new DragonMotion(5, 8, true, 32.0f), 2.1f, 4.5f));
+        event.registerEntityRenderer(ModEntities.GLACIARA.get(), context -> new BossDragonRenderer<>(context, "glaciara", () -> new GlaciaraMotion(5, 8, true, 30.0f), 2.1f, 4.0f));
+        event.registerEntityRenderer(ModEntities.VERDANTIS.get(), context -> new BossDragonRenderer<>(context, "verdantis", () -> new VerdantisMotion(5, 8, true, 33.0f), 2.0f, 4.8f));
+        event.registerEntityRenderer(ModEntities.TERRAGON.get(), context -> new BossDragonRenderer<>(context, "terragon", () -> new TerragonMotion(5, 8, true, 31.0f), 2.2f, 5.0f));
+        event.registerEntityRenderer(ModEntities.VOLTARION.get(), context -> new BossDragonRenderer<>(context, "voltarion", () -> new VoltarionMotion(5, 8, false, 34.0f), 2.1f, 4.2f));
+        event.registerEntityRenderer(ModEntities.THALASSA.get(), context -> new BossDragonRenderer<>(context, "thalassa", () -> new ThalassaMotion(5, 16, true, 10.0f), 2.0f, 4.0f));
+        event.registerEntityRenderer(ModEntities.NYXAR.get(), context -> new BossDragonRenderer<>(context, "nyxar", () -> new NyxarMotion(5, 8, true, 32.0f), 2.3f, 5.0f));
         event.registerEntityRenderer(ModEntities.VINELING.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.creature.VinelingRenderer::new);
         event.registerEntityRenderer(ModEntities.BOSS_PROJECTILE.get(), BossProjectileRenderer::new);

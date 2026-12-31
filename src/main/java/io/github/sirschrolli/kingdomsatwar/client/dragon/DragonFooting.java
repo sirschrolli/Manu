@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class DragonFooting {
     /** Wo seine Füße stehen (Blöcke vom Ort aus, ausgewachsen: zur Seite, nach vorn). */
     private static final float[][] FEET = {{0.64f, 0.92f}, {-0.64f, 0.92f}, {0.60f, -0.88f}, {-0.60f, -0.88f}};
-    private static final Map<DragonEntity, DragonFooting> KNOWN = new WeakHashMap<>();
+    private static final Map<LivingEntity, DragonFooting> KNOWN = new WeakHashMap<>();
 
     private int tick = -1;
     private final float[] heights = new float[4];
@@ -23,7 +24,12 @@ public final class DragonFooting {
 
     /** Trägt die Höhe des Bodens unter jedem Fuß ein (Blöcke über dem Ort des Drachen). */
     public static void fill(float[] out, DragonEntity dragon, float yaw, float scale) {
-        if (dragon.isFlying() || dragon.isPassenger() || !dragon.onGround() || dragon.tickCount < 2) {
+        fill(out, dragon, dragon.isFlying(), yaw, scale);
+    }
+
+    /** Dasselbe für jedes Wesen, das auf solchen Beinen steht (die Boss-Drachen). */
+    public static void fill(float[] out, LivingEntity dragon, boolean flying, float yaw, float scale) {
+        if (flying || dragon.isPassenger() || !dragon.onGround() || dragon.tickCount < 2) {
             java.util.Arrays.fill(out, 0.0f);
             return;
         }

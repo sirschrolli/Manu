@@ -275,6 +275,30 @@ def _eins(auftrag) -> str:
     return f"drache_{art}_{alter}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s"
 
 
+def _boss(art) -> str:
+    """Ein Boss-Drache (drachen_bosse.py): wie {@link _eins}, dazu die Maße seiner Flügel (er kann sich darauf stützen)."""
+    import drache as dr
+    t = time.time()
+    d = dr.Drache(art, 3)
+    v, h, f = d.vorn, d.hint, d.a["fein"]
+    sitz = getattr(d, "sitz", (0.0, 0.0, 0.0))
+    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"], float(sitz[1]), float(sitz[2]), -1.5 * d.kq, float(d.zz(24.0)) * d.kq)
+    masse += (*d.fl["um"], d.fl["l1"], d.fl["l2"]) if d.fl else (0.0,) * 5
+    haeute = [dr.hautbild(d, dr.haut(d, s, n)) for s, n in dr.SEITEN] if d.fl else []
+    r = schreibe(d.w, [], f"boss_{art}", (f, f * 2, f * 4), blick={}, haeute=haeute, masse=tuple(float(m) for m in masse))
+    return f"boss_{art}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(d.w.knochen)} Knochen, {time.time() - t:.1f} s"
+
+
+def bosse(arten) -> None:
+    """{@code python3 ausgeben.py bosse [ART …]}: die Boss-Drachen."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import drachen_bosse
+    with ProcessPoolExecutor(2) as p:
+        for zeile in p.map(_boss, arten or drachen_bosse.BOSSE):
+            print(zeile, flush=True)
+
+
 def _stueck(auftrag) -> str:
     """Ein Panzer oder Sattelzeug für einen Drachen (drachenzeug.py)."""
     import drachenzeug as dz
@@ -290,8 +314,9 @@ def drachenzeug(arten) -> None:
     from concurrent.futures import ProcessPoolExecutor
 
     import drache as dr
+    import drachen_bosse
     with ProcessPoolExecutor(2) as p:
-        for zeile in p.map(_stueck, [(a, i, t) for a in arten or [a for a in dr.ARTEN if a != "zwerg"] for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
+        for zeile in p.map(_stueck, [(a, i, t) for a in arten or [a for a in dr.ARTEN if a != "zwerg" and a not in drachen_bosse.BOSSE] for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
             print(zeile, flush=True)
 
 
@@ -300,8 +325,9 @@ def drache(arten) -> None:
     from concurrent.futures import ProcessPoolExecutor
 
     import drache as dr
+    import drachen_bosse
     nur = "bewegung" in arten
-    arten = [a for a in arten if a != "bewegung"] or ([] if nur else list(dr.ARTEN))
+    arten = [a for a in arten if a != "bewegung"] or ([] if nur else [a for a in dr.ARTEN if a not in drachen_bosse.BOSSE])
     with ProcessPoolExecutor(2) as p:
         for zeile in p.map(_eins, [(a, i) for a in arten for i in range(5)]):
             print(zeile, flush=True)
@@ -381,4 +407,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

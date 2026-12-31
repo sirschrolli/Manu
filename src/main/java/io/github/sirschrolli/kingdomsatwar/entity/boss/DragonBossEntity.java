@@ -131,6 +131,8 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
     // ------------------------------------------------------------------ Client (Animation)
     public int clientStateStart;
     public int clientAttackStart;
+    /** So lange dauern seine Launen (Ticks; seit 2.0 dieselben Bewegungen wie bei allen Drachen, tools/wesen/drache_clips.py). */
+    private static final int[] MOOD_LASTS = {0, 34, 40, 30, 70, 80, 56};
     public float flapPhase;
     public float flapPhaseO;
     /** Körper-Drehung der letzten Ticks (neueste zuerst) – Hals und Schwanz folgen verzögert. */
@@ -707,7 +709,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
 
     /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel lockern, Umsehen, Gähnen. */
     private void tickMood() {
-        if (this.idleEvent != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > BossAnims.MOOD_TICKS[this.idleEvent]) {
+        if (this.idleEvent != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > MOOD_LASTS[this.idleEvent]) {
             this.idleEvent = BossAnims.MOOD_NONE;
         }
         State state = this.getBossState();

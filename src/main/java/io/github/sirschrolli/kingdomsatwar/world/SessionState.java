@@ -85,6 +85,7 @@ public final class SessionState {
             "advancement.Feats: MOVES",
             // Handwerk, Kochen, Angeln
             "fishing.Fishing: SESSIONS",
+            "entity.dragon.Perch: SITTING",
             "fishing.FishingContest: CONTESTS",
             "kitchen.Cooking: SESSIONS",
             "kitchen.KitchenRecipes: CHEFS",
