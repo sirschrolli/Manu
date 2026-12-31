@@ -684,10 +684,10 @@ index 00000000..961a06e9
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
 new file mode 100644
-index 00000000..537ee271
+index 00000000..045625bf
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,187 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -826,7 +826,6 @@ index 00000000..537ee271
 +                ServerLevel level = (ServerLevel) boss[0].level();
 +                if (at == boss[0].awakeningTicks() + 12) {
 +                    boss[0].setNoAi(true);
-+                    boss[0].setInvulnerable(false);
 +                    boss[0].kill(level);
 +                }
 +            });
@@ -877,7 +876,7 @@ index 00000000..537ee271
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 2f33f90d..67880784 100644
+index 2f33f90d..ef4d85d7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 @@ -39,7 +39,7 @@ final class DragonLooksShowcase {
@@ -924,7 +923,7 @@ index 2f33f90d..67880784 100644
              steps.add(RulerShowcase.at(stage, -1.0 * g, 4.4 * g + 0.2, 17.0 * g, 0.0, 2.2 * g, 0.0));
              steps.add(Step.waitTicks(30));
              steps.add(Step.screenshot(id + "_alter"));
-@@ -280,6 +284,61 @@ final class DragonLooksShowcase {
+@@ -280,6 +284,85 @@ final class DragonLooksShowcase {
          return m;
      }
  
@@ -983,10 +982,34 @@ index 2f33f90d..67880784 100644
 +        }
 +    }
 +
++    /** Gefärbte Drachen in einer Reihe: vier Feuer-, vier Eisdrachen. */
++    static void dyed(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        net.minecraft.world.item.DyeColor[][] rows = {{null, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.PURPLE, net.minecraft.world.item.DyeColor.BLACK},
++                {net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.WHITE}};
++        DragonBreed[] breeds = {DragonBreed.FIRE, DragonBreed.ICE};
++        for (int row = 0; row < 2; row++) {
++            int r = row;
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                floor(level, stage, ground(DragonType.NATURE), 34, false);
++                for (int i = 0; i < 4; i++) {
++                    DragonEntity d = put(level, stage, breeds[r], DragonStage.ADULT, -12.0 + i * 8.0, 0.0, -Math.abs(i - 1.5) * 2.0, 24.0f);
++                    d.dye(rows[r][i]);
++                }
++            }));
++            steps.add(RulerShowcase.at(stage, 1.0, 5.0, 21.0, 0.0, 2.6, 0.0));
++            steps.add(Step.waitTicks(80));
++            steps.add(Step.waitForChunks(800));
++            steps.add(Step.screenshot("gefaerbt_" + breeds[row].shape()));
++        }
++    }
++
      /** Zu zweit im Drachensattel: abheben, eine Kurve fliegen, wieder landen. */
      static void ride(Deque<Step> steps, boolean bare) {
          Stage stage = new Stage();
-@@ -294,6 +353,8 @@ final class DragonLooksShowcase {
+@@ -294,6 +377,8 @@ final class DragonLooksShowcase {
              rider(level, d);
              if (!bare) {
                  rider(level, d);
@@ -995,7 +1018,7 @@ index 2f33f90d..67880784 100644
              }
              who[0] = d;
          }));
-@@ -590,6 +651,8 @@ final class DragonLooksShowcase {
+@@ -590,6 +675,8 @@ final class DragonLooksShowcase {
                      d.bags().setItem(1, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
                      d.bags().setItem(11, new ItemStack(ModItems.DRAGON_FOOD.get(), 17));
                      d.bags().setItem(12, new ItemStack(ModItems.DRAGON_HORN.get()));
@@ -1005,18 +1028,19 @@ index 2f33f90d..67880784 100644
                  held[0] = d;
              }));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 768b5c8b..4a711613 100644
+index 768b5c8b..ebd9be34 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -180,6 +180,7 @@ final class Showcase {
+@@ -180,6 +180,8 @@ final class Showcase {
                  case "drachen_selten" -> DragonLooksShowcase.rare(steps);
                  case "drachen_schulter" -> DragonLooksShowcase.shoulder(steps);
                  case "drachen_fenster" -> DragonLooksShowcase.window(steps);
 +                case "drachen_wappen" -> DragonLooksShowcase.crest(steps);
++                case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
                  case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                  case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
-@@ -733,6 +734,12 @@ final class Showcase {
+@@ -733,6 +735,12 @@ final class Showcase {
                          TowerShowcase.towerWorld(steps, java.util.List.of(DragonType.byId(scene.substring(11))));
                      } else if (scene.startsWith("townplan_")) {
                          TownShowcase.plans(steps, scene.substring(9));
@@ -1192,6 +1216,206 @@ index 00000000..b7ae5abb
 +                }
 +            }
 +        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonDye.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonDye.java
+new file mode 100644
+index 00000000..8d5b5556
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonDye.java
+@@ -0,0 +1,194 @@
++package io.github.sirschrolli.kingdomsatwar.client.dragon;
++
++import com.mojang.blaze3d.platform.NativeImage;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.UncheckedIOException;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.concurrent.CompletableFuture;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.renderer.texture.DynamicTexture;
++import net.minecraft.resources.Identifier;
++import net.minecraft.server.packs.resources.ResourceManager;
++import net.minecraft.util.Mth;
++import net.minecraft.util.Util;
++import net.minecraft.world.item.DyeColor;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Gefärbte Drachen (seit 2.0): Was an seinem Bild kräftig gefärbt ist – Schuppen, Bauch, Flughaut –, nimmt den Ton des Farbstoffs an; Krallen, Zähne und dunkle Schuppen bleiben,
++ * und alle Schatten auch. Gerechnet wird einmal je Bild und Farbe, nebenher; bis es fertig ist, sieht man ihn noch in seiner eigenen Farbe.
++ *
++ * <p>Die Farben rechnen im gleichabständigen Raum OKLab: So wird aus Orange ein Blau, das gleich hell wirkt.
++ */
++public final class DragonDye {
++    /** Die Farbe der Schuppen je Farbstoff: satter und edler als der Farbstoff selbst. */
++    private static final Map<DyeColor, Integer> SCALES = Map.ofEntries(Map.entry(DyeColor.WHITE, 0xE4E8EC), Map.entry(DyeColor.LIGHT_GRAY, 0xA9AFB6),
++            Map.entry(DyeColor.GRAY, 0x5C626C), Map.entry(DyeColor.BLACK, 0x221F28), Map.entry(DyeColor.BROWN, 0x704524), Map.entry(DyeColor.RED, 0xA81C26),
++            Map.entry(DyeColor.ORANGE, 0xDC6414), Map.entry(DyeColor.YELLOW, 0xE2B21C), Map.entry(DyeColor.LIME, 0x74B428), Map.entry(DyeColor.GREEN, 0x3F7A2C),
++            Map.entry(DyeColor.CYAN, 0x178690), Map.entry(DyeColor.LIGHT_BLUE, 0x56A6DC), Map.entry(DyeColor.BLUE, 0x2A48B4), Map.entry(DyeColor.PURPLE, 0x7430AE),
++            Map.entry(DyeColor.MAGENTA, 0xB43AA2), Map.entry(DyeColor.PINK, 0xE07F9E));
++
++    private static final class Entry {
++        final CompletableFuture<NativeImage> work;
++        @Nullable Identifier texture;
++
++        Entry(CompletableFuture<NativeImage> work) {
++            this.work = work;
++        }
++    }
++
++    private static final Map<String, Entry> DONE = new HashMap<>();
++    private static int counter;
++
++    private DragonDye() {}
++
++    /** Dieses Bild in dieser Farbe (solange es noch gerechnet wird, das Bild selbst). */
++    public static Identifier texture(Identifier plain, @Nullable DyeColor dye) {
++        if (dye == null) {
++            return plain;
++        }
++        Entry entry = DONE.computeIfAbsent(dye.getSerializedName() + "|" + plain, key -> {
++            ResourceManager resources = Minecraft.getInstance().getResourceManager();
++            return new Entry(CompletableFuture.supplyAsync(() -> dye(resources, plain, SCALES.getOrDefault(dye, 0xFFFFFF)), Util.backgroundExecutor()));
++        });
++        if (entry.texture == null && entry.work.isDone()) {
++            if (entry.work.isCompletedExceptionally()) {
++                entry.texture = plain;
++            } else {
++                NativeImage image = entry.work.join();
++                entry.texture = KingdomsAtWar.id("dynamic/dragon_" + counter++);
++                Minecraft.getInstance().getTextureManager().register(entry.texture, new DynamicTexture(() -> "kingdomsatwar dyed " + plain, image));
++            }
++        }
++        return entry.texture == null ? plain : entry.texture;
++    }
++
++    /** Neue Ressourcen: Beim nächsten Anblick wird neu gefärbt. */
++    public static void reset() {
++        DONE.values().forEach(entry -> {
++            if (entry.texture == null) {
++                entry.work.thenAccept(NativeImage::close);
++            } else if (entry.texture.getPath().startsWith("dynamic/")) {
++                Minecraft.getInstance().getTextureManager().release(entry.texture);
++            }
++        });
++        DONE.clear();
++    }
++
++    private static NativeImage dye(ResourceManager resources, Identifier plain, int color) {
++        NativeImage image;
++        try (InputStream in = resources.open(plain)) {
++            image = NativeImage.read(in);
++        } catch (IOException error) {
++            throw new UncheckedIOException(error);
++        }
++        int w = image.getWidth();
++        int h = image.getHeight();
++        float[] lab = new float[w * h * 3];
++        // wie kräftig die Farben dieses Bildes sind, wie hell das Bunte im Mittel ist und welchen Ton es hat
++        int[] chroma = new int[256];
++        int count = 0;
++        float[] o = new float[3];
++        for (int i = 0; i < w * h; i++) {
++            int argb = image.getPixel(i % w, i / w);
++            if (argb >>> 24 == 0) {
++                continue;
++            }
++            toLab(argb, o);
++            System.arraycopy(o, 0, lab, i * 3, 3);
++            chroma[Math.min(255, (int) (Mth.sqrt(o[1] * o[1] + o[2] * o[2]) * 640.0f))]++;
++            count++;
++        }
++        int left = (int) (count * 0.12f);
++        int top = 255;
++        while (top > 0 && (left -= chroma[top]) > 0) {
++            top--;
++        }
++        float ref = Math.max(0.04f, top / 640.0f);
++        double sum = 0.0;
++        double light = 0.0;
++        double sin = 0.0;
++        double cos = 0.0;
++        for (int i = 0; i < w * h; i++) {
++            float c = Mth.sqrt(lab[i * 3 + 1] * lab[i * 3 + 1] + lab[i * 3 + 2] * lab[i * 3 + 2]);
++            float g = share(c / ref);
++            if (g > 0.0f && c > 1.0e-5f) {
++                sum += g;
++                light += g * lab[i * 3];
++                cos += g * lab[i * 3 + 1] / c;
++                sin += g * lab[i * 3 + 2] / c;
++            }
++        }
++        if (sum < 1.0) {
++            return image;
++        }
++        float mean = (float) (light / sum);
++        float hue = (float) Math.atan2(sin, cos);
++        toLab(color, o);
++        float wantedLight = o[0];
++        float wantedChroma = Mth.sqrt(o[1] * o[1] + o[2] * o[2]);
++        float wantedHue = (float) Math.atan2(o[2], o[1]);
++        for (int i = 0; i < w * h; i++) {
++            int argb = image.getPixel(i % w, i / w);
++            if (argb >>> 24 == 0) {
++                continue;
++            }
++            float a = lab[i * 3 + 1];
++            float b = lab[i * 3 + 2];
++            float c = Mth.sqrt(a * a + b * b);
++            float g = share(c / ref);
++            if (g < 0.02f) {
++                continue;
++            }
++            float turn = (float) Math.atan2(b, a) - hue;
++            turn -= Mth.TWO_PI * Math.round(turn / Mth.TWO_PI);
++            float angle = wantedHue + Mth.clamp(turn, -0.6f, 0.6f) * 0.35f;
++            float strong = wantedChroma * Math.min(1.25f, c / ref) * g + c * (1.0f - g);
++            float bright = Mth.clamp(lab[i * 3] + (wantedLight - mean) * 0.80f * g, 0.06f, 0.96f);
++            image.setPixel(i % w, i / w, argb & 0xFF000000 | toRgb(bright, strong * (float) Math.cos(angle), strong * (float) Math.sin(angle)));
++        }
++        return image;
++    }
++
++    /** Wie sehr ein Bildpunkt mitgefärbt wird: gar nicht, was grau ist, ganz, was kräftig ist. */
++    private static float share(float c) {
++        float g = Mth.clamp((c - 0.10f) / 0.45f, 0.0f, 1.0f);
++        return g * g * (3.0f - 2.0f * g);
++    }
++
++    private static float linear(int c) {
++        float x = c / 255.0f;
++        return x <= 0.04045f ? x / 12.92f : (float) Math.pow((x + 0.055f) / 1.055f, 2.4);
++    }
++
++    private static int gamma(float x) {
++        x = Mth.clamp(x, 0.0f, 1.0f);
++        return Math.clamp(Math.round((x <= 0.0031308f ? x * 12.92f : 1.055f * (float) Math.pow(x, 1.0 / 2.4) - 0.055f) * 255.0f), 0, 255);
++    }
++
++    private static void toLab(int rgb, float[] out) {
++        float r = linear(rgb >> 16 & 255);
++        float g = linear(rgb >> 8 & 255);
++        float b = linear(rgb & 255);
++        float l = (float) Math.cbrt(0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b);
++        float m = (float) Math.cbrt(0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b);
++        float s = (float) Math.cbrt(0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b);
++        out[0] = 0.2104542553f * l + 0.7936177850f * m - 0.0040720468f * s;
++        out[1] = 1.9779984951f * l - 2.4285922050f * m + 0.4505937099f * s;
++        out[2] = 0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s;
++    }
++
++    private static int toRgb(float light, float a, float b) {
++        float l = light + 0.3963377774f * a + 0.2158037573f * b;
++        float m = light - 0.1055613458f * a - 0.0638541728f * b;
++        float s = light - 0.0894841775f * a - 1.2914855480f * b;
++        l = l * l * l;
++        m = m * m * m;
++        s = s * s * s;
++        return gamma(4.0767416621f * l - 3.3077115913f * m + 0.2309699292f * s) << 16 | gamma(-1.2684380046f * l + 2.6097574011f * m - 0.3413193965f * s) << 8
++                | gamma(-0.0041960863f * l - 0.7034186147f * m + 1.7076147010f * s);
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonFooting.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonFooting.java
@@ -1614,13 +1838,15 @@ index 0fb47f3c..a57b16a7 100644
              g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.turn"), mouseX, mouseY);
          } else if (this.menu.dragon() != null && mouseX - this.leftPos >= CARD_X && mouseX - this.leftPos < CARD_X + CARD_W && mouseY - this.topPos >= CARD_Y
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java
-index ba3ac1ad..2a76c78c 100644
+index ba3ac1ad..aaa2cd54 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java
-@@ -19,6 +19,10 @@ public class DragonRenderState extends BossRenderState {
+@@ -19,6 +19,12 @@ public class DragonRenderState extends BossRenderState {
      /** Sein Panzer und sein Sattelzeug in derselben Haltung ({@code null}: trägt er nicht). */
      public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose armorPose;
      public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose saddlePose;
++    /** In welcher Farbe man ihn gefärbt hat ({@code null}: gar nicht). */
++    public net.minecraft.world.item.@org.jspecify.annotations.Nullable DyeColor dye;
 +    /** Das Banner an seinem Sattel ({@code null}: keins). */
 +    public io.github.sirschrolli.kingdomsatwar.client.dragon.DragonBanner.@org.jspecify.annotations.Nullable Cloth banner;
 +    /** Seine Narben und Ringe ({@code null}: keine). */
@@ -1629,18 +1855,19 @@ index ba3ac1ad..2a76c78c 100644
      public DragonStage stage = DragonStage.HATCHLING;
      public boolean flying;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
-index 82c58f1c..7fca9a39 100644
+index 82c58f1c..ac0fb343 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
-@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModels;
+@@ -6,6 +6,8 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModels;
  import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
  import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
  import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
 +import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonBanner;
++import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonDye;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonGear;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonPoser;
-@@ -13,6 +14,7 @@ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
+@@ -13,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
  import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin;
  import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
@@ -1648,15 +1875,25 @@ index 82c58f1c..7fca9a39 100644
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
  import java.util.HashMap;
  import java.util.Map;
-@@ -51,6 +53,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+@@ -50,7 +53,9 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+ 
      public DragonRenderer(EntityRendererProvider.Context context) {
          super(context, MODELS.get(new BeastPose(shape(DragonBreed.FIRE, DragonStage.ADULT)), BeastModel.Layer.BODY), 1.5f);
++        DragonDye.reset();                                                             // (neue Ressourcen, neue Zeichner)
          this.addLayer(new DragonGear(this));
 +        this.addLayer(new DragonBanner(this, context.getSprites()));
          this.addLayer(new Wings());
          this.addLayer(new Glow());
      }
-@@ -100,6 +103,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+@@ -90,6 +95,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         }
+         state.dragonType = dragon.getDragonType();
+         state.stage = dragon.getStage();
++        state.dye = dragon.dye();
+         state.armor = dragon.getBodyArmorItem();
+         DragonPoser poser = this.pose(dragon, partialTicks);
+         state.pose = poser.out;
+@@ -100,6 +106,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
          state.saddlePose = dragon.rideable() && dragon.isSaddled() ? poser.dress("sattel") : null;
          if (state.saddlePose != null) {
              poser.show(state.saddlePose, "taschen", dragon.hasBags());
@@ -1677,7 +1914,7 @@ index 82c58f1c..7fca9a39 100644
          }
          if (dragon.deathTime > 9) {
              state.hasRedOverlay = false;                                               // (nur kurz rot, nicht die ganze Zeit)
-@@ -136,7 +153,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+@@ -136,7 +156,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
          in.pitch = Mth.lerp(partialTicks, dragon.flightPitchO, dragon.flightPitch);
          in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
          in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
@@ -1686,11 +1923,37 @@ index 82c58f1c..7fca9a39 100644
          in.hurt = dragon.hurtTime > 0 && dragon.hurtDuration > 0 ? Mth.clamp((dragon.hurtTime - partialTicks) / dragon.hurtDuration, 0.0f, 1.0f) : 0.0f;
          in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
          in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
+@@ -180,12 +200,13 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+ 
+     @Override
+     protected RenderType getRenderType(DragonRenderState state, boolean visible, boolean seeThrough, boolean outlined) {
+-        return visible && !seeThrough ? MODELS.body(state.pose) : super.getRenderType(state, visible, seeThrough, outlined);
++        return !visible || seeThrough ? super.getRenderType(state, visible, seeThrough, outlined)
++                : state.dye == null ? MODELS.body(state.pose) : RenderTypes.entityCutoutCull(this.getTextureLocation(state));
+     }
+ 
+     @Override
+     public Identifier getTextureLocation(DragonRenderState state) {
+-        return state.pose.shape.texture(state.pose.detail);
++        return DragonDye.texture(state.pose.shape.texture(state.pose.detail), state.dye);
+     }
+ 
+     /** Er fällt, wie es seine Bewegung sagt, und kippt nicht zur Seite. */
+@@ -217,7 +238,8 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+             DragonSkin skin = state.skin;
+             BeastShape shape = state.pose.shape;
+             int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
+-            collector.submitCustomGeometry(poses, skin(shape, false), (pose, buffer) -> skin.draw(pose, buffer, light, overlay, -1));
++            RenderType cloth = state.dye == null ? skin(shape, false) : RenderTypes.entityCutout(DragonDye.texture(shape.skinTexture(false), state.dye));
++            collector.submitCustomGeometry(poses, cloth, (pose, buffer) -> skin.draw(pose, buffer, light, overlay, -1));
+             int alpha = Math.clamp(Math.round(state.pose.glow * 205.0f), 0, 255);
+             if (alpha > 3) {
+                 int color = ARGB.color(alpha, alpha, alpha, alpha);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-index 99651b5f..28db8893 100644
+index 99651b5f..58e05235 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-@@ -351,6 +351,32 @@ public class ModLanguageProvider extends LanguageProvider {
+@@ -351,6 +351,33 @@ public class ModLanguageProvider extends LanguageProvider {
          text("message.kingdomsatwar.dragon_ride_hint", "%s: take off / climb · %s: breath · %s: his window · %s: dismount",
                  "%s: Abheben / Steigen · %s: Odem · %s: Drachenfenster · %s: Absteigen");
          text("gui.kingdomsatwar.dragon.turn", "Drag to turn him", "Ziehen, um ihn zu drehen");
@@ -1713,6 +1976,7 @@ index 99651b5f..28db8893 100644
 +                "Snorts a lot.", "Schnaubt gern.");
 +        text("gui.kingdomsatwar.dragon.slot.3", "Banner (needs a saddle)", "Banner (braucht einen Sattel)");
 +        text("message.kingdomsatwar.dragon_banner_needs_saddle", "%s needs a dragon saddle first: the banner is fixed to it", "%s braucht zuerst einen Drachensattel: Daran steckt das Banner");
++        text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
 +        text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
 +        text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");
 +        text("message.kingdomsatwar.dragon_scar", "%s barely got away. He keeps a scar.", "%s ist knapp davongekommen. Eine Narbe bleibt.");
@@ -1723,7 +1987,7 @@ index 99651b5f..28db8893 100644
          text("key.category.kingdomsatwar.dragons", "Kingdoms at War: Dragons", "Kingdoms at War: Drachen");
          text("key.kingdomsatwar.dragon_breath", "Dragon Breath (while riding)", "Drachenodem (beim Reiten)");
          text("message.kingdomsatwar.dragon_hatched", "The %s has hatched and chosen you!", "Der %s ist geschlüpft und hat dich erwählt!");
-@@ -3339,6 +3365,13 @@ public class ModLanguageProvider extends LanguageProvider {
+@@ -3339,6 +3366,13 @@ public class ModLanguageProvider extends LanguageProvider {
          add(key, pick(english, deutsch));
      }
  
@@ -1921,7 +2185,7 @@ index 07f40f6d..2f0f5e1b 100644
  
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index 3c0c6687..ab13c38d 100644
+index 3c0c6687..c34e0c29 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.dragon;
@@ -1932,7 +2196,15 @@ index 3c0c6687..ab13c38d 100644
  import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
  import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
  import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
-@@ -77,6 +78,7 @@ import org.jspecify.annotations.Nullable;
+@@ -55,6 +56,7 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+ import net.minecraft.world.entity.ai.navigation.PathNavigation;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.ServerLevelAccessor;
+@@ -77,6 +79,7 @@ import org.jspecify.annotations.Nullable;
   */
  public class DragonEntity extends TamableAnimal implements net.minecraft.world.entity.HasCustomInventoryScreen {
      private static final Identifier STAGE_MODIFIER = KingdomsAtWar.id("dragon_stage");
@@ -1940,18 +2212,20 @@ index 3c0c6687..ab13c38d 100644
      private static final EntityDataAccessor<Integer> DATA_STAGE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
      private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
      private static final EntityDataAccessor<Integer> DATA_BREATH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
-@@ -102,6 +104,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -102,6 +105,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      private static final EntityDataAccessor<org.joml.Vector3fc> DATA_AIM = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.VECTOR3);
      /** Auf wessen Schulter der Zwergdrache sitzt: Nummer des Spielers + 1, positiv rechts, negativ links (0: auf keiner). */
      private static final EntityDataAccessor<Integer> DATA_PERCH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
 +    /** Das Banner am Mast hinter dem Sattel (leer: keins). */
 +    private static final EntityDataAccessor<ItemStack> DATA_BANNER = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.ITEM_STACK);
++    /** Seine Farbe: Nummer des Farbstoffs + 1 (0: so, wie er geschlüpft ist). */
++    private static final EntityDataAccessor<Byte> DATA_DYE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
 +    /** Narben und Ringe (siehe {@link DragonMarks}). */
 +    private static final EntityDataAccessor<Integer> DATA_MARKS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
      /** So viele Stapel passen in die Satteltaschen. */
      public static final int BAG_SLOTS = 27;
  
-@@ -138,6 +144,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -138,6 +147,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** 0 = stehend, 1 = sitzend (weich). */
      public float sitBlend;
      public float sitBlendO;
@@ -1962,7 +2236,7 @@ index 3c0c6687..ab13c38d 100644
      /** Schräglage im Kurvenflug (Grad, geglättet). */
      public float bank;
      public float bankO;
-@@ -193,6 +203,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -193,6 +206,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      private static final float SHY_JUVENILE = 0.6f;
      private static final float SHY_UNTIL = 0.85f;
      private boolean shy;
@@ -1973,16 +2247,17 @@ index 3c0c6687..ab13c38d 100644
      /** Möchte der Zwergdrache (wieder) auf die Schulter? */
      private boolean wantsPerch;
      /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
-@@ -241,6 +255,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -241,6 +258,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          builder.define(DATA_BAGS, false);
          builder.define(DATA_AIM, new org.joml.Vector3f(0.0f, 0.0f, 1.0f));
          builder.define(DATA_PERCH, 0);
 +        builder.define(DATA_MARKS, 0);
 +        builder.define(DATA_BANNER, ItemStack.EMPTY);
++        builder.define(DATA_DYE, (byte) 0);
      }
  
      @Override
-@@ -248,6 +264,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -248,6 +268,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          super.addAdditionalSaveData(output);
          output.putInt("DragonStage", this.getStage().number());
          output.putInt("DragonGrowth", this.growth);
@@ -1990,20 +2265,24 @@ index 3c0c6687..ab13c38d 100644
 +        if (!this.banner().isEmpty()) {
 +            output.store("DragonBanner", ItemStack.CODEC, this.banner());
 +        }
++        if (this.dye() != null) {
++            output.store("DragonDye", DyeColor.CODEC, this.dye());
++        }
          output.putInt("DragonMode", this.getMode());
          output.putBoolean("DragonFlying", this.isFlying());
          if (this.wantsPerch) {
-@@ -274,6 +294,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -274,6 +301,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          super.readAdditionalSaveData(input);
          this.applyStage(DragonStage.byNumber(input.getIntOr("DragonStage", 1)), false);
          this.growth = input.getIntOr("DragonGrowth", 0);
 +        this.marks.load(input);
 +        this.showMarks();
 +        this.entityData.set(DATA_BANNER, input.read("DragonBanner", ItemStack.CODEC).orElse(ItemStack.EMPTY));
++        this.dye(input.read("DragonDye", DyeColor.CODEC).orElse(null));
          this.setMode(input.getIntOr("DragonMode", MODE_FOLLOW));
          this.setFlying(input.getBooleanOr("DragonFlying", false) && this.canFly());
          this.wantsPerch = input.getBooleanOr("DragonPerch", false);
-@@ -471,6 +494,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -471,6 +502,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          setStageModifier(Attributes.ARMOR, this.breed.armor(stage));
          setStageModifier(Attributes.CAMERA_DISTANCE, stage.cameraDistance() - 4.0);
          setStageModifier(Attributes.FLYING_SPEED, stage.number() >= 4 ? 0.12 : 0.0);
@@ -2015,7 +2294,7 @@ index 3c0c6687..ab13c38d 100644
          this.refreshDimensions();
          if (effects) {
              this.setHealth(this.getMaxHealth());
-@@ -483,16 +511,49 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -483,16 +519,49 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      }
  
      private void setStageModifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
@@ -2068,10 +2347,25 @@ index 3c0c6687..ab13c38d 100644
      /** Lässt den Drachen wachsen (z. B. durch Füttern). */
      public void addGrowth(int ticks) {
          DragonStage stage = this.getStage();
-@@ -718,6 +779,28 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -718,6 +787,43 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          this.playSound(SoundEvents.DONKEY_CHEST, 0.8f, 0.7f);
      }
  
++    /** In welcher Farbe man ihn gefärbt hat ({@code null}: gar nicht). */
++    public @Nullable DyeColor dye() {
++        int dye = this.entityData.get(DATA_DYE);
++        return dye <= 0 ? null : DyeColor.byId(dye - 1);
++    }
++
++    public void dye(@Nullable DyeColor color) {
++        this.entityData.set(DATA_DYE, (byte) (color == null ? 0 : color.getId() + 1));
++    }
++
++    /** So viel Farbstoff braucht es für alle seine Schuppen: je älter, desto mehr. */
++    public int dyeNeeded() {
++        return this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() + (this.getStage().number() >= 4 ? 1 : 0);
++    }
++
 +    /** Das Banner am Mast hinter dem Sattel (leer: keins). */
 +    public ItemStack banner() {
 +        return this.entityData.get(DATA_BANNER);
@@ -2097,7 +2391,7 @@ index 3c0c6687..ab13c38d 100644
      /** Nimmt die Taschen ab: Sie selbst und alles darin liegt danach neben ihm. */
      public void dropBags(ServerLevel level) {
          if (!this.hasBags()) {
-@@ -743,7 +826,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -743,7 +849,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          this.entityData.set(DATA_AIM, (direction != null ? direction : this.getLookAngle()).toVector3f());
          this.entityData.set(DATA_BREATH, BREATH_DURATION);
          // im Kriegsflug holt er schneller wieder Luft (ein Sturzflug dauert kaum länger als der Odem)
@@ -2106,7 +2400,7 @@ index 3c0c6687..ab13c38d 100644
          this.playSound(ModSounds.DRAGON_BREATH.get(this.dragonType).get(), 2.0f, this.getVoicePitch());
          return true;
      }
-@@ -1091,6 +1174,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1091,6 +1197,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          // Abheben und Landen, Hinsetzen und Aufstehen fließen ineinander
          this.airBlendO = this.airBlend;
          this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
@@ -2115,7 +2409,7 @@ index 3c0c6687..ab13c38d 100644
          this.sitBlendO = this.sitBlend;
          this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
          this.mountBlendO = this.mountBlend;
-@@ -1155,6 +1240,27 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1155,6 +1263,27 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          return state.isStarted() ? state.getTimeInMillis(this.tickCount + partialTicks) / 50.0f : Float.MAX_VALUE;
      }
  
@@ -2143,7 +2437,7 @@ index 3c0c6687..ab13c38d 100644
      /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel strecken, Umsehen, Gähnen. */
      private void tickMood() {
          int mood = this.idleEvent;
-@@ -1167,7 +1273,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1167,7 +1296,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              this.idleEvent = BossAnims.MOOD_NONE;
              return;
          }
@@ -2152,7 +2446,7 @@ index 3c0c6687..ab13c38d 100644
              int[] choices;
              if (this.isFlying()) {
                  choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_SHAKE, BossAnims.MOOD_SNORT};
-@@ -1185,6 +1291,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1185,6 +1314,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                          BossAnims.MOOD_YAWN};
              }
              this.idleEvent = choices[this.random.nextInt(choices.length)];
@@ -2162,7 +2456,7 @@ index 3c0c6687..ab13c38d 100644
              this.idleEventStart = this.tickCount;
              this.idleSide = this.random.nextBoolean() ? 1.0f : -1.0f;
              this.nextIdleEvent = this.tickCount + MOOD_LASTS[this.idleEvent] + 60 + this.random.nextInt(160);
-@@ -1231,11 +1340,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1231,11 +1363,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          }
          this.tickBreath(level);
          this.tickBlow(level);
@@ -2178,7 +2472,7 @@ index 3c0c6687..ab13c38d 100644
          if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
              this.addGrowth(20);
          }
-@@ -1270,8 +1382,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1270,8 +1405,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
          }
          if (--this.roarCooldown <= 0) {
@@ -2190,7 +2484,7 @@ index 3c0c6687..ab13c38d 100644
                  this.roar();
              }
          }
-@@ -1286,7 +1399,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1286,7 +1422,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          float share = this.getHealth() / this.getMaxHealth();
          if (!this.isTame() || this.getStage().number() > 2 || this.shy && share >= SHY_UNTIL) {
              this.shy = false;
@@ -2199,7 +2493,7 @@ index 3c0c6687..ab13c38d 100644
              this.shy = true;
              this.setTarget(null);
              this.navigation.stop();
-@@ -1352,7 +1465,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1352,7 +1488,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          boolean owner = this.isTame() && this.isOwnedBy(player);
          // Uralt und unverletzt hat er nichts mehr vom Fressen: Dann gilt der Klick mit Fleisch in der Hand wie der mit leerer Hand
          // (aufsitzen, geduckt der Befehl) – bis 1.0 verschlang er es, statt seinen Herrn aufsitzen zu lassen
@@ -2210,7 +2504,7 @@ index 3c0c6687..ab13c38d 100644
          boolean hungry = !this.isTame() || !this.getStage().isLast() || this.getHealth() < this.getMaxHealth();
  
          if (food && hungry) {
-@@ -1362,8 +1477,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1362,8 +1500,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                      this.bondWith(player);
                  }
                  boolean dragonFood = stack.is(ModItems.DRAGON_FOOD.get());
@@ -2221,18 +2515,45 @@ index 3c0c6687..ab13c38d 100644
                  this.playSound(ModSounds.DRAGON_EAT.get(), 1.0f, this.getVoicePitch());
                  ((ServerLevel) this.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, this.getX(),
                          this.getY() + this.getBbHeight(), this.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
-@@ -1416,6 +1531,21 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1416,6 +1554,48 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  return InteractionResult.SUCCESS;
              }
          }
++        // färben: Farbstoff auf die Schuppen, ein Eimer Wasser wäscht alles wieder ab
++        DyeColor color = stack.getItem() instanceof net.minecraft.world.item.DyeItem ? stack.get(DataComponents.DYE) : null;
++        if (owner && color != null && color != this.dye()) {
++            if (this.level() instanceof ServerLevel level) {
++                int needed = this.dyeNeeded();
++                if (stack.getCount() < needed && !player.hasInfiniteMaterials()) {
++                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_dye_more", this.getDisplayName(), needed));
++                } else {
++                    stack.consume(needed, player);
++                    this.dye(color);
++                    this.playSound(SoundEvents.DYE_USE, 1.0f, 0.8f);
++                    level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(color.getTextureDiffuseColor() & 0xFFFFFF, 2.0f), this.getX(),
++                            this.getY() + this.getBbHeight() * 0.6, this.getZ(), 40, this.getBbWidth() * 0.5, this.getBbHeight() * 0.35, this.getBbWidth() * 0.5, 0.0);
++                }
++            }
++            return InteractionResult.SUCCESS;
++        }
++        if (owner && this.dye() != null && stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
++            if (this.level() instanceof ServerLevel level) {
++                this.dye((DyeColor) null);
++                player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, new ItemStack(net.minecraft.world.item.Items.BUCKET)));
++                this.playSound(SoundEvents.BUCKET_EMPTY, 1.0f, 1.0f);
++                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, this.getX(), this.getY() + this.getBbHeight() * 0.8, this.getZ(),
++                        60, this.getBbWidth() * 0.5, this.getBbHeight() * 0.3, this.getBbWidth() * 0.5, 0.1);
++            }
++            return InteractionResult.SUCCESS;
++        }
 +        // sein Wappen: ein Banner an den Mast hinter dem Sattel (wer schon eins hat, tauscht)
 +        if (owner && stack.getItem() instanceof net.minecraft.world.item.BannerItem && this.rideable()) {
 +            if (!this.level().isClientSide()) {
 +                if (this.isSaddled()) {
 +                    ItemStack old = this.fly(stack);
 +                    stack.consume(1, player);
-+                    if (!old.isEmpty() && !player.getInventory().add(old)) {
-+                        player.drop(old, false);
++                    if (!old.isEmpty()) {
++                        player.getInventory().placeItemBackInInventory(old, net.minecraft.util.Prediction.SERVER_ONLY);
 +                    }
 +                } else {
 +                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_banner_needs_saddle", this.getDisplayName()));
@@ -2243,7 +2564,7 @@ index 3c0c6687..ab13c38d 100644
          if (owner && stack.is(ModItems.DRAGON_SADDLEBAGS.get()) && !this.hasBags()) {
              if (!this.level().isClientSide()) {
                  if (this.attachBags()) {
-@@ -1426,10 +1556,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1426,10 +1606,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
              return InteractionResult.SUCCESS;
          }
@@ -2261,7 +2582,7 @@ index 3c0c6687..ab13c38d 100644
                  stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                  this.playSound(SoundEvents.SHEARS_SNIP, 1.0f, 1.0f);
              }
-@@ -1799,6 +1933,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1799,6 +1983,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
          super.dropCustomDeathLoot(level, source, killedByPlayer);
          this.dropBags(level);
@@ -2692,7 +3013,7 @@ index c39693c4..fb27cddd 100644
 -    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-index 775fa3b9..4e976d72 100644
+index 775fa3b9..11274761 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 @@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
@@ -2703,7 +3024,7 @@ index 775fa3b9..4e976d72 100644
  import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
-@@ -48,6 +49,10 @@ final class DragonGearGameTests {
+@@ -48,6 +49,12 @@ final class DragonGearGameTests {
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY_FIGHT = test("dragon_pygmy_fight", DragonGearGameTests::pygmyFight);
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE = test("dragon_rare", DragonGearGameTests::rare);
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE_EGGS = test("dragon_rare_eggs", DragonGearGameTests::rareEggs);
@@ -2711,19 +3032,21 @@ index 775fa3b9..4e976d72 100644
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARACTER_DEEDS = test("dragon_character_deeds", DragonGearGameTests::deeds);
 +
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARKS = test("dragon_marks", DragonGearGameTests::marks);
++
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DYED = test("dragon_dyed", DragonGearGameTests::dyed);
  
      private DragonGearGameTests() {}
  
-@@ -58,7 +63,7 @@ final class DragonGearGameTests {
+@@ -58,7 +65,7 @@ final class DragonGearGameTests {
      static void init() {}
  
      static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
 -        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS)) {
-+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS)) {
++        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED)) {
              event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                      new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
          }
-@@ -100,6 +105,118 @@ final class DragonGearGameTests {
+@@ -100,6 +107,144 @@ final class DragonGearGameTests {
          });
      }
  
@@ -2829,6 +3152,32 @@ index 775fa3b9..4e976d72 100644
 +        });
 +    }
 +
++    /** Ein großer Drache braucht mehr Farbstoff als ein kleiner; die Farbe bleibt nach dem Laden, und Wasser wäscht sie ab. */
++    private static void dyed(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        DragonEntity dragon = dragon(helper, DragonBreed.FIRE, DragonStage.ADULT);
++        ServerPlayer owner = player(helper, dragon);
++        dragon.tame(owner);
++        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.blue(), 2));
++        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++        helper.assertTrue(dragon.dye() == null && owner.getMainHandItem().getCount() == 2, "Zwei Farbstoffe reichen für einen ausgewachsenen Drachen");
++        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.blue(), 9));
++        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++        helper.assertTrue(dragon.dye() == net.minecraft.world.item.DyeColor.BLUE && owner.getMainHandItem().getCount() == 9 - dragon.dyeNeeded(), "Er ist nicht blau, sondern " + dragon.dye());
++        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
++        dragon.saveWithoutId(out);
++        DragonEntity again = ModEntities.dragonType(DragonBreed.FIRE).create(level, EntitySpawnReason.LOAD);
++        again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
++        helper.assertTrue(again.dye() == net.minecraft.world.item.DyeColor.BLUE, "Nach dem Laden ist die Farbe weg");
++        again.discard();
++        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
++        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
++        helper.assertTrue(dragon.dye() == null && owner.getMainHandItem().is(Items.BUCKET), "Die Farbe geht nicht ab");
++        dragon.discard();
++        owner.discard();
++        helper.succeed();
++    }
++
 +    /** Gibt ihm eine Kennung, zu der dieses Wesen gehört. */
 +    private static void as(DragonEntity dragon, DragonCharacter character, DragonStage stage) {
 +        java.util.UUID id = java.util.UUID.randomUUID();
@@ -2842,7 +3191,7 @@ index 775fa3b9..4e976d72 100644
      /** Ein Ritter ohne Herrn, der nur dasteht. */
      private static SoldierEntity foe(ServerLevel level, double x, double y, double z) {
          SoldierEntity foe = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
-@@ -150,7 +267,7 @@ final class DragonGearGameTests {
+@@ -150,7 +295,7 @@ final class DragonGearGameTests {
              helper.assertTrue(dragon.getBreed() == breed && dragon.getStage() == DragonStage.HATCHLING, breed + ": falsche Art");
              for (DragonStage stage : DragonStage.values()) {
                  dragon.applyStage(stage, true);
@@ -2851,7 +3200,7 @@ index 775fa3b9..4e976d72 100644
                  helper.assertTrue(Math.abs(dragon.getScale() - breed.size(stage)) < 0.001, breed + ": Größe " + dragon.getScale());
              }
              helper.assertTrue(dragon.rideable() == (breed != DragonBreed.PYGMY), breed + ": Reiten");
-@@ -329,10 +446,22 @@ final class DragonGearGameTests {
+@@ -329,10 +474,22 @@ final class DragonGearGameTests {
              // (ein Testspieler hat keine Leitung, über die sich ein Fenster öffnen ließe)
              DragonMenu menu = DragonMenu.of(1, owner.getInventory(), dragon);
              owner.containerMenu = menu;
