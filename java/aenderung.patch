@@ -67,10 +67,10 @@ index fcfa7bdf..c5731989 100644
          server.execute(() -> {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java
 new file mode 100644
-index 00000000..27fc331e
+index 00000000..bf2d8997
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,149 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -118,6 +118,10 @@ index 00000000..27fc331e
 +    /** Erst von der Seite (alles), dann die Hiebe noch einmal schräg von vorn. */
 +    static void scene(Deque<Step> steps, String style) {
 +        scene(steps, style, 0, false);
++        front(steps, style);
++    }
++
++    static void front(Deque<Step> steps, String style) {
 +        scene(steps, style, 80, true);
 +    }
 +
@@ -146,7 +150,7 @@ index 00000000..27fc331e
 +                    HeroFilmShowcase.at(set, front ? FRONT_AIM.add(end, 0.0, 0.0) : aim(way, end, 0.0)));
 +        }));
 +        steps.add(Step.waitTicks(20));
-+        steps.add(Step.record("film_stil_" + style + (front ? "_vorn" : ""), END - from, tick -> {
++        steps.add(Step.record((front ? "film_vorn_" : "film_stil_") + style, END - from, tick -> {
 +            int f = tick + from;
 +            Puppet hero = set.cast.getFirst();
 +            HeroFilmShowcase.quiet(Minecraft.getInstance());
@@ -217,13 +221,16 @@ index 00000000..27fc331e
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 147caa7f..21af739a 100644
+index 147caa7f..c2d9c045 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -219,6 +219,9 @@ final class Showcase {
+@@ -219,6 +219,12 @@ final class Showcase {
                  case "film16_bogen" -> HeroArmsFilm.bows(steps);
                  case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                  case "film16_finale" -> HeroArmsFilm.finale(steps);
++                case "vorn_a" -> MoveStylesShowcase.front(steps, "a");
++                case "vorn_b" -> MoveStylesShowcase.front(steps, "b");
++                case "vorn_c" -> MoveStylesShowcase.front(steps, "c");
 +                case "stil_a" -> MoveStylesShowcase.scene(steps, "a");
 +                case "stil_b" -> MoveStylesShowcase.scene(steps, "b");
 +                case "stil_c" -> MoveStylesShowcase.scene(steps, "c");
