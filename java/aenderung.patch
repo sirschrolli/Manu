@@ -53,10 +53,73 @@ index 1c03f733..0e5488db 100644
          this.motion.pose(state, this.pose);
          // (der Schwanz der Drachen zieht seiner Bahn schon selbst nach, siehe DragonPoser: Die Federn sehen darum keine Drehung)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 13e69f75..69b5beba 100644
+index 13e69f75..2f980687 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-@@ -569,6 +569,7 @@ final class DragonLooksShowcase {
+@@ -339,6 +339,62 @@ final class DragonLooksShowcase {
+         }
+     }
+ 
++    /** Der Drachenhorst: einer landet, einer schläft im Nest, unten bürstet der Pfleger einen Jungen. */
++    static void roost(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            for (BlockPos pos : BlockPos.betweenClosed(OX - 44, stage.y, OZ - 44, OX + 44, stage.y + 14, OZ + 44)) {
++                if (!level.getBlockState(pos).isAir()) {
++                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
++                }
++            }
++            floor(level, stage, ground(DragonType.NATURE), 40, false);
++            BlockPos foot = BlockPos.containing(OX, stage.y, OZ);
++            io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST.blueprint(0).placeAll(level, foot, net.minecraft.world.level.block.Rotation.NONE);
++            var plan = io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST.blueprint(0);
++            BlockPos nest = plan.anchor("nest", BlockPos.ZERO);
++            BlockPos deck = plan.anchor("deck", BlockPos.ZERO);
++            DragonEntity sleeper = ModEntities.DRAGONS.get(DragonType.EARTH).get().create(level, EntitySpawnReason.COMMAND);
++            java.util.UUID id = java.util.UUID.randomUUID();
++            while (io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.of(id) != io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.LAZY) {
++                id = java.util.UUID.randomUUID();
++            }
++            sleeper.setUUID(id);
++            sleeper.applyStage(DragonStage.ADOLESCENT, false);
++            RulerShowcase.place(level, sleeper, new Vec3(OX + 0.5, stage.y + nest.getY(), OZ + nest.getZ() + 0.5), 180.0f, true);
++            sleeper.setTame(true, false);
++            sleeper.setInSittingPose(true);
++            DragonEntity host = put(level, stage, DragonBreed.ICE, DragonStage.ADULT, 1.0, deck.getY(), deck.getZ() + 0.5, 200.0f);
++            dress(host, false, false, true, false);
++            host.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.SILBERAU));
++            DragonEntity flyer = put(level, stage, DragonBreed.FIRE, DragonStage.ADULT, -17.0, 13.0, -10.0, 250.0f);
++            flyer.setFlying(true);
++            DragonEntity young = put(level, stage, DragonBreed.WATER, DragonStage.JUVENILE, -8.5, 0.0, -11.0, 120.0f);
++            var keeper = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
++            keeper.setProfession(io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
++            RulerShowcase.place(level, keeper, new Vec3(OX - 7.0, stage.y, OZ - 13.4), 30.0f, true);
++            keeper.setWorking(true);
++        }));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.once(minecraft -> minecraft.level.entitiesForRendering().forEach(e -> {
++            if (e instanceof DragonEntity d && d.isInSittingPose()) {
++                d.lull();
++            }
++        })));
++        steps.add(RulerShowcase.at(stage, -19.0, 13.0, -31.0, 0.0, 10.5, 0.0));
++        steps.add(Step.waitTicks(70));
++        steps.add(Step.waitForChunks(800));
++        steps.add(Step.screenshot("horst_ganz"));
++        steps.add(RulerShowcase.at(stage, -8.5, 15.5, -14.5, 0.5, 11.0, 0.0));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("horst_deck"));
++        steps.add(RulerShowcase.at(stage, -2.6, 2.4, -17.5, -8.0, 1.2, -12.0));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("horst_pfleger"));
++    }
++
+     /** Gefärbte Drachen in einer Reihe: vier Feuer-, vier Eisdrachen. */
+     static void dyed(Deque<Step> steps) {
+         Stage stage = new Stage();
+@@ -569,6 +625,7 @@ final class DragonLooksShowcase {
          steps.add(Step.waitTicks(40));
          steps.add(Step.server(level -> {
              valley(level, cx, stage.y, cz);
@@ -64,7 +127,7 @@ index 13e69f75..69b5beba 100644
              DragonEntity d = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
              d.setNoAi(true);
              d.setPersistenceRequired();
-@@ -584,7 +585,12 @@ final class DragonLooksShowcase {
+@@ -584,7 +641,12 @@ final class DragonLooksShowcase {
              rider.setItemSlot(EquipmentSlot.FEET, new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
              who[0] = d;
          }));
@@ -78,7 +141,7 @@ index 13e69f75..69b5beba 100644
          steps.add(Step.waitForChunks(3000));
          steps.add(Step.waitTicks(60));
          int[] tick = {0};
-@@ -631,29 +637,127 @@ final class DragonLooksShowcase {
+@@ -631,29 +693,127 @@ final class DragonLooksShowcase {
                      d.positionRider(e);
                  }
              });
@@ -229,14 +292,15 @@ index 13e69f75..69b5beba 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index ebd9be34..1137b3ff 100644
+index ebd9be34..53271bda 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -182,6 +182,7 @@ final class Showcase {
+@@ -182,6 +182,8 @@ final class Showcase {
                  case "drachen_fenster" -> DragonLooksShowcase.window(steps);
                  case "drachen_wappen" -> DragonLooksShowcase.crest(steps);
                  case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
 +                case "drachen_kunst" -> DragonLooksShowcase.stunts(steps);
++                case "drachen_horst" -> DragonLooksShowcase.roost(steps);
                  case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                  case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
@@ -768,10 +832,10 @@ index 500b791b..93de6403 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java
 new file mode 100644
-index 00000000..1ec4708d
+index 00000000..8b7eaa0a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,266 @@
 +package io.github.sirschrolli.kingdomsatwar.economy.town;
 +
 +import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.barrel;
@@ -811,7 +875,7 @@ index 00000000..1ec4708d
 +    private static final int DECK = 9;
 +    private static final int DECK_CUT = 13;
 +    private static final int LOFT = 5;
-+    private static final int TOP = 10;
++    private static final int TOP = 9;
 +
 +    private RoostDesigns() {}
 +
@@ -892,10 +956,11 @@ index 00000000..1ec4708d
 +                    int x = side.getStepX() * out + along.getStepX() * i;
 +                    int z = side.getStepZ() * out + along.getStepZ() * i;
 +                    b.set(x, TOP - 1, z, log(log, side.getAxis()));
-+                    if (out == TOWER + 1 && Math.abs(i) < 4) {
++                    // (in der Mitte sitzt darunter ein Fenster)
++                    if (out == TOWER + 1 && Math.abs(i) == 2) {
 +                        b.set(x, TOP - 2, z, log(log, side.getAxis()));
 +                        b.set(x, TOP - 3, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, side.getOpposite(), Half.TOP));
-+                    } else if (out == TOWER + 2 && Math.abs(i) < 4) {
++                    } else if (out == TOWER + 2 && Math.abs(i) == 2) {
 +                        b.set(x, TOP - 2, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, side.getOpposite(), Half.TOP));
 +                    }
 +                }
@@ -974,12 +1039,12 @@ index 00000000..1ec4708d
 +        bracketLantern(b, 1, 2, -TOWER, Direction.NORTH, Blocks.LANTERN);
 +        // (links lehnt die Leiter an der Mauer, darum sitzen die Fenster dort daneben)
 +        b.fill(TOWER, 2, 0, TOWER, 3, 0, pane());
-+        b.fill(TOWER, 7, 0, TOWER, 8, 0, s(Blocks.IRON_BARS));
++        b.fill(TOWER, 6, 0, TOWER, 7, 0, s(Blocks.IRON_BARS));
 +        b.fill(-TOWER, 2, 1, -TOWER, 3, 1, pane());
-+        b.fill(-TOWER, 7, 1, -TOWER, 8, 1, s(Blocks.IRON_BARS));
++        b.fill(-TOWER, 6, 1, -TOWER, 7, 1, s(Blocks.IRON_BARS));
 +        b.fill(0, 2, TOWER, 0, 3, TOWER, pane());
-+        b.fill(0, 7, TOWER, 0, 8, TOWER, s(Blocks.IRON_BARS));
-+        b.fill(0, 7, -TOWER, 0, 8, -TOWER, s(Blocks.IRON_BARS));
++        b.fill(0, 6, TOWER, 0, 7, TOWER, s(Blocks.IRON_BARS));
++        b.fill(0, 6, -TOWER, 0, 7, -TOWER, s(Blocks.IRON_BARS));
 +        b.set(-1, 6, -TOWER - 1, wallBanner(Blocks.WALL_BANNER.red(), Direction.NORTH));
 +        b.set(1, 6, -TOWER - 1, wallBanner(Blocks.WALL_BANNER.red(), Direction.NORTH));
 +        // unten: Bett und Truhe, der Räucherofen fürs Fleisch, Fässer, ein Tisch
@@ -1002,7 +1067,7 @@ index 00000000..1ec4708d
 +        }
 +        b.set(3, 6, -3, barrel(Direction.UP));
 +        b.set(2, 6, -4, barrel(Direction.UP));
-+        b.hangingLantern(0, 9, 0, Blocks.LANTERN);
++        b.hangingLantern(0, TOP - 1, 0, Blocks.LANTERN);
 +        b.workAt(-2, 1, 2);
 +        b.entranceAt(0, 0, -TOWER - 2);
 +        b.anchor("trough", -3, 1, 3).anchor("nest", 0, TOP + 1, 3).anchor("deck", 0, TOP + 1, -4);
