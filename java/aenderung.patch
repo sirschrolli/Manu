@@ -47,20 +47,21 @@ index afab1d7b..7beef6e2 100644
              STYLES.put("mage_" + type.id(), style("mage_" + type.id(), type.color(), mage, motes));
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 53271bda..b3ec30f3 100644
+index 53271bda..3a98adfe 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -184,6 +184,9 @@ final class Showcase {
+@@ -184,6 +184,10 @@ final class Showcase {
                  case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
                  case "drachen_kunst" -> DragonLooksShowcase.stunts(steps);
                  case "drachen_horst" -> DragonLooksShowcase.roost(steps);
 +                case "wild_kampf" -> WildDragonShowcase.fight(steps, io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed.FIRE);
++                case "wild_griff" -> WildDragonShowcase.grab(steps);
 +                case "wild_knaeuel" -> WildDragonShowcase.grapple(steps);
 +                case "wild_reiter" -> WildDragonShowcase.rider(steps);
                  case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                  case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
-@@ -737,6 +740,8 @@ final class Showcase {
+@@ -737,6 +741,8 @@ final class Showcase {
                          TowerShowcase.towerWorld(steps, java.util.List.of(DragonType.byId(scene.substring(11))));
                      } else if (scene.startsWith("townplan_")) {
                          TownShowcase.plans(steps, scene.substring(9));
@@ -71,10 +72,10 @@ index 53271bda..b3ec30f3 100644
                      } else if (scene.startsWith("boss_ende_")) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
 new file mode 100644
-index 00000000..b02a2bb9
+index 00000000..79365c95
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,346 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -86,6 +87,7 @@ index 00000000..b02a2bb9
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonGrapple;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildDragon;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairBlockEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildTestAccess;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
@@ -218,6 +220,62 @@ index 00000000..b02a2bb9
 +        }));
 +    }
 +
++    /** Er stößt herab, packt den Ritter mit den Klauen, trägt ihn hinauf und lässt ihn fallen. */
++    static void grab(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        DragonEntity[] who = {null};
++        SoldierEntity[] foe = {null};
++        steps.add(Step.once(minecraft -> minecraft.options.fov().set(58)));
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            foe[0] = knight(level, new Vec3(OX + 0.5, stage.y, OZ + 4.5), 90.0f);
++            DragonEntity d = WildDragon.create(level, DragonBreed.LIGHTNING, DragonStage.ADULT, java.util.UUID.randomUUID(), 1.0f);
++            RulerShowcase.place(level, d, new Vec3(OX - 34.0, stage.y + 17.0, OZ - 4.0), -80.0f, false);
++            d.setNoAi(true);
++            d.setFlying(true);
++            who[0] = d;
++        }));
++        steps.add(RulerShowcase.at(stage, 4.0, 5.0, 22.0, -14.0, 11.0, 0.0));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(1500));
++        int[] tick = {0};
++        Vec3[] aim = {null};
++        Vec3[] eye = {null};
++        steps.add(Step.record("film_wild_griff", 330, minecraft -> {
++            DragonEntity d = who[0];
++            if (d == null) {
++                return;
++            }
++            int t = tick[0]++;
++            minecraft.getSingleplayerServer().execute(() -> {
++                ServerLevel level = (ServerLevel) d.level();
++                if (t == 0) {
++                    d.setNoAi(false);
++                    d.setFlying(true);
++                    WildTestAccess.restless(d);
++                }
++                if (!foe[0].isAlive()) {
++                    foe[0] = knight(level, new Vec3(OX + 0.5, stage.y, OZ + 4.5), 90.0f);
++                    WildTestAccess.restless(d);
++                }
++                foe[0].setHealth(foe[0].getMaxHealth());
++                if (d.getTarget() == null && !d.grips()) {
++                    d.setTarget(foe[0]);
++                }
++            });
++            if (minecraft.level.getEntity(d.getId()) instanceof DragonEntity shown) {
++                Vec3 at = shown.position().add(0.0, 1.0, 0.0);
++                Vec3 side = Vec3.directionFromRotation(0.0f, shown.getYRot() + 70.0f).scale(13.0);
++                Vec3 wanted = at.add(side.x, -1.0, side.z);
++                wanted = new Vec3(wanted.x, Math.max(wanted.y, stage.y + 2.0), wanted.z);
++                eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.10);
++                aim[0] = aim[0] == null ? at : aim[0].lerp(at, 0.35);
++                RulerShowcase.look(minecraft, eye[0], aim[0]);
++            }
++        }));
++    }
++
 +    /** Zwei Drachen verkrallen sich über der Ebene. */
 +    static void grapple(Deque<Step> steps) {
 +        Stage stage = new Stage();
@@ -229,6 +287,7 @@ index 00000000..b02a2bb9
 +            for (int k = 0; k < 2; k++) {
 +                DragonEntity d = ModEntities.dragonType(k == 0 ? DragonBreed.FIRE : DragonBreed.ICE).create(level, EntitySpawnReason.COMMAND);
 +                d.applyStage(DragonStage.ADULT, false);
++                d.setHealth(d.getMaxHealth());
 +                d.removeAllGoals(goal -> true);
 +                RulerShowcase.place(level, d, new Vec3(OX + (k == 0 ? -16.0 : 16.0), stage.y + 27.0, OZ), k == 0 ? -90.0f : 90.0f, false);
 +                d.setFlying(true);
@@ -363,6 +422,19 @@ index 00000000..b02a2bb9
 +        return null;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonBanner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonBanner.java
+index 74b5aa7e..5947ff91 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonBanner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonBanner.java
+@@ -71,7 +71,7 @@ public final class DragonBanner extends RenderLayer<DragonRenderState, BeastMode
+                 int o = (j * (ACROSS + 1) + i) * 6;
+                 // (in den Falten braucht das Tuch seine Länge auf, sonst dehnte es sich)
+                 float reach = s * wide * Mth.lerp(flow, 0.80f, 0.94f);
+-                p[o] = -(top.x + along.x * v + ripple * free * wide * 1.5f);
++                p[o] = top.x + along.x * v + ripple * free * wide * 1.5f;                       // (sein Links ist auch im Modell links: Sonst kippt das Tuch in der Kurve vom Mast weg)
+                 p[o + 1] = 1.501f - (top.y + along.y * v + out.y * reach + lift * free * wide);
+                 p[o + 2] = -(top.z + along.z * v + out.z * reach);
+             }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
 index 892c2b54..f5bad473 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
@@ -1629,10 +1701,10 @@ index de5d1c25..a0901865 100644
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
 new file mode 100644
-index 00000000..a41bf6b8
+index 00000000..2e59b682
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,183 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 +
 +import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
@@ -1738,7 +1810,7 @@ index 00000000..a41bf6b8
 +            DragonEntity bites = this.ticks % 18 == 4 ? this.a : this.b;
 +            DragonEntity bitten = this.other(bites);
 +            bites.snap(level, bitten);
-+            bitten.hurtServer(level, bites.damageSources().mobAttack(bites), (float) bites.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5f);
++            bitten.hurtServer(level, bites.damageSources().mobAttack(bites), spares(bitten, (float) bites.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5f));
 +            Vec3 at = this.middle.add(0.0, 2.6 * this.a.size(), 0.0);
 +            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_SCALES.get(bitten.getDragonType()).get()).getItem()),
 +                    at.x, at.y, at.z, 12, 0.6, 0.6, 0.6, 0.12);
@@ -1782,6 +1854,11 @@ index 00000000..a41bf6b8
 +        return d.getHealth() / d.getMaxHealth() * 0.9 + own / (own + foe) + this.presses[side] / (double) PRESSES * 0.9 + d.getRandom().nextDouble() * 0.5;
 +    }
 +
++    /** Das Knäuel allein bringt keinen zahmen Drachen um: Er kommt mit einem Zehntel seines Lebens davon. */
++    private static float spares(DragonEntity d, float damage) {
++        return d.isTame() ? Math.min(damage, Math.max(0.0f, d.getHealth() - d.getMaxHealth() * 0.1f)) : damage;
++    }
++
 +    private void end(ServerLevel level) {
 +        boolean first = this.strength(0, this.a) >= this.strength(1, this.b);
 +        DragonEntity wins = first ? this.a : this.b;
@@ -1790,7 +1867,7 @@ index 00000000..a41bf6b8
 +        Vec3 way = falls.position().subtract(wins.position()).multiply(1.0, 0.0, 1.0);
 +        way = way.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : way.normalize();
 +        falls.setDeltaMovement(way.scale(0.7).add(0.0, -0.8, 0.0));
-+        falls.hurtServer(level, wins.damageSources().mobAttack(wins), (float) wins.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4f);
++        falls.hurtServer(level, wins.damageSources().mobAttack(wins), spares(falls, (float) wins.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4f));
 +        falls.stun(56);
 +        wins.setDeltaMovement(way.scale(-0.4).add(0.0, 0.75, 0.0));
 +        wins.roar();
@@ -1935,10 +2012,10 @@ index 00000000..eb2885ab
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/SkyRiders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/SkyRiders.java
 new file mode 100644
-index 00000000..48b0cc62
+index 00000000..dc6a39d5
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/SkyRiders.java
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,74 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.dragon.wild;
 +
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
@@ -1952,6 +2029,7 @@ index 00000000..48b0cc62
 +import net.minecraft.world.entity.EntitySpawnReason;
 +import net.minecraft.world.entity.EquipmentSlot;
 +import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.levelgen.Heightmap;
 +import org.jspecify.annotations.Nullable;
 +
 +/**
@@ -1977,8 +2055,8 @@ index 00000000..48b0cc62
 +        };
 +    }
 +
-+    /** Er bekommt seinen Drachen und sitzt auf. */
-+    public static @Nullable DragonEntity saddleUp(ServerLevel level, RealmWarriorEntity rider) {
++    /** Er bekommt seinen Drachen und sitzt auf; {@code aloft}: Er kommt geflogen, hoch über Wald und Feld (sonst steht er da, wo man ihn hinsetzt). */
++    public static @Nullable DragonEntity saddleUp(ServerLevel level, RealmWarriorEntity rider, boolean aloft) {
 +        DragonEntity dragon = ModEntities.dragonType(breed(rider.realm())).create(level, EntitySpawnReason.MOB_SUMMONED);
 +        if (dragon == null) {
 +            return null;
@@ -1992,12 +2070,23 @@ index 00000000..48b0cc62
 +        if (rider.realm() != null) {
 +            dragon.fly(rider.realm().banner(level.registryAccess()));
 +        }
-+        dragon.snapTo(rider.getX(), rider.getY() + 0.5, rider.getZ(), rider.getYRot(), 0.0f);
++        double y = rider.getY() + 0.5;
++        if (aloft) {
++            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, rider.getBlockX(), rider.getBlockZ());
++            if (rider.getY() > top - 12.0) {
++                y = Math.max(y, top + 13.0 + rider.getRandom().nextInt(6));
++            }
++        }
++        dragon.snapTo(rider.getX(), y, rider.getZ(), rider.getYRot(), 0.0f);
 +        dragon.yBodyRot = rider.getYRot();
 +        dragon.yHeadRot = rider.getYRot();
 +        level.addFreshEntity(dragon);
 +        rider.startRiding(dragon, true, false);
-+        dragon.takeOff();
++        if (dragon.level().noCollision(dragon, dragon.getBoundingBox().move(0.0, -1.2, 0.0))) {
++            dragon.setFlying(true);
++        } else {
++            dragon.takeOff();
++        }
 +        return dragon;
 +    }
 +}
@@ -3882,7 +3971,7 @@ index 99d08a83..3eca040e 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
-index 96d785ed..7e315a00 100644
+index 96d785ed..aee29e92 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
 @@ -358,7 +358,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
@@ -3903,12 +3992,13 @@ index 96d785ed..7e315a00 100644
              case CROSSBOWMAN, PAVISIER, DRAGONHUNTER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
              case PIKEMAN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
              case HALBERDIER, GUARD -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD.get()));
-@@ -1423,6 +1423,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
+@@ -1423,6 +1423,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                  this.startRiding(horse, true, false);
              }
          }
 +        if (this.role.flies() && !this.isPassenger() && level instanceof ServerLevel server) {
-+            io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.SkyRiders.saddleUp(server, this);
++            io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.SkyRiders.saddleUp(server, this,
++                    reason != EntitySpawnReason.SPAWN_ITEM_USE && reason != EntitySpawnReason.COMMAND && reason != EntitySpawnReason.DISPENSER);
 +        }
          return data;
      }
@@ -4051,7 +4141,7 @@ index 45f62a7c..8c3c53c9 100644
          WarPlanGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("war_plans")));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 new file mode 100644
-index 00000000..402e6058
+index 00000000..9e493dc1
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 @@ -0,0 +1,355 @@
@@ -4115,12 +4205,11 @@ index 00000000..402e6058
 +    }
 +
 +    private static ServerPlayer player(GameTestHelper helper, Vec3 at) {
-+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-+        player.setGameMode(GameType.SURVIVAL);
-+        player.connection.markClientLoaded();
-+        player.setPos(at);
-+        return player;
++        // (der gewöhnliche Testspieler gilt immer als kreativ: Den beachtet kein wilder Drache)
++        return Fix11WesenGameTests.player(helper, "test-wild-" + players++, at, 0.0f);
 +    }
++
++    private static int players;
 +
 +    private static BlockPos spot(GameTestHelper helper, int x, int z) {
 +        return helper.absolutePos(new BlockPos(x, TownGameTests.ground(helper), z));
@@ -4157,7 +4246,7 @@ index 00000000..402e6058
 +            }
 +            helper.assertTrue(!dragon.isAsleep(), "Er schläft trotz des Lärms weiter: " + dragon.wild().stir() + ", Störer lebt " + thief.isAlive() + ", " + thief.distanceTo(dragon) + " Blöcke weit");
 +            ModGameTests.await(helper, () -> dragon.getTarget() == thief, 60, () -> "Er geht nicht auf den Störenfried los", () -> {
-+                thief.discard();
++                Fix11WesenGameTests.leave(thief);
 +                gone(level, dragon, nest.below(3));
 +                helper.succeed();
 +            });
@@ -4190,7 +4279,7 @@ index 00000000..402e6058
 +                        WildTestAccess.longAgo(level, lair);
 +                        ModGameTests.await(helper, () -> lair.alive() && !lair.dragon().equals(first) && level.getEntity(lair.dragon()) instanceof DragonEntity, 80,
 +                                () -> "Niemand zieht ein", () -> {
-+                                    player.discard();
++                                    Fix11WesenGameTests.leave(player);
 +                                    level.getEntity(lair.dragon()).discard();
 +                                    level.removeBlock(core, false);
 +                                    WildTestAccess.forget(level, core);
@@ -4220,7 +4309,7 @@ index 00000000..402e6058
 +            dragon.setNoAi(false);
 +            helper.runAfterDelay(4, () -> {
 +                helper.assertTrue(!dragon.grips(), "Seine Klauen bleiben zu");
-+                victim.discard();
++                Fix11WesenGameTests.leave(victim);
 +                gone(level, dragon, nest.below(3));
 +                helper.succeed();
 +            });
@@ -4252,7 +4341,7 @@ index 00000000..402e6058
 +                    "Er gibt nicht auf (" + dragon.getHealth() + " von " + share + ")");
 +            dragon.wild().vanish(level);
 +            helper.assertTrue(dragon.isRemoved() && !lair.away() && lair.alive() && lair.health() < 0.95f, "Sein Hort hat ihn vergessen");
-+            hero.discard();
++            Fix11WesenGameTests.leave(hero);
 +            WildTestAccess.forget(level, core);
 +            helper.succeed();
 +        });
@@ -4290,7 +4379,7 @@ index 00000000..402e6058
 +                        helper.assertTrue(afoot.size() == 1, "Zu Fuß kämpfen " + afoot.size());
 +                        afoot.getFirst().discard();
 +                        dragons[0].wild().vanish(level);
-+                        player.discard();
++                        Fix11WesenGameTests.leave(player);
 +                        helper.succeed();
 +                    });
 +        });
@@ -4318,7 +4407,7 @@ index 00000000..402e6058
 +                    "Der Verlierer: " + lord.getHealth() + ", " + lord.wild().mood());
 +            lord.wild().vanish(level);
 +            helper.assertTrue(lair.alive(), "Der Hort gilt als leer");
-+            witness.discard();
++            Fix11WesenGameTests.leave(witness);
 +            gone(level, rival, nest.below(3));
 +            helper.succeed();
 +        });
@@ -4333,6 +4422,7 @@ index 00000000..402e6058
 +        for (int i = 0; i < 2; i++) {
 +            DragonEntity d = ModEntities.dragonType(i == 0 ? DragonBreed.FIRE : DragonBreed.ICE).create(level, EntitySpawnReason.COMMAND);
 +            d.applyStage(DragonStage.ADULT, false);
++            d.setHealth(d.getMaxHealth());
 +            d.snapTo(middle.getX() + 0.5 + (i == 0 ? -2.4 : 2.4), middle.getY() + 22.0, middle.getZ() + 0.5, i == 0 ? -90.0f : 90.0f, 0.0f);
 +            level.addFreshEntity(d);
 +            d.setFlying(true);
