@@ -268,13 +268,18 @@ public final class TroopWays {
         double speed = longbow ? 2.5 : 2.0;
         double ticks = high ? 30.0 + distance * 0.55 : distance / speed;
         Vec3 aim = target == null ? to : this.lead(target, ticks);
-        Vec3 v = arc(from, aim, Math.max(1.0, ticks));
-        double spread = (high ? 0.018 : 0.014) * this.me.realm().aimFactor();
-        v = v.add(this.f.random().nextGaussian() * spread * v.length(), this.f.random().nextGaussian() * spread * v.length(), this.f.random().nextGaussian() * spread * v.length());
-        Arrow arrow = new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
-        this.let(level, arrow, v, this.f.might(level) * (high ? 1.15f : 1.0f));
-        if (this.me.shootsFire()) {
-            arrow.igniteForSeconds(100.0f);
+        Vec3 straight = arc(from, aim, Math.max(1.0, ticks));
+        // über ein Schlachtfeld hagelt es: Für jeden, den man sieht, schießen zwei, die man nicht sieht
+        int shots = high && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.me.raid()) ? 3 : 1;
+        for (int i = 0; i < shots; i++) {
+            double spread = (high ? shots > 1 ? 0.075 : 0.018 : 0.014) * this.me.realm().aimFactor();
+            Vec3 v = straight.add(this.f.random().nextGaussian() * spread * straight.length(), this.f.random().nextGaussian() * spread * straight.length(),
+                    this.f.random().nextGaussian() * spread * straight.length());
+            Arrow arrow = new Arrow(level, from.x, from.y + i * 0.12, from.z, new ItemStack(Items.ARROW), null);
+            this.let(level, arrow, v, this.f.might(level) * (high ? 1.15f : 1.0f) * (shots > 1 ? 0.6f : 1.0f));
+            if (this.me.shootsFire()) {
+                arrow.igniteForSeconds(100.0f);
+            }
         }
         this.f.sound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (this.f.random().nextFloat() * 0.4f + (longbow ? 1.0f : 0.8f)));
     }

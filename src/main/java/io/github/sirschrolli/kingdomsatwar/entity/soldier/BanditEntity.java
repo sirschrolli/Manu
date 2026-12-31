@@ -153,6 +153,12 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         if (this.gang > 0) {
             output.putInt("Gang", this.gang);
         }
+        if (this.plunders != null) {
+            output.store("Plunders", BlockPos.CODEC, this.plunders);
+            if (!this.sack.isEmpty()) {
+                output.store("Sack", ItemStack.CODEC.listOf(), this.sack);
+            }
+        }
         if (this.captive() != FREE) {
             output.putInt("Captive", this.captive());
             output.putInt("SurrenderTicks", this.surrenderTicks);
@@ -172,6 +178,9 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         super.readAdditionalSaveData(input);
         this.setVariant(input.getIntOr("Variant", 0));
         this.gang = input.getIntOr("Gang", 0);
+        input.read("Plunders", BlockPos.CODEC).ifPresent(this::plunder);
+        this.sack.clear();
+        input.read("Sack", ItemStack.CODEC.listOf()).ifPresent(this.sack::addAll);
         if (this.gang > 0 && this.hasHome()) {
             this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
         }
@@ -485,6 +494,107 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         this.setHomeTo(camp, radius);
         this.setPersistenceRequired();
         this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
+    }
+
+    // =====================================================================================
+    // Plünderer (seit 2.0, Teil 10): In der Nacht sammeln sie auf einem Schlachtfeld ein, was liegen blieb
+    // =====================================================================================
+
+    private @Nullable BlockPos plunders;
+    /** Was er schon im Sack hat: Er lässt es fallen, wenn er stirbt. */
+    private final java.util.List<ItemStack> sack = new java.util.ArrayList<>();
+
+    /** Er sucht dieses Schlachtfeld ab. */
+    public void plunder(BlockPos field) {
+        if (this.plunders == null) {
+            this.goalSelector.addGoal(5, new PlunderGoal());
+        }
+        this.plunders = field.immutable();
+        this.setHomeTo(field, 34);
+    }
+
+    public @Nullable BlockPos plunders() {
+        return this.plunders;
+    }
+
+    public java.util.List<ItemStack> sack() {
+        return this.sack;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        this.sack.forEach(stack -> this.spawnAtLocation(level, stack));
+        this.sack.clear();
+    }
+
+    /** Von Fundstück zu Fundstück: hingehen, sich bücken, einsacken. */
+    private final class PlunderGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private @Nullable BlockPos goal;
+        private int work;
+        private int again;
+
+        PlunderGoal() {
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (BanditEntity.this.plunders == null || BanditEntity.this.getTarget() != null || BanditEntity.this.isCaptive() || BanditEntity.this.sack.size() >= 6 || --this.again > 0) {
+                return false;
+            }
+            this.again = 20;
+            this.goal = io.github.sirschrolli.kingdomsatwar.war.feud.Battlefields.next((ServerLevel) BanditEntity.this.level(), BanditEntity.this.plunders, BanditEntity.this.blockPosition());
+            return this.goal != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.goal != null && BanditEntity.this.getTarget() == null && this.work < 400
+                    && BanditEntity.this.level().getBlockState(this.goal).is(io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_RELIC.get());
+        }
+
+        @Override
+        public void start() {
+            this.work = 0;
+        }
+
+        @Override
+        public void stop() {
+            BanditEntity.this.getNavigation().stop();
+            BanditEntity.this.setShiftKeyDown(false);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            BanditEntity bandit = BanditEntity.this;
+            this.work++;
+            bandit.getLookControl().setLookAt(this.goal.getX() + 0.5, this.goal.getY() + 0.2, this.goal.getZ() + 0.5);
+            if (bandit.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(this.goal)) > 1.8 * 1.8) {
+                if (this.work % 12 == 1) {
+                    bandit.getNavigation().moveTo(this.goal.getX() + 0.5, this.goal.getY(), this.goal.getZ() + 0.5, 0.95);
+                }
+                return;
+            }
+            bandit.getNavigation().stop();
+            bandit.setShiftKeyDown(true);
+            this.work = Math.max(this.work, 330);
+            if (this.work % 14 == 0) {
+                bandit.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+            }
+            if (this.work >= 380 && bandit.level() instanceof ServerLevel level) {
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(this.goal);
+                bandit.sack.addAll(io.github.sirschrolli.kingdomsatwar.war.feud.BattleRelicBlock.loot(state, bandit.getRandom()));
+                level.destroyBlock(this.goal, false, bandit);
+                bandit.playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8f, 0.8f);
+                this.goal = null;
+            }
+        }
     }
 
     // =====================================================================================

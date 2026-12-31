@@ -26,6 +26,8 @@ public record TroopOrder(Kind kind, Vec3 place, float yaw, long until, boolean w
         /** Dorthin, was auch geschieht. */
         GO,
         /** Im Kreis um einen Zweikampf stehen und zusehen. */
-        RING
+        RING,
+        /** Sturm in einer Feldschlacht: Die ganze Reihe läuft gleich schnell auf ihren Platz zu, bis sie auf den Feind trifft. */
+        STORM
     }
 }

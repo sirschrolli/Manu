@@ -72,6 +72,13 @@ public final class TownLand {
         };
     }
 
+    /** So viele Blöcke weiter reicht das Land je Landgeschenk eines Reichs (seit 2.0: Wer ihm half, einen Krieg zu gewinnen), höchstens dreimal. */
+    public static final int GIFT = 24;
+
+    public static int reach(MinecraftServer server, Town town) {
+        return reach(town) + GIFT * Math.min(io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.GIFTS, io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.gifts(server.overworld(), town.owner()));
+    }
+
     // =====================================================================================
     // Speicher und Hülle
     // =====================================================================================
@@ -291,8 +298,9 @@ public final class TownLand {
         }
         double dx = pos.getX() - town.banner().getX();
         double dz = pos.getZ() - town.banner().getZ();
-        if (dx * dx + dz * dz > (double) reach(town) * reach(town)) {
-            return Component.translatable("border.kingdomsatwar.too_far", reach(town), town.name()).withStyle(ChatFormatting.RED);
+        int far = reach(server, town);
+        if (dx * dx + dz * dz > (double) far * far) {
+            return Component.translatable("border.kingdomsatwar.too_far", far, town.name()).withStyle(ChatFormatting.RED);
         }
         if (stones(server, town.id()).size() >= MAX_STONES) {
             return Component.translatable("border.kingdomsatwar.too_many", MAX_STONES).withStyle(ChatFormatting.RED);
@@ -324,6 +332,10 @@ public final class TownLand {
             return Component.translatable("border.kingdomsatwar.conquered_by_other", realm.displayName()).withStyle(ChatFormatting.RED);
         }
         if (state.atWar(realm, player.getUUID())) {
+            return null;
+        }
+        // seit 2.0, Teil 10: Dieses Reich hat ihm Land geschenkt – kein Grund für einen Krieg
+        if (io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.granted(level, realm, town.owner()) || io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.granted(level, realm, player.getUUID())) {
             return null;
         }
         long now = level.getGameTime();
@@ -481,7 +493,7 @@ public final class TownLand {
                 }
             }
             // wie weit die Steine stehen dürfen (blasser Kreis um das Stadtbanner)
-            int reach = reach(town);
+            int reach = reach(level.getServer(), town);
             double cx = town.banner().getX() + 0.5;
             double cz = town.banner().getZ() + 0.5;
             int steps = (int) (2 * Math.PI * reach / 3.0);

@@ -151,6 +151,10 @@ final class Showcase {
                 case "hauptleute_flucht" -> CaptainShowcase.rout(steps);
                 case "hauptleute_duell" -> CaptainShowcase.duel(steps);
                 case "hauptleute_fenster" -> CaptainShowcase.screens(steps);
+                case "feld_schlacht" -> FeudShowcase.battle(steps);
+                case "feld_danach" -> FeudShowcase.after(steps);
+                case "feld_bote" -> FeudShowcase.messenger(steps);
+                case "feld_karte" -> FeudShowcase.chart(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);

@@ -47,6 +47,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FUSE = register("siege.cannon.fuse");
     public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FIRE = register("siege.cannon.fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FAR = register("siege.cannon.far");
+    /** Eine Feldschlacht, meilenweit entfernt. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> BATTLE_FAR = register("war.battle.far");
+    /** Ein Heer im Gleichschritt, ein Heer im Sturm, zwei Reihen, die aufeinandertreffen, und Pfeile über dem Feld. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAR_MARCH = register("war.march");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAR_CHARGE = register("war.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAR_CLASH = register("war.clash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAR_ARROWS = register("war.arrows");
     public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_SWAB = register("siege.cannon.swab");
     public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_RAM = register("siege.cannon.ram");
     public static final DeferredHolder<SoundEvent, SoundEvent> BALL_IMPACT = register("siege.ball.impact");

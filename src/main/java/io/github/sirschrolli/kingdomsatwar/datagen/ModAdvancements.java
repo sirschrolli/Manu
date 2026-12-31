@@ -515,6 +515,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Changing Colours", "Farbe gewechselt", "Take a defeated captain into your service", "Nimm einen besiegten Hauptmann in deinen Dienst");
         node("kingdoms/captain_spared", "kingdoms/captain_slain", vanilla(Items.WIND_CHARGE)).when("spared", p -> granted())
                 .text("Until We Meet Again", "Man sieht sich", "Let a defeated captain go", "Lass einen besiegten Hauptmann laufen");
+        // seit 2.0, Teil 10: die Kriege der Reiche untereinander
+        node("kingdoms/field_battle", "kingdoms/realm_warrior", vanilla(Items.IRON_SWORD)).when("battle", p -> granted())
+                .text("In the Thick of It", "Mittendrin", "Fight in a battle between two realms", "Kämpfe in einer Feldschlacht zweier Reiche mit");
+        node("kingdoms/kingmaker", "kingdoms/field_battle", vanilla(Items.GOLDEN_HELMET)).goal().when("war", p -> granted())
+                .text("Kingmaker", "Königsmacher", "Help a realm to win its war", "Hilf einem Reich, seinen Krieg zu gewinnen");
+        node("kingdoms/two_purses", "kingdoms/field_battle", vanilla(Items.GOLD_INGOT)).when("both", p -> granted())
+                .text("Two Purses", "Zwei Geldbeutel", "Take the gold of both sides in a war", "Nimm in einem Krieg das Gold beider Seiten");
         node("kingdoms/dragon_rider", "kingdoms/realm_warrior", ModItems.DRAGON_SADDLE).goal().any()
                 .when("rider", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.DRAGON_RIDER).get())).when("dragon", p -> granted())
                 .text("Shot Out of the Sky", "Vom Himmel geholt", "Defeat a dragon rider of a foreign realm or bring down his dragon",

@@ -358,6 +358,7 @@ public final class ModGameTests {
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
         CaptainGameTests.init();    // seit 2.0, Teil 10: Hauptleute mit Namen, Mut und Angst
+        FeudGameTests.init();       // seit 2.0, Teil 10: Kriege der Reiche untereinander
         CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
@@ -649,6 +650,7 @@ public final class ModGameTests {
         RulerGameTests.register(event);
         RealmTroopGameTests.register(event);
         CaptainGameTests.register(event);
+        FeudGameTests.register(event);
         CannonGameTests.register(event);
         DynastyGameTests.register(event);
         Beta12GameTests.register(event, environment);

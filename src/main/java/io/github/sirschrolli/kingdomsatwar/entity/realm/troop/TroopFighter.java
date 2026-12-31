@@ -52,6 +52,8 @@ import org.jspecify.annotations.Nullable;
  * {@link TroopStyle}. Die Schützen, Helfer und Reiter haben ihre eigenen Wege in {@link TroopWays}.
  */
 public final class TroopFighter {
+    /** So schnell läuft im Sturm die ganze Reihe, der Ritter wie der Knecht. */
+    private static final double STORM_PACE = 0.46;
     /** Wer den Schild erst so kurz (Ticks) vor dem Hieb gehoben hat, lenkt ihn ab. */
     private static final int PARRY_WINDOW = 10;
     /** So lange (Ticks) nach einem abgefangenen Schlag gelingt ihm keiner mehr. */
@@ -268,6 +270,20 @@ public final class TroopFighter {
                     }
                 }
             }
+            case STORM -> {
+                if (level.getGameTime() > order.until() || off < 1.4 || target != null && this.flat(target) < this.style.distance() + 1.4) {
+                    this.order(null);
+                    return;
+                }
+                if (this.plays("schildwall")) {
+                    this.rest();
+                }
+                if (!this.busy() && (--this.repath <= 0 || this.me.getNavigation().isDone())) {
+                    this.repath = 24;
+                    double pace = Mth.clamp(STORM_PACE / Math.max(0.1, this.me.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)), 1.0, 2.1);
+                    this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, this.me.isPassenger() ? this.style.run() * 1.2 : pace);
+                }
+            }
             case FLANK -> {
                 if (target == null || level.getGameTime() > order.until() || off < 3.0 || this.flat(target) < 5.0 && this.angleTo(target) < 70.0f) {
                     this.order(null);
@@ -428,7 +444,7 @@ public final class TroopFighter {
         if (this.command != null) {
             this.command.tick(level, target);
         }
-        if (this.order != null && target == null && this.order.kind() != TroopOrder.Kind.RETREAT && this.order.kind() != TroopOrder.Kind.FLEE && this.order.kind() != TroopOrder.Kind.GO
+        if (this.order != null && target == null && !io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.me.raid()) && this.order.kind() != TroopOrder.Kind.RETREAT && this.order.kind() != TroopOrder.Kind.FLEE && this.order.kind() != TroopOrder.Kind.GO
                 && this.order.kind() != TroopOrder.Kind.RING) {
             this.order(null);
         }
@@ -853,7 +869,8 @@ public final class TroopFighter {
             return false;
         }
         if (entity instanceof RealmWarriorEntity warrior) {
-            return !this.me.sidesWith(warrior) && (warrior == this.me.getTarget() || warrior.getTarget() == this.me);
+            return !this.me.sidesWith(warrior) && (warrior == this.me.getTarget() || warrior.getTarget() == this.me
+                    || io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.foes(this.me.raid(), warrior.raid()));
         }
         if (entity instanceof Player player) {
             return !player.isCreative() && !player.isSpectator() && (player == this.me.getTarget() || this.me.isIntruder(player));

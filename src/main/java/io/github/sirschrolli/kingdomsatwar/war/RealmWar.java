@@ -346,6 +346,11 @@ public final class RealmWar {
             sub = Component.translatable("realm.kingdomsatwar.discover.leaderless").withStyle(ChatFormatting.GRAY);
         } else {
             sub = Component.translatable("realm.kingdomsatwar.discover.ruler", state.ruler(realm)).withStyle(ChatFormatting.GRAY);
+            // seit Teil 10: Seine Burg steht unter fremdem Banner
+            Component under = io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.under(level, realm);
+            if (under != null) {
+                sub = sub.copy().append(", ").append(under);
+            }
         }
         player.connection.send(new ClientboundSetSubtitleTextPacket(sub));
         if (!conquered) {
@@ -604,6 +609,10 @@ public final class RealmWar {
         RealmState state = RealmState.of(level);
         state.conquer(realm, player.getUUID(), level.getGameTime());
         state.save(level);
+        // seit Teil 10: Wer dem Besiegten huldigte, ist wieder frei
+        for (Realm freed : io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.free(level, realm)) {
+            player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.freed", freed.displayName()).withStyle(ChatFormatting.GREEN));
+        }
         // das alte Reichsbanner nimmt der Eroberer als Trophäe mit; hinter dem Thron hängt fortan sein eigenes
         ItemStack trophy = realm.banner(level.registryAccess());
         if (!player.getInventory().add(trophy)) {

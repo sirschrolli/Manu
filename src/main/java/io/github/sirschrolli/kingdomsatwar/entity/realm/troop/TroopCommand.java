@@ -83,6 +83,9 @@ public final class TroopCommand {
             }
             return;
         }
+        if (io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.me.raid())) {
+            return;                                                                          // (in einer Feldschlacht führt der Ablauf der Schlacht: BattleActs)
+        }
         CaptainMind mind = this.me.mind();
         if (mind != null && mind.distracted(level)) {
             // er läuft davon, einem Schützen hinterher oder bückt sich nach Gold: Seine Leute kämpfen so lange ohne ihn

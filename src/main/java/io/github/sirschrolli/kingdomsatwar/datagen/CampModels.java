@@ -22,6 +22,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.AbstractBedBlock;
+import io.github.sirschrolli.kingdomsatwar.war.feud.BattleRelicBlock;
+import io.github.sirschrolli.kingdomsatwar.war.feud.BattleWreckBlock;
+import io.github.sirschrolli.kingdomsatwar.war.feud.WarGraveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
@@ -355,6 +358,69 @@ final class CampModels {
         Identifier drumModel = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/war_drum");
         blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(drum, BlockModelGenerators.plainVariant(drumModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blocks.itemModelOutput.accept(drum.asItem(), ItemModelUtils.plainModel(drumModel));
+
+        fields(blocks);
+    }
+
+    /** Was nach einer Feldschlacht liegen bleibt (seit 2.0): Die Modelle baut tools/kueche/schlachtfeld.py. */
+    private static void fields(BlockModelGenerators blocks) {
+        Block relic = io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_RELIC.get();
+        var parts = net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(relic);
+        Block grave = io.github.sirschrolli.kingdomsatwar.registry.Warfields.WAR_GRAVE.get();
+        var hill = net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(grave);
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            for (BattleRelicBlock.Kind kind : BattleRelicBlock.Kind.values()) {
+                if (kind == BattleRelicBlock.Kind.SHIELD || kind == BattleRelicBlock.Kind.BANNER) {
+                    for (net.minecraft.world.item.DyeColor color : net.minecraft.world.item.DyeColor.values()) {
+                        parts = parts.with(BlockModelGenerators.condition().term(BattleRelicBlock.FACING, side).term(BattleRelicBlock.KIND, kind).term(BattleRelicBlock.COLOR, color),
+                                relic(kind.getSerializedName() + "_" + color.getSerializedName(), side));
+                    }
+                } else {
+                    parts = parts.with(BlockModelGenerators.condition().term(BattleRelicBlock.FACING, side).term(BattleRelicBlock.KIND, kind), relic(kind.getSerializedName(), side));
+                }
+            }
+            parts = parts.with(BlockModelGenerators.condition().term(BattleRelicBlock.FACING, side).term(BattleRelicBlock.GROWN, true), relic("growth", side));
+            hill = hill.with(BlockModelGenerators.condition().term(WarGraveBlock.FACING, side).term(WarGraveBlock.OLD, false), relic("grave", side));
+            hill = hill.with(BlockModelGenerators.condition().term(WarGraveBlock.FACING, side).term(WarGraveBlock.OLD, true), relic("grave_old", side));
+            for (net.minecraft.world.item.DyeColor color : net.minecraft.world.item.DyeColor.values()) {
+                hill = hill.with(BlockModelGenerators.condition().term(WarGraveBlock.FACING, side).term(WarGraveBlock.COLOR, color), relic("grave_shield_" + color.getSerializedName(), side));
+            }
+        }
+        blocks.blockStateOutput.accept(parts);
+        blocks.blockStateOutput.accept(hill);
+        // die großen Trümmer: das Ding selbst, darüber die Tücher und Schilde in der Farbe des Reichs, später das Gras
+        var wrecks = net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_WRECK.get());
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            for (BattleWreckBlock.Kind kind : BattleWreckBlock.Kind.values()) {
+                String name = "wreck_" + kind.getSerializedName();
+                if (kind == BattleWreckBlock.Kind.PYRE) {
+                    for (boolean cold : new boolean[] {false, true}) {
+                        wrecks = wrecks.with(BlockModelGenerators.condition().term(BattleWreckBlock.FACING, side).term(BattleWreckBlock.KIND, kind).term(BattleWreckBlock.GROWN, cold),
+                                relic(cold ? name + "_cold" : name, side));
+                    }
+                    continue;
+                }
+                wrecks = wrecks.with(BlockModelGenerators.condition().term(BattleWreckBlock.FACING, side).term(BattleWreckBlock.KIND, kind), relic(name, side));
+                if (kind.painted()) {
+                    for (net.minecraft.world.item.DyeColor color : net.minecraft.world.item.DyeColor.values()) {
+                        wrecks = wrecks.with(BlockModelGenerators.condition().term(BattleWreckBlock.FACING, side).term(BattleWreckBlock.KIND, kind).term(BattleWreckBlock.COLOR, color),
+                                relic(name + "_cloth_" + color.getSerializedName(), side));
+                    }
+                }
+            }
+            wrecks = wrecks.with(BlockModelGenerators.condition().term(BattleWreckBlock.FACING, side).term(BattleWreckBlock.GROWN, true), relic("growth", side));
+        }
+        blocks.blockStateOutput.accept(wrecks);
+    }
+
+    private static net.minecraft.client.data.models.MultiVariant relic(String name, net.minecraft.core.Direction side) {
+        var plain = BlockModelGenerators.plainVariant(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/relic/" + name));
+        return switch (side) {
+            case EAST -> plain.with(BlockModelGenerators.Y_ROT_90);
+            case SOUTH -> plain.with(BlockModelGenerators.Y_ROT_180);
+            case WEST -> plain.with(BlockModelGenerators.Y_ROT_270);
+            default -> plain;
+        };
     }
 
     /** Verband und Feldeintopf: flach gezeichnet. */

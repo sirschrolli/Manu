@@ -18,5 +18,7 @@ public final class EnvoyClient {
         event.register(io.github.sirschrolli.kingdomsatwar.network.OpenVerdictPayload.TYPE, (payload, context) -> VerdictScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.OpenCaptainPayload.TYPE, (payload, context) -> CaptainOfferScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.CaptainListPayload.TYPE, (payload, context) -> CaptainsScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.OpenFeudPayload.TYPE, (payload, context) -> FeudOfferScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.RealmChartPayload.TYPE, (payload, context) -> RealmChartScreen.open(payload));
     }
 }

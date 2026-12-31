@@ -1047,6 +1047,11 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (!(target instanceof Enemy) || target instanceof NeutralMob || this.isAlliedTo(target)) {
             return false;
         }
+        // seit Teil 10: in einer Feldschlacht die Gegner der Seite, für die der Herr kämpft
+        if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity man && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(man.raid())) {
+            return this.level() instanceof ServerLevel field && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.hates(field, man.raid(), this)
+                    && (this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 24.0));
+        }
         // seit 3.0.2: die Krieger eines Reichs, mit dem der Herr nicht im Krieg liegt, sind keine Feinde
         if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior && this.getOwnerId() != null
                 && this.level() instanceof ServerLevel level

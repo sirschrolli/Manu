@@ -241,6 +241,14 @@ public final class Diplomacy {
             state.save(level);
             return;
         }
+        // seit Teil 10: Ein Vasall und sein Herr stehen füreinander ein
+        for (Realm other : io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.dragged(level, realm, player)) {
+            ServerPlayer told = level.getServer().getPlayerList().getPlayer(player);
+            if (told != null) {
+                told.sendSystemMessage(Component.translatable("feud.kingdomsatwar.dragged", other.displayName(), realm.shortName()).withStyle(ChatFormatting.RED));
+            }
+            war(level, other, player);
+        }
         RealmState.Pact pact = state.pactIfPresent(realm, player);
         if (pact != null) {
             long now = level.getGameTime();
@@ -372,8 +380,10 @@ public final class Diplomacy {
                         ? Component.translatable("diplomacy.kingdomsatwar.note.alliance_wait", days(ALLIANCE_AFTER - (now - pact.since()))) : null;
                 out.add(gate(Offer.ALLIANCE, price, refusal != null ? refusal : wait != null ? wait : afford(player, price), null));
             }
-            if (standing == Standing.ALLIANCE) {
-                long since = pact.aidAt() < 0L ? Long.MAX_VALUE : now - pact.aidAt();
+            boolean owed = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, false);
+            if (standing == Standing.ALLIANCE || owed) {
+                // (seit Teil 10: Wer dem Reich zum Sieg verhalf, dem schickt es auch ohne Bündnis und ohne Wartezeit Leute)
+                long since = owed || pact == null || pact.aidAt() < 0L ? Long.MAX_VALUE : now - pact.aidAt();
                 out.add(gate(Offer.AID, 0, refusal != null ? refusal : since < AID_EVERY
                         ? Component.translatable("diplomacy.kingdomsatwar.note.aid_wait", days(AID_EVERY - since)) : null,
                         Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(realm))));
@@ -487,7 +497,11 @@ public final class Diplomacy {
                 if (sent <= 0) {
                     return Result.fail(Component.translatable("diplomacy.kingdomsatwar.note.unavailable"));
                 }
-                pact.setAidAt(now);
+                if (io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, true)) {
+                    player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.favour.used", realm.shortName()).withStyle(ChatFormatting.GRAY));
+                } else {
+                    pact.setAidAt(now);
+                }
                 state.save(level);
                 return Result.ok(Component.translatable("diplomacy.kingdomsatwar.done.aid", sent, realm.shortName()));
             }

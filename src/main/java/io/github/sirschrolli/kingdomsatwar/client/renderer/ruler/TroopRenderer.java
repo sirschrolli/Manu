@@ -95,7 +95,7 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         ArmorBreak.Step worn = ArmorBreak.step(entity);
         io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge badge = entity.badge();
         TroopLook look = drives ? TroopLook.driver(entity.role(), person, worn.now()) : badge != null ? TroopLook.captain(badge, worn.now())
-                : TroopLook.of(entity.role(), entity.realm(), person, worn.now());
+                : TroopLook.of(entity.role(), entity.livery(), person, worn.now());
         if (aboard) {
             // auf dem Streitwagen steht er frei: Er dreht sich, wohin er will (im Sattel dreht sich nur der Rumpf)
             float head = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
@@ -105,17 +105,17 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
         state.look = look;
         state.motion = motion;
-        state.gear = TroopTextures.gear(entity.realm(), worn.now() > 0);
+        state.gear = TroopTextures.gear(entity.livery(), worn.now() > 0);
         if (worn.breaks() && state.gear != null) {
             TroopLook was = drives ? TroopLook.driver(entity.role(), person, worn.before()) : badge != null ? TroopLook.captain(badge, worn.before())
-                    : TroopLook.of(entity.role(), entity.realm(), person, worn.before());
+                    : TroopLook.of(entity.role(), entity.livery(), person, worn.before());
             ArmorBreak.shed(entity, look.lost(was), state.gear, worn.now());
         }
         state.folk = TroopTextures.folk(look.people());
         state.near = state.distanceToCameraSq < FINE * FINE;
         state.loaded = entity.isLoaded();
         state.pavise = entity.role() == WarriorRole.PAVISIER && !entity.hasPlanted();
-        state.trail = ARGB.srgbLerp(0.22f, 0xFFFFFFFF, 0xFF000000 | entity.realm().color()) & 0xFFFFFF;
+        state.trail = ARGB.srgbLerp(0.22f, 0xFFFFFFFF, 0xFF000000 | entity.livery().color()) & 0xFFFFFF;
         state.move = entity.actNumber();
         state.moveTime = entity.actTime(partialTicks);
         int sequence = entity.actSequence();

@@ -37,6 +37,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RulerLang.register(this::text);
         TroopLang.register(this::text);
         CaptainLang.register(this::text);
+        FeudLang.register(this::text);
         CreeperLang.register(this::text);
         WildDragonLang.register(this::text);
         SpiderLang.register(this::text);

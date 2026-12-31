@@ -23816,5 +23816,78 @@
       "kingdomsatwar:voice/soldier/victory_en_3b"
     ],
     "subtitle": "subtitles.kingdomsatwar.voice.soldier.victory"
+  },
+  "war.arrows": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:war/pfeilhagel1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:war/pfeilhagel2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.war.arrows"
+  },
+  "war.battle.far": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:war/schlacht_fern1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:war/schlacht_fern2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:war/schlacht_fern3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.war.battle.far"
+  },
+  "war.charge": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:war/sturmlauf1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:war/sturmlauf2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.war.charge"
+  },
+  "war.clash": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:war/zusammenprall1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:war/zusammenprall2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.war.clash"
+  },
+  "war.march": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:war/marschtritt1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:war/marschtritt2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:war/marschtritt3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.war.march"
   }
 }

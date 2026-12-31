@@ -1315,6 +1315,8 @@ public final class ModEntities {
         REALM_WARRIORS.values().forEach(type -> event.put(type.get(),
                 io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity.createAttributes().build()));
         event.put(Envoys.REALM_ENVOY.get(), io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity.createAttributes().build());
+        event.put(Envoys.MESSENGER.get(), io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity.createAttributes()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 48.0).build());
         event.put(Tourneys.TOURNEY_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.tourney.TourneyKnightEntity.createAttributes().build());
         event.put(CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.createAttributes().build());
         event.put(VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.createAttributes().build());

@@ -37,6 +37,9 @@ public final class SessionState {
             "arms.Riposte: RAISED READY",
             "arms.Dragonbone: HITS",
             "arms.FinalBlow: SAFE",
+            "war.feud.FieldBattle: BARS",
+            "war.feud.BattleActs: SCENES",
+            "war.feud.RealmChart: JOBS",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",

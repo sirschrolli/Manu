@@ -33,6 +33,8 @@ public final class WarCommand {
                 .then(Commands.literal("rat").executes(context -> start(context.getSource(), Stage.COUNCIL)))
                 .then(Commands.literal("lager").executes(context -> start(context.getSource(), Stage.CAMP)))
                 .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
+                .then(Commands.literal("reiche").executes(context -> feud(context.getSource())))
+                .then(Commands.literal("schlacht").executes(context -> battle(context.getSource())))
                 .then(Commands.literal("weiter").executes(context -> next(context.getSource())))
                 .then(Commands.literal("stop").executes(context -> stop(context.getSource())));
     }
@@ -79,7 +81,38 @@ public final class WarCommand {
         return 1;
     }
 
+    /** Zwei Reiche in der Nähe geraten sofort aneinander (seit Teil 10): Boten, Aufmarsch, Feldschlacht. */
+    public static int feud(CommandSourceStack source) throws CommandSyntaxException {
+        io.github.sirschrolli.kingdomsatwar.war.feud.Feud feud = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.begin(source.getServer().overworld(), source.getPlayerOrException());
+        if (feud == null) {
+            source.sendFailure(Component.translatable("command.kingdomsatwar.war.no_neighbours"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.feud", feud.a().displayName(), feud.b().displayName()), true);
+        return 1;
+    }
+
+    /** Eine Feldschlacht gleich hier vor dem Spieler (seit Teil 10). */
+    public static int battle(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = source.getServer().overworld();
+        Realm a = RealmMap.owner(level, player.blockPosition());
+        Realm b = Realm.EISENMARK.equals(a) ? Realm.RABENSTEIN : Realm.EISENMARK;
+        for (RealmMap.Site site : RealmMap.around(level, player.blockPosition(), 2)) {
+            if (!site.realm().equals(a)) {
+                b = site.realm();
+                break;
+            }
+        }
+        net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0f, player.getYRot());
+        net.minecraft.core.BlockPos field = net.minecraft.core.BlockPos.containing(player.position().add(ahead.scale(34.0)));
+        io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.force(level, a, b, field, player.getYRot());
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.battle"), true);
+        return 1;
+    }
+
     public static int stop(CommandSourceStack source) {
+        io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.reset(source.getServer().overworld());
         WarPlans.reset(source.getServer().overworld());
         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
         return 1;

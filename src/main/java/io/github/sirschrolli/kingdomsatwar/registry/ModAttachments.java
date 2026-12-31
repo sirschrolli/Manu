@@ -112,6 +112,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.captain.Captains.Book::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.captain.Captains.Book.CODEC.fieldOf("captains")).build());
 
+    /** Die Kriege der Reiche untereinander, die Vasallen und die Schlachtfelder (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.Book>> FEUDS = ATTACHMENTS.register("feuds",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.Book::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.Book.CODEC.fieldOf("feuds")).build());
+
     /** Was an den Burgen der Reiche zu Bruch ging (seit 2.0, Teil 10, an der Oberwelt): Nach ein paar ruhigen Tagen mauern sie es wieder zu. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars>> CASTLE_SCARS = ATTACHMENTS.register("castle_scars",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars::new)

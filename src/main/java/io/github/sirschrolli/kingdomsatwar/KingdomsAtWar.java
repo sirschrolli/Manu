@@ -99,6 +99,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.HeroArms.init();         // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
+        io.github.sirschrolli.kingdomsatwar.registry.Warfields.init();       // seit 2.0, Teil 10: was von Feldschlachten bleibt
         io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
         io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
         io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge

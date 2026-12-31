@@ -72,6 +72,8 @@ import org.jspecify.annotations.Nullable;
 public class RealmWarriorEntity extends Monster implements io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss, io.github.sirschrolli.kingdomsatwar.war.Courage.Brave {
     /** Die Kennung des Reichs (seit 3.0: daraus kennt auch der Client Farben und Wappen). */
     private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
+    /** Wessen Farben er trägt, wenn es nicht die seines Reichs sind (seit Teil 10: Sein Herr huldigt einem anderen). */
+    private static final EntityDataAccessor<String> DATA_LIVERY = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
     /** Der Zuschlag auf die Lebenskraft wehrhafter Reiche. */
     private static final net.minecraft.resources.Identifier STALWART = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("realm_stalwart");
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
@@ -557,6 +559,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_REALM, Realm.EISENMARK.id());
+        builder.define(DATA_LIVERY, "");
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_ACT, 0);
         builder.define(DATA_FLAGS, (byte) LOADED);
@@ -565,6 +568,19 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
 
     public Realm realm() {
         return Realm.byId(this.entityData.get(DATA_REALM));
+    }
+
+    /** Wessen Farben und Wappen er trägt: die seines Reichs – oder die des Herrn, dem es huldigt. */
+    public Realm livery() {
+        String id = this.entityData.get(DATA_LIVERY);
+        return id.isEmpty() ? this.realm() : Realm.byId(id);
+    }
+
+    public void setLivery(Realm realm) {
+        String id = realm.equals(this.realm()) ? "" : realm.id();
+        if (!id.equals(this.entityData.get(DATA_LIVERY))) {
+            this.entityData.set(DATA_LIVERY, id);
+        }
     }
 
     public void setRealm(Realm realm) {
@@ -946,6 +962,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         if (target instanceof RealmWarriorEntity || !target.isAlive() || this.yielded > 0 || this.escortOf != null || this.spying) {
             return false;
         }
+        // seit Teil 10: In der Feldschlacht zählt nur, auf wessen Seite jemand kämpft; wer bloß zusieht, den lassen sie in Ruhe
+        if (io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.raid)) {
+            return this.level() instanceof ServerLevel field && this.distanceToSqr(target) < 30.0 * 30.0 && !(target instanceof Player player && (player.isCreative() || player.isSpectator()))
+                    && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.hates(field, this.raid, target)
+                    && (this.role.ranged() || !(target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon && dragon.isFlying()));
+        }
         // seit 2.0: Kniet ihr Herrscher, ruhen die Waffen, bis das Urteil gesprochen ist
         if (this.level() instanceof ServerLevel hushed && RealmState.of(hushed).hushed(this.realm(), hushed.getGameTime())) {
             return false;
@@ -1146,8 +1168,11 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         if (this.escortOf != null && this.tickCount % 20 == 7) {
             this.escortTick(level);
         }
+        if (this.tickCount % 100 == 2) {
+            this.setLivery(io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.livery(level, this));
+        }
         // seit 3.0.2: wer willkommen ist (weiße Fahne, Vertrag), den lassen sie wieder in Ruhe
-        if (this.tickCount % 10 == 3 && this.getTarget() instanceof Player wanted
+        if (this.tickCount % 10 == 3 && this.getTarget() instanceof Player wanted && !io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.raid)
                 && io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), wanted)) {
             this.setTarget(null);
         }
@@ -1223,7 +1248,12 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                 || source.getEntity() instanceof SoldierEntity soldier && this.escortOf.equals(soldier.getOwnerId()))) {
             return false;   // die Waffenhilfe nimmt dem, dem sie folgt (und seinen Leuten), keinen Streich übel
         }
-        if (source.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()
+        // seit Teil 10: In der Feldschlacht entscheidet der erste Hieb, auf wessen Seite man steht; die eigenen Leute trifft man nicht
+        boolean battle = io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(this.raid);
+        if (battle && source.getEntity() != null && !io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.strikes(level, this, source.getEntity())) {
+            return false;
+        }
+        if (!battle && source.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()
                 && !RealmState.of(level).isConquered(this.realm())) {
             if (io.github.sirschrolli.kingdomsatwar.war.Diplomacy.whiteFlag(player)) {
                 // Verrat unter der weißen Fahne

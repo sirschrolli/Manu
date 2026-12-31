@@ -93,6 +93,9 @@ public final class DragonWar {
                 || isCaptive(entity) || DragonBreath.isAlly(dragon, entity)) {
             return false;
         }
+        if (entity instanceof RealmWarriorEntity man && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(man.raid())) {
+            return dragon.level() instanceof ServerLevel field && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.hates(field, man.raid(), dragon);
+        }
         if (entity instanceof RealmWarriorEntity warrior) {
             UUID owner = dragon.getOwnerReference() == null ? null : dragon.getOwnerReference().getUUID();
             return owner != null && dragon.level() instanceof ServerLevel level && RealmState.of(level).atWar(warrior.realm(), owner);

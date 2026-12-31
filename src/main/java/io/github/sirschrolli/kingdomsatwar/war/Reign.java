@@ -380,7 +380,7 @@ public final class Reign {
         }
         ServerLevel overworld = server.overworld();
         int n = 0;
-        for (VillageLocator.Found village : VillageLocator.within(overworld, town.banner(), TownLand.reach(town) + 48)) {
+        for (VillageLocator.Found village : VillageLocator.within(overworld, town.banner(), TownLand.reach(server, town) + 48)) {
             if (!village.night() && TownLand.contains(server, town, Level.OVERWORLD, village.center())) {
                 n++;
             }
@@ -823,7 +823,7 @@ public final class Reign {
     }
 
     /** Die Himmelsrichtung (acht Striche) von einem Ort zum anderen. */
-    static Component compass(int dx, int dz) {
+    public static Component compass(int dx, int dz) {
         double angle = Math.toDegrees(Math.atan2(dx, -dz));
         int index = Math.floorMod((int) Math.round(angle / 45.0), 8);
         String[] ids = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};

@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * geschummert, Wälder getüpfelt, die Küsten mit Tinte nachgezogen, im Meer Uferlinien, ein feines Gradnetz alle 2048 Blöcke und
  * zum Rand hin nachgedunkelt. Es gibt immer nur eine solche Textur; eine neue Karte ersetzt die alte.
  */
-final class MapTableTexture {
+public final class MapTableTexture {
     static final int SIZE = TerrainMap.SIZE;
     /** So viele Blöcke deckt ein Pixel. */
     static final double BLOCKS = TerrainMap.SIZE * TerrainMap.STEP / (double) SIZE;
@@ -86,7 +86,7 @@ final class MapTableTexture {
                 || kind == TerrainMap.SWAMP;
     }
 
-    static NativeImage draw(BlockPos table, byte[] map) {
+    public static NativeImage draw(BlockPos table, byte[] map) {
         int n = TerrainMap.SIZE;
         int s = SIZE;
         int[] kind = new int[s * s];

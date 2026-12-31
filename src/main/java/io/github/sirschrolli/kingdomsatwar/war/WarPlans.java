@@ -137,7 +137,22 @@ public final class WarPlans {
 
     /** Ziehen Krieger mit dieser Kennung noch in einem Krieg? */
     public static boolean underway(ServerLevel level, UUID id) {
-        return byId(level, id) != null;
+        return io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(id) ? io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.underway(level, id) : byId(level, id) != null;
+    }
+
+    /** Hat dieses Reich gerade schon mit einem Spieler zu tun (geplanter Krieg oder Heerhaufen)? */
+    public static boolean busy(ServerLevel level, Realm realm) {
+        for (War war : state(level).wars) {
+            if (war.allies.contains(realm)) {
+                return true;
+            }
+        }
+        for (RealmRaids.Raid raid : RealmRaids.state(level).raids()) {
+            if (realm.equals(raid.realm)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Gegen wen dieser Heerhaufen oder dieser Krieg zieht ({@code null}: gegen niemanden mehr). */

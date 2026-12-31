@@ -37,13 +37,21 @@ def zeige(elemente, tex: Image.Image, groesse=(460, 400), drehung: float = 28.0,
     m = np.asarray(mitte)
     flaechen = []
     for e in elemente:
+        dreh = e.get("rotation")
+        if dreh and "axis" not in dreh:
+            from gruppen import matrix
+            r, um = matrix(dreh.get("x", 0.0), dreh.get("y", 0.0), dreh.get("z", 0.0)), np.array(dreh["origin"], float)
         for seite, f in e["faces"].items():
             n = np.array(NORMAL[seite], float)
-            klar = False
+            hell = HELL[seite]
             o, du, dv = (np.array(v, float) for v in _ecken(e["from"], e["to"], seite))
+            if dreh and "axis" not in dreh:
+                # frei gedrehter Quader: Minecraft nimmt die Helligkeit der Seite, der er am nächsten kommt
+                n, o, du, dv = r @ n, r @ (o - um) + um, r @ du, r @ dv
+                hell = HELL[max(NORMAL, key=lambda s: float(n @ np.array(NORMAL[s], float)))]
             if n @ vor >= 0:
                 continue
-            flaechen.append((o, du, dv, f["uv"], HELL[seite]))
+            flaechen.append((o, du, dv, f["uv"], 1.0 if e.get("light_emission") else hell))
     durch = []
     for runde in (0, 1):
         for o, du, dv, uv, hell in (flaechen if runde == 0 else sorted(durch, key=lambda q: -((q[0] + q[1] / 2 + q[2] / 2 - m) @ vor))):
