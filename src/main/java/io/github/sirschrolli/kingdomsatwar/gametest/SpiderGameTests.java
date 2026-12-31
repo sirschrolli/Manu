@@ -384,6 +384,17 @@ final class SpiderGameTests {
         spider.setTarget(null);
     }
 
+    /** Hier geht es nur ums Verstecken: Weder sucht sie sich eine Decke noch einen Gang für ihr Netz (beides hat denselben Rang und ließe sie sonst nicht mehr heran). */
+    private static void onlyHides(WildSpider spider) {
+        spider.removeAllGoals(goal -> goal instanceof SpiderGoals.Weave || goal instanceof io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlGoals.Lurk
+                || goal instanceof io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlGoals.Stalk);
+    }
+
+    private static String state(WildSpider spider) {
+        return spider.motor().act() + ", bereit " + spider.motor().ready() + ", Ziel " + spider.getTarget() + ", am Boden " + spider.onGround() + ", bei "
+                + spider.position() + (spider.isRemoved() ? ", fort (" + spider.getRemovalReason() + ")" : "");
+    }
+
     /** Die Jagdspinne läuft trocken über einen Teich; fällt sie hinein, treibt sie nach oben und steht dann auf dem Wasser. */
     private static void water(GameTestHelper helper) {
         int y = room(helper);
@@ -649,9 +660,10 @@ final class SpiderGameTests {
         ground(helper, Blocks.SAND);
         WildSpider spider = wild(helper, Look.WUESTE, 24.5, 24.5, 0.0f);
         alone(spider);
+        onlyHides(spider);
         ServerPlayer player = player(helper, "test-spinne-falltuer", 34.5, 24.5, 90.0f);
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(spider.motor().canHide(), "sie kann sich hier nicht eingraben");
+            helper.assertTrue(spider.motor().canHide(), "sie kann sich hier nicht eingraben: " + state(spider));
             spider.motor().hide(false);
         });
         ModGameTests.await(helper, () -> spider.motor().act() == SpiderAct.HIDDEN, 200, () -> "sie verschwindet nicht: " + spider.motor().act(), () -> {
@@ -659,7 +671,7 @@ final class SpiderGameTests {
             helper.assertTrue(spider.getTarget() == null, "sie hat ihn schon bemerkt");
             Vec3 at = helper.absoluteVec(new Vec3(26.3, TownGameTests.ground(helper), 24.5));
             player.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
-            ModGameTests.await(helper, () -> hurt(player) > 0.0f, 100, () -> "sie packt ihn nicht: " + spider.motor().act(), () -> {
+            ModGameTests.await(helper, () -> hurt(player) > 0.0f, 100, () -> "sie packt ihn nicht: " + state(spider), () -> {
                 helper.assertTrue(spider.getBbHeight() > 0.9f, "sie ist noch flach");
                 spider.discard();
                 Fix11WesenGameTests.leave(player);
@@ -676,8 +688,9 @@ final class SpiderGameTests {
         }
         WildSpider spider = wild(helper, Look.BLUETE, 24.5, 24.5, 0.0f);
         alone(spider);
+        onlyHides(spider);
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(spider.motor().canHide(), "sie sieht die Blumen nicht");
+            helper.assertTrue(spider.motor().canHide(), "sie sieht die Blumen nicht: " + state(spider));
             spider.motor().hide(false);
         });
         helper.runAfterDelay(60, () -> {
