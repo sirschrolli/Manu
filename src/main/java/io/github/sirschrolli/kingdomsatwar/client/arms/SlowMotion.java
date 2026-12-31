@@ -39,6 +39,8 @@ public final class SlowMotion {
 
     private static long began = Long.MIN_VALUE;
     private static int millis;
+    /** Für Filme: So stark wirkt sie gerade (sonst NaN: nach der Uhr). */
+    public static float dev = Float.NaN;
     /** So viele Millisekunden hängt der Bildschirm der Welt hinterher. */
     private static float behind;
     private static long last;
@@ -64,7 +66,7 @@ public final class SlowMotion {
     /** Beginnt eine Zeitlupe von {@code length} Millisekunden (auch für Vorführungen). */
     public static void start(int length) {
         long now = Util.getMillis();
-        if (now - began < millis) {
+        if (began != Long.MIN_VALUE && now - began < millis || !Float.isNaN(dev)) {
             return;                                                                     // zwei Bosse zugleich: eine Zeitlupe genügt
         }
         began = now;
@@ -113,8 +115,13 @@ public final class SlowMotion {
         return 1.0f;
     }
 
+    /** Was davon zu sehen ist: Balken und naher Blick. */
+    private static float shown() {
+        return !Float.isNaN(dev) ? dev : began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
+    }
+
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-        float k = began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
+        float k = shown();
         if (k <= 0.0f) {
             return;
         }
@@ -127,7 +134,7 @@ public final class SlowMotion {
 
     @SubscribeEvent
     static void onFov(ViewportEvent.ComputeFov event) {
-        float k = began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
+        float k = shown();
         if (k > 0.0f) {
             event.setFOV(event.getFOV() * (1.0f - ZOOM * k));
         }

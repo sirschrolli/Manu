@@ -40,6 +40,8 @@ public class BattleStaffItem extends Item {
     private static final double HALF_COS = Math.cos(Math.toRadians(75.0));
     /** So viel kommt von einem Hieb von vorn durch den Wirbel. */
     public static final float GUARD = 0.5f;
+    /** So weit reicht das Rad um seine Mitte (Blöcke). */
+    public static final double RIM = 1.75;
     public static final int BEAT = 8;
     public static final float BEAT_SHARE = 0.55f;
     public static final int LONGEST = 100;
@@ -117,12 +119,22 @@ public class BattleStaffItem extends Item {
     /** Geschosse, die von vorn in den Wirbel fliegen, prallen ab. */
     public static int deflect(ServerLevel level, LivingEntity user, ItemStack stack) {
         Vec3 look = user.getLookAngle();
-        Vec3 middle = user.getEyePosition().add(look.scale(0.8)).subtract(0.0, 0.3, 0.0);
+        // das Rad steht eine Armlänge vor ihm; getroffen wird, was im nächsten Augenblick hindurchflöge
+        Vec3 wheel = user.getEyePosition().add(look.scale(0.9)).subtract(0.0, 0.35, 0.0);
         int turned = 0;
-        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, new AABB(middle, middle).inflate(2.4), Entity::isAlive)) {
+        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, new AABB(wheel, wheel).inflate(5.0), Entity::isAlive)) {
             Vec3 motion = shot.getDeltaMovement();
-            if (shot.getOwner() == user || motion.lengthSqr() < 0.02 || motion.dot(look) >= 0.0) {
-                continue;                                                               // (eigene, liegende und fortfliegende)
+            double closing = -motion.dot(look);
+            double ahead = shot.position().subtract(wheel).dot(look);
+            if (shot.getOwner() == user || closing < 0.12 || ahead < -0.9 || ahead > closing * 1.15 + 0.2) {
+                continue;                                                               // (eigene, liegende und fortfliegende; oder noch zu weit weg)
+            }
+            Vec3 cross = shot.position().add(motion.scale(Math.clamp(ahead / closing, 0.0, 1.2)));
+            if (cross.subtract(wheel).subtract(look.scale(cross.subtract(wheel).dot(look))).length() > RIM) {
+                continue;                                                               // daran vorbei
+            }
+            if (ahead > 0.0) {
+                shot.setPos(cross);
             }
             Entity owner = ThrownGear.isWeapon(shot) ? shot.getOwner() : user;
             shot.deflect(ProjectileDeflection.REVERSE, user, EntityReference.of(owner), true, Math.max(0.8, motion.length() * 0.9));

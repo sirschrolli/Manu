@@ -130,7 +130,7 @@ final class RulerShowcase {
         return out;
     }
 
-    private static RealmLordEntity lord(ServerLevel level, Stage stage, RulerLook look, double x, double z, float yaw, boolean still) {
+    static RealmLordEntity lord(ServerLevel level, Stage stage, RulerLook look, double x, double z, float yaw, boolean still) {
         return lord(level, stage, realm(look), x, z, yaw, still);
     }
 

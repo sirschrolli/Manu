@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.arms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.arms.ArmorDebris;
+import io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +30,9 @@ public class DebrisRenderer extends EntityRenderer<ArmorDebris, DebrisRenderer.S
     /** Ein Knochen des Modells {@code TROOP_GEAR} in der Textur seines Reichs. */
     public record Piece(String bone, Identifier texture) {}
 
+    /** Ein 3D-Teil einer getragenen Rüstung ({@link ArmorPartsLayer}). */
+    public record Shell(String bone) {}
+
     /** Ein Teil, seine Mitte und seine halbe Höhe (Modelleinheiten). */
     private record Part(ModelPart part, Vector3f middle, float half) {}
 
@@ -45,6 +49,7 @@ public class DebrisRenderer extends EntityRenderer<ArmorDebris, DebrisRenderer.S
     }
 
     private final Function<String, @Nullable ModelPart> find;
+    private final Function<String, @Nullable ModelPart> shells;
     private final Map<String, Part> parts = new HashMap<>();
     private final ItemModelResolver items;
 
@@ -52,15 +57,16 @@ public class DebrisRenderer extends EntityRenderer<ArmorDebris, DebrisRenderer.S
         super(context);
         // (ein eigener Abguss: Die Teile der Truppen gehören ihrem Zeichner)
         this.find = context.bakeLayer(ModModelLayers.TROOP_GEAR).createPartLookup();
+        this.shells = context.bakeLayer(ArmorPartsLayer.LAYER).createPartLookup();
         this.items = context.getItemModelResolver();
         this.shadowRadius = 0.18f;
     }
 
-    private @Nullable Part part(String bone) {
+    private @Nullable Part part(String bone, Function<String, @Nullable ModelPart> find) {
         Part known = this.parts.get(bone);
         if (known == null) {
-            ModelPart part = this.find.apply(bone);
-            if (part == null) {
+            ModelPart part = find.apply(bone);
+            if (part == null || part.getAllParts().stream().allMatch(ModelPart::isEmpty)) {
                 return null;
             }
             part.x = part.y = part.z = part.xRot = part.yRot = part.zRot = 0.0f;
@@ -91,8 +97,8 @@ public class DebrisRenderer extends EntityRenderer<ArmorDebris, DebrisRenderer.S
     @Override
     public void extractRenderState(ArmorDebris entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        state.part = entity.look instanceof Piece piece ? this.part(piece.bone) : null;
-        state.texture = entity.look instanceof Piece piece ? piece.texture : null;
+        state.part = entity.look instanceof Piece piece ? this.part(piece.bone, this.find) : entity.look instanceof Shell shell ? this.part(shell.bone, this.shells) : null;
+        state.texture = entity.look instanceof Piece piece ? piece.texture : ArmorPartsLayer.texture();
         if (entity.look instanceof ItemStack stack) {
             this.items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, entity.level(), null, entity.getId());
         } else {

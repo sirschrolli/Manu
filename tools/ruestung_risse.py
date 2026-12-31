@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """
-Risse und Lücken der Rüstung (Version 2.0, „Rüstung bricht sichtbar“): gezeichnet auf die Flächen einer Rüstung von Minecraft (64×32), drei Stufen untereinander.
+Risse und Lücken der Rüstung (Version 2.0, „Rüstung bricht sichtbar“): gezeichnet auf die Flächen einer Rüstung von Minecraft (64×32 Einheiten), viermal so fein wie
+ihr Bild, drei Stufen untereinander.
 
-Im Spiel legt client/arms/CrackedArmor sie auf jedes Rüstungsbild, auch auf die anderer Mods: rot = Riss (dunkel), blau = die helle Kante daneben, grün = hier ist ein
-Stück herausgebrochen (durchsichtig), dessen Rand dunkler.
+Im Spiel legt client/arms/CrackedArmor sie auf jedes Rüstungsbild, auch auf die anderer Mods: rot voll = Riss, rot halb = der dunkle Rand einer Lücke, blau = die
+helle Kante daneben, grün = hier ist ein Stück herausgebrochen (durchsichtig).
 
     python3 tools/ruestung_risse.py                               schreibt textures/misc/armor_damage.png
     python3 tools/ruestung_risse.py --vorschau AUS.png NAME,…     die eigenen Rüstungen heil und in den drei Stufen
 """
 from __future__ import annotations
 
+import random
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "src/main/resources/assets/kingdomsatwar/textures"
 W, H = 64, 32
+#: so viele Bildpunkte je Einheit
+FEIN = 4
 
-#: feine Risse
+#: feine Risse (Wegpunkte in Einheiten des Rüstungsbildes)
 EINS = [[(10, 8), (11, 9), (11, 10), (12, 11)], [(26, 20), (25, 21), (25, 22), (24, 23), (24, 24)], [(42, 21), (41, 22), (42, 23), (42, 24)], [(6, 27), (5, 28), (6, 29)],
         [(35, 21), (36, 22), (36, 23), (35, 24)]]
 #: sie verzweigen sich, neue kommen dazu
@@ -41,48 +47,76 @@ LUECKEN = [(8, 8), (9, 8), (8, 9), (7, 8), (7, 9), (6, 8), (8, 7), (9, 7), (8, 6
            (6, 25), (6, 26), (5, 26), (7, 26), (0, 31), (1, 31), (0, 30), (15, 31), (4, 31), (5, 31)]   # Knie und Stiefel
 
 
-def stufen() -> list[tuple[set, set]]:
-    out, risse = [], set()
-    for linien, weg in ((EINS, ()), (ZWEI, ()), (DREI, LUECKEN)):
-        for linie in linien:
-            risse |= set(linie)
-        out.append((risse - set(weg), set(weg)))
+def linie(wege: list[tuple[int, int]], r: random.Random, breit: bool) -> set[tuple[int, int]]:
+    """Ein gezackter Riss durch die Wegpunkte, am Anfang doppelt so breit; hin und wieder zweigt ein Haarriss ab."""
+    pts = [((x + 0.5) * FEIN, (y + 0.5) * FEIN) for x, y in wege]
+    for _ in range(2):
+        neu = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            k = r.uniform(-0.22, 0.22)
+            neu += [((a[0] + b[0]) / 2 - dy * k, (a[1] + b[1]) / 2 + dx * k), b]
+        pts = neu
+    out, alle = set(), []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 1.5))
+        alle += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+    for i, (x, y) in enumerate(alle):
+        out.add((int(x), int(y)))
+        if breit and i < len(alle) * 0.55:
+            out.add((int(x) + 1, int(y)))
+        if r.random() < 0.05:
+            a, l = r.uniform(0, 6.28), r.randrange(3, 7)
+            out |= {(int(x + np.cos(a) * k), int(y + np.sin(a) * k)) for k in range(l)}
+    return out
+
+
+def stufen() -> list[tuple[np.ndarray, np.ndarray]]:
+    r, out = random.Random(4711), []
+    risse = np.zeros((H * FEIN, W * FEIN), bool)
+    for stufe, linien in enumerate((EINS, ZWEI, DREI)):
+        for weg in linien:
+            for x, y in linie(weg, r, stufe < 2):
+                risse[y % (H * FEIN), x % (W * FEIN)] = True
+        loch = np.zeros_like(risse)
+        if stufe == 2:
+            for x, y in LUECKEN:
+                loch[y * FEIN:(y + 1) * FEIN, x * FEIN:(x + 1) * FEIN] = True
+            # der Rand ist gezackt: Abstand zum Rand, dazu ein grobes Rauschen
+            innen, aussen = ndimage.distance_transform_edt(loch), ndimage.distance_transform_edt(~loch)
+            rausch = ndimage.gaussian_filter(np.random.default_rng(5).standard_normal(loch.shape), 0.9)
+            loch = innen - aussen + rausch * 5.0 > 0.6
+        out.append((risse & ~loch, loch))
     return out
 
 
 def maske() -> Image.Image:
-    img = Image.new("RGBA", (W, H * 3), (0, 0, 0, 255))
-    for i, (risse, weg) in enumerate(stufen()):
-        for x, y in risse:
-            hell = ((x + 1) % W, (y + 1) % H)
-            if hell not in risse and hell not in weg:
-                r, g, _, a = img.getpixel((hell[0], hell[1] + i * H))
-                img.putpixel((hell[0], hell[1] + i * H), (r, g, 255, a))
-        for x, y in risse:
-            img.putpixel((x, y + i * H), (255, 0, 0, 255))
-        for x, y in weg:
-            img.putpixel((x, y + i * H), (0, 255, 0, 255))
-    return img
+    img = np.zeros((H * FEIN * 3, W * FEIN, 4), np.uint8)
+    img[..., 3] = 255
+    for i, (risse, loch) in enumerate(stufen()):
+        rand = ndimage.binary_dilation(loch, iterations=1) & ~loch
+        dunkel = risse | rand
+        hell = np.roll(np.roll(dunkel | loch, 1, 0), 1, 1) & ~dunkel & ~loch
+        teil = img[i * H * FEIN:(i + 1) * H * FEIN]
+        teil[rand, 0] = 128
+        teil[risse, 0] = 255
+        teil[loch, 1] = 255
+        teil[hell, 2] = 255
+    return Image.fromarray(img, "RGBA")
 
 
 def zerbrochen(img: Image.Image, stufe: int) -> Image.Image:
     """Dieselbe Rechnung wie CrackedArmor.paint."""
-    img, m = img.convert("RGBA"), maske().crop((0, H * (stufe - 1), W, H * stufe))
-    f, out = max(1, img.width // W), img.copy()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = img.getpixel((x, y))
-            u, v = x // f % W, y // f % H
-            k = m.getpixel((u, v))
-            if a == 0:
-                continue
-            if k[1]:
-                out.putpixel((x, y), (0, 0, 0, 0))
-                continue
-            rand = any(m.getpixel(((u + dx) % W, (v + dy) % H))[1] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            s = 0.34 if k[0] else 0.55 if rand else 1.28 if k[2] else 1.0
-            out.putpixel((x, y), (min(255, int(r * s)), min(255, int(g * s)), min(255, int(b * s)), a))
-    return out
+    mal = max(1, W * FEIN // img.width)
+    a = np.asarray(img.convert("RGBA").resize((img.width * mal, img.height * mal), Image.NEAREST)).astype(np.float32)
+    m = np.asarray(maske())[H * FEIN * (stufe - 1):H * FEIN * stufe]
+    f = a.shape[1] / (W * FEIN)
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    k = m[(ys / f).astype(int) % (H * FEIN), (xs / f).astype(int) % (W * FEIN)]
+    licht = np.where(k[..., 0] > 200, 0.30, np.where(k[..., 0] > 60, 0.48, np.where(k[..., 2] > 127, 1.30, 1.0)))
+    a[..., :3] = np.clip(a[..., :3] * licht[..., None], 0, 255)
+    a[k[..., 1] > 127] = 0
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 def build(put) -> None:
@@ -93,12 +127,12 @@ def build(put) -> None:
 def main(argv: list[str]) -> None:
     if argv and argv[0] == "--vorschau":
         namen = argv[2].split(",")
-        sheet = Image.new("RGBA", (4 * 330, len(namen) * 170), (110, 140, 120, 255))
+        sheet = Image.new("RGBA", (4 * 522, len(namen) * 266), (110, 140, 120, 255))
         for j, name in enumerate(namen):
             img = Image.open(TEX / f"entity/equipment/humanoid/{name}.png").convert("RGBA")
             for i in range(4):
                 t = zerbrochen(img, i) if i else img
-                sheet.alpha_composite(t.crop((0, 0, t.width, t.width // 2)).resize((320, 160), Image.NEAREST), (5 + i * 330, 5 + j * 170))
+                sheet.alpha_composite(t.crop((0, 0, t.width, t.width // 2)).resize((512, 256), Image.NEAREST), (5 + i * 522, 5 + j * 266))
         sheet.convert("RGB").save(argv[1])
         return
     (TEX / "misc").mkdir(exist_ok=True)

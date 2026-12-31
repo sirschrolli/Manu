@@ -18,6 +18,8 @@ import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
 import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -68,6 +70,29 @@ final class HeroArmsFilm {
     private static void begin(Deque<Step> steps, Play play) {
         HeroFilmShowcase.open(steps, play.set);
         steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
+        // (freie Sicht: vorn am Weg nur kurzer Rasen)
+        steps.add(Step.server(level -> {
+            int y = (int) Math.floor(play.set.stage.y);
+            for (int x = -16; x <= 16; x++) {
+                for (int z = 1; z <= 9; z++) {
+                    BlockPos pos = new BlockPos(OX + x, y, OZ + z);
+                    if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                        HeroFilmShowcase.set(level, pos, Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+        }));
+    }
+
+    /** Die Mitte zwischen zweien (nach Osten), sanft verfolgt: Die Kamera verliert keinen von beiden. */
+    private static final class Follow {
+        private double x = Double.NaN;
+
+        double between(Play play, int a, int b, double fallback) {
+            double to = play.cast.size() > Math.max(a, b) ? (play.cast.get(a).getX() + play.cast.get(b).getX()) * 0.5 - OX : fallback;
+            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.12;
+            return this.x;
+        }
     }
 
     private static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
@@ -156,11 +181,12 @@ final class HeroArmsFilm {
         Play play = new Play();
         begin(steps, play);
         steps.add(Step.server(level -> {
-            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots");
+            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots").setPermanentlyInvulnerable(true);
             RealmWarriorEntity foe = RealmTroopShowcase.troop(level, play.set.stage, WarriorRole.KNIGHT, Realm.DORNFELS, 2.1, 0.4, 90.0f, false);
             foe.removeFreeWill();
             play.cast.add(foe);
         }));
+        Follow follow = new Follow();
         shot(steps, play, "rapier", 118, (level, f) -> {
             Mannequin hero = (Mannequin) play.cast.get(0);
             RealmWarriorEntity foe = (RealmWarriorEntity) play.cast.get(1);
@@ -183,6 +209,9 @@ final class HeroArmsFilm {
                     sparks(level, hero.getEyePosition().add(0.9, -0.35, 0.0));
                     foe.setDeltaMovement(0.16, 0.0, 0.0);
                 }
+                if (f == hit + 1) {
+                    foe.setTarget(null);                                                // (sonst sucht er sich selbst den nächsten Hieb aus)
+                }
                 if (f == hit + 10) {
                     swing(hero);
                     hero.setDeltaMovement(0.22, 0.0, 0.0);
@@ -202,8 +231,9 @@ final class HeroArmsFilm {
                 hurt(level, foe, hero, 9999.0f, 0.3);
             }
         }, f -> {
-            play.set.eye = lerp(new Vec3(-0.6, 1.8, 4.6), new Vec3(2.0, 1.6, 3.7), f / 110.0);
-            play.set.aim = lerp(new Vec3(1.0, 1.15, 0.4), new Vec3(1.8, 1.05, 0.4), f / 110.0);
+            double x = follow.between(play, 0, 1, 1.05);
+            play.set.eye = new Vec3(x, 0.0, 0.0).add(lerp(new Vec3(-1.5, 1.7, 3.9), new Vec3(0.9, 1.55, 3.5), f / 110.0));
+            play.set.aim = new Vec3(x, 1.12, 0.4);
         });
     }
 
@@ -274,7 +304,8 @@ final class HeroArmsFilm {
         Play play = new Play();
         begin(steps, play);
         steps.add(Step.server(level -> {
-            for (int[] p : new int[][] {{-3, 1, 0}, {-3, 2, 0}, {-3, 2, 1}}) {
+            // (vor ihm ein Ballen, über den er zielt, hinter ihm ein Stapel)
+            for (int[] p : new int[][] {{-3, 0, 0}, {-3, -1, 0}, {-3, -1, 1}, {-4, -2, 0}, {-5, -2, 0}, {-5, -2, 1}}) {
                 HeroFilmShowcase.set(level, BlockPos.containing(OX + p[0], play.set.stage.y + p[2], OZ + p[1]), Blocks.HAY_BLOCK.defaultBlockState());
             }
             hero(level, play, 1, -4.2, 0.4, -90.0f, item("blowgun"), "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots")
@@ -293,7 +324,7 @@ final class HeroArmsFilm {
                 Gestures.show(hero, Gestures.BLOW);
                 level.playSound(null, hero.getX(), hero.getY(), hero.getZ(), ModSounds.BLOWGUN_BLOW.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
                 DartEntity dart = new DartEntity(level, hero, item("sleep_dart"), hero.getMainHandItem(), DartItem.Kind.SLEEP);
-                dart.setPos(hero.getX() + 1.3, hero.getEyeY() - 0.1, hero.getZ());
+                dart.setPos(hero.getX() + 1.3, hero.getEyeY() + 0.02, hero.getZ());
                 Vec3 to = play.cast.get(1).getEyePosition().subtract(0.0, 0.35, 0.0).subtract(dart.position()).normalize().scale(1.1);
                 dart.setDeltaMovement(to.add(0.0, 0.11, 0.0));
                 level.addFreshEntity(dart);
@@ -314,8 +345,10 @@ final class HeroArmsFilm {
                 hero.setYHeadRot(yaw + 12.0f);
             }
         }, f -> {
-            play.set.eye = f < 40 ? new Vec3(-2.4, 1.5, 3.4) : lerp(new Vec3(-2.4, 1.5, 3.4), new Vec3(5.6, 1.7, 5.0), (f - 40) / 26.0);
-            play.set.aim = f < 40 ? new Vec3(-3.2, 1.2, 0.4) : lerp(new Vec3(-3.2, 1.2, 0.4), new Vec3(4.4, 1.2, 0.2), (f - 40) / 20.0);
+            Vec3 eye = lerp(new Vec3(-1.6, 1.35, 3.1), new Vec3(-2.2, 1.45, 3.6), f / 34.0);
+            Vec3 aim = new Vec3(-3.4, 1.0, 0.4);
+            play.set.eye = f < 36 ? eye : lerp(eye, new Vec3(5.4, 1.6, 4.6), (f - 36) / 22.0);
+            play.set.aim = f < 36 ? aim : lerp(aim, new Vec3(4.3, 1.15, 0.2), (f - 36) / 16.0);
         });
     }
 
@@ -371,6 +404,7 @@ final class HeroArmsFilm {
             ShowcaseRunner.hideHand = false;
             minecraft.options.fov().set(70);
             minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            HeroMoves.devClock = 100.0f;                                                // (der eigene Spieler lebt schneller als der Film)
         }));
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.hud(true));
@@ -387,9 +421,15 @@ final class HeroArmsFilm {
         steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
             int f = frame[0]++;
             HeroFilmShowcase.quiet(minecraft);
+            HeroMoves.devClock += 1.0f;
             minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
             var server = minecraft.getSingleplayerServer();
             server.execute(() -> {
+                var player = server.overworld().players().getFirst();
+                if (f < 2 + BlunderbussItem.LOAD && player.isUsingItem()) {
+                    player.stopUsingItem();
+                    player.startUsingItem(InteractionHand.MAIN_HAND);
+                }
                 for (LivingEntity foe : play.cast) {
                     if (f < 68) {
                         foe.setDeltaMovement(-0.085, foe.getDeltaMovement().y, 0.0);
@@ -397,7 +437,10 @@ final class HeroArmsFilm {
                 }
             });
         }));
-        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.keyUse.setDown(false);
+            HeroMoves.devClock = Float.NaN;
+        }));
         steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
     }
 
@@ -405,7 +448,7 @@ final class HeroArmsFilm {
     // Drachenknochen
     // =====================================================================================
 
-    /** Sechs Drachen, sechs Kräfte: Die Kamera fährt an ihnen vorbei, jeder schlägt zu, wenn sie bei ihm ist. */
+    /** Sechs Drachen, sechs Kräfte: ein Schnitt für jeden, zwei Hiebe, dazu die Wirkung. */
     static void bones(Deque<Step> steps) {
         Play play = new Play();
         begin(steps, play);
@@ -419,11 +462,11 @@ final class HeroArmsFilm {
                 zombie(level, play, i, i * 4.0 - 10.0, -0.7, 0.0f, 90.0f);
             }
         }));
-        shot(steps, play, "knochen", 176, (level, f) -> {
+        shot(steps, play, "knochen", 6 * CUT, (level, f) -> {
             for (int i = 0; i < 6; i++) {
                 LivingEntity hero = play.cast.get(i * 2);
                 LivingEntity foe = play.cast.get(i * 2 + 1);
-                int start = 4 + i * 27;
+                int start = 4 + i * CUT;
                 for (int k = 0; k < 2; k++) {
                     if (f == start + k * 14) {
                         swing(hero);
@@ -437,11 +480,16 @@ final class HeroArmsFilm {
                 }
             }
         }, f -> {
-            double x = -10.0 + Math.clamp((f - 10) / 27.0, 0.0, 5.0) * 4.0;
-            play.set.eye = new Vec3(x + 2.6, 1.8, 1.9);
-            play.set.aim = new Vec3(x + 0.1, 1.1, 0.0);
+            int i = Math.clamp(f / CUT, 0, 5);
+            double x = -10.0 + i * 4.0;
+            double t = (f - i * CUT) / (double) CUT;
+            play.set.eye = new Vec3(x + 2.7 - 0.35 * t, 1.75 - 0.15 * t, 2.35 - 0.35 * t);
+            play.set.aim = new Vec3(x + 0.05, 1.12, 0.1);
         });
     }
+
+    /** So viele Bilder hat jeder der sechs. */
+    private static final int CUT = 30;
 
     /** Drei Bögen: Die Pfeile ziehen ihr Element hinter sich her. */
     static void bows(Deque<Step> steps) {
@@ -480,6 +528,127 @@ final class HeroArmsFilm {
             play.set.eye = lerp(new Vec3(-5.6, 1.9, 4.6), new Vec3(3.4, 2.1, 6.2), (f - 22) / 26.0);
             play.set.aim = lerp(new Vec3(-7.6, 1.3, 0.3), new Vec3(7.0, 1.1, 0.4), (f - 22) / 22.0);
         });
+    }
+
+    // =====================================================================================
+    // Der Todesstoß
+    // =====================================================================================
+
+    /** Drei Hiebe nehmen ihm Schulterstücke und Helmbusch, dann schlägt er zurück; der letzte Hieb in Zeitlupe. */
+    /** In so viele Bilder wird jeder Tick nach dem Todesstoß geteilt. */
+    private static final int[] SLOW = {2, 4, 5, 5, 5, 5, 5, 5, 4, 3, 2};
+
+    /** König Harald gegen den Helden: Die Rüstung bricht, und der Todesstoß fällt in Zeitlupe. */
+    static void finale(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> {
+            Mannequin hero = hero(level, play, 15, 0.0, 0.4, -90.0f, item("fire_dragonbone_sword"), "steel_chestplate", "steel_leggings", "steel_boots", "steel_helmet");
+            hero.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+            hero.setHealth(1000.0f);
+            hero.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+            RealmLordEntity lord = RulerShowcase.lord(level, play.set.stage, RulerLook.HARALD, 2.9, 0.4, 90.0f, false);
+            lord.forcePhase(2);
+            lord.setHealth(lord.getMaxHealth() * 0.34f);
+            lord.setTarget(hero);
+            lord.setNoAi(true);
+            play.cast.add(lord);
+        }));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(240));                                                 // (bis der Erzähler ihn vorgestellt hat)
+        steps.add(Step.command("tick freeze"));
+        int hit = Math.round(RulerLook.HARALD.moves().get("hieb").at("hit")[0]);
+        int back = Math.round(RulerLook.HARALD.moves().get("rueckhand").at("hit")[0]);
+        int[] starts = {3, 3 + hit + 9, 3 + hit + 9 + back + 9};
+        int[] hits = {starts[0] + hit, starts[1] + back, starts[2] + hit};
+        int answer = hits[2] + 24;
+        int last = answer + 33;
+        org.apache.logging.log4j.LogManager.getLogger().info("[Showcase] Finale: Treffer {} {} {}, Antwort {}, Todesstoß {}", hits[0], hits[1], hits[2], answer, last);
+        Follow follow = new Follow();
+        double[] stand = {0.0};
+        steps.add(Step.once(minecraft -> {
+            io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = 0.0f;
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, new Vec3(0.2, 1.7, 4.6)), HeroFilmShowcase.at(play.set, new Vec3(1.4, 1.2, 0.4)));
+        }));
+        steps.add(Step.waitTicks(16));
+        steps.add(Step.record("film_finale", last + 62, f -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            HeroFilmShowcase.quiet(minecraft);
+            var server = minecraft.getSingleplayerServer();
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                Mannequin hero = (Mannequin) play.cast.get(0);
+                RealmLordEntity lord = (RealmLordEntity) play.cast.get(1);
+                if (f == 0) {
+                    lord.setNoAi(false);
+                }
+                // beide auf einer Linie: Er weicht bei jedem Treffer zurück und geht am Ende auf ihn los
+                double gap = lord.getX() - OX;
+                double want = f >= answer - 9 ? gap - 2.1 : -0.42 * ((f > hits[0] ? 1 : 0) + (f > hits[1] ? 1 : 0) + (f > hits[2] ? 1 : 0));
+                stand[0] += Math.clamp(want - stand[0], -0.14, 0.24);
+                hero.setPos(OX + stand[0], play.set.stage.y, OZ + 0.4);
+                hero.setDeltaMovement(0.0, 0.0, 0.0);
+                hero.setYRot(-90.0f);
+                hero.setYBodyRot(-90.0f);
+                hero.setYHeadRot(-90.0f);
+                if (f < last) {
+                    lord.setPos(Math.max(lord.getX(), OX + stand[0] + 1.9), play.set.stage.y, OZ + 0.4);
+                }
+                for (int i = 0; i < 3; i++) {
+                    if (f == starts[i]) {
+                        lord.start(level, i == 1 ? "rueckhand" : "hieb");
+                    }
+                    if (f == hits[i]) {
+                        // Schulter um Schulter: 55 %, 80 %, 93 % verbraucht
+                        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                            ItemStack piece = hero.getItemBySlot(slot).copy();
+                            piece.setDamageValue((int) (piece.getMaxDamage() * new float[] {0.55f, 0.80f, 0.93f}[i]));
+                            hero.setItemSlot(slot, piece);
+                        }
+                        sparks(level, hero.getEyePosition().add(0.3, -0.3, 0.0));
+                        hurt(level, hero, lord, 0.5f, 0.0);
+                    }
+                }
+                if (f == hits[2] + 12) {
+                    lord.interrupt(400);
+                    lord.setNoAi(true);
+                }
+                int[] blows = {answer, answer + 14, answer + 30};
+                for (int i = 0; i < 3; i++) {
+                    if (f == blows[i]) {
+                        swing(hero);
+                    }
+                    if (f == blows[i] + 3 && i < 2) {
+                        hurt(level, lord, hero, 1.0f, 0.0);
+                        lord.setHealth(lord.getMaxHealth() * (i == 0 ? 0.20f : 0.08f));
+                        Dragonbone.strike(level, DragonType.FIRE, lord, hero, hero.position());
+                    }
+                }
+                if (f == last) {
+                    lord.setNoAi(false);
+                    Vec3 c = lord.getBoundingBox().getCenter();
+                    level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 40, 0.3, 0.5, 0.3, 0.12);
+                    level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 26, 0.3, 0.4, 0.3, 0.5);
+                    lord.setHealth(0.0f);
+                    lord.die(level.damageSources().mobAttack(hero));
+                }
+            });
+        }, f -> f > last && f <= last + SLOW.length ? SLOW[f - last - 1] : 1, t -> {
+            double since = t - last;
+            float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
+            io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);
+            double x = follow.between(play, 0, 1, 1.45);
+            Vec3 wide = lerp(new Vec3(-1.4, 1.7, 4.3), new Vec3(1.0, 1.5, 4.0), t / 80.0);
+            Vec3 near = lerp(new Vec3(0.2, 1.25, 3.3), new Vec3(-1.0, 1.05, 2.7), since / 12.0);
+            Vec3 eye = since < -6.0 ? wide : lerp(wide, near, (since + 6.0) / 6.0);
+            play.set.eye = new Vec3(x, 0.0, 0.4).add(eye.x, eye.y, eye.z - 0.4);
+            play.set.aim = new Vec3(x + (since > 0.0 ? 0.35 : 0.0), since > 16.0 ? Math.max(0.75, 1.3 - (since - 16.0) * 0.02) : 1.3, 0.4);
+            RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+        }));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = Float.NaN));
+        steps.add(Step.hud(false));
+        steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
+        steps.add(Step.waitTicks(4));
     }
 
     /** Ein ganzer Trupp verliert seine Rüstung, Stück um Stück. */

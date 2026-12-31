@@ -138,6 +138,32 @@ public final class ShowcaseRunner {
         }
     }
 
+    /** Zwischenbilder für Zeitlupen: So weit zwischen dem vorigen und diesem Tick wird gezeichnet (NaN: wie das Spiel es will). */
+    private static float between = Float.NaN;
+    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field residual;
+    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field frozen;
+
+    @SubscribeEvent
+    static void beforeFrame(RenderFrameEvent.Pre event) {
+        if (Float.isNaN(between)) {
+            return;
+        }
+        try {
+            Object tracker = event.getPartialTick();
+            if (residual == null) {
+                residual = tracker.getClass().getDeclaredField("deltaTickResidual");
+                residual.setAccessible(true);
+                frozen = tracker.getClass().getDeclaredField("frozen");
+                frozen.setAccessible(true);
+            }
+            residual.setFloat(tracker, between);
+            frozen.setBoolean(tracker, false);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            between = Float.NaN;
+            LOGGER.error("[Showcase] Zwischenbilder gehen nicht", e);
+        }
+    }
+
     /** Wie viele Bilder schon gezeichnet sind (ein langsamer Rechner rechnet mehrere Ticks je Bild). */
     private static long frames;
 
@@ -378,6 +404,59 @@ public final class ShowcaseRunner {
                 if (state[0] >= frames) {
                     minecraft.player.connection.sendCommand("tick unfreeze");
                     LOGGER.info("[Showcase] Bildfolge {} fertig ({} Bilder)", name, frames);
+                    return true;
+                }
+                return false;
+            };
+        }
+
+        /**
+         * Wie {@link #record}, aber mit Zeitlupe: Tick {@code f} wird in {@code parts(f)} Bilder geteilt. {@code before} läuft vor jedem Tick, {@code picture} vor
+         * jedem Bild (mit der Zeit in Ticks, auch dazwischen).
+         */
+        static Step record(String name, int ticks, java.util.function.IntConsumer before, java.util.function.IntUnaryOperator parts, java.util.function.DoubleConsumer picture) {
+            int[] state = new int[5];   // Tick, Teilbild, Phase, Bild, Wartezeit
+            long[] drawn = {0L};
+            return (minecraft, t) -> {
+                switch (state[2]) {
+                    case 0 -> {
+                        if (state[0] == 0) {
+                            minecraft.player.connection.sendCommand("tick freeze");
+                        }
+                        between = 1.0f;
+                        before.accept(state[0]);
+                        minecraft.player.connection.sendCommand("tick step 1");
+                        state[2] = 1;
+                        state[4] = 0;
+                    }
+                    case 1 -> {
+                        if (++state[4] >= 3) {
+                            state[1] = 0;
+                            state[2] = 2;
+                        }
+                    }
+                    case 2 -> {
+                        between = (state[1] + 1) / (float) Math.max(1, parts.applyAsInt(state[0]));
+                        picture.accept(state[0] - 1.0 + between);
+                        drawn[0] = ShowcaseRunner.frames;
+                        state[2] = 3;
+                    }
+                    default -> {
+                        if (ShowcaseRunner.frames - drawn[0] >= 2L) {
+                            Screenshot.grab(minecraft.gameDirectory, String.format(java.util.Locale.ROOT, "%s_%04d.png", name, state[3]++),
+                                    minecraft.gameRenderer.mainRenderTarget(), 1, message -> { });
+                            state[2] = 2;
+                            if (++state[1] >= Math.max(1, parts.applyAsInt(state[0]))) {
+                                state[0]++;
+                                state[2] = 0;
+                            }
+                        }
+                    }
+                }
+                if (state[0] >= ticks) {
+                    between = Float.NaN;
+                    minecraft.player.connection.sendCommand("tick unfreeze");
+                    LOGGER.info("[Showcase] Bildfolge {} fertig ({} Bilder)", name, state[3]);
                     return true;
                 }
                 return false;

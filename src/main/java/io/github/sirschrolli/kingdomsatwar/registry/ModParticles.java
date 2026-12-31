@@ -52,6 +52,8 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_WONDER = simple("sign_wonder");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_ALERT = simple("sign_alert");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_LEARNED = simple("sign_learned");
+    /** Ein kleines „Z“ über dem Kopf eines Schlafenden (seit 2.0, der Schlafpfeil des Blasrohrs). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SLEEP_Z = simple("sleep_z");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));

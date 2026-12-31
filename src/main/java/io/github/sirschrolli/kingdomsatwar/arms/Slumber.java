@@ -2,10 +2,12 @@ package io.github.sirschrolli.kingdomsatwar.arms;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
+import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 import io.github.sirschrolli.kingdomsatwar.rules.Hardness;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -79,17 +81,27 @@ public final class Slumber {
 
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-            if (entity instanceof Mob mob && mob.getTarget() != null) {
+            if (!(entity instanceof Mob mob)) {
+                return true;
+            }
+            if (mob.getTarget() != null) {
                 mob.setTarget(null);
             }
-            level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getEyeY() + 0.4, entity.getZ(), 1, 0.12, 0.05, 0.12, 0.01);
-            level.sendParticles(ParticleTypes.NOTE, entity.getX() + 0.25, entity.getEyeY() + 0.6, entity.getZ(), 1, 0.1, 0.05, 0.1, 0.6);
+            // der Kopf sinkt auf die Brust; was fliegt, sinkt zu Boden
+            mob.setXRot(Mth.approach(mob.getXRot(), 48.0f, 4.0f));
+            mob.setYHeadRot(Mth.approachDegrees(mob.getYHeadRot(), mob.yBodyRot, 4.0f));
+            if (!mob.onGround() && mob.getDeltaMovement().y > -0.02 && !mob.isInWater()) {
+                mob.setDeltaMovement(mob.getDeltaMovement().multiply(0.6, 0.0, 0.6).add(0.0, -0.10, 0.0));
+            }
+            if (entity.tickCount % 18 == 0) {
+                level.sendParticles(ModParticles.SLEEP_Z.get(), entity.getX(), entity.getY() + entity.getBbHeight() + 0.15, entity.getZ(), 1, 0.08, 0.02, 0.08, 0.0);
+            }
             return true;
         }
 
         @Override
         public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return duration % 16 == 0;
+            return true;
         }
     }
 }

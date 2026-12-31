@@ -218,6 +218,7 @@ final class Showcase {
                 case "film16_knochen" -> HeroArmsFilm.bones(steps);
                 case "film16_bogen" -> HeroArmsFilm.bows(steps);
                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
+                case "film16_finale" -> HeroArmsFilm.finale(steps);
                 case "bruch" -> ArmorShowcase.troops(steps);
                 case "bruch_film" -> ArmorShowcase.film(steps);
                 case "risse" -> ArmorShowcase.players(steps);

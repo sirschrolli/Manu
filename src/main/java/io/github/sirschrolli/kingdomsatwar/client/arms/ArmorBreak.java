@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.arms;
 import com.google.common.reflect.TypeToken;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.arms.ArmorDebris;
+import io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer;
 import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -69,6 +70,8 @@ public final class ArmorBreak {
 
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final double[] HEIGHTS = {0.92, 0.70, 0.40, 0.12};
+    private static final String[] PLACES = {"head", "chest", "legs", "feet"};
+    private static final String[] BONES = {"head", "left_arm", "right_arm", "left_leg", "right_leg"};
     private static final Map<LivingEntity, Worn> WORN = new WeakHashMap<>();
     /** Damit in einer Schlacht nicht hunderte Teile herumfliegen. */
     private static final int MOST = 60;
@@ -106,9 +109,7 @@ public final class ArmorBreak {
             return;
         }
         if (entity instanceof Avatar) {
-            if (entity instanceof Player player) {
-                pieces(player);
-            }
+            pieces(entity);
             return;
         }
         ItemStack helmet = human.headEquipment;
@@ -134,8 +135,22 @@ public final class ArmorBreak {
             if (hard && step.before < 2 && step.now >= 2) {
                 fly(entity, helmet.copy(), at(entity, 0.0, HEIGHTS[0], 0.0), 1.0f);
             }
+            shells(entity, human.chestEquipment, 1, step.before, step.now);
+            shells(entity, human.legsEquipment, 2, step.before, step.now);
+            shells(entity, human.feetEquipment, 3, step.before, step.now);
             ItemStack from = armor(human.chestEquipment) ? human.chestEquipment : hard ? helmet : human.legsEquipment;
             crack(entity, from, HEIGHTS[1], step.now);
+        }
+    }
+
+    /** Die 3D-Teile, die gerade abbrechen (Schulterstücke, Helmbusch, Kniebuckel …), fliegen davon. */
+    private static void shells(LivingEntity entity, ItemStack stack, int slot, int before, int now) {
+        for (String bone : BONES) {
+            String part = CrackedArmor.gone(now, bone) && !CrackedArmor.gone(before, bone) ? ArmorPartsLayer.part(stack, PLACES[slot], bone) : null;
+            if (part != null) {
+                double side = bone.equals("head") ? 0.0 : (bone.startsWith("left_") ? -1.0 : 1.0) * (bone.endsWith("arm") ? 0.36 : 0.14);
+                fly(entity, new DebrisRenderer.Shell(part), at(entity, side, HEIGHTS[slot], 0.0), 1.0f);
+            }
         }
     }
 
@@ -144,7 +159,7 @@ public final class ArmorBreak {
     }
 
     /** Die Rüstung eines Spielers: Erreicht ein Stück die nächste Stufe, springen Splitter ab. */
-    private static void pieces(Player player) {
+    private static void pieces(LivingEntity player) {
         Worn worn = WORN.computeIfAbsent(player, e -> new Worn());
         for (int i = 0; i < SLOTS.length; i++) {
             ItemStack stack = player.getItemBySlot(SLOTS[i]);
@@ -152,6 +167,9 @@ public final class ArmorBreak {
             boolean same = worn.pieces[i] >= 0 && ItemStack.isSameItem(stack, worn.items[i]);
             if (same && stage > worn.pieces[i]) {
                 crack(player, stack, HEIGHTS[i], stage);
+                if (player != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                    shells(player, stack, i, worn.pieces[i], stage);
+                }
             }
             worn.pieces[i] = stage;
             worn.items[i] = stack;

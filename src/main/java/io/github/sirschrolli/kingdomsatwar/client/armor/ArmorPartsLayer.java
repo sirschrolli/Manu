@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.armor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.arms.CrackedArmor;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.ArmorPartsGeometry;
 import java.util.HashMap;
 import java.util.List;
@@ -72,6 +73,8 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
     private static final List<String> LEGS = List.of("body", "left_leg", "right_leg");
     private static final List<String> FEET = List.of("left_leg", "right_leg");
 
+    private static final java.util.Set<String> PRESENT = new java.util.HashSet<>();
+
     private final Map<String, ModelPart> parts = new HashMap<>();
 
     public ArmorPartsLayer(RenderLayerParent<S, M> parent, ModelPart root) {
@@ -90,12 +93,24 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
             ModelPart part = root.getChild(name);
             if (part.getAllParts().stream().anyMatch(p -> !p.isEmpty())) {
                 this.parts.put(name, part);
+                PRESENT.add(name);
             }
         }
     }
 
     public static LayerDefinition createLayer() {
         return ArmorPartsGeometry.createLayer();
+    }
+
+    /** Wie das 3D-Teil eines Rüstungsstücks an diesem Körperteil heißt – oder null (für abgebrochene Teile, {@code client.arms.DebrisRenderer}). */
+    public static @Nullable String part(ItemStack stack, String slot, String bone) {
+        String set = set(stack);
+        String name = set + "_" + slot + "_" + bone;
+        return set != null && PRESENT.contains(name) ? name : null;
+    }
+
+    public static Identifier texture() {
+        return TEXTURE;
     }
 
     /** Hat dieser Gegenstand 3D-Teile (für Prüfungen)? */
@@ -134,7 +149,11 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
             return;
         }
         boolean foil = stack.hasFoil();
+        Identifier texture = CrackedArmor.parts(stack, TEXTURE);
         for (String bone : bones) {
+            if (CrackedArmor.gone(stack, bone)) {
+                continue;                                                               // abgebrochen (seit 2.0, siehe ArmorBreak)
+            }
             ModelPart part = this.parts.get(set + "_" + slot + "_" + bone);
             ModelPart parent = switch (bone) {
                 case "head" -> model.head;
@@ -149,7 +168,7 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
             }
             // (bei Spielern verteilt auf Ober- und Unterarm, Schenkel, Unterschenkel und Fuß)
             io.github.sirschrolli.kingdomsatwar.client.moves.LimbParts.at(parent, part, poseStack, piece -> {
-                collector.submitModelPart(piece, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(TEXTURE) : RenderTypes.armorCutoutNoCull(TEXTURE),
+                collector.submitModelPart(piece, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(texture) : RenderTypes.armorCutoutNoCull(texture),
                         light, OverlayTexture.NO_OVERLAY, null);
                 collector.submitModelPart(piece, poseStack, RenderTypes.eyes(GLOW), light, OverlayTexture.NO_OVERLAY, null);
             });

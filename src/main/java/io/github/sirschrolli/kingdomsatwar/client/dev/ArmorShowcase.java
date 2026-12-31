@@ -154,10 +154,10 @@ final class ArmorShowcase {
         steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 1200L);
         steps.add(Step.screenshot("zeitlupe"));
         steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 2900L);
-        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("Zeitlupe: in {} ms vergingen {} Ticks",
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] Zeitlupe: in {} ms vergingen {} Ticks",
                 net.minecraft.util.Util.getMillis() - from[0], ticks(minecraft) - from[1])));
         steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 6000L);
-        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("Danach: in {} ms vergingen {} Ticks",
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] Danach: in {} ms vergingen {} Ticks",
                 net.minecraft.util.Util.getMillis() - from[0], ticks(minecraft) - from[1])));
     }
 

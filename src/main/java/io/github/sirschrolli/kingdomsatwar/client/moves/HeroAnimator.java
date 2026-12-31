@@ -718,6 +718,9 @@ final class HeroAnimator {
             this.useOff = off;
         }
         this.useTicks = now == Use.BOW || now == Use.CHARGE || now == Use.THROW || now == Use.HOLD ? state.ticksUsingItem(off ? arm.getOpposite() : arm) : 0.0f;
+        if (now == Use.HOLD && !Float.isNaN(HeroMoves.devClock) && entity == net.minecraft.client.Minecraft.getInstance().player) {
+            this.useTicks = this.time - this.heldSince;                                 // (Vorführung: der eigene Spieler lebt schneller als der Film)
+        }
         if (now != Use.NONE && !this.swing && (now != Use.HOLD || changed && !this.shows())) {
             // (wer neu ansetzt, hört mit dem Nachschwingen auf)
             this.clip = this.clip != null && now != Use.ROD && this.at > 2.0f ? null : this.clip;

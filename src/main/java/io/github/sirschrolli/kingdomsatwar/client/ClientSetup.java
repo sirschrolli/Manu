@@ -559,6 +559,7 @@ public final class ClientSetup {
         // seit 3.5.0: das grüne Totenfeuer des Nekromanten
         event.registerSpriteSet(ModParticles.NECRO_FLAME.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.NECRO_FLAME));
         // seit 2.0: die Zeichen über den Köpfen der klügeren Monster
+        event.registerSpriteSet(ModParticles.SLEEP_Z.get(), io.github.sirschrolli.kingdomsatwar.client.arms.SleepParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);

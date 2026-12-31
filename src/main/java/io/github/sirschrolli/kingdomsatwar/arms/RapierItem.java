@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.arms;
 
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
@@ -47,8 +49,9 @@ public class RapierItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
+        ItemStack left = player.getOffhandItem();
+        if (hand != InteractionHand.MAIN_HAND || left.getItem() instanceof BlockItem || left.has(DataComponents.CONSUMABLE)) {
+            return InteractionResult.PASS;                                              // (Fackel setzen und essen geht vor)
         }
         ItemStack stack = player.getItemInHand(hand);
         player.getCooldowns().addCooldown(stack, REST);

@@ -56,11 +56,13 @@ public class DragonArrowEntity extends AbstractArrow {
         }
         Vec3 v = this.getDeltaMovement();
         DragonType type = this.dragon();
-        for (int i = 0; i < 3; i++) {
-            double f = i / 3.0;
-            level.addParticle(new DustParticleOptions(Dragonbone.glow(type), 0.75f), this.getX() - v.x * f, this.getY() - v.y * f, this.getZ() - v.z * f, 0.0, 0.0, 0.0);
+        for (int i = 0; i < 5; i++) {
+            double f = i / 5.0;
+            level.addParticle(new DustParticleOptions(Dragonbone.glow(type), 1.15f), this.getX() - v.x * f, this.getY() - v.y * f, this.getZ() - v.z * f, 0.0, 0.0, 0.0);
         }
-        level.addParticle(Dragonbone.trail(type), this.getX(), this.getY(), this.getZ(), v.x * 0.05, v.y * 0.05, v.z * 0.05);
+        for (int i = 0; i < 2; i++) {
+            level.addParticle(Dragonbone.trail(type), this.getX() - v.x * 0.5 * i, this.getY() - v.y * 0.5 * i, this.getZ() - v.z * 0.5 * i, v.x * 0.05, v.y * 0.05 + 0.01, v.z * 0.05);
+        }
     }
 
     @Override

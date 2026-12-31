@@ -67,6 +67,27 @@ oo+wwiikkiiww+oo
 """
 
 
+# Ein „Z“ für Wesen, die der Schlafpfeil getroffen hat (Teil 9)
+SLEEP = """
+................
+................
+..oooooooooooo..
+..o++########o..
+..o##########o..
+..ooooooo+##oo..
+.......o+##oo...
+......o+##oo....
+.....o+##oo.....
+....o+##oo......
+...o+##oooooooo.
+...o++########o.
+...o##########o.
+...oooooooooooo.
+................
+................
+"""
+
+
 def shade(low, high, share):
     return tuple(round(a + (b - a) * share) for a, b in zip(low, high))
 
@@ -97,6 +118,7 @@ def main():
         "sign_alert": paint(ALERT, (66, 12, 10), (255, 128, 74), (206, 32, 26), (255, 214, 170)),
         "sign_learned": paint(LEARNED, (34, 20, 60), (190, 150, 255), (110, 70, 200), (226, 208, 255),
                               {"w": (244, 240, 255), "i": (150, 92, 230), "k": (30, 14, 52), "*": (255, 255, 255)}),
+        "sleep_z": paint(SLEEP, (52, 36, 96), (236, 226, 255), (172, 146, 240), (255, 255, 255)),
     }
     for name, image in signs.items():
         image.save(OUT / f"{name}.png")
