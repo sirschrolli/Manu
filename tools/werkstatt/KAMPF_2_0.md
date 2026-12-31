@@ -21,3 +21,25 @@ Am 28.12. gingen die ersten Versuche dazu verloren; davon liegt nichts mehr vor.
 
 ## Stand
 - 12:40: Plan steht, Schnittstellen nachgesehen (Protokoll `sig1`).
+- 14:42: Bewegungen fertig, Kostprobe geschickt („Java 2.0 Kostprobe Neue Bewegungen.mp4“). **Offen: sein Urteil, 1 bis 10.**
+- 15:45: Neue Waffen, brechende Rüstung und Zeitlupe gebaut (Spieltests `hero_arms_*` grün), Film in Arbeit.
+
+### So sind die Bewegungen gebaut (`client/moves`)
+- `HeroStyle` (Waffenart nach Tags `moves/…`), `HeroAnimator` (mischt Gang, Haltung, Hieb, Halten), `HeroPose` (Haltung eines Bildes), `HeldGrip` (misst, wie ein Modell in der Faust liegt), `FirstPersonMoves` + `OwnView` (eigene Sicht: Hand und Spitze bleiben im Bild,
+  dieselbe Rechnung wie `tools/entitygen/held/ich.py`), `HeroClicks` (Hieb, Griff oder Abbauen?). Bewegungen: `tools/entitygen/held` (`clips.py`, `mehr.py`, `neu.py`) → `held/held.moves`; Vorschau `cd tools; python3 -m entitygen.held.ich AUS.jpg CLIP[:WAFFE],…`.
+- Kurze Bewegungen, die kein Hieb sind, schickt der Server als `HeroGesturePayload` (`arms/Gestures`: Parade, Blasrohr, Rückstoß). Was man hält (Stabwirbel, Zielen, Laden), liest `HeroAnimator.holds` aus dem Gegenstand; Namen auf `_ich` sind für die eigene Sicht gezeichnet und werden nicht gezähmt.
+- Vorführungen: `helden_*` (Bewegungen), `waffen_neu`, `waffen_tun`, `waffen_ich` (neue Waffen), `film16_*` (Film zu Vorschau 16), `bruch`, `risse`, `zeitlupe`.
+
+### Die neuen Waffen (`arms`, `registry/HeroArms`)
+- **Rapier** (`RapierItem`, `Riposte`): rechte Taste pariert 9 Ticks lang Hiebe von vorn (Bosse: ein Viertel kommt durch), danach binnen 50 Ticks ein doppelter Stich.
+- **Kampfstab** (`BattleStaffItem`): fegt durch alle vor dir (65 %); gehalten wirbelt er bis zu 5 Sekunden: Geschosse prallen ab, Hiebe von vorn halb, alle 8 Ticks ein Schlag für jeden, der nahe kommt.
+- **Blasrohr** (`BlowgunItem`, `DartEntity`, `Slumber`): lautlos (kein `PROJECTILE_SHOOT`); Pfeile, Gift (7 s, Stufe II), Schlaf (4,5 bis 13 s je nach Größe, wacht bei einem Treffer auf; Bosse und alles über 400 Leben nicht; `LivingEntityMixin` macht reglos).
+- **Donnerbüchse** (`BlunderbussItem`): 44 Ticks laden, zehn Kugeln (2,6 bis 0,6 Schaden, 20 Blöcke), Rückstoß, 48 Blöcke weit zu hören (`Senses.noise`, `WildDragon.noise`), unter Wasser nichts, im Regen zündet es in 18 % der Fälle nicht.
+- **Drachenknochen** (`Dragonbone`, `DragonboneItem`, `DragonboneBowItem`, `DragonArrowEntity`): je Art Schwert, Axt, Speer, Bogen; Feuer brennt, Eis friert beim dritten Treffer ein, Blitz springt beim dritten über, Natur vergiftet und heilt, Erde verbeult, Wasser stößt fort. Knochen von wilden Drachen
+  (1 bis 3) und Drachenbossen (3 bis 5).
+- Formen, Bilder, Pfeile: `tools/kampf_waffen.py` → `HeroWeaponShapes`; Klänge: `tools/audio/waffen_klang.py` → `sounds/item/arms`.
+
+### Rüstung bricht, Zeitlupe (`client/arms`)
+- `ArmorBreak`: Stufen nach dem Leben (unter 70, 42, 18 %): Schultern ab, Helm ab, Schild und Beintaschen ab. Truppen ziehen die Stücke aus dem Kleiderschrank aus (`TroopLook`, `worn`), wer echte Rüstung trägt, verliert den Helm und bekommt Risse; die Stücke fliegen als `ArmorDebris` davon (nur auf
+  dem Bildschirm). Spieler: Risse nach Verbrauch (50, 75, 90 %), `CrackedArmor` malt sie auf jedes Rüstungsbild (`ArmorTextureMixin` an NeoForges `ClientHooks.getArmorTexture`; Vorlage `tools/ruestung_risse.py`).
+- `FinalBlow` (Server: wer dabei war, ist kurz geschützt) und `SlowMotion` (Bildschirm: `MinecraftMixin` streckt die Dauer eines Ticks, Balken, näherer Blick; danach holt die Uhr mit 120 % auf). Beides abschaltbar (`armorBreaks`, `slowMotion`).

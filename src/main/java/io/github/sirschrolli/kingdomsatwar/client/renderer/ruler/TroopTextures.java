@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class TroopTextures {
     /** So viele Reiche zugleich. */
-    private static final int MAX = 8;
+    private static final int MAX = 12;
 
     private static final class Entry {
         final CompletableFuture<NativeImage> work;
@@ -41,9 +41,19 @@ final class TroopTextures {
 
     private TroopTextures() {}
 
-    /** Ausrüstung in den Farben des Reichs ({@code null}: wird noch gerechnet). */
-    static @Nullable Identifier gear(Realm realm) {
-        Entry entry = GEAR.computeIfAbsent(realm.id(), id -> {
+    /** Ausrüstung in den Farben des Reichs ({@code null}: wird noch gerechnet). {@code worn}: zerkratzt und schmutzig – solange die noch gerechnet wird, die heile. */
+    static @Nullable Identifier gear(Realm realm, boolean worn) {
+        if (worn) {
+            Identifier scratched = gear(realm, realm.id() + "*", true);
+            if (scratched != null) {
+                return scratched;
+            }
+        }
+        return gear(realm, realm.id(), false);
+    }
+
+    private static @Nullable Identifier gear(Realm realm, String name, boolean worn) {
+        Entry entry = GEAR.computeIfAbsent(name, id -> {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             Map<String, String> choice = choice(realm);
             return new Entry(CompletableFuture.supplyAsync(() -> {
@@ -51,10 +61,61 @@ final class TroopTextures {
                 ramps[TroopData.KEYS.indexOf("field")] = LordTextures.fine(LordTraits.dyeRamp(realm.field()));
                 ramps[TroopData.KEYS.indexOf("charge")] = LordTextures.fine(LordTraits.dyeRamp(realm.charge()));
                 ramps[TroopData.KEYS.indexOf("border")] = LordTextures.fine(LordTraits.dyeRamp(realm.accent()));
-                return compose(resources, "gear", ramps, LordTextures.arms(resources, realm));
+                NativeImage image = compose(resources, "gear", ramps, LordTextures.arms(resources, realm));
+                if (worn) {
+                    scratch(resources, image);
+                }
+                return image;
             }, Util.backgroundExecutor()));
         });
-        return texture(entry, "gear " + realm.id());
+        return texture(entry, "gear " + name);
+    }
+
+    private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+
+    /** Kratzer und Scharten im Stahl, Schmutz auf allem. */
+    private static void scratch(ResourceManager resources, NativeImage image) {
+        int steel = TroopData.KEYS.indexOf("steel");
+        int trim = TroopData.KEYS.indexOf("trim");
+        int w = image.getWidth();
+        int h = image.getHeight();
+        byte[] cut = new byte[w * h];
+        Random random = new Random(0x52495353L);
+        for (int n = w * h / 110; n > 0; n--) {
+            int x = random.nextInt(w);
+            int y = random.nextInt(h);
+            int way = random.nextInt(8);
+            for (int length = 3 + random.nextInt(5); length > 0 && x >= 0 && y >= 0 && x < w - 1 && y < h - 1; length--) {
+                cut[y * w + x] = 1;
+                if (cut[(y + 1) * w + x + 1] == 0) {
+                    cut[(y + 1) * w + x + 1] = 2;
+                }
+                way = random.nextInt(3) == 0 ? way + (random.nextBoolean() ? 1 : 7) & 7 : way;
+                x += WAYS[way][0];
+                y += WAYS[way][1];
+            }
+        }
+        try (NativeImage coded = LordTextures.read(resources, KingdomsAtWar.id("textures/entity/troop/gear_a.png"))) {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int p = image.getPixel(x, y);
+                    if (p >>> 24 == 0) {
+                        continue;
+                    }
+                    int key = coded.getPixel(x, y) >> 16 & 255;
+                    boolean hard = key == steel || key == trim;
+                    int mark = cut[y * w + x];
+                    // (grobe Flecken: über Felder von acht Punkten weich verteilt)
+                    float dirt = 0.90f + 0.10f * net.minecraft.util.Mth.sin(x * 0.37f + net.minecraft.util.Mth.sin(y * 0.23f) * 2.1f) * net.minecraft.util.Mth.cos(y * 0.41f);
+                    float light = dirt * (mark == 1 ? hard ? 0.42f : 0.74f : mark == 2 && hard ? 1.32f : 1.0f);
+                    image.setPixel(x, y, p & 0xFF000000 | shade(p >> 16 & 255, light) << 16 | shade(p >> 8 & 255, light) << 8 | shade(p & 255, light));
+                }
+            }
+        }
+    }
+
+    private static int shade(int c, float light) {
+        return Math.clamp(Math.round(c * light), 0, 255);
     }
 
     /** Haut, Haar und Augen Nummer {@code people}. */

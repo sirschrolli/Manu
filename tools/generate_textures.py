@@ -118,6 +118,8 @@ import creator_textures  # noqa: E402
 import monster_gear_textures  # noqa: E402
 import armory_textures  # noqa: E402
 import armory_shields  # noqa: E402
+import kampf_waffen  # noqa: E402
+import ruestung_risse  # noqa: E402
 import sea_blocks  # noqa: E402
 import urmeer_textures  # noqa: E402
 import sea_wood_textures  # noqa: E402
@@ -457,6 +459,8 @@ def build_all() -> dict[str, Image.Image]:
     monster_gear_textures.build(put)
     armory_textures.build(put)
     armory_shields.build(put)
+    kampf_waffen.build(put)
+    ruestung_risse.build(put)
     equipment_textures.build_entity(put)
     armor_art.build(put)
     plants()

@@ -353,6 +353,10 @@ public final class ModTags {
         public static final TagKey<Item> MOVES_STAFF = mod("moves/staff");
         public static final TagKey<Item> MOVES_MAGIC = mod("moves/magic");
         public static final TagKey<Item> MOVES_WHIP = mod("moves/whip");
+        public static final TagKey<Item> MOVES_GUN = mod("moves/gun");
+        public static final TagKey<Item> MOVES_BLOWPIPE = mod("moves/blowpipe");
+        /** Knochen der Drachen (seit 2.0), je Art einer: Daraus werden Waffen, und damit lassen sie sich ausbessern. */
+        public static final TagKey<Item> DRAGON_BONES = mod("dragon_bones");
         public static final TagKey<Item> STEEL_TOOL_MATERIALS = mod("steel_tool_materials");
         public static final TagKey<Item> DRACONIUM_TOOL_MATERIALS = mod("draconium_tool_materials");
         public static final TagKey<Item> REPAIRS_STEEL_ARMOR = mod("repairs_steel_armor");

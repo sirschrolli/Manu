@@ -34,11 +34,19 @@ public final class HeroPose extends ZombiePose {
     boolean aligned;
     /** Zieht die Klinge gerade eine Spur? Dann stehen hier Heft und Spitze vor je einem Fünftel Tick, die jüngste zuerst, und wie hell (Modelleinheiten). */
     @Nullable List<float[]> ribbon;
+    /** Beim wirbelnden Stab zieht auch das untere Ende eine Spur. */
+    @Nullable List<float[]> counter;
+    /** Ihre Farbe: Stahl, oder das Leuchten des Drachen, aus dem die Waffe gemacht ist. */
+    int trail = HeroTrailLayer.STEEL;
     private final Quaternionf lean = new Quaternionf();
     /** Beide Arme gehören der Bewegung (klettern, schwimmen …), auch wenn Minecraft sie anders hielte. */
     boolean busy;
     /** Für die eigene Sicht: In welchen Grenzen bleibt die Waffe, rennt er, geht er, und wo im Schritt ist er? */
     OwnView.Limits limits = OwnView.Limits.PLAIN;
+    /** So sehr gelten diese Grenzen (0: Die Bewegung ist schon für die eigene Sicht gezeichnet). */
+    float tame = 1.0f;
+    /** Zielt, lädt oder wirbelt er (die rechte Taste gedrückt oder die Büchse geladen)? Dann zeichnen die eigenen Bewegungen auch das. */
+    boolean holding;
     float sprint;
     float going;
     float gait;
@@ -105,14 +113,21 @@ public final class HeroPose extends ZombiePose {
     }
 
     /** Die Spur der Klinge im Raum des Modells (Blöcke), zum Blick gedreht. */
-    List<float[]> blade() {
-        List<float[]> out = new ArrayList<>();
-        if (this.ribbon == null) {
-            return out;
+    List<List<float[]>> blade() {
+        List<List<float[]>> out = new ArrayList<>();
+        for (List<float[]> each : java.util.Arrays.asList(this.ribbon, this.counter)) {
+            if (each != null) {
+                out.add(this.blade(each));
+            }
         }
+        return out;
+    }
+
+    private List<float[]> blade(List<float[]> ribbon) {
+        List<float[]> out = new ArrayList<>();
         Vector3f waist = this.origin[CHEST];
         Vector3f p = new Vector3f();
-        for (float[] point : this.ribbon) {
+        for (float[] point : ribbon) {
             float[] now = point.clone();
             for (int i = 0; i < 6; i += 3) {
                 this.lean.transform(p.set(point[i], point[i + 1], point[i + 2]).sub(waist)).add(waist).div(16.0f);

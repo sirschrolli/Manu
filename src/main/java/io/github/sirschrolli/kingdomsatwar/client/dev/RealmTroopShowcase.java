@@ -39,7 +39,7 @@ final class RealmTroopShowcase {
 
     private RealmTroopShowcase() {}
 
-    private static RealmWarriorEntity troop(ServerLevel level, Stage stage, WarriorRole role, Realm realm, double x, double z, float yaw, boolean still) {
+    static RealmWarriorEntity troop(ServerLevel level, Stage stage, WarriorRole role, Realm realm, double x, double z, float yaw, boolean still) {
         RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.COMMAND);
         man.setRealm(realm);
         man.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);

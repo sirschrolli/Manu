@@ -96,6 +96,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.ZombieEntities.init();   // seit 2.0: abgefallene Glieder, Galle und Hände aus dem Boden
         io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.init();  // seit 2.0: was die Kriecher werfen und zurücklassen
         io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities.init();   // seit 2.0: Netze, Fangbälle, die Brut der Wolfsspinne
+        io.github.sirschrolli.kingdomsatwar.registry.HeroArms.init();         // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen

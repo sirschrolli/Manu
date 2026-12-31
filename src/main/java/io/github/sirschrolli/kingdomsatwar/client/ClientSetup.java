@@ -353,6 +353,9 @@ public final class ClientSetup {
                         context, "sternling", 0.6f, 0.62f, mob -> "sternling", null));
         event.registerEntityRenderer(ModEntities.STAR_WEB_SHOT.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.4f, true));
         event.registerEntityRenderer(ModEntities.STAR_ARROW.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.voidrealm.StarArrowRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_ARROW.get(), io.github.sirschrolli.kingdomsatwar.client.arms.HeroArrowRenderer::dragon);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DART.get(), io.github.sirschrolli.kingdomsatwar.client.arms.HeroArrowRenderer::dart);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.ARMOR_DEBRIS.get(), io.github.sirschrolli.kingdomsatwar.client.arms.DebrisRenderer::new);
         event.registerEntityRenderer(ModEntities.INK_BOLT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.InkBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.STONE_KEEPER.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.fae.StoneKeeperRenderer::new);

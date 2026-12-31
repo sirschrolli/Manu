@@ -42,6 +42,21 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_HURT = register("entity.bandit.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_DEATH = register("entity.bandit.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> COMMAND_BATON = register("item.command_baton.command");
+    // die neuen Waffen von 2.0, brechende Rüstung, die Zeitlupe beim Todesstoß (tools/audio/waffen_klang.py)
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_FIRE = register("item.blunderbuss.fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_POWDER = register("item.blunderbuss.powder");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_RAM = register("item.blunderbuss.ram");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_COCK = register("item.blunderbuss.cock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_WET = register("item.blunderbuss.wet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLOWGUN_BLOW = register("item.blowgun.blow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_RAISE = register("item.rapier.raise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_PARRY = register("item.rapier.parry");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAPIER_RIPOSTE = register("item.rapier.riposte");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAFF_WHIRL = register("item.battle_staff.whirl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAFF_DEFLECT = register("item.battle_staff.deflect");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_CRACK = register("item.armor.crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_CLATTER = register("item.armor.clatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FINAL_BLOW = register("ui.final_blow");
 
     // ---------------------------------------------------------------- Wilde Kreaturen
     public static final DeferredHolder<SoundEvent, SoundEvent> WILD_BOAR_AMBIENT = register("entity.wild_boar.ambient");

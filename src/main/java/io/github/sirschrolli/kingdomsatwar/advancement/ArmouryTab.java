@@ -167,6 +167,25 @@ final class ArmouryTab {
                 "Besitze jede Stangenwaffe, jeden Bogen und jede Wurfwaffe");
         owns(reach, "weapon", "steel_halberd knight_lance soul_scythe javelin throwing_axe throwing_knife bola meteor_crossbow");
         owns(reach, "gear", "steel_arrow silver_arrow fire_arrow barbed_arrow");
+        Group arts = tab.group("fighting_arts", icon("steel_rapier"), "Arts of War", "Kampfkünste", "Master rapier, staff, blowgun and blunderbuss",
+                "Meistere Rapier, Kampfstab, Blasrohr und Donnerbüchse");
+        owns(arts, "weapon", "steel_rapier battle_staff blowgun blunderbuss");
+        owns(arts, "gear", "blow_dart poison_dart sleep_dart powder_charge");
+        reach(arts, "ripostes", "steel_rapier", Meter.tally("kingdoms/riposte"), "Parry %s blows with the rapier", "Pariere %s Hiebe mit dem Rapier", 5, "En Garde",
+                "En garde", 25, "Fencer", "Fechter", 100, "Master of the Blade", "Fechtmeister");
+        reach(arts, "deflected", "battle_staff", Meter.tally("kingdoms/deflect"), "Deflect %s projectiles with the whirling staff",
+                "Wehre %s Geschosse mit dem wirbelnden Stab ab", 5, "Not a Scratch", "Kein Kratzer", 50, "Wall of Wood", "Wand aus Holz");
+        reach(arts, "slumbers", "sleep_dart", Meter.tally("kingdoms/slumber"), "Put %s creatures to sleep", "Schläfere %s Wesen ein", 5, "Sweet Dreams",
+                "Süße Träume", 50, "Sandman", "Sandmann");
+        reach(arts, "blasted", "blunderbuss", Meter.tally("kingdoms/blunderbuss"), "Hit %s foes with the blunderbuss", "Triff %s Gegner mit der Donnerbüchse", 10,
+                "Thunder and Smoke", "Donner und Rauch", 100, "Everyone Heard That", "Das haben alle gehört");
+        arts.challenge("triple_shot", icon("powder_charge"), GRANTED, "Three with One Shot", "Drei mit einem Schuss", "Hit three foes with a single shot of the blunderbuss",
+                "Triff mit einem einzigen Schuss der Donnerbüchse drei Gegner");
+        Group bones = tab.group("dragonbone", icon("fire_dragonbone_sword"), "Bred in the Bone", "Bis auf die Knochen", "Own every weapon made of dragonbone",
+                "Besitze jede Waffe aus Drachenknochen");
+        for (String type : List.of("fire", "ice", "lightning", "nature", "earth", "water")) {
+            owns(bones, "weapon", type + "_dragonbone_sword " + type + "_dragonbone_axe " + type + "_dragonbone_spear " + type + "_dragonbone_bow");
+        }
         Group boss = tab.group("legendary", icon("star_lance"), "Legends in Steel", "Legenden aus Stahl", "Win the weapon of every boss",
                 "Erringe die Waffe jedes Bosses");
         trophy(boss, "tide_spear", "reef_colossus");

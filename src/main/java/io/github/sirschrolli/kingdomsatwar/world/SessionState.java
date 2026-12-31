@@ -33,6 +33,10 @@ public final class SessionState {
 
     /** Sammlungen, die nur für die laufende Welt gelten – je Zeile „Klasse: Felder“. */
     private static final List<String> COLLECTIONS = List.of(
+            // die Waffen des Helden (2.0): Parade, Gegenstoß, Trefferfolge, Schutz beim Todesstoß
+            "arms.Riposte: RAISED READY",
+            "arms.Dragonbone: HITS",
+            "arms.FinalBlow: SAFE",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",

@@ -837,6 +837,9 @@ public final class WildDragon {
         boolean elder = this.dragon.getStage() == DragonStage.ELDER;
         this.dragon.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragon.getDragonType()).get(), 5 + this.dragon.getRandom().nextInt(elder ? 7 : 4)));
         this.dragon.spawnAtLocation(level, new ItemStack(ModItems.GEMSTONE.get(), 1 + this.dragon.getRandom().nextInt(elder ? 3 : 2)));
+        // und Knochen, aus denen man Waffen macht (Teil 9)
+        this.dragon.spawnAtLocation(level, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(this.dragon.getDragonType()).get(),
+                1 + this.dragon.getRandom().nextInt(elder ? 3 : 2)));
     }
 
     public int experience() {

@@ -44,6 +44,7 @@ public class ModLanguageProvider extends LanguageProvider {
         HeroLang.register(this::text);
         FishingLang.register(this::text);
         ArmoryLang.register(this::text);
+        HeroWeaponLang.register(this::text);
         BeastLang.register(this::text);
         CuisineLang.register(this::text);
         MineralLang.register(this::text);

@@ -94,6 +94,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.FIRE).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.FIRE).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 2, 4)));
         this.add(ModEntities.GLACIARA.get(), LootTable.lootTable()
@@ -101,6 +102,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.ICE).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.ICE).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 2, 4)));
         this.add(ModEntities.VERDANTIS.get(), LootTable.lootTable()
@@ -108,6 +110,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.NATURE).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.NATURE).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 2, 4))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.LIFE_BLOSSOM.get(), 2, 4)));
@@ -116,6 +119,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.EARTH).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.EARTH).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 3, 6))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.AMBER_CRYSTAL.get(), 4, 8)));
@@ -124,6 +128,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.LIGHTNING).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.LIGHTNING).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 2, 4))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.STORM_CRYSTAL.get(), 3, 6)));
@@ -132,6 +137,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(heartsOnce(1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 8, 14))
                 .withPool(drop(ModItems.DRAGON_SCALES.get(DragonType.WATER).get(), 18, 26))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.HeroArms.DRAGON_BONES.get(DragonType.WATER).get(), 3, 5))
                 .withPool(drop(ModItems.DRACONIUM.get(), 3, 6))
                 .withPool(drop(ModItems.GEMSTONE.get(), 2, 4))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.NACRE_BLOCK.get(), 3, 6))

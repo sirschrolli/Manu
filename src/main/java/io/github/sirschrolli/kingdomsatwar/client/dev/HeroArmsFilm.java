@@ -1,0 +1,513 @@
+package io.github.sirschrolli.kingdomsatwar.client.dev;
+
+import static io.github.sirschrolli.kingdomsatwar.client.dev.HeroMovesShowcase.item;
+import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
+import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
+
+import com.mojang.authlib.GameProfile;
+import io.github.sirschrolli.kingdomsatwar.arms.BattleStaffItem;
+import io.github.sirschrolli.kingdomsatwar.arms.BlunderbussItem;
+import io.github.sirschrolli.kingdomsatwar.arms.DartEntity;
+import io.github.sirschrolli.kingdomsatwar.arms.DartItem;
+import io.github.sirschrolli.kingdomsatwar.arms.DragonArrowEntity;
+import io.github.sirschrolli.kingdomsatwar.arms.Dragonbone;
+import io.github.sirschrolli.kingdomsatwar.arms.Gestures;
+import io.github.sirschrolli.kingdomsatwar.client.dev.HeroFilmShowcase.Set;
+import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
+import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Der Film zu den neuen Waffen (2.0): Rapier, Kampfstab, Blasrohr, Donnerbüchse und Drachenknochen, gespielt von Figuren, die der Server wirklich führt. */
+final class HeroArmsFilm {
+    private HeroArmsFilm() {}
+
+    /** Was der Server in jedem Bild tut. */
+    private interface Script {
+        void at(ServerLevel level, int frame);
+    }
+
+    /** Die Spieler dieser Szene (auf dem Server). */
+    private static final class Play {
+        final Set set = new Set();
+        final List<LivingEntity> cast = new ArrayList<>();
+    }
+
+    private static void begin(Deque<Step> steps, Play play) {
+        HeroFilmShowcase.open(steps, play.set);
+        steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
+    }
+
+    private static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
+        Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
+        man.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(new GameProfile(new UUID(0L, skin), "Held" + skin)));
+        man.snapTo(OX + x, play.set.stage.y, OZ + z, yaw, 0.0f);
+        man.setYBodyRot(yaw);
+        man.setYHeadRot(yaw);
+        EquipmentSlot[] slots = {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HEAD};
+        for (int i = 0; i < armor.length; i++) {
+            if (!armor[i].isEmpty()) {
+                man.setItemSlot(slots[i], item(armor[i]));
+            }
+        }
+        man.setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        level.addFreshEntity(man);
+        play.cast.add(man);
+        return man;
+    }
+
+    private static Mob zombie(ServerLevel level, Play play, int look, double x, double z, float yaw, float life) {
+        Revenant zombie = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
+        zombie.setLook(Revenant.Look.values()[look % Revenant.Look.values().length]);
+        zombie.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        RulerShowcase.place(level, zombie, new Vec3(OX + x, play.set.stage.y, OZ + z), yaw, false);
+        zombie.removeFreeWill();
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(life);
+        zombie.setHealth(life);
+        play.cast.add(zombie);
+        return zombie;
+    }
+
+    private static void swing(LivingEntity who) {
+        who.swing(InteractionHand.MAIN_HAND, who.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), true);
+    }
+
+    /** Ein Hieb, der sitzt. */
+    private static void hurt(ServerLevel level, LivingEntity victim, LivingEntity by, float damage, double push) {
+        victim.setInvulnerableTime(0);
+        victim.damageCooldownTime = 0;
+        victim.hurtServer(level, level.damageSources().mobAttack(by), damage);
+        Vec3 away = victim.position().subtract(by.position()).multiply(1.0, 0.0, 1.0).normalize();
+        victim.setDeltaMovement(away.x * push, push > 0.3 ? 0.16 : victim.getDeltaMovement().y, away.z * push);
+        victim.needsSync = true;
+    }
+
+    private static void sparks(ServerLevel level, Vec3 at) {
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 18, 0.15, 0.2, 0.15, 0.4);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.1, 0.15, 0.1, 0.28);
+    }
+
+    /** {@code before} Ticks Vorlauf, dann {@code frames} Bilder; die Kamera folgt {@code set.eye} und {@code set.aim}. */
+    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.IntConsumer camera) {
+        int[] frame = {0};
+        steps.add(Step.once(minecraft -> {
+            camera.accept(0);
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+        }));
+        steps.add(Step.waitTicks(16));
+        steps.add(Step.record("film_" + name, frames, minecraft -> {
+            int f = frame[0]++;
+            var server = minecraft.getSingleplayerServer();
+            server.execute(() -> script.at(server.overworld(), f));
+            camera.accept(f);
+            HeroFilmShowcase.quiet(minecraft);
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+        }));
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, play.set.stage);
+            play.cast.clear();
+        }));
+        steps.add(Step.waitTicks(4));
+    }
+
+    private static Vec3 lerp(Vec3 a, Vec3 b, double k) {
+        double t = Math.clamp(k, 0.0, 1.0);
+        return a.lerp(b, t * t * (3.0 - 2.0 * t));
+    }
+
+    // =====================================================================================
+    // Rapier
+    // =====================================================================================
+
+    /** Zwei Paraden, zwei Gegenstöße: Dem Hauptmann fliegen erst die Schultern, dann der Helm davon, am Ende fällt er. */
+    static void rapier(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> {
+            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots");
+            RealmWarriorEntity foe = RealmTroopShowcase.troop(level, play.set.stage, WarriorRole.KNIGHT, Realm.DORNFELS, 2.1, 0.4, 90.0f, false);
+            foe.removeFreeWill();
+            play.cast.add(foe);
+        }));
+        shot(steps, play, "rapier", 118, (level, f) -> {
+            Mannequin hero = (Mannequin) play.cast.get(0);
+            RealmWarriorEntity foe = (RealmWarriorEntity) play.cast.get(1);
+            foe.setYRot(90.0f);
+            foe.setYBodyRot(90.0f);
+            foe.setYHeadRot(90.0f);
+            int[] starts = {6, 52};
+            for (int i = 0; i < starts.length; i++) {
+                int start = starts[i];
+                if (f == start && foe.fighter() != null) {
+                    foe.setTarget(hero);
+                    foe.fighter().start(level, "stich");
+                }
+                int hit = start + HIT;
+                if (f == hit - 2) {
+                    Gestures.show(hero, Gestures.PARRY);
+                    level.playSound(null, hero.getX(), hero.getY(), hero.getZ(), ModSounds.RAPIER_RAISE.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
+                }
+                if (f == hit) {
+                    sparks(level, hero.getEyePosition().add(0.9, -0.35, 0.0));
+                    foe.setDeltaMovement(0.16, 0.0, 0.0);
+                }
+                if (f == hit + 10) {
+                    swing(hero);
+                    hero.setDeltaMovement(0.22, 0.0, 0.0);
+                }
+                if (f == hit + 12) {
+                    float share = i == 0 ? 0.62f : 0.36f;
+                    hurt(level, foe, hero, 1.0f, 0.12);
+                    foe.setHealth(foe.getMaxHealth() * share);
+                    Vec3 c = foe.getBoundingBox().getCenter();
+                    level.sendParticles(ParticleTypes.ENCHANTED_HIT, c.x, c.y, c.z, 20, 0.25, 0.35, 0.25, 0.3);
+                }
+            }
+            if (f == 98) {
+                swing(hero);
+            }
+            if (f == 100) {
+                hurt(level, foe, hero, 9999.0f, 0.3);
+            }
+        }, f -> {
+            play.set.eye = lerp(new Vec3(-0.6, 1.8, 4.6), new Vec3(2.0, 1.6, 3.7), f / 110.0);
+            play.set.aim = lerp(new Vec3(1.0, 1.15, 0.4), new Vec3(1.8, 1.05, 0.4), f / 110.0);
+        });
+    }
+
+    /** Wann der Stich des Ritters trifft (Ticks nach seinem Beginn). */
+    private static final int HIT = Math.round(io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes.of(
+            io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopStyle.of(WarriorRole.KNIGHT).kind()).get("stich").at("hit")[0]);
+
+    // =====================================================================================
+    // Kampfstab
+    // =====================================================================================
+
+    /** Der Stab wirbelt: Pfeile prallen ab, dann fegt er durch drei Untote. */
+    static void staff(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> hero(level, play, 9, 0.0, 0.4, -90.0f, item("battle_staff"), "", "minecraft:leather_leggings", "minecraft:leather_boots")));
+        shot(steps, play, "stab", 122, (level, f) -> {
+            Mannequin hero = (Mannequin) play.cast.get(0);
+            if (f == 4) {
+                hero.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            double y = play.set.stage.y;
+            for (int i = 0; i < 6; i++) {
+                if (f == 9 + i * 7) {
+                    Arrow arrow = new Arrow(level, OX + 9.0, y + 1.9, OZ + 0.4 + (i % 3 - 1) * 1.5, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                    Vec3 to = hero.getEyePosition().add(0.6, -0.3 + 0.12 * (i % 2), 0.0).subtract(arrow.position()).normalize().scale(1.35);
+                    arrow.setDeltaMovement(to.add(0.0, 0.10, 0.0));
+                    arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+                    level.addFreshEntity(arrow);
+                }
+            }
+            if (f == 58) {
+                hero.stopUsingItem();
+                zombie(level, play, 1, 5.4, 0.3, 90.0f, 40.0f);
+                zombie(level, play, 3, 5.9, -1.4, 80.0f, 40.0f);
+                zombie(level, play, 5, 6.1, 2.0, 100.0f, 40.0f);
+            }
+            boolean struck = f >= 88;
+            for (int i = 1; i < play.cast.size() && !struck; i++) {
+                LivingEntity foe = play.cast.get(i);
+                Vec3 way = hero.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0);
+                foe.setDeltaMovement(way.length() > 1.9 ? way.normalize().scale(0.13).add(0.0, foe.getDeltaMovement().y, 0.0) : Vec3.ZERO);
+            }
+            for (int hit : new int[] {84, 100}) {
+                if (f == hit) {
+                    swing(hero);
+                }
+                if (f == hit + 3 && play.cast.size() > 3) {
+                    hurt(level, play.cast.get(1), hero, hit == 84 ? 8.0f : 60.0f, 0.45);
+                    BattleStaffItem.sweep(level, play.cast.get(1), hero);
+                    for (int i = 2; i < 4; i++) {
+                        hurt(level, play.cast.get(i), hero, hit == 84 ? 8.0f : 60.0f, 0.55);
+                    }
+                }
+            }
+        }, f -> {
+            play.set.eye = lerp(new Vec3(2.6, 1.7, 4.4), new Vec3(1.6, 1.9, 5.2), (f - 50) / 40.0);
+            play.set.aim = lerp(new Vec3(1.0, 1.25, 0.4), new Vec3(1.6, 1.05, 0.4), (f - 50) / 40.0);
+        });
+    }
+
+    // =====================================================================================
+    // Blasrohr
+    // =====================================================================================
+
+    /** Eine Wache schläft ein, und er schleicht an ihr vorbei. */
+    static void blowgun(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> {
+            for (int[] p : new int[][] {{-3, 1, 0}, {-3, 2, 0}, {-3, 2, 1}}) {
+                HeroFilmShowcase.set(level, BlockPos.containing(OX + p[0], play.set.stage.y + p[2], OZ + p[1]), Blocks.HAY_BLOCK.defaultBlockState());
+            }
+            hero(level, play, 1, -4.2, 0.4, -90.0f, item("blowgun"), "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots")
+                    .setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            RealmWarriorEntity guard = RealmTroopShowcase.troop(level, play.set.stage, WarriorRole.HALBERDIER, Realm.SILBERAU, 4.6, 0.4, 40.0f, false);
+            guard.removeFreeWill();
+            play.cast.add(guard);
+        }));
+        shot(steps, play, "blasrohr", 150, (level, f) -> {
+            Mannequin hero = (Mannequin) play.cast.get(0);
+            if (f == 8) {
+                hero.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            if (f == 34) {
+                hero.stopUsingItem();
+                Gestures.show(hero, Gestures.BLOW);
+                level.playSound(null, hero.getX(), hero.getY(), hero.getZ(), ModSounds.BLOWGUN_BLOW.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
+                DartEntity dart = new DartEntity(level, hero, item("sleep_dart"), hero.getMainHandItem(), DartItem.Kind.SLEEP);
+                dart.setPos(hero.getX() + 1.3, hero.getEyeY() - 0.1, hero.getZ());
+                Vec3 to = play.cast.get(1).getEyePosition().subtract(0.0, 0.35, 0.0).subtract(dart.position()).normalize().scale(1.1);
+                dart.setDeltaMovement(to.add(0.0, 0.11, 0.0));
+                level.addFreshEntity(dart);
+            }
+            if (f == 74) {
+                hero.setItemSlot(EquipmentSlot.MAINHAND, item("blowgun"));
+            }
+            if (f > 74) {
+                // geduckt vorbei, dicht hinter der Wache
+                double x = Math.min(9.0, -4.2 + (f - 74) * 0.17);
+                double z = 0.4 - 1.5 * Math.sin(Math.PI * Math.clamp((x + 1.0) / 9.5, 0.0, 1.0));
+                Vec3 to = new Vec3(OX + x, play.set.stage.y, OZ + z);
+                Vec3 way = to.subtract(hero.position());
+                float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+                hero.setPos(to);
+                hero.setYRot(yaw);
+                hero.setYBodyRot(yaw);
+                hero.setYHeadRot(yaw + 12.0f);
+            }
+        }, f -> {
+            play.set.eye = f < 40 ? new Vec3(-2.4, 1.5, 3.4) : lerp(new Vec3(-2.4, 1.5, 3.4), new Vec3(5.6, 1.7, 5.0), (f - 40) / 26.0);
+            play.set.aim = f < 40 ? new Vec3(-3.2, 1.2, 0.4) : lerp(new Vec3(-3.2, 1.2, 0.4), new Vec3(4.4, 1.2, 0.2), (f - 40) / 20.0);
+        });
+    }
+
+    // =====================================================================================
+    // Donnerbüchse
+    // =====================================================================================
+
+    /** Laden, warten, bis sie nahe genug sind – und der Schuss. */
+    static void blunderbuss(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> {
+            hero(level, play, 4, 0.0, 0.4, -90.0f, item("blunderbuss"), "minecraft:chainmail_chestplate", "steel_leggings", "steel_boots");
+            zombie(level, play, 0, 9.6, 0.3, 90.0f, 30.0f);
+            zombie(level, play, 2, 10.4, 1.6, 95.0f, 30.0f);
+            zombie(level, play, 4, 10.8, -1.0, 85.0f, 30.0f);
+        }));
+        shot(steps, play, "buechse", 118, (level, f) -> {
+            Mannequin hero = (Mannequin) play.cast.get(0);
+            if (f == 3) {
+                hero.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            if (f == 3 + BlunderbussItem.LOAD + 1) {
+                hero.stopUsingItem();
+                hero.setItemSlot(EquipmentSlot.MAINHAND, HeroArmsShowcase.loaded());
+            }
+            boolean shot = f >= 76;
+            for (int i = 1; i < play.cast.size() && !shot; i++) {
+                LivingEntity foe = play.cast.get(i);
+                Vec3 way = hero.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0);
+                foe.setDeltaMovement(way.normalize().scale(0.105).add(0.0, foe.getDeltaMovement().y, 0.0));
+            }
+            if (f == 76) {
+                BlunderbussItem.shoot(level, hero);
+                Gestures.show(hero, Gestures.RECOIL);
+                hero.setItemSlot(EquipmentSlot.MAINHAND, item("blunderbuss"));
+                hero.setDeltaMovement(-0.34, 0.08, 0.0);
+                for (int i = 1; i < play.cast.size(); i++) {
+                    hurt(level, play.cast.get(i), hero, i == 3 ? 12.0f : 60.0f, 0.85);
+                }
+            }
+        }, f -> {
+            play.set.eye = f < 50 ? lerp(new Vec3(2.3, 1.6, 2.6), new Vec3(1.6, 1.7, 3.2), f / 50.0) : lerp(new Vec3(1.6, 1.7, 3.2), new Vec3(2.2, 1.8, 6.4), (f - 50) / 20.0);
+            play.set.aim = f < 50 ? new Vec3(0.0, 1.15, 0.4) : lerp(new Vec3(0.0, 1.15, 0.4), new Vec3(2.6, 1.0, 0.4), (f - 50) / 20.0);
+        });
+    }
+
+    /** Dasselbe aus den eigenen Augen: wirklich geladen und geschossen (die Taste gedrückt, der Server spielt mit). */
+    static void ownGun(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.once(minecraft -> {
+            ShowcaseRunner.hideHand = false;
+            minecraft.options.fov().set(70);
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+        }));
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(260));                                                 // (bis der Name des Fürstentums verschwunden ist)
+        steps.add(Step.server(level -> {
+            level.players().getFirst().setItemSlot(EquipmentSlot.MAINHAND, item("blunderbuss"));
+            zombie(level, play, 0, 8.4, 0.3, 90.0f, 30.0f);
+            zombie(level, play, 2, 9.4, 1.5, 95.0f, 30.0f);
+            zombie(level, play, 4, 9.0, -0.9, 85.0f, 30.0f);
+        }));
+        steps.add(RulerShowcase.at(play.set.stage, 0.0, 1.62, 0.4, 4.0, 1.25, 0.4));
+        steps.add(Step.waitTicks(24));
+        int[] frame = {0};
+        steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
+            int f = frame[0]++;
+            HeroFilmShowcase.quiet(minecraft);
+            minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
+            var server = minecraft.getSingleplayerServer();
+            server.execute(() -> {
+                for (LivingEntity foe : play.cast) {
+                    if (f < 68) {
+                        foe.setDeltaMovement(-0.085, foe.getDeltaMovement().y, 0.0);
+                    }
+                }
+            });
+        }));
+        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
+        steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
+    }
+
+    // =====================================================================================
+    // Drachenknochen
+    // =====================================================================================
+
+    /** Sechs Drachen, sechs Kräfte: Die Kamera fährt an ihnen vorbei, jeder schlägt zu, wenn sie bei ihm ist. */
+    static void bones(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        DragonType[] types = {DragonType.FIRE, DragonType.ICE, DragonType.LIGHTNING, DragonType.NATURE, DragonType.EARTH, DragonType.WATER};
+        steps.add(Step.server(level -> {
+            for (int i = 0; i < 6; i++) {
+                String art = types[i].id();
+                String kind = i % 3 == 0 ? "sword" : i % 3 == 1 ? "axe" : "spear";
+                hero(level, play, new int[] {15, 7, 12, 1, 4, 16}[i], i * 4.0 - 10.0, 1.2, 180.0f, item(art + "_dragonbone_" + kind), art + "_dragon_scale_chestplate",
+                        art + "_dragon_scale_leggings", art + "_dragon_scale_boots");
+                zombie(level, play, i, i * 4.0 - 10.0, -0.7, 0.0f, 90.0f);
+            }
+        }));
+        shot(steps, play, "knochen", 176, (level, f) -> {
+            for (int i = 0; i < 6; i++) {
+                LivingEntity hero = play.cast.get(i * 2);
+                LivingEntity foe = play.cast.get(i * 2 + 1);
+                int start = 4 + i * 27;
+                for (int k = 0; k < 2; k++) {
+                    if (f == start + k * 14) {
+                        swing(hero);
+                    }
+                    if (f == start + k * 14 + 3 && foe.isAlive()) {
+                        hurt(level, foe, hero, k == 0 ? 12.0f : 24.0f, 0.10);
+                        for (int more = 0; more < (types[i] == DragonType.LIGHTNING || types[i] == DragonType.ICE ? k * 2 + 1 : 1); more++) {
+                            Dragonbone.strike(level, types[i], foe, hero, hero.position());
+                        }
+                    }
+                }
+            }
+        }, f -> {
+            double x = -10.0 + Math.clamp((f - 10) / 27.0, 0.0, 5.0) * 4.0;
+            play.set.eye = new Vec3(x + 2.6, 1.8, 1.9);
+            play.set.aim = new Vec3(x + 0.1, 1.1, 0.0);
+        });
+    }
+
+    /** Drei Bögen: Die Pfeile ziehen ihr Element hinter sich her. */
+    static void bows(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        DragonType[] types = {DragonType.FIRE, DragonType.LIGHTNING, DragonType.NATURE};
+        steps.add(Step.server(level -> {
+            for (int i = 0; i < 3; i++) {
+                hero(level, play, new int[] {9, 15, 12}[i], -8.0 - i * 0.7, i * 1.7 - 1.3, -90.0f, item(types[i].id() + "_dragonbone_bow"), types[i].id() + "_dragon_scale_chestplate",
+                        types[i].id() + "_dragon_scale_leggings", types[i].id() + "_dragon_scale_boots");
+            }
+            for (int i = 0; i < 3; i++) {
+                zombie(level, play, i + 2, 8.0 + i * 0.6, i * 1.7 - 1.3, 90.0f, 20.0f);
+            }
+        }));
+        shot(steps, play, "bogen", 92, (level, f) -> {
+            for (int i = 0; i < 3; i++) {
+                LivingEntity hero = play.cast.get(i);
+                LivingEntity foe = play.cast.get(i + 3);
+                for (int start : new int[] {3 + i * 4, 40 + i * 4}) {
+                    if (f == start) {
+                        hero.startUsingItem(InteractionHand.MAIN_HAND);
+                    }
+                    if (f == start + 23) {
+                        hero.stopUsingItem();
+                        DragonArrowEntity arrow = new DragonArrowEntity(level, hero, new ItemStack(net.minecraft.world.item.Items.ARROW), hero.getMainHandItem(), types[i]);
+                        Vec3 to = foe.getEyePosition().subtract(0.0, 0.4, 0.0).subtract(arrow.position()).normalize().scale(1.7);
+                        arrow.setPos(hero.getX() + 0.8, hero.getEyeY() - 0.1, hero.getZ());
+                        arrow.setDeltaMovement(to.add(0.0, 0.17, 0.0));
+                        arrow.setBaseDamage(2.0);
+                        level.addFreshEntity(arrow);
+                    }
+                }
+            }
+        }, f -> {
+            play.set.eye = lerp(new Vec3(-5.6, 1.9, 4.6), new Vec3(3.4, 2.1, 6.2), (f - 22) / 26.0);
+            play.set.aim = lerp(new Vec3(-7.6, 1.3, 0.3), new Vec3(7.0, 1.1, 0.4), (f - 22) / 22.0);
+        });
+    }
+
+    /** Ein ganzer Trupp verliert seine Rüstung, Stück um Stück. */
+    static void breaking(Deque<Step> steps) {
+        Play play = new Play();
+        begin(steps, play);
+        steps.add(Step.server(level -> {
+            WarriorRole[] roles = {WarriorRole.FOOTMAN, WarriorRole.KNIGHT, WarriorRole.CAPTAIN, WarriorRole.GUARD, WarriorRole.HALBERDIER};
+            Realm[] realms = {Realm.EISENMARK, Realm.DORNFELS, Realm.SILBERAU, Realm.RABENSTEIN, Realm.EISENMARK};
+            for (int i = 0; i < roles.length; i++) {
+                RealmWarriorEntity man = RealmTroopShowcase.troop(level, play.set.stage, roles[i], realms[i], i * 1.7 - 3.4, 0.0, 0.0f, true);
+                play.cast.add(man);
+            }
+        }));
+        shot(steps, play, "bruch", 112, (level, f) -> {
+            for (int i = 0; i < play.cast.size(); i++) {
+                LivingEntity man = play.cast.get(i);
+                for (int k = 0; k < 3; k++) {
+                    if (f == 8 + k * 30 + i * 4) {
+                        man.setHealth(man.getMaxHealth() * new float[] {0.6f, 0.35f, 0.1f}[k]);
+                        man.hurtTime = 10;
+                        level.broadcastDamageEvent(man, level.damageSources().generic());
+                    }
+                }
+            }
+        }, f -> {
+            play.set.eye = lerp(new Vec3(-2.4, 1.6, 4.4), new Vec3(2.2, 1.6, 4.4), f / 104.0);
+            play.set.aim = lerp(new Vec3(-1.6, 1.15, 0.0), new Vec3(1.4, 1.1, 0.0), f / 104.0);
+        });
+    }
+}

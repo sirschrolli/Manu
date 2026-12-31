@@ -147,17 +147,17 @@ final class HeroMovesShowcase {
     }
 
     /** Vorwärts je Tick bei diesem Blick (Grad daneben: {@code off}). */
-    private static Vec3 along(float yaw, float off, double speed) {
+    static Vec3 along(float yaw, float off, double speed) {
         double a = Math.toRadians(yaw + off);
         return new Vec3(-Math.sin(a) * speed, 0.0, Math.cos(a) * speed);
     }
 
-    private static void enter(Deque<Step> steps, Stage stage) {
+    static void enter(Deque<Step> steps, Stage stage) {
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.once(minecraft -> HeroMoves.devClock = 100.0f));
     }
 
-    private static void leave(Deque<Step> steps, List<Puppet> cast) {
+    static void leave(Deque<Step> steps, List<Puppet> cast) {
         steps.add(Step.once(minecraft -> {
             cast.forEach(Puppet::discard);
             cast.clear();
@@ -165,7 +165,7 @@ final class HeroMovesShowcase {
         steps.add(Step.waitTicks(4));
     }
 
-    private static Puppet add(Minecraft minecraft, List<Puppet> cast, Stage stage, int skin, double x, double z, float yaw) {
+    static Puppet add(Minecraft minecraft, List<Puppet> cast, Stage stage, int skin, double x, double z, float yaw) {
         Puppet puppet = new Puppet(minecraft.level, skin, new Vec3(OX + x, stage.y, OZ + z), yaw);
         minecraft.level.addEntity(puppet);
         cast.add(puppet);
@@ -173,7 +173,7 @@ final class HeroMovesShowcase {
     }
 
     /** Lässt {@code frames} Ticks vergehen, jeder wird ein Bild. */
-    private static void film(Deque<Step> steps, String name, int frames, List<Puppet> cast, IntConsumer script, Consumer<Minecraft> camera) {
+    static void film(Deque<Step> steps, String name, int frames, List<Puppet> cast, IntConsumer script, Consumer<Minecraft> camera) {
         int[] frame = {0};
         steps.add(Step.record("film_" + name, frames, minecraft -> {
             script.accept(frame[0]++);
@@ -184,7 +184,7 @@ final class HeroMovesShowcase {
     }
 
     /** Lässt die Uhr ein paar Ticks laufen, ohne Bilder (jeden aber zeichnen: Die Haltung entsteht beim Zeichnen). */
-    private static void run(Deque<Step> steps, int ticks, List<Puppet> cast, IntConsumer script) {
+    static void run(Deque<Step> steps, int ticks, List<Puppet> cast, IntConsumer script) {
         int[] frame = {0};
         steps.add((minecraft, t) -> {
             if (t % 2 == 0) {
@@ -574,7 +574,7 @@ final class HeroMovesShowcase {
     // Aus der eigenen Sicht
     // =====================================================================================
 
-    private static void eyes(Deque<Step> steps, Stage stage) {
+    static void eyes(Deque<Step> steps, Stage stage) {
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.once(minecraft -> {
             HeroMoves.devClock = 100.0f;

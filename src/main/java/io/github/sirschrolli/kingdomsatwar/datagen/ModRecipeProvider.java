@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
@@ -68,6 +69,7 @@ public class ModRecipeProvider extends RecipeProvider {
         faeRecipes();
         monsterGearRecipes();
         armoryRecipes();
+        heroArmsRecipes();
         creatorRecipes();
         naturalChains();
         mirrorRecipes();
@@ -241,6 +243,69 @@ public class ModRecipeProvider extends RecipeProvider {
     // =====================================================================================
     // Die Waffenkammer (0.84)
     // =====================================================================================
+
+    /** Die neuen Waffen von 2.0: Rapier, Kampfstab, Blasrohr und Donnerbüchse samt ihren Geschossen, und was sich aus Drachenknochen machen lässt. */
+    private void heroArmsRecipes() {
+        Item steel = ModItems.STEEL_INGOT.get();
+        Item dart = HeroArms.BLOW_DART.get();
+        // Stahlrapier: eine lange, schmale Klinge, ein goldener Korb, ein Lederheft
+        shaped(RecipeCategory.COMBAT, HeroArms.STEEL_RAPIER.get())
+                .pattern("  S").pattern("GS ").pattern("LG ")
+                .define('S', steel).define('G', Items.GOLD_INGOT).define('L', Items.LEATHER)
+                .unlockedBy(getHasName(steel), has(steel)).save(output, key("steel_rapier"));
+        // Kampfstab: ein Stamm mit zwei Kappen aus Stahl und einer Lederwicklung
+        shaped(RecipeCategory.COMBAT, HeroArms.BATTLE_STAFF.get())
+                .pattern("  S").pattern("LW ").pattern("S  ")
+                .define('S', steel).define('L', Items.LEATHER).define('W', ItemTags.LOGS)
+                .unlockedBy(getHasName(steel), has(steel)).save(output, key("battle_staff"));
+        // Blasrohr: ein langes Bambusrohr mit einer Feder als Schmuck
+        shaped(RecipeCategory.COMBAT, HeroArms.BLOWGUN.get())
+                .pattern("  B").pattern(" BF").pattern("BL ")
+                .define('B', Items.BAMBOO).define('F', Items.FEATHER).define('L', Items.LEATHER)
+                .unlockedBy(getHasName(Items.BAMBOO), has(Items.BAMBOO)).save(output, key("blowgun"));
+        shaped(RecipeCategory.COMBAT, dart, 8)
+                .pattern("N").pattern("B").pattern("F")
+                .define('N', Items.IRON_NUGGET).define('B', Items.BAMBOO).define('F', Items.FEATHER)
+                .unlockedBy(getHasName(HeroArms.BLOWGUN.get()), has(HeroArms.BLOWGUN.get())).save(output, key("blow_dart"));
+        shaped(RecipeCategory.COMBAT, HeroArms.POISON_DART.get(), 8)
+                .pattern("DDD").pattern("DED").pattern("DDD")
+                .define('D', dart).define('E', Items.SPIDER_EYE)
+                .unlockedBy(getHasName(dart), has(dart)).save(output, key("poison_dart"));
+        shapeless(RecipeCategory.COMBAT, HeroArms.SLEEP_DART.get(), 4)
+                .requires(dart, 4).requires(Items.POPPY).requires(Items.FERMENTED_SPIDER_EYE)
+                .unlockedBy(getHasName(dart), has(dart)).save(output, key("sleep_dart"));
+        // Donnerbüchse: Schaft aus Holz, Lauf aus Stahl, der Trichter aus Kupfer, dazu Feuerstein und Stahl fürs Schloss
+        shaped(RecipeCategory.COMBAT, HeroArms.BLUNDERBUSS.get())
+                .pattern("SSC").pattern("WFS").pattern("W  ")
+                .define('S', steel).define('C', Items.COPPER_INGOT).define('W', ItemTags.LOGS).define('F', Items.FLINT_AND_STEEL)
+                .unlockedBy(getHasName(steel), has(steel)).save(output, key("blunderbuss"));
+        shapeless(RecipeCategory.COMBAT, HeroArms.POWDER_CHARGE.get(), 3)
+                .requires(Items.PAPER).requires(Items.GUNPOWDER).requires(Items.IRON_NUGGET, 3)
+                .unlockedBy(getHasName(HeroArms.BLUNDERBUSS.get()), has(HeroArms.BLUNDERBUSS.get())).save(output, key("powder_charge"));
+        // Drachenknochen: Klinge, Blatt und Bogenarme aus Knochen, dazu Schuppen desselben Drachen
+        Item draconium = ModItems.DRACONIUM.get();
+        for (DragonType type : DragonType.values()) {
+            Item bone = HeroArms.DRAGON_BONES.get(type).get();
+            Item scale = ModItems.DRAGON_SCALES.get(type).get();
+            String name = type.id() + "_dragonbone_";
+            shaped(RecipeCategory.COMBAT, HeroArms.DRAGONBONE_SWORDS.get(type).get())
+                    .pattern(" B ").pattern(" B ").pattern("SDS")
+                    .define('B', bone).define('S', scale).define('D', draconium)
+                    .unlockedBy(getHasName(bone), has(bone)).save(output, key(name + "sword"));
+            shaped(RecipeCategory.COMBAT, HeroArms.DRAGONBONE_AXES.get(type).get())
+                    .pattern("BB ").pattern("BR ").pattern("SR ")
+                    .define('B', bone).define('S', scale).define('R', Items.STICK)
+                    .unlockedBy(getHasName(bone), has(bone)).save(output, key(name + "axe"));
+            shaped(RecipeCategory.COMBAT, HeroArms.DRAGONBONE_SPEARS.get(type).get())
+                    .pattern("  B").pattern(" DS").pattern("R  ")
+                    .define('B', bone).define('S', scale).define('D', draconium).define('R', Items.STICK)
+                    .unlockedBy(getHasName(bone), has(bone)).save(output, key(name + "spear"));
+            shaped(RecipeCategory.COMBAT, HeroArms.DRAGONBONE_BOWS.get(type).get())
+                    .pattern(" BT").pattern("S T").pattern(" BT")
+                    .define('B', bone).define('S', scale).define('T', Items.STRING)
+                    .unlockedBy(getHasName(bone), has(bone)).save(output, key(name + "bow"));
+        }
+    }
 
     private void armoryRecipes() {
         Item steel = ModItems.STEEL_INGOT.get();

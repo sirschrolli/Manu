@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 final class HeroFilmShowcase {
     private HeroFilmShowcase() {}
 
-    private static final class Set {
+    static final class Set {
         final Stage stage = new Stage();
         final List<Puppet> cast = new ArrayList<>();
         final int[] foes = new int[8];
@@ -102,7 +102,7 @@ final class HeroFilmShowcase {
         }
     }
 
-    private static void set(ServerLevel level, BlockPos pos, BlockState state) {
+    static void set(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
@@ -127,7 +127,7 @@ final class HeroFilmShowcase {
     // Handwerk
     // =====================================================================================
 
-    private static void open(Deque<Step> steps, Set set) {
+    static void open(Deque<Step> steps, Set set) {
         ZombieShowcase.shade(steps);
         RulerShowcase.prepare(steps, set.stage);
         steps.add(Step.command("gamerule block_drops false"));
@@ -155,7 +155,7 @@ final class HeroFilmShowcase {
         return puppet;
     }
 
-    private static void close(Deque<Step> steps, Set set) {
+    static void close(Deque<Step> steps, Set set) {
         steps.add(Step.once(minecraft -> {
             set.cast.forEach(Puppet::discard);
             set.cast.clear();
@@ -184,7 +184,7 @@ final class HeroFilmShowcase {
         }));
     }
 
-    private static Vec3 at(Set set, Vec3 p) {
+    static Vec3 at(Set set, Vec3 p) {
         return new Vec3(OX + p.x, set.stage.y + p.y, OZ + p.z);
     }
 
@@ -382,7 +382,7 @@ final class HeroFilmShowcase {
     }
 
     /** Titel, Hinweise und Nachrichten gehören nicht in den Film. */
-    private static void quiet(Minecraft minecraft) {
+    static void quiet(Minecraft minecraft) {
         minecraft.gui.toastManager().clear();
         minecraft.gui.hud.clearTitles();
         minecraft.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);

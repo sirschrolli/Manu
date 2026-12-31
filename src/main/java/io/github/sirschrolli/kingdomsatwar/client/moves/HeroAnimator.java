@@ -1,5 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.client.moves;
 
+import io.github.sirschrolli.kingdomsatwar.arms.BattleStaffItem;
+import io.github.sirschrolli.kingdomsatwar.arms.BlunderbussItem;
+import io.github.sirschrolli.kingdomsatwar.arms.Dragonbone;
+import io.github.sirschrolli.kingdomsatwar.arms.DragonboneItem;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
@@ -54,7 +58,9 @@ final class HeroAnimator {
 
     /** Was er gerade benutzt und in welcher Hand. */
     private enum Use {
-        NONE, BOW, CHARGE, AIM, THROW, ROD
+        NONE, BOW, CHARGE, AIM, THROW, ROD,
+        /** Eine eigene Waffe, gehalten: Der Stab wirbelt, das Blasrohr ist am Mund, die Büchse wird geladen oder liegt an der Schulter. */
+        HOLD
     }
 
     /** Eine Haltung, in die alles Neue weich übergeht. */
@@ -164,7 +170,8 @@ final class HeroAnimator {
         HeroPose pose = new HeroPose(MOTION.size());
         pose.style = this.style;
         // (Bogen, Armbrust, Wurf und Angel liegen in der Hand, wie Minecraft sie zeigt)
-        pose.aligned = this.style.authored() && this.use == Use.NONE && (this.clip == null || this.swing || !this.clip.name.endsWith("_los"));
+        pose.aligned = this.style.authored() && (this.use == Use.NONE || this.use == Use.HOLD) && (this.clip == null || this.swing || !this.clip.name.endsWith("_los") || this.shows());
+        pose.holding = this.use == Use.HOLD || this.shows();
 
         pose.yawShare = this.yawShare;
         pose.pitchShare = this.pitchShare;
@@ -184,8 +191,14 @@ final class HeroAnimator {
         }
         pose.take(MOTION, this.act);
         pose.busy = this.ground.busy();
+        ItemStack weapon = entity.getMainHandItem();
+        boolean whirls = this.use == Use.HOLD && this.holds.equals("stab_wirbel");
+        pose.trail = weapon.getItem() instanceof DragonboneItem bone ? Dragonbone.glow(bone.type()) : HeroTrailLayer.STEEL;
         if (this.slashing()) {
-            pose.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style), null);
+            pose.ribbon = this.ribbon(left, HeldGrip.reach(weapon, left, this.style), null);
+        } else if (whirls) {
+            pose.ribbon = this.wheel(clip("stab_wirbel"), left, HeldGrip.reach(weapon, left, this.style));
+            pose.counter = this.wheel(clip("stab_wirbel"), left, -HeldGrip.tail(weapon, left, this.style));
         }
         if (viewed) {
             HeroPose own = new HeroPose(MOTION.size());
@@ -200,8 +213,14 @@ final class HeroAnimator {
             }
             own.take(MOTION, this.act);
             own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f);
-            if (pose.ribbon != null) {
-                own.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style), own.limits);
+            own.tame = this.tame;
+            own.holding = pose.holding;
+            own.trail = pose.trail;
+            if (whirls) {
+                own.ribbon = this.wheel(clip("stab_wirbel_ich"), left, HeldGrip.reach(weapon, left, this.style));
+                own.counter = this.wheel(clip("stab_wirbel_ich"), left, -HeldGrip.tail(weapon, left, this.style));
+            } else if (pose.ribbon != null) {
+                own.ribbon = this.ribbon(left, HeldGrip.reach(weapon, left, this.style), own.limits);
             }
             pose.own = own;
         }
@@ -218,6 +237,7 @@ final class HeroAnimator {
 
     private void advance(LivingEntity entity, HumanoidRenderState state, float dt, boolean fresh, float partial) {
         ItemStack main = entity.getMainHandItem();
+        this.offhand = !entity.getOffhandItem().isEmpty();
         HeroStyle now = HeroStyle.of(main);
         if (now != this.style || !ItemStack.isSameItem(main, this.held)) {
             if (now != this.style && !fresh) {
@@ -242,14 +262,15 @@ final class HeroAnimator {
         this.guard += ((alarmed ? 1.0f : 0.0f) - this.guard) * this.follow(dt, fresh, 0.30f);
         this.steady(entity, state, dt, fresh);
         boolean struck = this.strike(dt);
-        float aims = this.use == Use.BOW || this.use == Use.AIM || this.use == Use.THROW || struck && this.swing ? 1.0f : 0.0f;
+        boolean points = this.use == Use.HOLD && !this.holds.endsWith("_laedt") || struck && this.shows();
+        float aims = this.use == Use.BOW || this.use == Use.AIM || this.use == Use.THROW || points || struck && this.swing ? 1.0f : 0.0f;
         float ready = this.style.authored() ? this.guard * (1.0f - this.running) : 0.0f;
         boolean stands = this.ground == Ground.LAND || this.ground == Ground.WATER;
         this.square += ((stands ? Math.max(aims, ready) : 0.0f) - this.square) * this.follow(dt, fresh, 0.35f);
         float share = this.follow(dt, fresh, 0.45f);
         boolean flat = this.ground == Ground.SWIM || this.ground == Ground.CRAWL || this.ground == Ground.GLIDE;
         this.yawShare += ((flat ? 0.0f : aims > 0.0f ? 1.0f : Mth.lerp(ready, 0.30f, 0.65f)) - this.yawShare) * share;
-        this.pitchShare += ((flat ? 0.0f : aims > 0.0f ? this.use == Use.NONE ? 0.75f : 1.0f : Mth.lerp(ready, 0.10f, 0.35f)) - this.pitchShare) * share;
+        this.pitchShare += ((flat ? 0.0f : aims > 0.0f ? this.use == Use.NONE && !points ? 0.75f : 1.0f : Mth.lerp(ready, 0.10f, 0.35f)) - this.pitchShare) * share;
         this.body.show(this.base, dt, fresh);
         this.first(state, dt, fresh);
     }
@@ -410,6 +431,22 @@ final class HeroAnimator {
         this.lastHit = this.time;
         RulerMotion.Clip hit = clip(next);
         this.play(next, Mth.clamp(hit.ticks / Math.max(6.0f, delay + 2.0f), 0.90f, 1.7f), true, false);
+    }
+
+    /** Eine kurze Bewegung, die kein Hieb ist: die Parade, der Stoß ins Blasrohr, der Schuss der Donnerbüchse. */
+    void gesture(String name) {
+        if (this.ground.busy() || Float.isNaN(this.time)) {
+            return;
+        }
+        this.dig = 0.0f;
+        this.alert = this.time;
+        this.play(name, 1.0f, false, false);
+        this.at = 0.0f;
+    }
+
+    /** Läuft gerade so eine Bewegung? */
+    private boolean shows() {
+        return this.clip != null && !this.swing && (this.clip.name.equals("rapier_parade") || this.clip.name.equals("rohr_los") || this.clip.name.equals("buechse_los"));
     }
 
     /** Beginnt eine Bewegung – bei Hieben so weit vorn, dass die Klinge gut zwei Ticks nach dem Klick beim Gegner ist. */
@@ -650,9 +687,21 @@ final class HeroAnimator {
         if (now == Use.NONE && this.style == HeroStyle.ROD && entity instanceof Player player && player.fishing != null) {
             now = Use.ROD;
         }
+        String holds = now == Use.NONE ? this.holds(entity, main) : "";
+        if (!holds.isEmpty()) {
+            now = Use.HOLD;
+        }
         if (this.ground.busy()) {
             now = Use.NONE;
         }
+        boolean changed = now != this.use || !holds.equals(this.holds);
+        if (changed && (now == Use.HOLD || this.use == Use.HOLD) && !fresh) {
+            this.body.cut(4.0f);
+            this.hands.cut(4.0f);
+            // (erst holt er Luft, dann zielt er: Eine Schleife beginnt nicht irgendwo)
+            this.heldSince = this.time;
+        }
+        this.holds = holds;
         if (now != this.use) {
             if (!fresh) {
                 this.body.cut(3.0f);
@@ -668,8 +717,8 @@ final class HeroAnimator {
             this.use = now;
             this.useOff = off;
         }
-        this.useTicks = now == Use.BOW || now == Use.CHARGE || now == Use.THROW ? state.ticksUsingItem(off ? arm.getOpposite() : arm) : 0.0f;
-        if (now != Use.NONE && !this.swing) {
+        this.useTicks = now == Use.BOW || now == Use.CHARGE || now == Use.THROW || now == Use.HOLD ? state.ticksUsingItem(off ? arm.getOpposite() : arm) : 0.0f;
+        if (now != Use.NONE && !this.swing && (now != Use.HOLD || changed && !this.shows())) {
             // (wer neu ansetzt, hört mit dem Nachschwingen auf)
             this.clip = this.clip != null && now != Use.ROD && this.at > 2.0f ? null : this.clip;
         }
@@ -677,8 +726,40 @@ final class HeroAnimator {
     }
 
     private float charge;
+    /** Die Bewegung, in der er eine eigene Waffe gerade hält ({@code ""}: keine), und seit wann. */
+    private String holds = "";
+    private float heldSince;
+    private float loading = 44.0f;
+
+    private String holds(LivingEntity entity, ItemStack main) {
+        boolean uses = entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.MAIN_HAND;
+        if (this.style == HeroStyle.STAFF) {
+            return uses && main.getItem() instanceof BattleStaffItem ? "stab_wirbel" : "";
+        }
+        if (this.style == HeroStyle.BLOWPIPE) {
+            return uses ? "rohr_zielt" : "";
+        }
+        if (this.style == HeroStyle.GUN && main.getItem() instanceof BlunderbussItem) {
+            if (uses) {
+                this.loading = BlunderbussItem.loading(main, entity);
+                return "buechse_laedt";
+            }
+            return BlunderbussItem.loaded(main) && this.running < 0.5f ? "buechse_zielt" : "";
+        }
+        return "";
+    }
+
+    /** Wie weit die gehaltene Bewegung ist: Das Laden geht einmal durch, alles andere ist eine Schleife. */
+    private float held() {
+        return this.holds.equals("buechse_laedt") ? Mth.clamp(this.useTicks / this.loading, 0.0f, 0.999f) * clip("buechse_laedt").ticks : this.time - this.heldSince;
+    }
 
     private void useful(HumanoidRenderState state) {
+        if (this.use == Use.HOLD) {
+            clip(this.holds).sample(this.held(), this.act);
+            this.grip(state, this.act);
+            return;
+        }
         switch (this.use) {
             case BOW -> clip("bogen_spannt").sample(Math.min(this.useTicks, 20.0f), this.act);
             case CHARGE -> clip("armbrust_spannt").sample(Mth.clamp(this.useTicks / Math.max(1.0f, this.charge), 0.0f, 1.0f) * 25.0f, this.act);
@@ -730,7 +811,9 @@ final class HeroAnimator {
             HeroPose.mirror(MOTION, this.act, this.spare);
         }
         boolean shot = this.clip.name.endsWith("_los") || this.clip.name.startsWith("angel");
-        if (shot) {
+        if (this.shows()) {
+            this.grip(null, this.act);
+        } else if (shot) {
             this.over(this.act, this.legs());
         } else {
             // ein Griff bewegt nur einen Arm und ein wenig den Rumpf
@@ -741,6 +824,18 @@ final class HeroAnimator {
         return true;
     }
 
+    /** Eine eigene Bewegung über der Grundhaltung – hält die Linke schon etwas (Schild, Fackel), bleibt sie dabei. */
+    private void grip(@Nullable HumanoidRenderState state, float[] from) {
+        if (this.offhand) {
+            System.arraycopy(this.base, 0, this.spare, 0, this.spare.length);
+        }
+        this.over(from, this.legs());
+        if (this.offhand) {
+            this.arm(this.spare, HeroPose.ARM_L, 1.0f);
+        }
+    }
+
+    private boolean offhand;
     private final Quaternionf hip = new Quaternionf();
     private final Quaternionf waist = new Quaternionf();
     private final Quaternionf chest = new Quaternionf();
@@ -770,6 +865,14 @@ final class HeroAnimator {
         if (now.own == null) {
             return;
         }
+        // Zielen, Laden, Wirbeln, Parade und Schuss sind für die eigene Sicht eigens gezeichnet
+        String drawn = this.shows() ? this.clip.name + "_ich" : this.use == Use.HOLD && (this.clip == null || !this.swing) ? this.holds + "_ich" : "";
+        this.tame += ((drawn.isEmpty() ? 1.0f : 0.0f) - this.tame) * this.follow(dt, fresh, 0.6f);
+        if (!drawn.isEmpty()) {
+            clip(drawn).sample(this.shows() ? this.at : this.held(), this.act);
+            this.hands.show(this.act, dt, fresh);
+            return;
+        }
         boolean busy = this.clip != null && (this.swing || now == HeroStyle.FIST && !this.leftHand);
         if (busy && this.swing && this.at > last(this.clip) + 2.4f) {
             // (aus der eigenen Sicht wäre die Waffe beim Ausschwingen lange aus dem Bild: Sie kommt gleich zurück)
@@ -790,6 +893,7 @@ final class HeroAnimator {
     }
 
     private boolean returned;
+    private float tame = 1.0f;
 
     /** Wann die Klinge zum letzten Mal beim Gegner ist. */
     private static float last(RulerMotion.Clip clip) {
@@ -853,6 +957,26 @@ final class HeroAnimator {
             TURN[i] = new Quaternionf();
             PLACE[i] = new Vector3f();
         }
+    }
+
+    /** Das Rad, das der wirbelnde Stab in die Luft zeichnet: ein halber Kreis hinter jedem Ende ({@code reach} vor der Hand, negativ: das untere Ende). */
+    private List<float[]> wheel(RulerMotion.Clip clip, boolean left, float reach) {
+        List<float[]> out = new ArrayList<>();
+        int bone = left ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
+        Vector3f up = new Vector3f();
+        int most = 16;
+        for (int i = 0; i < most; i++) {
+            clip.sample(Mth.positiveModulo(this.held() - i * 0.2f, clip.ticks), this.act);
+            if (left) {
+                HeroPose.mirror(MOTION, this.act, this.spare);
+            }
+            HeroPose.place(MOTION, this.act, TURN, PLACE);
+            TURN[bone].transform(up.set(0.0f, -1.0f, 0.0f));
+            Vector3f palm = PLACE[bone];
+            out.add(new float[] {palm.x + up.x * reach * 0.55f, palm.y + up.y * reach * 0.55f, palm.z + up.z * reach * 0.55f,
+                    palm.x + up.x * reach, palm.y + up.y * reach, palm.z + up.z * reach, 0.34f * (1.0f - i / (float) most)});
+        }
+        return out;
     }
 
     /** Die Spur der Klinge: Heft und Spitze jetzt und in den Augenblicken davor; hell ist nur, was sich schnell bewegt ({@code own}: aus der eigenen Sicht). */

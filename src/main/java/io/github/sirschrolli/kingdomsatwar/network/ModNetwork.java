@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "35";   // 2.0: die neuen Drachen (vier seltene Arten, Sattel, Taschen, Drachenfenster, wohin der Odem zielt)
+    private static final String PROTOCOL = "36";   // 2.0: die neuen Waffen des Helden (Parade, Blasrohr, Donnerbüchse: was andere Spieler davon sehen)
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -143,6 +143,10 @@ public final class ModNetwork {
         toClient(registrar, GroupPayload.TYPE, GroupPayload.STREAM_CODEC);
         toClient(registrar, DownedPayload.TYPE, DownedPayload.STREAM_CODEC);
         toClient(registrar, ComboPayload.TYPE, ComboPayload.STREAM_CODEC);
+        // seit 2.0: kurze Bewegungen der anderen (Parade, Blasrohr, Rückstoß)
+        toClient(registrar, HeroGesturePayload.TYPE, HeroGesturePayload.STREAM_CODEC);
+        // seit 2.0: ein Boss fällt, die Zeit vergeht kurz langsamer
+        toClient(registrar, FinalBlowPayload.TYPE, FinalBlowPayload.STREAM_CODEC);
         // seit 1.0 Beta 17: allein oder gemeinsam, der Warteraum
         toServer(registrar, LobbyActionPayload.TYPE, LobbyActionPayload.STREAM_CODEC, LobbyActionPayload::handle);
         toClient(registrar, LobbyPayload.TYPE, LobbyPayload.STREAM_CODEC);

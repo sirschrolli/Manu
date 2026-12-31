@@ -2,7 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.moves;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer;
-import java.util.List;
+
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -25,7 +25,7 @@ public final class HeroTrailLayer extends RenderLayer<AvatarRenderState, PlayerM
         }
         pose.pushPose();
         this.getParentModel().root().translateAndRotate(pose);
-        RulerRenderer.trails(List.of(hero.blade()), STEEL, pose, collector);
+        RulerRenderer.trails(hero.blade(), hero.trail, pose, collector);
         pose.popPose();
     }
 }

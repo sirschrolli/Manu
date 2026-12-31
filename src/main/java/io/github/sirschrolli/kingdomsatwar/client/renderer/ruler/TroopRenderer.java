@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.sirschrolli.kingdomsatwar.client.arms.ArmorBreak;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.WarChariotEntity;
@@ -91,7 +92,8 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         int person = entity.getUUID().hashCode() + entity.variant() * 31;
         boolean aboard = entity.aboard();
         boolean drives = aboard && entity.drives() && entity.deathTime == 0;
-        TroopLook look = drives ? TroopLook.driver(entity.role(), person) : TroopLook.of(entity.role(), entity.realm(), person);
+        ArmorBreak.Step worn = ArmorBreak.step(entity);
+        TroopLook look = drives ? TroopLook.driver(entity.role(), person, worn.now()) : TroopLook.of(entity.role(), entity.realm(), person, worn.now());
         if (aboard) {
             // auf dem Streitwagen steht er frei: Er dreht sich, wohin er will (im Sattel dreht sich nur der Rumpf)
             float head = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
@@ -101,7 +103,11 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
         state.look = look;
         state.motion = motion;
-        state.gear = TroopTextures.gear(entity.realm());
+        state.gear = TroopTextures.gear(entity.realm(), worn.now() > 0);
+        if (worn.breaks() && state.gear != null) {
+            TroopLook was = drives ? TroopLook.driver(entity.role(), person, worn.before()) : TroopLook.of(entity.role(), entity.realm(), person, worn.before());
+            ArmorBreak.shed(entity, look.lost(was), state.gear, worn.now());
+        }
         state.folk = TroopTextures.folk(look.people());
         state.near = state.distanceToCameraSq < FINE * FINE;
         state.loaded = entity.isLoaded();

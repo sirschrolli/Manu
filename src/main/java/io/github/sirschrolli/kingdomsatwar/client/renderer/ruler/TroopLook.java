@@ -20,24 +20,61 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     /** So viele verschiedene Leute gibt es je Rolle. */
     static final int VARIETY = 96;
 
-    /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide). */
-    private record Key(String role, boolean reins, String guard, int number) {}
+    /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide); {@code worn}: so viel ist schon ab. */
+    private record Key(String role, boolean reins, String guard, int number, int worn) {}
+
+    /** Was abplatzt, wenn die Rüstung bricht (seit Teil 9): zuerst die Schultern, dann der Helm samt Federn, zuletzt Schild und Beintaschen. */
+    private static final Set<String> SHOULDERS = Set.of("p_cap", "p_plate", "p_left", "p_scale");
+    private static final Set<String> HELMETS = Set.of("h_kettle", "h_nasal", "h_sallet", "h_morion", "h_hound", "h_captain", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan",
+            "h_guard");
 
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
 
     public static TroopLook of(WarriorRole role, Realm realm, int number) {
+        return of(role, realm, number, 0);
+    }
+
+    /** {@code worn}: Wie weit seine Rüstung schon zerbrochen ist (0 bis 3, siehe {@code client.arms.ArmorBreak}). */
+    public static TroopLook of(WarriorRole role, Realm realm, int number, int worn) {
         String guard = role != WarriorRole.GUARD ? "-" : TroopData.GUARDS.containsKey(realm.id()) ? realm.id() : "";
-        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY)), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY), worn), TroopLook::dress);
     }
 
     /** Der Gesandte neben dem Thron: Samt, Pelz und Amtskette aus demselben Kleiderschrank. */
     public static TroopLook envoy(int number) {
-        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY), 0), TroopLook::dress);
     }
 
     /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
-    public static TroopLook driver(WarriorRole role, int number) {
-        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY)), TroopLook::dress);
+    public static TroopLook driver(WarriorRole role, int number, int worn) {
+        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY), worn), TroopLook::dress);
+    }
+
+    /** Nimmt ab, was schon zerbrochen ist. */
+    private static void strip(List<String> wear, int worn) {
+        if (worn >= 1) {
+            wear.removeAll(SHOULDERS);
+        }
+        if (worn >= 2 && wear.removeAll(HELMETS)) {
+            wear.removeIf(piece -> piece.startsWith("x_"));
+        }
+        if (worn >= 3) {
+            wear.remove("wp_shield");
+            if (wear.remove("s_plate")) {
+                wear.add("s_mail");
+            }
+        }
+    }
+
+    /** Welche Knochen der Ausrüstung ihm gegenüber {@code before} fehlen. */
+    List<String> lost(TroopLook before) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < this.gear.length; i++) {
+            if (before.gear[i] && !this.gear[i]) {
+                out.add(TroopData.GEAR_BONES.get(i));
+            }
+        }
+        return out;
     }
 
     private static TroopLook dress(Key key) {
@@ -62,6 +99,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
                 wear.add("k_hilt");
             }
         }
+        strip(wear, key.worn);
         String helmet = null;
         for (String piece : wear) {
             if (piece.startsWith("h_")) {

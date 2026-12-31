@@ -433,6 +433,7 @@ public final class ModGameTests {
         HeroGameTests.init();      // der eigene Held: Herz- und Manakristalle
         VeterancyGameTests.init(); // Kampferfahrung der Truppen: Stufen, Meister, Legende
         ArmoryGameTests.init();    // die Waffenkammer: Waffen, Spitzhacken, Schilde
+        HeroArmsGameTests.init();  // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
         BiomeBeastGameTests.init();    // die Tiere der eigenen Biome: Schneeleopard, Urelch, Sturmmöwe, Greif
         WildCompanionGameTests.init(); // die neuen Begleiter (2.5.4): Rabe, Eule und Fuchs
         RiddleGameTests.init();       // die Rätsel-Schatzsuche (2.6.0)
@@ -555,6 +556,7 @@ public final class ModGameTests {
         HeroGameTests.register(event, environment);
         VeterancyGameTests.register(event, environment);
         ArmoryGameTests.register(event, environment);
+        HeroArmsGameTests.register(event);
         KnightGameTests.register(event, environment);
         BiomeBeastGameTests.register(event, environment);
         WildCompanionGameTests.register(event, environment);

@@ -820,8 +820,66 @@ def bilder(aus: str, namen: list[str], f: int = 6, spalten: int = 8) -> None:
     print(sheet.size)
 
 
+# =====================================================================================
+# Geschosse im Flug (Bilder wie die Pfeile von Minecraft: oben die Seite, darunter das Kreuz von hinten)
+# =====================================================================================
+
+def _flug(seite: dict[tuple[int, int], tuple], hinten: dict[tuple[int, int], tuple]):
+    from PIL import Image
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    side = Image.new("RGBA", (16, 4), (0, 0, 0, 0))
+    for at_, c in seite.items():
+        side.putpixel(at_, c)
+    img.alpha_composite(side, (0, 0))
+    img.alpha_composite(side.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (16, 0))
+    for x0 in (0, 5):
+        for (x, y), c in hinten.items():
+            img.putpixel((x0 + x, 5 + y), c)
+    return img
+
+
+def drachenpfeil(art: str):
+    """Schaft aus Bein, die Spitze ein Drachenzahn, in dem es glüht, die Befiederung aus Schuppenleder mit leuchtendem Rand."""
+    a = ARTEN[art]
+    b, h, l, g = a["bone"], a["horn"], a["leather"], a["glow"]
+    s = {}
+    for x in range(3, 12):
+        s[x, 1], s[x, 2] = _lv(b, 5 if x % 4 else 3), _lv(b, 3 if x % 4 else 2)
+    for x, y, c in ((10, 1, _lv(h, 4)), (10, 2, _lv(h, 2)), (11, 0, _lv(h, 3)), (11, 1, _lv(g, 5)), (11, 2, _lv(g, 3)), (11, 3, _lv(h, 2)), (12, 0, _lv(b, 5)), (12, 1, _lv(g, 6)),
+                    (12, 2, _lv(g, 4)), (12, 3, _lv(b, 3)), (13, 0, _lv(b, 6)), (13, 1, _lv(g, 5)), (13, 2, _lv(b, 4)), (14, 1, _lv(b, 6)), (14, 2, _lv(b, 5)), (15, 1, _lv(b, 6))):
+        s[x, y] = c
+    for x in range(0, 6):
+        s[x, 0] = _lv(g, 5) if x == 0 or x == 5 else _lv(l, 5)
+        s[x, 3] = _lv(g, 4) if x == 0 or x == 5 else _lv(l, 3)
+        if x < 4:
+            s[x, 1], s[x, 2] = _lv(l, 4), _lv(l, 2)
+    back = {(i, i): _lv(g if i in (0, 4) else l, 5) for i in range(5)} | {(4 - i, i): _lv(g if i in (0, 4) else l, 4) for i in range(5)}
+    back[2, 2] = _lv(b, 6)
+    return _flug(s, back)
+
+
+def blaspfeil(art: str):
+    """Ein Bambussplitter mit einem Büschel Wolle."""
+    wolle, spitze = {"blow_dart": (FEATHER["weiss"], STEEL), "poison_dart": (st.ramp("#5aa53c", dark=0.16, light=0.9, cool=190), at.VENOM_GLOW),
+                     "sleep_dart": (st.ramp("#7a5cc0", dark=0.16, light=0.9, cool=285), st.ramp("#b48af0", dark=0.3, light=0.97, cool=285))}[art]
+    s = {}
+    for x in range(8, 13):
+        s[x, 1], s[x, 2] = _lv(BAMBOO, 5), _lv(BAMBOO, 3)
+    s[13, 1], s[13, 2], s[14, 1], s[15, 1] = _lv(spitze, 5), _lv(spitze, 3), _lv(spitze, 5), _lv(spitze, 6)
+    for x in range(4, 8):
+        for y in range(4):
+            if not (x == 7 and y in (0, 3)):
+                s[x, y] = _lv(wolle, 5.6 - y * 0.9 - (x + y) % 2 * 0.6)
+    back = {(x, y): _lv(wolle, 5.6 - y * 0.7 - (x + y) % 2 * 0.6) for x in range(5) for y in range(5) if (x, y) not in ((0, 0), (4, 0), (0, 4), (4, 4))}
+    return _flug(s, back)
+
+
 def build(put) -> None:
     """Für tools/generate_textures.py."""
+    for art in ARTEN:
+        put(f"entity/projectiles/dragon_arrow_{art}", drachenpfeil(art))
+    for art in ("blow_dart", "poison_dart", "sleep_dart"):
+        put(f"entity/projectiles/{art}", blaspfeil(art))
     for item, form, art in alle():
         a, g = atlas(form, art)
         put("item/" + item, icon(form, art))

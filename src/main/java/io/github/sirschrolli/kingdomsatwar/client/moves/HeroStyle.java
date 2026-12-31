@@ -35,6 +35,9 @@ public enum HeroStyle {
     /** Zauberstab: aufrecht getragen. */
     MAGIC("zauber", false, 3),
     WHIP("schwert", false, 0, "schwert_3", "schwert_2", "schwert_1"),
+    /** Donnerbüchse: zugeschlagen wird mit dem Kolben. */
+    GUN("buechse", true, 1),
+    BLOWPIPE("rohr", false, 1),
     TOOL("werkzeug", false, 1),
     ROD(null, false, 0, "angel_wirft");
 
@@ -60,7 +63,7 @@ public enum HeroStyle {
         } else {
             this.hits = more;
         }
-        boolean weapon = moves != null && !moves.equals("werkzeug");
+        boolean weapon = moves != null && !moves.equals("werkzeug") && !moves.equals("buechse") && !moves.equals("rohr");
         this.leap = weapon ? moves.equals("zauber") ? "zauber_3" : moves + "_sprung" : null;
         this.charge = weapon ? moves.equals("zauber") ? "zauber_1" : moves + "_sturm" : null;
         this.own = moves != null ? moves + "_ich" : name.equals("faust") ? "faust_ich" : null;
@@ -106,6 +109,6 @@ public enum HeroStyle {
                 new Entry(ModTags.Items.MOVES_DAGGER, DAGGER), new Entry(ModTags.Items.MOVES_RAPIER, RAPIER), new Entry(ModTags.Items.MOVES_CLUB, AXE),
                 new Entry(ModTags.Items.MOVES_GREAT, GREAT), new Entry(ModTags.Items.MOVES_HAMMER, HAMMER), new Entry(ModTags.Items.MOVES_SCYTHE, SCYTHE),
                 new Entry(ModTags.Items.MOVES_POLE, POLE), new Entry(ModTags.Items.MOVES_STAFF, STAFF), new Entry(ModTags.Items.MOVES_MAGIC, MAGIC),
-                new Entry(ModTags.Items.MOVES_WHIP, WHIP)};
+                new Entry(ModTags.Items.MOVES_WHIP, WHIP), new Entry(ModTags.Items.MOVES_GUN, GUN), new Entry(ModTags.Items.MOVES_BLOWPIPE, BLOWPIPE)};
     }
 }

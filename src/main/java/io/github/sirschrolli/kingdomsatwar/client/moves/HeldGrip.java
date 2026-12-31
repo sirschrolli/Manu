@@ -36,6 +36,8 @@ record HeldGrip(Quaternionf turn, Vector3f palm, float above, float below) {
     /** Die Mitte der Faust in dem Raum, in den Minecraft das Modell legt. */
     private static final Vector3f FIST = new Vector3f(0.0f, -2.0f, 1.0f).div(16.0f);
     private static final HeldGrip PLAIN = new HeldGrip(new Quaternionf().rotationZ(Mth.PI), FIST, 14.0f, 3.0f);
+    /** So steht ein gerade gebautes Modell der Waffenkammer in der Hand: aufrecht, zehn Grad nach vorn geneigt (siehe MonsterGearModels.Held.SWORD). */
+    private static final Vector3f UPRIGHT = new Vector3f(0.0f, Mth.cos(10.0f * Mth.DEG_TO_RAD), -Mth.sin(10.0f * Mth.DEG_TO_RAD));
 
     private record Key(Item item, Object model, boolean left, HeroStyle style) {}
 
@@ -63,6 +65,13 @@ record HeldGrip(Quaternionf turn, Vector3f palm, float above, float below) {
         return grip == null ? 14.0f : grip.above;
     }
 
+    /** … und wie lang unter ihr. */
+    static float tail(ItemStack stack, boolean left, HeroStyle style) {
+        Object model = stack.get(DataComponents.ITEM_MODEL);
+        HeldGrip grip = KNOWN.get(new Key(stack.getItem(), model == null ? "" : model, left, style));
+        return grip == null ? 10.0f : grip.below;
+    }
+
     void apply(PoseStack pose) {
         pose.rotate(this.turn);
         pose.translate(-this.palm.x, -this.palm.y, -this.palm.z);
@@ -75,9 +84,11 @@ record HeldGrip(Quaternionf turn, Vector3f palm, float above, float below) {
             return PLAIN;
         }
         // 1. der Schaft: die Richtung, in der die Punkte von der Faust aus am weitesten liegen, dann nur noch nach denen, die nah an ihr liegen
-        Vector3f up = main(points);
+        // (Büchse und Blasrohr sind eigene Modelle, gerade gebaut: Der krumme Kolben und der Trichter würden nur täuschen)
+        boolean straight = style == HeroStyle.GUN || style == HeroStyle.BLOWPIPE;
+        Vector3f up = straight ? new Vector3f(UPRIGHT) : main(points);
         Vector3f flat = sprite(points, up);
-        if (flat == null) {
+        if (flat == null && !straight) {
             for (int i = 0; i < 6; i++) {
                 List<Vector3f> near = near(points, up, 2.6f - 0.25f * i);
                 if (near.size() < 6) {
@@ -90,7 +101,7 @@ record HeldGrip(Quaternionf turn, Vector3f palm, float above, float below) {
             up.negate();
         }
         // 2. die Ebene der Klinge: dort, wo der Kopf am schmalsten ist
-        Vector3f thin = flat != null ? flat : thin(points, up);
+        Vector3f thin = flat != null ? flat : straight ? new Vector3f(1.0f, 0.0f, 0.0f) : thin(points, up);
         Vector3f edge = new Vector3f(thin).cross(up).normalize();
         if (edge.z > 0.0f) {
             edge.negate();
@@ -128,9 +139,16 @@ record HeldGrip(Quaternionf turn, Vector3f palm, float above, float below) {
         float want = switch (style) {
             case GREAT -> 5.2f;
             case HAMMER, SCYTHE -> 6.8f;
+            case STAFF -> 12.0f;
             default -> 0.0f;
         };
-        float slide = Mth.clamp(want - below, 0.0f, 4.0f);
+        float slide = switch (style) {
+            // am Hals des Kolbens, der Finger am Abzug
+            case GUN -> -2.2f;
+            // dicht hinter dem Mundstück
+            case BLOWPIPE -> -4.5f;
+            default -> Mth.clamp(want - below, 0.0f, 4.0f);
+        };
         middle.add(new Vector3f(up).mul(slide));
         // die Achsen des Modells auf die der Waffe
         Vector3f across = new Vector3f(up).cross(edge).normalize();

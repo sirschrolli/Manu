@@ -71,7 +71,7 @@ public final class TroopPropRenderer {
         @Override
         public void extractRenderState(PaviseEntity entity, State state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
-            state.texture = TroopTextures.gear(entity.realm());
+            state.texture = TroopTextures.gear(entity.realm(), false);
             state.yaw = entity.getYRot();
             state.shake = entity.shake(partialTicks);
         }
@@ -99,7 +99,7 @@ public final class TroopPropRenderer {
         @Override
         public void extractRenderState(FirePotEntity entity, State state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
-            state.texture = TroopTextures.gear(Realm.EISENMARK);
+            state.texture = TroopTextures.gear(Realm.EISENMARK, false);
             state.spin = (entity.tickCount + partialTicks) * 24.0f;
             state.yaw = (float) Math.toDegrees(Math.atan2(entity.getDeltaMovement().x, entity.getDeltaMovement().z));
         }

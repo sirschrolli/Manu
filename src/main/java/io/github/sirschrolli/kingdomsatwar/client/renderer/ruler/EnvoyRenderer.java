@@ -61,7 +61,7 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
         state.look = look;
         state.motion = motion;
-        state.gear = TroopTextures.gear(envoy.realm());
+        state.gear = TroopTextures.gear(envoy.realm(), false);
         state.folk = TroopTextures.folk(look.people());
         state.near = state.distanceToCameraSq < FINE * FINE;
         state.move = -1;

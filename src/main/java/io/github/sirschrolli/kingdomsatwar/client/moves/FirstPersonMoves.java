@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer;
-import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -67,7 +67,7 @@ public final class FirstPersonMoves {
             return;
         }
         boolean right = avatar.mainArm == HumanoidArm.RIGHT;
-        if ((right ? pose.ownRight : pose.ownLeft) > 0.0f || avatar.isUsingItem && avatar.useItemHand == InteractionHand.MAIN_HAND) {
+        if ((right ? pose.ownRight : pose.ownLeft) > 0.0f || avatar.isUsingItem && avatar.useItemHand == InteractionHand.MAIN_HAND && !pose.holding) {
             return;
         }
         event.setCanceled(true);
@@ -109,15 +109,22 @@ public final class FirstPersonMoves {
         Vector3f other = new Vector3f(pose.place[free]);
         Quaternionf turn = new Quaternionf(pose.turn[weapon]);
         boolean fists = pose.style == HeroStyle.FIST;
+        boolean two = pose.style.two || pose.holding && pose.style == HeroStyle.BLOWPIPE;
         float eye = side * OwnView.EYE_X;
         if (fists) {
             OwnView.keep(pose.limits, eye, palm);
             OwnView.keep(pose.limits, eye, other);
-        } else {
-            OwnView.tame(pose.limits, eye, grip == null ? 14.0f : grip.above(), palm, turn, pose.style.two ? other : null);
+        } else if (pose.tame > 0.001f) {
+            Vector3f hand = new Vector3f(palm);
+            Vector3f second = new Vector3f(other);
+            Quaternionf bound = new Quaternionf(turn);
+            OwnView.tame(pose.limits, eye, grip == null ? 14.0f : grip.above(), hand, bound, two ? second : null);
+            palm.lerp(hand, pose.tame);
+            turn.slerp(bound, pose.tame);
+            other.lerp(second, pose.tame);
         }
         if (!avatar.isInvisible) {
-            boolean both = pose.style.two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || fists;
+            boolean both = two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || fists;
             arm(arms, right, SHOULDER, palm, fists ? null : turn, avatar, stack, collector, light);
             if (both) {
                 arm(arms, !right, fists ? SHOULDER : SECOND, other, fists ? null : turn, avatar, stack, collector, light);
@@ -132,7 +139,7 @@ public final class FirstPersonMoves {
             stack.popPose();
         }
         if (pose.ribbon != null) {
-            RulerRenderer.trails(List.of(pose.blade()), HeroTrailLayer.STEEL, stack, collector);
+            RulerRenderer.trails(pose.blade(), pose.trail, stack, collector);
         }
         stack.popPose();
     }

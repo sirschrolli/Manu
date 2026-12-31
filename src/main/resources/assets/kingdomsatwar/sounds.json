@@ -22774,6 +22774,40 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.intro.music"
   },
+  "item.armor.clatter": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/scheppern1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/scheppern2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/scheppern3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.armor.clatter"
+  },
+  "item.armor.crack": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/riss1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:item/arms/riss2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:item/arms/riss3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.armor.crack"
+  },
   "item.bannhammer.ban": {
     "sounds": [
       {
@@ -22812,6 +22846,134 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.item.basilisk_eye.glare"
+  },
+  "item.battle_staff.deflect": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/abprall1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:item/arms/abprall2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:item/arms/abprall3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.battle_staff.deflect"
+  },
+  "item.battle_staff.whirl": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/wirbel1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/wirbel2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/wirbel3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/wirbel4",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.battle_staff.whirl"
+  },
+  "item.blowgun.blow": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/blasen1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "kingdomsatwar:item/arms/blasen2",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "kingdomsatwar:item/arms/blasen3",
+        "attenuation_distance": 8
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blowgun.blow"
+  },
+  "item.blunderbuss.cock": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/hahn1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:item/arms/hahn2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blunderbuss.cock"
+  },
+  "item.blunderbuss.fire": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/schuss1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:item/arms/schuss2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:item/arms/schuss3",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blunderbuss.fire"
+  },
+  "item.blunderbuss.powder": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/pulver1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:item/arms/pulver2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blunderbuss.powder"
+  },
+  "item.blunderbuss.ram": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/stock1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/stock2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/stock3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blunderbuss.ram"
+  },
+  "item.blunderbuss.wet": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/nass1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:item/arms/nass2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.blunderbuss.wet"
   },
   "item.command_baton.command": {
     "sounds": [
@@ -23017,6 +23179,53 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.item.phase_blade.dash"
+  },
+  "item.rapier.parry": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/parade1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:item/arms/parade2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:item/arms/parade3",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.rapier.parry"
+  },
+  "item.rapier.raise": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/klinge1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:item/arms/klinge2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:item/arms/klinge3",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.rapier.raise"
+  },
+  "item.rapier.riposte": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:item/arms/gegenstoss1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:item/arms/gegenstoss2",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.item.rapier.riposte"
   },
   "item.star_wings.boost": {
     "sounds": [
@@ -23310,6 +23519,11 @@
         "name": "kingdomsatwar:music/void",
         "stream": true
       }
+    ]
+  },
+  "ui.final_blow": {
+    "sounds": [
+      "kingdomsatwar:item/arms/todesstoss1"
     ]
   },
   "voice.soldier.attack.de": {

@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import io.github.sirschrolli.kingdomsatwar.registry.ShadowItems;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -30,20 +31,24 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
     public static final String[] BLADES = {"steel_sword", "draconium_sword", "nightsteel_sword", "abyssite_sword", "mithril_sword",
             "abyssite_greatsword", "moonsilver_blade", "meteor_blade", "claw_blade", "ember_fang_blade", "crypt_blade", "phase_blade",
             "minute_hand", "cutlass", "khopesh", "nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle",
-            "soul_scythe"};
+            "soul_scythe", "steel_rapier", "fire_dragonbone_sword", "ice_dragonbone_sword", "lightning_dragonbone_sword", "nature_dragonbone_sword",
+            "earth_dragonbone_sword", "water_dragonbone_sword"};
 
     /** Wie die Waffen der Mod geführt werden (seit 2.0), soweit es nicht schon in den Tags von Minecraft steht. */
-    private static final java.util.Map<TagKey<Item>, List<String>> MOVES = java.util.Map.of(
-            ModTags.Items.MOVES_DAGGER, List.of("nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle"),
-            ModTags.Items.MOVES_RAPIER, List.of(),
-            ModTags.Items.MOVES_CLUB, List.of("bog_club", "spore_club", "troll_club", "morning_star", "throwing_axe"),
-            ModTags.Items.MOVES_GREAT, List.of("abyssite_greatsword"),
-            ModTags.Items.MOVES_HAMMER, List.of("draconium_warhammer", "ember_hammer", "keeper_maul", "tide_anchor", "bannhammer", "miner_hammer", "labrys", "steel_double_axe"),
-            ModTags.Items.MOVES_SCYTHE, List.of("soul_scythe"),
-            ModTags.Items.MOVES_POLE, List.of("steel_halberd", "frost_spear", "javelin", "knight_lance", "creator_scepter", "storm_trident"),
-            ModTags.Items.MOVES_STAFF, List.of("shepherd_crook"),
-            ModTags.Items.MOVES_MAGIC, List.of("aetherit_staff", "sea_witch_staff"),
-            ModTags.Items.MOVES_WHIP, List.of("flame_whip"));
+    private static final java.util.Map<TagKey<Item>, List<String>> MOVES = java.util.Map.ofEntries(
+            java.util.Map.entry(ModTags.Items.MOVES_DAGGER, List.of("nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle")),
+            java.util.Map.entry(ModTags.Items.MOVES_RAPIER, List.of("steel_rapier")),
+            java.util.Map.entry(ModTags.Items.MOVES_CLUB, List.of("bog_club", "spore_club", "troll_club", "morning_star", "throwing_axe")),
+            java.util.Map.entry(ModTags.Items.MOVES_GREAT, List.of("abyssite_greatsword")),
+            java.util.Map.entry(ModTags.Items.MOVES_HAMMER,
+                    List.of("draconium_warhammer", "ember_hammer", "keeper_maul", "tide_anchor", "bannhammer", "miner_hammer", "labrys", "steel_double_axe")),
+            java.util.Map.entry(ModTags.Items.MOVES_SCYTHE, List.of("soul_scythe")),
+            java.util.Map.entry(ModTags.Items.MOVES_POLE, List.of("steel_halberd", "frost_spear", "javelin", "knight_lance", "creator_scepter", "storm_trident")),
+            java.util.Map.entry(ModTags.Items.MOVES_STAFF, List.of("shepherd_crook", "battle_staff")),
+            java.util.Map.entry(ModTags.Items.MOVES_MAGIC, List.of("aetherit_staff", "sea_witch_staff")),
+            java.util.Map.entry(ModTags.Items.MOVES_WHIP, List.of("flame_whip")),
+            java.util.Map.entry(ModTags.Items.MOVES_GUN, List.of("blunderbuss")),
+            java.util.Map.entry(ModTags.Items.MOVES_BLOWPIPE, List.of("blowgun")));
 
     public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
             CompletableFuture<TagsProvider.TagLookup<Block>> blockTags) {
@@ -244,6 +249,20 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_BUCKLER,
                 io.github.sirschrolli.kingdomsatwar.registry.Armory.DRAGON_SHIELD, io.github.sirschrolli.kingdomsatwar.registry.Armory.TOWER_SHIELD,
                 io.github.sirschrolli.kingdomsatwar.registry.Armory.MIRROR_SHIELD);
+        // die neuen Waffen des Helden (2.0)
+        HeroArms.DRAGON_BONES.values().forEach(bone -> add(ModTags.Items.DRAGON_BONES, bone));
+        add(ItemTags.SWORDS, HeroArms.STEEL_RAPIER, HeroArms.BATTLE_STAFF);
+        HeroArms.DRAGONBONE_SWORDS.values().forEach(sword -> add(ItemTags.SWORDS, sword));
+        HeroArms.DRAGONBONE_AXES.values().forEach(axe -> add(ItemTags.AXES, axe));
+        HeroArms.DRAGONBONE_SPEARS.values().forEach(spear -> add(ItemTags.SPEARS, spear));
+        HeroArms.DRAGONBONE_BOWS.values().forEach(bow -> {
+            for (TagKey<Item> like : List.of(ItemTags.BOW_ENCHANTABLE, ItemTags.DURABILITY_ENCHANTABLE, ItemTags.VANISHING_ENCHANTABLE, Tags.Items.TOOLS_BOW)) {
+                add(like, bow);
+            }
+        });
+        for (TagKey<Item> like : List.of(ItemTags.DURABILITY_ENCHANTABLE, ItemTags.VANISHING_ENCHANTABLE, Tags.Items.RANGED_WEAPON_TOOLS)) {
+            add(like, HeroArms.BLOWGUN, HeroArms.BLUNDERBUSS);
+        }
         // Waffen und Rüstungen aus Monsterteilen (0.70)
         add(ModTags.Items.REPAIRS_CLAW_BLADE, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.WEREWOLF_CLAW);
         add(ModTags.Items.REPAIRS_BOG_CLUB, io.github.sirschrolli.kingdomsatwar.registry.MonsterGear.BOG_ROOT);

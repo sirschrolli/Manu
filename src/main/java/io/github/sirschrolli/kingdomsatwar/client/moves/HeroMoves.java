@@ -236,6 +236,14 @@ public final class HeroMoves {
         ANIMATORS.remove(entity);
     }
 
+    /** Eine kurze Bewegung, die kein Hieb ist (Parade, Schuss): siehe {@code arms.Gestures}. */
+    public static void gesture(LivingEntity entity, String clip) {
+        HeroAnimator animator = ANIMATORS.get(entity);
+        if (animator != null) {
+            animator.gesture(clip);
+        }
+    }
+
     static @Nullable HeroAnimator animator(LivingEntity entity) {
         return ANIMATORS.get(entity);
     }

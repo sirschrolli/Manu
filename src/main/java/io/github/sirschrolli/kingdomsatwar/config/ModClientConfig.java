@@ -37,6 +37,8 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue HERO_MOVES;
     /** … und dieselben Hiebe aus der eigenen Sicht, mit den Händen an der Waffe. */
     public static final ModConfigSpec.BooleanValue HERO_HANDS;
+    public static final ModConfigSpec.BooleanValue ARMOR_BREAKS;
+    public static final ModConfigSpec.BooleanValue SLOW_MOTION;
     /** Ob die Mod den Raumklang schon einmal eingeschaltet hat (danach entscheidet nur noch der Spieler). */
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND_SET;
 
@@ -136,6 +138,15 @@ public final class ModClientConfig {
                 .comment("Zeigt die Hiebe auch aus der eigenen Sicht, mit den Händen an der Waffe. Aus: die Hand von Minecraft.")
                 .translation("kingdomsatwar.configuration.heroHands")
                 .define("heroHands", true);
+        ARMOR_BREAKS = builder
+                .comment("Rüstung bricht sichtbar: Gegner verlieren im Kampf Schulterstücke, Helm und Schild, die Rüstung der Spieler bekommt Risse, je mehr sie"
+                        + " verbraucht ist. Nur zum Ansehen – der Schutz bleibt gleich.")
+                .translation("kingdomsatwar.configuration.armorBreaks")
+                .define("armorBreaks", true);
+        SLOW_MOTION = builder
+                .comment("Fällt ein Boss, vergeht die Zeit auf deinem Bildschirm einen Augenblick lang langsamer (du bist solange geschützt).")
+                .translation("kingdomsatwar.configuration.slowMotion")
+                .define("slowMotion", true);
         SPATIAL_SOUND_SET = builder
                 .comment("Merkt sich, dass die Mod den Raumklang schon einmal eingeschaltet hat (nicht ändern).")
                 .translation("kingdomsatwar.configuration.spatialSoundSet")
