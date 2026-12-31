@@ -16,7 +16,8 @@ import numpy as np
 
 from .clips import DECKT, L, R, STEHT, arm, beine, plus, schleife, turn
 from .moves import RATE, Clip, State, _spline, frame, matrix, qslerp, quat, rot
-from .rig import GROUND, HIP_Y, PIVOTS, Rig
+from ..stage import euler
+from .rig import GROUND, HIP_Y, PIVOTS, SHOULDER, Rig
 
 TAU = math.tau
 
@@ -56,6 +57,17 @@ def weich(u: float) -> float:
 def stoss(t: float, tau: float) -> float:
     """Ein Hieb: aus der Ruhe, am schnellsten bei 0,7·tau, ausschwingend."""
     return 0.0 if t <= 0 else 1.0 - math.exp(-(t / tau) ** 2)
+
+
+def schulter(s: State, sx: int) -> np.ndarray:
+    """Wo die Schulter ist (−1 rechts, 1 links, 0: die Mitte dazwischen), wenn Hüfte und Brust so stehen."""
+    huefte = euler(*s["hipr"])
+    brust = huefte @ euler(*s["belly"]) @ euler(*s["chest"])
+    return np.array(PIVOTS["hips"][1]) + s["hip"] + huefte @ np.array(PIVOTS["chest"][1]) + brust @ (SHOULDER * np.array([sx, 1, 1]))
+
+
+#: Die Schulter eines aufrechten Mannes
+SCHULTER_R = np.array([-6.0, 2.0, 0.0])
 
 
 # =============================================================================================
@@ -112,8 +124,10 @@ def pendel(hinten: float, vorn: float, eh: float, ev: float, ab: float, spaet: f
 
     def fn(s, a, mitte, last):
         wipp = 0.32 * math.cos(2 * a - 1.1)                                     # die Hände federn einen Hauch später als der Leib
-        s["rh"] = hand(R, a) + [0, wipp, 0]
-        s["lh"] = hand(L, a + math.pi) + [0, wipp, 0]
+        for sx, key, w in ((R, "rh", a), (L, "lh", a + math.pi)):
+            # die Hand hängt an der Schulter und neigt sich zur Hälfte mit dem Leib
+            v = rot((1, 0, 0), float(s["hipr"][0] + s["chest"][0]) * 0.5) @ (hand(sx, w) - np.array([sx * 6.0, 2.0, 0.0]))
+            s[key] = schulter(s, sx) + v + [0, wipp, 0]
     fn.hand = hand
     return fn
 
@@ -123,7 +137,7 @@ def mit_schwert(links, ort, rup, redge, schwing: float, wippt: float, spaet: flo
     def fn(s, a, mitte, last):
         links(s, a, mitte, last)
         k = -math.cos(a - spaet)
-        s["rh"] = np.array(ort) + np.array([0.25 * k, 0.45 * math.cos(2 * a - 1.0) - 0.25 * k, -schwing * k])
+        s["rh"] = schulter(s, R) - SCHULTER_R + np.array(ort) + np.array([0.25 * k, 0.45 * math.cos(2 * a - 1.0) - 0.25 * k, -schwing * k])
         s["rq"] = quat(rot((1, 0, 0), wippt * -k) @ rot((0, 0, 1), 0.35 * wippt * math.sin(a - spaet)) @ frame(rup, redge))
     return fn
 
@@ -139,8 +153,11 @@ FOLGE = {"hip": 2.05, "hipr": 2.05, "belly": 2.2, "chest": 2.3, "look": 2.0, "rh
 class Kette:
     """Eine Folge von Hieben: Wo einer endet, beginnt der nächste."""
 
-    def __init__(self, art: str, wacht: Rig, halten: float = 11.5, dauer: float = 22.0, feder: float = 0.0, tempo: float = 1.0):
-        self.art, self.wacht, self.halten, self.dauer, self.feder, self.tempo = art, wacht, halten, dauer, feder, tempo
+    def __init__(self, art: str, wacht: Rig, takt: float = 12.5, lang: float = 12.0, feder: float = 0.0, tempo: float = 1.0):
+        """``takt``: so viele Ticks liegen zwischen zwei Hieben, für die sie gezeichnet ist; ``lang``: von der Faust bis zur Spitze."""
+        self.art, self.wacht, self.takt, self.lang, self.feder, self.tempo = art, wacht, takt, lang, feder, tempo
+        self.halten, self.dauer = takt * 0.92, takt * 1.28 + 6.0
+        self.tau = 3.1 * (takt / 12.5) ** 0.55
         self.wo = State.of(wacht)
         self.clips: list[Clip] = []
 
@@ -158,20 +175,25 @@ class Kette:
         rest = (t1 - t0) * k * 0.65
         return t - rest * math.exp(-(t - t1) / 2.2)
 
-    def hieb(self, name: str, koerper: Rig, bahn: list, *, tau: float = 3.1, zurueck: list | None = None, luft: float = 0.0, schritt=(0.0, 0.62), ueber: float = 0.05,
-             treffer: float | None = None, wirbel: float = 0.0) -> "Kette":
+    def hieb(self, name: str, koerper: Rig, bahn: list, *, tau: float | None = None, zurueck: list | None = None, luft: float = 0.0, schritt=(0.0, 0.62), ueber: float = 0.05,
+             treffer: float | None = None, wirbel: float = 0.0, ab: Rig | None = None, weiter: bool = True, doppelt: float = 0.0,
+             links: list | None = None) -> "Kette":
         """
         ``bahn`` = [(Faust, wohin die Klinge zeigt), …]: Faust und Klinge laufen weich durch diese Lagen (der erste Ort ist, wo er gerade steht), die Klinge einen
         Hauch später als die Faust, die Schneide voran. Der Körper geht derweil zu ``koerper``. ``zurueck``: dieselbe Art Liste für den Weg in die Deckung.
+        ``doppelt``: gleichmäßig in so vielen Ticks durch mehrere Stöße; ``links``: Weg der linken Faust. ``ab``: beginnt aus dieser Haltung statt am Ende des letzten; ``weiter=False``: Der nächste beginnt trotzdem dort, wo der letzte endete.
         """
-        a, b, w = self.wo.copy(), State.of(koerper), State.of(self.wacht)
+        a, b, w = (State.of(ab) if ab is not None else self.wo.copy()), State.of(koerper), State.of(self.wacht)
+        tau = tau if tau is not None else self.tau
+        mitte = 0 if self.wacht.lhold > 0.5 or koerper.lhold > 0.5 else R
+        ruhe_r, ruhe_l = schulter(w, mitte), schulter(w, L)
 
         def strecke(anfang, orte, q0, q1=None):
             """Weicher Weg für Faust und Klinge; gibt (Faust(k), Lage(k)) zurück, gleichmäßig nach dem Weg der Spitze."""
             m0 = matrix(q0)
             hs = np.array([anfang] + [np.asarray(o[0], float) for o in orte])
             us = np.array([-m0[:, 1]] + [np.asarray(o[1], float) / np.linalg.norm(o[1]) for o in orte])
-            spitze = hs + us * 12.0
+            spitze = hs + us * self.lang
             d = np.concatenate([[0.0], np.cumsum(np.maximum(0.4, np.linalg.norm(np.diff(spitze, axis=0), axis=1)))])
             t = d / d[-1]
             fh, fu = _spline(t, hs), _spline(t, us)
@@ -213,6 +235,11 @@ class Kette:
         endh, endq = faust(1.0), klinge(1.0)
         f2, k2 = strecke(endh, (zurueck or []) + [(self.wacht.rh, self.wacht.rup)], endq, w["rq"])
         zug = tau / 2.6
+        linke = None
+        if links:
+            ls = np.array([a["lh"]] + [np.asarray(o, float) for o in links])
+            ld = np.concatenate([[0.0], np.cumsum(np.maximum(0.3, np.linalg.norm(np.diff(ls, axis=0), axis=1)))])
+            linke = _spline(ld / ld[-1], ls)
         letzte = np.asarray(bahn[-1][0], float) - np.asarray(bahn[-2][0] if len(bahn) > 1 else a["rh"], float)
 
         def zustand(t):
@@ -224,8 +251,11 @@ class Kette:
                 s[kanal] = a[kanal] + (b[kanal] - a[kanal]) * stoss(t, FOLGE.get(kanal, 2.5) * zug)
             # ein wenig darüber hinaus und zurück
             welle = ueber * math.exp(-((t - 5.4 * zug) / 1.9) ** 2)
-            s["rh"] = faust(stoss(t, tau)) + letzte * welle * 2.0
-            s["rq"] = klinge(stoss(t, tau * 1.09))
+            u1, u2 = (stoss(t, tau), stoss(t, tau * 1.09)) if not doppelt else (weich(t / doppelt), weich(t / doppelt))
+            s["rh"] = faust(u1) + letzte * welle * 2.0
+            s["rq"] = klinge(u2)
+            if linke is not None:
+                s["lh"] = linke(u1)
             if welle > 1e-3:
                 vor = matrix(klinge(0.96)).T
                 nach_ = matrix(endq) @ vor
@@ -243,8 +273,9 @@ class Kette:
             sprung = luft * max(0.0, math.sin(math.pi * min(1.0, max(0.0, (t + 0.6) / (3.8 * zug))))) if luft else 0.0
             s["adv"], s["spin"], s["air"] = np.zeros(1), np.array([wirbel * stoss(t, tau * 0.96)]), np.array([sprung])
             # ausklingen: Er sinkt noch ein wenig nach und atmet, die Schultern federn zurück; dann geht er in die Deckung
-            nach = weich((t - 4.6) / 7.5)
-            atem = nach * math.sin((t - 4.6) * 0.5)
+            von = 1.48 * tau
+            nach = weich((t - von) / max(3.5, self.halten + 0.6 - von))
+            atem = nach * math.sin((t - von) * 0.5)
             s["hip"] = s["hip"] * (1 - 0.12 * nach) + np.array([0, 0.45 * nach + 0.12 * atem, 0])
             s["hipr"] = s["hipr"] * (1 - 0.18 * nach)
             s["chest"] = s["chest"] * (1 - 0.24 * nach) + np.array([-1.6 * atem, 0, 0])
@@ -266,6 +297,10 @@ class Kette:
                         s[fuss][4] += math.sin(math.pi * weich(u * 1.18)) ** 2 * min(1.8, 0.6 + weit * 0.18)
                 s["rh"], s["rq"] = f2(0.13 + 0.87 * e), k2(0.10 + 0.90 * e)
                 s["lq"] = qslerp(s["lq"], w["lq"], e)
+            # die Hände gehen mit den Schultern: ganz, wenn die Klinge nach vorn zeigt (der Arm streckt sich in den Hieb), sonst halb
+            vor = max(0.0, float(matrix(s["rq"])[2, 1]))
+            s["rh"] = s["rh"] + (schulter(s, mitte) - ruhe_r) * (0.45 + 0.50 * weich(vor * 1.15))
+            s["lh"] = s["lh"] + (schulter(s, L) - ruhe_l) * 0.45
             return s
         c = Clip(f"{self.art}_{name}", self.wacht)
         dauer = self.dauer / self.tempo
@@ -275,6 +310,9 @@ class Kette:
         c.cur = c.frames[-1][1].copy()
         c.mark("hit", (treffer if treffer is not None else 0.84 * tau) / self.tempo)
         self.clips.append(c)
+        c.takt = self.takt
+        if not weiter:
+            return self
         # hier geht es weiter
         ende = State.of(koerper)
         ende["rh"], ende["rq"] = f2(0.13), k2(0.10)
@@ -325,7 +363,7 @@ def fassung_b(steif: bool = False) -> list[Clip]:
                     arme=mit_schwert(pendel(56, 48, 8, 14, 10) if steif else pendel(58, 30, 46, 72, 10), (-9.0, 8.6, 2.6), (-0.34, 0.26, 0.90), (0, 0.96, -0.28), 1.5, 6.0)))
     k = Kette("schwert", W)
     # 1: schräg von rechts oben nach links unten
-    k.hieb("1", Rig(hip=(0.5, 1.9, -1.6), hipr=(10, -14, 0), chest=(9, -30, 2), lh=(8.8, 6.4, 3.4), fr=(-2.9, 3.6, 30, 26, 0), fl=(2.7, -4.6, 2, 0, 0)),
+    k.hieb("1", Rig(hip=(0.5, 1.9, -1.6), hipr=(10, -14, 0), chest=(9, -30, 2), lh=(8.2, 8.2, 2.6), fr=(-2.9, 3.6, 30, 26, 0), fl=(2.7, -4.6, 2, 0, 0)),
            [((-6.4, 2.6, -7.4), (-0.46, -0.78, -0.42)), ((-1.8, 5.0, -9.8), (-0.14, -0.22, -0.97)), ((2.6, 7.4, -7.8), (0.66, 0.28, -0.70)), ((5.4, 9.2, -3.8), (0.86, 0.34, 0.38))],
            zurueck=[((1.6, 7.8, -6.8), (0.62, -0.30, -0.72)), ((-4.6, 5.8, -7.0), (-0.04, -0.88, -0.48))])
     # 2: zurück, von links unten nach rechts oben
@@ -333,11 +371,11 @@ def fassung_b(steif: bool = False) -> list[Clip]:
            [((2.6, 8.0, -7.8), (0.66, 0.34, -0.66)), ((-2.8, 6.0, -9.8), (0.02, -0.08, -1.0)), ((-7.8, 4.0, -6.4), (-0.74, -0.36, -0.56)), ((-10.0, 3.0, -1.6), (-0.78, -0.50, 0.38))],
            zurueck=[((-9.0, 3.8, -3.2), (-0.52, -0.80, 0.30))])
     # 3: waagrecht von rechts nach links, der ganze Leib geht mit
-    k.hieb("3", Rig(hip=(0.6, 2.2, -2.2), hipr=(7, -24, 0), chest=(4, -36, 3), lh=(9.4, 6.6, 2.4), fr=(-3.0, 3.8, 34, 30, 0), fl=(2.9, -5.0, 0, 0, 0)),
+    k.hieb("3", Rig(hip=(0.6, 2.2, -2.2), hipr=(7, -24, 0), chest=(4, -36, 3), lh=(8.4, 8.4, 2.2), fr=(-3.0, 3.8, 34, 30, 0), fl=(2.9, -5.0, 0, 0, 0)),
            [((-8.2, 4.2, -6.4), (-0.82, -0.12, -0.56)), ((-2.2, 5.2, -10.0), (-0.10, 0.02, -1.0)), ((3.4, 5.8, -8.0), (0.80, 0.04, -0.60)), ((6.6, 6.2, -3.2), (0.88, -0.04, 0.46))],
            zurueck=[((2.4, 5.8, -7.0), (0.60, -0.52, -0.62)), ((-4.4, 4.8, -7.2), (-0.04, -0.90, -0.42))])
     # 4: über den Kopf, gerade herunter
-    k.hieb("4", Rig(hip=(0.0, 3.0, -2.6), hipr=(20, -6, 0), chest=(16, -10, 0), lh=(8.6, 7.4, 4.0), fr=(-2.9, 3.9, 22, 34, 0), fl=(2.8, -5.2, 2, 0, 0)),
+    k.hieb("4", Rig(hip=(0.0, 3.0, -2.6), hipr=(20, -6, 0), chest=(16, -10, 0), lh=(8.2, 9.0, 2.4), fr=(-2.9, 3.9, 22, 34, 0), fl=(2.8, -5.2, 2, 0, 0)),
            [((2.8, 0.6, -4.6), (0.52, -0.60, 0.60)), ((-3.6, -3.4, -1.6), (-0.06, -0.62, 0.78)), ((-4.6, -1.0, -7.2), (-0.04, -0.94, -0.34)), ((-3.2, 4.6, -10.6), (-0.02, -0.12, -0.99)),
             ((-2.4, 10.2, -7.6), (0.02, 0.60, -0.80))], tau=3.7, treffer=3.6, zurueck=[((-4.4, 8.0, -7.6), (0.0, -0.20, -0.98)), ((-6.2, 5.6, -6.2), (-0.10, -0.86, -0.42))])
     out += k.clips
@@ -352,29 +390,29 @@ def fassung_c() -> list[Clip]:
     out = [ruhig("steht", STAND.but(hip=(0, 0.5, 0), fr=(-2.6, 1.4, 16, 0, 0), fl=(2.5, -1.4, 8, 0, 0), rh=arm(R, 2, 24, 9), lh=arm(L, 6, 28, 9)), atem=1.4)]
     out.append(gang("schlendert", STAND, 20, 28, 0.56, hub=1.4, ferse=1.8, neig=3.0, federn=1.1, tief=0.6, dreh=9, gegen=9, wiege=0.9, kipp=3.2, zeh=36,
                     arme=pendel(30, 24, 16, 32, 8)))
-    out.append(gang("laeuft", STAND, 13.3, 46, 0.34, hub=3.0, ferse=3.7, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=13, wiege=0.6, kipp=3.4, flug=1.3, zeh=46,
+    out.append(gang("laeuft", STAND, 13.3, 46, 0.34, hub=3.0, ferse=3.1, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=13, wiege=0.6, kipp=3.4, flug=1.3, zeh=46,
                     arme=pendel(52, 30, 36, 62, 12)))
-    out.append(gang("rennt", STAND, 13.4, 60, 0.26, hub=4.4, ferse=5.0, neig=23, federn=2.4, tief=1.7, dreh=15, gegen=17, wiege=0.4, kipp=3.6, flug=2.4, zeh=56,
+    out.append(gang("rennt", STAND, 13.4, 60, 0.26, hub=4.4, ferse=4.1, neig=23, federn=2.4, tief=1.7, dreh=15, gegen=17, wiege=0.4, kipp=3.6, flug=2.4, zeh=56,
                     arme=pendel(58, 32, 48, 74, 13)))
     out.append(ruhig("schwert_steht", RUHE_SCHWERT.but(hip=(0, 0.5, 0), fr=(-2.7, 1.9, 20, 0, 0), fl=(2.5, -1.6, 6, 0, 0)), atem=1.4))
     W = Rig(hip=(0, 2.3, 0.5), hipr=(9, 22, 0), chest=(7, 24, 0), rh=(-8.6, 3.0, -2.2), rup=(-0.34, -0.74, 0.58), redge=(-0.3, -0.5, -0.8), lh=(4.6, 7.0, -7.6),
             fr=(-3.4, 4.2, 34, 14, 0), fl=(3.0, -4.2, 6, 0, 0))
     out.append(ruhig("schwert_wacht", W, 50, atem=1.6, last=0.9))
-    out.append(gang("schwert_laeuft", STAND, 13.3, 46, 0.34, hub=3.0, ferse=3.7, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=10, wiege=0.6, kipp=3.4, flug=1.3, zeh=46,
+    out.append(gang("schwert_laeuft", STAND, 13.3, 46, 0.34, hub=3.0, ferse=3.1, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=10, wiege=0.6, kipp=3.4, flug=1.3, zeh=46,
                     arme=mit_schwert(pendel(52, 30, 36, 62, 12), (-8.6, 9.0, 0.6), (-0.40, 0.30, -0.86), (0, 0.94, 0.33), 2.2, 7.0)))
-    out.append(gang("schwert_rennt", STAND, 13.4, 60, 0.26, hub=4.4, ferse=5.0, neig=24, federn=2.4, tief=1.7, dreh=15, gegen=12, wiege=0.4, kipp=3.6, flug=2.4, zeh=56,
+    out.append(gang("schwert_rennt", STAND, 13.4, 60, 0.26, hub=4.4, ferse=4.1, neig=24, federn=2.4, tief=1.7, dreh=15, gegen=12, wiege=0.4, kipp=3.6, flug=2.4, zeh=56,
                     arme=mit_schwert(pendel(58, 32, 48, 74, 13), (-10.0, 7.6, 3.4), (-0.46, 0.16, 0.87), (0, 0.98, -0.18), 1.8, 7.0)))
     k = Kette("schwert", W, feder=0.8)
-    k.hieb("1", Rig(hip=(0.8, 3.4, -3.6), hipr=(17, -24, 0), chest=(14, -40, 5), lh=(9.8, 4.6, 5.4), fr=(-3.6, 5.8, 36, 44, 0), fl=(3.0, -7.0, 0, 0, 0)),
+    k.hieb("1", Rig(hip=(0.8, 3.4, -3.6), hipr=(17, -24, 0), chest=(14, -40, 5), lh=(9.0, 7.2, 3.6), fr=(-3.6, 5.8, 36, 44, 0), fl=(3.0, -7.0, 0, 0, 0)),
            [((-7.6, 0.4, -6.6), (-0.66, -0.74, -0.10)), ((-2.0, 4.8, -10.6), (-0.16, -0.22, -0.96)), ((3.4, 8.2, -8.0), (0.70, 0.34, -0.62)), ((6.4, 9.6, -2.6), (0.76, 0.30, 0.58))],
            zurueck=[((1.6, 7.8, -6.8), (0.62, -0.30, -0.72)), ((-5.4, 4.8, -6.6), (-0.10, -0.88, -0.46))], schritt=(0.0, 0.5))
     k.hieb("2", Rig(hip=(-0.8, 2.2, -3.4), hipr=(2, 34, 0), chest=(-10, 46, -6), lh=(6.8, 8.6, -4.0), fr=(-3.0, -6.6, 2, 0, 0), fl=(3.2, 5.2, 34, 38, 0)),
            [((3.4, 8.8, -7.8), (0.66, 0.42, -0.62)), ((-2.8, 5.8, -10.6), (0.0, -0.12, -0.99)), ((-8.6, 2.0, -6.0), (-0.72, -0.56, -0.40)), ((-10.4, -0.4, 0.6), (-0.60, -0.62, 0.50))],
            zurueck=[((-9.6, 2.0, -1.4), (-0.46, -0.80, 0.38))], schritt=(0.0, 0.5))
-    k.hieb("3", Rig(hip=(0.8, 3.6, -3.6), hipr=(12, -28, 0), chest=(8, -40, 5), lh=(10.4, 5.4, 3.6), fr=(-3.8, 5.6, 38, 44, 0), fl=(3.2, -6.8, 0, 0, 0)),
+    k.hieb("3", Rig(hip=(0.8, 3.6, -3.6), hipr=(12, -28, 0), chest=(8, -40, 5), lh=(9.4, 7.0, 2.6), fr=(-3.8, 5.6, 38, 44, 0), fl=(3.2, -6.8, 0, 0, 0)),
            [((-9.2, 3.8, -5.6), (-0.86, -0.10, -0.50)), ((-2.6, 5.4, -10.8), (-0.12, 0.04, -0.99)), ((3.6, 6.4, -8.4), (0.80, 0.08, -0.60)), ((7.2, 6.8, -2.6), (0.84, 0.02, 0.54))], tau=3.7, wirbel=360.0, luft=2.6,
            treffer=2.0, zurueck=[((2.4, 5.8, -7.0), (0.60, -0.52, -0.62)), ((-5.4, 4.2, -6.8), (-0.10, -0.90, -0.42))])
-    k.hieb("4", Rig(hip=(0.0, 5.0, -4.0), hipr=(32, -8, 0), chest=(22, -12, 0), lh=(9.6, 5.8, 5.6), fr=(-3.4, 5.2, 24, 52, 0), fl=(3.2, -6.6, 4, 0, 0)),
+    k.hieb("4", Rig(hip=(0.0, 5.0, -4.0), hipr=(32, -8, 0), chest=(22, -12, 0), lh=(9.0, 7.6, 3.4), fr=(-3.4, 5.2, 24, 52, 0), fl=(3.2, -6.6, 4, 0, 0)),
            [((3.0, -0.6, -4.0), (0.50, -0.56, 0.66)), ((-3.8, -5.6, 0.4), (-0.06, -0.30, 0.95)), ((-5.0, -2.8, -6.6), (-0.04, -0.98, -0.18)), ((-3.4, 4.6, -11.0), (-0.02, -0.10, -0.99)),
             ((-2.4, 12.0, -8.6), (0.02, 0.50, -0.86))], tau=4.1, treffer=4.1, luft=9.0, zurueck=[((-4.4, 8.0, -7.6), (0.0, -0.20, -0.98)), ((-7.2, 4.6, -5.4), (-0.16, -0.88, -0.36))])
     out += k.clips

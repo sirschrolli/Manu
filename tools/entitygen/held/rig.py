@@ -9,11 +9,12 @@ nach vorn, die Schneide nach unten.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 
 import numpy as np
 
-from ..rulers.rig import _slerp, frame, limb, matrix, quat, unit  # noqa: F401  (frame, matrix, quat braucht moves.py)
+from ..rulers.rig import _slerp, frame, matrix, quat, unit  # noqa: F401  (frame, matrix, quat braucht moves.py)
 from ..stage import euler
 from ..zombies import rig as _zombie
 from ..zombies.rig import ANKLE, BALL, FORE, GROUND, HIP_X, HIP_Y, SHIN, SHOULDER, THIGH, UPPER, WAIST  # noqa: F401
@@ -27,6 +28,49 @@ PIVOTS["weapon_l"] = ("forearm_l", (0.0, FORE, 0.0))
 REST = euler(90, 0, 0)
 
 
+def limb(root: np.ndarray, target: np.ndarray, a: float, b: float, pole: np.ndarray, back: float) -> tuple:
+    """
+    Wie ``rulers.rig.limb``, aber das untere Glied dreht sich wirklich am Scharnier mit: Ist der Ellbogen stärker als ein rechter Winkel gebeugt, klappte der
+    Unterarm sonst um 180 Grad um sich selbst – einen Augenblick lang zeigte die Waffe dann irgendwohin (31.12., 19 Uhr).
+    """
+    d = target - root
+    dist = float(np.linalg.norm(d))
+    dist_c = min(max(dist, abs(a - b) + 0.05), a + b - 0.02)
+    n = unit(d)
+    p = pole - n * float(pole @ n)
+    p = unit(p, default=np.cross(n, (1.0, 0.0, 0.0)))
+    cos_a = min(1.0, max(-1.0, (a * a + dist_c * dist_c - b * b) / (2 * a * dist_c)))
+    sin_a = math.sqrt(max(0.0, 1 - cos_a * cos_a))
+    joint = root + n * (a * cos_a) + p * (a * sin_a)
+    end = root + n * dist_c
+
+    def rot(y):
+        # in der Ebene des Glieds (n, p) um eine Vierteldrehung weiter
+        z = (p * float(y @ n) - n * float(y @ p)) * back
+        return np.stack([np.cross(y, z), y, z], axis=1)
+    return rot(unit(joint - root)), rot(unit(end - joint)), joint, end
+
+
+#: Hier vor dem Leib gilt ``relb`` so, wie es dasteht (Richtung Schulter → Faust, im Raum der Brust, rechts)
+VORN = np.array([-0.35, 0.20, -0.915])
+
+
+def ellbogen(n: np.ndarray, wohin: np.ndarray, sx: int) -> np.ndarray:
+    """
+    Wohin der Ellbogen ausweicht, wenn die Faust in Richtung ``n`` liegt (im Raum der Brust). ``wohin`` gilt für eine Faust vorn; von dort dreht sich die Richtung
+    mit dem Arm mit: vorn nach unten, am hängenden Arm nach hinten, über dem Kopf nach vorn. So springt der Ellbogen nie, wie es eine feste Richtung täte, sobald
+    der Arm an ihr vorbeikommt (die einzige Stelle, an der es sprünge, liegt hinter dem Nacken).
+    """
+    v = VORN * np.array([-sx, 1.0, 1.0])
+    v = v / np.linalg.norm(v)
+    p = wohin - v * float(wohin @ v)
+    c = float(v @ n)
+    if c < -0.9995:
+        return p
+    a = np.cross(v, n)
+    return p + np.cross(a, p) + np.cross(a, np.cross(a, p)) / (1.0 + c)
+
+
 @dataclass
 class Rig:
     hip: tuple = (0.0, 0.0, 0.0)             # Versatz der Hüfte (y > 0: tiefer)
@@ -36,11 +80,11 @@ class Rig:
     rh: tuple = (-6.6, 10.6, -0.8)           # Mitte der rechten Faust
     rup: tuple = (0.0, 0.0, -1.0)
     redge: tuple = (0.0, 1.0, 0.0)
-    relb: tuple = (-0.35, 0.25, 1.0)         # wohin der Ellbogen ausweicht (im Rumpf)
+    relb: tuple = (-0.42, 0.90, 0.10)        # wohin der Ellbogen ausweicht, wenn die Faust vorn ist (im Rumpf, siehe ellbogen)
     lh: tuple = (6.6, 10.6, -0.8)
     lup: tuple = (0.0, 0.0, -1.0)
     ledge: tuple = (0.0, 1.0, 0.0)
-    lelb: tuple = (0.35, 0.25, 1.0)
+    lelb: tuple = (0.42, 0.90, 0.10)
     lgrip: float = 0.0                       # linke Hand am Schaft der rechten Waffe: so weit über der rechten Faust …
     lhold: float = 0.0                       # … wenn 1
     fr: tuple = (-2.0, 0.0, 3.0, 0.0, 0.0)   # rechter Fuß: x, z, Drehung (Grad, + = nach außen), Ferse hoch (Grad), Hub
@@ -109,7 +153,8 @@ def solve(r: Rig, bar_l: bool = False) -> dict:
         lift = max(0.0, reach - (UPPER + FORE) * 0.985)               # die Schulter geht mit, wenn die Hand weit fort ist
         up = max(0.0, float(-(chest.T @ unit(d))[1])) * 0.8           # Arm über Schulterhöhe: die Schulter hebt sich
         shift = unit(d) * min(1.6, lift) + chest @ np.array([0.0, -up, 0.0])
-        ra, rf, _, _ = limb(shoulder0 + shift, grip, UPPER, FORE, chest @ np.asarray(elbow, dtype=float), 1.0)
+        n = chest.T @ unit(grip - shoulder0 - shift)
+        ra, rf, _, _ = limb(shoulder0 + shift, grip, UPPER, FORE, chest @ ellbogen(n, np.asarray(elbow, dtype=float), sx), 1.0)
         put(f"arm_{side}", ra, chest.T @ shift)
         put(f"forearm_{side}", rf)
         put(f"weapon_{side}", weapon)

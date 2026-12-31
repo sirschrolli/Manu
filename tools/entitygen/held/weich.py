@@ -168,7 +168,23 @@ class Vorrat:
             f = min(max(f, 0.0), n - 1.0)
             i = min(int(f), n - 1)
             j = min(i + 1, n - 1)
-        return misch(posen[i], posen[j], f - int(f))
+        vor = posen[(i - 1) % n if c.loop else max(0, i - 1)]
+        nach = posen[(j + 1) % n if c.loop else min(n - 1, j + 1)]
+        return kurve(vor, posen[i], posen[j], nach, f - int(f))
+
+
+def kurve(a: dict, b: dict, c: dict, d: dict, k: float) -> dict:
+    """Zwischen b und c auf einer weichen Kurve, wie RulerMotion.Clip.curve im Spiel."""
+    w = (-0.5 * k ** 3 + k * k - 0.5 * k, 1.5 * k ** 3 - 2.5 * k * k + 1, -1.5 * k ** 3 + 2 * k * k + 0.5 * k, 0.5 * k ** 3 - 0.5 * k * k)
+    out = {}
+    for n in b:
+        q = [x[n][0] for x in (a, b, c, d)]
+        q[0] = q[0] if q[0] @ q[1] >= 0 else -q[0]
+        q[2] = q[2] if q[2] @ q[1] >= 0 else -q[2]
+        q[3] = q[3] if q[3] @ q[2] >= 0 else -q[3]
+        m = sum(x * y for x, y in zip(q, w))
+        out[n] = (m / np.linalg.norm(m), sum(x[n][1] * y for x, y in zip((a, b, c, d), w)))
+    return out
 
 
 def misch(a: dict, b: dict, k: float) -> dict:

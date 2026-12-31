@@ -55,7 +55,8 @@ public final class RulerMotion {
         if (in.readInt() != MAGIC) {
             throw new IOException("keine Bewegungsdatei");
         }
-        in.readUTF();
+        // der Spieler bewegt sich zwischen zwei Bildern auf einer Kurve, die anderen auf der Geraden
+        boolean curved = in.readUTF().equals("held");
         this.bones = new Bone[in.readUnsignedByte()];
         int moved = 0;
         for (int i = 0; i < this.bones.length; i++) {
@@ -90,7 +91,7 @@ public final class RulerMotion {
         // die beweglichen Knochen in der Reihenfolge ihrer Versätze
         this.clips = new Clip[in.readUnsignedShort()];
         for (int i = 0; i < this.clips.length; i++) {
-            this.clips[i] = new Clip(in, this.bones.length, this.moved);
+            this.clips[i] = new Clip(in, this.bones.length, this.moved, curved);
             this.index.put(this.clips[i].name, i);
         }
     }
@@ -162,8 +163,10 @@ public final class RulerMotion {
         public final Hide[] hides;
         private final short[][] turns;
         private final short[][] moves;
+        private final boolean curved;
 
-        private Clip(DataInputStream in, int bones, int moved) throws IOException {
+        private Clip(DataInputStream in, int bones, int moved, boolean curved) throws IOException {
+            this.curved = curved;
             this.name = in.readUTF();
             this.ticks = in.readFloat();
             this.loop = in.readByte() != 0;
@@ -204,6 +207,10 @@ public final class RulerMotion {
                 j = Math.min(i + 1, this.frames - 1);
             }
             float k = f - i;
+            if (this.curved && k > 1.0e-3f) {
+                this.curve(i, j, k, out);
+                return;
+            }
             int o = 0;
             for (short[] track : this.turns) {
                 if (track.length == 4) {
@@ -237,6 +244,50 @@ public final class RulerMotion {
                 }
                 o += 3;
             }
+        }
+
+        /**
+         * Wie {@link #sample}, aber auf einer weichen Kurve durch die Bilder davor und danach (Catmull-Rom): Auch bei 144 Bildern je Sekunde ändert sich das Tempo
+         * nie sprunghaft.
+         */
+        private void curve(int i, int j, float k, float[] out) {
+            int before = i > 0 ? i - 1 : this.loop ? this.frames - 1 : i;
+            int after = j + 1 < this.frames ? j + 1 : this.loop ? 0 : j;
+            float kk = k * k;
+            float kkk = kk * k;
+            float w0 = -0.5f * kkk + kk - 0.5f * k;
+            float w1 = 1.5f * kkk - 2.5f * kk + 1.0f;
+            float w2 = -1.5f * kkk + 2.0f * kk + 0.5f * k;
+            float w3 = 0.5f * kkk - 0.5f * kk;
+            int o = 0;
+            for (short[] track : this.turns) {
+                if (track.length == 4) {
+                    for (int c = 0; c < 4; c++) {
+                        out[o + c] = track[c] / 32767.0f;
+                    }
+                } else {
+                    float s0 = dot(track, before * 4, i * 4) < 0.0f ? -w0 : w0;
+                    boolean turned = dot(track, i * 4, j * 4) < 0.0f;
+                    float s2 = turned ? -w2 : w2;
+                    float s3 = dot(track, j * 4, after * 4) < 0.0f == turned ? w3 : -w3;
+                    for (int c = 0; c < 4; c++) {
+                        out[o + c] = (track[before * 4 + c] * s0 + track[i * 4 + c] * w1 + track[j * 4 + c] * s2 + track[after * 4 + c] * s3) / 32767.0f;
+                    }
+                }
+                normalize(out, o);
+                o += 4;
+            }
+            for (short[] track : this.moves) {
+                for (int c = 0; c < 3; c++) {
+                    out[o + c] = track.length == 3 ? track[c] / 512.0f
+                            : (track[before * 3 + c] * w0 + track[i * 3 + c] * w1 + track[j * 3 + c] * w2 + track[after * 3 + c] * w3) / 512.0f;
+                }
+                o += 3;
+            }
+        }
+
+        private static float dot(short[] track, int a, int b) {
+            return (float) track[a] * track[b] + (float) track[a + 1] * track[b + 1] + (float) track[a + 2] * track[b + 2] + (float) track[a + 3] * track[b + 3];
         }
 
         /**
