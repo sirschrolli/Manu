@@ -186,8 +186,8 @@ public final class Webbing {
 
     @SubscribeEvent
     static void onTick(ServerTickEvent.Post event) {
-        if (BOUND.isEmpty()) {
-            return;
+        if (BOUND.isEmpty() || !event.getServer().tickRateManager().runsNormally()) {
+            return;                                                                    // (steht die Zeit still, hält auch die Seide)
         }
         for (Map.Entry<LivingEntity, Bound> entry : new ArrayList<>(BOUND.entrySet())) {
             LivingEntity victim = entry.getKey();

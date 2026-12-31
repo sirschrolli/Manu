@@ -4288,7 +4288,7 @@ MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "ligh
              "wild_huntsman": "lightning", "urkriecher": "nature"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
-    "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
+
     "crypt_king": ("bones", "gruftkoenig", {"head", "jaw", "body", "garb", "collar", "hat"}, ["head"], 1.2, -26, 6, 1.6),
     "rune_warden": ("iron_golem", "runenwaechter", {"head", "body"}, ["head"], 1.1, -28, 6, 1.5),
     "troll_father": ("cave_troll", "trollvater", {"body", "head", "left_ear", "right_ear"}, ["head"], 1.3, -26, -10, 1.6),
@@ -4307,11 +4307,7 @@ MINI_PORTRAIT = {
     "jackal_warden": ("jackal_warden", "jackal_warden", {"body", "head", "jaw", "right_ear", "left_ear", "right_lappet", "left_lappet"},
                       ["head"], 0.95, -28, 6, 2.2),
     "sand_pharaoh": ("sand_pharaoh", "sand_pharaoh", {"body", "head", "beard", "right_lappet", "left_lappet"}, ["head"], 1.1, -26, 6, 1.5),
-    # die Herren des Spinnennests (3.3.4): der Ritter mit Helm und Schulterstücken, die Königin mit Krone, Taster und Giftzähnen
-    "spider_knight": ("spider_knight", "spider_knight", {"torso", "head", "right_horn", "left_horn", "right_arm", "left_arm"}, ["head"],
-                      0.95, -34, 8, 1.9),
-    "spider_queen": ("spider_queen", "spider_queen", {"body", "head", "crown_0", "crown_1", "crown_2", "crown_3", "crown_4", "right_fang",
-                                                      "left_fang", "right_palp", "left_palp"}, ["head"], 0.95, -32, 20, 2.0),
+
     # die Herren der Pilzhöhle (3.3.5): der Koloss mit seinem großen Hut, die Mutter in der Kapuze mit der Krone aus Glimmhütchen
     "fungal_colossus": ("fungal_colossus", "fungal_colossus", {"body", "chest", "head", "cap"}, ["head"], 0.75, -28, 12, 1.7),
     # die Herren des Uhrwerks (3.3.6): der Wächter mit Kuppelkopf, Schloten und dem Zifferblatt, der Uhrmacher mit Zylinder, Lupe und
@@ -4340,6 +4336,13 @@ MINI_PORTRAIT = {
 WESEN_PORTRAIT = {
     "urkriecher": ("riese", 1.12),
 }
+# Bildnis der großen Spinnen (seit 2.0, tools/wesen/spinne_nest.py): Art, Blick (seitwärts, von oben), Abstand, worauf er zielt (nach oben, nach vorn; in Bildpunkten), Helligkeit
+SPINNEN_PORTRAIT = {
+    "brood_mother": ("brutmutter", 22, 14, 1.42, 8.2, 6.5, 1.3),
+    "spider_queen": ("koenigin", 22, 12, 1.62, 11.6, 6.5, 1.5),
+    "spider_knight": ("ritter", 20, 6, 1.45, 25.2, 4.0, 1.6),
+    "star_weaver": ("sternweberin", 24, 14, 1.55, 10.2, 6.5, 1.5),
+}
 PHASES["dungeon_master"] = (0.6, 0.25)          # unter 60 % die zweite Phase, unter 25 % die dritte (Natürliche Zwanzig)
 
 
@@ -4350,6 +4353,8 @@ def mini_portrait(element: str) -> Image.Image:
     from entitygen.preview import render
     if element in WESEN_PORTRAIT:
         return _round_portrait(_wesen(element), WESEN_PORTRAIT[element][1])
+    if element in SPINNEN_PORTRAIT:
+        return _round_portrait(_spinne(element), SPINNEN_PORTRAIT[element][-1])
     module, variant, keep, focus, zoom, yaw, pitch, bright = MINI_PORTRAIT[element]
     mod = importlib.import_module("entitygen.models." + module)
     m = mod.build()
@@ -4366,6 +4371,35 @@ def mini_portrait(element: str) -> Image.Image:
             strip(child)
     strip(m.root)
     return _round_portrait(render(m, tex, glow, yaw, pitch, 448, background=(0, 0, 0, 0), zoom=zoom, focus=focus), bright)
+
+
+def _spinne(element: str) -> Image.Image:
+    """Kopf und Schultern einer großen Spinne aus der Werkstatt, auf leerem Grund."""
+    from pathlib import Path
+
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "wesen"))
+    from ansehen import Buehne
+    from gestalt import netz
+    import spinne_nest  # noqa: F401  (die großen Spinnen tragen sich selbst in die Liste ein)
+    from spinne import ARTEN, ruhe
+    art, yaw, pitch, dist, hoch, vorn, _ = SPINNEN_PORTRAIT[element]
+    w = ARTEN[art][0]()
+    nz, pose = netz(w, w.info["fein"]), ruhe(w).pose()
+    vorn_weg = tuple(k for k in w.knochen if k[2:] in ("l1", "r1", "l2", "r2"))       # (die vorderen Beine stünden vor dem Gesicht)
+
+    def bild(himmel):
+        b = Buehne(448, 448, ss=2, sky=(himmel, himmel))
+        t = math.radians(yaw)
+        b.camera(yaw=0, pitch=pitch, dist=dist, target=(vorn * math.sin(t), 24.0 - hoch, -vorn * math.cos(t)))
+        b.zeige(nz, pose, yaw=yaw, glut=0.5, ohne=vorn_weg)
+        return np.asarray(b.image().convert("RGB")).astype(int)
+
+    eins, zwei = bild((255, 0, 255)), bild((0, 255, 0))
+    im = np.zeros((448, 448, 4), np.uint8)
+    im[..., :3] = np.clip(bild((40, 36, 48)), 0, 255)
+    im[..., 3] = np.where(np.abs(eins - zwei).sum(axis=2) > 90, 0, 255)               # vor zwei verschiedenen Himmeln: Was sich ändert, ist Himmel
+    return Image.fromarray(im, "RGBA")
 
 
 def _wesen(element: str) -> Image.Image:
@@ -5022,11 +5056,11 @@ def _sun_behind(head: Image.Image) -> Image.Image:
 def portrait(element: str) -> Image.Image:
     """Kopf des Bosses schräg von vorn, aus dem Modell gerendert und auf 64 x 64 verkleinert, kreisrund beschnitten,
     mit dunkler Kontur (2 Pixel = 1 Pixel im Spiel), damit er sich vom Grund des Medaillons abhebt."""
-    if element in MINI_PORTRAIT or element in WESEN_PORTRAIT:
+    if element in MINI_PORTRAIT or element in WESEN_PORTRAIT or element in SPINNEN_PORTRAIT:
         return mini_portrait(element)
     from entitygen.models import (asteria, boss_earth, boss_fire, boss_ice, boss_lightning, boss_nature, boss_shadow, boss_water,
                                   glutschmied, kraken, miss_mystik, moth_queen, reef_colossus, shattered_king, anni_troll,
-                                  schrolli, sea_witch, soul_shepherd, star_weaver, stone_keeper, world_eater, hour_warden, ignara,
+                                  schrolli, sea_witch, soul_shepherd, stone_keeper, world_eater, hour_warden, ignara,
                                   phasmor, sordin, robber_knight, ventor, quetzara)
     from entitygen.paint import paint_model
     from entitygen.preview import render
@@ -5035,7 +5069,7 @@ def portrait(element: str) -> Image.Image:
            "forge": glutschmied, "star": asteria, "mystic": miss_mystik, "anni": anni_troll, "anni2": anni_troll,
            "schrolli": schrolli, "schrolli_true": schrolli, "schrolli_almighty": schrolli, "world_eater": world_eater,
            "kraken": kraken, "keeper": stone_keeper, "sea_witch": sea_witch, "soul_shepherd": soul_shepherd,
-           "star_weaver": star_weaver, "hour_warden": hour_warden, "ignara": ignara, "phasmor": phasmor, "sordin": sordin,
+           "hour_warden": hour_warden, "ignara": ignara, "phasmor": phasmor, "sordin": sordin,
            "robber_knight": robber_knight, "ventor": ventor, "quetzara": quetzara}[element]
     m = mod.build()
     m.pack()

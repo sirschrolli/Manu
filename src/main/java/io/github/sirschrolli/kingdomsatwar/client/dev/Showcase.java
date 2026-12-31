@@ -159,10 +159,17 @@ final class Showcase {
                         "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung", "film_kriecher_spaehen", "film_kriecher_riese" -> CreeperShowcase.film(steps, scene);
                 case "spinnen" -> WildSpiderShowcase.portraits(steps, false);
                 case "echsen" -> WildSpiderShowcase.portraits(steps, true);
+                case "nestspinnen" -> NestSpiderShowcase.portraits(steps, false);
+                case "nestechsen" -> NestSpiderShowcase.portraits(steps, true);
+                case "film_nest_koenigin", "film_nest_ritter", "film_nest_brutmutter", "film_nest_sternweberin", "film_nest_dungeon", "film_nestechse_koenigin", "film_nestechse_ritter",
+                        "film_nestechse_brutmutter", "film_nestechse_sternweberin", "film_nestechse_dungeon" -> NestSpiderShowcase.film(steps, scene);
                 case "film_spinnen_gang1", "film_spinnen_gang2", "film_spinnen_gang3", "film_spinnen_klettern", "film_spinnen_kante",
                         "film_spinnen_angriff1", "film_spinnen_angriff2", "film_spinnen_angriff3", "film_spinnen_angriff4", "film_spinnen_falltuer", "film_spinnen_decke", "film_spinnen_faden",
                         "film_echsen_gang1", "film_echsen_gang2", "film_echsen_gang3", "film_echsen_angriff1", "film_echsen_angriff2", "film_echsen_angriff3", "film_echsen_angriff4",
-                        "film_echsen_falltuer", "film_echsen_decke", "film_echsen_faden", "film_echsen_kante" -> WildSpiderShowcase.film(steps, scene);
+                        "film_echsen_falltuer", "film_echsen_decke", "film_echsen_faden", "film_echsen_kante", "film_spinnen_wasser", "film_echsen_wasser" -> WildSpiderShowcase.film(steps, scene);
+                case "spinnen_netz" -> WildSpiderShowcase.webbed(steps);
+                case "spinnen_natur" -> WildSpiderShowcase.nature(steps, false);
+                case "echsen_natur" -> WildSpiderShowcase.nature(steps, true);
                 case "zombies" -> ZombieShowcase.portraits(steps);
                 case "mobs_nacht" -> MindShowcase.night(steps);
                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);

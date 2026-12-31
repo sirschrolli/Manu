@@ -85,6 +85,7 @@ final class SpiderGameTests {
         add("spider_trapdoor", 900, SpiderGameTests::trapdoor);
         add("spider_flowers", 700, SpiderGameTests::flowers);
         add("spider_legs", 200, SpiderGameTests::legs);
+        add("spider_water", 500, SpiderGameTests::water);
         add("spider_attack_brood", 900, SpiderGameTests::brood);
         add("spider_attack_trapdoor", 500, SpiderGameTests::burrow);
         add("spider_attack_leap", 400, SpiderGameTests::leaps);
@@ -375,6 +376,35 @@ final class SpiderGameTests {
         mob.setLook(look);
         place(helper, mob, at, yaw);
         return mob;
+    }
+
+    /** Die Jagdspinne läuft trocken über einen Teich; fällt sie hinein, treibt sie nach oben und steht dann auf dem Wasser. */
+    private static void water(GameTestHelper helper) {
+        int y = room(helper);
+        for (int x = 1; x <= 7; x++) {
+            for (int z = 1; z <= 7; z++) {
+                helper.setBlock(new BlockPos(x, y - 2, z), Blocks.STONE);
+                if (x >= 2 && x <= 6) {
+                    helper.setBlock(new BlockPos(x, y - 1, z), Blocks.WATER);
+                }
+            }
+        }
+        WildSpider spider = spider(helper, 1.5, y, 4.5, false);
+        spider.setLook(WildSpider.Look.SUMPF);
+        spider.setYRot(-90.0f);
+        double floor = helper.absoluteVec(new Vec3(0.0, y, 0.0)).y;
+        Vec3 goal = helper.absoluteVec(new Vec3(7.4, y, 4.5));
+        double[] low = {9.0};
+        helper.runAfterDelay(10, () -> helper.assertTrue(spider.getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0), "Sie findet keinen Weg über das Wasser"));
+        helper.onEachTick(() -> low[0] = Math.min(low[0], spider.getY() - floor));
+        ModGameTests.await(helper, () -> spider.position().distanceTo(goal) < 1.1, 160, () -> "Sie kommt nicht hinüber: " + spider.position().subtract(goal), () -> {
+            helper.assertTrue(low[0] > -0.2, "Sie ist eingesunken: " + low[0]);
+            Vec3 deep = helper.absoluteVec(new Vec3(4.5, y - 0.95, 4.5));
+            spider.getNavigation().stop();
+            spider.setDeltaMovement(Vec3.ZERO);
+            spider.snapTo(deep.x, deep.y, deep.z, 0.0f, 0.0f);
+            ModGameTests.await(helper, () -> Math.abs(spider.getY() - floor + 0.125) < 0.03 && spider.onGround(), 100, () -> "Sie taucht nicht auf: " + (spider.getY() - floor), helper::succeed);
+        });
     }
 
     private static void place(GameTestHelper helper, CrawlingSpider mob, Vec3 at, float yaw) {

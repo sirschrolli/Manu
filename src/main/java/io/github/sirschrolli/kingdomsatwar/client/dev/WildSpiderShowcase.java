@@ -17,6 +17,8 @@ import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawler;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider.Look;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbing;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
@@ -84,7 +86,7 @@ final class WildSpiderShowcase {
     }
 
     /** Spinnen oder (für alle, die keine sehen mögen) Geckos und Echsen. */
-    private static void look(Deque<Step> steps, boolean lizards) {
+    static void look(Deque<Step> steps, boolean lizards) {
         steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(lizards ? ModClientConfig.SpiderLook.MOOSLING : ModClientConfig.SpiderLook.DETAILED)));
     }
 
@@ -142,6 +144,118 @@ final class WildSpiderShowcase {
         }
     }
 
+    /** Jede Art in ihrer Heimat, von vorn und von der Seite. */
+    static void nature(Deque<Step> steps, boolean lizards) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        look(steps, lizards);
+        for (int i = 0; i < COUNT; i++) {
+            int index = i;
+            String id = name(i);
+            Spider[] mob = new Spider[1];
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                SpiderStage.dress(level, stage.y, id, 0);
+                for (int x = -2; x <= 2; x++) {
+                    for (int z = -1; z <= 4; z++) {
+                        level.setBlock(new BlockPos(OX + x, stage.y, OZ + z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+                mob[0] = put(level, stage, index, 0.0, 0.0, 0.0, 30.0f, true);
+            }));
+            steps.add(RulerShowcase.at(stage, 0.0, 2.0, 5.0, 0.0, 0.5, 0.0));
+            steps.add(Step.waitTicks(50));
+            steps.add(Step.waitForChunks(800));
+            for (int view = 0; view < 2; view++) {
+                double w = Math.toRadians(view == 0 ? -12.0 : 48.0);
+                double up = view == 0 ? 0.40 : 0.24;
+                steps.add(Step.once(minecraft -> {
+                    double far = (id.equals("dunkel") ? 3.4 : id.equals("wueste") ? 2.2 : 1.85) * mob[0].getBbWidth() + 0.25;
+                    Vec3 to = mob[0].position().add(0.0, mob[0].getBbHeight() * (id.equals("dunkel") ? 0.62 : 0.5), 0.0);
+                    RulerShowcase.look(minecraft, to.add(Math.sin(w) * far, far * up, Math.cos(w) * far), to);
+                }));
+                steps.add(Step.waitTicks(14));
+                steps.add(Step.screenshot((lizards ? "natur_echse_" : "natur_spinne_") + id + (view == 0 ? "" : "_seite")));
+            }
+        }
+    }
+
+    /** Eingesponnen: was man selbst sieht (mit Leiste) und wie es von vorn aussieht; dazu ein Ritter im Gespinst und im Netz. */
+    static void webbed(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        look(steps, false);
+        Spider[] mob = new Spider[1];
+        LivingEntity[] targets = new LivingEntity[2];
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            SpiderStage.dress(level, stage.y, "wald", 0);
+            mob[0] = put(level, stage, Look.WITWE.ordinal(), 0.5, 0.0, -2.0, 0.0f, true);
+            targets[0] = dummy(level, stage, -2.2, -1.6, -20.0f);
+            targets[1] = dummy(level, stage, 3.0, -1.6, 20.0f);
+        }));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("effect give @s minecraft:resistance infinite 4 true"));
+        steps.add(Step.once(minecraft -> {
+            ShowcaseRunner.hideHand = false;
+            minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f 180 6", OX + 0.5, (double) stage.y, OZ + 2.6));
+        }));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(80));
+        steps.add(Step.waitForChunks(800));
+        for (Webbed.Kind kind : Webbed.Kind.values()) {
+            String name = kind.name().toLowerCase(java.util.Locale.ROOT);
+            steps.add(Step.server(level -> level.players().forEach(player -> {
+                Webbing.free(player);
+                Webbing.wrap(player, kind, 400, mob[0]);
+            })));
+            steps.add(Step.waitTicks(14));
+            steps.add(Step.screenshot("netz_ich_" + name));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)));
+            steps.add(Step.waitTicks(6));
+            steps.add(Step.screenshot("netz_vorn_" + name));
+            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
+            steps.add(Step.waitTicks(4));
+        }
+        steps.add(Step.server(level -> {
+            level.players().forEach(Webbing::free);
+            Webbing.wrap(targets[0], Webbed.Kind.COCOON, 100000, mob[0]);
+            Webbing.wrap(targets[1], Webbed.Kind.NET, 100000, mob[0]);
+        }));
+        steps.add(Step.waitTicks(5));
+        steps.add(Step.screenshot("netz_ritter"));
+        steps.add(Step.hud(false));
+        steps.add(Step.command("gamemode spectator"));
+    }
+
+    /** Die Jagdspinne (oder der Basilisk) läuft über einen Teich. */
+    private static void water(Deque<Step> steps, Stage stage, String name) {
+        WildSpider[] mob = new WildSpider[1];
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            SpiderStage.dress(level, stage.y, "sumpf", 0);
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -3; z <= 5; z++) {
+                    if (x * x / 36.0 + (z - 1.0) * (z - 1.0) / 14.0 < 1.0) {
+                        level.setBlock(new BlockPos(OX + x, stage.y, OZ + z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        level.setBlock(new BlockPos(OX + x, stage.y - 1, OZ + z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    } else if (z >= 0) {
+                        level.setBlock(new BlockPos(OX + x, stage.y, OZ + z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            mob[0] = (WildSpider) put(level, stage, Look.SUMPF.ordinal(), -6.5, 0.0, 1.0, -90.0f, false);
+            mob[0].removeAllGoals(goal -> true);
+        }));
+        steps.add(RulerShowcase.at(stage, -4.0, 1.5, 5.4, -5.0, 0.2, 1.0));
+        Rig rig = new Rig();
+        List<Cue> cues = List.of(new Cue(8, level -> mob[0].getNavigation().moveTo(OX + 6.5, stage.y, OZ + 1.0, 0.8)));
+        film(steps, name, 130, cues, minecraft -> {
+            Vec3 at = mob[0].position();
+            rig.follow(minecraft, new Vec3(at.x + 1.0, stage.y + 1.15, OZ + 4.4), new Vec3(at.x + 0.2, stage.y + 0.25, at.z), 0.14);
+        });
+    }
+
     static void film(Deque<Step> steps, String film) {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
@@ -161,6 +275,7 @@ final class WildSpiderShowcase {
             case "film_spinnen_falltuer" -> trapdoor(steps, stage, film);
             case "film_spinnen_decke" -> ceiling(steps, stage, film);
             case "film_spinnen_faden" -> thread(steps, stage, film);
+            case "film_spinnen_wasser" -> water(steps, stage, film);
             default -> throw new IllegalArgumentException(scene);
         }
     }
@@ -229,7 +344,7 @@ final class WildSpiderShowcase {
     }
 
     /** Eine Kamera, die weich hinterherfährt. */
-    private static final class Rig {
+    static final class Rig {
         private Vec3 eye;
         private Vec3 to;
 
@@ -300,9 +415,9 @@ final class WildSpiderShowcase {
     }
 
     /** Etwas, das zu einem bestimmten Bild geschieht. */
-    private record Cue(int at, Consumer<ServerLevel> what) {}
+    record Cue(int at, Consumer<ServerLevel> what) {}
 
-    private static void film(Deque<Step> steps, String name, int frames, List<Cue> cues, Consumer<Minecraft> camera) {
+    static void film(Deque<Step> steps, String name, int frames, List<Cue> cues, Consumer<Minecraft> camera) {
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(800));
         int[] frame = {0};
@@ -319,13 +434,13 @@ final class WildSpiderShowcase {
     }
 
     /** Ein Ritter, der stillhält und viel aushält (aber nicht so viel, dass ihn Spinnenseide nicht mehr hält). */
-    private static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
+    static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
         Mob mob = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
         RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, false);
         mob.removeFreeWill();
         mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(290.0);
         mob.setHealth(290.0f);
-        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
+        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.75);
         return mob;
     }
 
@@ -400,7 +515,7 @@ final class WildSpiderShowcase {
             double from = mobs.get(i).getX();
             double to = targets.get(i).getX();
             double x = (from + to) / 2.0;
-            double far = Math.max(3.1, 1.9 + Math.abs(to - from) * 0.40) + (looks[i] == Look.DUNKEL ? 1.6 : 0.0);
+            double far = Math.max(3.1, 1.9 + Math.abs(to - from) * 0.47) + (looks[i] == Look.DUNKEL ? 1.6 : 0.0);
             if (rig[0] == null || i != seen[0]) {
                 rig[0] = new Rig();
                 seen[0] = i;
@@ -420,7 +535,7 @@ final class WildSpiderShowcase {
         }));
         steps.add(RulerShowcase.at(stage, 2.5, 1.45, 4.2, 0.4, 0.45, 0.3));
         List<Cue> cues = List.of(new Cue(8, level -> mob[0].motor().hide(false)),
-                new Cue(170, level -> prey[0] = dummy(level, stage, 0.7, 2.6, 180.0f)),
+                new Cue(170, level -> prey[0] = dummy(level, stage, -1.7, -0.7, -62.0f)),
                 new Cue(178, level -> mob[0].motor().rise(prey[0])));
         film(steps, name, 225, cues, minecraft -> { });
     }

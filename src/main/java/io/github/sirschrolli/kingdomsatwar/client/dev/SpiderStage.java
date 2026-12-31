@@ -244,6 +244,18 @@ final class SpiderStage {
      * dass man jeden Schritt sieht, aber gemischt aus Fels und Moos.
      */
     static void cavern(ServerLevel level, int y, int wide, int high, boolean ruin) {
+        cavern(level, y, wide, high, n -> ruin ? n < 22 ? Blocks.MOSSY_STONE_BRICKS : n < 38 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS
+                : n < 16 ? Blocks.MOSS_BLOCK : n < 34 ? Blocks.MOSSY_COBBLESTONE : n < 46 ? Blocks.ANDESITE : n < 56 ? Blocks.TUFF : Blocks.STONE);
+        RandomSource random = RandomSource.create(78);
+        for (int x = -wide + 1; x < wide; x++) {
+            if (random.nextInt(3) == 0) {
+                set(level, x, y, -4, random.nextBoolean() ? Blocks.FERN : Blocks.MOSS_CARPET);
+            }
+        }
+    }
+
+    /** Dieselbe Höhle aus anderem Gestein ({@code stone}: aus 0 bis 99 wird ein Block). */
+    static void cavern(ServerLevel level, int y, int wide, int high, java.util.function.IntFunction<Block> stone) {
         RandomSource random = RandomSource.create(77);
         for (int x = -wide - 4; x <= wide + 4; x++) {
             for (int z = -8; z <= 2; z++) {
@@ -251,9 +263,7 @@ final class SpiderStage {
                     boolean solid = dy < 0 || dy >= high || Math.abs(x) >= wide || z <= -5;
                     BlockState state = Blocks.AIR.defaultBlockState();
                     if (solid) {
-                        int n = random.nextInt(100);
-                        state = (ruin ? n < 22 ? Blocks.MOSSY_STONE_BRICKS : n < 38 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS
-                                : n < 16 ? Blocks.MOSS_BLOCK : n < 34 ? Blocks.MOSSY_COBBLESTONE : n < 46 ? Blocks.ANDESITE : n < 56 ? Blocks.TUFF : Blocks.STONE).defaultBlockState();
+                        state = stone.apply(random.nextInt(100)).defaultBlockState();
                     }
                     set(level, x, y + dy, z, state);
                 }
@@ -269,9 +279,29 @@ final class SpiderStage {
         }
         set(level, -wide + 1, y, -4, Blocks.LANTERN);
         set(level, wide - 1, y, -4, Blocks.LANTERN);
+    }
+
+    /** Die Heimat der großen Spinnen: ein Nest voller Weben, eine Eishöhle oder der Sternenhimmel der Leere; {@code wide} und {@code high} wie bei der Höhle. */
+    static void nest(ServerLevel level, int y, String kind, int wide, int high) {
+        RandomSource random = RandomSource.create(kind.hashCode());
+        switch (kind) {
+            case "eis" -> cavern(level, y, wide, high, n -> n < 50 ? Blocks.DEEPSLATE : n < 68 ? Blocks.COBBLED_DEEPSLATE : n < 80 ? Blocks.PACKED_ICE : n < 86 ? Blocks.BLUE_ICE : Blocks.TUFF);
+            case "stern" -> cavern(level, y, wide, high, n -> n < 7 ? Blocks.CRYING_OBSIDIAN : n < 40 ? Blocks.BLACKSTONE : n < 52 ? Blocks.POLISHED_BLACKSTONE_BRICKS : n < 60 ? Blocks.AMETHYST_BLOCK : Blocks.OBSIDIAN);
+            default -> cavern(level, y, wide, high, n -> n < 24 ? Blocks.COBBLED_DEEPSLATE : n < 40 ? Blocks.MOSSY_COBBLESTONE : n < 54 ? Blocks.TUFF : n < 60 ? Blocks.BONE_BLOCK : Blocks.DEEPSLATE);
+        }
         for (int x = -wide + 1; x < wide; x++) {
-            if (random.nextInt(3) == 0) {
-                set(level, x, y, -4, random.nextBoolean() ? Blocks.FERN : Blocks.MOSS_CARPET);
+            for (int z = -4; z <= 1; z++) {
+                boolean edge = z <= -3 || Math.abs(x) >= wide - 2;
+                if (kind.equals("nest")) {
+                    if (edge && random.nextInt(4) == 0) {
+                        set(level, x, y + high - 1, z, Blocks.COBWEB);
+                    }
+                    if (edge && random.nextInt(6) == 0) {
+                        set(level, x, y, z, random.nextInt(3) == 0 ? Blocks.BONE_BLOCK : Blocks.COBWEB);
+                    }
+                } else if (edge && random.nextInt(5) == 0) {
+                    set(level, x, y, z, kind.equals("eis") ? Blocks.PACKED_ICE : Blocks.AMETHYST_CLUSTER);
+                }
             }
         }
     }

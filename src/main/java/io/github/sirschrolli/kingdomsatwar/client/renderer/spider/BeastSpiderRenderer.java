@@ -108,6 +108,12 @@ public class BeastSpiderRenderer<T extends Mob> extends CrawlerRenderer<T, Crawl
         return cling(mob).face();
     }
 
+    /** Auf dem Wasser stehen ihre Füße auf dem Wasserspiegel. */
+    @Override
+    protected boolean floats(T mob) {
+        return mob instanceof CrawlingSpider spider && spider.floats();
+    }
+
     @Override
     protected float heading(T mob) {
         return cling(mob).yaw();

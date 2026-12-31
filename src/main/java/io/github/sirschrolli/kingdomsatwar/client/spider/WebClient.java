@@ -36,7 +36,8 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class WebClient {
     public static final Identifier LAYER = KingdomsAtWar.id("webbed");
-    private static final Identifier SHROUD = KingdomsAtWar.id("textures/entity/seide/gespinst.png");
+    /** Fäden, die sich von allen Rändern hereinziehen; die Mitte bleibt frei. */
+    private static final Identifier VEIL = KingdomsAtWar.id("textures/entity/seide/schleier.png");
     private static final Identifier WEB = KingdomsAtWar.id("textures/entity/seide/netz.png");
     private static final ContextKey<Webbed> WEBBED = new ContextKey<>(KingdomsAtWar.id("webbed"));
     /** Was die Leiste zeigt (gleitet nach) und wie frisch der letzte Ruck ist. */
@@ -75,10 +76,10 @@ public final class WebClient {
         PoseStack poses = event.getPoseStack();
         switch (web.kind()) {
             case COCOON -> {
+                event.getSubmitNodeCollector().submitCustomGeometry(poses, Silk.COCOON, (pose, buffer) ->
+                        shroud(pose, buffer, w * 0.5f + 0.15f, 0.0f, h * 0.90f, 1.0f, light, ARGB.white(0.62f + 0.38f * strength), state.ageInTicks));
                 event.getSubmitNodeCollector().submitCustomGeometry(poses, Silk.SHROUD, (pose, buffer) ->
-                        shroud(pose, buffer, w * 0.5f + 0.17f, 0.0f, h * 0.90f, 1.0f, light, ARGB.white(0.55f + 0.45f * strength), state.ageInTicks));
-                event.getSubmitNodeCollector().submitCustomGeometry(poses, Silk.SHROUD, (pose, buffer) ->
-                        shroud(pose, buffer, w * 0.5f + 0.23f, h * 0.06f, h * 0.80f, -0.7f, light, ARGB.white(0.45f * strength), state.ageInTicks));
+                        shroud(pose, buffer, w * 0.5f + 0.21f, h * 0.04f, h * 0.84f, -0.7f, light, ARGB.white(0.55f * strength), state.ageInTicks));
             }
             case NET -> event.getSubmitNodeCollector().submitCustomGeometry(poses, Silk.WEB, (pose, buffer) ->
                     drape(pose, buffer, w * 0.5f + 0.14f, h + 0.06f, light, ARGB.white(0.35f + 0.6f * strength)));
@@ -198,26 +199,24 @@ public final class WebClient {
     /** Fäden über dem Rand des Bildes, je fester, desto dichter. */
     private static void veil(GuiGraphicsExtractor g, int w, int h, Webbed web, float strength) {
         boolean cocoon = web.kind() == Webbed.Kind.COCOON;
-        int tint = web.kind() == Webbed.Kind.FROST ? 0xC4EAFF : 0xFFFFFF;
-        float alpha = Mth.clamp(cocoon ? 0.30f + 0.62f * strength : 0.55f * strength, 0.0f, 0.95f);
-        int color = ARGB.color(Math.round(255.0f * alpha), tint);
-        int push = Math.round(jolt * 10.0f);
-        int side = Math.round((cocoon ? 0.23f + 0.10f * strength : 0.14f) * w) - push;
-        int band = Math.round((cocoon ? 0.25f + 0.12f * strength : 0.14f) * h) - push;
+        int tint = web.kind() == Webbed.Kind.FROST ? 0xB4E2FF : 0xFFFFFF;
         if (web.kind() == Webbed.Kind.NET) {
             // die Maschen liegen vor den Augen
             g.blit(RenderPipelines.GUI_TEXTURED, WEB, w / 2 - h, -h / 2, 0.0f, 0.0f, h * 2, h * 2, h * 2, h * 2, ARGB.color(Math.round(150.0f * (0.3f + 0.7f * strength)), tint));
             return;
         }
-        // links, rechts, oben, unten: Lagen aus Gespinst, nach innen gestaffelt
-        for (int i = 0; i < 3; i++) {
-            int s = Math.max(4, side * (3 - i) / 3);
-            int b = Math.max(4, band * (3 - i) / 3);
-            int c = ARGB.multiplyAlpha(color, 0.45f + 0.18f * i);
-            g.blit(RenderPipelines.GUI_TEXTURED, SHROUD, 0, 0, 17.0f * i, 9.0f * i, s, h, 128, 128, c);
-            g.blit(RenderPipelines.GUI_TEXTURED, SHROUD, w - s, 0, 41.0f * i, 23.0f * i, s, h, 128, 128, c);
-            g.blit(RenderPipelines.GUI_TEXTURED, SHROUD, 0, 0, 29.0f * i, 13.0f * i, w, b, 128, 128, c);
-            g.blit(RenderPipelines.GUI_TEXTURED, SHROUD, 0, h - b, 7.0f * i, 31.0f * i, w, b, 128, 128, c);
+        // je fester, desto weiter reichen die Fäden herein; bei jedem Ruck zucken sie zurück
+        float wide = 1.0f + (cocoon ? 0.02f + 0.20f * (1.0f - strength) : 0.12f + 0.20f * (1.0f - strength)) + 0.05f * jolt;
+        layer(g, w, h, wide, ARGB.color(Math.round(255.0f * (cocoon ? 0.55f + 0.45f * strength : 0.35f + 0.45f * strength)), tint));
+        if (cocoon) {
+            layer(g, w, h, wide + 0.26f, ARGB.color(Math.round(150.0f * strength), tint));
         }
+    }
+
+    /** Der Schleier in dieser Größe (1: genau so groß wie das Fenster), aus der Mitte heraus gewachsen. */
+    private static void layer(GuiGraphicsExtractor g, int w, int h, float size, int color) {
+        int ww = Math.round(w * size);
+        int hh = Math.round(h * size);
+        g.blit(RenderPipelines.GUI_TEXTURED, VEIL, (w - ww) / 2, (h - hh) / 2, 0.0f, 0.0f, ww, hh, ww, hh, color);
     }
 }

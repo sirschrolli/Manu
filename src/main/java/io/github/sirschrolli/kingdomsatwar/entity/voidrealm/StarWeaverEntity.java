@@ -1098,10 +1098,9 @@ public class StarWeaverEntity extends Monster implements io.github.sirschrolli.k
         int t = this.attackTick;
         Vec3 c = this.center();
         if (t == 2) {
+            // (den Faden, an dem sie hinaufsteigt, zeichnet das Bild selbst)
             this.sound(level, ModSounds.STAR_WEAVER_THREAD.get(), 2.5f, 0.8f);
             this.setNoGravity(true);
-            SpellFxEntity.create(level, SpellFxEntity.Kind.BEAM, this.position().add(0.0, 1.0, 0.0), null, 0xE4F0FF, DROP_FALL, 0.06f)
-                    .end(this.position().add(0.0, 16.0, 0.0)).spawn();
         }
         if (t < DROP_HANG) {
             double top = (this.home != null ? this.home.getY() : this.getY()) + 10.0;

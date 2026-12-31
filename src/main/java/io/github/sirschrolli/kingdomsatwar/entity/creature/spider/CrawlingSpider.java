@@ -11,9 +11,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -27,8 +30,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -137,7 +145,60 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla, 
         if (this.isAlive()) {
             this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
         }
+        this.setPathfindingMalus(PathType.WATER, this.floats() ? 0.0f : 8.0f);
+        this.setPathfindingMalus(PathType.WATER_BORDER, this.floats() ? 0.0f : 8.0f);
         this.refreshDimensions();
+    }
+
+    // =====================================================================================
+    // Auf dem Wasser
+    // =====================================================================================
+
+    /** Trägt sie das Wasser? Die Jagdspinne (und der Basilisk an ihrer Stelle) läuft darüber wie über festen Boden. */
+    public boolean floats() {
+        return this.kind() == SpiderKind.SUMPF;
+    }
+
+    @Override
+    public boolean canStandOnFluid(FluidState fluid) {
+        return this.floats() && fluid.is(FluidTags.WATER);
+    }
+
+    /** Sie steht genau auf dem Wasserspiegel. */
+    @Override
+    public VoxelShape getLiquidCollisionShape() {
+        return this.floats() ? Block.column(16.0, 0.0, 14.0) : super.getLiquidCollisionShape();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.floats() || !this.isInWater() || Crawls.holds(this)) {
+            return;
+        }
+        if (CollisionContext.of(this).isAbove(this.getLiquidCollisionShape(), this.blockPosition(), true)
+                && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.WATER)) {
+            this.setOnGround(true);
+            if (this.level().isClientSide() && this.isAlive()) {
+                this.ripples();
+            }
+        } else {
+            // untergetaucht: Sie treibt nach oben
+            this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 0.5, 0.6).add(0.0, 0.08, 0.0));
+        }
+    }
+
+    /** Wo ihre Füße das Wasser berühren, laufen kleine Ringe davon. */
+    private void ripples() {
+        double way = Mth.length(this.getX() - this.xo, this.getZ() - this.zo);
+        if (way < 0.02 || this.random.nextFloat() > way * 5.0) {
+            return;
+        }
+        double w = this.random.nextDouble() * Math.PI * 2.0;
+        double far = this.getBbWidth() * (0.5 + this.random.nextDouble() * 0.35);
+        double x = this.getX() + Math.cos(w) * far;
+        double z = this.getZ() + Math.sin(w) * far;
+        this.level().addParticle(this.random.nextInt(3) == 0 ? ParticleTypes.SPLASH : ParticleTypes.FISHING, x, this.getY() + 0.06, z, Math.cos(w) * 0.05, 0.01, Math.sin(w) * 0.05);
     }
 
     private void base(Holder<Attribute> attribute, double value) {

@@ -434,12 +434,12 @@ def wolfsspinne() -> Wesen:
 
 def deckel(w) -> None:
     """Die beiden Deckel der Falltür: einer aus Sand (kaum zu sehen: nur sein Rand wirft einen feinen Schatten, hier und da ein Faden) und einer aus Erde und Moos."""
-    form = [(0, 0.1), (8.3, 0.1), (8.7, 0.35), (8.0, 0.75), (0, 1.0)]
+    form = [(0, 0.0), (8.3, 0.0), (8.7, 0.2), (8.0, 0.42), (0, 0.62)]
     t = w.k("tarnung", None, (0, 0.5, -7.5))
     w.info["verborgen"].append("tarnung")
-    sandig = stoff("#dccfa2", dunkel=0.50, hell=0.985, korn=0.7, zelle=0.9)
-    t(rau(drehkoerper((0, 0, 0), form, 0.08), 0.18, (1.4, 1.0, 1.4), 4), sandig)
-    t(schnitt(drehkoerper((0, 0, 0), [(8.4, 0.0), (9.1, 0.0), (9.0, 0.4), (8.5, 0.4)], 0.08), lambda p: rauschen(p, 1.6, 5) - 0.36), stoff("#ece6d4", dunkel=0.5, hell=1.0))
+    sandig = stoff("#d0c18e", dunkel=0.46, hell=0.94, korn=1.6, zelle=0.55)
+    t(rau(drehkoerper((0, 0, 0), form, 0.08), 0.16, (1.4, 1.0, 1.4), 4), sandig.mit(flecken=(flecken(0.9, 0.80, sandig.mit(hell=0.9), 3), flecken(0.8, 0.82, sandig.mit(hell=-1.0), 8))))
+    t(schnitt(drehkoerper((0, 0, 0), [(8.4, 0.0), (9.0, 0.0), (8.9, 0.25), (8.5, 0.25)], 0.08), lambda p: rauschen(p, 1.6, 5) - 0.24), stoff("#ddd2b0", dunkel=0.5, hell=1.0))
     t = w.k("moosdeckel", None, (0, 0.5, -7.5))
     w.info["verborgen"].append("moosdeckel")
     erde = stoff("#6b4b32", dunkel=0.16, hell=0.86, korn=1.0, zelle=0.9)

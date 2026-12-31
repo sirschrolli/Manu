@@ -18,6 +18,8 @@ public final class Silk {
     public static final RenderType RAGS = type("fetzen");
     public static final RenderType BALL = type("ball");
     public static final RenderType SHROUD = type("gespinst");
+    /** Dick gewickelt: das Gespinst um einen, der ganz eingesponnen ist. */
+    public static final RenderType COCOON = type("kokon");
     /** Daran lassen sich die Geckos herab. */
     public static final RenderType VINE = type("ranke");
 

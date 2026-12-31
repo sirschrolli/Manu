@@ -187,6 +187,92 @@ def gespinst():
     return f.bild((238, 240, 243), (146, 152, 163))
 
 
+def kokon():
+    """Fest eingesponnen: breite Lagen aus vielen Fäden, schräg übereinander gewickelt; nach allen Seiten kachelbar."""
+    n = 96
+    f = Blatt(n, n, 33)
+    r = f.r
+    f.a[:] = 0.66
+    f.l[:] = 0.02
+    for i in range(54):
+        a = (0.30 if i % 2 else -0.26) + r.normal(0.0, 0.10)
+        p = r.uniform(0, n, 2)
+        l, breit, hang = r.uniform(90, 150), r.uniform(2.8, 5.6), r.uniform(-5, 5)
+        d = np.array([math.cos(a), math.sin(a)])
+        quer = np.array([-d[1], d[0]])
+        faeden = int(breit / 0.8)
+        for k in range(faeden):
+            u = (k + 0.5) / faeden * 2 - 1
+            g = 1.0 - 0.75 * abs(u) ** 1.5 - r.uniform(0.0, 0.25)
+            v = r.normal(0.0, 0.5)
+            for dx in (-2 * n, -n, 0, n):
+                for dy in (-n, 0, n):
+                    s = p + (dx, dy) + quer * (u * breit / 2 + v * 0.3)
+                    e = s + d * l + quer * v
+                    if max(s[0], e[0]) < -4 or min(s[0], e[0]) > n + 4 or max(s[1], e[1]) < -8 or min(s[1], e[1]) > n + 8:
+                        continue
+                    alt = s
+                    for m in range(1, 6):
+                        t = m / 5
+                        neu = s + (e - s) * t + quer * hang * 4 * t * (1 - t)
+                        ueber(f, alt, neu, 0.95, 0.97, max(0.12, g))
+                        alt = neu
+    return f.bild((246, 246, 243), (146, 150, 158))
+
+
+def ueber(f, p, q, dick, kraft, hell):
+    """Ein Faden, der über allem liegt, was schon da ist."""
+    p, q = np.array(p, float) * S, np.array(q, float) * S
+    d = q - p
+    n = max(1e-6, float(d @ d))
+    rand = dick * S * 1.6 + 2
+    x0, x1 = int(max(0, min(p[0], q[0]) - rand)), int(min(f.b, max(p[0], q[0]) + rand))
+    y0, y1 = int(max(0, min(p[1], q[1]) - rand)), int(min(f.h, max(p[1], q[1]) + rand))
+    if x1 <= x0 or y1 <= y0:
+        return
+    X, Y = f.x[y0:y1, x0:x1], f.y[y0:y1, x0:x1]
+    t = np.clip(((X - p[0]) * d[0] + (Y - p[1]) * d[1]) / n, 0, 1)
+    weg = np.hypot(X - p[0] - t * d[0], Y - p[1] - t * d[1])
+    a = np.clip(1.15 - weg / (dick * S * 0.5 + 0.5), 0, 1)
+    f.l[y0:y1, x0:x1] = f.l[y0:y1, x0:x1] * (1 - a) + hell * a
+    f.a[y0:y1, x0:x1] = np.maximum(f.a[y0:y1, x0:x1], a * kraft)
+
+
+def schleier(b=480, h=270):
+    """Was man selbst sieht, wenn man eingesponnen ist: Von allen Rändern ziehen sich Fäden herein, die Mitte bleibt frei."""
+    f = Blatt(b, h, 41)
+    r = f.r
+    r_ = np.maximum(np.abs(f.x / S / b * 2 - 1) ** 2.4 + np.abs(f.y / S / h * 2 - 1) ** 2.4, 1e-6) ** (1 / 2.4)
+    dunst = np.clip((r_ - 0.60) / 0.52, 0, 1) ** 1.5 * 0.86
+    f.a = dunst.copy()
+    f.l[:] = 0.30
+
+    def rand_():
+        u = r.uniform(0, 2 * (b + h))
+        return np.array([u, -3.0]) if u < b else np.array([b + 3.0, u - b]) if u < b + h else np.array([u - b - h, h + 3.0]) if u < 2 * b + h else np.array([-3.0, u - 2 * b - h])
+    mitte = np.array([b / 2, h / 2])
+    for i in range(520):
+        p = rand_()
+        for _ in range(20):
+            q = rand_()
+            t = float(np.clip((mitte - p) @ (q - p) / max(1e-6, (q - p) @ (q - p)), 0, 1))
+            nah = p + (q - p) * t - mitte
+            if np.hypot(nah[0] / b, nah[1] / h) * 2 > r.uniform(0.50, 1.0) and np.hypot(*(q - p)) > 40:
+                break
+        else:
+            continue
+        durch = (mitte - (p + q) / 2) * r.uniform(-0.10, 0.12)
+        dick = r.choice([0.55, 0.8, 1.2, 1.9], p=[0.4, 0.34, 0.2, 0.06])
+        alt = p
+        for k in range(1, 13):
+            t = k / 12
+            neu = p + (q - p) * t + durch * 4 * t * (1 - t)
+            ueber(f, alt, neu, dick, r.uniform(0.66, 0.96) if k == 1 else 0.86, r.uniform(0.45, 1.0))
+            alt = neu
+    f.a *= np.clip((r_ - 0.34) / 0.34, 0, 1) ** 0.8
+    return f.bild((244, 246, 248), (150, 156, 166))
+
+
 def ranke():
     """Eine Ranke mit kleinen Blättern (der Faden der Geckos), der Länge nach wiederholt."""
     f = Blatt(16, 32, 9)
@@ -204,7 +290,7 @@ def ranke():
 
 
 def alle():
-    return {"faden": faden(), "netz": netz(), "fetzen": fetzen(), "ball": ball(), "gespinst": gespinst(), "ranke": ranke()}
+    return {"faden": faden(), "netz": netz(), "fetzen": fetzen(), "ball": ball(), "gespinst": gespinst(), "kokon": kokon(), "schleier": schleier(), "ranke": ranke()}
 
 
 def main() -> None:
