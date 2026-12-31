@@ -154,8 +154,9 @@ final class Showcase {
                 case "hof" -> RealmTroopShowcase.envoys(steps);
                 case "film_lager", "film_marsch", "film_plan", "film_getuemmel", "film_reiter", "film_hunde", "film_wagen" -> WarFilmShowcase.scene(steps, scene);
                 case "kriecher" -> CreeperShowcase.portraits(steps);
+                case "kriecher_riese" -> CreeperShowcase.giants(steps);
                 case "film_kriecher_angriff1", "film_kriecher_angriff2", "film_kriecher_angriff3", "film_kriecher_angriff4", "film_kriecher_knall1", "film_kriecher_knall2",
-                        "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung" -> CreeperShowcase.film(steps, scene);
+                        "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung", "film_kriecher_riese" -> CreeperShowcase.film(steps, scene);
                 case "zombies" -> ZombieShowcase.portraits(steps);
                 case "mobs_nacht" -> MindShowcase.night(steps);
                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);

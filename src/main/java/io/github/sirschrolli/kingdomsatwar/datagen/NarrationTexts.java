@@ -348,6 +348,9 @@ final class NarrationTexts {
         out.text("story.kingdomsatwar.narration.boss_wild_huntsman",
                 "The Wild Huntsman dismounts. He does that only when he likes the prey.",
                 "Der Wilde Jäger steigt ab. Das tut er nur, wenn ihm die Beute gefällt.");
+        out.text("story.kingdomsatwar.narration.boss_urkriecher",
+                "That hill was not here yesterday.",
+                "Dieser Hügel war gestern noch nicht hier.");
         out.text("story.kingdomsatwar.narration.boss_crypt_king",
                 "Morvan, the Crypt King. He took his crown to the grave. And everyone who came to fetch it.",
                 "Morvan, der Gruftkönig. Er hat seine Krone mit ins Grab genommen. Und jeden, der sie holen wollte.");

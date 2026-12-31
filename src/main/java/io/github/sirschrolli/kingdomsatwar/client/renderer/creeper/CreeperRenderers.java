@@ -36,6 +36,7 @@ public final class CreeperRenderers {
         event.registerEntityRenderer(CreeperEntities.CRYSTAL_SPEAR.get(), Spear::new);
         event.registerEntityRenderer(CreeperEntities.GAS_CLOUD.get(), Gas::new);
         event.registerEntityRenderer(CreeperEntities.KELP_ROPE.get(), Rope::new);
+        event.registerEntityRenderer(CreeperEntities.URKRIECHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.monster.UrkriecherRenderer::new);
     }
 
     private static final class Shot extends ThingRenderer<CreeperShot> {

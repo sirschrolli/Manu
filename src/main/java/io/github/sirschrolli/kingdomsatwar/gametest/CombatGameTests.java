@@ -205,7 +205,8 @@ final class CombatGameTests {
                 List<MoveKind> pool = family.pool(ranged);
                 used.addAll(pool);
                 boolean own = family == Family.NACHTWIDDER || family == Family.SEELENREIHER || family == Family.ASCHENGEIST;
-                helper.assertTrue(own ? pool.isEmpty() : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
+                boolean creeper = family.name().startsWith("KRIECHER_");                // je Art genau eine (seit 2.0)
+                helper.assertTrue(own ? pool.isEmpty() : creeper ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
                 helper.assertTrue(pool.stream().distinct().count() == pool.size(), family + ": doppelt: " + pool);
             }
         }

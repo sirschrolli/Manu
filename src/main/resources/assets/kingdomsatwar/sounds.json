@@ -8824,6 +8824,523 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.coral_golem.step"
   },
+  "entity.creeper.berg.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.berg.call"
+  },
+  "entity.creeper.berg.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.berg.death"
+  },
+  "entity.creeper.berg.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/berg_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.berg.hurt"
+  },
+  "entity.creeper.dschungel.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.dschungel.call"
+  },
+  "entity.creeper.dschungel.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.dschungel.death"
+  },
+  "entity.creeper.dschungel.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/dschungel_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.dschungel.hurt"
+  },
+  "entity.creeper.glut.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.glut.call"
+  },
+  "entity.creeper.glut.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.glut.death"
+  },
+  "entity.creeper.glut.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/glut_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.glut.hurt"
+  },
+  "entity.creeper.hoehle.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.hoehle.call"
+  },
+  "entity.creeper.hoehle.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.hoehle.death"
+  },
+  "entity.creeper.hoehle.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/hoehle_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.hoehle.hurt"
+  },
+  "entity.creeper.kueste.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.kueste.call"
+  },
+  "entity.creeper.kueste.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.kueste.death"
+  },
+  "entity.creeper.kueste.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/kueste_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.kueste.hurt"
+  },
+  "entity.creeper.leere.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.leere.call"
+  },
+  "entity.creeper.leere.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.leere.death"
+  },
+  "entity.creeper.leere.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/leere_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.leere.hurt"
+  },
+  "entity.creeper.schnee.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.schnee.call"
+  },
+  "entity.creeper.schnee.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.schnee.death"
+  },
+  "entity.creeper.schnee.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/schnee_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.schnee.hurt"
+  },
+  "entity.creeper.sumpf.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.sumpf.call"
+  },
+  "entity.creeper.sumpf.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.sumpf.death"
+  },
+  "entity.creeper.sumpf.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/sumpf_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.sumpf.hurt"
+  },
+  "entity.creeper.tiefe.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.tiefe.call"
+  },
+  "entity.creeper.tiefe.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.tiefe.death"
+  },
+  "entity.creeper.tiefe.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/tiefe_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.tiefe.hurt"
+  },
+  "entity.creeper.wald.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wald.call"
+  },
+  "entity.creeper.wald.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wald.death"
+  },
+  "entity.creeper.wald.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wald_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wald.hurt"
+  },
+  "entity.creeper.wueste.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_call1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_call2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_call3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wueste.call"
+  },
+  "entity.creeper.wueste.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_death1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_death2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wueste.death"
+  },
+  "entity.creeper.wueste.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_hurt1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_hurt2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/wueste_hurt3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.creeper.wueste.hurt"
+  },
   "entity.crypt_crawler.ambient": {
     "sounds": [
       {
@@ -20516,6 +21033,88 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.umbrer.yes"
+  },
+  "entity.urkriecher.ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_ambient1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_ambient2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_ambient3",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.ambient"
+  },
+  "entity.urkriecher.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_death1",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.death"
+  },
+  "entity.urkriecher.hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_hurt3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.hurt"
+  },
+  "entity.urkriecher.roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_roar1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_roar2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.roar"
+  },
+  "entity.urkriecher.stomp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_stomp1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_stomp2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_stomp3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.stomp"
+  },
+  "entity.urkriecher.wake": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/creeper/urkriecher_wake1",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.urkriecher.wake"
   },
   "entity.vampire.ambient": {
     "sounds": [

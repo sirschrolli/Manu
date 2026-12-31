@@ -890,7 +890,10 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "The Giant Falls", "Der Riese fällt",
                         "Polyphemus, the Cyclops", "Polyphem, den Zyklopen"},
                 {io.github.sirschrolli.kingdomsatwar.registry.Foes.WILD_HUNTSMAN, vanilla(Items.GOAT_HORN), "Halali", "Halali",
-                        "the Wild Huntsman", "den Wilden Jäger"}};
+                        "the Wild Huntsman", "den Wilden Jäger"},
+                // der schlafende Hügel (2.0)
+                {io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.URKRIECHER, vanilla(Items.OAK_SAPLING), "The Hill Has Eyes", "Der Hügel hat Augen",
+                        "the Elder Creepling", "den Urkriecher"}};
         B firstMini = node("bosses/miniboss", "bosses/root", vanilla(Items.IRON_SWORD)).any();
         for (Object[] m : minis) {
             @SuppressWarnings("unchecked")

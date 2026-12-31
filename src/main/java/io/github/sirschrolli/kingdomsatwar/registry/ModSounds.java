@@ -662,6 +662,14 @@ public final class ModSounds {
     public static final List<DeferredHolder<SoundEvent, SoundEvent>> CREEPER_HURTS = creepers("hurt");
     public static final List<DeferredHolder<SoundEvent, SoundEvent>> CREEPER_DEATHS = creepers("death");
 
+    /** Der Urkriecher: ein ganzer Hügel, der knarrt, aufsteht, brüllt und stampft. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_AMBIENT = register("entity.urkriecher.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_HURT = register("entity.urkriecher.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_DEATH = register("entity.urkriecher.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_ROAR = register("entity.urkriecher.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_STOMP = register("entity.urkriecher.stomp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URKRIECHER_WAKE = register("entity.urkriecher.wake");
+
     private static List<DeferredHolder<SoundEvent, SoundEvent>> creepers(String what) {
         return CREEPER_KINDS.stream().map(kind -> register("entity.creeper." + kind + "." + what)).toList();
     }

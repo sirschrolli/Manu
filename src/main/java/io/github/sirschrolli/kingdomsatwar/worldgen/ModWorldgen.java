@@ -412,6 +412,9 @@ public final class ModWorldgen {
     public static final ResourceKey<BiomeModifier> SWAP_WATER_CREATURES = spawnModifier("swap_vanilla_water_creatures");
     public static final ResourceKey<BiomeModifier> SWAP_NETHER_CREATURES = spawnModifier("swap_vanilla_nether_creatures");
     public static final ResourceKey<BiomeModifier> SWAP_END_CREATURES = spawnModifier("swap_vanilla_end_creatures");
+    /** Glutkriecher und Leerenkriecher (seit 2.0): Creeper gibt es bei Minecraft weder im Nether noch im End. */
+    public static final ResourceKey<BiomeModifier> NETHER_CREEPER_SPAWNS = spawnModifier("add_nether_creeper_spawns");
+    public static final ResourceKey<BiomeModifier> END_CREEPER_SPAWNS = spawnModifier("add_end_creeper_spawns");
     public static final ResourceKey<BiomeModifier> FOREST_BEAR_SPAWNS = spawnModifier("add_forest_bear_spawns");
     public static final ResourceKey<BiomeModifier> FEW_FOREST_BEAR_SPAWNS = spawnModifier("add_few_forest_bear_spawns");
     public static final ResourceKey<BiomeModifier> FENNEC_SPAWNS = spawnModifier("add_fennec_spawns");
@@ -684,6 +687,9 @@ public final class ModWorldgen {
         context.register(SWAP_END_CREATURES, new ReplaceSpawnsBiomeModifier(biomes.getOrThrow(net.minecraft.tags.BiomeTags.IS_END),
                 java.util.Map.ofEntries(
                         java.util.Map.entry(EntityTypes.ENDERMAN, ModEntities.ENDERMAN.get()))));
+        // Kriecher aus Magma und aus der Leere (2.0): seltener als an Land
+        context.register(NETHER_CREEPER_SPAWNS, spawns(biomes, net.minecraft.tags.BiomeTags.IS_NETHER, ModEntities.CREEPER.get(), 8, 1, 2));
+        context.register(END_CREEPER_SPAWNS, spawns(biomes, net.minecraft.tags.BiomeTags.IS_END, ModEntities.CREEPER.get(), 1, 1, 1));
         // Braun- und Schwarzbären in Taiga und alten Wäldern (selten, wie der Eisbär), vereinzelt in den übrigen Wäldern
         context.register(FOREST_BEAR_SPAWNS, spawnsIn(biomes, ModEntities.BEAR.get(), 2, 1, 2, net.minecraft.world.entity.MobCategory.CREATURE,
                 net.minecraft.world.level.biome.Biomes.TAIGA, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA,

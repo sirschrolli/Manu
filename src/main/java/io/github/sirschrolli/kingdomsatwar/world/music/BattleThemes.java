@@ -34,7 +34,7 @@ public final class BattleThemes {
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
         put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
-                "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2");
+                "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2", "urkriecher");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",
                 "soul_shepherd", "void_keeper", "wild_huntsman");
         put(MINI_BOSSES, "magic", "rune_warden", "sea_witch");

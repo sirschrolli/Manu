@@ -1485,7 +1485,7 @@ public final class ModEntities {
         event.register(STRAY.get(), ground, surface, net.minecraft.world.entity.monster.skeleton.Stray::checkStraySpawnRules, replace);
         event.register(BOGGED.get(), ground, surface, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules, replace);
         event.register(PARCHED.get(), ground, surface, net.minecraft.world.entity.monster.Monster::checkSurfaceMonstersSpawnRules, replace);
-        event.register(CREEPER.get(), ground, surface, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules, replace);
+        event.register(CREEPER.get(), ground, surface, io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper::mayAppear, replace);
         event.register(SPIDER.get(), ground, surface, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules, replace);
         event.register(CAVE_SPIDER.get(), ground, surface, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules, replace);
         event.register(SLIME.get(), ground, surface, net.minecraft.world.entity.monster.cubemob.Slime::checkSlimeSpawnRules, replace);

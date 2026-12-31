@@ -360,6 +360,7 @@ final class BestiaryTab {
         faced(great, "cyclops", "zyklopeninsel", "bone");
         faced(great, "necromancer", "totenacker", "soul_scythe");
         faced(great, "wild_huntsman", Where.HUNT, "bow");
+        faced(great, "urkriecher", Where.FOREST, "oak_sapling");
         faced(great, "ventor", "pruefungsarena", "storm_trident");
         faced(great, "sordin", "stille_kathedrale", "tuning_fork");
         faced(great, "warden", Where.DEEP_DARK, "sculk_shrieker");

@@ -12,7 +12,9 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper.Look;
+import io.github.sirschrolli.kingdomsatwar.entity.miniboss.UrkriecherEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -63,6 +65,12 @@ final class CreeperShowcase {
         RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
         Combat.pause(mob, 100000);
         return mob;
+    }
+
+    private static UrkriecherEntity giant(ServerLevel level, Stage stage, double x, double z, float yaw, boolean still) {
+        UrkriecherEntity giant = CreeperEntities.URKRIECHER.get().create(level, EntitySpawnReason.COMMAND);
+        RulerShowcase.place(level, giant, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
+        return giant;
     }
 
     /** Einer, der alles aushält und nur dasteht. */
@@ -133,6 +141,45 @@ final class CreeperShowcase {
         }
     }
 
+    /** Der Urkriecher wach und schlafend, daneben ein Mensch und ein Waldkriecher; dazu der Kopf als Block und auf dem Kopf. */
+    static void giants(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        for (String what : new String[] {"kriecher_riese", "kriecher_riese_schlaf"}) {
+            boolean sleeps = what.endsWith("schlaf");
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, Look.WALD, -14, 14);
+                UrkriecherEntity giant = giant(level, stage, 0.0, 0.0, 24.0f, true);
+                if (!sleeps) {
+                    giant.setAwake(true);
+                }
+                put(level, stage, Look.WALD, -4.2, 1.0, 10.0f, true);
+                dummy(level, stage, 3.9, 1.4, 20.0f).setNoGravity(false);
+            }));
+            steps.add(RulerShowcase.at(stage, 1.2, 2.6, 10.0, 0.0, 2.0, 0.0));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.screenshot(what));
+            steps.add(RulerShowcase.at(stage, 2.4, 2.8, 5.8, 0.2, 2.4, 0.0));
+            steps.add(Step.waitTicks(14));
+            steps.add(Step.screenshot(what + "_nah"));
+        }
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (int i = 0; i < 3; i++) {
+                level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y, OZ), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(new BlockPos(OX + i * 2 - 2, stage.y + 1, OZ), (i == 1 ? Blocks.ZOMBIE_HEAD : Blocks.CREEPER_HEAD).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, i == 2 ? 6 : 0), Block.UPDATE_CLIENTS);
+            }
+            LivingEntity wearer = dummy(level, stage, 3.6, 0.0, 20.0f);
+            wearer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CREEPER_HEAD));
+        }));
+        steps.add(RulerShowcase.at(stage, 0.6, 1.9, 4.6, 0.6, 1.2, 0.0));
+        steps.add(Step.waitTicks(50));
+        steps.add(Step.screenshot("kriecher_kopf"));
+    }
+
     // =====================================================================================
     // Filme (jeder in einem eigenen Lauf)
     // =====================================================================================
@@ -149,6 +196,7 @@ final class CreeperShowcase {
             case "film_kriecher_knall1" -> bursts(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE, Look.HOEHLE);
             case "film_kriecher_knall2" -> bursts(steps, stage, scene, Look.DSCHUNGEL, Look.SUMPF, Look.KUESTE, Look.BERG);
             case "film_kriecher_knall3" -> bursts(steps, stage, scene, Look.TIEFE, Look.GLUT, Look.LEERE);
+            case "film_kriecher_riese" -> giant(steps, stage, scene);
             case "film_kriecher_gang" -> walk(steps, stage, scene);
             case "film_kriecher_tarnung" -> ambush(steps, stage, scene);
             default -> throw new IllegalArgumentException(scene);
@@ -265,6 +313,31 @@ final class CreeperShowcase {
             double x = i * 9 - 13.5;
             RulerShowcase.look(minecraft, new Vec3(OX + x + 1.0, stage.y + 3.2, OZ + 6.4), new Vec3(OX + x, stage.y + 0.7, OZ));
         });
+    }
+
+    /** Der Urkriecher steht auf und zeigt seine vier Künste. */
+    private static void giant(Deque<Step> steps, Stage stage, String name) {
+        UrkriecherEntity[] giant = {null};
+        LivingEntity[] target = {null};
+        steps.add(Step.server(level -> {
+            floor(level, stage, Look.WALD, -18, 18);
+            giant[0] = giant(level, stage, -3.0, 0.0, -90.0f, false);
+            giant[0].getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+            target[0] = dummy(level, stage, 1.8, 0.0, 90.0f);
+        }));
+        steps.add(RulerShowcase.at(stage, 1.0, 3.0, 10.5, -1.0, 1.7, 0.0));
+        List<Cue> cues = new ArrayList<>();
+        cues.add(new Cue(14, level -> giant[0].miniBoss().wake(level, null)));
+        String[] arts = {"stomp", "roar", "roots", "seeds"};
+        for (int i = 0; i < arts.length; i++) {
+            int index = i;
+            cues.add(new Cue(80 + i * 68, level -> {
+                double x = OX + (index == 0 ? 0.6 : index == 3 ? 6.5 : 4.0);
+                target[0].snapTo(x, stage.y, OZ, 90.0f, 0.0f);
+                giant[0].miniBoss().force(level, arts[index], target[0]);
+            }));
+        }
+        record(steps, name, 80 + 4 * 68, cues, minecraft -> { });
     }
 
     /** Alle elf laufen auf einen zu. */

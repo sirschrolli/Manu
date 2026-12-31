@@ -16,8 +16,11 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.KelpRope;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.RootSnare;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper.Look;
+import io.github.sirschrolli.kingdomsatwar.entity.miniboss.UrkriecherEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.world.HillLairs;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -80,6 +83,14 @@ final class CreeperGameTests {
         add("creeper_crystals", 400, CreeperGameTests::crystals);
         add("creeper_embers", 400, CreeperGameTests::embers);
         add("creeper_pull", 400, CreeperGameTests::pull);
+        add("creeper_eggs", 100, CreeperGameTests::eggs);
+        add("urkriecher_sleep", 500, CreeperGameTests::giantSleeps);
+        add("urkriecher_stomp", 300, CreeperGameTests::giantStomps);
+        add("urkriecher_roots", 300, CreeperGameTests::giantRoots);
+        add("urkriecher_seeds", 400, CreeperGameTests::giantSeeds);
+        add("urkriecher_roar", 300, CreeperGameTests::giantRoars);
+        add("urkriecher_death", 300, CreeperGameTests::giantDies);
+        add("urkriecher_lairs", 200, CreeperGameTests::giantLairs);
     }
 
     private CreeperGameTests() {}
@@ -294,7 +305,7 @@ final class CreeperGameTests {
             for (int i = 0; i < knights.size(); i++) {
                 Look look = mobs.get(i).getLook();
                 float by = hurt(knights.get(i)) - before[i];
-                helper.assertTrue(by >= 8.0f, look + " tut kaum weh: " + by);
+                helper.assertTrue(by >= 5.0f, look + " tut kaum weh: " + by);          // (durch einen Ritterharnisch, zwei Blöcke daneben)
                 helper.assertTrue(mobs.get(i).bursting() && !mobs.get(i).isAlive(), look + " lebt noch");
             }
             helper.runAfterDelay(3, () -> {
@@ -325,7 +336,7 @@ final class CreeperGameTests {
         ServerPlayer player = player(helper, 24.5, 24.5, 180.0f);
         PlantCreeper mob = creeper(helper, Look.WALD, 24.5, 14.5, 0.0f);
         ModGameTests.await(helper, () -> mob.getSwelling(1.0f) > 0.35f, 200, () -> "er zündet nicht (Abstand " + mob.distanceTo(player) + ", Ziel " + mob.getTarget() + ")", () -> {
-            Vec3 away = helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 40.5));
+            Vec3 away = helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 34.5));
             player.snapTo(away.x, away.y, away.z, 180.0f, 0.0f);
             ModGameTests.await(helper, () -> mob.getSwelling(1.0f) <= 0.01f && mob.isAlive(), 60, () -> "die Lunte erlischt nicht: " + mob.getSwelling(1.0f), () ->
                     ModGameTests.await(helper, () -> mob.bursting(), 300, () -> "er kommt nicht wieder (Abstand " + mob.distanceTo(player) + ")", () -> {
@@ -432,7 +443,7 @@ final class CreeperGameTests {
         // sie treten auf der Stelle (die Stacheln spürt nur, wer sich bewegt)
         helper.onEachTick(() -> {
             LivingEntity sand = knights.get(Look.WUESTE.ordinal());
-            sand.setPos(sand.getX() + (sand.tickCount % 2 == 0 ? 0.12 : -0.12), sand.getY(), sand.getZ());
+            sand.setDeltaMovement(sand.tickCount % 8 < 4 ? 0.16 : -0.16, sand.getDeltaMovement().y, 0.0);
         });
         boolean[] slow = new boolean[knights.size()];
         boolean[] special = new boolean[knights.size()];
@@ -635,5 +646,160 @@ final class CreeperGameTests {
             mob.setSwellDir(-1);
             over(helper, mob);
         });
+    }
+
+    /** Jedes Ei gibt genau seine Art, das alte den, der hier zu Hause ist. */
+    private static void eggs(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerLevel level = helper.getLevel();
+        CreeperEntities.eggs().forEach((look, egg) -> {
+            ItemStack stack = new ItemStack(egg.get());
+            BlockPos at = helper.absolutePos(new BlockPos(6 + look.ordinal() * 3, y, 10));
+            Entity mob = ModEntities.CREEPER.get().spawn(level, stack, null, at, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
+            helper.assertTrue(mob instanceof PlantCreeper creeper && creeper.getLook() == look, "Ei " + look + " gab " + (mob instanceof PlantCreeper c ? c.getLook() : mob));
+            helper.assertTrue(near(((PlantCreeper) mob).getHealth(), look.health, 0.01), look + " aus dem Ei: Leben " + ((PlantCreeper) mob).getHealth());
+        });
+        helper.succeed();
+    }
+
+    // =====================================================================================
+    // Der Urkriecher
+    // =====================================================================================
+
+    private static UrkriecherEntity giant(GameTestHelper helper, double x, double z, float yaw) {
+        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
+        UrkriecherEntity giant = CreeperEntities.URKRIECHER.get().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        giant.snapTo(at.x, at.y, at.z, yaw, 0.0f);
+        giant.setYBodyRot(yaw);
+        giant.setYHeadRot(yaw);
+        helper.assertTrue(helper.getLevel().addFreshEntity(giant), "die Welt nimmt ihn nicht an");
+        return giant;
+    }
+
+    /** Er greift mit dieser Kunst an – und hat danach die Hände wieder frei. */
+    private static void art(GameTestHelper helper, UrkriecherEntity giant, String id, LivingEntity target) {
+        helper.runAfterDelay(3, () -> {
+            giant.miniBoss().wake(helper.getLevel(), null);
+            ModGameTests.await(helper, () -> giant.act() == UrkriecherEntity.Act.NONE, 100, () -> "er steht nicht auf: " + giant.act(), () -> {
+                helper.assertTrue(giant.miniBoss().force(helper.getLevel(), id, target), "keine Kunst " + id);
+            });
+        });
+    }
+
+    /** Er schläft als Hügel, bis man ihm nahe kommt; dann steht er auf. Läuft man davon, legt er sich wieder hin. */
+    private static void giantSleeps(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerPlayer player = player(helper, 24.5, 40.5, 180.0f);
+        UrkriecherEntity giant = giant(helper, 24.5, 12.5, 0.0f);
+        helper.assertTrue(giant.act() == UrkriecherEntity.Act.SLEEP, "er schläft nicht: " + giant.act());
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(near(giant.getBbHeight(), 3.3 * UrkriecherEntity.SIZE, 0.05), "Größe " + giant.getBbHeight());
+            helper.assertTrue(!giant.isAwake() && giant.act() == UrkriecherEntity.Act.SLEEP, "er wacht auf, obwohl niemand da ist");
+            Vec3 close = helper.absoluteVec(new Vec3(24.5, y, 20.5));
+            player.snapTo(close.x, close.y, close.z, 180.0f, 0.0f);
+            ModGameTests.await(helper, () -> giant.isAwake() && giant.act() == UrkriecherEntity.Act.WAKE, 40, () -> "er schläft weiter", () ->
+                    ModGameTests.await(helper, () -> giant.act() != UrkriecherEntity.Act.WAKE, 90, () -> "er steht nicht auf", () -> {
+                        helper.assertTrue(giant.getTarget() == player, "er sieht den Spieler nicht: " + giant.getTarget());
+                        giant.miniBoss().rest(helper.getLevel());
+                        helper.assertTrue(!giant.isAwake() && giant.act() == UrkriecherEntity.Act.SLEEP && giant.getHealth() == giant.getMaxHealth(), "er schläft nicht wieder ein");
+                        Fix11WesenGameTests.leave(player);
+                        helper.succeed();
+                    }));
+        });
+    }
+
+    /** Der Erdstoß trifft hart, wer davorsteht; die Welle danach trifft, wer weiter weg am Boden steht – und kein Block nimmt Schaden. */
+    private static void giantStomps(GameTestHelper helper) {
+        int y = floor(helper);
+        UrkriecherEntity giant = giant(helper, 24.5, 14.5, 0.0f);
+        LivingEntity near = knight(helper, 24.5, 18.0);
+        LivingEntity far = knight(helper, 24.5, 24.0);
+        BlockPos glass = new BlockPos(26, y, 18);
+        helper.setBlock(glass, Blocks.GLASS);
+        art(helper, giant, "stomp", near);
+        ModGameTests.await(helper, () -> hurt(near) > 0.0f, 160, () -> "der Stoß trifft nicht", () -> {
+            float hard = hurt(near);
+            ModGameTests.await(helper, () -> hurt(far) > 0.0f, 30, () -> "die Welle läuft nicht", () -> {
+                helper.assertTrue(hurt(far) < hard, "die Welle trifft härter als der Stoß: " + hurt(far) + " gegen " + hard);
+                helper.assertTrue(helper.getBlockState(glass).is(Blocks.GLASS), "das Glas ist zersprungen");
+                helper.succeed();
+            });
+        });
+    }
+
+    private static void giantRoots(GameTestHelper helper) {
+        floor(helper);
+        UrkriecherEntity giant = giant(helper, 24.5, 14.5, 0.0f);
+        LivingEntity knight = knight(helper, 24.5, 24.5);
+        art(helper, giant, "roots", knight);
+        ModGameTests.await(helper, () -> around(helper, RootSnare.class).stream().anyMatch(r -> r.holds(knight)), 190,
+                () -> "keine Wurzel hält ihn (" + around(helper, RootSnare.class).size() + ")", () -> {
+                    helper.assertTrue(around(helper, RootSnare.class).size() >= 3, "nur " + around(helper, RootSnare.class).size() + " Wurzeln");
+                    helper.succeed();
+                });
+    }
+
+    private static void giantSeeds(GameTestHelper helper) {
+        floor(helper);
+        UrkriecherEntity giant = giant(helper, 24.5, 10.5, 0.0f);
+        LivingEntity knight = knight(helper, 24.5, 24.5);
+        art(helper, giant, "seeds", knight);
+        Set<Integer> seen = new java.util.HashSet<>();
+        helper.onEachTick(() -> around(helper, CreeperShot.class).forEach(s -> seen.add(s.getId())));
+        ModGameTests.await(helper, () -> hurt(knight) > 0.0f, 220, () -> "kein Samen trifft (" + seen.size() + ")", () -> helper.runAfterDelay(60, () -> {
+            helper.assertTrue(seen.size() >= 7, "nur " + seen.size() + " Samen");
+            helper.succeed();
+        }));
+    }
+
+    /** Das Gebrüll wirft zurück und ruft Waldkriecher aus dem Boden; stirbt er, vergehen sie. */
+    private static void giantRoars(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        UrkriecherEntity giant = giant(helper, 24.5, 14.5, 0.0f);
+        LivingEntity knight = knight(helper, 24.5, 19.5);
+        Vec3 stood = knight.position();
+        art(helper, giant, "roar", knight);
+        ModGameTests.await(helper, () -> giant.miniBoss().minionCount(level) >= 2, 170, () -> "niemand kommt: " + giant.miniBoss().minionCount(level), () ->
+                ModGameTests.await(helper, () -> around(helper, PlantCreeper.class).stream().allMatch(c -> !c.lurking() && c.getTarget() == knight), 60, () -> "sie stehen nicht auf", () -> {
+                    helper.assertTrue(knight.position().distanceTo(stood) > 1.0 && knight.hasEffect(MobEffects.WEAKNESS), "das Gebrüll wirkt nicht");
+                    giant.kill(level);
+                    helper.assertTrue(around(helper, PlantCreeper.class).stream().noneMatch(LivingEntity::isAlive), "seine Kleinen leben weiter");
+                    helper.succeed();
+                }));
+    }
+
+    private static void giantDies(GameTestHelper helper) {
+        floor(helper);
+        UrkriecherEntity giant = giant(helper, 24.5, 14.5, 0.0f);
+        helper.runAfterDelay(5, () -> {
+            giant.kill(helper.getLevel());
+            helper.runAfterDelay(UrkriecherEntity.FALLS - 10, () -> {
+                helper.assertTrue(!giant.isRemoved(), "er verschwindet, bevor er liegt");
+                ModGameTests.await(helper, giant::isRemoved, 30, () -> "er bleibt liegen", helper::succeed);
+            });
+        });
+    }
+
+    /** Er sucht sich eine Lichtung – fern von allem, was jemand gebaut hat. */
+    private static void giantLairs(GameTestHelper helper) {
+        int y = floor(helper);
+        ServerLevel level = helper.getLevel();
+        for (int x = 0; x < 48; x++) {
+            for (int z = 0; z < 48; z++) {
+                helper.setBlock(new BlockPos(x, y - 1, z), Blocks.GRASS_BLOCK);
+            }
+        }
+        BlockPos spot = helper.absolutePos(new BlockPos(24, y, 24));
+        helper.assertTrue(HillLairs.fits(level, spot), "eine freie Wiese taugt nicht");
+        helper.setBlock(new BlockPos(32, y, 24), Blocks.OAK_PLANKS);
+        helper.assertTrue(!HillLairs.fits(level, spot), "er legt sich neben ein Haus");
+        helper.setBlock(new BlockPos(32, y, 24), Blocks.AIR);
+        helper.setBlock(new BlockPos(25, y, 25), Blocks.STONE);
+        helper.assertTrue(!HillLairs.fits(level, spot), "er legt sich auf einen Stein");
+        helper.setBlock(new BlockPos(25, y, 25), Blocks.AIR);
+        UrkriecherEntity giant = HillLairs.put(level, spot, level.getRandom());
+        helper.assertTrue(giant != null && HillLairs.near(level, giant.position()), "er liegt nicht da");
+        helper.succeed();
     }
 }

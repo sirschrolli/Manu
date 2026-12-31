@@ -107,7 +107,7 @@ def _frei(voll: V, w: int) -> list[V]:
     return aus
 
 
-def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0, saat: int = 1, tiefe: float = 5.0) -> Netz:
+def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0, saat: int = 1, tiefe: float = 5.0, ohne_puppe: bool = False) -> Netz:
     weit = w.info.get("weit", 24)
     raeume = {n: _kasten(b.szene, weit) for n, b in w.knochen.items()}
     da = [r for r in raeume.values() if r is not None]
@@ -153,6 +153,13 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             p = (lo + (a + idx + 0.5) * fein).astype(np.float32)
             aussen = p + nf * fein * 0.5
             _, teil = sz.naechstes(p + nf * fein * 0.22)
+            if ohne_puppe and getattr(sz, "puppe", None):                           # die Gliederpuppe trägt nur die Einzelheiten: Ihre Haut kommt erst im Spiel dazu
+                bleibt = ~np.isin(teil, sorted(sz.puppe))
+                weg = idx[~bleibt]
+                offen[weg[:, 0], weg[:, 1], weg[:, 2]] = False
+                idx, teil, p, aussen = idx[bleibt], teil[bleibt], p[bleibt], aussen[bleibt]
+                if not len(idx):
+                    continue
             nn = sz.normale(p + nf * fein * 0.3, 0.3)
             nn = nn * 0.78 + nf * 0.42
             nn /= np.maximum(np.linalg.norm(nn, axis=-1, keepdims=True), 1e-6)

@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
 
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -229,9 +230,7 @@ public final class CreeperMotor {
         if (far < 2.2 * 2.2) {
             return true;
         }
-        double dx = target.getX() - target.xo;
-        double dz = target.getZ() - target.zo;
-        boolean moves = dx * dx + dz * dz > 0.0025;
+        boolean moves = Motion.pace(target) > 0.05;
         double reach = target.isSprinting() ? 24.0 : target.isSteppingCarefully() ? 3.2 : moves ? 14.0 : target.isSwinging() ? 12.0 : 0.0;
         return far < reach * reach;
     }

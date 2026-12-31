@@ -22,8 +22,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -36,9 +38,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -178,9 +184,12 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
             armor.addOrReplacePermanentModifier(new AttributeModifier(KIND_ARMOR, look.armor, AttributeModifier.Operation.ADD_VALUE));
         }
         base(this, Attributes.KNOCKBACK_RESISTANCE, look.steady);
-        if (look == Look.KUESTE || look == Look.SUMPF) {
-            base(this, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.9);
-        }
+        base(this, Attributes.WATER_MOVEMENT_EFFICIENCY, look == Look.KUESTE || look == Look.SUMPF ? 0.9 : 0.0);
+        // im Wasser zu Hause, durch Feuer hindurch – je nach Art
+        this.setPathfindingMalus(PathType.WATER, look == Look.KUESTE || look == Look.SUMPF ? 0.0f : 8.0f);
+        this.setPathfindingMalus(PathType.FIRE, look == Look.GLUT ? 0.0f : 16.0f);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, look == Look.GLUT ? 0.0f : 8.0f);
+        this.setPathfindingMalus(PathType.POWDER_SNOW, look == Look.SCHNEE ? 0.0f : -1.0f);
         if (this.isAlive()) {
             this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
         }
@@ -215,6 +224,18 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
         }
         boolean underground = Monsters.underground(level, pos);
         return underground && pos.getY() < 0 ? Look.TIEFE : lookFor(biome, underground);
+    }
+
+    /** Wo sie von selbst auftauchen: wie Creeper; die im Nether auch neben Lava, die im End nur auf den äußeren Inseln. */
+    public static boolean mayAppear(EntityType<? extends PlantCreeper> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+        Holder<Biome> biome = level.getBiome(pos);
+        if (biome.is(BiomeTags.IS_NETHER)) {
+            return Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random);
+        }
+        if (biome.is(BiomeTags.IS_END) && (double) pos.getX() * pos.getX() + (double) pos.getZ() * pos.getZ() < 800.0 * 800.0) {
+            return false;
+        }
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
     }
 
     /** Unter Tage Höhlenkriecher, sonst nach dem Biom. */
@@ -337,6 +358,30 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
         this.triggerOnDeathMobEffects(level, RemovalReason.KILLED);
     }
 
+    /** Zum Schwarzpulver manchmal etwas von dem, woraus er bestand. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (!recentlyHit || this.random.nextFloat() >= 0.55f) {
+            return;
+        }
+        boolean seldom = this.random.nextInt(5) == 0;
+        ItemStack gift = switch (this.getLook()) {
+            case WALD -> seldom ? new ItemStack(Items.OAK_SAPLING) : new ItemStack(Items.STICK, 1 + this.random.nextInt(3));
+            case WUESTE -> new ItemStack(Items.CACTUS, 1 + this.random.nextInt(2));
+            case SCHNEE -> seldom ? new ItemStack(Items.PACKED_ICE) : new ItemStack(Items.SNOWBALL, 2 + this.random.nextInt(4));
+            case HOEHLE -> new ItemStack(seldom ? Items.GLOW_LICHEN : Items.BROWN_MUSHROOM, 1 + this.random.nextInt(2));
+            case DSCHUNGEL -> seldom ? new ItemStack(Items.COCOA_BEANS, 2) : new ItemStack(Items.VINE, 1 + this.random.nextInt(2));
+            case SUMPF -> new ItemStack(Items.SLIME_BALL, 1 + this.random.nextInt(2));
+            case KUESTE -> seldom ? new ItemStack(Items.NAUTILUS_SHELL) : new ItemStack(Items.KELP, 1 + this.random.nextInt(3));
+            case BERG -> seldom ? new ItemStack(Items.RAW_IRON) : new ItemStack(Items.FLINT, 1 + this.random.nextInt(2));
+            case TIEFE -> new ItemStack(Items.AMETHYST_SHARD, 1 + this.random.nextInt(3));
+            case GLUT -> seldom ? new ItemStack(Items.BLAZE_POWDER) : new ItemStack(Items.MAGMA_CREAM);
+            case LEERE -> new ItemStack(seldom ? Items.ENDER_PEARL : Items.CHORUS_FRUIT);
+        };
+        this.spawnAtLocation(level, gift);
+    }
+
     /** Er kippt nicht um wie bei Minecraft: Er fällt, wie es seine Art tut, und bleibt einen Augenblick liegen – oder seine Teile fliegen. */
     @Override
     protected void tickDeath() {
@@ -373,6 +418,16 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
             if (look == Look.WUESTE && source.getDirectEntity() instanceof LivingEntity attacker && source.isDirect() && attacker.distanceTo(this) < 4.0f && this.random.nextFloat() < 0.4f) {
                 attacker.hurtServer(level, this.damageSources().thorns(this), 1.0f);
             }
+        }
+        return hurt;
+    }
+
+    /** Creeper von Minecraft tun damit nichts; unsere rennen, rollen und rammen wirklich. */
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (hurt) {
+            this.setLastHurtMob(target);
         }
         return hurt;
     }

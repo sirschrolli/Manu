@@ -29,5 +29,30 @@ final class CreeperLang {
         voice(text, "tiefe", "Crystal Creepling", "Kristallkriecher", "Crystals chime", "Kristalle klirren");
         voice(text, "glut", "Ember Creepling", "Glutkriecher", "Ember Creepling hisses", "Glutkriecher faucht");
         voice(text, "leere", "Void Creepling", "Leerenkriecher", "The void hums", "Die Leere summt");
+        egg(text, "wald", "Forest Creepling", "Waldkriecher");
+        egg(text, "wueste", "Desert Creepling", "Wüstenkriecher");
+        egg(text, "schnee", "Snow Creepling", "Schneekriecher");
+        egg(text, "hoehle", "Cave Creepling", "Höhlenkriecher");
+        egg(text, "dschungel", "Jungle Creepling", "Dschungelkriecher");
+        egg(text, "sumpf", "Swamp Creepling", "Sumpfkriecher");
+        egg(text, "kueste", "Coast Creepling", "Küstenkriecher");
+        egg(text, "berg", "Mountain Creepling", "Bergkriecher");
+        egg(text, "tiefe", "Crystal Creepling", "Kristallkriecher");
+        egg(text, "glut", "Ember Creepling", "Glutkriecher");
+        egg(text, "leere", "Void Creepling", "Leerenkriecher");
+        // der Urkriecher
+        text.add("entity.kingdomsatwar.urkriecher", "Elder Creepling", "Urkriecher");
+        text.add("item.kingdomsatwar.urkriecher_spawn_egg", "Elder Creepling Spawn Egg", "Urkriecher-Spawn-Ei");
+        text.add("boss.kingdomsatwar.urkriecher.named", "%s", "%s");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.ambient", "Something huge creaks", "Etwas Großes knarrt");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.hurt", "Elder Creepling hurts", "Urkriecher nimmt Schaden");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.death", "Elder Creepling collapses", "Urkriecher bricht zusammen");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.roar", "Elder Creepling roars", "Urkriecher brüllt");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.stomp", "The ground shakes", "Der Boden bebt");
+        text.add("subtitles.kingdomsatwar.entity.urkriecher.wake", "A hill rises", "Ein Hügel erhebt sich");
+    }
+
+    private static void egg(WarLang.Text text, String kind, String english, String german) {
+        text.add("item.kingdomsatwar.creeper_" + kind + "_spawn_egg", english + " Spawn Egg", german + "-Spawn-Ei");
     }
 }

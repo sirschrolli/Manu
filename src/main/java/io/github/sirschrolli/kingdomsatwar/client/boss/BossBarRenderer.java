@@ -324,6 +324,9 @@ public final class BossBarRenderer {
         // der Wilde Jäger (3.5.2): Sturmwolken treiben um den Rahmen, Blitzfunken zucken
         STYLES.put("wild_huntsman", style("wild_huntsman", 0xA8E8FF, rage, new Motes(Drift.SMOKE, 2.4f, 0xB8C8D4, 0x4A5A68, 0xE8F4FF),
                 new Motes(Drift.SPARK, 1.2f, 0xE8FAFF, 0xA8E8FF)));
+        // der Urkriecher (2.0): Blätter rieseln, Lampensamen glimmen
+        STYLES.put("urkriecher", style("urkriecher", 0xFFB03A, rage, new Motes(Drift.LEAF, 2.8f, 0x5FA83A, 0x8A5A2A, 0x3E7A1E),
+                new Motes(Drift.TWINKLE, 1.2f, 0xFFF0C4, 0xFFB03A)));
         // die Herrscher der Reiche (seit 2.0): Wappenschild, Krone, Waffen hinter dem Medaillon, dazu die Standfestigkeit (tools/ruler_bars.py)
         float[] armor = LORD_PHASES;
         STYLES.put("ruler_harald", style("ruler_harald", 0xE2CCFF, armor, new Motes(Drift.DUST, 2.0f, 0xC8CCD8, 0x7A7E8C, 0x9A62DC)));

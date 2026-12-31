@@ -822,6 +822,19 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(material(ModItems.GOLD_COIN.get(), 2, 3))
                 .withPool(rare(ModItems.GEMSTONE.get(), 0.4f, 0.05f))
                 .withPool(hearts(1)));
+        // der Urkriecher (2.0): reichlich Schwarzpulver, was auf ihm wuchs, und was sich in hundert Jahren unter ihm sammelt
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.URKRIECHER.get(), LootTable.lootTable()
+                .withPool(drop(Items.GUNPOWDER, 8, 16))
+                .withPool(drop(Items.TNT, 1, 3))
+                .withPool(drop(Items.OAK_SAPLING, 2, 4))
+                .withPool(drop(Items.MOSS_BLOCK, 3, 7))
+                .withPool(drop(Items.EMERALD, 2, 5))
+                .withPool(drop(Items.DIAMOND, 1, 3))
+                .withPool(material(ModItems.GOLD_COIN.get(), 3, 6))
+                .withPool(chance(Items.CREEPER_HEAD, 0.5f))
+                .withPool(chance(Items.GOLDEN_APPLE, 0.5f))
+                .withPool(rare(ModItems.GEMSTONE.get(), 0.6f, 0.05f))
+                .withPool(hearts(1)));
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_RIDER.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Foes.GHOST_HOUND.get(), LootTable.lootTable());
         // das Spiegelbild (3.2.2): was es führt, ist nur eine Abschrift und zerspringt mit ihm; manchmal bleibt eine Scherbe

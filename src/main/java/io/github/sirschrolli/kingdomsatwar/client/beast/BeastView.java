@@ -43,6 +43,6 @@ public final class BeastView {
 
     /** Darf weggelassen werden, was dem Auge abgewandt ist? In Menüs (und mit fremden Schatten) steht das Auge woanders. */
     public static boolean culls() {
-        return !SHADERS && Minecraft.getInstance().screen == null;
+        return !SHADERS && Minecraft.getInstance().gui.screen() == null;
     }
 }

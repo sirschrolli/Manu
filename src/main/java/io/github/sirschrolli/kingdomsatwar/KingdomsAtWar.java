@@ -171,6 +171,7 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Legends::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Foes::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Cursed::registerAttributes);
         modBus.addListener(this::commonSetup);

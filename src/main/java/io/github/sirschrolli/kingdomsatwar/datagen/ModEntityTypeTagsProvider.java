@@ -211,6 +211,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(ModTags.EntityTypes.SHADOW_CREATURES).add(ModEntities.SHADOW_ARCHIVIST.key());
         this.tag(ModTags.EntityTypes.FAE_CREATURES).add(ModEntities.THORN_QUEEN.key());
         this.tag(ModTags.EntityTypes.THORN_IMMUNE).add(ModEntities.THORN_QUEEN.key());
+        // der Urkriecher (2.0) ist selbst halb Dornenbusch
+        this.tag(ModTags.EntityTypes.THORN_IMMUNE).add(io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.URKRIECHER.key());
         this.tag(EntityTypeTags.DISMOUNTS_UNDERWATER).add(ModEntities.SPIDER.key()).add(ModEntities.ZOMBIE_HORSE.key());
         this.tag(EntityTypeTags.FROG_FOOD).add(ModEntities.SLIME.key());
         this.tag(EntityTypeTags.IMMUNE_TO_OOZING).add(ModEntities.SLIME.key());

@@ -166,6 +166,9 @@ def genannte() -> set[str]:
     aus = {s.quelle for e in EINZEL.values() for s in e.schnitte}
     for w in SCHLEIFEN.values():
         aus |= {q[0] if isinstance(q, tuple) else q for q in w.quellen} | set(getattr(w.dazu, "quellen", []))
+    # was andere Werkzeuge aus denselben Aufnahmen bauen (kriecher_klang.py …), schreiben sie in ihre eigene Liste
+    for liste in Path(__file__).resolve().parent.glob("*_quellen.txt"):
+        aus |= set(liste.read_text(encoding="utf-8").split())
     return aus
 
 

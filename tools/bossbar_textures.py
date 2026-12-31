@@ -4263,6 +4263,9 @@ ELEMENTS.update({
     # der Wilde Jäger (3.5.2): Sturmwolken und Sturmlicht
     "wild_huntsman": dict(m0="#0c1018", m1="#3a4658", m2="#b8c8d8", acc="#a8e8ff", glow="#f0fcff", deep="#060a12",
                           f0="#0a2a3a", f1="#2a7aa0", f2="#a8e8ff", f3="#f0fcff"),
+    # der Urkriecher (2.0): Rinde und Moos, Bernstein wie seine Augen und Lampensamen
+    "urkriecher": dict(m0="#14100a", m1="#54402a", m2="#b89a6a", acc="#ffb03a", glow="#fff0c4", deep="#120c04",
+                       f0="#0e2a08", f1="#3e7a1e", f2="#8ed04a", f3="#f4ffc8"),
     # Manuel der Dungeon Master (3.2.8): violetter Samt mit Goldsaum, hinter dem Medaillon sein Spielleiterschirm, auf dem Rahmen
     # Würfel, unter der Leiste gewürfelte Würfel, als Spitze ein leuchtender Zwanzigseiter; Füllung aus Würfelflächen
     "dungeon_master": dict(m0="#140c1e", m1="#4a3470", m2="#d8c8f0", acc="#c79bff", glow="#f4eaff", deep="#0e061a",
@@ -4273,7 +4276,8 @@ ELEMENTS.update({
 MINI_STYLES = tuple(k for k in ("brood_mother", "crypt_king", "rune_warden", "troll_father", "gorrak", "chorus_warden",
                                 "shadow_archivist", "void_keeper", "chain_lord", "ghost_captain", "thorn_queen", "minotaur",
                                 "jackal_warden", "sand_pharaoh", "spider_knight", "spider_queen", "fungal_colossus",
-                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer", "cyclops", "wild_huntsman"))
+                                "mycelium_mother", "brass_sentinel", "clockmaker", "necromancer", "cyclops", "wild_huntsman",
+                                "urkriecher"))
 PHASES.update({k: (0.4,) for k in MINI_STYLES})
 # Füllmuster der Elemente
 MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "lightning", "troll_father": "earth", "gorrak": "fire",
@@ -4281,7 +4285,7 @@ MINI_FILL = {"brood_mother": "nature", "crypt_king": "ice", "rune_warden": "ligh
              "ghost_captain": "water", "thorn_queen": "nature", "minotaur": "earth", "jackal_warden": "earth", "sand_pharaoh": "water",
              "spider_knight": "fire", "spider_queen": "nature", "fungal_colossus": "earth", "mycelium_mother": "nature",
              "brass_sentinel": "lightning", "clockmaker": "void", "necromancer": "shadow", "cyclops": "earth",
-             "wild_huntsman": "lightning"}
+             "wild_huntsman": "lightning", "urkriecher": "nature"}
 # Bildnis: Modell, Bemalung, welche Knochen bleiben, Blick, Ausschnitt, Helligkeit
 MINI_PORTRAIT = {
     "brood_mother": ("spider", "brutmutter", None, ["head"], 1.0, -30, 22, 1.7),
@@ -4331,6 +4335,10 @@ MINI_PORTRAIT = {
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
 }
+# Bildnis der geformten Wesen (seit 2.0, tools/wesen): Werkstück, Art, Blick, worauf (Bildpunkte über dem Boden, nach vorn), Abstand, Helligkeit
+WESEN_PORTRAIT = {
+    "urkriecher": ("kriecher", "riese", 24, 4, 41.0, 14.0, 4.6, 1.2),
+}
 PHASES["dungeon_master"] = (0.6, 0.25)          # unter 60 % die zweite Phase, unter 25 % die dritte (Natürliche Zwanzig)
 
 
@@ -4339,6 +4347,8 @@ def mini_portrait(element: str) -> Image.Image:
     import importlib
     from entitygen.paint import paint_model
     from entitygen.preview import render
+    if element in WESEN_PORTRAIT:
+        return _round_portrait(_wesen(element), WESEN_PORTRAIT[element][-1])
     module, variant, keep, focus, zoom, yaw, pitch, bright = MINI_PORTRAIT[element]
     mod = importlib.import_module("entitygen.models." + module)
     m = mod.build()
@@ -4354,7 +4364,38 @@ def mini_portrait(element: str) -> Image.Image:
         for child in bone.children:
             strip(child)
     strip(m.root)
-    big = render(m, tex, glow, yaw, pitch, 448, background=(0, 0, 0, 0), zoom=zoom, focus=focus)
+    return _round_portrait(render(m, tex, glow, yaw, pitch, 448, background=(0, 0, 0, 0), zoom=zoom, focus=focus), bright)
+
+
+def _wesen(element: str) -> Image.Image:
+    """Ein geformtes Wesen (tools/wesen) vor durchsichtigem Grund: vor zwei verschiedenen Himmeln gezeichnet, gleich ist nur das Wesen."""
+    import importlib
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "wesen"))
+    from ansehen import Buehne
+    from gestalt import netz
+    module, art, yaw, pitch, hoch, vor, dist, _ = WESEN_PORTRAIT[element]
+    w = importlib.import_module(module).ARTEN[art][0]()
+    nz = netz(w, w.info.get("fein", 0.5))
+    bilder = []
+    for himmel in ((255, 0, 255), (0, 255, 0)):
+        b = Buehne(448, 448, ss=1, sky=(himmel, himmel))
+        # (der Kopf sitzt vorn: Dreht sich der Leib zur Seite, wandert er mit)
+        b.camera(yaw=0, pitch=pitch, dist=dist, target=(math.sin(math.radians(yaw)) * (vor + 8.0), 24.0 - hoch, -vor))
+        b.zeige(nz, None, yaw=yaw, glut=1.2)
+        bilder.append(b.image().convert("RGB"))
+    eins, zwei = (im.load() for im in bilder)
+    out = Image.new("RGBA", (448, 448), CLEAR)
+    op = out.load()
+    for y in range(448):
+        for x in range(448):
+            if sum(abs(p - q) for p, q in zip(eins[x, y], zwei[x, y])) < 24:
+                op[x, y] = (*eins[x, y], 255)
+    return out
+
+
+def _round_portrait(big: Image.Image, bright: float) -> Image.Image:
+    """Kreisrund, mit dunkler Kontur."""
     img = big.resize((64, 64), Image.LANCZOS)
     img = ImageEnhance.Brightness(img).enhance(bright)
     img = ImageEnhance.Color(img).enhance(1.15)
@@ -4548,6 +4589,8 @@ DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_al
          "cyclops": deco_earth,
          # der Wilde Jäger (3.5.2): Blitze im Sturm
          "wild_huntsman": deco_lightning,
+         # der Urkriecher (2.0): Laub und Ranken
+         "urkriecher": deco_nature,
          # Manuel der Dungeon Master (3.2.8)
          "dungeon_master": deco_dungeon_master}
 
@@ -4965,7 +5008,7 @@ def _sun_behind(head: Image.Image) -> Image.Image:
 def portrait(element: str) -> Image.Image:
     """Kopf des Bosses schräg von vorn, aus dem Modell gerendert und auf 64 x 64 verkleinert, kreisrund beschnitten,
     mit dunkler Kontur (2 Pixel = 1 Pixel im Spiel), damit er sich vom Grund des Medaillons abhebt."""
-    if element in MINI_PORTRAIT:
+    if element in MINI_PORTRAIT or element in WESEN_PORTRAIT:
         return mini_portrait(element)
     from entitygen.models import (asteria, boss_earth, boss_fire, boss_ice, boss_lightning, boss_nature, boss_shadow, boss_water,
                                   glutschmied, kraken, miss_mystik, moth_queen, reef_colossus, shattered_king, anni_troll,

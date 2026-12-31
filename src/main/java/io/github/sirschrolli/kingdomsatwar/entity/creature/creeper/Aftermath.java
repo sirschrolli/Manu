@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
 
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities;
 import net.minecraft.core.BlockPos;
@@ -133,9 +134,8 @@ public class Aftermath extends Entity {
 
     /** Was es mit jemandem macht, der darin steht (alle fünf Ticks). */
     private void touch(ServerLevel level, LivingEntity victim, int age) {
-        double sx = victim.getX() - victim.xo;
-        double sz = victim.getZ() - victim.zo;
-        boolean moves = sx * sx + sz * sz > 0.0009 && !victim.isSteppingCarefully();
+        Vec3 way = Motion.of(victim);
+        boolean moves = way.horizontalDistanceSqr() > 0.0009 && !victim.isSteppingCarefully();
         boolean second = age % 20 == 0;
         switch (this.look()) {
             case WALD -> {
@@ -156,7 +156,7 @@ public class Aftermath extends Entity {
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 1, false, true));
                 // blankes Eis: Wer läuft, rutscht weiter
                 if (victim.onGround() && moves) {
-                    victim.push(sx * 0.9, 0.0, sz * 0.9);
+                    victim.push(way.x * 0.9, 0.0, way.z * 0.9);
                     victim.needsSync = true;
                 }
             }

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.combat.moves;
 
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.Motion;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Move;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.Aftermath;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.creeper.CreeperAct;
@@ -45,13 +46,13 @@ public final class CreeperMoves {
             return motor(f).clip(CreeperAct.ATTACK).at(mark);
         }
 
-        static Vec3 above(Mob mob, double share) {
+        static Vec3 above(LivingEntity mob, double share) {
             return mob.position().add(0.0, mob.getBbHeight() * share, 0.0);
         }
 
         /** Wo das Ziel in so vielen Ticks ist, wenn es weiterläuft. */
         static Vec3 ahead(LivingEntity target, double ticks) {
-            return target.position().add((target.getX() - target.xo) * ticks, 0.0, (target.getZ() - target.zo) * ticks);
+            return Motion.ahead(target, ticks);
         }
 
         @Override
