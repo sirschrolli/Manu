@@ -24,14 +24,15 @@ index 1b9e61fe..aceb635b 100644
                  io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
          // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
-index 49d7bfdb..2d728109 100644
+index 49d7bfdb..2e183fd1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
-@@ -18,5 +18,6 @@ public final class EnvoyClient {
+@@ -18,5 +18,7 @@ public final class EnvoyClient {
          event.register(io.github.sirschrolli.kingdomsatwar.network.OpenVerdictPayload.TYPE, (payload, context) -> VerdictScreen.open(payload));
          event.register(io.github.sirschrolli.kingdomsatwar.network.OpenCaptainPayload.TYPE, (payload, context) -> CaptainOfferScreen.open(payload));
          event.register(io.github.sirschrolli.kingdomsatwar.network.CaptainListPayload.TYPE, (payload, context) -> CaptainsScreen.open(payload));
 +        event.register(io.github.sirschrolli.kingdomsatwar.network.OpenFeudPayload.TYPE, (payload, context) -> FeudOfferScreen.open(payload));
++        event.register(io.github.sirschrolli.kingdomsatwar.network.RealmChartPayload.TYPE, (payload, context) -> RealmChartScreen.open(payload));
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java
@@ -244,16 +245,436 @@ index 00000000..72c0765e
 +        Minecraft.getInstance().gui.setScreen(new FeudOfferScreen(view));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java
+new file mode 100644
+index 00000000..f685001c
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java
+@@ -0,0 +1,394 @@
++package io.github.sirschrolli.kingdomsatwar.client.army;
++
++import com.mojang.blaze3d.platform.NativeImage;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
++import io.github.sirschrolli.kingdomsatwar.client.town.Parchment;
++import io.github.sirschrolli.kingdomsatwar.client.trade.MapTableTexture;
++import io.github.sirschrolli.kingdomsatwar.network.RealmChartPayload;
++import io.github.sirschrolli.kingdomsatwar.trade.TerrainMap;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.feud.RealmChart;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.ChatFormatting;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.texture.DynamicTexture;
++import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.FormattedCharSequence;
++import net.minecraft.util.Util;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Die Karte der Reiche (Teil 10): links das Land auf Pergament, jedes Reich in seiner Farbe, Vasallen gestreift in den Farben ihres Herrn, dazu Burgen, Siedlungen und Schlachtfelder; rechts die
++ * laufenden Kriege und, worüber die Maus gerade steht.
++ */
++public class RealmChartScreen extends Screen implements UiTheme.ParchmentStyle {
++    private static final int WIDTH = ArmyWidgets.WIDTH;
++    private static final int HEIGHT = ArmyWidgets.HEIGHT;
++    private static final int SIZE = TerrainMap.SIZE;
++    private static final int MAP_X = 12;
++    private static final int MAP_Y = 35;
++    private static final int INFO_X = MAP_X + SIZE + 8;
++    private static final int INFO_W = WIDTH - INFO_X - 12;
++    private static final int INK = 0x3E2C1A;
++    private static int counter;
++
++    private final RealmChartPayload view;
++    private final Realm[] realms;
++    private final Realm[] lords;
++    private @Nullable Identifier texture;
++    private long openedAt;
++    private int left;
++    private int top;
++
++    public RealmChartScreen(RealmChartPayload view) {
++        super(Component.translatable("gui.kingdomsatwar.chart.title"));
++        this.view = view;
++        this.realms = new Realm[view.seats().size()];
++        this.lords = new Realm[view.seats().size()];
++        for (int i = 0; i < this.realms.length; i++) {
++            RealmChartPayload.Seat seat = view.seats().get(i);
++            this.realms[i] = Realm.byId(seat.realm());
++            this.lords[i] = seat.lord().isEmpty() ? this.realms[i] : Realm.byId(seat.lord());
++        }
++    }
++
++    public static void open(RealmChartPayload view) {
++        Minecraft.getInstance().gui.setScreen(new RealmChartScreen(view));
++    }
++
++    @Override
++    protected void init() {
++        if (this.openedAt == 0L) {
++            this.openedAt = Util.getMillis();
++        }
++        this.left = (this.width - WIDTH) / 2;
++        this.top = (this.height - HEIGHT) / 2;
++        if (this.texture == null && this.view.terrain().length == SIZE * SIZE && this.view.owners().length == RealmChart.CELLS * RealmChart.CELLS) {
++            NativeImage image = this.draw();
++            this.texture = KingdomsAtWar.id("dynamic/realm_chart_" + counter++);
++            this.minecraft.getTextureManager().register(this.texture, new DynamicTexture(() -> "kingdomsatwar realm chart", image));
++        }
++    }
++
++    @Override
++    public void removed() {
++        super.removed();
++        if (this.texture != null) {
++            this.minecraft.getTextureManager().release(this.texture);
++            this.texture = null;
++        }
++    }
++
++    // =====================================================================================
++    // Das Bild
++    // =====================================================================================
++
++    /** Welches Reich an diesem Pixel sitzt (Nummer; −1: keins). Die Ränder der Felder sind leicht verwackelt, wie von Hand gezogen. */
++    private int owner(int px, int py) {
++        double wx = px + 1.4 * Math.sin(py * 0.9 + px * 0.15) + 0.8 * Math.sin(py * 0.37);
++        double wy = py + 1.4 * Math.sin(px * 0.8 + py * 0.12) + 0.8 * Math.cos(px * 0.41);
++        int cx = Math.clamp((int) Math.floor(wx / 2.0), 0, RealmChart.CELLS - 1);
++        int cy = Math.clamp((int) Math.floor(wy / 2.0), 0, RealmChart.CELLS - 1);
++        int index = this.view.owners()[cy * RealmChart.CELLS + cx] & 0xFF;
++        return index < this.realms.length ? index : -1;
++    }
++
++    private NativeImage draw() {
++        NativeImage image = MapTableTexture.draw(this.view.center(), this.view.terrain());
++        int[] owners = new int[SIZE * SIZE];
++        for (int y = 0; y < SIZE; y++) {
++            for (int x = 0; x < SIZE; x++) {
++                owners[y * SIZE + x] = this.owner(x, y);
++            }
++        }
++        for (int y = 0; y < SIZE; y++) {
++            for (int x = 0; x < SIZE; x++) {
++                int mine = owners[y * SIZE + x];
++                int ground = image.getPixel(x, y) & 0xFFFFFF;
++                boolean sea = TerrainMap.water(this.view.terrain()[y * SIZE + x] & 31);
++                if (mine < 0) {
++                    continue;
++                }
++                boolean known = this.view.seats().get(mine).known();
++                int rgb;
++                if (!known) {
++                    // unbekanntes Land: blass, mit ein paar Strichen
++                    rgb = mix(ground, 0xD9CBA4, 0.55f);
++                    if ((x + y * 3) % 11 == 0 && !sea) {
++                        rgb = mix(rgb, INK, 0.10f);
++                    }
++                } else {
++                    boolean vassal = !this.lords[mine].equals(this.realms[mine]);
++                    int color = vassal && (x + y) % 6 < 2 ? this.realms[mine].color() : this.lords[mine].color();
++                    rgb = mix(ground, color & 0xFFFFFF, sea ? 0.10f : 0.40f);
++                }
++                // die Grenze: innen ein kräftiger Saum in der Farbe des Herrn, außen Tinte
++                int edge = 9;
++                boolean soft = false;
++                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
++                    int nx = x + d[0];
++                    int ny = y + d[1];
++                    if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE) {
++                        continue;
++                    }
++                    int other = owners[ny * SIZE + nx];
++                    if (other != mine && other >= 0) {
++                        int far = Math.abs(d[0]) + Math.abs(d[1]);
++                        if (far < edge) {
++                            edge = far;
++                            soft = this.lords[other].equals(this.lords[mine]);
++                        }
++                    }
++                }
++                if (!sea && edge == 1) {
++                    rgb = soft ? (x + y) % 3 == 0 ? mix(rgb, INK, 0.55f) : rgb : mix(rgb, INK, 0.72f);
++                } else if (!sea && edge == 2 && known && !soft) {
++                    rgb = mix(rgb, this.lords[mine].color() & 0xFFFFFF, 0.45f);
++                }
++                image.setPixel(x, y, 0xFF000000 | rgb);
++            }
++        }
++        return image;
++    }
++
++    private static int mix(int a, int b, float t) {
++        int r = Math.round((a >> 16 & 255) * (1 - t) + (b >> 16 & 255) * t);
++        int g = Math.round((a >> 8 & 255) * (1 - t) + (b >> 8 & 255) * t);
++        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
++        return r << 16 | g << 8 | bl;
++    }
++
++    // =====================================================================================
++    // Das Fenster
++    // =====================================================================================
++
++    private int mapX(double worldX) {
++        return (int) Math.round((worldX - this.view.center().getX()) / TerrainMap.STEP + SIZE / 2.0);
++    }
++
++    private int mapY(double worldZ) {
++        return (int) Math.round((worldZ - this.view.center().getZ()) / TerrainMap.STEP + SIZE / 2.0);
++    }
++
++    private static boolean on(int px, int py) {
++        return px >= 4 && py >= 4 && px < SIZE - 4 && py < SIZE - 4;
++    }
++
++    @Override
++    public boolean keyPressed(KeyEvent event) {
++        if (this.minecraft.options.keyInventory.matches(event)) {
++            this.onClose();
++            return true;
++        }
++        return super.keyPressed(event);
++    }
++
++    @Override
++    public boolean isPauseScreen() {
++        return false;
++    }
++
++    @Override
++    public boolean isInGameUi() {
++        return true;
++    }
++
++    @Override
++    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        super.extractBackground(g, mouseX, mouseY, a);
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        ArmyWidgets.window(g, this.left, this.top);
++        UiMotion.end(g);
++    }
++
++    @Override
++    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        try {
++            super.extractRenderState(g, mouseX, mouseY, a);
++            ArmyWidgets.header(g, this.font, this.left, this.top, new ItemStack(Items.FILLED_MAP), this.title.copy().withStyle(ChatFormatting.BOLD),
++                    Component.translatable("gui.kingdomsatwar.chart.wars", this.view.fights().size()), null, true);
++            int x0 = this.left + MAP_X;
++            int y0 = this.top + MAP_Y;
++            g.fill(x0 - 2, y0 - 2, x0 + SIZE + 2, y0 + SIZE + 2, 0xFF4A3420);
++            g.fill(x0 - 1, y0 - 1, x0 + SIZE + 1, y0 + SIZE + 1, 0xFFB08A50);
++            if (this.texture != null) {
++                g.blit(RenderPipelines.GUI_TEXTURED, this.texture, x0, y0, 0.0f, 0.0f, SIZE, SIZE, SIZE, SIZE);
++            }
++            int hover = mouseX >= x0 && mouseY >= y0 && mouseX < x0 + SIZE && mouseY < y0 + SIZE ? this.owner(mouseX - x0, mouseY - y0) : -1;
++            RealmChartPayload.Fight near = this.marks(g, x0, y0, mouseX, mouseY);
++            this.wars(g, this.left + INFO_X, this.top + MAP_Y);
++            this.about(g, this.left + INFO_X, this.top + 134, hover, near);
++        } finally {
++            UiMotion.end(g);
++        }
++    }
++
++    /** Burgen, Siedlungen, Schlachtfelder und der Spieler selbst. Gibt die Schlacht unter der Maus zurück. */
++    private RealmChartPayload.@Nullable Fight marks(GuiGraphicsExtractor g, int x0, int y0, int mouseX, int mouseY) {
++        for (int i = 0; i < this.realms.length; i++) {
++            RealmChartPayload.Seat seat = this.view.seats().get(i);
++            int px = this.mapX(seat.x());
++            int py = this.mapY(seat.z());
++            if (seat.x() == Integer.MIN_VALUE || !on(px, py)) {
++                continue;
++            }
++            if (seat.known()) {
++                Parchment.item(g, CaptainsScreen.banner(this.lords[i]), x0 + px - 5, y0 + py - 7, 0.66f);
++            } else {
++                g.text(this.font, "?", x0 + px - 2, y0 + py - 4, 0xA04E3B27, false);
++            }
++        }
++        for (RealmChartPayload.Home home : this.view.homes()) {
++            int px = this.mapX(home.x());
++            int py = this.mapY(home.z());
++            if (on(px, py)) {
++                house(g, x0 + px, y0 + py, home.own() ? 0xFF2F5FD0 : 0xFF6E7F93);
++            }
++        }
++        RealmChartPayload.Fight over = null;
++        for (RealmChartPayload.Fight fight : this.view.fights()) {
++            int px = this.mapX(fight.x());
++            int py = this.mapY(fight.z());
++            if (!on(px, py)) {
++                continue;
++            }
++            // gekreuzte Klingen auf rotem Grund; steht die Schlacht bevor, pocht der Kreis
++            boolean soon = fight.stage() == 1 || fight.stage() == 2;
++            int r = soon ? 6 + (int) Math.round(1.2 * Math.sin(Util.getMillis() / 260.0)) : 6;
++            disc(g, x0 + px, y0 + py, r + 1, 0xFF2E1D12);
++            disc(g, x0 + px, y0 + py, r, fight.stage() == 3 ? 0xFF8A6A50 : 0xFFB02A22);
++            swords(g, x0 + px, y0 + py);
++            if (Math.abs(mouseX - x0 - px) <= 7 && Math.abs(mouseY - y0 - py) <= 7) {
++                over = fight;
++            }
++        }
++        if (this.minecraft.player != null && this.minecraft.player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
++            int px = this.mapX(this.minecraft.player.getX());
++            int py = this.mapY(this.minecraft.player.getZ());
++            if (on(px, py) && Util.getMillis() / 400L % 3L != 0L) {
++                disc(g, x0 + px, y0 + py, 3, 0xFF1C140C);
++                disc(g, x0 + px, y0 + py, 2, 0xFFFFFFFF);
++            }
++        }
++        return over;
++    }
++
++    private static void disc(GuiGraphicsExtractor g, int x, int y, int r, int color) {
++        for (int dy = -r; dy <= r; dy++) {
++            int half = (int) Math.round(Math.sqrt(r * r + r * 0.8 - dy * dy));
++            g.fill(x - half, y + dy, x + half + 1, y + dy + 1, color);
++        }
++    }
++
++    private static void swords(GuiGraphicsExtractor g, int x, int y) {
++        for (int i = -3; i <= 3; i++) {
++            int blade = i == 3 ? 0xFF6B4A2B : 0xFFF4F0E4;
++            g.fill(x + i, y + i, x + i + 1, y + i + 1, blade);
++            g.fill(x - i, y + i, x - i + 1, y + i + 1, blade);
++        }
++        g.fill(x + 1, y + 3, x + 2, y + 4, 0xFFD8B24A);
++        g.fill(x + 3, y + 1, x + 4, y + 2, 0xFFD8B24A);
++        g.fill(x - 1, y + 3, x, y + 4, 0xFFD8B24A);
++        g.fill(x - 3, y + 1, x - 2, y + 2, 0xFFD8B24A);
++    }
++
++    private static void house(GuiGraphicsExtractor g, int x, int y, int roof) {
++        g.fill(x - 4, y - 1, x + 5, y + 5, 0xFF2E1D12);
++        g.fill(x - 3, y, x + 4, y + 4, 0xFFF0E2BE);
++        g.fill(x, y + 1, x + 1, y + 4, 0xFF6B4A2B);
++        for (int i = 0; i < 5; i++) {
++            g.fill(x - i - 1, y - 5 + i, x + i + 2, y - 4 + i, 0xFF2E1D12);
++            if (i > 0) {
++                g.fill(x - i, y - 5 + i, x + i + 1, y - 4 + i, roof);
++            }
++        }
++    }
++
++    /** Die laufenden Kriege: Banner gegen Banner, die Siege und was gerade geschieht. */
++    private void wars(GuiGraphicsExtractor g, int x, int y) {
++        g.text(this.font, Component.translatable("gui.kingdomsatwar.chart.list").withStyle(ChatFormatting.BOLD), x, y, ArmyWidgets.LABEL, false);
++        List<RealmChartPayload.Fight> fights = this.view.fights();
++        if (fights.isEmpty()) {
++            int line = y + 13;
++            for (FormattedCharSequence text : this.font.split(Component.translatable("gui.kingdomsatwar.chart.peace").withStyle(ChatFormatting.ITALIC), INFO_W)) {
++                g.text(this.font, text, x, line, ArmyWidgets.MUTED, false);
++                line += 10;
++            }
++            return;
++        }
++        for (int i = 0; i < Math.min(3, fights.size()); i++) {
++            RealmChartPayload.Fight fight = fights.get(i);
++            int row = y + 12 + i * 28;
++            Parchment.card(g, x, row, INFO_W, 26, false, false);
++            Parchment.item(g, CaptainsScreen.banner(Realm.byId(fight.a())), x + 2, row + 5, 1.0f);
++            Parchment.item(g, CaptainsScreen.banner(Realm.byId(fight.b())), x + INFO_W - 18, row + 5, 1.0f);
++            Component score = Component.literal(fight.winsA() + " : " + fight.winsB()).withStyle(ChatFormatting.BOLD);
++            g.text(this.font, score, x + (INFO_W - this.font.width(score)) / 2, row + 4, ArmyWidgets.LABEL, false);
++            Component now = stage(fight);
++            int w = Math.min(INFO_W - 40, this.font.width(now));
++            Parchment.fitted(g, this.font, now, x + (INFO_W - w) / 2, row + 14, INFO_W - 40, ArmyWidgets.MUTED);
++        }
++    }
++
++    private static Component stage(RealmChartPayload.Fight fight) {
++        return Component.translatable("gui.kingdomsatwar.chart.stage." + switch (fight.stage()) {
++            case 0 -> "tension";
++            case 1 -> fight.wait() > 13000 ? "tomorrow" : "today";
++            case 2 -> "battle";
++            default -> "lull";
++        });
++    }
++
++    /** Worüber die Maus steht. */
++    private void about(GuiGraphicsExtractor g, int x, int y, int hover, RealmChartPayload.@Nullable Fight fight) {
++        g.fill(x, y - 5, x + INFO_W, y - 4, 0x60765A34);
++        List<Component> lines = new ArrayList<>();
++        if (fight != null) {
++            lines.add(Component.translatable("feud.kingdomsatwar.battle.subtitle", Realm.byId(fight.a()).shortName(), Realm.byId(fight.b()).shortName()).withStyle(ChatFormatting.BOLD));
++            lines.add(stage(fight));
++            lines.add(Component.translatable("gui.kingdomsatwar.chart.field", fight.x(), fight.z()));
++        } else if (hover >= 0) {
++            RealmChartPayload.Seat seat = this.view.seats().get(hover);
++            if (seat.known()) {
++                lines.add(Component.literal(this.realms[hover].displayName().getString()).withStyle(ChatFormatting.BOLD));
++                if (!seat.lord().isEmpty()) {
++                    lines.add(Component.translatable("feud.kingdomsatwar.under", this.lords[hover].shortName().getString()));
++                }
++                lines.add(Component.translatable("gui.kingdomsatwar.chart.standing." + switch (seat.standing()) {
++                    case 1 -> "war";
++                    case 2 -> "trade";
++                    case 3 -> "alliance";
++                    case 4 -> "conquered";
++                    default -> "peace";
++                }));
++                lines.add(Component.translatable("gui.kingdomsatwar.chart.seat", seat.x(), seat.z()));
++            } else {
++                lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown").withStyle(ChatFormatting.BOLD));
++                lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown.desc"));
++            }
++        } else {
++            lines.add(Component.translatable("gui.kingdomsatwar.chart.hint").withStyle(ChatFormatting.ITALIC));
++        }
++        int line = y;
++        for (int i = 0; i < lines.size(); i++) {
++            for (FormattedCharSequence text : this.font.split(lines.get(i), INFO_W)) {
++                if (line < y + 66) {
++                    g.text(this.font, text, x, line, i == 0 && hover >= 0 ? ArmyWidgets.LABEL : ArmyWidgets.MUTED, false);
++                }
++                line += 10;
++            }
++            line += 1;
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/WarTableScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/WarTableScreen.java
+index 882fe2d8..823e56de 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/WarTableScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/WarTableScreen.java
+@@ -146,6 +146,11 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
+         // die Hauptleute der Reiche, die man kennt (Teil 10), über dem Fenster rechts
+         this.addRenderableWidget(new WoodButton(this.left + WIDTH - 112, Math.max(2, this.top - 22), 108, BUTTON_H, Component.translatable("gui.kingdomsatwar.captains.open"),
+                 button -> ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.CaptainListRequestPayload.INSTANCE)).icon(new ItemStack(Items.GOLDEN_HELMET)));
++        this.addRenderableWidget(new WoodButton(this.left + WIDTH - 112 - 126, Math.max(2, this.top - 22), 122, BUTTON_H, Component.translatable("gui.kingdomsatwar.chart.open"),
++                button -> {
++                    ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.RealmChartRequestPayload.INSTANCE);
++                    button.active = false;                                                    // (die Karte wird gezeichnet und geht gleich auf)
++                }).icon(new ItemStack(Items.FILLED_MAP)));
+         int half = (WIDTH - LIST_X - PREVIEW_X - 4) / 2;
+         this.rankButton = this.addRenderableWidget(new WoodButton(this.left + PREVIEW_X, this.top + TRAIN_Y, half, BUTTON_H,
+                 Component.translatable("gui.kingdomsatwar.recruitment.rank_up"), button -> this.train(Training.Action.RANK)));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FeudShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FeudShowcase.java
 new file mode 100644
-index 00000000..bf4b191b
+index 00000000..3d1418af
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FeudShowcase.java
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,333 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.client.army.FeudOfferScreen;
++import io.github.sirschrolli.kingdomsatwar.client.army.RealmChartScreen;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.network.RealmChartPayload;
++import io.github.sirschrolli.kingdomsatwar.war.feud.RealmChart;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 +import io.github.sirschrolli.kingdomsatwar.network.OpenFeudPayload;
 +import io.github.sirschrolli.kingdomsatwar.registry.Warfields;
@@ -503,6 +924,46 @@ index 00000000..bf4b191b
 +        return at;
 +    }
 +
++    /** Die Karte der Reiche in einer echten Welt, mit zwei Kriegen und zwei Vasallen. */
++    static void chart(Deque<Step> steps) {
++        RealmChartPayload[] view = {null};
++        steps.add(Step.hud(false));
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.server(level -> {
++            Feuds.reset(level);
++            ServerPlayer player = level.players().getFirst();
++            List<io.github.sirschrolli.kingdomsatwar.war.RealmMap.Site> sites = io.github.sirschrolli.kingdomsatwar.war.RealmMap.around(level, player.blockPosition(), 4);
++            KingdomsAtWar.LOGGER.info("[Showcase] {} kleinere Reiche ringsum", sites.size());
++            List<String> seen = new java.util.ArrayList<>();
++            for (int i = 0; i < sites.size(); i++) {
++                if (i % 5 != 4) {
++                    seen.add(sites.get(i).realm().id());
++                }
++            }
++            for (Realm realm : Realm.values()) {
++                seen.add(realm.id());
++            }
++            player.setData(io.github.sirschrolli.kingdomsatwar.registry.ModAttachments.REALMS_SEEN, seen);
++            if (sites.size() >= 9) {
++                FeudTestAccess.take(level, sites.get(2).realm(), sites.get(3).realm());
++                FeudTestAccess.take(level, sites.get(5).realm(), sites.get(3).realm());
++                FeudTestAccess.score(FeudTestAccess.between(level, sites.get(0), sites.get(1)), 1, 0, 1);
++                FeudTestAccess.score(FeudTestAccess.between(level, sites.get(6), sites.get(8)), 1, 1, 3);
++            }
++            long since = System.nanoTime();
++            view[0] = RealmChart.now(level, player, player.getBlockX(), player.getBlockZ());
++            KingdomsAtWar.LOGGER.info("[Showcase] Karte gezeichnet in {} ms, {} Reiche", (System.nanoTime() - since) / 1_000_000L, view[0].seats().size());
++        }));
++        steps.add(Step.until(() -> view[0] != null, 2400));
++        steps.add(Step.screen(minecraft -> new RealmChartScreen(view[0])));
++        steps.add(Step.once(Showcase::parkMouse));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot("fenster_karte"));
++        steps.add(Step.screen(minecraft -> null));
++        steps.add(Step.server(Feuds::reset));
++    }
++
 +    /** Der Bote und sein Fenster. */
 +    static void messenger(Deque<Step> steps) {
 +        int[] y = new int[1];
@@ -540,19 +1001,33 @@ index 00000000..bf4b191b
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 94b73859..1ddbef71 100644
+index 94b73859..ef043bea 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -151,6 +151,9 @@ final class Showcase {
+@@ -151,6 +151,10 @@ final class Showcase {
                  case "hauptleute_flucht" -> CaptainShowcase.rout(steps);
                  case "hauptleute_duell" -> CaptainShowcase.duel(steps);
                  case "hauptleute_fenster" -> CaptainShowcase.screens(steps);
 +                case "feld_schlacht" -> FeudShowcase.battle(steps);
 +                case "feld_danach" -> FeudShowcase.after(steps);
 +                case "feld_bote" -> FeudShowcase.messenger(steps);
++                case "feld_karte" -> FeudShowcase.chart(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                  case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index b07b588f..b83a9ba4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -87,7 +87,7 @@ public final class ShowcaseRunner {
+                 || SCENES.contains("creator_boss") || SCENES.contains("creator_melee") || SCENES.contains("kaw_reise")
+                 || SCENES.contains("herold") || SCENES.contains("karawane") || SCENES.contains("steckbrief") || SCENES.contains("questreihen")
+                 || SCENES.contains("blutmond") || SCENES.contains("jahreszeiten") || SCENES.contains("meteor") || SCENES.contains("dorffest")
+-                || SCENES.contains("haendler") || SCENES.contains("vulkan_suche") || SCENES.contains("klangreise") || SCENES.contains("klangruhe") || SCENES.contains("klangwelt"));
++                || SCENES.contains("haendler") || SCENES.contains("vulkan_suche") || SCENES.contains("klangreise") || SCENES.contains("klangruhe") || SCENES.contains("klangwelt") || SCENES.contains("feld_karte"));
+         try {
+             String folder = FileUtil.findAvailableName(minecraft.getLevelSource().getBaseDir(), "Showcase", "");
+             LevelSettings settings = new LevelSettings("Showcase", GameType.CREATIVE,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java
 index 1aa231bb..1b37ffeb 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java
@@ -587,6 +1062,28 @@ index 1aa231bb..1b37ffeb 100644
          state.move = entity.actNumber();
          state.moveTime = entity.actTime(partialTicks);
          int sequence = entity.actSequence();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/MapTableTexture.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/MapTableTexture.java
+index f337bf9f..3f197ede 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/MapTableTexture.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/trade/MapTableTexture.java
+@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
+  * geschummert, Wälder getüpfelt, die Küsten mit Tinte nachgezogen, im Meer Uferlinien, ein feines Gradnetz alle 2048 Blöcke und
+  * zum Rand hin nachgedunkelt. Es gibt immer nur eine solche Textur; eine neue Karte ersetzt die alte.
+  */
+-final class MapTableTexture {
++public final class MapTableTexture {
+     static final int SIZE = TerrainMap.SIZE;
+     /** So viele Blöcke deckt ein Pixel. */
+     static final double BLOCKS = TerrainMap.SIZE * TerrainMap.STEP / (double) SIZE;
+@@ -86,7 +86,7 @@ final class MapTableTexture {
+                 || kind == TerrainMap.SWAMP;
+     }
+ 
+-    static NativeImage draw(BlockPos table, byte[] map) {
++    public static NativeImage draw(BlockPos table, byte[] map) {
+         int n = TerrainMap.SIZE;
+         int s = SIZE;
+         int[] kind = new int[s * s];
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CampModels.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CampModels.java
 index 5335d8fb..ac1e577b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CampModels.java
@@ -649,10 +1146,10 @@ index 5335d8fb..ac1e577b 100644
      /** Verband und Feldeintopf: flach gezeichnet. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java
 new file mode 100644
-index 00000000..f86cbdfe
+index 00000000..a4b483b6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,121 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte der Kriege der Reiche untereinander: Boten, Feldschlachten, Schlachtfelder, Vasallen (seit 2.0, Teil 10). */
@@ -734,6 +1231,28 @@ index 00000000..f86cbdfe
 +        text.add("gui.kingdomsatwar.feud.haggle.done", "There is nothing more to be had.", "Mehr ist nicht drin.");
 +        text.add("gui.kingdomsatwar.feud.refuse", "Refuse", "Ablehnen");
 +        text.add("gui.kingdomsatwar.feud.refuse.desc", "You stay out of it.", "Du hältst dich heraus.");
++
++        // die Karte der Reiche
++        text.add("gui.kingdomsatwar.chart.open", "Map of the Realms", "Karte der Reiche");
++        text.add("gui.kingdomsatwar.chart.title", "Map of the Realms", "Karte der Reiche");
++        text.add("gui.kingdomsatwar.chart.wars", "Wars: %s", "Kriege: %s");
++        text.add("gui.kingdomsatwar.chart.list", "Realm against realm", "Reich gegen Reich");
++        text.add("gui.kingdomsatwar.chart.peace", "At the moment nobody is at war with anybody. It will not stay that way.", "Gerade liegt niemand mit niemandem im Krieg. Das bleibt nicht so.");
++        text.add("gui.kingdomsatwar.chart.stage.tension", "Envoys ride out", "Boten reiten");
++        text.add("gui.kingdomsatwar.chart.stage.today", "Battle today", "Schlacht heute");
++        text.add("gui.kingdomsatwar.chart.stage.tomorrow", "Battle tomorrow", "Schlacht morgen");
++        text.add("gui.kingdomsatwar.chart.stage.battle", "Battle rages!", "Es wird gekämpft!");
++        text.add("gui.kingdomsatwar.chart.stage.lull", "Gathering strength", "Sie sammeln sich");
++        text.add("gui.kingdomsatwar.chart.field", "Battlefield: %1$s / %2$s", "Schlachtfeld: %1$s / %2$s");
++        text.add("gui.kingdomsatwar.chart.seat", "Castle: %1$s / %2$s", "Burg: %1$s / %2$s");
++        text.add("gui.kingdomsatwar.chart.standing.peace", "Lives in peace with you", "Lebt mit dir in Frieden");
++        text.add("gui.kingdomsatwar.chart.standing.war", "Is at war with you", "Liegt mit dir im Krieg");
++        text.add("gui.kingdomsatwar.chart.standing.trade", "Trades with you", "Handelt mit dir");
++        text.add("gui.kingdomsatwar.chart.standing.alliance", "Is your ally", "Ist mit dir verbündet");
++        text.add("gui.kingdomsatwar.chart.standing.conquered", "Belongs to you", "Gehört dir");
++        text.add("gui.kingdomsatwar.chart.unknown", "Unknown land", "Unbekanntes Land");
++        text.add("gui.kingdomsatwar.chart.unknown.desc", "You have never been there.", "Dort warst du noch nie.");
++        text.add("gui.kingdomsatwar.chart.hint", "Point at a land to learn more about it.", "Zeig auf ein Land, um mehr zu erfahren.");
 +
 +        // was bleibt
 +        text.add("block.kingdomsatwar.battle_relic", "Battlefield Find", "Fundstück vom Schlachtfeld");
@@ -1389,7 +1908,7 @@ index 00000000..893611e9
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-index e8157a95..650593cf 100644
+index e8157a95..e8183bee 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 @@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -1401,12 +1920,14 @@ index e8157a95..650593cf 100644
  
      /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
      public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
-@@ -124,6 +124,8 @@ public final class ModNetwork {
+@@ -124,6 +124,10 @@ public final class ModNetwork {
          toClient(registrar, OpenCaptainPayload.TYPE, OpenCaptainPayload.STREAM_CODEC);                   // Teil 10: ein Hauptmann kniet vor dir
          toClient(registrar, CaptainListPayload.TYPE, CaptainListPayload.STREAM_CODEC);
          toClient(registrar, BlastPayload.TYPE, BlastPayload.STREAM_CODEC);                               // Teil 10: Kanone, Pulverfass, stürzende Mauer
 +        toClient(registrar, OpenFeudPayload.TYPE, OpenFeudPayload.STREAM_CODEC);                         // Teil 10: Ein Bote wirbt um dich
 +        toServer(registrar, FeudAnswerPayload.TYPE, FeudAnswerPayload.STREAM_CODEC, FeudAnswerPayload::handle);
++        toClient(registrar, RealmChartPayload.TYPE, RealmChartPayload.STREAM_CODEC);                     // Teil 10: die Karte der Reiche
++        toServer(registrar, RealmChartRequestPayload.TYPE, RealmChartRequestPayload.STREAM_CODEC, RealmChartRequestPayload::handle);
          toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
          toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);
          toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);
@@ -1448,6 +1969,91 @@ index 00000000..ec31ad3c
 +    @Override
 +    public CustomPacketPayload.Type<OpenFeudPayload> type() {
 +        return TYPE;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java
+new file mode 100644
+index 00000000..9ee71f16
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java
+@@ -0,0 +1,46 @@
++package io.github.sirschrolli.kingdomsatwar.network;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.ByteBufCodecs;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++
++/** Server an Spiel (Teil 10): die Karte der Reiche – Landschaft, wem welches Feld gehört (Nummer in {@code seats}), Burgen, Schlachten, Siedlungen. */
++public record RealmChartPayload(BlockPos center, byte[] terrain, byte[] owners, List<Seat> seats, List<Fight> fights, List<Home> homes) implements CustomPacketPayload {
++    /** Ein Reich: sein Sitz, sein Herr ({@code ""}: Es ist frei), wie es zum Spieler steht und ob er es kennt. */
++    public record Seat(String realm, int x, int z, String lord, int standing, boolean known) {
++        static final StreamCodec<RegistryFriendlyByteBuf, Seat> STREAM_CODEC = StreamCodec.composite(
++                ByteBufCodecs.STRING_UTF8, Seat::realm, ByteBufCodecs.INT, Seat::x, ByteBufCodecs.INT, Seat::z, ByteBufCodecs.STRING_UTF8, Seat::lord,
++                ByteBufCodecs.VAR_INT, Seat::standing, ByteBufCodecs.BOOL, Seat::known, Seat::new);
++    }
++
++    /** Ein Krieg: das Schlachtfeld, die beiden Reiche, ihre Siege, die Stufe und wie viele Ticks es noch dauert. */
++    public record Fight(int x, int z, String a, String b, int winsA, int winsB, int stage, int wait) {
++        static final StreamCodec<RegistryFriendlyByteBuf, Fight> STREAM_CODEC = StreamCodec.composite(
++                ByteBufCodecs.INT, Fight::x, ByteBufCodecs.INT, Fight::z, ByteBufCodecs.STRING_UTF8, Fight::a, ByteBufCodecs.STRING_UTF8, Fight::b,
++                ByteBufCodecs.VAR_INT, Fight::winsA, ByteBufCodecs.VAR_INT, Fight::winsB, ByteBufCodecs.VAR_INT, Fight::stage, ByteBufCodecs.VAR_INT, Fight::wait, Fight::new);
++    }
++
++    public record Home(int x, int z, String name, boolean own) {
++        static final StreamCodec<RegistryFriendlyByteBuf, Home> STREAM_CODEC = StreamCodec.composite(
++                ByteBufCodecs.INT, Home::x, ByteBufCodecs.INT, Home::z, ByteBufCodecs.STRING_UTF8, Home::name, ByteBufCodecs.BOOL, Home::own, Home::new);
++    }
++
++    public static final CustomPacketPayload.Type<RealmChartPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("realm_chart"));
++    public static final StreamCodec<RegistryFriendlyByteBuf, RealmChartPayload> STREAM_CODEC = StreamCodec.composite(
++            BlockPos.STREAM_CODEC, RealmChartPayload::center,
++            ByteBufCodecs.byteArray(40_000), RealmChartPayload::terrain,
++            ByteBufCodecs.byteArray(10_000), RealmChartPayload::owners,
++            Seat.STREAM_CODEC.apply(ByteBufCodecs.list(256)), RealmChartPayload::seats,
++            Fight.STREAM_CODEC.apply(ByteBufCodecs.list(64)), RealmChartPayload::fights,
++            Home.STREAM_CODEC.apply(ByteBufCodecs.list(256)), RealmChartPayload::homes,
++            RealmChartPayload::new);
++
++    @Override
++    public CustomPacketPayload.Type<RealmChartPayload> type() {
++        return TYPE;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartRequestPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartRequestPayload.java
+new file mode 100644
+index 00000000..fea3c914
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartRequestPayload.java
+@@ -0,0 +1,27 @@
++package io.github.sirschrolli.kingdomsatwar.network;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.war.feud.RealmChart;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.minecraft.server.level.ServerPlayer;
++import net.neoforged.neoforge.network.handling.IPayloadContext;
++
++/** Spiel an Server (Teil 10): Zeig mir die Karte der Reiche. */
++public record RealmChartRequestPayload() implements CustomPacketPayload {
++    public static final RealmChartRequestPayload INSTANCE = new RealmChartRequestPayload();
++    public static final CustomPacketPayload.Type<RealmChartRequestPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("realm_chart_request"));
++    public static final StreamCodec<RegistryFriendlyByteBuf, RealmChartRequestPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
++
++    @Override
++    public CustomPacketPayload.Type<RealmChartRequestPayload> type() {
++        return TYPE;
++    }
++
++    static void handle(RealmChartRequestPayload payload, IPayloadContext context) {
++        if (context.player() instanceof ServerPlayer player) {
++            RealmChart.request(player);
++        }
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java
@@ -2674,10 +3280,10 @@ index 00000000..fc53b59f
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java
 new file mode 100644
-index 00000000..5396ca7c
+index 00000000..0fdf45ff
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,117 @@
 +package io.github.sirschrolli.kingdomsatwar.war.feud;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
@@ -2704,6 +3310,18 @@ index 00000000..5396ca7c
 +        feud.round = 0;
 +        feud.due = Feuds.clock(level) + 100_000L;
 +        return feud;
++    }
++
++    /** Ein Krieg zwischen diesen beiden Burgen, das Feld auf halbem Weg. */
++    public static Feud between(ServerLevel level, io.github.sirschrolli.kingdomsatwar.war.RealmMap.Site one, io.github.sirschrolli.kingdomsatwar.war.RealmMap.Site two) {
++        return Feuds.force(level, one.realm(), two.realm(), new BlockPos((one.x() + two.x()) / 2, 70, (one.z() + two.z()) / 2), 0.0f);
++    }
++
++    /** Der Stand der Dinge: Siege und Stufe ({@link Feud.Stage}). */
++    public static void score(Feud feud, int winsA, int winsB, int stage) {
++        feud.winsA = winsA;
++        feud.winsB = winsB;
++        feud.stage = Feud.Stage.values()[stage];
 +    }
 +
 +    /** Die Hörner blasen gleich. */
@@ -4339,6 +4957,167 @@ index 00000000..be1dcbe0
 +        }
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/RealmChart.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/RealmChart.java
+new file mode 100644
+index 00000000..b5f089de
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/RealmChart.java
+@@ -0,0 +1,155 @@
++package io.github.sirschrolli.kingdomsatwar.war.feud;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.network.RealmChartPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.trade.TerrainMap;
++import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.RealmMap;
++import io.github.sirschrolli.kingdomsatwar.war.RealmState;
++import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.Iterator;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import java.util.concurrent.CompletableFuture;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.Level;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.tick.LevelTickEvent;
++
++/**
++ * Die Karte der Reiche (seit 2.0, Teil 10): wem welches Land gehört, unter wessen Banner die Burgen stehen und wo gerade gekämpft wird. Verschiebt ein Krieg die Grenzen, sieht man es hier.
++ * Wer was besitzt, wird nach und nach ausgerechnet (höchstens ein paar Millisekunden je Tick), die Landschaft in einem eigenen Faden.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class RealmChart {
++    /** So viele Felder je Seite; ein Feld ist zwei Pixel breit. */
++    public static final int CELLS = TerrainMap.SIZE / 2;
++    /** So viele Blöcke deckt ein Feld. */
++    public static final int BLOCKS = TerrainMap.STEP * 2;
++    private static final long BUDGET = 3_000_000L;
++
++    private static final class Job {
++        final int x;
++        final int z;
++        final CompletableFuture<byte[]> terrain;
++        final byte[] owners = new byte[CELLS * CELLS];
++        final List<Realm> realms = new ArrayList<>();
++        int next;
++
++        Job(ServerLevel level, int x, int z) {
++            this.x = x;
++            this.z = z;
++            this.terrain = TerrainMap.render(level, x, z);
++        }
++    }
++
++    private static final Map<UUID, Job> JOBS = new HashMap<>();
++
++    private RealmChart() {}
++
++    /** Zeichnet dem Spieler die Karte rings um ihn; sie kommt, sobald sie fertig ist. */
++    public static void request(ServerPlayer player) {
++        if (player.level().dimension() == Level.OVERWORLD) {
++            // (auf ein Raster gerückt: So bleibt dieselbe Gegend dieselbe Karte)
++            int x = Math.round(player.getBlockX() / 256.0f) * 256;
++            int z = Math.round(player.getBlockZ() / 256.0f) * 256;
++            JOBS.putIfAbsent(player.getUUID(), new Job(player.level(), x, z));
++        }
++    }
++
++    @SubscribeEvent
++    static void onLevelTick(LevelTickEvent.Post event) {
++        if (JOBS.isEmpty() || !(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
++            return;
++        }
++        long until = System.nanoTime() + BUDGET;
++        for (Iterator<Map.Entry<UUID, Job>> all = JOBS.entrySet().iterator(); all.hasNext();) {
++            Map.Entry<UUID, Job> entry = all.next();
++            Job job = entry.getValue();
++            if (!(level.getPlayerByUUID(entry.getKey()) instanceof ServerPlayer player)) {
++                all.remove();
++                continue;
++            }
++            while (job.next < job.owners.length && System.nanoTime() < until) {
++                step(level, job);
++            }
++            if (job.next >= job.owners.length && job.terrain.isDone()) {
++                all.remove();
++                byte[] terrain = job.terrain.isCompletedExceptionally() ? new byte[0] : job.terrain.join();
++                ModNetwork.send(player, payload(level, player, job, terrain));
++            }
++        }
++    }
++
++    private static void step(ServerLevel level, Job job) {
++        int px = job.next % CELLS;
++        int pz = job.next / CELLS;
++        Realm realm = RealmMap.owner(level, job.x + (px - CELLS / 2) * BLOCKS + BLOCKS / 2, job.z + (pz - CELLS / 2) * BLOCKS + BLOCKS / 2);
++        int index = job.realms.indexOf(realm);
++        if (index < 0 && job.realms.size() < 254) {
++            index = job.realms.size();
++            job.realms.add(realm);
++        }
++        job.owners[job.next++] = (byte) index;
++    }
++
++    /** Die ganze Karte auf einmal (für Tests und Vorführungen). */
++    public static RealmChartPayload now(ServerLevel level, ServerPlayer player, int x, int z) {
++        Job job = new Job(level, x, z);
++        while (job.next < job.owners.length) {
++            step(level, job);
++        }
++        return payload(level, player, job, job.terrain.join());
++    }
++
++    private static RealmChartPayload payload(ServerLevel level, ServerPlayer player, Job job, byte[] terrain) {
++        RealmState state = RealmState.of(level);
++        List<String> seen = player.getData(ModAttachments.REALMS_SEEN);
++        List<Feud> feuds = Feuds.all(level);
++        List<RealmChartPayload.Seat> seats = new ArrayList<>();
++        for (Realm realm : job.realms) {
++            ChunkPos seat = RealmWar.seatChunk(level, realm);
++            boolean known = seen.contains(realm.id()) || state.atWar(realm, player.getUUID()) || state.isConquered(realm) || Vassals.isVassal(level, realm) || !Vassals.of(level, realm).isEmpty()
++                    || feuds.stream().anyMatch(feud -> feud.involves(realm));
++            seats.add(new RealmChartPayload.Seat(realm.id(), seat == null ? Integer.MIN_VALUE : seat.getMiddleBlockX(), seat == null ? Integer.MIN_VALUE : seat.getMiddleBlockZ(),
++                    Vassals.isVassal(level, realm) ? Vassals.lord(level, realm).id() : "", standing(Diplomacy.standing(level, realm, player.getUUID())), known));
++        }
++        List<RealmChartPayload.Fight> fights = new ArrayList<>();
++        for (Feud feud : feuds) {
++            if (feud.field != null) {
++                fights.add(new RealmChartPayload.Fight(feud.field.getX(), feud.field.getZ(), feud.a.id(), feud.b.id(), feud.winsA, feud.winsB, feud.stage.ordinal(),
++                        (int) Math.max(0L, Math.min(Integer.MAX_VALUE, feud.due - Feuds.clock(level)))));
++            }
++        }
++        List<RealmChartPayload.Home> homes = new ArrayList<>();
++        for (Town town : Towns.of(level.getServer()).all()) {
++            if (town.hasBanner() && town.dimension() == Level.OVERWORLD) {
++                homes.add(new RealmChartPayload.Home(town.banner().getX(), town.banner().getZ(), town.name(), town.owner().equals(player.getUUID())));
++            }
++        }
++        return new RealmChartPayload(new BlockPos(job.x, 0, job.z), terrain, job.owners, seats, fights, homes);
++    }
++
++    /** 0 Frieden, 1 Krieg, 2 Vertrag, 3 Bündnis, 4 erobert. */
++    private static int standing(Diplomacy.Standing standing) {
++        return switch (standing) {
++            case PEACE -> 0;
++            case WAR -> 1;
++            case TRADE -> 2;
++            case ALLIANCE -> 3;
++            case CONQUERED -> 4;
++        };
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Vassals.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Vassals.java
 new file mode 100644
 index 00000000..39e94d1b
@@ -4686,14 +5465,15 @@ index 00000000..44021c4f
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
-index 464350d4..8d376761 100644
+index 464350d4..157d2e07 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
-@@ -37,6 +37,7 @@ public final class SessionState {
+@@ -37,6 +37,8 @@ public final class SessionState {
              "arms.Riposte: RAISED READY",
              "arms.Dragonbone: HITS",
              "arms.FinalBlow: SAFE",
 +            "war.feud.FieldBattle: BARS",
++            "war.feud.RealmChart: JOBS",
              // Tore, Kampfdimensionen, Fallen
              "abyss.AbyssGate: OPENINGS",
              "voidrealm.VoidGate: OPENINGS",
