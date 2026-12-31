@@ -1472,13 +1472,14 @@ index 00000000..7fe1533b
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/RapierItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/RapierItem.java
 new file mode 100644
-index 00000000..d9887be7
+index 00000000..dacdb002
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/RapierItem.java
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,86 @@
 +package io.github.sirschrolli.kingdomsatwar.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import net.minecraft.core.component.DataComponents;
 +import net.minecraft.core.particles.ParticleTypes;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
@@ -1490,6 +1491,7 @@ index 00000000..d9887be7
 +import net.minecraft.world.entity.Entity;
 +import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.BlockItem;
 +import net.minecraft.world.item.Item;
 +import net.minecraft.world.item.ItemInstance;
 +import net.minecraft.world.item.ItemStack;
@@ -1525,8 +1527,9 @@ index 00000000..d9887be7
 +
 +    @Override
 +    public InteractionResult use(Level level, Player player, InteractionHand hand) {
-+        if (hand != InteractionHand.MAIN_HAND) {
-+            return InteractionResult.PASS;
++        ItemStack left = player.getOffhandItem();
++        if (hand != InteractionHand.MAIN_HAND || left.getItem() instanceof BlockItem || left.has(DataComponents.CONSUMABLE)) {
++            return InteractionResult.PASS;                                              // (Fackel setzen und essen geht vor)
 +        }
 +        ItemStack stack = player.getItemInHand(hand);
 +        player.getCooldowns().addCooldown(stack, REST);
@@ -1787,17 +1790,86 @@ index 633ade56..75a12d5d 100644
          event.registerEntityRenderer(ModEntities.INK_BOLT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.InkBoltRenderer::new);
          event.registerEntityRenderer(ModEntities.STONE_KEEPER.get(),
                  io.github.sirschrolli.kingdomsatwar.client.renderer.fae.StoneKeeperRenderer::new);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java
+index ed37bcc7..7d687f5d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java
+@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.armor;
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.arms.CrackedArmor;
+ import io.github.sirschrolli.kingdomsatwar.client.model.geom.ArmorPartsGeometry;
+ import java.util.HashMap;
+ import java.util.List;
+@@ -72,6 +73,8 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
+     private static final List<String> LEGS = List.of("body", "left_leg", "right_leg");
+     private static final List<String> FEET = List.of("left_leg", "right_leg");
+ 
++    private static final java.util.Set<String> PRESENT = new java.util.HashSet<>();
++
+     private final Map<String, ModelPart> parts = new HashMap<>();
+ 
+     public ArmorPartsLayer(RenderLayerParent<S, M> parent, ModelPart root) {
+@@ -90,6 +93,7 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
+             ModelPart part = root.getChild(name);
+             if (part.getAllParts().stream().anyMatch(p -> !p.isEmpty())) {
+                 this.parts.put(name, part);
++                PRESENT.add(name);
+             }
+         }
+     }
+@@ -98,6 +102,17 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
+         return ArmorPartsGeometry.createLayer();
+     }
+ 
++    /** Wie das 3D-Teil eines Rüstungsstücks an diesem Körperteil heißt – oder null (für abgebrochene Teile, {@code client.arms.DebrisRenderer}). */
++    public static @Nullable String part(ItemStack stack, String slot, String bone) {
++        String set = set(stack);
++        String name = set + "_" + slot + "_" + bone;
++        return set != null && PRESENT.contains(name) ? name : null;
++    }
++
++    public static Identifier texture() {
++        return TEXTURE;
++    }
++
+     /** Hat dieser Gegenstand 3D-Teile (für Prüfungen)? */
+     public static boolean hasParts(ItemStack stack) {
+         return set(stack) != null;
+@@ -134,7 +149,11 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
+             return;
+         }
+         boolean foil = stack.hasFoil();
++        Identifier texture = CrackedArmor.parts(stack, TEXTURE);
+         for (String bone : bones) {
++            if (CrackedArmor.gone(stack, bone)) {
++                continue;                                                               // abgebrochen (seit 2.0, siehe ArmorBreak)
++            }
+             ModelPart part = this.parts.get(set + "_" + slot + "_" + bone);
+             ModelPart parent = switch (bone) {
+                 case "head" -> model.head;
+@@ -149,7 +168,7 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
+             }
+             // (bei Spielern verteilt auf Ober- und Unterarm, Schenkel, Unterschenkel und Fuß)
+             io.github.sirschrolli.kingdomsatwar.client.moves.LimbParts.at(parent, part, poseStack, piece -> {
+-                collector.submitModelPart(piece, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(TEXTURE) : RenderTypes.armorCutoutNoCull(TEXTURE),
++                collector.submitModelPart(piece, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(texture) : RenderTypes.armorCutoutNoCull(texture),
+                         light, OverlayTexture.NO_OVERLAY, null);
+                 collector.submitModelPart(piece, poseStack, RenderTypes.eyes(GLOW), light, OverlayTexture.NO_OVERLAY, null);
+             });
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
 new file mode 100644
-index 00000000..da17a0a7
+index 00000000..339dc686
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
-@@ -0,0 +1,269 @@
+@@ -0,0 +1,289 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import com.google.common.reflect.TypeToken;
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.arms.ArmorDebris;
++import io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer;
 +import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 +import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -1864,6 +1936,8 @@ index 00000000..da17a0a7
 +
 +    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 +    private static final double[] HEIGHTS = {0.92, 0.70, 0.40, 0.12};
++    private static final String[] PLACES = {"head", "chest", "legs", "feet"};
++    private static final String[] BONES = {"head", "left_arm", "right_arm", "left_leg", "right_leg"};
 +    private static final Map<LivingEntity, Worn> WORN = new WeakHashMap<>();
 +    /** Damit in einer Schlacht nicht hunderte Teile herumfliegen. */
 +    private static final int MOST = 60;
@@ -1929,8 +2003,22 @@ index 00000000..da17a0a7
 +            if (hard && step.before < 2 && step.now >= 2) {
 +                fly(entity, helmet.copy(), at(entity, 0.0, HEIGHTS[0], 0.0), 1.0f);
 +            }
++            shells(entity, human.chestEquipment, 1, step.before, step.now);
++            shells(entity, human.legsEquipment, 2, step.before, step.now);
++            shells(entity, human.feetEquipment, 3, step.before, step.now);
 +            ItemStack from = armor(human.chestEquipment) ? human.chestEquipment : hard ? helmet : human.legsEquipment;
 +            crack(entity, from, HEIGHTS[1], step.now);
++        }
++    }
++
++    /** Die 3D-Teile, die gerade abbrechen (Schulterstücke, Helmbusch, Kniebuckel …), fliegen davon. */
++    private static void shells(LivingEntity entity, ItemStack stack, int slot, int before, int now) {
++        for (String bone : BONES) {
++            String part = CrackedArmor.gone(now, bone) && !CrackedArmor.gone(before, bone) ? ArmorPartsLayer.part(stack, PLACES[slot], bone) : null;
++            if (part != null) {
++                double side = bone.equals("head") ? 0.0 : (bone.startsWith("left_") ? -1.0 : 1.0) * (bone.endsWith("arm") ? 0.36 : 0.14);
++                fly(entity, new DebrisRenderer.Shell(part), at(entity, side, HEIGHTS[slot], 0.0), 1.0f);
++            }
 +        }
 +    }
 +
@@ -1947,6 +2035,9 @@ index 00000000..da17a0a7
 +            boolean same = worn.pieces[i] >= 0 && ItemStack.isSameItem(stack, worn.items[i]);
 +            if (same && stage > worn.pieces[i]) {
 +                crack(player, stack, HEIGHTS[i], stage);
++                if (player != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
++                    shells(player, stack, i, worn.pieces[i], stage);
++                }
 +            }
 +            worn.pieces[i] = stage;
 +            worn.items[i] = stack;
@@ -2064,10 +2155,10 @@ index 00000000..da17a0a7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/CrackedArmor.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/CrackedArmor.java
 new file mode 100644
-index 00000000..5af9de77
+index 00000000..7a8a4de0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/CrackedArmor.java
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,222 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import com.mojang.blaze3d.platform.NativeImage;
@@ -2077,6 +2168,7 @@ index 00000000..5af9de77
 +import java.io.InputStream;
 +import java.util.HashMap;
 +import java.util.Map;
++import java.util.Random;
 +import java.util.concurrent.CompletableFuture;
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -2095,9 +2187,12 @@ index 00000000..5af9de77
 +public final class CrackedArmor {
 +    /** Ab so viel Verbrauch gilt die erste, zweite, dritte Stufe. */
 +    private static final float[] STAGES = {0.50f, 0.75f, 0.90f};
-+    private static final int W = 64;
-+    private static final int H = 32;
++    /** Die gezeichneten Risse: viermal so fein wie das Bild einer Rüstung von Minecraft, drei Stufen untereinander. */
++    private static final int W = 256;
++    private static final int H = 128;
 +    private static final Identifier MASK = KingdomsAtWar.id("textures/misc/armor_damage.png");
++    /** Die 3D-Teile aller Rüstungen liegen auf einem Bogen: Er bekommt überall feine Kratzer. */
++    private static final int PARTS = -1;
 +
 +    private record Key(Identifier texture, int stage, boolean whole) {}
 +
@@ -2142,10 +2237,28 @@ index 00000000..5af9de77
 +            return texture;
 +        }
 +        // (Verzierungen liegen als eigene Schicht darüber: Über einem Loch schwebten sie in der Luft)
-+        Key key = new Key(texture, stage, stack.has(DataComponents.TRIM));
++        return painted(new Key(texture, stage, stack.has(DataComponents.TRIM)));
++    }
++
++    /** Der Bogen mit den 3D-Teilen (Schulterstücke, Helmbusch, Hörner …), zerkratzt, sobald die Rüstung Risse hat. */
++    public static Identifier parts(ItemStack stack, Identifier texture) {
++        return stage(stack) == 0 || !ModClientConfig.ARMOR_BREAKS.get() ? texture : painted(new Key(texture, PARTS, true));
++    }
++
++    /** Ist dieses 3D-Teil schon abgebrochen? Bei der zweiten Stufe die linke Seite, bei der dritten auch die rechte und was der Helm trägt. */
++    public static boolean gone(ItemStack stack, String bone) {
++        return ModClientConfig.ARMOR_BREAKS.get() && gone(stage(stack), bone);
++    }
++
++    static boolean gone(int stage, String bone) {
++        return stage >= 2 && bone.startsWith("left_") || stage >= 3 && (bone.startsWith("right_") || bone.equals("head"));
++    }
++
++    private static Identifier painted(Key key) {
++        Identifier texture = key.texture;
 +        Entry entry = KNOWN.computeIfAbsent(key, k -> {
 +            ResourceManager resources = Minecraft.getInstance().getResourceManager();
-+            return new Entry(CompletableFuture.supplyAsync(() -> paint(resources, k), Util.backgroundExecutor()));
++            return new Entry(CompletableFuture.supplyAsync(() -> k.stage == PARTS ? scratch(resources, k) : paint(resources, k), Util.backgroundExecutor()));
 +        });
 +        if (entry.texture == null && !entry.failed && entry.work.isDone()) {
 +            NativeImage image = entry.work.join();
@@ -2182,10 +2295,11 @@ index 00000000..5af9de77
 +        }
 +    }
 +
++    /** Legt die Risse auf ein Rüstungsbild. Das grobe Bild von Minecraft wird dafür vierfach vergrößert, damit sie fein bleiben. */
 +    private static @Nullable NativeImage paint(ResourceManager resources, Key key) {
 +        NativeImage image = read(resources, key.texture);
 +        NativeImage mask = read(resources, MASK);
-+        if (image == null || mask == null || mask.getWidth() != W || mask.getHeight() != H * 3 || image.getWidth() < W) {
++        if (image == null || mask == null || mask.getWidth() != W || mask.getHeight() != H * 3 || image.getWidth() < W / 4) {
 +            if (image != null) {
 +                image.close();
 +            }
@@ -2194,40 +2308,73 @@ index 00000000..5af9de77
 +            }
 +            return null;
 +        }
-+        try (mask) {
++        int times = Math.max(1, W / image.getWidth());
++        int width = image.getWidth() * times;
++        int height = image.getHeight() * times;
++        NativeImage out = new NativeImage(width, height, true);
++        try (image; mask) {
 +            int row = H * (key.stage - 1);
-+            int f = image.getWidth() / W;
-+            for (int y = 0; y < image.getHeight(); y++) {
-+                for (int x = 0; x < image.getWidth(); x++) {
-+                    int p = image.getPixel(x, y);
++            for (int y = 0; y < height; y++) {
++                for (int x = 0; x < width; x++) {
++                    int p = image.getPixel(x / times, y / times);
 +                    if (p >>> 24 == 0) {
 +                        continue;
 +                    }
-+                    int u = x / f % W;
-+                    int v = y / f % H;
-+                    int m = mask.getPixel(u, row + v);
++                    int m = mask.getPixel(x * W / width % W, row + y * W / width % H);
 +                    boolean gone = (m >> 8 & 255) > 127;
 +                    if (gone && !key.whole) {
-+                        image.setPixel(x, y, 0);
 +                        continue;
 +                    }
-+                    float light = gone ? 0.42f : (m >> 16 & 255) > 127 ? 0.34f : rim(mask, u, v, row) ? 0.55f : (m & 255) > 127 ? 1.28f : 1.0f;
-+                    if (light != 1.0f) {
-+                        image.setPixel(x, y, p & 0xFF000000 | shade(p >> 16 & 255, light) << 16 | shade(p >> 8 & 255, light) << 8 | shade(p & 255, light));
++                    int dark = m >> 16 & 255;
++                    float light = gone || dark > 200 ? 0.30f : dark > 60 ? 0.48f : (m & 255) > 127 ? 1.30f : 1.0f;
++                    out.setPixel(x, y, tint(p, light));
++                }
++            }
++        }
++        return out;
++    }
++
++    /** Feine Kratzer über einen ganzen Bogen, doppelt so fein wie er selbst. */
++    private static @Nullable NativeImage scratch(ResourceManager resources, Key key) {
++        NativeImage image = read(resources, key.texture);
++        if (image == null) {
++            return null;
++        }
++        int width = image.getWidth() * 2;
++        int height = image.getHeight() * 2;
++        byte[] cut = new byte[width * height];
++        Random random = new Random(0x53434841L);
++        for (int n = width * height / 150; n > 0; n--) {
++            int x = random.nextInt(width);
++            int y = random.nextInt(height);
++            double way = random.nextDouble() * Math.PI * 2.0;
++            for (int length = 3 + random.nextInt(6); length > 0; length--) {
++                int at = Math.floorMod(y, height) * width + Math.floorMod(x, width);
++                cut[at] = 1;
++                int below = Math.floorMod(y + 1, height) * width + Math.floorMod(x + 1, width);
++                cut[below] = cut[below] == 0 ? 2 : cut[below];
++                way += (random.nextDouble() - 0.5) * 0.9;
++                x += (int) Math.round(Math.cos(way));
++                y += (int) Math.round(Math.sin(way));
++            }
++        }
++        NativeImage out = new NativeImage(width, height, true);
++        try (image) {
++            for (int y = 0; y < height; y++) {
++                for (int x = 0; x < width; x++) {
++                    int p = image.getPixel(x / 2, y / 2);
++                    if (p >>> 24 != 0) {
++                        int mark = cut[y * width + x];
++                        out.setPixel(x, y, tint(p, mark == 1 ? 0.45f : mark == 2 ? 1.25f : 0.96f));
 +                    }
 +                }
 +            }
 +        }
-+        return image;
++        return out;
 +    }
 +
-+    /** Liegt daneben eine Lücke? */
-+    private static boolean rim(NativeImage mask, int u, int v, int row) {
-+        return gone(mask, u + 1, v, row) || gone(mask, u - 1, v, row) || gone(mask, u, v + 1, row) || gone(mask, u, v - 1, row);
-+    }
-+
-+    private static boolean gone(NativeImage mask, int u, int v, int row) {
-+        return (mask.getPixel(Math.floorMod(u, W), row + Math.floorMod(v, H)) >> 8 & 255) > 127;
++    private static int tint(int p, float light) {
++        return light == 1.0f ? p : p & 0xFF000000 | shade(p >> 16 & 255, light) << 16 | shade(p >> 8 & 255, light) << 8 | shade(p & 255, light);
 +    }
 +
 +    private static int shade(int c, float light) {
@@ -2236,15 +2383,16 @@ index 00000000..5af9de77
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/DebrisRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/DebrisRenderer.java
 new file mode 100644
-index 00000000..66c58711
+index 00000000..87443874
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/DebrisRenderer.java
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,137 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
 +import com.mojang.math.Axis;
 +import io.github.sirschrolli.kingdomsatwar.arms.ArmorDebris;
++import io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer;
 +import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 +import java.util.HashMap;
 +import java.util.Map;
@@ -2271,6 +2419,9 @@ index 00000000..66c58711
 +    /** Ein Knochen des Modells {@code TROOP_GEAR} in der Textur seines Reichs. */
 +    public record Piece(String bone, Identifier texture) {}
 +
++    /** Ein 3D-Teil einer getragenen Rüstung ({@link ArmorPartsLayer}). */
++    public record Shell(String bone) {}
++
 +    /** Ein Teil, seine Mitte und seine halbe Höhe (Modelleinheiten). */
 +    private record Part(ModelPart part, Vector3f middle, float half) {}
 +
@@ -2287,6 +2438,7 @@ index 00000000..66c58711
 +    }
 +
 +    private final Function<String, @Nullable ModelPart> find;
++    private final Function<String, @Nullable ModelPart> shells;
 +    private final Map<String, Part> parts = new HashMap<>();
 +    private final ItemModelResolver items;
 +
@@ -2294,15 +2446,16 @@ index 00000000..66c58711
 +        super(context);
 +        // (ein eigener Abguss: Die Teile der Truppen gehören ihrem Zeichner)
 +        this.find = context.bakeLayer(ModModelLayers.TROOP_GEAR).createPartLookup();
++        this.shells = context.bakeLayer(ArmorPartsLayer.LAYER).createPartLookup();
 +        this.items = context.getItemModelResolver();
 +        this.shadowRadius = 0.18f;
 +    }
 +
-+    private @Nullable Part part(String bone) {
++    private @Nullable Part part(String bone, Function<String, @Nullable ModelPart> find) {
 +        Part known = this.parts.get(bone);
 +        if (known == null) {
-+            ModelPart part = this.find.apply(bone);
-+            if (part == null) {
++            ModelPart part = find.apply(bone);
++            if (part == null || part.getAllParts().stream().allMatch(ModelPart::isEmpty)) {
 +                return null;
 +            }
 +            part.x = part.y = part.z = part.xRot = part.yRot = part.zRot = 0.0f;
@@ -2333,8 +2486,8 @@ index 00000000..66c58711
 +    @Override
 +    public void extractRenderState(ArmorDebris entity, State state, float partialTicks) {
 +        super.extractRenderState(entity, state, partialTicks);
-+        state.part = entity.look instanceof Piece piece ? this.part(piece.bone) : null;
-+        state.texture = entity.look instanceof Piece piece ? piece.texture : null;
++        state.part = entity.look instanceof Piece piece ? this.part(piece.bone, this.find) : entity.look instanceof Shell shell ? this.part(shell.bone, this.shells) : null;
++        state.texture = entity.look instanceof Piece piece ? piece.texture : ArmorPartsLayer.texture();
 +        if (entity.look instanceof ItemStack stack) {
 +            this.items.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, entity.level(), null, entity.getId());
 +        } else {
@@ -16250,32 +16403,123 @@ MNe4wvM6N<$f)#>$$N&HU
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/misc/armor_damage.png b/src/main/resources/assets/kingdomsatwar/textures/misc/armor_damage.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..13b46a9759f13ae5be9807ff0a48994adb437b8c
+index 0000000000000000000000000000000000000000..137abbb9011120ba83b67eec482da6f24e42fd4a
 GIT binary patch
-literal 1181
-zcmV;O1Y-M%P)<h;3K|Lk000e1NJLTq002M$003YJ1^@s6t;KZc000DJNkl<ZcwX(C
-z>$amH429eC{_otgC}JS&kOak2>i1(-r&S<37lS(Ud^{en#}D)O!?wS<1-K*N$GIcm
-z#{=Mw0CNPa+ANp_crMy8nFS!$iUpSdF$%(;>);X~5Y1mF3fuxj)`@~n0oLIbU>#rf
-zaSPC=+dA9=T;<DIJBLdI2*z6)sFp~h1iVCm2+1HJZMdug_Ap!k-E2hZZxZJG4s^Hx
-zR`1(l<orY!E`Y~pR43}QJmYv+^*)CgF#^sHwmE?UjI6q|0R<RYb!S6N0ZZeu0?Jij
-zRPCLI;g`YLxdoWrL!)sCuwrlE5@5x)(Io(}PAs?uSnctcTY$hyO_EuFI_S$L$&wV7
-zW3HwUptV3-0koKCIp#VF0g{pJCE{OGZO}!WtG%vLfR;z5gimRU+<HF%oy)OB(seYp
-z!(>kQ^xS074AA^L+r0)T0Iu{=23s#6%h0;-_X$J+BG?ewJS)dXI15F97V{W!gaZPs
-z!7acVe(dKKpkF&5b2Y%kTL8YevlnY^e$IM7z_b3h0KB`?y1hQZ^athAyj(!dKyCdw
-zECp<)c?8qVMzr4#;PazZTkl!yDZrcDR+}S-wB(yw26SY76bCy9dt4tau%|%&3X9gS
-z^WV`_tsNv1F#nG4IQjT!zTD$!Yi=P+0q*lw43zr>NszRIjF9)pV|<Qin&wg2K{TE#
-z1@tVmfF_SSNaT@xfpV}$(fYS!niI2sG?ix;3eg-X(@SV_dAxWG@@Tzu-IyNU&M6m&
-zmQy2pO~QZ16~H2xyrO$rKY|$J!J{;aVEg|6oaXq!1^0)zY%??~w*Vf`cuL;4;1Zyx
-zV5F9KR$KxQ_E?C$;Jh;EP6hqToGncswg_Mjw{A4P0a*YRwRO;!tx)xQIzRito;cSb
-zzaNm>_pEQ5VKNiNR&g#F*k*`!?P&cm_qEMyy?xEkn5};N@vUmPiH)RaM*I34bS}Sg
-z=vDVxw)ND0!QTX0F+hUx2ukCjt@kI{YJhb6A<x%%MYs0?Wv-_yhwW~|b#zChp3C|X
-zGhpij0D3P_N7amU3lRB$ky}MR>tcFPfY0#S`jRvLGnelZU=O-;YRvZtU}-Wt7$yME
-z(L*^4Pd=yq41PZ#uAFz95~4`Y$2;$>c*HinAE0>?{a&wE&snJ{;R0#~dYT*4`vH8w
-z*5CKVzE`QY&6v82jNe3A`TVj2G^w^{gWNaBS9#+jhxGPfyPCHi5iPAgii2Yjdt4ta
-zAU+yP9xNdb@XRhke#_ak1o?SC8I+59<@*7$cnNdyDdVDynDB_a^azZ)q(=}i>oenL
-zOPr#JX&ZnqgQ@D8jYn;9TCn5&fL(z^p81?jr6#%oy8wB1$vGa;N=pnYnp_@_Z?9vI
-zi?dfSMq7*mdr68ESF|_In~(AmFXmh@l3DR!_*pqb<1eg>@|8xjT}x&8>ve74;6h&1
-vjDt402(_hjc2<Z~PvBU^aKlkE@d5q;=do6t;;Dv$00000NkvXXu0mjfiZwW0
+literal 6393
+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
 
 literal 0
 HcmV?d00001
