@@ -115,7 +115,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.SUPPORTS_VEGETATION, ModBlocks.CINDER_SOIL);
         add(BlockTags.SUPPORTS_DRY_VEGETATION, ModBlocks.CINDER_SOIL);
         add(BlockTags.INFINIBURN_OVERWORLD, ModBlocks.GLOWING_VOLCANIC_ROCK, ModBlocks.EMBER_VENT);
-        add(BlockTags.DRAGON_IMMUNE, ModBlocks.DRAGON_LAIR_CORE);
+        add(BlockTags.DRAGON_IMMUNE, ModBlocks.DRAGON_LAIR_CORE, io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.WILD_LAIR_CORE);
+        add(BlockTags.WITHER_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.WILD_LAIR_CORE);
+        add(BlockTags.MINEABLE_WITH_SHOVEL, io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.COIN_PILE);
         add(BlockTags.WITHER_IMMUNE, ModBlocks.DRAGON_LAIR_CORE);
         add(BlockTags.DRAGON_IMMUNE, ModBlocks.SHADOW_THRONE_CORE);
         add(BlockTags.WITHER_IMMUNE, ModBlocks.SHADOW_THRONE_CORE);

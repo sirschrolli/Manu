@@ -441,6 +441,7 @@ public final class ModGameTests {
         TownDesignGameTests.init(); // alte Entwürfe der Siedlung unverändert, neue im Angebot (1.0 Beta 17)
         VillageSiteGameTests.init(); // Dörfer im echten Gelände planen und bauen (1.0 Beta 17)
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
+        WildDragonGameTests.init(); // die wilden Drachen, ihr Hort, der Raubzug, das Knäuel in der Luft
         DragonGearGameTests.init(); // Sattel, Satteltaschen, Drachenfenster, Biss, Pranke und Schwanz (2.0)
     }
 
@@ -564,6 +565,7 @@ public final class ModGameTests {
         VillageSiteGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
         DragonGearGameTests.register(event, environment);
+        WildDragonGameTests.register(event);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));
         WarPlanGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("war_plans")));

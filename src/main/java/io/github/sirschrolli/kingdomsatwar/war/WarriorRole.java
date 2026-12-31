@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.war;
 
 /**
- * Die Krieger eines fremden Reichs. Seit 2.0 sind es zweiundzwanzig Rollen, der Kriegshund und der Streitwagen, jede mit eigener Ausrüstung, eigener Waffe und eigener Art zu
+ * Die Krieger eines fremden Reichs. Seit 2.0 sind es dreiundzwanzig Rollen, der Kriegshund und der Streitwagen, jede mit eigener Ausrüstung, eigener Waffe und eigener Art zu
  * kämpfen (siehe {@code entity.realm.troop}); neue kommen ans Ende.
  *
  * @param health    Lebenspunkte
@@ -69,7 +69,9 @@ public enum WarriorRole {
     /** Kriegshund: springt und verbeißt sich ({@code WarHoundEntity}); auf der Burg ein Wachhund mit feiner Nase. */
     HOUND("hound", 42.0, 8.0, 1.0, 5.0, 0.36, 0.3, 4, 12),
     /** Streitwagen: zwei Rosse, Lenker und Schütze ({@code WarChariotEntity}); er überrennt, was ihm vor die Hufe kommt. */
-    CHARIOT("chariot", 190.0, 10.0, 2.0, 9.0, 0.30, 1.0, 4, 45);
+    CHARIOT("chariot", 190.0, 10.0, 2.0, 9.0, 0.30, 1.0, 4, 45),
+    /** Drachenreiter: schießt aus dem Sattel eines Drachen, der unter ihm Feuer speit (siehe {@code entity.dragon.wild.SkyRiders}). */
+    DRAGON_RIDER("dragon_rider", 64.0, 14.0, 3.0, 6.5, 0.30, 0.4, 1, 50);
 
     private final String id;
     private final double health;
@@ -142,7 +144,7 @@ public enum WarriorRole {
 
     /** Schießt mit dem Bogen? */
     public boolean archer() {
-        return this == ARCHER || this == LONGBOWMAN || this == HORSE_ARCHER;
+        return this == ARCHER || this == LONGBOWMAN || this == HORSE_ARCHER || this == DRAGON_RIDER;
     }
 
     /** Schießt mit der Armbrust? */
@@ -160,9 +162,14 @@ public enum WarriorRole {
         return this == HEALER || this == DRUMMER || this == BANNERMAN;
     }
 
-    /** Kämpft im Sattel? */
+    /** Kämpft im Sattel (eines Pferdes)? */
     public boolean mounted() {
         return this == LANCER || this == HORSE_ARCHER;
+    }
+
+    /** Kommt auf einem Drachen? */
+    public boolean flies() {
+        return this == DRAGON_RIDER;
     }
 
     /** Wer seinen Posten nicht verlässt, solange niemand angreift (Schützen, Ritter, Leibgarde); die anderen gehen umher. */

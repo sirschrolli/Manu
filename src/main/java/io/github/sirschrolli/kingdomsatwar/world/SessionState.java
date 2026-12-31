@@ -140,6 +140,7 @@ public final class SessionState {
             "sky.WildHunt: HUNTED",
             "season.Thaw: ARRIVED FRESH LOADED",
             "volcano.Volcanoes: KNOWN TOLD WITNESSES LAST",
+            "entity.dragon.wild.WildRaids: THREATS",
             "wildfire.ForestFires: BLAZES ACTIVE SHELTERED DOUSED");
 
     /** Sammlungen, die in jeder Welt gleich sind (Register, Kataloge, aus einem Samen Errechnetes) – sie bleiben. */

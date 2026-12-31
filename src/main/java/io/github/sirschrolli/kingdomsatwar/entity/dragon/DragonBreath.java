@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildFoes;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,7 @@ public final class DragonBreath {
         boolean struck = false;
         for (LivingEntity target : hits) {
             boolean ally = isAlly(dragon, target);
-            if (breed == DragonBreed.NATURE && ally) {
+            if (breed == DragonBreed.NATURE && ally && !dragon.isFeral()) {
                 target.heal(1.5f);
                 continue;
             }
@@ -132,9 +133,12 @@ public final class DragonBreath {
 
     /** Gehört das Ziel zur Seite des Drachen (sein Herr, dessen Tiere und Verbündete, bei wilden Drachen andere Drachen)? */
     static boolean isAlly(DragonEntity dragon, LivingEntity target) {
+        if (dragon.isFeral()) {
+            return !WildFoes.hates(dragon, target);
+        }
         LivingEntity owner = dragon.getOwner();
         if (owner == null) {
-            return target instanceof DragonEntity;
+            return target instanceof DragonEntity other && !other.isFeral();
         }
         if (target == owner) {
             return true;
@@ -152,7 +156,7 @@ public final class DragonBreath {
      */
     private static boolean isBystander(DragonEntity dragon, LivingEntity target) {
         LivingEntity foe = dragon.getTarget();
-        if (target == foe || dragon.getControllingPassenger() instanceof Player) {
+        if (target == foe || dragon.isFeral() || dragon.getControllingPassenger() instanceof Player) {
             return false;
         }
         if (DragonWar.isCaptive(target)) {

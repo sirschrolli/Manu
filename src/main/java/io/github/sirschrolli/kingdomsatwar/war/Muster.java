@@ -163,6 +163,15 @@ public final class Muster {
                 }
             }
         }
+        // Drachenreiter: Erst wenn ein Reich wirklich ernst macht, kommt einer mit – eher, wenn es selbst mit Drachen angegriffen wurde
+        if (realm != null && might >= 4 && size >= 12 && random.nextFloat() < 0.45f + lesson.dragons() * 0.55f) {
+            for (int i = 0; i < (size >= 34 ? 2 : 1); i++) {
+                int spare = men.lastIndexOf(WarriorRole.FOOTMAN);
+                if (spare >= 0) {
+                    men.set(spare, WarriorRole.DRAGON_RIDER);
+                }
+            }
+        }
         return men;
     }
 
@@ -181,7 +190,7 @@ public final class Muster {
                 }
                 if (roll < 71) {
                     WarriorRole pick = liked.get(random.nextInt(liked.size()));
-                    yield pick.ranged() || pick.mounted() || pick == WarriorRole.ASSASSIN ? WarriorRole.HALBERDIER : pick;
+                    yield pick.ranged() || pick.mounted() || pick.flies() || pick == WarriorRole.ASSASSIN ? WarriorRole.HALBERDIER : pick;
                 }
                 // (sechs von hundert Posten bewacht ein Hund: In den Farben des Reichs kommt man an ihm nicht vorbei)
                 yield roll < 81 ? WarriorRole.PIKEMAN : roll < 87 ? WarriorRole.HALBERDIER : roll < 90 ? WarriorRole.HEALER : roll < 92 ? WarriorRole.DRUMMER

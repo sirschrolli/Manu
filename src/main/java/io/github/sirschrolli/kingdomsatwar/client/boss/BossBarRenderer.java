@@ -177,6 +177,7 @@ public final class BossBarRenderer {
         for (DragonType type : DragonType.values()) {
             Motes[] motes = elementMotes(type);
             STYLES.put(type.id(), style(type.id(), type.color(), dragon, motes));
+            STYLES.put("wild_" + type.id(), style(type.id(), type.color(), dragon, motes));      // (die wilden Drachen, seit 2.0)
             // die Erzmagier: Rahmen ihres Elements, im Medaillon ihr Bildnis
             STYLES.put("mage_" + type.id(), style("mage_" + type.id(), type.color(), mage, motes));
         }

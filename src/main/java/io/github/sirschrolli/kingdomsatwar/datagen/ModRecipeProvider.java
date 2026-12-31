@@ -2904,6 +2904,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(silk)
                 .unlockedBy(getHasName(silk), has(silk))
                 .save(output, key("string_from_silk_block"));
+        // der Münzhaufen der wilden Drachen (2.0), zum Selberbauen
+        shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.COIN_PILE.get(), 4)
+                .requires(Items.GOLD_NUGGET, 8).requires(ModItems.BRONZE_COIN.get())
+                .unlockedBy(getHasName(ModItems.BRONZE_COIN.get()), has(ModItems.BRONZE_COIN.get()))
+                .save(output, key("coin_pile"));
         shapeless(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.NestGear.SILK_COCOON.get())
                 .requires(silk, 2).requires(Items.BONE)
                 .unlockedBy(getHasName(silk), has(silk))

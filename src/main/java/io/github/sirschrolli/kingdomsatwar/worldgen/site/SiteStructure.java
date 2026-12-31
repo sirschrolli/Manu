@@ -98,6 +98,7 @@ public class SiteStructure extends Structure {
             case CYCLOPS_ISLE -> CyclopsIsle.plan(context, terrain, seed);
             case FORTUNE_TENT -> FortuneTent.plan(context, terrain, seed);
             case VOLCANO -> Volcano.plan(context, terrain, seed);
+            case DRAGON_CRAG -> DragonCrag.plan(context, terrain, seed);
             default -> Wonders.plan(this.kind, context, terrain, seed);
         };
     }

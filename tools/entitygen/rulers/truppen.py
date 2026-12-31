@@ -1084,6 +1084,7 @@ ROLES = {
     "dragonhunter": dict(wear=("t_scale", "b_belt", "s_strips", "a_scale", "p_scale", "l_knee", "g_glove", "h_dragon", "wp_arbalest", "k_net", "k_bolts"), pick=(), moves="xbow"),
     "lancer": dict(wear=("t_plate", "b_belt", "s_mail", "a_plate", "l_plate", "p_plate", "g_steel", "h_sallet", "wp_lance"), pick=(("x_plume", ""), ("c_half", "")), moves="rider"),
     "horse_archer": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "p_cap", "g_glove", "h_nasal", "wp_bow", "k_quiver"), pick=(("c_half", ""),), moves="riderbow"),
+    "dragon_rider": dict(wear=("t_scale", "b_belt", "s_mail", "a_scale", "p_scale", "l_plate", "g_steel", "h_dragon", "c_half", "wp_bow", "k_quiver"), pick=(), moves="riderbow"),
     # der Gesandte neben dem Thron: kein Krieger (RealmEnvoyEntity), aber aus demselben Kleiderschrank
     "envoy": dict(wear=("t_court", "b_sash", "s_court", "a_court", "l_hose", "n_hands", "h_chaperon", "wp_charter"), pick=(), moves="court"),
     "scout": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "g_glove", "h_hood", "wp_shortsword", "wp_horn", "k_horn", "k_pack"), pick=(("c_half", ""),), moves="scout"),

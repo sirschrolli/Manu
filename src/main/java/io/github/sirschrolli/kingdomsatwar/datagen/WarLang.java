@@ -83,6 +83,9 @@ final class WarLang {
         text.add("kingdomsatwar.configuration.realmRaids.tooltip",
                 "Realms you are at war with send war bands against your town (only while you are there).",
                 "Reiche, mit denen du im Krieg liegst, schicken Heerhaufen gegen deine Siedlung (nur, wenn du dort bist).");
+        text.add("kingdomsatwar.configuration.dragonRaidDays", "Days between dragon raids", "Tage zwischen zwei Drachenüberfällen");
+        text.add("kingdomsatwar.configuration.dragonRaidDays.tooltip", "At least this many in-game days pass before the same wild dragon raids a village or town again (0: never)",
+                "So viele Spieltage ruht ein wilder Drache mindestens, bevor er wieder ein Dorf oder eine Siedlung überfällt (0: nie)");
         text.add("kingdomsatwar.configuration.raidIntervalDays", "Days between war bands", "Tage zwischen zwei Heerhaufen");
         text.add("kingdomsatwar.configuration.raidIntervalDays.tooltip", "At least this many in-game days pass between two war bands of the same realm.",
                 "So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen desselben Reichs.");

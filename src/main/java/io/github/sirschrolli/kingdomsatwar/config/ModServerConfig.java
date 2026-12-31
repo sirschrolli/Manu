@@ -19,6 +19,7 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue REALM_RAIDS;
     /** So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen eines Reichs. */
     public static final ModConfigSpec.IntValue RAID_INTERVAL_DAYS;
+    public static final ModConfigSpec.IntValue DRAGON_RAID_DAYS;
     /** Sprechen die eigenen Truppen (Anwerben, Befehle, Angriff, Sieg)? Seit 0.79 aus. */
     public static final ModConfigSpec.BooleanValue SOLDIER_VOICES;
     /**
@@ -67,6 +68,10 @@ public final class ModServerConfig {
                 .comment("So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen desselben Reichs.")
                 .translation("kingdomsatwar.configuration.raidIntervalDays")
                 .defineInRange("raidIntervalDays", 3, 1, 30);
+        DRAGON_RAID_DAYS = builder
+                .comment("So viele Spieltage ruht ein wilder Drache mindestens zwischen zwei Raubzügen gegen ein Dorf oder eine Siedlung (0: Sie kommen nie).")
+                .translation("kingdomsatwar.configuration.dragonRaidDays")
+                .defineInRange("dragonRaidDays", 6, 0, 100);
         SOLDIER_VOICES = builder
                 .comment("Die eigenen Truppen sprechen (beim Anwerben, bei Befehlen, im Angriff, nach dem Sieg). Seit 0.79 aus: Sie salutieren und kämpfen stumm.")
                 .translation("kingdomsatwar.configuration.soldierVoices")

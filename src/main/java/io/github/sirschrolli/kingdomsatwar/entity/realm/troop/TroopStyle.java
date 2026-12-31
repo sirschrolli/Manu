@@ -31,7 +31,9 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
         /** Reitet Angriffe: Anlauf, Stoß, vorbei, wenden. */
         RIDER,
         /** Umkreist den Feind im Sattel und schießt. */
-        SKIRMISHER
+        SKIRMISHER,
+        /** Schießt vom Rücken seines Drachen; wohin es geht, entscheidet der. */
+        SKY
     }
 
     private static final Map<WarriorRole, TroopStyle> ALL;
@@ -60,6 +62,7 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
         put(all, WarriorRole.BANNERMAN, "banner", Way.SUPPORT, 4.5, 1.1, 0.0f, 30.0f, 1.0f, 1.0f);
         put(all, WarriorRole.LANCER, "rider", Way.RIDER, 3.2, 1.2, 0.0f, 40.0f, 1.0f, 0.9f);
         put(all, WarriorRole.HORSE_ARCHER, "riderbow", Way.SKIRMISHER, 12.0, 1.2, 0.0f, 20.0f, 1.0f, 0.6f);
+        put(all, WarriorRole.DRAGON_RIDER, "riderbow", Way.SKY, 20.0, 1.2, 0.0f, 60.0f, 0.9f, 1.0f);
         ALL = Map.copyOf(all);
     }
 

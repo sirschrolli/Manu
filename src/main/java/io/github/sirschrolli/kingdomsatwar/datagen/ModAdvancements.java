@@ -506,6 +506,10 @@ final class ModAdvancements extends AdvancementSubProvider {
         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
         node("kingdoms/war_chariot", "kingdoms/realm_warrior", vanilla(Items.SADDLE)).when("chariot", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.CHARIOT).get()))
                 .text("Losing Its Wheels", "Rad ab", "Wreck a war chariot", "Zerbrich einen Streitwagen");
+        node("kingdoms/dragon_rider", "kingdoms/realm_warrior", ModItems.DRAGON_SADDLE).goal().any()
+                .when("rider", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.DRAGON_RIDER).get())).when("dragon", p -> granted())
+                .text("Shot Out of the Sky", "Vom Himmel geholt", "Defeat a dragon rider of a foreign realm or bring down his dragon",
+                        "Besiege einen Drachenreiter eines fremden Reiches oder hol seinen Drachen vom Himmel");
         // die geplanten Kriege (2.0)
         node("kingdoms/war_letter", "kingdoms/realm_warrior", vanilla(Items.WRITABLE_BOOK)).when("letter", p -> granted())
                 .text("Read Between the Lines", "Post vom Feind", "Take the letter from an enemy scout", "Nimm einem feindlichen Späher seinen Brief ab");
@@ -699,6 +703,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Trust Fall", "Blindes Vertrauen", "Jump off your dragon high up in the air and let him catch you", "Spring hoch oben von deinem Drachen und lass dich von ihm auffangen");
         node("dragons/plunge", "dragons/caught", vanilla(Items.IRON_SWORD)).goal().when("done", p -> granted())
                 .text("Death From Above", "Tod von oben", "Jump off your dragon and strike an enemy as you fall", "Spring von deinem Drachen und triff im Fallen einen Feind");
+        // seit 2.0: die wilden Drachen
+        node("dragons/wild_slain", "dragons/root", io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.COIN_PILE).goal().when("done", p -> granted())
+                .text("The Old Way", "Auf die alte Art", "Slay a wild dragon at his crag", "Erschlage einen wilden Drachen an seinem Drachenfels");
+        node("dragons/duel", "dragons/wild_slain", vanilla(Items.SHIELD)).goal().when("done", p -> granted())
+                .text("Claw in Claw", "Kralle in Kralle", "Your dragon grapples another in the air and comes out on top", "Dein Drache verkrallt sich in der Luft mit einem anderen und gewinnt");
+        node("dragons/village_saved", "dragons/wild_slain", vanilla(Items.BELL)).goal().when("done", p -> granted())
+                .text("Not in My Village", "Nicht in meinem Dorf", "Drive a wild dragon away from a village or town", "Vertreibe einen wilden Drachen aus einem Dorf oder einer Siedlung");
+        node("dragons/egg_thief", "dragons/wild_slain", vanilla(Items.RABBIT_FOOT)).goal().when("done", p -> granted())
+                .text("On Tiptoe", "Auf leisen Sohlen", "Take the egg from the nest of a living wild dragon", "Nimm einem wilden Drachen das Ei aus dem Nest, solange er lebt");
         rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
                 "Lass einen Zwergdrachen schlüpfen – er sitzt auf deiner Schulter und faucht, wenn sich hinter dir etwas anschleicht");
         rareDragon(DragonBreed.CRYSTAL, "Clear as Crystal", "Klar wie Kristall", "Hatch a crystal dragon between amethysts", "Lass zwischen Amethysten einen Kristalldrachen schlüpfen");

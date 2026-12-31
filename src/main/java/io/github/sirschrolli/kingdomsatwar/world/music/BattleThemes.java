@@ -40,6 +40,7 @@ public final class BattleThemes {
         put(MINI_BOSSES, "magic", "rune_warden", "sea_witch");
         // seit 2.0: die Herrscher der kleineren Reiche nach ihrem Rang (ihre Leiste trägt ihren Namen)
         put(MINI_BOSSES, "royal", "ruler_barony", "ruler_county", "ruler_march", "ruler_principality", "ruler_duchy", "ruler_kingdom");
+        put(MINI_BOSSES, "dragon", "wild_fire", "wild_ice", "wild_lightning", "wild_nature", "wild_earth", "wild_water");       // seit 2.0
         put(MINI_BOSSES, "warrior", "brass_sentinel", "clockmaker", "gorrak", "hour_warden", "spider_knight");
     }
 

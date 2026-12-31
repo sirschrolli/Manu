@@ -163,7 +163,7 @@ final class WarCamp {
                 BlockPos at = center.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r));
                 spot = built.contains(BlockPos.asLong(at.getX(), 0, at.getZ())) ? null : WarPlans.ground(level, at);
             }
-            RealmWarriorEntity man = WarPlans.muster(level, war, roles.get(i).mounted() ? WarriorRole.HALBERDIER : roles.get(i), war.allies.get(i % war.allies.size()),
+            RealmWarriorEntity man = WarPlans.muster(level, war, roles.get(i).mounted() || roles.get(i).flies() ? WarriorRole.HALBERDIER : roles.get(i), war.allies.get(i % war.allies.size()),
                     spot == null ? top(level, center.offset((int) Math.round(Math.cos(gate) * 12.0), 0, (int) Math.round(Math.sin(gate) * 12.0))) : spot);
             if (man != null) {
                 man.setRaidGoal(man.blockPosition());

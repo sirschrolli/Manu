@@ -71,7 +71,7 @@ public final class DragonBanner extends RenderLayer<DragonRenderState, BeastMode
                 int o = (j * (ACROSS + 1) + i) * 6;
                 // (in den Falten braucht das Tuch seine Länge auf, sonst dehnte es sich)
                 float reach = s * wide * Mth.lerp(flow, 0.80f, 0.94f);
-                p[o] = -(top.x + along.x * v + ripple * free * wide * 1.5f);
+                p[o] = top.x + along.x * v + ripple * free * wide * 1.5f;                       // (sein Links ist auch im Modell links: Sonst kippt das Tuch in der Kurve vom Mast weg)
                 p[o + 1] = 1.501f - (top.y + along.y * v + out.y * reach + lift * free * wide);
                 p[o + 2] = -(top.z + along.z * v + out.z * reach);
             }

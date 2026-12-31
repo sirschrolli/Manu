@@ -150,6 +150,9 @@ public final class ModLootTables {
     public static final ResourceKey<LootTable> SITE_DWARF_HALL = site("dwarf_hall");
     public static final ResourceKey<LootTable> SITE_DWARF_HOARD = site("dwarf_hoard");
     public static final ResourceKey<LootTable> SITE_TROLL_DEN = site("troll_den");
+    /** Der Drachenfels (seit 2.0): die Truhe hinten in der Nische und die beiden im Gold. */
+    public static final ResourceKey<LootTable> SITE_DRAGON_CRAG = site("dragon_crag");
+    public static final ResourceKey<LootTable> SITE_DRAGON_CRAG_HOARD = site("dragon_crag_hoard");
     /** Das Labyrinth (seit 3.1.1): der Hort des Minotaurus und die Habe der Verirrten in den Sackgassen. */
     public static final ResourceKey<LootTable> SITE_LABYRINTH = site("labyrinth");
     public static final ResourceKey<LootTable> SITE_LABYRINTH_LOST = site("labyrinth_lost");

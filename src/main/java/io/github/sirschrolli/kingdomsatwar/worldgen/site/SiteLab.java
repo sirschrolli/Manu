@@ -77,6 +77,7 @@ public final class SiteLab {
         one(list, "cyclops_isle", SiteKind.CYCLOPS_ISLE, Wonders.Ground.WATER, o -> CyclopsIsle.piece(o, 0xC1C1L));
         one(list, "fortune_tent", SiteKind.FORTUNE_TENT, Wonders.Ground.LAND, o -> FortuneTent.piece(o, 0xF0A7L));
         one(list, "volcano", SiteKind.VOLCANO, Wonders.Ground.LAND, o -> Volcano.piece(o, 0x701CL));
+        one(list, "dragon_crag", SiteKind.DRAGON_CRAG, Wonders.Ground.LAND, o -> DragonCrag.sample(o, io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed.FIRE, true, true));
         // die Unterwelt
         list.add(new Sample("ash_forge", SiteKind.ASH_FORGE, SiteKind.World.NETHER, Wonders.Ground.LAVA, false,
                 o -> List.of(SiteSamples.ashForge(o), SiteSamples.ashForgeBridge(o, 14, false, 0, 0))));

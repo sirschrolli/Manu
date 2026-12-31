@@ -420,6 +420,7 @@ public final class TroopFighter {
             case SUPPORT -> this.ways.help(level, target);
             case RIDER -> this.ways.ride(level, target);
             case SKIRMISHER -> this.ways.skirmish(level, target);
+            case SKY -> this.ways.soar(level, target);
         }
     }
 

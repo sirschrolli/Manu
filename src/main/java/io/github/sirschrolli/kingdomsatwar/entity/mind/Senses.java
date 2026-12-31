@@ -63,7 +63,9 @@ public final class Senses {
         }
         ServerPlayer player = cause instanceof ServerPlayer self ? self : cause.getControllingPassenger() instanceof ServerPlayer rider ? rider : null;
         if (player != null) {
-            noise(level, player, event.getEventPosition(), loudness(player, event.getVanillaEvent()));
+            float loud = loudness(player, event.getVanillaEvent());
+            noise(level, player, event.getEventPosition(), loud);
+            io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildDragon.noise(level, player, event.getEventPosition(), loud);
         }
     }
 

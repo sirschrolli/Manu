@@ -1153,6 +1153,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         int coins = switch (role) {
             case KNIGHT, GREATSWORD, BATTLEMAGE, ASSASSIN, BANNERMAN -> 5;
             case GUARD, DRAGONHUNTER, LANCER -> 6;
+            case DRAGON_RIDER -> 9;
             case CAPTAIN -> 8;
             case LORD -> 24;
             default -> 3;
@@ -1164,7 +1165,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.enchantments,
                                         ContextFloatProviders.between(0.0f, 1.0f)))));
         switch (role) {
-            case ARCHER, CROSSBOWMAN, LONGBOWMAN, PAVISIER, DRAGONHUNTER, HORSE_ARCHER -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+            case ARCHER, CROSSBOWMAN, LONGBOWMAN, PAVISIER, DRAGONHUNTER, HORSE_ARCHER, DRAGON_RIDER -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 5)))));
             // seit 2.0: Heiler haben Verbandszeug und Arznei bei sich, Feuertopfwerfer Pulver und Ton, Kampfmagier Glutstaub, Meuchler Wurfmesser
             case HEALER -> table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))

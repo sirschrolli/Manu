@@ -1810,6 +1810,23 @@
    ],
    "moves": "rider"
   },
+  "dragon_rider": {
+   "wear": [
+    "t_scale",
+    "b_belt",
+    "s_mail",
+    "a_scale",
+    "p_scale",
+    "l_plate",
+    "g_steel",
+    "h_dragon",
+    "c_half",
+    "wp_bow",
+    "k_quiver"
+   ],
+   "pick": [],
+   "moves": "riderbow"
+  },
   "horse_archer": {
    "wear": [
     "t_jerkin",

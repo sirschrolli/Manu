@@ -416,7 +416,12 @@ public final class VillagerGoals {
 
         private boolean wet() {
             Level level = this.v.level();
-            return level.isRaining() && !evening(this.v) && level.isRainingAt(this.v.blockPosition().above());
+            return this.scared() || level.isRaining() && !evening(this.v) && level.isRainingAt(this.v.blockPosition().above());
+        }
+
+        /** Seit 2.0: Über den Dächern kreist ein Drache. */
+        private boolean scared() {
+            return io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildRaids.over(this.v.level(), this.v.blockPosition());
         }
 
         @Override
@@ -445,7 +450,7 @@ public final class VillagerGoals {
 
         @Override
         public boolean canContinueToUse() {
-            return this.target != null && this.v.level().isRaining() && !evening(this.v) && this.v.getCustomer() == null;
+            return this.target != null && this.v.getCustomer() == null && (this.scared() || this.v.level().isRaining() && !evening(this.v));
         }
 
         @Override
@@ -457,7 +462,7 @@ public final class VillagerGoals {
         @Override
         public void tick() {
             if (this.target != null) {
-                this.route.walk(Vec3.atBottomCenterOf(this.target), 0.75, 1.2);
+                this.route.walk(Vec3.atBottomCenterOf(this.target), this.scared() ? 1.15 : 0.75, 1.2);
             }
         }
     }

@@ -33,11 +33,18 @@ zweiköpfiger Drache · Drachenhorst als Bau · Drachenpfleger · Wilde überfal
 - **Wesen** (`dragon/DragonCharacter`: acht, aus der Kennung gerechnet; was er von selbst tut: `entity/dragon/DragonTraits`), **Narben und Ringe** (`entity/dragon/DragonMarks`, Formen `…_zeichen`), **Banner** am Mast hinter dem Sattel (`client/dragon/DragonBanner`),
   **Färben** (`client/dragon/DragonDye`, rechnet die Bilder im Raum OKLab um, nebenher und nur einmal), **Schlaf** (wer sitzt, rollt sich nachts ein: `DragonEntity.dozes`).
 
-## Vorschau 14 (in Arbeit)
+## Fertig (Vorschau 14, geschickt 31.12., 11:34)
 - **Flugkunststücke** (`entity/dragon/DragonStunt` = Bahn und Drehung, `DragonFlight` = Steuerung und Puste, `client/dragon/DragonSeatView` = Blick und Anzeige): Strg + links/rechts Rolle (Geschosse gehen daneben), Strg + zurück Kehre, Strg + Sprung Looping, Strg + vor Eilflug. Film: `drachen_kunst`.
 - **Abspringen** (`entity/dragon/DragonLeap`): Hieb aus dem Fall, je tiefer desto härter; Sprungtaste halten = der Drache fängt ihn auf.
 - **Drachenhorst** (`economy/town/RoostDesigns`, `BuildingType.DRAGON_ROOST`, ab Marktstadt) und **Drachenpfleger** (`Profession.DRAGON_KEEPER`, seine Runde in `economy/citizen/Jobs`, Wirkung in `entity/dragon/DragonRoost`). Bilder: `townplan_dragon_roost`, `drachen_horst`.
 
+## Vorschau 15 (in Arbeit, alles gebaut und in Spieltests)
+- **Drachenfels** (`worldgen/site/DragonCrag`, `SiteKind.DRAGON_CRAG`, neun Gesteine nach Art und Biom, Brustkorb als Tor, Goldhaufen `CoinPileBlock`, Kern `WildLairBlock` unter dem Nest). `/kaw structure drachenfels`, Vorführung `drachenfels[fire+ice]`.
+- **Der wilde Drache** (`entity/dragon/wild`): `WildDragon` (schläft auf dem Gold, wacht von Lärm auf, Launen NEST/PATROL/HUNT/HOME/LEAVE, packt mit den Klauen), `WildLairs` (wer wo wohnt; nach 30 Tagen zieht ein neuer ein), `WildRaids` (Überfall auf Dörfer und Orte,
+  Einstellung „dragonRaidDays“, Vorgabe 6 Tage, 0 = nie), `WildFoes` (wen er hasst), Rivalen (`challenge`, `yield`: Wer unterliegt, räumt das Nest).
+- **Drache gegen Drache** (`DragonGrapple`): in der Luft verkrallt, der Reiter hilft mit der Sprungtaste; zahme behalten mindestens ein Zehntel ihres Lebens.
+- **Drachenreiter der Reiche** (`WarriorRole.DRAGON_RIDER`, `SkyRiders`, `Muster`): ab Macht 4 und zwölf Mann, sein Drache trägt Stahl und das Banner; fällt der Drache, kämpft er als Ritter weiter; fällt er, fliegt der Drache davon.
+- Vorführungen: `wild_kampf`, `wild_griff`, `wild_knaeuel`, `wild_reiter`. Spieltests `wild_dragon_*` laufen einzeln (sonst jagt der eine den Spieler des anderen) und brauchen echte Überlebens-Spieler (`Fix11WesenGameTests.player`): Der gewöhnliche Testspieler gilt immer als kreativ.
+
 ## Danach
-- **Wilde Drachen** (Hort als Bauwerk, Reviere, Überfälle auf Dörfer), **Drache gegen Drache** (Verkrallen in der Luft), **feindliche Drachenreiter** in den Kriegen der Reiche.
 - Aufräumen: `DragonModel`, `DragonArmorLayer`, `DragonGeometry`, `DragonArmorGeometry` und ihre Bilder, sobald nichts mehr sie benutzt.

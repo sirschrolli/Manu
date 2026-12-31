@@ -115,6 +115,7 @@ final class HuntTab {
         kill(host, "realm_horse_archer", Where.HOSTS, "bow");
         kill(host, "realm_scout", Where.HOSTS, "spyglass");
         kill(host, "realm_chariot", Where.HOSTS, "saddle");
+        kill(host, "realm_dragon_rider", Where.HOSTS, "dragon_saddle");
 
         Group nether = tab.group("embers", icon("blaze_powder"), "Playing with Fire", "Spiel mit dem Feuer", "Defeat every monster of the Nether",
                 "Besiege jedes Ungeheuer des Nethers");

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
 import io.github.sirschrolli.kingdomsatwar.entity.boss.mage.MageLike;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildFoes;
 import io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBoss;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
@@ -67,7 +68,7 @@ public final class DragonWar {
 
     /** Kann dieser Drache in den Krieg ziehen (gehört jemandem, fliegt schon, trägt niemanden, lebt)? */
     public static boolean canFight(DragonEntity dragon) {
-        return dragon.isAlive() && dragon.isTame() && dragon.canFly() && dragon.canBreathe() && !dragon.isVehicle();
+        return dragon.isAlive() && (dragon.isTame() || dragon.isFeral()) && dragon.canFly() && dragon.canBreathe() && !dragon.ridden();
     }
 
     /** Die eigenen kampffähigen Drachen des Spielers {@code owner} im Umkreis {@code range} um {@code center}. */
@@ -82,6 +83,12 @@ public final class DragonWar {
      * Krieger der Reiche im Krieg mit seinem Herrn – nie Spieler, Drachen oder Verbündete, und seit 1.1 auch keine Gefangenen.
      */
     public static boolean isEnemy(DragonEntity dragon, LivingEntity entity) {
+        if (dragon.isFeral()) {
+            return entity.isAlive() && entity != dragon && !entity.isSpectator() && !dragon.hasPassenger(entity) && WildFoes.hates(dragon, entity);
+        }
+        if (entity instanceof DragonEntity other && other.isFeral()) {
+            return entity.isAlive() && !other.isAsleep() && WildFoes.hates(other, dragon);         // (seit 2.0: wilde Drachen und die der Drachenreiter)
+        }
         if (!entity.isAlive() || entity == dragon || entity instanceof Player || entity instanceof DragonEntity || entity.isSpectator()
                 || isCaptive(entity) || DragonBreath.isAlly(dragon, entity)) {
             return false;

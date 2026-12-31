@@ -384,10 +384,13 @@ final class SpiderGameTests {
         spider.setTarget(null);
     }
 
-    /** Hier geht es nur ums Verstecken: Weder sucht sie sich eine Decke noch einen Gang für ihr Netz (beides hat denselben Rang und ließe sie sonst nicht mehr heran). */
+    /**
+     * Hier geht es nur ums Verstecken: Weder sucht sie sich eine Decke noch einen Gang für ihr Netz (beides hat denselben Rang und ließe sie sonst nicht mehr heran),
+     * und sie spaziert nicht vorher davon (dann stand der Spieler gar nicht neben ihr, und die Blumen waren zu weit weg).
+     */
     private static void onlyHides(WildSpider spider) {
-        spider.removeAllGoals(goal -> goal instanceof SpiderGoals.Weave || goal instanceof io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlGoals.Lurk
-                || goal instanceof io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlGoals.Stalk);
+        spider.removeAllGoals(goal -> goal instanceof SpiderGoals.Weave || goal instanceof CrawlGoals.Lurk || goal instanceof CrawlGoals.Stalk
+                || goal instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal);
     }
 
     private static String state(WildSpider spider) {

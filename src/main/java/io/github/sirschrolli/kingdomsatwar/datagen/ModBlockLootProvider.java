@@ -114,6 +114,17 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
             dropSelf(block.get());
         }
         layers(ShadowBlocks.ASH_SNOW.get());
+        // der Münzhaufen (2.0): mit Behutsamkeit Lage für Lage, sonst findet man darin ab und zu ein Goldklümpchen, selten eine Münze
+        Block pile = io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.COIN_PILE.get();
+        add(pile, LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).when(this.hasSilkTouch())
+                        .add(AlternativesEntry.alternatives(SnowLayerBlock.LAYERS.getPossibleValues(), layers -> LootItem.lootTableItem(pile)
+                                .when(MatchBlock.blockMatches(this.blocks, pile, StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, layers.intValue())))
+                                .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(layers))))))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).when(this.doesNotHaveSilkTouch())
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.34f))
+                        .add(LootItem.lootTableItem(net.minecraft.world.item.Items.GOLD_NUGGET).setWeight(3))
+                        .add(LootItem.lootTableItem(io.github.sirschrolli.kingdomsatwar.registry.ModItems.BRONZE_COIN.get()).setWeight(1))));
         add(ShadowBlocks.SHADOW_GRASS.get(), block -> createSingleItemTableWithSilkTouch(block, ShadowBlocks.SHADOW_SOIL.get()));
         add(ShadowBlocks.SHADOW_LEAVES.get(), block -> createLeavesDrops(block, ShadowBlocks.SHADOW_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
         // Schätze der Schattenwelt

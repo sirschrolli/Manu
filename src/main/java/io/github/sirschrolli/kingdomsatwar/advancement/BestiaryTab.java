@@ -246,6 +246,7 @@ final class BestiaryTab {
         seen(hosts, "realm_horse_archer", Where.HOSTS, "bow");
         seen(hosts, "realm_scout", Where.HOSTS, "spyglass");
         seen(hosts, "realm_chariot", Where.HOSTS, "saddle");
+        seen(hosts, "realm_dragon_rider", Where.HOSTS, "dragon_saddle");
     }
 
     // =====================================================================================

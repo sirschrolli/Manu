@@ -358,7 +358,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
 
     /** Der Reiter ist aus dem Sattel: Er kämpft zu Fuß weiter – als Ritter oder als Bogenschütze, mit dem, was ihm an Kraft blieb. */
     public void dismounted(ServerLevel level) {
-        WarriorRole afoot = this.role == WarriorRole.LANCER ? WarriorRole.KNIGHT : WarriorRole.ARCHER;
+        WarriorRole afoot = this.role == WarriorRole.LANCER || this.role == WarriorRole.DRAGON_RIDER ? WarriorRole.KNIGHT : WarriorRole.ARCHER;
         RealmWarriorEntity man = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.REALM_WARRIORS.get(afoot).get().create(level, EntitySpawnReason.CONVERSION);
         if (man == null) {
             return;
@@ -1372,7 +1372,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                 this.setItemSlot(EquipmentSlot.OFFHAND, this.realmShield());
             }
-            case ARCHER, LONGBOWMAN, HORSE_ARCHER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            case ARCHER, LONGBOWMAN, HORSE_ARCHER, DRAGON_RIDER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             case CROSSBOWMAN, PAVISIER, DRAGONHUNTER -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
             case PIKEMAN -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
             case HALBERDIER, GUARD -> this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD.get()));
@@ -1422,6 +1422,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             if (horse != null) {
                 this.startRiding(horse, true, false);
             }
+        }
+        if (this.role.flies() && !this.isPassenger() && level instanceof ServerLevel server) {
+            io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.SkyRiders.saddleUp(server, this,
+                    reason != EntitySpawnReason.SPAWN_ITEM_USE && reason != EntitySpawnReason.COMMAND && reason != EntitySpawnReason.DISPENSER);
         }
         return data;
     }

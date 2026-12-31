@@ -160,6 +160,7 @@ public class SitePiece extends StructurePiece {
             case CYCLOPS_ISLE -> CyclopsIsle.build(b, this);
             case FORTUNE_TENT -> FortuneTent.build(b, this);
             case VOLCANO -> Volcano.build(b, this);
+            case DRAGON_CRAG -> DragonCrag.build(b, this);
             default -> Wonders.build(this.kind, b, this);
         }
         b.finish();

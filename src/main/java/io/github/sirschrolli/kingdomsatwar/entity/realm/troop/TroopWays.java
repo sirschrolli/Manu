@@ -72,8 +72,8 @@ public final class TroopWays {
 
     /** In jedem Tick, auch ohne Gegner. */
     void tick(ServerLevel level, @Nullable LivingEntity target) {
-        if (this.me.role().mounted()) {
-            this.afoot = this.me.isPassenger() ? 0 : this.afoot + 1;
+        if (this.me.role().mounted() || this.me.role().flies()) {
+            this.afoot = this.me.isPassenger() ? 0 : this.afoot + (this.me.role().flies() && !this.me.onGround() ? 0 : 1);
             if (this.afoot > 4 && this.me.tickCount > 10) {
                 this.me.dismounted(level);
                 return;
@@ -842,6 +842,17 @@ public final class TroopWays {
             if (!this.me.getNavigation().moveTo(target.getX() + Math.cos(a) * r, target.getY(), target.getZ() + Math.sin(a) * r, this.f.style.run() * 1.15)) {
                 this.drift = -this.drift;
             }
+        }
+    }
+
+    /** Vom Rücken seines Drachen: Er schießt, sobald die Bahn frei ist. */
+    void soar(ServerLevel level, LivingEntity target) {
+        this.me.getLookControl().setLookAt(target, 60.0f, 60.0f);
+        if (!this.f.acting() && this.f.pause <= 0 && this.f.seen > 2 && this.me.distanceToSqr(target) < 40.0 * 40.0 && this.clear(level, target)) {
+            this.f.start(level, "spannt");
+        }
+        if (this.f.acting()) {
+            this.f.turnTo(target.position(), 40.0f);
         }
     }
 

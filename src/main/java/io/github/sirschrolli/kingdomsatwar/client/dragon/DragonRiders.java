@@ -42,6 +42,9 @@ public final class DragonRiders {
         event.registerEntityModifier(new TypeToken<LivingEntityRenderer<? extends LivingEntity, LivingEntityRenderState, ?>>() {},
                 (entity, state) -> {
                     state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z));
+                    if (entity.getVehicle() instanceof DragonEntity dragon && dragon.grips() && state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human) {
+                        human.isPassenger = false;                                     // (er hängt in den Klauen und sitzt nicht)
+                    }
                     if (entity.getVehicle() instanceof DragonEntity dragon && dragon.flight().loops()) {
                         // im Überschlag hält er sich fest und schaut geradeaus, wohin auch immer sein Blick gerade schwenkt
                         state.bodyRot = Mth.rotLerp(state.partialTick, dragon.yBodyRotO, dragon.yBodyRot);
@@ -63,7 +66,7 @@ public final class DragonRiders {
     }
 
     private static @Nullable Seat seat(LivingEntity rider, float partial, double x, double y, double z) {
-        if (!(rider.getVehicle() instanceof DragonEntity dragon)
+        if (!(rider.getVehicle() instanceof DragonEntity dragon) || dragon.grips()
                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon) instanceof DragonRenderer renderer)) {
             return null;
         }

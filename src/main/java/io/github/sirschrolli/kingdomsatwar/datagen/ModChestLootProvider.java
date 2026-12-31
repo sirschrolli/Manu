@@ -649,6 +649,17 @@ public class ModChestLootProvider implements LootTableSubProvider {
                 .withPool(pool(2, 4, item(Items.GOLD_INGOT, 4, 1, 4), item(Items.GOLD_NUGGET, 4, 3, 9), item(Items.IRON_INGOT, 3, 1, 3),
                         item(Items.LEATHER, 4, 2, 5), item(Items.BONE, 4, 2, 6), item(ModItems.GEMSTONE.get(), 2, 1, 2), item(Items.SADDLE, 1, 1, 1),
                         item(Items.COOKED_MUTTON, 2, 1, 3))));
+        // der Drachenfels (2.0): im Gold Schmuck und Barren, hinten in der Nische die Habe der Ritter, die ihn erschlagen wollten
+        this.output.accept(ModLootTables.SITE_DRAGON_CRAG_HOARD, coins(LootTable.lootTable().withPool(crystals(14, 10)), 8, 18, 3, 8, 0.45f)
+                .withPool(pool(3, 5, item(Items.GOLD_INGOT, 6, 2, 6), item(ModItems.GEMSTONE.get(), 4, 1, 3), item(Items.EMERALD, 4, 1, 4),
+                        item(Items.DIAMOND, 2, 1, 2), item(Items.GOLD_NUGGET, 4, 5, 14), item(Items.AMETHYST_SHARD, 2, 2, 5), item(Items.GOLDEN_APPLE, 1, 1, 1))));
+        this.output.accept(ModLootTables.SITE_DRAGON_CRAG, coins(LootTable.lootTable().withPool(crystals(16, 14)), 6, 14, 2, 6, 0.35f)
+                .withPool(pool(3, 5, item(ModItems.STEEL_INGOT.get(), 5, 2, 5), item(Items.IRON_INGOT, 4, 2, 6), item(Items.ARROW, 3, 6, 16), item(Items.BONE, 3, 2, 6),
+                        item(ModItems.GEMSTONE.get(), 3, 1, 2), item(Items.SPYGLASS, 1, 1, 1), item(Items.NAME_TAG, 1, 1, 1), item(Items.GOLDEN_HORSE_ARMOR, 1, 1, 1)))
+                .withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                        .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.6f)))
+                .withPool(runeStone(0.5f)));
         // das Labyrinth (3.1.1): der Hort des Minotaurus – was er den Verirrten abnahm, Bronze und ein wenig Gold; in den Sackgassen
         // die Habe der Verirrten (karg: ein Knäuel Faden, eine Fackel, ein Kanten Brot)
         this.output.accept(ModLootTables.SITE_LABYRINTH, coins(LootTable.lootTable().withPool(crystals(8, 6)), 3, 10, 1, 4, 0.25f)

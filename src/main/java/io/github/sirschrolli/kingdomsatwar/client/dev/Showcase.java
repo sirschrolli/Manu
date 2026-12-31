@@ -184,6 +184,10 @@ final class Showcase {
                 case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
                 case "drachen_kunst" -> DragonLooksShowcase.stunts(steps);
                 case "drachen_horst" -> DragonLooksShowcase.roost(steps);
+                case "wild_kampf" -> WildDragonShowcase.fight(steps, io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed.FIRE);
+                case "wild_griff" -> WildDragonShowcase.grab(steps);
+                case "wild_knaeuel" -> WildDragonShowcase.grapple(steps);
+                case "wild_reiter" -> WildDragonShowcase.rider(steps);
                 case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                 case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
@@ -737,6 +741,8 @@ final class Showcase {
                         TowerShowcase.towerWorld(steps, java.util.List.of(DragonType.byId(scene.substring(11))));
                     } else if (scene.startsWith("townplan_")) {
                         TownShowcase.plans(steps, scene.substring(9));
+                    } else if (scene.startsWith("drachenfels")) {
+                        WildDragonShowcase.crags(steps, scene.substring(11));
                     } else if (scene.startsWith("boss_neu")) {
                         BossLooksShowcase.looks(steps, scene.substring(8));
                     } else if (scene.startsWith("boss_ende_")) {

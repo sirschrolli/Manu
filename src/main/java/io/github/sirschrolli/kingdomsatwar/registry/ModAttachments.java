@@ -32,6 +32,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.LairRecords::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.world.LairRecords.CODEC.fieldOf("lairs")).build());
 
+    /** Die Horte der wilden Drachen und wer dort haust (seit 2.0; an der Welt, in der sie liegen). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairs>> WILD_LAIRS = ATTACHMENTS.register("wild_lairs",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairs::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairs.CODEC.fieldOf("lairs")).build());
+
     /** Zustand des Siegels: eingesetzte Splitter, Lage des Siegelkreises, Siegelbruch (an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.SealState>> SEAL = ATTACHMENTS.register("seal",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.SealState::new)

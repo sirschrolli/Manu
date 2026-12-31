@@ -45,7 +45,7 @@ public final class TravelerNews {
     /** Die Orte der Pilger: Dungeons, Hallen der Tiefe, Tempel, Klöster, Heiligtümer (Kennungen wie bei {@code /kaw structure}). */
     static final List<String> PILGRIM_SITES = List.of("dungeon", "tiefer_kerker", "spiegel", "labyrinth", "gruft", "zwergenhalle", "trollhoehle",
             "brutgrotte", "schlangentempel", "verschuettetes_kloster", "stille_kathedrale", "pruefungsarena", "sternensturz", "gezeitenschrein",
-            "karawanserei", "hexenbaum", "frostgrotte", "versunkener_tempel", "seedrachengebeine", "wasserstollen");
+            "karawanserei", "hexenbaum", "frostgrotte", "versunkener_tempel", "seedrachengebeine", "wasserstollen", "drachenfels");
 
     private TravelerNews() {}
 

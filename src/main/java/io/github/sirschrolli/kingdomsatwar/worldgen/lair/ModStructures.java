@@ -568,6 +568,8 @@ public final class ModStructures {
                 case FORTUNE_TENT -> spread(32, 10, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_039, castles);
                 // die Vulkane (3.7.1): selten – in den Aschefeldern, auf Tafelbergen und Savannenhochebenen
                 case VOLCANO -> spread(24, 8, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_041, castles);
+                // die Drachenfelsen (2.0): selten genug, dass zwei Drachen sich nicht ins Gehege kommen, aber jeder findet einen
+                case DRAGON_CRAG -> spread(30, 11, net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType.LINEAR, 71_115_043, castles);
                 // die Bauwerke von 2.0 teilen sich je Dimension eine Verteilung (siehe unten)
                 default -> null;
             };

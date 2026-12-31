@@ -302,7 +302,12 @@ public enum SiteKind implements StringRepresentable {
      * Der Vulkan (seit 3.7.1): ein Kegelberg aus Vulkangestein mit Lavasee im Krater, Lavaströmen und verkohlten Bäumen am Fuß; ab und zu
      * bricht er aus ({@link Volcano}). Zuletzt gebaut.
      */
-    VOLCANO(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+    VOLCANO(GenerationStep.Decoration.TOP_LAYER_MODIFICATION),
+    /**
+     * Der Drachenfels (seit 2.0): Felskrallen um ein Nest voller Gold, auf dem ein wilder Drache schläft – jede Art haust in ihrer
+     * Landschaft ({@link DragonCrag}). Zuletzt gebaut.
+     */
+    DRAGON_CRAG(GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
 
     public static final Codec<SiteKind> CODEC = StringRepresentable.fromEnum(SiteKind::values);
 

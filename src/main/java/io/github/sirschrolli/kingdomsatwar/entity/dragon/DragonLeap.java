@@ -66,6 +66,26 @@ public final class DragonLeap {
         }
     }
 
+    /** Ein wilder Drache hat ihn fallen lassen (oder er hat sich losgerissen): Ist sein eigener in der Nähe, kann der ihn auffangen. */
+    static void dropped(ServerPlayer player, DragonEntity wild) {
+        if (!player.isAlive() || player.isSpectator() || depth(player, 24.0) < 3.0) {
+            return;
+        }
+        DragonEntity own = null;
+        double least = REACH * REACH;
+        for (DragonEntity d : player.level().getEntitiesOfClass(DragonEntity.class, player.getBoundingBox().inflate(REACH))) {
+            double far = d.distanceToSqr(player);
+            if (d.isOwnedBy(player) && far < least && d.isAlive() && d.canFly() && d.rideable() && !d.isVehicle() && !d.isInSittingPose()) {
+                least = far;
+                own = d;
+            }
+        }
+        LEAPS.put(player.getUUID(), new Leap(own != null ? own.getUUID() : wild.getUUID(), player.getY()));
+        if (own != null) {
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_leap", Component.keybind("key.jump"), own.getDisplayName()));
+        }
+    }
+
     /** Fällt dieser Spieler gerade von seinem Drachen? */
     public static boolean leaping(ServerPlayer player) {
         return LEAPS.containsKey(player.getUUID());
@@ -153,7 +173,7 @@ public final class DragonLeap {
         }
         Leap leap = LEAPS.get(player.getUUID());
         LivingEntity victim = event.getEntity();
-        if (leap == null || victim.getUUID().equals(leap.dragon)) {
+        if (leap == null || victim.getUUID().equals(leap.dragon) && !(victim instanceof DragonEntity dragon && dragon.isFeral())) {
             return;
         }
         double fall = leap.from - player.getY();

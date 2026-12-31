@@ -249,6 +249,7 @@ public final class TroopCommand {
         List<RealmWarriorEntity> wings = new ArrayList<>();
         for (RealmWarriorEntity man : this.men) {
             switch (man.role()) {
+                case DRAGON_RIDER -> { }                                                   // (ist am Himmel)
                 case FOOTMAN, KNIGHT -> shields.add(man);
                 case PIKEMAN -> pikes.add(man);
                 case HALBERDIER, GREATSWORD, GUARD -> heavy.add(man);

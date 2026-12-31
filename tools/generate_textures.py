@@ -53,6 +53,7 @@ import talent_textures  # noqa: E402
 import curse_textures  # noqa: E402
 import star_chart_textures  # noqa: E402
 import volcano_textures  # noqa: E402
+import crag_textures  # noqa: E402
 import wildfire_textures  # noqa: E402
 import fletching_textures  # noqa: E402
 import trapping_textures  # noqa: E402
@@ -487,6 +488,7 @@ def build_all() -> dict[str, Image.Image]:
     curse_textures.build(put)
     star_chart_textures.build(put)
     volcano_textures.build(put)
+    crag_textures.build(put)
     wildfire_textures.build(put)
     fletching_textures.build(put)
     trapping_textures.build(put)

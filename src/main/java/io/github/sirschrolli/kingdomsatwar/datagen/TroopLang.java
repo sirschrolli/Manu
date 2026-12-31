@@ -28,6 +28,7 @@ final class TroopLang {
         text.add("entity.kingdomsatwar.realm_scout", "Scout", "Späher");
         text.add("entity.kingdomsatwar.realm_hound", "War Hound", "Kriegshund");
         text.add("entity.kingdomsatwar.realm_chariot", "War Chariot", "Streitwagen");
+        text.add("entity.kingdomsatwar.realm_dragon_rider", "Dragon Rider", "Drachenreiter");
         // ihre Eier im Kreativmodus
         egg(text, "footman", "Footman", "Fußknecht");
         egg(text, "archer", "Wall Archer", "Wallschützen");
@@ -54,6 +55,7 @@ final class TroopLang {
         egg(text, "scout", "Scout", "Späher");
         egg(text, "hound", "War Hound", "Kriegshund");
         egg(text, "chariot", "War Chariot", "Streitwagen");
+        egg(text, "dragon_rider", "Dragon Rider", "Drachenreiter");
         // der Befehl /kaw krieg
         text.add("command.kingdomsatwar.war.council", "The rulers are called to a council of war", "Die Herrscher werden zum Kriegsrat gerufen");
         text.add("command.kingdomsatwar.war.camp", "The army pitches its camp outside your town", "Das Heer schlägt vor deiner Siedlung sein Lager auf");

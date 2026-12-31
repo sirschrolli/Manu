@@ -506,6 +506,21 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
                 .add(net.minecraft.world.level.biome.Biomes.BADLANDS).add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.SAVANNA).add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU)
                 .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_SAVANNA);
+        // die Drachenfelsen (2.0): in den Bergen, im ewigen Eis, in Wüste, Savanne und Tafelbergen, im Dschungel und in alten Wäldern, an steinigen Ufern
+        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DRAGON_CRAG)).add(OverworldBiomes.ASH_FIELDS)
+                .add(net.minecraft.world.level.biome.Biomes.BADLANDS).add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS)
+                .add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.SAVANNA)
+                .add(net.minecraft.world.level.biome.Biomes.SAVANNA_PLATEAU).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_SAVANNA)
+                .add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)
+                .add(net.minecraft.world.level.biome.Biomes.ICE_SPIKES).add(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES)
+                .add(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA).add(net.minecraft.world.level.biome.Biomes.GROVE)
+                .add(net.minecraft.world.level.biome.Biomes.FROZEN_PEAKS).add(net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS)
+                .add(net.minecraft.world.level.biome.Biomes.STONY_PEAKS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS)
+                .add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_GRAVELLY_HILLS).add(net.minecraft.world.level.biome.Biomes.WINDSWEPT_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.JUNGLE).add(net.minecraft.world.level.biome.Biomes.SPARSE_JUNGLE)
+                .add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA).add(net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+                .add(net.minecraft.world.level.biome.Biomes.TAIGA).add(net.minecraft.world.level.biome.Biomes.DARK_FOREST)
+                .add(net.minecraft.world.level.biome.Biomes.STONY_SHORE).add(net.minecraft.world.level.biome.Biomes.SWAMP);
         // die Sandstürme (3.3.8): in der Wüste und auf den Tafelbergen
         this.tag(ModTags.Biomes.HAS_SANDSTORMS).add(net.minecraft.world.level.biome.Biomes.DESERT).add(net.minecraft.world.level.biome.Biomes.BADLANDS)
                 .add(net.minecraft.world.level.biome.Biomes.ERODED_BADLANDS).add(net.minecraft.world.level.biome.Biomes.WOODED_BADLANDS);
