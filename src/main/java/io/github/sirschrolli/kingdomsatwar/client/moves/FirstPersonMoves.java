@@ -37,13 +37,9 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class FirstPersonMoves {
-    /** Wo das Auge im Gerüst sitzt (Modelleinheiten; y nach unten). */
-    private static final float EYE_X = 0.8f;
-    private static final float EYE_Y = -0.8f;
-    private static final float EYE_Z = 7.0f;
-
-    /** Von hier unten kommen die Arme ins Bild (die eigene Schulter ist nicht zu sehen). */
+    /** Von hier unten kommen die Arme ins Bild (die eigene Schulter ist nicht zu sehen); die zweite Hand an der Waffe steiler, damit die Mitte frei bleibt. */
     private static final Vector3f SHOULDER = new Vector3f(9.5f, 17.0f, 6.5f);
+    private static final Vector3f SECOND = new Vector3f(1.5f, 21.0f, 5.0f);
 
     /** Ein Paar Arme in der Form der eigenen Haut, {@code middle}: So weit liegt ihre Mitte neben dem Drehpunkt. */
     private record Arms(ModelPart right, ModelPart left, float middle) {
@@ -99,29 +95,41 @@ public final class FirstPersonMoves {
             stack.rotate(Axis.XP.rotationDegrees(-8.0f * pose.sprint));
         }
         stack.scale(-1.0f, -1.0f, 1.0f);
-        stack.translate(-side * EYE_X / 16.0f, -EYE_Y / 16.0f, -EYE_Z / 16.0f);
-        if (!avatar.isInvisible) {
-            boolean both = pose.style.two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || pose.style == HeroStyle.FIST;
-            arm(arms, right, pose, avatar, stack, collector, light);
-            if (both) {
-                arm(arms, !right, pose, avatar, stack, collector, light);
-            }
-        }
+        stack.translate(-side * OwnView.EYE_X / 16.0f, -OwnView.EYE_Y / 16.0f, -OwnView.EYE_Z / 16.0f);
         ItemStack held = event.getItemStack();
+        HeldGrip grip = null;
         if (!held.isEmpty() && pose.aligned) {
-            HumanoidArm arm = right ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
             minecraft.getItemModelResolver().updateForTopItem(ITEM, held, right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
                     minecraft.level, minecraft.player, 0);
-            if (!ITEM.isEmpty()) {
-                int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
-                Vector3f palm = pose.place[weapon];
-                stack.pushPose();
-                stack.translate(palm.x / 16.0f, palm.y / 16.0f, palm.z / 16.0f);
-                stack.rotate(pose.turn[weapon]);
-                HeldGrip.of(held, ITEM, arm, pose.style).apply(stack);
-                ITEM.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
-                stack.popPose();
+            grip = ITEM.isEmpty() ? null : HeldGrip.of(held, ITEM, right ? HumanoidArm.RIGHT : HumanoidArm.LEFT, pose.style);
+        }
+        int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
+        int free = right ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
+        Vector3f palm = new Vector3f(pose.place[weapon]);
+        Vector3f other = new Vector3f(pose.place[free]);
+        Quaternionf turn = new Quaternionf(pose.turn[weapon]);
+        boolean fists = pose.style == HeroStyle.FIST;
+        float eye = side * OwnView.EYE_X;
+        if (fists) {
+            OwnView.keep(pose.limits, eye, palm);
+            OwnView.keep(pose.limits, eye, other);
+        } else {
+            OwnView.tame(pose.limits, eye, grip == null ? 14.0f : grip.above(), palm, turn, pose.style.two ? other : null);
+        }
+        if (!avatar.isInvisible) {
+            boolean both = pose.style.two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || fists;
+            arm(arms, right, SHOULDER, palm, fists ? null : turn, avatar, stack, collector, light);
+            if (both) {
+                arm(arms, !right, fists ? SHOULDER : SECOND, other, fists ? null : turn, avatar, stack, collector, light);
             }
+        }
+        if (grip != null) {
+            stack.pushPose();
+            stack.translate(palm.x / 16.0f, palm.y / 16.0f, palm.z / 16.0f);
+            stack.rotate(turn);
+            grip.apply(stack);
+            ITEM.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
+            stack.popPose();
         }
         if (pose.ribbon != null) {
             RulerRenderer.trails(List.of(pose.blade()), HeroTrailLayer.STEEL, stack, collector);
@@ -129,12 +137,14 @@ public final class FirstPersonMoves {
         stack.popPose();
     }
 
-    /** Ein Arm von unten her, die Faust um den Schaft: Er zeigt von der Schulter zur Hand, seine Vorderseite dorthin, wohin die Waffe zeigt. */
-    private static void arm(Arms arms, boolean right, HeroPose pose, AvatarRenderState avatar, PoseStack stack, SubmitNodeCollector collector, int light) {
-        int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
-        Vector3f palm = pose.place[weapon];
-        Vector3f along = new Vector3f(palm.x + (right ? SHOULDER.x : -SHOULDER.x), palm.y - SHOULDER.y, palm.z - SHOULDER.z).normalize();
-        Vector3f up = pose.style == HeroStyle.FIST ? new Vector3f(0.0f, -1.0f, 0.0f) : pose.turn[weapon].transform(new Vector3f(0.0f, -1.0f, 0.0f));
+    /** Ein Arm von unten her, die Faust um den Schaft: Er zeigt von der Schulter zur Hand, seine Vorderseite dorthin, wohin die Waffe zeigt ({@code hold}). */
+    private static void arm(Arms arms, boolean right, Vector3f shoulder, Vector3f palm, @Nullable Quaternionf hold, AvatarRenderState avatar, PoseStack stack,
+            SubmitNodeCollector collector, int light) {
+        Vector3f along = new Vector3f(palm.x + (right ? shoulder.x : -shoulder.x), palm.y - shoulder.y, palm.z - shoulder.z).normalize();
+        Vector3f up = new Vector3f(0.0f, -1.0f, 0.0f);
+        if (hold != null) {
+            hold.transform(up);
+        }
         up.sub(new Vector3f(along).mul(up.dot(along)));
         // zeigt die Waffe in Richtung des Arms (ein Stich), bleibt die Hand, wie sie ist
         float clear = Mth.clamp((up.length() - 0.25f) / 0.35f, 0.0f, 1.0f);

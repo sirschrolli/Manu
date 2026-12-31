@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.player.AbstractClientPlayer;
+
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -61,7 +62,7 @@ public final class HeroMoves {
 
     private static void mark(LivingEntity entity, LivingEntityRenderState state) {
         // (auch die Spiegelbilder: Sie sollen sich bewegen wie der, den sie spiegeln)
-        if (!(entity instanceof AbstractClientPlayer || entity instanceof MirrorImageEntity) || !(state instanceof HumanoidRenderState human)) {
+        if (!(entity instanceof Avatar || entity instanceof MirrorImageEntity) || !(state instanceof HumanoidRenderState human)) {
             return;
         }
         if (!ModClientConfig.HERO_MOVES.get() || entity.isSleeping() || state.isAutoSpinAttack || entity.isSpectator()) {

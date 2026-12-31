@@ -65,6 +65,18 @@ public final class DragonRiders {
         return at.add(seat.x + p.x, seat.y + p.y, seat.z + p.z);
     }
 
+    /** Wie steil es für {@code rider} gerade hinaufgeht (Grad; im Sturz negativ; 0 im Überschlag und für jeden, der nicht reitet). */
+    public static float climb(LivingEntity rider, float partial, float bodyYaw) {
+        Vec3 at = rider.getPosition(partial);
+        Seat seat = seat(rider, partial, at.x, at.y, at.z);
+        if (seat == null) {
+            return 0.0f;
+        }
+        float up = seat.turn.transform(new Vector3f(0.0f, 1.0f, 0.0f)).y;
+        float ahead = seat.turn.transform(new Vector3f(-Mth.sin(bodyYaw * Mth.DEG_TO_RAD), 0.0f, Mth.cos(bodyYaw * Mth.DEG_TO_RAD))).y;
+        return (float) Math.asin(Mth.clamp(ahead, -1.0f, 1.0f)) * Mth.RAD_TO_DEG * Mth.clamp((up - 0.35f) / 0.35f, 0.0f, 1.0f);
+    }
+
     private static @Nullable Seat seat(LivingEntity rider, float partial, double x, double y, double z) {
         if (!(rider.getVehicle() instanceof DragonEntity dragon) || dragon.grips()
                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon) instanceof DragonRenderer renderer)) {

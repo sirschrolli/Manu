@@ -147,8 +147,9 @@ def grund() -> list[Clip]:
     # in der Luft
     c = Clip("springt", STEHT)
     c.to(1.5, STEHT.but(hip=(0, 1.0, 0), hipr=(6, 0, 0), rh=arm(R, -24, 20, 8), lh=arm(L, -24, 20, 8)), "out")
-    c.to(3.5, STEHT.but(hip=(0, -0.8, 0), hipr=(4, 0, 0), chest=(-5, 0, 0), rh=arm(R, 52, 46, 14), lh=arm(L, 46, 50, 14), free=1.0, legr=(-52, 2, 74), legl=(6, -2, 26)), "out")
-    c.to(6, STEHT.but(hipr=(5, 0, 0), chest=(-2, 0, 0), rh=arm(R, 30, 40, 26), lh=arm(L, 26, 42, 26), free=1.0, legr=(-38, 4, 58), legl=(10, -4, 34)))
+    # das rechte Knie geht hoch, der linke Arm mit ihm nach vorn, der rechte nach hinten; oben breiten sich beide zum Gleichgewicht aus
+    c.to(3.5, STEHT.but(hip=(0, -0.8, 0), hipr=(4, 6, 0), chest=(-4, -14, 0), rh=arm(R, -30, 46, 22), lh=arm(L, 58, 62, 12), free=1.0, legr=(-54, 2, 74), legl=(12, -2, 22)), "out")
+    c.to(6, STEHT.but(hipr=(6, 3, 0), chest=(0, -6, 0), rh=arm(R, -14, 40, 40), lh=arm(L, 30, 46, 34), free=1.0, legr=(-40, 4, 56), legl=(14, -4, 32)))
     out.append(c)
 
     def fallen(a):

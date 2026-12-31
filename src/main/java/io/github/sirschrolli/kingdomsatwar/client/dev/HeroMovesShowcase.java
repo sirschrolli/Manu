@@ -138,7 +138,7 @@ final class HeroMovesShowcase {
     }
 
     /** Ein Hieb, wie ein Klick ihn auslöst. */
-    private static void swing(LivingEntity who) {
+    static void swing(LivingEntity who) {
         who.swing(InteractionHand.MAIN_HAND, who.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), false);
     }
 
@@ -452,8 +452,9 @@ final class HeroMovesShowcase {
         enter(steps, stage);
         int[] ids = new int[4];
         steps.add(Step.server(level -> {
-            String[] types = {"minecraft:horse", "minecraft:oak_boat", "minecraft:minecart", "kingdomsatwar:seat"};
-            for (int i = 0; i < 4; i++) {
+            String[] types = {"minecraft:horse", "minecraft:oak_boat", "minecraft:minecart"};
+            level.setBlock(net.minecraft.core.BlockPos.containing(OX + 3.6, stage.y, OZ), net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState(), 2);
+            for (int i = 1; i < 3; i++) {
                 net.minecraft.world.entity.Entity vehicle = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(types[i])).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 vehicle.snapTo(OX + i * 2.4 - 3.6, stage.y + (i == 3 ? 0.55 : 0.0), OZ, 55.0f, 0.0f);
                 if (vehicle instanceof net.minecraft.world.entity.Mob mob) {
@@ -471,16 +472,13 @@ final class HeroMovesShowcase {
         }));
         steps.add(Step.waitTicks(20));
         steps.add(Step.once(minecraft -> {
-            for (int i = 0; i < 4; i++) {
+            for (int i = 1; i < 4; i++) {                                           // (der Reiter zu Pferd: helden_ritt)
                 Puppet puppet = add(minecraft, cast, stage, i * 4 + 1, i * 2.4 - 3.6, 0.0, 55.0f);
-                net.minecraft.world.entity.Entity vehicle = minecraft.level.getEntity(ids[i]);
+                net.minecraft.world.entity.Entity vehicle = i < 3 ? minecraft.level.getEntity(ids[i]) : chair(minecraft, stage);
                 if (vehicle != null) {
                     puppet.startRiding(vehicle, true, false);
                     vehicle.positionRider(puppet);
                     puppet.turn(55.0f, 0.0f);
-                }
-                if (i == 0) {
-                    puppet.hold(item("steel_sword"), 1.6f);
                 }
             }
         }));
@@ -495,6 +493,81 @@ final class HeroMovesShowcase {
         steps.add(Step.waitTicks(4));
         steps.add(Step.screenshot("sitz_seite"));
         leave(steps, cast);
+    }
+
+    /** Der eigene Spieler im Sattel: auf einem Pferd und auf einem Drachen, von außen gesehen. */
+    static void ride(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.command("gamemode creative"));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.62, 0.0, 6.0, 1.62, 0.0));
+        steps.add(Step.waitTicks(20));
+        for (int kind = 0; kind < 3; kind++) {
+            boolean dragon = kind > 0;
+            boolean fly = kind == 2;
+            steps.add(Step.server(level -> {
+                net.minecraft.server.level.ServerPlayer player = level.players().getFirst();
+                net.minecraft.world.entity.Mob mount;
+                if (dragon) {
+                    var d = DragonLooksShowcase.put(level, stage, io.github.sirschrolli.kingdomsatwar.dragon.DragonType.FIRE, io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage.ADULT,
+                            0.0, 0.0, 0.0, -90.0f);
+                    DragonLooksShowcase.dress(d, false, false, true, false);
+                    if (fly) {
+                        d.setPos(OX, stage.y + 9.0, OZ);
+                        d.setFlying(true);
+                    }
+                    mount = d;
+                } else {
+                    var horse = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.FARM_HORSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    horse.snapTo(OX, stage.y, OZ, -90.0f, 0.0f);
+                    horse.setTamed(true);
+                    horse.setItemSlot(EquipmentSlot.SADDLE, item("minecraft:saddle"));
+                    horse.setNoAi(true);
+                    level.addFreshEntity(horse);
+                    mount = horse;
+                }
+                mount.setYBodyRot(-90.0f);
+                mount.setYHeadRot(-90.0f);
+                player.setItemSlot(EquipmentSlot.MAINHAND, item("steel_sword"));
+                player.startRiding(mount, true, true);
+            }));
+            steps.add(Step.waitTicks(40));
+            for (int side = 0; side < 4; side++) {
+                // von schräg vorn, von der Seite, von schräg hinten und von oben hinten (Winkel gegen die Blickrichtung des Reiters)
+                double turn = Math.toRadians(new double[] {40.0, 92.0, 150.0, 180.0}[side]);
+                double far = dragon ? 5.6 : 3.4;
+                double high = side == 3 ? 3.4 : dragon ? 1.7 : 0.9;
+                steps.add(Step.once(minecraft -> {
+                    minecraft.player.setYRot(-90.0f);
+                    minecraft.player.setXRot(6.0f);
+                    Vec3 at = minecraft.player.position().add(0.0, 1.0, 0.0);
+                    double x = at.x + Math.cos(turn) * far;
+                    double z = at.z + Math.sin(turn) * far;
+                    var eye = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityTypes.MARKER, minecraft.level);
+                    double flat = Math.sqrt((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z));
+                    eye.snapTo(x, at.y + high, z, (float) (-Math.toDegrees(Math.atan2(at.x - x, at.z - z))), (float) Math.toDegrees(Math.atan2(high, flat)));
+                    eye.setOldPosAndRot();
+                    minecraft.setCameraEntity(eye);
+                }));
+                steps.add(Step.waitTicks(3));
+                steps.add(Step.screenshot("ritt_" + (fly ? "flug_" : dragon ? "drache_" : "pferd_") + side));
+            }
+            steps.add(Step.once(minecraft -> minecraft.setCameraEntity(minecraft.player)));
+            steps.add(Step.server(level -> level.players().getFirst().stopRiding()));
+            steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
+            steps.add(Step.waitTicks(10));
+            steps.add(RulerShowcase.at(stage, 0.0, 1.62, 0.0, 6.0, 1.62, 0.0));
+            steps.add(Step.waitTicks(10));
+        }
+    }
+
+    /** Ein Sitz auf der Stufe rechts – nur in diesem Spiel, der Server weiß nichts von ihm. */
+    private static net.minecraft.world.entity.Entity chair(Minecraft minecraft, Stage stage) {
+        var seat = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SEAT.get().create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        seat.setId(-1_500_000_000);
+        seat.snapTo(OX + 3.6, stage.y + 0.5, OZ, 55.0f, 0.0f);
+        minecraft.level.addEntity(seat);
+        return seat;
     }
 
     // =====================================================================================

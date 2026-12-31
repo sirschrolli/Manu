@@ -200,6 +200,16 @@ final class Showcase {
                 case "helden_halten" -> HeroMovesShowcase.holding(steps);
                 case "helden_sonst" -> HeroMovesShowcase.other(steps);
                 case "helden_sitz" -> HeroMovesShowcase.seats(steps);
+                case "helden_ritt" -> HeroMovesShowcase.ride(steps);
+                case "helden_film_ritt" -> HeroFilmShowcase.ride(steps);
+                case "helden_film_drache" -> HeroFilmShowcase.dragon(steps);
+                case "helden_film_lauf" -> HeroFilmShowcase.run(steps);
+                case "helden_film_duell" -> HeroFilmShowcase.duel(steps);
+                case "helden_film_waffen1" -> HeroFilmShowcase.weapons(steps, 0, 2);
+                case "helden_film_waffen2" -> HeroFilmShowcase.weapons(steps, 2, 4);
+                case "helden_film_ich1" -> HeroFilmShowcase.own(steps, 0, 3);
+                case "helden_film_ich2" -> HeroFilmShowcase.own(steps, 3, 6);
+                case "helden_film_schar" -> HeroFilmShowcase.band(steps);
                 case "helden_ich" -> HeroMovesShowcase.own(steps);
                 case "helden_ich_film" -> HeroMovesShowcase.ownFilm(steps, 0, 6);
                 case "zombies" -> ZombieShowcase.portraits(steps);

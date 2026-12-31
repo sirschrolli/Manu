@@ -87,7 +87,7 @@ final class ZombieShowcase {
     }
 
     /** Für die Vorführung am hellen Tag: Die Sonne steckt keinen von ihnen an. */
-    private static void shade(Deque<Step> steps) {
+    static void shade(Deque<Step> steps) {
         steps.add(Step.once(minecraft -> NeoForge.EVENT_BUS.addListener(EntityTickEvent.Post.class, event -> {
             if (event.getEntity() instanceof Zombie zombie && zombie.isOnFire()) {
                 zombie.clearFire();

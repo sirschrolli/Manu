@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.moves;
 
+import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
@@ -147,6 +148,8 @@ final class HeroAnimator {
         boolean fresh = Float.isNaN(this.time) || dt > 10.0f || dt < -1.0f;
         if (fresh) {
             dt = 0.0f;
+            this.clip = null;
+            this.lastHit = this.lastSwing = this.alert = now - 999.0f;
         }
         if (fresh || dt > 1.0e-4f) {
             this.time = now;
@@ -169,13 +172,20 @@ final class HeroAnimator {
         boolean left = entity.getMainArm() == HumanoidArm.LEFT;
         System.arraycopy(this.body.now, 0, this.act, 0, this.act.length);
         this.flinch(entity, partialTicks);
+        if (this.ground == Ground.DRAGON) {
+            // im Steigflug beugt er sich vor, statt mit dem Drachen nach hinten zu kippen, und schaut trotzdem dorthin, wohin er schaut
+            float climb = DragonRiders.climb(entity, partialTicks, state.bodyRot);
+            float lean = Mth.clamp(climb * 0.65f, -12.0f, 28.0f);
+            this.nudge(CHEST, lean, 0.0f, 0.0f);
+            this.nudge(HeroPose.HEAD, climb - lean, 0.0f, 0.0f);
+        }
         if (left) {
             HeroPose.mirror(MOTION, this.act, this.spare);
         }
         pose.take(MOTION, this.act);
         pose.busy = this.ground.busy();
         if (this.slashing()) {
-            pose.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style));
+            pose.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style), null);
         }
         if (viewed) {
             HeroPose own = new HeroPose(MOTION.size());
@@ -189,7 +199,10 @@ final class HeroAnimator {
                 HeroPose.mirror(MOTION, this.act, this.spare);
             }
             own.take(MOTION, this.act);
-            own.ribbon = pose.ribbon;
+            own.limits = OwnView.Limits.of(this.style, this.dig > 0.0f);
+            if (pose.ribbon != null) {
+                own.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style), own.limits);
+            }
             pose.own = own;
         }
         return pose;
@@ -354,13 +367,16 @@ final class HeroAnimator {
             return;
         }
         HeroClicks.Kind kind = HeroClicks.kind(entity, partial);
-        boolean thrown = throwable(this.held) && this.held.getItem() instanceof ProjectileItem;
-        if (kind == HeroClicks.Kind.USE && this.style != HeroStyle.MAGIC && this.style != HeroStyle.ROD || this.style == HeroStyle.NONE && kind != HeroClicks.Kind.DIG) {
-            boolean weapon = this.style.authored();
-            this.play(thrown ? "wirft" : "greift", 1.0f, false, weapon);
+        boolean tool = this.style == HeroStyle.TOOL || this.style == HeroStyle.FIST || this.style == HeroStyle.AXE || this.style == HeroStyle.HAMMER || this.style == HeroStyle.NONE;
+        if (kind == HeroClicks.Kind.USE || this.style == HeroStyle.NONE && kind != HeroClicks.Kind.DIG || kind == HeroClicks.Kind.WORK && this.style == HeroStyle.FIST) {
+            // greifen, hinstellen, werfen: mit der Rechten – oder mit der Linken, wenn die Rechte eine Waffe führt
+            this.play(throwable(this.held) ? "wirft" : "greift", 1.0f, false, this.style.authored());
             return;
         }
-        boolean tool = this.style == HeroStyle.TOOL || this.style == HeroStyle.FIST || this.style == HeroStyle.AXE || this.style == HeroStyle.HAMMER || this.style == HeroStyle.NONE;
+        if (kind == HeroClicks.Kind.WORK && tool) {
+            this.play("werkzeug_1", 1.1f, true, false);
+            return;
+        }
         if (kind == HeroClicks.Kind.DIG && (tool || this.quick > 1) || this.quick > (tool ? 1 : 3) && kind != HeroClicks.Kind.HIT) {
             if (this.dig == 0.0f) {
                 this.body.cut(3.0f);
@@ -404,6 +420,7 @@ final class HeroAnimator {
         this.clip = next;
         this.rate = rate;
         this.at = next.stride;
+        this.returned = false;
         this.swing = blow;
         this.leftHand = left;
     }
@@ -502,6 +519,18 @@ final class HeroAnimator {
         if (this.moving > 0.004f) {
             this.stride(own);
             MOTION.mix(this.base, this.step, this.moving);
+        }
+        // wer etwas trägt, hält es vor sich, statt damit zu schlenkern
+        boolean right = this.style == HeroStyle.NONE && !this.held.isEmpty();
+        boolean left = !entity.getOffhandItem().isEmpty() && !both;
+        if (right || left) {
+            this.plain("traegt", this.time, this.act);
+            if (right) {
+                this.arm(this.act, HeroPose.ARM_R, 0.75f);
+            }
+            if (left) {
+                this.arm(this.act, HeroPose.ARM_L, 0.75f);
+            }
         }
         if (both) {
             // in der Linken ist schon etwas: Sie lässt die große Waffe los
@@ -687,7 +716,9 @@ final class HeroAnimator {
         if (this.at >= this.clip.ticks || this.ground.busy()) {
             this.clip = null;
             this.body.cut(this.swing ? 5.0f : 3.0f);
-            this.hands.cut(6.0f);
+            if (!this.returned) {
+                this.hands.cut(6.0f);
+            }
             return false;
         }
         this.clip.sample(this.at, this.act);
@@ -739,7 +770,16 @@ final class HeroAnimator {
         if (now.own == null) {
             return;
         }
-        if (this.clip != null && (this.swing || now == HeroStyle.FIST && !this.leftHand)) {
+        boolean busy = this.clip != null && (this.swing || now == HeroStyle.FIST && !this.leftHand);
+        if (busy && this.swing && this.at > last(this.clip) + 2.4f) {
+            // (aus der eigenen Sicht wäre die Waffe beim Ausschwingen lange aus dem Bild: Sie kommt gleich zurück)
+            if (!this.returned) {
+                this.returned = true;
+                this.hands.cut(5.0f);
+            }
+            busy = false;
+        }
+        if (busy) {
             this.clip.sample(this.at, this.act);
         } else if (this.dig > 0.0f) {
             clip(this.digging).sample(this.loop, this.act);
@@ -747,6 +787,18 @@ final class HeroAnimator {
             clip(now.own).sample(this.time, this.act);
         }
         this.hands.show(this.act, dt, fresh);
+    }
+
+    private boolean returned;
+
+    /** Wann die Klinge zum letzten Mal beim Gegner ist. */
+    private static float last(RulerMotion.Clip clip) {
+        for (RulerMotion.Hide hide : clip.hides) {
+            if (hide.bone().equals("hit")) {
+                return hide.to();
+            }
+        }
+        return clip.stride + 2.0f;
     }
 
     // =====================================================================================
@@ -803,8 +855,8 @@ final class HeroAnimator {
         }
     }
 
-    /** Die Spur der Klinge: Heft und Spitze jetzt und in den Augenblicken davor; hell ist nur, was sich schnell bewegt. */
-    private List<float[]> ribbon(boolean left, float reach) {
+    /** Die Spur der Klinge: Heft und Spitze jetzt und in den Augenblicken davor; hell ist nur, was sich schnell bewegt ({@code own}: aus der eigenen Sicht). */
+    private List<float[]> ribbon(boolean left, float reach, OwnView.@Nullable Limits own) {
         List<float[]> out = new ArrayList<>();
         int bone = left ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
         Vector3f up = new Vector3f();
@@ -822,6 +874,9 @@ final class HeroAnimator {
                 HeroPose.mirror(MOTION, this.act, this.spare);
             }
             HeroPose.place(MOTION, this.act, TURN, PLACE);
+            if (own != null) {
+                OwnView.tame(own, left ? -OwnView.EYE_X : OwnView.EYE_X, reach, PLACE[bone], TURN[bone], null);
+            }
             TURN[bone].transform(up.set(0.0f, -1.0f, 0.0f));
             Vector3f palm = PLACE[bone];
             tip.set(up).mul(reach * 0.97f).add(palm);

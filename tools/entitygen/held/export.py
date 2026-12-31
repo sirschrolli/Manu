@@ -18,7 +18,7 @@ from .rig import DRIVEN, MOVED, PIVOTS, quat
 ROOT = Path(__file__).resolve().parents[3]
 ZIEL = ROOT / "src/main/resources/assets/kingdomsatwar/held/held.moves"
 #: so viele Ticks nach dem Klick soll die Klinge vorn sein
-SOFORT = 2.4
+SOFORT = 2.1
 
 
 def daten(alle) -> bytes:
@@ -44,7 +44,11 @@ def daten(alle) -> bytes:
         hit = c.marks.get("hit")
         o.flt(getattr(c, "stride", 0.0) if c.loop else max(0.0, hit[0] - SOFORT) if hit else 0.0)
         o.short(len(poses))
-        o.byte(0)
+        # wann die Klinge beim Gegner ist: das erste und das letzte Mal (danach kehren die Hände aus der eigenen Sicht zurück)
+        o.byte(1 if hit else 0)
+        if hit:
+            o.utf("hit")
+            o.flt(hit[0], hit[-1])
         for b in DRIVEN:
             q = np.array([quat(p[b][0]) for p in poses])
             for i in range(1, len(q)):

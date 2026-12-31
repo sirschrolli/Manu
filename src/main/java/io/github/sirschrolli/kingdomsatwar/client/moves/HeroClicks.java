@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.moves;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -24,7 +26,14 @@ import net.neoforged.neoforge.client.event.InputEvent;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 final class HeroClicks {
     enum Kind {
-        HIT, DIG, USE
+        /** Ein Schlag (auch einer ins Leere, auch eine Kraft der Waffe). */
+        HIT,
+        /** Er baut einen Block ab. */
+        DIG,
+        /** Er greift nach etwas: Tür, Truhe, Hebel, Dorfbewohner … */
+        USE,
+        /** Er benutzt, was er hält, an einem Block: setzen, pflügen, entrinden. */
+        WORK
     }
 
     private static boolean used;
@@ -43,11 +52,17 @@ final class HeroClicks {
     static Kind kind(LivingEntity entity, float partial) {
         Minecraft minecraft = Minecraft.getInstance();
         if (entity == minecraft.player) {
-            if (used) {
-                return Kind.USE;
-            }
             HitResult hit = minecraft.hitResult;
-            return hit != null && hit.getType() == HitResult.Type.BLOCK ? Kind.DIG : Kind.HIT;
+            if (!used) {
+                return hit != null && hit.getType() == HitResult.Type.BLOCK ? Kind.DIG : Kind.HIT;
+            }
+            if (hit instanceof EntityHitResult at) {
+                return at.getEntity() instanceof Enemy ? Kind.HIT : Kind.USE;
+            }
+            if (hit instanceof BlockHitResult at && hit.getType() == HitResult.Type.BLOCK) {
+                return grips(entity.level().getBlockState(at.getBlockPos())) && !entity.isShiftKeyDown() ? Kind.USE : Kind.WORK;
+            }
+            return Kind.HIT;
         }
         HitResult hit = entity.pick(4.5, partial, false);
         if (!(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK) {
@@ -63,11 +78,12 @@ final class HeroClicks {
                 return Kind.HIT;
             }
         }
-        BlockState state = entity.level().getBlockState(block.getBlockPos());
-        if (state.hasBlockEntity() || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock || state.getBlock() instanceof FenceGateBlock
-                || state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock) {
-            return Kind.USE;
-        }
-        return Kind.DIG;
+        return grips(entity.level().getBlockState(block.getBlockPos())) ? Kind.USE : Kind.DIG;
+    }
+
+    /** Etwas, das man anfasst? */
+    private static boolean grips(BlockState state) {
+        return state.hasBlockEntity() || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock || state.getBlock() instanceof FenceGateBlock
+                || state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock;
     }
 }

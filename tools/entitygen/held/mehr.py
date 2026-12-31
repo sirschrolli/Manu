@@ -17,7 +17,8 @@ from .moves import EASE, mixed
 def haltungen() -> list[Clip]:
     out = []
     # ---- im Sattel: rittlings, die Zügel in den Händen
-    sattel = STEHT.but(hipr=(-3, 0, 0), chest=(5, 0, 0), rh=(-2.6, 7.4, -6.4), lh=(2.2, 7.2, -6.6), free=1.0, legr=(-54, 30, 62), legl=(-54, -30, 62))
+    # (die Knie gehen nach außen um den Leib des Pferds herum, die Füße hängen neben seinen Flanken)
+    sattel = STEHT.but(hipr=(-3, 0, 0), chest=(5, 0, 0), rh=(-2.6, 7.4, -6.4), lh=(2.2, 7.2, -6.6), fr=(-7.3, -2.2, 26, 8, 3.2), fl=(7.3, -2.2, 26, 8, 3.2))
 
     def reitet(a):
         s = State.of(sattel)
@@ -25,17 +26,16 @@ def haltungen() -> list[Clip]:
              rh=(0, 0.25 * math.sin(2 * a - 0.8), 0.3 * math.sin(2 * a)), lh=(0, 0.25 * math.sin(2 * a - 0.8), 0.3 * math.sin(2 * a)))
         return s
     out.append(schleife("reitet", 26, reitet))
-    galopp = sattel.but(hip=(0, -1.2, -0.6), hipr=(18, 0, 0), chest=(9, 0, 0), rh=(-2.2, 5.6, -8.2), lh=(1.8, 5.4, -8.4), legr=(-66, 26, 84), legl=(-66, -26, 84))
+    galopp = sattel.but(hip=(0, -1.2, -0.6), hipr=(18, 0, 0), chest=(9, 0, 0), rh=(-2.2, 5.6, -8.2), lh=(1.8, 5.4, -8.4), fr=(-7.3, -1.0, 24, 16, 3.6), fl=(7.3, -1.0, 24, 16, 3.6))
 
     def galoppiert(a):
         s = State.of(galopp)
         plus(s, hip=(0, 0.9 * math.sin(a), 0.3 * math.cos(a)), hipr=(5 * math.sin(a - 0.5), 0, 0), chest=(-5 * math.sin(a - 1.0), 0, 0),
-             rh=(0, 0.7 * math.sin(a - 0.9), 0.9 * math.cos(a)), lh=(0, 0.7 * math.sin(a - 0.9), 0.9 * math.cos(a)),
-             legr=(-7 * math.sin(a), 0, 12 * math.sin(a)), legl=(-7 * math.sin(a), 0, 12 * math.sin(a)))
+             rh=(0, 0.7 * math.sin(a - 0.9), 0.9 * math.cos(a)), lh=(0, 0.7 * math.sin(a - 0.9), 0.9 * math.cos(a)))
         return s
     out.append(schleife("galoppiert", 9, galoppiert))
     # ---- auf den breiten Schultern eines Drachen
-    breit = sattel.but(hipr=(4, 0, 0), chest=(8, 0, 0), rh=(-2.4, 8.6, -6.4), lh=(2.0, 8.4, -6.6), legr=(-50, 52, 48), legl=(-50, -52, 48))
+    breit = sattel.but(hipr=(4, 0, 0), chest=(8, 0, 0), rh=(-2.4, 8.6, -6.4), lh=(2.0, 8.4, -6.6), fr=(-9.2, -1.4, 34, 8, 5.2), fl=(9.2, -1.4, 34, 8, 5.2))
 
     def fliegt(a):
         s = State.of(breit)
@@ -174,17 +174,17 @@ def ich() -> list[Clip]:
     weg = dict(lh=(7.6, 13.4, 0.6))
     zwei = lambda griff: dict(lhold=1.0, lgrip=griff)  # noqa: E731
     lage = {
-        "schwert": Rig(rh=(-7.0, 7.0, -4.8), rup=(0.17, -0.93, -0.33), redge=(0.05, 0.33, -0.94), **weg),
+        "schwert": Rig(rh=(-8.0, 6.7, -4.8), rup=(0.13, -0.90, -0.42), redge=(0.05, 0.42, -0.90), **weg),
         "dolch": Rig(rh=(-6.4, 6.6, -5.8), rup=(0.24, -0.66, -0.71), redge=(0.05, 0.72, -0.69), **weg),
-        "axt": Rig(rh=(-7.0, 7.2, -4.8), rup=(0.10, -0.95, -0.30), redge=(0.05, 0.30, -0.95), **weg),
+        "axt": Rig(rh=(-7.8, 6.7, -4.8), rup=(0.10, -0.93, -0.36), redge=(0.05, 0.36, -0.93), **weg),
         "rapier": Rig(rh=(-6.2, 6.6, -6.2), rup=(0.20, -0.62, -0.76), redge=(0.05, 0.76, -0.64), **weg),
-        "gross": Rig(rh=(-5.4, 6.2, -5.4), rup=(-0.05, -0.92, -0.39), redge=(0, 0.39, -0.92), **zwei(-3.4)),
-        "hammer": Rig(rh=(-5.6, 6.4, -5.2), rup=(-0.07, -0.93, -0.36), redge=(0, 0.36, -0.93), **zwei(-5.0)),
-        "stange": Rig(rh=(-7.0, 8.4, -2.4), rup=(0.00, -0.80, -0.60), redge=(0, 0.60, -0.80), relb=(-0.8, 0.2, 0.8), **zwei(6.0)),
-        "stab": Rig(rh=(-6.0, 8.6, -3.4), rup=(0.22, -0.82, -0.53), redge=(0, 0.53, -0.82), relb=(-0.8, 0.2, 0.8), **zwei(6.6)),
+        "gross": Rig(rh=(-6.6, 6.6, -5.4), rup=(-0.05, -0.88, -0.47), redge=(0, 0.47, -0.88), **zwei(-3.4)),
+        "hammer": Rig(rh=(-6.6, 6.8, -5.2), rup=(-0.07, -0.90, -0.43), redge=(0, 0.43, -0.90), **zwei(-5.0)),
+        "stange": Rig(rh=(-9.4, 10.6, -4.0), rup=(0.06, -0.64, -0.77), redge=(0, 0.77, -0.64), relb=(-0.8, 0.2, 0.8), **zwei(6.0)),
+        "stab": Rig(rh=(-9.2, 10.6, -4.0), rup=(0.08, -0.72, -0.69), redge=(0, 0.69, -0.72), relb=(-0.8, 0.2, 0.8), **zwei(6.6)),
         "zauber": Rig(rh=(-7.2, 7.2, -5.4), rup=(0.04, -0.96, -0.28), redge=(0, 0.28, -0.96), **weg),
-        "werkzeug": Rig(rh=(-7.0, 7.0, -5.0), rup=(0.10, -0.92, -0.38), redge=(0.04, 0.38, -0.92), **weg),
-        "faust": Rig(rh=(-7.4, 7.6, -5.8), relb=(-0.8, 0.9, 0.3), **weg),
+        "werkzeug": Rig(rh=(-7.0, 6.4, -5.0), rup=(0.10, -0.92, -0.38), redge=(0.04, 0.38, -0.92), **weg),
+        "faust": Rig(rh=(-7.0, 6.2, -6.4), relb=(-0.8, 0.9, 0.3), **weg),
     }
     return [ruht(f"{art}_ich", r, 64, amp=0.8, weight=0.25, weapon=0.5) for art, r in lage.items()]
 
@@ -197,6 +197,8 @@ def rest() -> list[Clip]:
         plus(s, hip=(0, 0.6 * math.sin(a), 0), rh=(0, 0.5 * math.sin(a - 0.8), 0), lh=(0, 0.5 * math.sin(a - 0.8), 0), legr=(3 * math.sin(a), 0, 0), legl=(-3 * math.sin(a), 0, 0))
         return s
     out.append(schleife("schwebt", 48, schwebt))
+    # etwas in der Hand tragen: der Unterarm vor dem Leib
+    out.append(ruht("traegt", STEHT.but(rh=arm(R, 6, 50, 5), lh=arm(L, 6, 50, 5)), 80, amp=0.9, weight=0.5))
 
     # mit bloßer Hand auf einen Block schlagen
     hoch = State.of(STEHT.but(hipr=(4, 18, 0), chest=(2, 14, 0), rh=(-6.6, 4.4, -2.0), lh=(5.0, 7.4, -5.4), fr=(-2.5, 1.8, 14, 0, 0), fl=(2.4, -1.8, 6, 0, 0)))

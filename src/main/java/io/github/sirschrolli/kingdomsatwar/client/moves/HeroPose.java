@@ -37,7 +37,8 @@ public final class HeroPose extends ZombiePose {
     private final Quaternionf lean = new Quaternionf();
     /** Beide Arme gehören der Bewegung (klettern, schwimmen …), auch wenn Minecraft sie anders hielte. */
     boolean busy;
-    /** Für die eigene Sicht: rennt er, geht er, und wo im Schritt ist er? */
+    /** Für die eigene Sicht: In welchen Grenzen bleibt die Waffe, rennt er, geht er, und wo im Schritt ist er? */
+    OwnView.Limits limits = OwnView.Limits.PLAIN;
     float sprint;
     float going;
     float gait;

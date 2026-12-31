@@ -236,7 +236,7 @@ final class DragonLooksShowcase {
     // Was er trägt, wer auf ihm sitzt, wie er zuschlägt
     // =====================================================================================
 
-    private static void dress(DragonEntity d, boolean steel, boolean draconium, boolean saddle, boolean bags) {
+    static void dress(DragonEntity d, boolean steel, boolean draconium, boolean saddle, boolean bags) {
         d.setTame(true, false);
         if (steel || draconium) {
             d.setItemSlot(EquipmentSlot.BODY, new ItemStack(steel ? ModItems.STEEL_DRAGON_ARMOR.get() : ModItems.DRACONIUM_DRAGON_ARMOR.get()));
@@ -276,7 +276,7 @@ final class DragonLooksShowcase {
         }
     }
 
-    private static Mannequin rider(ServerLevel level, DragonEntity dragon) {
+    static Mannequin rider(ServerLevel level, net.minecraft.world.entity.Entity dragon) {
         Mannequin m = Mannequin.create(EntityTypes.MANNEQUIN, level);
         m.snapTo(dragon.getX(), dragon.getY(), dragon.getZ(), dragon.getYRot(), 0.0f);
         level.addFreshEntity(m);
