@@ -67,10 +67,10 @@ index fcfa7bdf..c5731989 100644
          server.execute(() -> {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java
 new file mode 100644
-index 00000000..bf2d8997
+index 00000000..8e0e27a6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveStylesShowcase.java
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,153 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -119,6 +119,10 @@ index 00000000..bf2d8997
 +    static void scene(Deque<Step> steps, String style) {
 +        scene(steps, style, 0, false);
 +        front(steps, style);
++    }
++
++    static void side(Deque<Step> steps, String style) {
++        scene(steps, style, 0, false);
 +    }
 +
 +    static void front(Deque<Step> steps, String style) {
@@ -221,13 +225,16 @@ index 00000000..bf2d8997
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 147caa7f..c2d9c045 100644
+index 147caa7f..0a75648d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -219,6 +219,12 @@ final class Showcase {
+@@ -219,6 +219,15 @@ final class Showcase {
                  case "film16_bogen" -> HeroArmsFilm.bows(steps);
                  case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                  case "film16_finale" -> HeroArmsFilm.finale(steps);
++                case "seite_a" -> MoveStylesShowcase.side(steps, "a");
++                case "seite_b" -> MoveStylesShowcase.side(steps, "b");
++                case "seite_c" -> MoveStylesShowcase.side(steps, "c");
 +                case "vorn_a" -> MoveStylesShowcase.front(steps, "a");
 +                case "vorn_b" -> MoveStylesShowcase.front(steps, "b");
 +                case "vorn_c" -> MoveStylesShowcase.front(steps, "c");
