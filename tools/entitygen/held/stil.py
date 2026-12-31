@@ -158,16 +158,48 @@ def mit_schwert(links, ort, rup, redge, schwing: float, wippt: float, spaet: flo
 # Hiebe
 # =============================================================================================
 
+#: Werte des Gangs mit einer Waffe: (Ticks, Schrittlänge, Anteil am Boden) und der Rest
+GANG = {
+    "b": (((13.3, 46, 0.36), dict(hub=2.2, ferse=2.9, neig=6.5, federn=1.5, tief=0.7, dreh=8, gegen=6, wiege=0.55, kipp=2.4, flug=0.9, zeh=40)),
+          ((12.5, 56, 0.29), dict(hub=3.4, ferse=4.1, neig=14, federn=1.9, tief=0.9, dreh=11, gegen=8, wiege=0.4, kipp=2.6, flug=1.7, zeh=48))),
+    "c": (((13.3, 46, 0.34), dict(hub=3.0, ferse=3.1, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=9, wiege=0.6, kipp=3.4, flug=1.3, zeh=46)),
+          ((13.4, 60, 0.26), dict(hub=4.4, ferse=4.1, neig=24, federn=2.4, tief=1.7, dreh=15, gegen=11, wiege=0.4, kipp=3.6, flug=2.4, zeh=56)))}
+
+
+def waehle(stil: str) -> None:
+    """Stellt den Stil für alles Folgende ein: „b“ weiche Gelenke, „c“ Actionspiel (für „a“ wird „b“ gerade gemacht)."""
+    from . import waffen
+    Kette.kraft, Kette.federn, Kette.saetze = (1.35, 0.7, 1.0) if stil == "c" else (1.0, 0.0, 0.0)
+    (waffen.LAUF, waffen.LAUF_KW), (waffen.RENN, waffen.RENN_KW) = GANG["c" if stil == "c" else "b"]
+
+
 #: So schnell sind Hüfte, Brust, Arm, Klinge (Ticks): nacheinander, jede zieht die nächste mit
 FOLGE = {"hip": 2.05, "hipr": 2.05, "belly": 2.2, "chest": 2.3, "look": 2.0, "rh": 2.6, "lh": 2.9, "relb": 2.6, "lelb": 2.6, "jaw": 2.4}
+
+
+def kraeftig(r: Rig, k: float) -> Rig:
+    """Dieselbe Haltung mit mehr Einsatz: tiefer, weiter vor, stärker gedreht (Fassung c). ``k`` = 1: unverändert."""
+    m = k - 1.0
+    if m <= 0 or r.free > 0.5:
+        return r
+
+    def f(v, *w):
+        return tuple(a * (1 + m * b) for a, b in zip(v, w))
+    hip = f(r.hip, 1.0, 1.1, 1.5)
+    fuss = {n: (v[0] * (1 + 0.35 * m), v[1] * (1 + 1.15 * m), v[2], v[3] * (1 + 0.9 * m), v[4]) for n, v in (("fr", r.fr), ("fl", r.fl))}
+    return r.but(hip=(hip[0], hip[1] + 2.2 * m, hip[2]), hipr=f(r.hipr, 1.0, 0.8, 1.0), chest=f(r.chest, 0.9, 0.7, 1.2), **fuss)
 
 
 class Kette:
     """Eine Folge von Hieben: Wo einer endet, beginnt der nächste."""
 
+    #: der Stil aller Ketten (siehe :func:`waehle`): Einsatz des Leibs, Nachfedern beim Treffer, Sprung in den Hieb (Modelleinheiten je ``satz`` eines Hiebs)
+    kraft, federn, saetze = 1.0, 0.0, 0.0
+
     def __init__(self, art: str, wacht: Rig, takt: float = 12.5, lang: float = 12.0, feder: float = 0.0, tempo: float = 1.0, einseitig: bool = False):
         """``takt``: so viele Ticks liegen zwischen zwei Hieben, für die sie gezeichnet ist; ``lang``: von der Faust bis zur Spitze."""
-        self.art, self.wacht, self.takt, self.lang, self.feder, self.tempo = art, wacht, takt, lang, feder, tempo
+        wacht = kraeftig(wacht, 1 + (self.kraft - 1) * 0.7)
+        self.art, self.wacht, self.takt, self.lang, self.feder, self.tempo = art, wacht, takt, lang, feder or self.federn, tempo
         self.einseitig = einseitig
         self.halten, self.dauer = takt * 0.92, takt * 1.28 + 6.0
         self.tau = 3.1 * (takt / 12.5) ** 0.55
@@ -190,12 +222,14 @@ class Kette:
 
     def hieb(self, name: str, koerper: Rig, bahn: list, *, tau: float | None = None, zurueck: list | None = None, luft: float = 0.0, schritt=(0.0, 0.62), ueber: float = 0.05,
              treffer: float | None = None, wirbel: float = 0.0, ab: Rig | None = None, weiter: bool = True, doppelt: float = 0.0,
-             links: list | None = None) -> "Kette":
+             links: list | None = None, satz: float = 0.0, ein: float = 0.0) -> "Kette":
         """
         ``bahn`` = [(Faust, wohin die Klinge zeigt), …]: Faust und Klinge laufen weich durch diese Lagen (der erste Ort ist, wo er gerade steht), die Klinge einen
         Hauch später als die Faust, die Schneide voran. Der Körper geht derweil zu ``koerper``. ``zurueck``: dieselbe Art Liste für den Weg in die Deckung.
-        ``doppelt``: gleichmäßig in so vielen Ticks durch mehrere Stöße; ``links``: Weg der linken Faust. ``ab``: beginnt aus dieser Haltung statt am Ende des letzten; ``weiter=False``: Der nächste beginnt trotzdem dort, wo der letzte endete.
+        ``ein`` (0…1): So weit zieht er den Arm nach einem Stoß gleich wieder ein. ``satz``: so hoch springt er dabei in Fassung c. ``doppelt``: gleichmäßig in so vielen Ticks durch mehrere Stöße; ``links``: Weg der linken Faust. ``ab``: beginnt aus dieser Haltung statt am Ende des letzten; ``weiter=False``: Der nächste beginnt trotzdem dort, wo der letzte endete.
         """
+        koerper = kraeftig(koerper, self.kraft)
+        luft = luft or satz * self.saetze
         a, b, w = (State.of(ab) if ab is not None else self.wo.copy()), State.of(koerper), State.of(self.wacht)
         tau = tau if tau is not None else self.tau
         mitte = 0 if self.wacht.lhold > 0.5 or koerper.lhold > 0.5 else R
@@ -226,7 +260,7 @@ class Kette:
                 alt = alt / max(1e-6, np.linalg.norm(alt))
                 n = float(np.linalg.norm(v))
                 soll = 0.0
-                if n > 1e-4:
+                if n > 1e-4 and q1 is None:                                       # (auf dem Rückweg bleibt sie, wie sie ist)
                     v = v / n
                     if not self.einseitig and float(v @ alt) < 0:
                         v = -v
@@ -296,9 +330,16 @@ class Kette:
             s["hip"] = s["hip"] * (1 - 0.12 * nach) + np.array([0, 0.45 * nach + 0.12 * atem, 0])
             s["hipr"] = s["hipr"] * (1 - 0.18 * nach)
             s["chest"] = s["chest"] * (1 - 0.24 * nach) + np.array([-1.6 * atem, 0, 0])
+            if ein:
+                e = weich((t - 1.35 * tau) / (0.30 * self.takt + 1.2))
+                s["hip"] = s["hip"] + (w["hip"] - s["hip"]) * 0.45 * ein * e
+                s["hipr"] = s["hipr"] + (w["hipr"] - s["hipr"]) * 0.35 * ein * e
+                s["chest"] = s["chest"] + (w["chest"] - s["chest"]) * 0.45 * ein * e
             s["lh"] = s["lh"] + (w["lh"] - s["lh"]) * 0.22 * nach
-            s["rh"] = s["rh"] + (f2(0.13) - endh) * nach + np.array([0, 0.25 * atem, 0])
-            s["rq"] = quat(rot((1, 0, 0), 2.5 * atem) @ matrix(qslerp(s["rq"], k2(0.10), nach)))
+            zur = weich((t - 1.35 * tau) / (0.30 * self.takt + 1.2)) if ein else nach
+            fh, fq = max(0.13, ein), max(0.10, ein)
+            s["rh"] = s["rh"] + (f2(fh * zur if ein else fh) - endh) * (1.0 if ein else nach) + np.array([0, 0.25 * atem, 0])
+            s["rq"] = quat(rot((1, 0, 0), 2.5 * atem) @ matrix(qslerp(s["rq"], k2(fq * zur if ein else fq), 1.0 if ein and zur > 0 else nach)))
             u = (t - self.halten) / (self.dauer - self.halten)
             if u > 0:
                 for kanal in list(s):
@@ -312,7 +353,7 @@ class Kette:
                     weit = math.hypot(b[fuss][0] - w[fuss][0], b[fuss][1] - w[fuss][1])
                     if weit > 0.6:
                         s[fuss][4] += math.sin(math.pi * weich(u * 1.18)) ** 2 * min(1.8, 0.6 + weit * 0.18)
-                s["rh"], s["rq"] = f2(0.13 + 0.87 * e), k2(0.10 + 0.90 * e)
+                s["rh"], s["rq"] = f2(fh + (1 - fh) * e), k2(fq + (1 - fq) * e)
                 s["lq"] = qslerp(s["lq"], w["lq"], e)
             # die Hände gehen mit den Schultern: ganz, wenn die Klinge nach vorn zeigt (der Arm streckt sich in den Hieb), sonst halb
             vor = max(0.0, float(matrix(s["rq"])[2, 1]))
@@ -333,9 +374,11 @@ class Kette:
             return self
         # hier geht es weiter
         ende = State.of(koerper)
-        ende["rh"], ende["rq"] = f2(0.13), k2(0.10)
+        ende["rh"], ende["rq"] = f2(max(0.13, ein)), k2(max(0.10, ein))
         ende["chest"], ende["hipr"] = ende["chest"] * 0.76, ende["hipr"] * 0.82
         ende["hip"] = ende["hip"] * 0.88 + np.array([0, 0.45, 0])
+        for kanal, m in (("hip", 0.45), ("hipr", 0.35), ("chest", 0.45)):
+            ende[kanal] = ende[kanal] + (w[kanal] - ende[kanal]) * m * ein
         self.wo = ende
         return self
 

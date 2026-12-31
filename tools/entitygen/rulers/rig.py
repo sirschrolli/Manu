@@ -107,11 +107,11 @@ def limb(root: np.ndarray, target: np.ndarray, a: float, b: float, pole: np.ndar
     sin_a = math.sqrt(max(0.0, 1 - cos_a * cos_a))
     joint = root + n * (a * cos_a) + p * (a * sin_a)
     end = root + n * dist_c
-    z = p * back
 
     def rot(y):
-        zz = unit(z - y * float(z @ y))
-        return np.stack([np.cross(y, zz), y, zz], axis=1)
+        # am Scharnier mitgedreht: eine Vierteldrehung weiter in der Ebene des Glieds (bis 31.12. klappte das untere Glied um, war es stark gebeugt)
+        z = (p * float(y @ n) - n * float(y @ p)) * back
+        return np.stack([np.cross(y, z), y, z], axis=1)
 
     return rot(unit(joint - root)), rot(unit(end - joint)), joint, end
 

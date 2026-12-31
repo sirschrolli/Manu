@@ -10,8 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Prüfstand der Spielerbewegungen (2.0): jede Waffenart mit ihrer ganzen Hiebfolge, jede Gangart, jede mit 60 echten Bildern je Sekunde. */
@@ -31,18 +33,34 @@ final class MoveChecksShowcase {
             {new Arm("draconium_warhammer", 0.8f, 3), new Arm("steel_halberd", 1.1f, 4), new Arm("battle_staff", 1.4f, 5)},
             {new Arm("aetherit_staff", 1.4f, 5), new Arm("blowgun", 1.6f, 4), new Arm("blunderbuss", 1.2f, 4)}};
 
+    /** Die Wiese ohne Blumen und Gras vor der Kamera. */
+    private static void open(Deque<Step> steps, Set set) {
+        HeroFilmShowcase.open(steps, set);
+        steps.add(Step.server(level -> {
+            int y = (int) Math.floor(set.stage.y);
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -2; z <= 9; z++) {
+                    BlockPos pos = new BlockPos(OX + x, y, OZ + z);
+                    HeroFilmShowcase.set(level, pos, Blocks.AIR.defaultBlockState());
+                    HeroFilmShowcase.set(level, pos.above(), Blocks.AIR.defaultBlockState());
+                    HeroFilmShowcase.set(level, pos.below(), Blocks.SMOOTH_STONE.defaultBlockState());
+                }
+            }
+        }));
+    }
+
     /** Drei Waffen nebeneinander, jede in ihrem Takt. */
     static void combos(Deque<Step> steps, int group) {
         Arm[] arms = ARMS[group];
         Set set = new Set();
-        HeroFilmShowcase.open(steps, set);
+        open(steps, set);
         steps.add(Step.once(minecraft -> {
             HeroMoves.devClock = 100.0f;
             for (int i = 0; i < arms.length; i++) {
-                Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3}[i], (i - 1) * 2.5, 0.5, 22.0f);
+                Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3}[i], (i - 1) * 2.7, 0.5, 26.0f);
                 hero.hold(arms[i].item.isEmpty() ? ItemStack.EMPTY : item(arms[i].item), arms[i].speed);
             }
-            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.75, 6.6)), HeroFilmShowcase.at(set, new Vec3(0.0, 0.95, 0.0)));
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.9, 5.5)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.05, 0.0)));
         }));
         steps.add(Step.waitTicks(20));
         steps.add(Step.record("film_schau" + (group + 1), 104, f -> {
@@ -69,7 +87,7 @@ final class MoveChecksShowcase {
     /** Vier laufen auf der Stelle – vorwärts, rückwärts, nach links, nach rechts –, erst gehend, dann rennend, dann geduckt; dazu ein Sprung. */
     static void gaits(Deque<Step> steps, String weapon, String name) {
         Set set = new Set();
-        HeroFilmShowcase.open(steps, set);
+        open(steps, set);
         float[] yaws = {-90.0f, 90.0f, 0.0f, 180.0f};
         steps.add(Step.once(minecraft -> {
             HeroMoves.devClock = 100.0f;
@@ -77,7 +95,7 @@ final class MoveChecksShowcase {
                 Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3, 7}[i], (i - 1.5) * 2.0, 0.5, yaws[i]);
                 hero.hold(weapon.isEmpty() ? ItemStack.EMPTY : item(weapon), 1.6f);
             }
-            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.5, 6.9)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.0, 0.0)));
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.6, 5.6)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.05, 0.0)));
         }));
         steps.add(Step.waitTicks(20));
         steps.add(Step.record(name, 132, f -> {
