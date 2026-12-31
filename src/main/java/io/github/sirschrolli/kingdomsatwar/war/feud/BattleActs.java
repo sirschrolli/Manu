@@ -240,8 +240,8 @@ public final class BattleActs {
 
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || level.getGameTime() % STEP != 2) {
-            return;
+        if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || level.getGameTime() % STEP != 2 || !level.tickRateManager().runsNormally()) {
+            return;                                                                          // (steht die Zeit per /tick freeze, warten auch die Heere)
         }
         for (Feud feud : List.copyOf(Feuds.book(level).feuds)) {
             if (feud.stage == Feud.Stage.BATTLE && feud.field != null && level.isPositionEntityTicking(feud.field)) {

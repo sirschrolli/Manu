@@ -156,7 +156,7 @@ public final class Feuds {
 
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || !level.tickRateManager().runsNormally()) {
             return;
         }
         long t = level.getGameTime();

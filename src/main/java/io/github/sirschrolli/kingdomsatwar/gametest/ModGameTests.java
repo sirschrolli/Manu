@@ -736,6 +736,9 @@ public final class ModGameTests {
                     || block == io.github.sirschrolli.kingdomsatwar.registry.FlameGear.LAVA_CRUST.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.ArenaGear.GLADIATOR_NET_BLOCK.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.Secrets.SECRET_STEP.get()
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_RELIC.get()     // (was auf dem Schlachtfeld liegt, gibt seine Beute selbst)
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_WRECK.get()
+                    || block == io.github.sirschrolli.kingdomsatwar.registry.Warfields.WAR_GRAVE.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.Wildfire.WILDFIRE.get()
                     || block == io.github.sirschrolli.kingdomsatwar.registry.Kitchen.SERVED_DISH.get()) {
                 continue;   // unzerstörbar (Nestkern, Teile des Siegelkreises), Baugerüst, Glutkruste (wird wieder Lava), ein
