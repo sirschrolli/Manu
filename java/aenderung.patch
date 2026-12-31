@@ -11,10 +11,10 @@ index 3a98adfe..5f37701c 100644
                  case "wild_reiter" -> WildDragonShowcase.rider(steps);
                  case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
-index 79365c95..a70b2a60 100644
+index 79365c95..0509c1dc 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
-@@ -307,6 +307,90 @@ final class WildDragonShowcase {
+@@ -307,6 +307,98 @@ final class WildDragonShowcase {
          }));
      }
  
@@ -38,7 +38,15 @@ index 79365c95..a70b2a60 100644
 +        steps.add(Step.waitTicks(100));
 +        steps.add(Step.server(level -> {
 +            BlockPos here = new BlockPos(x, (int) stage.y, z);
-+            center[0] = BlockPos.findClosestMatch(here, 64, 14, pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BELL)).orElse(here).immutable();
++            BlockPos bell = here;
++            double least = Double.MAX_VALUE;
++            for (BlockPos pos : BlockPos.betweenClosed(here.offset(-70, -8, -70), here.offset(70, 14, 70))) {
++                if (pos.distSqr(here) < least && level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BELL)) {
++                    least = pos.distSqr(here);
++                    bell = pos.immutable();
++                }
++            }
++            center[0] = bell;
 +            int people = 0;
 +            for (var villager : level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(center[0]).inflate(80.0))) {
 +                people++;
@@ -105,3 +113,363 @@ index 79365c95..a70b2a60 100644
      private static int i(DragonBreed breed) {
          return breed.ordinal();
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
+index 144e4bc8..9c46a430 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
+@@ -41,6 +41,8 @@ public final class DragonPoser {
+         public float pace;
+         public float sit;
+         public float sleep;
++        /** Wie benommen er daliegt (nach einem Sturz aus dem Kampf in der Luft). */
++        public float daze;
+         /** Was er gerade tut und wie lange schon (Ticks). */
+         public @Nullable String act;
+         public float since;
+@@ -338,7 +340,10 @@ public final class DragonPoser {
+         if (in.sleep > 0.001f) {
+             this.over("schlafen", in.time + shift, smooth(in.sleep));
+         }
+-        float moving = Mth.clamp(in.pace * 4.0f, 0.0f, 1.0f) * (1.0f - in.sit) * (1.0f - in.sleep);
++        if (in.daze > 0.001f) {
++            this.over("benommen", in.time + shift, smooth(in.daze));
++        }
++        float moving = Mth.clamp(in.pace * 4.0f, 0.0f, 1.0f) * (1.0f - in.sit) * (1.0f - in.sleep) * (1.0f - in.daze);
+         if (moving > 0.002f) {
+             float running = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonGait.run(in.pace);
+             float stride = Mth.lerp(running, WALK, RUN) * this.bf * in.scale;
+@@ -593,7 +598,7 @@ public final class DragonPoser {
+             java.util.Arrays.fill(b, i * STEP + 7, i * STEP + 10, on ? 1.0f : 0.0f);
+         }
+         float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.30f);
+-        float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
++        float share = in.death > 0.0f || in.sleep > 0.5f || in.daze > 0.3f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
+         this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
+         this.headPitch += (Mth.clamp(in.lookPitch, -50.0f, 50.0f) * share - this.headPitch) * follow;
+         float turning = -this.before(this.pastYaw, in.yaw, 4.0f) / 4.0f;                 // Grad je Tick, > 0 nach rechts
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+index be91e8da..198afece 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+@@ -159,6 +159,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
+         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
+         in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
++        in.daze = Mth.lerp(partialTicks, dragon.dazeBlendO, dragon.dazeBlend) * (1.0f - in.air);
+         in.hurt = dragon.hurtTime > 0 && dragon.hurtDuration > 0 ? Mth.clamp((dragon.hurtTime - partialTicks) / dragon.hurtDuration, 0.0f, 1.0f) : 0.0f;
+         in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
+         in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
+index a0901865..962364a8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
+@@ -158,6 +158,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     /** 0 = wach, 1 = eingerollt schlafend (weich); {@code calm}: so viele Ticks war nichts mehr los. */
+     public float sleepBlend;
+     public float sleepBlendO;
++    /** Wie benommen er am Boden liegt. */
++    public float dazeBlend;
++    public float dazeBlendO;
+     private int calm;
+     /** Schräglage im Kurvenflug (Grad, geglättet). */
+     public float bank;
+@@ -1389,8 +1392,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             this.sleepBlend = this.sleepBlendO = 1.0f;                                 // (er lag schon da)
+             this.sitBlend = 1.0f;
+         }
++        this.dazeBlendO = this.dazeBlend;
++        this.dazeBlend = Mth.approach(this.dazeBlend, this.isStunned() ? 1.0f : 0.0f, this.isStunned() ? 0.16f : 0.05f);
+         this.sitBlendO = this.sitBlend;
+-        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() || this.isStunned() ? 1.0f : 0.0f, this.isPerched() || this.isStunned() ? 0.12f : 0.06f);
++        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
+         this.mountBlendO = this.mountBlend;
+         this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() && !this.grips() ? 1.0f : 0.0f, 0.10f);
+ 
+@@ -2803,8 +2808,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             }
+             Vec3 to = this.aim != null ? this.aim : target.position();
+             d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
+-            double reach = 1.7 * d.size() + target.getBbWidth() * 0.5 + 0.4;
+-            if (far < reach && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
++            // von den Klauen bis an den Leib des Opfers: Er streift über es hinweg und greift von oben zu
++            double gap = Math.sqrt(target.getBoundingBox().distanceToSqr(d.position().add(0.0, 0.2, 0.0)));
++            if (gap < 1.35 * d.size() + 0.35 && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
+                 this.phase(d.grips() ? CARRY : CIRCLE);
+                 this.grabs = false;
+                 this.passes++;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
+index 9eee6eae..a0bc7f6b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
+@@ -842,6 +842,12 @@ public final class WildDragon {
+         return this.dragon.getStage() == DragonStage.ELDER ? 220 : 130;
+     }
+ 
++    String describe() {
++        return this.mood + ", Griff bereit in " + this.gripReady + ", am Boden seit " + this.grounded + ", Ziel " + (this.dragon.getTarget() == null ? "keins"
++                : this.dragon.getTarget().getName().getString() + " in " + Math.round(this.dragon.distanceTo(this.dragon.getTarget()) * 10.0f) / 10.0f + " Blöcken")
++                + (this.dragon.isFlying() ? ", fliegt" : ", am Boden") + " bei " + this.dragon.blockPosition().toShortString();
++    }
++
+     /** (für Tests und Vorführungen) Er hebt gleich ab und greift zu. */
+     void restless() {
+         this.grounded = 10000;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java
+index 866380cc..c70f42d6 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java
+@@ -40,6 +40,11 @@ public final class WildTestAccess {
+         dragon.wild().restless();
+     }
+ 
++    /** Was er gerade vorhat (für Fehlermeldungen). */
++    public static String state(DragonEntity dragon) {
++        return dragon.wild().describe();
++    }
++
+     public static boolean over(ServerLevel level, BlockPos pos) {
+         return WildRaids.over(level, pos);
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+index 9e493dc1..14a3badd 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+@@ -41,6 +41,8 @@ final class WildDragonGameTests {
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAG = test("wild_dragon_crag", WildDragonGameTests::crag);
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIDER = test("wild_dragon_rider", WildDragonGameTests::rider);
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RIVAL = test("wild_dragon_rival", WildDragonGameTests::rival);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CARRY = test("wild_dragon_carry", WildDragonGameTests::carry);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WINDOW = test("wild_dragon_dodge", WildDragonGameTests::dodge);
+ 
+     private WildDragonGameTests() {}
+ 
+@@ -52,8 +54,8 @@ final class WildDragonGameTests {
+ 
+     /** Jeder für sich: Ein wilder Drache nähme sonst Spieler und Drachen aus dem Test nebenan aufs Korn. */
+     static void register(RegisterGameTestsEvent event) {
+-        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL)) {
+-            TownGameTests.own(event, test, test.getId().getPath(), 600);
++        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL, CARRY, WINDOW)) {
++            TownGameTests.own(event, test, test.getId().getPath(), test == CARRY || test == WINDOW ? 1600 : 600);
+         }
+     }
+ 
+@@ -169,6 +171,100 @@ final class WildDragonGameTests {
+         });
+     }
+ 
++    /** Ein Ritter, der stillhält und viel aushält; dazu der Drache in der Luft und ein Zuschauer, damit er nicht verschwindet. */
++    private static io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity dummy(GameTestHelper helper, BlockPos at) {
++        var knight = helper.spawnWithNoFreeWill(ModEntities.SOLDIERS.get(io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType.KNIGHT).get(), new BlockPos(1, TownGameTests.ground(helper), 1));
++        knight.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
++        knight.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0);
++        knight.setHealth(1000.0f);
++        return knight;
++    }
++
++    private static DragonEntity hunter(GameTestHelper helper, BlockPos mark) {
++        ServerLevel level = helper.getLevel();
++        DragonEntity dragon = WildDragon.create(level, DragonBreed.LIGHTNING, DragonStage.ADULT, UUID.randomUUID(), 1.0f);
++        dragon.snapTo(mark.getX() - 13.5, mark.getY() + 11.0, mark.getZ() + 0.5, -90.0f, 0.0f);
++        level.addFreshEntity(dragon);
++        dragon.setFlying(true);
++        WildTestAccess.restless(dragon);
++        return dragon;
++    }
++
++    /** Aus dem Sturzflug heraus packt er sein Opfer wirklich, trägt es hinauf und lässt es fallen. */
++    private static void carry(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        BlockPos mark = spot(helper, 24, 24);
++        var knight = dummy(helper, mark);
++        DragonEntity dragon = hunter(helper, mark);
++        ServerPlayer witness = player(helper, Vec3.atBottomCenterOf(spot(helper, 4, 4)));
++        witness.setGameMode(GameType.CREATIVE);
++        double[] top = {0.0};
++        double[] least = {99.0};
++        helper.onEachTick(() -> {
++            if (dragon.isAlive() && dragon.getTarget() == null && !dragon.grips()) {
++                dragon.setTarget(knight);
++            }
++            least[0] = Math.min(least[0], dragon.distanceTo(knight));
++            if (knight.getVehicle() == dragon) {
++                top[0] = Math.max(top[0], knight.getY() - mark.getY());
++            }
++        });
++        ModGameTests.await(helper, () -> knight.getVehicle() == dragon, 500, () -> "Er packt ihn nicht (kam bis auf " + least[0] + " heran): " + WildTestAccess.state(dragon), () ->
++                ModGameTests.await(helper, () -> knight.getVehicle() == null, 200, () -> "Er lässt ihn nicht los: " + WildTestAccess.state(dragon), () -> {
++                    helper.assertTrue(top[0] > 9.0 && !dragon.grips(), "Er trug ihn nur " + top[0] + " Blöcke hoch");
++                    float before = knight.getHealth();
++                    ModGameTests.await(helper, () -> knight.onGround(), 200, () -> "Er schwebt: " + knight.position(), () -> {
++                        helper.assertTrue(knight.getHealth() < before, "Der Sturz tut nicht weh");
++                        knight.discard();
++                        dragon.wild().vanish(helper.getLevel());
++                        Fix11WesenGameTests.leave(witness);
++                        helper.succeed();
++                    });
++                }));
++    }
++
++    /** Wer beiseitespringt, sobald er herabstößt, dem greift er ins Leere. */
++    private static void dodge(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        BlockPos mark = spot(helper, 24, 24);
++        var knight = dummy(helper, mark);
++        DragonEntity dragon = hunter(helper, mark);
++        ServerPlayer witness = player(helper, Vec3.atBottomCenterOf(spot(helper, 4, 4)));
++        witness.setGameMode(GameType.CREATIVE);
++        int[] dodged = {0};
++        int[] since = {-1};
++        Vec3[] step = {Vec3.ZERO};
++        helper.onEachTick(() -> {
++            if (dragon.isAlive() && dragon.getTarget() == null && !dragon.grips()) {
++                dragon.setTarget(knight);
++            }
++            Vec3 way = knight.position().subtract(dragon.position());
++            boolean dives = dragon.isFlying() && way.length() < 8.0 && dragon.getDeltaMovement().y < -0.02 && way.dot(dragon.getDeltaMovement()) > 0.0;
++            if (since[0] < 0 && dives) {
++                // quer zu seiner Bahn, so schnell wie ein Spieler rennt und springt
++                Vec3 flat = way.multiply(1.0, 0.0, 1.0).normalize();
++                step[0] = new Vec3(-flat.z, 0.0, flat.x).scale(0.30);
++                since[0] = 0;
++            }
++            if (since[0] >= 0) {
++                if (since[0] < 14) {
++                    knight.setPos(knight.position().add(step[0]));
++                }
++                if (++since[0] > 40) {
++                    since[0] = -1;
++                    dodged[0]++;
++                }
++            }
++        });
++        ModGameTests.await(helper, () -> dodged[0] >= 1 || knight.getVehicle() == dragon, 700, () -> "Er stößt nie herab: " + WildTestAccess.state(dragon), () -> {
++            helper.assertTrue(knight.getVehicle() != dragon, "Man kann ihm nicht ausweichen");
++            knight.discard();
++            dragon.wild().vanish(helper.getLevel());
++            Fix11WesenGameTests.leave(witness);
++            helper.succeed();
++        });
++    }
++
+     /** Er kommt aus der Richtung seines Horts, kreist über dem Ort, und wer ihn hart trifft, vertreibt ihn. */
+     private static void raid(GameTestHelper helper) {
+         ServerLevel level = helper.getLevel();
+diff --git a/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast b/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast
+index c39ea1cf09cf7247a654fb46445afbe6e68d56f6..38a54e8458ea95e205f84346cc386d91a5fcd1a7 100644
+GIT binary patch
+delta 8724
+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
+Yxod_gbJq+D%w01qW6PRhnWf?X0Lzq!@&Et;
+
+delta 46
+zcmV+}0MY-%lNyxI8L$@x0Um=G1-BRl0hCvV+<pOv+<pRw+<pUx+<pXy+<pbO+<pe=
+E3Y%UMwg3PC
+
