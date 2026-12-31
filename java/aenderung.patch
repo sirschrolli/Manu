@@ -18,13 +18,104 @@ index 1c03f733..0e5488db 100644
          this.motion.pose(state, this.pose);
          // (der Schwanz der Drachen zieht seiner Bahn schon selbst nach, siehe DragonPoser: Die Federn sehen darum keine Drehung)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 13e69f75..fc94849e 100644
+index 13e69f75..69b5beba 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-@@ -657,6 +657,73 @@ final class DragonLooksShowcase {
+@@ -569,6 +569,7 @@ final class DragonLooksShowcase {
+         steps.add(Step.waitTicks(40));
+         steps.add(Step.server(level -> {
+             valley(level, cx, stage.y, cz);
++            clearView(level, new Vec3(cx, stage.y, cz));
+             DragonEntity d = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+             d.setNoAi(true);
+             d.setPersistenceRequired();
+@@ -584,7 +585,12 @@ final class DragonLooksShowcase {
+             rider.setItemSlot(EquipmentSlot.FEET, new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+             who[0] = d;
          }));
-     }
- 
+-        steps.add(Step.waitTicks(120));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.once(minecraft -> {
++            Vec3[] view = view(0, new Vec3(cx, stage.y, cz));
++            RulerShowcase.look(minecraft, view[0], view[1]);
++        }));
++        steps.add(Step.waitTicks(60));
+         steps.add(Step.waitForChunks(3000));
+         steps.add(Step.waitTicks(60));
+         int[] tick = {0};
+@@ -631,29 +637,127 @@ final class DragonLooksShowcase {
+                     d.positionRider(e);
+                 }
+             });
+-            Vec3 at = base.add(now);
+-            Vec3 fwd = Vec3.directionFromRotation(0, t < 50 ? -62.0f : yaw);
+-            Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
+-            Vec3 eye;
+-            Vec3 look = at.add(0.0, 2.6, 0.0);
+-            if (t < 58) {
+-                double w = t / 58.0;
+-                eye = base.add(LEDGE_X + 12.5 - 3.0 * w, LEDGE_Y + 2.6 + 0.6 * w, LEDGE_Z + 1.0 + 9.0 * w);
+-                look = look.add(fwd.scale(1.0)).add(0.0, 0.8, 0.0);
+-            } else if (t < 112) {
+-                double w = (t - 58) / 54.0;
+-                eye = at.add(right.scale(12.5 - 2.0 * w)).add(fwd.scale(-3.0 + 7.0 * w)).add(0.0, 5.0 - 2.4 * w, 0.0);
+-            } else if (t < 158) {
+-                double w = (t - 112) / 46.0;
+-                eye = at.add(right.scale(13.5 - 2.5 * w)).add(fwd.scale(9.0 - 5.0 * w)).add(0.0, 3.0 + 1.5 * w, 0.0);
+-                look = look.add(fwd.scale(4.5));
+-            } else if (t < 204) {
+-                eye = at.add(fwd.scale(-9.4)).add(0.0, 6.2, 0.0).add(right.scale(1.4));
+-                look = at.add(fwd.scale(8.0)).add(0.0, 1.8, 0.0);
+-            } else {
+-                eye = base.add(79.0, 9.5, 14.5);
++            Vec3[] view = view(t, base);
++            RulerShowcase.look(minecraft, view[0], view[1]);
++        }));
++    }
++
++    /** Wo die Kamera über dem Tal in diesem Bild steht und wohin sie schaut. */
++    private static Vec3[] view(int t, Vec3 base) {
++        Vec3 next = way(t + 1.5).subtract(way(t - 0.5));
++        Vec3 at = base.add(way(t));
++        Vec3 fwd = Vec3.directionFromRotation(0, t < 50 ? -62.0f : (float) (-Math.atan2(next.x, next.z) * 180.0 / Math.PI));
++        Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
++        Vec3 eye;
++        Vec3 look = at.add(0.0, 2.6, 0.0);
++        if (t < 58) {
++            double w = t / 58.0;
++            eye = base.add(LEDGE_X + 12.5 - 3.0 * w, LEDGE_Y + 2.6 + 0.6 * w, LEDGE_Z + 1.0 + 9.0 * w);
++            look = look.add(fwd.scale(1.0)).add(0.0, 0.8, 0.0);
++        } else if (t < 112) {
++            double w = (t - 58) / 54.0;
++            eye = at.add(right.scale(12.5 - 2.0 * w)).add(fwd.scale(-3.0 + 7.0 * w)).add(0.0, 5.0 - 2.4 * w, 0.0);
++        } else if (t < 158) {
++            double w = (t - 112) / 46.0;
++            eye = at.add(right.scale(13.5 - 2.5 * w)).add(fwd.scale(9.0 - 5.0 * w)).add(0.0, 3.0 + 1.5 * w, 0.0);
++            look = look.add(fwd.scale(4.5));
++        } else if (t < 204) {
++            eye = at.add(fwd.scale(-9.4)).add(0.0, 6.2, 0.0).add(right.scale(1.4));
++            look = at.add(fwd.scale(8.0)).add(0.0, 1.8, 0.0);
++        } else {
++            eye = base.add(79.0, 9.5, 14.5);
++        }
++        return new Vec3[] {eye, look};
++    }
++
++    /** Bäume, die der Kamera im Weg stünden, kommen weg. */
++    private static void clearView(ServerLevel level, Vec3 base) {
++        for (int t = 0; t < 252; t += 2) {
++            Vec3[] view = view(t, base);
++            for (int k = 0; k < 2; k++) {
++                BlockPos at = BlockPos.containing(view[0].lerp(view[1], k * 0.45));
++                for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 5, 4))) {
++                    if (level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LOGS)) {
++                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
++                    }
++                }
++            }
++        }
++    }
++
 +    /** Rolle, Looping, Kehre, und ein Sprung aus dem Sattel, den er auffängt: über demselben Tal, aus der Nähe verfolgt. */
 +    static void stunts(Deque<Step> steps) {
 +        Stage stage = new Stage();
@@ -51,16 +142,25 @@ index 13e69f75..fc94849e 100644
 +            Mannequin rider = rider(level, d);
 +            rider.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
 +            rider.setItemSlot(EquipmentSlot.LEGS, new ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
++            d.setNoAi(true);
 +            who[0] = d;
 +        }));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.once(minecraft -> RulerShowcase.look(minecraft, new Vec3(cx - 48.0, stage.y + 40.0, cz + 11.0), new Vec3(cx - 44.0, stage.y + 36.0, cz - 6.0))));
++        steps.add(Step.waitTicks(60));
 +        steps.add(Step.waitForChunks(3000));
++        steps.add(Step.waitTicks(40));
 +        int[] tick = {0};
 +        Vec3[] eye = {null};
 +        steps.add(Step.record("film_drache_kunst", 190, minecraft -> {
 +            DragonEntity d = who[0];
++            if (d == null) {
++                return;
++            }
 +            int t = tick[0]++;
 +            minecraft.getSingleplayerServer().execute(() -> {
 +                if (t == 0) {
++                    d.setNoAi(false);
 +                    d.setPos(cx - 44.0, stage.y + 34.0, cz - 6.0);
 +                    d.setYRot(-90.0f);
 +                    d.setFlying(true);
@@ -88,13 +188,11 @@ index 13e69f75..fc94849e 100644
 +                Vec3 wanted = at.add(t < 110 ? -4.0 : 8.0, 4.0, 17.0);
 +                eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.09);
 +                RulerShowcase.look(minecraft, eye[0], at);
-+            }
-+        }));
-+    }
-+
-     /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
-     static void window(Deque<Step> steps) {
-         Stage stage = new Stage();
+             }
+-            RulerShowcase.look(minecraft, eye, look);
+         }));
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 index ebd9be34..1137b3ff 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
@@ -347,6 +445,290 @@ index 27e07a7b..1dafe319 100644
          text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
          text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
          text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java
+index 0ade6e3b..4b291de5 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java
+@@ -39,7 +39,7 @@ final class NordicHouses {
+      * Ein Drachenkopf am Ende eines Firsts, der bei (x, y, z) endet: Der Balken schwingt sich zwei Blöcke hoch und reckt den Kopf nach
+      * {@code out}.
+      */
+-    private static void dragonHead(PlanBuilder b, int x, int y, int z, Direction out) {
++    static void dragonHead(PlanBuilder b, int x, int y, int z, Direction out) {
+         int ox = out.getStepX();
+         int oz = out.getStepZ();
+         Block stairs = Blocks.SPRUCE_STAIRS;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java
+new file mode 100644
+index 00000000..1ec4708d
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java
+@@ -0,0 +1,265 @@
++package io.github.sirschrolli.kingdomsatwar.economy.town;
++
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.barrel;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.bracketLantern;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.fieldstone;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.litCampfire;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.pane;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.s;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.seat;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.step;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.stone;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.wallBanner;
++import static io.github.sirschrolli.kingdomsatwar.economy.town.Blueprints.waterCauldron;
++
++import io.github.sirschrolli.kingdomsatwar.economy.town.PlanBuilder.RoofShape;
++import io.github.sirschrolli.kingdomsatwar.economy.town.PlanBuilder.Trim;
++import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
++import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
++import net.minecraft.core.Direction;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.LadderBlock;
++import net.minecraft.world.level.block.RotatedPillarBlock;
++import net.minecraft.world.level.block.TrapDoorBlock;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.block.state.properties.Half;
++import net.minecraft.world.level.block.state.properties.SlabType;
++
++/**
++ * Der Drachenhorst (seit 2.0): ein achteckiger Turm aus Feldstein, der oben ein breites Deck aus Balken trägt. Vorn ist es offen, dort landen sie; hinten steht ein hohes Dach auf
++ * Pfosten über dem Nest. Unten wohnt der Drachenpfleger zwischen Fässern, Heu und Geschirr. Wie bei {@link Blueprints}: vorn ist −z, y = 0 ist der Fußboden.
++ */
++final class RoostDesigns {
++    /** Halbmesser des Turms und des Decks, und wie weit die Ecken abgeschrägt sind. */
++    private static final int TOWER = 5;
++    private static final int TOWER_CUT = 7;
++    private static final int DECK = 9;
++    private static final int DECK_CUT = 13;
++    private static final int LOFT = 5;
++    private static final int TOP = 10;
++
++    private RoostDesigns() {}
++
++    /** 0 draußen, 1 am Rand, 2 innen. */
++    private static int octagon(int dx, int dz, int r, int cut) {
++        if (!inside(dx, dz, r, cut)) {
++            return 0;
++        }
++        return inside(dx + 1, dz, r, cut) && inside(dx - 1, dz, r, cut) && inside(dx, dz + 1, r, cut) && inside(dx, dz - 1, r, cut) ? 2 : 1;
++    }
++
++    private static boolean inside(int dx, int dz, int r, int cut) {
++        return Math.abs(dx) <= r && Math.abs(dz) <= r && Math.abs(dx) + Math.abs(dz) <= cut;
++    }
++
++    private static BlockState log(Block block, Direction.Axis axis) {
++        return block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
++    }
++
++    private static BlockState ladder(Direction facing) {
++        return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing);
++    }
++
++    /** Der Horst aus dunklem Feldstein unter Schiefer. */
++    static void tower(PlanBuilder b) {
++        BuildingSet roof = ModBlocks.DARK_SLATE_SHINGLES;
++        Trim trim = new Trim(Blocks.SPRUCE_STAIRS, s(Blocks.SPRUCE_PLANKS), roof.slab().get(), 1);
++        Block log = Blocks.DARK_OAK_LOG;
++        BlockState dark = s(Blocks.DARK_OAK_PLANKS);
++        Block brick = ModBlocks.DARK_STONE_BRICKS.stairs().get();
++        // der Turm
++        for (int x = -TOWER; x <= TOWER; x++) {
++            for (int z = -TOWER; z <= TOWER; z++) {
++                int kind = octagon(x, z, TOWER, TOWER_CUT);
++                if (kind == 0) {
++                    continue;
++                }
++                b.foundation(x, z, x, z, fieldstone());
++                b.set(x, 0, z, kind == 1 ? Ornaments.DARK.at(x, 0, z) : s(Blocks.STONE_BRICKS));
++                boolean rib = Math.abs(x) + Math.abs(z) == TOWER_CUT;
++                for (int y = 1; y < TOP; y++) {
++                    boolean band = y == LOFT;
++                    BlockState wall = band || rib && y > 1 ? stone() : y == 1 ? Ornaments.DARK.at(x, y, z) : Ornaments.FIELD.at(x, y, z);
++                    b.set(x, y, z, kind == 1 ? wall : band ? dark : s(Blocks.AIR));
++                }
++            }
++        }
++        // Strebepfeiler an den vier Seiten, unten breit, nach oben hin abgeschrägt
++        for (Direction side : Direction.Plane.HORIZONTAL) {
++            Direction along = side.getClockWise();
++            for (int i : new int[] {-2, 2}) {
++                int x = side.getStepX() * (TOWER + 1) + along.getStepX() * i;
++                int z = side.getStepZ() * (TOWER + 1) + along.getStepZ() * i;
++                b.foundation(x, z, x, z, fieldstone());
++                for (int y = 0; y <= 3; y++) {
++                    b.set(x, y, z, Ornaments.DARK.at(x, y, z));
++                }
++                b.set(x, 4, z, PlanBuilder.stairs(brick, side.getOpposite(), Half.BOTTOM));
++            }
++        }
++        // das Deck: Dielen auf Balken, der Rand aus ganzen Stämmen
++        for (int x = -DECK; x <= DECK; x++) {
++            for (int z = -DECK; z <= DECK; z++) {
++                int kind = octagon(x, z, DECK, DECK_CUT);
++                if (kind == 0) {
++                    continue;
++                }
++                boolean slant = kind == 1 && Math.abs(x) < DECK && Math.abs(z) < DECK;
++                b.set(x, TOP, z, kind == 2 ? s(Math.floorMod(x, 4) == 0 ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS)
++                        : slant ? s(Blocks.DARK_OAK_WOOD) : log(log, Math.abs(z) == DECK ? Direction.Axis.X : Direction.Axis.Z));
++            }
++        }
++        // Balken darunter, vom Turm hinaus zum Rand, jeder auf einer Konsole
++        for (Direction side : Direction.Plane.HORIZONTAL) {
++            Direction along = side.getClockWise();
++            for (int i = -4; i <= 4; i += 2) {
++                for (int out = TOWER + 1; out <= DECK - (Math.abs(i) == 4 ? 1 : 0); out++) {
++                    int x = side.getStepX() * out + along.getStepX() * i;
++                    int z = side.getStepZ() * out + along.getStepZ() * i;
++                    b.set(x, TOP - 1, z, log(log, side.getAxis()));
++                    if (out == TOWER + 1 && Math.abs(i) < 4) {
++                        b.set(x, TOP - 2, z, log(log, side.getAxis()));
++                        b.set(x, TOP - 3, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, side.getOpposite(), Half.TOP));
++                    } else if (out == TOWER + 2 && Math.abs(i) < 4) {
++                        b.set(x, TOP - 2, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, side.getOpposite(), Half.TOP));
++                    }
++                }
++            }
++        }
++        // das Geländer: vorn bleibt es offen, dort landen sie
++        for (int x = -DECK; x <= DECK; x++) {
++            for (int z = -DECK; z <= DECK; z++) {
++                if (octagon(x, z, DECK, DECK_CUT) == 1 && !(z <= -DECK + 2 && Math.abs(x) <= 6) && !(Math.abs(x) == DECK && z < 0)) {
++                    b.set(x, TOP + 1, z, s(Blocks.DARK_OAK_FENCE));
++                }
++            }
++        }
++        for (int side : new int[] {-1, 1}) {
++            // zwei Feuerkörbe weisen ihnen nachts den Weg
++            b.set(6 * side, TOP + 1, -7, Ornaments.DARK.at(6 * side, TOP + 1, -7));
++            b.set(6 * side, TOP + 2, -7, litCampfire());
++            // ausladende Stangen für die Kleinen
++            for (int out = 1; out <= 3; out++) {
++                b.set((DECK + out) * side, TOP, -3, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
++            }
++            b.set((DECK + 1) * side, TOP - 1, -3, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.TOP));
++        }
++        // das Dach über dem Nest: sechs Pfosten, vorn und hinten offen bis zum First
++        int eave = TOP + 7;
++        for (int side : new int[] {-1, 1}) {
++            Direction in = side < 0 ? Direction.EAST : Direction.WEST;
++            for (int z : new int[] {0, 3, 6}) {
++                b.fill(6 * side, TOP + 1, z, 6 * side, eave - 1, z, log(log, Direction.Axis.Y));
++                b.set(5 * side, eave - 1, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, in.getOpposite(), Half.TOP));
++            }
++            // Kopfbänder zwischen den Pfosten
++            for (int z : new int[] {1, 4}) {
++                b.set(6 * side, eave - 1, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.TOP));
++                b.set(6 * side, eave - 1, z + 1, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.TOP));
++            }
++            b.fill(6 * side, eave, 0, 6 * side, eave, 6, log(log, Direction.Axis.Z));
++            // Windschutz bis auf halbe Höhe
++            b.fill(6 * side, TOP + 1, 1, 6 * side, TOP + 2, 2, s(Blocks.SPRUCE_PLANKS));
++            b.fill(6 * side, TOP + 1, 4, 6 * side, TOP + 2, 5, s(Blocks.SPRUCE_PLANKS));
++        }
++        // hinten: eine Bretterwand zwischen zwei weiteren Pfosten
++        for (int x : new int[] {-3, 3}) {
++            b.fill(x, TOP + 1, 7, x, eave, 7, log(log, Direction.Axis.Y));
++        }
++        b.fill(-5, TOP + 1, 7, -4, TOP + 3, 7, s(Blocks.SPRUCE_PLANKS));
++        b.fill(4, TOP + 1, 7, 5, TOP + 3, 7, s(Blocks.SPRUCE_PLANKS));
++        b.fill(-2, TOP + 1, 7, 2, TOP + 3, 7, s(Blocks.SPRUCE_PLANKS));
++        for (int z : new int[] {0, 6}) {
++            b.fill(-5, eave, z, 5, eave, z, log(log, Direction.Axis.X));
++        }
++        b.fill(-1, eave + 1, 0, 1, eave + 1, 0, log(log, Direction.Axis.X));
++        b.fill(0, eave + 1, 0, 0, eave + 6, 0, log(log, Direction.Axis.Y));
++        b.fill(0, eave + 1, 6, 0, eave + 6, 6, log(log, Direction.Axis.Y));
++        b.roof(RoofShape.GABLE_Z, -6, 0, 6, 6, eave + 1, roof, null, trim);
++        int ridge = b.roofs();
++        NordicHouses.dragonHead(b, 0, ridge, -1, Direction.NORTH);
++        NordicHouses.dragonHead(b, 0, ridge, 7, Direction.SOUTH);
++        Ornaments.chainLantern(b, -3, eave - 1, 3, 1, ModBlocks.STEEL_LANTERN.get());
++        Ornaments.chainLantern(b, 3, eave - 1, 3, 1, ModBlocks.STEEL_LANTERN.get());
++        // das Nest: ein Wall aus Ästen und Heu, darin Moos, ein paar Knochen am Rand
++        nest(b, 0, TOP + 1, 3);
++        b.set(-5, TOP + 1, 1, waterCauldron());
++        b.set(5, TOP + 1, 1, barrel(Direction.UP));
++        b.set(5, TOP + 1, 2, barrel(Direction.UP));
++        b.set(5, TOP + 2, 2, barrel(Direction.WEST));
++        // Leiter vom Erdgeschoss über den Heuboden bis aufs Deck
++        b.fill(-4, 1, 0, -4, TOP - 1, 0, ladder(Direction.EAST));
++        b.set(-4, TOP, 0, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.HALF, Half.TOP));
++        // Tür, Fenster, Banner
++        b.door(0, 1, -TOWER, Blocks.DARK_OAK_DOOR, Direction.SOUTH);
++        b.set(0, 3, -TOWER, s(Blocks.CHISELED_STONE_BRICKS));
++        step(b, 0, -TOWER - 1, Direction.SOUTH, brick);
++        b.foundation(0, -TOWER - 1, 0, -TOWER - 1, fieldstone());
++        bracketLantern(b, -1, 2, -TOWER, Direction.NORTH, Blocks.LANTERN);
++        bracketLantern(b, 1, 2, -TOWER, Direction.NORTH, Blocks.LANTERN);
++        // (links lehnt die Leiter an der Mauer, darum sitzen die Fenster dort daneben)
++        b.fill(TOWER, 2, 0, TOWER, 3, 0, pane());
++        b.fill(TOWER, 7, 0, TOWER, 8, 0, s(Blocks.IRON_BARS));
++        b.fill(-TOWER, 2, 1, -TOWER, 3, 1, pane());
++        b.fill(-TOWER, 7, 1, -TOWER, 8, 1, s(Blocks.IRON_BARS));
++        b.fill(0, 2, TOWER, 0, 3, TOWER, pane());
++        b.fill(0, 7, TOWER, 0, 8, TOWER, s(Blocks.IRON_BARS));
++        b.fill(0, 7, -TOWER, 0, 8, -TOWER, s(Blocks.IRON_BARS));
++        b.set(-1, 6, -TOWER - 1, wallBanner(Blocks.WALL_BANNER.red(), Direction.NORTH));
++        b.set(1, 6, -TOWER - 1, wallBanner(Blocks.WALL_BANNER.red(), Direction.NORTH));
++        // unten: Bett und Truhe, der Räucherofen fürs Fleisch, Fässer, ein Tisch
++        b.bed(3, 1, 1, Blocks.BED.red(), Direction.SOUTH);
++        b.chestAt(4, 1, -1, Direction.WEST);
++        b.set(-3, 1, 3, s(Blocks.SMOKER));
++        b.set(-2, 1, 4, barrel(Direction.UP));
++        b.set(-1, 1, 4, barrel(Direction.UP));
++        b.set(-1, 2, 4, barrel(Direction.NORTH));
++        b.set(1, 1, 4, s(Blocks.HAY_BLOCK));
++        b.set(3, 1, -3, ModBlocks.OAK_TABLE.get());
++        b.set(3, 2, -3, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
++        b.set(2, 1, -3, seat(ModBlocks.OAK_CHAIR.get(), Direction.EAST));
++        b.set(-3, 1, -3, s(Blocks.CRAFTING_TABLE));
++        b.hangingLantern(0, 4, 0, Blocks.LANTERN);
++        Ornaments.rug(b, -1, 1, -2, 1, 1, Blocks.CARPET.red());
++        // der Heuboden
++        for (int[] hay : new int[][] {{3, 6, 2}, {3, 7, 2}, {2, 6, 3}, {3, 6, 1}, {-1, 6, 4}, {0, 6, 4}, {1, 6, 4}, {1, 7, 4}}) {
++            b.set(hay[0], hay[1], hay[2], s(Blocks.HAY_BLOCK));
++        }
++        b.set(3, 6, -3, barrel(Direction.UP));
++        b.set(2, 6, -4, barrel(Direction.UP));
++        b.hangingLantern(0, 9, 0, Blocks.LANTERN);
++        b.workAt(-2, 1, 2);
++        b.entranceAt(0, 0, -TOWER - 2);
++        b.anchor("trough", -3, 1, 3).anchor("nest", 0, TOP + 1, 3).anchor("deck", 0, TOP + 1, -4);
++        b.anchor("camera", 2, 1, -2).anchor("look", -3, 1, 3);
++    }
++
++    /** Ein Nest: außen Stämme und Wurzeln, innen Heu und Moos. */
++    private static void nest(PlanBuilder b, int cx, int y, int cz) {
++        for (int dx = -3; dx <= 3; dx++) {
++            for (int dz = -3; dz <= 3; dz++) {
++                int far = dx * dx + dz * dz;
++                if (far > 11) {
++                    continue;
++                }
++                int x = cx + dx;
++                int z = cz + dz;
++                if (far >= 8) {
++                    // vorn (nach −z) ist der Wall niedrig, dort steigen sie ein
++                    b.set(x, y, z, dz <= -2 ? PlanBuilder.slab(Blocks.SPRUCE_SLAB, SlabType.BOTTOM)
++                            : Math.floorMod(x * 7 + z * 3, 3) == 0 ? s(Blocks.HAY_BLOCK) : log(Blocks.STRIPPED_SPRUCE_LOG, Math.abs(dx) > Math.abs(dz) ? Direction.Axis.Z : Direction.Axis.X));
++                } else {
++                    b.set(x, y, z, s(Math.floorMod(x * 5 + z * 11, 4) == 0 ? Blocks.CARPET.brown() : Blocks.MOSS_CARPET));
++                }
++            }
++        }
++    }
++
++    /** Derselbe Horst, hell: Kalkstein unter roten Ziegeln. */
++    static void towerLime(PlanBuilder b) {
++        Paint.variant(RoostDesigns::tower, true, new Paint().set(ModBlocks.DARK_SLATE_SHINGLES, ModBlocks.RED_ROOF_TILES).set(ModBlocks.ROUGH_FIELDSTONE, ModBlocks.LIMESTONE_BRICKS)
++                .set(ModBlocks.DARK_STONE_BRICKS, ModBlocks.WEATHERED_STONE_BRICKS).swap(Blocks.BED.red(), Blocks.BED.blue()).swap(Blocks.CARPET.red(), Blocks.CARPET.blue())
++                .swap(Blocks.WALL_BANNER.red(), Blocks.WALL_BANNER.blue())).accept(b);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
 index 0c13668a..468a6568 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
@@ -1016,7 +1398,7 @@ index 00000000..0dd4b1b2
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-index f212cd34..131ae153 100644
+index f212cd34..90bcce5c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 @@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -1046,7 +1428,7 @@ index f212cd34..131ae153 100644
              event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                      new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
          }
-@@ -237,6 +241,100 @@ final class DragonGearGameTests {
+@@ -237,6 +241,103 @@ final class DragonGearGameTests {
          helper.succeed();
      }
  
@@ -1086,6 +1468,9 @@ index f212cd34..131ae153 100644
 +            dragon.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 +        });
 +        helper.runAfterDelay(200, () -> {
++            // (ohne Ziel ist er inzwischen gelandet: noch einmal hinauf)
++            dragon.setPos(dragon.getX(), y, dragon.getZ());
++            dragon.setFlying(true);
 +            at[1] = dragon.getX();
 +            helper.assertTrue(dragon.flight().begin(DragonStunt.ROLL_LEFT), "Er rollt nicht (Puste " + dragon.flight().breath() + ")");
 +        });
@@ -1159,3 +1544,135 @@ index 1307da62..554038ea 100644
              "fishing.FishingContest: CONTESTS",
              "kitchen.Cooking: SESSIONS",
              "kitchen.KitchenRecipes: CHEFS",
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_1.png b/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..78fa431388786d283b59ace6a93b9e7c064c234e
+GIT binary patch
+literal 1695
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_2.png b/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2152259e5ec2b28b1517695c1c4b76b37792effb
+GIT binary patch
+literal 1655
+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
+BD_j5o
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_3.png b/src/main/resources/assets/kingdomsatwar/textures/entity/citizen/dragon_keeper_3.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..022fc40b30f3268e43c30efd673c4cae1f489200
+GIT binary patch
+literal 1993
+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
+bYx2kcfMuN5KW&z>00000NkvXXu0mjfpKiwU
+
+literal 0
+HcmV?d00001
+
