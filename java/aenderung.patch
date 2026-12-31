@@ -1,93 +1,88 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-index 4bcb1985..5c19a9e8 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-@@ -147,6 +147,47 @@ final class MoveChecksShowcase {
-         end(steps, set);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+index 2ff2967a..2a95b685 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+@@ -194,6 +194,12 @@ final class HeroArmsFilm {
+             foe.setYRot(90.0f);
+             foe.setYBodyRot(90.0f);
+             foe.setYHeadRot(90.0f);
++            // (sie halten Abstand: Sonst schiebt sich einer in den anderen, und man sieht die Klingen nicht)
++            double gap = foe.getX() - hero.getX();
++            if (gap < 2.0 && f < 100) {
++                foe.setDeltaMovement(Math.max(foe.getDeltaMovement().x, (2.0 - gap) * 0.4), foe.getDeltaMovement().y, 0.0);
++                foe.needsSync = true;
++            }
+             int[] starts = {6, 52};
+             for (int i = 0; i < starts.length; i++) {
+                 int start = starts[i];
+@@ -215,7 +221,6 @@ final class HeroArmsFilm {
+                 }
+                 if (f == hit + 10) {
+                     swing(hero);
+-                    hero.setDeltaMovement(0.22, 0.0, 0.0);
+                 }
+                 if (f == hit + 12) {
+                     float share = i == 0 ? 0.62f : 0.36f;
+@@ -291,8 +296,8 @@ final class HeroArmsFilm {
+                 }
+             }
+         }, f -> {
+-            play.set.eye = lerp(new Vec3(2.6, 1.7, 4.4), new Vec3(1.6, 1.9, 5.2), (f - 50) / 40.0);
+-            play.set.aim = lerp(new Vec3(1.0, 1.25, 0.4), new Vec3(1.6, 1.05, 0.4), (f - 50) / 40.0);
++            play.set.eye = lerp(new Vec3(2.1, 1.6, 3.4), new Vec3(1.5, 1.75, 4.5), (f - 50) / 40.0);
++            play.set.aim = lerp(new Vec3(0.75, 1.2, 0.4), new Vec3(1.35, 1.05, 0.4), (f - 50) / 40.0);
+         });
      }
  
-+    /** Kämpfen im Laufen: einer rennt vorwärts, einer weicht zurück, zwei gehen seitwärts – alle schlagen dabei Hieb auf Hieb, zuletzt aus dem Sprung. */
-+    static void fights(Deque<Step> steps, String weapon, float speed, String name) {
-+        Set set = new Set();
-+        open(steps, set);
-+        float[] yaws = {-90.0f, 90.0f, 0.0f, 180.0f};
-+        int delay = Math.max(6, Math.round(20.0f / speed));
-+        steps.add(Step.once(minecraft -> {
-+            HeroMoves.devClock = 100.0f;
-+            for (int i = 0; i < yaws.length; i++) {
-+                Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3, 7}[i], (i - 1.5) * 2.1, 0.5, yaws[i]);
-+                hero.hold(weapon.isEmpty() ? ItemStack.EMPTY : item(weapon), speed);
-+            }
-+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.7, 5.7)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.1, 0.0)));
-+        }));
-+        steps.add(Step.waitTicks(20));
-+        steps.add(Step.record(name, 126, f -> {
-+            HeroFilmShowcase.quiet(Minecraft.getInstance());
-+            for (int i = 0; i < yaws.length; i++) {
-+                Puppet hero = set.cast.get(i);
-+                hero.setSprinting(i == 0 && f >= 54 && f < 92);
-+                boolean strikes = f >= 10 && f < 84 && (f - 10) % delay == 0 || f == 104 + i;
-+                if (strikes) {
-+                    HeroMovesShowcase.swing(hero);
-+                }
-+            }
-+        }, f -> 3, t -> {
-+            HeroMoves.devWay = new Vec3(t < 4 ? 0.0 : t < 54 ? 0.216 : t < 92 ? 0.281 : 0.12, 0.0, 0.0);
-+            HeroMoves.devClock = 101.0f + (float) t;
-+            for (int i = 0; i < set.cast.size(); i++) {
-+                Puppet hero = set.cast.get(i);
-+                double u = t - 97.0 - i;
-+                double now = height(u);
-+                hero.setPos(hero.getX(), set.stage.y + now, hero.getZ());
-+                hero.setOldPosAndRot();
-+                hero.yo = set.stage.y + height(u - 1.0);
-+                hero.setOnGround(now <= 0.0);
-+            }
-+        }));
-+        end(steps, set);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+index b34012c1..859a142a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+@@ -956,6 +956,15 @@ final class HeroAnimator {
+         this.chest.set(from[CHEST * 4], from[CHEST * 4 + 1], from[CHEST * 4 + 2], from[CHEST * 4 + 3]).premul(this.hip);
+         MOTION.mix(this.base, from, 1.0f - legs, 0, CHEST);
+         MOTION.mix(this.base, from, 1.0f, CHEST, ALL);
++        float around = this.swing && legs > 0.01f ? around(from) * legs : 0.0f;
++        if (around != 0.0f) {
++            // dreht er sich im Hieb um sich selbst, drehen sich die laufenden Beine mit – sonst säße der Rumpf wie ein Kreisel auf der Hüfte
++            this.waist.set(this.base[0], this.base[1], this.base[2], this.base[3]).premul(new Quaternionf().rotationY(around));
++            this.base[0] = this.waist.x;
++            this.base[1] = this.waist.y;
++            this.base[2] = this.waist.z;
++            this.base[3] = this.waist.w;
++        }
+         this.waist.set(this.base[0], this.base[1], this.base[2], this.base[3]).conjugate().mul(this.chest);
+         this.base[CHEST * 4] = this.waist.x;
+         this.base[CHEST * 4 + 1] = this.waist.y;
+@@ -1003,14 +1012,11 @@ final class HeroAnimator {
+ 
+     /** Dreht er sich im Hieb um sich selbst, bleibt sein eigener Blick doch vorn: Die Drehung des ganzen Leibs fällt für die eigene Sicht weg. */
+     private static void still(float[] pose) {
+-        float around = 2.0f * (float) Math.atan2(pose[1], pose[3]);
+-        around = Mth.wrapDegrees(around * Mth.RAD_TO_DEG);
+-        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
+-        if (k <= 0.0f) {
++        float around = around(pose);
++        if (around == 0.0f) {
+             return;
+         }
+-        float back = -around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
+-        Quaternionf turn = new Quaternionf().rotationY(back);
++        Quaternionf turn = new Quaternionf().rotationY(-around);
+         Quaternionf hips = new Quaternionf(pose[0], pose[1], pose[2], pose[3]).premul(turn);
+         pose[0] = hips.x;
+         pose[1] = hips.y;
+@@ -1026,6 +1032,13 @@ final class HeroAnimator {
+         }
+     }
+ 
++    /** Wie weit sich der ganze Leib in dieser Haltung um sich selbst gedreht hat (Bogenmaß; 0, solange er nur ausholt). */
++    private static float around(float[] pose) {
++        float around = Mth.wrapDegrees(2.0f * (float) Math.atan2(pose[1], pose[3]) * Mth.RAD_TO_DEG);
++        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
++        return around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
 +    }
 +
-     /** Wie hoch man {@code t} Ticks nach dem Absprung ist. */
-     private static double height(double t) {
-         if (t <= 0.0) {
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 151ad2ab..ac48b189 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -226,6 +226,9 @@ final class Showcase {
-                 case "schau_ich1" -> MoveChecksShowcase.own(steps, 0, 4);
-                 case "schau_ich2" -> MoveChecksShowcase.own(steps, 4, 8);
-                 case "schau_ich3" -> MoveChecksShowcase.own(steps, 8, 12);
-+                case "schau_lauf1" -> MoveChecksShowcase.fights(steps, "steel_sword", 1.6f, "film_lauf1");
-+                case "schau_lauf2" -> MoveChecksShowcase.fights(steps, "abyssite_greatsword", 0.9f, "film_lauf2");
-+                case "schau_lauf3" -> MoveChecksShowcase.fights(steps, "steel_axe", 1.0f, "film_lauf3");
-                 case "schau_gang" -> MoveChecksShowcase.gaits(steps, "", "film_gang");
-                 case "schau_gang2" -> MoveChecksShowcase.gaits(steps, "steel_sword", "film_waffengang");
-                 case "seite_a" -> MoveStylesShowcase.side(steps, "a");
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HeroArmsGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HeroArmsGameTests.java
-index 4bfdff3e..24aa9e2a 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HeroArmsGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HeroArmsGameTests.java
-@@ -202,6 +202,7 @@ final class HeroArmsGameTests {
-         helper.runAfterDelay(8 + RapierItem.PARRY + 3, () -> {
-             helper.assertTrue(!Riposte.parrying(player), "Die Parade hält zu lange");
-             FinalBlow.devForget(player);                                                // (fällt nebenan gerade ein Boss, wäre er geschützt)
-+            player.setHealth(player.getMaxHealth());                                    // (auf „Schwer“ haben ihm die Hiebe von eben nur zwei Leben gelassen)
-             float late = hit(level, player, front, 4.0f);
-             helper.assertTrue(late > 2.0f, "Zu spät ist zu spät: Der Hieb müsste treffen, er nahm aber nur " + late + " (Leben " + player.getHealth() + ", " + level.getDifficulty()
-                     + ", " + player.gameMode() + ", Husk lebt " + front.isAlive() + ")");
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-index 09cb32e7..1c2e6d36 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-@@ -426,8 +426,8 @@ final class WildDragonGameTests {
-         int[] waits = {0};
-         helper.onEachTick(() -> {
-             boolean locked = own.isLocked();
--            if (!was[0] && ++waits[0] % 50 == 0 && foe.distanceTo(own) > 12.0f) {
--                // (er ist erst einmal abgedreht: wieder vor ihn setzen)
-+            if (!was[0] && ++waits[0] % 40 == 0 && (foe.distanceTo(own) > 12.0f || WildTestAccess.state(foe).startsWith("HOME"))) {
-+                // (er ist erst einmal abgedreht oder will heim: wieder vor ihn setzen und wütend machen)
-                 foe.wild().awake(level, null);
-                 foe.setPos(middle.getX() + 3.0, middle.getY() + 24.0, middle.getZ() + 0.5);
-                 foe.setFlying(true);
+     private boolean returned;
+     private float tame = 1.0f;
+     /** Wie weit die Klinge aus der eigenen Sicht gerade ausholen darf (1: mitten im Hieb). */
