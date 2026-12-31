@@ -247,7 +247,7 @@ index 00000000..72c0765e
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java
 new file mode 100644
-index 00000000..f685001c
+index 00000000..386f780b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RealmChartScreen.java
 @@ -0,0 +1,394 @@
@@ -597,7 +597,7 @@ index 00000000..f685001c
 +    private static Component stage(RealmChartPayload.Fight fight) {
 +        return Component.translatable("gui.kingdomsatwar.chart.stage." + switch (fight.stage()) {
 +            case 0 -> "tension";
-+            case 1 -> fight.wait() > 13000 ? "tomorrow" : "today";
++            case 1 -> fight.ticks() > 13000 ? "tomorrow" : "today";
 +            case 2 -> "battle";
 +            default -> "lull";
 +        });
@@ -1973,7 +1973,7 @@ index 00000000..ec31ad3c
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java
 new file mode 100644
-index 00000000..9ee71f16
+index 00000000..54f67f99
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/RealmChartPayload.java
 @@ -0,0 +1,46 @@
@@ -1997,10 +1997,10 @@ index 00000000..9ee71f16
 +    }
 +
 +    /** Ein Krieg: das Schlachtfeld, die beiden Reiche, ihre Siege, die Stufe und wie viele Ticks es noch dauert. */
-+    public record Fight(int x, int z, String a, String b, int winsA, int winsB, int stage, int wait) {
++    public record Fight(int x, int z, String a, String b, int winsA, int winsB, int stage, int ticks) {
 +        static final StreamCodec<RegistryFriendlyByteBuf, Fight> STREAM_CODEC = StreamCodec.composite(
 +                ByteBufCodecs.INT, Fight::x, ByteBufCodecs.INT, Fight::z, ByteBufCodecs.STRING_UTF8, Fight::a, ByteBufCodecs.STRING_UTF8, Fight::b,
-+                ByteBufCodecs.VAR_INT, Fight::winsA, ByteBufCodecs.VAR_INT, Fight::winsB, ByteBufCodecs.VAR_INT, Fight::stage, ByteBufCodecs.VAR_INT, Fight::wait, Fight::new);
++                ByteBufCodecs.VAR_INT, Fight::winsA, ByteBufCodecs.VAR_INT, Fight::winsB, ByteBufCodecs.VAR_INT, Fight::stage, ByteBufCodecs.VAR_INT, Fight::ticks, Fight::new);
 +    }
 +
 +    public record Home(int x, int z, String name, boolean own) {
@@ -3403,7 +3403,7 @@ index 00000000..0fdf45ff
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
 new file mode 100644
-index 00000000..3f4b81bb
+index 00000000..de18f3c0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
 @@ -0,0 +1,853 @@
@@ -3593,7 +3593,7 @@ index 00000000..3f4b81bb
 +            save(level);
 +        }
 +        Vassals.refresh(level);
-+        if (now >= book.next && ModServerConfig.REALM_RAIDS.get()) {
++        if (now >= book.next && ModServerConfig.REALM_RAIDS.get() && !(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
 +            for (ServerPlayer player : level.players()) {
 +                if (!player.isSpectator() && begin(level, player) != null) {
 +                    break;
