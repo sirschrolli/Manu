@@ -1880,7 +1880,7 @@ index 20e7c240..29666889 100644
          RulerGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
 new file mode 100644
-index 00000000..a439ea44
+index 00000000..e7dfc87a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
 @@ -0,0 +1,295 @@
@@ -2110,7 +2110,7 @@ index 00000000..a439ea44
 +        helper.runAfterDelay(110, () -> {
 +            ServerLevel level = helper.getLevel();
 +            for (int i = 0; i < 20 && spider.crawler().holds(); i++) {
-+                spider.invulnerableTime = 0;
++                spider.setInvulnerableTime(0);
 +                spider.setHealth(spider.getMaxHealth());
 +                spider.hurtServer(level, level.damageSources().generic(), 4.0f);
 +            }
