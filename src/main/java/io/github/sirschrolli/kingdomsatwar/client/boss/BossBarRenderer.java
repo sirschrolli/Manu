@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.LordBars;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerRenderer;
+import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
@@ -130,6 +131,9 @@ public final class BossBarRenderer {
 
     private static final Identifier CREEPER = Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png");
     private static final Map<String, Style> STYLES = new HashMap<>();
+    /** Die Bildnisse der großen Spinnen als Echsen (Arachnophobie-Modus). */
+    private static final Map<String, Identifier> LIZARDS = java.util.stream.Stream.of("brood_mother", "spider_queen", "spider_knight", "star_weaver")
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(k -> k, k -> KingdomsAtWar.id("textures/gui/boss_bar/echse_" + k + ".png")));
     private static final Map<UUID, Bar> BARS = new HashMap<>();
     /** Die Leisten der kleineren Herrscher: jede in den Farben seines Reichs (siehe {@link LordBars}). */
     private static final Map<UUID, Court> COURTS = new HashMap<>();
@@ -304,7 +308,7 @@ public final class BossBarRenderer {
         // die Herren des Spinnennests (3.3.4): Netze vor schwarzem Chitin; Seidenflocken treiben, Blut oder Gift tropft
         STYLES.put("spider_knight", style("spider_knight", 0xFF3A2A, rage, new Motes(Drift.DRIP, 2.0f, 0xFF3A2A, 0x9A1410),
                 new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xA8A2B4)));
-        STYLES.put("spider_queen", style("spider_queen", 0x9CF04A, rage, new Motes(Drift.DRIP, 2.4f, 0x9CF04A, 0x4A8A1A),
+        STYLES.put("spider_queen", style("spider_queen", 0xB478FF, rage, new Motes(Drift.DRIP, 2.4f, 0xB478FF, 0x5A2AA0),
                 new Motes(Drift.DUST, 1.4f, 0xE8E6E0, 0xB0A2C4)));
         // die Herren der Pilzhöhle (3.3.5): Pilze wachsen aus dem Rahmen; Sporen steigen auf, Myzelflocken rieseln
         STYLES.put("fungal_colossus", style("fungal_colossus", 0xFFCF4A, rage, new Motes(Drift.SMOKE, 2.4f, 0xC8A060, 0x8A6A3A),
@@ -648,10 +652,15 @@ public final class BossBarRenderer {
             // er ist ein Creeper: Sein Gesicht kommt aus dem Minecraft des Spielers und schaut durch Moos und Ranken (tools/bossbar_textures.py lässt dafür ein Fenster)
             g.blit(RenderPipelines.GUI_TEXTURED, CREEPER, x + EMB_X - 8, y + EMB_Y - 5, 8.0f, 8.0f, 16, 16, 8, 8, 64, 32, tint);
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX, tint);
+        // wer keine Spinnen sehen will, sieht auch hier Echsen (ein eigenes Bild, nur das Bildnis)
+        Identifier lizard = ModClientConfig.lizards() ? LIZARDS.get(key) : null;
+        Identifier who = lizard != null ? lizard : tex;
+        float from = lizard != null ? 0.0f : face;
+        int sheet = lizard != null ? 64 : TEX;
+        g.blit(RenderPipelines.GUI_TEXTURED, who, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, from, 32, 32, 64, 64, sheet, sheet, tint);
         if (hitK < 0.9f) {
             float hurt = 1.0f - hitK / 0.9f;
-            g.blit(GLOW, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX,
+            g.blit(GLOW, who, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, from, 32, 32, 64, 64, sheet, sheet,
                     ARGB.color(Math.round(150 * hurt * appear), 255, 60, 40));
         }
         if (ruler) {

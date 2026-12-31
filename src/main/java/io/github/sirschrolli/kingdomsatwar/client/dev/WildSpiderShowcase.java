@@ -144,6 +144,47 @@ final class WildSpiderShowcase {
         }
     }
 
+    /** Wie viel Rechenzeit viele Spinnen kosten: in einer Höhle mit Decke, alle hinter drei Rittern her (und einmal ganz ohne Spinnen). */
+    static void pace(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        look(steps, false);
+        Sampler[] sampler = new Sampler[1];
+        int[] frames = new int[2];
+        for (int size : new int[] {0, 15, 30, 60}) {
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                SpiderStage.cavern(level, stage.y, 13, 6, false);
+                List<LivingEntity> prey = new ArrayList<>();
+                for (int i = 0; i < 3; i++) {
+                    LivingEntity knight = dummy(level, stage, i * 7.0 - 7.0, -1.0, 0.0f);
+                    knight.setInvulnerable(true);
+                    prey.add(knight);
+                }
+                for (int i = 0; i < size; i++) {
+                    Spider mob = put(level, stage, i % COUNT, i % 12 * 2.0 - 11.0, 0.0, i / 12 * 1.4 - 4.0, i * 40.0f, false);
+                    Combat.pause(mob, 1);
+                    mob.setTarget(prey.get(i % 3));
+                }
+            }));
+            steps.add(RulerShowcase.at(stage, 9.0, 3.2, 10.0, 0.0, 2.0, -2.0));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.once(minecraft -> sampler[0] = Sampler.start("Spinnen " + size, Thread.currentThread(), minecraft.getSingleplayerServer().getRunningThread())));
+            steps.add((minecraft, ticks) -> {
+                frames[0]++;
+                frames[1] += minecraft.getFps();
+                return ticks >= 200;
+            });
+            steps.add(Step.once(minecraft -> {
+                sampler[0].stop();
+                KingdomsAtWar.LOGGER.info("[Showcase] {} Spinnen: im Mittel {} Bilder je Sekunde, ein Server-Tick {} µs", size, frames[1] / Math.max(1, frames[0]),
+                        minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1_000);
+                frames[0] = frames[1] = 0;
+            }));
+            steps.add(Step.screenshot("spinnen_tempo_" + size));
+        }
+    }
+
     /** Jede Art in ihrer Heimat, von vorn und von der Seite. */
     static void nature(Deque<Step> steps, boolean lizards) {
         Stage stage = new Stage();

@@ -4232,8 +4232,8 @@ ELEMENTS.update({
     # die Herren des Spinnennests (3.3.4): Netze vor schwarzem Chitin; der Spinnenritter mit Blutrot, die Spinnenkönigin mit Gift
     "spider_knight": dict(m0="#0c0a10", m1="#3a3446", m2="#a8a2b4", acc="#ff3a2a", glow="#ffe0d8", deep="#1a0606",
                           f0="#3a0204", f1="#9a1410", f2="#ff3a2a", f3="#ffe0d8"),
-    "spider_queen": dict(m0="#0e0a14", m1="#3a2c4a", m2="#b0a2c4", acc="#9cf04a", glow="#eaffc8", deep="#081406",
-                         f0="#1a3a08", f1="#4a8a1a", f2="#9cf04a", f3="#eaffc8"),
+    "spider_queen": dict(m0="#0e0a14", m1="#3a2c4a", m2="#b0a2c4", acc="#ffb030", glow="#fff0c4", deep="#12061e",
+                         f0="#1e0838", f1="#4e1e8e", f2="#a45cf0", f3="#f0dcff"),
     # die Herren der Pilzhöhle (3.3.5): Pilze, die aus dem Rahmen wachsen, Myzelfäden darunter; der Pilzkoloss in Braun mit dem
     # Bernstein seiner Augen, die Myzelmutter in Weiß mit dem Türkis ihrer Glimmhütchen
     "fungal_colossus": dict(m0="#1a120a", m1="#6a4a2a", m2="#d8b88a", acc="#ffcf4a", glow="#fff4c8", deep="#1a1206",
@@ -4336,6 +4336,13 @@ MINI_PORTRAIT = {
 WESEN_PORTRAIT = {
     "urkriecher": ("riese", 1.12),
 }
+# Bildnis der großen Echsen an ihrer Stelle (Arachnophobie-Modus, tools/wesen/echse_nest.py)
+ECHSEN_PORTRAIT = {
+    "brood_mother": ("brutmutter", 34, 14, 1.9, 6.4, 11.0, 1.2),
+    "spider_queen": ("koenigin", 34, 12, 2.2, 8.0, 11.0, 1.4),
+    "spider_knight": ("ritter", 20, 6, 1.45, 23.0, 1.0, 1.6),
+    "star_weaver": ("sternweberin", 34, 14, 2.0, 7.0, 11.0, 1.4),
+}
 # Bildnis der großen Spinnen (seit 2.0, tools/wesen/spinne_nest.py): Art, Blick (seitwärts, von oben), Abstand, worauf er zielt (nach oben, nach vorn; in Bildpunkten), Helligkeit
 SPINNEN_PORTRAIT = {
     "brood_mother": ("brutmutter", 22, 14, 1.42, 8.2, 6.5, 1.3),
@@ -4373,20 +4380,29 @@ def mini_portrait(element: str) -> Image.Image:
     return _round_portrait(render(m, tex, glow, yaw, pitch, 448, background=(0, 0, 0, 0), zoom=zoom, focus=focus), bright)
 
 
-def _spinne(element: str) -> Image.Image:
-    """Kopf und Schultern einer großen Spinne aus der Werkstatt, auf leerem Grund."""
+def echsen_portrait(element: str) -> Image.Image:
+    """Dasselbe Bildnis für alle, die keine Spinnen sehen wollen (64 x 64; liegt als eigenes Bild neben der Leiste)."""
+    return _round_portrait(_spinne(element, True), ECHSEN_PORTRAIT[element][-1])
+
+
+def _spinne(element: str, lizard: bool = False) -> Image.Image:
+    """Kopf und Schultern einer großen Spinne (oder Echse) aus der Werkstatt, auf leerem Grund."""
     from pathlib import Path
 
     import numpy as np
     sys.path.insert(0, str(Path(__file__).resolve().parent / "wesen"))
     from ansehen import Buehne
     from gestalt import netz
-    import spinne_nest  # noqa: F401  (die großen Spinnen tragen sich selbst in die Liste ein)
-    from spinne import ARTEN, ruhe
-    art, yaw, pitch, dist, hoch, vorn, _ = SPINNEN_PORTRAIT[element]
+    if lizard:
+        import echse_nest  # noqa: F401
+        from echse import ARTEN, ruhe
+    else:
+        import spinne_nest  # noqa: F401  (die großen Spinnen tragen sich selbst in die Liste ein)
+        from spinne import ARTEN, ruhe
+    art, yaw, pitch, dist, hoch, vorn, _ = (ECHSEN_PORTRAIT if lizard else SPINNEN_PORTRAIT)[element]
     w = ARTEN[art][0]()
     nz, pose = netz(w, w.info["fein"]), ruhe(w).pose()
-    vorn_weg = tuple(k for k in w.knochen if k[2:] in ("l1", "r1", "l2", "r2"))       # (die vorderen Beine stünden vor dem Gesicht)
+    vorn_weg = () if lizard else tuple(k for k in w.knochen if k[2:] in ("l1", "r1", "l2", "r2"))   # (die vorderen Beine stünden vor dem Gesicht)
 
     def bild(himmel):
         b = Buehne(448, 448, ss=2, sky=(himmel, himmel))

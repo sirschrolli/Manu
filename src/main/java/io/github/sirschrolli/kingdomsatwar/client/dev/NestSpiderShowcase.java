@@ -85,6 +85,33 @@ final class NestSpiderShowcase {
         }
     }
 
+    /** Die Bossleisten der großen: mit Spinnen und (für alle, die keine sehen mögen) mit Echsen. */
+    static void bars(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.hud(true));
+        for (String name : new String[] {"koenigin", "ritter", "brutmutter", "sternweberin"}) {
+            Actor actor = actor(name);
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                SpiderStage.nest(level, stage.y, actor.home(), 9, 8);
+                Mob mob = put(level, stage, actor, 0.5, -0.5, 20.0f, false);
+                mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+                if (mob instanceof MiniBoss mini) {
+                    mini.miniBoss().wake(level, null);
+                }
+            }));
+            steps.add(RulerShowcase.at(stage, 1.5, 2.6, 8.0, 0.5, 1.6, -0.5));
+            for (boolean lizards : new boolean[] {false, true}) {
+                WildSpiderShowcase.look(steps, lizards);
+                steps.add(Step.waitTicks(70));
+                steps.add(Step.once(minecraft -> minecraft.gui.hud.getChat().clearMessages(false)));
+                steps.add(Step.screenshot((lizards ? "leiste_echse_" : "leiste_spinne_") + name));
+            }
+        }
+        steps.add(Step.hud(false));
+    }
+
     /** Ein Bild; {@code turn}: Blickrichtung um sie herum (Grad, 0 = von vorn), {@code up}: wie steil von oben, {@code far}: Abstand in Breiten. */
     private static void shot(Deque<Step> steps, Stage stage, Mob[] mob, Actor actor, String name, double turn, double up, double far) {
         steps.add(Step.once(minecraft -> {
