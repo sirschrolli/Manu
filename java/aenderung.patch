@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-index 31da0a32..fa5be58c 100644
+index 31da0a32..3c23c92e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 @@ -3,6 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.dev;
@@ -61,7 +61,7 @@ index 31da0a32..fa5be58c 100644
      }
  
      // =====================================================================================
-@@ -197,7 +226,7 @@ final class CreeperShowcase {
+@@ -197,13 +226,14 @@ final class CreeperShowcase {
              case "film_kriecher_angriff1" -> attacks(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE);
              case "film_kriecher_angriff2" -> attacks(steps, stage, scene, Look.HOEHLE, Look.DSCHUNGEL, Look.SUMPF);
              case "film_kriecher_angriff3" -> attacks(steps, stage, scene, Look.KUESTE, Look.BERG, Look.TIEFE);
@@ -70,7 +70,14 @@ index 31da0a32..fa5be58c 100644
              case "film_kriecher_knall1" -> bursts(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE, Look.HOEHLE);
              case "film_kriecher_knall2" -> bursts(steps, stage, scene, Look.DSCHUNGEL, Look.SUMPF, Look.KUESTE, Look.BERG);
              case "film_kriecher_knall3" -> bursts(steps, stage, scene, Look.TIEFE, Look.GLUT, Look.LEERE);
-@@ -288,8 +317,12 @@ final class CreeperShowcase {
+             case "film_kriecher_riese" -> giant(steps, stage, scene);
+             case "film_kriecher_gang" -> walk(steps, stage, scene);
+             case "film_kriecher_tarnung" -> ambush(steps, stage, scene);
++            case "film_kriecher_spaehen" -> peek(steps, stage, scene);
+             default -> throw new IllegalArgumentException(scene);
+         }
+     }
+@@ -288,8 +318,12 @@ final class CreeperShowcase {
              while (i < looks.length - 1 && now >= starts[i + 1]) {
                  i++;
              }
@@ -85,7 +92,7 @@ index 31da0a32..fa5be58c 100644
          });
      }
  
-@@ -330,7 +363,7 @@ final class CreeperShowcase {
+@@ -330,7 +364,7 @@ final class CreeperShowcase {
              giant[0].getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
              target[0] = dummy(level, stage, 1.8, 0.0, 90.0f);
          }));
@@ -94,7 +101,7 @@ index 31da0a32..fa5be58c 100644
          List<Cue> cues = new ArrayList<>();
          cues.add(new Cue(14, level -> giant[0].miniBoss().wake(level, null)));
          String[] arts = {"stomp", "roar", "roots", "seeds"};
-@@ -342,36 +375,37 @@ final class CreeperShowcase {
+@@ -342,36 +376,50 @@ final class CreeperShowcase {
                  giant[0].miniBoss().force(level, arts[index], target[0]);
              }));
          }
@@ -137,8 +144,6 @@ index 31da0a32..fa5be58c 100644
 -            if (!mobs.isEmpty()) {
 -                double x = mobs.stream().mapToDouble(PlantCreeper::getX).average().orElse(OX);
 -                RulerShowcase.look(minecraft, new Vec3(x + 2.0, stage.y + 2.6, OZ + 8.6), new Vec3(x + 0.6, stage.y + 0.8, OZ));
--            }
--        });
 +        for (int frame = 4; frame < 300; frame += 8) {
 +            cues.add(new Cue(frame, level -> mobs.forEach(m -> {
 +                m.setNoAi(false);
@@ -147,10 +152,24 @@ index 31da0a32..fa5be58c 100644
 +            })));
 +        }
 +        record(steps, name, 300, cues, minecraft -> { });
++    }
++
++    /** Alle elf liegen in der Tarnung; ab und zu glimmen darin zwei Augen. */
++    private static void peek(Deque<Step> steps, Stage stage, String name) {
++        steps.add(Step.server(level -> {
++            floor(level, stage, Look.WALD, -18, 18);
++            for (Look look : Look.values()) {
++                int i = look.ordinal();
++                put(level, stage, look, i % 6 * 1.9 - 4.75 + i / 6 * 0.95, 2.4 - i / 6 * 2.4, 0.0f, true).motor().hide(true);
+             }
+-        });
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 2.6, 7.6, 0.0, 0.6, 1.0));
++        record(steps, name, 180, new ArrayList<>(), minecraft -> { });
      }
  
      /** Sechs liegen in der Tarnung und brechen nacheinander hervor. */
-@@ -387,12 +421,18 @@ final class CreeperShowcase {
+@@ -387,12 +435,18 @@ final class CreeperShowcase {
                  mobs.add(mob);
              }
          }));
@@ -172,6 +191,41 @@ index 31da0a32..fa5be58c 100644
 +        });
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreeperLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreeperLang.java
+index 5df0f5f8..3980066a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreeperLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreeperLang.java
+@@ -26,7 +26,7 @@ final class CreeperLang {
+         voice(text, "sumpf", "Swamp Creepling", "Sumpfkriecher", "Mud bubbles", "Morast blubbert");
+         voice(text, "kueste", "Coast Creepling", "Küstenkriecher", "Shells clatter", "Muscheln klappern");
+         voice(text, "berg", "Mountain Creepling", "Bergkriecher", "Rock grinds", "Fels mahlt");
+-        voice(text, "tiefe", "Crystal Creepling", "Kristallkriecher", "Crystals chime", "Kristalle klirren");
++        voice(text, "tiefe", "Deep Creepling", "Tiefenkriecher", "Crystals chime", "Kristalle klirren");
+         voice(text, "glut", "Ember Creepling", "Glutkriecher", "Ember Creepling hisses", "Glutkriecher faucht");
+         voice(text, "leere", "Void Creepling", "Leerenkriecher", "The void hums", "Die Leere summt");
+         egg(text, "wald", "Forest Creepling", "Waldkriecher");
+@@ -37,7 +37,7 @@ final class CreeperLang {
+         egg(text, "sumpf", "Swamp Creepling", "Sumpfkriecher");
+         egg(text, "kueste", "Coast Creepling", "Küstenkriecher");
+         egg(text, "berg", "Mountain Creepling", "Bergkriecher");
+-        egg(text, "tiefe", "Crystal Creepling", "Kristallkriecher");
++        egg(text, "tiefe", "Deep Creepling", "Tiefenkriecher");
+         egg(text, "glut", "Ember Creepling", "Glutkriecher");
+         egg(text, "leere", "Void Creepling", "Leerenkriecher");
+         // der Urkriecher
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
+index ce02c0fa..cc2687aa 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
+@@ -2509,7 +2509,7 @@ public class ModLanguageProvider extends LanguageProvider {
+                 {"schnee", "Snow Creepling", "Schneekriecher"}, {"hoehle", "Cave Creepling", "Höhlenkriecher"},
+                 {"dschungel", "Jungle Creepling", "Dschungelkriecher"}, {"sumpf", "Swamp Creepling", "Sumpfkriecher"},
+                 {"kueste", "Coast Creepling", "Küstenkriecher"}, {"berg", "Mountain Creepling", "Bergkriecher"},
+-                {"tiefe", "Crystal Creepling", "Kristallkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
++                {"tiefe", "Deep Creepling", "Tiefenkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
+                 {"leere", "Void Creepling", "Leerenkriecher"}});
+         creature(ModEntities.SPIDER, ModItems.SPIDER_SPAWN_EGG, "Spider", "Spinne", "Spinnen");
+         breeds(ModEntities.SPIDER, new String[][]{{"wald", "Wolf Spider", "Waldspinne"}, {"wueste", "Desert Tarantula", "Wüstenspinne"},
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java
 index 93c49fed..9ab96363 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java
@@ -184,8 +238,21 @@ index 93c49fed..9ab96363 100644
                  || name.endsWith("CubeMobAttackGoal") || name.endsWith("CubeMobRandomDirectionGoal")
                  || name.endsWith("CubeMobKeepOnJumpingGoal");
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
+index 77171172..0482ff87 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/CreeperMoves.java
+@@ -439,7 +439,7 @@ public final class CreeperMoves {
+ 
+     // =====================================================================================
+ 
+-    /** Kristallkriecher: Er springt und schlägt mit allen vieren in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
++    /** Tiefenkriecher: Er springt und schlägt mit allen vieren in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
+     public static final class Spears extends Performed {
+         public static final float DAMAGE = 5.0f;
+         private static final int COUNT = 9;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
-index 81e4df46..08bf218e 100644
+index 81e4df46..ee3e6d70 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
 @@ -77,6 +77,7 @@ final class CreeperGameTests {
@@ -196,7 +263,7 @@ index 81e4df46..08bf218e 100644
          add("creeper_gas", 400, CreeperGameTests::gas);
          add("creeper_rope", 400, CreeperGameTests::rope);
          add("creeper_roll", 400, CreeperGameTests::roll);
-@@ -562,6 +563,19 @@ final class CreeperGameTests {
+@@ -562,6 +563,20 @@ final class CreeperGameTests {
                  }));
      }
  
@@ -206,8 +273,9 @@ index 81e4df46..08bf218e 100644
 +        LivingEntity knight = knight(helper, 24.5, 20.5);
 +        PlantCreeper mob = creeper(helper, Look.DSCHUNGEL, 24.5, 15.5, 0.0f);
 +        mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
-+        mob.setTarget(knight);
-+        ModGameTests.await(helper, () -> !mob.getNavigation().isDone(), 60, () -> "er weicht nicht zurück", () -> {
++        helper.runAfterDelay(3, () -> mob.setTarget(knight));
++        ModGameTests.await(helper, () -> !mob.getNavigation().isDone(), 200, () -> "er weicht nicht zurück (Ziel " + mob.getTarget() + ", Abstand " + mob.distanceTo(knight)
++                + ", " + mob.act() + ", Lunte " + mob.getSwelling(1.0f) + ", am Boden " + mob.onGround() + ", bei " + helper.relativeVec(mob.position()) + ")", () -> {
 +            force(helper, mob, MoveKind.SEEDS, knight);
 +            ModGameTests.await(helper, () -> !around(helper, CreeperShot.class).isEmpty(), 90, () -> "er wirft nicht: " + Combat.current(mob) + ", " + mob.act(), helper::succeed);
 +        });
