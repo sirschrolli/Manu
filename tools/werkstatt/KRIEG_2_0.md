@@ -17,13 +17,16 @@ eroberte Burgen verwalten · Flüchtlinge · Wiederaufbau · Siegesfeier.
 
 **Regel:** Erst fragen (Karte, beantwortet), dann eine Kostprobe zeigen, dann bauen.
 
-## Stand (31.12., 23:25)
+## Stand (1.1.2027, 0:52)
 - **Schritt 1 fertig (Vorschau 17):** `war/captain/*` (Quirk, Flaw, CaptainKit, CaptainBadge, Captain, Captains, CaptainDeals, OwnCaptains), `entity/realm/troop/CaptainMind`, `war/Courage`, `war/WarDrumBlock`, Fenster `client/army/CaptainOfferScreen` und `CaptainsScreen`,
   Texte `datagen/CaptainLang`, Tests `CaptainGameTests`, Szenen `hauptleute`, `hauptleute_flucht`, `hauptleute_duell`, `hauptleute_fenster`.
 - **Schritt 2 fertig (Vorschau 17):** `siege/SiegeType.CANNON`, `siege/WallCollapse` (nur Burgen der Reiche; Halt über höchstens zwei Blöcke, Schutt als Rampe, nach drei ruhigen Tagen geflickt), `siege/CastleGuns`, `siege/PowderKegEntity`, `siege/Blasts` + `client/siege/BlastFx`
   (Explosionen: Der Server schickt nur Ort, Richtung, Stärke), Formen `tools/wesen/kanone.py`, Klänge `tools/audio/kanonen_klang.py`, Tests `CannonGameTests`, Szenen `kanone_bild`, `kanone_burg`, `kanone_tor`.
   Gemessen (`truppen_tempo`, Maschine ohne Grafikkarte): Server 1 ms ohne Heer, 7 ms bei 40, 9 ms bei 80, 17 ms bei 150 Kriegern (Grenze 50 ms).
-- **Schritt 3 im Bau:** `war/feud/Feud` (ein Krieg: Streit, Aufmarsch, Schlacht, Pause; wer zwei Schlachten gewinnt, siegt), `Feuds` (Ablauf, Uhr der Oberwelt, Boten, Lohn, Kunde), `FieldBattle` (Aufstellung, Sturm, Leiste, erster Hieb entscheidet die Seite, eigene Leute trifft man nur schleichend = Verrat),
+- **Schritt 4 im Bau (Aushungern):** `war/leaguer/Leaguer` (eine Belagerung, gespeichert), `Leaguers` (Beginn am Feldherrentisch mit 2 Zelten und 4 Soldaten im Umkreis, höchstens 170 Blöcke vor der Burg; Vorräte 2 + Größe Tage; Hunger, Überläufer, weiße Fahne, Herold, Bedingungen),
+  `SupplyTrains` (Nachschubzug: Planwagen mit Wachen, abfangbar), `Sorties` (nächtlicher Ausfall: Zelte brennen, Geschütze werden beschädigt), `war/TownLeaguer` (Stufe SIEGE eines geplanten Kriegs: Lager und drei Posten sperren die Wege, drei Tage, Essen aus dem Speicher, Lösegeld),
+  Fenster `client/army/LeaguerScreen` und `TermsScreen`, Bild `tools/belagerung_bild.py`, Texte `datagen/LeaguerLang`, Tests `LeaguerGameTests`, Szenen `burg_belagerung`, `stadt_belagert`. Zum Ausprobieren: `/kaw krieg belagern` (dann `zug`, `ausfall`, `hunger`, `fahne`), `/kaw krieg ring`.
+- **Schritt 3 fertig (Vorschau 18):** `war/feud/Feud` (ein Krieg: Streit, Aufmarsch, Schlacht, Pause; wer zwei Schlachten gewinnt, siegt), `Feuds` (Ablauf, Uhr der Oberwelt, Boten, Lohn, Kunde), `FieldBattle` (Aufstellung, Sturm, Leiste, erster Hieb entscheidet die Seite, eigene Leute trifft man nur schleichend = Verrat),
   `Battlefields` (Fundstücke, zertrampelte Erde, Krähen, Plünderer, Gräber, Gras), `Vassals` (Burg unter fremdem Banner; die vier Stammburgen fallen nie), `MessengerEntity`, `RealmChart` + `client/army/RealmChartScreen` (Karte der Reiche, Knopf am Feldherrentisch),
   Modelle `tools/kueche/schlachtfeld.py`, ferner Schlachtlärm `tools/audio/schlacht_klang.py`, Texte `datagen/FeudLang`, Tests `FeudGameTests`, Szenen `feld_schlacht`, `feld_danach`, `feld_bote`, `feld_karte`. Zum Ausprobieren: `/kaw krieg reiche`, `/kaw krieg schlacht`.
 
