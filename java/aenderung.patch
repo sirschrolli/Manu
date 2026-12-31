@@ -1,8 +1,19 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
-index a6c37b0a..3dd52599 100644
+index a6c37b0a..1d70c548 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CannonShowcase.java
-@@ -110,7 +110,27 @@ final class CannonShowcase {
+@@ -87,8 +87,10 @@ final class CannonShowcase {
+             steps.add(Step.command("gamemode creative"));
+             steps.add(Step.command("item replace entity @s weapon.mainhand with kingdomsatwar:" + item));
+             steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
++            steps.add(Step.hud(true));                                                      // ohne Anzeige zeichnet Minecraft auch die Hand nicht
+             steps.add(Step.waitTicks(20));
+             steps.add(Step.screenshot("kanone_hand_" + item));
++            steps.add(Step.hud(false));
+             steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)));
+             steps.add(Step.waitTicks(12));
+             steps.add(Step.screenshot("kanone_f5_" + item));
+@@ -110,7 +112,27 @@ final class CannonShowcase {
          for (String command : new String[] {"difficulty normal", "gamemode spectator", "gamerule spawn_monsters false", "gamerule advance_time false", "time set 2600", "weather clear"}) {
              steps.add(Step.command(command));
          }
