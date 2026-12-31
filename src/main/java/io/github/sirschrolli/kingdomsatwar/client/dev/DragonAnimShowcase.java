@@ -47,21 +47,21 @@ final class DragonAnimShowcase {
     private static final Consumer<DragonEntity> NOTHING = d -> { };
 
     private static final List<Clip> CLIPS = List.of(
-            new Clip("walk", DragonStage.ADULT, 24, 20, 0, NOTHING, (d, t) -> forward(d, 0.1, 0.0), 10.0, 1.6, false),
-            new Clip("run", DragonStage.ADULT, 24, 20, 0, NOTHING, (d, t) -> forward(d, 0.34, 0.0), 11.0, 1.6, false),
+            new Clip("walk", DragonStage.ADULT, 24, 20, 0, NOTHING, (d, t) -> forward(d, 0.1, 0.0), 15.5, 3.2, false),
+            new Clip("run", DragonStage.ADULT, 24, 20, 0, NOTHING, (d, t) -> forward(d, 0.34, 0.0), 17.1, 3.2, false),
             new Clip("hatchling", DragonStage.HATCHLING, 24, 20, 0, NOTHING, (d, t) -> forward(d, 0.06, 0.0), 3.5, 0.5, false),
             new Clip("sit", DragonStage.ADULT, 36, 10, 0, d -> {
                 d.setOrderedToSit(true);
                 d.setInSittingPose(true);
             }, (d, t) -> { }, 9.0, 1.4, false),
             new Clip("takeoff", DragonStage.ADULT, 36, 10, 0, d -> d.setFlying(true),
-                    (d, t) -> forward(d, t > 10 ? 0.16 : 0.0, t > 10 ? Math.min(0.3, (t - 10) * 0.03) : 0.0), 12.0, 3.0, false),
-            new Clip("fly", DragonStage.ADULT, 30, 30, 8, d -> { }, (d, t) -> forward(d, 0.4, 0.0), 13.0, 0.0, false),
-            new Clip("glide", DragonStage.ADULT, 24, 30, 14, d -> { }, (d, t) -> forward(d, 0.45, -0.22), 13.0, 0.0, false),
-            new Clip("bank", DragonStage.ADULT, 30, 30, 8, d -> { }, (d, t) -> turn(d, 0.4, 5.0f), 12.0, 2.5, true),
-            new Clip("land", DragonStage.ADULT, 40, 20, 5, d -> { }, DragonAnimShowcase::land, 12.0, 2.0, false),
-            new Clip("breath", DragonStage.ADULT, 40, 10, 0, d -> d.startBreath(null), (d, t) -> { }, 10.0, 1.6, false),
-            new Clip("roar", DragonStage.ADULT, 44, 10, 0, DragonEntity::roar, (d, t) -> { }, 10.0, 1.6, false),
+                    (d, t) -> forward(d, t > 10 ? 0.16 : 0.0, t > 10 ? Math.min(0.3, (t - 10) * 0.03) : 0.0), 18.6, 5.3, false),
+            new Clip("fly", DragonStage.ADULT, 30, 30, 8, d -> { }, (d, t) -> forward(d, 0.4, 0.0), 20.2, 0.8, false),
+            new Clip("glide", DragonStage.ADULT, 24, 30, 14, d -> { }, (d, t) -> forward(d, 0.45, -0.22), 20.2, 0.8, false),
+            new Clip("bank", DragonStage.ADULT, 30, 30, 8, d -> { }, (d, t) -> turn(d, 0.4, 5.0f), 18.6, 4.5, true),
+            new Clip("land", DragonStage.ADULT, 40, 20, 5, d -> { }, DragonAnimShowcase::land, 18.6, 3.8, false),
+            new Clip("breath", DragonStage.ADULT, 40, 10, 0, d -> d.startBreath(null), (d, t) -> { }, 15.5, 3.2, false),
+            new Clip("roar", DragonStage.ADULT, 44, 10, 0, DragonEntity::roar, (d, t) -> { }, 15.5, 3.2, false),
             new Clip("bite", DragonStage.ADULT, 16, 10, 0, d -> d.level().broadcastEntityEvent(d, (byte) 111), (d, t) -> { }, 9.0, 1.6,
                     false));
 

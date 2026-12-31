@@ -84,7 +84,17 @@ public class DragonEntity extends TamableAnimal {
     public static final int MODE_FOLLOW = 0;
     public static final int MODE_SIT = 1;
     public static final int MODE_WANDER = 2;
-    private static final int BREATH_DURATION = 36;
+    private static final int BREATH_DURATION = 44;
+    /** So lange holt er Luft, bevor der Odem kommt (im Flug nur kurz). */
+    private static final int BREATH_LEAD = 8;
+    private static final int BREATH_LEAD_AIR = 3;
+    /** Seine Launen ({@code BossAnims.MOOD_*}) als Bewegungen und wie lange jede dauert (tools/wesen/drache_clips.py). */
+    private static final String[] MOODS = {"ruhe", "schnauben", "schuetteln", "schwanzzucken", "strecken", "umsehen", "gaehnen"};
+    private static final int[] MOOD_LASTS = {0, 34, 40, 30, 70, 80, 56};
+    private static final int ROAR_LASTS = 50;
+    private static final int BITE_LASTS = 14;
+    private static final int LIFT_LASTS = 18;
+    private static final int LAND_LASTS = 16;
     /** Eigene Entity-Ereignisse (weit oberhalb der von Minecraft benutzten Nummern). */
     private static final byte EVENT_ROAR = 110;
     private static final byte EVENT_BITE = 111;
@@ -116,6 +126,10 @@ public class DragonEntity extends TamableAnimal {
     /** Wie kräftig der Drache gerade schreitet (0 = steht, 1 = Galopp; geglättet). */
     public float strideSpeed;
     public float strideSpeedO;
+    /** Wann er zuletzt abhob oder aufsetzte (nur Client). */
+    private int liftedAt = -1000;
+    private int landedAt = -1000;
+    private boolean wasFlying;
     /** Beginn des laufenden Odems (Spieltick des Wesens). */
     public int breathStart;
     private boolean wasBreathing;
@@ -474,7 +488,7 @@ public class DragonEntity extends TamableAnimal {
         this.breathDirection = direction;
         this.entityData.set(DATA_BREATH, BREATH_DURATION);
         // im Kriegsflug holt er schneller wieder Luft (ein Sturzflug dauert kaum länger als der Odem)
-        this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 20 : 60);
+        this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 12 : 52);
         this.playSound(ModSounds.DRAGON_BREATH.get(this.dragonType).get(), 2.0f, this.getVoicePitch());
         return true;
     }
@@ -485,6 +499,9 @@ public class DragonEntity extends TamableAnimal {
             return;
         }
         this.entityData.set(DATA_BREATH, left - 1);
+        if (BREATH_DURATION - left < (this.isFlying() ? BREATH_LEAD_AIR : BREATH_LEAD)) {
+            return;                                                                    // er holt noch Luft
+        }
         Vec3 dir = this.breathDirection != null ? this.breathDirection : this.getLookAngle();
         if (this.getTarget() != null && this.getControllingPassenger() == null) {
             dir = this.getTarget().getEyePosition().subtract(this.headPosition()).normalize();
@@ -680,6 +697,16 @@ public class DragonEntity extends TamableAnimal {
      */
     private void clientAnimTick() {
         boolean flying = this.isFlying();
+        if (flying != this.wasFlying) {
+            this.wasFlying = flying;
+            if (this.tickCount > 5) {
+                if (flying) {
+                    this.liftedAt = this.tickCount;
+                } else {
+                    this.landedAt = this.tickCount;
+                }
+            }
+        }
         float scale = this.getStage().scale();
         double dx = this.getX() - this.xo;
         double dy = this.getY() - this.yo;
@@ -726,14 +753,57 @@ public class DragonEntity extends TamableAnimal {
         this.tickMood();
     }
 
-    /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel lockern, Umsehen, Gähnen. */
+    /**
+     * Was er gerade tut, als Name seiner Bewegung (tools/wesen/drache_clips.py); {@code null}: nichts Besonderes. Nur auf dem Client; gelegt wird es über
+     * Stehen, Gehen und Fliegen.
+     */
+    public @Nullable String act() {
+        if (this.isBreathing()) {
+            return "odem";
+        }
+        if (this.since(this.roarAnimation, 0.0f) < ROAR_LASTS) {
+            return "bruellen";
+        }
+        if (this.since(this.biteAnimation, 0.0f) < BITE_LASTS) {
+            return this.biteDip < -0.4f ? "biss_tief" : this.biteDip > 0.4f ? "biss_hoch" : "biss";
+        }
+        if (this.tickCount - this.landedAt < LAND_LASTS) {
+            return "aufsetzen";
+        }
+        if (this.tickCount - this.liftedAt < LIFT_LASTS) {
+            return "abheben";
+        }
+        return this.idleEvent == BossAnims.MOOD_NONE ? null : MOODS[this.idleEvent];
+    }
+
+    /** Seit wie vielen Ticks {@link #act()} schon läuft. */
+    public float actTime(float partialTicks) {
+        String act = this.act();
+        if (act == null) {
+            return 0.0f;
+        }
+        return switch (act) {
+            case "odem" -> this.tickCount - this.breathStart + partialTicks + (this.isFlying() ? BREATH_LEAD - BREATH_LEAD_AIR : 0);
+            case "bruellen" -> this.since(this.roarAnimation, partialTicks);
+            case "biss", "biss_tief", "biss_hoch" -> this.since(this.biteAnimation, partialTicks);
+            case "aufsetzen" -> this.tickCount - this.landedAt + partialTicks;
+            case "abheben" -> this.tickCount - this.liftedAt + partialTicks;
+            default -> this.tickCount - this.idleEventStart + partialTicks;
+        };
+    }
+
+    private float since(AnimationState state, float partialTicks) {
+        return state.isStarted() ? state.getTimeInMillis(this.tickCount + partialTicks) / 50.0f : Float.MAX_VALUE;
+    }
+
+    /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel strecken, Umsehen, Gähnen. */
     private void tickMood() {
         int mood = this.idleEvent;
-        if (mood != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > BossAnims.MOOD_TICKS[mood]) {
+        if (mood != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > MOOD_LASTS[mood]) {
             this.idleEvent = BossAnims.MOOD_NONE;
         }
-        boolean roaring = this.roarAnimation.isStarted() && this.roarAnimation.getTimeInMillis(this.tickCount) < 2200L;
-        boolean biting = this.biteAnimation.isStarted() && this.biteAnimation.getTimeInMillis(this.tickCount) < 700L;
+        boolean roaring = this.since(this.roarAnimation, 0.0f) < ROAR_LASTS;
+        boolean biting = this.since(this.biteAnimation, 0.0f) < BITE_LASTS;
         if (this.isBreathing() || this.isDeadOrDying() || roaring || biting) {
             this.idleEvent = BossAnims.MOOD_NONE;
             return;
@@ -756,9 +826,9 @@ public class DragonEntity extends TamableAnimal {
             this.idleEvent = choices[this.random.nextInt(choices.length)];
             this.idleEventStart = this.tickCount;
             this.idleSide = this.random.nextBoolean() ? 1.0f : -1.0f;
-            this.nextIdleEvent = this.tickCount + 70 + this.random.nextInt(130);
+            this.nextIdleEvent = this.tickCount + MOOD_LASTS[this.idleEvent] + 60 + this.random.nextInt(160);
         }
-        if (this.idleEvent == BossAnims.MOOD_SNORT && this.tickCount - this.idleEventStart == 4) {
+        if (this.idleEvent == BossAnims.MOOD_SNORT && this.tickCount - this.idleEventStart == 9) {
             this.snortParticles();
         }
     }

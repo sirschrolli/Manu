@@ -172,6 +172,9 @@ final class Showcase {
                 case "spinnen_tempo" -> WildSpiderShowcase.pace(steps);
                 case "spinnen_natur" -> WildSpiderShowcase.nature(steps, false);
                 case "echsen_natur" -> WildSpiderShowcase.nature(steps, true);
+                case "drachen_arten" -> DragonLooksShowcase.kinds(steps);
+                case "drachen_alter" -> DragonLooksShowcase.ages(steps);
+                case "drachen_hang" -> DragonLooksShowcase.slopes(steps);
                 case "zombies" -> ZombieShowcase.portraits(steps);
                 case "mobs_nacht" -> MindShowcase.night(steps);
                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);

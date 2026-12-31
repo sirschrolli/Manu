@@ -6,6 +6,7 @@ Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} 
     python3 ausgeben.py felder [NAME …]
     python3 ausgeben.py spinne [ART …]
     python3 ausgeben.py echse [ART …]
+    python3 ausgeben.py drache [ART …] [bewegung]
     python3 ausgeben.py zeiten                 (CreeperClips.java)
 
 Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
@@ -19,6 +20,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bewegung import EINS, Federn, quat  # noqa: E402
@@ -64,13 +66,45 @@ def _spur(s: Schreiber, werte: np.ndarray, faktor: float, art: str) -> None:
     s.reihe(v[:1] if still else v, art)
 
 
-def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, ohne_puppe=False) -> dict:
+def _haeute(s: Schreiber, w, name: str, haeute, masse, bilder: Path) -> None:
+    """Fassung 3 (Drachen): ihre Maße für die Beinrechnung und die Flughäute; beide Seiten teilen sich ein Bild."""
+    nr = {n: i for i, n in enumerate(w.reihe())}
+    s.byte(len(masse))
+    for m in masse:
+        s.komma(m)
+    s.byte(len(haeute))
+    for h in haeute:
+        hh, b = h.bild.shape[:2]
+        s.ukurz(b)
+        s.ukurz(hh)
+        s.ukurz(len(h.punkte))
+        for teile, (u, v), bausch in zip(h.punkte, h.uv, h.bausch):
+            s.komma(u / b)
+            s.komma(v / hh)
+            s.komma(bausch)
+            teile = [(k, q, g) for k, q, g in teile if abs(g) > 1e-6 or np.abs(q).max() > 1e-6]
+            s.byte(len(teile))
+            for k, q, g in teile:
+                s.byte(nr[k])
+                for x in _spiel(np.asarray(q, float) - g * w.knochen[k].um.astype(float)):
+                    s.komma(x)
+                s.komma(g)
+        s.ukurz(len(h.vierecke))
+        for q in h.vierecke:
+            for i in q[:4]:
+                s.ukurz(i)
+    if haeute:
+        Image.fromarray(haeute[0].bild, "RGBA").save(bilder / f"{name}_haut.png", optimize=True)
+        Image.fromarray(haeute[0].glut, "RGBA").save(bilder / f"{name}_haut_glow.png", optimize=True)
+
+
+def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, ohne_puppe=False, haeute=None, masse=()) -> dict:
     namen = w.reihe()
     nr = {n: i for i, n in enumerate(namen)}
     s = Schreiber()
     beine = w.info.get("spinne")
     s.ganz(MAGIE)
-    s.byte(2 if beine else FASSUNG)                                                 # Fassung 2: mit Beinen, die auf ihren Füßen stehen
+    s.byte(3 if haeute is not None else 2 if beine else FASSUNG)                     # Fassung 2: mit Beinen, die auf ihren Füßen stehen; 3: dazu Flughäute
     s.wort(name)
     fed = Federn(w)
     s.byte(len(namen))
@@ -89,13 +123,15 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, o
         if n in fed.spitze:
             for v in (*b.schwingt, *_spiel(fed.spitze[n])):
                 s.komma(v)
-    blick = blick or {"kopf": (0.75, 0.75)}
+    blick = {"kopf": (0.75, 0.75)} if blick is None else blick
     s.byte(len(blick))
     for n, (gier, nick) in blick.items():
         s.byte(nr[n])
         s.komma(gier)
         s.komma(nick)
-    if beine:
+    if haeute is not None:
+        s.byte(0)
+    elif beine:
         fuehler = w.info.get("fuehler", ())
         s.byte(len(beine))
         for k, (_, lang, _, lehnt) in beine.items():
@@ -138,10 +174,12 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, o
         zahl.append(len(f))
         nz.textur.save(bilder / f"{name}_{stufe}.png", optimize=True)
         nz.leuchten.save(bilder / f"{name}_{stufe}_glow.png", optimize=True)
+    if haeute is not None:
+        _haeute(s, w, name, haeute, masse, bilder)
     # die Bewegungen
     s.ukurz(len(clips))
     for c in clips:
-        rate = 1.0 if c.dauer > 64 or c.name in ("tarn",) else 2.0
+        rate = getattr(c, "rate", None) or (1.0 if c.dauer > 64 or c.name in ("tarn",) else 2.0)
         if c.schritt and c.dauer <= 20:
             rate = 30.0 / c.dauer
         n = int(round(c.dauer * rate)) + (0 if c.schleife else 1)
@@ -224,6 +262,40 @@ def echse(arten) -> None:
         print(f"echsenschwanz  {r['vierecke']} Vierecke")
 
 
+def _eins(auftrag) -> str:
+    """Ein Drache in einem Alter: Körper in drei Feinheiten, Flughaut, Maße."""
+    import drache as dr
+    art, alter = auftrag
+    t = time.time()
+    d = dr.Drache(art, alter)
+    v, h, f = d.vorn, d.hint, d.a["fein"]
+    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"])
+    haeute = [dr.hautbild(d, dr.haut(d, s, n)) for s, n in dr.SEITEN]
+    r = schreibe(d.w, [], f"drache_{art}_{alter}", (f, f * 2, f * 4), blick={}, haeute=haeute, masse=masse)
+    return f"drache_{art}_{alter}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s"
+
+
+def drache(arten) -> None:
+    """{@code python3 ausgeben.py drache [ART …]}: alle Altersstufen dieser Arten; {@code bewegung} schreibt nur die gemeinsamen Bewegungen."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import drache as dr
+    nur = "bewegung" in arten
+    arten = [a for a in arten if a != "bewegung"] or ([] if nur else list(dr.ARTEN))
+    with ProcessPoolExecutor(2) as p:
+        for zeile in p.map(_eins, [(a, i) for a in arten for i in range(5)]):
+            print(zeile, flush=True)
+    import drache_clips as dc
+    w = dr.Drache("feuer", 3).w
+    for b in w.knochen.values():
+        b.szene.teile.clear()
+    for k in dc.FUSS:
+        w.k("z_" + k, None, (0, 0, 0))
+    w.info["verborgen"], w.info["spinne"] = [], None
+    r = schreibe(w, [dc.Spur(c) for c in dc.CLIPS.values()], "drache_bewegung", (), blick={}, haeute=[], masse=())
+    print("drache_bewegung:", len(dc.CLIPS), "Bewegungen,", r["bytes"] // 1024, "KB")
+
+
 def _zeiten(paket: str, klasse: str, wer: str, datei: str, beispiel: str, alles) -> None:
     ziel = WURZEL.parents[2] / f"java/io/github/sirschrolli/kingdomsatwar/{paket.replace('.', '/')}/{klasse}.java"
     z = []
@@ -289,4 +361,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

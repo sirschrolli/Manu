@@ -55,6 +55,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
+## Woran gerade gearbeitet wird: Version 2.0, Teil 8: Drachen (seit 31.12., 7:10)
+Auftrag (seine Wahl aus Fragerunde 2), Bauplan, Stand: **`DRACHEN_2_0.md`**. Zwei Bildtafeln sind geschickt (7:31), sein Urteil ist offen.
+
 ## Zuletzt fertig: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54) – geschickt als Vorschau 12, sein Urteil ist offen
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Als Nächstes: auf sein Urteil eingehen (Kostprobe von 5:53, Vorschau 11 und 12). Schreibt er „weiter“: Fragerunde 6 (Magie) aus `RUNDEN_2_0.md`, vorher nichts Neues bauen.
 **Lehre von den Creepern:** Erst zeigen, dann viel darauf bauen – komplett eigene Creeper-Körper hat er abgelehnt („die sollen schon Standard bleiben nur verbessert“).

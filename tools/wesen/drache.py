@@ -298,7 +298,8 @@ class Drache:
         w = self.w = Wesen(name, weit=220, fein=a["fein"], verborgen=[], einzeln=[], drache=self)
         w.info["feiner"] = dict(kopf=3, kiefer=3, zunge=2, augen=4) if a["fein"] >= 1.5 else dict(kopf=2, kiefer=2, zunge=2, augen=2)
         self.saat = sum(ord(c) for c in name)
-        self.h = 34.0                                                               # Höhe der Rückenlinie über den Schultern
+        self.h = (27.6 * a["bein"] + 5.4) * 0.955 + 2.5                              # Höhe der Rückenlinie über den Schultern: so hoch, wie die Beine tragen (34 beim großen)
+        self.bf = self.h / 34.0
         self.haeute, self.stehen = [], {}
         s = self.sch = lambda **k: Schuppung(**{**dict(lang=5.6 * a["schuppe"] * b.schuppe, breit=6.0 * a["schuppe"] * b.schuppe, hoch=1.5 * b.schuppehoch * math.sqrt(a["schuppe"]), saat=self.saat, akzent=b.akz[0], akzentoben=b.akz[1], fuge=a["fein"]), **k})  # noqa: E731,E501
         self.rumpf()
@@ -738,7 +739,9 @@ def fluegel_pose(p: dict, v: int, n: str, fo, fu, finger, krumm, fh=(0, 0, 0)) -
 def mische(a: dict, b: dict, t: float) -> dict:
     """Zwischen zwei Flügelstellungen."""
     m = lambda x, y: tuple(p + (q - p) * t for p, q in zip(x, y))  # noqa: E731
-    return dict(fo=m(a["fo"], b["fo"]), fu=m(a["fu"], b["fu"]), finger=m(a["finger"], b["finger"]), krumm=m(a["krumm"], b["krumm"]), fh=m(a.get("fh", (0, 0, 0)), b.get("fh", (0, 0, 0))))
+    d = lambda x: x if isinstance(x, tuple) else (0, x, 0)  # noqa: E731
+    n = lambda x, y: tuple(m(d(p), d(q)) for p, q in zip(x, y))  # noqa: E731
+    return dict(fo=m(a["fo"], b["fo"]), fu=m(a["fu"], b["fu"]), finger=n(a["finger"], b["finger"]), krumm=n(a["krumm"], b["krumm"]), fh=m(a.get("fh", (0, 0, 0)), b.get("fh", (0, 0, 0))))
 
 
 def stand(d: Drache, maul=0.0, fluegel=None, hals=(-38, -20, 2, 16, 16), kopf=(28, 0, 0), dreh=0.0, schwanz=(-22, -12, 2, 8, 10, 8, 4, 3), schlenk=5.0, fuss=((1.5, -2.0), (-3.0, 3.0))) -> dict:
@@ -837,7 +840,7 @@ def haut(d: Drache, v: int, n: str) -> Haut:
             wo_ += g * ort(k, q)
         h.punkte.append([(k, a[0], a[1]) for k, a in sammel.items()])
         h.uv.append((wo_[0] * v, wo_[2]))
-        h.bausch.append(bausch)
+        h.bausch.append(bausch * v)                                                # (gespiegelt zeigt die Senkrechte der rechten Haut nach unten)
         return len(h.punkte) - 1
 
     def feld(nr, ns, nt, f):

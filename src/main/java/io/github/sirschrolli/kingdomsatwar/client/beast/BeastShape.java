@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
 public final class BeastShape {
     public static final int STEP = 10;
     private static final int MAGIC = 0x4B425354;
-    /** Fassung 2 kennt dazu Beine, die auf ihren Füßen stehen (Spinnen, Echsen). */
-    private static final int VERSION = 2;
+    /** Fassung 2 kennt dazu Beine, die auf ihren Füßen stehen (Spinnen, Echsen), Fassung 3 Flughäute (Drachen). */
+    private static final int VERSION = 3;
     private static final float UNIT = 64.0f;
     private static final Map<String, BeastShape> LOADED = new ConcurrentHashMap<>();
 
@@ -56,11 +56,20 @@ public final class BeastShape {
      */
     public record Detail(int width, int height, float[][][] quads, float[][][] glow, int count) {}
 
+    /**
+     * Eine Flughaut: Jeder ihrer Punkte hängt an mehreren Knochen, sein Ort ist die Summe aus Drehung · v + w · Drehpunkt über alle ({@code pulls}: je Punkt
+     * Knochennummer, v, w …). {@code billow}: wie weit ihn der Wind wölbt (Modelleinheiten); {@code quads}: vier Punkte je Viereck.
+     */
+    public record Skin(float[] u, float[] v, float[] billow, int[][] bones, float[][] pulls, int[] quads) {}
+
     public final String name;
     public final Bone[] bones;
     public final Look[] looks;
     public final Leg[] legs;
     public final Detail[] details;
+    public final Skin[] skins;
+    /** Maße, die der Bewegende braucht (Drachen: Beinlängen und Hüften, siehe tools/wesen/ausgeben.py). */
+    public final float[] measures;
     /** Je Knochen: das wievielte Glied welchen Beins er ist (Bein · 3 + Glied; −1: keines). */
     private final int[] limbs;
     private final Map<String, Clip> clips = new HashMap<>();
@@ -76,6 +85,8 @@ public final class BeastShape {
         this.looks = bare.looks;
         this.legs = bare.legs;
         this.limbs = bare.limbs;
+        this.skins = bare.skins;
+        this.measures = bare.measures;
         this.details = details;
         this.clips.putAll(bare.clips);
         this.index.putAll(bare.index);
@@ -125,11 +136,47 @@ public final class BeastShape {
         for (int i = 0; i < this.details.length; i++) {
             this.details[i] = this.detail(in);
         }
+        this.measures = new float[version < 3 ? 0 : in.readUnsignedByte()];
+        for (int i = 0; i < this.measures.length; i++) {
+            this.measures[i] = in.readFloat();
+        }
+        this.skins = new Skin[version < 3 ? 0 : in.readUnsignedByte()];
+        for (int i = 0; i < this.skins.length; i++) {
+            this.skins[i] = skin(in);
+        }
         int count = in.readUnsignedShort();
         for (int i = 0; i < count; i++) {
             Clip clip = new Clip(in, this.bones.length);
             this.clips.put(clip.name, clip);
         }
+    }
+
+    private static Skin skin(DataInputStream in) throws IOException {
+        in.readInt();                                                                  // (Größe des Bilds)
+        int n = in.readUnsignedShort();
+        float[] u = new float[n];
+        float[] v = new float[n];
+        float[] billow = new float[n];
+        int[][] bones = new int[n][];
+        float[][] pulls = new float[n][];
+        for (int i = 0; i < n; i++) {
+            u[i] = in.readFloat();
+            v[i] = in.readFloat();
+            billow[i] = in.readFloat();
+            bones[i] = new int[in.readUnsignedByte()];
+            pulls[i] = new float[bones[i].length * 4];
+            for (int k = 0; k < bones[i].length; k++) {
+                bones[i][k] = in.readUnsignedByte();
+                for (int c = 0; c < 4; c++) {
+                    pulls[i][k * 4 + c] = in.readFloat();
+                }
+            }
+        }
+        int[] quads = new int[in.readUnsignedShort() * 4];
+        for (int i = 0; i < quads.length; i++) {
+            quads[i] = in.readUnsignedShort();
+        }
+        return new Skin(u, v, billow, bones, pulls, quads);
     }
 
     /** Liest die Vierecke einer Feinheit und ordnet sie nach Seiten. */
@@ -213,6 +260,11 @@ public final class BeastShape {
     /** Das Bild einer Feinheit. */
     public Identifier texture(int detail) {
         return this.textures != null ? this.textures[detail] : KingdomsAtWar.id("textures/entity/beast/" + this.name + "_" + detail + ".png");
+    }
+
+    /** Das Bild der Flughaut ({@code shine}: nur, was daran leuchtet). */
+    public Identifier skinTexture(boolean shine) {
+        return KingdomsAtWar.id("textures/entity/beast/" + this.name + (shine ? "_haut_glow.png" : "_haut.png"));
     }
 
     /** Was daran von selbst leuchtet. */

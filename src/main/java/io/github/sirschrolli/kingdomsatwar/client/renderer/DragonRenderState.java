@@ -12,6 +12,10 @@ import net.minecraft.world.item.ItemStack;
  * {@link BossRenderState}).
  */
 public class DragonRenderState extends BossRenderState {
+    /** Seine Haltung in diesem Bild und wo seine Flughaut gerade liegt. */
+    public io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose pose = new io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose(
+            DragonRenderer.shape(DragonType.FIRE, DragonStage.ADULT));
+    public io.github.sirschrolli.kingdomsatwar.client.dragon.@org.jspecify.annotations.Nullable DragonSkin skin;
     public DragonType dragonType = DragonType.FIRE;
     public DragonStage stage = DragonStage.HATCHLING;
     public boolean flying;
