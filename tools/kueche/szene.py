@@ -29,6 +29,7 @@ class Stoff:
     flecken: tuple = ()                     # ((Maske(Ort, Normale) -> bool, Stoff), …)
     alpha: int = 255                        # Glas und Klares
     eigen: float = 0.0                      # leuchtet von selbst: so wenig Schatten nimmt es an (0 bis 1)
+    schein: tuple = ()                      # leuchtet im Dunkeln in einer eigenen Farbe (R, G, B, Stärke 0 bis 1), nur für Wesen
 
     def mit(self, **k) -> "Stoff":
         return replace(self, **k)

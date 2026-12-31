@@ -35,6 +35,19 @@ class Knochen:
     schwingt: tuple | None = None                   # (Steife, Dämpfung, Gewicht): hängt lose und schwingt nach
 
 
+@dataclass
+class Flosse:
+    """Ein dünnes Blatt quer zu einer Achse, dessen Bild Löcher haben darf: {@code bild} [a, b, RGBA], a und b sind die beiden anderen Achsen."""
+    knochen: str
+    achse: int
+    ebene: float
+    a0: float
+    b0: float
+    fein: float                                     # so groß ist ein Bildpunkt darauf
+    bild: np.ndarray
+    bis: float = 1.0                                # nur, solange die Würfel nicht gröber sind als das
+
+
 class Wesen:
     def __init__(self, name: str, **info):
         self.name, self.knochen, self.info = name, {}, info
@@ -65,9 +78,11 @@ def _kasten(sz: Szene, weit: float) -> tuple[V, V] | None:
     if not sz.teile:
         return None
     s = 1.0
-    ax = np.arange(-weit, weit + 0.01, s, dtype=np.float32)
+    ax = az = np.arange(-weit, weit + 0.01, s, dtype=np.float32)
     ay = np.arange(-6, weit * 1.8 + 0.01, s, dtype=np.float32)
-    g = np.stack(np.meshgrid(ax, ay, ax, indexing="ij"), axis=-1)
+    if getattr(sz, "raum_hinweis", None) is not None:                               # wo es liegt, ist schon bekannt (lange Beine)
+        ax, ay, az = (np.arange(math.floor(a), math.ceil(b) + 0.01, s, dtype=np.float32) for a, b in zip(*sz.raum_hinweis))
+    g = np.stack(np.meshgrid(ax, ay, az, indexing="ij"), axis=-1)
     d = np.full(g.shape[:-1], 1e6, np.float32)
     flach = g.reshape(-1, 3)
     for t in sz.teile:
@@ -76,7 +91,7 @@ def _kasten(sz: Szene, weit: float) -> tuple[V, V] | None:
     if not len(idx):
         return None
     lo, hi = idx.min(axis=0), idx.max(axis=0)
-    return np.array([ax[lo[0]], ay[lo[1]], ax[lo[2]]]) - s, np.array([ax[hi[0]], ay[hi[1]], ax[hi[2]]]) + s
+    return np.array([ax[lo[0]], ay[lo[1]], az[lo[2]]]) - s, np.array([ax[hi[0]], ay[hi[1]], az[hi[2]]]) + s
 
 
 def _glatt(v: V) -> V:
@@ -115,6 +130,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
     hi = np.max([b for _, b in da], axis=0)
     n = np.ceil((hi - lo) / fein).astype(int) + 1
     alles = np.zeros(tuple(n), bool)
+    fuer_sich = {*w.info.get("verborgen", ()), *w.info.get("einzeln", ())}
     voll, blicke = {}, {}
     for name, b in w.knochen.items():
         if raeume[name] is None:
@@ -127,7 +143,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
         v = _glatt(d < (0.34 if blick else dick * fein * 2))                       # aus der Ferne: die Augen größer
         voll[name] = (a, e, v)
         blicke[name] = blick
-        if name not in w.info.get("verborgen", ()):
+        if name not in fuer_sich:
             alles[a[0]:e[0], a[1]:e[1], a[2]:e[2]] |= v
     ww = max(2, int(round(2.0 / fein)))
     frei = _frei(alles, ww)
@@ -138,7 +154,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             continue
         a, e, v = voll[name]
         sz = w.knochen[name].szene
-        allein = _frei(v, ww) if name in w.info.get("verborgen", ()) else None      # verborgene Teile werfen auf die anderen keinen Schatten – und umgekehrt
+        allein = _frei(v, ww) if name in fuer_sich else None                        # verborgene Teile werfen auf die anderen keinen Schatten – und umgekehrt
         pad = np.pad(v, 1)
         for s, (seite, achse, r) in enumerate(SEITEN):
             nb = np.roll(pad, -r, axis=achse)[1:-1, 1:-1, 1:-1]
@@ -147,7 +163,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             if not len(idx):
                 continue
             bild = np.zeros(v.shape + (4,), np.uint8)
-            glut = np.zeros(v.shape, np.uint8)
+            glut = np.zeros(v.shape + (4,), np.uint8)
             nf = np.zeros(3, np.float32)
             nf[achse] = r
             p = (lo + (a + idx + 0.5) * fein).astype(np.float32)
@@ -174,7 +190,9 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
             f = farben(sz.stoffe)
             bild[idx[:, 0], idx[:, 1], idx[:, 2], :3] = f[wahl, stufe]
             bild[idx[:, 0], idx[:, 1], idx[:, 2], 3] = 255
-            glut[idx[:, 0], idx[:, 1], idx[:, 2]] = np.clip(eigen * 255, 0, 255).astype(np.uint8)
+            schein = np.array([q.schein or (0, 0, 0, 0) for q in sz.stoffe], np.float32)[wahl]     # leuchtet im Dunkeln in einer eigenen Farbe (Augen, die Licht zurückwerfen)
+            glut[idx[:, 0], idx[:, 1], idx[:, 2], :3] = np.where(schein[:, 3:] > 0, schein[:, :3], f[wahl, stufe])
+            glut[idx[:, 0], idx[:, 1], idx[:, 2], 3] = np.clip(np.where(schein[:, 3] > 0, schein[:, 3], eigen) * 255, 0, 255).astype(np.uint8)
             for c in range(v.shape[achse]):
                 sicht = np.take(offen, c, axis=achse)
                 if not sicht.any():
@@ -194,6 +212,15 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                     za, zb = (vz if quer[0] == 2 else 0.0), (vz if quer[1] == 2 else 0.0)
                     flaechen.append([nr, s, ebene + (vz if achse == 2 else 0.0), oa + a0 * fein + za, ob + b0 * fein + zb, oa + a1 * fein + za, ob + b1 * fein + zb])
                     flicken.append((st, gs))
+    # Flossen: dünne Blätter mit Löchern (Haare, Flügel), von beiden Seiten zu sehen
+    for fo in w.info.get("flossen", ()):
+        if fein > fo.bis:
+            continue
+        na, nb = fo.bild.shape[:2]
+        for s, (_, achse, r) in enumerate(SEITEN):
+            if achse == fo.achse:
+                flaechen.append([w.reihe().index(fo.knochen), s, fo.ebene + r * 0.01, fo.a0, fo.b0, fo.a0 + na * fo.fein, fo.b0 + nb * fo.fein])
+                flicken.append((fo.bild, np.zeros((na, nb, 4), np.uint8)))
     tex, glow, orte = _packen(flicken)
     fl = np.array([f + list(orte[i]) for i, f in enumerate(flaechen)], np.float32)
     return Netz(w, fein, fl, tex, glow)
@@ -236,8 +263,8 @@ def _packen(flicken) -> tuple[Image.Image, Image.Image, list]:
             (x, y), (st, gs) = o[i], flicken[i]
             fh, fw = st.shape[:2]
             bild[y:y + fh, x:x + fw] = st
-            glut[y:y + fh, x:x + fw, :3] = st[..., :3] * (gs[..., None] > 0)
-            glut[y:y + fh, x:x + fw, 3] = gs
+            glut[y:y + fh, x:x + fw, :3] = gs[..., :3] * (gs[..., 3:] > 0)
+            glut[y:y + fh, x:x + fw, 3] = gs[..., 3]
         orte = []
         for i in range(len(flicken)):
             x, y = o[zu.get(i, i)]
