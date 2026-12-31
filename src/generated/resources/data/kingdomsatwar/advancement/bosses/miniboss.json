@@ -253,6 +253,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "urkriecher": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:urkriecher"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "void_keeper": {
       "conditions": {
         "entity": {
@@ -313,7 +325,8 @@
       "clockmaker",
       "necromancer",
       "cyclops",
-      "wild_huntsman"
+      "wild_huntsman",
+      "urkriecher"
     ]
   ],
   "sends_telemetry_event": true

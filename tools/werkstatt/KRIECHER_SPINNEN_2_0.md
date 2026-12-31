@@ -132,6 +132,11 @@ Sprungtaste, ein Freund schneidet auf einen Hieb los. Wer kein Spieler ist, stra
 muss `tickRateManager().runsNormally()` fragen, sonst läuft es dort fünfmal so schnell.
 Tests: `spider_*` (32), `miniboss_*`, `nest_*`, `dungeon_monster_*`, `star_weaver_*`, `voices_*`.
 
+**Licht auf Seide:** Der Zeichner von Minecraft beleuchtet Vorder- und Rückseite einer Fläche getrennt (Rückseite: Licht von unten, also dunkel). Seide ist deshalb immer so gewickelt, dass die Vorderseite zum Betrachter zeigt (`Silk.behind`); der Kokon hat
+außen die Vorderseite, innen ist er dunkel. Beim ersten Versuch war er verkehrt herum gewickelt und sah aus wie grauer Stein. Haltefäden zum Boden reißen mit jedem Ruck (`WebClient.stays`).
+
+**Stand 31.12., 7:05: Vorschau 12 ist geschickt** (Commit 316b8bf5, 1547 Spieltests grün), sein Urteil ist offen.
+
 **Stand 31.12., 6:05:** Die Kostprobe (Film „Spinnen Kostprobe.mp4“, Tafeln „Spinnen 1 Freie Welt.jpg“ und „Spinnen 2 Bosse und Geckos.jpg“, alles in `/home/claude/werk/ausgabe/spinnen/`) ist um 5:53 geschickt, mit der Frage, ob es eine 10/10 ist. **Offen: sein Urteil.**
 Übersetzt und geprüft (Läufe ns1 bis ns6: alle Tests grün, jede Attacke im Film gesehen). Als Nächstes: Vorschau 12 bauen (Netzwerk-Fassung 32) und schicken; dann auf sein Urteil eingehen.
 

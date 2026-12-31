@@ -73,6 +73,9 @@
     "seen_stone_keeper": {
       "trigger": "minecraft:impossible"
     },
+    "seen_urkriecher": {
+      "trigger": "minecraft:impossible"
+    },
     "seen_ventor": {
       "trigger": "minecraft:impossible"
     },
@@ -120,6 +123,9 @@
     ],
     [
       "seen_wild_huntsman"
+    ],
+    [
+      "seen_urkriecher"
     ],
     [
       "seen_ventor"

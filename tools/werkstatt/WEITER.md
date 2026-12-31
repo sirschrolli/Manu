@@ -1,4 +1,4 @@
-# Stand 31.12.2026, 4:01 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 11
+# Stand 31.12.2026, 7:05 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 12
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 12 – Die Spinnen** (31.12., 7:03; Commit 316b8bf5, Push-Lauf 52910642027, 1547 Spieltests grün; `kingdomsatwar-2.0.0-vorschau12.jar`, 209 MB; der Film und die beiden Tafeln kamen schon um 5:53 als Kostprobe). Elf wilde Arten, dazu Eisspinne, Spinnling,
+  Netzweberin, Brutmutter, Spinnenritter, Spinnenkönigin und Sternenweberin aus demselben Baukasten; Decke, Faden, Falltür, Radnetze, Einspinnen; Geckos und Echsen statt der Mooslinge. Netzwerk-Fassung 32: Server und alle Spieler brauchen sie. **Offen: sein Urteil** (zur Kostprobe und zum
+  Spielen). Die erzeugten Dateien (`src/generated/resources`) sind aus dieser JAR übernommen. Der erste Anlauf fiel an `identity_all_types` um: `WildCaveSpider` erbt nicht mehr von `CaveSpider` und darf sich deshalb nicht mehr als die von Minecraft ausgeben.
 - **Java 2.0 Vorschau 11 – Die Creeper** (31.12., 4:01; Commit 6304f501, PR-Lauf 52887639165, 1514 Spieltests grün; `kingdomsatwar-2.0.0-vorschau11.jar`, dazu der Film „Java 2.0 Vorschau 11 Creeper.mp4“). Elf Arten mit je einer eigenen Attacke, Tarnung, Nachwirkung am Boden, kein
   Blockschaden, der Riese als schlafender Hügel. Der Minecraft-Creeper selbst bleibt (Form und Haut kommen erst im Spiel dazu, nichts davon im Repo). Netzwerk-Fassung 31: Server und alle Spieler brauchen sie. **Offen: sein Urteil.** Der Push-Lauf 52887623823 fiel nur an `mind_doorstep` um
   (Zufall, der PR-Lauf mit demselben Stand war grün). Gebaut ohne die neuen Spinnen: eigener Index, `commit-tree`, danach sofort der Arbeitsstand mit `[skip ci]`. Alles dazu in `KRIECHER_SPINNEN_2_0.md`.
@@ -52,8 +55,8 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54; Teil 6, die Creeper, ist geschickt)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. **Die Kostprobe ist geschickt (31.12., 5:53; ein Film, zwei Tafeln), sein Urteil ist offen.** Danach **Vorschau 12** (Spinnen samt Dungeons, Bossen und Geckos statt der Mooslinge): alles gebaut und geprüft.
+## Zuletzt fertig: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54) – geschickt als Vorschau 12, sein Urteil ist offen
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Als Nächstes: auf sein Urteil eingehen (Kostprobe von 5:53, Vorschau 11 und 12). Schreibt er „weiter“: Fragerunde 6 (Magie) aus `RUNDEN_2_0.md`, vorher nichts Neues bauen.
 **Lehre von den Creepern:** Erst zeigen, dann viel darauf bauen – komplett eigene Creeper-Körper hat er abgelehnt („die sollen schon Standard bleiben nur verbessert“).
 
 ## Teil 5: Essen und Küche (seit 30.12., 18:37) – fertig und geschickt (Vorschau 9 und 10), sein Urteil ist offen
