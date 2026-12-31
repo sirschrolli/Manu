@@ -371,7 +371,7 @@ public class PlantCreeper extends Creeper implements Monsters.Varied, ReplacesVa
             case HOEHLE -> new ItemStack(seldom ? Items.GLOW_LICHEN : Items.BROWN_MUSHROOM, 1 + this.random.nextInt(2));
             case DSCHUNGEL -> seldom ? new ItemStack(Items.COCOA_BEANS, 2) : new ItemStack(Items.VINE, 1 + this.random.nextInt(2));
             case SUMPF -> new ItemStack(Items.SLIME_BALL, 1 + this.random.nextInt(2));
-            case KUESTE -> seldom ? new ItemStack(Items.NAUTILUS_SHELL) : new ItemStack(Items.KELP, 1 + this.random.nextInt(3));
+            case KUESTE -> seldom ? new ItemStack(Items.PRISMARINE_SHARD, 1 + this.random.nextInt(2)) : new ItemStack(Items.KELP, 1 + this.random.nextInt(3));
             case BERG -> seldom ? new ItemStack(Items.RAW_IRON) : new ItemStack(Items.FLINT, 1 + this.random.nextInt(2));
             case TIEFE -> new ItemStack(Items.AMETHYST_SHARD, 1 + this.random.nextInt(3));
             case GLUT -> seldom ? new ItemStack(Items.BLAZE_POWDER) : new ItemStack(Items.MAGMA_CREAM);

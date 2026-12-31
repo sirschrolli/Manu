@@ -37,6 +37,24 @@ das Tor mit eigener Hand und beende, was die Drachen begannen – allein oder ge
 > Unter harten Schlägen **taumeln** sie, verlieren mit der Zeit **Arme und Beine** und **kriechen** ohne Beine weiter; am Ende fallen sie auf fünf
 > verschiedene Arten um. Zombies aus deiner Welt bekommen das alles beim Laden von selbst.
 
+> **2.0 Vorschau 11 – Die Creeper.** Gewünscht: „Neue Animationen und mehr Designs … unterschiedliche Creeper unterschiedliche Attacken … kein blockschaden mehr
+> … dafür aber stärker“, und zum Aussehen: „die sollen schon Standard bleiben nur verbessert“.
+> - **Der Creeper, wie man ihn kennt, nur besser:** Form und Gesicht kommen aus deinem Minecraft (auch aus deinem Ressourcenpaket), aber die Bildpunkte stehen
+>   hervor, Augen und Maul liegen tief, und der Rücken ist biegsam. Beim Zünden steigt der Druck Stück für Stück in ihm hoch, Augen und Maul glühen, am Ende
+>   fliegt er in Stücken auseinander.
+> - **Elf Arten, jede mit eigener Farbe, eigenen Einzelheiten, eigenem Gang und genau einer Attacke:** *Wald* (Wurzeln brechen aus dem Boden und halten dich fest),
+>   *Wüste* (ein Fächer Stacheln; wer ihn aus der Nähe schlägt, sticht sich oft), *Schnee* (stürmt mit gesenktem Kopf und wirft dich hoch), *Höhle* (Sporen, die blind
+>   machen und vergiften; er sieht dich nicht, er hört dich, also schleichen), *Dschungel* (schleudert Sprengsamen vom Rücken), *Sumpf* (Faulgas, das sich entzündet),
+>   *Küste* (sein Tangarm zieht dich heran, er schwimmt), *Berge* (rollt als Felsblock los, dabei prallen Pfeile ab), *Tiefe* (Kristallspeere aus dem Boden; jeder zweite
+>   Pfeil prallt ab), *Nether* (rennt los, hinter ihm brennt der Boden)
+>   und *Ende* (seine Stücke gehen auseinander, und die Leere dazwischen reißt dich an sich; er taucht hinter dir auf).
+> - **Kein Creeper macht mehr einen Block kaputt.** Dafür halten sie viel mehr aus, und wo einer zerplatzt, bleibt etwas zurück: Dornen, Stacheln, Eis, Pilze,
+>   Säure, Morast mit Stichflammen, Seeigel, Geröll, Splitter, Lava oder ein Riss, der an dir zieht.
+> - **Sie tarnen sich** als Busch, Kaktus, Schneehaufen, Pilzgruppe, Muschel oder Felsblock. Wer genau hinsieht, sieht darin ab und zu zwei Augen glimmen.
+> - **Der Urkriecher**, ein Creeper, gut doppelt so groß, mit Bäumchen auf Kopf und Rücken und eigener Lebensleiste: Er schläft sehr selten als Hügel auf Waldlichtungen
+>   (auch in alten Welten). Erdstoß, Wurzelwald, Samenregen, Gebrüll. Feuer und Äxte tun ihm mehr weh.
+> - Jede Art und der Riese haben ein eigenes **Spawn-Ei**. Creeper aus deiner Welt bekommen alles beim Laden von selbst.
+
 > **2.0 Vorschau 10 – Zwölf Kochtische und eine ganze Küche.** Gewünscht: „füge mehr Koch Tische hinzu“. Teil zwei von zwei:
 > - **Zwölf neue Tische, jeder mit eigenem Minispiel:** *Grill* (jedes Stück im richtigen Augenblick wenden), *Großer Kessel* (Blasen glätten, ehe es
 >   überkocht), *Steinofen* (Laibe mit dem Schieber einschießen), *Drehspieß* (drehen, bis alles ringsum goldbraun ist), *Teigtisch* (ausrollen), *Mühle
@@ -9719,7 +9737,7 @@ Textur), als Block auf dem Boden und an der Wand, als Gegenstand im Inventar und
 | **Gerippeschädel** | Skelettschädel | der bleiche Schädel eines Gerippes mit Unterkiefer |
 | **Brandgebeinschädel** | Witherskelettschädel | verkohlt, mit glühenden Augen und Flammen auf dem Scheitel |
 | **Wiedergängerkopf** | Zombiekopf | grünlich, mit wirrem Haar und roten Augen |
-| **Kriecherkopf** | Creeperkopf | aus Laub, mit einer Blüte obenauf |
+| **Kriecherkopf** | Creeperkopf | seit 2.0 wieder der von Minecraft |
 | **Borstlingskopf** | Piglinkopf | Keilerkopf mit Rüssel, Hauern und Ohren, die wackeln, wenn der Kopf Strom bekommt |
 | **Sternenfresserkopf** | Drachenkopf | Schuppen wie Nachthimmel, Hörner aus Purpurkristall; der Kiefer klappt bei Strom |
 
@@ -9750,7 +9768,8 @@ Vanilla-Spawn-Eier und Befehle bringen die neuen Monster hervor.
 | **Frostgebein** | Eiswanderer | – | Pelzumhang und Raureif; Pfeile der Langsamkeit |
 | **Moorgebein** | Sumpfskelett | – | Moos und Pilze (abscherbar); Giftpfeile |
 | **Dörrgebein** | Parched | – | Wüstenbinden; Pfeile der Schwäche; reitet mit der Mumie auf dem Dörrkamel |
-| **Kriecher** | Creeper | Wald, Wüste, Schnee, Höhle, Dschungel | Moos, Kakteenstacheln, Eiszapfen, Leuchtpilze oder Blüten; bei Blitz aufgeladen |
+| **Kriecher** | Creeper | Wald, Wüste, Schnee, Höhle, Dschungel, Sumpf, Küste, Berge, Tiefe, Nether, Ende | der Creeper von Minecraft mit 3D-Haut, in den Farben seiner Gegend und mit eigenen Einzelheiten (Efeu, Stacheln, Eiszapfen, Leuchtpilze, Kristalle …); bei Blitz aufgeladen; kein Blockschaden |
+| **Urkriecher** | – | Waldlichtungen (sehr selten) | ein Creeper, gut doppelt so groß, mit Moos und Bäumchen; schläft als Hügel, eigene Lebensleiste |
 | **Spinne** | Spinne | Wald, Wüste, Dschungel, Schnee | gegliederte Beine, leuchtende Augen; trägt manchmal ein Gerippe |
 | **Höhlenspinne** | Höhlenspinne | – | giftgrün gezeichnet und glimmend; giftig |
 | **Schleim** | Schleim | Sumpfschleim, Höhlenschleim | durchscheinende Hülle mit Gesicht; teilt sich in kleinere Schleime gleicher Art |
@@ -9868,7 +9887,7 @@ ein Warnkreis, ein Riss oder eine Ziellinie. Wer aufpasst, weicht aus – wer ni
 | Gerippe, Frostgebein, Moorgebein, Dörrgebein | **Salve** (drei Pfeile im Fächer), **Zielschuss** (zielt lange – eine rote Linie verrät, wohin – und schießt einen durchschlagenden Pfeil), **Rückzugssprung**, **Bogenstoß**, **Speerwurf** |
 | Brandgebein | **Wirbelhieb**, **Ansprung**, **Hammerschlag**, **Wurf** (ein brennender Schädel), **Entwaffnen**, **Rüstungsbrecher**, **Speerwurf** |
 | Spinne, Höhlenspinne | **Speien** (ein Netz, das dich festhält), **Ansprung**, **Giftbiss**, **Huschen** (zur Seite und von anderswo wieder heran), **Lebensraub** |
-| Kriecher | **Finte** (zischt, bläht sich auf – und weicht zurück), **Sprungzünder** (springt dich mit brennender Lunte an), **Sporenstoß** (übel und langsam), **Rankenzug** (eine Ranke zieht dich heran) |
+| Kriecher | je Art genau eine: **Wurzelgriff** (Wald), **Stachelfächer** (Wüste), **Lawinensturm** (Schnee), **Sporenwolke** (Höhle), **Sprengsamen** (Dschungel), **Faulgas** (Sumpf), **Tangseil** (Küste), **Felsrolle** (Berge), **Kristallspeere** (Tiefe), **Glutspur** (Nether), **Sog** (Ende) |
 | Hexe | **Trankhagel** (drei Tränke rasch hintereinander), **Fluchkreis** (wer nicht hinaustritt, wird langsam und schwach), **Entrücken**, **Blitzschlag** |
 | Wegelagerer | **Salve**, **Zielschuss**, **Rückzugssprung**, **Netzwurf**, **Speerwurf** |
 | Schlächter | **Wirbelhieb** (einmal rundherum), **Sturmangriff** (prallt er gegen eine Wand, ist er benommen), **Hammerschlag**, **Kampfschrei**, **Entwaffnen**, **Rüstungsbrecher**, **Rückhand**, **Deckung** (Hiebe von vorn prallen fast ganz ab, wer hineinschlägt, wird zurückgeworfen – von der Seite oder von hinten angreifen!) |
