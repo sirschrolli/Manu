@@ -18,8 +18,8 @@ public enum DragonStage {
     HATCHLING(1, 0.28f, 16, 2, 0, 24000, false, false, false, 0, 4),
     JUVENILE(2, 0.46f, 36, 4, 2, 36000, false, false, false, 0, 4),
     ADOLESCENT(3, 0.70f, 70, 7, 5, 48000, true, false, true, 6, 6),
-    ADULT(4, 1.0f, 140, 12, 9, 96000, true, true, true, 10, 9),
-    ELDER(5, 1.32f, 230, 18, 13, -1, true, true, true, 14, 12);
+    ADULT(4, 1.0f, 140, 12, 9, 96000, true, true, true, 10, 11),
+    ELDER(5, 1.32f, 230, 18, 13, -1, true, true, true, 14, 14);
 
     private final int number;
     private final float scale;

@@ -1,10 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +29,8 @@ import org.jspecify.annotations.Nullable;
  *     <li>Erde: schwere Steinbrocken, schleudert zurück und betäubt</li>
  *     <li>Wasser: Wasserstrahl, stößt weg und löscht Feuer</li>
  * </ul>
- * Blöcke werden nicht verändert – der Odem zerstört keine Bauten und geht nicht durch Mauern.
+ * Blöcke werden nicht verändert – der Odem zerstört keine Bauten und geht nicht durch Mauern. Zu sehen ist er auf dem Bildschirm jedes Spielers
+ * (client/dragon/DragonBreathFx); hier wird nur entschieden, wen er trifft.
  */
 public final class DragonBreath {
     private static final double CONE_COS = Math.cos(Math.toRadians(22));
@@ -39,27 +38,44 @@ public final class DragonBreath {
     private DragonBreath() {}
 
     static void tick(ServerLevel level, DragonEntity dragon, Vec3 mouth, Vec3 dir, int ticksLeft) {
+        DragonBreed breed = dragon.getBreed();
         DragonType type = dragon.getDragonType();
         double range = dragon.getStage().breathRange();
-        spawnParticles(level, type, mouth, dir, range, dragon.getStage().scale());
         if (ticksLeft % 4 != 0) {
             return;
         }
         float damage = (float) (dragon.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.35);
+        if (breed == DragonBreed.TWIN) {
+            type = ticksLeft % 8 == 0 ? DragonType.FIRE : DragonType.ICE;                  // beide Köpfe speien, abwechselnd trifft Feuer und Frost
+            damage *= 1.15f;
+        }
         AABB box = new AABB(mouth, mouth.add(dir.scale(range))).inflate(range * 0.35);
         List<LivingEntity> hits = level.getEntitiesOfClass(LivingEntity.class, box, e -> e != dragon && e.isAlive()
                 && !dragon.hasPassenger(e) && inCone(mouth, dir, e, range) && reachable(level, dragon, mouth, e));
         boolean struck = false;
         for (LivingEntity target : hits) {
             boolean ally = isAlly(dragon, target);
-            if (type == DragonType.NATURE && ally) {
+            if (breed == DragonBreed.NATURE && ally) {
                 target.heal(1.5f);
                 continue;
             }
             if (ally || isBystander(dragon, target)) {
                 continue;
             }
-            target.hurtServer(level, dragon.damageSources().mobAttack(dragon), damage);
+            if (breed == DragonBreed.CRYSTAL) {
+                // Splitter gehen durch jede Rüstung und durch jeden Schild
+                target.hurtServer(level, dragon.damageSources().indirectMagic(dragon, dragon), damage * 0.9f);
+                continue;
+            }
+            boolean hurt = target.hurtServer(level, dragon.damageSources().mobAttack(dragon), damage);
+            if (breed == DragonBreed.BONE) {
+                // das Seelenfeuer zehrt weiter, und was es nimmt, bekommt der Drache
+                target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1), dragon);
+                if (hurt) {
+                    dragon.heal(damage * 0.25f);
+                }
+                continue;
+            }
             switch (type) {
                 case FIRE -> target.igniteForSeconds(5);
                 case ICE -> {
@@ -152,26 +168,5 @@ public final class DragonBreath {
             return entity.getUUID();
         }
         return entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null ? ownable.getOwnerReference().getUUID() : null;
-    }
-
-    private static void spawnParticles(ServerLevel level, DragonType type, Vec3 mouth, Vec3 dir, double range, float scale) {
-        var particle = switch (type) {
-            case EARTH -> new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
-            default -> type.particle();
-        };
-        int steps = (int) (range * 1.5);
-        for (int i = 1; i <= steps; i++) {
-            double d = i / 1.5;
-            Vec3 p = mouth.add(dir.scale(d));
-            double spread = 0.1 + d * 0.18;
-            level.sendParticles(particle, p.x, p.y, p.z, 2, spread, spread, spread, type == DragonType.FIRE ? 0.02 : 0.05);
-        }
-        if (type == DragonType.FIRE) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, mouth.x, mouth.y, mouth.z, 1, 0.1 * scale, 0.1 * scale, 0.1 * scale, 0.01);
-        } else if (type == DragonType.WATER) {
-            level.sendParticles(ParticleTypes.BUBBLE, mouth.x, mouth.y, mouth.z, 3, 0.2, 0.2, 0.2, 0.05);
-        } else if (type == DragonType.NATURE) {
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, mouth.x, mouth.y, mouth.z, 2, 0.3, 0.3, 0.3, 0.0);
-        }
     }
 }

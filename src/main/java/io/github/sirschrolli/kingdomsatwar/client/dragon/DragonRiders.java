@@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class DragonRiders {
-    /** Verschiebung zum gewohnten Platz, Drehung um den Sattel und wie hoch der Reiter über seinen Füßen sitzt. */
-    private record Seat(float x, float y, float z, Quaternionf turn, float hip) {}
+    /** Verschiebung zum gewohnten Platz, Drehung um den Sattel, wie hoch der Reiter über seinen Füßen sitzt und ob er lenkt. */
+    private record Seat(float x, float y, float z, Quaternionf turn, float hip, boolean first) {}
 
     private static final ContextKey<Seat> SEAT = new ContextKey<>(KingdomsAtWar.id("dragon_seat"));
     private static final ContextKey<Boolean> PUSHED = new ContextKey<>(KingdomsAtWar.id("dragon_seat_pushed"));
@@ -40,15 +40,25 @@ public final class DragonRiders {
     @SubscribeEvent
     static void registerModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(new TypeToken<LivingEntityRenderer<? extends LivingEntity, LivingEntityRenderState, ?>>() {},
-                (entity, state) -> state.setRenderData(SEAT, seat(entity, state)));
+                (entity, state) -> state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z)));
     }
 
-    private static @Nullable Seat seat(LivingEntity rider, LivingEntityRenderState state) {
+    /** Wo ein Punkt an {@code rider} wirklich ist, wenn der auf einem Drachen sitzt (sonst: unverändert). */
+    static Vec3 lift(LivingEntity rider, Vec3 point, float partial) {
+        Vec3 at = rider.getPosition(partial);
+        Seat seat = seat(rider, partial, at.x, at.y, at.z);
+        if (seat == null) {
+            return point;
+        }
+        Vector3f p = point.subtract(at).toVector3f().sub(0.0f, seat.hip, 0.0f).rotate(seat.turn);
+        return at.add(seat.x + p.x, seat.y + p.y, seat.z + p.z);
+    }
+
+    private static @Nullable Seat seat(LivingEntity rider, float partial, double x, double y, double z) {
         if (!(rider.getVehicle() instanceof DragonEntity dragon)
                 || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon) instanceof DragonRenderer renderer)) {
             return null;
         }
-        float partial = state.partialTick;
         DragonPoser poser = renderer.pose(dragon, partial);
         float size = dragon.getScale();
         float yaw = Mth.rotLerp(partial, dragon.yBodyRotO, dragon.yBodyRot);
@@ -57,10 +67,32 @@ public final class DragonRiders {
         Vector3f at = poser.seat((float) plain.x, (float) plain.y, (float) plain.z, new Vector3f()).mul(size).rotateY(-yaw * Mth.DEG_TO_RAD);
         Quaternionf turn = new Quaternionf().rotationY(-yaw * Mth.DEG_TO_RAD).mul(poser.seatTurn(new Quaternionf())).rotateY(yaw * Mth.DEG_TO_RAD);
         float hip = (float) rider.getVehicleAttachmentPoint(dragon).y;
-        double dx = Mth.lerp(partial, dragon.xo, dragon.getX()) - state.x;
-        double dy = Mth.lerp(partial, dragon.yo, dragon.getY()) - state.y;
-        double dz = Mth.lerp(partial, dragon.zo, dragon.getZ()) - state.z;
-        return new Seat((float) dx + at.x, (float) dy + at.y, (float) dz + at.z, turn, hip);
+        double dx = Mth.lerp(partial, dragon.xo, dragon.getX()) - x;
+        double dy = Mth.lerp(partial, dragon.yo, dragon.getY()) - y;
+        double dz = Mth.lerp(partial, dragon.zo, dragon.getZ()) - z;
+        return new Seat((float) dx + at.x, (float) dy + at.y, (float) dz + at.z, turn, hip, dragon.getFirstPassenger() == rider);
+    }
+
+    /** Wo der Zwergdrache gerade auf der Schulter von {@code owner} sitzt (in der Welt). */
+    public static Vec3 perch(LivingEntity owner, boolean right, float partial) {
+        float yaw = Mth.rotLerp(partial, owner.yBodyRotO, owner.yBodyRot);
+        Vec3 at = owner.getPosition(partial).add(io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch.shoulder(owner, right, yaw, owner.getXRot(partial)));
+        return lift(owner, at, partial);
+    }
+
+    /** Rittlings: die Beine zu beiden Seiten hinab, wer lenkt, hält sich vorn am Knauf (solange die Arme nichts anderes tun). */
+    public static void sit(net.minecraft.client.model.HumanoidModel<?> model, net.minecraft.client.renderer.entity.state.HumanoidRenderState state) {
+        Seat seat = state.getRenderData(SEAT);
+        if (seat == null) {
+            return;
+        }
+        float spread = seat.first ? 0.92f : 0.80f;
+        model.rightLeg.xRot = -0.86f;
+        model.rightLeg.yRot = 0.10f;
+        model.rightLeg.zRot = spread;
+        model.leftLeg.xRot = -0.86f;
+        model.leftLeg.yRot = -0.10f;
+        model.leftLeg.zRot = -spread;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

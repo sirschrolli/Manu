@@ -45,6 +45,7 @@
     "client.FishingHookRendererMixin",
     "client.GameRendererWatchMixin",
     "client.HudTitleMixin",
+    "client.HumanoidModelMixin",
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
     "client.ModelPartAccess",

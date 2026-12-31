@@ -10,6 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.block.ModCropBlock;
 import io.github.sirschrolli.kingdomsatwar.block.RecruitmentTableBlock;
 import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
 import io.github.sirschrolli.kingdomsatwar.block.TableBlock;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -244,6 +245,19 @@ public final class ModBlocks {
     // =====================================================================================
 
     private static final Map<DragonType, DeferredBlock<ElementalDragonEggBlock>> DRAGON_EGGS_MUTABLE = new EnumMap<>(DragonType.class);
+    /** Alle Dracheneier, auch die seltenen. */
+    public static java.util.List<DeferredBlock<ElementalDragonEggBlock>> allDragonEggs() {
+        java.util.List<DeferredBlock<ElementalDragonEggBlock>> all = new java.util.ArrayList<>(DRAGON_EGGS.values());
+        all.addAll(RARE_DRAGON_EGGS.values());
+        return all;
+    }
+
+    public static ElementalDragonEggBlock dragonEgg(DragonBreed breed) {
+        return breed.rare() ? RARE_DRAGON_EGGS.get(breed).get() : DRAGON_EGGS.get(breed.element()).get();
+    }
+
+    /** Die Eier der vier seltenen Drachen (seit 2.0). */
+    public static final Map<DragonBreed, DeferredBlock<ElementalDragonEggBlock>> RARE_DRAGON_EGGS = new EnumMap<>(DragonBreed.class);
     /** Ein Drachenei je Drachenart. */
     public static final Map<DragonType, DeferredBlock<ElementalDragonEggBlock>> DRAGON_EGGS = Collections.unmodifiableMap(DRAGON_EGGS_MUTABLE);
 
@@ -251,12 +265,21 @@ public final class ModBlocks {
         for (DragonType type : DragonType.values()) {
             String name = type.id() + "_dragon_egg";
             DRAGON_EGGS_MUTABLE.put(type, blockWithItem(name,
-                    p -> new ElementalDragonEggBlock(type, p),
+                    p -> new ElementalDragonEggBlock(DragonBreed.of(type), p),
                     p -> p.mapColor(type.mapColor()).strength(3.0f, 9.0f).lightLevel(state -> 1)
                             .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.IMMOVEABLE),
                     ip -> ip.rarity(Rarity.EPIC).stacksTo(16)
                             .component(DataComponents.LORE, ModItems.lore(name, 3)),
                     DRAGON_TAB));
+        }
+        for (DragonBreed breed : DragonBreed.values()) {
+            if (breed.rare()) {
+                String name = breed.id() + "_dragon_egg";
+                RARE_DRAGON_EGGS.put(breed, blockWithItem(name, p -> new ElementalDragonEggBlock(breed, p),
+                        p -> p.mapColor(breed.element().mapColor()).strength(3.0f, 9.0f).lightLevel(state -> 3)
+                                .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.IMMOVEABLE),
+                        ip -> ip.rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, ModItems.lore(name, 3)), DRAGON_TAB));
+            }
         }
     }
 

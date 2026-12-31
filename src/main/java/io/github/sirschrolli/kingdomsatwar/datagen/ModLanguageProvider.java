@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -321,6 +322,23 @@ public class ModLanguageProvider extends LanguageProvider {
         dragon(DragonType.NATURE, "Nature Dragon", "Naturdrache", "Naturdrachen");
         dragon(DragonType.EARTH, "Earth Dragon", "Erddrache", "Erddrachen");
         dragon(DragonType.WATER, "Water Dragon", "Wasserdrache", "Wasserdrachen");
+        // die vier seltenen (2.0)
+        rareEgg(DragonBreed.CRYSTAL, "Crystal Dragon Egg", "Kristalldrachen-Ei", "The hardness of the depths", "Die Härte der Tiefe",
+                "His breath of shards pierces any armour", "Sein Splitterodem durchschlägt jede Rüstung",
+                "To hatch: place between amethyst blocks", "Zum Ausbrüten: zwischen Amethystblöcke legen");
+        rareEgg(DragonBreed.BONE, "Bone Dragon Egg", "Knochendrachen-Ei", "The rest of the dead", "Die Ruhe der Toten",
+                "His soul breath wears the living down", "Sein Seelenodem zehrt an den Lebenden",
+                "To hatch: place near soul fire", "Zum Ausbrüten: nahe an Seelenfeuer legen");
+        rareEgg(DragonBreed.PYGMY, "Pygmy Dragon Egg", "Zwergdrachen-Ei", "Small, but fearless", "Klein, aber furchtlos",
+                "Never grows bigger than a cat and guards your shoulder", "Wird nie größer als eine Katze und wacht auf deiner Schulter",
+                "To hatch: place in the light among flowers", "Zum Ausbrüten: im Hellen zwischen Blumen legen");
+        rareEgg(DragonBreed.TWIN, "Twin Dragon Egg", "Zwillingsdrachen-Ei", "Two heads, two tempers", "Zwei Köpfe, zwei Launen",
+                "Half fire, half ice: both heads breathe at once", "Halb Feuer, halb Eis: Beide Köpfe speien zugleich",
+                "To hatch: between something hot and something icy", "Zum Ausbrüten: zwischen etwas Heißes und etwas Eisiges legen");
+        rareDragon(DragonBreed.CRYSTAL, "Crystal Dragon", "Kristalldrache", "Kristalldrachen");
+        rareDragon(DragonBreed.BONE, "Bone Dragon", "Knochendrache", "Knochendrachen");
+        rareDragon(DragonBreed.PYGMY, "Pygmy Dragon", "Zwergdrache", "Zwergdrachen");
+        rareDragon(DragonBreed.TWIN, "Two-headed Dragon", "Zweiköpfiger Drache", "Zwillingsdrachen");
         text("dragon.kingdomsatwar.stage.1", "Hatchling", "Schlüpfling");
         text("dragon.kingdomsatwar.stage.2", "Young Dragon", "Jungdrache");
         text("dragon.kingdomsatwar.stage.3", "Adolescent Dragon", "Halbstarker Drache");
@@ -330,8 +348,9 @@ public class ModLanguageProvider extends LanguageProvider {
         text("message.kingdomsatwar.dragon_mode.0", "%s follows you", "%s folgt dir");
         text("message.kingdomsatwar.dragon_mode.1", "%s stays here", "%s bleibt hier");
         text("message.kingdomsatwar.dragon_mode.2", "%s roams freely", "%s streift frei umher");
-        text("message.kingdomsatwar.dragon_ride_hint", "%s: take off / climb · %s: breath · %s: dismount",
-                "%s: Abheben / Steigen · %s: Odem · %s: Absteigen");
+        text("message.kingdomsatwar.dragon_ride_hint", "%s: take off / climb · %s: breath · %s: his window · %s: dismount",
+                "%s: Abheben / Steigen · %s: Odem · %s: Drachenfenster · %s: Absteigen");
+        text("gui.kingdomsatwar.dragon.turn", "Drag to turn him", "Ziehen, um ihn zu drehen");
         text("key.category.kingdomsatwar.dragons", "Kingdoms at War: Dragons", "Kingdoms at War: Drachen");
         text("key.kingdomsatwar.dragon_breath", "Dragon Breath (while riding)", "Drachenodem (beim Reiten)");
         text("message.kingdomsatwar.dragon_hatched", "The %s has hatched and chosen you!", "Der %s ist geschlüpft und hat dich erwählt!");
@@ -349,6 +368,11 @@ public class ModLanguageProvider extends LanguageProvider {
         // --- Geräusche (Untertitel) ---
         // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe VoiceLang)
         subtitle("entity.dragon.baby_ambient", "Young dragon chirps", "Junger Drache fiept");
+        subtitle("entity.dragon.hiss", "Little dragon hisses", "Kleiner Drache faucht");
+        subtitle("entity.dragon.purr", "Little dragon purrs", "Kleiner Drache schnurrt");
+        text("message.kingdomsatwar.pygmy_warns", "%s hisses: Behind you!", "%s faucht: Hinter dir!");
+        text("message.kingdomsatwar.pygmy_perch", "%s sits on your shoulder. To set him down: sneak and click a block with an empty hand",
+                "%s sitzt auf deiner Schulter. Absetzen: schleichen und mit leerer Hand auf einen Block klicken");
         subtitle("entity.dragon.flap", "Dragon flaps its wings", "Drache schlägt mit den Flügeln");
         subtitle("entity.dragon.step", "Dragon walks", "Drache läuft");
         subtitle("entity.dragon.eat", "Dragon eats", "Drache frisst");
@@ -3361,6 +3385,19 @@ public class ModLanguageProvider extends LanguageProvider {
     private void dragon(DragonType type, String english, String deutsch, String germanStem) {
         add(ModEntities.DRAGONS.get(type).get(), pick(english, deutsch));
         item(ModItems.DRAGON_SPAWN_EGGS.get(type), english + " Spawn Egg", germanStem + "-Spawn-Ei");
+    }
+
+    private void rareDragon(DragonBreed breed, String english, String deutsch, String germanStem) {
+        add(ModEntities.RARE_DRAGONS.get(breed).get(), pick(english, deutsch));
+        item(ModItems.RARE_DRAGON_SPAWN_EGGS.get(breed), english + " Spawn Egg", germanStem + "-Spawn-Ei");
+    }
+
+    private void rareEgg(DragonBreed breed, String nameEn, String nameDe, String... lines) {
+        String id = breed.id() + "_dragon_egg";
+        block(ModBlocks.RARE_DRAGON_EGGS.get(breed), nameEn, nameDe);
+        for (int i = 0; i < 3; i++) {
+            text(ModItems.loreKey(id, i + 1), lines[i * 2], lines[i * 2 + 1]);
+        }
     }
 
     private void subtitle(String sound, String english, String deutsch) {

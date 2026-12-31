@@ -49,8 +49,12 @@ public final class DragonPoser {
         /** Wohin er schaut (Grad, vom Leib aus). */
         public float lookYaw;
         public float lookPitch;
+        /** Speit er gerade? Dann folgt der Kopf ganz dem Ziel. */
+        public boolean aims;
         /** Sitzt jemand auf ihm? Dann schaut er nach vorn und schwankt weniger. */
         public boolean ridden;
+        /** Er sitzt auf einer Schulter (nur der Zwergdrache). */
+        public boolean perched;
         /** Trägt er Sattel oder Reiter, legen sich die Stacheln zwischen den Schultern an (0 bis 1, weich). */
         public float mount;
         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
@@ -79,6 +83,12 @@ public final class DragonPoser {
     /** Je Knochen der Bewegungen: seine Nummer im Drachen (−1: keiner) und zu welcher Gruppe er gehört. */
     private final int[] into;
     private final int[] group;
+    /** Beim zweiköpfigen Drachen: der gleiche Knochen am zweiten Hals (−1: gibt es nicht). */
+    private final int[] second;
+    private final boolean twin;
+    /** Hals und Kopf, bevor er zubeißt: Nur einer der beiden Köpfe beißt. */
+    private final float[] calm;
+    private boolean snapping;
     private final int[] feet = new int[4];
     private final int[][] legs = new int[4][];
     private final int seed;
@@ -124,9 +134,12 @@ public final class DragonPoser {
         int n = this.moves.bones.length;
         this.into = new int[n];
         this.group = new int[n];
+        this.second = new int[n];
+        this.twin = shape.bone("hals1_b") >= 0;
         for (int i = 0; i < n; i++) {
             String name = this.moves.bones[i].name();
             this.into[i] = shape.bone(name);
+            this.second[i] = this.twin ? shape.bone(name + "_b") : -1;
             this.group[i] = name.startsWith("z_") ? FEET : name.startsWith("v") || name.startsWith("ho_") || name.startsWith("hu_") || name.startsWith("hm_") || name.startsWith("hz_") ? LEGS
                     : name.startsWith("schwanz") ? TAIL : name.startsWith("f") ? WINGS : name.equals("wurzel") || name.equals("brust") || name.equals("becken") ? BODY : UPPER;
         }
@@ -145,6 +158,7 @@ public final class DragonPoser {
         this.act = this.moves.rest();
         this.ref = this.moves.rest();
         this.frozen = this.moves.rest();
+        this.calm = this.moves.rest();
         int m = shape.bones.length;
         this.frames = new Matrix3f[m];
         this.turns = new Quaternionf[m];
@@ -177,6 +191,10 @@ public final class DragonPoser {
         if (up > 0.001f) {
             this.soar(in, dt, fresh);
             this.join(up);
+        }
+        if (this.twin) {
+            System.arraycopy(this.pose, 0, this.calm, 0, this.pose.length);
+            this.snapping = in.act != null && in.act.startsWith("biss");
         }
         this.perform(in, up, dt, fresh);
         System.arraycopy(this.pose, 0, this.frozen, 0, this.pose.length);
@@ -256,7 +274,7 @@ public final class DragonPoser {
         this.glow = idle.glow(in.time + shift);
         this.tight = 1.0f;
         if (in.sit > 0.001f) {
-            this.over("sitzen", in.time + shift, smooth(in.sit));
+            this.over(in.perched ? "schulter" : "sitzen", in.time + shift, smooth(in.sit));
         }
         if (in.sleep > 0.001f) {
             this.over("schlafen", in.time + shift, smooth(in.sleep));
@@ -458,6 +476,35 @@ public final class DragonPoser {
     private final Quaternionf r = new Quaternionf();
     private final Vector3f v = new Vector3f();
 
+    /** So weit gehen die beiden Hälse des zweiköpfigen Drachen auseinander und wieder zueinander (Grad je Glied; wie in tools/wesen/drache.py). */
+    private static final float[] SPLAY = {17.0f, 8.0f, -2.0f, -9.0f, -10.0f};
+
+    /** Verteilt Hals und Kopf auf beide Hälse: der zweite als Spiegelbild, beide auseinandergespreizt; beißt er zu, tut es nur einer. */
+    private void split(Input in, float[] b) {
+        boolean first = (Mth.floor(in.time - in.since + 0.5f) & 1) == 0;
+        for (int i = 0; i < this.into.length; i++) {
+            if (this.second[i] < 0) {
+                continue;
+            }
+            int from = i * STEP;
+            String name = this.moves.bones[i].name();
+            float spread = name.startsWith("hals") ? SPLAY[Mth.clamp(name.charAt(4) - '1', 0, 4)] * Mth.DEG_TO_RAD : 0.0f;
+            float apart = name.equals("hals1") ? 4.8f * this.bf : 0.0f;
+            for (int side = 0; side < 2; side++) {
+                float s = side == 0 ? 1.0f : -1.0f;
+                float[] src = this.snapping && first != (side == 0) ? this.calm : this.pose;
+                int to = (side == 0 ? this.into[i] : this.second[i]) * STEP;
+                this.q.set(src[from], src[from + 1] * s, src[from + 2] * s, src[from + 3]).premul(this.r.rotationY(-spread * s));
+                b[to] = this.q.x;
+                b[to + 1] = this.q.y;
+                b[to + 2] = this.q.z;
+                b[to + 3] = this.q.w;
+                b[to + 4] = src[from + 4] * s + apart * s;
+                System.arraycopy(src, from + 5, b, to + 5, STEP - 5);
+            }
+        }
+    }
+
     private void assemble(Input in, float up, float dt, boolean fresh) {
         float[] b = this.out.bones;
         for (int i = 0; i < this.into.length; i++) {
@@ -465,12 +512,15 @@ public final class DragonPoser {
                 System.arraycopy(this.pose, i * STEP, b, this.into[i] * STEP, STEP);
             }
         }
+        if (this.twin) {
+            this.split(in, b);
+        }
         this.blink(in, b);
         if (this.mane >= 0 && in.mount > 0.0f) {
             b[this.mane * STEP + 8] *= Mth.lerp(smooth(in.mount), 1.0f, 0.1f);
         }
         float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.30f);
-        float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden ? 0.6f : 1.0f;
+        float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
         this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
         this.headPitch += (Mth.clamp(in.lookPitch, -50.0f, 50.0f) * share - this.headPitch) * follow;
         float turning = -this.before(this.pastYaw, in.yaw, 4.0f) / 4.0f;                 // Grad je Tick, > 0 nach rechts
@@ -520,10 +570,17 @@ public final class DragonPoser {
         if (eyes < 0 || in.death > 0.0f || in.sleep > 0.4f) {
             return;
         }
+        this.blink(in.time, eyes, b);
+        if (this.twin) {
+            this.blink(in.time + 37.0f, this.shape.bone("augen_b"), b);
+        }
+    }
+
+    private void blink(float time, int eyes, float[] b) {
         float slot = 84.0f;
-        int n = Mth.floor(in.time / slot);
+        int n = Mth.floor(time / slot);
         int h = (this.seed * 0x9E3779B1 + n * 0x85EBCA77) >>> 9;
-        float t = in.time - n * slot - (h & 63);
+        float t = time - n * slot - (h & 63);
         if (t >= 0.0f && t < 6.0f) {
             b[eyes * STEP + 8] *= Math.max(0.05f, 1.0f - 1.2f * Mth.sin(t / 6.0f * Mth.PI));
         }
@@ -537,9 +594,16 @@ public final class DragonPoser {
         if (name.startsWith("hals")) {
             yaw = this.headYaw * 0.13f + this.lead * 0.16f;
             pitch = this.headPitch * 0.12f;
-        } else if (name.equals("kopf")) {
+        } else if (name.startsWith("kopf")) {
             yaw = this.headYaw * 0.35f + this.lead * 0.2f;
             pitch = this.headPitch * 0.40f;
+            if (this.twin && in.act == null && in.death <= 0.0f) {
+                // zwei Köpfe, zwei Launen: mal schaut der eine zum anderen hinüber
+                float s = name.length() > 4 ? -1.0f : 1.0f;
+                float mood = Mth.sin(in.time * 0.021f + s * 1.9f + (this.seed & 15));
+                yaw += s * 34.0f * smooth((mood - 0.55f) / 0.35f) * (1.0f - up);
+                pitch += 5.0f * Mth.sin(in.time * 0.043f + s * 2.4f);
+            }
         } else if (name.startsWith("schwanz")) {
             int k = name.charAt(7) - '0';
             float near = (k - 1) * TRAIL;
@@ -693,6 +757,11 @@ public final class DragonPoser {
     public Quaternionf seatTurn(Quaternionf dest) {
         Quaternionf q = this.turns[this.chest];
         return dest.set(q.x, -q.y, -q.z, q.w);
+    }
+
+    /** Wurde er in den letzten Augenblicken gezeichnet (dann stimmt, was er über die Lage seiner Knochen weiß)? */
+    public boolean awake(int tick) {
+        return !Float.isNaN(this.time) && Math.abs(tick - this.time) < 4.0f;
     }
 
     /** Wo ein Punkt eines Knochens gerade ist – in Blöcken vom Ort des Drachen aus, wenn er nach Süden schaut (ohne seine Größe). */

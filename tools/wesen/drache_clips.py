@@ -214,6 +214,28 @@ def sitzen(t: float) -> Pose:
     return p.seiten(f)
 
 
+@clip("schulter", 160, True)
+def schulter(t: float) -> Pose:
+    """Der Zwergdrache auf der Schulter: Pfoten eng beieinander, der Schwanz hängt über den Rücken seines Herrn hinab und pendelt."""
+    p, u = stehend(), t / 160
+    atem = 0.5 - 0.5 * math.cos(TAU * u * 3)
+    p.atem = 1.0 + 0.03 * atem
+    p.ort += (0, -9.0 + 0.3 * atem, 0)
+    p.leib[0] = -17
+    p.brust[0] = -5
+    p.fuss["vl"], p.fuss["vr"] = np.array([-1.5, 0, -11.0]), np.array([1.5, 0, -13.0])
+    p.fuss["hl"], p.fuss["hr"] = np.array([-0.5, 0, 9.0]), np.array([0.5, 0, 7.5])
+    p.lehn["hl"] = p.lehn["hr"] = 40
+    p.hals[:, 0] = (-34, -20, 10, 26, 24)
+    welle_hals(p, u, 2.0, 1.0)
+    p.kopf += (12 + 1.5 * sin(2 * u, 0.2), 5.0 * sin(u, 0.4), 5.0 * sin(u, 0.7))
+    p.schwanz[:, 0] = (-30, -26, -14, -4, 4, 10, 16, 22)
+    p.schwanz[:, 1] = [2.0 * i * sin(u * 2, 0.08 * i) for i in range(8)]
+    f = dict(FALT)
+    f["fo"] = (FALT["fo"][0], FALT["fo"][1], FALT["fo"][2] + 2.0 * atem)
+    return p.seiten(f)
+
+
 @clip("schlafen", 140, True)
 def schlafen(t: float) -> Pose:
     """Zusammengerollt: der Leib liegt auf, der Hals legt sich an die Seite, der Schwanz kommt ihm entgegen."""

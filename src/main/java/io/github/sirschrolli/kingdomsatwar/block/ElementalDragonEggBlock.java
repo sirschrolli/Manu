@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.block;
 
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
@@ -60,16 +61,33 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
+    private final DragonBreed breed;
     private final DragonType dragonType;
 
-    public ElementalDragonEggBlock(DragonType dragonType, BlockBehaviour.Properties properties) {
+    public ElementalDragonEggBlock(DragonBreed breed, BlockBehaviour.Properties properties) {
         super(properties);
-        this.dragonType = dragonType;
+        this.breed = breed;
+        this.dragonType = breed.element();
         this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, 0).setValue(WATERLOGGED, false));
     }
 
     public DragonType getDragonType() {
         return dragonType;
+    }
+
+    /** Welcher Drache darin steckt. */
+    public DragonBreed getBreed() {
+        return this.breed;
+    }
+
+    private net.minecraft.core.particles.ParticleOptions particle(RandomSource random) {
+        return switch (this.breed) {
+            case CRYSTAL -> ParticleTypes.WITCH;
+            case BONE -> ParticleTypes.SOUL_FIRE_FLAME;
+            case PYGMY -> ParticleTypes.HAPPY_VILLAGER;
+            case TWIN -> random.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE;
+            default -> this.dragonType.particle();
+        };
     }
 
     @Override
@@ -165,8 +183,8 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
         level.playSound(null, pos, ModSounds.DRAGON_EGG_HATCH.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state.setValue(WATERLOGGED, false)), pos.getX() + 0.5, pos.getY() + 0.5,
                 pos.getZ() + 0.5, 30, 0.25, 0.3, 0.25, 0.08);
-        level.sendParticles(this.dragonType.particle(), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.05);
-        DragonEntity dragon = ModEntities.DRAGONS.get(this.dragonType).get().create(level, EntitySpawnReason.TRIGGERED);
+        level.sendParticles(this.particle(level.getRandom()), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.05);
+        DragonEntity dragon = ModEntities.dragonType(this.breed).create(level, EntitySpawnReason.TRIGGERED);
         if (dragon == null) {
             return;
         }
@@ -192,7 +210,7 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
 
     /** Liegt das Ei an einem Ort, an dem es brüten kann? */
     public boolean canIncubate(Level level, BlockPos pos, BlockState state) {
-        return switch (this.dragonType) {
+        return switch (this.breed) {
             case FIRE -> anyNearby(level, pos, 2, s -> s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.FIRE)
                     || s.getFluidState().is(FluidTags.LAVA) || s.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(s));
             case ICE -> anyNearby(level, pos, 1, s -> s.is(BlockTags.ICE) || s.is(BlockTags.SNOW) || s.is(Blocks.POWDER_SNOW));
@@ -204,6 +222,12 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
                     || s.is(Blocks.MOSS_CARPET) || s.is(BlockTags.SAPLINGS));
             case EARTH -> !level.canSeeSky(pos.above()) && level.getBlockState(pos.below()).is(BlockTags.BASE_STONE_OVERWORLD);
             case WATER -> state.getValue(WATERLOGGED);
+            // zwischen Kristallen; im Seelenfeuer; auf einer Wiese; zwischen Glut und Eis zugleich
+            case CRYSTAL -> anyNearby(level, pos, 2, s -> s.is(Blocks.AMETHYST_BLOCK) || s.is(Blocks.BUDDING_AMETHYST) || s.is(Blocks.AMETHYST_CLUSTER));
+            case BONE -> anyNearby(level, pos, 2, s -> s.is(Blocks.SOUL_FIRE) || s.is(Blocks.SOUL_LANTERN) || s.is(Blocks.SOUL_TORCH) || s.is(Blocks.SOUL_CAMPFIRE));
+            case PYGMY -> level.getMaxLocalRawBrightness(pos) >= 9 && anyNearby(level, pos, 2, s -> s.is(BlockTags.FLOWERS));
+            case TWIN -> anyNearby(level, pos, 2, s -> s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.FIRE) || s.getFluidState().is(FluidTags.LAVA))
+                    && anyNearby(level, pos, 2, s -> s.is(BlockTags.ICE) || s.is(BlockTags.SNOW) || s.is(Blocks.POWDER_SNOW));
         };
     }
 
@@ -221,7 +245,7 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
         if (random.nextInt(3) == 0 && this.canIncubate(level, pos, state)) {
             double x = pos.getX() + 0.25 + random.nextDouble() * 0.5;
             double z = pos.getZ() + 0.25 + random.nextDouble() * 0.5;
-            level.addParticle(this.dragonType.particle(), x, pos.getY() + 0.9 + random.nextDouble() * 0.3, z, 0.0, 0.02, 0.0);
+            level.addParticle(this.particle(random), x, pos.getY() + 0.9 + random.nextDouble() * 0.3, z, 0.0, 0.02, 0.0);
         }
     }
 }

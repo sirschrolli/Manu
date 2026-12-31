@@ -222,11 +222,11 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.STEEL_BLOCK.get());
 
         // --- Dracheneier: heil (hatch=0) und drei Riss-Stufen beim Brüten ---
-        for (DeferredBlock<ElementalDragonEggBlock> egg : ModBlocks.DRAGON_EGGS.values()) {
+        for (DeferredBlock<ElementalDragonEggBlock> egg : ModBlocks.allDragonEggs()) {
             ElementalDragonEggBlock block = egg.get();
             TextureMapping mapping = TextureMapping.cube(block).copySlot(TextureSlot.ALL, TextureSlot.PARTICLE);
             Identifier whole = DRAGON_EGG.create(block, mapping, blocks.modelOutput);
-            String kind = block.getDragonType().id();
+            String kind = block.getBreed().id();
             PropertyDispatch.C1<MultiVariant, Integer> stages = PropertyDispatch.initial(ElementalDragonEggBlock.HATCH)
                     .select(0, BlockModelGenerators.plainVariant(whole));
             for (int stage = 1; stage <= 3; stage++) {
@@ -501,6 +501,7 @@ public class ModModelProvider extends ModelProvider {
         for (DeferredItem<Item> scale : ModItems.DRAGON_SCALES.values()) {
             flat(items, scale.get());
         }
+        ModItems.RARE_DRAGON_SPAWN_EGGS.values().forEach(spawnEgg -> flat(items, spawnEgg.get()));
         for (DeferredItem<?> spawnEgg : ModItems.DRAGON_SPAWN_EGGS.values()) {
             flat(items, spawnEgg.get());
         }

@@ -6,6 +6,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.shadow.MoonStagEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.shadow.NightWingEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.shadow.ShadeStalkerEntity;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossProjectile;
@@ -51,6 +52,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.StarRayEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.VoidMawEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.voidrealm.WardenShardEntity;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -84,14 +86,40 @@ public final class ModEntities {
     /** Ein Typ je Soldatenart (gleiche Klasse, eigene Werte, Ausrüstung und Aussehen). */
     public static final Map<SoldierType, DeferredHolder<EntityType<?>, EntityType<SoldierEntity>>> SOLDIERS = new EnumMap<>(SoldierType.class);
 
+    /** Die vier seltenen Drachen (seit 2.0): Kristall-, Knochen-, Zwerg- und zweiköpfiger Drache. */
+    public static final Map<DragonBreed, DeferredHolder<EntityType<?>, EntityType<DragonEntity>>> RARE_DRAGONS = new EnumMap<>(DragonBreed.class);
+
+    private static DeferredHolder<EntityType<?>, EntityType<DragonEntity>> dragon(DragonBreed breed) {
+        return ENTITIES.registerEntityType(breed.id() + "_dragon", (entityType, level) -> new DragonEntity(entityType, level, breed), MobCategory.CREATURE,
+                builder -> {
+                    if (breed == DragonBreed.PYGMY) {
+                        builder.sized(5.6f, 5.6f).eyeHeight(4.8f).clientTrackingRange(8);          // (er wird auf ein Zehntel verkleinert)
+                    } else {
+                        builder.sized(2.2f, 2.1f).eyeHeight(1.9f).clientTrackingRange(12);
+                    }
+                    return breed == DragonBreed.FIRE || breed == DragonBreed.TWIN ? builder.fireImmune() : builder;
+                });
+    }
+
+    /** Alle Drachen, die man zähmen kann, der Reihe nach. */
+    public static List<DeferredHolder<EntityType<?>, EntityType<DragonEntity>>> allDragons() {
+        List<DeferredHolder<EntityType<?>, EntityType<DragonEntity>>> all = new java.util.ArrayList<>(DRAGONS.values());
+        all.addAll(RARE_DRAGONS.values());
+        return all;
+    }
+
+    public static EntityType<DragonEntity> dragonType(DragonBreed breed) {
+        return breed.rare() ? RARE_DRAGONS.get(breed).get() : DRAGONS.get(breed.element()).get();
+    }
+
     static {
         for (DragonType type : DragonType.values()) {
-            DRAGONS.put(type, ENTITIES.registerEntityType(type.id() + "_dragon",
-                    (entityType, level) -> new DragonEntity(entityType, level, type), MobCategory.CREATURE,
-                    builder -> {
-                        builder.sized(2.2f, 2.1f).eyeHeight(1.9f).clientTrackingRange(12);
-                        return type == DragonType.FIRE ? builder.fireImmune() : builder;
-                    }));
+            DRAGONS.put(type, dragon(DragonBreed.of(type)));
+        }
+        for (DragonBreed breed : DragonBreed.values()) {
+            if (breed.rare()) {
+                RARE_DRAGONS.put(breed, dragon(breed));
+            }
         }
         for (SoldierType type : SoldierType.values()) {
             SOLDIERS.put(type, ENTITIES.registerEntityType(type.id(),
@@ -1273,7 +1301,7 @@ public final class ModEntities {
         event.put(MYCELIUM_MOTHER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.MyceliumMotherEntity.createAttributes().build());
         event.put(BRASS_SENTINEL.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.BrassSentinelEntity.createAttributes().build());
         event.put(CLOCKMAKER.get(), io.github.sirschrolli.kingdomsatwar.entity.miniboss.ClockmakerEntity.createAttributes().build());
-        DRAGONS.values().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
+        allDragons().forEach(type -> event.put(type.get(), DragonEntity.createAttributes().build()));
         SOLDIERS.values().forEach(type -> event.put(type.get(), SoldierEntity.createAttributes().build()));
         event.put(BANDIT.get(), BanditEntity.createAttributes().build());
         event.put(Bounty.BANDIT_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain.createAttributes().build());

@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.registry;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.army.CommandBatonItem;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.item.DraconiumWeaponItem;
@@ -119,6 +120,8 @@ public final class ModItems {
             p -> p.component(DataComponents.LORE, lore("dragon_food", 1)), DRAGON_TAB);
 
     private static final Map<DragonType, DeferredItem<SpawnEggItem>> DRAGON_SPAWN_EGGS_MUTABLE = new EnumMap<>(DragonType.class);
+    /** … und für die vier seltenen (seit 2.0). */
+    public static final Map<DragonBreed, DeferredItem<SpawnEggItem>> RARE_DRAGON_SPAWN_EGGS = new EnumMap<>(DragonBreed.class);
     /** Spawn-Eier (Kreativmodus) für einen Schlüpfling jeder Drachenart. */
     public static final Map<DragonType, DeferredItem<SpawnEggItem>> DRAGON_SPAWN_EGGS = Collections.unmodifiableMap(DRAGON_SPAWN_EGGS_MUTABLE);
 
@@ -126,6 +129,10 @@ public final class ModItems {
         for (DragonType type : DragonType.values()) {
             DRAGON_SPAWN_EGGS_MUTABLE.put(type, addTo(DRAGON_TAB, ITEMS.registerItem(type.id() + "_dragon_spawn_egg", SpawnEggItem::new,
                     p -> p.spawnEgg(ModEntities.DRAGONS.get(type).get()))));
+        }
+        for (DragonBreed breed : ModEntities.RARE_DRAGONS.keySet()) {
+            RARE_DRAGON_SPAWN_EGGS.put(breed, addTo(DRAGON_TAB, ITEMS.registerItem(breed.id() + "_dragon_spawn_egg", SpawnEggItem::new,
+                    p -> p.spawnEgg(ModEntities.RARE_DRAGONS.get(breed).get()))));
         }
     }
 
@@ -493,7 +500,7 @@ public final class ModItems {
     /** Drachensattel (seit 2.0): zwei Sitze hintereinander, für ausgewachsene Drachen; an ihm hängen die Satteltaschen. */
     public static final DeferredItem<Item> DRAGON_SADDLE = gear("dragon_saddle", p -> p.stacksTo(1).rarity(Rarity.RARE)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(SoundEvents.HORSE_SADDLE)
-                    .setAllowedEntities(HolderSet.direct(ModEntities.DRAGONS.values().stream().map(type -> (Holder<EntityType<?>>) type).toList()))
+                    .setAllowedEntities(HolderSet.direct(ModEntities.allDragons().stream().map(type -> (Holder<EntityType<?>>) type).toList()))
                     .setCanBeSheared(true).build())
             .component(DataComponents.LORE, lore("dragon_saddle", 2)));
     public static final DeferredItem<Item> DRAGON_SADDLEBAGS = gear("dragon_saddlebags", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON)
@@ -627,7 +634,7 @@ public final class ModItems {
                     .repairable(material.repairIngredient())
                     .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
                             .setEquipSound(material.equipSound()).setAsset(material.assetId())
-                            .setAllowedEntities(HolderSet.direct(ModEntities.DRAGONS.values().stream()
+                            .setAllowedEntities(HolderSet.direct(ModEntities.allDragons().stream()
                                     .map(type -> (Holder<EntityType<?>>) type).toList()))
                             .setCanBeSheared(true).build())
                     .component(DataComponents.LORE, lore(name, 2));

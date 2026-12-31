@@ -3,6 +3,8 @@ package io.github.sirschrolli.kingdomsatwar.datagen;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
@@ -535,6 +537,47 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('A', ModItems.STEEL_DRAGON_ARMOR.get())
                 .unlockedBy(getHasName(ModItems.STEEL_DRAGON_ARMOR.get()), has(ModItems.STEEL_DRAGON_ARMOR.get()))
                 .save(output, key("draconium_dragon_armor"));
+        // Eier der seltenen Drachen: Aus dem Ei eines Elementdrachen wird ein anderes; das Zwergei braucht nur Schuppen
+        ItemLike iceEgg = ModBlocks.DRAGON_EGGS.get(DragonType.ICE).get();
+        ItemLike fireEgg = ModBlocks.DRAGON_EGGS.get(DragonType.FIRE).get();
+        ItemLike earthEgg = ModBlocks.DRAGON_EGGS.get(DragonType.EARTH).get();
+        shaped(RecipeCategory.MISC, ModBlocks.RARE_DRAGON_EGGS.get(DragonBreed.CRYSTAL).get())
+                .pattern("AGA")
+                .pattern("GEG")
+                .pattern("AGA")
+                .define('A', Items.AMETHYST_BLOCK)
+                .define('G', ModItems.GEMSTONE.get())
+                .define('E', iceEgg)
+                .unlockedBy(getHasName(iceEgg), has(iceEgg))
+                .save(output, key("crystal_dragon_egg"));
+        shaped(RecipeCategory.MISC, ModBlocks.RARE_DRAGON_EGGS.get(DragonBreed.BONE).get())
+                .pattern("BSB")
+                .pattern("SES")
+                .pattern("BSB")
+                .define('B', Items.BONE_BLOCK)
+                .define('S', Items.SOUL_LANTERN)
+                .define('E', earthEgg)
+                .unlockedBy(getHasName(earthEgg), has(earthEgg))
+                .save(output, key("bone_dragon_egg"));
+        shaped(RecipeCategory.MISC, ModBlocks.RARE_DRAGON_EGGS.get(DragonBreed.TWIN).get())
+                .pattern(" G ")
+                .pattern("FDI")
+                .pattern(" G ")
+                .define('G', ModItems.GEMSTONE.get())
+                .define('F', fireEgg)
+                .define('D', draconium)
+                .define('I', iceEgg)
+                .unlockedBy(getHasName(fireEgg), has(fireEgg))
+                .save(output, key("twin_dragon_egg"));
+        shaped(RecipeCategory.MISC, ModBlocks.RARE_DRAGON_EGGS.get(DragonBreed.PYGMY).get())
+                .pattern("HSH")
+                .pattern("SES")
+                .pattern("HSH")
+                .define('H', Items.HONEYCOMB)
+                .define('S', ModTags.Items.DRAGON_SCALES)
+                .define('E', net.neoforged.neoforge.common.Tags.Items.EGGS)
+                .unlockedBy("has_dragon_scales", has(ModTags.Items.DRAGON_SCALES))
+                .save(output, key("pygmy_dragon_egg"));
         // Sattel für zwei und die Taschen dazu
         shaped(RecipeCategory.TRANSPORTATION, ModItems.DRAGON_SADDLE.get())
                 .pattern("LDL")

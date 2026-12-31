@@ -45,7 +45,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
 
     @Override
     public void generate() {
-        ModEntities.DRAGONS.values().forEach(type -> this.add(type.get(), LootTable.lootTable()));
+        ModEntities.allDragons().forEach(type -> this.add(type.get(), LootTable.lootTable()));
         ModEntities.SOLDIERS.values().forEach(type -> this.add(type.get(), LootTable.lootTable()));
         // Bürger lassen nichts fallen (was sie tragen, liegt in der Truhe ihrer Werkstatt)
         this.add(ModEntities.CITIZEN.get(), LootTable.lootTable());

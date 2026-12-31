@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 public class DragonRenderState extends BossRenderState {
     /** Seine Haltung in diesem Bild und wo seine Flughaut gerade liegt. */
     public io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose pose = new io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose(
-            DragonRenderer.shape(DragonType.FIRE, DragonStage.ADULT));
+            DragonRenderer.shape(io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed.FIRE, DragonStage.ADULT));
     public io.github.sirschrolli.kingdomsatwar.client.dragon.@org.jspecify.annotations.Nullable DragonSkin skin;
     /** Sein Panzer und sein Sattelzeug in derselben Haltung ({@code null}: trägt er nicht). */
     public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose armorPose;

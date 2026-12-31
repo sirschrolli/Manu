@@ -117,18 +117,19 @@ class Zeug:
         d = self.d = drache.Drache(art, alter)
         self.teil, self.fein = teil, d.a["fein"]
         self.w = Wesen(f"{teil}_{art}_{alter}", weit=220, fein=self.fein, verborgen=[], einzeln=[], drache=d, leib={})
-        self.w.info["feiner"] = dict(brust=3, taschen=3) if teil == "sattel" else dict(kopf=3)
+        self.w.info["feiner"] = dict(brust=3, taschen=3) if teil == "sattel" else dict(kopf=3, kopf_b=3)
+        self.koepfe = ("", "_b") if "hals1_b" in d.w.knochen else ("",)
         self.w.info["spiegel"] = {}
         for name, b in d.w.knochen.items():
             sz = self.w.k(name, b.eltern, tuple(b.um))
             h = getattr(b.szene, "raum_hinweis", None)
             if h is not None:
                 sz.raum_hinweis = (np.asarray(h[0], float) - 6, np.asarray(h[1], float) + 6)
-        self.halbe = {n for n in d.w.info["spiegel"]}
+
         getattr(self, "_sattel" if teil == "sattel" else "_panzer")()
-        for r, l in d.w.info["spiegel"].items():
-            if self.w.knochen[l].szene.teile:
-                self.w.info["spiegel"][r] = l
+        for r in d.w.knochen:                                                        # rechts dasselbe wie links, gespiegelt
+            if r.endswith("_r") and self.w.knochen[r[:-1] + "l"].szene.teile:
+                self.w.info["spiegel"][r] = r[:-1] + "l"
 
     def sz(self, name: str):
         return self.w.knochen[name].szene
@@ -139,7 +140,7 @@ class Zeug:
         if not stahl:
             k["spitz"] = k.get("spitz", 0.0) * 1.7 + 1.0
             k.setdefault("niete", 0.0)
-        b = Blech(r, e0, e1, mitte, halb, hoch, fein=self.fein if knochen != "kopf" else self.fein / 3, **k)
+        b = Blech(r, e0, e1, mitte, halb, hoch, fein=self.fein if not knochen.startswith("kopf") else self.fein / 3, **k)
         grund = (STAHL_DUNKEL if dunkel else STAHL) if stahl else (ROT_DUNKEL if dunkel else ROT)
         rand = (MESSING if b.rahmen else STAHL.mit(hell=1.6)) if stahl else GOLD
         fl = [wo(b.ist_niete, NIETE if b.rahmen else MESSING), wo(b.ist_saum, rand)] if stahl else [wo(b.ist_ader, ADER), wo(b.ist_saum, rand)]
@@ -161,15 +162,15 @@ class Zeug:
         schu = b.schuppehoch
         r = d.r_rumpf
         # Hals: je Glied zwei Schienen, die übereinanderliegen; oben bleibt ein Spalt für die Stacheln, unten die Kehle frei
-        for i, um in enumerate(d.halsglied):
+        for i, um, h2 in [(i, um, z) for z in self.koepfe for i, um in enumerate(d.halsglied[:d.HALS])]:
             l = d.halslang
             for j in (1, 0):
                 e0 = um[2] + l * (0.5 * j) - 0.8
-                if i == len(d.halsglied) - 1 and j == 1:
+                if i == d.HALS - 1 and j == 1:
                     continue
-                self._blech(f"hals{i + 1}", d.r_hals, e0, e0 + l * 0.5 + 2.2, 1.04, 0.82 - 0.03 * i, 2.7 * schu, dick=1.3, auf=1.3, spitz=1.6, beide=True, dunkel=j == 0, niete=5.0, rahmen=False, wulst=0.0)
+                self._blech(f"hals{i + 1}{h2}", d.r_hals, e0, e0 + l * 0.5 + 2.2, 1.04, 0.82 - 0.03 * i, 2.7 * schu, dick=1.3, auf=1.3, spitz=1.6, beide=True, dunkel=j == 0, niete=5.0, rahmen=False, wulst=0.0)
         # Brust: der Kragen vorn unten, darunter die Brustplatte
-        self._blech("brust", r, 17.0, 26.5, math.pi, 1.36, 2.6 * schu, dick=1.8, spitz=0.0)
+        self._blech("brust", r, 14.0, 23.5, math.pi, 1.30, 2.4 * schu, dick=1.5, spitz=0.0)
         # Flanken: eine große Platte zwischen den Beinen, darüber Schienen
         self._blech("brust", r, -3.0, 5.2, 1.42, 0.66, 3.5 * schu, dick=1.4, auf=1.0, spitz=2.4, beide=True)
         self._blech("becken", r, -11.0, -2.6, 1.30, 0.64, 3.3 * schu, dick=1.4, auf=1.0, spitz=2.4, beide=True, dunkel=True)
@@ -184,7 +185,8 @@ class Zeug:
                 e1 = um[2] - l * 0.5 * j + 0.6
                 self._blech(f"schwanz{i + 1}", d.r_schwanz, e1 - l * (0.5 if i < 3 else 0.62) - 1.8, e1, 1.02, 0.80, 2.7 * schu * (1 - 0.5 * t), dick=1.3, auf=1.2, spitz=1.6, beide=True, dunkel=(i * 2 + j) % 2 == 1, niete=4.6, rahmen=False, wulst=0.0)
         self._beine(schu)
-        self._stirn()
+        for z in self.koepfe:
+            self._stirn("kopf" + z)
         if not stahl:                                                                # Klingen auf den Schultern, an den Hüften und am Schwanz
             g = GOLD.mit(flecken=())
             for z, lg in ((-16.5, 7.5), (-23.5, 6.5)):
@@ -223,7 +225,7 @@ class Zeug:
                     o = np.array([xx + 6.2 * q, yy + dy, zz_ + dz])
                     d.stachel(self.sz(k), o, np.array([0.80, 0.60, 0.0]), 8.0 - 1.4 * i, 1.7, GOLD, zurueck=0.8)
 
-    def _stirn(self) -> None:
+    def _stirn(self, kopf: str = "kopf") -> None:
         """Die Rossstirn: ein Blech vom Nasenrücken bis zwischen die Brauen, mit einem Grat und einem Dorn darauf; ein Riemen hält sie."""
         d, q, H = self.d, self.d.kq, self.d.H
         zz = lambda z: float(H[2] + d.zz(z) * q)  # noqa: E731
@@ -231,8 +233,8 @@ class Zeug:
         f = self.fein / 3
         # über den Augen schmal, auf der Schnauze breit und seitlich hinabgezogen
         breite = lambda e: np.interp(e, [zz(5.0), zz(9.0), zz(12.6), zz(14.5), zz(21.0), zz(24.0)], [0.34, 0.42, 0.62, 1.12, 1.20, 0.80])  # noqa: E731
-        self._blech("kopf", r, zz(5.6), zz(23.4), 0.0, breite, 1.5 * q, dick=1.0 * q, saum=0.95 * q, ecke=1.2 * q, spitz=1.6 * q, niete=3.4 * q, wulst=0.9)
-        k = self.sz("kopf")
+        self._blech(kopf, r, zz(5.6), zz(23.4), 0.0, breite, 1.5 * q, dick=1.0 * q, saum=0.95 * q, ecke=1.2 * q, spitz=1.6 * q, niete=3.4 * q, wulst=0.9)
+        k = self.sz(kopf)
         hoehe = lambda z: sum(float(x) for x in np.array(r.masse(np.float32(zz(z))))[[0, 2]])  # noqa: E731
         grat = strang([(0, hoehe(z) + dy * q, zz(z)) for z, dy in ((23.0, 1.6), (18.0, 2.5), (13.0, 2.7), (8.5, 2.6))], 0.95 * q, 1.25 * q)
         k(grat, MESSING if self.teil == "stahl" else GOLD)
@@ -241,7 +243,7 @@ class Zeug:
         k(dorn, NIETE.mit(hell=-1.0) if self.teil == "stahl" else GOLD)
         b = Blech(r, zz(12.4), zz(12.4) + 1.6 * q, math.pi, math.pi - 0.60, 1.3 * q, dick=0.5 * q, saum=-1.0, niete=0.0, ecke=0.0, fein=f)
         k(schnitt(b.form, lambda p: (d.maul_y + 0.2 * q) - p[..., 1]), LEDER)
-        self.w.info["leib"]["kopf"] = lambda p: r(p) - 0.3 * q
+        self.w.info["leib"][kopf] = lambda p: r(p) - 0.3 * q
 
     # ---------------------------------------------------------------- Sattel
     def _sattel(self) -> None:

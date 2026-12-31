@@ -942,8 +942,22 @@ EGG_STYLES = {
     "nature": (pal("#0d220d", "#143014", "#1c3e1b", "#244d22"), pal("#3e7426", "#6faa3e", "#b4e07a"), "#f29ac2"),
     "earth": (pal("#1f140b", "#2b1c0f", "#382514", "#462f1a"), pal("#7a5418", "#c08e34", "#ecc76c"), "#9c9ca4"),
     "water": (pal("#051c33", "#082743", "#0d3456", "#13436c"), pal("#1c6fa0", "#3ea6d6", "#b0ecff"), "#e6fbff"),
+    # die seltenen (2.0)
+    "crystal": (pal("#1d1433", "#291c47", "#372760", "#48357c"), pal("#7a3fd0", "#b274ff", "#f0ccff"), "#ffffff"),
+    "bone": (pal("#8f8264", "#a5977a", "#bcae90", "#d2c6a8"), pal("#5e5340", "#46e8bd", "#c8fff0"), "#5cffd2"),
+    "pygmy": (pal("#14574f", "#1c6c62", "#258277", "#31998b"), pal("#c9586c", "#ff9c7a", "#ffe3a4"), "#fff4d0"),
 }
-EGG_SEEDS = {"fire": 311, "ice": 523, "lightning": 727, "nature": 919, "earth": 1103, "water": 1307}
+EGG_SEEDS = {"fire": 311, "ice": 523, "lightning": 727, "nature": 919, "earth": 1103, "water": 1307, "crystal": 1511, "bone": 1709, "pygmy": 1901}
+
+
+def twin_dragon_egg() -> Image.Image:
+    # halb Feuer, halb Eis: in der Mitte läuft eine gezackte Naht
+    left, right = dragon_egg("fire"), dragon_egg("ice")
+    seam = [8, 7, 7, 8, 9, 8, 7, 8, 8, 9, 9, 8, 7, 7, 8, 8]
+    img = left.copy()
+    for y in range(N):
+        img.paste(right.crop((seam[y % 16], y, N, y + 1)), (seam[y % 16], y))
+    return img
 
 
 def dragon_egg(kind: str) -> Image.Image:
@@ -1005,6 +1019,10 @@ EGG_GLOW = {
     "nature": ("#eeffb0", "#7fe05a"),
     "earth": ("#ffe0a0", "#e09a48"),
     "water": ("#e0fbff", "#4fd0f0"),
+    "crystal": ("#fbe6ff", "#c77dff"),
+    "bone": ("#d8fff4", "#3fe8bc"),
+    "pygmy": ("#fff2c0", "#ff9c7a"),
+    "twin": ("#fff0d8", "#ff9a5a"),
 }
 
 
@@ -1085,4 +1103,5 @@ def build(put: Callable[[str, Image.Image], None]) -> None:
     put("block/steel_block", steel_block())
     for kind in EGG_STYLES:
         put(f"block/{kind}_dragon_egg", dragon_egg(kind))
+    put("block/twin_dragon_egg", twin_dragon_egg())
     dragon_egg_cracks(put)

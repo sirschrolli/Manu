@@ -5,6 +5,7 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
 
 import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
@@ -52,8 +53,22 @@ final class DragonLooksShowcase {
         }
     }
 
+    private static Block[] ground(DragonBreed breed) {
+        return switch (breed) {
+            case CRYSTAL -> new Block[] {Blocks.CALCITE, Blocks.SMOOTH_BASALT, Blocks.AMETHYST_BLOCK, Blocks.CALCITE};
+            case BONE -> new Block[] {Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.BONE_BLOCK, Blocks.BLACKSTONE};
+            case PYGMY -> new Block[] {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK, Blocks.GRASS_BLOCK};
+            case TWIN -> new Block[] {Blocks.BLACKSTONE, Blocks.SNOW_BLOCK, Blocks.MAGMA_BLOCK, Blocks.PACKED_ICE};
+            default -> ground(breed.element());
+        };
+    }
+
     static DragonEntity put(ServerLevel level, Stage stage, DragonType type, DragonStage age, double x, double y, double z, float yaw) {
-        DragonEntity d = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+        return put(level, stage, DragonBreed.of(type), age, x, y, z, yaw);
+    }
+
+    static DragonEntity put(ServerLevel level, Stage stage, DragonBreed breed, DragonStage age, double x, double y, double z, float yaw) {
+        DragonEntity d = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
         d.setNoAi(true);
         d.setPersistenceRequired();
         d.applyStage(age, false);
@@ -91,6 +106,102 @@ final class DragonLooksShowcase {
             steps.add(Step.screenshot("drache_" + id + "_bruellt"));
             steps.add(Step.waitTicks(40));
         }
+    }
+
+    /** Die vier seltenen: ausgewachsen in ihrer Gegend, von der Seite, im Flug mit Odem; dazu alle Alter. */
+    static void rare(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        for (DragonBreed breed : DragonBreed.values()) {
+            String id = "drache_" + breed.id();
+            if (!breed.rare() || !Step.wanted(id)) {
+                continue;
+            }
+            DragonEntity[] who = {null};
+            float f = Math.max(0.24f, breed.size(DragonStage.ADULT));
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(breed), 26, true);
+                who[0] = put(level, stage, breed, DragonStage.ADULT, 0.0, 0.0, 0.0, 0.0f);
+            }));
+            steps.add(RulerShowcase.at(stage, 6.5 * f, 3.0 * f, 8.5 * f, 0.0, 2.7 * f, 1.2 * f));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.screenshot(id));
+            steps.add(RulerShowcase.at(stage, 11.5 * f, 3.4 * f, -0.5 * f, 0.0, 2.2 * f, -0.5 * f));
+            steps.add(Step.waitTicks(12));
+            steps.add(Step.screenshot(id + "_seite"));
+            steps.add(Step.server(level -> {
+                who[0].setPos(OX + 0.0, stage.y + 3.0, OZ + 0.0);
+                who[0].setFlying(true);
+            }));
+            steps.add(RulerShowcase.at(stage, 10.0 * f, 1.0 + 3.0 * f, 11.0 * f, 0.0, 3.0 + 2.6 * f, 2.4 * f));
+            steps.add(Step.waitTicks(24));
+            steps.add(Step.server(level -> who[0].startBreath(Vec3.directionFromRotation(10.0f, 0.0f))));
+            steps.add(Step.waitTicks(20));
+            steps.add(Step.screenshot(id + "_flug"));
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                double[] at = breed == DragonBreed.PYGMY ? new double[] {-2.0, -1.1, 0.0, 1.3, 2.8} : new double[] {-10.0, -7.4, -3.6, 1.8, 9.4};
+                for (DragonStage age : DragonStage.values()) {
+                    put(level, stage, breed, age, at[age.ordinal()], 0.0, 0.0, -38.0f);
+                }
+            }));
+            double g = breed == DragonBreed.PYGMY ? 0.27 : 1.0;
+            steps.add(RulerShowcase.at(stage, -1.0 * g, 4.4 * g + 0.2, 17.0 * g, 0.0, 2.2 * g, 0.0));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot(id + "_alter"));
+        }
+    }
+
+    /** Der Zwergdrache auf der Schulter: von vorn, von hinten, geduckt, und wie er hinaufklettert (Film). */
+    static void shoulder(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        DragonEntity[] who = new DragonEntity[3];
+        Mannequin[] men = new Mannequin[3];
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            floor(level, stage, ground(DragonBreed.PYGMY), 26, true);
+            DragonStage[] ages = {DragonStage.HATCHLING, DragonStage.ADULT, DragonStage.ELDER};
+            for (int i = 0; i < 3; i++) {
+                Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
+                man.setPos(OX - 1.7 + i * 1.7, stage.y, OZ);
+                man.setYRot(-12.0f);
+                man.setYBodyRot(-12.0f);
+                man.setYHeadRot(-12.0f);
+                level.addFreshEntity(man);
+                stage.cast.add(man);
+                men[i] = man;
+                who[i] = put(level, stage, DragonBreed.PYGMY, ages[i], -1.7 + i * 1.7, 0.0, 1.0, 0.0f);
+                who[i].setOwner(man);
+                who[i].setTame(true, false);
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, 0.4, 1.9, 3.9, 0.0, 1.45, 0.0));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.server(level -> {
+            for (int i = 0; i < 3; i++) {
+                io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch.climb(who[i], men[i]);
+            }
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("schulter_vorn"));
+        steps.add(RulerShowcase.at(stage, 1.6, 2.1, -3.2, 0.0, 1.35, 0.0));
+        steps.add(Step.waitTicks(12));
+        steps.add(Step.screenshot("schulter_hinten"));
+        steps.add(RulerShowcase.at(stage, -0.75, 1.75, 1.35, 0.1, 1.62, 0.0));
+        steps.add(Step.waitTicks(12));
+        steps.add(Step.screenshot("schulter_nah"));
+        steps.add(Step.server(level -> {
+            for (Mannequin man : men) {
+                man.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, -3.2, 1.6, 1.6, 0.0, 1.2, 0.0));
+        steps.add(Step.waitTicks(12));
+        steps.add(Step.screenshot("schulter_geduckt"));
     }
 
     static void ages(Deque<Step> steps) {
@@ -174,7 +285,7 @@ final class DragonLooksShowcase {
     static void ride(Deque<Step> steps, boolean bare) {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
-        String name = bare ? "film_drache_ritt_ohne" : "film_drache_ritt";
+        String name = bare ? "film_drache_blank" : "film_drache_ritt";
         DragonEntity[] who = {null};
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, stage);
@@ -226,6 +337,240 @@ final class DragonLooksShowcase {
         }));
     }
 
+    // =====================================================================================
+    // Ein Tal, durch das ein Drache fliegt
+    // =====================================================================================
+
+    private static double smooth(double x) {
+        x = Math.max(0.0, Math.min(1.0, x));
+        return x * x * (3.0 - 2.0 * x);
+    }
+
+    /** Wie hoch das Land an dieser Stelle ist (Blöcke über dem Boden der Bühne; unter null steht Wasser). */
+    private static int rise(int x, int z) {
+        double side = Math.abs(z + 6.0 * Math.sin(x * 0.045));
+        double slope = smooth((side - 11.0) / 30.0);
+        double n = 3.4 * Math.sin(x * 0.13 + z * 0.05) + 2.6 * Math.cos(z * 0.17 - x * 0.07) + 1.4 * Math.sin(x * 0.31 + z * 0.27);
+        double ends = smooth((Math.abs(x) - 70.0) / 24.0) * 10.0;
+        return (int) Math.round(-3.0 + slope * 34.0 + n * (0.15 + slope) + ends);
+    }
+
+    private static final int LEDGE_X = -62;
+    private static final int LEDGE_Z = -22;
+    private static final int LEDGE_Y = 17;
+
+    private static void valley(ServerLevel level, int cx, int y, int cz) {
+        java.util.Random random = new java.util.Random(7L);
+        for (int x = -92; x <= 92; x++) {
+            for (int z = -52; z <= 52; z++) {
+                int h = rise(x, z);
+                boolean ledge = (x - LEDGE_X) * (x - LEDGE_X) + (z - LEDGE_Z) * (z - LEDGE_Z) < 46;
+                if (ledge) {
+                    h = LEDGE_Y;
+                }
+                int steep = Math.max(Math.abs(rise(x + 1, z) - rise(x - 1, z)), Math.abs(rise(x, z + 1) - rise(x, z - 1)));
+                int spot = Math.floorMod((x * 73856093) ^ (z * 19349663), 11);
+                Block top = h >= 24 || h >= 19 && spot > 4 ? Blocks.SNOW_BLOCK : ledge || steep > 3 ? (spot < 4 ? Blocks.ANDESITE : Blocks.STONE)
+                        : h <= 0 ? (spot < 5 ? Blocks.GRAVEL : Blocks.SAND) : spot == 0 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
+                for (int dy = Math.min(h - 3, -4); dy < Math.max(h, 0); dy++) {
+                    Block block = dy == h - 1 ? top : dy < h ? Blocks.STONE : Blocks.WATER;
+                    level.setBlock(new BlockPos(cx + x, y + dy, cz + z), block.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                if (h > 0 && h < 17 && !ledge && steep < 4) {
+                    BlockPos up = new BlockPos(cx + x, y + h, cz + z);
+                    if (random.nextInt(46) == 0) {
+                        spruce(level, up, 5 + random.nextInt(4));
+                    } else if (top == Blocks.GRASS_BLOCK && random.nextInt(5) == 0) {
+                        level.setBlock(up, (random.nextInt(4) == 0 ? Blocks.FERN : random.nextInt(7) == 0 ? Blocks.CORNFLOWER : Blocks.SHORT_GRASS).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final int RAFT_X = 35;
+    private static final int RAFT_Z = 1;
+
+    /** Ein Floß mit Mast und Segel mitten auf dem See, darauf eine Zielscheibe von Mann. */
+    private static net.minecraft.world.entity.LivingEntity raft(ServerLevel level, int cx, int y, int cz) {
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -3; z <= 3; z++) {
+                boolean rim = Math.abs(x) == 4 || Math.abs(z) == 3;
+                level.setBlock(new BlockPos(cx + RAFT_X + x, y - 1, cz + RAFT_Z + z), (rim ? Blocks.SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            level.setBlock(new BlockPos(cx + RAFT_X + 1, y + i, cz + RAFT_Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (int z = -2; z <= 2 && i > 2 && i < 7; z++) {
+                level.setBlock(new BlockPos(cx + RAFT_X + 2, y + i, cz + RAFT_Z + z), net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(z == 0 || i == 4 ? "black_wool" : "white_wool")).defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
+        man.snapTo(cx + RAFT_X - 1.5, y, cz + RAFT_Z + 0.5, 90.0f, 0.0f);
+        man.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+        level.addFreshEntity(man);
+        return man;
+    }
+
+    private static void spruce(ServerLevel level, BlockPos at, int high) {
+        var leaves = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true);
+        for (int i = high; i >= 1; i--) {
+            int r = i == high ? 0 : Math.min(2, 1 + (high - i) % 2 + (high - i) / 4);
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    if (Math.abs(x) + Math.abs(z) <= r + (r > 1 ? 1 : 0) && (x != 0 || z != 0 || i == high)) {
+                        BlockPos p = at.offset(x, i, z);
+                        if (level.getBlockState(p).isAir()) {
+                            level.setBlock(p, leaves, Block.UPDATE_CLIENTS);
+                        }
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < high; i++) {
+            level.setBlock(at.above(i), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        level.setBlock(at.above(high + 1), leaves, Block.UPDATE_CLIENTS);
+    }
+
+    /** Sein Weg: Zeit, Ort (x, Höhe, z). */
+    private static final double[][] WAY = {{0, LEDGE_X, LEDGE_Y, LEDGE_Z}, {46, LEDGE_X, LEDGE_Y, LEDGE_Z}, {56, -60, 19.0, -20.6}, {70, -52, 20.0, -16}, {90, -36, 12.5, -7}, {112, -15, 4.2, 3},
+            {134, 5, 3.0, 5}, {154, 23, 7.0, 0}, {174, 40, 13.0, -6}, {194, 57, 14.5, 1}, {214, 72, 10.0, 9}, {240, 92, 9.0, 4}, {270, 118, 12.0, 0}};
+
+    private static Vec3 way(double t) {
+        int i = 1;
+        while (i < WAY.length - 2 && WAY[i + 1][0] <= t) {
+            i++;
+        }
+        double[] a = WAY[i - 1];
+        double[] b = WAY[i];
+        double[] c = WAY[i + 1];
+        double[] d = WAY[Math.min(WAY.length - 1, i + 2)];
+        if (t <= b[0]) {
+            c = b;
+            b = a;
+            a = WAY[0];
+            d = WAY[i + 1];
+        }
+        double u = Math.max(0.0, Math.min(1.0, (t - b[0]) / Math.max(1.0, c[0] - b[0])));
+        double[] out = new double[3];
+        for (int k = 0; k < 3; k++) {
+            double m0 = (c[k + 1] - a[k + 1]) / Math.max(1.0, c[0] - a[0]) * (c[0] - b[0]);
+            double m1 = (d[k + 1] - b[k + 1]) / Math.max(1.0, d[0] - b[0]) * (c[0] - b[0]);
+            if (b[0] < 46) {
+                m0 = 0.0;
+                m1 = 0.0;
+            }
+            double u2 = u * u;
+            double u3 = u2 * u;
+            out[k] = (2 * u3 - 3 * u2 + 1) * b[k + 1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[k + 1] + (u3 - u2) * m1;
+        }
+        return new Vec3(out[0], out[1], out[2]);
+    }
+
+    /** Vom Felsen hinab ins Tal, knapp über den See, eine Kurve, ein Feuerstoß und an der Kamera vorbei. */
+    static void flight(Deque<Step> steps, DragonType type) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        int cx = OX;
+        int cz = OZ + 300;
+        DragonEntity[] who = {null};
+        net.minecraft.world.entity.LivingEntity[] aim = {null};
+        steps.add(Step.command("tp @s " + cx + " 130 " + cz));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(10);
+            minecraft.options.fov().set(58);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.server(level -> {
+            valley(level, cx, stage.y, cz);
+            DragonEntity d = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+            d.setNoAi(true);
+            d.setPersistenceRequired();
+            d.applyStage(DragonStage.ADULT, false);
+            RulerShowcase.place(level, d, new Vec3(cx + LEDGE_X, stage.y + LEDGE_Y, cz + LEDGE_Z), -62.0f, true);
+            dress(d, false, false, true, true);
+            aim[0] = raft(level, cx, stage.y, cz);
+            Mannequin rider = rider(level, d);
+            rider.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+            rider.setItemSlot(EquipmentSlot.LEGS, new ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+            rider.setItemSlot(EquipmentSlot.FEET, new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+            who[0] = d;
+        }));
+        steps.add(Step.waitTicks(120));
+        steps.add(Step.waitForChunks(3000));
+        steps.add(Step.waitTicks(60));
+        int[] tick = {0};
+        steps.add(Step.record("film_drache_tal", 252, minecraft -> {
+            DragonEntity d = who[0];
+            int t = tick[0]++;
+            Vec3 base = new Vec3(cx, stage.y, cz);
+            Vec3 now = way(t);
+            Vec3 next = way(t + 1.5).subtract(way(t - 0.5));
+            float yaw = t < 50 ? -62.0f : (float) (-Math.atan2(next.x, next.z) * 180.0 / Math.PI);
+            minecraft.getSingleplayerServer().execute(() -> {
+                if (t == 6) {
+                    d.roar();
+                }
+                if (t == 46) {
+                    d.setFlying(true);
+                }
+                if (t == 122) {
+                    d.setTarget(aim[0]);
+                    d.startBreath(null);
+                }
+                if (t > 136 && t < 170 && t % 3 == 0) {
+                    ServerLevel level = (ServerLevel) d.level();
+                    for (int k = 0; k < 4; k++) {
+                        BlockPos at = new BlockPos(cx + RAFT_X - 3 + level.getRandom().nextInt(7), stage.y, cz + RAFT_Z - 2 + level.getRandom().nextInt(5));
+                        if (level.getBlockState(at).isAir()) {
+                            level.setBlock(at, Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
+                        }
+                    }
+                }
+                if (t == 172) {
+                    d.setTarget(null);
+                }
+                float turned = net.minecraft.util.Mth.approachDegrees(d.getYRot(), yaw, 5.0f);
+                d.setYRot(turned);
+                d.setYBodyRot(turned);
+                d.setYHeadRot(turned);
+                Vec3 p = base.add(now);
+                d.setPos(p.x, p.y, p.z);
+                for (net.minecraft.world.entity.Entity e : d.getPassengers()) {
+                    e.setYRot(turned);
+                    e.setYHeadRot(turned);
+                    e.setYBodyRot(turned);
+                    d.positionRider(e);
+                }
+            });
+            Vec3 at = base.add(now);
+            Vec3 fwd = Vec3.directionFromRotation(0, t < 50 ? -62.0f : yaw);
+            Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
+            Vec3 eye;
+            Vec3 look = at.add(0.0, 2.6, 0.0);
+            if (t < 58) {
+                double w = t / 58.0;
+                eye = base.add(LEDGE_X + 12.5 - 3.0 * w, LEDGE_Y + 2.6 + 0.6 * w, LEDGE_Z + 1.0 + 9.0 * w);
+                look = look.add(fwd.scale(1.0)).add(0.0, 0.8, 0.0);
+            } else if (t < 112) {
+                double w = (t - 58) / 54.0;
+                eye = at.add(right.scale(12.5 - 2.0 * w)).add(fwd.scale(-3.0 + 7.0 * w)).add(0.0, 5.0 - 2.4 * w, 0.0);
+            } else if (t < 158) {
+                double w = (t - 112) / 46.0;
+                eye = at.add(right.scale(13.5 - 2.5 * w)).add(fwd.scale(9.0 - 5.0 * w)).add(0.0, 3.0 + 1.5 * w, 0.0);
+                look = look.add(fwd.scale(4.5));
+            } else if (t < 204) {
+                eye = at.add(fwd.scale(-9.4)).add(0.0, 6.2, 0.0).add(right.scale(1.4));
+                look = at.add(fwd.scale(8.0)).add(0.0, 1.8, 0.0);
+            } else {
+                eye = base.add(79.0, 9.5, 14.5);
+            }
+            RulerShowcase.look(minecraft, eye, look);
+        }));
+    }
+
     /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
     static void window(Deque<Step> steps) {
         Stage stage = new Stage();
@@ -258,6 +603,30 @@ final class DragonLooksShowcase {
             steps.add(Step.screenshot("fenster_drache" + (young ? "_jung" : "")));
             steps.add(Step.server(level -> level.getServer().getPlayerList().getPlayers().getFirst().closeContainer()));
             steps.add(Step.waitTicks(6));
+        }
+    }
+
+    /** Der Odem jeder Art, von der Seite. */
+    static void breaths(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        for (DragonType type : DragonType.values()) {
+            if (!Step.wanted("drache_odem_" + type.id())) {
+                continue;
+            }
+            DragonEntity[] who = {null};
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(type), 26, false);
+                who[0] = put(level, stage, type, DragonStage.ADULT, 5.0, 0.0, 0.0, 90.0f);
+            }));
+            steps.add(RulerShowcase.at(stage, -1.5, 3.4, 13.5, -1.5, 2.4, 0.0));
+            steps.add(Step.waitTicks(50));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.server(level -> who[0].startBreath(Vec3.directionFromRotation(12.0f, 90.0f))));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot("drache_odem_" + type.id()));
+            steps.add(Step.waitTicks(40));
         }
     }
 

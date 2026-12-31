@@ -269,7 +269,7 @@ def _eins(auftrag) -> str:
     t = time.time()
     d = dr.Drache(art, alter)
     v, h, f = d.vorn, d.hint, d.a["fein"]
-    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"], float(d.sitz[1]), float(d.sitz[2]))
+    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"], float(d.sitz[1]), float(d.sitz[2]), -1.5 * d.kq, float(d.zz(24.0)) * d.kq)
     haeute = [dr.hautbild(d, dr.haut(d, s, n)) for s, n in dr.SEITEN]
     r = schreibe(d.w, [], f"drache_{art}_{alter}", (f, f * 2, f * 4), blick={}, haeute=haeute, masse=masse)
     return f"drache_{art}_{alter}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s"
@@ -291,7 +291,7 @@ def drachenzeug(arten) -> None:
 
     import drache as dr
     with ProcessPoolExecutor(2) as p:
-        for zeile in p.map(_stueck, [(a, i, t) for a in arten or dr.ARTEN for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
+        for zeile in p.map(_stueck, [(a, i, t) for a in arten or [a for a in dr.ARTEN if a != "zwerg"] for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
             print(zeile, flush=True)
 
 

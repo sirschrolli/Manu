@@ -2254,6 +2254,10 @@ DRAGONS = {
     "nature": ("#3f8738", "#c8d27a", "#7a5634", "#c6ff6a"),
     "earth": ("#70553a", "#c4b28e", "#8e9298", "#ffb84a"),
     "water": ("#20779e", "#9ad8d0", "#efe2d2", "#7afff0"),
+    "crystal": ("#4a3a78", "#a894dc", "#c77dff", "#ff9cf4"),
+    "bone": ("#c9bc98", "#8f7f60", "#6d5f4a", "#5cffd2"),
+    "pygmy": ("#2c9a90", "#ffdf9c", "#ff8f6c", "#ffb43c"),
+    "twin": ("#a32c1c", "#9cc0dc", "#f6fbff", "#ffd23a"),
 }
 
 

@@ -40,7 +40,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
     }
 
     private static Set<Item> explosionResistantItems() {
-        return ModBlocks.DRAGON_EGGS.values().stream()
+        return ModBlocks.allDragonEggs().stream()
                 .map(egg -> egg.get().asItem())
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -335,7 +335,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.STEEL_BLOCK.get());
 
         // Dracheneier
-        ModBlocks.DRAGON_EGGS.values().forEach(egg -> dropSelf(egg.get()));
+        ModBlocks.allDragonEggs().forEach(egg -> dropSelf(egg.get()));
 
         // Feldfrüchte: reif = Frucht + zusätzliche Samen, unreif = nur Samen
         crop(ModBlocks.TOMATOES, ModItems.TOMATO.get(), ModItems.TOMATO_SEEDS.get());

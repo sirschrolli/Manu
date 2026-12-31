@@ -441,6 +441,7 @@ public final class ModGameTests {
         TownDesignGameTests.init(); // alte Entwürfe der Siedlung unverändert, neue im Angebot (1.0 Beta 17)
         VillageSiteGameTests.init(); // Dörfer im echten Gelände planen und bauen (1.0 Beta 17)
         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
+        DragonGearGameTests.init(); // Sattel, Satteltaschen, Drachenfenster, Biss, Pranke und Schwanz (2.0)
     }
 
     private ModGameTests() {}
@@ -562,6 +563,7 @@ public final class ModGameTests {
         TownDesignGameTests.register(event, environment);
         VillageSiteGameTests.register(event, environment);
         DragonAttackGameTests.register(event, environment);
+        DragonGearGameTests.register(event, environment);
         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));
         WarPlanGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("war_plans")));
@@ -1140,13 +1142,13 @@ public final class ModGameTests {
     private static void dragonBreath(GameTestHelper helper) {
         arenaFloor(helper);
         DragonEntity dragon = helper.spawnWithNoFreeWill(ModEntities.DRAGONS.get(DragonType.FIRE).get(), new BlockPos(1, 1, 4));
-        dragon.applyStage(DragonStage.ADULT, true);
+        dragon.applyStage(DragonStage.ADOLESCENT, true);                                 // (sein Maul ist gut vier Blöcke vor ihm)
         dragon.snapTo(dragon.getX(), dragon.getY(), dragon.getZ(), -90.0f, 0.0f); // Blick nach +X
         dragon.setYBodyRot(-90.0f);
         dragon.setYHeadRot(-90.0f);
-        var target = helper.spawnWithNoFreeWill(io.github.sirschrolli.kingdomsatwar.registry.ModEntities.FARM_PIG.get(), new BlockPos(5, 1, 4));
-        Vec3 direction = target.getBoundingBox().getCenter().subtract(dragon.headPosition()).normalize();
-        helper.assertTrue(dragon.startBreath(direction), "Odem startet nicht");
+        var target = helper.spawnWithNoFreeWill(io.github.sirschrolli.kingdomsatwar.registry.ModEntities.FARM_PIG.get(), new BlockPos(7, 1, 4));
+        helper.assertTrue(dragon.startBreath(null), "Odem startet nicht");
+        dragon.setTarget(target);
         helper.succeedWhen(() -> {
             helper.assertTrue(target.getHealth() < target.getMaxHealth() || !target.isAlive(), "Ziel nimmt keinen Schaden");
             helper.assertTrue(target.getRemainingFireTicks() > 0 || !target.isAlive(), "Ziel brennt nicht");

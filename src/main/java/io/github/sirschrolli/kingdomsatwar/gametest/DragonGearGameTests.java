@@ -1,0 +1,384 @@
+package io.github.sirschrolli.kingdomsatwar.gametest;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/** Was ein Drache trägt und wie er zuschlägt (seit 2.0): Sattel für zwei, Satteltaschen, das Drachenfenster, Biss, Pranke und Schwanz. */
+final class DragonGearGameTests {
+    private static final Identifier TOWN = KingdomsAtWar.id("test_town");
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SADDLE = test("dragon_saddle", DragonGearGameTests::saddle);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAGS = test("dragon_bags", DragonGearGameTests::bags);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WINDOW = test("dragon_window", DragonGearGameTests::window);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLOWS = test("dragon_blows", DragonGearGameTests::blows);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY = test("dragon_pygmy", DragonGearGameTests::pygmy);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY_FIGHT = test("dragon_pygmy_fight", DragonGearGameTests::pygmyFight);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE = test("dragon_rare", DragonGearGameTests::rare);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE_EGGS = test("dragon_rare_eggs", DragonGearGameTests::rareEggs);
+
+    private DragonGearGameTests() {}
+
+    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> what) {
+        return ModGameTests.TEST_FUNCTIONS.register(name, () -> what);
+    }
+
+    static void init() {}
+
+    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS)) {
+            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                    new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+        }
+    }
+
+    /** Der Zwergdrache klettert auf die Schulter, geht mit, ist dort sicher und niemandem im Weg, lässt sich absetzen und kommt nach dem Laden zurück. */
+    private static void pygmy(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.JUVENILE);
+        ServerPlayer owner = player(helper, dragon);
+        ServerLevel level = helper.getLevel();
+        dragon.setNoAi(false);
+        dragon.tame(owner);
+        helper.assertTrue(dragon.getBbWidth() < 0.6f && !dragon.rideable() && dragon.canFly(), "Ein Zwergdrache ist zu groß, zu stark oder kann nicht fliegen");
+        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dragon.perchedOn() == owner && Perch.on(owner) == dragon, "Er sitzt nicht auf der Schulter");
+        helper.runAfterDelay(5, () -> owner.setPos(owner.getX() + 4.0, owner.getY(), owner.getZ() + 2.0));
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(dragon.distanceTo(owner) < 1.7f && dragon.getY() > owner.getY() + 1.0, "Er geht nicht mit");
+            helper.assertTrue(!dragon.isPickable() && !dragon.hurtServer(level, level.damageSources().inWall(), 2.0f), "Er ist im Weg oder nimmt dort oben Schaden");
+            Perch.set(owner, helper.absolutePos(new BlockPos(20, TownGameTests.ground(helper) - 1, 20)), net.minecraft.core.Direction.UP);
+            helper.assertTrue(!dragon.isPerched() && dragon.getMode() == DragonEntity.MODE_SIT, "Er lässt sich nicht absetzen");
+            helper.assertTrue(dragon.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(20, TownGameTests.ground(helper), 20)))) < 0.5,
+                    "Er sitzt woanders");
+            owner.setPos(dragon.getX() + 2.0, dragon.getY(), dragon.getZ());
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            dragon.saveWithoutId(out);
+            DragonEntity again = ModEntities.dragonType(DragonBreed.PYGMY).create(level, EntitySpawnReason.LOAD);
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+            dragon.discard();
+            helper.assertTrue(!again.isPerched(), "Er sitzt nach dem Laden in der Luft");
+            again.setUUID(java.util.UUID.randomUUID());
+            level.addFreshEntity(again);
+            helper.succeedWhen(() -> {
+                helper.assertTrue(Perch.on(owner) == again, "Nach dem Laden kommt er nicht zurück auf die Schulter");
+                again.discard();
+                owner.discard();
+            });
+        });
+    }
+
+    /** Greift etwas seinen Herrn an, springt er herunter, kämpft und kommt danach von selbst zurück. */
+    private static void pygmyFight(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.ADULT);
+        ServerPlayer owner = player(helper, dragon);
+        ServerLevel level = helper.getLevel();
+        dragon.setNoAi(false);
+        dragon.tame(owner);
+        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dragon.isPerched(), "Er sitzt nicht auf der Schulter");
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        zombie.snapTo(owner.getX() + 5.0, owner.getY(), owner.getZ(), 90.0f, 0.0f);
+        zombie.setNoAi(true);
+        zombie.setPersistenceRequired();
+        level.addFreshEntity(zombie);
+        float full = zombie.getHealth();
+        boolean[] left = {false};
+        helper.runAfterDelay(4, () -> dragon.setTarget(zombie));
+        helper.onEachTick(() -> {
+            left[0] |= !dragon.isPerched();
+            if (zombie.isAlive() && zombie.getHealth() < full - 2.0f) {
+                zombie.discard();
+                dragon.setTarget(null);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(left[0], "Er bleibt sitzen, obwohl sein Herr einen Gegner hat");
+            helper.assertTrue(zombie.isRemoved(), "Er trifft den Gegner nicht (Leben " + zombie.getHealth() + ", Abstand " + dragon.distanceTo(zombie) + ")");
+            helper.assertTrue(dragon.isPerched(), "Nach dem Kampf kommt er nicht zurück (Abstand " + dragon.distanceTo(owner) + ")");
+            dragon.discard();
+            owner.discard();
+        });
+    }
+
+    /** Die seltenen Drachen: Größe, Leben, Panzer, Odem. */
+    private static void rare(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (DragonBreed breed : DragonBreed.values()) {
+            if (!breed.rare()) {
+                continue;
+            }
+            DragonEntity dragon = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
+            helper.assertTrue(dragon.getBreed() == breed && dragon.getStage() == DragonStage.HATCHLING, breed + ": falsche Art");
+            for (DragonStage stage : DragonStage.values()) {
+                dragon.applyStage(stage, true);
+                helper.assertTrue(Math.abs(dragon.getMaxHealth() - breed.health(stage)) < 0.01, breed + ": Leben " + dragon.getMaxHealth());
+                helper.assertTrue(Math.abs(dragon.getScale() - breed.size(stage)) < 0.001, breed + ": Größe " + dragon.getScale());
+            }
+            helper.assertTrue(dragon.rideable() == (breed != DragonBreed.PYGMY), breed + ": Reiten");
+            dragon.discard();
+        }
+        // der Knochendrache zehrt, der Kristalldrache geht durch die Rüstung
+        breath(helper, DragonBreed.BONE, (dragon, zombie) ->
+                helper.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
+        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, zombie) -> {
+            double each = dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35 * 0.9;
+            helper.assertTrue(400.0f - zombie.getHealth() > each * 3.0, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - zombie.getHealth()) + " statt je " + each);
+            helper.runAfterDelay(5, helper::succeed);
+        }));
+    }
+
+    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Zombie; danach wird nachgesehen. */
+    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, net.minecraft.world.entity.monster.zombie.Zombie> check) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        zombie.snapTo(dragon.getX(), dragon.getY(), dragon.getZ() + 10.0, 180.0f, 0.0f);
+        zombie.setNoAi(true);
+        zombie.setPersistenceRequired();
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+        zombie.setHealth(400.0f);
+        zombie.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
+        level.addFreshEntity(zombie);
+        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(zombie.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
+        helper.runAfterDelay(55, () -> {
+            helper.assertTrue(zombie.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
+            check.accept(dragon, zombie);
+            zombie.discard();
+            dragon.discard();
+        });
+    }
+
+    /** Jedes seltene Ei weiß, was darin steckt, und braucht seinen eigenen Platz zum Ausbrüten. */
+    private static void rareEggs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TownGameTests.clearArea(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper) + 1, 20));
+        for (DragonBreed breed : DragonBreed.values()) {
+            if (!breed.rare()) {
+                continue;
+            }
+            var egg = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.dragonEgg(breed);
+            helper.assertTrue(egg.getBreed() == breed, breed + ": falsches Ei");
+            level.setBlockAndUpdate(at, egg.defaultBlockState());
+            helper.assertTrue(!egg.canIncubate(level, at, level.getBlockState(at)), breed + ": brütet auf nacktem Boden");
+            java.util.List<BlockPos> around = java.util.List.of(at.east(), at.west());
+            level.setBlockAndUpdate(around.get(0), (switch (breed) {
+                case CRYSTAL -> net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK;
+                case BONE -> net.minecraft.world.level.block.Blocks.SOUL_LANTERN;
+                case TWIN -> net.minecraft.world.level.block.Blocks.MAGMA_BLOCK;
+                default -> net.minecraft.world.level.block.Blocks.GLOWSTONE;
+            }).defaultBlockState());
+            if (breed == DragonBreed.TWIN) {
+                helper.assertTrue(!egg.canIncubate(level, at, level.getBlockState(at)), "Das Zwillingsei brütet auch ohne Eis");
+                level.setBlockAndUpdate(around.get(1), net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState());
+            } else if (breed == DragonBreed.PYGMY) {
+                level.setBlockAndUpdate(at.west().below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                level.setBlockAndUpdate(around.get(1), net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState());
+            }
+            if (breed != DragonBreed.PYGMY) {                                             // (das Licht kommt erst einen Tick später an)
+                helper.assertTrue(egg.canIncubate(level, at, level.getBlockState(at)), breed + ": brütet nicht am rechten Ort");
+            }
+            around.forEach(p -> level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+        }
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        helper.succeed();
+    }
+
+    private static DragonEntity dragon(GameTestHelper helper, DragonStage stage) {
+        return dragon(helper, DragonBreed.ICE, stage);
+    }
+
+    private static DragonEntity dragon(GameTestHelper helper, DragonBreed breed, DragonStage stage) {
+        ServerLevel level = helper.getLevel();
+        TownGameTests.clearArea(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper), 20));
+        DragonEntity dragon = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
+        dragon.applyStage(stage, true);
+        dragon.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+        dragon.setYBodyRot(0.0f);
+        dragon.setYHeadRot(0.0f);
+        dragon.setNoAi(true);
+        dragon.setPersistenceRequired();
+        level.addFreshEntity(dragon);
+        return dragon;
+    }
+
+    private static ServerPlayer player(GameTestHelper helper, DragonEntity near) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.connection.markClientLoaded();
+        player.setPos(near.getX() + 3.0, near.getY(), near.getZ());
+        return player;
+    }
+
+    /** Auf den Rücken passt nur einer, mit Drachensattel passen zwei: vorn der Herr, dahinter sein Freund. Ein gewöhnlicher Sattel passt nicht. */
+    private static void saddle(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonStage.ADULT);
+        ServerPlayer owner = player(helper, dragon);
+        ServerPlayer friend = player(helper, dragon);
+        try {
+            dragon.tame(owner);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SADDLE));
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(!dragon.isSaddled(), "Ein Pferdesattel passt auf den Drachen");
+            owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(owner.getVehicle() == dragon, "Der Herr sitzt nicht auf");
+            dragon.mobInteract(friend, InteractionHand.MAIN_HAND);
+            helper.assertTrue(friend.getVehicle() == null, "Ohne Sattel ist Platz für zwei");
+            owner.stopRiding();
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRAGON_SADDLE.get()));
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(dragon.isSaddled() && owner.getMainHandItem().isEmpty(), "Der Drachensattel liegt nicht auf");
+            dragon.mobInteract(friend, InteractionHand.MAIN_HAND);
+            helper.assertTrue(friend.getVehicle() == null, "Der Freund fliegt ohne den Herrn los");
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            dragon.mobInteract(friend, InteractionHand.MAIN_HAND);
+            helper.assertTrue(owner.getVehicle() == dragon && friend.getVehicle() == dragon, "Mit Sattel sitzen nicht beide auf");
+            helper.assertTrue(dragon.getControllingPassenger() == owner, "Der Falsche lenkt");
+            dragon.positionRider(owner);
+            dragon.positionRider(friend);
+            helper.assertTrue(owner.getZ() > friend.getZ() + 0.5 && friend.getY() > dragon.getY() + 1.8, "Der Freund sitzt nicht hinter dem Herrn");
+            helper.succeed();
+        } finally {
+            owner.stopRiding();
+            friend.stopRiding();
+            owner.discard();
+            friend.discard();
+        }
+    }
+
+    /** Satteltaschen brauchen einen Sattel, ihr Inhalt übersteht Speichern und Laden, und die Schere löst sie samt Inhalt. */
+    private static void bags(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonStage.ADULT);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = player(helper, dragon);
+        try {
+            dragon.tame(owner);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()));
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(!dragon.hasBags() && !owner.getMainHandItem().isEmpty(), "Taschen ohne Sattel");
+            dragon.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(ModItems.DRAGON_SADDLE.get()));
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(dragon.hasBags() && owner.getMainHandItem().isEmpty(), "Die Taschen hängen nicht am Sattel");
+            dragon.bags().setItem(4, new ItemStack(Items.DIAMOND, 7));
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            dragon.saveWithoutId(out);
+            DragonEntity loaded = ModEntities.DRAGONS.get(DragonType.ICE).get().create(level, EntitySpawnReason.COMMAND);
+            loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+            helper.assertTrue(loaded.hasBags() && loaded.isSaddled() && loaded.bags().getItem(4).is(Items.DIAMOND) && loaded.bags().getItem(4).getCount() == 7,
+                    "Nach dem Laden fehlt etwas aus den Taschen");
+            loaded.discard();
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+            dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+            helper.assertTrue(!dragon.hasBags() && dragon.bags().isEmpty() && dragon.isSaddled(), "Die Schere löst die Taschen nicht (oder gleich den Sattel mit)");
+            int diamonds = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dragon.getBoundingBox().inflate(4.0), e -> e.getItem().is(Items.DIAMOND))
+                    .stream().mapToInt(e -> e.getItem().getCount()).sum();
+            helper.assertTrue(diamonds == 7, "Der Inhalt liegt nicht am Boden: " + diamonds);
+            helper.succeed();
+        } finally {
+            owner.discard();
+        }
+    }
+
+    /** Im Drachenfenster: anlegen mit Umschalt-Klick, der Sattel bleibt, solange Taschen daran hängen, volle Taschen bleiben hängen; ein Befehl gilt nach dem Absteigen. */
+    private static void window(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonStage.ADULT);
+        ServerPlayer owner = player(helper, dragon);
+        try {
+            dragon.tame(owner);
+            owner.getInventory().setItem(0, new ItemStack(ModItems.DRAGON_SADDLE.get()));
+            owner.getInventory().setItem(1, new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()));
+            owner.getInventory().setItem(2, new ItemStack(ModItems.STEEL_DRAGON_ARMOR.get()));
+            owner.getInventory().setItem(3, new ItemStack(Items.APPLE, 5));
+            // (ein Testspieler hat keine Leitung, über die sich ein Fenster öffnen ließe)
+            DragonMenu menu = DragonMenu.of(1, owner.getInventory(), dragon);
+            owner.containerMenu = menu;
+            int hotbar = 3 + DragonEntity.BAG_SLOTS + 27;
+            for (int i = 0; i < 4; i++) {
+                menu.quickMoveStack(owner, hotbar + i);
+            }
+            helper.assertTrue(dragon.isSaddled() && dragon.hasBags() && dragon.getBodyArmorItem().is(ModItems.STEEL_DRAGON_ARMOR.get()), "Umschalt-Klick legt nicht alles an");
+            helper.assertTrue(dragon.bags().countItem(Items.APPLE) == 5, "Die Äpfel liegen nicht in den Taschen");
+            helper.assertTrue(!menu.getSlot(1).mayPickup(owner) && !menu.getSlot(2).mayPickup(owner), "Sattel oder volle Taschen lassen sich abnehmen");
+            dragon.bags().clearContent();
+            menu.quickMoveStack(owner, 2);
+            helper.assertTrue(!dragon.hasBags() && owner.getInventory().countItem(ModItems.DRAGON_SADDLEBAGS.get()) == 1, "Leere Taschen gehen nicht ab");
+            owner.startRiding(dragon);
+            menu.clickMenuButton(owner, DragonEntity.MODE_SIT);
+            helper.assertTrue(!dragon.isOrderedToSit() && dragon.wishedMode() == DragonEntity.MODE_SIT, "Er setzt sich unter seinem Reiter hin");
+            owner.stopRiding();
+            helper.assertTrue(dragon.getMode() == DragonEntity.MODE_SIT, "Nach dem Absteigen bleibt er nicht hier");
+            helper.succeed();
+        } finally {
+            owner.stopRiding();
+            owner.closeContainer();
+            owner.discard();
+        }
+    }
+
+    /** Vor ihm beißt er, dicht vor der Brust schlägt die Pranke, hinter ihm der Schwanz; getroffen wird erst nach dem Ausholen, und wer wegspringt, entgeht dem Hieb. */
+    private static void blows(GameTestHelper helper) {
+        DragonEntity dragon = dragon(helper, DragonStage.ADULT);
+        ServerLevel level = helper.getLevel();
+        SoldierEntity knight = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
+        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        knight.setHealth(1000.0f);
+        knight.setNoAi(true);
+        level.addFreshEntity(knight);
+        double[][] at = {{0.0, 5.4}, {0.6, 2.6}, {0.8, -4.4}, {0.0, 5.4}};
+        int[] lands = {5, 9, 13, 5};
+        int start = 5;
+        for (int i = 0; i < at.length; i++) {
+            int n = i;
+            helper.runAtTickTime(start, () -> {
+                knight.snapTo(dragon.getX() + at[n][0], dragon.getY(), dragon.getZ() + at[n][1], 180.0f, 0.0f);
+                knight.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                knight.setHealth(1000.0f);
+                knight.damageCooldownTime = 0;
+                helper.assertTrue(dragon.strike(level, knight) > 0, "Hieb " + n + " erreicht ihn nicht");
+                helper.assertTrue(knight.getHealth() >= 1000.0f, "Hieb " + n + " trifft ohne Ausholen");
+            });
+            if (n == 3) {
+                helper.runAtTickTime(start + 2, () -> knight.snapTo(dragon.getX() + 9.0, dragon.getY(), dragon.getZ() + 9.0, 180.0f, 0.0f));
+            }
+            helper.runAtTickTime(start + lands[i] + 2, () -> helper.assertTrue(knight.getHealth() < 1000.0f == (n != 3),
+                    n == 3 ? "Er trifft, obwohl das Ziel weggesprungen ist" : "Hieb " + n + " trifft nicht"));
+            start += 40;
+        }
+        helper.runAtTickTime(start, helper::succeed);
+    }
+}

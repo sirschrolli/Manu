@@ -20,6 +20,9 @@ public final class ModSounds {
     // ---------------------------------------------------------------- Drachen
     // (Ruhe, Schmerz, Tod und Gebrüll seit 4.0.5 nach dem Element, siehe DRAGON_VOICES; der Schlüpfling zirpt für alle)
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_BABY_AMBIENT = register("entity.dragon.baby_ambient");
+    /** Der Zwergdrache auf der Schulter: faucht bei Gefahr, schnurrt, wenn er hinauf darf (seit 2.0). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_HISS = register("entity.dragon.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_PURR = register("entity.dragon.purr");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_FLAP = register("entity.dragon.flap");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_STEP = register("entity.dragon.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_EAT = register("entity.dragon.eat");

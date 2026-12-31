@@ -97,7 +97,7 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
         g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.INSET, x + VIEW_X0, y + VIEW_Y0, VIEW_X1 - VIEW_X0, VIEW_Y1 - VIEW_Y0);
         float cx = x + (VIEW_X0 + VIEW_X1) / 2.0f;
         DragonEntity dragon = this.menu.dragon();
-        int glow = dragon == null ? 0xFFD9A0 : dragon.getDragonType().color();
+        int glow = dragon == null ? 0xFFD9A0 : dragon.getBreed().color();
         float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 1.3f);
         HeroGui.light(g, HeroGui.GLOW, cx, y + VIEW_Y0 + 56.0f, 150.0f, 0.0f, glow, 0.14f + 0.05f * pulse);
         HeroGui.shade(g, cx, y + VIEW_Y1 - 20.0f, 120.0f, 18.0f, 0.55f);
@@ -202,7 +202,7 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
         if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.slot." + slot.kind()), mouseX, mouseY);
         } else if (this.hoveredSlot == null && this.overDragon(mouseX, mouseY) && !this.dragging) {
-            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.accessories.turn"), mouseX, mouseY);
+            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.turn"), mouseX, mouseY);
         } else if (this.menu.dragon() != null && mouseX - this.leftPos >= CARD_X && mouseX - this.leftPos < CARD_X + CARD_W && mouseY - this.topPos >= CARD_Y
                 && mouseY - this.topPos < CARD_Y + 56) {
             DragonEntity dragon = this.menu.dragon();

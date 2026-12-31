@@ -69,6 +69,9 @@ EVENTS: dict[str, dict] = {
     "entity.wild_boar.step": event("entity.wild_boar.step", v("mob/hoglin/step", 6, pitch=1.3, volume=0.5)),
     # --- Tiere der eigenen Biome (0.85) ---
     # Schneeleopard: tiefe Katzenstimmen (Ozelot, Streuner, Königskatze), Fauchen und Schnurren tiefer gestimmt
+    # der Zwergdrache auf der Schulter
+    "entity.dragon.hiss": event("entity.dragon.hiss", v("mob/cat/hiss", 3, pitch=1.45), v("mob/fox/aggro", 1, pitch=1.5, volume=0.5)),
+    "entity.dragon.purr": event("entity.dragon.purr", v("mob/cat/purreow", 2, pitch=1.5), v("mob/parrot/idle", 3, pitch=0.7, volume=0.6)),
     "entity.snow_leopard.ambient": event(
         "entity.snow_leopard.ambient",
         v("mob/cat/ocelot/idle", 4, pitch=0.62, volume=0.7),

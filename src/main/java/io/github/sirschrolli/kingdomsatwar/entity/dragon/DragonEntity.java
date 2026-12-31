@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -97,6 +98,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** Eigene Entity-Ereignisse (weit oberhalb der von Minecraft benutzten Nummern). */
     private static final byte EVENT_ROAR = 110;
     private static final EntityDataAccessor<Boolean> DATA_BAGS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Wohin der Odem gerade geht (Richtung), damit Kopf und Strahl auf dem Bildschirm dorthin zeigen. */
+    private static final EntityDataAccessor<org.joml.Vector3fc> DATA_AIM = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.VECTOR3);
+    /** Auf wessen Schulter der Zwergdrache sitzt: Nummer des Spielers + 1, positiv rechts, negativ links (0: auf keiner). */
+    private static final EntityDataAccessor<Integer> DATA_PERCH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
     /** So viele Stapel passen in die Satteltaschen. */
     public static final int BAG_SLOTS = 27;
 
@@ -158,6 +163,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     public float idleSide = 1.0f;
     private int nextIdleEvent = 80;
 
+    private final DragonBreed breed;
     private final DragonType dragonType;
     /** Was in den Satteltaschen steckt (nur auf dem Server; gezeigt wird es im Drachenfenster). */
     private final net.minecraft.world.SimpleContainer bags = new net.minecraft.world.SimpleContainer(BAG_SLOTS);
@@ -187,10 +193,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private static final float SHY_JUVENILE = 0.6f;
     private static final float SHY_UNTIL = 0.85f;
     private boolean shy;
+    /** Möchte der Zwergdrache (wieder) auf die Schulter? */
+    private boolean wantsPerch;
+    /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
+    private @Nullable LivingEntity stare;
+    int warnAgain;
 
-    public DragonEntity(EntityType<? extends DragonEntity> type, Level level, DragonType dragonType) {
+    public DragonEntity(EntityType<? extends DragonEntity> type, Level level, DragonBreed breed) {
         super(type, level);
-        this.dragonType = dragonType;
+        this.breed = breed;
+        this.dragonType = breed.element();
         this.moveControl = new DragonWalkControl(this);
         this.groundMoveControl = this.moveControl;
         this.flyingMoveControl = new DragonFlyControl(this);
@@ -227,6 +239,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         builder.define(DATA_BREATH, 0);
         builder.define(DATA_MODE, (byte) MODE_FOLLOW);
         builder.define(DATA_BAGS, false);
+        builder.define(DATA_AIM, new org.joml.Vector3f(0.0f, 0.0f, 1.0f));
+        builder.define(DATA_PERCH, 0);
     }
 
     @Override
@@ -236,6 +250,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         output.putInt("DragonGrowth", this.growth);
         output.putInt("DragonMode", this.getMode());
         output.putBoolean("DragonFlying", this.isFlying());
+        if (this.wantsPerch) {
+            output.putBoolean("DragonPerch", true);
+        }
         if (this.hasBags()) {
             output.putBoolean("DragonBags", true);
             net.minecraft.world.ContainerHelper.saveAllItems(output.child("DragonLuggage"), this.bags.getItems());
@@ -258,7 +275,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.applyStage(DragonStage.byNumber(input.getIntOr("DragonStage", 1)), false);
         this.growth = input.getIntOr("DragonGrowth", 0);
         this.setMode(input.getIntOr("DragonMode", MODE_FOLLOW));
-        this.setFlying(input.getBooleanOr("DragonFlying", false) && this.getStage().canFly());
+        this.setFlying(input.getBooleanOr("DragonFlying", false) && this.canFly());
+        this.wantsPerch = input.getBooleanOr("DragonPerch", false);
         this.entityData.set(DATA_BAGS, input.getBooleanOr("DragonBags", false));
         this.bags.clearContent();
         if (this.hasBags()) {
@@ -270,8 +288,33 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.orderUntil = input.getLongOr("OrderUntil", 0L);
     }
 
+    /** Sein Element: Stimme, Schuppen und (bei den sechs der Geschichte) der Odem. */
     public DragonType getDragonType() {
         return dragonType;
+    }
+
+    /** Seine Art: Aussehen, Größe, Kraft. */
+    public DragonBreed getBreed() {
+        return this.breed;
+    }
+
+    // (das Spiel fragt manches schon, bevor die Art feststeht)
+
+    /** Größe in diesem Alter (1: ein ausgewachsener Elementdrache). */
+    public float size() {
+        return this.breed == null ? this.getStage().scale() : this.breed.size(this.getStage());
+    }
+
+    public boolean canFly() {
+        return this.breed == null ? this.getStage().canFly() : this.breed.canFly(this.getStage());
+    }
+
+    public boolean rideable() {
+        return this.breed == null ? this.getStage().rideable() : this.breed.rideable(this.getStage());
+    }
+
+    public boolean canBreathe() {
+        return this.breed == null ? this.getStage().canBreathe() : this.breed.canBreathe(this.getStage());
     }
 
     public DragonStage getStage() {
@@ -284,6 +327,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     public boolean isBreathing() {
         return this.entityData.get(DATA_BREATH) > 0;
+    }
+
+    /** Kommt der Odem gerade aus dem Maul (er holt nicht mehr nur Luft)? */
+    public boolean breathes() {
+        int left = this.entityData.get(DATA_BREATH);
+        return left > 0 && BREATH_DURATION - left >= (this.isFlying() ? BREATH_LEAD_AIR : BREATH_LEAD);
+    }
+
+    public org.joml.Vector3fc breathAim() {
+        return this.entityData.get(DATA_AIM);
     }
 
     public int getMode() {
@@ -321,6 +374,76 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
     }
 
+    // =====================================================================================
+    // Der Zwergdrache auf der Schulter (siehe Perch)
+    // =====================================================================================
+
+    public boolean isPerched() {
+        return this.entityData.get(DATA_PERCH) != 0;
+    }
+
+    /** Auf wessen Schulter er sitzt. */
+    public @Nullable LivingEntity perchedOn() {
+        int id = this.entityData.get(DATA_PERCH);
+        return id != 0 && this.level().getEntity(Math.abs(id) - 1) instanceof net.minecraft.world.entity.Avatar owner ? owner : null;
+    }
+
+    public boolean perchRight() {
+        return this.entityData.get(DATA_PERCH) > 0;
+    }
+
+    void setPerch(@Nullable LivingEntity owner, boolean right) {
+        this.entityData.set(DATA_PERCH, owner == null ? 0 : (owner.getId() + 1) * (right ? 1 : -1));
+        this.stare = null;
+        if (owner != null) {
+            this.wantsPerch = true;
+            this.setFlying(false);
+            this.setMode(MODE_FOLLOW);
+            this.navigation.stop();
+            this.clearFire();
+        }
+    }
+
+    boolean wantsPerch() {
+        return this.wantsPerch;
+    }
+
+    void wantsPerch(boolean wish) {
+        this.wantsPerch = wish;
+    }
+
+    void stareAt(@Nullable LivingEntity target) {
+        this.stare = target;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isPerched() && super.isPushable();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!this.isPerched()) {
+            super.pushEntities();
+        }
+    }
+
+    /** Oben auf der Schulter ist er niemandem im Weg: nicht seinem Herrn beim Zielen, nicht Pfeilen. */
+    @Override
+    public boolean isPickable() {
+        return !this.isPerched() && super.isPickable();
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !this.isPerched() && super.canBeSeenAsEnemy();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return !(this.isPerched() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurtServer(level, source, damage);
+    }
+
     /** Die Inventartaste öffnet auf seinem Rücken das Drachenfenster. */
     @Override
     public void openCustomInventoryScreen(Player player) {
@@ -342,10 +465,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** Setzt die Wachstumsstufe und passt Größe, Leben, Schaden und Rüstung an. */
     public void applyStage(DragonStage stage, boolean effects) {
         this.entityData.set(DATA_STAGE, stage.number());
-        setStageModifier(Attributes.SCALE, stage.scale() - 1.0);
-        setStageModifier(Attributes.MAX_HEALTH, stage.maxHealth() - 16.0);
-        setStageModifier(Attributes.ATTACK_DAMAGE, stage.attack() - 2.0);
-        setStageModifier(Attributes.ARMOR, stage.armor());
+        setStageModifier(Attributes.SCALE, this.breed.size(stage) - 1.0);
+        setStageModifier(Attributes.MAX_HEALTH, this.breed.health(stage) - 16.0);
+        setStageModifier(Attributes.ATTACK_DAMAGE, this.breed.attack(stage) - 2.0);
+        setStageModifier(Attributes.ARMOR, this.breed.armor(stage));
         setStageModifier(Attributes.CAMERA_DISTANCE, stage.cameraDistance() - 4.0);
         setStageModifier(Attributes.FLYING_SPEED, stage.number() >= 4 ? 0.12 : 0.0);
         this.refreshDimensions();
@@ -354,7 +477,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         } else if (this.getHealth() > this.getMaxHealth()) {
             this.setHealth(this.getMaxHealth());
         }
-        if (!stage.canFly() && this.isFlying()) {
+        if (!this.breed.canFly(stage) && this.isFlying()) {
             this.setFlying(false);
         }
     }
@@ -434,7 +557,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     /** Hebt ab (falls die Stufe fliegen kann). */
     public void takeOff() {
-        if (this.getStage().canFly() && !this.isFlying() && !this.isInSittingPose()) {
+        if (this.canFly() && !this.isFlying() && !this.isInSittingPose()) {
             this.setFlying(true);
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.5, 0.0));
             this.playSound(ModSounds.DRAGON_FLAP.get(), 1.2f, this.getVoicePitch());
@@ -443,6 +566,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public void travel(Vec3 input) {
+        if (this.isPerched()) {
+            return;                                                                    // (er hält sich fest, siehe Perch)
+        }
         if (this.isFlying()) {
             float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
             // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
@@ -610,10 +736,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     /** Startet einen Odem-Angriff in Blickrichtung (bzw. Richtung {@code direction}). */
     public boolean startBreath(@Nullable Vec3 direction) {
-        if (!this.getStage().canBreathe() || this.breathCooldown > 0 || this.isBreathing()) {
+        if (!this.canBreathe() || this.breathCooldown > 0 || this.isBreathing()) {
             return false;
         }
         this.breathDirection = direction;
+        this.entityData.set(DATA_AIM, (direction != null ? direction : this.getLookAngle()).toVector3f());
         this.entityData.set(DATA_BREATH, BREATH_DURATION);
         // im Kriegsflug holt er schneller wieder Luft (ein Sturzflug dauert kaum länger als der Odem)
         this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 12 : 52);
@@ -636,12 +763,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         } else if (this.getControllingPassenger() instanceof Player rider) {
             dir = rider.getLookAngle();
         }
+        this.entityData.set(DATA_AIM, dir.normalize().toVector3f());
         DragonBreath.tick(level, this, this.headPosition(), dir.normalize(), left);
     }
 
     /** Lage des Mauls (für Odem, Biss und Partikel): Der Hals reicht weit nach vorn; speit er, streckt er ihn, im Flug liegt er fast gerade (gemessen an den Bewegungen). */
     public Vec3 headPosition() {
-        float scale = this.getStage().scale();
+        float scale = this.size();
         Vec3 forward = Vec3.directionFromRotation(0, this.yBodyRot);
         double ahead = 5.0;
         double up = 3.9;
@@ -661,7 +789,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     /** Wo {@code target} vom Drachen aus steht: vor ihm (negativ: hinter ihm), neben ihm (positiv: links), je der nächste Punkt; in Blöcken seiner Größe. */
     private Vec2 bearing(LivingEntity target) {
-        float scale = this.getStage().scale();
+        float scale = this.size();
         Vec3 ahead = Vec3.directionFromRotation(0, this.yBodyRot);
         Vec3 to = target.position().subtract(this.position());
         double half = target.getBbWidth() * 0.5;
@@ -674,15 +802,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     /** Steht {@code target} so, dass er es von unten bis {@code up} (Blöcke seiner Größe) erreicht? */
     private boolean inHeight(LivingEntity target, double down, double up) {
-        float scale = this.getStage().scale();
+        float scale = this.size();
         return target.getY() - this.getY() < up * scale && target.getY() + target.getBbHeight() - this.getY() > -down * scale - 0.3;
     }
 
     /** Erreicht das Maul {@code target} (vor dem Drachen, vom Boden bis hoch über seinen Kopf)? */
     public boolean canBite(LivingEntity target) {
+        if (this.breed == DragonBreed.PYGMY) {
+            return this.getBoundingBox().inflate(0.35).intersects(target.getBoundingBox());
+        }
         if (this.isFlying()) {
             Vec3 mouth = this.headPosition();
-            float scale = this.getStage().scale();
+            float scale = this.size();
             return target.getBoundingBox().distanceToSqr(mouth) < Math.pow(2.3 * scale + 0.5, 2) || this.isWithinMeleeAttackRange(target);
         }
         Vec2 at = this.bearing(target);
@@ -738,7 +869,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
         if (this.blowKind == 2) {
             // der Schwanz fegt alles um, was ihm feind ist und dort steht
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.5 * this.getStage().scale(), 1.5, 6.5 * this.getStage().scale()))) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.5 * this.size(), 1.5, 6.5 * this.size()))) {
                 if (e != this && (e == target || DragonWar.isEnemy(this, e)) && this.blowFor(e) == 2) {
                     this.land(level, e, 1.1);
                 }
@@ -750,7 +881,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     private void land(ServerLevel level, LivingEntity target, double push) {
         if (super.doHurtTarget(level, target) && push > 0.0) {
-            target.knockback(push * (0.6 + 0.4 * this.getStage().scale()), this.getX() - target.getX(), this.getZ() - target.getZ(),
+            target.knockback(push * (0.6 + 0.4 * this.size()), this.getX() - target.getX(), this.getZ() - target.getZ(),
                     this.damageSources().mobAttack(this), 1.0f);
         }
     }
@@ -931,7 +1062,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 }
             }
         }
-        float scale = this.getStage().scale();
+        float scale = this.size();
         double dx = this.getX() - this.xo;
         double dy = this.getY() - this.yo;
         double dz = this.getZ() - this.zo;
@@ -949,22 +1080,24 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         // Flügelschlag: kräftig beim Steigen und Schweben, im Sinkflug gleitet der Drache
         this.flapPhaseO = this.flapPhase;
         boolean gliding = this.flightPitch < -8.0f;
-        this.flapPhase += flying ? (gliding ? 0.07f : 0.3f) : 0.0f;
-        if (flying && !gliding && Mth.sin(this.flapPhase) > 0.98f && Mth.sin(this.flapPhaseO) <= 0.98f) {
+        boolean small = this.breed == DragonBreed.PYGMY;                                // (kleine Flügel schlagen schneller und leiser)
+        float phase = Mth.positiveModulo(this.flapPhase, Mth.TWO_PI);
+        this.flapPhase += (flying ? (gliding ? 0.07f : 0.3f) : 0.0f) * (small ? 1.9f : 1.0f);
+        if (flying && !gliding && phase < Mth.HALF_PI && phase + this.flapPhase - this.flapPhaseO >= Mth.HALF_PI) {
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), ModSounds.DRAGON_FLAP.get(), this.getSoundSource(),
-                    0.6f + scale * 0.6f, this.getVoicePitch(), false);
+                    small ? 0.18f : 0.6f + scale * 0.6f, this.getVoicePitch(), false);
         }
 
         // Abheben und Landen, Hinsetzen und Aufstehen fließen ineinander
         this.airBlendO = this.airBlend;
         this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
         this.sitBlendO = this.sitBlend;
-        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() ? 1.0f : 0.0f, 0.06f);
+        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
         this.mountBlendO = this.mountBlend;
         this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() ? 1.0f : 0.0f, 0.10f);
 
         // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
-        float moved = flying || this.isPassenger() ? 0.0f
+        float moved = flying || this.isPassenger() || this.isPerched() ? 0.0f
                 : (float) horizontal + Math.abs(turn) * Mth.DEG_TO_RAD * 0.5f * scale;
         this.strideSpeedO = this.strideSpeed;
         this.strideSpeed += (Mth.clamp(moved / (0.26f * scale), 0.0f, 1.0f) - this.strideSpeed) * 0.3f;
@@ -1041,6 +1174,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             } else if (this.isVehicle()) {
                 // mit Reiter: nichts, was den Blick vom Weg nimmt
                 choices = new int[] {BossAnims.MOOD_SNORT, BossAnims.MOOD_SHAKE, BossAnims.MOOD_TAIL_FLICK};
+            } else if (this.isPerched()) {
+                choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_GLANCE, BossAnims.MOOD_YAWN, BossAnims.MOOD_SHAKE};
             } else if (this.isInSittingPose()) {
                 choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_GLANCE, BossAnims.MOOD_YAWN, BossAnims.MOOD_TAIL_FLICK,
                         BossAnims.MOOD_SNORT, BossAnims.MOOD_SHRUG};
@@ -1061,7 +1196,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     /** Rauch (und ein Hauch des Elements) aus den Nüstern beim Schnauben. */
     private void snortParticles() {
-        float scale = this.getStage().scale();
+        float scale = this.size();
         Vec3 mouth = this.headPosition();
         Vec3 dir = Vec3.directionFromRotation(15.0f, this.yHeadRot);
         net.minecraft.core.particles.ParticleOptions element = switch (this.dragonType) {
@@ -1090,6 +1225,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
         if (this.breathCooldown > 0) {
             this.breathCooldown--;
+        }
+        if (this.isPerched()) {
+            Perch.tick(level, this);
         }
         this.tickBreath(level);
         this.tickBlow(level);
@@ -1133,7 +1271,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
         if (--this.roarCooldown <= 0) {
             this.roarCooldown = 600 + this.random.nextInt(1200);
-            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && this.random.nextInt(3) == 0) {
+            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && this.random.nextInt(3) == 0) {
                 this.roar();
             }
         }
@@ -1168,7 +1306,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** Brüllen mit Animation. */
     public void roar() {
         this.level().broadcastEntityEvent(this, EVENT_ROAR);
-        this.playSound(ModSounds.dragon(this.dragonType).roar(), 1.0f + this.getStage().scale(), this.getVoicePitch());
+        this.playSound(ModSounds.dragon(this.dragonType).roar(), this.breed == DragonBreed.PYGMY ? 0.4f : 1.0f + this.size(), this.getVoicePitch());
     }
 
     @Override
@@ -1198,8 +1336,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** Der Kopf schnellt dorthin, wo das Ziel ist: hinab zu kleinen Gegnern, hinauf zu fliegenden. */
     private void showBite(ServerLevel level, Entity target) {
         double middle = this.isFlying() ? 3.0 : 2.6;                                    // (so hoch beißt er geradeaus)
-        double dy = target.getBoundingBox().getCenter().y - this.getY() - middle * this.getStage().scale();
-        int aim = (int) Math.round(Mth.clamp(dy / (1.6 * this.getStage().scale()), -1.0, 1.0) * 2.0);
+        double dy = target.getBoundingBox().getCenter().y - this.getY() - middle * this.size();
+        int aim = (int) Math.round(Mth.clamp(dy / (1.6 * this.size()), -1.0, 1.0) * 2.0);
         level.broadcastEntityEvent(this, (byte) (EVENT_BITE_AIMED + aim));
         this.playSound(ModSounds.DRAGON_BITE.get(), 1.0f, this.getVoicePitch());
     }
@@ -1265,7 +1403,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             if (!this.isEquippableInSlot(stack, slot)) {
                 if (!this.level().isClientSide()) {
                     boolean saddle = slot == EquipmentSlot.SADDLE;
-                    player.sendOverlayMessage(Component.translatable(saddle && this.getStage().rideable() ? "message.kingdomsatwar.dragon_saddle_wrong"
+                    player.sendOverlayMessage(Component.translatable(saddle && this.rideable() ? "message.kingdomsatwar.dragon_saddle_wrong"
                             : saddle ? "message.kingdomsatwar.dragon_saddle_too_young" : "message.kingdomsatwar.dragon_armor_too_young", this.getDisplayName()));
                 }
                 return InteractionResult.FAIL;
@@ -1307,7 +1445,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             return InteractionResult.SUCCESS;
         }
 
-        if (owner && stack.isEmpty() && !this.getStage().rideable() && !player.isSecondaryUseActive()) {
+        if (owner && stack.isEmpty() && this.breed == DragonBreed.PYGMY && !player.isSecondaryUseActive()) {
+            if (!this.level().isClientSide() && Perch.climb(this, player)) {
+                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.pygmy_perch", this.getDisplayName()));
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (owner && stack.isEmpty() && !this.rideable() && !player.isSecondaryUseActive()) {
             // zum Reiten noch zu jung: ein Blick ins Drachenfenster
             if (!this.level().isClientSide()) {
                 this.openCustomInventoryScreen(player);
@@ -1325,13 +1469,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 }
                 return InteractionResult.SUCCESS;
             }
-            if (this.getStage().rideable() && !this.isVehicle()) {
+            if (this.rideable() && !this.isVehicle()) {
                 if (!this.level().isClientSide()) {
                     this.setMode(MODE_FOLLOW);
                     player.startRiding(this);
                     player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_ride_hint",
                             Component.keybind("key.jump"), Component.keybind("key.kingdomsatwar.dragon_breath"),
-                            Component.keybind("key.sneak")));
+                            Component.keybind("key.inventory"), Component.keybind("key.sneak")));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -1345,7 +1489,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
-        return slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE ? this.isTame() && this.getStage().rideable() : super.canUseSlot(slot);
+        return slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE ? this.isTame() && this.rideable() : super.canUseSlot(slot);
     }
 
     /** Nur der Besitzer kann den Panzer mit einer Schere abnehmen. */
@@ -1387,6 +1531,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new PerchGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(1, new WarFlightGoal(this));
         // seit 0.87 ein eigener Kampf am Boden und in der Luft (Biss und Odem) statt des Nahkampfs von Minecraft, der
@@ -1453,12 +1598,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      * näher heran, und der Kopf stünde im Herrn oder der Schwanz fegte über ihn.
      */
     double keepDistance() {
-        return 2.0 + this.getBbWidth() + 3.4 * this.getStage().scale();
+        return this.breed == DragonBreed.PYGMY ? 1.2 : 2.0 + this.getBbWidth() + 3.4 * this.size();
     }
 
     /** Wie weit der Drache in einem Tick höchstens wendet (Grad): je größer, desto gemächlicher, in der Luft weiter ausholend. */
     float maxTurn(boolean flying) {
-        float scale = this.getStage().scale();
+        float scale = this.size();
         return flying ? Mth.clamp(13.0f / scale, 8.0f, 30.0f) : Mth.clamp(24.0f / scale, 14.0f, 45.0f);
     }
 
@@ -1622,7 +1767,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         if (this.getStage().number() >= 3) {
-            this.playSound(ModSounds.DRAGON_STEP.get(), 0.4f * this.getStage().scale(), this.getVoicePitch());
+            this.playSound(ModSounds.DRAGON_STEP.get(), 0.4f * this.size(), this.getVoicePitch());
         } else {
             super.playStepSound(pos, state);
         }
@@ -1630,36 +1775,69 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public float getVoicePitch() {
-        return switch (this.getStage()) {
+        float own = switch (this.getStage()) {
             case HATCHLING -> 1.7f;
             case JUVENILE -> 1.4f;
             case ADOLESCENT -> 1.15f;
             case ADULT -> 0.95f;
             case ELDER -> 0.8f;
-        } + (this.random.nextFloat() - 0.5f) * 0.1f;
+        };
+        return Mth.clamp(own * this.breed.pitch() + (this.random.nextFloat() - 0.5f) * 0.1f, 0.5f, 2.0f);
     }
 
     @Override
     protected float getSoundVolume() {
-        return 0.6f + this.getStage().scale() * 0.6f;
+        return this.breed == DragonBreed.PYGMY ? 0.4f : 0.6f + this.size() * 0.6f;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 240;
+        return this.isPerched() ? 1200 : 240;                                          // (dicht am Ohr piept er nur selten)
     }
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         this.dropBags(level);
-        int count = this.getStage().number() * 2 + this.random.nextInt(3);
+        int count = this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() * 2 + this.random.nextInt(3);
         this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
     }
 
     // =====================================================================================
     // Ziele (Goals)
     // =====================================================================================
+
+    /** Auf der Schulter: hält still und schaut, wohin sein Herr schaut – oder auf das, was sich anschleicht. */
+    static class PerchGoal extends Goal {
+        private final DragonEntity dragon;
+
+        PerchGoal(DragonEntity dragon) {
+            this.dragon = dragon;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.dragon.isPerched();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity stare = this.dragon.stare;
+            LivingEntity owner = this.dragon.perchedOn();
+            if (stare != null && stare.isAlive()) {
+                this.dragon.getLookControl().setLookAt(stare, 40.0f, 40.0f);
+            } else if (owner != null) {
+                Vec3 at = this.dragon.getEyePosition().add(owner.getLookAngle().scale(8.0));
+                this.dragon.getLookControl().setLookAt(at.x, at.y, at.z, 12.0f, 40.0f);
+            }
+        }
+    }
 
     /** Folgt dem Besitzer – zu Fuß oder fliegend, wenn er weit weg oder hoch oben ist. */
     static class FollowOwnerGoal extends Goal {
@@ -1678,17 +1856,41 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             if (owner == null || owner.isSpectator() || this.dragon.unableToMoveToOwner() || this.dragon.getMode() != MODE_FOLLOW) {
                 return false;
             }
-            if (this.dragon.distanceToSqr(owner) < sq(this.dragon.keepDistance() + 2.5)) {
+            if (!this.climbs(owner) && this.dragon.distanceToSqr(owner) < sq(this.dragon.keepDistance() + 2.5)) {
                 return false;
             }
             this.owner = owner;
             return true;
         }
 
+        /** Will er hinauf auf die Schulter, und ist dort Platz? */
+        private boolean climbs(@Nullable LivingEntity owner) {
+            return owner != null && this.dragon.wantsPerch() && Perch.carries(owner) && Perch.on(owner) == null;
+        }
+
+        /** Hin zur Schulter; nah genug, springt er hinauf. */
+        private void climb(LivingEntity owner) {
+            Vec3 at = owner.position().add(0.0, 1.4 * owner.getScale(), 0.0);
+            double dist = this.dragon.position().distanceTo(at);
+            if (dist < Perch.REACH) {
+                Perch.climb(this.dragon, owner);
+            } else if (dist > 40.0) {
+                this.dragon.tryToTeleportToOwner();
+            } else if (this.dragon.canFly()) {
+                if (!this.dragon.isFlying()) {
+                    this.dragon.takeOff();
+                }
+                this.dragon.getMoveControl().setWantedPosition(at.x, at.y + 0.3, at.z, 1.1);
+            } else if (--this.recalc <= 0) {
+                this.recalc = this.adjustedTickDelay(10);
+                this.dragon.getNavigation().moveTo(owner, 1.2);
+            }
+        }
+
         @Override
         public boolean canContinueToUse() {
             return this.owner != null && !this.dragon.unableToMoveToOwner() && this.dragon.getMode() == MODE_FOLLOW
-                    && this.dragon.distanceToSqr(this.owner) > sq(this.dragon.keepDistance());
+                    && (this.climbs(this.owner) || this.dragon.distanceToSqr(this.owner) > sq(this.dragon.keepDistance()));
         }
 
         @Override
@@ -1713,9 +1915,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 return;
             }
             this.dragon.getLookControl().setLookAt(this.owner, 10.0f, this.dragon.getMaxHeadXRot());
+            if (this.climbs(this.owner)) {
+                this.climb(this.owner);
+                return;
+            }
             double dist = this.dragon.distanceToSqr(this.owner);
-            boolean farOrHigh = dist > 14 * 14 || this.owner.getY() - this.dragon.getY() > 4;
-            if (farOrHigh && this.dragon.getStage().canFly() && !this.dragon.isFlying()) {
+            // (auf kurzen Beinen kommt ein Zwergdrache nicht mit: Er fliegt lieber)
+            boolean farOrHigh = dist > (this.dragon.getBreed() == DragonBreed.PYGMY ? 16.0 : 14 * 14) || this.owner.getY() - this.dragon.getY() > 4;
+            if (farOrHigh && this.dragon.canFly() && !this.dragon.isFlying()) {
                 this.dragon.takeOff();
             }
             if (dist > 40 * 40) {
@@ -1754,7 +1961,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
         @Override
         public boolean canUse() {
-            if (!this.dragon.getStage().canFly() || this.dragon.isInSittingPose() || this.dragon.isVehicle()
+            if (!this.dragon.canFly() || this.dragon.isInSittingPose() || this.dragon.isVehicle()
                     || this.dragon.getTarget() != null) {
                 return false;
             }
@@ -1883,7 +2090,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 // über dem Ort des Luftangriffs kreisen (oder auf der Stelle, bis das nächste Ziel feststeht)
                 Vec3 c = d.strikePos() != null ? Vec3.atBottomCenterOf(d.strikePos()) : d.position();
                 this.orbit += 0.045f;
-                double r = 12.0 + d.getStage().scale() * 2.0;
+                double r = 12.0 + d.size() * 2.0;
                 double x = c.x + Mth.cos(this.orbit) * r;
                 double z = c.z + Mth.sin(this.orbit) * r;
                 this.flyTo(x, d.groundAt(c.x, c.z) + 15.0, z, 1.0);
@@ -1900,7 +2107,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 case APPROACH -> {
                     // seitlich versetzt hinauf, gut zehn Blöcke über dem Ziel und sechzehn davor
                     Vec3 offset = away.yRot((float) (this.side * 0.5));
-                    Vec3 p = t.add(offset.scale(16.0)).add(0.0, 10.0 + d.getStage().scale() * 2.0, 0.0);
+                    Vec3 p = t.add(offset.scale(16.0)).add(0.0, 10.0 + d.size() * 2.0, 0.0);
                     this.flyTo(p.x, p.y, p.z, 1.2);
                     d.getLookControl().setLookAt(target, 10.0f, 30.0f);
                     boolean placed = height > 7.0 && horizontal > 9.0 && horizontal < 22.0;
@@ -1918,7 +2125,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                     // sonst pendelte er über dem Ziel hin und her); während er speit, gleitet er langsamer
                     boolean close = d.distanceTo(target) < range + 3.0;
                     if (this.diveEnd == null || !close) {
-                        this.diveEnd = t.add(away.scale(-9.0)).add(0.0, 3.0 + d.getStage().scale(), 0.0);
+                        this.diveEnd = t.add(away.scale(-9.0)).add(0.0, 3.0 + d.size(), 0.0);
                     }
                     Vec3 p = this.diveEnd;
                     this.flyTo(p.x, p.y, p.z, d.isBreathing() ? 0.8 : 1.5);
@@ -1992,7 +2199,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
         @Override
         public void start() {
-            this.air = this.dragon.isFlying();
+            this.air = this.dragon.isFlying() || this.dragon.getBreed() == DragonBreed.PYGMY && this.dragon.canFly();
             this.phase = CIRCLE;
             this.phaseTicks = 0;
             this.recalc = 0;
@@ -2027,7 +2234,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             this.phaseTicks++;
             d.getLookControl().setLookAt(target, 30.0f, 40.0f);
             double dist = d.distanceTo(target);
-            boolean canFly = d.getStage().canFly();
+            boolean canFly = d.canFly();
             double lift = target.getY() - d.groundAt(target.getX(), target.getZ());
             boolean high = lift > 2.5 || target.getY() - d.getY() > 4.0;
             if (!this.air && canFly && (high || this.noPath >= 3 || this.stuck >= 40)) {
@@ -2061,7 +2268,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         private void ground(LivingEntity target, double dist) {
             DragonEntity d = this.dragon;
             // so weit heran, dass das Ziel vor dem Maul steht (nicht unter dem Hals)
-            double reach = 5.4 * d.getStage().scale() + target.getBbWidth() * 0.5 + 0.2;
+            double reach = 5.4 * d.size() + target.getBbWidth() * 0.5 + 0.2;
             if (--this.recalc <= 0) {
                 this.recalc = 5;
                 if (dist > reach && !d.canBite(target)) {
@@ -2077,7 +2284,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 this.lastPos = d.position();
             }
             double flat = target.position().subtract(d.position()).horizontalDistance();
-            if (flat < 1.9 * d.getStage().scale() && d.onGround()) {
+            if (flat < 1.9 * d.size() && d.onGround()) {
                 // das Ziel steht unter dem Hals: ein, zwei Schritte zurück, damit es wieder vor dem Maul ist
                 d.getNavigation().stop();
                 d.getMoveControl().strafe(-0.55f, 0.0f);
@@ -2096,17 +2303,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         private void air(LivingEntity target) {
             DragonEntity d = this.dragon;
             Vec3 t = target.position();
-            float scale = d.getStage().scale();
+            float scale = d.size();
             if (this.phase == CIRCLE) {
                 this.orbit += 0.045f;
-                double r = 6.0 + 4.0 * scale;
-                double h = 3.5 + 2.5 * scale;
+                boolean small = d.breed == DragonBreed.PYGMY;                           // (der Kleine bleibt dran und sticht immer wieder zu)
+                double r = small ? 2.4 : 6.0 + 4.0 * scale;
+                double h = small ? 1.9 : 3.5 + 2.5 * scale;
                 // der Punkt auf dem Kreis ein Stück voraus: so fliegt er den Kreis entlang, statt einem Punkt nachzujagen
                 double x = t.x + Mth.cos(this.orbit + 0.6f) * r;
                 double z = t.z + Mth.sin(this.orbit + 0.6f) * r;
                 this.flyTo(x, Math.max(t.y, d.groundAt(x, z)) + h, z, 1.1);
                 boolean breathed = d.breathCooldown > 0 && !d.isBreathing();
-                if (this.phaseTicks > 30 && breathed || this.phaseTicks > 70) {
+                if (this.phaseTicks > 30 && breathed || this.phaseTicks > (small ? 22 : 70)) {
                     this.phase(SWOOP);
                 }
             } else {
@@ -2131,11 +2339,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         /** Der Odem, wenn das Ziel in Reichweite und vor dem Maul ist. */
         private void breathe(LivingEntity target, double dist) {
             DragonEntity d = this.dragon;
-            if (!d.getStage().canBreathe() || d.breathCooldown > 0 || d.isBreathing()) {
+            if (!d.canBreathe() || d.breathCooldown > 0 || d.isBreathing()) {
                 return;
             }
-            double range = d.getStage().breathRange();
-            if (dist < 2.5 || dist > range + 2.0 || !d.hasLineOfSight(target)) {
+            // das Maul ist weit vorn: Wer dicht vor seiner Brust steht, ist vor dem Odem sicher (nicht vor der Pranke)
+            double near = d.isFlying() ? 2.5 : 5.9 * d.size() + 0.6;
+            double reach = d.getStage().breathRange() + 4.0 * d.size();
+            if (dist < near || dist > reach || !d.hasLineOfSight(target)) {
                 return;
             }
             Vec3 to = target.getEyePosition().subtract(d.headPosition());

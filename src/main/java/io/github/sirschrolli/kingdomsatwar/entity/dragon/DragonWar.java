@@ -67,7 +67,7 @@ public final class DragonWar {
 
     /** Kann dieser Drache in den Krieg ziehen (gehört jemandem, fliegt schon, trägt niemanden, lebt)? */
     public static boolean canFight(DragonEntity dragon) {
-        return dragon.isAlive() && dragon.isTame() && dragon.getStage().canFly() && dragon.getStage().canBreathe() && !dragon.isVehicle();
+        return dragon.isAlive() && dragon.isTame() && dragon.canFly() && dragon.canBreathe() && !dragon.isVehicle();
     }
 
     /** Die eigenen kampffähigen Drachen des Spielers {@code owner} im Umkreis {@code range} um {@code center}. */

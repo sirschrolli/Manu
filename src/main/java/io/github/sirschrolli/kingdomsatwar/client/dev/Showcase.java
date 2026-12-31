@@ -176,7 +176,12 @@ final class Showcase {
                 case "drachen_alter" -> DragonLooksShowcase.ages(steps);
                 case "drachen_hang" -> DragonLooksShowcase.slopes(steps);
                 case "drachen_zeug" -> DragonLooksShowcase.gear(steps);
+                case "boss_gelenke" -> BossSkeletons.dump(steps);
+                case "drachen_selten" -> DragonLooksShowcase.rare(steps);
+                case "drachen_schulter" -> DragonLooksShowcase.shoulder(steps);
                 case "drachen_fenster" -> DragonLooksShowcase.window(steps);
+                case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
+                case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
                 case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
                 case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);

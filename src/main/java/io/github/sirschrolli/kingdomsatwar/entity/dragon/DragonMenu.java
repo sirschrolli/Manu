@@ -51,6 +51,7 @@ public class DragonMenu extends AbstractContainerMenu {
                 new SimpleContainer(DragonEntity.BAG_SLOTS), new SimpleContainerData(DATA));
     }
 
+
     private DragonMenu(int id, Inventory inventory, @Nullable DragonEntity dragon, Container worn, Container bags, ContainerData data) {
         super(ModMenus.DRAGON.get(), id);
         this.dragon = dragon;
@@ -69,7 +70,12 @@ public class DragonMenu extends AbstractContainerMenu {
 
     /** Öffnet das Fenster für diesen Spieler. */
     public static void open(ServerPlayer player, DragonEntity dragon) {
-        boolean owner = dragon.isOwnedBy(player);
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> of(id, inventory, dragon), dragon.getDisplayName()), buf -> buf.writeVarInt(dragon.getId()));
+    }
+
+    /** Das Fenster dieses Drachen, wie der Server es führt. */
+    public static DragonMenu of(int id, Inventory inventory, DragonEntity dragon) {
+        boolean owner = dragon.isOwnedBy(inventory.player);
         ContainerData data = new ContainerData() {
             @Override
             public int get(int index) {
@@ -89,8 +95,7 @@ public class DragonMenu extends AbstractContainerMenu {
                 return DATA;
             }
         };
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new DragonMenu(id, inventory, dragon, new Worn(dragon), dragon.bags(), data),
-                dragon.getDisplayName()), buf -> buf.writeVarInt(dragon.getId()));
+        return new DragonMenu(id, inventory, dragon, new Worn(dragon), dragon.bags(), data);
     }
 
     public @Nullable DragonEntity dragon() {

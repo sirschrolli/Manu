@@ -9,14 +9,17 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonGear;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonPoser;
+import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin;
-import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -28,7 +31,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Zeichnet die Drachen (seit 2.0 geformt wie auf dem Bild, mit dem die Mod begann): je Art und Altersstufe eine eigene Gestalt aus tools/wesen/drache.py,
@@ -44,28 +49,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
     private final DragonPoser.Input in = new DragonPoser.Input();
 
     public DragonRenderer(EntityRendererProvider.Context context) {
-        super(context, MODELS.get(new BeastPose(shape(DragonType.FIRE, DragonStage.ADULT)), BeastModel.Layer.BODY), 1.5f);
+        super(context, MODELS.get(new BeastPose(shape(DragonBreed.FIRE, DragonStage.ADULT)), BeastModel.Layer.BODY), 1.5f);
         this.addLayer(new DragonGear(this));
         this.addLayer(new Wings());
         this.addLayer(new Glow());
     }
 
     /** Die Gestalt dieser Art in diesem Alter. */
-    public static BeastShape shape(DragonType type, DragonStage stage) {
-        String kind = switch (type) {
-            case FIRE -> "feuer";
-            case ICE -> "eis";
-            case LIGHTNING -> "blitz";
-            case NATURE -> "natur";
-            case EARTH -> "erde";
-            case WATER -> "wasser";
-        };
-        return BeastShape.of("drache_" + kind + "_" + stage.ordinal());
+    public static BeastShape shape(DragonBreed breed, DragonStage stage) {
+        return BeastShape.of("drache_" + breed.shape() + "_" + stage.ordinal());
     }
 
     /** Sein Gedächtnis für Bewegungen (auch für alles, was wissen muss, wo Maul oder Sattel gerade sind). */
     public DragonPoser poser(DragonEntity dragon) {
-        BeastShape shape = shape(dragon.getDragonType(), dragon.getStage());
+        BeastShape shape = shape(dragon.getBreed(), dragon.getStage());
         DragonPoser poser = this.posers.get(dragon);
         if (poser == null || poser.shape != shape) {
             poser = new DragonPoser(shape, dragon.getUUID().hashCode());
@@ -82,6 +79,15 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
     @Override
     public void extractRenderState(DragonEntity dragon, DragonRenderState state, float partialTicks) {
         super.extractRenderState(dragon, state, partialTicks);
+        LivingEntity owner = dragon.perchedOn();
+        if (owner != null) {
+            // genau dort, wo die Schulter in diesem Bild ist (sein eigener Platz hinkt der Bewegung des Spielers hinterher)
+            Vec3 at = DragonRiders.perch(owner, dragon.perchRight(), partialTicks);
+            state.x = at.x;
+            state.y = at.y;
+            state.z = at.z;
+            state.bodyRot = Mth.rotLerp(partialTicks, owner.yBodyRotO, owner.yBodyRot);
+        }
         state.dragonType = dragon.getDragonType();
         state.stage = dragon.getStage();
         state.armor = dragon.getBodyArmorItem();
@@ -89,15 +95,25 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         state.pose = poser.out;
         state.pose.cull = BeastView.culls();
         state.skin = new DragonSkin(poser);
-        String armor = state.stage.rideable() ? DragonGear.armor(state.armor) : null;
+        String armor = dragon.rideable() ? DragonGear.armor(state.armor) : null;
         state.armorPose = armor == null ? null : poser.dress(armor);
-        state.saddlePose = state.stage.rideable() && dragon.isSaddled() ? poser.dress("sattel") : null;
+        state.saddlePose = dragon.rideable() && dragon.isSaddled() ? poser.dress("sattel") : null;
         if (state.saddlePose != null) {
             poser.show(state.saddlePose, "taschen", dragon.hasBags());
         }
         if (dragon.deathTime > 9) {
             state.hasRedOverlay = false;                                               // (nur kurz rot, nicht die ganze Zeit)
         }
+    }
+
+    /** Auf der eigenen Schulter sieht man ihn nur von außen, nicht mit den eigenen Augen (sonst stünde er mitten im Bild). */
+    @Override
+    public boolean shouldRender(DragonEntity dragon, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (dragon.isPerched() && dragon.perchedOn() == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson()) {
+            return false;
+        }
+        return super.shouldRender(dragon, culler, camX, camY, camZ, partialTicks);
     }
 
     /** Seine Haltung in diesem Augenblick (wer zuerst fragt, rechnet; danach steht sie für dieses Bild fest). */
@@ -125,11 +141,32 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
         in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
         in.lookPitch = dragon.getXRot(partialTicks);
+        in.aims = dragon.breathes();
+        if (in.aims) {
+            org.joml.Vector3fc aim = dragon.breathAim();
+            in.lookYaw = Mth.wrapDegrees((float) (-Mth.atan2(aim.x(), aim.z()) * Mth.RAD_TO_DEG) - in.yaw);
+            in.lookPitch = (float) (-Mth.atan2(aim.y(), Mth.sqrt(aim.x() * aim.x() + aim.z() * aim.z())) * Mth.RAD_TO_DEG);
+        }
+        in.perched = dragon.isPerched();
+        LivingEntity owner = dragon.perchedOn();
+        if (owner != null) {
+            in.x = Mth.lerp(partialTicks, owner.xo, owner.getX());
+            in.y = Mth.lerp(partialTicks, owner.yo, owner.getY());
+            in.z = Mth.lerp(partialTicks, owner.zo, owner.getZ());
+            in.yaw = Mth.rotLerp(partialTicks, owner.yBodyRotO, owner.yBodyRot);
+            in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
+            in.speed = 0.0f;
+            in.climb = 0.0f;
+        }
         in.ridden = dragon.isVehicle();
         in.mount = Mth.lerp(partialTicks, dragon.mountBlendO, dragon.mountBlend);
         in.act = dragon.act();
         in.since = in.act == null ? 0.0f : dragon.actTime(partialTicks);
-        DragonFooting.fill(in.ground, dragon, in.yaw, in.scale);
+        if (in.perched) {
+            java.util.Arrays.fill(in.ground, 0.0f);
+        } else {
+            DragonFooting.fill(in.ground, dragon, in.yaw, in.scale);
+        }
         poser.update(in);
         return poser;
     }
@@ -159,7 +196,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
 
     @Override
     protected AABB getBoundingBoxForCulling(DragonEntity dragon, float partialTicks) {
-        return super.getBoundingBoxForCulling(dragon, partialTicks).inflate(9.0 * dragon.getStage().scale());
+        return super.getBoundingBoxForCulling(dragon, partialTicks).inflate(9.0 * dragon.size());
     }
 
     private static RenderType skin(BeastShape shape, boolean shine) {

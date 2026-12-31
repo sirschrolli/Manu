@@ -637,7 +637,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .addTag(ModTags.Blocks.STORAGE_BLOCKS_WYVERNIT).addTag(ModTags.Blocks.STORAGE_BLOCKS_STEEL);
 
         // --- Dracheneier ---
-        ModBlocks.DRAGON_EGGS.values().forEach(egg -> {
+        ModBlocks.allDragonEggs().forEach(egg -> {
             add(ModTags.Blocks.DRAGON_EGGS, egg);
             add(BlockTags.MINEABLE_WITH_PICKAXE, egg);
         });
