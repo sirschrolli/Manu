@@ -99,6 +99,7 @@ final class CombatGoal extends Goal {
         String name = goal.getClass().getName();
         return name.endsWith("HoldGroundAttackGoal") || name.endsWith("RaiderMoveThroughVillageGoal")
                 || name.endsWith("RealmWarriorEntity$PatrolGoal")          // seit 2.0: Eine Streife bleibt stehen und horcht
+                || name.endsWith("CreeperGoals$Keep")                      // der Dschungelkriecher wirft auch, während er zurückweicht
                 || name.endsWith("CubeMobAttackGoal") || name.endsWith("CubeMobRandomDirectionGoal")
                 || name.endsWith("CubeMobKeepOnJumpingGoal");
     }

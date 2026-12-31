@@ -439,7 +439,7 @@ public final class CreeperMoves {
 
     // =====================================================================================
 
-    /** Kristallkriecher: Er springt und schlägt mit allen vieren in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
+    /** Tiefenkriecher: Er springt und schlägt mit allen vieren in den Stein; auf das Ziel zu schießt ein Kristallspeer nach dem anderen aus dem Boden. */
     public static final class Spears extends Performed {
         public static final float DAMAGE = 5.0f;
         private static final int COUNT = 9;

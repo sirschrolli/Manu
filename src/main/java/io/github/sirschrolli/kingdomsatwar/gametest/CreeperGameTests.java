@@ -77,6 +77,7 @@ final class CreeperGameTests {
         add("creeper_avalanche", 400, CreeperGameTests::avalanche);
         add("creeper_spores", 300, CreeperGameTests::spores);
         add("creeper_seeds", 400, CreeperGameTests::seeds);
+        add("creeper_cornered", 400, CreeperGameTests::cornered);
         add("creeper_gas", 400, CreeperGameTests::gas);
         add("creeper_rope", 400, CreeperGameTests::rope);
         add("creeper_roll", 400, CreeperGameTests::roll);
@@ -560,6 +561,22 @@ final class CreeperGameTests {
                     helper.assertTrue(helper.getBlockState(glass).is(Blocks.GLASS), "das Glas ist zersprungen");
                     over(helper, mob);
                 }));
+    }
+
+    /** Er weicht zurück und kommt nicht weg: Werfen muss er trotzdem. */
+    private static void cornered(GameTestHelper helper) {
+        floor(helper);
+        LivingEntity knight = knight(helper, 24.5, 20.5);
+        PlantCreeper mob = creeper(helper, Look.DSCHUNGEL, 24.5, 15.5, 0.0f);
+        mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+        helper.runAfterDelay(3, () -> mob.setTarget(knight));
+        ModGameTests.await(helper, () -> !mob.getNavigation().isDone(), 200, () -> "er weicht nicht zurück (Ziel " + mob.getTarget() + ", Abstand " + mob.distanceTo(knight)
+                + ", " + mob.act() + ", läuft " + mob.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning)
+                .map(g -> g.getGoal().getClass().getName().replaceAll(".*\\.", "")).toList() + ", Orte " + java.util.stream.IntStream.range(0, 200)
+                .filter(i -> net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(mob, 9, 5, knight.position()) != null).count() + " von 200)", () -> {
+            force(helper, mob, MoveKind.SEEDS, knight);
+            ModGameTests.await(helper, () -> !around(helper, CreeperShot.class).isEmpty(), 90, () -> "er wirft nicht: " + Combat.current(mob) + ", " + mob.act(), helper::succeed);
+        });
     }
 
     /** Das Faulgas treibt auf den Ritter zu, vergiftet ihn und entzündet sich. */

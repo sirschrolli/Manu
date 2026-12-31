@@ -2509,7 +2509,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 {"schnee", "Snow Creepling", "Schneekriecher"}, {"hoehle", "Cave Creepling", "Höhlenkriecher"},
                 {"dschungel", "Jungle Creepling", "Dschungelkriecher"}, {"sumpf", "Swamp Creepling", "Sumpfkriecher"},
                 {"kueste", "Coast Creepling", "Küstenkriecher"}, {"berg", "Mountain Creepling", "Bergkriecher"},
-                {"tiefe", "Crystal Creepling", "Kristallkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
+                {"tiefe", "Deep Creepling", "Tiefenkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
                 {"leere", "Void Creepling", "Leerenkriecher"}});
         creature(ModEntities.SPIDER, ModItems.SPIDER_SPAWN_EGG, "Spider", "Spinne", "Spinnen");
         breeds(ModEntities.SPIDER, new String[][]{{"wald", "Wolf Spider", "Waldspinne"}, {"wueste", "Desert Tarantula", "Wüstenspinne"},

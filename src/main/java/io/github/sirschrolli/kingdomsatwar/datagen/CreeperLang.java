@@ -26,7 +26,7 @@ final class CreeperLang {
         voice(text, "sumpf", "Swamp Creepling", "Sumpfkriecher", "Mud bubbles", "Morast blubbert");
         voice(text, "kueste", "Coast Creepling", "Küstenkriecher", "Shells clatter", "Muscheln klappern");
         voice(text, "berg", "Mountain Creepling", "Bergkriecher", "Rock grinds", "Fels mahlt");
-        voice(text, "tiefe", "Crystal Creepling", "Kristallkriecher", "Crystals chime", "Kristalle klirren");
+        voice(text, "tiefe", "Deep Creepling", "Tiefenkriecher", "Crystals chime", "Kristalle klirren");
         voice(text, "glut", "Ember Creepling", "Glutkriecher", "Ember Creepling hisses", "Glutkriecher faucht");
         voice(text, "leere", "Void Creepling", "Leerenkriecher", "The void hums", "Die Leere summt");
         egg(text, "wald", "Forest Creepling", "Waldkriecher");
@@ -37,7 +37,7 @@ final class CreeperLang {
         egg(text, "sumpf", "Swamp Creepling", "Sumpfkriecher");
         egg(text, "kueste", "Coast Creepling", "Küstenkriecher");
         egg(text, "berg", "Mountain Creepling", "Bergkriecher");
-        egg(text, "tiefe", "Crystal Creepling", "Kristallkriecher");
+        egg(text, "tiefe", "Deep Creepling", "Tiefenkriecher");
         egg(text, "glut", "Ember Creepling", "Glutkriecher");
         egg(text, "leere", "Void Creepling", "Leerenkriecher");
         // der Urkriecher
