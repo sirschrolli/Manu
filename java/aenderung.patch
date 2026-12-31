@@ -144,7 +144,7 @@ index a6c37b0a..84957818 100644
          steps.add(stand(c, new double[] {6.0, 5.0, 46.0, 0.0, 3.0, 32.0}));
          steps.add(Step.waitTicks(30));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
-index a3dbd77d..7e287e36 100644
+index a3dbd77d..ede28e4e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CaptainShowcase.java
 @@ -81,6 +81,9 @@ final class CaptainShowcase {
@@ -166,7 +166,7 @@ index a3dbd77d..7e287e36 100644
      }
  
      private static SoldierEntity foe(ServerLevel level, Stage stage, double x, double z, float yaw) {
-@@ -179,9 +182,18 @@ final class CaptainShowcase {
+@@ -179,9 +182,20 @@ final class CaptainShowcase {
          steps.add(Step.waitTicks(100));
          steps.add(Step.waitForChunks(400));
          steps.add(Step.screenshot("duell_kreis"));
@@ -182,7 +182,9 @@ index a3dbd77d..7e287e36 100644
 +                    mid[1] += (e.getZ() - OZ - mid[1]) * 0.06;
 +                }
 +            }
-+            return new Vec3[] {new Vec3(mid[0] + Math.cos(a) * 5.4, 2.5, mid[1] + Math.sin(a) * 5.4), new Vec3(mid[0], 1.1, mid[1])};
++            // über die Köpfe des Rings hinweg
++            double r = 7.6 - 2.0 * t;
++            return new Vec3[] {new Vec3(mid[0] + Math.cos(a) * r, 4.9 - 0.7 * t, mid[1] + Math.sin(a) * r), new Vec3(mid[0], 0.9, mid[1])};
          });
      }
  
