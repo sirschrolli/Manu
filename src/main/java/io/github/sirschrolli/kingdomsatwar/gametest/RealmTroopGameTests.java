@@ -612,6 +612,8 @@ final class RealmTroopGameTests {
         });
         helper.runAfterDelay(20, () -> {
             float before = man.getHealth();
+            // (nach dem Hieb von hinten hat er sich vielleicht umgedreht: Die Axt soll aber von vorn auf den Schild treffen)
+            turn(man, man.position(), -90.0f);
             helper.assertTrue(man.hurtServer(level, level.damageSources().mobAttack(front), 6.0f) && man.getHealth() < before, "die Axt schlägt den Schild nicht herunter");
             helper.assertTrue(!man.fighter().shielded(), "der Schild bleibt nach der Axt oben");
             helper.succeed();

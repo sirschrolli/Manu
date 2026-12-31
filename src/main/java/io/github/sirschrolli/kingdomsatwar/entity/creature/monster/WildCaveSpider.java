@@ -26,6 +26,12 @@ public class WildCaveSpider extends CrawlingSpider {
         return SpiderKind.HOEHLE;
     }
 
+    /** Nur sie selbst: Als Kind von {@link CrawlingSpider} ist sie keine {@code CaveSpider} mehr; wer sie dafür hielte und umwandelte, stolperte darüber. */
+    @Override
+    public boolean is(EntityType<?> type) {
+        return this.getType() == type;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (!super.doHurtTarget(level, target)) {
