@@ -1,5 +1,17 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/accessory/AccessoryClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/accessory/AccessoryClient.java
+index 2438120f..faae57b5 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/accessory/AccessoryClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/accessory/AccessoryClient.java
+@@ -49,6 +49,7 @@ public final class AccessoryClient {
+     @SubscribeEvent
+     static void registerScreens(RegisterMenuScreensEvent event) {
+         event.register(ModMenus.ACCESSORIES.get(), AccessoryScreen::new);
++        event.register(ModMenus.DRAGON.get(), io.github.sirschrolli.kingdomsatwar.client.dragon.DragonScreen::new);
+     }
+ 
+     @SubscribeEvent
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 0a4dfde3..02f571f2 100644
+index 0a4dfde3..6b4b9b8f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 @@ -9,10 +9,16 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -19,7 +31,7 @@ index 0a4dfde3..02f571f2 100644
  import net.minecraft.world.level.block.Block;
  import net.minecraft.world.level.block.Blocks;
  import net.minecraft.world.phys.Vec3;
-@@ -112,6 +118,138 @@ final class DragonLooksShowcase {
+@@ -112,6 +118,173 @@ final class DragonLooksShowcase {
          }
      }
  
@@ -131,6 +143,41 @@ index 0a4dfde3..02f571f2 100644
 +        }));
 +    }
 +
++    /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
++    static void window(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        DragonEntity[] held = {null};
++        for (int i = 0; i < 2; i++) {
++            boolean young = i == 1;
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                floor(level, stage, ground(DragonType.LIGHTNING), 26, false);
++                DragonEntity d = put(level, stage, young ? DragonType.WATER : DragonType.LIGHTNING, young ? DragonStage.HATCHLING : DragonStage.ADULT, 0.0, 0.0, 0.0, 20.0f);
++                net.minecraft.server.level.ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
++                d.tame(player);
++                dress(d, !young, false, !young, !young);
++                if (!young) {
++                    d.setHealth(96.0f);
++                    d.bags().setItem(0, new ItemStack(ModItems.STEEL_INGOT.get(), 41));
++                    d.bags().setItem(1, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
++                    d.bags().setItem(11, new ItemStack(ModItems.DRAGON_FOOD.get(), 17));
++                    d.bags().setItem(12, new ItemStack(ModItems.DRAGON_HORN.get()));
++                }
++                held[0] = d;
++            }));
++            steps.add(RulerShowcase.at(stage, 6.0, 3.0, 8.0, 0.0, 2.0, 0.0));
++            steps.add(Step.waitTicks(50));
++            steps.add(Step.waitForChunks(800));
++            steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu.open(
++                    level.getServer().getPlayerList().getPlayers().getFirst(), held[0])));
++            steps.add(Step.waitTicks(24));
++            steps.add(Step.screenshot("fenster_drache" + (young ? "_jung" : "")));
++            steps.add(Step.server(level -> level.getServer().getPlayerList().getPlayers().getFirst().closeContainer()));
++            steps.add(Step.waitTicks(6));
++        }
++    }
++
 +    /** Biss nach vorn, Pranke dicht vor der Brust, Schwanz nach hinten, dann der Odem. */
 +    static void blows(Deque<Step> steps) {
 +        Stage stage = new Stage();
@@ -159,14 +206,15 @@ index 0a4dfde3..02f571f2 100644
      static void slopes(Deque<Step> steps) {
          Stage stage = new Stage();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 50ea6e59..ae16e837 100644
+index 50ea6e59..2291998d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -175,6 +175,10 @@ final class Showcase {
+@@ -175,6 +175,11 @@ final class Showcase {
                  case "drachen_arten" -> DragonLooksShowcase.kinds(steps);
                  case "drachen_alter" -> DragonLooksShowcase.ages(steps);
                  case "drachen_hang" -> DragonLooksShowcase.slopes(steps);
 +                case "drachen_zeug" -> DragonLooksShowcase.gear(steps);
++                case "drachen_fenster" -> DragonLooksShowcase.window(steps);
 +                case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
 +                case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
 +                case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
@@ -437,6 +485,263 @@ index 00000000..b4f979c8
 +        }
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java
+new file mode 100644
+index 00000000..f0fbc0f9
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java
+@@ -0,0 +1,251 @@
++package io.github.sirschrolli.kingdomsatwar.client.dragon;
++
++import com.mojang.blaze3d.platform.InputConstants;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
++import io.github.sirschrolli.kingdomsatwar.client.hero.HeroButton;
++import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.entity.EntityRenderer;
++import net.minecraft.client.renderer.entity.state.EntityRenderState;
++import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
++import net.minecraft.network.chat.Component;
++import net.minecraft.util.Mth;
++import net.minecraft.util.Util;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.player.Inventory;
++import net.minecraft.world.inventory.Slot;
++import org.joml.Quaternionf;
++import org.joml.Vector3f;
++
++/**
++ * Das Drachenfenster (seit 2.0) im dunkelgoldenen Stil des Helden: links der Drache selbst – mit gedrückter Maus lässt er sich drehen – und daneben, was er trägt; rechts, wie
++ * es ihm geht und was er tun soll; unten das eigene Inventar und die Satteltaschen.
++ */
++public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements UiTheme.HeroStyle {
++    private static final int VIEW_X0 = 36;
++    private static final int VIEW_Y0 = 20;
++    private static final int VIEW_X1 = 214;
++    private static final int VIEW_Y1 = 132;
++    private static final int CARD_X = 220;
++    private static final int CARD_Y = 20;
++    private static final int CARD_W = 122;
++    private static final int CARD_H = 112;
++
++    private long openedAt;
++    private float spin = 40.0f;
++    private boolean dragging;
++    private final HeroButton[] orders = new HeroButton[3];
++
++    public DragonScreen(DragonMenu menu, Inventory inventory, Component title) {
++        super(menu, inventory, title, DragonMenu.WIDTH, DragonMenu.HEIGHT);
++        this.titleLabelX = (VIEW_X0 + VIEW_X1) / 2;
++        this.titleLabelY = 7;
++        this.inventoryLabelX = DragonMenu.INVENTORY_X;
++        this.inventoryLabelY = DragonMenu.INVENTORY_Y - 11;
++    }
++
++    @Override
++    protected void init() {
++        super.init();
++        if (this.openedAt == 0L) {
++            this.openedAt = Util.getMillis();
++        }
++        for (int i = 0; i < 3; i++) {
++            int order = i;
++            this.orders[i] = this.addRenderableWidget(HeroButton.small(this.leftPos + CARD_X + 6, this.topPos + CARD_Y + 58 + i * 17, CARD_W - 12, 15,
++                    Component.translatable("gui.kingdomsatwar.dragon.order." + i), button -> {
++                        if (this.minecraft.gameMode != null) {
++                            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, order);
++                        }
++                    }));
++        }
++    }
++
++    // =====================================================================================
++    // Zeichnen
++    // =====================================================================================
++
++    @Override
++    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        for (int i = 0; i < this.orders.length; i++) {
++            if (this.orders[i] != null) {
++                this.orders[i].active = this.menu.mayChange() && this.menu.mode() != i;
++            }
++        }
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        try {
++            super.extractRenderState(g, mouseX, mouseY, a);
++        } finally {
++            UiMotion.end(g);
++        }
++    }
++
++    @Override
++    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        super.extractBackground(g, mouseX, mouseY, a);
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        int x = this.leftPos;
++        int y = this.topPos;
++        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.PANEL, x, y, DragonMenu.WIDTH, DragonMenu.HEIGHT);
++        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.INSET, x + VIEW_X0, y + VIEW_Y0, VIEW_X1 - VIEW_X0, VIEW_Y1 - VIEW_Y0);
++        float cx = x + (VIEW_X0 + VIEW_X1) / 2.0f;
++        DragonEntity dragon = this.menu.dragon();
++        int glow = dragon == null ? 0xFFD9A0 : dragon.getDragonType().color();
++        float pulse = 0.5f + 0.5f * Mth.sin(HeroGui.seconds() * 1.3f);
++        HeroGui.light(g, HeroGui.GLOW, cx, y + VIEW_Y0 + 56.0f, 150.0f, 0.0f, glow, 0.14f + 0.05f * pulse);
++        HeroGui.shade(g, cx, y + VIEW_Y1 - 20.0f, 120.0f, 18.0f, 0.55f);
++        g.blitSprite(RenderPipelines.GUI_TEXTURED, HeroGui.CARD, x + CARD_X, y + CARD_Y, CARD_W, CARD_H);
++        for (Slot slot : this.menu.slots) {
++            if (slot instanceof DragonMenu.BagSlot && !slot.isActive()) {
++                continue;
++            }
++            frame(g, x + slot.x - 1, y + slot.y - 1, slot instanceof DragonMenu.WornSlot);
++        }
++        if (dragon != null) {
++            this.drawDragon(g, dragon, a);
++        }
++        UiMotion.end(g);
++    }
++
++    private static void frame(GuiGraphicsExtractor g, int x, int y, boolean worn) {
++        if (worn) {
++            g.fill(x - 1, y - 1, x + 19, y + 19, 0x66B5832C);
++        }
++        g.fill(x, y, x + 18, y + 18, worn ? 0xFF6E5530 : 0xFF3B3450);
++        g.fill(x, y, x + 17, y + 17, 0xFF0B0910);
++        g.fill(x + 1, y + 1, x + 17, y + 17, worn ? 0xFF221A2E : 0xFF1A1623);
++    }
++
++    /** Der Drache, so wie er gerade steht oder fliegt, in seinem Rahmen; er wächst mit dem Fenster auf. */
++    private void drawDragon(GuiGraphicsExtractor g, DragonEntity dragon, float a) {
++        float e = UiMotion.open(this.openedAt);
++        float s = 0.93f + 0.07f * e;
++        float midX = this.width / 2.0f;
++        float midY = this.height / 2.0f;
++        float lift = 10.0f * (1.0f - e);
++        int x0 = Math.round(midX + (this.leftPos + VIEW_X0 + 1 - midX) * s);
++        int y0 = Math.round(midY + lift + (this.topPos + VIEW_Y0 + 1 - midY) * s);
++        int x1 = Math.round(midX + (this.leftPos + VIEW_X1 - 1 - midX) * s);
++        int y1 = Math.round(midY + lift + (this.topPos + VIEW_Y1 - 1 - midY) * s);
++        Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI);
++        Quaternionf camera = new Quaternionf().rotateX(-12.0f * Mth.DEG_TO_RAD);
++        rotation.mul(camera);
++        EntityRenderer<? super DragonEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon);
++        // (derselbe Augenblick wie in der Welt dahinter, sonst ruckte er dort)
++        EntityRenderState state = renderer.createRenderState(dragon, this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
++        state.shadowPieces.clear();
++        state.outlineColor = 0;
++        float size = 1.0f;
++        if (state instanceof LivingEntityRenderState living) {
++            living.bodyRot = 180.0f + this.spin;
++            living.nameTag = null;
++            size = Math.max(0.05f, living.scale);
++            living.boundingBoxWidth = living.boundingBoxWidth / size;
++            living.boundingBoxHeight = living.boundingBoxHeight / size;
++            living.scale = 1.0f;
++        }
++        Vector3f translation = new Vector3f(0.0f, dragon.isFlying() ? 2.0f : 2.15f, 0.0f);
++        g.entity(state, (dragon.isFlying() ? 11.5f : 16.5f) * s, translation, rotation, camera, x0, y0, x1, y1);
++    }
++
++    @Override
++    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
++        HeroGui.shade(g, this.titleLabelX, this.titleLabelY + 4.0f, this.font.width(this.title) + 26.0f, 14.0f, 0.5f);
++        g.centeredText(this.font, this.title, this.titleLabelX, this.titleLabelY, HeroGui.GOLD);
++        g.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, HeroGui.MUTED, false);
++        g.text(this.font, Component.translatable(this.menu.hasBags() ? "gui.kingdomsatwar.dragon.bags" : "gui.kingdomsatwar.dragon.no_bags"), DragonMenu.BAG_X,
++                this.inventoryLabelY, HeroGui.MUTED, false);
++        DragonEntity dragon = this.menu.dragon();
++        if (dragon != null) {
++            this.drawState(g, dragon);
++        }
++        if (!this.menu.hasBags()) {
++            int y = DragonMenu.BAG_Y + 4;
++            for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.dragon.bags_hint"), 158)) {
++                g.text(this.font, line, DragonMenu.BAG_X, y, 0xFF6F677F, false);
++                y += 10;
++            }
++        }
++    }
++
++    /** Alter und Art, Leben, Wachstum. */
++    private void drawState(GuiGraphicsExtractor g, DragonEntity dragon) {
++        int x = CARD_X + 7;
++        int y = CARD_Y + 6;
++        int w = CARD_W - 14;
++        Component kind = Component.translatable("gui.kingdomsatwar.dragon.stage." + dragon.getStage().number());
++        g.text(this.font, kind, x, y, HeroGui.TEXT, false);
++        Component life = Component.translatable("gui.kingdomsatwar.dragon.life", Math.round(dragon.getHealth()), Math.round(dragon.getMaxHealth()));
++        g.text(this.font, life, x, y + 11, HeroGui.MUTED, false);
++        float share = dragon.getHealth() / Math.max(1.0f, dragon.getMaxHealth());
++        HeroGui.bar(g, x, y + 21, w, 7, share, share, 0.0f, share < 0.3f ? 0xFFE0503C : 0xFF6BC45A);
++        boolean grown = dragon.getStage().isLast();
++        Component growth = grown ? Component.translatable("gui.kingdomsatwar.dragon.grown")
++                : Component.translatable("gui.kingdomsatwar.dragon.growth", Math.round(this.menu.growth() * 100.0f));
++        g.text(this.font, growth, x, y + 31, HeroGui.MUTED, false);
++        HeroGui.bar(g, x, y + 41, w, 6, this.menu.growth(), this.menu.growth(), 0.0f, HeroGui.GOLD);
++    }
++
++    @Override
++    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
++        super.extractTooltip(g, mouseX, mouseY);
++        if (!this.menu.getCarried().isEmpty()) {
++            return;
++        }
++        if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
++            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.slot." + slot.kind()), mouseX, mouseY);
++        } else if (this.hoveredSlot == null && this.overDragon(mouseX, mouseY) && !this.dragging) {
++            g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.accessories.turn"), mouseX, mouseY);
++        } else if (this.menu.dragon() != null && mouseX - this.leftPos >= CARD_X && mouseX - this.leftPos < CARD_X + CARD_W && mouseY - this.topPos >= CARD_Y
++                && mouseY - this.topPos < CARD_Y + 56) {
++            DragonEntity dragon = this.menu.dragon();
++            g.setComponentTooltipForNextFrame(this.font, java.util.List.of(
++                    Component.translatable("gui.kingdomsatwar.dragon.attack", Math.round(dragon.getAttributeValue(Attributes.ATTACK_DAMAGE))),
++                    Component.translatable("gui.kingdomsatwar.dragon.armor", Math.round(dragon.getAttributeValue(Attributes.ARMOR)))), mouseX, mouseY);
++        }
++    }
++
++    // =====================================================================================
++    // Eingaben
++    // =====================================================================================
++
++    private boolean overDragon(double mouseX, double mouseY) {
++        double rx = mouseX - this.leftPos;
++        double ry = mouseY - this.topPos;
++        return rx >= VIEW_X0 && rx < VIEW_X1 && ry >= VIEW_Y0 && ry < VIEW_Y1;
++    }
++
++    @Override
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.overDragon(event.x(), event.y()) && this.menu.getCarried().isEmpty()) {
++            this.dragging = true;
++            return true;
++        }
++        return super.mouseClicked(event, doubleClick);
++    }
++
++    @Override
++    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
++        if (this.dragging) {
++            this.spin = (this.spin + (float) dx * 1.6f) % 360.0f;
++            return true;
++        }
++        return super.mouseDragged(event, dx, dy);
++    }
++
++    @Override
++    public boolean mouseReleased(MouseButtonEvent event) {
++        if (this.dragging) {
++            this.dragging = false;
++            return true;
++        }
++        return super.mouseReleased(event);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java
 index a9d0b9b4..83c08ac1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderState.java
@@ -531,10 +836,10 @@ index a0224473..0e684af1 100644
  
      @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-index d52629e3..95773a9d 100644
+index d52629e3..cb31888c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-@@ -2946,6 +2946,19 @@ public class ModLanguageProvider extends LanguageProvider {
+@@ -2946,6 +2946,39 @@ public class ModLanguageProvider extends LanguageProvider {
                  "Am Drachen benutzen · mit der Schere abnehmen");
          text("message.kingdomsatwar.dragon_armor_too_young", "%s must be tamed and fully grown to wear armour",
                  "%s muss gezähmt und ausgewachsen sein, um einen Panzer zu tragen");
@@ -545,6 +850,26 @@ index d52629e3..95773a9d 100644
 +        text(ModItems.loreKey("dragon_saddlebags", 1), "Room for 27 stacks on a saddled dragon", "Platz für 27 Stapel an einem gesattelten Drachen");
 +        text(ModItems.loreKey("dragon_saddlebags", 2), "Use on your saddled dragon · remove with shears", "Am gesattelten Drachen benutzen · mit der Schere abnehmen");
 +        text(ModItems.loreKey("dragon_saddlebags", 3), "On his back, your inventory key opens them", "Auf seinem Rücken öffnet sie die Inventartaste");
++        text("gui.kingdomsatwar.dragon.stage.1", "Hatchling", "Schlüpfling");
++        text("gui.kingdomsatwar.dragon.stage.2", "Young dragon", "Jungdrache");
++        text("gui.kingdomsatwar.dragon.stage.3", "Half-grown", "Halbwüchsig");
++        text("gui.kingdomsatwar.dragon.stage.4", "Fully grown", "Ausgewachsen");
++        text("gui.kingdomsatwar.dragon.stage.5", "Ancient", "Uralt");
++        text("gui.kingdomsatwar.dragon.life", "Health %s of %s", "Leben %s von %s");
++        text("gui.kingdomsatwar.dragon.growth", "Growing: %s%%", "Wächst: %s%%");
++        text("gui.kingdomsatwar.dragon.grown", "Will not grow any more", "Wächst nicht mehr");
++        text("gui.kingdomsatwar.dragon.attack", "Attack: %s", "Angriff: %s");
++        text("gui.kingdomsatwar.dragon.armor", "Armour: %s", "Rüstung: %s");
++        text("gui.kingdomsatwar.dragon.order.0", "Follow", "Folgen");
++        text("gui.kingdomsatwar.dragon.order.1", "Stay", "Bleiben");
++        text("gui.kingdomsatwar.dragon.order.2", "Roam freely", "Frei streifen");
++        text("gui.kingdomsatwar.dragon.slot.0", "Dragon armour", "Drachenpanzer");
++        text("gui.kingdomsatwar.dragon.slot.1", "Dragon saddle", "Drachensattel");
++        text("gui.kingdomsatwar.dragon.slot.2", "Saddlebags (need a saddle)", "Satteltaschen (brauchen einen Sattel)");
++        text("gui.kingdomsatwar.dragon.bags", "Saddlebags", "Satteltaschen");
++        text("gui.kingdomsatwar.dragon.no_bags", "No saddlebags", "Keine Satteltaschen");
++        text("gui.kingdomsatwar.dragon.bags_hint", "Put on a saddle and saddlebags: then he carries 27 stacks for you.",
++                "Leg ihm Sattel und Satteltaschen an: Dann trägt er 27 Stapel für dich.");
 +        text("message.kingdomsatwar.dragon_saddle_too_young", "%s must be tamed and fully grown to carry a saddle",
 +                "%s muss gezähmt und ausgewachsen sein, um einen Sattel zu tragen");
 +        text("message.kingdomsatwar.dragon_saddle_wrong", "This saddle is far too small for %s. It needs a dragon saddle",
@@ -601,9 +926,18 @@ index 483a9123..a5cdbc46 100644
  
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index e211d0d5..7aa8b541 100644
+index e211d0d5..9a3b1d9b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
+@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
+  * Drachenhorn schickt der Herr seine Drachen in den Krieg (siehe {@link DragonWar}): Sie fliegen dann Sturzangriffe
+  * mit ihrem Odem.
+  */
+-public class DragonEntity extends TamableAnimal {
++public class DragonEntity extends TamableAnimal implements net.minecraft.world.entity.HasCustomInventoryScreen {
+     private static final Identifier STAGE_MODIFIER = KingdomsAtWar.id("dragon_stage");
+     private static final EntityDataAccessor<Integer> DATA_STAGE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
+     private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
 @@ -92,20 +92,39 @@ public class DragonEntity extends TamableAnimal {
      private static final String[] MOODS = {"ruhe", "schnauben", "schuetteln", "schwanzzucken", "strecken", "umsehen", "gaehnen"};
      private static final int[] MOOD_LASTS = {0, 34, 40, 30, 70, 80, 56};
@@ -645,16 +979,19 @@ index e211d0d5..7aa8b541 100644
      public float flapPhase;
      public float flapPhaseO;
      /** 0 = am Boden (Flügel angelegt), 1 = in der Luft – weich, damit Abheben und Landen fließen. */
-@@ -140,6 +159,8 @@ public class DragonEntity extends TamableAnimal {
+@@ -140,7 +159,11 @@ public class DragonEntity extends TamableAnimal {
      private int nextIdleEvent = 80;
  
      private final DragonType dragonType;
 +    /** Was in den Satteltaschen steckt (nur auf dem Server; gezeigt wird es im Drachenfenster). */
 +    private final net.minecraft.world.SimpleContainer bags = new net.minecraft.world.SimpleContainer(BAG_SLOTS);
      private int growth;
++    /** Befehl, der gilt, sobald niemand mehr auf ihm sitzt (−1: keiner). */
++    private int wish = -1;
      private int breathCooldown;
      private int flightTicks;
-@@ -203,6 +224,7 @@ public class DragonEntity extends TamableAnimal {
+     private int groundTicks;
+@@ -203,6 +226,7 @@ public class DragonEntity extends TamableAnimal {
          builder.define(DATA_FLYING, false);
          builder.define(DATA_BREATH, 0);
          builder.define(DATA_MODE, (byte) MODE_FOLLOW);
@@ -662,7 +999,7 @@ index e211d0d5..7aa8b541 100644
      }
  
      @Override
-@@ -212,6 +234,10 @@ public class DragonEntity extends TamableAnimal {
+@@ -212,6 +236,10 @@ public class DragonEntity extends TamableAnimal {
          output.putInt("DragonGrowth", this.growth);
          output.putInt("DragonMode", this.getMode());
          output.putBoolean("DragonFlying", this.isFlying());
@@ -673,7 +1010,7 @@ index e211d0d5..7aa8b541 100644
          if (this.warTarget != null) {
              output.store("WarTarget", net.minecraft.core.UUIDUtil.CODEC, this.warTarget);
          }
-@@ -231,6 +257,11 @@ public class DragonEntity extends TamableAnimal {
+@@ -231,6 +259,11 @@ public class DragonEntity extends TamableAnimal {
          this.growth = input.getIntOr("DragonGrowth", 0);
          this.setMode(input.getIntOr("DragonMode", MODE_FOLLOW));
          this.setFlying(input.getBooleanOr("DragonFlying", false) && this.getStage().canFly());
@@ -685,7 +1022,48 @@ index e211d0d5..7aa8b541 100644
          this.warTarget = input.read("WarTarget", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
          this.strikeAt = input.read("StrikeAt", BlockPos.CODEC).orElse(null);
          this.strikeRadius = input.getDoubleOr("StrikeRadius", DragonWar.STRIKE_RADIUS);
-@@ -460,9 +491,20 @@ public class DragonEntity extends TamableAnimal {
+@@ -262,6 +295,40 @@ public class DragonEntity extends TamableAnimal {
+         this.setOrderedToSit(mode == MODE_SIT);
+     }
+ 
++    /** Ein Befehl aus dem Drachenfenster: Trägt er gerade jemanden, gilt er, sobald der abgestiegen ist. */
++    public void command(int mode) {
++        if (this.isVehicle()) {
++            this.wish = Mth.clamp(mode, 0, 2);
++            return;
++        }
++        this.setMode(mode);
++        this.navigation.stop();
++        this.setTarget(null);
++    }
++
++    /** Welcher Befehl gilt oder gleich gelten wird. */
++    public int wishedMode() {
++        return this.wish >= 0 ? this.wish : this.getMode();
++    }
++
++    @Override
++    protected void removePassenger(Entity passenger) {
++        super.removePassenger(passenger);
++        if (this.wish >= 0 && !this.isVehicle() && !this.level().isClientSide()) {
++            int mode = this.wish;
++            this.wish = -1;
++            this.setMode(mode);
++        }
++    }
++
++    /** Die Inventartaste öffnet auf seinem Rücken das Drachenfenster. */
++    @Override
++    public void openCustomInventoryScreen(Player player) {
++        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
++            DragonMenu.open(server, this);
++        }
++    }
++
+     /** Wachstum bis zur nächsten Stufe (0..1). */
+     public float getGrowthProgress() {
+         DragonStage stage = this.getStage();
+@@ -460,9 +527,20 @@ public class DragonEntity extends TamableAnimal {
          return (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 1.1f;
      }
  
@@ -707,7 +1085,7 @@ index e211d0d5..7aa8b541 100644
      }
  
      @Override
-@@ -471,9 +513,44 @@ public class DragonEntity extends TamableAnimal {
+@@ -471,9 +549,50 @@ public class DragonEntity extends TamableAnimal {
          return this.position().add(side);
      }
  
@@ -740,6 +1118,12 @@ index e211d0d5..7aa8b541 100644
 +        return true;
 +    }
 +
++    /** Nimmt die (leeren) Taschen ab, ohne sie fallen zu lassen. */
++    void takeBags() {
++        this.entityData.set(DATA_BAGS, false);
++        this.playSound(SoundEvents.DONKEY_CHEST, 0.8f, 0.7f);
++    }
++
 +    /** Nimmt die Taschen ab: Sie selbst und alles darin liegt danach neben ihm. */
 +    public void dropBags(ServerLevel level) {
 +        if (!this.hasBags()) {
@@ -753,7 +1137,7 @@ index e211d0d5..7aa8b541 100644
      }
  
      // =====================================================================================
-@@ -511,24 +588,119 @@ public class DragonEntity extends TamableAnimal {
+@@ -511,24 +630,120 @@ public class DragonEntity extends TamableAnimal {
          DragonBreath.tick(level, this, this.headPosition(), dir.normalize(), left);
      }
  
@@ -880,12 +1264,13 @@ index e211d0d5..7aa8b541 100644
 +
 +    private void land(ServerLevel level, LivingEntity target, double push) {
 +        if (super.doHurtTarget(level, target) && push > 0.0) {
-+            target.knockback(push * (0.6 + 0.4 * this.getStage().scale()), this.getX() - target.getX(), this.getZ() - target.getZ());
++            target.knockback(push * (0.6 + 0.4 * this.getStage().scale()), this.getX() - target.getX(), this.getZ() - target.getZ(),
++                    this.damageSources().mobAttack(this), 1.0f);
 +        }
      }
  
      public int getBreathTicks() {
-@@ -736,6 +908,8 @@ public class DragonEntity extends TamableAnimal {
+@@ -736,6 +951,8 @@ public class DragonEntity extends TamableAnimal {
          this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
          this.sitBlendO = this.sitBlend;
          this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() ? 1.0f : 0.0f, 0.06f);
@@ -894,7 +1279,7 @@ index e211d0d5..7aa8b541 100644
  
          // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
          float moved = flying || this.isPassenger() ? 0.0f
-@@ -764,8 +938,8 @@ public class DragonEntity extends TamableAnimal {
+@@ -764,8 +981,8 @@ public class DragonEntity extends TamableAnimal {
          if (this.since(this.roarAnimation, 0.0f) < ROAR_LASTS) {
              return "bruellen";
          }
@@ -905,7 +1290,7 @@ index e211d0d5..7aa8b541 100644
          }
          if (this.tickCount - this.landedAt < LAND_LASTS) {
              return "aufsetzen";
-@@ -785,7 +959,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -785,7 +1002,7 @@ public class DragonEntity extends TamableAnimal {
          return switch (act) {
              case "odem" -> this.tickCount - this.breathStart + partialTicks + (this.isFlying() ? BREATH_LEAD - BREATH_LEAD_AIR : 0);
              case "bruellen" -> this.since(this.roarAnimation, partialTicks);
@@ -914,7 +1299,7 @@ index e211d0d5..7aa8b541 100644
              case "aufsetzen" -> this.tickCount - this.landedAt + partialTicks;
              case "abheben" -> this.tickCount - this.liftedAt + partialTicks;
              default -> this.tickCount - this.idleEventStart + partialTicks;
-@@ -803,7 +977,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -803,7 +1020,7 @@ public class DragonEntity extends TamableAnimal {
              this.idleEvent = BossAnims.MOOD_NONE;
          }
          boolean roaring = this.since(this.roarAnimation, 0.0f) < ROAR_LASTS;
@@ -923,7 +1308,7 @@ index e211d0d5..7aa8b541 100644
          if (this.isBreathing() || this.isDeadOrDying() || roaring || biting) {
              this.idleEvent = BossAnims.MOOD_NONE;
              return;
-@@ -866,6 +1040,10 @@ public class DragonEntity extends TamableAnimal {
+@@ -866,6 +1083,10 @@ public class DragonEntity extends TamableAnimal {
              this.breathCooldown--;
          }
          this.tickBreath(level);
@@ -934,7 +1319,7 @@ index e211d0d5..7aa8b541 100644
          this.tickWarOrders(level);
          this.tickCourage();
          if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
-@@ -947,6 +1125,12 @@ public class DragonEntity extends TamableAnimal {
+@@ -947,6 +1168,12 @@ public class DragonEntity extends TamableAnimal {
              this.roarAnimation.start(this.tickCount);
          } else if (id == EVENT_BITE || id >= EVENT_BITE_AIMED - 2 && id <= EVENT_BITE_AIMED + 2) {
              this.biteDip = id == EVENT_BITE ? 0.0f : (id - EVENT_BITE_AIMED) / 2.0f;
@@ -947,7 +1332,7 @@ index e211d0d5..7aa8b541 100644
              this.biteAnimation.start(this.tickCount);
          } else {
              super.handleEntityEvent(id);
-@@ -955,12 +1139,17 @@ public class DragonEntity extends TamableAnimal {
+@@ -955,12 +1182,17 @@ public class DragonEntity extends TamableAnimal {
  
      @Override
      public boolean doHurtTarget(ServerLevel level, Entity target) {
@@ -969,7 +1354,7 @@ index e211d0d5..7aa8b541 100644
      }
  
      // =====================================================================================
-@@ -1008,22 +1197,54 @@ public class DragonEntity extends TamableAnimal {
+@@ -1008,22 +1240,54 @@ public class DragonEntity extends TamableAnimal {
              return InteractionResult.SUCCESS;
          }
  
@@ -1030,7 +1415,21 @@ index e211d0d5..7aa8b541 100644
          ItemStack armor = this.getBodyArmorItem();
          if (owner && armor.isDamaged() && armor.isValidRepairItem(stack)) {
              if (!this.level().isClientSide()) {
-@@ -1065,7 +1286,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1034,6 +1298,13 @@ public class DragonEntity extends TamableAnimal {
+             return InteractionResult.SUCCESS;
+         }
+ 
++        if (owner && stack.isEmpty() && !this.getStage().rideable() && !player.isSecondaryUseActive()) {
++            // zum Reiten noch zu jung: ein Blick ins Drachenfenster
++            if (!this.level().isClientSide()) {
++                this.openCustomInventoryScreen(player);
++            }
++            return InteractionResult.SUCCESS;
++        }
+         if (owner && (stack.isEmpty() || food)) {
+             if (player.isSecondaryUseActive()) {
+                 if (!this.level().isClientSide()) {
+@@ -1065,7 +1336,7 @@ public class DragonEntity extends TamableAnimal {
  
      @Override
      public boolean canUseSlot(EquipmentSlot slot) {
@@ -1039,7 +1438,7 @@ index e211d0d5..7aa8b541 100644
      }
  
      /** Nur der Besitzer kann den Panzer mit einer Schere abnehmen. */
-@@ -1372,6 +1593,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1372,6 +1643,7 @@ public class DragonEntity extends TamableAnimal {
      @Override
      protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
          super.dropCustomDeathLoot(level, source, killedByPlayer);
@@ -1047,7 +1446,7 @@ index e211d0d5..7aa8b541 100644
          int count = this.getStage().number() * 2 + this.random.nextInt(3);
          this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
      }
-@@ -1780,7 +2002,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1780,7 +2052,7 @@ public class DragonEntity extends TamableAnimal {
          private void ground(LivingEntity target, double dist) {
              DragonEntity d = this.dragon;
              // so weit heran, dass das Ziel vor dem Maul steht (nicht unter dem Hals)
@@ -1056,7 +1455,7 @@ index e211d0d5..7aa8b541 100644
              if (--this.recalc <= 0) {
                  this.recalc = 5;
                  if (dist > reach && !d.canBite(target)) {
-@@ -1796,7 +2018,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1796,7 +2068,7 @@ public class DragonEntity extends TamableAnimal {
                  this.lastPos = d.position();
              }
              double flat = target.position().subtract(d.position()).horizontalDistance();
@@ -1065,7 +1464,7 @@ index e211d0d5..7aa8b541 100644
                  // das Ziel steht unter dem Hals: ein, zwei Schritte zurück, damit es wieder vor dem Maul ist
                  d.getNavigation().stop();
                  d.getMoveControl().strafe(-0.55f, 0.0f);
-@@ -1875,9 +2097,12 @@ public class DragonEntity extends TamableAnimal {
+@@ -1875,9 +2147,12 @@ public class DragonEntity extends TamableAnimal {
              if (this.biteCooldown > 0 || d.isBreathing() || !(d.level() instanceof ServerLevel level)) {
                  return;
              }
@@ -1081,6 +1480,322 @@ index e211d0d5..7aa8b541 100644
                  if (this.air && this.phase == SWOOP) {
                      this.climb(target);
                  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
+new file mode 100644
+index 00000000..80679a17
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
+@@ -0,0 +1,310 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
++import io.github.sirschrolli.kingdomsatwar.registry.ModMenus;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.Container;
++import net.minecraft.world.SimpleContainer;
++import net.minecraft.world.SimpleMenuProvider;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.player.Inventory;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.inventory.AbstractContainerMenu;
++import net.minecraft.world.inventory.ContainerData;
++import net.minecraft.world.inventory.SimpleContainerData;
++import net.minecraft.world.inventory.Slot;
++import net.minecraft.world.item.ItemStack;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Das Drachenfenster (seit 2.0): was der Drache trägt (Panzer, Sattel, Satteltaschen), was in den Taschen steckt, wie es ihm geht und was er tun soll. Es öffnet sich mit der
++ * Inventartaste, wenn man auf ihm sitzt, und mit einem Klick, solange er zum Reiten zu jung ist. Wer nur mitfliegt, darf hineinschauen, aber nichts ändern.
++ */
++public class DragonMenu extends AbstractContainerMenu {
++    public static final int WIDTH = 350;
++    public static final int HEIGHT = 232;
++    /** Plätze: Panzer, Sattel, Taschen (links neben dem Drachen), die Taschen rechts unten, das eigene Inventar links unten. */
++    public static final int WORN_X = 13;
++    public static final int WORN_Y = 25;
++    public static final int WORN_ROW = 22;
++    public static final int BAG_X = 180;
++    public static final int BAG_Y = 148;
++    public static final int INVENTORY_X = 9;
++    public static final int INVENTORY_Y = 148;
++
++    /** Wachstum bis zur nächsten Stufe (Promille), Befehl, Taschen (0/1), darf er ändern (0/1). */
++    public static final int DATA = 4;
++    private static final int WORN = 3;
++    private static final int BAGS_END = WORN + DragonEntity.BAG_SLOTS;
++
++    private final @Nullable DragonEntity dragon;
++    private final Container worn;
++    private final Container bags;
++    private final ContainerData data;
++
++    /** Auf dem Bildschirm: Der Inhalt kommt vom Server. */
++    public DragonMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
++        this(id, inventory, inventory.player.level().getEntity(buf.readVarInt()) instanceof DragonEntity d ? d : null, new SimpleContainer(WORN),
++                new SimpleContainer(DragonEntity.BAG_SLOTS), new SimpleContainerData(DATA));
++    }
++
++    private DragonMenu(int id, Inventory inventory, @Nullable DragonEntity dragon, Container worn, Container bags, ContainerData data) {
++        super(ModMenus.DRAGON.get(), id);
++        this.dragon = dragon;
++        this.worn = worn;
++        this.bags = bags;
++        this.data = data;
++        for (int i = 0; i < WORN; i++) {
++            this.addSlot(new WornSlot(this, i, WORN_X, WORN_Y + i * WORN_ROW));
++        }
++        for (int i = 0; i < DragonEntity.BAG_SLOTS; i++) {
++            this.addSlot(new BagSlot(this, i, BAG_X + (i % 9) * 18, BAG_Y + (i / 9) * 18));
++        }
++        this.addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
++        this.addDataSlots(data);
++    }
++
++    /** Öffnet das Fenster für diesen Spieler. */
++    public static void open(ServerPlayer player, DragonEntity dragon) {
++        boolean owner = dragon.isOwnedBy(player);
++        ContainerData data = new ContainerData() {
++            @Override
++            public int get(int index) {
++                return switch (index) {
++                    case 0 -> Math.round(dragon.getGrowthProgress() * 1000.0f);
++                    case 1 -> dragon.wishedMode();
++                    case 2 -> dragon.hasBags() ? 1 : 0;
++                    default -> owner ? 1 : 0;
++                };
++            }
++
++            @Override
++            public void set(int index, int value) {}
++
++            @Override
++            public int getCount() {
++                return DATA;
++            }
++        };
++        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new DragonMenu(id, inventory, dragon, new Worn(dragon), dragon.bags(), data),
++                dragon.getDisplayName()), buf -> buf.writeVarInt(dragon.getId()));
++    }
++
++    public @Nullable DragonEntity dragon() {
++        return this.dragon;
++    }
++
++    public float growth() {
++        return this.data.get(0) / 1000.0f;
++    }
++
++    public int mode() {
++        return this.data.get(1);
++    }
++
++    public boolean hasBags() {
++        return this.data.get(2) != 0;
++    }
++
++    public boolean mayChange() {
++        return this.data.get(3) != 0;
++    }
++
++    /** Knöpfe 0 bis 2: folgen, bleiben, frei umherstreifen. */
++    @Override
++    public boolean clickMenuButton(Player player, int button) {
++        if (this.dragon == null || button < 0 || button > 2 || !this.mayChange()) {
++            return false;
++        }
++        if (!player.level().isClientSide()) {
++            this.dragon.command(button);
++        }
++        return true;
++    }
++
++    @Override
++    public boolean stillValid(Player player) {
++        return this.dragon != null && this.dragon.isAlive() && player.distanceToSqr(this.dragon) < 12.0 * 12.0;
++    }
++
++    @Override
++    public ItemStack quickMoveStack(Player player, int index) {
++        Slot slot = this.slots.get(index);
++        if (!slot.hasItem() || !slot.mayPickup(player)) {
++            return ItemStack.EMPTY;
++        }
++        ItemStack stack = slot.getItem();
++        ItemStack original = stack.copy();
++        int hotbar = BAGS_END + 27;
++        int end = hotbar + 9;
++        if (index < BAGS_END) {
++            if (!this.moveItemStackTo(stack, BAGS_END, end, index >= WORN)) {
++                return ItemStack.EMPTY;
++            }
++        } else {
++            boolean moved = false;
++            for (int i = 0; i < WORN && !moved; i++) {
++                Slot target = this.slots.get(i);
++                if (!target.hasItem() && target.mayPlace(stack)) {
++                    target.setByPlayer(stack.split(1));
++                    moved = true;
++                }
++            }
++            if (!moved && this.hasBags() && this.mayChange()) {
++                moved = this.moveItemStackTo(stack, WORN, BAGS_END, false);
++            }
++            if (!moved && !(index < hotbar ? this.moveItemStackTo(stack, hotbar, end, false) : this.moveItemStackTo(stack, BAGS_END, hotbar, false))) {
++                return ItemStack.EMPTY;
++            }
++        }
++        if (stack.isEmpty()) {
++            slot.setByPlayer(ItemStack.EMPTY);
++        } else {
++            slot.setChanged();
++        }
++        if (stack.getCount() == original.getCount()) {
++            return ItemStack.EMPTY;
++        }
++        slot.onTake(player, stack);
++        return original;
++    }
++
++    /** Ein Platz am Leib des Drachen. */
++    public static final class WornSlot extends Slot {
++        private final DragonMenu menu;
++
++        WornSlot(DragonMenu menu, int index, int x, int y) {
++            super(menu.worn, index, x, y);
++            this.menu = menu;
++        }
++
++        /** 0 Panzer, 1 Sattel, 2 Satteltaschen. */
++        public int kind() {
++            return this.getContainerSlot();
++        }
++
++        @Override
++        public boolean mayPlace(ItemStack stack) {
++            DragonEntity dragon = this.menu.dragon;
++            if (dragon == null || !this.menu.mayChange()) {
++                return false;
++            }
++            return switch (this.kind()) {
++                case 0 -> dragon.isEquippableInSlot(stack, EquipmentSlot.BODY);
++                case 1 -> dragon.isEquippableInSlot(stack, EquipmentSlot.SADDLE);
++                default -> stack.is(ModItems.DRAGON_SADDLEBAGS.get()) && dragon.isSaddled();
++            };
++        }
++
++        /** Die Taschen gehen erst ab, wenn sie leer sind; der Sattel erst, wenn keine Taschen mehr daran hängen und niemand darauf sitzt. */
++        @Override
++        public boolean mayPickup(Player player) {
++            DragonEntity dragon = this.menu.dragon;
++            if (dragon == null || !this.menu.mayChange()) {
++                return false;
++            }
++            return switch (this.kind()) {
++                case 0 -> true;
++                case 1 -> !this.menu.hasBags() && dragon.getPassengers().size() < 2;
++                default -> this.menu.bags.isEmpty();
++            };
++        }
++
++        @Override
++        public int getMaxStackSize() {
++            return 1;
++        }
++    }
++
++    /** Ein Platz in den Satteltaschen (nur da, wenn er welche trägt). */
++    public static final class BagSlot extends Slot {
++        private final DragonMenu menu;
++
++        BagSlot(DragonMenu menu, int index, int x, int y) {
++            super(menu.bags, index, x, y);
++            this.menu = menu;
++        }
++
++        @Override
++        public boolean isActive() {
++            return this.menu.hasBags();
++        }
++
++        @Override
++        public boolean mayPlace(ItemStack stack) {
++            return this.menu.hasBags() && this.menu.mayChange();
++        }
++
++        @Override
++        public boolean mayPickup(Player player) {
++            return this.menu.mayChange();
++        }
++    }
++
++    /** Was er am Leib trägt, als Behälter mit drei Plätzen. */
++    private record Worn(DragonEntity dragon) implements Container {
++        private static final EquipmentSlot[] SLOTS = {EquipmentSlot.BODY, EquipmentSlot.SADDLE};
++
++        @Override
++        public int getContainerSize() {
++            return WORN;
++        }
++
++        @Override
++        public boolean isEmpty() {
++            return this.getItem(0).isEmpty() && this.getItem(1).isEmpty() && this.getItem(2).isEmpty();
++        }
++
++        @Override
++        public ItemStack getItem(int slot) {
++            return slot < 2 ? this.dragon.getItemBySlot(SLOTS[slot]) : this.dragon.hasBags() ? new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()) : ItemStack.EMPTY;
++        }
++
++        @Override
++        public ItemStack removeItem(int slot, int amount) {
++            ItemStack stack = this.getItem(slot);
++            if (amount <= 0 || stack.isEmpty()) {
++                return ItemStack.EMPTY;
++            }
++            return this.removeItemNoUpdate(slot);
++        }
++
++        @Override
++        public ItemStack removeItemNoUpdate(int slot) {
++            ItemStack stack = this.getItem(slot);
++            this.setItem(slot, ItemStack.EMPTY);
++            return stack;
++        }
++
++        @Override
++        public void setItem(int slot, ItemStack stack) {
++            if (slot < 2) {
++                if (stack.isEmpty()) {
++                    this.dragon.setItemSlot(SLOTS[slot], ItemStack.EMPTY);
++                } else {
++                    this.dragon.setItemSlotAndDropWhenKilled(SLOTS[slot], stack);
++                }
++            } else if (stack.isEmpty()) {
++                if (this.dragon.level() instanceof ServerLevel) {
++                    this.dragon.takeBags();
++                }
++            } else {
++                this.dragon.attachBags();
++            }
++        }
++
++        @Override
++        public void setChanged() {}
++
++        @Override
++        public boolean stillValid(Player player) {
++            return this.dragon.isAlive();
++        }
++
++        @Override
++        public void clearContent() {}
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModItems.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModItems.java
 index 9b7603d8..e9a433ee 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModItems.java
@@ -1100,6 +1815,20 @@ index 9b7603d8..e9a433ee 100644
  
      // =====================================================================================
      // Magie: Aetherit-Stab, Zaubertafeln der Erzmagier (und die alten Runen)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModMenus.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModMenus.java
+index 5636fc6a..b1cd0adc 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModMenus.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModMenus.java
+@@ -21,5 +21,9 @@ public final class ModMenus {
+             MENUS.register("accessories", () -> IMenuTypeExtension.create((id, inventory, buf) ->
+                     new io.github.sirschrolli.kingdomsatwar.accessory.AccessoryMenu(id, inventory)));
+ 
++    /** Das Drachenfenster (seit 2.0): Panzer, Sattel, Satteltaschen, Befehle. */
++    public static final DeferredHolder<MenuType<?>, MenuType<io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu>> DRAGON =
++            MENUS.register("dragon", () -> IMenuTypeExtension.create(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu::new));
++
+     private ModMenus() {}
+ }
 diff --git a/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast b/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast
 index 96a9c984a8219976c50ef17752342f479aa69139..3f5662cb1eba87caccb9292e62202dd363b3f072 100644
 GIT binary patch
