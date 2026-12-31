@@ -143,9 +143,9 @@ final class CreeperTint {
                 }
             }
             case ROCK -> {
-                float crack = crack(x, y, z, 5.2f, 31);
+                float crack = crack(x, y, z, side, 5.0f, 31);
                 this.ramp(dab);
-                if (crack < (face ? 0.45f : 0.85f)) {
+                if (crack < (face ? 0.34f : 0.50f)) {
                     dab.color = mix(dab.color, 0x3B3C42, 0.72f);
                     dab.lift = -0.30f;
                 } else if (noise(x, y, z, 2.6f, 37) > 0.74f) {
@@ -167,8 +167,8 @@ final class CreeperTint {
                 }
             }
             case EMBERS -> {
-                float crack = crack(x, y, z, 5.4f, 61);
-                float heat = (face ? 0.5f : 0.75f) + Mth.clamp((y - 4.0f) / 20.0f, 0.0f, 1.0f) * 0.35f;
+                float crack = crack(x, y, z, side, 4.8f, 61);
+                float heat = (face ? 0.36f : 0.52f) + Mth.clamp((y - 4.0f) / 20.0f, 0.0f, 1.0f) * 0.22f;
                 this.ramp(dab);
                 if (crack < heat) {
                     dab.color = mix(0xFFB83A, 0xF0560E, Mth.clamp(crack / heat, 0.0f, 1.0f));
@@ -179,13 +179,13 @@ final class CreeperTint {
                 }
             }
             case VOID -> {
-                float vein = crack(x, y, z, 6.4f, 71);
+                float vein = crack(x, y, z, side, 6.2f, 71);
                 this.ramp(dab);
-                if (vein < (face ? 0.35f : 0.62f)) {
+                if (vein < (face ? 0.30f : 0.46f)) {
                     dab.color = 0xB45CF6;
                     dab.glow = 0.85f;
                     dab.lift = -0.34f;
-                } else if (vein < 1.5f) {
+                } else if (vein < 1.4f) {
                     dab.color = mix(dab.color, 0x9A7AB0, 0.30f);
                 }
             }
@@ -225,32 +225,45 @@ final class CreeperTint {
         return (h & 0xFFFFFF) / (float) 0x1000000;
     }
 
-    /** Wie weit (Modelleinheiten) ein Punkt von der Grenze zwischen zwei Schollen der Größe {@code size} weg ist – klein in den Rissen. */
-    private static float crack(float x, float y, float z, float size, int seed) {
-        float px = x / size + 64.0f;
-        float py = y / size + 64.0f;
-        float pz = z / size + 64.0f;
-        int ix = Mth.floor(px);
-        int iy = Mth.floor(py);
-        int iz = Mth.floor(pz);
-        float first = 9.0f;
-        float second = 9.0f;
-        for (int k = 0; k < 27; k++) {
-            int cx = ix + k % 3 - 1;
-            int cy = iy + k / 3 % 3 - 1;
-            int cz = iz + k / 9 - 1;
-            float dx = cx + 0.15f + 0.7f * hash(cx, cy, cz, seed) - px;
-            float dy = cy + 0.15f + 0.7f * hash(cx, cy, cz, seed + 1) - py;
-            float dz = cz + 0.15f + 0.7f * hash(cx, cy, cz, seed + 2) - pz;
-            float d = Mth.sqrt(dx * dx + dy * dy + dz * dz);
-            if (d < first) {
-                second = first;
-                first = d;
-            } else if (d < second) {
-                second = d;
+    /**
+     * Wie weit (Modelleinheiten) ein Bildpunkt vom nächsten Riss weg ist. Jede Fläche ist in Schollen der Größe {@code size} zersprungen; dazwischen laufen gerade,
+     * dünne Risse.
+     */
+    private static float crack(float x, float y, float z, int side, float size, int seed) {
+        int axis = side >> 1;
+        float a = (axis == 0 ? z : x) / size + 64.0f;
+        float b = (axis == 1 ? z : y) / size + 64.0f;
+        int ia = Mth.floor(a);
+        int ib = Mth.floor(b);
+        int plane = seed * 31 + side;
+        float nearA = 0.0f;
+        float nearB = 0.0f;
+        float least = Float.MAX_VALUE;
+        for (int k = 0; k < 9; k++) {
+            int ca = ia + k % 3 - 1;
+            int cb = ib + k / 3 - 1;
+            float da = ca + 0.12f + 0.76f * hash(ca, cb, 1, plane) - a;
+            float db = cb + 0.12f + 0.76f * hash(ca, cb, 2, plane) - b;
+            if (da * da + db * db < least) {
+                least = da * da + db * db;
+                nearA = da;
+                nearB = db;
             }
         }
-        return (second - first) * size * 0.5f;
+        float edge = 9.0f;
+        for (int k = 0; k < 25; k++) {
+            int ca = ia + k % 5 - 2;
+            int cb = ib + k / 5 - 2;
+            float da = ca + 0.12f + 0.76f * hash(ca, cb, 1, plane) - a;
+            float db = cb + 0.12f + 0.76f * hash(ca, cb, 2, plane) - b;
+            float wa = da - nearA;
+            float wb = db - nearB;
+            float length = Mth.sqrt(wa * wa + wb * wb);
+            if (length > 1.0e-4f) {
+                edge = Math.min(edge, ((nearA + da) * wa + (nearB + db) * wb) * 0.5f / length);
+            }
+        }
+        return edge * size;
     }
 
     /** Weiches Rauschen (0 bis 1, Mittel ein halb) mit Flecken der Größe {@code size}. */

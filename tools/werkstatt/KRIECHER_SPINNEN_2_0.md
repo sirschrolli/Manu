@@ -8,7 +8,7 @@ Direkt danach möchte ich das die Spinnen noch besser werden. Die Designs sind e
 
 ## Seine Wahl (Karten, 30.12., 23:00)
 **Creeper**
-- Designs: **jede Art ganz anders** – eigener Körper je Gegend, mal Pflanze, mal Tier, mal Stein oder Pilz.
+- Designs: **jede Art ganz anders** – eigener Körper je Gegend, mal Pflanze, mal Tier, mal Stein oder Pilz. *(überholt, siehe KURSWECHSEL)*
 - Neue Arten zu Wald, Wüste, Schnee, Höhle, Dschungel: **alle vier Gruppen** – Sumpf (voller Faulgas) und Küste (Tang und Muscheln, schwimmt), Berge (aus Fels, rollt) und Tiefe (Kristall mit scharfen Splittern), Nether (Magma) und Ende (teleportiert sich zu dir),
   ein **seltener Riese** (doppelt so groß, eigene Lebensleiste, gute Beute).
 - Attacken: **Sprengsamen werfen** (auf Abstand, die Samen gehen am Boden hoch), **sich tarnen** (als Busch, Kaktus, Schneehaufen oder Stein warten, bis du nah bist), **packen und festhalten** (Ranken oder Arme, während die Lunte brennt). **Nicht gewählt:** zerplatzen und nachwachsen.
@@ -26,7 +26,7 @@ Direkt danach möchte ich das die Spinnen noch besser werden. Die Designs sind e
 „**Die Creeper sollen nicht so aussehen… die sollen schon Standard bleiben nur verbessert**“ (Antwort auf die Kostprobe mit den ganz eigenen Körpern).
 Karten dazu (01:16): **Farbe und Details** je Gegend (Wüste sandfarben mit Stacheln, Schnee weiß mit Eiszapfen, Höhle mit Leuchtpilzen …) · **3D-Haut** (dieselbe Haut wie in
 Minecraft, aber die Pixel stehen leicht hervor) · Riese: **riesiger normaler Creeper** mit Moos und kleinen Bäumen auf Kopf und Rücken.
-→ Die Körper aus `tools/wesen/kriecher.py` kommen nicht in die Mod. Form, Gesicht und Haut holt sich die Mod beim Start aus dem Spiel des Spielers (nichts davon liegt im Projekt oder wird
+→ Die ganz eigenen Körper kommen nicht in die Mod (sie stehen noch in der Git-Geschichte, Commit 09c94ab8). Form, Gesicht und Haut holt sich die Mod beim Start aus dem Spiel des Spielers (nichts davon liegt im Projekt oder wird
 nachgezeichnet), darauf kommen Farbe, Relief, eigene Details je Gegend und neue Bewegungen. Attacken, Felder, Tarnung, Leben: bleiben wie zugesagt.
 **Lehre für die Spinnen:** erst eine Kostprobe zeigen und sein Urteil abwarten, bevor viel darauf gebaut wird.
 
@@ -47,10 +47,17 @@ beschatteter Oberfläche (`gestalt.py`); Bewegungen sind kleine Python-Funktione
 
 | Datei | Inhalt |
 |---|---|
-| `kriecher.py` | die elf Arten und der Riese; `python3 kriecher.py schau AUS.jpg [ART…]` |
-| `kriecher_clips.py` | alle Bewegungen; `pruefen` (rutschen die Füße?), `bogen AUS.jpg ART [CLIP@TICK…]`, `film AUS.mp4 [ART…]` |
+| `creeper.py` | nur die Einzelheiten je Gegend (Efeu, Stacheln, Eiszapfen, Pilze, Kristalle …) und die Verstecke, an einer grauen Gliederpuppe als Maß – **kein Creeper**; `python3 creeper.py schau\|deckung AUS.jpg [ART…]` |
+| `creeper_clips.py` | alle Bewegungen (gemeinsamer Bausatz `Wer`, `ruhe`, `gang`, `verstecken`, `zuenden`, `tod` …, je Art eigene Attacke); `pruefen` (kommen die Füße an, gehen Schleifen auf?), `bogen AUS.jpg ART [CLIP@TICK…]`, `film AUS.mp4 [ART…] [-- CLIP…]` |
 | `felder.py` | elf Felder am Boden, Wurzelgriff, Samen, Stachel, Kristallspeer, Tangseil, Blasen im Faulgas |
-| `ausgeben.py` | `kriecher`, `felder` → `assets/kingdomsatwar/beast/*.beast` und `textures/entity/beast/*`; `zeiten` → `CreeperClips.java` |
+| `ausgeben.py` | `creeper`, `felder` → `assets/kingdomsatwar/beast/*.beast` und `textures/entity/beast/*`; `zeiten` → `CreeperClips.java` |
+
+**Die Haut** macht das Spiel selbst: `client/beast/CreeperHide` liest beim ersten Anblick Modell (`ModelLayers.CREEPER`) und Textur (`minecraft:textures/entity/creeper/creeper.png`)
+aus dem Minecraft des Spielers (auch aus seinem Ressourcenpaket), legt sie auf die Knochen (huefte, taille, bauch, brust, kopf, Beine aus zwei Stücken), hebt helle Bildpunkte
+bis 0,7 Pixel an, lässt Augen und Maul einsinken und klebt alles mit den Einzelheiten in ein Bild (drei Feinheiten). `CreeperTint` färbt je Gegend (Farbleiter nach Helligkeit, dazu
+Muster: Sandschichten, Risse, Adern, Schuppen …). Augen und Maul glühen auf eigenen Knochen (`augen`, `rachen`), sonst sind es die dunklen Löcher, die man kennt.
+Neue Ressourcen (F3+T): `CreeperHide.reset()` im Zeichner. Der Creeperkopf als Block ist wieder der von Minecraft; das Bildnis der Riesenleiste holt sein Gesicht ebenfalls dort
+(`BossBarRenderer.CREEPER`, das Bild lässt ein Fenster frei).
 
 **Spielfenster `client/beast/`** (für alle künftigen Wesen): `BeastShape` (liest `.beast`), `BeastCube` (viele Vierecke, Abgewandtes fällt weg), `BeastPose`, `BeastAnimator`
 (Schritte, Überblendung, Federn, Blick, Blinzeln, Zerplatzen), `BeastModel(s)`, `BeastRenderer` (Grundlage jedes Zeichners), `BeastView`. Feinheit nach Entfernung: 13 und 36 Blöcke.
@@ -61,22 +68,25 @@ Der Knall läuft über `CreeperMixin` → `PlantCreeper.burst()`.
 
 | Art | Attacke | bleibt zurück | Tarnung | Verhalten |
 |---|---|---|---|---|
-| wald | Wurzeln halten fest | Dornenranken | Baumstumpf | |
+| wald | Wurzeln halten fest | Dornenranken | Busch mit Beeren | |
 | wueste | Stachelfächer | Stachelfeld (sticht, wer läuft) | Kaktus | wer ihn schlägt, sticht sich |
-| schnee | stürmt mit den Hörnern | Eis und Frost | Schneehaufen | läuft mit brennender Lunte weiter |
-| hoehle | Sporen: blind und vergiftet | Pilzfeld | Pilz | blind: hört nur (schleichen!) |
-| dschungel | wirft Sprengsamen | Säurepfütze | zugeklappte Falle | hält Abstand |
-| sumpf | Faulgas, das zündet | Morast mit Stichflammen | im Schlamm | schwimmt |
-| kueste | Tangseil zieht heran | Seeigel und Quallen | Schneckenhaus | schwimmt |
+| schnee | stürmt mit gesenktem Kopf | Eis und Frost | Schneehaufen | läuft mit brennender Lunte weiter |
+| hoehle | Sporen: blind und vergiftet | Pilzfeld | Pilzgruppe | hört nur (schleichen!) |
+| dschungel | schleudert Sprengsamen vom Rücken (Katapult) | Säurepfütze | Blattrosette | hält Abstand |
+| sumpf | Faulgas, das zündet | Morast mit Stichflammen | Schlammhügel mit Seerosen | schwimmt |
+| kueste | Tangarm zieht heran | Seeigel und Quallen | große Muschel | schwimmt |
 | berg | rollt als Fels, Pfeile prallen ab | Geröll | Felsblock | |
-| tiefe | Reihe Kristallspeere | Splitter | Kristall im Fels | Pfeile prallen oft ab |
-| glut | rennt hindurch, der Boden brennt | Lavafeld | erloschener Fels | feuerfest, Nether |
-| leere | Sog | Riss, der zieht | Haufen Endstein | taucht hinter einem auf, End |
+| tiefe | springt, Reihe Kristallspeere | Splitter | Kristallgruppe | Pfeile prallen oft ab |
+| glut | rennt hindurch, der Boden brennt | Lavafeld | erkalteter Brocken | feuerfest, Nether |
+| leere | Sog: seine Stücke gehen auseinander, dazwischen klafft die Leere | Riss, der zieht | Klumpen Endstein | schwebt, taucht hinter einem auf, End |
 
-**Urkriecher** (`entity/miniboss/UrkriecherEntity`): schläft als Hügel, `world/HillLairs` legt ihn sehr selten auf eine Waldlichtung (auch in alten Welten). Erdstoß mit Welle zum Überspringen,
-Wurzelwald, Samenregen, Gebrüll (ruft Waldkriecher). Feuer 1,5-fach, Äxte 1,25-fach. Eigene Leiste: `tools/bossbar_textures.py` (Bildnis aus der Werkstatt: `WESEN_PORTRAIT`).
+In jedem Versteck glimmen ab und zu zwei Augen auf (`Wer.spaeht`: wo sie herausschauen); solange er sich verbirgt, ist sein Kasten nur knapp einen Block hoch.
 
-**Klänge:** `tools/audio/kriecher_klang.py` (aus denselben freien Aufnahmen; Nennung über `kriecher_quellen.txt`). **Eier:** `tools/items_eggs_kriecher.py`.
+**Urkriecher** (`entity/miniboss/UrkriecherEntity`, gezeichnet 2,15-mal so groß wie ein Creeper: `GROWN`): schläft als Hügel, `world/HillLairs` legt ihn sehr selten auf eine Waldlichtung (auch in alten Welten). Erdstoß mit Welle zum Überspringen,
+Wurzelwald, Samenregen, Gebrüll (ruft Waldkriecher). Feuer 1,5-fach, Äxte 1,25-fach. Eigene Leiste: `tools/bossbar_textures.py` (`WESEN_PORTRAIT`: Moos und Bäumchen aus der Werkstatt, das Gesicht kommt aus dem Spiel).
+
+**Klänge:** `tools/audio/kriecher_klang.py` (alle zischen heiser, dazu der Klang ihrer Gegend; aus denselben freien Aufnahmen, Nennung über `kriecher_quellen.txt`).
+**Eier:** `tools/items_eggs_kriecher.py` (nur Farbe und Einzelheiten, kein Gesicht).
 
 **Prüfen:** `TESTS='kingdomsatwar:creeper_* kingdomsatwar:urkriecher_*'`; Bilder `kriecher`, Filme `film_kriecher_angriff1–4`, `film_kriecher_knall1–3`, `film_kriecher_gang`,
 `film_kriecher_tarnung`, `film_kriecher_riese`.

@@ -20,10 +20,10 @@ final class CreeperLang {
         text.add("entity.kingdomsatwar.gas_cloud", "Swamp Gas", "Faulgas");
         voice(text, "wald", "Forest Creepling", "Waldkriecher", "Old wood creaks", "Altes Holz knarrt");
         voice(text, "wueste", "Desert Creepling", "Wüstenkriecher", "Spines rattle", "Stacheln rasseln");
-        voice(text, "schnee", "Snow Creepling", "Schneekriecher", "Snow Creepling growls", "Schneekriecher grollt");
-        voice(text, "hoehle", "Cave Creepling", "Höhlenkriecher", "Cave Creepling smacks", "Höhlenkriecher schmatzt");
-        voice(text, "dschungel", "Jungle Creepling", "Dschungelkriecher", "Jungle Creepling snaps", "Dschungelkriecher schnappt");
-        voice(text, "sumpf", "Swamp Creepling", "Sumpfkriecher", "Swamp Creepling croaks", "Sumpfkriecher quakt");
+        voice(text, "schnee", "Snow Creepling", "Schneekriecher", "Ice cracks", "Eis knackt");
+        voice(text, "hoehle", "Cave Creepling", "Höhlenkriecher", "Cave Creepling hisses softly", "Höhlenkriecher zischt leise");
+        voice(text, "dschungel", "Jungle Creepling", "Dschungelkriecher", "Leaves rustle", "Blätter rascheln");
+        voice(text, "sumpf", "Swamp Creepling", "Sumpfkriecher", "Mud bubbles", "Morast blubbert");
         voice(text, "kueste", "Coast Creepling", "Küstenkriecher", "Shells clatter", "Muscheln klappern");
         voice(text, "berg", "Mountain Creepling", "Bergkriecher", "Rock grinds", "Fels mahlt");
         voice(text, "tiefe", "Crystal Creepling", "Kristallkriecher", "Crystals chime", "Kristalle klirren");

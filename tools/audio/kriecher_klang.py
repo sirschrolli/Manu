@@ -3,8 +3,8 @@
 Die Stimmen der Kriecher (seit 2.0): jede der elf Arten hat ihre eigene, dazu der Urkriecher.
 
 Aus denselben freien Aufnahmen wie die Umgebungsklänge (aufnahmen_quellen.tsv; Nennung in licenses/aufnahmen/AUFNAHMEN.txt), tiefer und langsamer gespielt,
-durch hohle Körper geschickt und übereinandergelegt: knarrendes Holz und ein Grollen für den Waldkriecher, Klapperschlange und Sand für den Wüstenkriecher,
-Eis und Bär für den Schneekriecher, Frösche für den Sumpf, klirrende Kristalle für die Tiefe …
+durch hohle Körper geschickt und übereinandergelegt. Es sind Creeper: Alle zischen, heiser und flatternd – und dazu klingt, woraus ihre Gegend gemacht ist: knarrendes
+Holz, rasselnde Stacheln, knackendes Eis, raschelnde Blätter, Blasen im Morast, Muscheln, mahlender Fels, klirrende Kristalle …
 
     python3 tools/audio/kriecher_klang.py [ART …]           schreibt sounds/entity/creeper/*.ogg und die Einträge in sounds.json
     python3 tools/audio/kriecher_klang.py --bogen AUS.png   Spektrogramme aller Stimmen
@@ -137,6 +137,13 @@ def grollen(v: int, f: float) -> np.ndarray:
     return st(("ms/bear_01", "ms/bear_02", "ms/leopard_growl_01")[v % 3], f=f, laenge=1.8)
 
 
+def zischen(v: int, f: float = 1.0, flattern: float = 26.0) -> np.ndarray:
+    """Das heisere Zischen, an dem man jeden Creeper erkennt."""
+    schlange = biege(st(("ms/cobra_01", "ms/cobra_02")[v % 2], f=0.62 * f), 0.9, 1.15, 0.8)
+    luft = huelle(tief(ab(("ts/compressed-air-spray-01", "ts/compressed-air-spray-02")[(v + 1) % 2], 0.06, 0.42 if v % 2 else 0.9, 0.55 * f, 0), 4200 * f, 2), (0, 0.1), (0.25, 1), (0.7, 0.8), (1, 0))
+    return norm(rau(misch((schlange, 0, 0), (luft, 0.03, -5)), flattern, 0.45, v))
+
+
 def wald(was: str, v: int) -> np.ndarray:
     holz = [st("ms/tree_creak", v, f=0.62), st("esc/4-128659-A-33", v, f=0.55), st("esc/5-191497-A-33", v, f=0.7)]
     laub = st(("ms/leaves_01", "ms/leaves_02", "ms/leaves_01")[v], v, f=0.85, sauber=0.3)
@@ -165,60 +172,60 @@ def wueste(was: str, v: int) -> np.ndarray:
 def schnee(was: str, v: int) -> np.ndarray:
     eis = st("lu/icecrack", v, f=0.8, sauber=0.3)
     tritt = st("ms/node_step_snow.%d" % (v + 1), f=0.6, sauber=0)
+    knack = streu([st("ms/node_dig_ice.1", f=0.9, sauber=0), st("ms/node_dig_ice.2", f=0.9, sauber=0)], 4 + v, 0.5, v + 2, laut=(0.4, 0.9))
     if was == "call":
-        return fertig(misch((hohl(rau(biege(grollen(v, 0.72), 0.9, 1.1, 0.7), 19, 0.45, v), 130, 300, 640), 0, 0), (st("esc/5-261464-A-23", v, f=0.7), 0.25, -8), (eis, 0.35, -11), (tritt, 0.05, -10)), -20, 0.08, v)
+        return fertig(misch((hohl(biege(zischen(v, 0.85, 19), 0.9, 1.1, 0.75), 260, 700, 1900), 0, 0), (hohl(grollen(v, 0.55), 110, 260), 0.05, -8), (eis, 0.2, -5), (knack, 0.35, -5), (tritt, 0.05, -9)), -20, 0.08, v)
     if was == "hurt":
-        return fertig(misch((hohl(biege(grollen(v + 1, 1.05), 1.3, 0.8), 190, 460, 900), 0, 0), (st("ms/node_dig_ice.%d" % (v % 2 + 1), f=0.8, sauber=0), 0, -1), (eis[:int(0.4 * SR)], 0.03, -9)), -19)
+        return fertig(misch((st("ms/node_dig_ice.%d" % (v % 2 + 1), f=0.8, sauber=0), 0, 1), (hohl(biege(zischen(v + 1, 1.15)[:int(0.42 * SR)], 1.4, 0.85), 380, 980, 2300), 0.01, 0), (eis[:int(0.4 * SR)], 0.03, -7)), -19)
     bruch = streu([st("ms/node_dug_ice", f=0.8, sauber=0), st("ms/node_dig_ice.1", sauber=0), st("ms/node_dig_ice.2", sauber=0)], 12, 0.9, v, dicht=1.0)
-    return fertig(misch((hohl(rau(biege(st("ms/bear_02", f=0.55), 1.1, 0.5), 17, 0.6, v), 120, 280, 600), 0, 0), (eis, 0.2, -5), (dumpf(v, 0.55), 1.05, 6), (bruch, 1.05, -2), (tritt, 1.1, -3)), -19, 0.1, v)
+    return fertig(misch((hohl(biege(zischen(v, 0.8, 17), 1.1, 0.75, 0.5), 220, 600, 1600), 0, 0), (hohl(biege(st("ms/bear_02", f=0.5), 1.0, 0.5), 110, 250), 0, -7), (eis, 0.2, -3), (dumpf(v, 0.55), 1.05, 6),
+                        (bruch, 1.05, -1), (tritt, 1.1, -3)), -19, 0.1, v)
 
 
 def hoehle(was: str, v: int) -> np.ndarray:
-    schmatz = [st("esc/1-20545-A-28", v % 2, f=1.6, laenge=0.8), st("ms/gorilla_grunt", v + 1, f=0.7), st("esc/5-261464-A-23", v, f=0.8)]
     nass = streu([st("esc/4-188293-A-15", 0, f=0.7), st("ms/node_step_snow.2", f=0.5, sauber=0)], 5, 0.4, v)
     pfff = huelle(tief(ab("ts/compressed-air-spray-01", 0.08, 0.45, 0.5, 0), 3200, 2), (0, 0.2), (0.2, 1), (1, 0))
     if was == "call":
         klick = streu([st("ms/bat_0%d" % (v + 1), f=0.35, sauber=0.3)[:int(0.05 * SR)]], 6 + v, 0.35, v, laut=(0.8, 1), hoehe=(0.95, 1.05))       # er horcht: schnelles Klicken
-        return fertig(misch((hohl(biege(schmatz[v], 0.8, 1.2, 0.7), 260, 620, 1500), 0, 0), (nass, 0.12, -5), (norm(tief(klick, 5200)), 0.4, -6), (pfff, 0.75, -13)), -21, 0.18, v)
+        return fertig(misch((norm(tief(klick, 5200)), 0, -2), (hohl(biege(zischen(v, 0.75, 21), 0.8, 1.15, 0.7), 230, 610, 1500), 0.25, 0), (nass, 0.35, -8), (pfff, 0.8, -10)), -22, 0.2, v)
     if was == "hurt":
-        return fertig(misch((pfff, 0, 0), (hohl(biege(schmatz[v], 1.7, 1.0), 380, 900, 1900), 0, 0), (nass, 0.02, -4)), -19, 0.1, v)
+        return fertig(misch((pfff, 0, 0), (hohl(biege(zischen(v + 1, 1.1)[:int(0.4 * SR)], 1.5, 0.9), 360, 920, 2000), 0, 0), (nass, 0.02, -5)), -19, 0.12, v)
     luft = huelle(tief(ab("ts/compressed-air-spray-02", 0.1, 1.6, 0.6, 0), 2600, 2), (0, 0.3), (0.15, 1), (1, 0))
-    return fertig(misch((biege(luft, 1.2, 0.5), 0, -2), (hohl(rau(biege(schmatz[(v + 1) % 3], 1.0, 0.45), 15, 0.6, v), 230, 540, 1300), 0.02, 0), (nass, 0.9, 0), (dumpf(v, 1.0), 1.3, 0)), -19, 0.16, v)
+    return fertig(misch((biege(luft, 1.2, 0.5), 0, -2), (hohl(biege(zischen(v, 0.8, 15), 1.05, 0.5), 220, 560, 1350), 0.02, 0), (nass, 0.9, 0), (dumpf(v, 1.0), 1.3, 0)), -19, 0.18, v)
 
 
 def dschungel(was: str, v: int) -> np.ndarray:
-    kehle = [st("ms/raccoon_chatter", v, f=0.55), st("ms/monkey_01", f=0.6), st("ms/raccoon_chatter_baby_01", f=0.42)]
     laub = st("ms/leaves_02", f=0.9, sauber=0.3)
-    schnapp = misch((st("ki/impactWood_light_00%d" % (v % 4), f=0.8, sauber=0), 0, 0), (st("esc/1-103999-A-30", v, f=1.1, sauber=0)[:int(0.12 * SR)], 0.005, -4))
+    laub2 = st("ms/leaves_01", v, f=1.05, sauber=0.3)
     if was == "call":
-        return fertig(misch((hohl(rau(biege(kehle[v], 0.8, 1.15, 0.75), 24, 0.5, v), 310, 780, 1700), 0, 0), (schnapp, 0.42, -3), (schnapp, 0.56 + v * 0.03, -5), (laub, 0.1, -10)), -21, 0.05, v)
+        return fertig(misch((laub2, 0, -2), (hohl(biege(zischen(v, 1.0, 29), 0.85, 1.2, 0.8), 330, 860, 2100), 0.12, 0), (laub, 0.35, -4), (streu([st("ms/node_dig_cracky.1", f=1.5, sauber=0)], 3, 0.4, v), 0.3, -10)), -21, 0.05, v)
     if was == "hurt":
-        return fertig(misch((hohl(biege(kehle[(v + 1) % 3], 1.6, 0.9), 420, 1000, 2100), 0, 0), (laub, 0, -5), (dumpf(v, 1.3), 0, -2)), -19)
+        return fertig(misch((laub, 0, -1), (hohl(biege(zischen(v + 1, 1.3)[:int(0.4 * SR)], 1.5, 0.9), 430, 1080, 2500), 0, 0), (dumpf(v, 1.3), 0, -1)), -19)
     platsch = [st("esc/3-164592-A-15", f=0.8), st("esc/3-164593-A-15", f=0.8)][v % 2][:int(0.7 * SR)]
-    return fertig(misch((hohl(rau(biege(kehle[v % 3], 1.2, 0.4), 18, 0.6, v), 280, 690, 1500), 0, 0), (streu([st("ms/node_dig_cracky.1", f=1.0, sauber=0), laub], 6, 0.5, v), 0.4, -4), (dumpf(v, 0.9), 0.95, 2),
-                        (raender(platsch, 0.004, 0.2), 0.95, -2)), -19, 0.05, v)
+    return fertig(misch((hohl(biege(zischen(v, 0.95, 18), 1.15, 0.45), 290, 740, 1700), 0, 0), (streu([st("ms/node_dig_cracky.1", f=1.0, sauber=0), laub], 7, 0.6, v), 0.3, -2), (dumpf(v, 0.9), 0.95, 2),
+                        (raender(platsch, 0.004, 0.2), 0.95, -2), (laub2, 1.0, -3)), -19, 0.05, v)
 
 
 def sumpf(was: str, v: int) -> np.ndarray:
-    frosch = [st("lu/wooden_frog", f=0.42), st("esc/5-237499-A-4", 1, f=0.36, laenge=1.2), st("esc/1-15689-A-4", 0, f=0.4)]
     blub = streu([st("esc/3-156907-A-15", f=0.45), st("esc/4-188293-A-15", f=0.4)], 6, 0.6, v, hoehe=(0.7, 1.2))
+    gurgel = norm(rau(hohl(zischen(v, 0.62, 11), 150, 380, 900, trocken=0.2), 9 + v, 0.7, v + 4))
     if was == "call":
-        return fertig(misch((hohl(biege(frosch[v], 0.85, 1.1, 0.8), 140, 330, 760), 0, 0), (blub, 0.25, -7)), -20, 0.1, v)
+        return fertig(misch((biege(gurgel, 0.85, 1.15, 0.8), 0, 0), (blub, 0.1, -1), (biege(blub, 0.7, 1.0), 0.6, -4)), -20, 0.1, v)
     if was == "hurt":
-        return fertig(misch((hohl(biege(frosch[v][:int(0.45 * SR)], 1.7, 1.0), 220, 540, 1150), 0, 0), (dumpf(v, 0.9), 0, -1), (blub, 0.03, -8)), -19)
-    return fertig(misch((hohl(rau(biege(frosch[(v + 1) % 3], 1.15, 0.42), 13, 0.55, v), 120, 280, 640), 0, 0), (blub, 0.5, -2), (biege(blub, 1.0, 0.5), 1.1, -1), (dumpf(v, 0.6), 1.15, 5)), -19, 0.1, v)
+        return fertig(misch((hohl(biege(zischen(v + 1, 0.95, 16)[:int(0.42 * SR)], 1.4, 0.85), 230, 580, 1300), 0, 0), (dumpf(v, 0.9), 0, 1), (blub, 0.02, -3)), -19)
+    return fertig(misch((biege(gurgel, 1.1, 0.45), 0, 0), (blub, 0.4, 0), (biege(blub, 1.0, 0.5), 1.1, 0), (dumpf(v, 0.6), 1.15, 5)), -19, 0.1, v)
 
 
 def kueste(was: str, v: int) -> np.ndarray:
     muschel = [st("ms/skeleton_bones", f=1.35)[:int(0.08 * SR)], st("ki/impactGlass_light_000", f=0.7, sauber=0), st("ki/impactWood_light_002", f=1.7, sauber=0)]
     klapper = streu(muschel, 13, 0.55, v + 3, laut=(0.4, 1), hoehe=(0.8, 1.5))
-    robbe = st("ms/sea_lion_0%d" % (v + 1), f=0.8)
+    welle = st("esc/3-164594-A-15", f=0.8)[:int(0.7 * SR)]
     if was == "call":
-        return fertig(misch((klapper, 0, 0), (hohl(rau(biege(robbe, 0.8, 1.1, 0.8), 21, 0.5, v), 240, 560, 1250), 0.18, 0), (st("esc/3-164594-A-15", f=0.8)[:int(0.5 * SR)], 0.25, -13)), -21, 0.08, v)
+        return fertig(misch((klapper, 0, -1), (hohl(biege(zischen(v, 0.85, 23), 0.8, 1.15, 0.75), 250, 640, 1500), 0.15, 0), (raender(welle, 0.05, 0.3), 0.2, -7)), -21, 0.08, v)
     if was == "hurt":
-        return fertig(misch((streu(muschel, 5, 0.09, v), 0, 0), (hohl(biege(robbe[:int(0.4 * SR)], 1.6, 1.0), 330, 780, 1600), 0.01, 0)), -19)
-    return fertig(misch((hohl(rau(biege(st("ms/sea_lion_03", f=0.75), 1.1, 0.45), 16, 0.6, v), 210, 500, 1100), 0, 0), (streu(muschel, 24, 0.9, v, dicht=1.3), 0.6, 0), (dumpf(v, 0.8), 1.15, 3),
-                        (raender(st("esc/3-164595-A-15", f=0.8)[:int(0.8 * SR)], 0.01, 0.3), 1.1, -6)), -19, 0.08, v)
+        return fertig(misch((streu(muschel, 5, 0.09, v), 0, 1), (hohl(biege(zischen(v + 1, 1.15)[:int(0.4 * SR)], 1.4, 0.9), 360, 900, 2000), 0.01, 0), (raender(welle[:int(0.3 * SR)], 0.004, 0.15), 0.01, -6)), -19)
+    return fertig(misch((hohl(biege(zischen(v, 0.85, 16), 1.1, 0.5), 220, 560, 1300), 0, 0), (streu(muschel, 24, 0.9, v, dicht=1.3), 0.6, 0), (dumpf(v, 0.8), 1.15, 3),
+                        (raender(st("esc/3-164595-A-15", f=0.8)[:int(0.8 * SR)], 0.01, 0.3), 1.1, -4)), -19, 0.08, v)
 
 
 def berg(was: str, v: int) -> np.ndarray:
@@ -246,14 +253,13 @@ def tiefe(was: str, v: int) -> np.ndarray:
 
 def glut(was: str, v: int) -> np.ndarray:
     feuer = ab("ms/fire_crackle", 0.8 + v * 2.6, 1.3, 0.75, 0)
-    fauch = st(("ms/leopard_snarl_01", "ms/tiger_snarl_01", "ms/jaguar_saw")[v], v, f=0.75, laenge=1.4)
     stoss = huelle(tief(st("sp/ambi_swoosh", f=1.5, sauber=0), 2600, 2), (0, 0.2), (0.4, 1), (1, 0))
     if was == "call":
-        return fertig(misch((hohl(rau(biege(fauch, 0.85, 1.15, 0.8), 31, 0.4, v), 260, 640, 1450), 0, 0), (feuer, 0, -6), (stoss, 0.1, -8)), -21)
+        return fertig(misch((hohl(biege(zischen(v, 1.1, 33), 0.85, 1.2, 0.8), 300, 820, 2200), 0, 0), (feuer, 0, -4), (stoss, 0.1, -5)), -21)
     if was == "hurt":
-        return fertig(misch((hohl(biege(fauch[:int(0.5 * SR)], 1.6, 1.0), 360, 880, 1800), 0, 0), (stoss[:int(0.5 * SR)], 0, -4), (st("ms/fire_crackle", v, f=0.9, sauber=0), 0.03, -5)), -19)
+        return fertig(misch((hohl(biege(zischen(v + 1, 1.35, 36)[:int(0.42 * SR)], 1.5, 0.95), 420, 1080, 2600), 0, 0), (stoss[:int(0.5 * SR)], 0, -2), (st("ms/fire_crackle", v, f=0.9, sauber=0), 0.03, -4)), -19)
     zisch = huelle(ab("ts/compressed-air-spray-02", 0.05, 1.7, 0.7, 0), (0, 0), (0.12, 1), (1, 0))
-    return fertig(misch((hohl(rau(biege(fauch, 1.1, 0.45), 20, 0.5, v), 220, 540, 1200), 0, 0), (stoss, 0.05, -3), (norm(tief(zisch, 7000, 2)), 0.75, -5), (streu([st("ms/fire_crackle", i, sauber=0) for i in range(4)], 9, 1.2, v), 0.3, -6),
+    return fertig(misch((hohl(biege(zischen(v, 1.0, 22), 1.1, 0.5), 240, 640, 1500), 0, 0), (stoss, 0.05, -2), (norm(tief(zisch, 7000, 2)), 0.75, -4), (streu([st("ms/fire_crackle", i, sauber=0) for i in range(4)], 12, 1.1, v), 0.4, -3),
                         (dumpf(v, 0.9), 1.1, 0)), -19)
 
 

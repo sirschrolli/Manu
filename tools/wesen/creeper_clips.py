@@ -372,7 +372,7 @@ def _():
         z = {}
         for i, b in enumerate(("vl", "hr", "vr", "hl")):
             u = (h.t - 6 - i * 19) / 10.0
-            z[b] = (0, 1.7 * bogen_(u) if 0 < u < 1 else 0.0, 0.5 * bogen_(u) * (1 if b[0] == "v" else -1) if 0 < u < 1 else 0.0)
+            z[b] = (0, 1.25 * bogen_(u) if 0 < u < 1 else 0.0, 0.4 * bogen_(u) * (1 if b[0] == "v" else -1) if 0 < u < 1 else 0.0)
         h.fuesse(z)
     r.fn = fn
 
