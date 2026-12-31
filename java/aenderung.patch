@@ -1,8 +1,67 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-index 31da0a32..961c82a4 100644
+index 31da0a32..fa5be58c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-@@ -197,7 +197,7 @@ final class CreeperShowcase {
+@@ -3,6 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.dev;
+ import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
+ import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
+ 
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.beast.CreeperHide;
++import io.github.sirschrolli.kingdomsatwar.client.boss.BossBarRenderer;
+ import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
+ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+@@ -92,6 +95,7 @@ final class CreeperShowcase {
+         Stage stage = new Stage();
+         RulerShowcase.prepare(steps, stage);
+         Look[] all = Look.values();
++        steps.add(Step.once(minecraft -> tailor()));
+         for (int row = 0; row < 3; row++) {
+             int from = row * 4;
+             int count = Math.min(4, all.length - from);
+@@ -146,7 +150,23 @@ final class CreeperShowcase {
+         }
+     }
+ 
+-    /** Der Urkriecher wach und schlafend, daneben ein Mensch und ein Waldkriecher; dazu der Kopf als Block und auf dem Kopf. */
++    /** Misst, wie lange der erste Anblick jeder Art dauert (die Haut wird dann geschneidert). */
++    private static void tailor() {
++        CreeperHide.reset();
++        for (int round = 0; round < 2; round++) {
++            StringBuilder line = new StringBuilder();
++            long all = System.nanoTime();
++            for (Look look : Look.values()) {
++                long from = System.nanoTime();
++                CreeperHide.of(look.id());
++                line.append(' ').append(look.id()).append(String.format(java.util.Locale.ROOT, " %.1f", (System.nanoTime() - from) / 1.0e6));
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] Creeperhaut, Durchgang {}: zusammen {} ms;{}", round + 1, String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - all) / 1.0e6), line);
++            CreeperHide.reset();
++        }
++    }
++
++    /** Der Urkriecher wach und schlafend, daneben ein Mensch und ein Waldkriecher; dazu der Kopf als Block und auf dem Kopf und seine Lebensleiste. */
+     static void giants(Deque<Step> steps) {
+         Stage stage = new Stage();
+         RulerShowcase.prepare(steps, stage);
+@@ -183,6 +203,15 @@ final class CreeperShowcase {
+         steps.add(RulerShowcase.at(stage, 0.6, 1.9, 4.6, 0.6, 1.2, 0.0));
+         steps.add(Step.waitTicks(50));
+         steps.add(Step.screenshot("kriecher_kopf"));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.guiScale().set(4);
++            minecraft.resizeGui();
++            BossBarRenderer.devReset();
++            minecraft.gui.setScreen(new BossBarGalleryScreen(new String[] {"urkriecher", "urkriecher"}, new float[] {0.86f, 0.34f}, 1, 30));
++        }));
++        steps.add(Step.waitTicks(70));
++        steps.add(Step.screenshot("kriecher_leiste"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+     }
+ 
+     // =====================================================================================
+@@ -197,7 +226,7 @@ final class CreeperShowcase {
              case "film_kriecher_angriff1" -> attacks(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE);
              case "film_kriecher_angriff2" -> attacks(steps, stage, scene, Look.HOEHLE, Look.DSCHUNGEL, Look.SUMPF);
              case "film_kriecher_angriff3" -> attacks(steps, stage, scene, Look.KUESTE, Look.BERG, Look.TIEFE);
@@ -11,7 +70,7 @@ index 31da0a32..961c82a4 100644
              case "film_kriecher_knall1" -> bursts(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE, Look.HOEHLE);
              case "film_kriecher_knall2" -> bursts(steps, stage, scene, Look.DSCHUNGEL, Look.SUMPF, Look.KUESTE, Look.BERG);
              case "film_kriecher_knall3" -> bursts(steps, stage, scene, Look.TIEFE, Look.GLUT, Look.LEERE);
-@@ -288,8 +288,12 @@ final class CreeperShowcase {
+@@ -288,8 +317,12 @@ final class CreeperShowcase {
              while (i < looks.length - 1 && now >= starts[i + 1]) {
                  i++;
              }
@@ -26,7 +85,7 @@ index 31da0a32..961c82a4 100644
          });
      }
  
-@@ -330,7 +334,7 @@ final class CreeperShowcase {
+@@ -330,7 +363,7 @@ final class CreeperShowcase {
              giant[0].getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
              target[0] = dummy(level, stage, 1.8, 0.0, 90.0f);
          }));
@@ -35,7 +94,7 @@ index 31da0a32..961c82a4 100644
          List<Cue> cues = new ArrayList<>();
          cues.add(new Cue(14, level -> giant[0].miniBoss().wake(level, null)));
          String[] arts = {"stomp", "roar", "roots", "seeds"};
-@@ -342,36 +346,37 @@ final class CreeperShowcase {
+@@ -342,36 +375,37 @@ final class CreeperShowcase {
                  giant[0].miniBoss().force(level, arts[index], target[0]);
              }));
          }
@@ -91,7 +150,7 @@ index 31da0a32..961c82a4 100644
      }
  
      /** Sechs liegen in der Tarnung und brechen nacheinander hervor. */
-@@ -387,12 +392,18 @@ final class CreeperShowcase {
+@@ -387,12 +421,18 @@ final class CreeperShowcase {
                  mobs.add(mob);
              }
          }));
