@@ -164,7 +164,7 @@ public class TerragonEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.bodyPoint(0, 4.8 * this.collapse(), 3.0).add(this.headDir().scale(6.3 + this.attackHeadReach())).add(0, -0.2, 0);
+        return this.bodyPoint(0, 4.8 * this.collapse(), 3.0).add(this.headDir().scale(7.4 + this.attackHeadReach())).add(0, 2.5 * this.collapse(), 0);
     }
 
     @Override

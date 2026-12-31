@@ -19,6 +19,12 @@ public class DragonRenderState extends BossRenderState {
     /** Sein Panzer und sein Sattelzeug in derselben Haltung ({@code null}: trägt er nicht). */
     public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose armorPose;
     public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose saddlePose;
+    /** In welcher Farbe man ihn gefärbt hat ({@code null}: gar nicht). */
+    public net.minecraft.world.item.@org.jspecify.annotations.Nullable DyeColor dye;
+    /** Das Banner an seinem Sattel ({@code null}: keins). */
+    public io.github.sirschrolli.kingdomsatwar.client.dragon.DragonBanner.@org.jspecify.annotations.Nullable Cloth banner;
+    /** Seine Narben und Ringe ({@code null}: keine). */
+    public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose marksPose;
     public DragonType dragonType = DragonType.FIRE;
     public DragonStage stage = DragonStage.HATCHLING;
     public boolean flying;

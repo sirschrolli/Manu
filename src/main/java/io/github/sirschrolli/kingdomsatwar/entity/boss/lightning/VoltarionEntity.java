@@ -146,7 +146,7 @@ public class VoltarionEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.neckBase().add(this.neckDir().scale(7.1 + this.attackHeadReach())).add(0, 2.6 * this.collapse(), 0);
+        return this.neckBase().add(this.neckDir().scale(9.6 + this.attackHeadReach())).add(0, 3.3 * this.collapse(), 0);
     }
 
     // =====================================================================================

@@ -29,6 +29,7 @@ LEDER = stoff("#6d4124", dunkel=0.11, hell=0.86, glanz=0.18)
 LEDER_HELL = stoff("#93602f", dunkel=0.15, hell=0.92, glanz=0.2)
 LEDER_DUNKEL = stoff("#3b2417", dunkel=0.08, hell=0.72, glanz=0.15)
 NAHT = stoff("#d9b98a", dunkel=0.3, hell=0.97)
+HOLZ = stoff("#8a6238", dunkel=0.16, hell=0.9, glanz=0.12)
 TUCH = stoff("#8c2330", dunkel=0.11, hell=0.90, dreh_hell=18, warm=50)
 BORTE = stoff("#d8ac4c", dunkel=0.2, hell=0.98, glanz=0.3)
 FELL = stoff("#d8cbb2", dunkel=0.32, hell=1.0, korn=1.2)
@@ -110,14 +111,42 @@ class Blech:
         return m + (1 - t) * 1.2 - t * 1.6 + (rauschen(p, 2.3, 7) - 0.5) * 1.3
 
 
+NARBE = stoff("#d99c86", dunkel=0.36, hell=0.97, korn=0.5, warm=40)
+NARBE_DUNKEL = stoff("#8d3f45", dunkel=0.20, hell=0.86, korn=0.5, warm=20)
+RISS = stoff("#2b2622", dunkel=0.06, hell=0.5, korn=0.4)
+RUBIN = stoff("#e0263c", dunkel=0.22, hell=1.0, glanz=0.9, eigen=0.35, schein=(255, 60, 70, 0.55), warm=20)
+HELLE = {"eis", "kristall", "zwerg"}                                                 # auf heller Haut sind Narben dunkler als die Schuppen
+
+
+class Schramme:
+    """Krallenspuren, längst verheilt: {@code zahl} flache Wülste nebeneinander, schräg über einem Rohr, zu den Enden hin spitz."""
+
+    def __init__(self, r, e, w, lang, schraeg, hoch, zahl=3, weit=3.4, fein=1.5, breit=0.75):
+        self.r, self.e, self.w, self.lang, self.schraeg, self.hoch, self.zahl, self.weit, self.fein, self.breit = r, e, w, lang, schraeg, hoch, zahl, weit, fein, breit
+
+    def __call__(self, p: V) -> V:
+        e, w, d, rr = self.r.rund(p)
+        s, u = (np.mod(w - self.w + math.pi, 2 * math.pi) - math.pi) * rr, e - self.e
+        c, z = math.cos(self.schraeg), math.sin(self.schraeg)
+        a, q = u * c + s * z, s * c - u * z
+        f = np.full(np.shape(e), 99.0)
+        for i in range(self.zahl):
+            m = i - (self.zahl - 1) * 0.5
+            l = self.lang * (1.0 - 0.16 * abs(m) - (0.1 if i == 0 else 0.0))
+            t = (a - m * 1.1) / l
+            breite = self.fein * self.breit * np.sqrt(np.clip(1.0 - t * t, 0.0, 1.0))
+            f = np.minimum(f, np.where(np.abs(t) < 1.0, np.abs(q - m * self.weit - 0.3 * np.sin(a * 0.35 + i * 1.7)) - breite, 9.0))
+        return np.maximum(np.maximum(f, d - self.hoch), -d - 1.0)
+
+
 class Zeug:
-    """Ein Stück Drachenzeug: {@code teil} ist "stahl", "drakonium" oder "sattel"."""
+    """Ein Stück Drachenzeug: {@code teil} ist "stahl", "drakonium", "sattel" oder "zeichen" (Narben und Ringe)."""
 
     def __init__(self, art: str, alter: int, teil: str):
         d = self.d = drache.Drache(art, alter)
-        self.teil, self.fein = teil, d.a["fein"]
+        self.art, self.teil, self.fein = art, teil, d.a["fein"]
         self.w = Wesen(f"{teil}_{art}_{alter}", weit=220, fein=self.fein, verborgen=[], einzeln=[], drache=d, leib={})
-        self.w.info["feiner"] = dict(brust=3, taschen=3) if teil == "sattel" else dict(kopf=3, kopf_b=3)
+        self.w.info["feiner"] = dict(brust=3, taschen=3, fahne=2) if teil == "sattel" else {**{n: 2 for n in ("narbe1", "narbe1_b", "narbe2", *(f"ring{i}" for i in range(1, 6)))}, "narbe3": 3, "narbe3_b": 3} if teil == "zeichen" else dict(kopf=3, kopf_b=3)
         self.koepfe = ("", "_b") if "hals1_b" in d.w.knochen else ("",)
         self.w.info["spiegel"] = {}
         for name, b in d.w.knochen.items():
@@ -126,7 +155,7 @@ class Zeug:
             if h is not None:
                 sz.raum_hinweis = (np.asarray(h[0], float) - 6, np.asarray(h[1], float) + 6)
 
-        getattr(self, "_sattel" if teil == "sattel" else "_panzer")()
+        getattr(self, {"sattel": "_sattel", "zeichen": "_zeichen"}.get(teil, "_panzer"))()
         for r in d.w.knochen:                                                        # rechts dasselbe wie links, gespiegelt
             if r.endswith("_r") and self.w.knochen[r[:-1] + "l"].szene.teile:
                 self.w.info["spiegel"][r] = r[:-1] + "l"
@@ -245,6 +274,45 @@ class Zeug:
         k(schnitt(b.form, lambda p: (d.maul_y + 0.2 * q) - p[..., 1]), LEDER)
         self.w.info["leib"][kopf] = lambda p: r(p) - 0.3 * q
 
+    # ---------------------------------------------------------------- Narben und Ringe
+    def _zeichen(self) -> None:
+        """
+        Was er erlebt hat: drei Narben (am Hals, an der Hüfte, über dem Auge) und fünf goldene Ringe am Schwanz, für jeden besiegten Boss einer. Jedes Stück hängt an einem
+        eigenen Knochen ({@code narbe1..3}, {@code ring1..5}) und wird im Spiel nur gezeigt, wenn er es sich verdient hat.
+        """
+        d, b, f = self.d, self.d.b, self.fein
+        schu = b.schuppehoch
+        haut = RISS if self.art == "knochen" else NARBE_DUNKEL if self.art in HELLE else NARBE
+        um = d.halsglied[1]
+        for z in self.koepfe:                                                        # (der Zweiköpfige trägt sie an beiden Hälsen und Köpfen)
+            k = self._eigen("narbe1" + z, "hals2" + z, um, d.r_hals)
+            k(Schramme(d.r_hals, um[2] + d.halslang * 0.35, 1.25, 7.5, 0.65, 3.0 * schu + 0.1, weit=3.9, fein=f / 2, breit=0.82), haut)
+            q, H = d.kq, d.H
+            zz = lambda v: float(H[2] + d.zz(v) * q)  # noqa: E731
+            k = self._eigen("narbe3" + z, "kopf" + z, self.w.knochen["kopf" + z].um, d.r_kopf)
+            k(Schramme(d.r_kopf, zz(12.0), -0.95, 5.6 * q, 0.95, 1.5 * q, zahl=2, weit=2.0 * q, fein=f / 3, breit=1.05), haut)
+        k = self._eigen("narbe2", "becken", self.w.knochen["becken"].um, d.r_rumpf)
+        k(Schramme(d.r_rumpf, -20.0, -1.02, 9.5, -0.55, 3.0 * schu + 0.1, zahl=3, weit=4.2, fein=f / 2, breit=0.9), haut)
+        for i in range(5):
+            stelle = 4.72 + 0.66 * i
+            j = int(stelle)
+            um, l = d.schwanzglied[j], d.schwanzlang
+            e = um[2] - l * (stelle - j)
+            k = self._eigen(f"ring{i + 1}", f"schwanz{j + 1}", um, d.r_schwanz)
+            band = Blech(d.r_schwanz, e - 1.15, e + 1.15, 0.0, math.pi, 1.9 * schu, dick=1.1, saum=0.0, niete=0.0, ecke=0.0, fein=f / 2)
+            k(band.form, GOLD.mit(muster=lambda p, n: (rauschen(p, 1.2, 9) - 0.5) * 1.4))
+            for v in (1, -1):
+                o, n = d.auf(d.r_schwanz, e, v * 0.95, -(1.9 * schu + 1.6))
+                k(ei(tuple(o), (1.5, 1.5, 1.5)), RUBIN)
+
+    def _eigen(self, name: str, eltern: str, um, r):
+        k = self.w.k(name, eltern, tuple(um))
+        h = getattr(self.w.knochen[eltern].szene, "raum_hinweis", None)
+        if h is not None:
+            k.raum_hinweis = h
+        self.w.info["leib"][name] = lambda p, r=r: r(p) - 0.9
+        return k
+
     # ---------------------------------------------------------------- Sattel
     def _sattel(self) -> None:
         """
@@ -291,6 +359,25 @@ class Zeug:
                 k(vereint(strang([(v * (x + 0.6), y1 + 2.8, z), (v * (x + 0.6), y1 + 0.6, z + 2.9), (v * (x + 0.6), y1 - 2.2, z + 3.1), (v * (x + 0.6), y1 - 2.6, z), (v * (x + 0.6), y1 - 2.2, z - 3.1), (v * (x + 0.6), y1 + 0.6, z - 2.9), (v * (x + 0.6), y1 + 2.8, z)], 0.8, 0.8),
                           kasten((v * (x + 0.6), y1 - 2.8, z), (1.8, 0.7, 3.0), 0.4)), STAHL)
         self._taschen(h, q, schu)
+        self._fahne()
+
+    def _fahne(self) -> None:
+        """
+        Der Mast für das Banner hinter dem zweiten Sitz: in einem ledernen Köcher, mit Messingringen und einer Lanzenspitze. Das Tuch selbst weht im Spiel (client/dragon/DragonBanner);
+        dort stehen dieselben Punkte (30 bis 66 über dem Sitz).
+        """
+        s = self.d.sitz
+        t = self.w.k("fahne", "brust", tuple(self.w.knochen["brust"].um))
+        t.raum_hinweis = (np.array([-6.0, s[1] - 5, -20]), np.array([6.0, s[1] + 82, 4]))
+        a, b = np.array([0.0, s[1] + 1.0, -4.0]), np.array([0.0, s[1] + 68.0, -10.0])
+        ort = lambda hoch: a + (b - a) * (hoch - 1.0) / 67.0  # noqa: E731
+        t(kapsel(tuple(a), tuple(b), 0.95, 0.85), HOLZ.mit(muster=lambda p, n: (rauschen(p / _v((0.7, 3.0, 0.7)), 1.6, 4) - 0.5) * 2.0))
+        t(kapsel(tuple(a - (0, 1.0, 0)), tuple(ort(9.0)), 1.9, 2.0), LEDER.mit(flecken=(wo(lambda p, n: np.abs(p[..., 1] - s[1] - 7.6) < 0.6, NAHT),)))
+        for hoch in (10.0, 29.6, 48.0, 66.4):
+            o = ort(hoch)
+            t(schnitt(kapsel(tuple(o - (0, 2, 0)), tuple(o + (0, 2, 0)), 1.6, 1.6), lambda p, o=o: np.abs(p[..., 1] - o[1]) - 0.55), MESSING)
+        t(ei(tuple(b), (1.9, 1.2, 1.9)), MESSING)
+        t(drache.dorn(tuple(b), tuple(b + (0, 8.5, -1.0)), 1.9, tuple(b + (0, 4.6, -0.5)), 0.2), NIETE)
 
     def _rauten(self, t: Blech, p: V) -> V:
         e, s, d, kante, _ = t._lage(p)

@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 public final class DragonGear extends RenderLayer<DragonRenderState, BeastModel<DragonRenderState>> {
     private static final BeastModels<DragonRenderState> ARMOR = new BeastModels<>(state -> state.armorPose);
     private static final BeastModels<DragonRenderState> SADDLE = new BeastModels<>(state -> state.saddlePose);
+    private static final BeastModels<DragonRenderState> MARKS = new BeastModels<>(state -> state.marksPose);
 
     public DragonGear(RenderLayerParent<DragonRenderState, BeastModel<DragonRenderState>> renderer) {
         super(renderer);
@@ -38,6 +39,7 @@ public final class DragonGear extends RenderLayer<DragonRenderState, BeastModel<
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
         draw(ARMOR, state.armorPose, state, poses, collector, light, overlay);
         draw(SADDLE, state.saddlePose, state, poses, collector, light, overlay);
+        draw(MARKS, state.marksPose, state, poses, collector, light, overlay);
     }
 
     private static void draw(BeastModels<DragonRenderState> models, @Nullable BeastPose pose, DragonRenderState state, PoseStack poses, SubmitNodeCollector collector,

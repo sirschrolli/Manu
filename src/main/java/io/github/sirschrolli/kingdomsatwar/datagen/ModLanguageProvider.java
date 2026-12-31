@@ -351,6 +351,41 @@ public class ModLanguageProvider extends LanguageProvider {
         text("message.kingdomsatwar.dragon_ride_hint", "%s: take off / climb · %s: breath · %s: his window · %s: dismount",
                 "%s: Abheben / Steigen · %s: Odem · %s: Drachenfenster · %s: Absteigen");
         text("gui.kingdomsatwar.dragon.turn", "Drag to turn him", "Ziehen, um ihn zu drehen");
+        // sein Wesen
+        character("brave", "Brave", "Mutig", "Hits a little harder.", "Schlägt etwas härter zu.",
+                "Even as a young one he does not back away quickly.", "Weicht auch als Junges nicht so schnell zurück.");
+        character("gentle", "Gentle", "Sanft", "Warms you when you are badly hurt: you heal.", "Wärmt dich, wenn du schwer verletzt bist: Du heilst.",
+                "Only as long as no enemy is after you.", "Nur, solange kein Feind hinter dir her ist.");
+        character("playful", "Playful", "Verspielt", "Flies a little faster.", "Fliegt etwas schneller.",
+                "Now and then he brings you something he found.", "Bringt dir ab und zu etwas mit, das er gefunden hat.");
+        character("lazy", "Easy-going", "Gemütlich", "Can take more, but flies a little slower.", "Hält mehr aus, fliegt aber etwas langsamer.",
+                "Yawns a lot.", "Gähnt gern.");
+        character("greedy", "Greedy", "Gierig", "Grows faster when you feed him.", "Wächst schneller, wenn du ihn fütterst.",
+                "Even eats gold ingots.", "Frisst sogar Goldbarren.");
+        character("proud", "Proud", "Stolz", "His scales are harder than those of others.", "Seine Schuppen sind härter als die der anderen.",
+                "Likes to roar and spread his wings.", "Brüllt gern und spreizt die Flügel.");
+        character("watchful", "Watchful", "Wachsam", "Growls when something is after you, and you see it glow.", "Knurrt, wenn dir etwas auflauert, und du siehst es leuchten.",
+                "Never takes his eyes off the surroundings.", "Lässt die Umgebung nie aus den Augen.");
+        character("fierce", "Fierce", "Wild", "Catches his breath sooner and breathes more often.", "Holt schneller Luft und speit öfter.",
+                "Snorts a lot.", "Schnaubt gern.");
+        text("gui.kingdomsatwar.dragon.slot.3", "Banner (needs a saddle)", "Banner (braucht einen Sattel)");
+        text("message.kingdomsatwar.dragon_banner_needs_saddle", "%s needs a dragon saddle first: the banner is fixed to it", "%s braucht zuerst einen Drachensattel: Daran steckt das Banner");
+        text("gui.kingdomsatwar.dragon.help", "Right-click your dragon with …", "Rechtsklick auf deinen Drachen mit …");
+        text("gui.kingdomsatwar.dragon.help.1", "Meat, fish, dragon food: he heals and grows", "Fleisch, Fisch, Drachenfutter: Er heilt und wächst");
+        text("gui.kingdomsatwar.dragon.help.2", "Dragon saddle: room for two", "Drachensattel: Platz für zwei");
+        text("gui.kingdomsatwar.dragon.help.3", "Saddlebags: 27 slots on his back", "Satteltaschen: 27 Plätze auf seinem Rücken");
+        text("gui.kingdomsatwar.dragon.help.4", "Banner: your crest flies from the saddle", "Banner: Dein Wappen weht am Sattel");
+        text("gui.kingdomsatwar.dragon.help.5", "Dye: his scales take on the colour", "Farbstoff: Seine Schuppen nehmen die Farbe an");
+        text("gui.kingdomsatwar.dragon.help.6", "Water bucket: washes the dye off", "Wassereimer: wäscht die Farbe ab");
+        text("gui.kingdomsatwar.dragon.help.7", "Empty hand: ride; while sneaking: follow, stay, roam", "Leere Hand: aufsitzen; geduckt: folgen, bleiben, streifen");
+        text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
+        text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
+        text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");
+        text("message.kingdomsatwar.dragon_scar", "%s barely got away. He keeps a scar.", "%s ist knapp davongekommen. Eine Narbe bleibt.");
+        text("message.kingdomsatwar.dragon_ring", "%s now wears a golden ring for the victory over %s.", "%s trägt jetzt einen goldenen Ring für den Sieg über: %s.");
+        text("message.kingdomsatwar.dragon_warms", "%s lies down close to you and warms you", "%s rückt dicht an dich heran und wärmt dich");
+        text("message.kingdomsatwar.dragon_fetches", "%s has brought you something: %s", "%s hat dir etwas mitgebracht: %s");
+        text("message.kingdomsatwar.dragon_warns", "%s growls: %s is lurking there!", "%s knurrt: Da lauert %s!");
         text("key.category.kingdomsatwar.dragons", "Kingdoms at War: Dragons", "Kingdoms at War: Drachen");
         text("key.kingdomsatwar.dragon_breath", "Dragon Breath (while riding)", "Drachenodem (beim Reiten)");
         text("message.kingdomsatwar.dragon_hatched", "The %s has hatched and chosen you!", "Der %s ist geschlüpft und hat dich erwählt!");
@@ -3337,6 +3372,13 @@ public class ModLanguageProvider extends LanguageProvider {
 
     private void text(String key, String english, String deutsch) {
         add(key, pick(english, deutsch));
+    }
+
+    /** Ein Wesen eines Drachen: Name, was er kann, was er mag. */
+    private void character(String id, String name, String deutsch, String does, String kann, String likes, String mag) {
+        text("dragon.kingdomsatwar.character." + id, name, deutsch);
+        text("dragon.kingdomsatwar.character." + id + ".does", does, kann);
+        text("dragon.kingdomsatwar.character." + id + ".likes", likes, mag);
     }
 
     private void block(Supplier<? extends Block> block, String english, String deutsch) {

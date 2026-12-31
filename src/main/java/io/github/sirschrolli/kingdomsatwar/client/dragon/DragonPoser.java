@@ -111,6 +111,8 @@ public final class DragonPoser {
     public final BeastPose out;
     /** Wind unter der Flughaut (Modelleinheiten, > 0 von unten). */
     public float wind;
+    public float flow;
+    public float flutter;
     private final BeastShape moves;
     /** Je Knochen der Bewegungen: seine Nummer im Drachen (−1: keiner) und zu welcher Gruppe er gehört. */
     private final int[] into;
@@ -234,6 +236,9 @@ public final class DragonPoser {
             java.util.Arrays.fill(this.pastPitch, in.pitch);
         }
         this.remember(in, dt);
+        // der Fahrtwind für das Banner am Sattel: wie straff es weht und wie weit seine Wellen gelaufen sind
+        this.flow += (Mth.clamp(in.speed * 1.5f + in.air * 0.3f, 0.0f, 1.0f) - this.flow) * Math.min(1.0f, dt * 0.09f);
+        this.flutter = (this.flutter + dt * (0.09f + 0.55f * this.flow)) % (Mth.TWO_PI * 100.0f);
         float up = smooth(in.air);
         this.stand(in, dt, fresh);
         if (up > 0.001f) {

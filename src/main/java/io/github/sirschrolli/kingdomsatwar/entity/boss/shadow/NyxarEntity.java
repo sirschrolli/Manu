@@ -167,7 +167,7 @@ public class NyxarEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.neckBase().add(this.neckDir().scale(9.6 + this.attackHeadReach())).add(0, 2.6 * this.collapse(), 0);
+        return this.neckBase().add(this.neckDir().scale(9.9 + this.attackHeadReach())).add(0, 4.4 * this.collapse(), 0);
     }
 
     // =====================================================================================

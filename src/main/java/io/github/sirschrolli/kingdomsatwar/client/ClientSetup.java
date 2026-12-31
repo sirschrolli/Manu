@@ -474,7 +474,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.VERDANTIS.get(), context -> new BossDragonRenderer<>(context, "verdantis", () -> new VerdantisMotion(5, 8, true, 33.0f), 2.0f, 4.8f));
         event.registerEntityRenderer(ModEntities.TERRAGON.get(), context -> new BossDragonRenderer<>(context, "terragon", () -> new TerragonMotion(5, 8, true, 31.0f), 2.2f, 5.0f));
         event.registerEntityRenderer(ModEntities.VOLTARION.get(), context -> new BossDragonRenderer<>(context, "voltarion", () -> new VoltarionMotion(5, 8, false, 34.0f), 2.1f, 4.2f));
-        event.registerEntityRenderer(ModEntities.THALASSA.get(), context -> new BossDragonRenderer<>(context, "thalassa", () -> new ThalassaMotion(5, 16, true, 10.0f), 2.0f, 4.0f));
+        event.registerEntityRenderer(ModEntities.THALASSA.get(), context -> new BossDragonRenderer<>(context, "thalassa", () -> new ThalassaMotion(5, 16, true, 10.0f), 2.6f, 4.5f));
         event.registerEntityRenderer(ModEntities.NYXAR.get(), context -> new BossDragonRenderer<>(context, "nyxar", () -> new NyxarMotion(5, 8, true, 32.0f), 2.3f, 5.0f));
         event.registerEntityRenderer(ModEntities.VINELING.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.creature.VinelingRenderer::new);

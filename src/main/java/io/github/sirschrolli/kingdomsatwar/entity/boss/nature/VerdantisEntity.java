@@ -129,7 +129,7 @@ public class VerdantisEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.neckBase().add(this.neckDir().scale(6.2 + this.attackHeadReach())).add(0, 1.0 * this.collapse(), 0);
+        return this.neckBase().add(this.neckDir().scale(7.6 + this.attackHeadReach())).add(0, 2.5 * this.collapse(), 0);
     }
 
     @Override

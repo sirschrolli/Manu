@@ -139,7 +139,7 @@ public class GlaciaraEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.neckBase().add(this.neckDir().scale(7.2 + this.attackHeadReach())).add(0, 5.4 * this.collapse(), 0);
+        return this.neckBase().add(this.neckDir().scale(9.7 + this.attackHeadReach())).add(0, 4.2 * this.collapse(), 0);
     }
 
     // =====================================================================================

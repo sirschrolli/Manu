@@ -310,13 +310,25 @@ def _stueck(auftrag) -> str:
 
 
 def drachenzeug(arten) -> None:
-    """{@code python3 ausgeben.py drachenzeug [ART …]}: Panzer aus Stahl und Drakonium und das Sattelzeug, für alle Alter, in denen man auf ihm reiten kann."""
+    """
+    {@code python3 ausgeben.py drachenzeug [ART …] [stahl|drakonium|sattel|zeichen]}: Panzer aus Stahl und Drakonium und das Sattelzeug, für alle Alter, in denen man auf ihm reiten
+    kann; {@code zeichen}: nur seine Narben und Ringe (ab dem Halbwüchsigen, beim Zwergdrachen immer).
+    """
     from concurrent.futures import ProcessPoolExecutor
 
     import drache as dr
     import drachen_bosse
+    if "zeichen" in arten:
+        arten = [a for a in arten if a != "zeichen"] or [a for a in dr.ARTEN if a not in drachen_bosse.BOSSE]
+        with ProcessPoolExecutor(2) as p:
+            for zeile in p.map(_stueck, [(a, i, "zeichen") for a in arten for i in (range(5) if a == "zwerg" else (2, 3, 4))]):
+                print(zeile, flush=True)
+        return
+    alle = ("stahl", "drakonium", "sattel")
+    teile = [t for t in alle if t in arten] or alle
+    arten = [a for a in arten if a not in alle] or [a for a in dr.ARTEN if a != "zwerg" and a not in drachen_bosse.BOSSE]
     with ProcessPoolExecutor(2) as p:
-        for zeile in p.map(_stueck, [(a, i, t) for a in arten or [a for a in dr.ARTEN if a != "zwerg" and a not in drachen_bosse.BOSSE] for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
+        for zeile in p.map(_stueck, [(a, i, t) for a in arten for i in (3, 4) for t in teile]):
             print(zeile, flush=True)
 
 

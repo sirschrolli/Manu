@@ -109,6 +109,39 @@ final class BossLooksShowcase {
         }
     }
 
+    /** Ein Film: wie er erwacht, und wie er stirbt. */
+    static void rise(Deque<Step> steps, String who) {
+        Role role = Role.valueOf(who.toUpperCase(java.util.Locale.ROOT));
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        DragonBossEntity[] boss = {null};
+        boolean low = role == Role.THALASSA;
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            sweep(level, stage);
+            DragonLooksShowcase.floor(level, stage, role.ground, 40, false);
+            boss[0] = put(level, stage, role, 0.0, false);
+        }));
+        steps.add(RulerShowcase.at(stage, 21.0, low ? 6.0 : 7.5, 22.0, 0.0, low ? 3.0 : 6.0, 1.0));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.server(level -> {
+            boss[0].setNoAi(false);
+            boss[0].beginAwakening(level, boss[0].blockPosition());
+        }));
+        int[] frame = {0};
+        steps.add(Step.record("film_ende_" + role.id(), 380, minecraft -> {
+            int at = frame[0]++;
+            minecraft.getSingleplayerServer().execute(() -> {
+                ServerLevel level = (ServerLevel) boss[0].level();
+                if (at == boss[0].awakeningTicks() + 12) {
+                    boss[0].setNoAi(true);
+                    boss[0].kill(level);
+                }
+            });
+        }));
+    }
+
     /** Ein Film: Er steht da, dann kommen seine Angriffe einer nach dem anderen. */
     static void film(Deque<Step> steps, String who) {
         Role role = Role.valueOf(who.toUpperCase(java.util.Locale.ROOT));

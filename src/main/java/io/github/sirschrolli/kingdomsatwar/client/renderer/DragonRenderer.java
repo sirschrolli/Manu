@@ -6,6 +6,8 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastModels;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
+import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonBanner;
+import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonDye;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonGear;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonPoser;
@@ -13,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMarks;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +53,9 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
 
     public DragonRenderer(EntityRendererProvider.Context context) {
         super(context, MODELS.get(new BeastPose(shape(DragonBreed.FIRE, DragonStage.ADULT)), BeastModel.Layer.BODY), 1.5f);
+        DragonDye.reset();                                                             // (neue Ressourcen, neue Zeichner)
         this.addLayer(new DragonGear(this));
+        this.addLayer(new DragonBanner(this, context.getSprites()));
         this.addLayer(new Wings());
         this.addLayer(new Glow());
     }
@@ -90,6 +95,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         }
         state.dragonType = dragon.getDragonType();
         state.stage = dragon.getStage();
+        state.dye = dragon.dye();
         state.armor = dragon.getBodyArmorItem();
         DragonPoser poser = this.pose(dragon, partialTicks);
         state.pose = poser.out;
@@ -100,6 +106,20 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         state.saddlePose = dragon.rideable() && dragon.isSaddled() ? poser.dress("sattel") : null;
         if (state.saddlePose != null) {
             poser.show(state.saddlePose, "taschen", dragon.hasBags());
+            poser.show(state.saddlePose, "fahne", !dragon.banner().isEmpty());
+        }
+        state.banner = state.saddlePose == null || dragon.banner().isEmpty() ? null : DragonBanner.hang(poser, dragon.banner());
+        int scars = dragon.scars();
+        int rings = dragon.rings();
+        state.marksPose = scars + rings > 0 && (dragon.getStage().ordinal() >= 2 || dragon.getBreed() == DragonBreed.PYGMY) ? poser.dress("zeichen") : null;
+        if (state.marksPose != null) {
+            for (int i = 1; i <= DragonMarks.SCARS; i++) {
+                poser.show(state.marksPose, "narbe" + i, i <= scars);
+                poser.show(state.marksPose, "narbe" + i + "_b", i <= scars);
+            }
+            for (int i = 1; i <= DragonMarks.RINGS; i++) {
+                poser.show(state.marksPose, "ring" + i, i <= rings);
+            }
         }
         if (dragon.deathTime > 9) {
             state.hasRedOverlay = false;                                               // (nur kurz rot, nicht die ganze Zeit)
@@ -136,7 +156,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         in.pitch = Mth.lerp(partialTicks, dragon.flightPitchO, dragon.flightPitch);
         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
-        in.sleep = 0.0f;
+        in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
         in.hurt = dragon.hurtTime > 0 && dragon.hurtDuration > 0 ? Mth.clamp((dragon.hurtTime - partialTicks) / dragon.hurtDuration, 0.0f, 1.0f) : 0.0f;
         in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
         in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
@@ -180,12 +200,13 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
 
     @Override
     protected RenderType getRenderType(DragonRenderState state, boolean visible, boolean seeThrough, boolean outlined) {
-        return visible && !seeThrough ? MODELS.body(state.pose) : super.getRenderType(state, visible, seeThrough, outlined);
+        return !visible || seeThrough ? super.getRenderType(state, visible, seeThrough, outlined)
+                : state.dye == null ? MODELS.body(state.pose) : RenderTypes.entityCutoutCull(this.getTextureLocation(state));
     }
 
     @Override
     public Identifier getTextureLocation(DragonRenderState state) {
-        return state.pose.shape.texture(state.pose.detail);
+        return DragonDye.texture(state.pose.shape.texture(state.pose.detail), state.dye);
     }
 
     /** Er fällt, wie es seine Bewegung sagt, und kippt nicht zur Seite. */
@@ -217,7 +238,8 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
             DragonSkin skin = state.skin;
             BeastShape shape = state.pose.shape;
             int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
-            collector.submitCustomGeometry(poses, skin(shape, false), (pose, buffer) -> skin.draw(pose, buffer, light, overlay, -1));
+            RenderType cloth = state.dye == null ? skin(shape, false) : RenderTypes.entityCutout(DragonDye.texture(shape.skinTexture(false), state.dye));
+            collector.submitCustomGeometry(poses, cloth, (pose, buffer) -> skin.draw(pose, buffer, light, overlay, -1));
             int alpha = Math.clamp(Math.round(state.pose.glow * 205.0f), 0, 255);
             if (alpha > 3) {
                 int color = ARGB.color(alpha, alpha, alpha, alpha);

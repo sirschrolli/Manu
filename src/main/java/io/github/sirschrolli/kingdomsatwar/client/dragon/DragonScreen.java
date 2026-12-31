@@ -33,6 +33,9 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
     private static final int VIEW_Y0 = 20;
     private static final int VIEW_X1 = 214;
     private static final int VIEW_Y1 = 132;
+    private static final int HELP_X = 334;
+    private static final int HELP_Y = 8;
+    private static final int HELP = 7;
     private static final int CARD_X = 220;
     private static final int CARD_Y = 20;
     private static final int CARD_W = 122;
@@ -162,9 +165,16 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
         g.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, HeroGui.MUTED, false);
         g.text(this.font, Component.translatable(this.menu.hasBags() ? "gui.kingdomsatwar.dragon.bags" : "gui.kingdomsatwar.dragon.no_bags"), DragonMenu.BAG_X,
                 this.inventoryLabelY, HeroGui.MUTED, false);
+        // oben rechts: was man alles mit ihm machen kann
+        g.centeredText(this.font, Component.literal("?"), HELP_X, HELP_Y, this.overHelp(xm + this.leftPos, ym + this.topPos) ? 0xFFFFFFFF : HeroGui.GOLD);
         DragonEntity dragon = this.menu.dragon();
         if (dragon != null) {
             this.drawState(g, dragon);
+            // sein Wesen, wie ein Schildchen unter dem Bild
+            Component character = Component.translatable(dragon.character().translationKey());
+            float middle = (VIEW_X0 + VIEW_X1) / 2.0f;
+            HeroGui.shade(g, middle, VIEW_Y1 - 8.0f, this.font.width(character) + 30.0f, 14.0f, 0.6f);
+            g.centeredText(this.font, character, (VIEW_X0 + VIEW_X1) / 2, VIEW_Y1 - 12, HeroGui.GOLD);
         }
         if (!this.menu.hasBags()) {
             int y = DragonMenu.BAG_Y + 4;
@@ -199,8 +209,29 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
         if (!this.menu.getCarried().isEmpty()) {
             return;
         }
-        if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
+        if (this.overHelp(mouseX, mouseY)) {
+            java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(Component.translatable("gui.kingdomsatwar.dragon.help").withStyle(net.minecraft.ChatFormatting.GOLD));
+            for (int i = 1; i <= HELP; i++) {
+                lines.add(Component.translatable("gui.kingdomsatwar.dragon.help." + i).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        } else if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.slot." + slot.kind()), mouseX, mouseY);
+        } else if (this.hoveredSlot == null && this.overDragon(mouseX, mouseY) && !this.dragging && this.menu.dragon() != null
+                && mouseY - this.topPos >= VIEW_Y1 - 16) {
+            DragonEntity dragon = this.menu.dragon();
+            String key = dragon.character().translationKey();
+            java.util.List<Component> lines = new java.util.ArrayList<>(java.util.List.of(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GOLD),
+                    Component.translatable(key + ".does").withStyle(net.minecraft.ChatFormatting.GRAY),
+                    Component.translatable(key + ".likes").withStyle(net.minecraft.ChatFormatting.GRAY)));
+            if (dragon.scars() > 0) {
+                lines.add(Component.translatable("gui.kingdomsatwar.dragon.scars", dragon.scars()).withStyle(net.minecraft.ChatFormatting.WHITE));
+            }
+            if (dragon.rings() > 0) {
+                lines.add(Component.translatable("gui.kingdomsatwar.dragon.rings", dragon.rings()).withStyle(net.minecraft.ChatFormatting.WHITE));
+            }
+            g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
         } else if (this.hoveredSlot == null && this.overDragon(mouseX, mouseY) && !this.dragging) {
             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.turn"), mouseX, mouseY);
         } else if (this.menu.dragon() != null && mouseX - this.leftPos >= CARD_X && mouseX - this.leftPos < CARD_X + CARD_W && mouseY - this.topPos >= CARD_Y
@@ -215,6 +246,10 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
     // =====================================================================================
     // Eingaben
     // =====================================================================================
+
+    private boolean overHelp(double mouseX, double mouseY) {
+        return Math.abs(mouseX - this.leftPos - HELP_X) < 7.0 && Math.abs(mouseY - this.topPos - HELP_Y - 4) < 7.0;
+    }
 
     private boolean overDragon(double mouseX, double mouseY) {
         double rx = mouseX - this.leftPos;

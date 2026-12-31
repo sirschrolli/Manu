@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gametest;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
@@ -48,6 +49,12 @@ final class DragonGearGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PYGMY_FIGHT = test("dragon_pygmy_fight", DragonGearGameTests::pygmyFight);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE = test("dragon_rare", DragonGearGameTests::rare);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RARE_EGGS = test("dragon_rare_eggs", DragonGearGameTests::rareEggs);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARACTER = test("dragon_character", DragonGearGameTests::character);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHARACTER_DEEDS = test("dragon_character_deeds", DragonGearGameTests::deeds);
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARKS = test("dragon_marks", DragonGearGameTests::marks);
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DYED = test("dragon_dyed", DragonGearGameTests::dyed);
 
     private DragonGearGameTests() {}
 
@@ -58,7 +65,7 @@ final class DragonGearGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS)) {
+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -98,6 +105,146 @@ final class DragonGearGameTests {
                 owner.discard();
             });
         });
+    }
+
+    /** Jeder Drache hat sein Wesen, es bleibt ihm nach dem Laden, und es zeigt sich in seinen Werten. */
+    private static void character(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int[] seen = new int[DragonCharacter.values().length];
+        for (int i = 0; i < 4000; i++) {
+            seen[DragonCharacter.of(java.util.UUID.randomUUID()).ordinal()]++;
+        }
+        for (DragonCharacter character : DragonCharacter.values()) {
+            helper.assertTrue(seen[character.ordinal()] > 300, character + " ist zu selten: " + seen[character.ordinal()] + " von 4000");
+            DragonEntity dragon = ModEntities.dragonType(DragonBreed.EARTH).create(level, EntitySpawnReason.COMMAND);
+            as(dragon, character, DragonStage.ADULT);
+            helper.assertTrue(dragon.character() == character, "Er ist " + dragon.character() + " statt " + character);
+            helper.assertTrue(Math.abs(dragon.getMaxHealth() - DragonBreed.EARTH.health(DragonStage.ADULT) * character.health()) < 0.01, character + ": Leben " + dragon.getMaxHealth());
+            helper.assertTrue(Math.abs(dragon.getAttributeValue(Attributes.ARMOR) - DragonBreed.EARTH.armor(DragonStage.ADULT) - character.armor()) < 0.01, character + ": Rüstung");
+            helper.assertTrue(Math.abs(dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) - DragonBreed.EARTH.attack(DragonStage.ADULT) * character.attack()) < 0.01, character + ": Angriff");
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            dragon.saveWithoutId(out);
+            DragonEntity again = ModEntities.dragonType(DragonBreed.EARTH).create(level, EntitySpawnReason.LOAD);
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+            helper.assertTrue(again.character() == character && Math.abs(again.getMaxHealth() - dragon.getMaxHealth()) < 0.01 && Math.abs(again.getHealth() - dragon.getHealth()) < 0.01,
+                    character + " ist nach dem Laden " + again.character() + " mit " + again.getHealth() + " von " + again.getMaxHealth());
+            dragon.discard();
+            again.discard();
+        }
+        // der gierige frisst Gold und wächst davon
+        DragonEntity greedy = dragon(helper, DragonBreed.EARTH, DragonStage.JUVENILE);
+        as(greedy, DragonCharacter.GREEDY, DragonStage.JUVENILE);
+        ServerPlayer owner = player(helper, greedy);
+        greedy.tame(owner);
+        float before = greedy.getGrowthProgress();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_INGOT));
+        greedy.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(owner.getMainHandItem().isEmpty() && greedy.getGrowthProgress() > before, "Er verschmäht das Gold");
+        greedy.discard();
+        owner.discard();
+        helper.succeed();
+    }
+
+    /** Der sanfte wärmt seinen verletzten Herrn, der verspielte bringt etwas mit, der wachsame zeigt den Creeper. */
+    private static void deeds(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = dragon(helper, DragonBreed.EARTH, DragonStage.JUVENILE);
+        as(dragon, DragonCharacter.GENTLE, DragonStage.JUVENILE);
+        ServerPlayer owner = player(helper, dragon);
+        dragon.tame(owner);
+        owner.setHealth(4.0f);
+        dragon.wakeTraits();
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(owner.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "Der sanfte Drache wärmt ihn nicht");
+            owner.setHealth(owner.getMaxHealth());
+            as(dragon, DragonCharacter.PLAYFUL, DragonStage.JUVENILE);
+            dragon.wakeTraits();
+        });
+        boolean[] brought = {false};
+        helper.onEachTick(() -> brought[0] |= !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dragon.getBoundingBox().inflate(6.0)).isEmpty());
+        net.minecraft.world.entity.monster.Creeper[] creeper = new net.minecraft.world.entity.monster.Creeper[1];
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(brought[0], "Der verspielte Drache bringt nichts mit");
+            as(dragon, DragonCharacter.WATCHFUL, DragonStage.JUVENILE);
+            creeper[0] = net.minecraft.world.entity.EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND);
+            creeper[0].setNoAi(true);
+            creeper[0].snapTo(owner.getX() + 7.0, owner.getY(), owner.getZ(), 0.0f, 0.0f);
+            level.addFreshEntity(creeper[0]);
+            dragon.wakeTraits();
+        });
+        helper.runAfterDelay(90, () -> {
+            // (aus dem Creeper kann beim Erscheinen eine der wilden Arten geworden sein)
+            var near = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class, owner.getBoundingBox().inflate(12.0));
+            helper.assertTrue(near.stream().anyMatch(c -> c.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)), "Der wachsame Drache sieht den Creeper nicht (" + near.size() + " da)");
+            near.forEach(net.minecraft.world.entity.Entity::discard);
+            dragon.discard();
+            owner.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Wer knapp davonkommt, behält eine Narbe; für jeden Boss ein Ring; beides übersteht das Laden. */
+    private static void marks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = dragon(helper, DragonBreed.LIGHTNING, DragonStage.ADULT);
+        dragon.setNoAi(false);
+        dragon.setTame(true, false);
+        helper.assertTrue(dragon.scars() == 0 && dragon.rings() == 0, "Er kommt schon gezeichnet zur Welt");
+        dragon.setHealth(dragon.getMaxHealth() * 0.08f);
+        helper.runAfterDelay(4, () -> dragon.setHealth(dragon.getMaxHealth()));
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(dragon.scars() == 1, "Er hat " + dragon.scars() + " Narben statt einer");
+            var pyrrhon = ModEntities.PYRRHON.get().create(level, EntitySpawnReason.COMMAND);
+            var nyxar = ModEntities.NYXAR.get().create(level, EntitySpawnReason.COMMAND);
+            helper.assertTrue(dragon.marks().honour(pyrrhon) && dragon.marks().honour(nyxar) && !dragon.marks().honour(pyrrhon), "Ein Boss zählt zweimal oder gar nicht");
+            helper.assertTrue(dragon.rings() == 2, "Er trägt " + dragon.rings() + " Ringe statt zwei");
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            dragon.saveWithoutId(out);
+            DragonEntity again = ModEntities.dragonType(DragonBreed.LIGHTNING).create(level, EntitySpawnReason.LOAD);
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+            helper.assertTrue(again.scars() == 1 && again.rings() == 2 && !again.marks().honour(nyxar), "Nach dem Laden sind Narben oder Ringe weg");
+            pyrrhon.discard();
+            nyxar.discard();
+            again.discard();
+            dragon.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Ein großer Drache braucht mehr Farbstoff als ein kleiner; die Farbe bleibt nach dem Laden, und Wasser wäscht sie ab. */
+    private static void dyed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = dragon(helper, DragonBreed.FIRE, DragonStage.ADULT);
+        ServerPlayer owner = player(helper, dragon);
+        dragon.tame(owner);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.blue(), 2));
+        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dragon.dye() == null && owner.getMainHandItem().getCount() == 2, "Zwei Farbstoffe reichen für einen ausgewachsenen Drachen");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DYE.blue(), 9));
+        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dragon.dye() == net.minecraft.world.item.DyeColor.BLUE && owner.getMainHandItem().getCount() == 9 - dragon.dyeNeeded(), "Er ist nicht blau, sondern " + dragon.dye());
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        dragon.saveWithoutId(out);
+        DragonEntity again = ModEntities.dragonType(DragonBreed.FIRE).create(level, EntitySpawnReason.LOAD);
+        again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+        helper.assertTrue(again.dye() == net.minecraft.world.item.DyeColor.BLUE, "Nach dem Laden ist die Farbe weg");
+        again.discard();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(dragon.dye() == null && owner.getMainHandItem().is(Items.BUCKET), "Die Farbe geht nicht ab");
+        dragon.discard();
+        owner.discard();
+        helper.succeed();
+    }
+
+    /** Gibt ihm eine Kennung, zu der dieses Wesen gehört. */
+    private static void as(DragonEntity dragon, DragonCharacter character, DragonStage stage) {
+        java.util.UUID id = java.util.UUID.randomUUID();
+        while (DragonCharacter.of(id) != character) {
+            id = java.util.UUID.randomUUID();
+        }
+        dragon.setUUID(id);
+        dragon.applyStage(stage, true);
     }
 
     /** Ein Ritter ohne Herrn, der nur dasteht. */
@@ -150,7 +297,7 @@ final class DragonGearGameTests {
             helper.assertTrue(dragon.getBreed() == breed && dragon.getStage() == DragonStage.HATCHLING, breed + ": falsche Art");
             for (DragonStage stage : DragonStage.values()) {
                 dragon.applyStage(stage, true);
-                helper.assertTrue(Math.abs(dragon.getMaxHealth() - breed.health(stage)) < 0.01, breed + ": Leben " + dragon.getMaxHealth());
+                helper.assertTrue(Math.abs(dragon.getMaxHealth() - breed.health(stage) * dragon.character().health()) < 0.01, breed + ": Leben " + dragon.getMaxHealth());
                 helper.assertTrue(Math.abs(dragon.getScale() - breed.size(stage)) < 0.001, breed + ": Größe " + dragon.getScale());
             }
             helper.assertTrue(dragon.rideable() == (breed != DragonBreed.PYGMY), breed + ": Reiten");
@@ -329,10 +476,22 @@ final class DragonGearGameTests {
             // (ein Testspieler hat keine Leitung, über die sich ein Fenster öffnen ließe)
             DragonMenu menu = DragonMenu.of(1, owner.getInventory(), dragon);
             owner.containerMenu = menu;
-            int hotbar = 3 + DragonEntity.BAG_SLOTS + 27;
+            int hotbar = 4 + DragonEntity.BAG_SLOTS + 27;
             for (int i = 0; i < 4; i++) {
                 menu.quickMoveStack(owner, hotbar + i);
             }
+            ItemStack banner = io.github.sirschrolli.kingdomsatwar.war.Realm.RABENSTEIN.banner(helper.getLevel().registryAccess());
+            owner.getInventory().setItem(4, banner.copy());
+            menu.quickMoveStack(owner, hotbar + 4);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(dragon.banner(), banner) && owner.getInventory().getItem(4).isEmpty(), "Das Banner steckt nicht am Sattel");
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            dragon.saveWithoutId(out);
+            DragonEntity again = ModEntities.dragonType(DragonBreed.ICE).create(helper.getLevel(), EntitySpawnReason.LOAD);
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
+            helper.assertTrue(ItemStack.isSameItemSameComponents(again.banner(), banner), "Nach dem Laden ist das Banner weg");
+            again.discard();
+            menu.quickMoveStack(owner, 3);
+            helper.assertTrue(dragon.banner().isEmpty() && owner.getInventory().contains(banner), "Das Banner geht nicht ab");
             helper.assertTrue(dragon.isSaddled() && dragon.hasBags() && dragon.getBodyArmorItem().is(ModItems.STEEL_DRAGON_ARMOR.get()), "Umschalt-Klick legt nicht alles an");
             helper.assertTrue(dragon.bags().countItem(Items.APPLE) == 5, "Die Äpfel liegen nicht in den Taschen");
             helper.assertTrue(!menu.getSlot(1).mayPickup(owner) && !menu.getSlot(2).mayPickup(owner), "Sattel oder volle Taschen lassen sich abnehmen");

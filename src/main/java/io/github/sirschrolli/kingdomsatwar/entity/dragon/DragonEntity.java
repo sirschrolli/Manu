@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -55,6 +56,7 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -77,6 +79,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class DragonEntity extends TamableAnimal implements net.minecraft.world.entity.HasCustomInventoryScreen {
     private static final Identifier STAGE_MODIFIER = KingdomsAtWar.id("dragon_stage");
+    private static final Identifier CHARACTER_MODIFIER = KingdomsAtWar.id("dragon_character");
     private static final EntityDataAccessor<Integer> DATA_STAGE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_BREATH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
@@ -102,6 +105,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private static final EntityDataAccessor<org.joml.Vector3fc> DATA_AIM = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.VECTOR3);
     /** Auf wessen Schulter der Zwergdrache sitzt: Nummer des Spielers + 1, positiv rechts, negativ links (0: auf keiner). */
     private static final EntityDataAccessor<Integer> DATA_PERCH = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
+    /** Das Banner am Mast hinter dem Sattel (leer: keins). */
+    private static final EntityDataAccessor<ItemStack> DATA_BANNER = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** Seine Farbe: Nummer des Farbstoffs + 1 (0: so, wie er geschlüpft ist). */
+    private static final EntityDataAccessor<Byte> DATA_DYE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
+    /** Narben und Ringe (siehe {@link DragonMarks}). */
+    private static final EntityDataAccessor<Integer> DATA_MARKS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
     /** So viele Stapel passen in die Satteltaschen. */
     public static final int BAG_SLOTS = 27;
 
@@ -138,6 +147,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** 0 = stehend, 1 = sitzend (weich). */
     public float sitBlend;
     public float sitBlendO;
+    /** 0 = wach, 1 = eingerollt schlafend (weich); {@code calm}: so viele Ticks war nichts mehr los. */
+    public float sleepBlend;
+    public float sleepBlendO;
+    private int calm;
     /** Schräglage im Kurvenflug (Grad, geglättet). */
     public float bank;
     public float bankO;
@@ -193,6 +206,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private static final float SHY_JUVENILE = 0.6f;
     private static final float SHY_UNTIL = 0.85f;
     private boolean shy;
+    /** Was er seinem Wesen nach von selbst tut. */
+    private final DragonTraits traits = new DragonTraits(this);
+    /** Was man ihm ansieht: Narben und Ringe. */
+    private final DragonMarks marks = new DragonMarks(this);
     /** Möchte der Zwergdrache (wieder) auf die Schulter? */
     private boolean wantsPerch;
     /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
@@ -241,6 +258,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         builder.define(DATA_BAGS, false);
         builder.define(DATA_AIM, new org.joml.Vector3f(0.0f, 0.0f, 1.0f));
         builder.define(DATA_PERCH, 0);
+        builder.define(DATA_MARKS, 0);
+        builder.define(DATA_BANNER, ItemStack.EMPTY);
+        builder.define(DATA_DYE, (byte) 0);
     }
 
     @Override
@@ -248,6 +268,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         super.addAdditionalSaveData(output);
         output.putInt("DragonStage", this.getStage().number());
         output.putInt("DragonGrowth", this.growth);
+        this.marks.save(output);
+        if (!this.banner().isEmpty()) {
+            output.store("DragonBanner", ItemStack.CODEC, this.banner());
+        }
+        if (this.dye() != null) {
+            output.store("DragonDye", DyeColor.CODEC, this.dye());
+        }
         output.putInt("DragonMode", this.getMode());
         output.putBoolean("DragonFlying", this.isFlying());
         if (this.wantsPerch) {
@@ -274,6 +301,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         super.readAdditionalSaveData(input);
         this.applyStage(DragonStage.byNumber(input.getIntOr("DragonStage", 1)), false);
         this.growth = input.getIntOr("DragonGrowth", 0);
+        this.marks.load(input);
+        this.showMarks();
+        this.entityData.set(DATA_BANNER, input.read("DragonBanner", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        this.dye(input.read("DragonDye", DyeColor.CODEC).orElse(null));
         this.setMode(input.getIntOr("DragonMode", MODE_FOLLOW));
         this.setFlying(input.getBooleanOr("DragonFlying", false) && this.canFly());
         this.wantsPerch = input.getBooleanOr("DragonPerch", false);
@@ -471,6 +502,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         setStageModifier(Attributes.ARMOR, this.breed.armor(stage));
         setStageModifier(Attributes.CAMERA_DISTANCE, stage.cameraDistance() - 4.0);
         setStageModifier(Attributes.FLYING_SPEED, stage.number() >= 4 ? 0.12 : 0.0);
+        DragonCharacter character = this.character();
+        this.setModifier(Attributes.MAX_HEALTH, CHARACTER_MODIFIER, character.health() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        this.setModifier(Attributes.ATTACK_DAMAGE, CHARACTER_MODIFIER, character.attack() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        this.setModifier(Attributes.FLYING_SPEED, CHARACTER_MODIFIER, character.flight() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        this.setModifier(Attributes.ARMOR, CHARACTER_MODIFIER, character.armor(), AttributeModifier.Operation.ADD_VALUE);
         this.refreshDimensions();
         if (effects) {
             this.setHealth(this.getMaxHealth());
@@ -483,14 +519,47 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     }
 
     private void setStageModifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
+        this.setModifier(attribute, STAGE_MODIFIER, amount, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    private void setModifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, Identifier id, double amount,
+            AttributeModifier.Operation operation) {
         AttributeInstance instance = this.getAttribute(attribute);
         if (instance == null) {
             return;
         }
-        instance.removeModifier(STAGE_MODIFIER);
-        if (amount != 0.0) {
-            instance.addPermanentModifier(new AttributeModifier(STAGE_MODIFIER, amount, AttributeModifier.Operation.ADD_VALUE));
+        instance.removeModifier(id);
+        if (Math.abs(amount) > 1.0e-6) {
+            instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
         }
+    }
+
+    /** Sein Wesen (mutig, sanft, verspielt …): steht mit seiner Kennung fest. */
+    public DragonCharacter character() {
+        return DragonCharacter.of(this.getUUID());
+    }
+
+    public DragonMarks marks() {
+        return this.marks;
+    }
+
+    void showMarks() {
+        this.entityData.set(DATA_MARKS, this.marks.packed());
+    }
+
+    /** Wie viele Narben er trägt (0–3). */
+    public int scars() {
+        return DragonMarks.scars(this.entityData.get(DATA_MARKS));
+    }
+
+    /** Wie viele Ringe er am Schwanz trägt (0–5), für jeden Boss, bei dessen Fall er dabei war, einen. */
+    public int rings() {
+        return DragonMarks.rings(this.entityData.get(DATA_MARKS));
+    }
+
+    /** (für Tests) Er tut gleich wieder, was seinem Wesen entspricht, statt zu warten. */
+    public void wakeTraits() {
+        this.traits.ready();
     }
 
     /** Lässt den Drachen wachsen (z. B. durch Füttern). */
@@ -718,6 +787,43 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.playSound(SoundEvents.DONKEY_CHEST, 0.8f, 0.7f);
     }
 
+    /** In welcher Farbe man ihn gefärbt hat ({@code null}: gar nicht). */
+    public @Nullable DyeColor dye() {
+        int dye = this.entityData.get(DATA_DYE);
+        return dye <= 0 ? null : DyeColor.byId(dye - 1);
+    }
+
+    public void dye(@Nullable DyeColor color) {
+        this.entityData.set(DATA_DYE, (byte) (color == null ? 0 : color.getId() + 1));
+    }
+
+    /** So viel Farbstoff braucht es für alle seine Schuppen: je älter, desto mehr. */
+    public int dyeNeeded() {
+        return this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() + (this.getStage().number() >= 4 ? 1 : 0);
+    }
+
+    /** Das Banner am Mast hinter dem Sattel (leer: keins). */
+    public ItemStack banner() {
+        return this.entityData.get(DATA_BANNER);
+    }
+
+    /** Steckt ein Banner an den Sattel ({@code stack} bleibt unberührt); das bisherige kommt zurück. */
+    public ItemStack fly(ItemStack stack) {
+        ItemStack old = this.banner();
+        this.entityData.set(DATA_BANNER, stack.copyWithCount(1));
+        this.playSound(SoundEvents.WOOL_PLACE, 1.0f, 1.0f);
+        return old;
+    }
+
+    /** Nimmt das Banner ab und lässt es fallen. */
+    public void dropBanner(ServerLevel level) {
+        if (!this.banner().isEmpty()) {
+            ItemStack old = this.banner();
+            this.entityData.set(DATA_BANNER, ItemStack.EMPTY);
+            this.spawnAtLocation(level, old);
+        }
+    }
+
     /** Nimmt die Taschen ab: Sie selbst und alles darin liegt danach neben ihm. */
     public void dropBags(ServerLevel level) {
         if (!this.hasBags()) {
@@ -743,7 +849,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.entityData.set(DATA_AIM, (direction != null ? direction : this.getLookAngle()).toVector3f());
         this.entityData.set(DATA_BREATH, BREATH_DURATION);
         // im Kriegsflug holt er schneller wieder Luft (ein Sturzflug dauert kaum länger als der Odem)
-        this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 12 : 52);
+        this.breathCooldown = BREATH_DURATION + (this.onWarOrder() ? 12 : this.character() == DragonCharacter.FIERCE ? 36 : 52);
         this.playSound(ModSounds.DRAGON_BREATH.get(this.dragonType).get(), 2.0f, this.getVoicePitch());
         return true;
     }
@@ -1091,6 +1197,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         // Abheben und Landen, Hinsetzen und Aufstehen fließen ineinander
         this.airBlendO = this.airBlend;
         this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
+        this.sleepBlendO = this.sleepBlend;
+        this.sleepBlend = Mth.approach(this.sleepBlend, this.dozes() ? 1.0f : 0.0f, 0.025f);
         this.sitBlendO = this.sitBlend;
         this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
         this.mountBlendO = this.mountBlend;
@@ -1155,6 +1263,27 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         return state.isStarted() ? state.getTimeInMillis(this.tickCount + partialTicks) / 50.0f : Float.MAX_VALUE;
     }
 
+    /**
+     * Schläft er gerade? Wer bleiben soll, rollt sich ein, sobald es Nacht wird – der gemütliche auch am Tag, wenn eine Weile nichts los war –, und hebt den Kopf, wenn jemand dicht
+     * an ihn herantritt oder ihm etwas geschieht. (Nur zu sehen: Auf dem Server sitzt er einfach.)
+     */
+    private boolean dozes() {
+        boolean still = this.isInSittingPose() && !this.isPerched() && !this.isVehicle() && !this.isFlying() && this.hurtTime == 0 && !this.isDeadOrDying() && !this.isBreathing()
+                && this.since(this.roarAnimation, 0.0f) >= ROAR_LASTS;
+        double near = 2.5 + this.getBbWidth() * 0.5;
+        if (!still || this.tickCount % 10 == 0 && this.level().getNearestPlayer(this, near) != null) {
+            this.calm = 0;
+        } else {
+            this.calm++;
+        }
+        return this.calm > (this.level().isDarkOutside() ? 160 : this.character() == DragonCharacter.LAZY ? 900 : Integer.MAX_VALUE);
+    }
+
+    /** (für Vorführungen, auf dem Bildschirm) Als wäre lange nichts los gewesen. */
+    public void lull() {
+        this.calm = 100000;
+    }
+
     /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel strecken, Umsehen, Gähnen. */
     private void tickMood() {
         int mood = this.idleEvent;
@@ -1167,7 +1296,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             this.idleEvent = BossAnims.MOOD_NONE;
             return;
         }
-        if (this.idleEvent == BossAnims.MOOD_NONE && this.tickCount >= this.nextIdleEvent) {
+        if (this.idleEvent == BossAnims.MOOD_NONE && this.tickCount >= this.nextIdleEvent && this.sleepBlend < 0.05f) {
             int[] choices;
             if (this.isFlying()) {
                 choices = new int[] {BossAnims.MOOD_GLANCE, BossAnims.MOOD_SHAKE, BossAnims.MOOD_SNORT};
@@ -1185,6 +1314,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                         BossAnims.MOOD_YAWN};
             }
             this.idleEvent = choices[this.random.nextInt(choices.length)];
+            if (!this.isVehicle() && !this.isFlying() && this.random.nextInt(5) < 2) {
+                this.idleEvent = DragonTraits.favourite(this.character());
+            }
             this.idleEventStart = this.tickCount;
             this.idleSide = this.random.nextBoolean() ? 1.0f : -1.0f;
             this.nextIdleEvent = this.tickCount + MOOD_LASTS[this.idleEvent] + 60 + this.random.nextInt(160);
@@ -1231,11 +1363,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
         this.tickBreath(level);
         this.tickBlow(level);
-        if (this.hasBags() && !this.isSaddled()) {
+        if (!this.isSaddled()) {
             this.dropBags(level);
+            this.dropBanner(level);
         }
         this.tickWarOrders(level);
         this.tickCourage();
+        this.traits.tick(level);
+        this.marks.tick();
         if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
             this.addGrowth(20);
         }
@@ -1270,8 +1405,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             }
         }
         if (--this.roarCooldown <= 0) {
-            this.roarCooldown = 600 + this.random.nextInt(1200);
-            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && this.random.nextInt(3) == 0) {
+            boolean proud = this.character() == DragonCharacter.PROUD;
+            this.roarCooldown = (proud ? 400 : 600) + this.random.nextInt(proud ? 800 : 1200);
+            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && this.random.nextInt(proud ? 2 : 3) == 0) {
                 this.roar();
             }
         }
@@ -1286,7 +1422,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         float share = this.getHealth() / this.getMaxHealth();
         if (!this.isTame() || this.getStage().number() > 2 || this.shy && share >= SHY_UNTIL) {
             this.shy = false;
-        } else if (!this.shy && share < (this.getStage() == DragonStage.HATCHLING ? SHY_HATCHLING : SHY_JUVENILE)) {
+        } else if (!this.shy && share < (this.getStage() == DragonStage.HATCHLING ? SHY_HATCHLING : SHY_JUVENILE) * (this.character() == DragonCharacter.BRAVE ? 0.6f : 1.0f)) {
             this.shy = true;
             this.setTarget(null);
             this.navigation.stop();
@@ -1352,7 +1488,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         boolean owner = this.isTame() && this.isOwnedBy(player);
         // Uralt und unverletzt hat er nichts mehr vom Fressen: Dann gilt der Klick mit Fleisch in der Hand wie der mit leerer Hand
         // (aufsitzen, geduckt der Befehl) – bis 1.0 verschlang er es, statt seinen Herrn aufsitzen zu lassen
-        boolean food = this.isFood(stack);
+        boolean greedy = this.character() == DragonCharacter.GREEDY;
+        boolean gold = greedy && owner && stack.is(net.minecraft.world.item.Items.GOLD_INGOT) && !(this.getBodyArmorItem().isDamaged() && this.getBodyArmorItem().isValidRepairItem(stack));
+        boolean food = this.isFood(stack) || gold;
         boolean hungry = !this.isTame() || !this.getStage().isLast() || this.getHealth() < this.getMaxHealth();
 
         if (food && hungry) {
@@ -1362,8 +1500,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                     this.bondWith(player);
                 }
                 boolean dragonFood = stack.is(ModItems.DRAGON_FOOD.get());
-                this.heal(this.getMaxHealth() * (dragonFood ? 0.25f : 0.08f));
-                this.addGrowth(dragonFood ? 3000 : 600);
+                this.heal(this.getMaxHealth() * (dragonFood ? 0.25f : gold ? 0.12f : 0.08f));
+                this.addGrowth((dragonFood ? 3000 : gold ? 1200 : 600) * (greedy ? 5 : 4) / 4);
                 this.playSound(ModSounds.DRAGON_EAT.get(), 1.0f, this.getVoicePitch());
                 ((ServerLevel) this.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, this.getX(),
                         this.getY() + this.getBbHeight(), this.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
@@ -1416,6 +1554,48 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 return InteractionResult.SUCCESS;
             }
         }
+        // färben: Farbstoff auf die Schuppen, ein Eimer Wasser wäscht alles wieder ab
+        DyeColor color = stack.getItem() instanceof net.minecraft.world.item.DyeItem ? stack.get(DataComponents.DYE) : null;
+        if (owner && color != null && color != this.dye()) {
+            if (this.level() instanceof ServerLevel level) {
+                int needed = this.dyeNeeded();
+                if (stack.getCount() < needed && !player.hasInfiniteMaterials()) {
+                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_dye_more", this.getDisplayName(), needed));
+                } else {
+                    stack.consume(needed, player);
+                    this.dye(color);
+                    this.playSound(SoundEvents.DYE_USE, 1.0f, 0.8f);
+                    level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(color.getTextureDiffuseColor() & 0xFFFFFF, 2.0f), this.getX(),
+                            this.getY() + this.getBbHeight() * 0.6, this.getZ(), 40, this.getBbWidth() * 0.5, this.getBbHeight() * 0.35, this.getBbWidth() * 0.5, 0.0);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (owner && this.dye() != null && stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
+            if (this.level() instanceof ServerLevel level) {
+                this.dye((DyeColor) null);
+                player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, new ItemStack(net.minecraft.world.item.Items.BUCKET)));
+                this.playSound(SoundEvents.BUCKET_EMPTY, 1.0f, 1.0f);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, this.getX(), this.getY() + this.getBbHeight() * 0.8, this.getZ(),
+                        60, this.getBbWidth() * 0.5, this.getBbHeight() * 0.3, this.getBbWidth() * 0.5, 0.1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        // sein Wappen: ein Banner an den Mast hinter dem Sattel (wer schon eins hat, tauscht)
+        if (owner && stack.getItem() instanceof net.minecraft.world.item.BannerItem && this.rideable()) {
+            if (!this.level().isClientSide()) {
+                if (this.isSaddled()) {
+                    ItemStack old = this.fly(stack);
+                    stack.consume(1, player);
+                    if (!old.isEmpty()) {
+                        player.getInventory().placeItemBackInInventory(old, net.minecraft.util.Prediction.SERVER_ONLY);
+                    }
+                } else {
+                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_banner_needs_saddle", this.getDisplayName()));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (owner && stack.is(ModItems.DRAGON_SADDLEBAGS.get()) && !this.hasBags()) {
             if (!this.level().isClientSide()) {
                 if (this.attachBags()) {
@@ -1426,10 +1606,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             }
             return InteractionResult.SUCCESS;
         }
-        // die Schere löst zuerst die Taschen, dann (wie bei jedem Tier) Panzer und Sattel
-        if (this.hasBags() && stack.is(net.minecraft.world.item.Items.SHEARS) && this.canShearEquipment(player)) {
+        // die Schere löst zuerst das Banner, dann die Taschen, dann (wie bei jedem Tier) Panzer und Sattel
+        if ((this.hasBags() || !this.banner().isEmpty()) && stack.is(net.minecraft.world.item.Items.SHEARS) && this.canShearEquipment(player)) {
             if (this.level() instanceof ServerLevel level) {
-                this.dropBags(level);
+                if (this.banner().isEmpty()) {
+                    this.dropBags(level);
+                } else {
+                    this.dropBanner(level);
+                }
                 stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 this.playSound(SoundEvents.SHEARS_SNIP, 1.0f, 1.0f);
             }
@@ -1506,7 +1690,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(ModItems.DRAGON_FOOD.get()) || stack.is(ItemTags.MEAT);
+        return stack.is(ModItems.DRAGON_FOOD.get()) || stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES);
     }
 
     @Override
@@ -1799,6 +1983,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         this.dropBags(level);
+        this.dropBanner(level);
         int count = this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() * 2 + this.random.nextInt(3);
         this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
     }

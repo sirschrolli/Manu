@@ -110,7 +110,7 @@ public class PyrrhonEntity extends DragonBossEntity {
 
     @Override
     public Vec3 mouthPosition() {
-        return this.neckBase().add(this.neckDir().scale(7.9 + this.attackHeadReach())).add(0, 2.0 * this.collapse(), 0);
+        return this.neckBase().add(this.neckDir().scale(8.4 + this.attackHeadReach())).add(0, 3.1 * this.collapse(), 0);
     }
 
     // =====================================================================================

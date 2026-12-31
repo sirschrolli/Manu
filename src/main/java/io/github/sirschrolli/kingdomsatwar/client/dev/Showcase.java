@@ -180,6 +180,8 @@ final class Showcase {
                 case "drachen_selten" -> DragonLooksShowcase.rare(steps);
                 case "drachen_schulter" -> DragonLooksShowcase.shoulder(steps);
                 case "drachen_fenster" -> DragonLooksShowcase.window(steps);
+                case "drachen_wappen" -> DragonLooksShowcase.crest(steps);
+                case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
                 case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                 case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
@@ -735,6 +737,8 @@ final class Showcase {
                         TownShowcase.plans(steps, scene.substring(9));
                     } else if (scene.startsWith("boss_neu")) {
                         BossLooksShowcase.looks(steps, scene.substring(8));
+                    } else if (scene.startsWith("boss_ende_")) {
+                        BossLooksShowcase.rise(steps, scene.substring(10));
                     } else if (scene.startsWith("boss_film_")) {
                         BossLooksShowcase.film(steps, scene.substring(10));
                     } else if (scene.startsWith("bossmotion_")) {

@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -37,7 +38,7 @@ public class DragonMenu extends AbstractContainerMenu {
 
     /** Wachstum bis zur nächsten Stufe (Promille), Befehl, Taschen (0/1), darf er ändern (0/1). */
     public static final int DATA = 4;
-    private static final int WORN = 3;
+    private static final int WORN = 4;
     private static final int BAGS_END = WORN + DragonEntity.BAG_SLOTS;
 
     private final @Nullable DragonEntity dragon;
@@ -186,7 +187,7 @@ public class DragonMenu extends AbstractContainerMenu {
             this.menu = menu;
         }
 
-        /** 0 Panzer, 1 Sattel, 2 Satteltaschen. */
+        /** 0 Panzer, 1 Sattel, 2 Satteltaschen, 3 Banner. */
         public int kind() {
             return this.getContainerSlot();
         }
@@ -200,11 +201,12 @@ public class DragonMenu extends AbstractContainerMenu {
             return switch (this.kind()) {
                 case 0 -> dragon.isEquippableInSlot(stack, EquipmentSlot.BODY);
                 case 1 -> dragon.isEquippableInSlot(stack, EquipmentSlot.SADDLE);
-                default -> stack.is(ModItems.DRAGON_SADDLEBAGS.get()) && dragon.isSaddled();
+                case 2 -> stack.is(ModItems.DRAGON_SADDLEBAGS.get()) && dragon.isSaddled();
+                default -> stack.getItem() instanceof BannerItem && dragon.isSaddled();
             };
         }
 
-        /** Die Taschen gehen erst ab, wenn sie leer sind; der Sattel erst, wenn keine Taschen mehr daran hängen und niemand darauf sitzt. */
+        /** Die Taschen gehen erst ab, wenn sie leer sind; der Sattel erst, wenn weder Taschen noch Banner daran hängen und niemand mitfliegt. */
         @Override
         public boolean mayPickup(Player player) {
             DragonEntity dragon = this.menu.dragon;
@@ -212,9 +214,9 @@ public class DragonMenu extends AbstractContainerMenu {
                 return false;
             }
             return switch (this.kind()) {
-                case 0 -> true;
-                case 1 -> !this.menu.hasBags() && dragon.getPassengers().size() < 2;
-                default -> this.menu.bags.isEmpty();
+                case 1 -> !this.menu.hasBags() && this.menu.worn.getItem(3).isEmpty() && dragon.getPassengers().size() < 2;
+                case 2 -> this.menu.bags.isEmpty();
+                default -> true;
             };
         }
 
@@ -249,7 +251,7 @@ public class DragonMenu extends AbstractContainerMenu {
         }
     }
 
-    /** Was er am Leib trägt, als Behälter mit drei Plätzen. */
+    /** Was er am Leib trägt, als Behälter mit vier Plätzen. */
     private record Worn(DragonEntity dragon) implements Container {
         private static final EquipmentSlot[] SLOTS = {EquipmentSlot.BODY, EquipmentSlot.SADDLE};
 
@@ -260,12 +262,13 @@ public class DragonMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isEmpty() {
-            return this.getItem(0).isEmpty() && this.getItem(1).isEmpty() && this.getItem(2).isEmpty();
+            return this.getItem(0).isEmpty() && this.getItem(1).isEmpty() && this.getItem(2).isEmpty() && this.getItem(3).isEmpty();
         }
 
         @Override
         public ItemStack getItem(int slot) {
-            return slot < 2 ? this.dragon.getItemBySlot(SLOTS[slot]) : this.dragon.hasBags() ? new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()) : ItemStack.EMPTY;
+            return slot < 2 ? this.dragon.getItemBySlot(SLOTS[slot]) : slot == 3 ? this.dragon.banner()
+                    : this.dragon.hasBags() ? new ItemStack(ModItems.DRAGON_SADDLEBAGS.get()) : ItemStack.EMPTY;
         }
 
         @Override
@@ -288,6 +291,10 @@ public class DragonMenu extends AbstractContainerMenu {
         public void setItem(int slot, ItemStack stack) {
             if (slot < 2) {
                 this.dragon.wear(SLOTS[slot], stack);
+            } else if (slot == 3) {
+                if (this.dragon.level() instanceof ServerLevel) {
+                    this.dragon.fly(stack);
+                }
             } else if (stack.isEmpty()) {
                 if (this.dragon.level() instanceof ServerLevel) {
                     this.dragon.takeBags();

@@ -284,6 +284,85 @@ final class DragonLooksShowcase {
         return m;
     }
 
+    private static ItemStack banner(ServerLevel level, io.github.sirschrolli.kingdomsatwar.war.Realm realm) {
+        return realm.banner(level.registryAccess());
+    }
+
+    /** Das Wappen am Sattel, Narben und Ringe, und wie er schläft. */
+    static void crest(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        record Look(String name, DragonBreed breed, io.github.sirschrolli.kingdomsatwar.war.Realm realm, boolean sleeps) {}
+        for (Look look : new Look[] {new Look("feuer", DragonBreed.FIRE, io.github.sirschrolli.kingdomsatwar.war.Realm.RABENSTEIN, false),
+                new Look("eis", DragonBreed.ICE, io.github.sirschrolli.kingdomsatwar.war.Realm.EISENMARK, false),
+                new Look("zwilling", DragonBreed.TWIN, io.github.sirschrolli.kingdomsatwar.war.Realm.DORNFELS, false),
+                new Look("natur", DragonBreed.NATURE, null, true)}) {
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(look.breed()), 30, false);
+                DragonEntity d = put(level, stage, look.breed(), DragonStage.ADULT, 0.0, 0.0, 0.0, 0.0f);
+                java.util.UUID id = java.util.UUID.randomUUID();
+                while (look.sleeps() && io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.of(id) != io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.LAZY) {
+                    id = java.util.UUID.randomUUID();
+                }
+                if (look.sleeps()) {
+                    d.discard();
+                    d = ModEntities.dragonType(look.breed()).create(level, EntitySpawnReason.COMMAND);
+                    d.setUUID(id);
+                    d.setNoAi(true);
+                    d.setPersistenceRequired();
+                    d.applyStage(DragonStage.ADULT, false);
+                    RulerShowcase.place(level, d, new Vec3(OX, stage.y, OZ), 0.0f, true);
+                    d.setTame(true, false);
+                    d.setInSittingPose(true);
+                } else {
+                    dress(d, false, false, true, false);
+                    d.fly(banner(level, look.realm()));
+                    d.marks().wear(3, 5);
+                }
+            }));
+            if (look.sleeps()) {
+                steps.add(Step.waitTicks(20));
+                steps.add(Step.once(minecraft -> minecraft.level.entitiesForRendering().forEach(e -> {
+                    if (e instanceof DragonEntity d) {
+                        d.lull();
+                    }
+                })));
+            }
+            steps.add(RulerShowcase.at(stage, 8.5, 4.0, 9.0, 0.0, 3.4, 0.5));
+            steps.add(Step.waitTicks(70));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.screenshot("wappen_" + look.name()));
+            steps.add(RulerShowcase.at(stage, -9.0, 4.6, -8.0, 0.0, 3.0, -1.0));
+            steps.add(Step.waitTicks(20));
+            steps.add(Step.screenshot("wappen_" + look.name() + "_hinten"));
+        }
+    }
+
+    /** Gefärbte Drachen in einer Reihe: vier Feuer-, vier Eisdrachen. */
+    static void dyed(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        net.minecraft.world.item.DyeColor[][] rows = {{null, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.PURPLE, net.minecraft.world.item.DyeColor.BLACK},
+                {net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.WHITE}};
+        DragonBreed[] breeds = {DragonBreed.FIRE, DragonBreed.ICE};
+        for (int row = 0; row < 2; row++) {
+            int r = row;
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(DragonType.NATURE), 34, false);
+                for (int i = 0; i < 4; i++) {
+                    DragonEntity d = put(level, stage, breeds[r], DragonStage.ADULT, -12.0 + i * 8.0, 0.0, -Math.abs(i - 1.5) * 2.0, 24.0f);
+                    d.dye(rows[r][i]);
+                }
+            }));
+            steps.add(RulerShowcase.at(stage, 1.0, 5.0, 21.0, 0.0, 2.6, 0.0));
+            steps.add(Step.waitTicks(80));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.screenshot("gefaerbt_" + breeds[row].shape()));
+        }
+    }
+
     /** Zu zweit im Drachensattel: abheben, eine Kurve fliegen, wieder landen. */
     static void ride(Deque<Step> steps, boolean bare) {
         Stage stage = new Stage();
@@ -298,6 +377,8 @@ final class DragonLooksShowcase {
             rider(level, d);
             if (!bare) {
                 rider(level, d);
+                d.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.SILBERAU));
+                d.marks().wear(2, 4);
             }
             who[0] = d;
         }));
@@ -494,6 +575,8 @@ final class DragonLooksShowcase {
             d.applyStage(DragonStage.ADULT, false);
             RulerShowcase.place(level, d, new Vec3(cx + LEDGE_X, stage.y + LEDGE_Y, cz + LEDGE_Z), -62.0f, true);
             dress(d, false, false, true, true);
+            d.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.RABENSTEIN));
+            d.marks().wear(2, 5);
             aim[0] = raft(level, cx, stage.y, cz);
             Mannequin rider = rider(level, d);
             rider.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
@@ -594,6 +677,8 @@ final class DragonLooksShowcase {
                     d.bags().setItem(1, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
                     d.bags().setItem(11, new ItemStack(ModItems.DRAGON_FOOD.get(), 17));
                     d.bags().setItem(12, new ItemStack(ModItems.DRAGON_HORN.get()));
+                    d.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.EISENMARK));
+                    d.marks().wear(1, 2);
                 }
                 held[0] = d;
             }));
