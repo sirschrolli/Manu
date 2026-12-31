@@ -128,6 +128,10 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
     da = [r for r in raeume.values() if r is not None]
     lo = np.floor(np.min([a for a, _ in da], axis=0) / fein) * fein
     hi = np.max([b for _, b in da], axis=0)
+    spiegel = w.info.get("spiegel", {})                                               # Knochen, die nur das Spiegelbild eines anderen sind (rechte Beine, rechter Flügel)
+    if spiegel:
+        lo[0] = -math.ceil(max(abs(lo[0]), abs(hi[0])) / fein) * fein
+        hi[0] = -lo[0] - fein                                                         # (genau symmetrisch: Feld i liegt Feld n − 1 − i gegenüber)
     n = np.ceil((hi - lo) / fein).astype(int) + 1
     alles = np.zeros(tuple(n), bool)
     fuer_sich = {*w.info.get("verborgen", ()), *w.info.get("einzeln", ())}
@@ -148,6 +152,8 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
         if name not in fuer_sich:
             grob = v if m == 1 else v.reshape(e[0] - a[0], m, e[1] - a[1], m, e[2] - a[2], m).mean((1, 3, 5)) > 0.35
             alles[a[0]:e[0], a[1]:e[1], a[2]:e[2]] |= grob
+            if name in spiegel.values():
+                alles[n[0] - e[0]:n[0] - a[0], a[1]:e[1], a[2]:e[2]] |= grob[::-1]
     ww = max(2, int(round(2.0 / fein)))
     frei = _frei(alles, ww)
     hoch = max(1e-6, float(hi[1]))
@@ -222,6 +228,19 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                     flaechen.append([nr, s, ebene + (vz if achse == 2 else 0.0), oa + a0 * fein + za, ob + b0 * fein + zb, oa + a1 * fein + za, ob + b1 * fein + zb])
                     flicken.append((st, gs))
     fein = grund
+    # Spiegelbilder: dieselben Flicken, nur andersherum aufgelegt (a0 > a1 heißt: das Bild läuft rückwärts)
+    if spiegel:
+        nummer = {name: i for i, name in enumerate(w.reihe())}
+        von = {nummer[a]: nummer[b] for b, a in spiegel.items()}
+        for i in range(len(flaechen)):
+            f = flaechen[i]
+            if f[0] in von:
+                s = f[1]
+                g = [von[f[0]], {0: 1, 1: 0}.get(s, s), -f[2] if s < 2 else f[2], *f[3:]]
+                if s >= 2:
+                    g[3], g[5] = -f[3], -f[5]
+                flaechen.append(g)
+                flicken.append(flicken[i])
     # Flossen: dünne Blätter mit Löchern (Haare, Flügel), von beiden Seiten zu sehen
     for fo in w.info.get("flossen", ()):
         if fein > fo.bis:
@@ -249,7 +268,7 @@ def _packen(flicken) -> tuple[Image.Image, Image.Image, list]:
     einzeln.sort(key=lambda i: (-flicken[i][0].shape[0], -flicken[i][0].shape[1]))
     flaeche = sum(flicken[i][0].shape[0] * flicken[i][0].shape[1] for i in einzeln)
     breit = max(flicken[i][0].shape[1] for i in einzeln)
-    for b, h in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512), (1024, 512)):
+    for b, h in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512), (1024, 512), (1024, 1024)):
         if b * h < flaeche or b < breit:
             continue
         kante, o, passt = np.zeros(b, int), {}, True
