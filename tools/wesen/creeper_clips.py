@@ -105,7 +105,7 @@ class Wer:
     immer: bool = False                             # glühen die Augen immer?
     bei: object = lambda h, k: None                 # was an ihm hängt, bewegt sich mit
     weich: float = 1.0                              # wie biegsam er ist
-    spaeht: tuple = (0.0, 7.2)                      # wo die Augen aus dem Versteck schauen (höher, weiter vorn)
+    spaeht: tuple | None = (0.0, 6.0)               # wo die Augen aus dem Versteck schauen (links, hoch); None: Man sieht sie auch so
     versteck: float = 0.62                          # so klein macht er sich darin
 
     def auge(self, k: float = 0.0) -> float:
@@ -207,6 +207,27 @@ def kauern(h: Haltung, a: Wer, k: float) -> None:
     h.gross("huefte", g, g, g)
 
 
+def spaehen(h: Haltung, a: Wer) -> None:
+    """Rückt das Glühen der Augen an die Vorderseite des Verstecks: Dort glimmen sie zwischen Blättern, im Schnee oder in der Muschel."""
+    if a.spaeht is None:
+        return
+    x, y = a.spaeht
+    merk = h.w.info.setdefault("spaeht", {})
+    if (x, y) not in merk:                                                          # von vorn herangetastet: Wo beginnt die Deckung?
+        z = np.arange(16.0, -2.0, -0.25)
+        vorn = -2.0
+        for s in (-1.3, 0.0, 1.3):
+            p = np.stack([np.full_like(z, x + s), np.full_like(z, y), z], -1).astype(np.float32)
+            innen = np.flatnonzero(h.w.knochen["tarnung"].szene.abstand(p) < 0.1)
+            if len(innen):
+                vorn = max(vorn, float(z[innen[0]]))
+        merk[(x, y)] = vorn + 0.45
+    m, t = h.lage("augen")
+    ist = m @ np.array([0.0, 23.0, 3.6]) + t
+    mk, _ = h.lage("kopf")
+    h.schieb("augen", *(np.linalg.inv(mk) @ (np.array([x, y, merk[(x, y)]]) - ist)))
+
+
 def ducken(h: Haltung, a: Wer, k: float) -> None:
     """Stellt dazu die Füße: so klein wie der Leib, ein wenig gespreizt."""
     p = max(0.0, k)
@@ -260,7 +281,7 @@ def verstecken(a: Wer, dauer=15, platzt=1.0, wedelt=1.0) -> list[Clip]:
         t = h.t
         k = kf(t, (52, 0.0), (56, 1.0), (70, 1.0), (72, 0.0), (74, 1.0), (92, 1.0), (97, 0.0))
         blick(h, k)
-        h.schieb("augen", 0, a.spaeht[0], a.spaeht[1] / a.versteck)
+        spaehen(h, a)
         h.glut = 0.75 + 0.15 * h.welle(0.25)
         h.s["tarnung"] = np.array([1 + 0.006 * h.welle(0.25), 1 + 0.010 * h.welle(0.25, 0.2), 1 + 0.006 * h.welle(0.25)])
         h.dreh("tarnung", 0.5 * wedelt * h.welle(0.25, 0.1), 0, 0.8 * wedelt * h.welle(0.125))
@@ -333,7 +354,7 @@ def kreis(h: Haltung, namen, x=4.0, z=7.0, hz=0.5) -> None:
 
 @clips("wald")
 def _():
-    a = Wer(bei=lambda h, k: kreis(h, ("zweig",), 4 * k, 6 * k, 0.5), spaeht=(-0.6, 6.6))
+    a = Wer(bei=lambda h, k: kreis(h, ("zweig",), 4 * k, 6 * k, 0.5), spaeht=(0.6, 6.4))
 
     def angriff(h):
         """Wurzelgriff: Er bäumt sich auf und rammt die Vorderbeine in den Boden – unter dem Ziel brechen Wurzeln heraus."""
@@ -362,7 +383,7 @@ def _():
 
 @clips("wueste")
 def _():
-    a = Wer(tief=0.45, spaeht=(1.6, 5.4))
+    a = Wer(tief=0.45, spaeht=(0.0, 10.5))
     r = ruhe(a, 80, 0.25, wiege=2.0, blickt=9.0)
     alt = r.fn
 
@@ -400,7 +421,7 @@ def _():
 
 @clips("schnee")
 def _():
-    a = Wer(tief=0.4, spaeht=(-3.0, 8.6), versteck=0.52)
+    a = Wer(tief=0.4, spaeht=(-1.0, 4.6), versteck=0.52)
 
     def frieren(h):
         """Ein Schauer läuft über ihn."""
@@ -451,7 +472,7 @@ def _():
 @clips("hoehle")
 def _():
     faeden = tuple(f"faden{i}" for i in range(6))
-    a = Wer(tief=0.7, immer=True, bei=lambda h, k: kreis(h, faeden, 3 * k, 4 * k, 0.4), spaeht=(-1.0, 6.2))
+    a = Wer(tief=0.7, immer=True, bei=lambda h, k: kreis(h, faeden, 3 * k, 4 * k, 0.4), spaeht=None)
 
     def horchen(h):
         h.dreh("kopf", 3 * h.welle(0.4), 5 * h.welle(0.2), 10 * h.welle(0.1, 0.3))
@@ -494,7 +515,7 @@ def _():
         for i in range(1, 4):
             g = 1 + 0.05 * h.welle(0.5, i * 0.3)
             h.gross(f"kapsel{i}", g)
-    a = Wer(tief=0.5, bei=bei, weich=1.2, spaeht=(-1.4, 6.0))
+    a = Wer(tief=0.5, bei=bei, weich=1.2, spaeht=(0.0, 6.4))
 
     def angriff(h):
         """Samenwurf: Er biegt sich weit zurück wie ein Katapult und schnellt vor – eine Kapsel fliegt ihm über den Kopf davon."""
@@ -536,7 +557,7 @@ def _():
         blasen(h)
         kreis(h, algen, 3 * k, 4 * k, 0.35)
         kreis(h, ("schilf",), 3 * k, 5 * k, 0.35)
-    a = Wer(tief=0.7, bei=bei, weich=1.15, spaeht=(-3.4, 9.2), versteck=0.52)
+    a = Wer(tief=0.7, bei=bei, weich=1.15, spaeht=(1.4, 4.4), versteck=0.52)
 
     def wabbeln(h, ph):
         c = TAU * 2 * ph
@@ -588,7 +609,7 @@ def _():
         kreis(h, tang, 4 * k, 7 * k, 0.4)
         h.dreh("arm", 6 * h.welle(0.3) * k, 0, -5 * h.welle(0.3, 0.2) * k)
         h.dreh("arm2", 8 * h.welle(0.3, -0.12) * k, 0, 0)
-    a = Wer(tief=0.45, bei=bei, weich=1.2, spaeht=(-1.8, 7.8))
+    a = Wer(tief=0.45, bei=bei, weich=1.2, spaeht=(1.0, 3.9))
 
     def angriff(h):
         """Tangseil: Er holt mit dem ganzen Leib aus, wirft den Arm – und zieht, was er erwischt, zu sich heran."""
@@ -635,7 +656,7 @@ def _():
 
 @clips("berg")
 def _():
-    a = Wer(tief=0.4, weich=0.55, spaeht=(-2.0, 8.4))
+    a = Wer(tief=0.4, weich=0.55, spaeht=(0.4, 7.4))
 
     def schwer(ph):
         """Der Fuß hebt sich langsam und fällt."""
@@ -688,7 +709,7 @@ def _():
 
 @clips("tiefe")
 def _():
-    a = Wer(tief=0.35, immer=True, weich=0.7, spaeht=(-1.6, 7.6))
+    a = Wer(tief=0.35, immer=True, weich=0.7, spaeht=(-0.6, 4.6))
 
     def funkeln(h):
         h.glut = 1 + 0.35 * h.welle(0.4, 0.1)
@@ -731,7 +752,7 @@ def _():
             s = 1 + 0.18 * h.welle(3.1 + i * 0.7, i * 0.3) + 0.11 * h.welle(5.3 + i, i * 0.21)
             h.gross(b, 1 + 0.06 * h.welle(2.7, i * 0.4), max(0.05, s * k), 1 + 0.06 * h.welle(2.3, i * 0.2))
             h.dreh(b, neig + 5 * h.welle(2.0, i * 0.3), 0, 8 * h.welle(1.6 + 0.4 * i, i * 0.25))
-    a = Wer(tief=0.5, immer=True, bei=lambda h, k: flammen(h, 0.8 + 0.2 * k), spaeht=(-1.8, 7.0))
+    a = Wer(tief=0.5, immer=True, bei=lambda h, k: flammen(h, 0.8 + 0.2 * k), spaeht=(0.0, 5.4))
 
     def zucken(h):
         h.glut = 1 + 0.22 * h.welle(0.9, 0.1)
@@ -803,7 +824,7 @@ def _():
     def schweb(h, hoch=2.2, k=1.0):
         h.schieb("huefte", 0, hoch + 0.8 * h.welle(0.25) * k, 0)
 
-    a = Wer(tief=0.0, immer=True, spaeht=(-1.8, 7.6))
+    a = Wer(tief=0.0, immer=True, spaeht=(0.2, 5.6))
 
     def ruhe_(h):
         schweb(h)
@@ -871,7 +892,7 @@ def _():
         biege(h, 14)
         t = h.t
         blick(h, kf(t, (52, 0.0), (56, 1.0), (70, 1.0), (72, 0.0), (74, 1.0), (92, 1.0), (97, 0.0)))
-        h.schieb("augen", 0, a.spaeht[0], a.spaeht[1] / a.versteck)
+        spaehen(h, a)
         h.glut = 0.75 + 0.15 * h.welle(0.25)
         h.zeig("tarnung", 1.0)
         beine(h, 0, 0.3)

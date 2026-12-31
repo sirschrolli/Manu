@@ -360,6 +360,7 @@ final class CreeperGameTests {
         other.motor().hide(true);
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(mob.lurking() && other.lurking(), "er hält nicht still: " + mob.act() + ", " + other.act());
+            helper.assertTrue(mob.getBbHeight() < 1.0f, "sein Kasten ragt aus dem Versteck: " + mob.getBbHeight());
             Vec3 past = helper.absoluteVec(new Vec3(24.5, y, 19.5));
             player.snapTo(past.x, past.y, past.z, 180.0f, 0.0f);
             Vec3 stood = mob.position();
@@ -369,7 +370,7 @@ final class CreeperGameTests {
                 helper.assertTrue(!other.lurking(), "ein Schlag weckt ihn nicht");
                 Vec3 close = helper.absoluteVec(new Vec3(24.5, y, 12.5 + CreeperMotor.POUNCE - 0.8));
                 player.snapTo(close.x, close.y, close.z, 180.0f, 0.0f);
-                ModGameTests.await(helper, () -> !mob.lurking() && mob.getTarget() == player, 30, () -> "er bricht nicht hervor: " + mob.act(), () -> {
+                ModGameTests.await(helper, () -> !mob.lurking() && mob.getTarget() == player && mob.getBbHeight() > 1.6f, 30, () -> "er bricht nicht hervor: " + mob.act() + ", " + mob.getBbHeight(), () -> {
                     Fix11WesenGameTests.leave(player);
                     helper.succeed();
                 });
