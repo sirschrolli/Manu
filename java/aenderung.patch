@@ -1,7 +1,16 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-index 31da0a32..7b51a701 100644
+index 31da0a32..961c82a4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
+@@ -197,7 +197,7 @@ final class CreeperShowcase {
+             case "film_kriecher_angriff1" -> attacks(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE);
+             case "film_kriecher_angriff2" -> attacks(steps, stage, scene, Look.HOEHLE, Look.DSCHUNGEL, Look.SUMPF);
+             case "film_kriecher_angriff3" -> attacks(steps, stage, scene, Look.KUESTE, Look.BERG, Look.TIEFE);
+-            case "film_kriecher_angriff4" -> attacks(steps, stage, scene, Look.GLUT, Look.LEERE);
++            case "film_kriecher_angriff4" -> attacks(steps, stage, scene, Look.LEERE, Look.GLUT);
+             case "film_kriecher_knall1" -> bursts(steps, stage, scene, Look.WALD, Look.WUESTE, Look.SCHNEE, Look.HOEHLE);
+             case "film_kriecher_knall2" -> bursts(steps, stage, scene, Look.DSCHUNGEL, Look.SUMPF, Look.KUESTE, Look.BERG);
+             case "film_kriecher_knall3" -> bursts(steps, stage, scene, Look.TIEFE, Look.GLUT, Look.LEERE);
 @@ -288,8 +288,12 @@ final class CreeperShowcase {
              while (i < looks.length - 1 && now >= starts[i + 1]) {
                  i++;
