@@ -163,7 +163,7 @@ GANG = {
     "b": (((13.3, 46, 0.36), dict(hub=2.2, ferse=2.9, neig=6.5, federn=1.5, tief=0.7, dreh=8, gegen=6, wiege=0.55, kipp=2.4, flug=0.9, zeh=40)),
           ((12.5, 56, 0.29), dict(hub=3.4, ferse=4.1, neig=14, federn=1.9, tief=0.9, dreh=11, gegen=8, wiege=0.4, kipp=2.6, flug=1.7, zeh=48))),
     "c": (((13.3, 46, 0.34), dict(hub=3.0, ferse=3.1, neig=11, federn=2.1, tief=1.0, dreh=12, gegen=9, wiege=0.6, kipp=3.4, flug=1.3, zeh=46)),
-          ((13.4, 60, 0.26), dict(hub=4.4, ferse=4.1, neig=24, federn=2.4, tief=1.7, dreh=15, gegen=11, wiege=0.4, kipp=3.6, flug=2.4, zeh=56)))}
+          ((13.4, 60, 0.26), dict(hub=4.4, ferse=3.1, neig=24, federn=2.4, tief=1.6, dreh=15, gegen=11, wiege=0.4, kipp=3.6, flug=2.4, zeh=56)))}
 
 
 def waehle(stil: str) -> None:

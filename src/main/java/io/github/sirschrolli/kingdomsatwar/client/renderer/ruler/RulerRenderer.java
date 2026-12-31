@@ -234,10 +234,36 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
     public static void trails(List<List<float[]>> trails, int color, PoseStack poseStack, SubmitNodeCollector collector) {
         for (List<float[]> points : trails) {
             if (visible(points)) {
-                List<float[]> copy = List.copyOf(points);
+                List<float[]> copy = round(points);
                 collector.order(2).submitCustomGeometry(poseStack, TRAIL, (pose, buffer) -> ribbon(pose, buffer, copy, color));
             }
         }
+    }
+
+    /** Runde Bögen statt Ecken: zwischen je zwei Stationen der Klinge noch drei auf der Kurve durch ihre Nachbarn. */
+    private static List<float[]> round(List<float[]> points) {
+        int last = points.size() - 1;
+        List<float[]> out = new ArrayList<>(last * 4 + 1);
+        for (int i = 0; i < last; i++) {
+            float[] b = points.get(i);
+            float[] c = points.get(i + 1);
+            out.add(b);
+            if (b[6] <= 0.01f && c[6] <= 0.01f) {
+                continue;
+            }
+            float[] a = points.get(Math.max(0, i - 1));
+            float[] d = points.get(Math.min(last, i + 2));
+            for (float t = 0.25f; t < 0.9f; t += 0.25f) {
+                float[] between = new float[7];
+                for (int k = 0; k < 6; k++) {
+                    between[k] = b[k] + 0.5f * t * (c[k] - a[k] + t * (2.0f * a[k] - 5.0f * b[k] + 4.0f * c[k] - d[k] + t * (3.0f * (b[k] - c[k]) + d[k] - a[k])));
+                }
+                between[6] = Mth.lerp(t, b[6], c[6]);
+                out.add(between);
+            }
+        }
+        out.add(points.get(last));
+        return out;
     }
 
     private static boolean visible(List<float[]> points) {
