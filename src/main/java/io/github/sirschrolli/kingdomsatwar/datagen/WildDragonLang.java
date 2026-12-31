@@ -57,6 +57,13 @@ final class WildDragonLang {
         for (DragonType type : DragonType.values()) {
             text.add("boss.kingdomsatwar.wild_" + type.id() + ".named", "%s", "%s");
         }
+        // was der Erzähler dazu meint
+        text.add("story.kingdomsatwar.narration.boss_wild_fire", "The gold is still warm. So is he.", "Das Gold ist noch warm. Er auch.");
+        text.add("story.kingdomsatwar.narration.boss_wild_ice", "The cold in here is breathing.", "Die Kälte hier drin atmet.");
+        text.add("story.kingdomsatwar.narration.boss_wild_lightning", "First the light. Then the thunder. Then him.", "Erst das Licht. Dann der Donner. Dann er.");
+        text.add("story.kingdomsatwar.narration.boss_wild_nature", "The moss has just opened its eyes.", "Das Moos hat eben die Augen aufgeschlagen.");
+        text.add("story.kingdomsatwar.narration.boss_wild_earth", "Someone has stepped on his favourite coin.", "Da ist wohl jemand auf seine liebste Münze getreten.");
+        text.add("story.kingdomsatwar.narration.boss_wild_water", "There was a puddle here a moment ago. Now there are teeth.", "Eben war hier noch eine Pfütze. Jetzt sind da Zähne.");
         text.add("message.kingdomsatwar.wild_stirs", "%s stirs in his sleep …", "%s regt sich im Schlaf …");
         text.add("message.kingdomsatwar.wild_wakes", "%s is awake!", "%s ist erwacht!");
         text.add("message.kingdomsatwar.wild_grips", "%s has you in his claws! %s: break free", "%s hat dich in den Klauen! %s: losreißen");

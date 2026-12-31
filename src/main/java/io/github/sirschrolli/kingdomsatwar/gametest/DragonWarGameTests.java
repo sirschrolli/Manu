@@ -144,6 +144,12 @@ final class DragonWarGameTests {
     /** Ein ausgewachsener Drache des Spielers an {@code at}. */
     private static DragonEntity dragon(ServerLevel level, DragonType type, Vec3 at, Player owner) {
         DragonEntity dragon = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
+        // (immer dasselbe Wesen: Ein kühner gibt später auf, ein träger hört schlechter – das Los darf hier nicht entscheiden)
+        java.util.UUID id = java.util.UUID.randomUUID();
+        while (io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.of(id) != io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.GENTLE) {
+            id = java.util.UUID.randomUUID();
+        }
+        dragon.setUUID(id);
         dragon.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
         dragon.applyStage(DragonStage.ADULT, false);
         dragon.setHealth(dragon.getMaxHealth());
