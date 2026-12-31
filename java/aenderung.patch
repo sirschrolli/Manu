@@ -151,6 +151,19 @@ index 892c2b54..f5bad473 100644
                  || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(dragon) instanceof DragonRenderer renderer)) {
              return null;
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+index 18058583..be91e8da 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+@@ -155,7 +155,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         in.bank = Mth.lerp(partialTicks, dragon.bankO, dragon.bank);
+         in.pitch = Mth.lerp(partialTicks, dragon.flightPitchO, dragon.flightPitch);
+         in.spin = dragon.flight().spin(partialTicks);
+-        in.over = dragon.flight().over(partialTicks);
++        in.over = dragon.flight().over(partialTicks) + 0.95f * Mth.lerp(partialTicks, dragon.lockBlendO, dragon.lockBlend);      // (im Knäuel steil aufgerichtet)
+         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
+         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
+         in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/command/KawPlaces.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/command/KawPlaces.java
 index becc2531..0e66eddd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/command/KawPlaces.java
@@ -164,6 +177,29 @@ index becc2531..0e66eddd 100644
      // Abenteuer (3.1.2): vor der Tür des Hungerturms
      public static final Site DEEP_DUNGEON = siteKind("tiefer_kerker", SiteKind.DEEP_DUNGEON, Approach.FRONT, 8);
      // Abenteuer (3.1.3): an Deck des Piratenschiffs, mitten in der Bucht, auf dem Sand der Schatzinsel
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModServerConfig.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModServerConfig.java
+index 88360118..91ea0b1b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModServerConfig.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModServerConfig.java
+@@ -19,6 +19,7 @@ public final class ModServerConfig {
+     public static final ModConfigSpec.BooleanValue REALM_RAIDS;
+     /** So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen eines Reichs. */
+     public static final ModConfigSpec.IntValue RAID_INTERVAL_DAYS;
++    public static final ModConfigSpec.IntValue DRAGON_RAID_DAYS;
+     /** Sprechen die eigenen Truppen (Anwerben, Befehle, Angriff, Sieg)? Seit 0.79 aus. */
+     public static final ModConfigSpec.BooleanValue SOLDIER_VOICES;
+     /**
+@@ -67,6 +68,10 @@ public final class ModServerConfig {
+                 .comment("So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen desselben Reichs.")
+                 .translation("kingdomsatwar.configuration.raidIntervalDays")
+                 .defineInRange("raidIntervalDays", 3, 1, 30);
++        DRAGON_RAID_DAYS = builder
++                .comment("So viele Spieltage ruht ein wilder Drache mindestens zwischen zwei Raubzügen gegen ein Dorf oder eine Siedlung (0: Sie kommen nie).")
++                .translation("kingdomsatwar.configuration.dragonRaidDays")
++                .defineInRange("dragonRaidDays", 6, 0, 100);
+         SOLDIER_VOICES = builder
+                 .comment("Die eigenen Truppen sprechen (beim Anwerben, bei Befehlen, im Angriff, nach dem Sieg). Seit 0.79 aus: Sie salutieren und kämpfen stumm.")
+                 .translation("kingdomsatwar.configuration.soldierVoices")
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HoardModels.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HoardModels.java
 new file mode 100644
 index 00000000..bdcb18b5
@@ -319,16 +355,20 @@ index 00000000..bdcb18b5
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index e2d9a93a..141998a7 100644
+index e2d9a93a..aa816926 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-@@ -699,6 +699,11 @@ final class ModAdvancements extends AdvancementSubProvider {
+@@ -699,6 +699,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                  .text("Trust Fall", "Blindes Vertrauen", "Jump off your dragon high up in the air and let him catch you", "Spring hoch oben von deinem Drachen und lass dich von ihm auffangen");
          node("dragons/plunge", "dragons/caught", vanilla(Items.IRON_SWORD)).goal().when("done", p -> granted())
                  .text("Death From Above", "Tod von oben", "Jump off your dragon and strike an enemy as you fall", "Spring von deinem Drachen und triff im Fallen einen Feind");
 +        // seit 2.0: die wilden Drachen
 +        node("dragons/wild_slain", "dragons/root", io.github.sirschrolli.kingdomsatwar.registry.DragonWilds.COIN_PILE).goal().when("done", p -> granted())
 +                .text("The Old Way", "Auf die alte Art", "Slay a wild dragon at his crag", "Erschlage einen wilden Drachen an seinem Drachenfels");
++        node("dragons/duel", "dragons/wild_slain", vanilla(Items.SHIELD)).goal().when("done", p -> granted())
++                .text("Claw in Claw", "Kralle in Kralle", "Your dragon grapples another in the air and comes out on top", "Dein Drache verkrallt sich in der Luft mit einem anderen und gewinnt");
++        node("dragons/village_saved", "dragons/wild_slain", vanilla(Items.BELL)).goal().when("done", p -> granted())
++                .text("Not in My Village", "Nicht in meinem Dorf", "Drive a wild dragon away from a village or town", "Vertreibe einen wilden Drachen aus einem Dorf oder einer Siedlung");
 +        node("dragons/egg_thief", "dragons/wild_slain", vanilla(Items.RABBIT_FOOT)).goal().when("done", p -> granted())
 +                .text("On Tiptoe", "Auf leisen Sohlen", "Take the egg from the nest of a living wild dragon", "Nimm einem wilden Drachen das Ei aus dem Nest, solange er lebt");
          rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
@@ -471,12 +511,26 @@ index 0009cdf2..4eac2011 100644
          map.put("tiefer_kerker", new String[] {"Deep Dungeon", "Tiefer Kerker"});
          map.put("piratenschiff", new String[] {"Pirate Ship", "Piratenschiff"});
          map.put("piratenbucht", new String[] {"Pirate Bay", "Piratenbucht"});
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WarLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WarLang.java
+index 4f0cd573..91bbae7c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WarLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WarLang.java
+@@ -83,6 +83,9 @@ final class WarLang {
+         text.add("kingdomsatwar.configuration.realmRaids.tooltip",
+                 "Realms you are at war with send war bands against your town (only while you are there).",
+                 "Reiche, mit denen du im Krieg liegst, schicken Heerhaufen gegen deine Siedlung (nur, wenn du dort bist).");
++        text.add("kingdomsatwar.configuration.dragonRaidDays", "Days between dragon raids", "Tage zwischen zwei Drachenüberfällen");
++        text.add("kingdomsatwar.configuration.dragonRaidDays.tooltip", "At least this many in-game days pass before the same wild dragon raids a village or town again (0: never)",
++                "So viele Spieltage ruht ein wilder Drache mindestens, bevor er wieder ein Dorf oder eine Siedlung überfällt (0: nie)");
+         text.add("kingdomsatwar.configuration.raidIntervalDays", "Days between war bands", "Tage zwischen zwei Heerhaufen");
+         text.add("kingdomsatwar.configuration.raidIntervalDays.tooltip", "At least this many in-game days pass between two war bands of the same realm.",
+                 "So viele Spieltage vergehen mindestens zwischen zwei Heerhaufen desselben Reichs.");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WildDragonLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WildDragonLang.java
 new file mode 100644
-index 00000000..8020bbaa
+index 00000000..769a0d7b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/WildDragonLang.java
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,71 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
@@ -540,6 +594,9 @@ index 00000000..8020bbaa
 +        text.add("message.kingdomsatwar.wild_wakes", "%s is awake!", "%s ist erwacht!");
 +        text.add("message.kingdomsatwar.wild_grips", "%s has you in his claws! %s: break free", "%s hat dich in den Klauen! %s: losreißen");
 +        text.add("message.kingdomsatwar.wild_slain", "%s has fallen. His hoard is yours.", "%s ist gefallen. Sein Hort gehört dir.");
++        text.add("message.kingdomsatwar.wild_raid", "A shadow falls on the roofs: %s is coming!", "Ein Schatten fällt auf die Dächer: %s kommt!");
++        text.add("message.kingdomsatwar.wild_repelled", "%s has had enough and flees. The people will not forget this.", "%s hat genug und flieht. Das vergessen dir die Leute nicht.");
++        text.add("message.kingdomsatwar.dragon_grapple", "Locked claw in claw! Tap %s to help your dragon", "Kralle in Kralle! Drück schnell %s, um deinem Drachen zu helfen");
 +        text.add("block.kingdomsatwar.coin_pile", "Coin Pile", "Münzhaufen");
 +        text.add("lore.kingdomsatwar.coin_pile.1", "Clinks at every step", "Klirrt bei jedem Schritt");
 +        text.add("block.kingdomsatwar.wild_lair_core", "Crag Core", "Drachenfelskern");
@@ -590,7 +647,7 @@ index 997970e7..5b74c7ca 100644
          }
          if (DragonWar.isCaptive(target)) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index de5d1c25..624ced9f 100644
+index de5d1c25..a8ea7e69 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -5,6 +5,8 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
@@ -602,33 +659,44 @@ index de5d1c25..624ced9f 100644
  import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
  import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
  import java.util.EnumSet;
-@@ -111,6 +113,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -111,6 +113,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      private static final EntityDataAccessor<Byte> DATA_DYE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
      /** Narben und Ringe (siehe {@link DragonMarks}). */
      private static final EntityDataAccessor<Integer> DATA_MARKS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
 +    /** Gehört er keinem Spieler: wild, Reittier eines Reichs, im Schlaf, etwas in den Klauen (Schalter, siehe {@link WildDragon}). */
 +    private static final EntityDataAccessor<Byte> DATA_FERAL = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
++    /** Mit wem er in der Luft verkrallt ist: Nummer des anderen + 1 (0: mit keinem; siehe {@link DragonGrapple}). */
++    private static final EntityDataAccessor<Integer> DATA_LOCK = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
      /** So viele Stapel passen in die Satteltaschen. */
      public static final int BAG_SLOTS = 27;
  
-@@ -214,6 +218,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -214,6 +220,16 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      private final DragonMarks marks = new DragonMarks(this);
      /** Kunststücke, Eilflug und Puste. */
      private final DragonFlight flight = new DragonFlight(this);
 +    /** Sein Leben ohne Herrn: der Schlaf auf dem Gold, die Raubzüge (nur bei wilden). */
 +    private final WildDragon wild = new WildDragon(this);
++    /** Das Knäuel in der Luft, in dem er gerade steckt, und wie lange er danach keins mehr beginnt (nur auf dem Server). */
++    @Nullable DragonGrapple grapple;
++    int grappleRest;
++    /** So lange (Ticks) liegt er noch benommen am Boden. */
++    private int stunned;
++    /** 0 = fliegt gerade, 1 = steil aufgerichtet, in einen anderen verkrallt (weich; Client). */
++    public float lockBlend;
++    public float lockBlendO;
      /** Möchte der Zwergdrache (wieder) auf die Schulter? */
      private boolean wantsPerch;
      /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
-@@ -265,6 +271,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -265,6 +281,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          builder.define(DATA_MARKS, 0);
          builder.define(DATA_BANNER, ItemStack.EMPTY);
          builder.define(DATA_DYE, (byte) 0);
 +        builder.define(DATA_FERAL, (byte) 0);
++        builder.define(DATA_LOCK, 0);
      }
  
      @Override
-@@ -335,6 +342,66 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -335,6 +353,103 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      // (das Spiel fragt manches schon, bevor die Art feststeht)
  
@@ -669,6 +737,43 @@ index de5d1c25..624ced9f 100644
 +        return this.wild;
 +    }
 +
++    /** Ist er in der Luft mit einem anderen verkrallt? */
++    public boolean isLocked() {
++        return this.entityData.get(DATA_LOCK) > 0;
++    }
++
++    void lock(@Nullable DragonGrapple with, @Nullable DragonEntity other) {
++        this.grapple = with;
++        this.entityData.set(DATA_LOCK, other == null ? 0 : other.getId() + 1);
++        this.getNavigation().stop();
++    }
++
++    /** Ein Biss aus der Nähe (der Kopf schnellt vor; den Schaden rechnet, wer ihn ruft). */
++    void snap(ServerLevel level, DragonEntity other) {
++        this.showBite(level, other);
++    }
++
++    /** Er stürzt ab und liegt eine Weile benommen da. */
++    public void stun(int ticks) {
++        this.stunned = ticks;
++        this.entityData.set(DATA_LOCK, -1);
++        this.setFlying(false);
++    }
++
++    public boolean isStunned() {
++        return this.entityData.get(DATA_LOCK) < 0;
++    }
++
++    /** Verkrallt oder benommen: Er tut gerade nichts von selbst (und hört auch nicht auf seinen Reiter). */
++    boolean helpless() {
++        return this.entityData.get(DATA_LOCK) != 0;
++    }
++
++    @Override
++    protected boolean isImmobile() {
++        return super.isImmobile() || this.helpless();
++    }
++
 +    /** Trägt er jemanden, der ihn lenkt? (Wer in den Klauen hängt oder für ein Reich auf ihm reitet, zählt nicht.) */
 +    public boolean ridden() {
 +        return this.isVehicle() && !this.isFeral();
@@ -695,7 +800,7 @@ index de5d1c25..624ced9f 100644
      /** Größe in diesem Alter (1: ein ausgewachsener Elementdrache). */
      public float size() {
          return this.breed == null ? this.getStage().scale() : this.breed.size(this.getStage());
-@@ -403,7 +470,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -403,7 +518,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      protected void removePassenger(Entity passenger) {
          super.removePassenger(passenger);
          if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
@@ -708,7 +813,7 @@ index de5d1c25..624ced9f 100644
          }
          if (this.wish >= 0 && !this.isVehicle() && !this.level().isClientSide()) {
              int mode = this.wish;
-@@ -456,7 +527,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -456,7 +575,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public boolean isPushable() {
@@ -717,7 +822,7 @@ index de5d1c25..624ced9f 100644
      }
  
      @Override
-@@ -479,13 +550,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -479,13 +598,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
@@ -734,7 +839,20 @@ index de5d1c25..624ced9f 100644
              DragonMenu.open(server, this);
          }
      }
-@@ -673,7 +745,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -659,6 +779,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         if (this.isPerched()) {
+             return;                                                                    // (er hält sich fest, siehe Perch)
+         }
++        if (this.isLocked()) {
++            // im Knäuel bewegt ihn der Kreisel, nicht sein eigener Wille
++            this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
++            this.calculateEntityAnimation(true);
++            return;
++        }
+         if (this.isFlying()) {
+             Vec3 way = this.flight.way();
+             if (way != null) {
+@@ -673,7 +799,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
              float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED) * this.flight.pace();
              // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
@@ -743,17 +861,17 @@ index de5d1c25..624ced9f 100644
              this.calculateEntityAnimation(true);
          } else {
              super.travel(input);
-@@ -703,6 +775,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -703,6 +829,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public @Nullable LivingEntity getControllingPassenger() {
-+        if (this.isFeral()) {
++        if (this.isFeral() || this.helpless()) {
 +            return null;                                                               // (weder die Beute noch der Drachenreiter eines Reichs lenkt ihn)
 +        }
          return this.getFirstPassenger() instanceof Player player && this.isOwnedBy(player) ? player : super.getControllingPassenger();
      }
  
-@@ -774,11 +849,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -774,11 +903,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
@@ -772,9 +890,12 @@ index de5d1c25..624ced9f 100644
          Vec3 side = new Vec3(this.getBbWidth() * 0.6 + 0.6, 0.0, 0.0).yRot(-this.yBodyRot * Mth.DEG_TO_RAD);
          return this.position().add(side);
      }
-@@ -1238,11 +1320,15 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1237,12 +1373,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         // Abheben und Landen, Hinsetzen und Aufstehen fließen ineinander
          this.airBlendO = this.airBlend;
          this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
++        this.lockBlendO = this.lockBlend;
++        this.lockBlend = Mth.approach(this.lockBlend, this.isLocked() ? 1.0f : 0.0f, 0.12f);
          this.sleepBlendO = this.sleepBlend;
 -        this.sleepBlend = Mth.approach(this.sleepBlend, this.dozes() ? 1.0f : 0.0f, 0.025f);
 +        this.sleepBlend = Mth.approach(this.sleepBlend, this.dozes() ? 1.0f : 0.0f, this.isWild() && !this.isAsleep() ? 0.09f : 0.025f);
@@ -783,14 +904,15 @@ index de5d1c25..624ced9f 100644
 +            this.sitBlend = 1.0f;
 +        }
          this.sitBlendO = this.sitBlend;
-         this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
+-        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
++        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() || this.isStunned() ? 1.0f : 0.0f, this.isPerched() || this.isStunned() ? 0.12f : 0.06f);
          this.mountBlendO = this.mountBlend;
 -        this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() ? 1.0f : 0.0f, 0.10f);
 +        this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() && !this.grips() ? 1.0f : 0.0f, 0.10f);
  
          // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
          float moved = flying || this.isPassenger() || this.isPerched() ? 0.0f
-@@ -1308,6 +1394,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1308,6 +1450,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
       * an ihn herantritt oder ihm etwas geschieht. (Nur zu sehen: Auf dem Server sitzt er einfach.)
       */
      private boolean dozes() {
@@ -800,7 +922,28 @@ index de5d1c25..624ced9f 100644
          boolean still = this.isInSittingPose() && !this.isPerched() && !this.isVehicle() && !this.isFlying() && this.hurtTime == 0 && !this.isDeadOrDying() && !this.isBreathing()
                  && this.since(this.roarAnimation, 0.0f) >= ROAR_LASTS;
          double near = 2.5 + this.getBbWidth() * 0.5;
-@@ -1409,7 +1498,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1398,6 +1543,20 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         if (this.breathCooldown > 0) {
+             this.breathCooldown--;
+         }
++        if (this.grappleRest > 0) {
++            this.grappleRest--;
++        }
++        if (this.stunned > 0) {
++            if ((this.onGround() || this.isInWater()) && this.stunned-- == 50) {
++                this.wild.slam(level, false);
++            }
++            if (this.stunned == 0) {
++                this.entityData.set(DATA_LOCK, 0);
++            }
++        }
++        if (this.grapple != null) {
++            this.grapple.tick(level, this);
++        }
+         if (this.isPerched()) {
+             Perch.tick(level, this);
+         }
+@@ -1409,7 +1568,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          }
          this.tickWarOrders(level);
          this.tickCourage();
@@ -816,7 +959,7 @@ index de5d1c25..624ced9f 100644
          this.marks.tick();
          if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
              this.addGrowth(20);
-@@ -1417,7 +1513,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1417,7 +1583,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          if ((this.tickCount + this.getId()) % 40 == 0) {
              DragonRoost.rest(level, this);
          }
@@ -825,7 +968,7 @@ index de5d1c25..624ced9f 100644
              // ohne Flugziel bleibt er nicht in der Luft stehen (kurz über dem Boden schwebend, mit schlagenden Flügeln):
              // er sinkt sanft und landet
              int idle = this.tickCount - this.flyingMoveControl.lastMoveTick;
-@@ -1450,7 +1546,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1450,7 +1616,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          if (--this.roarCooldown <= 0) {
              boolean proud = this.character() == DragonCharacter.PROUD;
              this.roarCooldown = (proud ? 400 : 600) + this.random.nextInt(proud ? 800 : 1200);
@@ -835,7 +978,16 @@ index de5d1c25..624ced9f 100644
                  this.roar();
              }
          }
-@@ -1529,6 +1626,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1479,7 +1646,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     /** Ein verletztes Junges nimmt sich keinen Gegner vor. */
+     @Override
+     public void setTarget(@Nullable LivingEntity target) {
+-        super.setTarget(this.shy ? null : target);
++        super.setTarget(this.shy || this.isFeral() && this.wild.stubborn() ? null : target);
+     }
+ 
+     /** Brüllen mit Animation. */
+@@ -1529,6 +1696,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
  
      @Override
      public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -845,7 +997,7 @@ index de5d1c25..624ced9f 100644
          ItemStack stack = player.getItemInHand(hand);
          boolean owner = this.isTame() && this.isOwnedBy(player);
          // Uralt und unverletzt hat er nichts mehr vom Fressen: Dann gilt der Klick mit Fleisch in der Hand wie der mit leerer Hand
-@@ -1774,29 +1874,36 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1774,29 +1944,36 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  return DragonEntity.this.shy && super.canUse();
              }
          });
@@ -888,7 +1040,7 @@ index de5d1c25..624ced9f 100644
          this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
          this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
          this.targetSelector.addGoal(3, new HurtByTargetGoal(this).setAlertOthers());
-@@ -1840,7 +1947,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1840,7 +2017,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
       * Höhe des Bodens (oder Wassers) an einer Stelle. Die Höhenkarte kennt nur das oberste Dach: In Höhlen, Hallen und im Nether
       * flog der Drache im Kampf darum an die Decke und kam nicht mehr herab. Seit 1.1 zählt unter einem Dach der Boden darunter.
       */
@@ -897,7 +1049,7 @@ index de5d1c25..624ced9f 100644
          int top = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
          if (top <= this.getY() + 1.0) {
              return top;
-@@ -1890,7 +1997,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1890,7 +2067,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              float before = this.dragon.getYRot();
              boolean moving = this.operation == Operation.MOVE_TO;
              super.tick();
@@ -906,7 +1058,7 @@ index de5d1c25..624ced9f 100644
                  float wanted = Mth.wrapDegrees(this.dragon.getYRot() - before);
                  float max = this.dragon.maxTurn(false);
                  if (Math.abs(wanted) > max) {
-@@ -1921,7 +2028,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1921,7 +2098,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              super.tick();
              if (moving) {
                  this.lastMoveTick = this.dragon.tickCount;
@@ -915,7 +1067,7 @@ index de5d1c25..624ced9f 100644
                      limitTurn(this.dragon, before, this.dragon.maxTurn(true));
                      // nah am Ziel abbremsen (statt darüber hinwegzuschießen und in großem Bogen zurückzukommen)
                      float brake = (float) Mth.clamp(dist / 7.0, 0.18, 1.0);
-@@ -1980,6 +2087,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1980,6 +2157,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      /** Seit 4.0.5 klingt jeder Drache nach seinem Element (der Schlüpfling zirpt noch, wie alle Kleinen). */
      @Override
      protected @Nullable SoundEvent getAmbientSound() {
@@ -925,7 +1077,7 @@ index de5d1c25..624ced9f 100644
          return this.getStage().number() <= 2 ? ModSounds.DRAGON_BABY_AMBIENT.get() : ModSounds.dragon(this.dragonType).ambient();
      }
  
-@@ -2031,6 +2141,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2031,6 +2211,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          this.dropBanner(level);
          int count = this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() * 2 + this.random.nextInt(3);
          this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
@@ -933,7 +1085,20 @@ index de5d1c25..624ced9f 100644
      }
  
      // =====================================================================================
-@@ -2392,10 +2503,17 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2308,6 +2489,12 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         @Override
+         public void tick() {
+             DragonEntity d = this.dragon;
++            if (d.helpless()) {
++                return;
++            }
++            if (d.getTarget() instanceof DragonEntity foe && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
++                return;
++            }
+             if (!d.isFlying()) {
+                 d.takeOff();
+             }
+@@ -2392,10 +2579,17 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
       * Kampf aus eigenem Antrieb (den Herrn verteidigen, ihm helfen, sich wehren): am Boden hingehen und beißen, dazu der
       * Odem. Ist das Ziel zu hoch (es fliegt, steht auf einer Säule), findet der Drache keinen Weg, steckt er fest – oder
       * fliegt er schon –, kämpft er aus der Luft: Er kreist um das Ziel und speit, stößt herab und beißt, steigt wieder auf.
@@ -951,7 +1116,7 @@ index de5d1c25..624ced9f 100644
          private final DragonEntity dragon;
          private boolean air;
          private int phase;
-@@ -2406,6 +2524,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2406,6 +2600,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          private int stuck;
          private float orbit;
          private Vec3 lastPos = Vec3.ZERO;
@@ -963,12 +1128,12 @@ index de5d1c25..624ced9f 100644
  
          FightGoal(DragonEntity dragon) {
              this.dragon = dragon;
-@@ -2419,12 +2542,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2419,12 +2618,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          @Override
          public boolean canUse() {
              DragonEntity d = this.dragon;
 -            return valid(d.getTarget()) && !d.onWarOrder() && !d.isVehicle() && !d.isInSittingPose() && !d.isOrderedToSit();
-+            return valid(d.getTarget()) && !d.onWarOrder() && !d.ridden() && !d.isInSittingPose() && !d.isOrderedToSit();
++            return valid(d.getTarget()) && !d.onWarOrder() && !d.ridden() && !d.isInSittingPose() && !d.isOrderedToSit() && !d.isStunned();
          }
  
          @Override
@@ -979,7 +1144,7 @@ index de5d1c25..624ced9f 100644
          }
  
          @Override
-@@ -2435,6 +2559,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2435,6 +2635,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              this.recalc = 0;
              this.noPath = 0;
              this.stuck = 0;
@@ -988,7 +1153,7 @@ index de5d1c25..624ced9f 100644
              this.lastPos = this.dragon.position();
              LivingEntity target = this.dragon.getTarget();
              this.orbit = target == null ? 0.0f
-@@ -2444,6 +2570,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2444,6 +2646,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
          @Override
          public void stop() {
              this.dragon.getNavigation().stop();
@@ -998,9 +1163,16 @@ index de5d1c25..624ced9f 100644
          }
  
          @Override
-@@ -2462,14 +2591,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2461,15 +2666,26 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             if (this.biteCooldown > 0) {
                  this.biteCooldown--;
              }
++            if (d.helpless()) {
++                return;
++            }
++            if (target instanceof DragonEntity foe && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
++                return;
++            }
              this.phaseTicks++;
 +            if (this.phase == CARRY) {
 +                this.carry(target);
@@ -1019,7 +1191,7 @@ index de5d1c25..624ced9f 100644
                  this.phase(CIRCLE);
                  d.getNavigation().stop();
                  d.takeOff();
-@@ -2534,7 +2668,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2534,7 +2750,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              DragonEntity d = this.dragon;
              Vec3 t = target.position();
              float scale = d.size();
@@ -1030,7 +1202,7 @@ index de5d1c25..624ced9f 100644
                  this.orbit += 0.045f;
                  boolean small = d.breed == DragonBreed.PYGMY;                           // (der Kleine bleibt dran und sticht immer wieder zu)
                  double r = small ? 2.4 : 6.0 + 4.0 * scale;
-@@ -2545,8 +2681,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2545,8 +2763,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                  this.flyTo(x, Math.max(t.y, d.groundAt(x, z)) + h, z, 1.1);
                  boolean breathed = d.breathCooldown > 0 && !d.isBreathing();
                  if (this.phaseTicks > 30 && breathed || this.phaseTicks > (small ? 22 : 70)) {
@@ -1050,7 +1222,7 @@ index de5d1c25..624ced9f 100644
              } else {
                  // herab: auf Kopfhöhe des Ziels
                  this.flyTo(t.x, t.y + target.getBbHeight() * 0.4, t.z, 1.4);
-@@ -2556,7 +2703,76 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2556,7 +2785,76 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
          }
  
@@ -1117,7 +1289,7 @@ index de5d1c25..624ced9f 100644
 +                this.stuck = 0;
 +                this.phase(CIRCLE);
 +                if (down && d.level() instanceof ServerLevel level) {
-+                    d.wild().slam(level);
++                    d.wild().slam(level, true);
 +                }
 +            }
 +        }
@@ -1127,6 +1299,190 @@ index de5d1c25..624ced9f 100644
              this.phase(CIRCLE);
              this.orbit = (float) Mth.atan2(this.dragon.getZ() - target.getZ(), this.dragon.getX() - target.getX());
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
+new file mode 100644
+index 00000000..881628c6
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
+@@ -0,0 +1,178 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.particles.ItemParticleOption;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.Vec3;
++
++/**
++ * Zwei Drachen verkrallen sich in der Luft (seit 2.0): Brust an Brust, ein Kreisel aus Flügeln, stürzen sie in die Tiefe und beißen sich dabei. Kurz über dem Boden
++ * reißt sich der Stärkere los; der andere schlägt auf und liegt einen Augenblick benommen da. Wer dabei im Sattel sitzt, kann seinem Drachen helfen: Jeder Druck auf
++ * die Sprungtaste gibt ihm Kraft.
++ *
++ * <p>Beide führen dasselbe Knäuel; bewegt wird es von dem, der es begonnen hat – nur auf dem Server.
++ */
++public final class DragonGrapple {
++    /** So lange halten sie sich höchstens fest, und so lange muss danach Ruhe sein. */
++    private static final int LASTS = 62;
++    private static final int REST = 500;
++    /** So hoch müssen sie sein, damit es beginnt, und so tief geht es höchstens hinab. */
++    private static final double HIGH = 11.0;
++    private static final double LOW = 3.5;
++    /** So viele Drücke auf die Sprungtaste zählen voll. */
++    private static final int PRESSES = 12;
++
++    private final DragonEntity a;
++    private final DragonEntity b;
++    private final double apart;
++    private Vec3 middle;
++    private double angle;
++    private double sinks;
++    private int ticks;
++    private final int[] presses = new int[2];
++    private final boolean[] held = {true, true};
++
++    private DragonGrapple(DragonEntity a, DragonEntity b) {
++        this.a = a;
++        this.b = b;
++        this.apart = 1.55 * (a.size() + b.size());
++        this.middle = a.position().add(b.position()).scale(0.5);
++        Vec3 way = a.position().subtract(this.middle);
++        this.angle = Math.atan2(way.z, way.x);
++    }
++
++    private static double above(DragonEntity d) {
++        return d.getY() - d.groundAt(d.getX(), d.getZ());
++    }
++
++    /** Sind beide in der Luft, nah genug und ausgeruht, verkrallen sie sich. */
++    static boolean begin(DragonEntity a, DragonEntity b) {
++        if (a.grapple != null || b.grapple != null || a.grappleRest > 0 || b.grappleRest > 0 || !a.isFlying() || !b.isFlying() || a.grips() || b.grips()
++                || a.getBreed() == DragonBreed.PYGMY || b.getBreed() == DragonBreed.PYGMY || !a.isAlive() || !b.isAlive() || a.flight().stunt() != null || b.flight().stunt() != null) {
++            return false;
++        }
++        double near = 2.6 * (a.size() + b.size()) + 1.0;
++        if (a.position().distanceToSqr(b.position()) > near * near || Math.min(above(a), above(b)) < HIGH) {
++            return false;
++        }
++        DragonGrapple grapple = new DragonGrapple(a, b);
++        a.lock(grapple, b);
++        b.lock(grapple, a);
++        a.roar();
++        for (DragonEntity d : new DragonEntity[] {a, b}) {
++            if (d.getFirstPassenger() instanceof ServerPlayer rider) {
++                rider.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_grapple", Component.keybind("key.jump")).withStyle(ChatFormatting.GOLD));
++            }
++        }
++        return true;
++    }
++
++    DragonEntity other(DragonEntity one) {
++        return one == this.a ? this.b : this.a;
++    }
++
++    /** Der, der es begonnen hat, führt: beide kreisen umeinander, sinken immer schneller, und abwechselnd beißt einer zu. */
++    void tick(ServerLevel level, DragonEntity leader) {
++        if (leader != this.a) {
++            return;
++        }
++        if (!this.a.isAlive() || !this.b.isAlive() || this.a.level() != this.b.level() || this.a.isRemoved() || this.b.isRemoved()) {
++            this.release();
++            return;
++        }
++        this.ticks++;
++        this.angle += 0.10 + Math.min(0.12, this.ticks * 0.004);
++        this.sinks = Math.min(0.62, this.sinks + 0.016);
++        this.middle = this.middle.add(0.0, -this.sinks, 0.0);
++        this.place(this.a, this.angle);
++        this.place(this.b, this.angle + Math.PI);
++        this.help(0, this.a);
++        this.help(1, this.b);
++        if (this.ticks % 9 == 4) {
++            DragonEntity bites = this.ticks % 18 == 4 ? this.a : this.b;
++            DragonEntity bitten = this.other(bites);
++            bites.snap(level, bitten);
++            bitten.hurtServer(level, bites.damageSources().mobAttack(bites), (float) bites.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5f);
++            Vec3 at = this.middle.add(0.0, 2.6 * this.a.size(), 0.0);
++            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_SCALES.get(bitten.getDragonType()).get()).getItem()),
++                    at.x, at.y, at.z, 12, 0.6, 0.6, 0.6, 0.12);
++        }
++        double low = Math.min(above(this.a), above(this.b));
++        if (this.ticks > 14 && (low < LOW || this.a.verticalCollision || this.b.verticalCollision) || this.ticks > LASTS) {
++            this.end(level);
++        }
++    }
++
++    private void place(DragonEntity d, double at) {
++        Vec3 to = this.middle.add(Math.cos(at) * this.apart, 0.0, Math.sin(at) * this.apart);
++        Vec3 way = to.subtract(d.position());
++        double most = 1.6;
++        d.setDeltaMovement(way.length() > most ? way.normalize().scale(most) : way);
++        Vec3 face = this.middle.subtract(to);
++        d.face((float) (Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0f);
++    }
++
++    /** Der Reiter drückt die Sprungtaste: Kraft für seinen Drachen. */
++    private void help(int side, DragonEntity d) {
++        if (!(d.getFirstPassenger() instanceof ServerPlayer rider)) {
++            return;
++        }
++        boolean now = rider.getLastClientInput().jump();
++        if (now && !this.held[side]) {
++            this.presses[side] = Math.min(PRESSES, this.presses[side] + 1);
++            MutableComponent bar = Component.empty();
++            for (int i = 0; i < PRESSES; i++) {
++                bar.append(Component.literal("▮").withStyle(i < this.presses[side] ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
++            }
++            rider.sendOverlayMessage(bar);
++        }
++        this.held[side] = now;
++    }
++
++    /** Wer gewinnt: Leben, Kraft, ein wenig Glück – und wie sehr sein Reiter mithilft. */
++    private double strength(int side, DragonEntity d) {
++        double own = d.getAttributeValue(Attributes.ATTACK_DAMAGE);
++        double foe = this.other(d).getAttributeValue(Attributes.ATTACK_DAMAGE);
++        return d.getHealth() / d.getMaxHealth() * 0.9 + own / (own + foe) + this.presses[side] / (double) PRESSES * 0.9 + d.getRandom().nextDouble() * 0.5;
++    }
++
++    private void end(ServerLevel level) {
++        boolean first = this.strength(0, this.a) >= this.strength(1, this.b);
++        DragonEntity wins = first ? this.a : this.b;
++        DragonEntity falls = first ? this.b : this.a;
++        this.release();
++        Vec3 way = falls.position().subtract(wins.position()).multiply(1.0, 0.0, 1.0);
++        way = way.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : way.normalize();
++        falls.setDeltaMovement(way.scale(0.7).add(0.0, -0.8, 0.0));
++        falls.hurtServer(level, wins.damageSources().mobAttack(wins), (float) wins.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4f);
++        falls.stun(56);
++        wins.setDeltaMovement(way.scale(-0.4).add(0.0, 0.75, 0.0));
++        wins.roar();
++        level.playSound(null, falls.getX(), falls.getY(), falls.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, falls.getSoundSource(), 2.0f, 0.5f);
++        level.playSound(null, falls.getX(), falls.getY(), falls.getZ(), ModSounds.dragon(falls.getDragonType()).hurt(), falls.getSoundSource(), 2.0f, 0.8f);
++        if (wins.getOwner() instanceof ServerPlayer owner && wins.isOwnedBy(owner)) {
++            Collector.give(owner, "dragons/duel");
++        }
++    }
++
++    /** Beide lassen los. */
++    void release() {
++        for (DragonEntity d : new DragonEntity[] {this.a, this.b}) {
++            if (d.grapple == this) {
++                d.lock(null, null);
++                d.grappleRest = REST + d.getRandom().nextInt(200);
++            }
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java
 index e29060b8..2c058f50 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java
@@ -1251,10 +1607,10 @@ index 00000000..eb2885ab
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
 new file mode 100644
-index 00000000..f498f35d
+index 00000000..c6b6b3cb
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
-@@ -0,0 +1,688 @@
+@@ -0,0 +1,753 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.dragon.wild;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -1367,6 +1723,10 @@ index 00000000..f498f35d
 +    private @Nullable LivingEntity prey;
 +    /** Wohin er davonfliegt. */
 +    private @Nullable Vec3 away;
++    /** Auf Raubzug: der Ort, der Heimweg, und wie viel seines Lebens er mitbrachte. */
++    private @Nullable BlockPos raid;
++    private @Nullable Vec3 way;
++    private float brought;
 +    /** Wer ihm wehgetan hat (für den Ruhm danach). */
 +    private final Set<UUID> foes = new HashSet<>();
 +
@@ -1468,6 +1828,51 @@ index 00000000..f498f35d
 +        this.dragon.recall();
 +        this.mood(Mood.LEAVE);
 +        this.dragon.roar();
++    }
++
++    // =====================================================================================
++    // Raubzug (siehe WildRaids)
++    // =====================================================================================
++
++    /** Er fällt über diesen Ort her; danach geht es dorthin zurück, woher er kam. */
++    void raid(BlockPos center, Vec3 way) {
++        this.raid = center.immutable();
++        this.way = way;
++        this.brought = this.dragon.getHealth();
++        this.quiet = 0;
++    }
++
++    /** Hat er jetzt für niemanden mehr einen Blick (er holt sich seine Beute oder fliegt davon)? */
++    public boolean stubborn() {
++        return this.mood == Mood.LEAVE || this.raid != null && !this.dragon.onWarOrder();
++    }
++
++    /** Genug gekreist: Er holt sich noch ein Tier und fliegt heim. */
++    private void plunder(ServerLevel level) {
++        this.dragon.setTarget(null);
++        LivingEntity loot = this.raid == null ? null : WildLifeGoal.livestock(level, this.dragon, Vec3.atCenterOf(this.raid), 44.0);
++        if (loot != null && !this.dragon.grips()) {
++            this.prey = loot;
++            this.mood(Mood.HUNT);
++        } else {
++            this.flee();
++        }
++    }
++
++    void flee() {
++        this.leave(this.way != null ? this.way : this.dragon.position().add(Vec3.directionFromRotation(0.0f, this.dragon.getYRot()).scale(220.0)));
++    }
++
++    /** Es reicht ihm: Er lässt Schuppen und Beute fallen und fliegt davon. */
++    private void repelled(ServerLevel level) {
++        BlockPos center = this.raid;
++        this.raid = null;
++        this.release();
++        this.dragon.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragon.getDragonType()).get(), 3 + this.dragon.getRandom().nextInt(4)));
++        this.flee();
++        if (center != null) {
++            WildRaids.repelled(level, this.dragon, center, this.foes);
++        }
 +    }
 +
 +    // =====================================================================================
@@ -1643,6 +2048,9 @@ index 00000000..f498f35d
 +            }
 +            this.wakes = null;
 +        }
++        if (this.raid != null && !this.dragon.onWarOrder() && this.mood != Mood.HUNT && this.mood != Mood.LEAVE) {
++            this.plunder(level);
++        }
 +        LivingEntity target = this.dragon.getTarget();
 +        if (target != null) {
 +            this.quiet = 0;
@@ -1652,7 +2060,7 @@ index 00000000..f498f35d
 +                this.dragon.setTarget(null);
 +                this.mood(Mood.HOME);
 +            }
-+        } else if (this.dragon.isWild() && this.roarIn == 0 && this.dragon.tickCount % 10 == 0 && this.mood != Mood.LEAVE && !this.dragon.onWarOrder()) {
++        } else if (this.dragon.isWild() && this.roarIn == 0 && this.dragon.tickCount % 10 == 0 && !this.stubborn() && !this.dragon.onWarOrder()) {
 +            this.watch(level);
 +        }
 +        this.showBar(level);
@@ -1688,7 +2096,11 @@ index 00000000..f498f35d
 +
 +    /** Niemand sieht ihn mehr: fort, bis sein Hort ihn wieder ruft. */
 +    public void vanish(ServerLevel level) {
-+        this.release();
++        Entity held = this.release();
++        if (held != null && !(held instanceof Player)) {
++            held.discard();                                                                    // (die Beute kommt mit)
++        }
++        WildRaids.over(this.dragon);
 +        WildLairs.Lair lair = WildLairs.of(level).of(this.dragon.getUUID());
 +        if (lair != null) {
 +            lair.away = false;
@@ -1749,6 +2161,9 @@ index 00000000..f498f35d
 +        if (this.dragon.isAsleep()) {
 +            this.awake(level, source.getEntity() instanceof LivingEntity by ? by : null);
 +            return damage * 1.5f;
++        }
++        if (this.raid != null && this.dragon.getHealth() - damage < this.brought - this.dragon.getMaxHealth() * WildRaids.ENOUGH) {
++            this.repelled(level);
 +        }
 +        return damage;
 +    }
@@ -1816,8 +2231,8 @@ index 00000000..f498f35d
 +        return held;
 +    }
 +
-+    /** Er setzt aus der Luft auf: Wer dicht dabeisteht, den wirft es um. */
-+    public void slam(ServerLevel level) {
++    /** Er setzt aus der Luft auf: Wer dicht dabeisteht, den wirft es um ({@code hurts}: und es tut weh). */
++    public void slam(ServerLevel level, boolean hurts) {
 +        float size = this.dragon.size();
 +        Vec3 at = this.dragon.position();
 +        double reach = 4.6 * size + 1.0;
@@ -1827,6 +2242,9 @@ index 00000000..f498f35d
 +                continue;
 +            }
 +            float near = 1.0f - (float) (Math.sqrt(e.distanceToSqr(at)) / reach) * 0.6f;
++            if (!hurts || !WildFoes.hates(this.dragon, e)) {
++                continue;
++            }
 +            e.hurtServer(level, this.dragon.damageSources().mobAttack(this.dragon), (float) this.dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.55f * near);
 +            e.knockback(1.1 * near, at.x - e.getX(), at.z - e.getZ(), this.dragon.damageSources().mobAttack(this.dragon), 1.0f);
 +        }
@@ -1898,6 +2316,9 @@ index 00000000..f498f35d
 +        this.hideBar();
 +        if (!this.dragon.isWild()) {
 +            return;
++        }
++        if (this.raid != null) {
++            WildRaids.repelled(level, this.dragon, this.raid, this.foes);
 +        }
 +        WildLairs.Lair lair = WildLairs.of(level).of(this.dragon.getUUID());
 +        if (lair != null) {
@@ -2395,7 +2816,7 @@ index 00000000..6da4878d
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildLifeGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildLifeGoal.java
 new file mode 100644
-index 00000000..ff21dda6
+index 00000000..4d9df6cb
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildLifeGoal.java
 @@ -0,0 +1,230 @@
@@ -2465,8 +2886,8 @@ index 00000000..ff21dda6
 +            return;
 +        }
 +        BlockPos nest = this.wild().nest();
-+        if (nest == null && this.wild().mood() != WildDragon.Mood.LEAVE) {
-+            this.wild().leave(this.dragon.position().add(Vec3.directionFromRotation(0.0f, this.dragon.getYRot()).scale(220.0)));
++        if (nest == null && this.wild().mood() != WildDragon.Mood.LEAVE && this.wild().mood() != WildDragon.Mood.HUNT) {
++            this.wild().flee();
 +            return;
 +        }
 +        switch (this.wild().mood()) {
@@ -2565,7 +2986,7 @@ index 00000000..ff21dda6
 +            this.wild().grip(level, prey, false);
 +            prey.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0f, 0.7f);
 +            this.wild().prey(null);
-+            this.wild().mood(WildDragon.Mood.HOME);
++            this.wild().mood(WildDragon.Mood.HOME);                                          // (wer kein Nest in der Nähe hat, fliegt davon)
 +        }
 +    }
 +
@@ -2668,6 +3089,226 @@ index 00000000..dd7bb3c3
 +                Component.translatable(epithetKey(DragonCharacter.of(id))));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildRaids.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildRaids.java
+new file mode 100644
+index 00000000..0b1f2c4f
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildRaids.java
+@@ -0,0 +1,214 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon.wild;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
++import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter;
++import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.ArrayList;
++import java.util.Iterator;
++import java.util.List;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.Difficulty;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.npc.villager.AbstractVillager;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.BellBlock;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.tick.LevelTickEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Wilde Drachen auf Raubzug (seit 2.0): Ist ein Spieler in einem Dorf oder seiner Siedlung und haust in der Gegend ein Drache, kommt der alle paar Tage herüber. Man
++ * hört ihn von weitem, die Glocken läuten, die Leute laufen in die Häuser. Er kreist über den Dächern, stößt auf alles herab, was Waffen trägt, und holt sich am Ende
++ * ein Tier. Wer ihn hart genug trifft, vertreibt ihn. Blöcke und Dorfbewohner bleiben unversehrt.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class WildRaids {
++    private static final long DAY = 24000L;
++    private static final int CHECK = 100;
++    /** So weit fliegt er für einen Raubzug. */
++    static final double WITHIN = 1100.0;
++    /** In diesem Umkreis um die Mitte des Orts stößt er herab. */
++    static final double GROUNDS = 30.0;
++    /** So lange (Ticks) bleibt er über dem Ort. */
++    static final int LASTS = 20 * 70;
++    /** So viel seines Lebens muss er verlieren, damit er aufgibt. */
++    static final float ENOUGH = 0.3f;
++    /** Vorher (Tage seit Beginn der Welt) kommt keiner. */
++    private static final int CALM_DAYS = 8;
++
++    /** Wo gerade einer über den Dächern kreist: Mitte, Ende. */
++    private record Threat(ServerLevel level, BlockPos center, long until, UUID dragon) {}
++
++    private static final List<Threat> THREATS = new ArrayList<>();
++
++    private WildRaids() {}
++
++    @SubscribeEvent
++    static void onLevelTick(LevelTickEvent.Post event) {
++        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % CHECK != 0) {
++            return;
++        }
++        if (!THREATS.isEmpty()) {
++            for (Iterator<Threat> it = THREATS.iterator(); it.hasNext();) {
++                Threat t = it.next();
++                if (t.level == level && (level.getGameTime() > t.until || !(level.getEntity(t.dragon) instanceof DragonEntity))) {
++                    it.remove();
++                }
++            }
++        }
++        int days = ModServerConfig.DRAGON_RAID_DAYS.get();
++        if (days <= 0 || level.getDifficulty() == Difficulty.PEACEFUL || !THREATS.isEmpty() || level.getOverworldClockTime() < CALM_DAYS * DAY) {
++            return;
++        }
++        long time = Math.floorMod(level.getOverworldClockTime(), DAY);
++        if (time < 600L || time > 11800L || level.isRaining()) {
++            return;
++        }
++        for (ServerPlayer player : level.players()) {
++            if (!WildDragon.fair(player) || level.getRandom().nextInt(50) != 0) {
++                continue;
++            }
++            WildLairs.Lair lair = WildLairs.of(level).nearest(player.blockPosition(), WITHIN);
++            if (lair == null || !ripe(level, lair, days) || level.getEntity(lair.dragon) != null) {
++                continue;
++            }
++            BlockPos center = place(level, player);
++            if (center != null) {
++                begin(level, lair, center);
++                return;
++            }
++        }
++    }
++
++    private static boolean ripe(ServerLevel level, WildLairs.Lair lair, int days) {
++        float greed = DragonCharacter.of(lair.dragon) == DragonCharacter.GREEDY ? 0.6f : DragonCharacter.of(lair.dragon) == DragonCharacter.LAZY ? 1.5f : 1.0f;
++        long now = level.getGameTime();
++        return lair.alive && !lair.away && lair.health > 0.7f && now - lair.lastRaid > days * DAY * greed && now - lair.since > DAY / 2;
++    }
++
++    /** Die Mitte des Orts, in dem dieser Spieler gerade ist ({@code null}: Hier lebt niemand). */
++    static @Nullable BlockPos place(ServerLevel level, ServerPlayer player) {
++        for (Town town : Towns.of(level.getServer()).all()) {
++            if (town.hasBanner() && town.dimension() == level.dimension() && town.residents().size() >= 3 && town.banner().closerThan(player.blockPosition(), 56.0)) {
++                return town.banner();
++            }
++        }
++        List<LivingEntity> folk = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(40.0, 16.0, 40.0),
++                e -> e.isAlive() && (e instanceof VillagerEntity || e instanceof AbstractVillager));
++        if (folk.size() < 4) {
++            return null;
++        }
++        Vec3 sum = Vec3.ZERO;
++        for (LivingEntity e : folk) {
++            if (e instanceof VillagerEntity villager && villager.getVillageCenter() != null) {
++                return villager.getVillageCenter();
++            }
++            sum = sum.add(e.position());
++        }
++        return BlockPos.containing(sum.scale(1.0 / folk.size()));
++    }
++
++    /** Er kommt: aus der Richtung seines Horts, hoch am Himmel. */
++    public static @Nullable DragonEntity begin(ServerLevel level, WildLairs.Lair lair, BlockPos center) {
++        DragonEntity dragon = WildDragon.create(level, lair.breed, lair.elder ? DragonStage.ELDER : DragonStage.ADULT, lair.dragon, lair.health);
++        if (dragon == null) {
++            return null;
++        }
++        Vec3 way = new Vec3(lair.core.getX() - center.getX(), 0.0, lair.core.getZ() - center.getZ());
++        way = way.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : way.normalize();
++        double far = 92.0;
++        while (far > 40.0 && !level.isPositionEntityTicking(BlockPos.containing(center.getX() + way.x * far, center.getY(), center.getZ() + way.z * far))) {
++            far -= 12.0;
++        }
++        double x = center.getX() + 0.5 + way.x * far;
++        double z = center.getZ() + 0.5 + way.z * far;
++        double y = Math.max(center.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z))) + 30.0;
++        float yaw = (float) (Mth.atan2(way.x, -way.z) * Mth.RAD_TO_DEG);
++        dragon.snapTo(x, y, z, yaw, 0.0f);
++        dragon.yBodyRot = yaw;
++        dragon.yHeadRot = yaw;
++        lair.away = true;
++        lair.lastRaid = level.getGameTime();
++        WildLairs.changed(level);
++        level.addFreshEntity(dragon);
++        dragon.setFlying(true);
++        dragon.wild().raid(center, new Vec3(lair.core.getX(), lair.core.getY() + 30.0, lair.core.getZ()));
++        dragon.orderStrike(center, GROUNDS, LASTS);
++        dragon.roar();
++        THREATS.add(new Threat(level, center.immutable(), level.getGameTime() + LASTS + 600L, dragon.getUUID()));
++        ring(level, center);
++        for (ServerPlayer player : level.players()) {
++            if (player.distanceToSqr(Vec3.atCenterOf(center)) < 96.0 * 96.0) {
++                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.wild_raid", dragon.getDisplayName()).withStyle(ChatFormatting.RED));
++                Vec3 ear = player.position().add(way.scale(14.0));
++                level.playSound(null, ear.x, ear.y + 8.0, ear.z, ModSounds.dragon(dragon.getDragonType()).roar(), SoundSource.HOSTILE, 1.6f, 0.7f);
++            }
++        }
++        return dragon;
++    }
++
++    /** Die Glocken im Ort läuten Sturm. */
++    private static void ring(ServerLevel level, BlockPos center) {
++        int rung = 0;
++        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-28, -4, -28), center.offset(28, 14, 28))) {
++            BlockState state = level.getBlockState(pos);
++            if (state.is(Blocks.BELL) && state.getBlock() instanceof BellBlock bell) {
++                bell.attemptToRing(null, level, pos.immutable(), null);
++                if (++rung > 2) {
++                    return;
++                }
++            }
++        }
++    }
++
++    /** Kreist hier gerade ein Drache über den Dächern? (Die Leute bleiben in den Häusern.) */
++    public static boolean over(Level level, BlockPos pos) {
++        if (THREATS.isEmpty()) {
++            return false;
++        }
++        for (Threat t : THREATS) {
++            if (t.level == level && t.center.closerThan(pos, GROUNDS + 24.0) && level.getGameTime() < t.until) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Vertrieben: Wer ihn getroffen hat, steht bei den Leuten hoch im Kurs. */
++    static void repelled(ServerLevel level, DragonEntity dragon, BlockPos center, Iterable<UUID> foes) {
++        over(dragon);
++        for (UUID id : foes) {
++            if (level.getPlayerByUUID(id) instanceof ServerPlayer player && player.distanceToSqr(Vec3.atCenterOf(center)) < 110.0 * 110.0) {
++                Reputation.add(player, 25);
++                Collector.give(player, "dragons/village_saved");
++                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.wild_repelled", dragon.getDisplayName()).withStyle(ChatFormatting.GOLD));
++            }
++        }
++    }
++
++    /** Der Raubzug ist vorbei: Die Leute können wieder heraus. */
++    static void over(DragonEntity dragon) {
++        THREATS.removeIf(t -> t.dragon.equals(dragon.getUUID()));
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
 index 99d08a83..3eca040e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
@@ -2683,6 +3324,42 @@ index 99d08a83..3eca040e 100644
          }
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerGoals.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerGoals.java
+index 2673b614..8c15be0b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerGoals.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerGoals.java
+@@ -416,7 +416,12 @@ public final class VillagerGoals {
+ 
+         private boolean wet() {
+             Level level = this.v.level();
+-            return level.isRaining() && !evening(this.v) && level.isRainingAt(this.v.blockPosition().above());
++            return this.scared() || level.isRaining() && !evening(this.v) && level.isRainingAt(this.v.blockPosition().above());
++        }
++
++        /** Seit 2.0: Über den Dächern kreist ein Drache. */
++        private boolean scared() {
++            return io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildRaids.over(this.v.level(), this.v.blockPosition());
+         }
+ 
+         @Override
+@@ -445,7 +450,7 @@ public final class VillagerGoals {
+ 
+         @Override
+         public boolean canContinueToUse() {
+-            return this.target != null && this.v.level().isRaining() && !evening(this.v) && this.v.getCustomer() == null;
++            return this.target != null && this.v.getCustomer() == null && (this.scared() || this.v.level().isRaining() && !evening(this.v));
+         }
+ 
+         @Override
+@@ -457,7 +462,7 @@ public final class VillagerGoals {
+         @Override
+         public void tick() {
+             if (this.target != null) {
+-                this.route.walk(Vec3.atBottomCenterOf(this.target), 0.75, 1.2);
++                this.route.walk(Vec3.atBottomCenterOf(this.target), this.scared() ? 1.15 : 0.75, 1.2);
+             }
+         }
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java
 index ff9ebaf8..9561b9fb 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java
@@ -2762,6 +3439,18 @@ index 0cb192b2..1d7f2640 100644
      /** Zustand des Siegels: eingesetzte Splitter, Lage des Siegelkreises, Siegelbruch (an der Oberwelt). */
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.world.SealState>> SEAL = ATTACHMENTS.register("seal",
              () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.world.SealState::new)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 554038ea..da6d9780 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -140,6 +140,7 @@ public final class SessionState {
+             "sky.WildHunt: HUNTED",
+             "season.Thaw: ARRIVED FRESH LOADED",
+             "volcano.Volcanoes: KNOWN TOLD WITNESSES LAST",
++            "entity.dragon.wild.WildRaids: THREATS",
+             "wildfire.ForestFires: BLAZES ACTIVE SHELTERED DOUSED");
+ 
+     /** Sammlungen, die in jeder Welt gleich sind (Register, Kataloge, aus einem Samen Errechnetes) – sie bleiben. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/music/BattleThemes.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/music/BattleThemes.java
 index 096de447..34ac41df 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/music/BattleThemes.java
@@ -2789,10 +3478,10 @@ index 8a1eec1f..5ff335a0 100644
              };
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java
 new file mode 100644
-index 00000000..114226ce
+index 00000000..252c2f87
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java
-@@ -0,0 +1,652 @@
+@@ -0,0 +1,653 @@
 +package io.github.sirschrolli.kingdomsatwar.worldgen.site;
 +
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
@@ -2812,6 +3501,7 @@ index 00000000..114226ce
 +import net.minecraft.tags.BiomeTags;
 +import net.minecraft.tags.BlockTags;
 +import net.minecraft.util.Mth;
++import net.minecraft.world.item.DyeColor;
 +import net.minecraft.world.level.biome.Biome;
 +import net.minecraft.world.level.biome.Biomes;
 +import net.minecraft.world.level.block.AmethystClusterBlock;
@@ -2960,7 +3650,7 @@ index 00000000..114226ce
 +                Block stone = Kit.mod("stormstone", Blocks.TUFF);
 +                Block charged = Kit.mod("charged_stormstone", Blocks.TUFF);
 +                yield new Look(Zier.mischung(31, stone, part(Kit.mod("cobbled_stormstone", Blocks.TUFF), 0.32f), part(Blocks.DEEPSLATE, 0.2f), part(charged, 0.05f)),
-+                        Zier.mischung(32, stone, part(charged, 0.26f), part(Kit.mod("storm_crystal", Blocks.COPPER_BLOCK), 0.14f)), Zier.rein(Kit.mod("cobbled_stormstone", Blocks.TUFF)), 0.3f,
++                        Zier.mischung(32, stone, part(charged, 0.26f), part(Kit.mod("storm_crystal", Blocks.TUFF), 0.14f)), Zier.rein(Kit.mod("cobbled_stormstone", Blocks.TUFF)), 0.3f,
 +                        Zier.mischung(34, Blocks.GRAVEL, part(Blocks.TUFF, 0.3f), part(Blocks.COARSE_DIRT, 0.25f)),
 +                        Zier.mischung(35, Blocks.TUFF, part(Blocks.GRAVEL, 0.36f)), Zier.mischung(36, Blocks.COARSE_DIRT, part(Blocks.GRAVEL, 0.3f)),
 +                        logs(Blocks.DARK_OAK_LOG, 0.22f), Kit.s(charged));
@@ -2975,7 +3665,7 @@ index 00000000..114226ce
 +                int band = Math.floorMod(y + (int) Math.round(Kit.smooth(b, x, z, 6.0, 51) * 3.0), 7);
 +                return switch (band) {
 +                    case 0, 1 -> Kit.s(Blocks.GRANITE);
-+                    case 2 -> Kit.s(b.noise(x, y, z) < 0.12f ? Blocks.RAW_COPPER_BLOCK : Blocks.BROWN_TERRACOTTA);
++                    case 2 -> Kit.s(b.noise(x, y, z) < 0.12f ? Blocks.RAW_COPPER_BLOCK : Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN));
 +                    case 3, 4 -> Kit.s(Blocks.DRIPSTONE_BLOCK);
 +                    case 5 -> Kit.s(Blocks.PACKED_MUD);
 +                    default -> Kit.s(b.noise(x, y, z) < 0.1f ? Blocks.GOLD_ORE : Blocks.STONE);
