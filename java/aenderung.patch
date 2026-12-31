@@ -263,7 +263,7 @@ index 866380cc..c70f42d6 100644
          return WildRaids.over(level, pos);
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-index 9e493dc1..14a3badd 100644
+index 9e493dc1..f9c48d4d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 @@ -41,6 +41,8 @@ final class WildDragonGameTests {
@@ -286,7 +286,7 @@ index 9e493dc1..14a3badd 100644
          }
      }
  
-@@ -169,6 +171,100 @@ final class WildDragonGameTests {
+@@ -169,6 +171,97 @@ final class WildDragonGameTests {
          });
      }
  
@@ -300,11 +300,8 @@ index 9e493dc1..14a3badd 100644
 +    }
 +
 +    private static DragonEntity hunter(GameTestHelper helper, BlockPos mark) {
-+        ServerLevel level = helper.getLevel();
-+        DragonEntity dragon = WildDragon.create(level, DragonBreed.LIGHTNING, DragonStage.ADULT, UUID.randomUUID(), 1.0f);
-+        dragon.snapTo(mark.getX() - 13.5, mark.getY() + 11.0, mark.getZ() + 0.5, -90.0f, 0.0f);
-+        level.addFreshEntity(dragon);
-+        dragon.setFlying(true);
++        DragonEntity dragon = wild(helper, DragonBreed.LIGHTNING, mark.offset(-14, 0, 0));
++        dragon.wild().awake(helper.getLevel(), null);
 +        WildTestAccess.restless(dragon);
 +        return dragon;
 +    }
@@ -335,7 +332,7 @@ index 9e493dc1..14a3badd 100644
 +                    ModGameTests.await(helper, () -> knight.onGround(), 200, () -> "Er schwebt: " + knight.position(), () -> {
 +                        helper.assertTrue(knight.getHealth() < before, "Der Sturz tut nicht weh");
 +                        knight.discard();
-+                        dragon.wild().vanish(helper.getLevel());
++                        gone(helper.getLevel(), dragon, mark.offset(-14, -3, 0));
 +                        Fix11WesenGameTests.leave(witness);
 +                        helper.succeed();
 +                    });
@@ -378,7 +375,7 @@ index 9e493dc1..14a3badd 100644
 +        ModGameTests.await(helper, () -> dodged[0] >= 1 || knight.getVehicle() == dragon, 700, () -> "Er stößt nie herab: " + WildTestAccess.state(dragon), () -> {
 +            helper.assertTrue(knight.getVehicle() != dragon, "Man kann ihm nicht ausweichen");
 +            knight.discard();
-+            dragon.wild().vanish(helper.getLevel());
++            gone(helper.getLevel(), dragon, mark.offset(-14, -3, 0));
 +            Fix11WesenGameTests.leave(witness);
 +            helper.succeed();
 +        });
