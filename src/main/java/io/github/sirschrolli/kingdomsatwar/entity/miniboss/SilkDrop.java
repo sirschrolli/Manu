@@ -52,16 +52,26 @@ final class SilkDrop extends MiniSpecial {
         return ((MiniBoss) this.boss).miniBoss();
     }
 
-    /** Wie viel Platz über ihr ist (höchstens {@link #HIGH}). */
-    private double room() {
+    /** Wie weit es bis zur Decke ist (größer als {@code far}: So weit oben ist keine). */
+    private double ceiling(double far) {
         Vec3 from = this.boss.position().add(0.0, this.boss.getBbHeight() * 0.9, 0.0);
-        HitResult hit = this.boss.level().clip(new ClipContext(from, from.add(0.0, HIGH, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.boss));
-        return hit.getType() == HitResult.Type.MISS ? HIGH : hit.getLocation().y - from.y;
+        HitResult hit = this.boss.level().clip(new ClipContext(from, from.add(0.0, far, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.boss));
+        return hit.getType() == HitResult.Type.MISS ? far + 1.0 : hit.getLocation().y - from.y;
     }
 
+    /** Wie viel Platz über ihr ist (höchstens {@link #HIGH}). */
+    private double room() {
+        return Math.min(HIGH, this.ceiling(HIGH));
+    }
+
+    /** Nur wo es eine Decke gibt, an der ihr Faden hält. */
     @Override
     public boolean ready(LivingEntity target, double distance) {
-        return distance > 3.0 && distance < 18.0 && this.boss.onGround() && this.room() > 3.0;
+        if (distance <= 3.0 || distance >= 18.0 || !this.boss.onGround()) {
+            return false;
+        }
+        double up = this.ceiling(18.0);
+        return up > 3.0 && up <= 18.0;
     }
 
     @Override

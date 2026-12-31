@@ -65,10 +65,22 @@ public final class Silk {
         }
     }
 
+    /**
+     * Das Licht meint es nur mit der Vorderseite einer Fläche gut, ihre Rückseite liegt im Dunkeln. Seide ist aber von beiden Seiten hell:
+     * {@code true}, wenn man diese Fläche von hinten sieht und sie deshalb andersherum gezeichnet werden muss.
+     *
+     * @param middle ein Punkt auf der Fläche
+     * @param front  wohin ihre Vorderseite zeigt
+     */
+    static boolean behind(PoseStack.Pose pose, Vector3f middle, Vector3f front) {
+        return pose.pose().transformPosition(middle).dot(pose.pose().transformDirection(front)) > 0.0f;
+    }
+
     private static void band(PoseStack.Pose pose, VertexConsumer buffer, Vector3f a, Vector3f b, Vector3f side, float width, int light) {
-        float x = side.x * width;
-        float y = side.y * width;
-        float z = side.z * width;
+        boolean behind = behind(pose, new Vector3f(a).add(b).mul(0.5f), new Vector3f(side).cross(b.x - a.x, b.y - a.y, b.z - a.z));
+        float x = side.x * (behind ? -width : width);
+        float y = side.y * (behind ? -width : width);
+        float z = side.z * (behind ? -width : width);
         vertex(pose, buffer, a.x - x, a.y - y, a.z - z, 0.0f, 0.0f, light, -1);
         vertex(pose, buffer, a.x + x, a.y + y, a.z + z, 1.0f, 0.0f, light, -1);
         vertex(pose, buffer, b.x + x, b.y + y, b.z + z, 1.0f, 1.0f, light, -1);

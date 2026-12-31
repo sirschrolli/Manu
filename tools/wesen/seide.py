@@ -217,7 +217,7 @@ def kokon():
                         neu = s + (e - s) * t + quer * hang * 4 * t * (1 - t)
                         ueber(f, alt, neu, 0.95, 0.97, max(0.12, g))
                         alt = neu
-    return f.bild((246, 246, 243), (146, 150, 158))
+    return f.bild((255, 254, 249), (164, 167, 174))
 
 
 def ueber(f, p, q, dick, kraft, hell):

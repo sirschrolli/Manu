@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.joml.Vector3f;
 
 /** Die Zeichner für alles, was Spinnen werfen, weben und zurücklassen (seit 2.0). */
 public final class SpiderRenderers {
@@ -39,10 +40,13 @@ public final class SpiderRenderers {
 
     /** Ein Viereck in der Ebene x–y um den Ursprung (Breite, Höhe, von beiden Seiten zu sehen). */
     private static void sheet(PoseStack.Pose pose, VertexConsumer buffer, float w, float h, int light, int color) {
-        Silk.vertex(pose, buffer, -w, -h, 0.0f, 0.0f, 1.0f, light, color);
-        Silk.vertex(pose, buffer, w, -h, 0.0f, 1.0f, 1.0f, light, color);
-        Silk.vertex(pose, buffer, w, h, 0.0f, 1.0f, 0.0f, light, color);
-        Silk.vertex(pose, buffer, -w, h, 0.0f, 0.0f, 0.0f, light, color);
+        boolean behind = Silk.behind(pose, new Vector3f(), new Vector3f(0.0f, 0.0f, 1.0f));
+        for (int i = 0; i < 4; i++) {
+            int c = behind ? 3 - i : i;
+            float u = c == 1 || c == 2 ? 1.0f : 0.0f;
+            float v = c < 2 ? 1.0f : 0.0f;
+            Silk.vertex(pose, buffer, (u * 2.0f - 1.0f) * w, (1.0f - v * 2.0f) * h, 0.0f, u, v, light, color);
+        }
     }
 
     // =====================================================================================
@@ -109,9 +113,11 @@ public final class SpiderRenderers {
         /** Das Netz bläht sich im Fahrtwind: die Mitte bleibt zurück. */
         private static void net(PoseStack.Pose pose, VertexConsumer buffer, float r, int light) {
             int n = 4;
+            boolean behind = Silk.behind(pose, new Vector3f(), new Vector3f(0.0f, 0.0f, -1.0f));
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
-                    for (int c = 0; c < 4; c++) {
+                    for (int k = 0; k < 4; k++) {
+                        int c = behind ? 3 - k : k;
                         float u = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) n;
                         float v = (j + (c >= 2 ? 1 : 0)) / (float) n;
                         float x = u * 2.0f - 1.0f;
@@ -238,9 +244,11 @@ public final class SpiderRenderers {
             int n = 6;
             int color = ARGB.white(alpha);
             float k = state.grown * state.grown * (3.0f - 2.0f * state.grown);
+            boolean behind = Silk.behind(pose, new Vector3f(), new Vector3f(0.0f, 0.0f, -1.0f));
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
-                    for (int c = 0; c < 4; c++) {
+                    for (int m = 0; m < 4; m++) {
+                        int c = behind ? 3 - m : m;
                         float u = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) n;
                         float v = (j + (c >= 2 ? 1 : 0)) / (float) n;
                         float x = u * 2.0f - 1.0f;
