@@ -159,7 +159,7 @@ final class RoostDesigns {
                 b.set(6 * side, eave - 1, z, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.TOP));
                 b.set(6 * side, eave - 1, z + 1, PlanBuilder.stairs(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.TOP));
             }
-            b.fill(6 * side, eave, 0, 6 * side, eave, 6, log(log, Direction.Axis.Z));
+            b.fill(6 * side, eave, 0, 6 * side, eave + 1, 6, log(log, Direction.Axis.Z));
             // Windschutz bis auf halbe Höhe
             b.fill(6 * side, TOP + 1, 1, 6 * side, TOP + 2, 2, s(Blocks.SPRUCE_PLANKS));
             b.fill(6 * side, TOP + 1, 4, 6 * side, TOP + 2, 5, s(Blocks.SPRUCE_PLANKS));

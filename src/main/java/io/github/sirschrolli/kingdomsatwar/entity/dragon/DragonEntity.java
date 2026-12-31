@@ -5,6 +5,8 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossAnims;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildDragon;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLifeGoal;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.EnumSet;
@@ -111,6 +113,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private static final EntityDataAccessor<Byte> DATA_DYE = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
     /** Narben und Ringe (siehe {@link DragonMarks}). */
     private static final EntityDataAccessor<Integer> DATA_MARKS = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.INT);
+    /** Gehört er keinem Spieler: wild, Reittier eines Reichs, im Schlaf, etwas in den Klauen (Schalter, siehe {@link WildDragon}). */
+    private static final EntityDataAccessor<Byte> DATA_FERAL = SynchedEntityData.defineId(DragonEntity.class, EntityDataSerializers.BYTE);
     /** So viele Stapel passen in die Satteltaschen. */
     public static final int BAG_SLOTS = 27;
 
@@ -214,6 +218,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private final DragonMarks marks = new DragonMarks(this);
     /** Kunststücke, Eilflug und Puste. */
     private final DragonFlight flight = new DragonFlight(this);
+    /** Sein Leben ohne Herrn: der Schlaf auf dem Gold, die Raubzüge (nur bei wilden). */
+    private final WildDragon wild = new WildDragon(this);
     /** Möchte der Zwergdrache (wieder) auf die Schulter? */
     private boolean wantsPerch;
     /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
@@ -265,6 +271,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         builder.define(DATA_MARKS, 0);
         builder.define(DATA_BANNER, ItemStack.EMPTY);
         builder.define(DATA_DYE, (byte) 0);
+        builder.define(DATA_FERAL, (byte) 0);
     }
 
     @Override
@@ -335,6 +342,66 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     // (das Spiel fragt manches schon, bevor die Art feststeht)
 
+    /** Was er ist, wenn er keinem Spieler gehört (Schalter aus {@link WildDragon}; 0: ein gewöhnlicher Drache). */
+    public int feral() {
+        return this.entityData.get(DATA_FERAL);
+    }
+
+    public void feral(int flags) {
+        this.entityData.set(DATA_FERAL, (byte) flags);
+    }
+
+    /** Wild oder im Dienst eines Reichs: Er wird nie gespeichert, niemand kann ihn zähmen. */
+    public boolean isFeral() {
+        return (this.feral() & (WildDragon.WILD | WildDragon.MOUNT)) != 0;
+    }
+
+    public boolean isWild() {
+        return (this.feral() & WildDragon.WILD) != 0;
+    }
+
+    /** Trägt er einen Drachenreiter der Reiche? */
+    public boolean isMount() {
+        return (this.feral() & WildDragon.MOUNT) != 0;
+    }
+
+    /** Schläft er wirklich (nicht nur zum Schein, wie ein zahmer, der bleiben soll)? */
+    public boolean isAsleep() {
+        return (this.feral() & WildDragon.ASLEEP) != 0;
+    }
+
+    /** Hält er jemanden in den Klauen? */
+    public boolean grips() {
+        return (this.feral() & WildDragon.GRIPS) != 0;
+    }
+
+    public WildDragon wild() {
+        return this.wild;
+    }
+
+    /** Trägt er jemanden, der ihn lenkt? (Wer in den Klauen hängt oder für ein Reich auf ihm reitet, zählt nicht.) */
+    public boolean ridden() {
+        return this.isVehicle() && !this.isFeral();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !this.isFeral() && super.shouldBeSaved();
+    }
+
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
+        return this.isWild() ? this.wild.experience() : super.getBaseExperienceReward(level);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (this.isFeral() && !this.isRemoved() && !this.dead && this.level() instanceof ServerLevel level) {
+            this.wild.fallen(level);
+        }
+        super.die(source);
+    }
+
     /** Größe in diesem Alter (1: ein ausgewachsener Elementdrache). */
     public float size() {
         return this.breed == null ? this.getStage().scale() : this.breed.size(this.getStage());
@@ -403,7 +470,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
-            DragonLeap.begin(player, this);
+            if (this.isFeral()) {
+                DragonLeap.dropped(player, this);
+            } else {
+                DragonLeap.begin(player, this);
+            }
         }
         if (this.wish >= 0 && !this.isVehicle() && !this.level().isClientSide()) {
             int mode = this.wish;
@@ -456,7 +527,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public boolean isPushable() {
-        return !this.isPerched() && super.isPushable();
+        return !this.isPerched() && !this.isFeral() && super.isPushable();
     }
 
     @Override
@@ -479,13 +550,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return !(this.isPerched() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurtServer(level, source, damage);
+        return !(this.isPerched() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+                && super.hurtServer(level, source, this.wild.hurt(level, source, damage));
     }
 
     /** Die Inventartaste öffnet auf seinem Rücken das Drachenfenster. */
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && !this.isFeral()) {
             DragonMenu.open(server, this);
         }
     }
@@ -673,7 +745,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             }
             float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED) * this.flight.pace();
             // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
-            this.travelFlying(input, speed * (this.isVehicle() ? 1.0f : 0.36f));
+            this.travelFlying(input, speed * (this.ridden() ? 1.0f : this.isFeral() ? 0.42f : 0.36f));
             this.calculateEntityAnimation(true);
         } else {
             super.travel(input);
@@ -774,11 +846,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        if (this.grips()) {
+            // in den Klauen: Kopf und Schultern stecken zwischen den Krallen, der Rest hängt herab
+            return new Vec3(0.0, 0.55, 0.35).scale(scale).yRot(-this.yBodyRot * Mth.DEG_TO_RAD).add(0.0, 0.6 - passenger.getBbHeight(), 0.0);
+        }
         return this.seat(this.getPassengers().indexOf(passenger)).scale(scale).yRot(-this.yBodyRot * Mth.DEG_TO_RAD);
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        if (this.isFeral()) {
+            return passenger.position();
+        }
         Vec3 side = new Vec3(this.getBbWidth() * 0.6 + 0.6, 0.0, 0.0).yRot(-this.yBodyRot * Mth.DEG_TO_RAD);
         return this.position().add(side);
     }
@@ -1238,11 +1317,15 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.airBlendO = this.airBlend;
         this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
         this.sleepBlendO = this.sleepBlend;
-        this.sleepBlend = Mth.approach(this.sleepBlend, this.dozes() ? 1.0f : 0.0f, 0.025f);
+        this.sleepBlend = Mth.approach(this.sleepBlend, this.dozes() ? 1.0f : 0.0f, this.isWild() && !this.isAsleep() ? 0.09f : 0.025f);
+        if (this.isAsleep() && this.tickCount < 3) {
+            this.sleepBlend = this.sleepBlendO = 1.0f;                                 // (er lag schon da)
+            this.sitBlend = 1.0f;
+        }
         this.sitBlendO = this.sitBlend;
         this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
         this.mountBlendO = this.mountBlend;
-        this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() ? 1.0f : 0.0f, 0.10f);
+        this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() && !this.grips() ? 1.0f : 0.0f, 0.10f);
 
         // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
         float moved = flying || this.isPassenger() || this.isPerched() ? 0.0f
@@ -1308,6 +1391,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      * an ihn herantritt oder ihm etwas geschieht. (Nur zu sehen: Auf dem Server sitzt er einfach.)
      */
     private boolean dozes() {
+        if (this.isFeral()) {
+            return this.isAsleep();
+        }
         boolean still = this.isInSittingPose() && !this.isPerched() && !this.isVehicle() && !this.isFlying() && this.hurtTime == 0 && !this.isDeadOrDying() && !this.isBreathing()
                 && this.since(this.roarAnimation, 0.0f) >= ROAR_LASTS;
         double near = 2.5 + this.getBbWidth() * 0.5;
@@ -1409,7 +1495,14 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         }
         this.tickWarOrders(level);
         this.tickCourage();
-        this.traits.tick(level);
+        if (this.isFeral()) {
+            this.wild.tick(level);
+            if (this.isRemoved()) {
+                return;
+            }
+        } else {
+            this.traits.tick(level);
+        }
         this.marks.tick();
         if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
             this.addGrowth(20);
@@ -1417,7 +1510,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         if ((this.tickCount + this.getId()) % 40 == 0) {
             DragonRoost.rest(level, this);
         }
-        if (this.isFlying() && !this.isVehicle() && !this.onWarOrder() && this.getTarget() == null && this.flyingMoveControl != null) {
+        if (this.isFlying() && !this.ridden() && !this.onWarOrder() && this.getTarget() == null && this.flyingMoveControl != null) {
             // ohne Flugziel bleibt er nicht in der Luft stehen (kurz über dem Boden schwebend, mit schlagenden Flügeln):
             // er sinkt sanft und landet
             int idle = this.tickCount - this.flyingMoveControl.lastMoveTick;
@@ -1450,7 +1543,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         if (--this.roarCooldown <= 0) {
             boolean proud = this.character() == DragonCharacter.PROUD;
             this.roarCooldown = (proud ? 400 : 600) + this.random.nextInt(proud ? 800 : 1200);
-            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && this.random.nextInt(proud ? 2 : 3) == 0) {
+            if (this.getStage().number() >= 3 && this.getTarget() == null && !this.isVehicle() && !this.isPerched() && !this.isAsleep()
+                    && this.random.nextInt(proud ? 2 : 3) == 0) {
                 this.roar();
             }
         }
@@ -1529,6 +1623,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (this.isFeral()) {
+            return InteractionResult.PASS;
+        }
         ItemStack stack = player.getItemInHand(hand);
         boolean owner = this.isTame() && this.isOwnedBy(player);
         // Uralt und unverletzt hat er nichts mehr vom Fressen: Dann gilt der Klick mit Fleisch in der Hand wie der mit leerer Hand
@@ -1774,29 +1871,36 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 return DragonEntity.this.shy && super.canUse();
             }
         });
+        // seit 2.0: das Leben eines wilden Drachen zwischen den Kämpfen
+        this.goalSelector.addGoal(3, new WildLifeGoal(this));
         this.goalSelector.addGoal(4, new FollowOwnerGoal(this));
-        this.goalSelector.addGoal(6, new FlyAroundGoal(this));
+        this.goalSelector.addGoal(6, new FlyAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !DragonEntity.this.isFeral() && super.canUse();
+            }
+        });
         // im Kampf schlendert und gafft der Drache nicht herum
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8) {
             @Override
             public boolean canUse() {
-                return DragonEntity.this.getTarget() == null && super.canUse();
+                return DragonEntity.this.getTarget() == null && !DragonEntity.this.isFeral() && super.canUse();
             }
         });
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0f) {
             @Override
             public boolean canUse() {
-                return DragonEntity.this.getTarget() == null && super.canUse();
+                return DragonEntity.this.getTarget() == null && !DragonEntity.this.isAsleep() && super.canUse();
             }
         });
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this) {
             @Override
             public boolean canUse() {
-                return DragonEntity.this.getTarget() == null && super.canUse();
+                return DragonEntity.this.getTarget() == null && !DragonEntity.this.isAsleep() && super.canUse();
             }
         });
-        // Drachen sind friedlich: Sie verteidigen ihren Herrn und sich selbst, greifen aber nie von sich aus Spieler an
-        // (wilde Drachen gibt es nicht mehr – jeder Drache schlüpft bei einem Spieler und gehört ihm)
+        // Drachen sind friedlich: Sie verteidigen ihren Herrn und sich selbst, greifen aber nie von sich aus Spieler an – nur die wilden
+        // (seit 2.0) dulden niemanden an ihrem Hort (siehe WildDragon)
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this).setAlertOthers());
@@ -1840,7 +1944,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      * Höhe des Bodens (oder Wassers) an einer Stelle. Die Höhenkarte kennt nur das oberste Dach: In Höhlen, Hallen und im Nether
      * flog der Drache im Kampf darum an die Decke und kam nicht mehr herab. Seit 1.1 zählt unter einem Dach der Boden darunter.
      */
-    double groundAt(double x, double z) {
+    public double groundAt(double x, double z) {
         int top = this.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
         if (top <= this.getY() + 1.0) {
             return top;
@@ -1890,7 +1994,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             float before = this.dragon.getYRot();
             boolean moving = this.operation == Operation.MOVE_TO;
             super.tick();
-            if (moving && !this.dragon.isVehicle()) {
+            if (moving && !this.dragon.ridden()) {
                 float wanted = Mth.wrapDegrees(this.dragon.getYRot() - before);
                 float max = this.dragon.maxTurn(false);
                 if (Math.abs(wanted) > max) {
@@ -1921,7 +2025,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             super.tick();
             if (moving) {
                 this.lastMoveTick = this.dragon.tickCount;
-                if (!this.dragon.isVehicle()) {
+                if (!this.dragon.ridden()) {
                     limitTurn(this.dragon, before, this.dragon.maxTurn(true));
                     // nah am Ziel abbremsen (statt darüber hinwegzuschießen und in großem Bogen zurückzukommen)
                     float brake = (float) Mth.clamp(dist / 7.0, 0.18, 1.0);
@@ -1980,6 +2084,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** Seit 4.0.5 klingt jeder Drache nach seinem Element (der Schlüpfling zirpt noch, wie alle Kleinen). */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
+        if (this.isAsleep()) {
+            return null;                                                               // (er schnarcht, siehe WildDragon)
+        }
         return this.getStage().number() <= 2 ? ModSounds.DRAGON_BABY_AMBIENT.get() : ModSounds.dragon(this.dragonType).ambient();
     }
 
@@ -2031,6 +2138,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         this.dropBanner(level);
         int count = this.breed == DragonBreed.PYGMY ? 1 : this.getStage().number() * 2 + this.random.nextInt(3);
         this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
+        this.wild.spoils(level);
     }
 
     // =====================================================================================
@@ -2392,10 +2500,17 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
      * Kampf aus eigenem Antrieb (den Herrn verteidigen, ihm helfen, sich wehren): am Boden hingehen und beißen, dazu der
      * Odem. Ist das Ziel zu hoch (es fliegt, steht auf einer Säule), findet der Drache keinen Weg, steckt er fest – oder
      * fliegt er schon –, kämpft er aus der Luft: Er kreist um das Ziel und speit, stößt herab und beißt, steigt wieder auf.
+     *
+     * <p>Ein wilder Drache wechselt von selbst: eine Weile am Boden, dann hinauf und zwei, drei Sturzflüge, dann setzt er mit einem Schlag wieder auf. Ab und zu
+     * greift er im Sturzflug zu, trägt sein Opfer hinauf und lässt es fallen.
      */
     static class FightGoal extends Goal {
         private static final int CIRCLE = 0;
         private static final int SWOOP = 1;
+        private static final int CARRY = 2;
+        private static final int LAND = 3;
+        /** So hoch trägt er, wen er gepackt hat. */
+        private static final double CARRIES = 14.0;
         private final DragonEntity dragon;
         private boolean air;
         private int phase;
@@ -2406,6 +2521,11 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         private int stuck;
         private float orbit;
         private Vec3 lastPos = Vec3.ZERO;
+        /** Wie oft er seit dem Abheben herabgestoßen ist. */
+        private int passes;
+        /** Greift er diesmal zu, und wohin (steht das fest, kann man ihm noch ausweichen)? */
+        private boolean grabs;
+        private @Nullable Vec3 aim;
 
         FightGoal(DragonEntity dragon) {
             this.dragon = dragon;
@@ -2419,12 +2539,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         @Override
         public boolean canUse() {
             DragonEntity d = this.dragon;
-            return valid(d.getTarget()) && !d.onWarOrder() && !d.isVehicle() && !d.isInSittingPose() && !d.isOrderedToSit();
+            return valid(d.getTarget()) && !d.onWarOrder() && !d.ridden() && !d.isInSittingPose() && !d.isOrderedToSit();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.canUse() && this.dragon.distanceToSqr(this.dragon.getTarget()) < 48.0 * 48.0;
+            double most = this.dragon.isFeral() ? 72.0 : 48.0;
+            return this.canUse() && this.dragon.distanceToSqr(this.dragon.getTarget()) < most * most;
         }
 
         @Override
@@ -2435,6 +2556,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             this.recalc = 0;
             this.noPath = 0;
             this.stuck = 0;
+            this.passes = 0;
+            this.grabs = false;
             this.lastPos = this.dragon.position();
             LivingEntity target = this.dragon.getTarget();
             this.orbit = target == null ? 0.0f
@@ -2444,6 +2567,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         @Override
         public void stop() {
             this.dragon.getNavigation().stop();
+            if (this.dragon.grips()) {
+                this.dragon.wild().release();
+            }
         }
 
         @Override
@@ -2462,14 +2588,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 this.biteCooldown--;
             }
             this.phaseTicks++;
+            if (this.phase == CARRY) {
+                this.carry(target);
+                return;
+            }
             d.getLookControl().setLookAt(target, 30.0f, 40.0f);
             double dist = d.distanceTo(target);
             boolean canFly = d.canFly();
             double lift = target.getY() - d.groundAt(target.getX(), target.getZ());
             boolean high = lift > 2.5 || target.getY() - d.getY() > 4.0;
-            if (!this.air && canFly && (high || this.noPath >= 3 || this.stuck >= 40)) {
+            if (!this.air && canFly && (high || this.noPath >= 3 || this.stuck >= 40 || d.isWild() && d.level() instanceof ServerLevel sky && d.wild().rises(sky))) {
                 // zu hoch, kein Weg oder festgefahren: hinauf und aus der Luft weiterkämpfen
                 this.air = true;
+                this.passes = 0;
                 this.phase(CIRCLE);
                 d.getNavigation().stop();
                 d.takeOff();
@@ -2534,7 +2665,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             DragonEntity d = this.dragon;
             Vec3 t = target.position();
             float scale = d.size();
-            if (this.phase == CIRCLE) {
+            if (this.phase == LAND) {
+                this.land(target);
+            } else if (this.phase == CIRCLE) {
                 this.orbit += 0.045f;
                 boolean small = d.breed == DragonBreed.PYGMY;                           // (der Kleine bleibt dran und sticht immer wieder zu)
                 double r = small ? 2.4 : 6.0 + 4.0 * scale;
@@ -2545,8 +2678,19 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 this.flyTo(x, Math.max(t.y, d.groundAt(x, z)) + h, z, 1.1);
                 boolean breathed = d.breathCooldown > 0 && !d.isBreathing();
                 if (this.phaseTicks > 30 && breathed || this.phaseTicks > (small ? 22 : 70)) {
+                    if (d.isWild() && this.passes >= (d.wild().furious() ? 3 : 2) && lands(target)) {
+                        this.phase(LAND);
+                        return;
+                    }
                     this.phase(SWOOP);
+                    this.grabs = d.wild().wantsGrip(target);
+                    this.aim = null;
+                    if (this.grabs) {
+                        d.roar();                                                              // (wer das hört, springt besser zur Seite)
+                    }
                 }
+            } else if (this.grabs) {
+                this.grab(target);
             } else {
                 // herab: auf Kopfhöhe des Ziels
                 this.flyTo(t.x, t.y + target.getBbHeight() * 0.4, t.z, 1.4);
@@ -2556,7 +2700,76 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             }
         }
 
+        /** Mit offenen Klauen herab: Auf den letzten Blöcken steht fest, wohin – wer dann zur Seite springt, entkommt. */
+        private void grab(LivingEntity target) {
+            DragonEntity d = this.dragon;
+            double far = d.position().distanceTo(target.position());
+            if (this.aim == null && far < 9.0) {
+                Vec3 way = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0).normalize();
+                this.aim = target.position().add(way.scale(2.0));
+            }
+            Vec3 to = this.aim != null ? this.aim : target.position();
+            d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
+            double reach = 1.7 * d.size() + target.getBbWidth() * 0.5 + 0.4;
+            if (far < reach && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
+                this.phase(d.grips() ? CARRY : CIRCLE);
+                this.grabs = false;
+                this.passes++;
+                return;
+            }
+            if (this.phaseTicks > 60 || this.aim != null && d.position().distanceToSqr(this.aim) < 2.2 * 2.2) {
+                this.grabs = false;
+                this.climb(target);
+            }
+        }
+
+        /** Hinauf mit dem Opfer; oben öffnet er die Klauen. */
+        private void carry(LivingEntity target) {
+            DragonEntity d = this.dragon;
+            if (!d.grips()) {
+                this.climb(target);
+                return;
+            }
+            Vec3 ahead = Vec3.directionFromRotation(0.0f, d.getYRot());
+            double ground = d.groundAt(d.getX(), d.getZ());
+            d.getMoveControl().setWantedPosition(d.getX() + ahead.x * 7.0, d.getY() + 9.0, d.getZ() + ahead.z * 7.0, 1.3);
+            if (this.phaseTicks > 14 && (d.getY() - ground > CARRIES || this.phaseTicks > 80)) {
+                d.wild().release();
+                d.roar();
+                this.climb(target);
+            }
+        }
+
+        /** Kann er bei diesem Ziel landen (es steht am Boden, unter freiem Himmel)? */
+        private boolean lands(LivingEntity target) {
+            return target.getY() - this.dragon.groundAt(target.getX(), target.getZ()) < 2.0 && target.level().canSeeSky(target.blockPosition().above(2));
+        }
+
+        /** Er setzt vor dem Ziel auf, dass die Erde bebt; dann geht es am Boden weiter. */
+        private void land(LivingEntity target) {
+            DragonEntity d = this.dragon;
+            Vec3 back = d.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+            back = back.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : back.normalize();
+            Vec3 to = target.position().add(back.scale(4.4 * d.size()));
+            double ground = d.groundAt(to.x, to.z);
+            d.getMoveControl().setWantedPosition(to.x, ground, to.z, 1.4);
+            boolean down = d.onGround() || d.getY() - d.groundAt(d.getX(), d.getZ()) < 0.9;
+            if (down && this.phaseTicks > 8 || this.phaseTicks > 90) {
+                d.setFlying(false);
+                this.air = false;
+                this.passes = 0;
+                this.recalc = 0;
+                this.noPath = 0;
+                this.stuck = 0;
+                this.phase(CIRCLE);
+                if (down && d.level() instanceof ServerLevel level) {
+                    d.wild().slam(level);
+                }
+            }
+        }
+
         private void climb(LivingEntity target) {
+            this.passes++;
             this.phase(CIRCLE);
             this.orbit = (float) Mth.atan2(this.dragon.getZ() - target.getZ(), this.dragon.getX() - target.getX());
         }

@@ -365,8 +365,12 @@ final class DragonGearGameTests {
         helper.runAfterDelay(121, () -> {
             health[1] = dragon.getHealth() - health[0];
             helper.assertTrue(health[1] > 0.0f, "Er erholt sich am Horst nicht");
-            var keeper = io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
-            helper.assertTrue(keeper != null && town.workers(roost.origin()) == 1, "Der Pfleger findet keine Arbeit am Horst");
+            // (ein anderer Test kann inzwischen alle Siedlungen gelöscht haben: darum hier noch einmal gründen)
+            TownGameTests.clearTowns(level.getServer());
+            var home = TownGameTests.found(helper, owner, new BlockPos(24, TownGameTests.ground(helper), 24));
+            home.addBuilding(roost);
+            var keeper = io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, home, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
+            helper.assertTrue(keeper != null && home.workers(roost.origin()) == 1, "Der Pfleger findet keine Arbeit am Horst");
             helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 2 && egg.canIncubate(level, nest, egg.defaultBlockState()), "Mit Pfleger brütet das Ei nicht");
             keeper.discard();
             dragon.discard();
