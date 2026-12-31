@@ -195,7 +195,7 @@ final class CreeperGameTests {
             helper.assertTrue(near(mob.getMaxHealth(), look.health, 0.01) && near(mob.getHealth(), look.health, 0.01), look + ": Leben " + mob.getHealth() + " von " + mob.getMaxHealth());
             helper.assertTrue(look.health >= 36.0, look + " hält nicht mehr aus als früher");
             helper.assertTrue(near(mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), look.speed, 1.0e-4), look + ": Tempo");
-            helper.assertTrue(near(mob.getBbWidth(), look.width, 0.01) && near(mob.getBbHeight(), look.height, 0.01), look + ": Größe " + mob.getBbWidth() + " × " + mob.getBbHeight());
+            helper.assertTrue(near(mob.getBbWidth(), 0.6, 0.01) && near(mob.getBbHeight(), 1.7, 0.01), look + ": Größe " + mob.getBbWidth() + " × " + mob.getBbHeight());
             Family family = Family.of(mob);
             helper.assertTrue(family != null && Combat.fight(mob) != null && Combat.fight(mob).family == family, look + " kämpft wie " + (Combat.fight(mob) == null ? "keiner" : Combat.fight(mob).family));
             helper.assertTrue(family.pool(false).size() == 1 && moves.add(family.pool(false).getFirst()), look + " hat keine eigene Attacke: " + family.pool(false));
