@@ -183,11 +183,16 @@ final class FeudGameTests {
             helper.assertTrue(foe.getHealth() <= health, "Der Gegner wird gesünder");
             FeudTestAccess.hurry(level, feud);
         });
-        ModGameTests.await(helper, () -> FeudTestAccess.charged(feud) && FeudTestAccess.fallen(feud) >= 3, 1200, () -> "Nach dem Sturm fielen nur " + FeudTestAccess.fallen(feud), () -> {
+        long[] fighting = {0L, 0L};
+        // (schon die Pfeile fordern Opfer: gewartet wird, bis die Reihen wirklich aufeinandertreffen)
+        ModGameTests.await(helper, () -> {
+            List<RealmWarriorEntity> men = FeudTestAccess.men(level, feud, 1);
+            fighting[0] = men.stream().filter(man -> man.getTarget() instanceof RealmWarriorEntity other && FieldBattle.foes(man.raid(), other.raid())).count();
+            fighting[1] = men.size();
+            return FeudTestAccess.charged(feud) && FeudTestAccess.fallen(feud) >= 3 && fighting[0] * 2 >= fighting[1];
+        }, 1200, () -> "Nach dem Sturm fielen " + FeudTestAccess.fallen(feud) + ", und " + fighting[0] + " von " + fighting[1] + " kämpfen (" + FeudTestAccess.act(feud) + ")", () -> {
             List<RealmWarriorEntity> a = FeudTestAccess.men(level, feud, 1);
             helper.assertTrue(a.stream().noneMatch(man -> man.getTarget() == player), "Die eigene Seite greift ihn an");
-            long fighting = a.stream().filter(man -> man.getTarget() instanceof RealmWarriorEntity other && FieldBattle.foes(man.raid(), other.raid())).count();
-            helper.assertTrue(fighting * 2 >= a.size(), "Nur " + fighting + " von " + a.size() + " kämpfen");
             FeudTestAccess.drain(feud);
             for (RealmWarriorEntity man : FeudTestAccess.men(level, feud, -1)) {
                 man.damageCooldownTime = 0;
