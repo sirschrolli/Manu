@@ -1,190 +1,39 @@
-diff --git a/gradle.properties b/gradle.properties
-index 67b8e5b2..ce628c36 100644
---- a/gradle.properties
-+++ b/gradle.properties
-@@ -20,6 +20,6 @@ neo_version=26.3.0.98
- mod_id=kingdomsatwar
- mod_name=Kingdoms at War
- mod_license=All Rights Reserved
--mod_version=2.0.0-vorschau12
-+mod_version=2.0.0-vorschau13
- mod_group_id=io.github.sirschrolli.kingdomsatwar
- mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 8cc13e77..e9474360 100644
+index 2f33f90d..061d04c2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-@@ -171,7 +171,6 @@ final class DragonLooksShowcase {
-                 man.setYBodyRot(-12.0f);
-                 man.setYHeadRot(-12.0f);
-                 level.addFreshEntity(man);
--                stage.cast.add(man);
-                 men[i] = man;
-                 who[i] = put(level, stage, DragonBreed.PYGMY, ages[i], -1.7 + i * 1.7, 0.0, 1.0, 0.0f);
-                 who[i].setOwner(man);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index ff3ab0e2..39dfa0b6 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-@@ -1,6 +1,7 @@
- package io.github.sirschrolli.kingdomsatwar.datagen;
- 
- import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
- import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
- import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
- import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
-@@ -658,6 +659,11 @@ final class ModAdvancements extends AdvancementSubProvider {
-         };
-     }
- 
-+    private static void rareDragon(DragonBreed breed, String titleEn, String titleDe, String en, String de) {
-+        node("dragons/hatch_" + breed.id(), "dragons/root", ModBlocks.RARE_DRAGON_EGGS.get(breed)).challenge()
-+                .when("hatched", p -> p.tamed(ModEntities.RARE_DRAGONS.get(breed).get())).text(titleEn, titleDe, en, de);
-+    }
-+
-     private static void dragons() {
-         root("dragons/root", ModBlocks.DRAGON_EGGS.get(DragonType.FIRE), "scales").text("Age of Dragons", "Zeitalter der Drachen",
-                 "Eggs, wings and fire", "Eier, Schwingen und Feuer");
-@@ -682,6 +688,16 @@ final class ModAdvancements extends AdvancementSubProvider {
-             ride.when(type.id(), p -> p.rides(ModEntities.DRAGONS.get(type).get()));
-         }
-         ride.text("Dragon Rider", "Drachenreiter", "Ride your own dragon", "Reite auf deinem eigenen Drachen");
-+        // seit 2.0: Sattel, Taschen und die vier seltenen
-+        node("dragons/saddle", "dragons/ride", ModItems.DRAGON_SADDLE).when("saddle", p -> p.has(ModItems.DRAGON_SADDLE.get()))
-+                .text("Room for Two", "Platz für zwei", "Get a dragon saddle and take a friend along", "Besorge dir einen Drachensattel und nimm einen Freund mit");
-+        node("dragons/saddlebags", "dragons/saddle", ModItems.DRAGON_SADDLEBAGS).when("bags", p -> p.has(ModItems.DRAGON_SADDLEBAGS.get()))
-+                .text("Flying Luggage", "Fliegendes Gepäck", "Get saddlebags for your dragon", "Besorge Satteltaschen für deinen Drachen");
-+        rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
-+                "Lass einen Zwergdrachen schlüpfen – er sitzt auf deiner Schulter und faucht, wenn sich hinter dir etwas anschleicht");
-+        rareDragon(DragonBreed.CRYSTAL, "Clear as Crystal", "Klar wie Kristall", "Hatch a crystal dragon between amethysts", "Lass zwischen Amethysten einen Kristalldrachen schlüpfen");
-+        rareDragon(DragonBreed.BONE, "Nothing but Bones", "Haut war gestern", "Hatch a bone dragon by soul fire", "Lass im Schein von Seelenfeuer einen Knochendrachen schlüpfen");
-+        rareDragon(DragonBreed.TWIN, "Two Heads Are Better", "Zwei Köpfe sind besser", "Hatch a two-headed dragon between heat and ice", "Lass zwischen Glut und Eis einen zweiköpfigen Drachen schlüpfen");
-         node("dragons/horn", "dragons/ride", ModItems.DRAGON_HORN).when("horn", p -> p.has(ModItems.DRAGON_HORN.get()))
-                 .text("Call of the Horn", "Ruf des Horns", "Get a dragon horn to call your dragon", "Besorge dir ein Drachenhorn, das deinen Drachen ruft");
-         node("dragons/armor", "dragons/ride", ModItems.STEEL_DRAGON_ARMOR).when("armor", p -> p.has(ModItems.STEEL_DRAGON_ARMOR.get()))
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
-index c78033d4..c39693c4 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
-@@ -54,7 +54,7 @@ public final class Perch {
-     public static Vec3 shoulder(LivingEntity owner, boolean right, float yaw, float pitch) {
-         double size = owner.getScale();
-         Vec3 ahead = Vec3.directionFromRotation(0.0f, yaw);
--        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x).scale(right ? 0.34 : -0.34);
-+        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x).scale(right ? 0.39 : -0.39);
-         if (owner.isFallFlying()) {
-             // im Gleitflug liegt sein Herr in der Luft: Er klammert sich oben auf den Rücken
-             Vec3 along = Vec3.directionFromRotation(pitch, yaw);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-index d12cfcc8..05b804e3 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-@@ -100,6 +100,16 @@ final class DragonGearGameTests {
-         });
-     }
- 
-+    /** Ein Ritter ohne Herrn, der nur dasteht. */
-+    private static SoldierEntity foe(ServerLevel level, double x, double y, double z) {
-+        SoldierEntity foe = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
-+        foe.snapTo(x, y, z, 180.0f, 0.0f);
-+        foe.setNoAi(true);
-+        foe.setPersistenceRequired();
-+        level.addFreshEntity(foe);
-+        return foe;
-+    }
-+
-     /** Greift etwas seinen Herrn an, springt er herunter, kämpft und kommt danach von selbst zurück. */
-     private static void pygmyFight(GameTestHelper helper) {
-         DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.ADULT);
-@@ -109,24 +119,20 @@ final class DragonGearGameTests {
-         dragon.tame(owner);
-         dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
-         helper.assertTrue(dragon.isPerched(), "Er sitzt nicht auf der Schulter");
--        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
--        zombie.snapTo(owner.getX() + 5.0, owner.getY(), owner.getZ(), 90.0f, 0.0f);
--        zombie.setNoAi(true);
--        zombie.setPersistenceRequired();
--        level.addFreshEntity(zombie);
--        float full = zombie.getHealth();
-+        SoldierEntity foe = foe(level, owner.getX() + 5.0, owner.getY(), owner.getZ());
-+        float full = foe.getHealth();
-         boolean[] left = {false};
--        helper.runAfterDelay(4, () -> dragon.setTarget(zombie));
-+        helper.runAfterDelay(4, () -> dragon.setTarget(foe));
-         helper.onEachTick(() -> {
-             left[0] |= !dragon.isPerched();
--            if (zombie.isAlive() && zombie.getHealth() < full - 2.0f) {
--                zombie.discard();
-+            if (foe.isAlive() && foe.getHealth() < full - 0.5f) {
-+                foe.discard();
-                 dragon.setTarget(null);
+@@ -118,13 +118,17 @@ final class DragonLooksShowcase {
+                 continue;
              }
-         });
-         helper.succeedWhen(() -> {
-             helper.assertTrue(left[0], "Er bleibt sitzen, obwohl sein Herr einen Gegner hat");
--            helper.assertTrue(zombie.isRemoved(), "Er trifft den Gegner nicht (Leben " + zombie.getHealth() + ", Abstand " + dragon.distanceTo(zombie) + ")");
-+            helper.assertTrue(foe.isRemoved(), "Er trifft den Gegner nicht (Leben " + foe.getHealth() + ", Abstand " + dragon.distanceTo(foe) + ")");
-             helper.assertTrue(dragon.isPerched(), "Nach dem Kampf kommt er nicht zurück (Abstand " + dragon.distanceTo(owner) + ")");
-             dragon.discard();
-             owner.discard();
-@@ -151,32 +157,28 @@ final class DragonGearGameTests {
-             dragon.discard();
-         }
-         // der Knochendrache zehrt, der Kristalldrache geht durch die Rüstung
--        breath(helper, DragonBreed.BONE, (dragon, zombie) ->
--                helper.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
--        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, zombie) -> {
-+        breath(helper, DragonBreed.BONE, (dragon, foe) ->
-+                helper.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
-+        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, foe) -> {
-             double each = dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35 * 0.9;
--            helper.assertTrue(400.0f - zombie.getHealth() > each * 3.0, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - zombie.getHealth()) + " statt je " + each);
-+            helper.assertTrue(400.0f - foe.getHealth() > each * 3.0, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - foe.getHealth()) + " statt je " + each);
-             helper.runAfterDelay(5, helper::succeed);
-         }));
-     }
- 
--    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Zombie; danach wird nachgesehen. */
--    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, net.minecraft.world.entity.monster.zombie.Zombie> check) {
-+    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Ritter; danach wird nachgesehen. */
-+    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, SoldierEntity> check) {
-         ServerLevel level = helper.getLevel();
-         DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
--        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
--        zombie.snapTo(dragon.getX(), dragon.getY(), dragon.getZ() + 10.0, 180.0f, 0.0f);
--        zombie.setNoAi(true);
--        zombie.setPersistenceRequired();
--        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
--        zombie.setHealth(400.0f);
--        zombie.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
--        level.addFreshEntity(zombie);
--        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(zombie.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
-+        SoldierEntity foe = foe(level, dragon.getX(), dragon.getY(), dragon.getZ() + 10.0);
-+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
-+        foe.setHealth(400.0f);
-+        foe.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
-+        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(foe.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
-         helper.runAfterDelay(55, () -> {
--            helper.assertTrue(zombie.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
--            check.accept(dragon, zombie);
--            zombie.discard();
-+            helper.assertTrue(foe.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
-+            check.accept(dragon, foe);
-+            foe.discard();
-             dragon.discard();
-         });
-     }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-index a1b7f622..cc52cd41 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
- @EventBusSubscriber(modid = KingdomsAtWar.MODID)
- public final class ModNetwork {
-     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
--    private static final String PROTOCOL = "32";   // 2.0: die neuen Spinnen (woran sie sich halten, Gespinst, was sie weben)
-+    private static final String PROTOCOL = "33";   // 2.0: die neuen Drachen (vier seltene Arten, Sattel, Taschen, Drachenfenster, wohin der Odem zielt)
- 
-     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
-     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
+             DragonEntity[] who = {null};
+-            float f = Math.max(0.24f, breed.size(DragonStage.ADULT));
++            float f = Math.max(0.12f, breed.size(DragonStage.ADULT));
+             steps.add(Step.server(level -> {
+                 RulerShowcase.clear(level, stage);
+                 floor(level, stage, ground(breed), 26, true);
+                 who[0] = put(level, stage, breed, DragonStage.ADULT, 0.0, 0.0, 0.0, 0.0f);
+             }));
+-            steps.add(RulerShowcase.at(stage, 6.5 * f, 3.0 * f, 8.5 * f, 0.0, 2.7 * f, 1.2 * f));
++            if (breed == DragonBreed.TWIN) {
++                steps.add(RulerShowcase.at(stage, 2.6, 3.6, 11.6, 0.0, 2.9, 1.5));           // von vorn, damit man beide Köpfe sieht
++            } else {
++                steps.add(RulerShowcase.at(stage, 6.5 * f, 3.0 * f, 8.5 * f, 0.0, 2.7 * f, 1.2 * f));
++            }
+             steps.add(Step.waitTicks(60));
+             steps.add(Step.waitForChunks(800));
+             steps.add(Step.screenshot(id));
+@@ -142,12 +146,12 @@ final class DragonLooksShowcase {
+             steps.add(Step.screenshot(id + "_flug"));
+             steps.add(Step.server(level -> {
+                 RulerShowcase.clear(level, stage);
+-                double[] at = breed == DragonBreed.PYGMY ? new double[] {-2.0, -1.1, 0.0, 1.3, 2.8} : new double[] {-10.0, -7.4, -3.6, 1.8, 9.4};
++                double[] at = breed == DragonBreed.PYGMY ? new double[] {-1.1, -0.6, -0.05, 0.6, 1.4} : new double[] {-10.0, -7.4, -3.6, 1.8, 9.4};
+                 for (DragonStage age : DragonStage.values()) {
+                     put(level, stage, breed, age, at[age.ordinal()], 0.0, 0.0, -38.0f);
+                 }
+             }));
+-            double g = breed == DragonBreed.PYGMY ? 0.27 : 1.0;
++            double g = breed == DragonBreed.PYGMY ? 0.14 : 1.0;
+             steps.add(RulerShowcase.at(stage, -1.0 * g, 4.4 * g + 0.2, 17.0 * g, 0.0, 2.2 * g, 0.0));
+             steps.add(Step.waitTicks(30));
+             steps.add(Step.screenshot(id + "_alter"));
