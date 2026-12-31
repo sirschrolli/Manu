@@ -1,27 +1,42 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-index 31da0a32..36e88b17 100644
+index 31da0a32..7b51a701 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreeperShowcase.java
-@@ -289,7 +289,7 @@ final class CreeperShowcase {
+@@ -288,8 +288,12 @@ final class CreeperShowcase {
+             while (i < looks.length - 1 && now >= starts[i + 1]) {
                  i++;
              }
-             double x = (i - 1) * 12.0;
+-            double x = (i - 1) * 12.0;
 -            RulerShowcase.look(minecraft, new Vec3(OX + x + 1.6, stage.y + 2.5, OZ + 6.6), new Vec3(OX + x + 0.2, stage.y + 0.8, OZ));
-+            RulerShowcase.look(minecraft, new Vec3(OX + x + 0.9, stage.y + 2.0, OZ + 4.9), new Vec3(OX + x + 0.1, stage.y + 0.95, OZ));
++            // (die Kamera geht mit, wenn einer losstürmt)
++            double from = mobs.get(i).getX();
++            double to = targets.get(i).getX();
++            double x = (from + to) / 2.0;
++            double far = Math.max(4.3, 2.5 + Math.abs(to - from) * 0.42);
++            RulerShowcase.look(minecraft, new Vec3(x + 1.7, stage.y + 1.1 + far * 0.18, OZ + far), new Vec3(x + 0.1, stage.y + 0.95, OZ));
          });
      }
  
-@@ -330,7 +330,7 @@ final class CreeperShowcase {
+@@ -330,7 +334,7 @@ final class CreeperShowcase {
              giant[0].getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
              target[0] = dummy(level, stage, 1.8, 0.0, 90.0f);
          }));
 -        steps.add(RulerShowcase.at(stage, 1.0, 3.0, 10.5, -1.0, 1.7, 0.0));
-+        steps.add(RulerShowcase.at(stage, 1.0, 2.5, 7.4, 0.2, 1.9, 0.0));
++        steps.add(RulerShowcase.at(stage, 3.6, 2.7, 7.0, -0.3, 1.75, 0.0));
          List<Cue> cues = new ArrayList<>();
          cues.add(new Cue(14, level -> giant[0].miniBoss().wake(level, null)));
          String[] arts = {"stomp", "roar", "roots", "seeds"};
-@@ -345,33 +345,29 @@ final class CreeperShowcase {
-         record(steps, name, 80 + 4 * 68, cues, minecraft -> { });
+@@ -342,36 +346,37 @@ final class CreeperShowcase {
+                 giant[0].miniBoss().force(level, arts[index], target[0]);
+             }));
+         }
+-        record(steps, name, 80 + 4 * 68, cues, minecraft -> { });
++        // (am Ende sinkt er um und wird wieder ein Hügel)
++        cues.add(new Cue(80 + 4 * 68, level -> {
++            target[0].discard();
++            giant[0].hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
++        }));
++        record(steps, name, 80 + 4 * 68 + 90, cues, minecraft -> { });
      }
  
 -    /** Alle elf laufen auf einen zu. */
@@ -67,7 +82,7 @@ index 31da0a32..36e88b17 100644
      }
  
      /** Sechs liegen in der Tarnung und brechen nacheinander hervor. */
-@@ -387,12 +383,18 @@ final class CreeperShowcase {
+@@ -387,12 +392,18 @@ final class CreeperShowcase {
                  mobs.add(mob);
              }
          }));
@@ -89,3 +104,47 @@ index 31da0a32..36e88b17 100644
 +        });
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java
+index 93c49fed..9ab96363 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/CombatGoal.java
+@@ -99,6 +99,7 @@ final class CombatGoal extends Goal {
+         String name = goal.getClass().getName();
+         return name.endsWith("HoldGroundAttackGoal") || name.endsWith("RaiderMoveThroughVillageGoal")
+                 || name.endsWith("RealmWarriorEntity$PatrolGoal")          // seit 2.0: Eine Streife bleibt stehen und horcht
++                || name.endsWith("CreeperGoals$Keep")                      // der Dschungelkriecher wirft auch, während er zurückweicht
+                 || name.endsWith("CubeMobAttackGoal") || name.endsWith("CubeMobRandomDirectionGoal")
+                 || name.endsWith("CubeMobKeepOnJumpingGoal");
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
+index 81e4df46..08bf218e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreeperGameTests.java
+@@ -77,6 +77,7 @@ final class CreeperGameTests {
+         add("creeper_avalanche", 400, CreeperGameTests::avalanche);
+         add("creeper_spores", 300, CreeperGameTests::spores);
+         add("creeper_seeds", 400, CreeperGameTests::seeds);
++        add("creeper_cornered", 400, CreeperGameTests::cornered);
+         add("creeper_gas", 400, CreeperGameTests::gas);
+         add("creeper_rope", 400, CreeperGameTests::rope);
+         add("creeper_roll", 400, CreeperGameTests::roll);
+@@ -562,6 +563,19 @@ final class CreeperGameTests {
+                 }));
+     }
+ 
++    /** Er weicht zurück und kommt nicht weg: Werfen muss er trotzdem. */
++    private static void cornered(GameTestHelper helper) {
++        floor(helper);
++        LivingEntity knight = knight(helper, 24.5, 20.5);
++        PlantCreeper mob = creeper(helper, Look.DSCHUNGEL, 24.5, 15.5, 0.0f);
++        mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
++        mob.setTarget(knight);
++        ModGameTests.await(helper, () -> !mob.getNavigation().isDone(), 60, () -> "er weicht nicht zurück", () -> {
++            force(helper, mob, MoveKind.SEEDS, knight);
++            ModGameTests.await(helper, () -> !around(helper, CreeperShot.class).isEmpty(), 90, () -> "er wirft nicht: " + Combat.current(mob) + ", " + mob.act(), helper::succeed);
++        });
++    }
++
+     /** Das Faulgas treibt auf den Ritter zu, vergiftet ihn und entzündet sich. */
+     private static void gas(GameTestHelper helper) {
+         floor(helper);
