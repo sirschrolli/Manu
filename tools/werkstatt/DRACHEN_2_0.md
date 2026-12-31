@@ -19,10 +19,15 @@ zweiköpfiger Drache · Drachenhorst als Bau · Drachenpfleger · Wilde überfal
    `client/renderer/DragonRenderer` zeichnet. Ausgeben: `cd tools/wesen; python3 ausgeben.py drache [ART…] [bewegung]`.
 5. **Vorführungen:** `drachen_arten`, `drachen_alter`, `drachen_hang`, `dragonanim_NAME` (walk, run, fly, glide, bank, land, breath, roar, bite …).
 
-## Reihenfolge
-- **Vorschau 13:** neue Gestalten und Bewegungen für die sechs Arten (wild, gezähmt, alle Alter), Panzer und Sattel dazu, Bosse prüfen.
-- **Danach:** die vier neuen Arten, dann Sattel für zwei, Satteltaschen, Wappen, Kunststücke, Abspringen, Charakter, Narben, Färben, Horst, Pfleger, Überfälle, Hort, Reviere, feindliche Reiter.
+## Fertig (Vorschau 13)
+- **Die sechs Arten** in fünf Altersstufen, 31 Bewegungen, Füße auf dem wirklichen Boden, Hals und Schwanz folgen.
+- **Ausrüstung** (`tools/wesen/drachenzeug.py`): Stahl- und Draconiumpanzer, Drachensattel für zwei, Satteltaschen (27 Fächer); `client/dragon/DragonGear`. Reiter sitzen im bewegten Sattel (`DragonRiders`, Mixin `HumanoidModelMixin`).
+- **Drachenfenster** (Inventartaste auf seinem Rücken; Rechtsklick auf Drachen, die noch zu jung zum Reiten sind): `entity/dragon/DragonMenu`, `client/dragon/DragonScreen`.
+- **Hiebe:** Biss vor ihm, Pranke dicht vor der Brust, Schwanz hinter ihm (`DragonEntity.strike`); getroffen wird erst, wenn die Bewegung dort ankommt.
+- **Odem** aus dem wirklichen Maul (`client/dragon/DragonBreathFx`), wen er trifft, entscheidet `DragonBreath`.
+- **Vier seltene** (`dragon/DragonBreed`, `tools/wesen/drachen_selten.py`): Kristall (Odem geht durch Rüstung), Knochen (zehrt, heilt ihn), Zwerg (Schulter, `entity/dragon/Perch`), zwei Köpfe (Feuer und Eis). Eier aus den Eiern der Elementdrachen (Rezepte), jedes brütet an seinem eigenen Ort (`ElementalDragonEggBlock.canIncubate`).
 
-## Offen
-- Panzer (`DragonArmorLayer`) passt noch auf das alte Modell und wird zurzeit nicht gezeichnet: neue Panzer aus demselben Baukasten.
-- Platz des Reiters an den neuen Rücken anpassen (mit dem Leib mitgehen).
+## Danach
+- **Boss-Drachen** (Pyrrhon, Glaciara, Voltarion, Verdantis, Terragon, Thalassa, Nyxar): Sie haben noch die alten Kastenmodelle und fallen neben den neuen ab. Plan: neue Haut aus demselben Baukasten; ihre Angriffe stehen als Winkel in `client/boss/DragonMotion` und werden darübergelegt.
+- Dann: Charakter, Narben, Färben, Wappen, Kunststücke, Abspringen und Auffangen, Drache gegen Drache, Horst, Pfleger, wilde Drachen (Hort, Überfälle, Reviere), feindliche Reiter.
+- Aufräumen: `DragonModel`, `DragonArmorLayer`, `DragonGeometry`, `DragonArmorGeometry` und ihre Bilder, sobald nichts mehr sie benutzt.

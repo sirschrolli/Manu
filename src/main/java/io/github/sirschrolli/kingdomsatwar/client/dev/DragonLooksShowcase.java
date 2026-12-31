@@ -171,7 +171,6 @@ final class DragonLooksShowcase {
                 man.setYBodyRot(-12.0f);
                 man.setYHeadRot(-12.0f);
                 level.addFreshEntity(man);
-                stage.cast.add(man);
                 men[i] = man;
                 who[i] = put(level, stage, DragonBreed.PYGMY, ages[i], -1.7 + i * 1.7, 0.0, 1.0, 0.0f);
                 who[i].setOwner(man);
@@ -403,7 +402,7 @@ final class DragonLooksShowcase {
             level.setBlock(new BlockPos(cx + RAFT_X + 1, y + i, cz + RAFT_Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
             for (int z = -2; z <= 2 && i > 2 && i < 7; z++) {
                 level.setBlock(new BlockPos(cx + RAFT_X + 2, y + i, cz + RAFT_Z + z), net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(z == 0 || i == 4 ? "black_wool" : "white_wool")).defaultBlockState(), Block.UPDATE_CLIENTS);
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(i % 2 == 1 ? "red_wool" : "white_wool")).defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
         Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);

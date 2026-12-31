@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.registry.AbyssBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems;
@@ -658,6 +659,11 @@ final class ModAdvancements extends AdvancementSubProvider {
         };
     }
 
+    private static void rareDragon(DragonBreed breed, String titleEn, String titleDe, String en, String de) {
+        node("dragons/hatch_" + breed.id(), "dragons/root", ModBlocks.RARE_DRAGON_EGGS.get(breed)).challenge()
+                .when("hatched", p -> p.tamed(ModEntities.RARE_DRAGONS.get(breed).get())).text(titleEn, titleDe, en, de);
+    }
+
     private static void dragons() {
         root("dragons/root", ModBlocks.DRAGON_EGGS.get(DragonType.FIRE), "scales").text("Age of Dragons", "Zeitalter der Drachen",
                 "Eggs, wings and fire", "Eier, Schwingen und Feuer");
@@ -682,6 +688,16 @@ final class ModAdvancements extends AdvancementSubProvider {
             ride.when(type.id(), p -> p.rides(ModEntities.DRAGONS.get(type).get()));
         }
         ride.text("Dragon Rider", "Drachenreiter", "Ride your own dragon", "Reite auf deinem eigenen Drachen");
+        // seit 2.0: Sattel, Taschen und die vier seltenen
+        node("dragons/saddle", "dragons/ride", ModItems.DRAGON_SADDLE).when("saddle", p -> p.has(ModItems.DRAGON_SADDLE.get()))
+                .text("Room for Two", "Platz für zwei", "Get a dragon saddle and take a friend along", "Besorge dir einen Drachensattel und nimm einen Freund mit");
+        node("dragons/saddlebags", "dragons/saddle", ModItems.DRAGON_SADDLEBAGS).when("bags", p -> p.has(ModItems.DRAGON_SADDLEBAGS.get()))
+                .text("Flying Luggage", "Fliegendes Gepäck", "Get saddlebags for your dragon", "Besorge Satteltaschen für deinen Drachen");
+        rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
+                "Lass einen Zwergdrachen schlüpfen – er sitzt auf deiner Schulter und faucht, wenn sich hinter dir etwas anschleicht");
+        rareDragon(DragonBreed.CRYSTAL, "Clear as Crystal", "Klar wie Kristall", "Hatch a crystal dragon between amethysts", "Lass zwischen Amethysten einen Kristalldrachen schlüpfen");
+        rareDragon(DragonBreed.BONE, "Nothing but Bones", "Haut war gestern", "Hatch a bone dragon by soul fire", "Lass im Schein von Seelenfeuer einen Knochendrachen schlüpfen");
+        rareDragon(DragonBreed.TWIN, "Two Heads Are Better", "Zwei Köpfe sind besser", "Hatch a two-headed dragon between heat and ice", "Lass zwischen Glut und Eis einen zweiköpfigen Drachen schlüpfen");
         node("dragons/horn", "dragons/ride", ModItems.DRAGON_HORN).when("horn", p -> p.has(ModItems.DRAGON_HORN.get()))
                 .text("Call of the Horn", "Ruf des Horns", "Get a dragon horn to call your dragon", "Besorge dir ein Drachenhorn, das deinen Drachen ruft");
         node("dragons/armor", "dragons/ride", ModItems.STEEL_DRAGON_ARMOR).when("armor", p -> p.has(ModItems.STEEL_DRAGON_ARMOR.get()))

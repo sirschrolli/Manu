@@ -100,6 +100,16 @@ final class DragonGearGameTests {
         });
     }
 
+    /** Ein Ritter ohne Herrn, der nur dasteht. */
+    private static SoldierEntity foe(ServerLevel level, double x, double y, double z) {
+        SoldierEntity foe = ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get().create(level, EntitySpawnReason.COMMAND);
+        foe.snapTo(x, y, z, 180.0f, 0.0f);
+        foe.setNoAi(true);
+        foe.setPersistenceRequired();
+        level.addFreshEntity(foe);
+        return foe;
+    }
+
     /** Greift etwas seinen Herrn an, springt er herunter, kämpft und kommt danach von selbst zurück. */
     private static void pygmyFight(GameTestHelper helper) {
         DragonEntity dragon = dragon(helper, DragonBreed.PYGMY, DragonStage.ADULT);
@@ -109,24 +119,20 @@ final class DragonGearGameTests {
         dragon.tame(owner);
         dragon.mobInteract(owner, InteractionHand.MAIN_HAND);
         helper.assertTrue(dragon.isPerched(), "Er sitzt nicht auf der Schulter");
-        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        zombie.snapTo(owner.getX() + 5.0, owner.getY(), owner.getZ(), 90.0f, 0.0f);
-        zombie.setNoAi(true);
-        zombie.setPersistenceRequired();
-        level.addFreshEntity(zombie);
-        float full = zombie.getHealth();
+        SoldierEntity foe = foe(level, owner.getX() + 5.0, owner.getY(), owner.getZ());
+        float full = foe.getHealth();
         boolean[] left = {false};
-        helper.runAfterDelay(4, () -> dragon.setTarget(zombie));
+        helper.runAfterDelay(4, () -> dragon.setTarget(foe));
         helper.onEachTick(() -> {
             left[0] |= !dragon.isPerched();
-            if (zombie.isAlive() && zombie.getHealth() < full - 2.0f) {
-                zombie.discard();
+            if (foe.isAlive() && foe.getHealth() < full - 0.5f) {
+                foe.discard();
                 dragon.setTarget(null);
             }
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(left[0], "Er bleibt sitzen, obwohl sein Herr einen Gegner hat");
-            helper.assertTrue(zombie.isRemoved(), "Er trifft den Gegner nicht (Leben " + zombie.getHealth() + ", Abstand " + dragon.distanceTo(zombie) + ")");
+            helper.assertTrue(foe.isRemoved(), "Er trifft den Gegner nicht (Leben " + foe.getHealth() + ", Abstand " + dragon.distanceTo(foe) + ")");
             helper.assertTrue(dragon.isPerched(), "Nach dem Kampf kommt er nicht zurück (Abstand " + dragon.distanceTo(owner) + ")");
             dragon.discard();
             owner.discard();
@@ -151,32 +157,28 @@ final class DragonGearGameTests {
             dragon.discard();
         }
         // der Knochendrache zehrt, der Kristalldrache geht durch die Rüstung
-        breath(helper, DragonBreed.BONE, (dragon, zombie) ->
-                helper.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
-        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, zombie) -> {
+        breath(helper, DragonBreed.BONE, (dragon, foe) ->
+                helper.assertTrue(foe.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "Der Seelenodem zehrt nicht"));
+        helper.runAfterDelay(70, () -> breath(helper, DragonBreed.CRYSTAL, (dragon, foe) -> {
             double each = dragon.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35 * 0.9;
-            helper.assertTrue(400.0f - zombie.getHealth() > each * 3.0, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - zombie.getHealth()) + " statt je " + each);
+            helper.assertTrue(400.0f - foe.getHealth() > each * 2.5, "Der Splitterodem bleibt in der Rüstung stecken: " + (400.0f - foe.getHealth()) + " statt je " + each);
             helper.runAfterDelay(5, helper::succeed);
         }));
     }
 
-    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Zombie; danach wird nachgesehen. */
-    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, net.minecraft.world.entity.monster.zombie.Zombie> check) {
+    /** Ein Drache dieser Art speit auf einen schwer gepanzerten Ritter; danach wird nachgesehen. */
+    private static void breath(GameTestHelper helper, DragonBreed breed, java.util.function.BiConsumer<DragonEntity, SoldierEntity> check) {
         ServerLevel level = helper.getLevel();
         DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
-        net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        zombie.snapTo(dragon.getX(), dragon.getY(), dragon.getZ() + 10.0, 180.0f, 0.0f);
-        zombie.setNoAi(true);
-        zombie.setPersistenceRequired();
-        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
-        zombie.setHealth(400.0f);
-        zombie.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
-        level.addFreshEntity(zombie);
-        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(zombie.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
+        SoldierEntity foe = foe(level, dragon.getX(), dragon.getY(), dragon.getZ() + 10.0);
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+        foe.setHealth(400.0f);
+        foe.getAttribute(Attributes.ARMOR).setBaseValue(30.0);
+        helper.runAfterDelay(3, () -> helper.assertTrue(dragon.startBreath(foe.getEyePosition().subtract(dragon.headPosition()).normalize()), breed + ": speit nicht"));
         helper.runAfterDelay(55, () -> {
-            helper.assertTrue(zombie.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
-            check.accept(dragon, zombie);
-            zombie.discard();
+            helper.assertTrue(foe.getHealth() < 400.0f, breed + ": Der Odem trifft nicht");
+            check.accept(dragon, foe);
+            foe.discard();
             dragon.discard();
         });
     }

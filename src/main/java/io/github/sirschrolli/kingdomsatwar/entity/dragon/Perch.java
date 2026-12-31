@@ -54,7 +54,7 @@ public final class Perch {
     public static Vec3 shoulder(LivingEntity owner, boolean right, float yaw, float pitch) {
         double size = owner.getScale();
         Vec3 ahead = Vec3.directionFromRotation(0.0f, yaw);
-        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x).scale(right ? 0.34 : -0.34);
+        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x).scale(right ? 0.39 : -0.39);
         if (owner.isFallFlying()) {
             // im Gleitflug liegt sein Herr in der Luft: Er klammert sich oben auf den Rücken
             Vec3 along = Vec3.directionFromRotation(pitch, yaw);

@@ -279,6 +279,7 @@ class Bau:
     masse: dict | None = None                      # eigene Maße je Alter (Zwergdrachen bleiben klein und rund)
     schaedel: bool = False                         # ein blanker Schädel: große Augenhöhlen, Löcher hinter den Augen
     lieb: bool = False                             # große runde Pupillen und kleine Zähne, auch wenn er groß ist
+    kopfraum: tuple = (0.0, 0.0, 0.0)              # so viel mehr Platz braucht sein Kopfputz (seitlich, nach oben, nach hinten)
 
 
 #                       Kopf  Hals  Beine Horn  Stachel Flügel Auge  Schwanz Schuppe Würfel Rumpf Dicke der Beine
@@ -296,6 +297,7 @@ KLASSEN: dict[str, type] = {}                      # Arten, die anders gebaut si
 
 class Drache:
     HALS, SCHWANZ = 5, 8
+    fl: dict | None = None                         # die Maße der Flügel (Terragon und Thalassa haben keine)
     zusatz = ""                                    # Endung der Knochennamen (der zweite Kopf eines zweiköpfigen Drachen)
     knochig = False
 
@@ -564,7 +566,8 @@ class Drache:
         self.zz = zz
         w = lambda x, y, z: (float(H[0] + x * q), float(H[1] + y * q), float(H[2] + zz(z) * q))  # noqa: E731
         self.wo = w
-        k = self.k("kopf", f"hals{self.HALS}", tuple(H), (-20 * q, -12 * q, -34 * q), (20 * q, 30 * q, 31 * q))
+        kr = b.kopfraum
+        k = self.k("kopf", f"hals{self.HALS}", tuple(H), ((-20 - kr[0]) * q, -12 * q, (-34 - kr[2]) * q), ((20 + kr[0]) * q, (30 + kr[1]) * q, 31 * q))
         rohr = lambda st: Rohr([(H[2] + zz(z) * q, H[1] + m * q, x * q, o * q, u * q) for z, m, x, o, u in st], n=4.4)  # noqa: E731
         ober = self.r_kopf = rohr([(-4, 2.2, 5.2, 5.2, 4.8), (2, 3.0, 6.8, 6.0, 5.4), (7.5, 3.0, 6.5, 5.4, 5.0), (11.5, 2.2, 5.2, 4.2, 4.6), (16, 1.9, 4.5, 3.6, 4.2), (21, 2.2, 4.5, 3.9, 4.2), (25.4, 2.0, 3.9, 3.3, 3.8)])
         s = Schuppung(lang=4.1 * q, breit=3.9 * q, hoch=0.62 * b.schuppehoch, bauch=9.0, kamm=0.5, kammhoch=0.0, saat=self.saat + 70, akzent=0.16, akzentoben=1.05, streu=1.0, fuge=a["fein"] / 3.0, kante=2.0)
@@ -1405,6 +1408,9 @@ ARTEN["wasser"] = Bau(
 import drachen_selten  # noqa: E402
 
 drachen_selten.anmelden(sys.modules[__name__])     # Kristall-, Knochen-, Zwerg- und zweiköpfiger Drache
+import drachen_bosse  # noqa: E402
+
+drachen_bosse.anmelden(sys.modules[__name__])      # Pyrrhon, Glaciara, Nyxar …
 
 
 # ------------------------------------------------------------------ Ansehen
@@ -1417,7 +1423,7 @@ def baue(name: str, alter: int = 3, fein: float | None = None):
     if (name, alter, fein) not in GEBAUT:
         d = Drache(name, alter)
         nz = netz(d.w, fein=d.a["fein"] if fein is None else fein)
-        hs = [hautbild(d, haut(d, v, n)) for v, n in SEITEN]
+        hs = [hautbild(d, haut(d, v, n)) for v, n in SEITEN] if d.fl else []
         GEBAUT[name, alter, fein] = (d, nz, hs)
     return GEBAUT[name, alter, fein]
 
