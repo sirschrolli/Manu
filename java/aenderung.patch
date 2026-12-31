@@ -2769,7 +2769,7 @@ index 00000000..16cfd5ff
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java
 new file mode 100644
-index 00000000..45f33422
+index 00000000..225131a4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java
 @@ -0,0 +1,148 @@
@@ -2841,7 +2841,7 @@ index 00000000..45f33422
 +    /** Beginnt eine Zeitlupe von {@code length} Millisekunden (auch für Vorführungen). */
 +    public static void start(int length) {
 +        long now = Util.getMillis();
-+        if (now - began < millis || !Float.isNaN(dev)) {
++        if (began != Long.MIN_VALUE && now - began < millis || !Float.isNaN(dev)) {
 +            return;                                                                     // zwei Bosse zugleich: eine Zeitlupe genügt
 +        }
 +        began = now;
