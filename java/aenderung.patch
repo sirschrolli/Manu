@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 38fdea87..1213cd02 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau15
++mod_version=2.0.0-vorschau16
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
 index 741206c7..3cfd2535 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
@@ -3096,7 +3108,7 @@ index 00000000..4ba0c195
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
 new file mode 100644
-index 00000000..cb3e3fd7
+index 00000000..a3ea2b08
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
 @@ -0,0 +1,682 @@
@@ -3283,7 +3295,7 @@ index 00000000..cb3e3fd7
 +        Play play = new Play();
 +        begin(steps, play);
 +        steps.add(Step.server(level -> {
-+            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots").setInvulnerable(true);
++            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots").setPermanentlyInvulnerable(true);
 +            RealmWarriorEntity foe = RealmTroopShowcase.troop(level, play.set.stage, WarriorRole.KNIGHT, Realm.DORNFELS, 2.1, 0.4, 90.0f, false);
 +            foe.removeFreeWill();
 +            play.cast.add(foe);
