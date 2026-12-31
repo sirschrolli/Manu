@@ -1,0 +1,1653 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/sword"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "sword"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/axe"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "axe"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/spear"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "spear"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/arrows"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "arrows"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/helmet"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "helmet"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wheel"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "wheel"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth"
+      },
+      "when": {
+        "facing": "north",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/sword",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "sword"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/axe",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "axe"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/spear",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "spear"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/arrows",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "arrows"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/helmet",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "helmet"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wheel",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "wheel"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/sword",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "sword"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/axe",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "axe"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/spear",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "spear"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/arrows",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "arrows"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/helmet",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "helmet"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wheel",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "wheel"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/sword",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "sword"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/axe",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "axe"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/spear",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "spear"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/arrows",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "arrows"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/shield_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "shield"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/helmet",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "helmet"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/banner_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "banner"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wheel",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "wheel"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "grown": "true"
+      }
+    }
+  ]
+}

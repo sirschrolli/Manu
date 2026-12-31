@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "battle": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.field_battle.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.field_battle.title"
+    }
+  },
+  "requirements": [
+    [
+      "battle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

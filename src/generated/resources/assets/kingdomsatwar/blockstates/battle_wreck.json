@@ -1,0 +1,3115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_cart"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "cart"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_stakes"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "stakes"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre"
+      },
+      "when": {
+        "facing": "north",
+        "grown": "false",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre_cold"
+      },
+      "when": {
+        "facing": "north",
+        "grown": "true",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard"
+      },
+      "when": {
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_white"
+      },
+      "when": {
+        "color": "white",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_orange"
+      },
+      "when": {
+        "color": "orange",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_magenta"
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_blue"
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_yellow"
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_lime"
+      },
+      "when": {
+        "color": "lime",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_pink"
+      },
+      "when": {
+        "color": "pink",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_gray"
+      },
+      "when": {
+        "color": "gray",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_gray"
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_cyan"
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_purple"
+      },
+      "when": {
+        "color": "purple",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_blue"
+      },
+      "when": {
+        "color": "blue",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_brown"
+      },
+      "when": {
+        "color": "brown",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_green"
+      },
+      "when": {
+        "color": "green",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_red"
+      },
+      "when": {
+        "color": "red",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_black"
+      },
+      "when": {
+        "color": "black",
+        "facing": "north",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth"
+      },
+      "when": {
+        "facing": "north",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_cart",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "cart"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_stakes",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "stakes"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "grown": "false",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre_cold",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "grown": "true",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_white",
+        "y": 90
+      },
+      "when": {
+        "color": "white",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_orange",
+        "y": 90
+      },
+      "when": {
+        "color": "orange",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_magenta",
+        "y": 90
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_yellow",
+        "y": 90
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_lime",
+        "y": 90
+      },
+      "when": {
+        "color": "lime",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_pink",
+        "y": 90
+      },
+      "when": {
+        "color": "pink",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "gray",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_gray",
+        "y": 90
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_cyan",
+        "y": 90
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_purple",
+        "y": 90
+      },
+      "when": {
+        "color": "purple",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_blue",
+        "y": 90
+      },
+      "when": {
+        "color": "blue",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_brown",
+        "y": 90
+      },
+      "when": {
+        "color": "brown",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_green",
+        "y": 90
+      },
+      "when": {
+        "color": "green",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_red",
+        "y": 90
+      },
+      "when": {
+        "color": "red",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_black",
+        "y": 90
+      },
+      "when": {
+        "color": "black",
+        "facing": "east",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_cart",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "cart"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_stakes",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "stakes"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "grown": "false",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre_cold",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "grown": "true",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_white",
+        "y": 180
+      },
+      "when": {
+        "color": "white",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_orange",
+        "y": 180
+      },
+      "when": {
+        "color": "orange",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_magenta",
+        "y": 180
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_yellow",
+        "y": 180
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_lime",
+        "y": 180
+      },
+      "when": {
+        "color": "lime",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_pink",
+        "y": 180
+      },
+      "when": {
+        "color": "pink",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "gray",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_gray",
+        "y": 180
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_cyan",
+        "y": 180
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_purple",
+        "y": 180
+      },
+      "when": {
+        "color": "purple",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_blue",
+        "y": 180
+      },
+      "when": {
+        "color": "blue",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_brown",
+        "y": 180
+      },
+      "when": {
+        "color": "brown",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_green",
+        "y": 180
+      },
+      "when": {
+        "color": "green",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_red",
+        "y": 180
+      },
+      "when": {
+        "color": "red",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_black",
+        "y": 180
+      },
+      "when": {
+        "color": "black",
+        "facing": "south",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "grown": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_cart",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "cart"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_lances_cloth_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "lances"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_stakes",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "stakes"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_heap_cloth_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "heap"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "grown": "false",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pyre_cold",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "grown": "true",
+        "kind": "pyre"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_pavise_cloth_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "pavise"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_white",
+        "y": 270
+      },
+      "when": {
+        "color": "white",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_orange",
+        "y": 270
+      },
+      "when": {
+        "color": "orange",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_magenta",
+        "y": 270
+      },
+      "when": {
+        "color": "magenta",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "light_blue",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_yellow",
+        "y": 270
+      },
+      "when": {
+        "color": "yellow",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_lime",
+        "y": 270
+      },
+      "when": {
+        "color": "lime",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_pink",
+        "y": 270
+      },
+      "when": {
+        "color": "pink",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "gray",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_light_gray",
+        "y": 270
+      },
+      "when": {
+        "color": "light_gray",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_cyan",
+        "y": 270
+      },
+      "when": {
+        "color": "cyan",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_purple",
+        "y": 270
+      },
+      "when": {
+        "color": "purple",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_blue",
+        "y": 270
+      },
+      "when": {
+        "color": "blue",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_brown",
+        "y": 270
+      },
+      "when": {
+        "color": "brown",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_green",
+        "y": 270
+      },
+      "when": {
+        "color": "green",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_red",
+        "y": 270
+      },
+      "when": {
+        "color": "red",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/wreck_standard_cloth_black",
+        "y": 270
+      },
+      "when": {
+        "color": "black",
+        "facing": "west",
+        "kind": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/relic/growth",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "grown": "true"
+      }
+    }
+  ]
+}
