@@ -281,7 +281,8 @@ final class CreeperGameTests {
             for (int i = 0; i < fragile.length; i++) {
                 BlockPos pos = BlockPos.containing(x + (i < 2 ? -2 : 2), y, z + (i % 2 == 0 ? -1 : 1));
                 helper.setBlock(pos.below(), Blocks.GRASS_BLOCK);
-                helper.setBlock(pos, fragile[i]);
+                // (Laub ohne Baum verginge sonst von selbst)
+                helper.setBlock(pos, fragile[i] == Blocks.OAK_LEAVES ? fragile[i].defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : fragile[i].defaultBlockState());
                 spots.add(pos);
             }
             for (int dx = -4; dx <= 4; dx++) {

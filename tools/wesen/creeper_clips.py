@@ -1127,14 +1127,16 @@ def _():
         b = kf(t, (0, 0.0), (12, 1.0), (22, 0.5), (30, 0.0))
         k = kf(t, (0, 0.0), (18, 0.0), (34, 0.5, "e"), (44, 0.5), (60, 1.0, "e"), (80, 1.0))
         w = nach(t, 34, 2.4, 0.2) * 0.6 + nach(t, 60, 2.2, 0.14)
-        stand(h, a.tief + 3.6 * k - 0.6 * b, -16 * b + 5 * k + w * 3, 0, 7 * k + w * 3, -1.4 * b)
-        kuerzer(h, 5.4 * k - 1.4 * b + 0.8 * w)
-        biege(h, -30 * b + 32 * k - 5 * w, 0, 16 * k)
-        h.dreh("kopf", -18 * b + 20 * k + w * 6, 0, 10 * k)
+        g = kf(t, (58, 0.0), (76, 1.0))                                             # zuletzt wächst die Erde über ihn: Er ist wieder ein Hügel
+        stand(h, a.tief + 3.6 * k - 0.6 * b + 3.8 * g, (-16 * b + 5 * k + w * 3) * (1 - g), 0, (7 * k + w * 3) * (1 - g), -1.4 * b)
+        kuerzer(h, 5.4 * k - 1.4 * b + 0.8 * w + 4.0 * g)
+        biege(h, -30 * b + (32 - 18 * g) * k - 5 * w, 0, 16 * k * (1 - g))
+        h.dreh("kopf", -18 * b + (20 - 14 * g) * k + w * 6, 0, 10 * k * (1 - g))
+        h.s["tarnung"] = np.array([0.7 + 0.3 * g, max(0.001, g), 0.7 + 0.3 * g])
         blick(h, kf(t, (0, 0.0), (6, 1.0), (54, 1.0), (62, 0.0)), kf(t, (4, 0.0), (12, 1.0), (26, 0.6), (36, 0.0)))
         h.glut = kf(t, (0, 1.0), (12, 2.6), (34, 1.4), (60, 0.8), (78, 0.0))
         a.bei(h, 1 - k)
-        h.fuesse({n: ((2.2 if n[1] == "l" else -2.2) * k, 0, (2.4 if n[0] == "v" else -2.4) * k) for n in BEINE})
+        h.fuesse({n: ((2.2 if n[1] == "l" else -2.2) * k * (1 - g), -4.0 * g, (2.4 if n[0] == "v" else -2.4) * k * (1 - g)) for n in BEINE})
 
     return [ruhe(a, 120, 0.17, wiege=1.4, blickt=5.0, atem=0.016), umsehen(a, 34, 80),
             gang(a, dauer=30.0, weit=5.2, hoch=2.2, boden=0.70, tief=1.4, wipp=0.5, roll=4.2, welle=6.0, nick=1.6, gier=2.6, lehn=2.0, krumm=4.0, stauch=0.04, takt=takt),
