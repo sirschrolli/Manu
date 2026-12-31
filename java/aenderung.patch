@@ -46,10 +46,10 @@ index 321c99f1..4ba4031c 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..829ec2d7
+index 00000000..39977218
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
-@@ -0,0 +1,333 @@
+@@ -0,0 +1,341 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -70,13 +70,16 @@ index 00000000..829ec2d7
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.client.multiplayer.ClientLevel;
 +import net.minecraft.client.player.RemotePlayer;
++import net.minecraft.core.component.DataComponents;
 +import net.minecraft.core.registries.BuiltInRegistries;
 +import net.minecraft.resources.Identifier;
 +import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.Pose;
 +import net.minecraft.world.entity.ai.attributes.Attributes;
 +import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.component.SwingAnimation;
 +import net.minecraft.world.phys.Vec3;
 +
 +/** Vorführung der neuen Bewegungen der Spieler (2.0): Puppen, die gehen, rennen, springen und kämpfen, und dieselben Hiebe aus der eigenen Sicht. */
@@ -134,6 +137,11 @@ index 00000000..829ec2d7
 +        public void tick() {
 +            // (nur step() bewegt ihn)
 +        }
++    }
++
++    /** Ein Hieb, wie ein Klick ihn auslöst. */
++    private static void swing(LivingEntity who) {
++        who.swing(InteractionHand.MAIN_HAND, who.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), false);
 +    }
 +
 +    static ItemStack item(String id) {
@@ -262,7 +270,7 @@ index 00000000..829ec2d7
 +        IntConsumer script = f -> {
 +            for (int i = 0; i < cast.size(); i++) {
 +                if (f >= 8 && (f - 8) % ARMS[from + i].every == 0) {
-+                    cast.get(i).swing(InteractionHand.MAIN_HAND);
++                    swing(cast.get(i));
 +                }
 +            }
 +        };
@@ -294,7 +302,7 @@ index 00000000..829ec2d7
 +                    for (Puppet p : cast) {
 +                        p.way = kind == 2 ? along(20.0f, 0.0f, 0.216) : Vec3.ZERO;
 +                        if (kind == 1 && f == 0) {
-+                            p.swing(InteractionHand.MAIN_HAND);
++                            swing(p);
 +                        }
 +                    }
 +                };
@@ -341,7 +349,7 @@ index 00000000..829ec2d7
 +            steps.add(clock(14));
 +            steps.add(Step.screenshot("ich_" + name));
 +            for (int hit = 1; hit <= 2; hit++) {
-+                steps.add(Step.once(minecraft -> minecraft.player.swing(InteractionHand.MAIN_HAND)));
++                steps.add(Step.once(minecraft -> swing(minecraft.player)));
 +                steps.add(clock(2));
 +                steps.add(Step.screenshot("ich_" + name + "_" + hit));
 +                steps.add(clock(10));
@@ -375,7 +383,7 @@ index 00000000..829ec2d7
 +            int[] frame = {0};
 +            steps.add(Step.record("film_helden_ich" + (i + 1), every[i] * 4 + 14, minecraft -> {
 +                if (frame[0] >= 6 && (frame[0] - 6) % every[number] == 0) {
-+                    minecraft.player.swing(InteractionHand.MAIN_HAND);
++                    swing(minecraft.player);
 +                }
 +                frame[0]++;
 +                HeroMoves.devClock += 1.0f;
@@ -400,6 +408,22 @@ index 5f37701c..1a5df2e1 100644
                  case "zombies" -> ZombieShowcase.portraits(steps);
                  case "mobs_nacht" -> MindShowcase.night(steps);
                  case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/group/LobbyFigure.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/group/LobbyFigure.java
+index b4076c85..894ef15f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/group/LobbyFigure.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/group/LobbyFigure.java
+@@ -62,7 +62,10 @@ final class LobbyFigure {
+         this.raised = Mth.clamp(this.raised + (ready ? dt : -dt) * 6.0f, 0.0f, 1.0f);
+         this.dress(minecraft);
+ 
+-        EntityRenderState made = minecraft.getEntityRenderDispatcher().getRenderer(this.body).createRenderState(this.body, 1.0f);
++        // (die Figur gehört zu keiner Welt, niemand zählt ihre Ticks: Ihre Uhr ist die der Halle)
++        float ticks = 20.0f * (seconds + this.number * 1.37f);
++        this.body.tickCount = Mth.floor(ticks);
++        EntityRenderState made = minecraft.getEntityRenderDispatcher().getRenderer(this.body).createRenderState(this.body, Mth.frac(ticks));
+         made.shadowPieces.clear();
+         made.outlineColor = 0;
+         made.nameTag = null;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
 new file mode 100644
 index 00000000..f0600dc2
@@ -857,10 +881,10 @@ index 00000000..6cf1d3b0
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 new file mode 100644
-index 00000000..ca36a03b
+index 00000000..68d8337e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
-@@ -0,0 +1,846 @@
+@@ -0,0 +1,838 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
@@ -1036,7 +1060,7 @@ index 00000000..ca36a03b
 +            HeroPose.mirror(MOTION, this.act, this.spare);
 +        }
 +        pose.take(MOTION, this.act);
-+        this.own(state, pose);
++        pose.busy = this.ground.busy();
 +        if (this.slashing()) {
 +            pose.ribbon = this.ribbon(left, HeldGrip.reach(entity.getMainHandItem(), left, this.style));
 +        }
@@ -1642,15 +1666,7 @@ index 00000000..ca36a03b
 +    }
 +
 +    /** Schild, Fernrohr, Horn, Essen, Speisen: Diese Arme hält Minecraft (oder die Küche) schon richtig. */
-+    private void own(HumanoidRenderState state, HeroPose pose) {
-+        if (this.ground.busy()) {
-+            return;
-+        }
-+        pose.ownRight = kept(state, HumanoidArm.RIGHT) ? 1.0f : 0.0f;
-+        pose.ownLeft = kept(state, HumanoidArm.LEFT) ? 1.0f : 0.0f;
-+    }
-+
-+    private static boolean kept(HumanoidRenderState state, HumanoidArm arm) {
++    static boolean kept(HumanoidRenderState state, HumanoidArm arm) {
 +        HumanoidModel.ArmPose pose = state.getArmPose(arm);
 +        if (pose == HumanoidModel.ArmPose.EMPTY || pose == HumanoidModel.ArmPose.ITEM || pose == HumanoidModel.ArmPose.BOW_AND_ARROW
 +                || pose == HumanoidModel.ArmPose.CROSSBOW_CHARGE || pose == HumanoidModel.ArmPose.CROSSBOW_HOLD || pose == HumanoidModel.ArmPose.THROW_TRIDENT) {
@@ -1788,10 +1804,10 @@ index 00000000..a773a263
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
 new file mode 100644
-index 00000000..ce6878b4
+index 00000000..fc882b19
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,241 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import com.google.common.reflect.TypeToken;
@@ -1800,6 +1816,7 @@ index 00000000..ce6878b4
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints;
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePose;
 +import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
++import io.github.sirschrolli.kingdomsatwar.mirror.MirrorImageEntity;
 +import io.github.sirschrolli.kingdomsatwar.mixin.client.HumanoidArmorLayerAccess;
 +import io.github.sirschrolli.kingdomsatwar.mixin.client.LivingEntityRendererInvoker;
 +import java.util.List;
@@ -1853,7 +1870,8 @@ index 00000000..ce6878b4
 +    }
 +
 +    private static void mark(LivingEntity entity, LivingEntityRenderState state) {
-+        if (!(entity instanceof AbstractClientPlayer) || !(state instanceof HumanoidRenderState human)) {
++        // (auch die Spiegelbilder: Sie sollen sich bewegen wie der, den sie spiegeln)
++        if (!(entity instanceof AbstractClientPlayer || entity instanceof MirrorImageEntity) || !(state instanceof HumanoidRenderState human)) {
 +            return;
 +        }
 +        if (!ModClientConfig.HERO_MOVES.get() || entity.isSleeping() || state.isAutoSpinAttack || entity.isSpectator()) {
@@ -1870,6 +1888,10 @@ index 00000000..ce6878b4
 +        HeroPose pose = state.getRenderData(POSE);
 +        if (pose != null) {
 +            pose.aim(state.yRot, state.xRot);
++            // (erst hier: In der Halle der Freunde hebt die Figur das Schwert, nachdem ihr Bildzustand schon fertig ist)
++            boolean human = state instanceof HumanoidRenderState && !pose.busy;
++            pose.ownRight = human && HeroAnimator.kept((HumanoidRenderState) state, HumanoidArm.RIGHT) ? 1.0f : 0.0f;
++            pose.ownLeft = human && HeroAnimator.kept((HumanoidRenderState) state, HumanoidArm.LEFT) ? 1.0f : 0.0f;
 +        }
 +        return pose;
 +    }
@@ -1892,7 +1914,7 @@ index 00000000..ce6878b4
 +    }
 +
 +    /** Teilt das Modell eines Zeichners und die seiner Rüstungen an den Gelenken. */
-+    private static void joint(LivingEntityRenderer<?, ?, ?> renderer, ZombieJoints.Build build) {
++    public static void joint(LivingEntityRenderer<?, ?, ?> renderer, ZombieJoints.Build build) {
 +        if (!(renderer.getModel() instanceof HumanoidModel<?> model) || !joint(model, build)) {
 +            return;
 +        }
@@ -1906,7 +1928,7 @@ index 00000000..ce6878b4
 +        }
 +    }
 +
-+    private static boolean joint(HumanoidModel<?> model, ZombieJoints.Build build) {
++    public static boolean joint(HumanoidModel<?> model, ZombieJoints.Build build) {
 +        JointedModel jointed = (JointedModel) model;
 +        if (jointed.kingdomsatwar$joints() != null) {
 +            return true;
@@ -2029,10 +2051,10 @@ index 00000000..ce6878b4
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroPose.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroPose.java
 new file mode 100644
-index 00000000..53038971
+index 00000000..4c1be48d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroPose.java
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,159 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombiePose;
@@ -2070,6 +2092,8 @@ index 00000000..53038971
 +    /** Zieht die Klinge gerade eine Spur? Dann stehen hier Heft und Spitze vor je einem Fünftel Tick, die jüngste zuerst, und wie hell (Modelleinheiten). */
 +    @Nullable List<float[]> ribbon;
 +    private final Quaternionf lean = new Quaternionf();
++    /** Beide Arme gehören der Bewegung (klettern, schwimmen …), auch wenn Minecraft sie anders hielte. */
++    boolean busy;
 +    /** Für die eigene Sicht: rennt er, geht er, und wo im Schritt ist er? */
 +    float sprint;
 +    float going;
@@ -2479,6 +2503,20 @@ index 00000000..22e82d9c
 +        children.values().forEach(child -> grow(ZombieJoints.cubes(child), ZombieJoints.children(child), new Matrix4f(at).mul(matrix(child.getInitialPose())), lo, hi));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/mirror/MirrorImageRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/mirror/MirrorImageRenderer.java
+index 3cc71624..c1931909 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/mirror/MirrorImageRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/mirror/MirrorImageRenderer.java
+@@ -47,6 +47,9 @@ public class MirrorImageRenderer extends LivingEntityRenderer<MirrorImageEntity,
+         this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
+                 part -> new PlayerModel(part, false)), context.getEquipmentRenderer()));
+         this.addLayer(new PlayerItemInHandLayer<>(this));
++        // dieselben Gelenke wie bei den Spielern (seit 2.0), sonst verriete sich das Spiegelbild
++        io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.joint(this, io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints.Build.GROWN);
++        io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.joint(this.slim, io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints.Build.SLIM);
+     }
+ 
+     @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java
 index 5b903e50..daf8f5a0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/monster/ZombieJoints.java
@@ -2773,6 +2811,21 @@ index b0b48418..4f1ccaeb 100644
          for (List<float[]> points : trails) {
              if (visible(points)) {
                  List<float[]> copy = List.copyOf(points);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/wild/WildParrotOnShoulderLayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/wild/WildParrotOnShoulderLayer.java
+index fff3d43c..2f849e2b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/wild/WildParrotOnShoulderLayer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/wild/WildParrotOnShoulderLayer.java
+@@ -37,7 +37,9 @@ public class WildParrotOnShoulderLayer extends RenderLayer<AvatarRenderState, Pl
+     private void submitOnShoulder(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState player,
+             Parrot.Variant variant, float yRot, float xRot, boolean left) {
+         poseStack.pushPose();
+-        poseStack.translate(left ? 0.4f : -0.4f, player.isCrouching ? -1.3f : -1.5f, 0.0f);
++        // (seit 2.0 beugt sich der Spieler wirklich: Der Papagei geht mit der Schulter mit)
++        boolean leans = io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.toChest(this.getParentModel(), player, poseStack);
++        poseStack.translate(left ? 0.4f : -0.4f, player.isCrouching && !leans ? -1.3f : -1.5f, 0.0f);
+         ParrotRenderState parrot = new ParrotRenderState();
+         parrot.pose = ParrotModel.Pose.ON_SHOULDER;
+         parrot.ageInTicks = player.ageInTicks;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModClientConfig.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModClientConfig.java
 index e50b597a..cbfa953d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/config/ModClientConfig.java
