@@ -1,12 +1,23 @@
-# Version 2.0, Teil 10: Der Krieg (geplant am 31.12.2026, noch nichts gebaut)
+# Version 2.0, Teil 10: Der Krieg (geplant am 31.12.2026)
+
+## Seine Wahl (Karte, 31.12., gegen 21:08)
+- **Reichskrieg – alles vier:** große Feldschlachten (zwei Heere an der Grenze, man hört sie von weitem) · er kann mitkämpfen (wem er hilft, der schuldet ihm etwas) · Burgen wechseln den Herrn (die Grenzen auf der Karte verschieben sich) ·
+  beide wollen ihn kaufen (Boten bieten Gold und Land für seine Hilfe).
+- **Schlachtfeld – alles vier:** Waffen, Schilde und Banner (manches kann man aufheben) · Krähen und Plünderer (nachts) · Gräber der Gefallenen (mit Namen, auch von seinen Soldaten) · nach Tagen wächst Gras darüber.
+- **Mauern: „Nur an Burgen der Reiche“** – seine Siedlung bleibt immer heil.
+- **Aushungern – alles vier:** Nachschub abschneiden (nach einigen Tagen gibt die Burg auf) · nächtliche Ausfälle · sie können auch ihn belagern (Essen in der Siedlung wird knapp) · Übergabe mit weißer Fahne.
+- **Kanonen – alles vier:** auf seinen Türmen · auf Burgen der Reiche · auch gegen Drachen · Pulverfässer zum Rollen (sprengen Tore und Mauern).
+- **Mut – alles vier:** Gegner fliehen ohne Hauptmann · auch seine Soldaten haben Angst · Banner und Trommeln machen Mut · Drachen und Kanonen machen Angst.
+- **Hauptleute – alles vier:** wer entkommt, kommt stärker zurück (mit Narbe, er erinnert sich) · jeder hat eine Eigenart und eine Schwäche, die man herausfinden kann · sie steigen auf, wenn sie siegen · man kann sie anwerben.
+- Noch nicht gefragt: Burgen verwalten (Vogt, Steuern, Besatzung, Ausbau), Orden, Grabmal, Flüchtlinge, Wiederaufbau, Siegesfeier (gewählt sind sie schon, nur die Einzelheiten fehlen).
 
 **Warum:** Seine Auswahl aus Fragerunde 3. In Vorschau 1 stecken davon schon: Wachhunde, Kriegshunde, Streitwagen, Fahnenträger, Kampfmagier, Meuchler, geplante Kriege (Rat, Späher, Heerlager, Wellen).
 **Es fehlen:** Reiche gegen Reiche · Schlachtfelder bleiben · Mauern stürzen ein · Aushungern · Kanonen auf Türmen · Pulverfässer · Mut und Angst · Hauptleute mit Namen · Orden und Ehrungen · Gefallene ehren ·
 eroberte Burgen verwalten · Flüchtlinge · Wiederaufbau · Siegesfeier.
 
-**Regel:** Erst fragen (Karte unten), dann eine Kostprobe zeigen, dann bauen. Der Teil beginnt erst, wenn die Bewegungen (Teil 9) gefallen und Vorschau 16 draußen ist.
+**Regel:** Erst fragen (Karte, beantwortet), dann eine Kostprobe zeigen, dann bauen.
 
-## Die Karte (acht Fragen, je vier Vorschläge; Mehrfachwahl, außer bei „Mauern“)
+## Die Karte, wie sie geplant war (acht Fragen, je vier Vorschläge; Mehrfachwahl, außer bei „Mauern“)
 1. **Reichskrieg** – Wenn zwei Reiche gegeneinander kämpfen, was soll passieren? · Feldschlachten zum Zusehen · Du kannst dich einmischen · Burgen wechseln den Herrn · Beide wollen dich kaufen
 2. **Schlachtfeld** – Was bleibt nach einer großen Schlacht liegen? · Waffen, Schilde, Banner · Krähen und Plünderer · Gräber der Gefallenen · Gras wächst nach Tagen darüber
 3. **Mauern** (eine Antwort) – Wo dürfen Mauern einstürzen? · Nur an Burgen der Reiche · Auch deine Stadtmauer, Baumeister flicken sie · Auch Häuser, Baumeister flicken sie · Überall, du reparierst selbst

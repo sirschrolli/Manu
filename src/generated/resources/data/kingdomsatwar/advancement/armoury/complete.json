@@ -19,10 +19,16 @@
     "crowns": {
       "trigger": "minecraft:impossible"
     },
+    "dragonbone": {
+      "trigger": "minecraft:impossible"
+    },
     "dungeon_arms": {
       "trigger": "minecraft:impossible"
     },
     "enchantments": {
+      "trigger": "minecraft:impossible"
+    },
+    "fighting_arts": {
       "trigger": "minecraft:impossible"
     },
     "heavy": {
@@ -102,6 +108,12 @@
     ],
     [
       "polearms"
+    ],
+    [
+      "fighting_arts"
+    ],
+    [
+      "dragonbone"
     ],
     [
       "legendary"

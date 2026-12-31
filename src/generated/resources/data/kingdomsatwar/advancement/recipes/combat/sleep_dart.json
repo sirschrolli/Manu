@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blow_dart": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blow_dart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:sleep_dart"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_blow_dart"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:sleep_dart"
+    ]
+  }
+}

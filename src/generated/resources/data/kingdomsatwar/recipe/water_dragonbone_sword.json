@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:water_dragon_bone",
+    "D": "kingdomsatwar:draconium",
+    "S": "kingdomsatwar:water_dragon_scale"
+  },
+  "pattern": [
+    " B ",
+    " B ",
+    "SDS"
+  ],
+  "result": {
+    "id": "kingdomsatwar:water_dragonbone_sword"
+  }
+}

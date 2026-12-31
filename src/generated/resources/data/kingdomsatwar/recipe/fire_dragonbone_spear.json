@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:fire_dragon_bone",
+    "D": "kingdomsatwar:draconium",
+    "R": "minecraft:stick",
+    "S": "kingdomsatwar:fire_dragon_scale"
+  },
+  "pattern": [
+    "  B",
+    " DS",
+    "R  "
+  ],
+  "result": {
+    "id": "kingdomsatwar:fire_dragonbone_spear"
+  }
+}

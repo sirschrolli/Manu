@@ -1,4 +1,4 @@
-"""Java 2.0 Vorschau 16: der Film zu den neuen Waffen, mit Ton."""
+"""Java 2.0 Vorschau 16: der Film zu den neuen Bewegungen und Waffen, mit Ton (60 Bilder je Sekunde)."""
 import subprocess, sys
 from pathlib import Path
 sys.path.insert(0, '/home/claude/manu/tools/wesen'); sys.path.insert(0, '/tmp/vs'); sys.dont_write_bytecode = True
@@ -6,7 +6,7 @@ from ansehen import SCHRIFT
 from filmton import *
 from PIL import Image, ImageDraw, ImageFont
 B = '/home/claude/werk/bilder_java/'
-Q = dict(rapier='nw17', stab='nw14', blas='nw15', buechse='nw17', ich='nw17', knochen='nw16', bogen='nw10', bruch='nw11', finale='nw16')
+Q = dict(s1='fd1', s2='fd1', s3='fd2', lauf='fd2', rapier='nw17', stab='nw14', blas='nw15', buechse='nw17', ich='nw17', knochen='nw16', bogen='nw10', bruch='nw11', finale='nw16')
 for a in sys.argv[2:]:
     k, v = a.split('='); Q[k] = v
 A = 'item/arms/'; T = 'entity/troop/'; C = 'entity/castle/'; F = 'entity/folk/'; D = 'entity/dragon/'
@@ -75,7 +75,22 @@ def finale():
     return [(bild(x[0]), *x[1:]) for x in c]
 
 NAMEN = ['Feuer setzt in Brand', 'Eis friert ein', 'Blitz springt über', 'Natur vergiftet und heilt dich', 'Erde verbeult Rüstungen', 'Wasser spült Gegner fort']
-S = [(Q['rapier'] + '/film_rapier.mp4', 2, 118, 'Rapier', 'Rechtsklick im richtigen Moment: pariert. Dein nächster Stich trifft doppelt', rapier()),
+def folge(waffen, a, b):
+    """Je Waffe: (Takt, Hiebe, schwer?)"""
+    c = []
+    for i, (takt, zahl, schwer) in enumerate(waffen):
+        for k in range(zahl):
+            t = 12 + k * takt
+            if a <= t < b - 2:
+                c.append((t + 1, T + (f'swing_heavy{1 + k % 2}' if schwer else f'swing{1 + (i + k) % 3}'), .62 if schwer else .5, 1.0 + .05 * ((i * 2 + k) % 3 - 1)))
+    return c
+def laufhiebe(a, b):
+    return [(t + j * .4, T + f'swing{1 + (k + j) % 3}', .38, .95 + .06 * j) for k, t in enumerate(range(10, 84, 13)) if a <= t < b - 2 for j in range(2)]
+S = [(Q['lauf'] + '/film_lauf1.mp4', 4, 66, 'Neue Bewegungen', 'Deine Wahl B: weiche Gelenke, jeder Hieb geht in den nächsten über', laufhiebe(4, 66)),
+     (Q['s1'] + '/film_schau1.mp4', 10, 66, None, 'Schwert, Großschwert, Axt', folge([(13, 5, 0), (22, 4, 1), (20, 3, 0)], 10, 66)),
+     (Q['s2'] + '/film_schau2.mp4', 10, 58, None, 'Dolch, Rapier, Fäuste', folge([(8, 8, 0), (11, 6, 0), (6, 9, 0)], 10, 58)),
+     (Q['s3'] + '/film_schau3.mp4', 10, 72, None, 'Kriegshammer, Hellebarde, Kampfstab', folge([(25, 3, 1), (18, 4, 0), (14, 5, 0)], 10, 72))]
+S += [(Q['rapier'] + '/film_rapier.mp4', 2, 118, 'Rapier', 'Rechtsklick im richtigen Moment: pariert. Dein nächster Stich trifft doppelt', rapier()),
      (Q['stab'] + '/film_stab.mp4', 2, 122, 'Kampfstab', 'Gedrückt halten: Pfeile prallen ab. Jeder Hieb trifft alle vor dir', stab()),
      (Q['blas'] + '/film_blasrohr.mp4', 6, 150, 'Blasrohr', 'Lautlos. Der Schlafpfeil schickt Wachen ins Traumland', blas()),
      (Q['buechse'] + '/film_buechse.mp4', 0, 112, 'Donnerbüchse', 'Pulver, Schrot, Ladestock – und dann in Deckung', laden(3, 76)),

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:lightning_dragon_bone",
+    "R": "minecraft:stick",
+    "S": "kingdomsatwar:lightning_dragon_scale"
+  },
+  "pattern": [
+    "BB ",
+    "BR ",
+    "SR "
+  ],
+  "result": {
+    "id": "kingdomsatwar:lightning_dragonbone_axe"
+  }
+}

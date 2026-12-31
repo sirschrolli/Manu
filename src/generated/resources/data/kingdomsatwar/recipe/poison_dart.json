@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "kingdomsatwar:blow_dart",
+    "E": "minecraft:spider_eye"
+  },
+  "pattern": [
+    "DDD",
+    "DED",
+    "DDD"
+  ],
+  "result": {
+    "count": 8,
+    "id": "kingdomsatwar:poison_dart"
+  }
+}

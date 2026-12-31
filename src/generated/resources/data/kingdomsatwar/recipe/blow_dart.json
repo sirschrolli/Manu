@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bamboo",
+    "F": "minecraft:feather",
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "N",
+    "B",
+    "F"
+  ],
+  "result": {
+    "count": 8,
+    "id": "kingdomsatwar:blow_dart"
+  }
+}

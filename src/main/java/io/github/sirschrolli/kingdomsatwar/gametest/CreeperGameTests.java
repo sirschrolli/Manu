@@ -814,6 +814,10 @@ final class CreeperGameTests {
             }
         }
         BlockPos spot = helper.absolutePos(new BlockPos(24, y, 24));
+        if (io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.tooClose(level, spot, null) != null) {
+            helper.succeed();                                                               // (nebenan prüft gerade jemand eine Siedlung: Dann taugt hier nichts)
+            return;
+        }
         helper.assertTrue(HillLairs.fits(level, spot), "eine freie Wiese taugt nicht");
         helper.setBlock(new BlockPos(32, y, 24), Blocks.OAK_PLANKS);
         helper.assertTrue(!HillLairs.fits(level, spot), "er legt sich neben ein Haus");

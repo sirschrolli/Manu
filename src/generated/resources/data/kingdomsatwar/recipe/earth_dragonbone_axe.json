@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:earth_dragon_bone",
+    "R": "minecraft:stick",
+    "S": "kingdomsatwar:earth_dragon_scale"
+  },
+  "pattern": [
+    "BB ",
+    "BR ",
+    "SR "
+  ],
+  "result": {
+    "id": "kingdomsatwar:earth_dragonbone_axe"
+  }
+}

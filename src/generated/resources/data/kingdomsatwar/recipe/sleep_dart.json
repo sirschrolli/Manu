@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "kingdomsatwar:blow_dart",
+    "kingdomsatwar:blow_dart",
+    "kingdomsatwar:blow_dart",
+    "kingdomsatwar:blow_dart",
+    "minecraft:poppy",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kingdomsatwar:sleep_dart"
+  }
+}

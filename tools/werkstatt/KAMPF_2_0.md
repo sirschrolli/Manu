@@ -40,6 +40,12 @@ Am 28.12. gingen die ersten Versuche dazu verloren; davon liegt nichts mehr vor.
   (`RulerMotion.Clip.curve`), jeder Hieb hat seinen Takt in der Datei. **Fassung C für alle:** `stil.waehle("c")` vor dem Ausgeben; **Fassung A:** jede Bewegung durch `stil.Gerade`.
   Prüfen: `/tmp/vs/pruefe_moves.py` (Sprünge zwischen den Bildern), im Spiel `schau_1` bis `schau_4` (alle Waffen), `schau_gang`, `schau_gang2`, `schau_ich1` bis `schau_ich3` (eigene Sicht), alle mit `DATEN=1` (sonst fehlen die Waffenarten).
 
+- **≈21:08, seine Wahl (Karte): „B: Weiche Gelenke“.** Das ist der Stand von `held.moves`. Die drei Vergleichsdateien `stil_*.moves` sind aus der Mod genommen (wieder bauen: `export --stil a|b|c`).
+- 20:20 bis 21:00: eigene Sicht beim Ausholen über den Kopf (der zweite Arm taucht nach unten weg, `FirstPersonMoves.draw`), runde Schweife (`RulerRenderer.round`), Hiebe im Laufen geprüft (`schau_lauf1` bis `3`): Beim Drehhieb drehen sich
+  die laufenden Beine mit (`HeroAnimator.over`, `around`).
+
+- **21:27: Vorschau 16 geschickt** (JAR, Film, Waffentafel). Offen: sein Urteil zu den Bewegungen. Filmszenen: `film16_*`, `schau_1` bis `3`, `schau_lauf1`; zusammengesetzt mit `tools/werkstatt/filme/film16_60.py`.
+
 ### So sind die Bewegungen gebaut (`client/moves`)
 - `HeroStyle` (Waffenart nach Tags `moves/…`), `HeroAnimator` (mischt Gang, Haltung, Hieb, Halten), `HeroPose` (Haltung eines Bildes), `HeldGrip` (misst, wie ein Modell in der Faust liegt), `FirstPersonMoves` + `OwnView` (eigene Sicht: Hand und Spitze bleiben im Bild,
   dieselbe Rechnung wie `tools/entitygen/held/ich.py`), `HeroClicks` (Hieb, Griff oder Abbauen?). Bewegungen: `tools/entitygen/held` (`clips.py`, `mehr.py`, `neu.py`) → `held/held.moves`; Vorschau `cd tools; python3 -m entitygen.held.ich AUS.jpg CLIP[:WAFFE],…`.

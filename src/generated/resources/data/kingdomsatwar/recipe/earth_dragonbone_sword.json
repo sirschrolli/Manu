@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:earth_dragon_bone",
+    "D": "kingdomsatwar:draconium",
+    "S": "kingdomsatwar:earth_dragon_scale"
+  },
+  "pattern": [
+    " B ",
+    " B ",
+    "SDS"
+  ],
+  "result": {
+    "id": "kingdomsatwar:earth_dragonbone_sword"
+  }
+}

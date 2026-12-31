@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:flint_and_steel",
+    "S": "kingdomsatwar:steel_ingot",
+    "W": "#minecraft:logs"
+  },
+  "pattern": [
+    "SSC",
+    "WFS",
+    "W  "
+  ],
+  "result": {
+    "id": "kingdomsatwar:blunderbuss"
+  }
+}

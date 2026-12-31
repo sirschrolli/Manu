@@ -1,4 +1,6 @@
-# Stand 31.12.2026, 12:50 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 15
+# Stand 31.12.2026, 21:30 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 16
+
+**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Reihenfolge, wie ihm angekündigt: Hauptleute mit Namen, Mut und Angst → Kanonen, Pulverfässer, einstürzende Burgmauern → Reiche gegen Reiche, Schlachtfelder → Aushungern, Burgen verwalten → der Rest.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +8,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 16 – Neue Bewegungen und Waffen** (31.12., 21:27; Commit f214c078, PR-Lauf 53029542208, 1582 Spieltests grün; `kingdomsatwar-2.0.0-vorschau16.jar`, 247 MB; dazu „Java 2.0 Vorschau 16 Neue Bewegungen und Waffen.mp4“ (60 Bilder je Sekunde) und „Vorschau 16 Neue Waffen.jpg“).
+  Bewegungen in Fassung B („Weiche Gelenke“, seine Wahl um 21:08), Rapier, Kampfstab, Blasrohr, Donnerbüchse, 24 Waffen aus Drachenknochen, brechende Rüstung, Zeitlupe. Netzwerk-Fassung 36: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind aus dieser JAR übernommen.
+  **Offen: sein Urteil** (die Bewegungen von 1 bis 10; davor waren sie „eher eine 2/10“). Der Push-Lauf fiel nur an `urkriecher_lairs` um (nebenan prüfte ein anderer Test eine Siedlung; der Test sieht jetzt nach). Alles dazu in `KAMPF_2_0.md`.
 - **Java 2.0 Vorschau 15 – Wilde Drachen, Raubzüge, Luftkampf, Drachenreiter** (31.12., 12:49; Commit 24d86b3d, Push-Lauf 52956865028, 1573 Spieltests grün; `kingdomsatwar-2.0.0-vorschau15.jar`, 244 MB; dazu „Java 2.0 Vorschau 15 Wilde Drachen.mp4“ und
   „Drachen 6 Die Drachenfelsen.jpg“). Netzwerk-Fassung 35: Server und alle Spieler brauchen sie. Damit ist seine Drachen-Auswahl (Fragerunde 2) ganz eingebaut. Die erzeugten Dateien sind aus dieser JAR übernommen. **Offen: sein Urteil.**
 - **Java 2.0 Vorschau 14 – Kunstflug, Abspringen, Drachenhorst** (31.12., 11:34; Commit 6a991774, Push-Lauf 52942564624 im zweiten Anlauf, 1562 Spieltests grün; `kingdomsatwar-2.0.0-vorschau14.jar`, 244 MB; dazu „Java 2.0 Vorschau 14 Kunstflug.mp4“ und „Drachen 5 Der Horst.jpg“).
