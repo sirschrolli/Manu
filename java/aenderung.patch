@@ -68,6 +68,194 @@ index 2d354476..5cbb4cc8 100644
 +    /** Sie ist unter der Erde (man sieht höchstens den Deckel). */
 +    public boolean buried;
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index e1ea12ce..09837bf4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -158,7 +158,8 @@ final class Showcase {
+                 case "film_kriecher_angriff1", "film_kriecher_angriff2", "film_kriecher_angriff3", "film_kriecher_angriff4", "film_kriecher_knall1", "film_kriecher_knall2",
+                         "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung", "film_kriecher_spaehen", "film_kriecher_riese" -> CreeperShowcase.film(steps, scene);
+                 case "spinnen" -> WildSpiderShowcase.portraits(steps);
+-                case "film_spinnen_gang1", "film_spinnen_gang2", "film_spinnen_gang3", "film_spinnen_klettern", "film_spinnen_kante" -> WildSpiderShowcase.film(steps, scene);
++                case "film_spinnen_gang1", "film_spinnen_gang2", "film_spinnen_gang3", "film_spinnen_klettern", "film_spinnen_kante",
++                        "film_spinnen_angriff1", "film_spinnen_angriff2", "film_spinnen_angriff3", "film_spinnen_angriff4", "film_spinnen_falltuer" -> WildSpiderShowcase.film(steps, scene);
+                 case "zombies" -> ZombieShowcase.portraits(steps);
+                 case "mobs_nacht" -> MindShowcase.night(steps);
+                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
+index 4f9fe091..f269f8e6 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
+@@ -7,10 +7,16 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
+ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.MoveKind;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
++import io.github.sirschrolli.kingdomsatwar.entity.combat.Temper;
+ import io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlPath;
+ import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawler;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider.Look;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import java.util.ArrayList;
+ import java.util.Deque;
+@@ -21,11 +27,14 @@ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+ import net.minecraft.world.entity.monster.spider.Spider;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
+ 
+ /** Vorführung der Spinnen von 2.0: alle elf Arten aus der Nähe, von hinten, von oben; dazu Filme vom Gang über Stufen, an Wänden und an der Decke. */
+ final class WildSpiderShowcase {
+@@ -133,6 +142,11 @@ final class WildSpiderShowcase {
+             case "film_spinnen_gang3" -> walk(steps, stage, scene, 8, 11);
+             case "film_spinnen_klettern" -> climb(steps, stage, scene);
+             case "film_spinnen_kante" -> edges(steps, stage, scene);
++            case "film_spinnen_angriff1" -> attacks(steps, stage, scene, Look.WALD, Look.WUESTE, Look.DSCHUNGEL);
++            case "film_spinnen_angriff2" -> attacks(steps, stage, scene, Look.SCHNEE, Look.SUMPF, Look.WIESE);
++            case "film_spinnen_angriff3" -> attacks(steps, stage, scene, Look.BLUETE, Look.DUNKEL, Look.WITWE);
++            case "film_spinnen_angriff4" -> attacks(steps, stage, scene, Look.TIEFE, null);
++            case "film_spinnen_falltuer" -> trapdoor(steps, stage, scene);
+             default -> throw new IllegalArgumentException(scene);
+         }
+     }
+@@ -200,6 +214,125 @@ final class WildSpiderShowcase {
+         }, minecraft -> { });
+     }
+ 
++    /** Etwas, das zu einem bestimmten Bild geschieht. */
++    private record Cue(int at, Consumer<ServerLevel> what) {}
++
++    private static void film(Deque<Step> steps, String name, int frames, List<Cue> cues, Consumer<Minecraft> camera) {
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(800));
++        int[] frame = {0};
++        steps.add(Step.record(name, frames, minecraft -> {
++            int now = frame[0]++;
++            for (Cue cue : cues) {
++                if (cue.at() == now) {
++                    var server = minecraft.getSingleplayerServer();
++                    server.execute(() -> cue.what().accept(server.overworld()));
++                }
++            }
++            camera.accept(minecraft);
++        }));
++    }
++
++    /** Ein Ritter, der stillhält und viel aushält. */
++    private static LivingEntity dummy(ServerLevel level, Stage stage, double x, double z, float yaw) {
++        Mob mob = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
++        RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, false);
++        mob.removeFreeWill();
++        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(800.0);
++        mob.setHealth(800.0f);
++        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
++        return mob;
++    }
++
++    /** So weit stehen sie für ihren Angriff auseinander, so viele Bilder dauert er. */
++    private static double gap(@Nullable Look look) {
++        return look == null ? 2.8 : switch (look) {
++            case WALD -> 4.5;
++            case WUESTE, DSCHUNGEL -> 7.0;
++            case SCHNEE -> 7.5;
++            case SUMPF -> 7.0;
++            case WIESE, WITWE -> 5.0;
++            case BLUETE -> 2.4;
++            case DUNKEL -> 2.6;
++            case TIEFE -> 3.8;
++        };
++    }
++
++    private static int lasts(@Nullable Look look) {
++        return look == null ? 60 : switch (look) {
++            case WALD -> 120;
++            case WUESTE -> 130;
++            case DSCHUNGEL -> 80;
++            case SUMPF, BLUETE, DUNKEL -> 100;
++            case WITWE -> 110;
++            default -> 80;
++        };
++    }
++
++    /** Eine Art nach der anderen zeigt ihren eigenen Angriff an einem Ritter ({@code null}: die Höhlenspinne). */
++    private static void attacks(Deque<Step> steps, Stage stage, String name, @Nullable Look... looks) {
++        List<CrawlingSpider> mobs = new ArrayList<>();
++        List<LivingEntity> targets = new ArrayList<>();
++        int[] starts = new int[looks.length + 1];
++        for (int i = 0; i < looks.length; i++) {
++            starts[i + 1] = starts[i] + lasts(looks[i]);
++        }
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            for (int i = 0; i < looks.length; i++) {
++                int x = (i - 1) * 14;
++                Look look = looks[i];
++                floor(level, stage, ground(look == null ? Look.values().length : look.ordinal()), x - 7, x + 6);
++                double gap = gap(look);
++                targets.add(dummy(level, stage, x + gap / 2.0, 0.0, 90.0f));
++                CrawlingSpider mob = (CrawlingSpider) put(level, stage, look == null ? Look.values().length : look.ordinal(), x - gap / 2.0, 0.0, 0.0, -90.0f, false);
++                mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
++                Combat.setStyle(mob, new Style(Temper.ZAEH, Family.of(mob).pool(false), 1.0f));
++                mobs.add(mob);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, -14.0, 2.3, 8.0, -14.0, 0.95, 0.0));
++        List<Cue> cues = new ArrayList<>();
++        for (int i = 0; i < looks.length; i++) {
++            int index = i;
++            cues.add(new Cue(starts[i] + 8, level -> {
++                MoveKind kind = Family.of(mobs.get(index)).pool(false).getFirst();
++                mobs.get(index).setTarget(targets.get(index));
++                Combat.force(mobs.get(index), kind, targets.get(index));
++            }));
++            cues.add(new Cue(starts[i + 1] - 1, level -> mobs.get(index).discard()));
++        }
++        int[] frame = {0};
++        film(steps, name, starts[looks.length], cues, minecraft -> {
++            int now = frame[0]++;
++            int i = 0;
++            while (i < looks.length - 1 && now >= starts[i + 1]) {
++                i++;
++            }
++            double from = mobs.get(i).getX();
++            double to = targets.get(i).getX();
++            double x = (from + to) / 2.0;
++            double far = Math.max(3.9, 2.4 + Math.abs(to - from) * 0.42) + (looks[i] == Look.DUNKEL ? 1.4 : 0.0);
++            RulerShowcase.look(minecraft, new Vec3(x + 1.6, stage.y + 1.2 + far * 0.2, OZ + far), new Vec3(x + 0.1, stage.y + 0.8, OZ));
++        });
++    }
++
++    /** Die Falltür im Sand: Der Deckel hebt sich einen Spalt, dann kommt jemand zu nahe. */
++    private static void trapdoor(Deque<Step> steps, Stage stage, String name) {
++        WildSpider[] mob = new WildSpider[1];
++        LivingEntity[] prey = new LivingEntity[1];
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            floor(level, stage, Blocks.SAND, -10, 10);
++            mob[0] = crawler(level, stage, Look.WUESTE, 0.5, 0.0, 0.5, 0.0f);
++        }));
++        steps.add(RulerShowcase.at(stage, 2.6, 1.7, 4.6, 0.4, 0.35, 0.3));
++        List<Cue> cues = List.of(new Cue(8, level -> mob[0].motor().hide(false)),
++                new Cue(170, level -> prey[0] = dummy(level, stage, 0.7, 2.6, 180.0f)),
++                new Cue(178, level -> mob[0].motor().rise(prey[0])));
++        film(steps, name, 225, cues, minecraft -> { });
++    }
++
+     /** Eine Springspinne läuft rund um einen freistehenden Block: über jede Kante. */
+     private static void edges(Deque<Step> steps, Stage stage, String name) {
+         WildSpider[] mob = new WildSpider[1];
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creeper/ThingRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creeper/ThingRenderer.java
 index ed083f33..c763d521 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creeper/ThingRenderer.java
@@ -858,7 +1046,7 @@ index 00000000..003551ad
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Family.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Family.java
-index 151568f9..4bfab758 100644
+index 151568f9..290225fa 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Family.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/Family.java
 @@ -79,8 +79,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
@@ -871,12 +1059,12 @@ index 151568f9..4bfab758 100644
  import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Borstling;
  import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Brandgebein;
  import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.BristleGiant;
-@@ -121,7 +120,19 @@ public enum Family {
+@@ -121,7 +120,18 @@ public enum Family {
      GEBEINE(0xE8E2D0, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, BASH, SPEAR)),
      /** Brandgebeine – Schwertkämpfer der Festungen. */
      BRANDGEBEIN(0xFF7A1A, Kind.MELEE, List.of(SWEEP, LUNGE, SLAM, THROW, DISARM, SUNDER, SPEAR)),
-+    // Spinnen: seit 2.0 hat jede Art ihre eigene Attacke (die allgemeine Familie bleibt für alte Spielstände)
-     SPINNE(0xB02020, Kind.MELEE, List.of(SPIT, LUNGE, BITE, SKITTER, LEECH)),
+-    SPINNE(0xB02020, Kind.MELEE, List.of(SPIT, LUNGE, BITE, SKITTER, LEECH)),
++    // Spinnen: seit 2.0 hat jede Art ihre eigene Attacke
 +    SPINNE_WALD(0xCBA676, Kind.MELEE, List.of(MoveKind.BROOD)),
 +    SPINNE_WUESTE(0xD0602A, Kind.MELEE, List.of(MoveKind.TRAPDOOR)),
 +    SPINNE_DSCHUNGEL(0x35C88A, Kind.MELEE, List.of(MoveKind.TRIPLE_LEAP)),
@@ -891,7 +1079,7 @@ index 151568f9..4bfab758 100644
      // Kriecher: seit 2.0 hat jede Art ihre eigene Attacke
      KRIECHER_WALD(0xFFB03A, Kind.OTHER, List.of(ROOTS)),
      KRIECHER_WUESTE(0xFF9A2E, Kind.OTHER, List.of(SPINES)),
-@@ -246,8 +257,20 @@ public enum Family {
+@@ -246,8 +256,20 @@ public enum Family {
          if (mob instanceof Brandgebein) {
              return BRANDGEBEIN;
          }
@@ -959,12 +1147,92 @@ index 08beda04..f4d9a4ca 100644
  
      public static final Codec<MoveKind> CODEC = StringRepresentable.fromEnum(MoveKind::values);
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/MeleeMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/MeleeMoves.java
+index 8ddb6c31..6ff066c7 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/MeleeMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/MeleeMoves.java
+@@ -3,7 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.combat.moves;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
+ import io.github.sirschrolli.kingdomsatwar.entity.combat.Move;
+-import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildCaveSpider;
++
+ import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
+ import net.minecraft.core.BlockPos;
+@@ -107,7 +107,7 @@ public final class MeleeMoves {
+ 
+         @Override
+         public int windup(Fight f) {
+-            return f.family == Family.SPINNE || f.family == Family.RISSJAEGER || f.family == Family.KRISTALLKRABBLER ? 10 : 13;
++            return f.family == Family.RISSJAEGER || f.family == Family.KRISTALLKRABBLER ? 10 : 13;
+         }
+ 
+         @Override
+@@ -544,7 +544,7 @@ public final class MeleeMoves {
+                 if (f.family == Family.KRISTALLKRABBLER) {
+                     victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 1), mob);
+                 } else {
+-                    victim.addEffect(new MobEffectInstance(MobEffects.POISON, 110, mob instanceof WildCaveSpider ? 1 : 0), mob);
++                    victim.addEffect(new MobEffectInstance(MobEffects.POISON, 110, 0), mob);
+                 }
+                 f.level().sendParticles(new DustParticleOptions(0x58C030, 1.0f), victim.getX(), victim.getY() + victim.getBbHeight() * 0.5,
+                         victim.getZ(), 8, 0.25, 0.25, 0.25, 0.0);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/RangedMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/RangedMoves.java
+index 4f31717a..e0706a93 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/RangedMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/RangedMoves.java
+@@ -413,26 +413,18 @@ public final class RangedMoves {
+         }
+ 
+         static MonsterShot.Kind kind(Fight f) {
+-            if (f.family == Family.SPINNE) {
+-                return MonsterShot.Kind.WEB;
+-            }
+             return f.mob instanceof Glutschleim ? MonsterShot.Kind.MAGMA : MonsterShot.Kind.SLIME;
+         }
+ 
+         @Override
+         public void begin(Fight f) {
+-            f.sound(f.family == Family.SPINNE ? SoundEvents.SPIDER_AMBIENT : SoundEvents.SLIME_SQUISH_SMALL, 1.0f, 0.7f);
++            f.sound(SoundEvents.SLIME_SQUISH_SMALL, 1.0f, 0.7f);
+         }
+ 
+         @Override
+         public void warn(Fight f, int t) {
+             if (t % 2 == 0) {
+-                ParticleOptions p = switch (kind(f)) {
+-                    case WEB -> new DustParticleOptions(0xF0F0F0, 0.7f);
+-                    case MAGMA -> ParticleTypes.FLAME;
+-                    default -> ParticleTypes.ITEM_SLIME;
+-                };
+-                f.particles(p, mouth(f.mob), 2, 0.1, 0.01);
++                f.particles(kind(f) == MonsterShot.Kind.MAGMA ? ParticleTypes.FLAME : ParticleTypes.ITEM_SLIME, mouth(f.mob), 2, 0.1, 0.01);
+             }
+         }
+ 
+@@ -446,13 +438,8 @@ public final class RangedMoves {
+             Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0).add(target.getDeltaMovement().scale(4.0));
+             int ticks = Mth.clamp((int) (from.distanceTo(to) * 1.1) + 6, 8, 24);
+             MonsterShot.Kind kind = kind(f);
+-            float damage = switch (kind) {
+-                case WEB -> 2.0f;
+-                case MAGMA -> 4.0f;
+-                default -> 3.0f;
+-            };
+-            MonsterShot.shoot(f.level(), f.mob, kind, from, lob(from, to, ticks), damage);
+-            f.sound(SoundEvents.LLAMA_SPIT, 1.0f, kind == MonsterShot.Kind.WEB ? 0.7f : 0.5f);
++            MonsterShot.shoot(f.level(), f.mob, kind, from, lob(from, to, ticks), kind == MonsterShot.Kind.MAGMA ? 4.0f : 3.0f);
++            f.sound(SoundEvents.LLAMA_SPIT, 1.0f, 0.5f);
+             return false;
+         }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/SpiderMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/SpiderMoves.java
 new file mode 100644
-index 00000000..b33d91be
+index 00000000..a83c70f3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/combat/moves/SpiderMoves.java
-@@ -0,0 +1,738 @@
+@@ -0,0 +1,741 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.combat.moves;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
@@ -1220,11 +1488,14 @@ index 00000000..b33d91be
 +            Mob mob = f.mob;
 +            if (k == 0) {
 +                Vec3 goal = Motion.ahead(f.target, nr == 2 ? 6.0 : 4.0);
-+                Vec3 way = goal.subtract(mob.position()).multiply(1.0, 0.0, 1.0);
-+                way = way.lengthSqr() < 0.01 ? f.forward() : way.normalize();
++                if (nr == 0) {
++                    // die Seiten merkt sie sich: So springt sie wirklich hin und her
++                    Vec3 way = goal.subtract(mob.position()).multiply(1.0, 0.0, 1.0);
++                    f.b = way.lengthSqr() < 0.01 ? f.forward() : way.normalize();
++                    f.a = new Vec3(-f.b.z, 0.0, f.b.x).scale(f.random().nextBoolean() ? 2.8 : -2.8);
++                }
 +                if (nr < 2) {
-+                    Vec3 side = new Vec3(-way.z, 0.0, way.x).scale(nr == 0 ? 2.7 : -2.7);
-+                    goal = goal.add(side).add(way.scale(-0.5));
++                    goal = goal.add(nr == 0 ? f.a : f.a.scale(-1.0)).add(f.b.scale(-0.6));
 +                }
 +                turn(f, Fight.yawTo(mob.position(), goal), 180.0f);
 +                leap(f, goal);
@@ -2013,7 +2284,7 @@ index 00000000..3566019c
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
-index 08ce19d3..0668b115 100644
+index 08ce19d3..7540aeea 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
 @@ -2,15 +2,23 @@ package io.github.sirschrolli.kingdomsatwar.entity.creature.spider;
@@ -2187,16 +2458,38 @@ index 08ce19d3..0668b115 100644
          }
      }
  
-@@ -133,7 +233,7 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla,
+@@ -133,7 +233,29 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla,
      @Override
      protected EntityDimensions getDefaultDimensions(Pose pose) {
          EntityDimensions usual = this.kind().size;
 -        return Crawls.holds(this) ? Crawler.slim(usual) : usual;
 +        return Crawls.holds(this) ? Crawler.slim(usual) : this.buried() ? BURIED : usual;
++    }
++
++    /** Große zischen tief, kleine hoch. */
++    @Override
++    public float getVoicePitch() {
++        float pitch = switch (this.kind()) {
++            case WUESTE -> 0.68f;
++            case TIEFE -> 0.74f;
++            case SUMPF, DUNKEL -> 0.88f;
++            case WALD, SCHNEE, WITWE, WIESE -> 1.0f;
++            case DSCHUNGEL, BLUETE -> 1.22f;
++            case HOEHLE -> 1.4f;
++        };
++        return pitch * (0.92f + this.random.nextFloat() * 0.16f);
++    }
++
++    /** Solange sie lauert, gibt sie keinen Laut von sich. */
++    @Override
++    public void playAmbientSound() {
++        if (!Crawls.lurks(this)) {
++            super.playAmbientSound();
++        }
      }
  
      @Override
-@@ -143,10 +243,54 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla,
+@@ -143,10 +265,54 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla,
  
      @Override
      public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -3866,8 +4159,38 @@ index 7e3fa420..b9e5e6d4 100644
                  || this.mob instanceof RealmWarriorEntity warrior && warrior.fighter() != null && warrior.fighter().busy();
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+index c0bf2306..a66fe0d5 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CombatGameTests.java
+@@ -205,8 +205,8 @@ final class CombatGameTests {
+                 List<MoveKind> pool = family.pool(ranged);
+                 used.addAll(pool);
+                 boolean own = family == Family.NACHTWIDDER || family == Family.SEELENREIHER || family == Family.ASCHENGEIST;
+-                boolean creeper = family.name().startsWith("KRIECHER_");                // je Art genau eine (seit 2.0)
+-                helper.assertTrue(own ? pool.isEmpty() : creeper ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
++                boolean single = family.name().startsWith("KRIECHER_") || family.name().startsWith("SPINNE_");   // je Art genau eine (seit 2.0)
++                helper.assertTrue(own ? pool.isEmpty() : single ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
+                 helper.assertTrue(pool.stream().distinct().count() == pool.size(), family + ": doppelt: " + pool);
+             }
+         }
+@@ -384,9 +384,12 @@ final class CombatGameTests {
+     private static void web(GameTestHelper helper) {
+         floor(helper);
+         LivingEntity knight = knight(helper, 7.5, 4.5);
+-        Mob mob = monster(helper, ModEntities.SPIDER.get(), 1.5, 4.5, Temper.UNGESTUEM, MoveKind.SPIT);
++        // (so werfen es Eisspinne, Weberin und Brutmutter; die wilden Spinnen haben seit 2.0 ihre eigene Seide)
++        Mob mob = monster(helper, ModEntities.SPIDER.get(), 1.5, 4.5, Temper.UNGESTUEM, MoveKind.BROOD);
+         ServerLevel level = helper.getLevel();
+-        helper.assertTrue(Combat.force(mob, MoveKind.SPIT, knight), "kein Kampf");
++        Vec3 from = mob.position().add(0.8, 0.6, 0.0);
++        Vec3 to = knight.position().add(0.0, 0.8, 0.0);
++        MonsterShot.shoot(level, mob, MonsterShot.Kind.WEB, from, MonsterShot.lob(from, to, 12, 0.05), 2.0f);
+         ModGameTests.await(helper, () -> knight.getEffect(MobEffects.SLOWNESS) != null && knight.getEffect(MobEffects.SLOWNESS).getAmplifier() >= 3,
+                 80, () -> "Netz traf nicht (" + level.getEntitiesOfClass(MonsterShot.class, ModGameTests.ownArea(helper, 8.0)).size() + " Geschosse)",
+                 () -> {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
-index cf63bc2f..6fdd0a2e 100644
+index cf63bc2f..7c28f0be 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
 @@ -1,23 +1,59 @@
@@ -3959,7 +4282,15 @@ index cf63bc2f..6fdd0a2e 100644
      }
  
      private SpiderGameTests() {}
-@@ -232,7 +290,7 @@ final class SpiderGameTests {
+@@ -225,14 +283,14 @@ final class SpiderGameTests {
+             helper.assertTrue(spider.crawler().holds() && spider.crawler().face() == Direction.UP, "Sie ist gar nicht oben: " + spider.crawler().mode() + " " + helper.relativeVec(spider.position()));
+             ServerLevel level = helper.getLevel();
+             for (int i = 0; i < 20 && spider.crawler().holds(); i++) {
+-                spider.setInvulnerableTime(0);
++                spider.damageCooldownTime = 0;
+                 spider.setHealth(spider.getMaxHealth());
+                 spider.hurtServer(level, level.damageSources().generic(), 4.0f);
+             }
              helper.assertTrue(!spider.crawler().holds() && spider.crawler().dazed(), "Zwanzig Treffer, und sie liegt nicht unten: " + spider.crawler().mode() + " " + spider.crawler().face()
                      + " " + helper.relativeVec(spider.position()) + " " + spider.getHealth());
          });
@@ -4008,8 +4339,8 @@ index cf63bc2f..6fdd0a2e 100644
 +
 +    private static LivingEntity knight(GameTestHelper helper, double x, double z) {
 +        LivingEntity knight = helper.spawnWithNoFreeWill(ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get(), new BlockPos(1, TownGameTests.ground(helper), 1));
-+        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600.0);
-+        knight.setHealth(600.0f);
++        knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(280.0);
++        knight.setHealth(280.0f);
 +        knight.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
 +        Vec3 at = helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
 +        knight.snapTo(at.x, at.y, at.z, 180.0f, 0.0f);
@@ -4281,11 +4612,11 @@ index cf63bc2f..6fdd0a2e 100644
 +        helper.runAfterDelay(5, () -> {
 +            ServerLevel level = helper.getLevel();
 +            for (int i = 0; i < 20 && spider.getHealth() > spider.getMaxHealth() * 0.2f; i++) {
-+                spider.setInvulnerableTime(0);
++                spider.damageCooldownTime = 0;
 +                spider.hurtServer(level, level.damageSources().generic(), 2.0f);
 +            }
 +            int lost = spider.lostLegs();
-+            helper.assertTrue(Integer.bitCount(lost) == 3 && (lost & 0b1111) == 0, "verloren: " + Integer.toBinaryString(lost));
++            helper.assertTrue(Integer.bitCount(lost) == 3 && (lost & 0b1111) == 0, "verloren: " + Integer.toBinaryString(lost) + " bei " + spider.getHealth() + " von " + spider.getMaxHealth());
 +            helper.assertTrue(around(helper, SeveredLeg.class).size() == 3, "am Boden liegen " + around(helper, SeveredLeg.class).size());
 +            helper.assertTrue(spider.getAttributeValue(Attributes.MOVEMENT_SPEED) < spider.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 0.9, "er hinkt nicht");
 +            around(helper, SeveredLeg.class).forEach(Entity::discard);
@@ -4389,7 +4720,7 @@ index cf63bc2f..6fdd0a2e 100644
 +        ModGameTests.await(helper, () -> Webbing.kind(knight) == Webbed.Kind.GRIP, 60, () -> "sie packt nicht zu", () ->
 +                ModGameTests.await(helper, () -> knight.hasEffect(MobEffects.POISON), 40, () -> "kein Gift", () -> {
 +                    // ein kräftiger Treffer, und sie lässt los
-+                    mob.setInvulnerableTime(0);
++                    mob.damageCooldownTime = 0;
 +                    mob.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 8.0f);
 +                    ModGameTests.await(helper, () -> !Webbing.bound(knight), 10, () -> "sie hält trotzdem fest", () -> over(helper, mob));
 +                }));
@@ -15258,6 +15589,210 @@ GIT binary patch
 literal 96
 zcmeAS@N?(olHy`uVBq!ia0y~yU~m9o4mJh`hE<t`_ZS!$)ID7sLn>~)J;=z*z`$^5
 j!FT^$KJx_(sGy;o*};K<aeWov3y_4TtDnm{r-UW|sIU~P
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_bluete_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_bluete_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f14f5ef40dfb7bbdb3bfae64f2806f399cec683
+GIT binary patch
+literal 584
+zcmV-O0=NB%P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006HNkl<Zc-o~?
+zF=!J}82;{%N?JM@GF{?e(JmR>n$1B$aC8tc<<h~X1VqT9SUO2WQ8JcNhil*p4aT-o
+zOF=uhltdlQ8X9}y(jj+KxGX2Rm!71*L%7#Ff|EZy?)~q+|NY<h-uHn248fn+vP#iX
+zn&)dP3I&0gg}HxXQOm6o05GFNelfEhA|e{}`lM?ODl8R37{BI1uuEhrCakR}Bxf@K
+zfHU_L;`l`*;u7+Y9{~VGreZ=!gDtBRq&?{MiCjj5UY`$LYmhCg#B7H%@oPn6!bOmp
+z$2`!U#v2&T6C~mitj=#7RBIuuG2xy|DDUq=&Sr4to`x7E;t~KricKOSNr+1lilw*w
+zzc{lzFZeQ=KYoRZjphm3rWIN<EsN8iS)La-ovXPhZD_gS84wY(9UAod#B7I{?U1fD
+zNY@&4_w{uWZcp+X5f6*op$_$~5|S|%8RIO}){_wSu(&-mk}a$BG4%(tv-eT&Dgc0M
+z;}7@-9`o?x%P>!0d4<a67P9Tjh?dfV$czqmmB&0JFU{e&TSsa-i4W#eyldu>noa@$
+zp50jIXAmu=g%JsD(}Kr5yu7sw061!yIBJ;yfSrY(C|BN(ND%$x-pxCxY;NJ8T0`}?
+zjyKBrRh2*Q@%-zz@5sv!M_-li?ZQ%lbge=AJD>R1AHEBHZ0I!xBWTxPEIwZx!T$vs
+W07Q+#ZfflS0000<MNUMnLSTX-_X!sO
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_dschungel_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_dschungel_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a04860a55bba1aadc40ba42432d824ab376d73d1
+GIT binary patch
+literal 508
+zcmV<Y0R#StP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005QNkl<Zc-pO#
+zziU%b6vsa|+J|XMgSIXq4NnY$O9LHj#D|N9W)M0!_%8_RESRNp7Z<k<&JGTBl7^NF
+z{_GGTQ0SA0QA0osh%d=|>T7x&!o9wigic;K!@2kS{oeCE=U(_<t65r<XnrTTAkjDu
+zOE!}i0H;_MO_q&{iQSwnE1Zd8G>6f|kR=px*G1fQ@iv{9NQ@ILCrV!1Ig+)VBPmpx
+zQm8a1iZn}$l5qBYbZHv{Z+P<I;SlinHo=os0KR^#;eHvgrMkw3v+tA8YJ0Ue*f|@y
+zd3R!y7tSxSQaa7->^!gDZJYf>tKCrAMz7yTJ$+;j-{&5XytVnS`>sb2_@?|;yP=d*
+zEX&Kc&y{7RWq$4~GpQ8r{TpyKP50oLA=mD;SpE5%An*x8ACXWw#j>buCNHgaBPIZ_
+zbuK>Y!rpg)m_Rm@7p2R&@ZvLCp!4G!0H>@O0Dk@H0WdgJM&Q%+i`dn=N;t)`*wwlk
+zZQAS3!Lhkrt&dwsCZ|bFr(!n(oH#kO)9VHRF$-plmzFN$c^&$GpTVIrWGxgWUs=93
+yK4<+jm6{UEN>2=>rpEq(n)GNiaCC`;WB9+|Xb)5b%g*Wm0000<MNUMnLSTZsJM19<
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_dunkel_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_dunkel_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..264ced30851a8eaf4fcae7437a8ec9cf56695f49
+GIT binary patch
+literal 571
+zcmV-B0>u4^P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00064Nkl<Zc-obc
+zJ!n%=9L0YxWblKu8C*0UFI|!h8A1}!28WL2AptwMbcln*#UVJkIQTKRltjo-#Gyk=
+zz#&x#A=C~QBvnl76Pl7dM2vYcDngTV$#xxVp6@1IJaD<(k8}R#p8E%&nT-hk6BZ{P
+zR0V*Rj7lO}EFkPdIy<==530fvupel#fEfJxEOxin#qQR+$fV{)^x~PRLh+y~oOb0(
+zO;@y7KoqOn9P00Q_WT6^b3PAVp9e~1QK{*Qo#U9aegDa0iQH-&P<^wHU-h!Ibd9l-
+zF`OHki?H!;qovo`seb`rcE*K!c8307$V#Dz@4{Ir$PLYfGn_wAv}9B;>Qk(41F%!S
+zJC(Z2b)GBpG5o5Rd~Q`-nhO)o>xu*5=kFr`HrEOg$vA9CYrpEH_Vzt?j+8+tnqYIS
+zK<3sB0Q!R={lO4`#f6wfmO^Z1BVx~JE93WHzj=q2UZ>SKkS>~??%$s{!Jg4pn%RhO
+zELV=F9E73?GU=4Hzqk-1dG#`8rz?prSB~W;yngl4a*%c#WYQ^Cat{GWyNy#@+A$f@
+z(+BqmMH4*wbj}h5xLrQN>+@imz0(CM`(KrOZWXiBrKQ&`yJn}0U-eqV@4X-By^+<8
+zQY-7dk-~?MVqEE4+q7nYQmHJF0hD-9wSHlY$##_r*bon@;t#cr=V<ryn{NOB002ov
+JPDHLkV1j2(3sL|8
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_schnee_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_schnee_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..44bd8a37dd534285cab67e84d16cf33e24c45bc0
+GIT binary patch
+literal 515
+zcmV+e0{s1nP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005XNkl<Zc-pO#
+zF=!KE6vuyG$Rwp?u#iQB5R1i**SSjvg<A@hNGXAAW-2!bnOp@CiZ~Wcap)Ob98T;|
+zsex?mSX;1{q@{?T+96d5g_3&?$#?nAL?<779PhjT|GoeJ-8=YSv0U93I}hHz6Z`xN
+z%UZA}0J_r^L+(WqpVQA@<oSz@1jcaqGbxrU(u+hyh6OHr{UY<X3o^p7<rK>mIr{cf
+zL`13|&tvjxa4eTSk&QPyi6YC@eM!wtU0_SgU7a8jD9%jA3ZLA$j@Fu6*D?w0+|<QT
+z%DC=E!QWJ@1$&b6Tu0e9?Cy~@YonqShOvClbyQk+x{}RYQN?mazMh@a_#XA=VOanu
+zJlg?aqS*vsvox!8rz>f{agYFx>kjbr?hF9yev^}S8vws?z=#Eamxn(_7H#$Q;mG27
+zuA@@A)0NHAtTHcJXTMmvImzPg5WKkCSFr8}@tv`dvMq$4j$#6U)*7uf0OivxxqP1E
+z!3>Orv`HR6dPw133AoSF;O@PK{PYc$^aomDNDDY=x2e6VlFifrNPDiMOttz}O#w2$
+zus|-Kk3X4t*0;B*Z`G9Fcpw0t>nJtu&$QRojzNP&{03W%OQ80r4h{eS002ovPDHLk
+FV1g#9^v(bP
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_sumpf_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_sumpf_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..56b19d74fc1eb27e0677151f4b55ee5b1a1f03f5
+GIT binary patch
+literal 647
+zcmV;20(kw2P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006`Nkl<Zc-pO#
+zUr19?9LGO*ID9ZeaiP1|5Y3E|Cab_^W`9QZqAsIAiGe+g#6Uq=QbQI!HK<HT=}kj=
+zND{SrS@`4<0~u3`vN?h=?q-afBSG-t^iaFrOVm>b&cpeg@9%qlpWitL{?|}e{X)Aw
+zbQqzX|I$)xD-{5KpHpO$Cq@Uv#OQ$V_Bn*N&mjs-=rq|JgVxC7o02-a%S3o~3TsV0
+z0M=?dF(tu^Q8$ieqwx5qq`#Kl*<B{K6H`KLCxy4qA#QZEin<eJ!qt96D64)Ec<mOB
+zW~0#N8d}?i(3S=e`Mjb##3GyNzdOdKXjG?dZ5!G}__`71QU4&hg|$2zzmMzMElfoj
+z&Ndt%rX;Y)X0BXp#N+ND5PGAU=PZQclCtU-_lAf0p83L$^*pTAb{;++VdcXb6_t5J
+zBU?lxYXI!qFVynoDvxCF`<z0q@~Dkj3eRD!spot{H9cJ}EV7xNE*H7^n>sAH$|L!G
+zPLVS?v#8r>YP1nshgX4@L?c^j+-^I@=`-bO9{?t27IzWOUGh+54B+iO$WnNYrVE!@
+zlIH=4DT&`H<xEe92rciZ2sv2<?Q5$$xrbPBn!zW(xF5W2ClgEoP+B4rTHa6*3|fSk
+zlEB@2hgfkMfZY5|Dk}2;*n7&v`15zflZp;Oy~gWToy-J20+0!&$OKcAmdIFSGnrtD
+z_havgClx}=8{EF>R81u9e^>~`r2-SecC?U|7MrfQBTr{ZeuH!hDXY~PXh(qwaoldy
+h#TMsxNT>eP{{#W;4LUjU9smFU002ovPDHLkV1fxEDeeFO
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_tiefe_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_tiefe_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a2b31cfbef60c24276bce3b45811708b1bd68ed
+GIT binary patch
+literal 610
+zcmV-o0-gPdP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006hNkl<Zc-ozl
+zPe>GD7{-4i{$Y{ba#(fS6?efM(LowBwOA@WMC_@+Ly3@z9U{s=@YJygA(nz}9imgQ
+zw;&J(^I~X);=*>=gIiEng<W^XSS0Q3AoH=Sd+LFKZ}@oL_xC;T_c1XxE&Qh@#-;_+
+zutfb-C=!ZG<#)meM_#W$<whhFmz9s7WMXVuQcquqWnK_plYXL+X;`9pi(EdddFE(G
+z2i@IWY;FAjVAm;8avTc9BIW%;l}EGFDM^mcEA!m!eE^1r&$F?<34m=c)7IL`_RbD#
+z>t9q6JDsY|AQFm8VsKOvgQN1Qd?<;*Q8ByE$&H_T5(#xlpt((aO}bQOQ16{*<?|{d
+ziA&tQH^avICOxZb#5!XDY~Q}c-0TBI@_zAy3RI!oyz`8XNQBdYQ)+Y9DOHWF<T$vl
+z%kQ$w;=3m#$LBT83&T5qW;4sk+t;|yUt-(K03?%Fd2{7DXC6HSP&t@}C8|K6xlJkw
+zYIO$`!QtPsW*U~%<?>n0PN&504-jq-v#{`(SZ9oxsY$}^VP>W#>F=``Nn9qV2N@n1
+zqOrk;olYH%u@=FuQzE*Q;n%eR0HRA7zFmyhCh!pb{s8@b7O~D4(WMLk;r1{M^^E|W
+z{ra6=qX)k~Kx2cidI}zeuSplZrKRS>aa|XHKL-aYz+677)dA%4S<N&oDeo7wLa|7%
+w(F14%^&mk#s5&1vD}v+l9?o%jSGZFD01w|6*<;Bxwg3PC07*qoM6N<$f-oB#h5!Hn
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_wald_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_wald_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..45b0801b62778d61accbd783af4b7c6d9a17cfda
+GIT binary patch
+literal 579
+zcmV-J0=)f+P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006CNkl<Zc-pO!
+zziSh57{)($WXK<oq3MN^HGxV4i4Iakiy7h~NU=XQ3r)yPDY(?3v{EVB*e=r2u^=iI
+zO$jb78cHl$6KF8>5^zxDE(zqiI7;DlkUMgwI{Dqc@B2LO_j$hW1OMxkw=&XuU!00d
+z*sn_1ugc<7T>gb68VU%2o{R`UY6!8LMVU`e$b5Q2_BV7H@!`QZ9R9qdhL9iMEAnc4
+zL+oZz>}F9?BVk#%HS7-Q<*4PYj2Nb^IOKZ|9{^B2JOJSI+X(<#Xn?GK9cPGP+DdsV
+zBWikShhAwXA4-4yr%y-69&CDP2cOgY+HCOreFcD(<$NExaPWnjS7K;dhuz(}TUQ+^
+z0QuY<R+jV3<)%II0oGPBY!{EIRO;>~4AWM8dNLxTvztn42uY4l0`Pe4X`h0b>?&ii
+zAeIHKmd)twrlKb!qLz%V3)*}6j5npv%;l!39ewl+Sh#zex5sT-E!(Y?jIP&0a(t2-
+zS1+8aVDZrl#$rJdiD8cg)v?gKfw2FSL}A?}CkpF~#e!&|0W7NxaJ~g+h?Ub_-!s|O
+z-;Mlz3a|Ikw4ld=5)B2!Fl|LoM&$5agLpiErUkLAHWx3&u*?pC`*O8vbNO0?CwmPg
+z8VZQdNny$8Vw|B+wcWT{W`|0p&fs9cCD+bSei~gjjmmk6>&<-csh!b>{{<Jo1uLv2
+RQmp_0002ovPDHLkV1gs(4Q~Jd
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_wiese_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_wiese_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ded1868885c84684a5593960a5fbae8988521631
+GIT binary patch
+literal 493
+zcmV<J0TTX+P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005BNkl<Zc-p0t
+zO=}ZD7=WK?6AM*x2;vG^4`QUPtV%$Sy-Hg8Cp_t)w1~IjMJQgSH}T>R2tp4z<m5r5
+z7lp;R<YK{6;?l~pv>{HCmG0}I&afL35FB{f9e6*UXNH0QT*~}-Rab)juHEnKypU|-
+z=H}MaTwJFt0Da#RQ+zf$wGp)U<jK>=xg1l&_-1Za$=T>sM8q~2^p7NH@5v0vc#X>9
+z%*`rUU3oz5-hKQ}9|8E%{%i+ntvQN%q<_@Csw+ACjrF34B)Le#hNNLb`o1S0-a1lW
+zQ<Bp#4UBgd-QZ^<dmgS+7K`%r+jp*29B$vaYmu|~MnUT#J)Ll?>JsdCl|9vs^`fL<
+zV<Ns$$Z8nv!eTuH;Kt48j7rN~NCp5TzXniRw$l%y*8s$Y1C|!v(`vqAu^uv2VG{oN
+z_a79}upx4?Yw_h|cdEinR-qGB82*e=^F;tUQH4%a0pQ~GZQdPj5f@&vwD1VvT)}n9
+z(mjq<-}j_c3%Gi@H1W}BJp`bq6MDYKrCOluHJUr^9>=P_rsUbfD-)Y+zxhF{DRyY?
+jHD;G_9AB-b{FVP3b2D+-k__Ov00000NkvXXu0mjfWYz7*
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_witwe_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_witwe_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2da08cc669c6bd762fbc453921bd0078cc6cd1bf
+GIT binary patch
+literal 472
+zcmV;}0Vn>6P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004>Nkl<Zc-pO#
+zv1?ON6vlt&`JTfgFAc%GM><PN9ZIGQ!Ns(*ip^qX$>_h(zoLt?xF}*vEU0aDC~av$
+zDqYgz)-e(uy&(v-Jx=%Xl053-g)`i9zwf)}e4GRS>vY;(&E5k))NI^_rCh2gK(o<O
+zOa8R=MIS8GU5I!S7|ZdpLi<O%68NF^HaGa#+j99!V_2*$A>!%&(XM1UUZ>sFVLA}|
+zvn6lueC5Z>C%iY~84-YCI*?Ags}to1e&|ZRT3^$v^)>C!*R(%h)45`-fgh@fr`a}K
+z3&-CN>1}SXvivC5<fssl#8nn+OB@`3b9u3@zWwl;B(747BKK&^U*Q@6Gct_FBmP|f
+z=K1Oi-n@Gy(rmQUns=Lk85sa4pn4<CMoYc^`Dt#+mJG1Xom@=+{1nf*2|RoH_@4up
+z#8o#;!*r0}!lf}>)DzB5egUvhzej2BXKo8pE>(1x4kYkH4Z{LaA>yK*060?m@IC-{
+zKc4_NfpV!bIR_%1&K2X_usbn52Q&L1;_37vWy#Y-$ur6Vr;qB*4E`_N9O%_O(sdvJ
+O0000<MNUMnLSTYWz2aX0
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/item/spider_wueste_spawn_egg.png b/src/main/resources/assets/kingdomsatwar/textures/item/spider_wueste_spawn_egg.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..89ce9882aebc34f144adf8012f8c1b0bd0240ac8
+GIT binary patch
+literal 595
+zcmV-Z0<8UsP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006SNkl<Zc-pO#
+z-%FEG7{@>7C7~wx<H8DDZ0-lmiA$<s>}D55Sm2ehi~S7+Uhkr)3-Kbz5ayuENb3bd
+z&}_2|7NNMYkO?u_`;KjiDFZ>p?&Nea-s482s}3AE&pFTcdA{Fsz6bu-D31qZW9+cC
+z$;SDwTyA*m5+D{0Neg`crccemOI@;C6HPf5Mr$lIF}o%lwl+E7ck_7inc5${?Z@8J
+zNw+5C#O#`A#AxO5fXo>?!s<NWcXM@ckiz#h01gk20qE#xS49AF#*QeD2c$N(bU-6D
+zfNTA|=z3ChNoOnguGly_K55DwTRJ$C@Ma;4)m_(<L?R=qKse~2@bfqJ-iz3KI+=O9
+zekQ@9V$t2++9DDeLD!RtemYwr9CUDWbfQ>T(zRGLB%M=vF?y?ug@u;@ihelgARKf6
+zu(<jIfa#|X819oer}82e4M{DPsVX|_%kzBr_ElY8I$I%~t*G;NuO4C)ODaxfstAkD
+z^ZYNKOwUj=H|cQ?@#X#NCa+vLZ^I~-@OWLs6LTa+130JhXA%Gfu9=%ehT0X_T6?@M
+zRz7|PXf46mHd$Yur(e`*?(Ocgx4U0AlTTn2OWeJ8r%8f(#*WKg;)ywoVu{6qWU(OW
+zbM<k0T3<hU@d<!<Vvg&>Aywp@<-$~^O3p;UhBB1L>!M`Tbpx!dZjdw)HBnV=6s>;d
+hh#T2zKWXw;{vSiF`HRR&#83bL002ovPDHLkV1kDb7dij{
 
 literal 0
 HcmV?d00001
