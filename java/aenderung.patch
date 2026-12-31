@@ -45,7 +45,7 @@ index 321c99f1..4ba4031c 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
-index 69207024..aad0503a 100644
+index 69207024..c4ea3137 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
 @@ -236,7 +236,7 @@ final class DragonLooksShowcase {
@@ -57,12 +57,21 @@ index 69207024..aad0503a 100644
          d.setTame(true, false);
          if (steel || draconium) {
              d.setItemSlot(EquipmentSlot.BODY, new ItemStack(steel ? ModItems.STEEL_DRAGON_ARMOR.get() : ModItems.DRACONIUM_DRAGON_ARMOR.get()));
+@@ -276,7 +276,7 @@ final class DragonLooksShowcase {
+         }
+     }
+ 
+-    private static Mannequin rider(ServerLevel level, DragonEntity dragon) {
++    static Mannequin rider(ServerLevel level, net.minecraft.world.entity.Entity dragon) {
+         Mannequin m = Mannequin.create(EntityTypes.MANNEQUIN, level);
+         m.snapTo(dragon.getX(), dragon.getY(), dragon.getZ(), dragon.getYRot(), 0.0f);
+         level.addFreshEntity(m);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
 new file mode 100644
-index 00000000..e1ea9db7
+index 00000000..c8d58a66
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
-@@ -0,0 +1,434 @@
+@@ -0,0 +1,549 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -72,7 +81,10 @@ index 00000000..e1ea9db7
 +import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
 +import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 +import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import java.util.ArrayList;
 +import java.util.Deque;
@@ -83,11 +95,13 @@ index 00000000..e1ea9db7
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.entity.EntitySpawnReason;
 +import net.minecraft.world.entity.EquipmentSlot;
 +import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.ai.attributes.Attributes;
 +import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.component.SwingAnimation;
 +import net.minecraft.world.level.block.Block;
 +import net.minecraft.world.level.block.Blocks;
 +import net.minecraft.world.level.block.LeavesBlock;
@@ -102,6 +116,7 @@ index 00000000..e1ea9db7
 +        final Stage stage = new Stage();
 +        final List<Puppet> cast = new ArrayList<>();
 +        final int[] foes = new int[8];
++        int frame;
 +        Vec3 eye = Vec3.ZERO;
 +        Vec3 aim = Vec3.ZERO;
 +    }
@@ -459,6 +474,115 @@ index 00000000..e1ea9db7
 +                foe.setDeltaMovement(away.scale(0.08));
 +            }
 +        });
++    }
++
++    /** Im Galopp den Weg entlang, über einen Ballen und mit dem Schwert an einem Untoten vorbei. */
++    static void ride(Deque<Step> steps) {
++        Set set = new Set();
++        open(steps, set);
++        foe(steps, set, 0, 6.6, 2.1, 100.0f, 20.0f);
++        LivingEntity[] who = new LivingEntity[2];
++        steps.add(Step.server(level -> {
++            for (int dz = -1; dz <= 1; dz++) {
++                set(level, new BlockPos(OX - 5, set.stage.y, OZ + dz), Blocks.HAY_BLOCK.defaultBlockState());
++            }
++            var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
++            RulerShowcase.place(level, horse, new Vec3(OX - 24.0, set.stage.y, OZ + 0.5), -90.0f, false);
++            horse.setTamed(true);
++            horse.setItemSlot(EquipmentSlot.SADDLE, HeroMovesShowcase.item("minecraft:saddle"));
++            horse.setItemSlot(EquipmentSlot.BODY, HeroMovesShowcase.item("minecraft:iron_horse_armor"));
++            horse.setNoAi(true);
++            var rider = DragonLooksShowcase.rider(level, horse);
++            rider.setItemSlot(EquipmentSlot.MAINHAND, HeroMovesShowcase.item("steel_sword"));
++            rider.setItemSlot(EquipmentSlot.CHEST, HeroMovesShowcase.item("steel_chestplate"));
++            rider.setItemSlot(EquipmentSlot.LEGS, HeroMovesShowcase.item("steel_leggings"));
++            rider.setItemSlot(EquipmentSlot.FEET, HeroMovesShowcase.item("steel_boots"));
++            who[0] = horse;
++            who[1] = rider;
++        }));
++        steps.add(RulerShowcase.at(set.stage, -18.0, 2.0, 6.0, -22.0, 1.4, 0.5));
++        steps.add(Step.waitTicks(30));
++        double[] motion = {-24.0, 0.0, 0.0};
++        steps.add(Step.record("film_ritt", 92, minecraft -> {
++            int f = set.frame++;
++            double x = motion[0] + (f < 4 ? 0.12 * f : 0.46);
++            if (motion[0] < -7.4 && x >= -7.4) {
++                motion[2] = 0.50;
++            }
++            double y = Math.max(0.0, motion[1] + motion[2]);
++            motion[2] = y <= 0.0 ? 0.0 : (motion[2] - 0.08) * 0.98;
++            motion[0] = x;
++            motion[1] = y;
++            minecraft.getSingleplayerServer().execute(() -> {
++                who[0].setPos(OX + x, set.stage.y + y, OZ + 0.5);
++                who[0].setOnGround(y <= 0.0);
++                who[0].setYBodyRot(-90.0f);
++                who[1].setYRot(-90.0f);
++                who[1].setYHeadRot(-90.0f + (x > 0.0 && x < 7.0 ? 24.0f : 0.0f));
++                who[1].setYBodyRot(-90.0f);
++                if (f == 8 || f == 63) {
++                    who[1].swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
++                }
++                if (f == 65 && who[1].level() instanceof ServerLevel level && level.getEntity(set.foes[0]) instanceof LivingEntity foe) {
++                    foe.hurtServer(level, level.damageSources().generic(), 200.0f);
++                    foe.setDeltaMovement(0.42, 0.24, 0.10);
++                }
++            });
++            HeroMoves.devClock += 1.0f;
++            RulerShowcase.look(minecraft, at(set, new Vec3(x + 2.8, 1.9, 6.2)), at(set, new Vec3(x + 0.5, 1.45, 0.5)));
++        }));
++        close(steps, set);
++    }
++
++    /** Neben dem Reiter her, hoch über der Wiese: Er beugt sich in den Steigflug und legt sich mit dem Drachen in die Kurve. */
++    static void dragon(Deque<Step> steps) {
++        Set set = new Set();
++        open(steps, set);
++        DragonEntity[] who = {null};
++        steps.add(Step.server(level -> {
++            DragonEntity d = DragonLooksShowcase.put(level, set.stage, DragonType.ICE, DragonStage.ADULT, -36.0, 12.0, -4.0, -90.0f);
++            DragonLooksShowcase.dress(d, false, false, true, false);
++            d.setFlying(true);
++            var rider = DragonLooksShowcase.rider(level, d);
++            rider.setItemSlot(EquipmentSlot.CHEST, HeroMovesShowcase.item("steel_chestplate"));
++            rider.setItemSlot(EquipmentSlot.LEGS, HeroMovesShowcase.item("steel_leggings"));
++            rider.setItemSlot(EquipmentSlot.FEET, HeroMovesShowcase.item("steel_boots"));
++            rider.setItemSlot(EquipmentSlot.MAINHAND, HeroMovesShowcase.item("steel_sword"));
++            who[0] = d;
++        }));
++        steps.add(RulerShowcase.at(set.stage, -36.0, 14.0, 6.0, -36.0, 14.0, -4.0));
++        steps.add(Step.waitTicks(40));
++        Vec3[] eye = {null};
++        steps.add(Step.record("film_drachenritt", 110, minecraft -> {
++            int f = set.frame++;
++            minecraft.getSingleplayerServer().execute(() -> {
++                DragonEntity d = who[0];
++                float turn = f > 58 && f < 92 ? 2.4f : 0.0f;
++                double climb = f > 16 && f < 52 ? 0.30 : f >= 58 ? -0.06 : 0.0;
++                float yaw = d.getYRot() + turn;
++                Vec3 way = Vec3.directionFromRotation(0.0f, yaw).scale(Math.min(0.55, 0.1 + f * 0.03));
++                d.setYRot(yaw);
++                d.setYBodyRot(yaw);
++                d.setYHeadRot(yaw);
++                d.setDeltaMovement(way.x, climb, way.z);
++                d.setPos(d.getX() + way.x, d.getY() + climb, d.getZ() + way.z);
++                for (var e : d.getPassengers()) {
++                    e.setYRot(yaw);
++                    e.setYHeadRot(yaw);
++                    e.setYBodyRot(yaw);
++                    d.positionRider(e);
++                }
++            });
++            HeroMoves.devClock += 1.0f;
++            if (minecraft.level.getEntity(who[0].getId()) instanceof DragonEntity shown && shown.getFirstPassenger() != null) {
++                Vec3 at = shown.getFirstPassenger().position().add(0.0, 1.0, 0.0);
++                Vec3 ahead = Vec3.directionFromRotation(0.0f, shown.getYRot());
++                Vec3 wanted = at.add(ahead.scale(3.2)).add(new Vec3(-ahead.z, 0.0, ahead.x).scale(6.4)).add(0.0, 1.5, 0.0);
++                eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.22).add(ahead.scale(0.40));
++                RulerShowcase.look(minecraft, eye[0], at.add(ahead.scale(0.6)));
++            }
++        }));
++        close(steps, set);
 +    }
 +
 +    /** Sechs Gefährten in Rüstung laufen der Kamera entgegen. */
@@ -1148,10 +1272,10 @@ index 00000000..c546050f
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 5f37701c..94d611b1 100644
+index 5f37701c..22c67ab5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -194,6 +194,22 @@ final class Showcase {
+@@ -194,6 +194,24 @@ final class Showcase {
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
                  case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
                  case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
@@ -1162,6 +1286,8 @@ index 5f37701c..94d611b1 100644
 +                case "helden_sonst" -> HeroMovesShowcase.other(steps);
 +                case "helden_sitz" -> HeroMovesShowcase.seats(steps);
 +                case "helden_ritt" -> HeroMovesShowcase.ride(steps);
++                case "helden_film_ritt" -> HeroFilmShowcase.ride(steps);
++                case "helden_film_drache" -> HeroFilmShowcase.dragon(steps);
 +                case "helden_film_lauf" -> HeroFilmShowcase.run(steps);
 +                case "helden_film_duell" -> HeroFilmShowcase.duel(steps);
 +                case "helden_film_waffen1" -> HeroFilmShowcase.weapons(steps, 0, 2);
@@ -2715,10 +2841,10 @@ index 00000000..526a053d
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
 new file mode 100644
-index 00000000..fc882b19
+index 00000000..831ceab4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import com.google.common.reflect.TypeToken;
@@ -2737,7 +2863,7 @@ index 00000000..fc882b19
 +import net.minecraft.client.model.HumanoidModel;
 +import net.minecraft.client.model.geom.ModelPart;
 +import net.minecraft.client.model.geom.PartPose;
-+import net.minecraft.client.player.AbstractClientPlayer;
++
 +import net.minecraft.client.renderer.entity.ArmorModelSet;
 +import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 +import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -2745,6 +2871,7 @@ index 00000000..fc882b19
 +import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 +import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 +import net.minecraft.util.context.ContextKey;
++import net.minecraft.world.entity.Avatar;
 +import net.minecraft.world.entity.HumanoidArm;
 +import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.player.PlayerModelType;
@@ -2782,7 +2909,7 @@ index 00000000..fc882b19
 +
 +    private static void mark(LivingEntity entity, LivingEntityRenderState state) {
 +        // (auch die Spiegelbilder: Sie sollen sich bewegen wie der, den sie spiegeln)
-+        if (!(entity instanceof AbstractClientPlayer || entity instanceof MirrorImageEntity) || !(state instanceof HumanoidRenderState human)) {
++        if (!(entity instanceof Avatar || entity instanceof MirrorImageEntity) || !(state instanceof HumanoidRenderState human)) {
 +            return;
 +        }
 +        if (!ModClientConfig.HERO_MOVES.get() || entity.isSleeping() || state.isAutoSpinAttack || entity.isSpectator()) {
@@ -3417,10 +3544,10 @@ index 00000000..22e82d9c
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
 new file mode 100644
-index 00000000..3de862f1
+index 00000000..948c162f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,91 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import net.minecraft.util.Mth;
@@ -3447,10 +3574,12 @@ index 00000000..3de862f1
 +        static final Limits PLAIN = new Limits(12.0f, -0.10f, 0.74f, 43.0f, 80.0f);
 +        /** Lange Stangen: Beide Hände bleiben unten, sonst verdecken Arme und Schaft den Gegner. */
 +        static final Limits POLE = new Limits(12.0f, 0.62f, 1.05f, 43.0f, 80.0f);
++        /** Schwere Waffen in zwei Händen: Zwei Arme vor dem Auge wären zu viel. */
++        static final Limits HEAVY = new Limits(13.0f, 0.34f, 0.74f, 43.0f, 80.0f);
 +        static final Limits TOOL = new Limits(14.0f, 0.30f, 0.74f, 36.0f, 42.0f);
 +
 +        static Limits of(HeroStyle style, boolean digging) {
-+            return digging || style == HeroStyle.TOOL ? TOOL : style == HeroStyle.POLE || style == HeroStyle.STAFF ? POLE : PLAIN;
++            return digging || style == HeroStyle.TOOL ? TOOL : style == HeroStyle.POLE || style == HeroStyle.STAFF ? POLE : style.two ? HEAVY : PLAIN;
 +        }
 +    }
 +
