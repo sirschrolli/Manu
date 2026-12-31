@@ -155,10 +155,10 @@ index 00000000..feadd2ac
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/BattleStaffItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/BattleStaffItem.java
 new file mode 100644
-index 00000000..9a130f9a
+index 00000000..bd37f6f0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/BattleStaffItem.java
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,215 @@
 +package io.github.sirschrolli.kingdomsatwar.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
@@ -201,6 +201,8 @@ index 00000000..9a130f9a
 +    private static final double HALF_COS = Math.cos(Math.toRadians(75.0));
 +    /** So viel kommt von einem Hieb von vorn durch den Wirbel. */
 +    public static final float GUARD = 0.5f;
++    /** So weit reicht das Rad um seine Mitte (Blöcke). */
++    public static final double RIM = 1.75;
 +    public static final int BEAT = 8;
 +    public static final float BEAT_SHARE = 0.55f;
 +    public static final int LONGEST = 100;
@@ -278,12 +280,22 @@ index 00000000..9a130f9a
 +    /** Geschosse, die von vorn in den Wirbel fliegen, prallen ab. */
 +    public static int deflect(ServerLevel level, LivingEntity user, ItemStack stack) {
 +        Vec3 look = user.getLookAngle();
-+        Vec3 middle = user.getEyePosition().add(look.scale(0.8)).subtract(0.0, 0.3, 0.0);
++        // das Rad steht eine Armlänge vor ihm; getroffen wird, was im nächsten Augenblick hindurchflöge
++        Vec3 wheel = user.getEyePosition().add(look.scale(0.9)).subtract(0.0, 0.35, 0.0);
 +        int turned = 0;
-+        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, new AABB(middle, middle).inflate(2.4), Entity::isAlive)) {
++        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, new AABB(wheel, wheel).inflate(5.0), Entity::isAlive)) {
 +            Vec3 motion = shot.getDeltaMovement();
-+            if (shot.getOwner() == user || motion.lengthSqr() < 0.02 || motion.dot(look) >= 0.0) {
-+                continue;                                                               // (eigene, liegende und fortfliegende)
++            double closing = -motion.dot(look);
++            double ahead = shot.position().subtract(wheel).dot(look);
++            if (shot.getOwner() == user || closing < 0.12 || ahead < -0.9 || ahead > closing * 1.15 + 0.2) {
++                continue;                                                               // (eigene, liegende und fortfliegende; oder noch zu weit weg)
++            }
++            Vec3 cross = shot.position().add(motion.scale(Math.clamp(ahead / closing, 0.0, 1.2)));
++            if (cross.subtract(wheel).subtract(look.scale(cross.subtract(wheel).dot(look))).length() > RIM) {
++                continue;                                                               // daran vorbei
++            }
++            if (ahead > 0.0) {
++                shot.setPos(cross);
 +            }
 +            Entity owner = ThrownGear.isWeapon(shot) ? shot.getOwner() : user;
 +            shot.deflect(ProjectileDeflection.REVERSE, user, EntityReference.of(owner), true, Math.max(0.8, motion.length() * 0.9));
@@ -964,10 +976,10 @@ index 00000000..fc39296e
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/DragonArrowEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/DragonArrowEntity.java
 new file mode 100644
-index 00000000..b9d06f29
+index 00000000..8b562e35
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/DragonArrowEntity.java
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,87 @@
 +package io.github.sirschrolli.kingdomsatwar.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -1026,11 +1038,13 @@ index 00000000..b9d06f29
 +        }
 +        Vec3 v = this.getDeltaMovement();
 +        DragonType type = this.dragon();
-+        for (int i = 0; i < 3; i++) {
-+            double f = i / 3.0;
-+            level.addParticle(new DustParticleOptions(Dragonbone.glow(type), 0.75f), this.getX() - v.x * f, this.getY() - v.y * f, this.getZ() - v.z * f, 0.0, 0.0, 0.0);
++        for (int i = 0; i < 5; i++) {
++            double f = i / 5.0;
++            level.addParticle(new DustParticleOptions(Dragonbone.glow(type), 1.15f), this.getX() - v.x * f, this.getY() - v.y * f, this.getZ() - v.z * f, 0.0, 0.0, 0.0);
 +        }
-+        level.addParticle(Dragonbone.trail(type), this.getX(), this.getY(), this.getZ(), v.x * 0.05, v.y * 0.05, v.z * 0.05);
++        for (int i = 0; i < 2; i++) {
++            level.addParticle(Dragonbone.trail(type), this.getX() - v.x * 0.5 * i, this.getY() - v.y * 0.5 * i, this.getZ() - v.z * 0.5 * i, v.x * 0.05, v.y * 0.05 + 0.01, v.z * 0.05);
++        }
 +    }
 +
 +    @Override
@@ -1677,18 +1691,20 @@ index 00000000..f6fddf79
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Slumber.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Slumber.java
 new file mode 100644
-index 00000000..42df828b
+index 00000000..259b550b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Slumber.java
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,107 @@
 +package io.github.sirschrolli.kingdomsatwar.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
++import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 +import io.github.sirschrolli.kingdomsatwar.rules.Hardness;
 +import net.minecraft.core.particles.ParticleTypes;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.sounds.SoundEvents;
++import net.minecraft.util.Mth;
 +import net.minecraft.world.effect.MobEffect;
 +import net.minecraft.world.effect.MobEffectCategory;
 +import net.minecraft.world.effect.MobEffectInstance;
@@ -1762,22 +1778,32 @@ index 00000000..42df828b
 +
 +        @Override
 +        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-+            if (entity instanceof Mob mob && mob.getTarget() != null) {
++            if (!(entity instanceof Mob mob)) {
++                return true;
++            }
++            if (mob.getTarget() != null) {
 +                mob.setTarget(null);
 +            }
-+            level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getEyeY() + 0.4, entity.getZ(), 1, 0.12, 0.05, 0.12, 0.01);
-+            level.sendParticles(ParticleTypes.NOTE, entity.getX() + 0.25, entity.getEyeY() + 0.6, entity.getZ(), 1, 0.1, 0.05, 0.1, 0.6);
++            // der Kopf sinkt auf die Brust; was fliegt, sinkt zu Boden
++            mob.setXRot(Mth.approach(mob.getXRot(), 48.0f, 4.0f));
++            mob.setYHeadRot(Mth.approachDegrees(mob.getYHeadRot(), mob.yBodyRot, 4.0f));
++            if (!mob.onGround() && mob.getDeltaMovement().y > -0.02 && !mob.isInWater()) {
++                mob.setDeltaMovement(mob.getDeltaMovement().multiply(0.6, 0.0, 0.6).add(0.0, -0.10, 0.0));
++            }
++            if (entity.tickCount % 18 == 0) {
++                level.sendParticles(ModParticles.SLEEP_Z.get(), entity.getX(), entity.getY() + entity.getBbHeight() + 0.15, entity.getZ(), 1, 0.08, 0.02, 0.08, 0.0);
++            }
 +            return true;
 +        }
 +
 +        @Override
 +        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-+            return duration % 16 == 0;
++            return true;
 +        }
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
-index 633ade56..75a12d5d 100644
+index 633ade56..37c863c5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
 @@ -353,6 +353,9 @@ public final class ClientSetup {
@@ -1790,6 +1816,14 @@ index 633ade56..75a12d5d 100644
          event.registerEntityRenderer(ModEntities.INK_BOLT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.InkBoltRenderer::new);
          event.registerEntityRenderer(ModEntities.STONE_KEEPER.get(),
                  io.github.sirschrolli.kingdomsatwar.client.renderer.fae.StoneKeeperRenderer::new);
+@@ -556,6 +559,7 @@ public final class ClientSetup {
+         // seit 3.5.0: das grüne Totenfeuer des Nekromanten
+         event.registerSpriteSet(ModParticles.NECRO_FLAME.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.NECRO_FLAME));
+         // seit 2.0: die Zeichen über den Köpfen der klügeren Monster
++        event.registerSpriteSet(ModParticles.SLEEP_Z.get(), io.github.sirschrolli.kingdomsatwar.client.arms.SleepParticle.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java
 index ed37bcc7..7d687f5d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/armor/ArmorPartsLayer.java
@@ -1860,10 +1894,10 @@ index ed37bcc7..7d687f5d 100644
              });
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
 new file mode 100644
-index 00000000..339dc686
+index 00000000..fd5cc274
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,287 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import com.google.common.reflect.TypeToken;
@@ -1975,9 +2009,7 @@ index 00000000..339dc686
 +            return;
 +        }
 +        if (entity instanceof Avatar) {
-+            if (entity instanceof Player player) {
-+                pieces(player);
-+            }
++            pieces(entity);
 +            return;
 +        }
 +        ItemStack helmet = human.headEquipment;
@@ -2027,7 +2059,7 @@ index 00000000..339dc686
 +    }
 +
 +    /** Die Rüstung eines Spielers: Erreicht ein Stück die nächste Stufe, springen Splitter ab. */
-+    private static void pieces(Player player) {
++    private static void pieces(LivingEntity player) {
 +        Worn worn = WORN.computeIfAbsent(player, e -> new Worn());
 +        for (int i = 0; i < SLOTS.length; i++) {
 +            ItemStack stack = player.getItemBySlot(SLOTS[i]);
@@ -2660,12 +2692,87 @@ index 00000000..4bb24db3
 +        state.texture = this.look.apply(arrow);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SleepParticle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SleepParticle.java
+new file mode 100644
+index 00000000..16cfd5ff
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SleepParticle.java
+@@ -0,0 +1,69 @@
++package io.github.sirschrolli.kingdomsatwar.client.arms;
++
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.client.particle.Particle;
++import net.minecraft.client.particle.ParticleProvider;
++import net.minecraft.client.particle.SingleQuadParticle;
++import net.minecraft.client.particle.SpriteSet;
++import net.minecraft.core.particles.SimpleParticleType;
++import net.minecraft.util.LightCoordsUtil;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++
++/** Ein „Z“, das über einem Schlafenden aufsteigt (seit 2.0): Es wächst, pendelt sacht und verblasst. */
++public class SleepParticle extends SingleQuadParticle {
++    private static final int LIFE = 44;
++    private final double fromX;
++    private final double fromZ;
++    private final float phase;
++
++    SleepParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, RandomSource random) {
++        super(level, x, y, z, sprites.first());
++        this.fromX = x;
++        this.fromZ = z;
++        this.phase = random.nextFloat() * Mth.TWO_PI;
++        this.lifetime = LIFE;
++        this.gravity = 0.0f;
++        this.hasPhysics = false;
++        this.xd = 0.0;
++        this.yd = 0.0;
++        this.zd = 0.0;
++        this.quadSize = 0.17f;
++    }
++
++    @Override
++    public void tick() {
++        this.xo = this.x;
++        this.yo = this.y;
++        this.zo = this.z;
++        if (this.age++ >= this.lifetime) {
++            this.remove();
++            return;
++        }
++        float swing = Mth.sin(this.phase + this.age * 0.16f) * 0.005f * this.age;
++        this.setPos(this.fromX + swing, this.y + 0.022, this.fromZ + swing * 0.4);
++        this.alpha = Mth.clamp((this.lifetime - this.age) / 14.0f, 0.0f, 1.0f);
++    }
++
++    @Override
++    public float getQuadSize(float partial) {
++        return this.quadSize * Math.min(1.0f, 0.35f + (this.age + partial) / 22.0f);
++    }
++
++    @Override
++    public int getLightCoords(float partial) {
++        return LightCoordsUtil.FULL_BRIGHT;
++    }
++
++    @Override
++    protected SingleQuadParticle.Layer getLayer() {
++        return SingleQuadParticle.Layer.TRANSLUCENT;
++    }
++
++    public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
++        @Override
++        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
++            return new SleepParticle(level, x, y, z, this.sprites, random);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java
 new file mode 100644
-index 00000000..f6e9de31
+index 00000000..45f33422
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/SlowMotion.java
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,148 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2707,6 +2814,8 @@ index 00000000..f6e9de31
 +
 +    private static long began = Long.MIN_VALUE;
 +    private static int millis;
++    /** Für Filme: So stark wirkt sie gerade (sonst NaN: nach der Uhr). */
++    public static float dev = Float.NaN;
 +    /** So viele Millisekunden hängt der Bildschirm der Welt hinterher. */
 +    private static float behind;
 +    private static long last;
@@ -2732,7 +2841,7 @@ index 00000000..f6e9de31
 +    /** Beginnt eine Zeitlupe von {@code length} Millisekunden (auch für Vorführungen). */
 +    public static void start(int length) {
 +        long now = Util.getMillis();
-+        if (now - began < millis) {
++        if (now - began < millis || !Float.isNaN(dev)) {
 +            return;                                                                     // zwei Bosse zugleich: eine Zeitlupe genügt
 +        }
 +        began = now;
@@ -2781,8 +2890,13 @@ index 00000000..f6e9de31
 +        return 1.0f;
 +    }
 +
++    /** Was davon zu sehen ist: Balken und naher Blick. */
++    private static float shown() {
++        return !Float.isNaN(dev) ? dev : began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
++    }
++
 +    private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-+        float k = began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
++        float k = shown();
 +        if (k <= 0.0f) {
 +            return;
 +        }
@@ -2795,7 +2909,7 @@ index 00000000..f6e9de31
 +
 +    @SubscribeEvent
 +    static void onFov(ViewportEvent.ComputeFov event) {
-+        float k = began == Long.MIN_VALUE ? 0.0f : strength(Util.getMillis());
++        float k = shown();
 +        if (k > 0.0f) {
 +            event.setFOV(event.getFOV() * (1.0f - ZOOM * k));
 +        }
@@ -2809,7 +2923,7 @@ index 00000000..f6e9de31
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ArmorShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ArmorShowcase.java
 new file mode 100644
-index 00000000..4dee0637
+index 00000000..4ba0c195
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ArmorShowcase.java
 @@ -0,0 +1,167 @@
@@ -2969,10 +3083,10 @@ index 00000000..4dee0637
 +        steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 1200L);
 +        steps.add(Step.screenshot("zeitlupe"));
 +        steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 2900L);
-+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("Zeitlupe: in {} ms vergingen {} Ticks",
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] Zeitlupe: in {} ms vergingen {} Ticks",
 +                net.minecraft.util.Util.getMillis() - from[0], ticks(minecraft) - from[1])));
 +        steps.add((minecraft, t) -> net.minecraft.util.Util.getMillis() - from[0] > 6000L);
-+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("Danach: in {} ms vergingen {} Ticks",
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] Danach: in {} ms vergingen {} Ticks",
 +                net.minecraft.util.Util.getMillis() - from[0], ticks(minecraft) - from[1])));
 +    }
 +
@@ -2982,10 +3096,10 @@ index 00000000..4dee0637
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
 new file mode 100644
-index 00000000..bce819eb
+index 00000000..59fa7bc9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-@@ -0,0 +1,513 @@
+@@ -0,0 +1,654 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.HeroMovesShowcase.item;
@@ -3006,6 +3120,8 @@ index 00000000..bce819eb
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 +import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerLook;
 +import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -3056,6 +3172,29 @@ index 00000000..bce819eb
 +    private static void begin(Deque<Step> steps, Play play) {
 +        HeroFilmShowcase.open(steps, play.set);
 +        steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
++        // (freie Sicht: vorn am Weg nur kurzer Rasen)
++        steps.add(Step.server(level -> {
++            int y = (int) Math.floor(play.set.stage.y);
++            for (int x = -16; x <= 16; x++) {
++                for (int z = 1; z <= 9; z++) {
++                    BlockPos pos = new BlockPos(OX + x, y, OZ + z);
++                    if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
++                        HeroFilmShowcase.set(level, pos, Blocks.AIR.defaultBlockState());
++                    }
++                }
++            }
++        }));
++    }
++
++    /** Die Mitte zwischen zweien (nach Osten), sanft verfolgt: Die Kamera verliert keinen von beiden. */
++    private static final class Follow {
++        private double x = Double.NaN;
++
++        double between(Play play, int a, int b, double fallback) {
++            double to = play.cast.size() > Math.max(a, b) ? (play.cast.get(a).getX() + play.cast.get(b).getX()) * 0.5 - OX : fallback;
++            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.12;
++            return this.x;
++        }
 +    }
 +
 +    private static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
@@ -3149,6 +3288,7 @@ index 00000000..bce819eb
 +            foe.removeFreeWill();
 +            play.cast.add(foe);
 +        }));
++        Follow follow = new Follow();
 +        shot(steps, play, "rapier", 118, (level, f) -> {
 +            Mannequin hero = (Mannequin) play.cast.get(0);
 +            RealmWarriorEntity foe = (RealmWarriorEntity) play.cast.get(1);
@@ -3190,8 +3330,9 @@ index 00000000..bce819eb
 +                hurt(level, foe, hero, 9999.0f, 0.3);
 +            }
 +        }, f -> {
-+            play.set.eye = lerp(new Vec3(-0.6, 1.8, 4.6), new Vec3(2.0, 1.6, 3.7), f / 110.0);
-+            play.set.aim = lerp(new Vec3(1.0, 1.15, 0.4), new Vec3(1.8, 1.05, 0.4), f / 110.0);
++            double x = follow.between(play, 0, 1, 1.05);
++            play.set.eye = new Vec3(x, 0.0, 0.0).add(lerp(new Vec3(-1.5, 1.7, 3.9), new Vec3(0.9, 1.55, 3.5), f / 110.0));
++            play.set.aim = new Vec3(x, 1.12, 0.4);
 +        });
 +    }
 +
@@ -3262,7 +3403,8 @@ index 00000000..bce819eb
 +        Play play = new Play();
 +        begin(steps, play);
 +        steps.add(Step.server(level -> {
-+            for (int[] p : new int[][] {{-3, 1, 0}, {-3, 2, 0}, {-3, 2, 1}}) {
++            // (vor ihm ein Ballen, über den er zielt, hinter ihm ein Stapel)
++            for (int[] p : new int[][] {{-3, 0, 0}, {-3, -1, 0}, {-3, -1, 1}, {-4, -2, 0}, {-5, -2, 0}, {-5, -2, 1}}) {
 +                HeroFilmShowcase.set(level, BlockPos.containing(OX + p[0], play.set.stage.y + p[2], OZ + p[1]), Blocks.HAY_BLOCK.defaultBlockState());
 +            }
 +            hero(level, play, 1, -4.2, 0.4, -90.0f, item("blowgun"), "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots")
@@ -3281,7 +3423,7 @@ index 00000000..bce819eb
 +                Gestures.show(hero, Gestures.BLOW);
 +                level.playSound(null, hero.getX(), hero.getY(), hero.getZ(), ModSounds.BLOWGUN_BLOW.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
 +                DartEntity dart = new DartEntity(level, hero, item("sleep_dart"), hero.getMainHandItem(), DartItem.Kind.SLEEP);
-+                dart.setPos(hero.getX() + 1.3, hero.getEyeY() - 0.1, hero.getZ());
++                dart.setPos(hero.getX() + 1.3, hero.getEyeY() + 0.02, hero.getZ());
 +                Vec3 to = play.cast.get(1).getEyePosition().subtract(0.0, 0.35, 0.0).subtract(dart.position()).normalize().scale(1.1);
 +                dart.setDeltaMovement(to.add(0.0, 0.11, 0.0));
 +                level.addFreshEntity(dart);
@@ -3302,8 +3444,10 @@ index 00000000..bce819eb
 +                hero.setYHeadRot(yaw + 12.0f);
 +            }
 +        }, f -> {
-+            play.set.eye = f < 40 ? new Vec3(-2.4, 1.5, 3.4) : lerp(new Vec3(-2.4, 1.5, 3.4), new Vec3(5.6, 1.7, 5.0), (f - 40) / 26.0);
-+            play.set.aim = f < 40 ? new Vec3(-3.2, 1.2, 0.4) : lerp(new Vec3(-3.2, 1.2, 0.4), new Vec3(4.4, 1.2, 0.2), (f - 40) / 20.0);
++            Vec3 eye = lerp(new Vec3(-1.6, 1.35, 3.1), new Vec3(-2.2, 1.45, 3.6), f / 34.0);
++            Vec3 aim = new Vec3(-3.4, 1.0, 0.4);
++            play.set.eye = f < 36 ? eye : lerp(eye, new Vec3(5.4, 1.6, 4.6), (f - 36) / 22.0);
++            play.set.aim = f < 36 ? aim : lerp(aim, new Vec3(4.3, 1.15, 0.2), (f - 36) / 16.0);
 +        });
 +    }
 +
@@ -3393,7 +3537,7 @@ index 00000000..bce819eb
 +    // Drachenknochen
 +    // =====================================================================================
 +
-+    /** Sechs Drachen, sechs Kräfte: Die Kamera fährt an ihnen vorbei, jeder schlägt zu, wenn sie bei ihm ist. */
++    /** Sechs Drachen, sechs Kräfte: ein Schnitt für jeden, zwei Hiebe, dazu die Wirkung. */
 +    static void bones(Deque<Step> steps) {
 +        Play play = new Play();
 +        begin(steps, play);
@@ -3407,11 +3551,11 @@ index 00000000..bce819eb
 +                zombie(level, play, i, i * 4.0 - 10.0, -0.7, 0.0f, 90.0f);
 +            }
 +        }));
-+        shot(steps, play, "knochen", 176, (level, f) -> {
++        shot(steps, play, "knochen", 6 * CUT, (level, f) -> {
 +            for (int i = 0; i < 6; i++) {
 +                LivingEntity hero = play.cast.get(i * 2);
 +                LivingEntity foe = play.cast.get(i * 2 + 1);
-+                int start = 4 + i * 27;
++                int start = 4 + i * CUT;
 +                for (int k = 0; k < 2; k++) {
 +                    if (f == start + k * 14) {
 +                        swing(hero);
@@ -3425,11 +3569,16 @@ index 00000000..bce819eb
 +                }
 +            }
 +        }, f -> {
-+            double x = -10.0 + Math.clamp((f - 10) / 27.0, 0.0, 5.0) * 4.0;
-+            play.set.eye = new Vec3(x + 2.6, 1.8, 1.9);
-+            play.set.aim = new Vec3(x + 0.1, 1.1, 0.0);
++            int i = Math.clamp(f / CUT, 0, 5);
++            double x = -10.0 + i * 4.0;
++            double t = (f - i * CUT) / (double) CUT;
++            play.set.eye = new Vec3(x + 2.7 - 0.35 * t, 1.75 - 0.15 * t, 2.35 - 0.35 * t);
++            play.set.aim = new Vec3(x + 0.05, 1.12, 0.1);
 +        });
 +    }
++
++    /** So viele Bilder hat jeder der sechs. */
++    private static final int CUT = 30;
 +
 +    /** Drei Bögen: Die Pfeile ziehen ihr Element hinter sich her. */
 +    static void bows(Deque<Step> steps) {
@@ -3468,6 +3617,112 @@ index 00000000..bce819eb
 +            play.set.eye = lerp(new Vec3(-5.6, 1.9, 4.6), new Vec3(3.4, 2.1, 6.2), (f - 22) / 26.0);
 +            play.set.aim = lerp(new Vec3(-7.6, 1.3, 0.3), new Vec3(7.0, 1.1, 0.4), (f - 22) / 22.0);
 +        });
++    }
++
++    // =====================================================================================
++    // Der Todesstoß
++    // =====================================================================================
++
++    /** Drei Hiebe nehmen ihm Schulterstücke und Helmbusch, dann schlägt er zurück; der letzte Hieb in Zeitlupe. */
++    /** In so viele Bilder wird jeder Tick nach dem Todesstoß geteilt. */
++    private static final int[] SLOW = {2, 4, 5, 5, 5, 5, 5, 5, 4, 3, 2};
++
++    /** König Harald gegen den Helden: Die Rüstung bricht, und der Todesstoß fällt in Zeitlupe. */
++    static void finale(Deque<Step> steps) {
++        Play play = new Play();
++        begin(steps, play);
++        steps.add(Step.server(level -> {
++            Mannequin hero = hero(level, play, 15, 0.0, 0.4, -90.0f, item("fire_dragonbone_sword"), "steel_chestplate", "steel_leggings", "steel_boots", "steel_helmet");
++            hero.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
++            hero.setHealth(1000.0f);
++            RealmLordEntity lord = RulerShowcase.lord(level, play.set.stage, RulerLook.HARALD, 2.9, 0.4, 90.0f, false);
++            lord.forcePhase(2);
++            lord.setHealth(lord.getMaxHealth() * 0.34f);
++            lord.setTarget(hero);
++            play.cast.add(lord);
++        }));
++        steps.add(Step.command("tick freeze"));
++        int hit = Math.round(RulerLook.HARALD.moves().get("hieb").at("hit")[0]);
++        int back = Math.round(RulerLook.HARALD.moves().get("rueckhand").at("hit")[0]);
++        int[] starts = {3, 3 + hit + 9, 3 + hit + 9 + back + 9};
++        int[] hits = {starts[0] + hit, starts[1] + back, starts[2] + hit};
++        int answer = hits[2] + 24;
++        int last = answer + 33;
++        org.apache.logging.log4j.LogManager.getLogger().info("[Showcase] Finale: Treffer {} {} {}, Antwort {}, Todesstoß {}", hits[0], hits[1], hits[2], answer, last);
++        Follow follow = new Follow();
++        steps.add(Step.once(minecraft -> {
++            io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = 0.0f;
++            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, new Vec3(0.2, 1.7, 4.6)), HeroFilmShowcase.at(play.set, new Vec3(1.4, 1.2, 0.4)));
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.record("film_finale", last + 62, f -> {
++            Minecraft minecraft = Minecraft.getInstance();
++            HeroFilmShowcase.quiet(minecraft);
++            var server = minecraft.getSingleplayerServer();
++            server.execute(() -> {
++                ServerLevel level = server.overworld();
++                Mannequin hero = (Mannequin) play.cast.get(0);
++                RealmLordEntity lord = (RealmLordEntity) play.cast.get(1);
++                for (int i = 0; i < 3; i++) {
++                    if (f == starts[i]) {
++                        lord.start(level, i == 1 ? "rueckhand" : "hieb");
++                    }
++                    if (f == hits[i]) {
++                        // Schulter um Schulter: 55 %, 80 %, 93 % verbraucht
++                        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
++                            ItemStack piece = hero.getItemBySlot(slot).copy();
++                            piece.setDamageValue((int) (piece.getMaxDamage() * new float[] {0.55f, 0.80f, 0.93f}[i]));
++                            hero.setItemSlot(slot, piece);
++                        }
++                        sparks(level, hero.getEyePosition().add(0.3, -0.3, 0.0));
++                        hurt(level, hero, lord, 0.5f, 0.16);
++                    }
++                }
++                if (f == hits[2] + 12) {
++                    lord.interrupt(400);
++                    lord.setNoAi(true);
++                }
++                int[] blows = {answer, answer + 14, answer + 30};
++                for (int i = 0; i < 3; i++) {
++                    if (f == blows[i] - 6) {
++                        Vec3 way = lord.position().subtract(hero.position()).multiply(1.0, 0.0, 1.0);
++                        hero.setDeltaMovement(way.length() > 2.0 ? way.normalize().scale(0.34) : Vec3.ZERO);
++                    }
++                    if (f == blows[i]) {
++                        swing(hero);
++                    }
++                    if (f == blows[i] + 3 && i < 2) {
++                        hurt(level, lord, hero, 1.0f, 0.06);
++                        lord.setHealth(lord.getMaxHealth() * (i == 0 ? 0.20f : 0.08f));
++                        Dragonbone.strike(level, DragonType.FIRE, lord, hero, hero.position());
++                    }
++                }
++                if (f == last) {
++                    lord.setNoAi(false);
++                    Vec3 c = lord.getBoundingBox().getCenter();
++                    level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 40, 0.3, 0.5, 0.3, 0.12);
++                    level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 26, 0.3, 0.4, 0.3, 0.5);
++                    lord.setHealth(0.0f);
++                    lord.die(level.damageSources().mobAttack(hero));
++                }
++            });
++        }, f -> f > last && f <= last + SLOW.length ? SLOW[f - last - 1] : 1, t -> {
++            double since = t - last;
++            float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
++            io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);
++            double x = follow.between(play, 0, 1, 1.45);
++            Vec3 wide = lerp(new Vec3(-1.4, 1.7, 4.3), new Vec3(1.0, 1.5, 4.0), t / 80.0);
++            Vec3 near = lerp(new Vec3(0.2, 1.25, 3.3), new Vec3(-1.0, 1.05, 2.7), since / 12.0);
++            Vec3 eye = since < -6.0 ? wide : lerp(wide, near, (since + 6.0) / 6.0);
++            play.set.eye = new Vec3(x, 0.0, 0.4).add(eye.x, eye.y, eye.z - 0.4);
++            play.set.aim = new Vec3(x + (since > 0.0 ? 0.35 : 0.0), since > 16.0 ? Math.max(0.75, 1.3 - (since - 16.0) * 0.02) : 1.3, 0.4);
++            RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
++        }));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = Float.NaN));
++        steps.add(Step.hud(false));
++        steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
++        steps.add(Step.waitTicks(4));
 +    }
 +
 +    /** Ein ganzer Trupp verliert seine Rüstung, Stück um Stück. */
@@ -3848,11 +4103,24 @@ index 345b8cde..c5d00260 100644
          RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.COMMAND);
          man.setRealm(realm);
          man.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
+index 0a1192c8..0ff35902 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RulerShowcase.java
+@@ -130,7 +130,7 @@ final class RulerShowcase {
+         return out;
+     }
+ 
+-    private static RealmLordEntity lord(ServerLevel level, Stage stage, RulerLook look, double x, double z, float yaw, boolean still) {
++    static RealmLordEntity lord(ServerLevel level, Stage stage, RulerLook look, double x, double z, float yaw, boolean still) {
+         return lord(level, stage, realm(look), x, z, yaw, still);
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 22c67ab5..cebcb97e 100644
+index 22c67ab5..147caa7f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -210,6 +210,21 @@ final class Showcase {
+@@ -210,6 +210,22 @@ final class Showcase {
                  case "helden_film_ich1" -> HeroFilmShowcase.own(steps, 0, 3);
                  case "helden_film_ich2" -> HeroFilmShowcase.own(steps, 3, 6);
                  case "helden_film_schar" -> HeroFilmShowcase.band(steps);
@@ -3864,6 +4132,7 @@ index 22c67ab5..cebcb97e 100644
 +                case "film16_knochen" -> HeroArmsFilm.bones(steps);
 +                case "film16_bogen" -> HeroArmsFilm.bows(steps);
 +                case "film16_bruch" -> HeroArmsFilm.breaking(steps);
++                case "film16_finale" -> HeroArmsFilm.finale(steps);
 +                case "bruch" -> ArmorShowcase.troops(steps);
 +                case "bruch_film" -> ArmorShowcase.film(steps);
 +                case "risse" -> ArmorShowcase.players(steps);
@@ -3874,6 +4143,103 @@ index 22c67ab5..cebcb97e 100644
                  case "helden_ich" -> HeroMovesShowcase.own(steps);
                  case "helden_ich_film" -> HeroMovesShowcase.ownFilm(steps, 0, 6);
                  case "zombies" -> ZombieShowcase.portraits(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index e9e45cf2..88634c56 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -138,6 +138,32 @@ public final class ShowcaseRunner {
+         }
+     }
+ 
++    /** Zwischenbilder für Zeitlupen: So weit zwischen dem vorigen und diesem Tick wird gezeichnet (NaN: wie das Spiel es will). */
++    private static float between = Float.NaN;
++    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field residual;
++    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field frozen;
++
++    @SubscribeEvent
++    static void beforeFrame(RenderFrameEvent.Pre event) {
++        if (Float.isNaN(between)) {
++            return;
++        }
++        try {
++            Object tracker = event.getPartialTick();
++            if (residual == null) {
++                residual = tracker.getClass().getDeclaredField("deltaTickResidual");
++                residual.setAccessible(true);
++                frozen = tracker.getClass().getDeclaredField("frozen");
++                frozen.setAccessible(true);
++            }
++            residual.setFloat(tracker, between);
++            frozen.setBoolean(tracker, false);
++        } catch (ReflectiveOperationException | RuntimeException e) {
++            between = Float.NaN;
++            LOGGER.error("[Showcase] Zwischenbilder gehen nicht", e);
++        }
++    }
++
+     /** Wie viele Bilder schon gezeichnet sind (ein langsamer Rechner rechnet mehrere Ticks je Bild). */
+     private static long frames;
+ 
+@@ -384,6 +410,59 @@ public final class ShowcaseRunner {
+             };
+         }
+ 
++        /**
++         * Wie {@link #record}, aber mit Zeitlupe: Tick {@code f} wird in {@code parts(f)} Bilder geteilt. {@code before} läuft vor jedem Tick, {@code picture} vor
++         * jedem Bild (mit der Zeit in Ticks, auch dazwischen).
++         */
++        static Step record(String name, int ticks, java.util.function.IntConsumer before, java.util.function.IntUnaryOperator parts, java.util.function.DoubleConsumer picture) {
++            int[] state = new int[5];   // Tick, Teilbild, Phase, Bild, Wartezeit
++            long[] drawn = {0L};
++            return (minecraft, t) -> {
++                switch (state[2]) {
++                    case 0 -> {
++                        if (state[0] == 0) {
++                            minecraft.player.connection.sendCommand("tick freeze");
++                        }
++                        between = 1.0f;
++                        before.accept(state[0]);
++                        minecraft.player.connection.sendCommand("tick step 1");
++                        state[2] = 1;
++                        state[4] = 0;
++                    }
++                    case 1 -> {
++                        if (++state[4] >= 3) {
++                            state[1] = 0;
++                            state[2] = 2;
++                        }
++                    }
++                    case 2 -> {
++                        between = (state[1] + 1) / (float) Math.max(1, parts.applyAsInt(state[0]));
++                        picture.accept(state[0] - 1.0 + between);
++                        drawn[0] = ShowcaseRunner.frames;
++                        state[2] = 3;
++                    }
++                    default -> {
++                        if (ShowcaseRunner.frames - drawn[0] >= 2L) {
++                            Screenshot.grab(minecraft.gameDirectory, String.format(java.util.Locale.ROOT, "%s_%04d.png", name, state[3]++),
++                                    minecraft.gameRenderer.mainRenderTarget(), 1, message -> { });
++                            state[2] = 2;
++                            if (++state[1] >= Math.max(1, parts.applyAsInt(state[0]))) {
++                                state[0]++;
++                                state[2] = 0;
++                            }
++                        }
++                    }
++                }
++                if (state[0] >= ticks) {
++                    between = Float.NaN;
++                    minecraft.player.connection.sendCommand("tick unfreeze");
++                    LOGGER.info("[Showcase] Bildfolge {} fertig ({} Bilder)", name, state[3]);
++                    return true;
++                }
++                return false;
++            };
++        }
++
+         static Step quit() {
+             return once(minecraft -> {
+                 LOGGER.info("[Showcase] Fertig, beende das Spiel");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
 index 80daed95..df737547 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
@@ -4000,7 +4366,7 @@ index 76645b10..866192ab 100644
          // die Achsen des Modells auf die der Waffe
          Vector3f across = new Vector3f(up).cross(edge).normalize();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
-index 01dce4ca..55e21067 100644
+index 01dce4ca..23fad246 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 @@ -1,5 +1,9 @@
@@ -4138,18 +4504,21 @@ index 01dce4ca..55e21067 100644
          if (now != this.use) {
              if (!fresh) {
                  this.body.cut(3.0f);
-@@ -668,8 +717,8 @@ final class HeroAnimator {
+@@ -668,8 +717,11 @@ final class HeroAnimator {
              this.use = now;
              this.useOff = off;
          }
 -        this.useTicks = now == Use.BOW || now == Use.CHARGE || now == Use.THROW ? state.ticksUsingItem(off ? arm.getOpposite() : arm) : 0.0f;
 -        if (now != Use.NONE && !this.swing) {
 +        this.useTicks = now == Use.BOW || now == Use.CHARGE || now == Use.THROW || now == Use.HOLD ? state.ticksUsingItem(off ? arm.getOpposite() : arm) : 0.0f;
++        if (now == Use.HOLD && !Float.isNaN(HeroMoves.devClock) && entity == net.minecraft.client.Minecraft.getInstance().player) {
++            this.useTicks = this.time - this.heldSince;                                 // (Vorführung: der eigene Spieler lebt schneller als der Film)
++        }
 +        if (now != Use.NONE && !this.swing && (now != Use.HOLD || changed && !this.shows())) {
              // (wer neu ansetzt, hört mit dem Nachschwingen auf)
              this.clip = this.clip != null && now != Use.ROD && this.at > 2.0f ? null : this.clip;
          }
-@@ -677,8 +726,40 @@ final class HeroAnimator {
+@@ -677,8 +729,40 @@ final class HeroAnimator {
      }
  
      private float charge;
@@ -4190,7 +4559,7 @@ index 01dce4ca..55e21067 100644
          switch (this.use) {
              case BOW -> clip("bogen_spannt").sample(Math.min(this.useTicks, 20.0f), this.act);
              case CHARGE -> clip("armbrust_spannt").sample(Mth.clamp(this.useTicks / Math.max(1.0f, this.charge), 0.0f, 1.0f) * 25.0f, this.act);
-@@ -730,7 +811,9 @@ final class HeroAnimator {
+@@ -730,7 +814,9 @@ final class HeroAnimator {
              HeroPose.mirror(MOTION, this.act, this.spare);
          }
          boolean shot = this.clip.name.endsWith("_los") || this.clip.name.startsWith("angel");
@@ -4201,7 +4570,7 @@ index 01dce4ca..55e21067 100644
              this.over(this.act, this.legs());
          } else {
              // ein Griff bewegt nur einen Arm und ein wenig den Rumpf
-@@ -741,6 +824,18 @@ final class HeroAnimator {
+@@ -741,6 +827,18 @@ final class HeroAnimator {
          return true;
      }
  
@@ -4220,7 +4589,7 @@ index 01dce4ca..55e21067 100644
      private final Quaternionf hip = new Quaternionf();
      private final Quaternionf waist = new Quaternionf();
      private final Quaternionf chest = new Quaternionf();
-@@ -770,6 +865,14 @@ final class HeroAnimator {
+@@ -770,6 +868,14 @@ final class HeroAnimator {
          if (now.own == null) {
              return;
          }
@@ -4235,7 +4604,7 @@ index 01dce4ca..55e21067 100644
          boolean busy = this.clip != null && (this.swing || now == HeroStyle.FIST && !this.leftHand);
          if (busy && this.swing && this.at > last(this.clip) + 2.4f) {
              // (aus der eigenen Sicht wäre die Waffe beim Ausschwingen lange aus dem Bild: Sie kommt gleich zurück)
-@@ -790,6 +893,7 @@ final class HeroAnimator {
+@@ -790,6 +896,7 @@ final class HeroAnimator {
      }
  
      private boolean returned;
@@ -4243,7 +4612,7 @@ index 01dce4ca..55e21067 100644
  
      /** Wann die Klinge zum letzten Mal beim Gegner ist. */
      private static float last(RulerMotion.Clip clip) {
-@@ -855,6 +959,26 @@ final class HeroAnimator {
+@@ -855,6 +962,26 @@ final class HeroAnimator {
          }
      }
  
@@ -5927,6 +6296,19 @@ index 00000000..6ab55c26
 +        return item;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
+index 59b73987..b70fbc7c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
+@@ -52,6 +52,8 @@ public final class ModParticles {
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_WONDER = simple("sign_wonder");
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_ALERT = simple("sign_alert");
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_LEARNED = simple("sign_learned");
++    /** Ein kleines „Z“ über dem Kopf eines Schlafenden (seit 2.0, der Schlafpfeil des Blasrohrs). */
++    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SLEEP_Z = simple("sleep_z");
+ 
+     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
+         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java
 index 9b84c6d9..6d85cc91 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModSounds.java
@@ -8341,6 +8723,17 @@ delta 92
 zcmWm2xedZl00luG{N*;#k8=vZ9a-Y#NJx|ck#ka7Sn41}o^XEO;c+`ZuXTH`%Jg|P
 mmoiGEjx>=rvWS$({L9EHvW{#b+sH1mk93hk<T%NxfBylRG9w@W
 
+diff --git a/src/main/resources/assets/kingdomsatwar/particles/sleep_z.json b/src/main/resources/assets/kingdomsatwar/particles/sleep_z.json
+new file mode 100644
+index 00000000..3aba3837
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/particles/sleep_z.json
+@@ -0,0 +1,5 @@
++{
++  "textures": [
++    "kingdomsatwar:sleep_z"
++  ]
++}
 diff --git a/src/main/resources/assets/kingdomsatwar/sounds.json b/src/main/resources/assets/kingdomsatwar/sounds.json
 index 8d8b8403..52ba54b3 100644
 --- a/src/main/resources/assets/kingdomsatwar/sounds.json
@@ -16520,6 +16913,21 @@ zy0K5A_3ZDa2C|vTRh=bTvj^-uJ<0MxVUD-5p75)n!wTxDCG3@XhQ*wkR`yT@3}tS*
 zTM1sj%uz<J?)#uJ=vGkfY{8MaA0G@F(h;wBbfph)5=DF;Se?L0muT8<tD)8<Khl(i
 z^WE<@5W=?#OZ6G}O5KP$&F*F1lb*T;R3`3*tBm=VqYzqfD<zulM!!Bkh7tr|j!u7$
 jo_>{N_eXcY;Y~J5ty=?|+klk=0Dy~U9nVyr_PzHXU0_gK
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sleep_z.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sleep_z.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d87ec92baac0fb972b6d7fac3f14ee147c7c0a30
+GIT binary patch
+literal 259
+zcmV+e0sQ`nP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0002WNkl<ZcwS>*
+z7-+x<bAX9T!hcd6bLP$huwE8qO$ScT19M+L{)gAB(4Z8!Jc<F&@BJmk5nzB~KxB9-
+zRs;4PpUd#<4#e=-*fioT0fo!^SAYLsI`k8aL42aa3Z(Gei@*QR?fn79Bx`>2?9cyG
+z+rNV`$(mn3`SbtSrf*<ONHaVgfB;DG)_rprZk+xJ<`<V|;|(xST0n^f5cvP^KZCk4
+z8^hJ(KN&ikr{FZ8yfz0j8bRRVp&!IY6M8xTf$FAQk_;Gl000X`YL3{TNT>h+002ov
+JPDHLkV1gPyZz2Ey
 
 literal 0
 HcmV?d00001
