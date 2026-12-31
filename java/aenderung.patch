@@ -64,10 +64,10 @@ index e5eaf9d8..08e7f8e4 100644
          event.registerEntityRenderer(ModEntities.BOSS_PROJECTILE.get(), BossProjectileRenderer::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java
 new file mode 100644
-index 00000000..4a4ef064
+index 00000000..1c03f733
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java
-@@ -0,0 +1,253 @@
+@@ -0,0 +1,272 @@
 +package io.github.sirschrolli.kingdomsatwar.client.boss;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -99,6 +99,8 @@ index 00000000..4a4ef064
 +import net.minecraft.util.ARGB;
 +import net.minecraft.util.Mth;
 +import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import org.joml.Vector3f;
 +import org.jspecify.annotations.Nullable;
 +
 +/**
@@ -191,6 +193,23 @@ index 00000000..4a4ef064
 +        }
 +        state.beast.glow = Mth.clamp(state.glow, 0.0f, 1.0f);
 +        state.beast.cull = BeastView.culls();
++    }
++
++    /** Wo sein Maul in diesem Bild ist (in der Welt); {@code null}, solange er nicht gezeichnet wurde. */
++    public @Nullable Vec3 mouth(DragonBossEntity entity) {
++        Mind mind = this.minds.get(entity);
++        if (mind == null || this.shape.measures.length < 18) {
++            return null;
++        }
++        float down = -this.shape.measures[16];
++        float ahead = -this.shape.measures[17];
++        Vector3f at = mind.poser != null ? mind.poser.point("kopf", 0.0f, down, ahead, new Vector3f())
++                : mind.serpent != null ? mind.serpent.point("kopf", 0.0f, down, ahead, new Vector3f()) : null;
++        if (at == null) {
++            return null;
++        }
++        at.mul(this.size * entity.getScale()).rotateY(-entity.yBodyRot * Mth.DEG_TO_RAD);
++        return entity.position().add(at.x, at.y, at.z);
 +    }
 +
 +    private BeastPose move(T entity, BossRenderState state, Mind mind, float partialTicks) {
@@ -512,10 +531,10 @@ index 6f794781..afa462d6 100644
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/SerpentPoser.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/SerpentPoser.java
 new file mode 100644
-index 00000000..18bbc84c
+index 00000000..961a06e9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/SerpentPoser.java
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,147 @@
 +package io.github.sirschrolli.kingdomsatwar.client.boss;
 +
 +import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
@@ -635,6 +654,18 @@ index 00000000..18bbc84c
 +        return this.out;
 +    }
 +
++    /** Wo ein Punkt eines Knochens gerade ist – in Blöcken vom Ort des Wesens aus, wenn es nach Süden schaut (ohne seine Größe). */
++    org.joml.Vector3f point(String name, float x, float y, float z, org.joml.Vector3f dest) {
++        float[] b = this.out.bones;
++        dest.set(x, y, z);
++        for (int i = this.shape.bone(name); i >= 0; i = this.shape.bones[i].parent()) {
++            BeastShape.Bone bone = this.shape.bones[i];
++            int o = i * STEP;
++            dest.mul(b[o + 7], b[o + 8], b[o + 9]).rotate(this.q.set(b[o], b[o + 1], b[o + 2], b[o + 3])).add(bone.x() + b[o + 4], bone.y() + b[o + 5], bone.z() + b[o + 6]);
++        }
++        return dest.set(dest.x / 16.0f, 1.501f - dest.y / 16.0f, -dest.z / 16.0f);
++    }
++
 +    private void turn(int bone, float pitch, float yaw, float roll) {
 +        this.set(bone, this.r.rotationZYX(roll, yaw, pitch));
 +    }
@@ -653,10 +684,10 @@ index 00000000..18bbc84c
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
 new file mode 100644
-index 00000000..62801a14
+index 00000000..92045e5e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,143 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -780,6 +811,15 @@ index 00000000..62801a14
 +        int[] frame = {0};
 +        steps.add(Step.record("film_boss_" + role.id(), total, minecraft -> {
 +            int at = frame[0]++ - 24;
++            if (at % 8 == 0 && minecraft.level.getEntity(boss[0].getId()) instanceof DragonBossEntity shown
++                    && minecraft.getEntityRenderDispatcher().getRenderer(shown) instanceof io.github.sirschrolli.kingdomsatwar.client.boss.BossDragonRenderer<?> renderer
++                    && renderer.mouth(shown) != null) {
++                // (stimmt das Maul, das man sieht, mit dem überein, aus dem der Odem kommt?)
++                Vec3 seen = renderer.mouth(shown).subtract(shown.position());
++                Vec3 meant = shown.mouthPosition().subtract(shown.position());
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info(String.format(java.util.Locale.ROOT, "GELENK maul %s bild %d angriff %d gesehen %.1f %.1f %.1f gedacht %.1f %.1f %.1f",
++                        role.id(), at, shown.getAttackAnim(), seen.x, seen.y, seen.z, meant.x, meant.y, meant.z));
++            }
 +            for (int i = 0; i < role.acts.length; i += 2) {
 +                if (at == 0) {
 +                    int act = role.acts[i];
@@ -1197,6 +1237,70 @@ index f3e09daa..01da0f9c 100644
          float bend = 0.0f;
          if (fore) {
              roll(this.goal, tilt, high, 4.0f);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
+index 8f3f56f1..de3968c6 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/DragonBossEntity.java
+@@ -131,6 +131,8 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
+     // ------------------------------------------------------------------ Client (Animation)
+     public int clientStateStart;
+     public int clientAttackStart;
++    /** So lange dauern seine Launen (Ticks; seit 2.0 dieselben Bewegungen wie bei allen Drachen, tools/wesen/drache_clips.py). */
++    private static final int[] MOOD_LASTS = {0, 34, 40, 30, 70, 80, 56};
+     public float flapPhase;
+     public float flapPhaseO;
+     /** Körper-Drehung der letzten Ticks (neueste zuerst) – Hals und Schwanz folgen verzögert. */
+@@ -707,7 +709,7 @@ public abstract class DragonBossEntity extends Mob implements Enemy, ElementalBo
+ 
+     /** Launen in ruhigen Momenten: Schnauben, Kopfschütteln, Schwanzschlagen, Flügel lockern, Umsehen, Gähnen. */
+     private void tickMood() {
+-        if (this.idleEvent != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > BossAnims.MOOD_TICKS[this.idleEvent]) {
++        if (this.idleEvent != BossAnims.MOOD_NONE && this.tickCount - this.idleEventStart > MOOD_LASTS[this.idleEvent]) {
+             this.idleEvent = BossAnims.MOOD_NONE;
+         }
+         State state = this.getBossState();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
+index c39693c4..fb27cddd 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/Perch.java
+@@ -28,7 +28,7 @@ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
++
+ import org.jspecify.annotations.Nullable;
+ 
+ /**
+@@ -46,6 +46,7 @@ public final class Perch {
+     /** Wie weit er nach Gefahr späht und wie lange er danach still ist. */
+     private static final double WATCH = 12.0;
+     private static final int WARN_PAUSE = 200;
++    /** Wer auf wessen Schulter sitzt (nur für die laufende Welt, siehe SessionState). */
+     private static final Map<UUID, DragonEntity> SITTING = new HashMap<>();
+ 
+     private Perch() {}
+@@ -223,8 +224,4 @@ public final class Perch {
+         }
+     }
+ 
+-    @SubscribeEvent
+-    static void onStopped(ServerStoppedEvent event) {
+-        SITTING.clear();
+-    }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 4be2af54..1307da62 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -85,6 +85,7 @@ public final class SessionState {
+             "advancement.Feats: MOVES",
+             // Handwerk, Kochen, Angeln
+             "fishing.Fishing: SESSIONS",
++            "entity.dragon.Perch: SITTING",
+             "fishing.FishingContest: CONTESTS",
+             "kitchen.Cooking: SESSIONS",
+             "kitchen.KitchenRecipes: CHEFS",
 diff --git a/src/main/resources/assets/kingdomsatwar/beast/boss_glaciara.beast b/src/main/resources/assets/kingdomsatwar/beast/boss_glaciara.beast
 new file mode 100644
 index 0000000000000000000000000000000000000000..86dd9d8debc00b6b0eb8061ea606a717648d8d8a
