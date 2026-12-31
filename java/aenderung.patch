@@ -3096,10 +3096,10 @@ index 00000000..4ba0c195
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
 new file mode 100644
-index 00000000..f1427dcd
+index 00000000..cb3e3fd7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
-@@ -0,0 +1,669 @@
+@@ -0,0 +1,682 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.HeroMovesShowcase.item;
@@ -3283,7 +3283,7 @@ index 00000000..f1427dcd
 +        Play play = new Play();
 +        begin(steps, play);
 +        steps.add(Step.server(level -> {
-+            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots");
++            hero(level, play, 15, 0.0, 0.4, -90.0f, item("steel_rapier"), "steel_chestplate", "steel_leggings", "steel_boots").setInvulnerable(true);
 +            RealmWarriorEntity foe = RealmTroopShowcase.troop(level, play.set.stage, WarriorRole.KNIGHT, Realm.DORNFELS, 2.1, 0.4, 90.0f, false);
 +            foe.removeFreeWill();
 +            play.cast.add(foe);
@@ -3310,6 +3310,9 @@ index 00000000..f1427dcd
 +                if (f == hit) {
 +                    sparks(level, hero.getEyePosition().add(0.9, -0.35, 0.0));
 +                    foe.setDeltaMovement(0.16, 0.0, 0.0);
++                }
++                if (f == hit + 1) {
++                    foe.setTarget(null);                                                // (sonst sucht er sich selbst den nächsten Hieb aus)
 +                }
 +                if (f == hit + 10) {
 +                    swing(hero);
@@ -3503,6 +3506,7 @@ index 00000000..f1427dcd
 +            ShowcaseRunner.hideHand = false;
 +            minecraft.options.fov().set(70);
 +            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
++            HeroMoves.devClock = 100.0f;                                                // (der eigene Spieler lebt schneller als der Film)
 +        }));
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(Step.hud(true));
@@ -3519,9 +3523,15 @@ index 00000000..f1427dcd
 +        steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
 +            int f = frame[0]++;
 +            HeroFilmShowcase.quiet(minecraft);
++            HeroMoves.devClock += 1.0f;
 +            minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
 +            var server = minecraft.getSingleplayerServer();
 +            server.execute(() -> {
++                var player = server.overworld().players().getFirst();
++                if (f < 2 + BlunderbussItem.LOAD && player.isUsingItem()) {
++                    player.stopUsingItem();
++                    player.startUsingItem(InteractionHand.MAIN_HAND);
++                }
 +                for (LivingEntity foe : play.cast) {
 +                    if (f < 68) {
 +                        foe.setDeltaMovement(-0.085, foe.getDeltaMovement().y, 0.0);
@@ -3529,7 +3539,10 @@ index 00000000..f1427dcd
 +                }
 +            });
 +        }));
-+        steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.keyUse.setDown(false);
++            HeroMoves.devClock = Float.NaN;
++        }));
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, play.set.stage)));
 +    }
 +
