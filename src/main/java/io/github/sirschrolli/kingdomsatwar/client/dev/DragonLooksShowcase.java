@@ -339,6 +339,62 @@ final class DragonLooksShowcase {
         }
     }
 
+    /** Der Drachenhorst: einer landet, einer schläft im Nest, unten bürstet der Pfleger einen Jungen. */
+    static void roost(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (BlockPos pos : BlockPos.betweenClosed(OX - 44, stage.y, OZ - 44, OX + 44, stage.y + 14, OZ + 44)) {
+                if (!level.getBlockState(pos).isAir()) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+            floor(level, stage, ground(DragonType.NATURE), 40, false);
+            BlockPos foot = BlockPos.containing(OX, stage.y, OZ);
+            io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST.blueprint(0).placeAll(level, foot, net.minecraft.world.level.block.Rotation.NONE);
+            var plan = io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST.blueprint(0);
+            BlockPos nest = plan.anchor("nest", BlockPos.ZERO);
+            BlockPos deck = plan.anchor("deck", BlockPos.ZERO);
+            DragonEntity sleeper = ModEntities.DRAGONS.get(DragonType.EARTH).get().create(level, EntitySpawnReason.COMMAND);
+            java.util.UUID id = java.util.UUID.randomUUID();
+            while (io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.of(id) != io.github.sirschrolli.kingdomsatwar.dragon.DragonCharacter.LAZY) {
+                id = java.util.UUID.randomUUID();
+            }
+            sleeper.setUUID(id);
+            sleeper.applyStage(DragonStage.ADOLESCENT, false);
+            RulerShowcase.place(level, sleeper, new Vec3(OX + 0.5, stage.y + nest.getY(), OZ + nest.getZ() + 0.5), 180.0f, true);
+            sleeper.setTame(true, false);
+            sleeper.setInSittingPose(true);
+            DragonEntity host = put(level, stage, DragonBreed.ICE, DragonStage.ADULT, 1.0, deck.getY(), deck.getZ() + 0.5, 200.0f);
+            dress(host, false, false, true, false);
+            host.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.SILBERAU));
+            DragonEntity flyer = put(level, stage, DragonBreed.FIRE, DragonStage.ADULT, -17.0, 13.0, -10.0, 250.0f);
+            flyer.setFlying(true);
+            DragonEntity young = put(level, stage, DragonBreed.WATER, DragonStage.JUVENILE, -8.5, 0.0, -11.0, 120.0f);
+            var keeper = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.COMMAND);
+            keeper.setProfession(io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
+            RulerShowcase.place(level, keeper, new Vec3(OX - 7.0, stage.y, OZ - 13.4), 30.0f, true);
+            keeper.setWorking(true);
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.once(minecraft -> minecraft.level.entitiesForRendering().forEach(e -> {
+            if (e instanceof DragonEntity d && d.isInSittingPose()) {
+                d.lull();
+            }
+        })));
+        steps.add(RulerShowcase.at(stage, -19.0, 13.0, -31.0, 0.0, 10.5, 0.0));
+        steps.add(Step.waitTicks(70));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.screenshot("horst_ganz"));
+        steps.add(RulerShowcase.at(stage, -8.5, 15.5, -14.5, 0.5, 11.0, 0.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("horst_deck"));
+        steps.add(RulerShowcase.at(stage, -2.6, 2.4, -17.5, -8.0, 1.2, -12.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("horst_pfleger"));
+    }
+
     /** Gefärbte Drachen in einer Reihe: vier Feuer-, vier Eisdrachen. */
     static void dyed(Deque<Step> steps) {
         Stage stage = new Stage();
@@ -569,6 +625,7 @@ final class DragonLooksShowcase {
         steps.add(Step.waitTicks(40));
         steps.add(Step.server(level -> {
             valley(level, cx, stage.y, cz);
+            clearView(level, new Vec3(cx, stage.y, cz));
             DragonEntity d = ModEntities.DRAGONS.get(type).get().create(level, EntitySpawnReason.COMMAND);
             d.setNoAi(true);
             d.setPersistenceRequired();
@@ -584,7 +641,12 @@ final class DragonLooksShowcase {
             rider.setItemSlot(EquipmentSlot.FEET, new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
             who[0] = d;
         }));
-        steps.add(Step.waitTicks(120));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.once(minecraft -> {
+            Vec3[] view = view(0, new Vec3(cx, stage.y, cz));
+            RulerShowcase.look(minecraft, view[0], view[1]);
+        }));
+        steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(3000));
         steps.add(Step.waitTicks(60));
         int[] tick = {0};
@@ -631,29 +693,127 @@ final class DragonLooksShowcase {
                     d.positionRider(e);
                 }
             });
-            Vec3 at = base.add(now);
-            Vec3 fwd = Vec3.directionFromRotation(0, t < 50 ? -62.0f : yaw);
-            Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
-            Vec3 eye;
-            Vec3 look = at.add(0.0, 2.6, 0.0);
-            if (t < 58) {
-                double w = t / 58.0;
-                eye = base.add(LEDGE_X + 12.5 - 3.0 * w, LEDGE_Y + 2.6 + 0.6 * w, LEDGE_Z + 1.0 + 9.0 * w);
-                look = look.add(fwd.scale(1.0)).add(0.0, 0.8, 0.0);
-            } else if (t < 112) {
-                double w = (t - 58) / 54.0;
-                eye = at.add(right.scale(12.5 - 2.0 * w)).add(fwd.scale(-3.0 + 7.0 * w)).add(0.0, 5.0 - 2.4 * w, 0.0);
-            } else if (t < 158) {
-                double w = (t - 112) / 46.0;
-                eye = at.add(right.scale(13.5 - 2.5 * w)).add(fwd.scale(9.0 - 5.0 * w)).add(0.0, 3.0 + 1.5 * w, 0.0);
-                look = look.add(fwd.scale(4.5));
-            } else if (t < 204) {
-                eye = at.add(fwd.scale(-9.4)).add(0.0, 6.2, 0.0).add(right.scale(1.4));
-                look = at.add(fwd.scale(8.0)).add(0.0, 1.8, 0.0);
-            } else {
-                eye = base.add(79.0, 9.5, 14.5);
+            Vec3[] view = view(t, base);
+            RulerShowcase.look(minecraft, view[0], view[1]);
+        }));
+    }
+
+    /** Wo die Kamera über dem Tal in diesem Bild steht und wohin sie schaut. */
+    private static Vec3[] view(int t, Vec3 base) {
+        Vec3 next = way(t + 1.5).subtract(way(t - 0.5));
+        Vec3 at = base.add(way(t));
+        Vec3 fwd = Vec3.directionFromRotation(0, t < 50 ? -62.0f : (float) (-Math.atan2(next.x, next.z) * 180.0 / Math.PI));
+        Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
+        Vec3 eye;
+        Vec3 look = at.add(0.0, 2.6, 0.0);
+        if (t < 58) {
+            double w = t / 58.0;
+            eye = base.add(LEDGE_X + 12.5 - 3.0 * w, LEDGE_Y + 2.6 + 0.6 * w, LEDGE_Z + 1.0 + 9.0 * w);
+            look = look.add(fwd.scale(1.0)).add(0.0, 0.8, 0.0);
+        } else if (t < 112) {
+            double w = (t - 58) / 54.0;
+            eye = at.add(right.scale(12.5 - 2.0 * w)).add(fwd.scale(-3.0 + 7.0 * w)).add(0.0, 5.0 - 2.4 * w, 0.0);
+        } else if (t < 158) {
+            double w = (t - 112) / 46.0;
+            eye = at.add(right.scale(13.5 - 2.5 * w)).add(fwd.scale(9.0 - 5.0 * w)).add(0.0, 3.0 + 1.5 * w, 0.0);
+            look = look.add(fwd.scale(4.5));
+        } else if (t < 204) {
+            eye = at.add(fwd.scale(-9.4)).add(0.0, 6.2, 0.0).add(right.scale(1.4));
+            look = at.add(fwd.scale(8.0)).add(0.0, 1.8, 0.0);
+        } else {
+            eye = base.add(79.0, 9.5, 14.5);
+        }
+        return new Vec3[] {eye, look};
+    }
+
+    /** Bäume, die der Kamera im Weg stünden, kommen weg. */
+    private static void clearView(ServerLevel level, Vec3 base) {
+        for (int t = 0; t < 252; t += 2) {
+            Vec3[] view = view(t, base);
+            for (int k = 0; k < 2; k++) {
+                BlockPos at = BlockPos.containing(view[0].lerp(view[1], k * 0.45));
+                for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 5, 4))) {
+                    if (level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LOGS)) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
             }
-            RulerShowcase.look(minecraft, eye, look);
+        }
+    }
+
+    /** Rolle, Looping, Kehre, und ein Sprung aus dem Sattel, den er auffängt: über demselben Tal, aus der Nähe verfolgt. */
+    static void stunts(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        int cx = OX;
+        int cz = OZ + 300;
+        DragonEntity[] who = {null};
+        steps.add(Step.command("tp @s " + cx + " 130 " + cz));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(10);
+            minecraft.options.fov().set(62);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.server(level -> {
+            valley(level, cx, stage.y, cz);
+            DragonEntity d = ModEntities.DRAGONS.get(DragonType.LIGHTNING).get().create(level, EntitySpawnReason.COMMAND);
+            d.removeAllGoals(goal -> true);
+            d.setPersistenceRequired();
+            d.applyStage(DragonStage.ADULT, false);
+            RulerShowcase.place(level, d, new Vec3(cx - 44.0, stage.y + 34.0, cz - 6.0), -90.0f, false);
+            dress(d, false, false, true, false);
+            d.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.EISENMARK));
+            d.setFlying(true);
+            Mannequin rider = rider(level, d);
+            rider.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
+            rider.setItemSlot(EquipmentSlot.LEGS, new ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+            d.setNoAi(true);
+            who[0] = d;
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.once(minecraft -> RulerShowcase.look(minecraft, new Vec3(cx - 48.0, stage.y + 40.0, cz + 11.0), new Vec3(cx - 44.0, stage.y + 36.0, cz - 6.0))));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(3000));
+        steps.add(Step.waitTicks(40));
+        int[] tick = {0};
+        Vec3[] eye = {null};
+        steps.add(Step.record("film_drache_kunst", 190, minecraft -> {
+            DragonEntity d = who[0];
+            if (d == null) {
+                return;
+            }
+            int t = tick[0]++;
+            minecraft.getSingleplayerServer().execute(() -> {
+                if (t == 0) {
+                    d.setNoAi(false);
+                    d.setPos(cx - 44.0, stage.y + 34.0, cz - 6.0);
+                    d.setYRot(-90.0f);
+                    d.setFlying(true);
+                }
+                if (d.flight().stunt() == null) {
+                    d.setDeltaMovement(Vec3.directionFromRotation(0.0f, d.getYRot()).scale(0.72).add(0.0, t < 20 ? 0.0 : 0.02, 0.0));
+                    d.setYBodyRot(d.getYRot());
+                    d.setYHeadRot(d.getYRot());
+                }
+                if (t == 18) {
+                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.ROLL_RIGHT);
+                } else if (t == 58) {
+                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.LOOP);
+                } else if (t == 124) {
+                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.TURN);
+                }
+                for (net.minecraft.world.entity.Entity e : d.getPassengers()) {
+                    e.setYRot(d.getYRot());
+                    e.setYHeadRot(d.getYRot());
+                    e.setYBodyRot(d.getYRot());
+                }
+            });
+            if (minecraft.level.getEntity(d.getId()) instanceof DragonEntity shown) {
+                Vec3 at = shown.position().add(0.0, 2.0, 0.0);
+                Vec3 wanted = at.add(t < 110 ? -4.0 : 8.0, 4.0, 17.0);
+                eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.09);
+                RulerShowcase.look(minecraft, eye[0], at);
+            }
         }));
     }
 

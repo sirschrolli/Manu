@@ -154,6 +154,8 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         in.climb = (float) (dragon.getY() - dragon.yo);
         in.bank = Mth.lerp(partialTicks, dragon.bankO, dragon.bank);
         in.pitch = Mth.lerp(partialTicks, dragon.flightPitchO, dragon.flightPitch);
+        in.spin = dragon.flight().spin(partialTicks);
+        in.over = dragon.flight().over(partialTicks);
         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
         in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);

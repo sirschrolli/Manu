@@ -56,6 +56,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
             case MERCHANT -> CitizenModel.CAP | CitizenModel.FEATHER | CitizenModel.POUCH;
             case CARTOGRAPHER -> CitizenModel.CAP | CitizenModel.QUIVER;
             case GLASSBLOWER -> CitizenModel.CAP | CitizenModel.APRON;
+            case DRAGON_KEEPER -> CitizenModel.POUCH;
         };
     }
 

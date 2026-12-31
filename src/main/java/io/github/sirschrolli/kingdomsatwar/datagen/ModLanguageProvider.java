@@ -378,6 +378,14 @@ public class ModLanguageProvider extends LanguageProvider {
         text("gui.kingdomsatwar.dragon.help.5", "Dye: his scales take on the colour", "Farbstoff: Seine Schuppen nehmen die Farbe an");
         text("gui.kingdomsatwar.dragon.help.6", "Water bucket: washes the dye off", "Wassereimer: wäscht die Farbe ab");
         text("gui.kingdomsatwar.dragon.help.7", "Empty hand: ride; while sneaking: follow, stay, roam", "Leere Hand: aufsitzen; geduckt: folgen, bleiben, streifen");
+        text("gui.kingdomsatwar.dragon.help.fly", "In the air, with %s held …", "In der Luft, mit gehaltener Taste %s …");
+        text("gui.kingdomsatwar.dragon.help.fly.1", "%s: fly faster, as long as his breath lasts", "%s: schneller fliegen, solange seine Puste reicht");
+        text("gui.kingdomsatwar.dragon.help.fly.2", "%s or %s: roll – arrows miss you", "%s oder %s: Rolle – Pfeile gehen daneben");
+        text("gui.kingdomsatwar.dragon.help.fly.3", "%s: turn around", "%s: Kehre");
+        text("gui.kingdomsatwar.dragon.help.fly.4", "%s: loop", "%s: Looping");
+        text("gui.kingdomsatwar.dragon.help.leap", "Jump off high up: strike an enemy as you fall, or hold %s and he catches you", "Hoch oben abspringen: im Fallen einen Feind treffen oder %s halten, dann fängt er dich auf");
+        text("message.kingdomsatwar.dragon_leap", "Strike an enemy as you fall, or hold %s: %s will catch you", "Triff im Fallen einen Feind, oder halte %s: %s fängt dich auf");
+        text("message.kingdomsatwar.dragon_caught", "%s has caught you", "%s hat dich aufgefangen");
         text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
         text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
         text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");

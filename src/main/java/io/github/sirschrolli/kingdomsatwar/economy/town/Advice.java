@@ -228,7 +228,8 @@ public final class Advice {
             }
         }
         for (BuildingType type : BuildingType.values()) {
-            if (type.jobs() > 0 && allowed(town, type) && town.count(type) == 0) {
+            // (einen Drachenhorst baut, wer Drachen hat – dazu muss der Rat niemanden drängen)
+            if (type.jobs() > 0 && type != BuildingType.DRAGON_ROOST && allowed(town, type) && town.count(type) == 0) {
                 return type;
             }
         }

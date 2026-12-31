@@ -210,6 +210,10 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
 
     /** Liegt das Ei an einem Ort, an dem es brüten kann? */
     public boolean canIncubate(Level level, BlockPos pos, BlockState state) {
+        // im Drachenhorst hält der Pfleger jedes Ei warm (oder kalt, oder nass), wie es das eben braucht
+        if (level instanceof ServerLevel server && io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(server, pos) == 2) {
+            return true;
+        }
         return switch (this.breed) {
             case FIRE -> anyNearby(level, pos, 2, s -> s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.FIRE)
                     || s.getFluidState().is(FluidTags.LAVA) || s.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(s));

@@ -27,7 +27,17 @@ zweiköpfiger Drache · Drachenhorst als Bau · Drachenpfleger · Wilde überfal
 - **Odem** aus dem wirklichen Maul (`client/dragon/DragonBreathFx`), wen er trifft, entscheidet `DragonBreath`.
 - **Vier seltene** (`dragon/DragonBreed`, `tools/wesen/drachen_selten.py`): Kristall (Odem geht durch Rüstung), Knochen (zehrt, heilt ihn), Zwerg (Schulter, `entity/dragon/Perch`), zwei Köpfe (Feuer und Eis). Eier aus den Eiern der Elementdrachen (Rezepte), jedes brütet an seinem eigenen Ort (`ElementalDragonEggBlock.canIncubate`).
 
+- **Boss-Drachen** (`tools/wesen/drachen_bosse.py`, ausgeben mit `python3 ausgeben.py bosse [ART…]`): Pyrrhon, Glaciara, Nyxar, Verdantis, Terragon; Voltarion geht auf seinen Flügeln (`Wyvern`), Thalassa ist eine Schlange (`Schlange`). Im Spiel `client/boss/BossDragonRenderer`;
+  ihre Angriffe stehen weiter als Winkel in `client/boss/DragonMotion`, `BossLay` übersetzt sie, `DragonPoser.Extra` legt sie darüber. Wo ihr Maul ist, sagt `mouthPosition()` der Entität; ob es stimmt, schreibt die Vorführung `boss_film_NAME` ins Protokoll (`GELENK maul`).
+  Vorführungen: `boss_neu[NAME+NAME]`, `boss_film_NAME` (Angriffe), `boss_ende_NAME` (Erwachen und Tod).
+- **Wesen** (`dragon/DragonCharacter`: acht, aus der Kennung gerechnet; was er von selbst tut: `entity/dragon/DragonTraits`), **Narben und Ringe** (`entity/dragon/DragonMarks`, Formen `…_zeichen`), **Banner** am Mast hinter dem Sattel (`client/dragon/DragonBanner`),
+  **Färben** (`client/dragon/DragonDye`, rechnet die Bilder im Raum OKLab um, nebenher und nur einmal), **Schlaf** (wer sitzt, rollt sich nachts ein: `DragonEntity.dozes`).
+
+## Vorschau 14 (in Arbeit)
+- **Flugkunststücke** (`entity/dragon/DragonStunt` = Bahn und Drehung, `DragonFlight` = Steuerung und Puste, `client/dragon/DragonSeatView` = Blick und Anzeige): Strg + links/rechts Rolle (Geschosse gehen daneben), Strg + zurück Kehre, Strg + Sprung Looping, Strg + vor Eilflug. Film: `drachen_kunst`.
+- **Abspringen** (`entity/dragon/DragonLeap`): Hieb aus dem Fall, je tiefer desto härter; Sprungtaste halten = der Drache fängt ihn auf.
+- **Drachenhorst** (`economy/town/RoostDesigns`, `BuildingType.DRAGON_ROOST`, ab Marktstadt) und **Drachenpfleger** (`Profession.DRAGON_KEEPER`, seine Runde in `economy/citizen/Jobs`, Wirkung in `entity/dragon/DragonRoost`). Bilder: `townplan_dragon_roost`, `drachen_horst`.
+
 ## Danach
-- **Boss-Drachen** (Pyrrhon, Glaciara, Voltarion, Verdantis, Terragon, Thalassa, Nyxar): Sie haben noch die alten Kastenmodelle und fallen neben den neuen ab. Plan: neue Haut aus demselben Baukasten; ihre Angriffe stehen als Winkel in `client/boss/DragonMotion` und werden darübergelegt.
-- Dann: Charakter, Narben, Färben, Wappen, Kunststücke, Abspringen und Auffangen, Drache gegen Drache, Horst, Pfleger, wilde Drachen (Hort, Überfälle, Reviere), feindliche Reiter.
+- **Wilde Drachen** (Hort als Bauwerk, Reviere, Überfälle auf Dörfer), **Drache gegen Drache** (Verkrallen in der Luft), **feindliche Drachenreiter** in den Kriegen der Reiche.
 - Aufräumen: `DragonModel`, `DragonArmorLayer`, `DragonGeometry`, `DragonArmorGeometry` und ihre Bilder, sobald nichts mehr sie benutzt.

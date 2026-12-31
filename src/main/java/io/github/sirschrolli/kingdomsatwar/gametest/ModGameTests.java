@@ -1107,7 +1107,7 @@ public final class ModGameTests {
         float previousScale = 0;
         for (DragonStage stage : DragonStage.values()) {
             helper.assertTrue(dragon.getStage() == stage, "Erwartet Stufe " + stage + ", ist " + dragon.getStage());
-            helper.assertValueEqual((float) dragon.getMaxHealth(), (float) stage.maxHealth(), "Leben in Stufe " + stage);
+            helper.assertTrue(Math.abs(dragon.getMaxHealth() - stage.maxHealth() * dragon.character().health()) < 0.01, "Leben in Stufe " + stage + ": " + dragon.getMaxHealth());
             helper.assertTrue(dragon.getScale() > previousScale, "Drache wird in Stufe " + stage + " nicht größer");
             helper.assertTrue(stage.rideable() == (stage.number() >= 4), "Reiten ab Stufe 4");
             previousScale = dragon.getScale();

@@ -43,6 +43,11 @@ public enum BuildingType implements StringRepresentable {
     TOWNHOUSE(TownTier.MARKET_TOWN, 135, 4, 0),
     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
+    /**
+     * Der Drachenhorst (seit 2.0, {@link RoostDesigns}): ein Turm mit breitem Landedeck und Nest. In seiner Nähe erholen sich Drachen und wachsen schneller, und jedes Drachenei
+     * brütet dort (siehe {@link io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost}). Arbeitsplatz des Drachenpflegers.
+     */
+    DRAGON_ROOST(TownTier.MARKET_TOWN, 270, 1, 1),
     THRONE_HALL(TownTier.CITY, 567, 0, 0),
     /**
      * Der Burgplan (seit 3.2.0): seine „Entwürfe“ sind die Bausteine einer Burg (Türme, Mauern, Torhaus, siehe {@link CastleDesigns}),
@@ -123,6 +128,7 @@ public enum BuildingType implements StringRepresentable {
             case TOWNHOUSE -> ModBlocks.TIMBER_FRAME.get().asItem();
             case BARRACKS -> Items.IRON_SWORD;
             case MAP_HOUSE -> Items.CARTOGRAPHY_TABLE;
+            case DRAGON_ROOST -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_SADDLE.get();
             case THRONE_HALL -> ModBlocks.THRONE.get().asItem();
             case CASTLE -> ModBlocks.MEDIEVAL_STONE_BATTLEMENT.get().asItem();
             case HERB_GARDEN -> Items.FERN;

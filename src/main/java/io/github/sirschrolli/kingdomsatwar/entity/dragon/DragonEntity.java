@@ -117,6 +117,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private static final byte EVENT_BITE = 111;
     /** Biss mit Richtung: 112 tief hinab … 114 geradeaus … 116 hoch hinauf. */
     private static final byte EVENT_BITE_AIMED = 114;
+    /** Womit ein Kunststück beginnt: 121 bis 124 (siehe {@link DragonStunt}). */
+    static final byte EVENT_STUNT = 121;
     /** Prankenhieb und Schwanzhieb, je links und rechts: 117 bis 120. */
     private static final byte EVENT_BLOW = 117;
     private static final String[] BLOWS = {"pranke_l", "pranke_r", "schwanz_l", "schwanz_r"};
@@ -210,6 +212,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     private final DragonTraits traits = new DragonTraits(this);
     /** Was man ihm ansieht: Narben und Ringe. */
     private final DragonMarks marks = new DragonMarks(this);
+    /** Kunststücke, Eilflug und Puste. */
+    private final DragonFlight flight = new DragonFlight(this);
     /** Möchte der Zwergdrache (wieder) auf die Schulter? */
     private boolean wantsPerch;
     /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
@@ -398,6 +402,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
+            DragonLeap.begin(player, this);
+        }
         if (this.wish >= 0 && !this.isVehicle() && !this.level().isClientSide()) {
             int mode = this.wish;
             this.wish = -1;
@@ -543,6 +550,20 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         return this.marks;
     }
 
+    public DragonFlight flight() {
+        return this.flight;
+    }
+
+    /** Er schaut sofort dorthin (nach einer Kehre), ohne sich erst noch hinzudrehen. */
+    void face(float yaw) {
+        this.setYRot(yaw);
+        this.yRotO = yaw;
+        this.yBodyRot = yaw;
+        this.yBodyRotO = yaw;
+        this.yHeadRot = yaw;
+        this.yHeadRotO = yaw;
+    }
+
     void showMarks() {
         this.entityData.set(DATA_MARKS, this.marks.packed());
     }
@@ -639,7 +660,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             return;                                                                    // (er hält sich fest, siehe Perch)
         }
         if (this.isFlying()) {
-            float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
+            Vec3 way = this.flight.way();
+            if (way != null) {
+                // im Kunststück folgt er seiner Bahn; stößt er an, ist es vorbei
+                this.setDeltaMovement(way);
+                this.move(net.minecraft.world.entity.MoverType.SELF, way);
+                if (this.horizontalCollision || this.verticalCollision) {
+                    this.flight.stop();
+                }
+                this.calculateEntityAnimation(true);
+                return;
+            }
+            float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED) * this.flight.pace();
             // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
             this.travelFlying(input, speed * (this.isVehicle() ? 1.0f : 0.36f));
             this.calculateEntityAnimation(true);
@@ -704,6 +736,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     @Override
     protected void tickRidden(Player controller, Vec3 riddenInput) {
         super.tickRidden(controller, riddenInput);
+        this.flight.steer(controller);
+        if (this.flight.loops()) {
+            // im Überschlag hält er seine Richtung
+            this.setRot(this.flight.heading(), 0.0f);
+            this.yRotO = this.yBodyRot = this.yHeadRot = this.flight.heading();
+            return;
+        }
         Vec2 rotation = new Vec2(controller.getXRot() * 0.5f, controller.getYRot());
         float yRot = this.getYRot();
         yRot += Mth.wrapDegrees(rotation.y - yRot) * (this.isFlying() ? 0.12f : 0.25f);
@@ -1147,6 +1186,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     @Override
     public void tick() {
         super.tick();
+        this.flight.tick();
         if (this.level().isClientSide()) {
             this.clientAnimTick();
         }
@@ -1177,7 +1217,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
 
         // Steigen und Sinken, Schräglage in Kurven
         this.flightPitchO = this.flightPitch;
-        float pitch = flying ? (float) Mth.clamp(Math.atan2(dy, Math.max(horizontal, 0.08)) * Mth.RAD_TO_DEG, -40.0, 35.0) : 0.0f;
+        float pitch = flying && !this.flight.loops() ? (float) Mth.clamp(Math.atan2(dy, Math.max(horizontal, 0.08)) * Mth.RAD_TO_DEG, -40.0, 35.0) : 0.0f;
         this.flightPitch += (pitch - this.flightPitch) * 0.15f;
         this.bankO = this.bank;
         float bankWanted = flying ? Mth.clamp(-turn * 4.0f, -32.0f, 32.0f) : 0.0f;
@@ -1374,6 +1414,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
             this.addGrowth(20);
         }
+        if ((this.tickCount + this.getId()) % 40 == 0) {
+            DragonRoost.rest(level, this);
+        }
         if (this.isFlying() && !this.isVehicle() && !this.onWarOrder() && this.getTarget() == null && this.flyingMoveControl != null) {
             // ohne Flugziel bleibt er nicht in der Luft stehen (kurz über dem Boden schwebend, mit schlagenden Flügeln):
             // er sinkt sanft und landet
@@ -1458,6 +1501,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             this.blow = BLOWS[id - EVENT_BLOW];
             this.blowLasts = BLOW_LASTS[1 + (id - EVENT_BLOW) / 2];
             this.biteAnimation.start(this.tickCount);
+        } else if (id >= EVENT_STUNT && id < EVENT_STUNT + DragonStunt.values().length) {
+            this.flight.show(DragonStunt.values()[id - EVENT_STUNT]);
         } else {
             super.handleEntityEvent(id);
         }

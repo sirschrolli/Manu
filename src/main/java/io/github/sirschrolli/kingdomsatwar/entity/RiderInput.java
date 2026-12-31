@@ -10,7 +10,15 @@ import net.minecraft.world.entity.player.Player;
  * ohne „allow-flight“ würfe den Reiter nach vier Sekunden in der Luft hinaus).
  */
 public final class RiderInput {
+    /** Die Tasten des Spielers an diesem Bildschirm (der Client trägt das beim Start ein; auf einem Server ohne Bildschirm bleibt es leer). */
+    public static java.util.function.Function<Player, net.minecraft.world.entity.player.Input> screen = player -> net.minecraft.world.entity.player.Input.EMPTY;
+
     private RiderInput() {}
+
+    /** Alles, was der Reiter gerade drückt. */
+    public static net.minecraft.world.entity.player.Input keys(Player rider) {
+        return rider instanceof ServerPlayer server ? server.getLastClientInput() : screen.apply(rider);
+    }
 
     /** Hält der Reiter die Sprungtaste? */
     public static boolean jumping(Player rider) {

@@ -102,6 +102,14 @@ public class BossDragonRenderer<T extends DragonBossEntity> extends MobRenderer<
         super.extractRenderState(entity, state, partialTicks);
         DragonBossRenderer.read(entity, state, partialTicks);
         state.living = !this.serpent;
+        if (state.bossState == DragonBossEntity.State.AWAKENING || state.bossState == DragonBossEntity.State.DYING) {
+            // er steigt aus dem Boden auf (oder versinkt darin): Dort unten ist es finster, hell ist es erst darüber
+            net.minecraft.core.BlockPos.MutableBlockPos at = net.minecraft.core.BlockPos.containing(entity.getLightProbePosition(partialTicks)).mutable();
+            for (int i = 0; i < 16 && entity.level().getBlockState(at).isSolidRender(); i++) {
+                at.move(net.minecraft.core.Direction.UP);
+            }
+            state.lightCoords = net.minecraft.util.LightCoordsUtil.getLightCoords(entity.level(), at);
+        }
         Mind mind = this.minds.computeIfAbsent(entity, e -> new Mind(new DragonRig(NECKS, this.tails)));
         this.motion.pose(state, this.pose);
         // (der Schwanz der Drachen zieht seiner Bahn schon selbst nach, siehe DragonPoser: Die Federn sehen darum keine Drehung)

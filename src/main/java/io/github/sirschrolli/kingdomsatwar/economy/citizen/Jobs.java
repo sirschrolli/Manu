@@ -2966,6 +2966,89 @@ final class Jobs {
             }
         }
 
+        /** Der Drache, um den sich der Pfleger gerade kümmert, seit wann er zu ihm unterwegs ist, wie lange er ihn schon bürstet und wann die nächste Runde fällig ist. */
+        private io.github.sirschrolli.kingdomsatwar.entity.dragon.@Nullable DragonEntity patient;
+        private int tending;
+        private int brushed;
+        private int nextRound = 160;
+
+        /**
+         * Der Drachenpfleger macht die Runde (seit 2.0): Er geht zu dem Drachen am Horst, der ihn am nötigsten hat, bürstet ihn und gibt ihm zu fressen; dabei löst sich ab und zu
+         * eine alte Schuppe, die ins Lager kommt. Zurück kommt, ob er gerade bei einem ist.
+         */
+        private boolean tend() {
+            Town.Building shop = this.workplace();
+            if (shop == null) {
+                return false;
+            }
+            ServerLevel level = this.level();
+            net.minecraft.util.RandomSource random = this.citizen.getRandom();
+            if (this.patient != null && (!this.patient.isAlive() || this.patient.isFlying() || this.patient.isVehicle() || this.patient.getTarget() != null || ++this.tending > 700)) {
+                this.patient = null;
+                this.nextRound = 300;
+            }
+            if (this.patient == null) {
+                if (this.nextRound-- > 0) {
+                    return false;
+                }
+                this.nextRound = 900 + random.nextInt(700);
+                for (var dragon : io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.guests(level, shop.origin())) {
+                    if (!dragon.isFlying() && !dragon.isPerched() && dragon.getTarget() == null && Math.abs(dragon.getY() - this.citizen.getY()) < 4.0
+                            && (this.patient == null || dragon.getHealth() / dragon.getMaxHealth() < this.patient.getHealth() / this.patient.getMaxHealth() - 0.01f)) {
+                        this.patient = dragon;
+                    }
+                }
+                this.tending = 0;
+                this.brushed = 0;
+                if (this.patient == null) {
+                    return false;
+                }
+            }
+            var dragon = this.patient;
+            if (!this.walkTo(dragon.blockPosition(), dragon.getBbWidth() * 0.5 + 2.2, 0.7)) {
+                this.citizen.setWorking(false);
+                return true;
+            }
+            this.citizen.setWorking(true);
+            this.citizen.getLookControl().setLookAt(dragon.getX(), dragon.getY() + dragon.getBbHeight() * 0.7, dragon.getZ());
+            this.brushed++;
+            if (this.brushed % 16 == 0) {
+                this.citizen.swingArm();
+                level.playSound(null, this.citizen.blockPosition(), SoundEvents.BRUSH_GENERIC, SoundSource.NEUTRAL, 0.7f, 0.8f + random.nextFloat() * 0.2f);
+            }
+            if (this.brushed == 70) {
+                dragon.heal(dragon.getMaxHealth() * 0.1f);
+                dragon.addGrowth(600);
+                level.playSound(null, dragon.blockPosition(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DRAGON_EAT.get(), SoundSource.NEUTRAL, 1.0f, dragon.getVoicePitch());
+                level.sendParticles(ParticleTypes.HEART, dragon.getX(), dragon.getY() + dragon.getBbHeight(), dragon.getZ(), 4, 0.5, 0.2, 0.5, 0.0);
+            }
+            if (this.brushed >= 140) {
+                level.playSound(null, dragon.blockPosition(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DRAGON_PURR.get(), SoundSource.NEUTRAL, 1.0f, dragon.getVoicePitch());
+                Town town = this.town();
+                if (town != null && random.nextInt(10) == 0) {
+                    ItemStack scale = new ItemStack(ModItems.DRAGON_SCALES.get(dragon.getDragonType()).get());
+                    ItemStack rest = TownStorage.store(level, town, scale, this.citizen.blockPosition());
+                    if (!rest.isEmpty()) {
+                        this.citizen.spawnAtLocation(level, rest);
+                    }
+                }
+                this.patient = null;
+            }
+            return true;
+        }
+
+        /** Zwischen den Runden räuchert er Fleisch für seine Schützlinge. */
+        private void smokeMeat(Town.Building shop) {
+            BlockPos smoker = shop.world(shop.plan().anchor("trough", new BlockPos(-3, 1, 3)));
+            this.citizen.setWorking(true);
+            this.lookAt(smoker);
+            if (this.work % 44 == 0) {
+                this.citizen.swingArm();
+                this.level().playSound(null, smoker, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.8f, 1.0f);
+                this.level().sendParticles(ParticleTypes.SMOKE, smoker.getX() + 0.5, smoker.getY() + 1.1, smoker.getZ() + 0.5, 5, 0.15, 0.1, 0.15, 0.01);
+            }
+        }
+
         private @Nullable BlockPos spot() {
             Town.Building shop = this.workplace();
             Town town = this.town();
@@ -3005,6 +3088,9 @@ final class Jobs {
             if (this.town() instanceof Town home && this.errands(home)) {
                 return;
             }
+            if (this.profession() == Profession.DRAGON_KEEPER && this.tend()) {
+                return;
+            }
             BlockPos spot = this.spot();
             if (spot == null || !this.walkTo(spot, 1.3, 0.6)) {
                 this.citizen.setWorking(false);
@@ -3038,6 +3124,8 @@ final class Jobs {
                 if (this.work % 90 == 45) {
                     this.level().playSound(null, bench, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.4f, 1.3f);
                 }
+            } else if (this.profession() == Profession.DRAGON_KEEPER && shop != null) {
+                this.smokeMeat(shop);
             } else {
                 this.citizen.setWorking(false);
                 if (this.work % 120 == 0) {

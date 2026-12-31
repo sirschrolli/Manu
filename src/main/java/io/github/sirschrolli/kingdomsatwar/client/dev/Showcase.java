@@ -182,6 +182,8 @@ final class Showcase {
                 case "drachen_fenster" -> DragonLooksShowcase.window(steps);
                 case "drachen_wappen" -> DragonLooksShowcase.crest(steps);
                 case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
+                case "drachen_kunst" -> DragonLooksShowcase.stunts(steps);
+                case "drachen_horst" -> DragonLooksShowcase.roost(steps);
                 case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
                 case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);

@@ -52,6 +52,7 @@ final class Blueprints {
                     StatelyHouses::tallHouseBrown);
             case BARRACKS -> List.of(Blueprints::barracks, WorkDesigns::guardTower, CivicDesigns::armoury, CivicDesigns::armouryRed);
             case MAP_HOUSE -> List.of(Blueprints::mapHouse, WorkDesigns::observatory, CivicDesigns::starTower, CivicDesigns::starTowerBrick);
+            case DRAGON_ROOST -> List.of(RoostDesigns::tower, RoostDesigns::towerLime);
             case THRONE_HALL -> List.of(Blueprints::throneHall, CivicDesigns::royalHall);
             case CASTLE -> List.of(CastleDesigns::squareTower, CastleDesigns::roundTower, CastleDesigns::wall, CastleDesigns::stairWall,
                     CastleDesigns::gatehouse);

@@ -377,7 +377,7 @@ public final class TownLife {
     /** Für welchen Beruf gerade jemand gebraucht wird: erst wer satt macht, dann wer Baustoffe bringt, dann die anderen. */
     public static @Nullable Profession vacancy(Town town, int foodDays) {
         List<Profession> order = new ArrayList<>(List.of(Profession.LUMBERJACK, Profession.MINER, Profession.FARMER, Profession.SMITH,
-                Profession.INNKEEPER, Profession.MERCHANT, Profession.GLASSBLOWER, Profession.CARTOGRAPHER));
+                Profession.INNKEEPER, Profession.MERCHANT, Profession.GLASSBLOWER, Profession.CARTOGRAPHER, Profession.DRAGON_KEEPER));
         if (foodDays < 4) {
             order.remove(Profession.FARMER);
             order.addFirst(Profession.FARMER);

@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
+import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
@@ -56,6 +57,11 @@ final class DragonGearGameTests {
 
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DYED = test("dragon_dyed", DragonGearGameTests::dyed);
 
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STUNTS = test("dragon_stunts", DragonGearGameTests::stunts);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEAP = test("dragon_leap", DragonGearGameTests::leap);
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ROOST = test("dragon_roost", DragonGearGameTests::roost);
+
     private DragonGearGameTests() {}
 
     private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> what) {
@@ -65,7 +71,7 @@ final class DragonGearGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED)) {
+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED, STUNTS, LEAP, ROOST)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -235,6 +241,139 @@ final class DragonGearGameTests {
         dragon.discard();
         owner.discard();
         helper.succeed();
+    }
+
+    private static DragonEntity airborne(GameTestHelper helper, DragonBreed breed, double high) {
+        DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
+        dragon.setNoAi(false);
+        dragon.removeAllGoals(goal -> true);
+        dragon.setPos(dragon.getX(), dragon.getY() + high, dragon.getZ());
+        dragon.setFlying(true);
+        return dragon;
+    }
+
+    /** Looping: hinauf, rücklings hinüber und wieder dort heraus, wo er begann. Kehre: Danach fliegt er höher und andersherum. Rolle: zur Seite, und Pfeile gehen daneben. */
+    private static void stunts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = airborne(helper, DragonBreed.LIGHTNING, 14.0);
+        double[] top = {0.0};
+        double y = dragon.getY();
+        dragon.setDeltaMovement(0.0, 0.0, 0.7);
+        helper.assertTrue(dragon.flight().begin(DragonStunt.LOOP) && !dragon.flight().begin(DragonStunt.TURN), "Er beginnt keinen Looping oder zwei Kunststücke zugleich");
+        helper.onEachTick(() -> top[0] = Math.max(top[0], dragon.getY() - y));
+        helper.runAfterDelay(20, () -> helper.assertTrue(dragon.flight().over(0.0f) > 2.6f && dragon.flight().over(0.0f) < 4.2f, "In der Mitte liegt er nicht auf dem Rücken: " + dragon.flight().over(0.0f)));
+        helper.runAfterDelay(41, () -> {
+            helper.assertTrue(dragon.flight().stunt() == null && top[0] > 5.0 && Math.abs(dragon.getY() - y) < 2.5, "Der Looping geht nicht auf: höchstens " + top[0] + ", am Ende " + (dragon.getY() - y));
+            helper.assertTrue(dragon.flight().breath() < 90.0f, "Es kostet keine Puste");
+        });
+        double[] at = new double[2];
+        helper.runAfterDelay(60, () -> {
+            dragon.setYRot(0.0f);
+            at[0] = dragon.getY();
+            helper.assertTrue(dragon.flight().begin(DragonStunt.TURN), "Er macht keine Kehre (Puste " + dragon.flight().breath() + ")");
+        });
+        helper.runAfterDelay(92, () -> {
+            helper.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(dragon.getYRot() - 180.0f)) < 25.0f, "Nach der Kehre schaut er nach " + dragon.getYRot());
+            helper.assertTrue(dragon.getY() > at[0] + 2.0, "Die Kehre bringt ihn nicht höher: " + (dragon.getY() - at[0]));
+            dragon.setYRot(0.0f);
+            dragon.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        });
+        helper.runAfterDelay(200, () -> {
+            // (ohne Ziel ist er inzwischen gelandet: noch einmal hinauf)
+            dragon.setPos(dragon.getX(), y, dragon.getZ());
+            dragon.setFlying(true);
+            at[1] = dragon.getX();
+            helper.assertTrue(dragon.flight().begin(DragonStunt.ROLL_LEFT), "Er rollt nicht (Puste " + dragon.flight().breath() + ")");
+        });
+        helper.runAfterDelay(206, () -> {
+            var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(level, EntitySpawnReason.COMMAND);
+            float before = dragon.getHealth();
+            dragon.hurtServer(level, level.damageSources().arrow(arrow, null), 6.0f);
+            helper.assertTrue(dragon.getHealth() == before, "In der Rolle trifft ihn ein Pfeil");
+            arrow.discard();
+        });
+        helper.runAfterDelay(222, () -> {
+            helper.assertTrue(dragon.getX() > at[1] + 4.0, "Die Rolle nach links trägt ihn nicht zur Seite: " + (dragon.getX() - at[1]));
+            dragon.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Wer abspringt, trifft im Fallen härter und fällt weich; wer ruft, sitzt wieder im Sattel, bevor er unten ist. */
+    private static void leap(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DragonEntity dragon = airborne(helper, DragonBreed.EARTH, 26.0);
+        ServerPlayer owner = player(helper, dragon);
+        dragon.tame(owner);
+        owner.setPos(dragon.getX(), dragon.getY() + 3.0, dragon.getZ());
+        helper.assertTrue(owner.startRiding(dragon), "Er sitzt nicht auf");
+        owner.stopRiding();
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonLeap.leaping(owner), "Der Sprung aus der Höhe zählt nicht");
+        double[] down = {0.0, 0.0};
+        int[] phase = {0};
+        SoldierEntity foe = foe(level, owner.getX() + 9.0, helper.absolutePos(new BlockPos(0, TownGameTests.ground(helper), 0)).getY(), owner.getZ());
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+        foe.setHealth(400.0f);
+        helper.onEachTick(() -> {
+            if (owner.isPassenger() || owner.isRemoved()) {
+                return;
+            }
+            // (ein Testspieler fällt nicht von selbst)
+            down[0] = Math.min(1.6, down[0] + 0.08);
+            owner.setPos(owner.getX(), owner.getY() - down[0], owner.getZ());
+            owner.setDeltaMovement(0.0, -down[0], 0.0);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(owner));
+            if (phase[0] == 0 && owner.getY() < foe.getY() + 14.0) {
+                phase[0] = 1;
+                foe.hurtServer(level, level.damageSources().playerAttack(owner), 10.0f);
+                down[1] = 400.0f - foe.getHealth();
+                foe.discard();
+                io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonLeap.call(owner);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(phase[0] == 1 && owner.getVehicle() == dragon, "Er fängt ihn nicht auf (Abstand " + dragon.distanceTo(owner) + ", Phase " + phase[0] + ")");
+            helper.assertTrue(owner.getY() > foe.getY() + 0.5, "Erst am Boden fängt er ihn auf");
+            helper.assertTrue(down[1] > 0.0, "Der Hieb aus dem Fall trifft nicht");
+            dragon.discard();
+            owner.discard();
+        });
+    }
+
+    /** Am Drachenhorst: Drachen erholen sich, mit Pfleger doppelt so gut, jedes Ei brütet, und der Pfleger geht zu ihnen und füttert sie. */
+    private static void roost(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TownGameTests.clearTowns(level.getServer());
+        DragonEntity dragon = dragon(helper, DragonBreed.EARTH, DragonStage.JUVENILE);
+        ServerPlayer owner = player(helper, dragon);
+        dragon.tame(owner);
+        BlockPos ground = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper), 24));
+        var town = TownGameTests.found(helper, owner, new BlockPos(24, TownGameTests.ground(helper), 24));
+        var roost = new io.github.sirschrolli.kingdomsatwar.economy.town.Town.Building(io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST, ground.offset(-6, 0, 6),
+                Rotation.NONE);
+        BlockPos nest = ground.offset(6, 0, 4);
+        var egg = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.dragonEgg(DragonBreed.WATER);
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 0 && !egg.canIncubate(level, nest, egg.defaultBlockState()), "Ohne Horst gibt es Pflege");
+        town.addBuilding(roost);
+        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 1, "Der Horst wirkt nicht");
+        helper.assertTrue(!egg.canIncubate(level, nest, egg.defaultBlockState()), "Ohne Pfleger brütet ein Wasserei im Trockenen");
+        dragon.setNoAi(false);
+        dragon.removeAllGoals(goal -> true);
+        dragon.setInSittingPose(true);
+        dragon.setHealth(dragon.getMaxHealth() * 0.5f);
+        float[] health = {dragon.getHealth(), 0.0f};
+        helper.runAfterDelay(121, () -> {
+            health[1] = dragon.getHealth() - health[0];
+            helper.assertTrue(health[1] > 0.0f, "Er erholt sich am Horst nicht");
+            var keeper = io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
+            helper.assertTrue(keeper != null && town.workers(roost.origin()) == 1, "Der Pfleger findet keine Arbeit am Horst");
+            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 2 && egg.canIncubate(level, nest, egg.defaultBlockState()), "Mit Pfleger brütet das Ei nicht");
+            keeper.discard();
+            dragon.discard();
+            owner.discard();
+            TownGameTests.clearTowns(level.getServer());
+            helper.succeed();
+        });
     }
 
     /** Gibt ihm eine Kennung, zu der dieses Wesen gehört. */

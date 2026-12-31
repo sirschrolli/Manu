@@ -57,6 +57,9 @@ public final class DragonPoser {
         public boolean perched;
         /** Trägt er Sattel oder Reiter, legen sich die Stacheln zwischen den Schultern an (0 bis 1, weich). */
         public float mount;
+        /** Im Kunststück: Drehung um die Längsachse (nach rechts) und Überschlag nach hinten (Bogenmaß). */
+        public float spin;
+        public float over;
         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
         public final float[] ground = new float[4];
         /** Was ein Boss über seine gewöhnlichen Bewegungen legt (sonst {@code null}). */
@@ -616,8 +619,8 @@ public final class DragonPoser {
                 b[o + 4] *= this.bf;
                 b[o + 5] = b[o + 5] * this.bf - (front + hind) * 0.5f * 0.94f;
                 b[o + 6] *= this.bf;
-                this.q.premul(this.r.rotationZ(in.bank * up * Mth.DEG_TO_RAD - tilt));
-                this.q.premul(this.r.rotationX(-in.pitch * up * (1.0f - 0.75f * this.hovering) * Mth.DEG_TO_RAD - slope));
+                this.q.premul(this.r.rotationZ(in.bank * up * Mth.DEG_TO_RAD - tilt + in.spin));
+                this.q.premul(this.r.rotationX(-in.pitch * up * (1.0f - 0.75f * this.hovering) * Mth.DEG_TO_RAD - slope - in.over));
                 if (extra != null) {
                     b[o + 5] += extra.sink;
                     this.q.premul(this.r.rotationZYX(extra.roll, extra.yaw, extra.pitch));

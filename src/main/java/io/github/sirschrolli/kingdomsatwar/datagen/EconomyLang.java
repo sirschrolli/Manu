@@ -117,6 +117,13 @@ final class EconomyLang {
         prof(t, "glassblower", "Glassblower", "Glasbläser",
                 "Blows glass at the bench of the glassworks and leads it into stained glass windows: sells windows, glass and panes; buys sand and dyes.",
                 "Bläst am Tisch der Glashütte Glas und setzt es zu Buntglasfenstern: verkauft Fenster, Glas und Scheiben; kauft Sand und Farbstoffe.");
+        // der Drachenpfleger (seit 2.0)
+        prof(t, "dragon_keeper", "Dragon Keeper", "Drachenpfleger",
+                "Looks after the dragons at the roost: brushes and feeds them and keeps every egg just right. Sells saddles, saddlebags, horns and food; buys meat, bones and shed scales.",
+                "Kümmert sich um die Drachen am Horst: bürstet und füttert sie und hält jedes Ei genau richtig. Verkauft Sättel, Satteltaschen, Hörner und Futter; kauft Fleisch, Knochen "
+                        + "und abgeworfene Schuppen.");
+        t.add("profession.kingdomsatwar.dragon_keeper.benefit", "Dragons near the roost heal and grow twice as fast, and any dragon egg hatches there.",
+                "Drachen am Horst heilen und wachsen doppelt so schnell, und jedes Drachenei brütet dort.");
     }
 
     private static void prof(Text t, String id, String en, String de, String descEn, String descDe) {
@@ -244,6 +251,13 @@ final class EconomyLang {
                         + "in ihren eigenen Wänden zeigt sie ihr schönstes Buntglas. Ein Bett; Arbeitsplatz eines Glasbläsers.");
         designs(t, "glassworks", "Brick glassworks", "Glashütte aus Ziegeln", "Glassworks with a cone kiln", "Glashütte mit Kegelofen",
                 "Slate-roofed glassworks with a cone kiln", "Glashütte mit Kegelofen und Schieferdach");
+        // der Drachenhorst (seit 2.0)
+        bld(t, "dragon_roost", "Dragon Roost", "Drachenhorst",
+                "A tower of fieldstone that carries a broad deck of oak beams: open in front, where they land, with a nest under a high roof at the back. Dragons nearby recover and grow "
+                        + "faster. One bed; workplace of a dragon keeper – with him, any dragon egg hatches here.",
+                "Ein Turm aus Feldstein, der ein breites Deck aus Eichenbalken trägt: vorn offen, dort landen sie, hinten unter einem hohen Dach das Nest. Drachen in der Nähe erholen "
+                        + "sich und wachsen schneller. Ein Bett; Arbeitsplatz eines Drachenpflegers – mit ihm brütet hier jedes Drachenei.");
+        designs(t, "dragon_roost", "Dark roost under slate", "Dunkler Horst unter Schiefer", "Bright roost under red tiles", "Heller Horst unter roten Ziegeln");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

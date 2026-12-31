@@ -26,7 +26,9 @@ public enum Profession implements StringRepresentable {
     INNKEEPER(54, true, 3),
     CARTOGRAPHER(81, true, 3),
     /** Der Glasbläser (seit 3.2.14): arbeitet am Glasbläsertisch der Glashütte und verkauft Buntglasfenster. */
-    GLASSBLOWER(72, true, 3);
+    GLASSBLOWER(72, true, 3),
+    /** Der Drachenpfleger (seit 2.0): füttert und bürstet die Drachen am Horst, hütet die Eier und verkauft Sattelzeug und Futter. */
+    DRAGON_KEEPER(90, true, 3);
 
     public static final Codec<Profession> CODEC = StringRepresentable.fromEnum(Profession::values);
 
@@ -77,6 +79,7 @@ public enum Profession implements StringRepresentable {
             case INNKEEPER -> BuildingType.TAVERN;
             case CARTOGRAPHER -> BuildingType.MAP_HOUSE;
             case GLASSBLOWER -> BuildingType.GLASSWORKS;
+            case DRAGON_KEEPER -> BuildingType.DRAGON_ROOST;
         };
     }
 
@@ -92,6 +95,7 @@ public enum Profession implements StringRepresentable {
             case INNKEEPER -> Items.BREAD;
             case CARTOGRAPHER -> Items.MAP;
             case GLASSBLOWER -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_PIPE.get();
+            case DRAGON_KEEPER -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_FOOD.get();
         };
     }
 
@@ -100,6 +104,7 @@ public enum Profession implements StringRepresentable {
         return switch (this) {
             case BUILDER, FARMER, LUMBERJACK, MINER, GLASSBLOWER -> new ItemStack(this.tool());
             case SMITH -> new ItemStack(Items.MACE);
+            case DRAGON_KEEPER -> new ItemStack(Items.BRUSH);
             default -> ItemStack.EMPTY;
         };
     }

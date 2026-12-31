@@ -188,6 +188,22 @@ public final class Trading {
                 list.add(Offer.sell(Items.DYE.blue(), 4, 4));
                 list.add(Offer.sell(Items.DYE.red(), 4, 4));
             }
+            case DRAGON_KEEPER -> {
+                // seit 2.0: Futter und Sattelzeug für Drachen; er kauft Fleisch, Knochen, Heu und abgeworfene Schuppen
+                list.add(Offer.buy(ModItems.DRAGON_FOOD.get(), 4, 14));
+                list.add(Offer.buy(Items.COOKED_BEEF, 4, 12));
+                list.add(Offer.buy(ModItems.DRAGON_SADDLEBAGS.get(), 1, 150));
+                list.add(Offer.buy(ModItems.DRAGON_SADDLE.get(), 1, 240));
+                list.add(Offer.buy(ModItems.DRAGON_HORN.get(), 1, 180));
+                list.add(Offer.buy(Items.BRUSH, 1, 12));
+                list.add(Offer.sell(Items.BEEF, 12, 6));
+                list.add(Offer.sell(Items.MUTTON, 12, 5));
+                list.add(Offer.sell(Items.BONE, 16, 4));
+                list.add(Offer.sell(Items.HAY_BLOCK, 6, 5));
+                for (var scale : ModItems.DRAGON_SCALES.values()) {
+                    list.add(Offer.sell(scale.get(), 2, 12));
+                }
+            }
             default -> {
             }
         }

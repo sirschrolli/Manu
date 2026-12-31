@@ -28,7 +28,7 @@ from pixelart import CLEAR, hexc, mix  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "src" / "main" / "resources" / "assets" / "kingdomsatwar" / "textures" / "entity" / "citizen"
-SCRATCH = Path("/tmp/claude-0/-home-claude/50786bb5-6cc3-5907-a25e-13bee43305bb/scratchpad")
+SCRATCH = Path("/tmp")
 
 gs.PARTS.update({
     "brim": (64, 0, 14, 1, 14),
@@ -641,6 +641,47 @@ def glassblower(look, feminine: bool) -> Skin:
     return s
 
 
+def dragon_keeper(look, feminine: bool) -> Skin:
+    """Der Drachenpfleger (seit 2.0): dunkle Lederweste, auf der rechten Schulter ein Besatz aus abgeworfenen Schuppen, ein rostrotes Halstuch gegen den Rauch, Handschuhe bis
+    zum Ellbogen – und an der Weste ein paar Brandflecken."""
+    s, skin, hair = base(look, feminine)
+    rust = pal("#3a1208", "#64200e", "#923418", "#bc4c22", "#dc7038")
+    scale = pal("#0c2a30", "#14444c", "#1f656c", "#35898c", "#62b4b0")
+    vest = pal("#1e130c", "#342014", "#4c3020", "#66432c", "#80583c")
+    shirt = cloth(LINEN, 2, "kshirt", folds=(2,))
+    weste = cloth(vest, 3, "kvest", folds=(1, 6))
+
+    def front(x, y, w, h):
+        if y == 0 or y == 1 and 2 <= x <= 5:
+            return rust[3] if (x + y) % 2 else rust[2]                               # das Halstuch, vorn geknotet
+        if y == 2 and 3 <= x <= 4:
+            return rust[1]
+        if x in (3, 4) and y < 8:
+            return shirt(x, y, w, h)
+        return weste(x, y, w, h)
+
+    def back(x, y, w, h):
+        return rust[2] if y == 0 else weste(x, y, w, h)
+
+    torso(s, front, back, weste, top=rust[2])
+    belt(s, 8, buckle=IRON)
+    arms(s, shirt, 7, skin, gloves=vest, glove_from=6, cuff=vest[4])
+    # Schuppen auf der rechten Schulter, wie Dachziegel übereinander
+    s.rows("rsleeve", 0, 4, lambda x, y, w, h: scale[(4 if (x + y // 1) % 2 == 0 else 3) - (1 if y % 2 else 0)])
+    x0, y0, w, h = gs.face_rect("jacket", "front")
+    for (x, y) in ((0, 1), (1, 1), (0, 2)):
+        s.set(x0 + x, y0 + y, scale[3 if (x + y) % 2 else 4])
+    for (x, y) in ((6, 5), (6, 6), (1, 7)):                                          # Brandflecken
+        s.set(x0 + x, y0 + y, mix(vest[1], hexc("#101010"), 0.5))
+    pouch(s)
+    if feminine:
+        skirt_flaps(s, BROWN, "kskirt")
+        dress_legs(s, BROWN, CHARCOAL, "kdress")
+    else:
+        legs(s, cloth(CHARCOAL, 2, "ktrousers", folds=(1,), shade_bottom=False), pal("#160f0a", "#24180f", "#342418", "#463222", "#5a4430"), 5)
+    return s
+
+
 PROFESSIONS = {
     "builder": (builder, [("light", "brown", "blue", "mustache"), ("tan", "black", "brown", "stubble"), ("light", "blond", "green", "woman")]),
     "farmer": (farmer, [("medium", "brown", "brown", "beard"), ("light", "blond", "blue", "plain"), ("light", "red", "green", "freckles")]),
@@ -651,6 +692,7 @@ PROFESSIONS = {
     "innkeeper": (innkeeper, [("light", "chestnut", "brown", "fullbeard"), ("medium", "gray", "blue", "mustache"), ("tan", "brown", "hazel", "woman")]),
     "cartographer": (cartographer, [("light", "gray", "blue", "beard"), ("medium", "brown", "green", "plain"), ("dark", "black", "brown", "woman")]),
     "glassblower": (glassblower, [("medium", "brown", "brown", "mustache"), ("light", "blond", "blue", "stubble"), ("tan", "chestnut", "hazel", "woman")]),
+    "dragon_keeper": (dragon_keeper, [("tan", "black", "green", "beard"), ("light", "chestnut", "hazel", "stubble"), ("medium", "black", "brown", "woman")]),
 }
 
 

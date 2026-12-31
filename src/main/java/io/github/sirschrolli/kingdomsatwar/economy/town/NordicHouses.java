@@ -39,7 +39,7 @@ final class NordicHouses {
      * Ein Drachenkopf am Ende eines Firsts, der bei (x, y, z) endet: Der Balken schwingt sich zwei Blöcke hoch und reckt den Kopf nach
      * {@code out}.
      */
-    private static void dragonHead(PlanBuilder b, int x, int y, int z, Direction out) {
+    static void dragonHead(PlanBuilder b, int x, int y, int z, Direction out) {
         int ox = out.getStepX();
         int oz = out.getStepZ();
         Block stairs = Blocks.SPRUCE_STAIRS;

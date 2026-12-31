@@ -1,4 +1,4 @@
-# Stand 31.12.2026, 7:05 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 12
+# Stand 31.12.2026, 10:22 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 13
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 13 – Die Drachen** (31.12., 10:21; Commit 5d7cf5ec, Push-Lauf 52934983102, 1559 Spieltests grün; `kingdomsatwar-2.0.0-vorschau13.jar`, 244 MB; dazu „Java 2.0 Vorschau 13 Drachenflug.mp4“, „Drachen 4 Die sieben Bosse.jpg“, „Drachen 3 Die vier seltenen.jpg“).
+  Alle Drachen und Boss-Drachen aus dem neuen Baukasten, Bewegungen, Ausrüstung, Drachenfenster, vier seltene Arten, Wesen (`dragon/DragonCharacter`, `entity/dragon/DragonTraits`), Narben und Ringe (`DragonMarks`), Banner am Sattel (`client/dragon/DragonBanner`), Färben
+  (`client/dragon/DragonDye`), Schlaf. Netzwerk-Fassung 33: Server und alle Spieler brauchen sie. **Offen: sein Urteil** (Aussehen der Drachen und Bosse, 1 bis 10). Der PR-Lauf fiel nur an `dragon_growth` um (das Wesen „gemütlich“ hat mehr Leben; Test inzwischen berichtigt).
 - **Java 2.0 Vorschau 12 – Die Spinnen** (31.12., 7:03; Commit 316b8bf5, Push-Lauf 52910642027, 1547 Spieltests grün; `kingdomsatwar-2.0.0-vorschau12.jar`, 209 MB; der Film und die beiden Tafeln kamen schon um 5:53 als Kostprobe). Elf wilde Arten, dazu Eisspinne, Spinnling,
   Netzweberin, Brutmutter, Spinnenritter, Spinnenkönigin und Sternenweberin aus demselben Baukasten; Decke, Faden, Falltür, Radnetze, Einspinnen; Geckos und Echsen statt der Mooslinge. Netzwerk-Fassung 32: Server und alle Spieler brauchen sie. **Offen: sein Urteil** (zur Kostprobe und zum
   Spielen). Die erzeugten Dateien (`src/generated/resources`) sind aus dieser JAR übernommen. Der erste Anlauf fiel an `identity_all_types` um: `WildCaveSpider` erbt nicht mehr von `CaveSpider` und darf sich deshalb nicht mehr als die von Minecraft ausgeben.

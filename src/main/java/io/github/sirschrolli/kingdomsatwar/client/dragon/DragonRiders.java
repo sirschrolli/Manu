@@ -40,7 +40,15 @@ public final class DragonRiders {
     @SubscribeEvent
     static void registerModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(new TypeToken<LivingEntityRenderer<? extends LivingEntity, LivingEntityRenderState, ?>>() {},
-                (entity, state) -> state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z)));
+                (entity, state) -> {
+                    state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z));
+                    if (entity.getVehicle() instanceof DragonEntity dragon && dragon.flight().loops()) {
+                        // im Überschlag hält er sich fest und schaut geradeaus, wohin auch immer sein Blick gerade schwenkt
+                        state.bodyRot = Mth.rotLerp(state.partialTick, dragon.yBodyRotO, dragon.yBodyRot);
+                        state.yRot = 0.0f;
+                        state.xRot = 0.0f;
+                    }
+                });
     }
 
     /** Wo ein Punkt an {@code rider} wirklich ist, wenn der auf einem Drachen sitzt (sonst: unverändert). */

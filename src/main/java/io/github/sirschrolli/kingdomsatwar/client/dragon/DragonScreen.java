@@ -215,6 +215,15 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
             for (int i = 1; i <= HELP; i++) {
                 lines.add(Component.translatable("gui.kingdomsatwar.dragon.help." + i).withStyle(net.minecraft.ChatFormatting.GRAY));
             }
+            String fly = "gui.kingdomsatwar.dragon.help.fly";
+            lines.add(Component.empty());
+            lines.add(Component.translatable(fly, Component.keybind("key.sprint")).withStyle(net.minecraft.ChatFormatting.GOLD));
+            lines.add(Component.translatable(fly + ".1", Component.keybind("key.forward")).withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.translatable(fly + ".2", Component.keybind("key.left"), Component.keybind("key.right")).withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.translatable(fly + ".3", Component.keybind("key.back")).withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.translatable(fly + ".4", Component.keybind("key.jump")).withStyle(net.minecraft.ChatFormatting.GRAY));
+            lines.add(Component.empty());
+            lines.add(Component.translatable("gui.kingdomsatwar.dragon.help.leap", Component.keybind("key.jump")).withStyle(net.minecraft.ChatFormatting.GRAY));
             g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
         } else if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.slot." + slot.kind()), mouseX, mouseY);

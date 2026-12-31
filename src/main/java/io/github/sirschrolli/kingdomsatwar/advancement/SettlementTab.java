@@ -97,6 +97,7 @@ final class SettlementTab {
         building(built, BuildingType.TOWNHOUSE, "white_glazed_terracotta", "Three Floors Up", "Drei Stockwerke hoch");
         building(built, BuildingType.BARRACKS, "iron_helmet", "Lights Out!", "Zapfenstreich");
         building(built, BuildingType.MAP_HOUSE, "filled_map", "The World on a Table", "Die Welt auf einem Tisch");
+        building(built, BuildingType.DRAGON_ROOST, "hay_block", "Room at the Top", "Ganz oben ist noch Platz");
         building(built, BuildingType.HEDGE_GARDEN, "azalea_leaves", "Neatly Trimmed", "Akkurat gestutzt");
         building(built, BuildingType.THRONE_HALL, "golden_helmet", "Take a Seat", "Nimm Platz");
         building(built, BuildingType.CUSTOM, "surveyors_rod", "My Own Design", "Selbst entworfen", "Have a building made from your own blueprint in your settlement",
@@ -121,6 +122,7 @@ final class SettlementTab {
         citizen(folk, Profession.INNKEEPER, "mead", "The First One's on the House", "Der Erste geht aufs Haus");
         citizen(folk, Profession.CARTOGRAPHER, "compass", "Here Be Dragons", "Hier gibt es Drachen");
         citizen(folk, Profession.GLASSBLOWER, "glass", "Deep Breath", "Tief Luft holen");
+        citizen(folk, Profession.DRAGON_KEEPER, "brush", "Behind the Ears, Too", "Auch hinter den Ohren");
     }
 
     // =====================================================================================

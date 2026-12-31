@@ -693,6 +693,12 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Room for Two", "Platz für zwei", "Get a dragon saddle and take a friend along", "Besorge dir einen Drachensattel und nimm einen Freund mit");
         node("dragons/saddlebags", "dragons/saddle", ModItems.DRAGON_SADDLEBAGS).when("bags", p -> p.has(ModItems.DRAGON_SADDLEBAGS.get()))
                 .text("Flying Luggage", "Fliegendes Gepäck", "Get saddlebags for your dragon", "Besorge Satteltaschen für deinen Drachen");
+        node("dragons/stunts", "dragons/ride", vanilla(Items.FEATHER)).goal().when("done", p -> granted())
+                .text("Aerobatics", "Kunstflieger", "Fly a roll, a loop and a turn without landing in between", "Flieg eine Rolle, einen Looping und eine Kehre, ohne dazwischen zu landen");
+        node("dragons/caught", "dragons/ride", vanilla(Items.SLIME_BALL)).goal().when("done", p -> granted())
+                .text("Trust Fall", "Blindes Vertrauen", "Jump off your dragon high up in the air and let him catch you", "Spring hoch oben von deinem Drachen und lass dich von ihm auffangen");
+        node("dragons/plunge", "dragons/caught", vanilla(Items.IRON_SWORD)).goal().when("done", p -> granted())
+                .text("Death From Above", "Tod von oben", "Jump off your dragon and strike an enemy as you fall", "Spring von deinem Drachen und triff im Fallen einen Feind");
         rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
                 "Lass einen Zwergdrachen schlüpfen – er sitzt auf deiner Schulter und faucht, wenn sich hinter dir etwas anschleicht");
         rareDragon(DragonBreed.CRYSTAL, "Clear as Crystal", "Klar wie Kristall", "Hatch a crystal dragon between amethysts", "Lass zwischen Amethysten einen Kristalldrachen schlüpfen");
