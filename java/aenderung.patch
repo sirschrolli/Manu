@@ -172,7 +172,7 @@ index be91e8da..198afece 100644
          in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
          in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index a0901865..042914e1 100644
+index a0901865..cfce2fa2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -158,6 +158,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
@@ -240,10 +240,11 @@ index a0901865..042914e1 100644
                  }
              } else if (this.grabs) {
                  this.grab(target);
-@@ -2793,9 +2805,38 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -2793,24 +2805,54 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              }
          }
  
+-        /** Mit offenen Klauen herab: Auf den letzten Blöcken steht fest, wohin – wer dann zur Seite springt, entkommt. */
 +        /**
 +         * Anlauf: Aus dem Kreis heraus flöge er an ihm vorbei. Also erst ein Stück hinaus, dann wendet er, brüllt (wer das hört, springt besser zur Seite) und kommt
 +         * in gerader Linie.
@@ -253,14 +254,14 @@ index a0901865..042914e1 100644
 +            Vec3 flat = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0);
 +            double away = flat.length();
 +            Vec3 to = away < 0.5 ? Vec3.directionFromRotation(0.0f, d.getYRot()) : flat.scale(1.0 / away);
-+            double start = 10.0 + 4.0 * d.size();
++            double start = 12.0 + 5.0 * d.size();
 +            float off = Math.abs(Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f - d.getYRot()));
-+            if (this.dive == 0 && away < start && this.phaseTicks < 50) {
++            if (this.dive == 0 && away < start && this.phaseTicks < 60) {
 +                this.flyTo(target.getX() - to.x * (start + 8.0), target.getY() + 5.0 + 2.0 * d.size(), target.getZ() - to.z * (start + 8.0), 1.35);
 +                return false;
 +            }
 +            this.dive = 1;                                                                         // (weit genug weg: umdrehen)
-+            if (off > 16.0f && this.phaseTicks < 90) {
++            if (off > 16.0f && this.phaseTicks < 100) {
 +                d.getMoveControl().setWantedPosition(d.getX() + to.x * 4.0, d.getY(), d.getZ() + to.z * 4.0, 0.7);
 +                return false;
 +            }
@@ -268,7 +269,7 @@ index a0901865..042914e1 100644
 +            return true;
 +        }
 +
-         /** Mit offenen Klauen herab: Auf den letzten Blöcken steht fest, wohin – wer dann zur Seite springt, entkommt. */
++        /** Mit offenen Klauen herab: Schon aus gut zehn Blöcken steht fest, wohin – wer dann zur Seite rennt, entkommt. */
          private void grab(LivingEntity target) {
              DragonEntity d = this.dragon;
 +            if (!this.lined) {
@@ -277,17 +278,19 @@ index a0901865..042914e1 100644
 +            }
 +            this.dive++;
              double far = d.position().distanceTo(target.position());
-             if (this.aim == null && far < 9.0) {
+-            if (this.aim == null && far < 9.0) {
++            if (this.aim == null && far < 9.0 + 5.0 * d.size()) {
                  Vec3 way = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0).normalize();
-@@ -2803,14 +2844,15 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+                 this.aim = target.position().add(way.scale(2.0));
              }
              Vec3 to = this.aim != null ? this.aim : target.position();
-             d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
+-            d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
 -            double reach = 1.7 * d.size() + target.getBbWidth() * 0.5 + 0.4;
 -            if (far < reach && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
++            d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.3);
 +            // von den Klauen bis an den Leib des Opfers: Er streift über es hinweg und greift von oben zu
 +            double gap = Math.sqrt(target.getBoundingBox().distanceToSqr(d.position().add(0.0, 0.2, 0.0)));
-+            if (gap < 1.35 * d.size() + 0.35 && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
++            if (gap < 1.15 * d.size() + 0.3 && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
                  this.phase(d.grips() ? CARRY : CIRCLE);
                  this.grabs = false;
                  this.passes++;
@@ -352,7 +355,7 @@ index 866380cc..c70f42d6 100644
          return WildRaids.over(level, pos);
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
-index 9e493dc1..19d41c2f 100644
+index 9e493dc1..ce1eaa9f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
 @@ -41,6 +41,9 @@ final class WildDragonGameTests {
@@ -376,7 +379,7 @@ index 9e493dc1..19d41c2f 100644
          }
      }
  
-@@ -169,6 +172,97 @@ final class WildDragonGameTests {
+@@ -169,6 +172,100 @@ final class WildDragonGameTests {
          });
      }
  
@@ -440,16 +443,19 @@ index 9e493dc1..19d41c2f 100644
 +        int[] dodged = {0};
 +        int[] since = {-1};
 +        Vec3[] step = {Vec3.ZERO};
++        double[] fast = {0.0};
 +        helper.onEachTick(() -> {
 +            if (dragon.isAlive() && dragon.getTarget() == null && !dragon.grips()) {
 +                dragon.setTarget(knight);
 +            }
 +            Vec3 way = knight.position().subtract(dragon.position());
-+            boolean dives = dragon.isFlying() && way.length() < 8.0 && dragon.getDeltaMovement().y < -0.02 && way.dot(dragon.getDeltaMovement()) > 0.0;
++            // (aus zwölf Blöcken sieht man ihn kommen; da bleibt gut eine halbe Sekunde)
++            boolean dives = dragon.isFlying() && way.length() < 12.0 && dragon.getDeltaMovement().y < -0.02 && way.dot(dragon.getDeltaMovement()) > 0.0;
++            fast[0] = Math.max(fast[0], since[0] >= 0 ? dragon.getDeltaMovement().length() : 0.0);
 +            if (since[0] < 0 && dives) {
 +                // quer zu seiner Bahn, so schnell wie ein Spieler rennt und springt
 +                Vec3 flat = way.multiply(1.0, 0.0, 1.0).normalize();
-+                step[0] = new Vec3(-flat.z, 0.0, flat.x).scale(0.30);
++                step[0] = new Vec3(-flat.z, 0.0, flat.x).scale(0.26);
 +                since[0] = 0;
 +            }
 +            if (since[0] >= 0) {
@@ -463,7 +469,7 @@ index 9e493dc1..19d41c2f 100644
 +            }
 +        });
 +        ModGameTests.await(helper, () -> dodged[0] >= 2 || knight.getVehicle() == dragon, 1100, () -> "Er stößt nie herab: " + WildTestAccess.state(dragon), () -> {
-+            helper.assertTrue(knight.getVehicle() != dragon, "Man kann ihm nicht ausweichen");
++            helper.assertTrue(knight.getVehicle() != dragon, "Man kann ihm nicht ausweichen: " + since[0] + " Ticks nach dem Sprung gepackt, er flog mit " + fast[0]);
 +            knight.discard();
 +            gone(helper.getLevel(), dragon, mark.offset(-14, -3, 0));
 +            Fix11WesenGameTests.leave(witness);
@@ -474,7 +480,7 @@ index 9e493dc1..19d41c2f 100644
      /** Er kommt aus der Richtung seines Horts, kreist über dem Ort, und wer ihn hart trifft, vertreibt ihn. */
      private static void raid(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
-@@ -300,6 +394,54 @@ final class WildDragonGameTests {
+@@ -300,6 +397,54 @@ final class WildDragonGameTests {
          });
      }
  
