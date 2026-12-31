@@ -12,7 +12,7 @@ index 2e183fd1..f5ac1073 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/LeaguerScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/LeaguerScreen.java
 new file mode 100644
-index 00000000..1c86cd14
+index 00000000..c97d127a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/LeaguerScreen.java
 @@ -0,0 +1,218 @@
@@ -98,7 +98,7 @@ index 00000000..1c86cd14
 +        }
 +    }
 +
-+    private void send(int action, WoodButton button) {
++    private void send(int action, net.minecraft.client.gui.components.Button button) {
 +        ClientPacketDistributor.sendToServer(new LeaguerRequestPayload(this.view.table(), action));
 +        button.active = false;
 +    }
@@ -439,10 +439,10 @@ index 823e56de..972cbb9d 100644
                      button.active = false;                                                    // (die Karte wird gezeichnet und geht gleich auf)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LeaguerLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LeaguerLang.java
 new file mode 100644
-index 00000000..3b49e506
+index 00000000..c3d13f98
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LeaguerLang.java
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,126 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte der Belagerungen: eine Burg aushungern, Nachschubzüge, Ausfälle, die weiße Fahne – und wenn das Heer vor der eigenen Siedlung liegt (seit 2.0, Teil 10). */
@@ -552,6 +552,7 @@ index 00000000..3b49e506
 +        text.add("war.kingdomsatwar.siege.begins", "%1$s are blocking every road to %2$s. They mean to wait %3$s days.", "%1$s sperren alle Wege nach %2$s. Sie wollen %3$s Tage lang warten.");
 +        text.add("war.kingdomsatwar.siege.hint", "Your people now live on what is in your stores. Burn the supplies in their camp, and they must leave.",
 +                "Deine Leute leben jetzt von dem, was im Lager liegt. Verbrenne die Vorräte in ihrem Heerlager, dann müssen sie abziehen.");
++        text.add("message.kingdomsatwar.map_table.besieged", "An army is blocking every road. Your caravan cannot get through.", "Ein Heer sperrt alle Wege. Deine Karawane kommt nicht durch.");
 +        text.add("war.kingdomsatwar.siege.day", "Day %1$s of the siege. The stores of %2$s last %3$s more days.", "Tag %1$s der Belagerung. Die Speicher von %2$s reichen noch %3$s Tage.");
 +        text.add("war.kingdomsatwar.siege.day.hungry", "Day %1$s of the siege. In %2$s people go hungry!", "Tag %1$s der Belagerung. In %2$s wird gehungert!");
 +        text.add("war.kingdomsatwar.siege.burnt", "A stack of their supplies burns! %s are left.", "Ein Stapel ihrer Vorräte brennt! Noch %s sind übrig.");
@@ -600,6 +601,20 @@ index 065c6f78..820a875a 100644
          CreeperLang.register(this::text);
          WildDragonLang.register(this::text);
          SpiderLang.register(this::text);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
+index 9b475d24..7910ff07 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
+@@ -429,6 +429,9 @@ public final class TownLife {
+         }
+         life.settlerDay = day;
+         Towns.of(level.getServer()).save(level.getServer());
++        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, town.id())) {
++            return;                                                                          // (seit 2.0: Ein Heer sperrt alle Wege)
++        }
+         Outlook outlook = outlook(level, town, TownFood.pantry(level, town));
+         if (outlook.state() == Welcome.OPEN && level.getRandom().nextInt(100) < outlook.chance()) {
+             settle(level, town);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
 index d7928202..02f9f2e5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/RealmWarriorEntity.java
@@ -910,7 +925,7 @@ index 00000000..953a0a41
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-index 7a708954..e121ce78 100644
+index 2d479ec3..04ac8511 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
 @@ -359,6 +359,7 @@ public final class ModGameTests {
@@ -1096,6 +1111,31 @@ index c22b1bfe..04301497 100644
      /** Was an den Burgen der Reiche zu Bruch ging (seit 2.0, Teil 10, an der Oberwelt): Nach ein paar ruhigen Tagen mauern sie es wieder zu. */
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars>> CASTLE_SCARS = ATTACHMENTS.register("castle_scars",
              () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars::new)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/trade/MapTableBlockEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/trade/MapTableBlockEntity.java
+index 65fd99ab..e313421c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/trade/MapTableBlockEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/trade/MapTableBlockEntity.java
+@@ -392,6 +392,10 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
+             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.away").withStyle(ChatFormatting.GOLD));
+             return false;
+         }
++        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, this.worldPosition)) {
++            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.besieged").withStyle(ChatFormatting.RED));
++            return false;
++        }
+         VillageLocator.Found target = this.selectedVillage();
+         if (target == null || !this.reachable(target.center())) {
+             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.no_target").withStyle(ChatFormatting.GOLD));
+@@ -487,6 +491,9 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
+             }
+             return;
+         }
++        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, this.worldPosition)) {
++            return;                                                                          // (seit 2.0: Ein Heer sperrt die Wege, sie wartet, bis es abzieht)
++        }
+         // zurück: Ist jemand in der Nähe, kommt sie sichtbar heim – sonst liegt der Erlös einfach in der Kasse
+         Vec3 center = Vec3.atCenterOf(this.worldPosition);
+         if (level.getNearestPlayer(center.x, center.y, center.z, WATCH, entity -> !entity.isSpectator()) != null && this.homecoming(level)) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
 index 34912548..9c5b5d98 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
@@ -1468,7 +1508,7 @@ index 6ac5788c..6b53e2ae 100644
          source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
          return 1;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
-index 413c650e..c54f216e 100644
+index 413c650e..a041524b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 @@ -66,7 +66,7 @@ import org.jspecify.annotations.Nullable;
@@ -1570,7 +1610,7 @@ index 413c650e..c54f216e 100644
          } else if (stage == Stage.ASSAULT) {
              begin(level, war, town);
          }
-@@ -998,6 +1010,34 @@ public final class WarPlans {
+@@ -998,6 +1010,40 @@ public final class WarPlans {
          return war;
      }
  
@@ -1587,6 +1627,12 @@ index 413c650e..c54f216e 100644
 +    public static boolean surrounded(ServerLevel level, UUID town) {
 +        War war = against(level, town);
 +        return war != null && war.stage == Stage.SIEGE;
++    }
++
++    /** Steht das hier in einer Siedlung, vor der gerade ein Heer liegt? */
++    public static boolean surrounded(ServerLevel level, BlockPos pos) {
++        Town town = Towns.of(level.getServer()).at(level.dimension(), pos);
++        return town != null && surrounded(level.getServer().overworld(), town.id());
 +    }
 +
 +    /** (Für Tests und Vorführungen:) Ein Tag der Belagerung vergeht; ein Herold kommt. */
@@ -1670,34 +1716,10 @@ index c5a48468..68f226e8 100644
          public int scouted() {
              return this.scouted;
          }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleActs.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleActs.java
-index 2a037e5f..f5b17ac1 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleActs.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleActs.java
-@@ -240,8 +240,8 @@ public final class BattleActs {
- 
-     @SubscribeEvent
-     static void onLevelTick(LevelTickEvent.Post event) {
--        if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || level.getGameTime() % STEP != 2) {
--            return;
-+        if (!(event.getLevel() instanceof ServerLevel level) || level != level.getServer().overworld() || level.getGameTime() % STEP != 2 || !level.tickRateManager().runsNormally()) {
-+            return;                                                                          // (steht die Zeit per /tick freeze, warten auch die Heere)
-         }
-         for (Feud feud : List.copyOf(Feuds.book(level).feuds)) {
-             if (feud.stage == Feud.Stage.BATTLE && feud.field != null && level.isPositionEntityTicking(feud.field)) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
-index da722f44..aad6d30a 100644
+index 60b048cf..aad6d30a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
-@@ -156,7 +156,7 @@ public final class Feuds {
- 
-     @SubscribeEvent
-     static void onLevelTick(LevelTickEvent.Post event) {
--        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
-+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || !level.tickRateManager().runsNormally()) {
-             return;
-         }
-         long t = level.getGameTime();
 @@ -698,6 +698,14 @@ public final class Feuds {
          if (!(level.getEntity(entity) instanceof MessengerEntity messenger) || !messenger.waits() || !player.getUUID().equals(messenger.seeks()) || messenger.distanceToSqr(player) > 100.0) {
              return;
@@ -1714,10 +1736,18 @@ index da722f44..aad6d30a 100644
          if (feud == null || feud.stage == Feud.Stage.BATTLE) {
              messenger.answered();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/MessengerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/MessengerEntity.java
-index be1dcbe0..004e3d59 100644
+index be1dcbe0..de1f5f75 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/MessengerEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/MessengerEntity.java
-@@ -26,6 +26,8 @@ public class MessengerEntity extends RealmEnvoyEntity {
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.war.feud;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
+ import java.util.EnumSet;
+ import java.util.UUID;
+ import net.minecraft.core.UUIDUtil;
+@@ -26,6 +27,8 @@ public class MessengerEntity extends RealmEnvoyEntity {
      private @Nullable UUID feud;
      private int side;
      private @Nullable UUID seeks;
@@ -1726,7 +1756,7 @@ index be1dcbe0..004e3d59 100644
      private int age;
      /** Er hat seine Antwort (oder wartet nicht länger) und geht. */
      private boolean done;
-@@ -50,6 +52,26 @@ public class MessengerEntity extends RealmEnvoyEntity {
+@@ -50,6 +53,26 @@ public class MessengerEntity extends RealmEnvoyEntity {
          this.setCustomNameVisible(true);
      }
  
@@ -1753,7 +1783,7 @@ index be1dcbe0..004e3d59 100644
      public @Nullable UUID feud() {
          return this.feud;
      }
-@@ -103,7 +125,11 @@ public class MessengerEntity extends RealmEnvoyEntity {
+@@ -103,7 +126,11 @@ public class MessengerEntity extends RealmEnvoyEntity {
              return InteractionResult.CONSUME;
          }
          this.gesture(TALKS + this.random.nextInt(3));
@@ -1766,7 +1796,7 @@ index be1dcbe0..004e3d59 100644
          return InteractionResult.CONSUME;
      }
  
-@@ -117,6 +143,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
+@@ -117,6 +144,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
              output.store("Seeks", UUIDUtil.CODEC, this.seeks);
          }
          output.putInt("Side", this.side);
@@ -1774,7 +1804,7 @@ index be1dcbe0..004e3d59 100644
          output.putInt("ErrandAge", this.age);
          output.putBoolean("Done", this.done);
      }
-@@ -127,6 +154,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
+@@ -127,6 +155,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
          this.feud = input.read("Feud", UUIDUtil.CODEC).orElse(null);
          this.seeks = input.read("Seeks", UUIDUtil.CODEC).orElse(null);
          this.side = input.getIntOr("Side", 1);
