@@ -236,7 +236,7 @@ index 00000000..c97d127a
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TermsScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TermsScreen.java
 new file mode 100644
-index 00000000..db1b608b
+index 00000000..a799b2d4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TermsScreen.java
 @@ -0,0 +1,178 @@
@@ -342,7 +342,7 @@ index 00000000..db1b608b
 +            if (screen.castle && this.way == 1 || !screen.castle && this.way == 0) {
 +                Parchment.price(g, screen.font, this.getX() + CARD_W - 6 - Parchment.priceWidth(screen.font, screen.view.gold()), this.getY() + 4, screen.view.gold(), ArmyWidgets.LABEL);
 +            }
-+            Component text = screen.castle && this.way == 1 ? Component.translatable("gui.kingdomsatwar.terms.submit.desc", Coins.format(screen.view.daily()))
++            Component text = screen.castle && this.way == 1 ? Component.translatable("gui.kingdomsatwar.terms.submit.desc", Coins.format(screen.view.daily()).getString())
 +                    : Component.translatable("gui.kingdomsatwar.terms." + screen.ways[this.way] + ".desc", screen.realm.shortName(), screen.view.men());
 +            List<FormattedCharSequence> lines = screen.font.split(text, CARD_W - 31);
 +            for (int i = 0; i < Math.min(2, lines.size()); i++) {
@@ -916,6 +916,202 @@ index 02a7b54c..55e391cd 100644
          // das Lager
          // (Winkel vom Tor aus gemessen)
          double[][] shots = {{0.0, 26.0, 9.0}, {35.0, 24.0, 13.0}, {8.0, 12.5, 2.6}, {150.0, 27.0, 12.0}, {-20.0, 5.5, 2.4}};
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
+index 25fa352b..576092ea 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
+@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
++import net.minecraft.world.item.DyeColor;
++import net.minecraft.world.item.Items;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
+ 
+@@ -33,6 +35,16 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
+     public EnvoyRenderer(EntityRendererProvider.Context context) {
+         super(context, TroopRenderer.gear(context), 0.5f);
+         this.folk = TroopRenderer.folk(context);
++        TroopModel flag = TroopRenderer.flag(context);
++        this.addLayer(new RenderLayer<>(this) {
++            @Override
++            public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
++                if (state.flag != null && !state.isInvisible) {
++                    collector.order(0).submitModel(flag, state, poseStack, RenderTypes.entityCutout(state.flag), light, LivingEntityRenderer.getOverlayCoords(state, 0.0f), -1, null,
++                            state.outlineColor);
++                }
++            }
++        });
+         this.addLayer(new RenderLayer<>(this) {
+             @Override
+             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
+@@ -57,7 +69,10 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
+     @Override
+     public void extractRenderState(RealmEnvoyEntity envoy, TroopRenderState state, float partialTicks) {
+         super.extractRenderState(envoy, state, partialTicks);
+-        TroopLook look = TroopLook.envoy(envoy.getUUID().hashCode());
++        // ein Herold kommt unter der weißen Fahne (Teil 10)
++        boolean white = envoy.getMainHandItem().is(Items.BANNER.pick(DyeColor.WHITE));
++        TroopLook look = white ? TroopLook.herald(envoy.getUUID().hashCode()) : TroopLook.envoy(envoy.getUUID().hashCode());
++        state.flag = white ? TroopTextures.white() : null;
+         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
+         state.look = look;
+         state.motion = motion;
+@@ -79,7 +94,7 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
+             state.move = motion.number(fall.name);
+             state.moveTime = state.deathTime * fall.ticks / RealmEnvoyEntity.FALL_TICKS;
+         }
+-        RulerAnimator animator = this.animators.computeIfAbsent(envoy, e -> new RulerAnimator(motion));
++        RulerAnimator animator = this.animators.compute(envoy, (e, known) -> known == null || known.motion() != motion ? new RulerAnimator(motion) : known);
+         RulerAnimator.Input in = state.input;
+         Vec3 at = envoy.getPosition(partialTicks);
+         in.time = envoy.tickCount + partialTicks;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/LordTextures.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/LordTextures.java
+index 4bbf044b..f5f2426d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/LordTextures.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/LordTextures.java
+@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
+ public final class LordTextures {
+     private static final int MAX = 24;
+     // das Tuch auf den Bannermustern: 20 × 40 Bildpunkte ab (1, 1) auf 64
+-    private static final int CLOTH_W = 20;
+-    private static final int CLOTH_H = 40;
++    static final int CLOTH_W = 20;
++    static final int CLOTH_H = 40;
+ 
+     private record Key(String realm, boolean broken) {}
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
+index abfeeb3f..dc59f821 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
+@@ -56,6 +56,18 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
+         return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY), 0, ""), TroopLook::dress);
+     }
+ 
++    /** Der Herold unter der weißen Fahne (Teil 10): gekleidet wie der Gesandte; statt der Urkunde trägt er die Fahne ({@link #whiteFlag}). */
++    public static TroopLook herald(int number) {
++        return KNOWN.computeIfAbsent(new Key("herald", false, "-", Math.floorMod(number, VARIETY), 0, ""), TroopLook::dress);
++    }
++
++    /** Nur die Fahne in seiner Hand (sie wird für sich gezeichnet, denn sie ist weiß). */
++    static TroopLook whiteFlag() {
++        List<String> wear = List.of("wp_banner");
++        return KNOWN.computeIfAbsent(new Key("flag", false, "-", 0, 0, ""), key -> new TroopLook("banner", flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of()),
++                new boolean[TroopData.FOLK_BONES.size()], 0, chains("banner", wear, List.of())));
++    }
++
+     /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
+     public static TroopLook driver(WarriorRole role, int number, int worn) {
+         return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY), worn, ""), TroopLook::dress);
+@@ -89,9 +101,10 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
+     }
+ 
+     private static TroopLook dress(Key key) {
+-        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role, TroopData.ROLES.get("footman"));
++        boolean herald = key.role.equals("herald");
++        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(herald ? "envoy" : key.role, TroopData.ROLES.get("footman"));
+         boolean berserker = key.role.equals(WarriorRole.BERSERKER.id());
+-        String moves = key.reins ? "reins" : outfit.moves();
++        String moves = key.reins ? "reins" : herald ? "banner" : outfit.moves();
+         Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.hashCode() * 31L);
+         random.nextInt();
+         List<String> wear = new ArrayList<>(outfit.wear());
+@@ -101,6 +114,9 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
+                 wear.add(piece);
+             }
+         }
++        if (herald) {
++            wear.remove("wp_charter");
++        }
+         if (!key.guard.equals("-")) {
+             wear.addAll(TroopData.GUARDS.get(key.guard));
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
+index cf1e9ff3..f2b2f092 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopModel.java
+@@ -68,10 +68,15 @@ public class TroopModel extends EntityModel<TroopRenderState> {
+         return out;
+     }
+ 
++    /** Was dieses Modell davon zeigt (die weiße Fahne eines Herolds zeichnet sich für sich). */
++    protected @Nullable TroopLook look(TroopRenderState state) {
++        return state.look;
++    }
++
+     @Override
+     public void setupAnim(TroopRenderState state) {
+         super.setupAnim(state);
+-        TroopLook look = state.look;
++        TroopLook look = this.look(state);
+         RulerMotion motion = state.motion;
+         if (look == null || motion == null) {
+             return;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderState.java
+index a461e538..8ce93b28 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderState.java
+@@ -13,6 +13,8 @@ public class TroopRenderState extends LivingEntityRenderState {
+     /** Die Textur der Ausrüstung und die der Leute ({@code null}: wird gerade erst gerechnet). */
+     public @Nullable Identifier gear;
+     public @Nullable Identifier folk;
++    /** Die weiße Fahne eines Herolds ({@code null}: Er trägt keine). */
++    public @Nullable Identifier flag;
+     /** Nah genug für kleine Teile? */
+     public boolean near = true;
+     /** Ist die Armbrust gespannt? */
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java
+index 1b37ffeb..ce965d00 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopRenderer.java
+@@ -71,6 +71,16 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
+         return models(context).folk;
+     }
+ 
++    /** Die weiße Fahne eines Herolds: derselbe Kleiderschrank, von dem nur die Fahne zu sehen ist (sie hat ihre eigene Farbe). */
++    static TroopModel flag(EntityRendererProvider.Context context) {
++        return new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true) {
++            @Override
++            protected TroopLook look(TroopRenderState state) {
++                return TroopLook.whiteFlag();
++            }
++        };
++    }
++
+     private static Models models(EntityRendererProvider.Context context) {
+         return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true),
+                 new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), false)));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
+index d4b7d550..114fd1d1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
+@@ -71,6 +71,24 @@ final class TroopTextures {
+         return texture(entry, "gear " + name);
+     }
+ 
++    /** Dieselbe Ausrüstung, alles Tuch ohne Farben und Wappen: die weiße Fahne ({@code null}: wird noch gerechnet). */
++    static @Nullable Identifier white() {
++        return texture(GEAR.computeIfAbsent("-white-", id -> {
++            ResourceManager resources = Minecraft.getInstance().getResourceManager();
++            Map<String, String> choice = choice(Realm.SILBERAU);
++            return new Entry(CompletableFuture.supplyAsync(() -> {
++                int[] cloth = LordTextures.fine(LordTraits.dyeRamp(net.minecraft.world.item.DyeColor.WHITE));
++                int[][] ramps = ramps(choice);
++                for (String key : List.of("field", "charge", "border")) {
++                    ramps[TroopData.KEYS.indexOf(key)] = cloth;
++                }
++                int[][] arms = new int[LordTextures.CLOTH_W * LordTextures.CLOTH_H][];
++                java.util.Arrays.fill(arms, cloth);
++                return compose(resources, "gear", ramps, arms);
++            }, Util.backgroundExecutor()));
++        }), "white flag");
++    }
++
+     private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+ 
+     /** Kratzer und Scharten im Stahl, Schmutz auf allem. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LeaguerLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/LeaguerLang.java
 new file mode 100644
 index 00000000..c3d13f98
@@ -1647,10 +1843,10 @@ index 754cf6f0..96358a45 100644
              return 0;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/TownLeaguer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/TownLeaguer.java
 new file mode 100644
-index 00000000..d4e1e7ec
+index 00000000..6925f6b0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/TownLeaguer.java
-@@ -0,0 +1,256 @@
+@@ -0,0 +1,255 @@
 +package io.github.sirschrolli.kingdomsatwar.war;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -1678,7 +1874,6 @@ index 00000000..d4e1e7ec
 +import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.sounds.SoundSource;
 +import net.minecraft.world.entity.EntitySpawnReason;
-+import net.minecraft.world.level.block.Blocks;
 +import net.minecraft.world.phys.AABB;
 +import net.minecraft.world.phys.Vec3;
 +import org.jspecify.annotations.Nullable;
@@ -1720,8 +1915,8 @@ index 00000000..d4e1e7ec
 +                }
 +            }
 +            if (best != null) {
++                WarCamp.post(level, war, best, war.allies.get(war.posts.size() % war.allies.size()));
 +                war.posts.add(best);
-+                WarCamp.put(level, war, best, Blocks.CAMPFIRE.defaultBlockState());
 +            }
 +        }
 +        man(level, war);
@@ -1908,10 +2103,18 @@ index 00000000..d4e1e7ec
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
-index 0d6b8883..a2eaf672 100644
+index 0d6b8883..fee4dbed 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCamp.java
-@@ -173,7 +173,7 @@ final class WarCamp {
+@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+ import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
+ import io.github.sirschrolli.kingdomsatwar.registry.Camps;
++import io.github.sirschrolli.kingdomsatwar.war.feud.BattleWreckBlock;
+ import io.github.sirschrolli.kingdomsatwar.war.WarState.Placed;
+ import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
+ import java.util.ArrayList;
+@@ -173,7 +174,7 @@ final class WarCamp {
      }
  
      /** Setzt einen Block und merkt sich, was vorher da war. Was jemand gebaut hat (oder Truhen und dergleichen), bleibt unberührt. */
@@ -1920,6 +2123,37 @@ index 0d6b8883..a2eaf672 100644
          BlockState before = level.getBlockState(pos);
          if (before == state || before.hasBlockEntity() || !before.canBeReplaced() && !before.is(BlockTags.LEAVES) && !before.is(BlockTags.LOGS) && !before.is(BlockTags.FLOWERS)) {
              return false;
+@@ -340,6 +341,30 @@ final class WarCamp {
+         flag(level, war, at.above(3), realm, gate);
+     }
+ 
++    /** Ein Posten an einem der Wege (Teil 10): ein Feuer, zur Siedlung hin Spanische Reiter und Schützenschilde, dahinter ein Zelt und das Banner. */
++    static void post(ServerLevel level, War war, BlockPos fire, Realm realm) {
++        double in = Math.atan2(war.banner.getZ() - fire.getZ(), war.banner.getX() - fire.getX());
++        put(level, war, fire, Blocks.CAMPFIRE.defaultBlockState());
++        BlockState wreck = io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_WRECK.get().defaultBlockState().setValue(BattleWreckBlock.SEARCHED, true)
++                .setValue(BattleWreckBlock.COLOR, realm.field()).setValue(BattleWreckBlock.FACING, Direction.getApproximateNearest(Math.cos(in), 0.0, Math.sin(in)));
++        double[][] things = {{6.0, -3.0, 0}, {6.4, 0.0, 0}, {6.0, 3.0, 0}, {4.0, -1.6, 1}, {4.0, 1.8, 1}};
++        for (double[] thing : things) {
++            BlockPos at = top(level, fire.offset((int) Math.round(Math.cos(in) * thing[0] - Math.sin(in) * thing[1]), 0, (int) Math.round(Math.sin(in) * thing[0] + Math.cos(in) * thing[1])));
++            if (Math.abs(at.getY() - fire.getY()) <= 3 && natural(level.getBlockState(at.below()))) {
++                put(level, war, at, wreck.setValue(BattleWreckBlock.KIND, thing[2] == 0 ? BattleWreckBlock.Kind.STAKES : BattleWreckBlock.Kind.PAVISE));
++            }
++        }
++        BlockPos pole = top(level, fire.offset((int) Math.round(-Math.cos(in) * 1.5 - Math.sin(in) * 4.0), 0, (int) Math.round(-Math.sin(in) * 1.5 + Math.cos(in) * 4.0)));
++        if (Math.abs(pole.getY() - fire.getY()) <= 3 && natural(level.getBlockState(pole.below()))) {
++            standard(level, war, pole, realm, in);
++        }
++        for (double turn : new double[] {Math.PI, Math.PI - 0.7, Math.PI + 0.7}) {
++            if (tent(level, war, fire, in + turn, 5.0)) {
++                break;
++            }
++        }
++    }
++
+     /** Das Banner des Reichs auf einer Stange. */
+     private static void flag(ServerLevel level, War war, BlockPos top, Realm realm, double angle) {
+         float yaw = (float) Math.toDegrees(angle) - 90.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
 index 6ac5788c..6b53e2ae 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
@@ -2293,10 +2527,10 @@ index be1dcbe0..de1f5f75 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguer.java
 new file mode 100644
-index 00000000..ba0cd583
+index 00000000..e75922d9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguer.java
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,215 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import com.mojang.serialization.Codec;
@@ -2356,6 +2590,9 @@ index 00000000..ba0cd583
 +    /** Haben die Wachen im Lager sie schon bemerkt? */
 +    boolean noticed;
 +    final List<UUID> out = new ArrayList<>();
++    /** Wo Zelte verbrannt sind, und wie viele Sekunden es dort noch lichterloh brennt (das merkt sich niemand). */
++    final List<BlockPos> ashes = new ArrayList<>();
++    final java.util.Map<BlockPos, Integer> fires = new java.util.HashMap<>();
 +    // Übergabe
 +    boolean flag;
 +    boolean merciless;
@@ -2450,6 +2687,7 @@ index 00000000..ba0cd583
 +        this.fleeing = tag.getBooleanOr("Fleeing", false);
 +        this.noticed = tag.getBooleanOr("Noticed", false);
 +        this.out.addAll(tag.read("Out", UUIDUtil.CODEC.listOf()).orElse(List.of()));
++        this.ashes.addAll(tag.read("Ashes", BlockPos.CODEC.listOf()).orElse(List.of()));
 +        this.flag = tag.getBooleanOr("Flag", false);
 +        this.merciless = tag.getBooleanOr("Merciless", false);
 +        this.flagged = tag.getLongOr("Flagged", 0L);
@@ -2496,6 +2734,7 @@ index 00000000..ba0cd583
 +        tag.putBoolean("Fleeing", this.fleeing);
 +        tag.putBoolean("Noticed", this.noticed);
 +        tag.store("Out", UUIDUtil.CODEC.listOf(), new ArrayList<>(this.out));
++        tag.store("Ashes", BlockPos.CODEC.listOf(), new ArrayList<>(this.ashes));
 +        tag.putBoolean("Flag", this.flag);
 +        tag.putBoolean("Merciless", this.merciless);
 +        tag.putLong("Flagged", this.flagged);
@@ -2614,10 +2853,10 @@ index 00000000..c7d2cfaa
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java
 new file mode 100644
-index 00000000..6da937b4
+index 00000000..c2b14402
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java
-@@ -0,0 +1,770 @@
+@@ -0,0 +1,784 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import com.mojang.serialization.Codec;
@@ -2918,6 +3157,7 @@ index 00000000..6da937b4
 +        book(level).leaguers.remove(leaguer);
 +        SupplyTrains.scatter(level, leaguer);
 +        Sorties.scatter(level, leaguer);
++        Sorties.cool(level, leaguer, true);
 +        lower(level, leaguer);
 +        if (leaguer.herald != null && level.getEntity(leaguer.herald) instanceof MessengerEntity herald && herald.waits()) {
 +            herald.answered();
@@ -2946,8 +3186,8 @@ index 00000000..6da937b4
 +            return;
 +        }
 +        Book book = book(level);
-+        if (book.leaguers.isEmpty()) {
-+            return;
++        if (book.leaguers.isEmpty() || level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {
++            return;                                                                          // (in den Spieltests läuft die Uhr von Hand: LeaguerTestAccess)
 +        }
 +        for (Leaguer leaguer : List.copyOf(book.leaguers)) {
 +            second(level, leaguer);
@@ -3025,6 +3265,7 @@ index 00000000..6da937b4
 +            return;
 +        }
 +        leaguer.dawn = day;
++        Sorties.cool(level, leaguer, false);
 +        if (leaguer.hunger() < 2) {
 +            return;
 +        }
@@ -3130,8 +3371,11 @@ index 00000000..6da937b4
 +        lower(level, leaguer);
 +        Vec3 in = Vec3.atCenterOf(leaguer.castle).subtract(Vec3.atCenterOf(leaguer.gate)).multiply(1.0, 0.0, 1.0).normalize();
 +        Direction along = Direction.getApproximateNearest(-in.z, 0.0, in.x);
++        // von außen nach innen: Wo zum ersten Mal Mauerwerk aufragt, ist das Tor; darüber soll sie wehen, möglichst weit vorn und in der Mitte
 +        BlockPos best = null;
-+        for (int back = 5; back <= 16; back++) {
++        double height = 0.0;
++        int wall = -1;
++        for (int back = 2; back <= 44 && (wall < 0 || back <= wall + 6); back++) {
 +            for (int side = -7; side <= 7; side++) {
 +                BlockPos at = BlockPos.containing(leaguer.gate.getX() + 0.5 + in.x * back + along.getStepX() * side, leaguer.gate.getY(),
 +                        leaguer.gate.getZ() + 0.5 + in.z * back + along.getStepZ() * side);
@@ -3139,22 +3383,31 @@ index 00000000..6da937b4
 +                    continue;
 +                }
 +                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, at);
-+                if (level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP) && (best == null || top.getY() > best.getY())) {
++                double up = top.getY() - leaguer.gate.getY();
++                if (wall < 0 && up >= 5.0 && Math.abs(side) <= 5) {
++                    wall = back;
++                }
++                double worth = up - Math.abs(side) * 0.7;
++                if (level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP) && (best == null || worth > height)) {
 +                    best = top;
++                    height = worth;
 +                }
 +            }
 +        }
 +        if (best == null) {
 +            return;
 +        }
-+        for (int y = 0; y < 7; y++) {
++        for (int y = 0; y < 9; y++) {
 +            sew(level, leaguer, best.above(y), Blocks.SPRUCE_FENCE.defaultBlockState());
 +        }
++        // das Tuch: leicht gebauscht, am Ende eingeschnitten
 +        BlockState cloth = Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState();
-+        for (int x = 1; x <= 4; x++) {
-+            for (int y = 0; y < 3; y++) {
-+                if (x < 4 || y != 1) {
-+                    sew(level, leaguer, best.above(4 + y).relative(along, x), cloth);
++        Direction out = Direction.getApproximateNearest(-in.x, 0.0, -in.z);
++        for (int x = 1; x <= 6; x++) {
++            for (int y = 0; y < 4; y++) {
++                if (x < 6 || y == 0 || y == 3) {
++                    BlockPos at = best.above(5 + y).relative(along, x);
++                    sew(level, leaguer, x == 3 || x == 4 ? at.relative(out) : at, cloth);
 +                }
 +            }
 +        }
@@ -3390,10 +3643,10 @@ index 00000000..6da937b4
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java
 new file mode 100644
-index 00000000..a44a4829
+index 00000000..c69d8559
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,337 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3403,10 +3656,12 @@ index 00000000..a44a4829
 +import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.registry.Warfields;
 +import io.github.sirschrolli.kingdomsatwar.siege.SiegeWeaponEntity;
 +import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
 +import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 +import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import io.github.sirschrolli.kingdomsatwar.war.feud.BattleWreckBlock;
 +import java.util.ArrayList;
 +import java.util.List;
 +import java.util.UUID;
@@ -3444,6 +3699,7 @@ index 00000000..a44a4829
 +
 +    static void tick(ServerLevel level, Leaguer leaguer, ServerPlayer player, long now) {
 +        long time = Math.floorMod(now, Leaguers.DAY);
++        blaze(level, leaguer);
 +        if (leaguer.sortie != null) {
 +            run(level, leaguer, player, time);
 +            return;
@@ -3605,7 +3861,7 @@ index 00000000..a44a4829
 +                man.fighter().gesture("befehl");
 +            }
 +            if (tent != null) {
-+                burn(level, tent);
++                burn(level, leaguer, tent);
 +                tents = tents.stream().filter(pos -> Camp.isTentHead(level.getBlockState(pos))).toList();
 +                if (leaguer.burnt++ == 0) {
 +                    player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.sortie.burns").withStyle(ChatFormatting.RED));
@@ -3617,8 +3873,37 @@ index 00000000..a44a4829
 +        }
 +    }
 +
-+    /** Ein Zelt geht in Flammen auf. */
-+    static void burn(ServerLevel level, BlockPos head) {
++    /** Was gerade brennt, brennt noch ein paar Sekunden lichterloh. */
++    private static void blaze(ServerLevel level, Leaguer leaguer) {
++        leaguer.fires.replaceAll((pos, left) -> left - 1);
++        leaguer.fires.values().removeIf(left -> left <= 0);
++        leaguer.fires.forEach((pos, left) -> {
++            level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6 + left * 2, 0.5, 0.35, 0.5, 0.03);
++            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 2, 0.3, 0.2, 0.3, 0.02);
++            level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.HOSTILE, 1.6f, 0.8f);
++        });
++    }
++
++    /** Am nächsten Tag glüht nichts mehr, am übernächsten ist die Stelle verschwunden. */
++    static void cool(ServerLevel level, Leaguer leaguer, boolean all) {
++        for (BlockPos pos : List.copyOf(leaguer.ashes)) {
++            if (!level.isLoaded(pos)) {
++                continue;
++            }
++            BlockState state = level.getBlockState(pos);
++            if (!state.is(Warfields.BATTLE_WRECK.get())) {
++                leaguer.ashes.remove(pos);
++            } else if (all || state.getValue(BattleWreckBlock.GROWN)) {
++                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
++                leaguer.ashes.remove(pos);
++            } else {
++                level.setBlock(pos, state.setValue(BattleWreckBlock.GROWN, true), Block.UPDATE_ALL);
++            }
++        }
++    }
++
++    /** Ein Zelt geht in Flammen auf; zurück bleibt eine schwelende Brandstelle. */
++    static void burn(ServerLevel level, Leaguer leaguer, BlockPos head) {
 +        BlockState state = level.getBlockState(head);
 +        if (!Camp.isTentHead(state)) {
 +            return;
@@ -3631,7 +3916,14 @@ index 00000000..a44a4829
 +        }
 +        level.playSound(null, head, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.4f, 0.8f);
 +        level.setBlock(foot, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-+        level.setBlock(head, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
++        BlockState pyre = Warfields.BATTLE_WRECK.get().defaultBlockState().setValue(BattleWreckBlock.KIND, BattleWreckBlock.Kind.PYRE).setValue(BattleWreckBlock.SEARCHED, true)
++                .setValue(BattleWreckBlock.FACING, state.getValue(AbstractBedBlock.FACING));
++        boolean stands = level.getBlockState(head.below()).isFaceSturdy(level, head.below(), net.minecraft.core.Direction.UP);
++        level.setBlock(head, stands ? pyre : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
++        if (stands) {
++            leaguer.ashes.add(head.immutable());
++            leaguer.fires.put(head.immutable(), 9);
++        }
 +    }
 +
 +    private static void retreat(ServerLevel level, Leaguer leaguer, ServerPlayer player, List<RealmWarriorEntity> men) {
