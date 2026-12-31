@@ -535,6 +535,28 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('A', ModItems.STEEL_DRAGON_ARMOR.get())
                 .unlockedBy(getHasName(ModItems.STEEL_DRAGON_ARMOR.get()), has(ModItems.STEEL_DRAGON_ARMOR.get()))
                 .save(output, key("draconium_dragon_armor"));
+        // Sattel für zwei und die Taschen dazu
+        shaped(RecipeCategory.TRANSPORTATION, ModItems.DRAGON_SADDLE.get())
+                .pattern("LDL")
+                .pattern("RSR")
+                .pattern("I I")
+                .define('L', Items.LEATHER)
+                .define('D', ModTags.Items.DRAGON_SCALES)
+                .define('R', Items.LEAD)
+                .define('S', Items.SADDLE)
+                .define('I', steel)
+                .unlockedBy(getHasName(Items.SADDLE), has(Items.SADDLE))
+                .save(output, key("dragon_saddle"));
+        shaped(RecipeCategory.TRANSPORTATION, ModItems.DRAGON_SADDLEBAGS.get())
+                .pattern("LGL")
+                .pattern("CLC")
+                .pattern("LWL")
+                .define('L', Items.LEATHER)
+                .define('G', Items.GOLD_INGOT)
+                .define('C', net.neoforged.neoforge.common.Tags.Items.CHESTS_WOODEN)
+                .define('W', ItemTags.WOOL)
+                .unlockedBy(getHasName(ModItems.DRAGON_SADDLE.get()), has(ModItems.DRAGON_SADDLE.get()))
+                .save(output, key("dragon_saddlebags"));
     }
 
     // =====================================================================================

@@ -490,6 +490,14 @@ public final class ModItems {
     // Drachenpanzer: Rüstung für den eigenen ausgewachsenen Drachen
     public static final DeferredItem<Item> STEEL_DRAGON_ARMOR = dragonArmor("steel_dragon_armor", ModEquipment.STEEL_DRAGON_ARMOR, false);
     public static final DeferredItem<Item> DRACONIUM_DRAGON_ARMOR = dragonArmor("draconium_dragon_armor", ModEquipment.DRACONIUM_DRAGON_ARMOR, true);
+    /** Drachensattel (seit 2.0): zwei Sitze hintereinander, für ausgewachsene Drachen; an ihm hängen die Satteltaschen. */
+    public static final DeferredItem<Item> DRAGON_SADDLE = gear("dragon_saddle", p -> p.stacksTo(1).rarity(Rarity.RARE)
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(SoundEvents.HORSE_SADDLE)
+                    .setAllowedEntities(HolderSet.direct(ModEntities.DRAGONS.values().stream().map(type -> (Holder<EntityType<?>>) type).toList()))
+                    .setCanBeSheared(true).build())
+            .component(DataComponents.LORE, lore("dragon_saddle", 2)));
+    public static final DeferredItem<Item> DRAGON_SADDLEBAGS = gear("dragon_saddlebags", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON)
+            .component(DataComponents.LORE, lore("dragon_saddlebags", 3)));
 
     // =====================================================================================
     // Magie: Aetherit-Stab, Zaubertafeln der Erzmagier (und die alten Runen)

@@ -188,6 +188,14 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                 idx, teil, p, aussen = idx[bleibt], teil[bleibt], p[bleibt], aussen[bleibt]
                 if not len(idx):
                     continue
+            leib = w.info.get("leib", {}).get(name)                                 # was darunter liegt (Rüstung über einem Leib): Flächen, die darin stecken, sieht niemand
+            if leib is not None:
+                bleibt = leib(aussen) > 0.0
+                weg = idx[~bleibt]
+                offen[weg[:, 0], weg[:, 1], weg[:, 2]] = False
+                idx, teil, p, aussen = idx[bleibt], teil[bleibt], p[bleibt], aussen[bleibt]
+                if not len(idx):
+                    continue
             nn = sz.normale(p + nf * fein * 0.3, 0.3)
             nn = nn * 0.78 + nf * 0.42
             nn /= np.maximum(np.linalg.norm(nn, axis=-1, keepdims=True), 1e-6)

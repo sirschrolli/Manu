@@ -269,10 +269,30 @@ def _eins(auftrag) -> str:
     t = time.time()
     d = dr.Drache(art, alter)
     v, h, f = d.vorn, d.hint, d.a["fein"]
-    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"])
+    masse = (d.bf, v["l1"], v["l2"], v["hoch"], v["x"], v["y"], v["z"], h["l1"], h["l2"], h["l3"], h["hoch"], h["x"], h["y"], h["z"], float(d.sitz[1]), float(d.sitz[2]))
     haeute = [dr.hautbild(d, dr.haut(d, s, n)) for s, n in dr.SEITEN]
     r = schreibe(d.w, [], f"drache_{art}_{alter}", (f, f * 2, f * 4), blick={}, haeute=haeute, masse=masse)
     return f"drache_{art}_{alter}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s"
+
+
+def _stueck(auftrag) -> str:
+    """Ein Panzer oder Sattelzeug für einen Drachen (drachenzeug.py)."""
+    import drachenzeug as dz
+    art, alter, teil = auftrag
+    t = time.time()
+    z = dz.Zeug(art, alter, teil)
+    r = schreibe(z.w, [], f"drache_{art}_{alter}_{teil}", (z.fein, z.fein * 2, z.fein * 4), blick={}, haeute=[], masse=())
+    return f"drache_{art}_{alter}_{teil}: {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s"
+
+
+def drachenzeug(arten) -> None:
+    """{@code python3 ausgeben.py drachenzeug [ART …]}: Panzer aus Stahl und Drakonium und das Sattelzeug, für alle Alter, in denen man auf ihm reiten kann."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import drache as dr
+    with ProcessPoolExecutor(2) as p:
+        for zeile in p.map(_stueck, [(a, i, t) for a in arten or dr.ARTEN for i in (3, 4) for t in ("stahl", "drakonium", "sattel")]):
+            print(zeile, flush=True)
 
 
 def drache(arten) -> None:
@@ -361,4 +381,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

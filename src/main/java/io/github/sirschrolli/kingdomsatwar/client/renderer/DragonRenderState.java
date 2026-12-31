@@ -16,6 +16,9 @@ public class DragonRenderState extends BossRenderState {
     public io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose pose = new io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose(
             DragonRenderer.shape(DragonType.FIRE, DragonStage.ADULT));
     public io.github.sirschrolli.kingdomsatwar.client.dragon.@org.jspecify.annotations.Nullable DragonSkin skin;
+    /** Sein Panzer und sein Sattelzeug in derselben Haltung ({@code null}: trägt er nicht). */
+    public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose armorPose;
+    public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose saddlePose;
     public DragonType dragonType = DragonType.FIRE;
     public DragonStage stage = DragonStage.HATCHLING;
     public boolean flying;

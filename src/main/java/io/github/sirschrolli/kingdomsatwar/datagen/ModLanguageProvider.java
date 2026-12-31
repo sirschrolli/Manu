@@ -2946,6 +2946,39 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Am Drachen benutzen · mit der Schere abnehmen");
         text("message.kingdomsatwar.dragon_armor_too_young", "%s must be tamed and fully grown to wear armour",
                 "%s muss gezähmt und ausgewachsen sein, um einen Panzer zu tragen");
+        item(ModItems.DRAGON_SADDLE, "Dragon Saddle", "Drachensattel");
+        text(ModItems.loreKey("dragon_saddle", 1), "Two seats: you steer, a friend rides behind you", "Zwei Sitze: Du lenkst, ein Freund fliegt hinter dir mit");
+        text(ModItems.loreKey("dragon_saddle", 2), "Use on your dragon · remove with shears", "Am Drachen benutzen · mit der Schere abnehmen");
+        item(ModItems.DRAGON_SADDLEBAGS, "Dragon Saddlebags", "Satteltaschen für Drachen");
+        text(ModItems.loreKey("dragon_saddlebags", 1), "Room for 27 stacks on a saddled dragon", "Platz für 27 Stapel an einem gesattelten Drachen");
+        text(ModItems.loreKey("dragon_saddlebags", 2), "Use on your saddled dragon · remove with shears", "Am gesattelten Drachen benutzen · mit der Schere abnehmen");
+        text(ModItems.loreKey("dragon_saddlebags", 3), "On his back, your inventory key opens them", "Auf seinem Rücken öffnet sie die Inventartaste");
+        text("gui.kingdomsatwar.dragon.stage.1", "Hatchling", "Schlüpfling");
+        text("gui.kingdomsatwar.dragon.stage.2", "Young dragon", "Jungdrache");
+        text("gui.kingdomsatwar.dragon.stage.3", "Half-grown", "Halbwüchsig");
+        text("gui.kingdomsatwar.dragon.stage.4", "Fully grown", "Ausgewachsen");
+        text("gui.kingdomsatwar.dragon.stage.5", "Ancient", "Uralt");
+        text("gui.kingdomsatwar.dragon.life", "Health %s of %s", "Leben %s von %s");
+        text("gui.kingdomsatwar.dragon.growth", "Growing: %s%%", "Wächst: %s%%");
+        text("gui.kingdomsatwar.dragon.grown", "Will not grow any more", "Wächst nicht mehr");
+        text("gui.kingdomsatwar.dragon.attack", "Attack: %s", "Angriff: %s");
+        text("gui.kingdomsatwar.dragon.armor", "Armour: %s", "Rüstung: %s");
+        text("gui.kingdomsatwar.dragon.order.0", "Follow", "Folgen");
+        text("gui.kingdomsatwar.dragon.order.1", "Stay", "Bleiben");
+        text("gui.kingdomsatwar.dragon.order.2", "Roam freely", "Frei streifen");
+        text("gui.kingdomsatwar.dragon.slot.0", "Dragon armour", "Drachenpanzer");
+        text("gui.kingdomsatwar.dragon.slot.1", "Dragon saddle", "Drachensattel");
+        text("gui.kingdomsatwar.dragon.slot.2", "Saddlebags (need a saddle)", "Satteltaschen (brauchen einen Sattel)");
+        text("gui.kingdomsatwar.dragon.bags", "Saddlebags", "Satteltaschen");
+        text("gui.kingdomsatwar.dragon.no_bags", "No saddlebags", "Keine Satteltaschen");
+        text("gui.kingdomsatwar.dragon.bags_hint", "Put on a saddle and saddlebags: then he carries 27 stacks for you.",
+                "Leg ihm Sattel und Satteltaschen an: Dann trägt er 27 Stapel für dich.");
+        text("message.kingdomsatwar.dragon_saddle_too_young", "%s must be tamed and fully grown to carry a saddle",
+                "%s muss gezähmt und ausgewachsen sein, um einen Sattel zu tragen");
+        text("message.kingdomsatwar.dragon_saddle_wrong", "This saddle is far too small for %s. It needs a dragon saddle",
+                "Dieser Sattel ist viel zu klein für %s. Er braucht einen Drachensattel");
+        text("message.kingdomsatwar.dragon_bags_need_saddle", "%s needs a dragon saddle first to hang the bags on",
+                "%s braucht zuerst einen Drachensattel, an dem die Taschen hängen können");
     }
 
     /** Rüstungssatz aus Drachenschuppen: vier Teile und die Wirkung des vollen Satzes. */

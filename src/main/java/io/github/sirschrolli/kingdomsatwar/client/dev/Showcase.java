@@ -175,6 +175,11 @@ final class Showcase {
                 case "drachen_arten" -> DragonLooksShowcase.kinds(steps);
                 case "drachen_alter" -> DragonLooksShowcase.ages(steps);
                 case "drachen_hang" -> DragonLooksShowcase.slopes(steps);
+                case "drachen_zeug" -> DragonLooksShowcase.gear(steps);
+                case "drachen_fenster" -> DragonLooksShowcase.window(steps);
+                case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
+                case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
+                case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
                 case "zombies" -> ZombieShowcase.portraits(steps);
                 case "mobs_nacht" -> MindShowcase.night(steps);
                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);

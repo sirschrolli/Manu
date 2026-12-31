@@ -9,10 +9,16 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import java.util.Deque;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -110,6 +116,173 @@ final class DragonLooksShowcase {
             steps.add(Step.waitTicks(12));
             steps.add(Step.screenshot("drache_junge_" + type.id()));
         }
+    }
+
+    // =====================================================================================
+    // Was er trägt, wer auf ihm sitzt, wie er zuschlägt
+    // =====================================================================================
+
+    private static void dress(DragonEntity d, boolean steel, boolean draconium, boolean saddle, boolean bags) {
+        d.setTame(true, false);
+        if (steel || draconium) {
+            d.setItemSlot(EquipmentSlot.BODY, new ItemStack(steel ? ModItems.STEEL_DRAGON_ARMOR.get() : ModItems.DRACONIUM_DRAGON_ARMOR.get()));
+        }
+        if (saddle) {
+            d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(ModItems.DRAGON_SADDLE.get()));
+        }
+        if (bags) {
+            d.attachBags();
+        }
+    }
+
+    static void gear(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        record Look(String name, DragonType type, DragonStage age, boolean steel, boolean draconium, boolean saddle, boolean bags) {}
+        for (Look look : new Look[] {new Look("stahl", DragonType.WATER, DragonStage.ADULT, true, false, true, true),
+                new Look("drakonium", DragonType.ICE, DragonStage.ADULT, false, true, false, false),
+                new Look("sattel", DragonType.NATURE, DragonStage.ADULT, false, false, true, true),
+                new Look("uralt", DragonType.EARTH, DragonStage.ELDER, false, true, true, true)}) {
+            if (!Step.wanted("drache_zeug_" + look.name())) {
+                continue;
+            }
+            float f = look.age().scale();
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(look.type()), 26, true);
+                dress(put(level, stage, look.type(), look.age(), 0.0, 0.0, 0.0, 0.0f), look.steel(), look.draconium(), look.saddle(), look.bags());
+            }));
+            steps.add(RulerShowcase.at(stage, 6.5 * f, 3.4 * f, 8.0 * f, 0.0, 2.6 * f, 1.0));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.screenshot("drache_zeug_" + look.name()));
+            steps.add(RulerShowcase.at(stage, 7.0 * f, 6.4 * f, -5.0 * f, 0.0, 2.4 * f, 0.6));
+            steps.add(Step.waitTicks(12));
+            steps.add(Step.screenshot("drache_zeug_" + look.name() + "_hinten"));
+        }
+    }
+
+    private static Mannequin rider(ServerLevel level, DragonEntity dragon) {
+        Mannequin m = Mannequin.create(EntityTypes.MANNEQUIN, level);
+        m.snapTo(dragon.getX(), dragon.getY(), dragon.getZ(), dragon.getYRot(), 0.0f);
+        level.addFreshEntity(m);
+        m.startRiding(dragon, true, false);
+        return m;
+    }
+
+    /** Zu zweit im Drachensattel: abheben, eine Kurve fliegen, wieder landen. */
+    static void ride(Deque<Step> steps, boolean bare) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        String name = bare ? "film_drache_ritt_ohne" : "film_drache_ritt";
+        DragonEntity[] who = {null};
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            floor(level, stage, ground(DragonType.ICE), 26, false);
+            DragonEntity d = put(level, stage, bare ? DragonType.FIRE : DragonType.ICE, DragonStage.ADULT, -14.0, 0.0, -8.0, -90.0f);
+            dress(d, false, false, !bare, !bare);
+            rider(level, d);
+            if (!bare) {
+                rider(level, d);
+            }
+            who[0] = d;
+        }));
+        int[] tick = {0};
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(800));
+        steps.add(Step.record(name, 120, minecraft -> {
+            DragonEntity d = who[0];
+            if (d == null) {
+                return;
+            }
+            int t = tick[0]++;
+            minecraft.getSingleplayerServer().execute(() -> {
+                if (t == 8) {
+                    d.setFlying(true);
+                }
+                double speed = t < 14 ? 0.0 : Math.min(0.42, (t - 14) * 0.03);
+                double climb = t < 16 ? 0.0 : t < 46 ? 0.16 : t > 92 ? -0.10 : 0.0;
+                float yaw = d.getYRot() + (t > 34 && t < 88 ? 3.6f : 0.0f);
+                d.setYRot(yaw);
+                d.setYBodyRot(yaw);
+                d.setYHeadRot(yaw);
+                Vec3 dir = Vec3.directionFromRotation(0, yaw);
+                d.setPos(d.getX() + dir.x * speed, d.getY() + climb, d.getZ() + dir.z * speed);
+                for (net.minecraft.world.entity.Entity p : d.getPassengers()) {
+                    p.setYRot(yaw);
+                    p.setYHeadRot(yaw);
+                    p.setYBodyRot(yaw);
+                    d.positionRider(p);
+                }
+            });
+            Vec3 fwd = Vec3.directionFromRotation(0, d.getYRot());
+            Vec3 right = Vec3.directionFromRotation(0, d.getYRot() + 90.0f);
+            double turn = t * 0.035;
+            Vec3 cam = d.position().add(right.scale(8.4 * Math.cos(turn))).add(fwd.scale(1.0 - 8.4 * Math.sin(turn))).add(0.0, 4.6, 0.0);
+            Vec3 look = d.position().add(fwd.scale(1.0)).add(0.0, 2.7, 0.0).subtract(cam);
+            float yaw = (float) (-Math.atan2(look.x, look.z) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(look.y, look.horizontalDistance()) * 180.0 / Math.PI);
+            minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", cam.x, cam.y - 1.62, cam.z, yaw, pitch));
+        }));
+    }
+
+    /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
+    static void window(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        DragonEntity[] held = {null};
+        for (int i = 0; i < 2; i++) {
+            boolean young = i == 1;
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                floor(level, stage, ground(DragonType.LIGHTNING), 26, false);
+                DragonEntity d = put(level, stage, young ? DragonType.WATER : DragonType.LIGHTNING, young ? DragonStage.HATCHLING : DragonStage.ADULT, 0.0, 0.0, 0.0, 20.0f);
+                net.minecraft.server.level.ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+                d.tame(player);
+                dress(d, !young, false, !young, !young);
+                if (!young) {
+                    d.setHealth(96.0f);
+                    d.bags().setItem(0, new ItemStack(ModItems.STEEL_INGOT.get(), 41));
+                    d.bags().setItem(1, new ItemStack(net.minecraft.world.item.Items.ARROW, 64));
+                    d.bags().setItem(11, new ItemStack(ModItems.DRAGON_FOOD.get(), 17));
+                    d.bags().setItem(12, new ItemStack(ModItems.DRAGON_HORN.get()));
+                }
+                held[0] = d;
+            }));
+            steps.add(RulerShowcase.at(stage, 6.0, 3.0, 8.0, 0.0, 2.0, 0.0));
+            steps.add(Step.waitTicks(50));
+            steps.add(Step.waitForChunks(800));
+            steps.add(Step.server(level -> io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu.open(
+                    level.getServer().getPlayerList().getPlayers().getFirst(), held[0])));
+            steps.add(Step.waitTicks(24));
+            steps.add(Step.screenshot("fenster_drache" + (young ? "_jung" : "")));
+            steps.add(Step.server(level -> level.getServer().getPlayerList().getPlayers().getFirst().closeContainer()));
+            steps.add(Step.waitTicks(6));
+        }
+    }
+
+    /** Biss nach vorn, Pranke dicht vor der Brust, Schwanz nach hinten, dann der Odem. */
+    static void blows(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        DragonEntity[] who = {null};
+        net.minecraft.world.entity.LivingEntity[] foe = {null};
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            floor(level, stage, ground(DragonType.FIRE), 26, false);
+            who[0] = put(level, stage, DragonType.FIRE, DragonStage.ADULT, 0.0, 0.0, 0.0, 90.0f);
+            foe[0] = WildSpiderShowcase.dummy(level, stage, -5.2, 0.2, -90.0f);
+        }));
+        steps.add(RulerShowcase.at(stage, -1.0, 3.2, 12.5, -0.6, 2.2, 0.0));
+        List<WildSpiderShowcase.Cue> cues = List.of(
+                new WildSpiderShowcase.Cue(6, level -> who[0].strike(level, foe[0])),
+                new WildSpiderShowcase.Cue(26, level -> foe[0].teleportTo(OX - 2.6, stage.y, OZ + 1.0)),
+                new WildSpiderShowcase.Cue(30, level -> who[0].strike(level, foe[0])),
+                new WildSpiderShowcase.Cue(54, level -> foe[0].teleportTo(OX + 4.2, stage.y, OZ + 1.4)),
+                new WildSpiderShowcase.Cue(60, level -> who[0].strike(level, foe[0])),
+                new WildSpiderShowcase.Cue(94, level -> foe[0].teleportTo(OX - 11.0, stage.y, OZ)),
+                new WildSpiderShowcase.Cue(98, level -> who[0].startBreath(foe[0].getEyePosition().subtract(who[0].headPosition()).normalize())));
+        WildSpiderShowcase.film(steps, "film_drache_hiebe", 156, cues, minecraft -> { });
     }
 
     /** Auf Stufen und am Hang: Jeder Fuß steht auf seinem Block. */

@@ -276,6 +276,9 @@ class Bau:
     ruecken: object = None                         # (Drache): Stacheln statt der üblichen
     schwanzende: object = None                     # (Drache, Szene, Ort, Maß)
     schmuck: object = None                         # (Drache): was sonst noch auf ihm wächst
+    masse: dict | None = None                      # eigene Maße je Alter (Zwergdrachen bleiben klein und rund)
+    schaedel: bool = False                         # ein blanker Schädel: große Augenhöhlen, Löcher hinter den Augen
+    lieb: bool = False                             # große runde Pupillen und kleine Zähne, auch wenn er groß ist
 
 
 #                       Kopf  Hals  Beine Horn  Stachel Flügel Auge  Schwanz Schuppe Würfel Rumpf Dicke der Beine
@@ -288,12 +291,20 @@ ALTERSMASSE = {
 }
 
 
+KLASSEN: dict[str, type] = {}                      # Arten, die anders gebaut sind (drachen_selten.py)
+
+
 class Drache:
     HALS, SCHWANZ = 5, 8
+    zusatz = ""                                    # Endung der Knochennamen (der zweite Kopf eines zweiköpfigen Drachen)
+    knochig = False
+
+    def __new__(cls, name: str, alter: int = 3):
+        return object.__new__(KLASSEN.get(name, cls))
 
     def __init__(self, name: str, alter: int = 3):
         b = self.b = ARTEN[name]
-        a = self.a = ALTERSMASSE[alter]
+        a = self.a = (b.masse or ALTERSMASSE)[alter]
         self.alter, self.name = alter, name
         w = self.w = Wesen(name, weit=220, fein=a["fein"], verborgen=[], einzeln=[], drache=self)
         w.info["feiner"] = dict(kopf=3, kiefer=3, zunge=2, augen=4) if a["fein"] >= 1.5 else dict(kopf=2, kiefer=2, zunge=2, augen=2)
@@ -306,21 +317,32 @@ class Drache:
         self.hals()
         self.schwanz()
         self.kopf()
+        w.info["spiegel"] = {}
+        self.seiten()
+        if b.schmuck:
+            b.schmuck(self)
+
+    def seiten(self) -> None:
+        """Beine und Flügel: gebaut wird die linke Seite."""
+        w = self.w
         mitte = set(w.knochen)
         self.vorderbein(1, "l")
         self.hinterbein(1, "l")
         self.fluegel(1, "l")
-        w.info["spiegel"] = {}
         for name in [k for k in w.knochen if k not in mitte]:                          # die rechte Seite ist das Spiegelbild der linken
             b_ = w.knochen[name]
             r_ = name[:-1] + "r"
             w.k(r_, b_.eltern[:-1] + "r" if b_.eltern not in mitte else b_.eltern, (-b_.um[0], b_.um[1], b_.um[2]))
             w.info["spiegel"][r_] = name
-        if b.schmuck:
-            b.schmuck(self)
+
+    def hautfarben(self, seite: str) -> dict:
+        return self.b.haut
 
     # ---------------------------------------------------------------- Hilfen
     def k(self, name, eltern, um, lo, hi, **kw):
+        if self.zusatz:
+            name += self.zusatz
+            eltern += self.zusatz if not eltern == "brust" else ""
         sz = self.w.k(name, eltern, um, **kw)
         sz.raum_hinweis = (np.asarray(um, float) + lo, np.asarray(um, float) + hi)
         return sz
@@ -379,7 +401,10 @@ class Drache:
         f, sth = self.fell(hinten, sh)
         g(f, sth)
         self.stoff_becken = sth
-        self._grat(k, r, 25.0, 0.0, 12.5, 0.95)
+        # die Stacheln zwischen Hals und Flügeln hängen an einem eigenen Knochen: Trägt er einen Reiter, legen sie sich an
+        self.sitz = np.array([0.0, h + 1.0 + 8.1 * q, 18.0])                          # dort sitzt der Reiter (auf den Schuppen)
+        s = self.k("sitz", "brust", (0, h + 0.4 + 7.4 * q, 17), (-14, -6, -13), (14, 24, 13))
+        self._grat(Weiche(self, s, k, 8.0), r, 25.0, 0.0, 12.5, 0.95)
         self._grat(g, r, -4.0, -30.0, 11.0, 0.92)
 
     def _grat(self, sz, r, von, bis, hoch, dicht=1.0) -> None:
@@ -391,6 +416,7 @@ class Drache:
         weit = 7.0 * a["schuppe"] / dicht
         z, i = von, 0
         while z >= bis:
+            self.z_jetzt = z
             l = hoch * (1.0 if i % 2 == 0 else 0.68) * a["stachel"] * b.stachelhoch
             self.zacke(sz, r, z, 0.0, l, weit * 0.98, st, b.spitze)
             for v in (1, -1):
@@ -429,7 +455,7 @@ class Drache:
             r = Rohr(st, von=um[2] - (2.0 if i else 4.0), bis=um[2] + lang + 0.5)
             f, stf = self.fell(r, replace(s, saat=s.saat + i), glut=True)
             sz(f, stf)
-            self._grat(sz, self.r_hals, um[2] + lang * 0.72, um[2] + lang * 0.05, 10.5 - 0.6 * i, 1.12)
+            self._grat(sz, self.r_hals, um[2] + lang * 0.72, um[2] + lang * (0.05 if i else 0.40), 10.5 - 0.6 * i, 1.12)   # (vor dem Sattel bleibt Platz)
             self.halsglied.append(um)
             eltern = f"hals{i + 1}"
         self.kopf_um = (0, y0 + 0.4, z0 + ges)
@@ -555,8 +581,16 @@ class Drache:
         # die Augenhöhle: ein schräger Schlitz, der nach vorn unten läuft
         frei = [gedreht(ei(tuple(o + (v * 0.7 * q, 0, 0)), (ra * 1.35, ra * 0.98, ra * 1.55)), tuple(o), x=14) for o, (v, _) in zip(orte, SEITEN)]
         nasen = [ei(w(v * 3.1, 4.6, 24.6), (0.95 * q, 0.75 * q, 1.35 * q)) for v, _ in SEITEN]
+        if b.schaedel:                                                               # blanker Schädel: tiefe Höhlen, Fenster hinter den Augen und in der Schnauze
+            frei = [ei(tuple(o + (v * 0.4 * q, -0.2 * q, 0)), (ra * 1.7, ra * 1.35, ra * 1.75)) for o, (v, _) in zip(orte, SEITEN)]
+            nasen = [ei(w(v * 3.0, 4.4, 24.0), (1.3 * q, 1.2 * q, 2.2 * q)) for v, _ in SEITEN]
+            nasen += [gedreht(ei(w(v * 6.0, 2.6, 2.6), (1.7 * q, 2.0 * q, 1.9 * q)), w(v * 6.0, 2.6, 2.6), x=20) for v, _ in SEITEN]
+            nasen += [gedreht(ei(w(v * 4.6, 2.6, 16.4), (0.9 * q, 0.9 * q, 2.6 * q)), w(v * 4.6, 2.6, 16.4), x=-8) for v, _ in SEITEN]
         schaedel = weich(1.0 * q, f, *[kasten(w(v * 5.0, 0.4, 3.6), (2.5 * q, 3.6 * q, 4.6 * q), 1.6 * q) for v, _ in SEITEN], *[kasten(w(v * 2.6, 4.7, 22.6), (1.7 * q, 1.5 * q, 2.4 * q), 0.9 * q) for v, _ in SEITEN])
+        self.loecher = frei + nasen
         k(ohne(schnitt(schaedel, lambda p: (maul_y - p[..., 1]) - 60.0 * (p[..., 2] < H[2] + 2.2 * q)), *frei, *nasen), st)
+        if b.schaedel:                                                               # innen ist er dunkel, nicht hohl
+            k(ei(w(0, 2.2, 8.0), (4.4 * q, 3.4 * q, 9.0 * q)), SCHWARZ)
         k(vereint(*[kugel(w(v * 2.7, 4.4, 24.0), 0.8 * q) for v, _ in SEITEN], *[ei(tuple(o - (v * 1.0 * q, 0, 0)), (ra * 0.8, ra * 0.8, ra * 1.2)) for o, (v, _) in zip(orte, SEITEN)]), SCHWARZ)
         # Brauenwülste, die über die Augen ragen und hinten in einen Dorn auslaufen
         for v, _ in SEITEN:
@@ -577,7 +611,7 @@ class Drache:
             for z, g in ((9.0, 0.7), (12.0, 1.0), (15.2, 1.15), (18.4, 1.0), (21.8, 1.9), (24.8, 0.95)):
                 m_, a_, _, _ = (float(x) for x in ober.masse(np.float32(H[2] + zz(z) * q)))
                 x = v * (a_ - 0.55 * q)
-                g *= 0.75 if self.alter < 2 else 1.0
+                g *= 0.42 if b.lieb else 0.75 if self.alter < 2 else 1.0
                 zahn_.append(kapsel((x, maul_y + 0.5 * q, H[2] + zz(z) * q), (x * 0.96, maul_y - 2.7 * g * q, H[2] + (zz(z) - 0.5) * q), (0.72 + 0.16 * g) * q, 0.12 * q))
             zahn_.append(kapsel(w(v * 1.4, -0.7, 26.0), w(v * 1.3, -3.4, 25.8), 0.75 * q, 0.12 * q))
         k(vereint(*zahn_), ZAHN, wichtig=1.6)
@@ -593,6 +627,7 @@ class Drache:
             for z, g in ((10.4, 0.7), (13.5, 0.95), (16.7, 1.0), (19.9, 1.45), (23.0, 0.85)):
                 m_, a_, _, _ = (float(x) for x in unter.masse(np.float32(H[2] + zz(z) * q)))
                 x = v * (a_ - 0.8 * q)
+                g *= 0.45 if b.lieb else 1.0
                 zahn_.append(kapsel((x, maul_y - 0.8 * q, H[2] + zz(z) * q), (x * 0.98, maul_y + 2.0 * g * q, H[2] + (zz(z) - 0.2) * q), (0.62 + 0.14 * g) * q, 0.12 * q))
             for i, (z, l_) in enumerate(((3.0, 5.4), (7.0, 4.4), (11.0, 3.4))):
                 m_, a_, _, bu = (float(x) for x in unter.masse(np.float32(H[2] + zz(z) * q)))
@@ -602,11 +637,11 @@ class Drache:
         kf(dorn(w(0, -3.4, 23.0), w(0, -6.4, 19.5), 1.0 * q), b.horn)
         zu = self.k("zunge", "kiefer", w(0, -1.9, 6.0), (-4 * q, -3 * q, -4 * q), (4 * q, 4 * q, 20 * q))
         zu(flach(strang([w(0, -1.9, 5.0), w(0, -1.3, 11.0), w(0, -1.2, 17.0), w(0, -1.5, 21.5)], 1.15 * q, 0.65 * q), 0.0, 0.48), ZUNGE)
-        self.w.info["verborgen"].append("zunge")
+        self.w.info["verborgen"].append("zunge" + self.zusatz)
         # Augen
         au = self.k("augen", "kopf", w(0, ay, az), (-10 * q, -5 * q, -6 * q), (10 * q, 5 * q, 6 * q))
         ir = iris(b.auge)
-        klein = self.alter < 2                                                       # die Kleinen haben große runde Pupillen und einen Glanzpunkt
+        klein = b.lieb or self.alter < 2                                             # die Kleinen haben große runde Pupillen und einen Glanzpunkt
         for (v, _), c in zip(SEITEN, orte):
             au(ei(tuple(c - (v * 0.25 * q, 0, 0)), (ra * 0.92, ra * 0.92, ra * 1.30)), ir, wichtig=2)
             blick = np.array([v * 0.96, 0.05, 0.26])
@@ -616,9 +651,19 @@ class Drache:
             au(schnitt(pup, ei(tuple(c - (v * 0.20 * q, 0, 0)), (ra * 0.95, ra * 0.93, ra * 1.32))), SCHWARZ, wichtig=3)
             if klein:
                 au(kugel(tuple(c + blick * ra * 0.80 + np.array([0, 0.42, 0.34]) * ra), ra * 0.30), WEISS, wichtig=4)
-        self.w.info["einzeln"].append("augen")
+        self.w.info["einzeln"].append("augen" + self.zusatz)
         if b.kopfputz:
             b.kopfputz(self, k, w, q)
+
+
+class Weiche:
+    """Baut, was vor {@code grenze} steht, an den einen Knochen und das Übrige an den anderen."""
+
+    def __init__(self, d: Drache, vorn, hinten, grenze: float):
+        self.d, self.vorn, self.hinten, self.grenze = d, vorn, hinten, grenze
+
+    def __call__(self, *a, **k):
+        return (self.vorn if self.d.z_jetzt > self.grenze else self.hinten)(*a, **k)
 
 
 def b_akz(b: Bau) -> float:
@@ -649,6 +694,10 @@ def _fluegel(self: Drache, v: int, n: str) -> None:
     s = Schuppung(lang=4.6 * a["schuppe"], breit=4.4 * a["schuppe"], hoch=1.15 * b.schuppehoch, bauch=9.0, kamm=0.5, kammhoch=0.8, saat=self.saat + 90, dreh=-1, fuge=a["fein"])
 
     def fell(r, s_):
+        if self.knochig:                                                             # blanke Armknochen: in der Mitte schlank, an den Enden dick
+            mitte_, halb = (r.von + r.bis) / 2, (r.bis - r.von) / 2
+            taille = lambda p: 0.95 * dq * np.clip(1.0 - (np.abs(r.lage(p)[0] - mitte_) / halb) ** 3, 0, 1) + 0.3  # noqa: E731
+            return (lambda p: r(p) + taille(p)), b.arm.mit(muster=lambda p, n_: (rauschen(p, 1.6, 21) - 0.5) * 1.6)
         k_ = Schuppen(r, s_)
         return k_.form, b.arm.mit(muster=k_.muster, flecken=(wo(k_.ist_akzent, b.armakzent.mit(muster=k_.muster)),))
 
@@ -695,6 +744,28 @@ Drache.fluegel = _fluegel
 def lage_(w: Wesen, pose) -> dict:
     from ansehen import lagen
     return lagen(w, pose)
+
+
+SPREIZUNG = (17.0, 8.0, -2.0, -9.0, -10.0)         # so weit gehen die beiden Hälse auseinander und wieder zueinander (Grad je Glied)
+
+
+def zweifach(d: "Drache", pose: dict) -> dict:
+    """Beim zweiköpfigen Drachen bewegen sich beide Hälse: der rechte wie ein Spiegelbild des linken."""
+    if "hals1_b" not in d.w.knochen:
+        return pose
+    p, m, eins = dict(pose), np.diag([-1.0, 1.0, 1.0]), np.eye(3)
+    for i, s in enumerate(SPREIZUNG, 1):
+        r, o, g = pose.get(f"hals{i}") or (None, None, None)
+        r = eins if r is None else r
+        weg = np.array([4.8 * d.a["rumpf"], 0, 0]) if i == 1 else np.zeros(3)
+        o = np.zeros(3) if o is None else np.asarray(o, float)
+        p[f"hals{i}"] = (drehung(0, s, 0) @ r, o + weg, g)
+        p[f"hals{i}_b"] = (drehung(0, -s, 0) @ m @ r @ m, o * (-1, 1, 1) - weg, g)
+    for k in ("kopf", "kiefer", "zunge", "augen"):
+        if k in pose:
+            r, o, g = pose[k]
+            p[k + "_b"] = (None if r is None else m @ r @ m, o, g)
+    return p
 
 
 def bein2(hy, hz, zy, zz_, l1, l2, knie: int):
@@ -907,7 +978,7 @@ def _farbe(c: str):
 
 def hautbild(d: Drache, h: Haut):
     """Malt die Flughaut (Farbe und Leuchten) auf ihre eigene Fläche; schreibt die Bildorte in {@code h.uv}."""
-    c = d.b.haut
+    c = d.hautfarben(h.name[-1])
     uv = np.array(h.uv)
     je = 1.5 / d.a["fein"]
     x0, z1 = uv[:, 0].min() - 1, uv[:, 1].max() + 1
@@ -1034,6 +1105,7 @@ ARTEN["feuer"] = Bau(
 def _z(d, r, von, bis, weit):
     z, i = von, 0
     while z >= bis:
+        d.z_jetzt = z
         yield z, i
         z -= weit
         i += 1
@@ -1125,7 +1197,7 @@ def _hoerner_kristall(liste):
         for v, _ in SEITEN:
             for x, z, l in ((2.6, 19.0, 4.2), (3.1, 14.5, 5.4), (3.6, 10.0, 6.2), (4.0, 5.5, 5.2)):
                 p = w(v * x, -5.0, z)
-                d.w.knochen["kiefer"].szene(kapsel(p, (p[0], p[1] - l * q * h, p[2] - 1.2 * q), 0.95 * q, 0.16 * q), b.spitze)
+                d.w.knochen["kiefer" + d.zusatz].szene(kapsel(p, (p[0], p[1] - l * q * h, p[2] - 1.2 * q), 0.95 * q, 0.16 * q), b.spitze)
     return f
 
 
@@ -1330,6 +1402,11 @@ ARTEN["wasser"] = Bau(
     kopfputz=_putz_wasser, ruecken=_flossenruecken, schwanzende=_schwanz_flosse)
 
 
+import drachen_selten  # noqa: E402
+
+drachen_selten.anmelden(sys.modules[__name__])     # Kristall-, Knochen-, Zwerg- und zweiköpfiger Drache
+
+
 # ------------------------------------------------------------------ Ansehen
 
 GEBAUT: dict = {}
@@ -1346,8 +1423,9 @@ def baue(name: str, alter: int = 3, fein: float | None = None):
 
 
 def bild(d, nz, hs, pose, groesse=(960, 720), yaw=35.0, pitch=8.0, dist=None, ziel=None, himmel=((92, 122, 170), (186, 202, 222)), hoch=0.0, ss=2, glut=1.0, licht=1.0, wind=0.0, boden=True, fov=34.0,
-         scale=1.0, tex=None):
+         scale=1.0, tex=None, dazu=()):
     from ansehen import Buehne, _L0, _L1, wiese
+    pose = zweifach(d, pose)
     b = Buehne(*groesse, ss=ss, sky=himmel)
     z = (0.0, 24.0 - 38.0 * scale - hoch, 0.0) if ziel is None else (ziel[0], 24.0 - ziel[1], -ziel[2])
     b.camera(yaw=0, pitch=pitch, dist=15.0 * scale if dist is None else dist, target=z, fov=fov)
@@ -1363,6 +1441,8 @@ def bild(d, nz, hs, pose, groesse=(960, 720), yaw=35.0, pitch=8.0, dist=None, zi
     if boden:
         b.boden([q] + [np.repeat(e, 3, axis=0) for e, _, _ in haeute], size=30.0, tex=wiese() if tex is None else tex)
     b.zeige(nz, pose, yaw=yaw, scale=scale, hoch=hoch, glut=glut, licht=licht)
+    for _, g in dazu:                                                                # was er trägt (drachenzeug.py)
+        b.zeige(g, pose, yaw=yaw, scale=scale, hoch=hoch, glut=1.0, licht=licht)
     auge = b.target - b.cam.T @ np.array([0, 0, b.dist])
     for e, u, h in haeute:
         kn = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]) + np.cross(e[:, 2] - e[:, 0], e[:, 3] - e[:, 0])

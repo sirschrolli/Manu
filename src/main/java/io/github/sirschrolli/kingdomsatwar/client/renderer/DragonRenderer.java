@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonFooting;
+import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonGear;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonPoser;
 import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin;
 import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -44,6 +45,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
 
     public DragonRenderer(EntityRendererProvider.Context context) {
         super(context, MODELS.get(new BeastPose(shape(DragonType.FIRE, DragonStage.ADULT)), BeastModel.Layer.BODY), 1.5f);
+        this.addLayer(new DragonGear(this));
         this.addLayer(new Wings());
         this.addLayer(new Glow());
     }
@@ -83,13 +85,31 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         state.dragonType = dragon.getDragonType();
         state.stage = dragon.getStage();
         state.armor = dragon.getBodyArmorItem();
+        DragonPoser poser = this.pose(dragon, partialTicks);
+        state.pose = poser.out;
+        state.pose.cull = BeastView.culls();
+        state.skin = new DragonSkin(poser);
+        String armor = state.stage.rideable() ? DragonGear.armor(state.armor) : null;
+        state.armorPose = armor == null ? null : poser.dress(armor);
+        state.saddlePose = state.stage.rideable() && dragon.isSaddled() ? poser.dress("sattel") : null;
+        if (state.saddlePose != null) {
+            poser.show(state.saddlePose, "taschen", dragon.hasBags());
+        }
+        if (dragon.deathTime > 9) {
+            state.hasRedOverlay = false;                                               // (nur kurz rot, nicht die ganze Zeit)
+        }
+    }
+
+    /** Seine Haltung in diesem Augenblick (wer zuerst fragt, rechnet; danach steht sie für dieses Bild fest). */
+    public DragonPoser pose(DragonEntity dragon, float partialTicks) {
+        DragonPoser poser = this.poser(dragon);
         DragonPoser.Input in = this.in;
         in.time = dragon.tickCount + partialTicks;
         in.x = Mth.lerp(partialTicks, dragon.xo, dragon.getX());
         in.y = Mth.lerp(partialTicks, dragon.yo, dragon.getY());
         in.z = Mth.lerp(partialTicks, dragon.zo, dragon.getZ());
-        in.yaw = state.bodyRot;
-        in.scale = Math.max(0.05f, state.scale);
+        in.yaw = Mth.rotLerp(partialTicks, dragon.yBodyRotO, dragon.yBodyRot);
+        in.scale = Math.max(0.05f, dragon.getScale());
         in.air = Mth.lerp(partialTicks, dragon.airBlendO, dragon.airBlend);
         in.flap = Mth.lerp(partialTicks, dragon.flapPhaseO, dragon.flapPhase) / Mth.TWO_PI;
         double dx = dragon.isPassenger() ? 0.0 : dragon.getX() - dragon.xo;
@@ -103,19 +123,15 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         in.sleep = 0.0f;
         in.hurt = dragon.hurtTime > 0 && dragon.hurtDuration > 0 ? Mth.clamp((dragon.hurtTime - partialTicks) / dragon.hurtDuration, 0.0f, 1.0f) : 0.0f;
         in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
-        in.lookYaw = state.yRot;
-        in.lookPitch = state.xRot;
+        in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);
+        in.lookPitch = dragon.getXRot(partialTicks);
         in.ridden = dragon.isVehicle();
+        in.mount = Mth.lerp(partialTicks, dragon.mountBlendO, dragon.mountBlend);
         in.act = dragon.act();
         in.since = in.act == null ? 0.0f : dragon.actTime(partialTicks);
         DragonFooting.fill(in.ground, dragon, in.yaw, in.scale);
-        DragonPoser poser = this.poser(dragon);
-        state.pose = poser.update(in);
-        state.pose.cull = BeastView.culls();
-        state.skin = new DragonSkin(poser);
-        if (dragon.deathTime > 9) {
-            state.hasRedOverlay = false;                                               // (nur kurz rot, nicht die ganze Zeit)
-        }
+        poser.update(in);
+        return poser;
     }
 
     @Override

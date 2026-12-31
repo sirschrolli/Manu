@@ -49,6 +49,7 @@ public final class AccessoryClient {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ACCESSORIES.get(), AccessoryScreen::new);
+        event.register(ModMenus.DRAGON.get(), io.github.sirschrolli.kingdomsatwar.client.dragon.DragonScreen::new);
     }
 
     @SubscribeEvent

@@ -589,6 +589,8 @@ public class ModModelProvider extends ModelProvider {
             flat(items, item.get());
         }
         flat(items, ModItems.DRACONIUM_DRAGON_ARMOR.get());
+        flat(items, ModItems.DRAGON_SADDLE.get());
+        flat(items, ModItems.DRAGON_SADDLEBAGS.get());
         // Tiere der eigenen Biome (0.85)
         io.github.sirschrolli.kingdomsatwar.registry.BiomeBeasts.spawnEggs().forEach(egg -> flat(items, egg.get()));
         // die Mini-Bosse der Hallen der Tiefe (1.15)

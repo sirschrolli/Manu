@@ -51,6 +51,8 @@ public final class DragonPoser {
         public float lookPitch;
         /** Sitzt jemand auf ihm? Dann schaut er nach vorn und schwankt weniger. */
         public boolean ridden;
+        /** Trägt er Sattel oder Reiter, legen sich die Stacheln zwischen den Schultern an (0 bis 1, weich). */
+        public float mount;
         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
         public final float[] ground = new float[4];
     }
@@ -80,6 +82,8 @@ public final class DragonPoser {
     private final int[] feet = new int[4];
     private final int[][] legs = new int[4][];
     private final int seed;
+    private final int chest;
+    private final int mane;
     private final float bf;
     // Haltungen in der Reihenfolge der Bewegungen
     private final float[] pose;
@@ -115,6 +119,8 @@ public final class DragonPoser {
         this.out = new BeastPose(shape);
         this.moves = BeastShape.of("drache_bewegung");
         this.bf = shape.measures[0];
+        this.chest = Math.max(0, shape.bone("brust"));
+        this.mane = shape.bone("sitz");
         int n = this.moves.bones.length;
         this.into = new int[n];
         this.group = new int[n];
@@ -178,6 +184,38 @@ public final class DragonPoser {
         this.out.glow = this.glow;
         this.wind = (this.tight - 1.0f) * 40.0f;
         return this.out;
+    }
+
+    /** Ein Stück, das er trägt, in seiner Haltung: Es hängt an Knochen gleichen Namens. */
+    private record Worn(BeastPose pose, int[] from) {}
+
+    private final java.util.Map<String, Worn> worn = new java.util.HashMap<>();
+
+    /** Legt ihm ein Stück an ({@code kind}: Ende des Namens seiner Form, „stahl“, „drakonium“, „sattel“) und gibt es in seiner jetzigen Haltung zurück. */
+    public BeastPose dress(String kind) {
+        Worn w = this.worn.computeIfAbsent(kind, k -> {
+            BeastShape piece = BeastShape.of(this.shape.name + "_" + k);
+            int[] from = new int[piece.bones.length];
+            for (int i = 0; i < from.length; i++) {
+                from[i] = this.shape.bone(piece.bones[i].name());
+            }
+            return new Worn(new BeastPose(piece), from);
+        });
+        for (int i = 0; i < w.from.length; i++) {
+            if (w.from[i] >= 0) {
+                System.arraycopy(this.out.bones, w.from[i] * STEP, w.pose.bones, i * STEP, STEP);
+            }
+        }
+        w.pose.glow = 0.9f + 0.1f * Mth.sin(this.time * 0.07f);
+        return w.pose;
+    }
+
+    /** Zeigt oder verbirgt einen Teil eines Stücks (die Satteltaschen). */
+    public void show(BeastPose piece, String bone, boolean visible) {
+        int i = piece.shape.bone(bone);
+        if (i >= 0) {
+            java.util.Arrays.fill(piece.bones, i * STEP + 7, i * STEP + 10, visible ? 1.0f : 0.0f);
+        }
     }
 
     private static float smooth(float x) {
@@ -428,6 +466,9 @@ public final class DragonPoser {
             }
         }
         this.blink(in, b);
+        if (this.mane >= 0 && in.mount > 0.0f) {
+            b[this.mane * STEP + 8] *= Mth.lerp(smooth(in.mount), 1.0f, 0.1f);
+        }
         float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.30f);
         float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden ? 0.6f : 1.0f;
         this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
@@ -629,6 +670,29 @@ public final class DragonPoser {
         float cos = Mth.cos(tilt);
         float sin = Mth.sin(tilt);
         at.add(0.0f, high * cos + ball * sin, ball + high * sin - ball * cos);
+    }
+
+    /**
+     * Wo der Sattel gerade ist: ein Punkt, der bei ruhig stehendem Drachen {@code x} links der Mitte, {@code up} über dem Boden und {@code front} vor ihm liegt und am
+     * Brustkorb hängt. In Blöcken vom Ort des Drachen aus, wenn er nach Süden schaut (ohne seine Größe).
+     */
+    public Vector3f seat(float x, float up, float front, Vector3f dest) {
+        float px = x * 16.0f;
+        float py = (1.501f - up) * 16.0f;
+        float pz = -front * 16.0f;
+        for (int i = this.chest; i >= 0; i = this.shape.bones[i].parent()) {
+            BeastShape.Bone bone = this.shape.bones[i];
+            px -= bone.x();
+            py -= bone.y();
+            pz -= bone.z();
+        }
+        return this.point("brust", px, py, pz, dest);
+    }
+
+    /** Wie der Sattel gegenüber dem ruhigen Stand gedreht ist (y nach oben, der Drache schaut nach Süden). */
+    public Quaternionf seatTurn(Quaternionf dest) {
+        Quaternionf q = this.turns[this.chest];
+        return dest.set(q.x, -q.y, -q.z, q.w);
     }
 
     /** Wo ein Punkt eines Knochens gerade ist – in Blöcken vom Ort des Drachen aus, wenn er nach Süden schaut (ohne seine Größe). */

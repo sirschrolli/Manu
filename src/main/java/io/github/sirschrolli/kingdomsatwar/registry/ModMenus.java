@@ -21,5 +21,9 @@ public final class ModMenus {
             MENUS.register("accessories", () -> IMenuTypeExtension.create((id, inventory, buf) ->
                     new io.github.sirschrolli.kingdomsatwar.accessory.AccessoryMenu(id, inventory)));
 
+    /** Das Drachenfenster (seit 2.0): Panzer, Sattel, Satteltaschen, Befehle. */
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu>> DRAGON =
+            MENUS.register("dragon", () -> IMenuTypeExtension.create(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu::new));
+
     private ModMenus() {}
 }
