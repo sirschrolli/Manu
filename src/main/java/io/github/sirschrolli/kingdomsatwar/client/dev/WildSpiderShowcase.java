@@ -158,7 +158,7 @@ final class WildSpiderShowcase {
                 List<LivingEntity> prey = new ArrayList<>();
                 for (int i = 0; i < 3; i++) {
                     LivingEntity knight = dummy(level, stage, i * 7.0 - 7.0, -1.0, 0.0f);
-                    knight.setInvulnerable(true);
+                    knight.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 100000, 4));
                     prey.add(knight);
                 }
                 for (int i = 0; i < size; i++) {

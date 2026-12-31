@@ -4,8 +4,10 @@ import com.google.common.reflect.TypeToken;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
 import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.spider.Silk;
+import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import net.minecraft.client.DeltaTracker;
@@ -36,6 +38,9 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public final class WebClient {
     public static final Identifier LAYER = KingdomsAtWar.id("webbed");
+    /** Alle Gestalten, die es als Spinne und als Echse gibt (tools/wesen). */
+    private static final java.util.List<String> KINDS = java.util.List.of("wald", "wueste", "dschungel", "schnee", "sumpf", "wiese", "bluete", "dunkel", "witwe", "tiefe", "hoehle",
+            "brutling", "eis", "spinnling", "weberin", "brutmutter", "koenigin", "ritter", "sternweberin", "sternling");
     /** Fäden, die sich von allen Rändern hereinziehen; die Mitte bleibt frei. */
     private static final Identifier VEIL = KingdomsAtWar.id("textures/entity/seide/schleier.png");
     private static final Identifier WEB = KingdomsAtWar.id("textures/entity/seide/netz.png");
@@ -47,6 +52,13 @@ public final class WebClient {
     private static float last;
 
     private WebClient() {}
+
+    /** Beim Betreten einer Welt lädt der Hintergrund schon alle Spinnen (oder Echsen): So stockt nichts, wenn die erste um die Ecke kommt. */
+    @SubscribeEvent
+    static void onJoin(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
+        String one = ModClientConfig.lizards() ? "echse_" : "spinne_";
+        java.util.concurrent.CompletableFuture.runAsync(() -> KINDS.forEach(kind -> BeastShape.of(one + kind)), net.minecraft.util.Util.backgroundExecutor());
+    }
 
     // =====================================================================================
     // Das Gespinst um jeden Gefangenen
