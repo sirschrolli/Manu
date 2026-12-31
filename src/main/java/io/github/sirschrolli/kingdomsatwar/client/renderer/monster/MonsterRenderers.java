@@ -3,7 +3,6 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creeper.CreeperRenderers;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.spider.BeastSpiderRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.BonesGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.CamelHuskGeometry;
 
@@ -196,10 +195,12 @@ public final class MonsterRenderers {
         event.registerEntityRenderer(ModEntities.PARCHED.get(), context -> new BonesRenderer<>(context, new String[] {"doerrgebein"}, s -> 0));
         event.registerEntityRenderer(ModEntities.CREEPER.get(), PlantCreeperRenderer::new);
         CreeperRenderers.register(event);
-        event.registerEntityRenderer(ModEntities.SPIDER.get(), context -> new BeastSpiderRenderer<WildSpider>(context, "wald", 0.8f, 1.0f, s -> s.getLook().id(),
-                new net.minecraft.client.renderer.entity.SpiderRenderer<WildSpider>(context), MooslingRenderer.Kind.MOOS));
-        event.registerEntityRenderer(ModEntities.CAVE_SPIDER.get(), context -> new BeastSpiderRenderer<WildCaveSpider>(context, "hoehle", 0.8f * CAVE_SPIDER_SCALE, 0.62f, s -> "hoehle",
-                new net.minecraft.client.renderer.entity.CaveSpiderRenderer(context), MooslingRenderer.Kind.HOEHLE));
+        event.registerEntityRenderer(ModEntities.SPIDER.get(),
+                context -> new WildSpiderRenderer<WildSpider>(context, SPIDER, 0.8f, SPIDER_NAMES, s -> s.getLook().ordinal(),
+                        new net.minecraft.client.renderer.entity.SpiderRenderer<WildSpider>(context), false));
+        event.registerEntityRenderer(ModEntities.CAVE_SPIDER.get(), context -> new WildSpiderRenderer<WildCaveSpider>(context, CAVE_SPIDER,
+                0.8f * CAVE_SPIDER_SCALE, new String[] {"hoehlenspinne"}, s -> 0,
+                new net.minecraft.client.renderer.entity.CaveSpiderRenderer(context), true));
         event.registerEntityRenderer(ModEntities.SLIME.get(), OozeRenderer::new);
         event.registerEntityRenderer(ModEntities.SULFUR_CUBE.get(), BrimstoneCubeRenderer::new);
         event.registerEntityRenderer(ModEntities.WITCH.get(), HagRenderer::new);

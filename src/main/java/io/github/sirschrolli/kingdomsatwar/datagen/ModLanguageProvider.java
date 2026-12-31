@@ -2512,10 +2512,8 @@ public class ModLanguageProvider extends LanguageProvider {
                 {"tiefe", "Deep Creepling", "Tiefenkriecher"}, {"glut", "Ember Creepling", "Glutkriecher"},
                 {"leere", "Void Creepling", "Leerenkriecher"}});
         creature(ModEntities.SPIDER, ModItems.SPIDER_SPAWN_EGG, "Spider", "Spinne", "Spinnen");
-        breeds(ModEntities.SPIDER, new String[][]{{"wald", "Wolf Spider", "Wolfsspinne"}, {"wueste", "Desert Tarantula", "Vogelspinne"},
-                {"dschungel", "Jumping Spider", "Springspinne"}, {"schnee", "Snow Spider", "Schneespinne"}, {"sumpf", "Raft Spider", "Jagdspinne"},
-                {"wiese", "Wasp Spider", "Wespenspinne"}, {"bluete", "Crab Spider", "Krabbenspinne"}, {"dunkel", "Harvestman", "Weberknecht"},
-                {"witwe", "Black Widow", "Schwarze Witwe"}, {"tiefe", "Whip Spider", "Geißelspinne"}});
+        breeds(ModEntities.SPIDER, new String[][]{{"wald", "Wolf Spider", "Waldspinne"}, {"wueste", "Desert Tarantula", "Wüstenspinne"},
+                {"dschungel", "Jungle Spider", "Dschungelspinne"}, {"schnee", "Snow Spider", "Schneespinne"}});
         creature(ModEntities.CAVE_SPIDER, ModItems.CAVE_SPIDER_SPAWN_EGG, "Cave Spider", "Höhlenspinne", "Höhlenspinnen");
         creature(ModEntities.SLIME, ModItems.SLIME_SPAWN_EGG, "Ooze", "Schleim", "Schleim");
         breeds(ModEntities.SLIME, new String[][]{{"sumpf", "Bog Ooze", "Sumpfschleim"}, {"hoehle", "Cave Ooze", "Höhlenschleim"}});
