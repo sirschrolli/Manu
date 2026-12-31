@@ -43,6 +43,14 @@ final class OwnView {
         return x <= from ? x : from + (to - from) * (1.0f - (float) Math.exp(-(x - from) / (to - from)));
     }
 
+    /**
+     * Beugt er sich in den Hieb, geht das Auge mit: So weit sind die Schultern gerade von ihrer Ruhelage weg. Ohne das würde die Waffe mitten im Hieb klein, weil
+     * nur die Arme mit dem Leib nach vorn gehen.
+     */
+    static Vector3f lean(Vector3f chest, Quaternionf turn) {
+        return turn.transform(new Vector3f(0.0f, -7.0f, 0.0f)).add(chest).sub(0.0f, 2.0f, 0.0f).mul(0.9f);
+    }
+
     /** Hält die Hand im Bild; {@code eye}: wo das Auge zur Seite sitzt. */
     static void keep(Limits limits, float eye, Vector3f palm) {
         float ahead = EYE_Z - palm.z;

@@ -90,7 +90,7 @@ final class HeroArmsFilm {
 
         double between(Play play, int a, int b, double fallback) {
             double to = play.cast.size() > Math.max(a, b) ? (play.cast.get(a).getX() + play.cast.get(b).getX()) * 0.5 - OX : fallback;
-            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.12;
+            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.042;
             return this.x;
         }
     }
@@ -145,20 +145,21 @@ final class HeroArmsFilm {
     }
 
     /** {@code before} Ticks Vorlauf, dann {@code frames} Bilder; die Kamera folgt {@code set.eye} und {@code set.aim}. */
-    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.IntConsumer camera) {
-        int[] frame = {0};
+    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.DoubleConsumer camera) {
         steps.add(Step.once(minecraft -> {
             camera.accept(0);
             RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
         }));
         steps.add(Step.waitTicks(16));
-        steps.add(Step.record("film_" + name, frames, minecraft -> {
-            int f = frame[0]++;
+        // (seit 31.12.: 60 echte Bilder je Sekunde, drei je Tick)
+        steps.add(Step.record("film_" + name, frames, f -> {
+            Minecraft minecraft = Minecraft.getInstance();
             var server = minecraft.getSingleplayerServer();
             server.execute(() -> script.at(server.overworld(), f));
-            camera.accept(f);
             HeroFilmShowcase.quiet(minecraft);
-            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+        }, f -> 3, t -> {
+            camera.accept(t);
+            RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
         }));
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, play.set.stage);
@@ -417,11 +418,9 @@ final class HeroArmsFilm {
         }));
         steps.add(RulerShowcase.at(play.set.stage, 0.0, 1.62, 0.4, 4.0, 1.25, 0.4));
         steps.add(Step.waitTicks(24));
-        int[] frame = {0};
-        steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
-            int f = frame[0]++;
+        steps.add(Step.record("film_buechse_ich", 100, f -> {
+            Minecraft minecraft = Minecraft.getInstance();
             HeroFilmShowcase.quiet(minecraft);
-            HeroMoves.devClock += 1.0f;
             minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
             var server = minecraft.getSingleplayerServer();
             server.execute(() -> {
@@ -436,7 +435,7 @@ final class HeroArmsFilm {
                     }
                 }
             });
-        }));
+        }, f -> 3, t -> HeroMoves.devClock = 101.0f + (float) t));
         steps.add(Step.once(minecraft -> {
             minecraft.options.keyUse.setDown(false);
             HeroMoves.devClock = Float.NaN;
@@ -484,9 +483,9 @@ final class HeroArmsFilm {
                 }
             }
         }, f -> {
-            int i = Math.clamp(f / CUT, 0, 5);
+            int i = Math.clamp((int) (f / CUT), 0, 5);
             double x = -10.0 + i * 4.0;
-            double t = (f - i * CUT) / (double) CUT;
+            double t = (f - i * CUT) / CUT;
             play.set.eye = new Vec3(x + 2.7 - 0.35 * t, 1.75 - 0.15 * t, 2.35 - 0.35 * t);
             play.set.aim = new Vec3(x + 0.05, 1.12, 0.1);
         });
@@ -636,7 +635,7 @@ final class HeroArmsFilm {
                     lord.die(level.damageSources().mobAttack(hero));
                 }
             });
-        }, f -> f > last && f <= last + SLOW.length ? SLOW[f - last - 1] : 1, t -> {
+        }, f -> f > last && f <= last + SLOW.length ? 3 * SLOW[f - last - 1] : 3, t -> {
             double since = t - last;
             float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
             io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);

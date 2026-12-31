@@ -105,8 +105,9 @@ public final class FirstPersonMoves {
         }
         int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
         int free = right ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
-        Vector3f palm = new Vector3f(pose.place[weapon]);
-        Vector3f other = new Vector3f(pose.place[free]);
+        Vector3f lean = OwnView.lean(pose.place[HeroPose.CHEST], pose.turn[HeroPose.CHEST]);
+        Vector3f palm = new Vector3f(pose.place[weapon]).sub(lean);
+        Vector3f other = new Vector3f(pose.place[free]).sub(lean);
         Quaternionf turn = new Quaternionf(pose.turn[weapon]);
         boolean fists = pose.style == HeroStyle.FIST;
         boolean two = pose.style.two || pose.holding && pose.style == HeroStyle.BLOWPIPE;

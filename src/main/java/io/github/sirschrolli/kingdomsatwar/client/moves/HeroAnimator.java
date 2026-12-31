@@ -991,12 +991,38 @@ final class HeroAnimator {
         }
         if (busy) {
             this.clip.sample(this.at, this.act);
+            still(this.act);
         } else if (this.dig > 0.0f) {
             clip(this.digging).sample(this.loop, this.act);
         } else {
             clip(now.own).sample(this.time, this.act);
         }
         this.hands.show(this.act, dt, fresh);
+    }
+
+    /** Dreht er sich im Hieb um sich selbst, bleibt sein eigener Blick doch vorn: Die Drehung des ganzen Leibs fällt für die eigene Sicht weg. */
+    private static void still(float[] pose) {
+        float around = 2.0f * (float) Math.atan2(pose[1], pose[3]);
+        around = Mth.wrapDegrees(around * Mth.RAD_TO_DEG);
+        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
+        if (k <= 0.0f) {
+            return;
+        }
+        float back = -around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
+        Quaternionf turn = new Quaternionf().rotationY(back);
+        Quaternionf hips = new Quaternionf(pose[0], pose[1], pose[2], pose[3]).premul(turn);
+        pose[0] = hips.x;
+        pose[1] = hips.y;
+        pose[2] = hips.z;
+        pose[3] = hips.w;
+        int at = MOTION.bones[0].moved();
+        if (at >= 0) {
+            int o = ALL * 4 + at * 3;
+            Vector3f off = turn.transform(new Vector3f(pose[o], pose[o + 1], pose[o + 2]));
+            pose[o] = off.x;
+            pose[o + 1] = off.y;
+            pose[o + 2] = off.z;
+        }
     }
 
     private boolean returned;
@@ -1101,11 +1127,15 @@ final class HeroAnimator {
                 break;
             }
             this.clip.sample(at, this.act);
+            if (own != null) {
+                still(this.act);
+            }
             if (left) {
                 HeroPose.mirror(MOTION, this.act, this.spare);
             }
             HeroPose.place(MOTION, this.act, TURN, PLACE);
             if (own != null) {
+                PLACE[bone].sub(OwnView.lean(PLACE[CHEST], TURN[CHEST]));
                 OwnView.tame(own, left ? -OwnView.EYE_X : OwnView.EYE_X, reach, PLACE[bone], TURN[bone], null);
             }
             TURN[bone].transform(up.set(0.0f, -1.0f, 0.0f));

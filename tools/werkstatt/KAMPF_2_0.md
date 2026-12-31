@@ -33,6 +33,12 @@ Am 28.12. gingen die ersten Versuche dazu verloren; davon liegt nichts mehr vor.
   Werkzeug: `tools/entitygen/held/stil.py` (drei Fassungen des Schwerts), `fluss.py` + `alle.py` (dieselbe Rechnung für alle Waffen, Stationen aus den alten Beschreibungen), `weich.py` (Vorschau ohne Spiel).
   Die drei Fassungen A (gerade Glieder), B (runde Gelenke), C (Actionspiel) liegen als `held/stil_a|b|c.moves` im Spiel, **nur für die Vorführungen** `seite_*`, `vorn_*`, `stil_*`: vor der nächsten Datei löschen
   (`cd tools; python3 -m entitygen.held.export --stil a` baut sie wieder).
+- **19:15: Film „Java 2.0 Bewegungen Drei Fassungen.mp4“ geschickt. Offen: schreibt er A, B oder C** (auch gemischt, etwa „Laufen wie B, Hiebe wie C“)?
+- 19:20 bis 20:00, für jede der drei gleich nötig und fertig: alle Waffen und Grundbewegungen neu (`waffen.py`, `grund.py`; `held.moves` enthält sie in Fassung B). Was die alten Bewegungen klobig machte, war vor allem dies:
+  der Unterarm klappte bei starker Beugung um 180 Grad um (`rig.limb`; auch bei Herrschern, Truppen, Zombies, dort mit `tools/moves_glatt.py` geheilt), der Ellbogen sprang, sobald der Arm an seiner festen Richtung vorbeikam
+  (`rig.ellbogen`), und der vorgebeugte Leib überholte die Hände, die Arme blieben eingeknickt (`stil.schulter`: Die Hände gehen jetzt mit den Schultern). Zwischen zwei Bildern rechnet das Spiel auf einer Kurve
+  (`RulerMotion.Clip.curve`), jeder Hieb hat seinen Takt in der Datei. **Fassung C für alle:** `stil.waehle("c")` vor dem Ausgeben; **Fassung A:** jede Bewegung durch `stil.Gerade`.
+  Prüfen: `/tmp/vs/pruefe_moves.py` (Sprünge zwischen den Bildern), im Spiel `schau_1` bis `schau_4` (alle Waffen), `schau_gang`, `schau_gang2`, `schau_ich1` bis `schau_ich3` (eigene Sicht), alle mit `DATEN=1` (sonst fehlen die Waffenarten).
 
 ### So sind die Bewegungen gebaut (`client/moves`)
 - `HeroStyle` (Waffenart nach Tags `moves/…`), `HeroAnimator` (mischt Gang, Haltung, Hieb, Halten), `HeroPose` (Haltung eines Bildes), `HeldGrip` (misst, wie ein Modell in der Faust liegt), `FirstPersonMoves` + `OwnView` (eigene Sicht: Hand und Spitze bleiben im Bild,
