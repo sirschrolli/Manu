@@ -28,7 +28,7 @@ if [ "$R" = 0 ] && [ -n "${TESTS:-}" ]; then
   for t in $TESTS; do
     JAVA_TOOL_OPTIONS="${EIGEN:-}" timeout "${SEKUNDEN:-1500}" ./gradlew runGameTestServer -Ptests="$t" --console=plain > ../tests.log 2>&1; echo "TESTS $t: $?"
     grep -aE "LogTestReporter\]: |required tests|All [0-9]+ required|GameTestServer\]:    - |GAME TESTS COMPLETE|MESSUNG " ../tests.log | cut -c1-900 | tail -160
-    grep -aE "Exception|Caused by|\bat io\.github\.sirschrolli" ../tests.log | cut -c1-260 | sort | uniq -c | sort -rn | head -20
+    grep -aE "Exception|Caused by|\bat .*sirschrolli" ../tests.log | cut -c1-260 | sort | uniq -c | sort -rn | head -20
   done
 fi
 if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
@@ -49,7 +49,7 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   [ "$C" = 0 ] || tail -25 ../client.log | cut -c1-240 | sed 's/^/ENDE: /'
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
   grep -aoE "GELENK .*" ../client.log | cut -c1-1800 | head -4000
-  grep -aE "Exception|FATAL|Caused by|\bat io\.github\.sirschrolli" ../client.log | cut -c1-260 | head -30
+  grep -aE "Exception|FATAL|Caused by|\bat .*sirschrolli|^\s+at .*(renderer|LocalPlayer|ClientLevel)" ../client.log | cut -c1-260 | head -30
   if [ -n "${TON:-}" ]; then
     ls -la /tmp/spielton.wav; grep -aE "\[TON\]|\[Klang\]|\[KLANG\]|OpenAL|Raumklang" ../client.log | cut -c1-520 | head -400
     # was wann wo klang und wohin der Spieler sah (für die Hörproben)
