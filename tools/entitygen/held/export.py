@@ -67,6 +67,12 @@ def daten(alle) -> bytes:
 
 def main() -> None:
     alle = clips()
+    if len(sys.argv) > 2 and sys.argv[1] == "--stil":
+        # eine der drei Fassungen zur Auswahl (stil.py): dieselbe Datei, die neuen Bewegungen ersetzen die alten gleichen Namens
+        from .stil import FASSUNGEN
+        neu = {c.name: c for c in FASSUNGEN[sys.argv[2]]()}
+        alle = [neu.pop(c.name, c) for c in alle] + list(neu.values())
+        sys.argv[1:] = [str(ZIEL.with_name(f"stil_{sys.argv[2]}.moves"))]
     b = daten(alle)
     ziel = Path(sys.argv[1]) if len(sys.argv) > 1 else ZIEL
     ziel.parent.mkdir(parents=True, exist_ok=True)

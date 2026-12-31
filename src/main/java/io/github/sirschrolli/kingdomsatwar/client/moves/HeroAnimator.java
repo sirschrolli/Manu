@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * tools/entitygen/held), hier werden sie gemischt.
  */
 final class HeroAnimator {
-    static final RulerMotion MOTION = RulerMotion.at("held/held");
+    static RulerMotion MOTION = RulerMotion.at("held/held");
     private static final int CHEST = HeroPose.CHEST;
     private static final int ARMS = HeroPose.ARM_R;
     private static final int ALL = HeroPose.BONES;
@@ -63,28 +63,126 @@ final class HeroAnimator {
         HOLD
     }
 
-    /** Eine Haltung, in die alles Neue weich übergeht. */
+    /**
+     * Eine Haltung, in die alles Neue fließt: Beim Wechsel nimmt er seinen Schwung mit. Gemerkt wird nur, wie weit die alte Bewegung von der neuen entfernt ist und
+     * wie schnell sie war; dieser Rest verklingt wie eine gedämpfte Feder. So gibt es keinen Ruck, egal wann der nächste Hieb kommt.
+     */
     private static final class Blend {
+        /** So schnell darf ein Rest höchstens weiterlaufen (Bogenmaß je Tick). */
+        private static final float FASTEST = 1.2f;
         final float[] now = new float[MOTION.size()];
-        private final float[] was = new float[MOTION.size()];
-        private float left;
-        private float ticks = 1.0f;
+        private final float[] before = new float[MOTION.size()];
+        private final float[] gap = new float[ALL * 3 + MOTION.moved * 3];
+        private final float[] drift = new float[ALL * 3 + MOTION.moved * 3];
+        private final float[] a = new float[3];
+        private final float[] b = new float[3];
+        private float step = 1.0f;
+        private float stiff;
+        private boolean cut;
 
+        /** Ab jetzt kommt etwas anderes; nach so vielen Ticks ist davon nichts mehr zu sehen. */
         void cut(float ticks) {
-            System.arraycopy(this.now, 0, this.was, 0, this.was.length);
-            this.left = 1.0f;
-            this.ticks = ticks;
+            this.cut = true;
+            this.stiff = 4.6f / ticks;
         }
 
         void show(float[] next, float dt, boolean fresh) {
-            System.arraycopy(next, 0, this.now, 0, this.now.length);
             if (fresh) {
-                this.left = 0.0f;
+                System.arraycopy(next, 0, this.now, 0, this.now.length);
+                System.arraycopy(next, 0, this.before, 0, this.before.length);
+                this.stiff = 0.0f;
+                this.cut = false;
+                return;
             }
-            if (this.left > 0.0f) {
-                MOTION.mix(this.now, this.was, this.left * this.left * (3.0f - 2.0f * this.left));
-                this.left = Math.max(0.0f, this.left - dt / this.ticks);
+            int turns = ALL * 4;
+            if (this.cut) {
+                this.cut = false;
+                for (int i = 0; i < ALL; i++) {
+                    apart(this.now, next, i * 4, this.a);
+                    apart(this.before, next, i * 4, this.b);
+                    for (int c = 0; c < 3; c++) {
+                        this.gap[i * 3 + c] = this.a[c];
+                        this.drift[i * 3 + c] = Mth.clamp((this.a[c] - this.b[c]) / this.step, -FASTEST, FASTEST);
+                    }
+                }
+                for (int i = 0; i < MOTION.moved * 3; i++) {
+                    this.gap[ALL * 3 + i] = this.now[turns + i] - next[turns + i];
+                    this.drift[ALL * 3 + i] = Mth.clamp((this.now[turns + i] - this.before[turns + i]) / this.step, -3.0f, 3.0f);
+                }
             }
+            if (dt > 1.0e-4f) {
+                System.arraycopy(this.now, 0, this.before, 0, this.before.length);
+                this.step = dt;
+            }
+            System.arraycopy(next, 0, this.now, 0, this.now.length);
+            if (this.stiff == 0.0f) {
+                return;
+            }
+            float fade = (float) Math.exp(-this.stiff * dt);
+            float most = 0.0f;
+            for (int i = 0; i < this.gap.length; i++) {
+                float more = (this.drift[i] + this.stiff * this.gap[i]) * dt;
+                this.drift[i] = (this.drift[i] - this.stiff * more) * fade;
+                this.gap[i] = (this.gap[i] + more) * fade;
+                most = Math.max(most, Math.abs(this.gap[i]) + Math.abs(this.drift[i]));
+            }
+            for (int i = 0; i < ALL; i++) {
+                push(this.now, i * 4, this.gap[i * 3], this.gap[i * 3 + 1], this.gap[i * 3 + 2]);
+            }
+            for (int i = 0; i < MOTION.moved * 3; i++) {
+                this.now[turns + i] += this.gap[ALL * 3 + i];
+            }
+            if (most < 1.0e-4f) {
+                this.stiff = 0.0f;
+            }
+        }
+
+        /** Welche Drehung (Achse mal Winkel) führt von {@code to} zu {@code from}? */
+        private static void apart(float[] from, float[] to, int o, float[] out) {
+            float bx = -to[o];
+            float by = -to[o + 1];
+            float bz = -to[o + 2];
+            float bw = to[o + 3];
+            float ax = from[o];
+            float ay = from[o + 1];
+            float az = from[o + 2];
+            float aw = from[o + 3];
+            float x = aw * bx + ax * bw + ay * bz - az * by;
+            float y = aw * by - ax * bz + ay * bw + az * bx;
+            float z = aw * bz + ax * by - ay * bx + az * bw;
+            float w = aw * bw - ax * bx - ay * by - az * bz;
+            if (w < 0.0f) {
+                x = -x;
+                y = -y;
+                z = -z;
+                w = -w;
+            }
+            float n = Mth.sqrt(x * x + y * y + z * z);
+            float k = n < 1.0e-6f ? 0.0f : 2.0f * (float) Math.atan2(n, w) / n;
+            out[0] = x * k;
+            out[1] = y * k;
+            out[2] = z * k;
+        }
+
+        /** Dreht den Knochen um diesen Rest weiter. */
+        private static void push(float[] pose, int o, float rx, float ry, float rz) {
+            float angle = Mth.sqrt(rx * rx + ry * ry + rz * rz);
+            if (angle < 1.0e-5f) {
+                return;
+            }
+            float s = (float) Math.sin(angle * 0.5f) / angle;
+            float ax = rx * s;
+            float ay = ry * s;
+            float az = rz * s;
+            float aw = (float) Math.cos(angle * 0.5f);
+            float bx = pose[o];
+            float by = pose[o + 1];
+            float bz = pose[o + 2];
+            float bw = pose[o + 3];
+            pose[o] = aw * bx + ax * bw + ay * bz - az * by;
+            pose[o + 1] = aw * by - ax * bz + ay * bw + az * bx;
+            pose[o + 2] = aw * bz + ax * by - ay * bx + az * bw;
+            pose[o + 3] = aw * bw - ax * bx - ay * by - az * bz;
         }
     }
 
@@ -301,8 +399,8 @@ final class HeroAnimator {
     private void travel(LivingEntity entity, HumanoidRenderState state, float dt, boolean fresh) {
         Entity mover = entity.getVehicle() != null ? entity.getVehicle() : entity;
         float follow = this.follow(dt, fresh, 0.55f);
-        this.vx += ((float) (mover.getX() - mover.xo) - this.vx) * follow;
-        this.vz += ((float) (mover.getZ() - mover.zo) - this.vz) * follow;
+        this.vx += ((float) (HeroMoves.devWay != null ? HeroMoves.devWay.x : mover.getX() - mover.xo) - this.vx) * follow;
+        this.vz += ((float) (HeroMoves.devWay != null ? HeroMoves.devWay.z : mover.getZ() - mover.zo) - this.vz) * follow;
         float up = (float) (entity.getY() - entity.yo);
         float yaw = Mth.rotLerp(this.square, state.bodyRot, state.bodyRot + state.yRot) * Mth.DEG_TO_RAD;
         float size = Math.max(0.05f, state.scale);
@@ -430,7 +528,8 @@ final class HeroAnimator {
         }
         this.lastHit = this.time;
         RulerMotion.Clip hit = clip(next);
-        this.play(next, Mth.clamp(hit.ticks / Math.max(6.0f, delay + 2.0f), 0.90f, 1.7f), true, false);
+        // (die langen Hiebe sind für ein Schwert gezeichnet: 12,5 Ticks bis zum nächsten)
+        this.play(next, hit.ticks > 18.0f ? Mth.clamp(12.5f / delay, 0.75f, 1.6f) : Mth.clamp(hit.ticks / Math.max(6.0f, delay + 2.0f), 0.90f, 1.7f), true, false);
     }
 
     /** Eine kurze Bewegung, die kein Hieb ist: die Parade, der Stoß ins Blasrohr, der Schuss der Donnerbüchse. */

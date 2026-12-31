@@ -28,6 +28,11 @@ Am 28.12. gingen die ersten Versuche dazu verloren; davon liegt nichts mehr vor.
   Laufen und Rennen. Stil: **drei Fassungen derselben Szene als Film zeigen, er wählt.** Die Vorschau 16 (Waffen fertig) kommt erst, wenn die Bewegungen passen.
   Woran es lag: Ellbogen und Knie sind harte Scharniere (zwei Kisten), ein Hieb dauerte nur 2 bis 3 Bilder und stand danach still, und die Filme hatten 20 Bilder je Sekunde (`ShowcaseRunner.Step.record` mit
   `parts` zeichnet jetzt echte Zwischenbilder).
+- 18:55, neu gerechnet: **runde Gelenke** (`client/moves/SoftCube`: Arme, Beine und Leib biegen sich im Bogen statt an einer Kante, auch unter Rüstung; `ZombieJoints.splitInPlace`), **träges Mischen**
+  (`HeroAnimator.Blend`: Schwung bleibt erhalten), Gang mit festen Füßen und Hiebe, bei denen Hüfte, Brust, Arm und Klinge nacheinander kommen und jeder Hieb dort beginnt, wo der letzte endet.
+  Werkzeug: `tools/entitygen/held/stil.py` (drei Fassungen des Schwerts), `fluss.py` + `alle.py` (dieselbe Rechnung für alle Waffen, Stationen aus den alten Beschreibungen), `weich.py` (Vorschau ohne Spiel).
+  Die drei Fassungen A (gerade Glieder), B (runde Gelenke), C (Actionspiel) liegen als `held/stil_a|b|c.moves` im Spiel, **nur für die Vorführungen** `seite_*`, `vorn_*`, `stil_*`: vor der nächsten Datei löschen
+  (`cd tools; python3 -m entitygen.held.export --stil a` baut sie wieder).
 
 ### So sind die Bewegungen gebaut (`client/moves`)
 - `HeroStyle` (Waffenart nach Tags `moves/…`), `HeroAnimator` (mischt Gang, Haltung, Hieb, Halten), `HeroPose` (Haltung eines Bildes), `HeldGrip` (misst, wie ein Modell in der Faust liegt), `FirstPersonMoves` + `OwnView` (eigene Sicht: Hand und Spitze bleiben im Bild,

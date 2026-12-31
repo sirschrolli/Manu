@@ -60,9 +60,12 @@ public final class FinalBlow {
         long until = level.getGameTime() + millis / 50 + 8;
         int count = 0;
         for (ServerPlayer player : level.players()) {
-            if (player.isAlive() && player.distanceToSqr(boss) < NEAR * NEAR && (victors.contains(player) || player.distanceToSqr(boss) < NEAR * NEAR / 4.0)) {
+            // (wer nur zusieht, ist geschützt, wenn sein Bildschirm die Zeitlupe auch zeigt)
+            FinalBlowPayload payload = new FinalBlowPayload(boss.getId(), millis);
+            double far = player.distanceToSqr(boss);
+            if (player.isAlive() && far < NEAR * NEAR && (victors.contains(player) || far < NEAR * NEAR / 4.0 && player.connection.hasChannel(payload))) {
                 SAFE.put(player.getUUID(), until);
-                ModNetwork.send(player, new FinalBlowPayload(boss.getId(), millis));
+                ModNetwork.send(player, payload);
                 count++;
             }
         }

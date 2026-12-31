@@ -156,6 +156,9 @@ final class WildDragonGameTests {
         dragon.wild().awake(level, victim);
         dragon.setFlying(true);
         dragon.setPos(dragon.position().add(0.0, 10.0, 0.0));
+        // (manche Drachen beißen fester zu: Er soll den Griff überleben)
+        victim.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100.0);
+        victim.setHealth(100.0f);
         float before = victim.getHealth();
         helper.assertTrue(dragon.wild().grip(level, victim, true) && victim.getVehicle() == dragon && dragon.grips(), "Er bekommt ihn nicht zu fassen");
         helper.assertTrue(victim.getHealth() < before && dragon.getControllingPassenger() == null && !dragon.ridden(), "Der Gepackte lenkt den Drachen");

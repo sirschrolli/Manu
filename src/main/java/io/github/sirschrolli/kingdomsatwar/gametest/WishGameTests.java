@@ -164,7 +164,7 @@ final class WishGameTests {
                 helper.assertTrue(web >= Blades.WEB_SPEED - 0.01f && star >= Blades.WEB_SPEED - 0.01f, blade.getRegisteredName() + " zu langsam: "
                         + web + " / " + star);
             }
-            helper.assertTrue(blades == 21, "Klingen der Mod: " + blades);
+            helper.assertTrue(blades == 28, "Klingen der Mod: " + blades);
             // ein Stock: nichts
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
             helper.assertTrue(!Blades.cutsWeb(player, cobweb) && speed(helper, player, cobweb, new BlockPos(2, 1, 2)) < 2.0f, "ein Stock zerschneidet");

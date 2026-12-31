@@ -148,7 +148,7 @@ final class HeroFilmShowcase {
         steps.add(Step.waitForChunks(200));
     }
 
-    private static Puppet add(Minecraft minecraft, Set set, int skin, double x, double z, float yaw) {
+    static Puppet add(Minecraft minecraft, Set set, int skin, double x, double z, float yaw) {
         Puppet puppet = new Puppet(minecraft.level, skin, new Vec3(OX + x, set.stage.y, OZ + z), yaw);
         minecraft.level.addEntity(puppet);
         set.cast.add(puppet);
@@ -188,7 +188,7 @@ final class HeroFilmShowcase {
         return new Vec3(OX + p.x, set.stage.y + p.y, OZ + p.z);
     }
 
-    private static void foe(Deque<Step> steps, Set set, int number, double x, double z, float yaw, float life) {
+    static void foe(Deque<Step> steps, Set set, int number, double x, double z, float yaw, float life) {
         steps.add(Step.server(level -> {
             Revenant zombie = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
             zombie.setLook(Revenant.Look.values()[number % Revenant.Look.values().length]);
@@ -202,7 +202,7 @@ final class HeroFilmShowcase {
     }
 
     /** Der Hieb sitzt: Der Untote taumelt (oder fällt). */
-    private static void hit(Set set, int number, float damage, Puppet by) {
+    static void hit(Set set, int number, float damage, Puppet by) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         Vec3 from = by.position();
         server.execute(() -> {

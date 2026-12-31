@@ -174,9 +174,9 @@ final class ArmouryTab {
         reach(arts, "ripostes", "steel_rapier", Meter.tally("kingdoms/riposte"), "Parry %s blows with the rapier", "Pariere %s Hiebe mit dem Rapier", 5, "En Garde",
                 "En garde", 25, "Fencer", "Fechter", 100, "Master of the Blade", "Fechtmeister");
         reach(arts, "deflected", "battle_staff", Meter.tally("kingdoms/deflect"), "Deflect %s projectiles with the whirling staff",
-                "Wehre %s Geschosse mit dem wirbelnden Stab ab", 5, "Not a Scratch", "Kein Kratzer", 50, "Wall of Wood", "Wand aus Holz");
-        reach(arts, "slumbers", "sleep_dart", Meter.tally("kingdoms/slumber"), "Put %s creatures to sleep", "Schläfere %s Wesen ein", 5, "Sweet Dreams",
-                "Süße Träume", 50, "Sandman", "Sandmann");
+                "Wehre %s Geschosse mit dem wirbelnden Stab ab", 5, "Nothing Gets Past", "Hier kommt nichts durch", 50, "Wall of Wood", "Wand aus Holz");
+        reach(arts, "slumbers", "sleep_dart", Meter.tally("kingdoms/slumber"), "Put %s creatures to sleep", "Schläfere %s Wesen ein", 5, "Nodding Off",
+                "Eingenickt", 50, "Sandman", "Sandmann");
         reach(arts, "blasted", "blunderbuss", Meter.tally("kingdoms/blunderbuss"), "Hit %s foes with the blunderbuss", "Triff %s Gegner mit der Donnerbüchse", 10,
                 "Thunder and Smoke", "Donner und Rauch", 100, "Everyone Heard That", "Das haben alle gehört");
         arts.challenge("triple_shot", icon("powder_charge"), GRANTED, "Three with One Shot", "Drei mit einem Schuss", "Hit three foes with a single shot of the blunderbuss",

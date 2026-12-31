@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.monster;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.sirschrolli.kingdomsatwar.client.moves.SoftCube;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody;
 import io.github.sirschrolli.kingdomsatwar.mixin.client.ModelPartAccess;
 import java.util.ArrayList;
@@ -134,26 +135,31 @@ public final class ZombieJoints {
     /** Dasselbe Modell mit Gelenken. */
     public static ModelPart split(ModelPart root, Build build) {
         Map<String, ModelPart> parts = new HashMap<>(children(root));
-        parts.putAll(limbs(root, build));
+        parts.putAll(limbs(root, build, false));
         return part(cubes(root), parts, root.getInitialPose());
     }
 
-    private static Map<String, ModelPart> limbs(ModelPart root, Build build) {
+    /** So weit vor und hinter dem Gelenk reicht der Bogen eines weichen Glieds: Taille, Ellbogen, Knie, Knöchel. */
+    private static final float[] SOFT_WAIST = {2.6f};
+    private static final float[] SOFT_ELBOW = {2.7f};
+    private static final float[] SOFT_KNEE = {2.7f, 1.4f};
+
+    private static Map<String, ModelPart> limbs(ModelPart root, Build build, boolean soft) {
         Map<String, ModelPart> limbs = new HashMap<>();
-        limbs.put("body", cut(root.getChild("body"), 0.0f, build, new float[] {build.waist}, "pelvis"));
-        limbs.put("right_arm", cut(root.getChild("right_arm"), -build.armX, build, new float[] {build.elbow}, "forearm"));
-        limbs.put("left_arm", cut(root.getChild("left_arm"), build.armX, build, new float[] {build.elbow}, "forearm"));
-        limbs.put("right_leg", cut(root.getChild("right_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
-        limbs.put("left_leg", cut(root.getChild("left_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
+        limbs.put("body", cut(root.getChild("body"), 0.0f, build, soft ? SOFT_WAIST : null, new float[] {build.waist}, "pelvis"));
+        limbs.put("right_arm", cut(root.getChild("right_arm"), -build.armX, build, soft ? SOFT_ELBOW : null, new float[] {build.elbow}, "forearm"));
+        limbs.put("left_arm", cut(root.getChild("left_arm"), build.armX, build, soft ? SOFT_ELBOW : null, new float[] {build.elbow}, "forearm"));
+        limbs.put("right_leg", cut(root.getChild("right_leg"), 0.0f, build, soft ? SOFT_KNEE : null, new float[] {build.knee, build.ankle}, "shin", "foot"));
+        limbs.put("left_leg", cut(root.getChild("left_leg"), 0.0f, build, soft ? SOFT_KNEE : null, new float[] {build.knee, build.ankle}, "shin", "foot"));
         return limbs;
     }
 
     /**
      * Teilt ein Modell an Ort und Stelle: Alles, was Minecraft (oder eine andere Mod) schon kennt – Arme, Beine, Ärmel, Jacke –, bleibt dasselbe Teil und
-     * verliert nur sein unteres Stück an ein neues Kind.
+     * verliert nur sein unteres Stück an ein neues Kind. Die Glieder biegen sich weich ({@link SoftCube}).
      */
     public static void splitInPlace(ModelPart root, Build build) {
-        limbs(root, build).forEach((name, cut) -> {
+        limbs(root, build, true).forEach((name, cut) -> {
             ModelPart limb = root.getChild(name);
             Map<String, ModelPart> now = new HashMap<>(children(cut));
             children(limb).forEach((child, old) -> {
@@ -182,13 +188,18 @@ public final class ZombieJoints {
      * Teilt ein Glied an diesen Höhen. Jedes Stück hängt am vorigen, sein Drehpunkt ist das Gelenk.
      *
      * @param middle so weit neben dem Drehpunkt des Glieds liegt seine Mitte
+     * @param soft   so weit reicht an jedem Gelenk der Bogen (null: Das Glied zerfällt dort in zwei Stücke)
      */
-    private static ModelPart cut(ModelPart limb, float middle, Build build, float[] joints, String... names) {
+    private static ModelPart cut(ModelPart limb, float middle, Build build, float @Nullable [] soft, float[] joints, String... names) {
         int count = joints.length + 1;
         List<List<ModelPart.Cube>> cubes = new ArrayList<>();
         List<Map<String, ModelPart>> layers = new ArrayList<>();
+        // was sich weich biegt, bleibt ganz (und wird erst gebaut, wenn die Gelenke stehen); alles andere wird verteilt
+        List<ModelPart.Cube> whole = soft == null ? List.of() : cubes(limb).stream().filter(cube -> seams(span(cube), build, joints).length > 2).toList();
+        List<ModelPart.Cube> rest = whole.isEmpty() ? cubes(limb) : cubes(limb).stream().filter(cube -> !whole.contains(cube)).toList();
+        Map<String, List<ModelPart.Cube>> wholeLayers = new HashMap<>();
         for (int i = 0; i < count; i++) {
-            cubes.add(pieces(cubes(limb), middle, build, joints, i));
+            cubes.add(pieces(rest, middle, build, joints, i));
             layers.add(new HashMap<>());
         }
         children(limb).forEach((name, layer) -> {
@@ -198,15 +209,27 @@ public final class ZombieJoints {
                 layers.getFirst().put(name, layer);
                 return;
             }
+            if (soft != null) {
+                wholeLayers.put(name, cubes(layer));
+                return;
+            }
             for (int i = 0; i < count; i++) {
                 layers.get(i).put(i == 0 ? name : name + TWIN, part(pieces(cubes(layer), middle, build, joints, i), Map.of(), PartPose.ZERO));
             }
         });
+        SoftCube.Joint[] bends = new SoftCube.Joint[count - 1];
         for (int i = count - 1; i > 0; i--) {
             PartPose pose = i == 1 ? PartPose.offset(middle, joints[0], 0.0f) : PartPose.offset(0.0f, joints[i - 1] - joints[i - 2], 0.0f);
-            layers.get(i - 1).put(names[i - 1], part(cubes.get(i), layers.get(i), pose));
+            ModelPart lower = part(cubes.get(i), layers.get(i), pose);
+            layers.get(i - 1).put(names[i - 1], lower);
+            if (soft != null) {
+                bends[i - 1] = new SoftCube.Joint(lower, middle, joints[i - 1], soft[i - 1] * build.size);
+            }
         }
-        return part(cubes.getFirst(), layers.getFirst(), limb.getInitialPose());
+        List<ModelPart.Cube> first = new ArrayList<>(cubes.getFirst());
+        whole.forEach(cube -> first.add(new SoftCube(cube, bends)));
+        wholeLayers.forEach((name, layer) -> layers.getFirst().put(name, part(layer.stream().map(cube -> (ModelPart.Cube) new SoftCube(cube, bends)).toList(), Map.of(), PartPose.ZERO)));
+        return part(first, layers.getFirst(), limb.getInitialPose());
     }
 
     /** Hängt dieses Teil am Leib unterhalb der Taille? */

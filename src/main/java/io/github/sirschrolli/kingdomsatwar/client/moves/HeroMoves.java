@@ -52,6 +52,8 @@ public final class HeroMoves {
 
     /** Nur für Vorführungen: Die Uhr der Bewegungen läuft nach dieser Zahl (Ticks) statt nach der Welt (NaN: normal). */
     public static float devClock = Float.NaN;
+    /** Nur für Vorführungen: So weit geht er gerade je Tick (null: was die Welt sagt). */
+    public static net.minecraft.world.phys.@Nullable Vec3 devWay;
 
     private HeroMoves() {}
 
@@ -229,6 +231,12 @@ public final class HeroMoves {
         model.root().translateAndRotate(stack);
         model.body.translateAndRotate(stack);
         return true;
+    }
+
+    /** Nur für Vorführungen: andere Bewegungen (eine Datei mit demselben Gerüst). */
+    public static void devMoves(String file) {
+        HeroAnimator.MOTION = io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion.at(file);
+        ANIMATORS.clear();
     }
 
     /** Ein Spieler von jetzt auf gleich (für Vorführungen): seine Bewegung beginnt neu. */

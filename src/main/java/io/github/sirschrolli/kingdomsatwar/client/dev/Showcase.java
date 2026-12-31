@@ -219,6 +219,15 @@ final class Showcase {
                 case "film16_bogen" -> HeroArmsFilm.bows(steps);
                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                 case "film16_finale" -> HeroArmsFilm.finale(steps);
+                case "seite_a" -> MoveStylesShowcase.side(steps, "a");
+                case "seite_b" -> MoveStylesShowcase.side(steps, "b");
+                case "seite_c" -> MoveStylesShowcase.side(steps, "c");
+                case "vorn_a" -> MoveStylesShowcase.front(steps, "a");
+                case "vorn_b" -> MoveStylesShowcase.front(steps, "b");
+                case "vorn_c" -> MoveStylesShowcase.front(steps, "c");
+                case "stil_a" -> MoveStylesShowcase.scene(steps, "a");
+                case "stil_b" -> MoveStylesShowcase.scene(steps, "b");
+                case "stil_c" -> MoveStylesShowcase.scene(steps, "c");
                 case "bruch" -> ArmorShowcase.troops(steps);
                 case "bruch_film" -> ArmorShowcase.film(steps);
                 case "risse" -> ArmorShowcase.players(steps);
