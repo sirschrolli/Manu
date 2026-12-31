@@ -720,4 +720,5 @@ def werkzeug() -> list[Clip]:
 
 def clips() -> list[Clip]:
     from .mehr import mehr
-    return grund() + schwert() + dolch() + gross() + axt() + hammer() + stange() + rapier() + stab() + faust() + werkzeug() + mehr()
+    from .neu import neu
+    return grund() + schwert() + dolch() + gross() + axt() + hammer() + stange() + rapier() + stab() + faust() + werkzeug() + mehr() + neu()

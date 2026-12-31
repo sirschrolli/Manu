@@ -224,11 +224,11 @@ def blowgun() -> Shape:
     """Blasrohr: Bambus mit Knoten, Mundstück aus Bein, rote Wicklung, drei Federn."""
     s = Shape(REGIONS["blowgun"])
     s.box(7.3, -6.0, 7.3, 8.7, 21.0, 8.7, "tube", side="tube_side", cap="hole")
-    for y in (-1.8, 5.2, 12.2, 18.6):
+    for y in (0.6, 6.6, 12.6, 18.6):
         s.box(7.12, y, 7.12, 8.88, y + 0.7, 8.88, "node", cap="node_top")
     s.box(7.0, -7.4, 7.0, 9.0, -6.0, 9.0, "bone", cap="hole")
     s.box(7.15, -6.0, 7.15, 8.85, -5.2, 8.85, "bone", cap="bone_top")
-    s.box(7.14, 0.0, 7.14, 8.86, 4.0, 8.86, "wrap", cap="node_top")
+    s.box(7.14, -5.0, 7.14, 8.86, -0.8, 8.86, "wrap", cap="node_top")
     s.box(7.08, 14.0, 7.08, 8.92, 15.0, 8.92, "cord", cap="node_top")
     s.box(7.08, 20.3, 7.08, 8.92, 21.2, 8.92, "bone", cap="hole")
     s.chain(7.2, 14.4, 150, 8, [1.6, 1.5, 1.3], (-0.5, -0.12), (0.5, 0.12), (0.16, 0.12), "red", "red_edge", z=7.5)
@@ -240,15 +240,15 @@ def blowgun() -> Shape:
 def blunderbuss() -> Shape:
     """Donnerbüchse: Schaft aus Nussbaum mit Messingkappe, Steinschloss, Lauf mit Trichtermündung aus Messing."""
     s = Shape(REGIONS["blunderbuss"])
-    rahmen = (4.8, -9.6, 9.2, 6.4)
+    rahmen = (4.8, -7.8, 9.2, 6.4)
 
     def holz(x0, y0, x1, y1, z0=7.0, z1=9.0, rot=0.0, pivot=None):
         plate(s, x0, y0, x1, y1, z0, z1, "wood", rahmen, side="wood_side", cap="wood_top", rot=(0, 0, rot), pivot=pivot)
     # Kolben: fällt nach unten (links) ab und wird breiter – zwei schräge Stücke, vorn der schmale Hals
-    holz(6.75, -2.6, 8.85, 0.8, 7.12, 8.88)
-    holz(5.95, -7.6, 8.15, -1.6, 7.08, 8.92, rot=-13, pivot=(7.9, -1.8, 8))
-    holz(5.3, -9.2, 8.35, -4.6, 7.02, 8.98, rot=-9, pivot=(7.4, -4.8, 8))
-    s.box(5.2, -9.8, 6.92, 8.45, -9.2, 9.08, "brass", cap="brass_top", rot=(0, 0, -9), pivot=(7.4, -4.8, 8))
+    holz(6.75, -2.4, 8.85, 0.8, 7.12, 8.88)
+    holz(5.95, -5.8, 8.15, -1.4, 7.08, 8.92, rot=-13, pivot=(7.9, -1.6, 8))
+    holz(5.3, -7.2, 8.35, -3.6, 7.02, 8.98, rot=-9, pivot=(7.4, -3.8, 8))
+    s.box(5.2, -7.8, 6.92, 8.45, -7.2, 9.08, "brass", cap="brass_top", rot=(0, 0, -9), pivot=(7.4, -3.8, 8))
     # Schaft unter dem Lauf
     holz(6.6, 0.4, 8.9, 6.4, 6.95, 9.05)
     s.box(6.8, 6.4, 7.05, 8.3, 14.2, 8.95, "wood", side="wood_side", cap="wood_top")
@@ -277,7 +277,7 @@ def blunderbuss() -> Shape:
     # Abzug und Bügel (unten = links)
     s.box(5.9, 0.6, 7.75, 6.7, 0.95, 8.25, "steel", cap="steel_top", rot=(0, 0, -16), pivot=(6.6, 0.8, 8))
     s.chain(6.7, -1.2, 62, -31, [1.1, 1.2, 1.2, 1.0], (-0.16, -0.16), (0.16, 0.16), (0.6, 0.6), "cock", "cock_edge")
-    s.box(5.9, -8.2, 6.94, 7.7, -6.4, 9.06, "plate", side="wood_side", cap="wood_top", rot=(0, 0, -9), pivot=(7.4, -4.8, 8))
+    s.box(5.9, -6.6, 6.94, 7.7, -4.8, 9.06, "plate", side="wood_side", cap="wood_top", rot=(0, 0, -9), pivot=(7.4, -3.8, 8))
     return s
 
 
