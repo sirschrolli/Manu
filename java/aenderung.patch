@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 8c563270..38fdea87 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau14
++mod_version=2.0.0-vorschau15
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 index 3a98adfe..5f37701c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
@@ -198,10 +210,30 @@ index a0901865..962364a8 100644
                  this.grabs = false;
                  this.passes++;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
-index 9eee6eae..a0bc7f6b 100644
+index 9eee6eae..ad0ca6e7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildDragon.java
-@@ -842,6 +842,12 @@ public final class WildDragon {
+@@ -30,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.sounds.SoundSource;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.BossEvent;
++import net.minecraft.world.Difficulty;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntitySpawnReason;
+@@ -471,9 +472,9 @@ public final class WildDragon {
+     // Takt
+     // =====================================================================================
+ 
+-    /** Ist das ein Spieler, um den er sich schert? */
++    /** Ist das ein Spieler, um den er sich schert? (Auf „Friedlich“ lässt er sie alle in Ruhe.) */
+     public static boolean fair(Player player) {
+-        return player.isAlive() && !player.isCreative() && !player.isSpectator();
++        return player.isAlive() && !player.isCreative() && !player.isSpectator() && player.level().getDifficulty() != Difficulty.PEACEFUL;
+     }
+ 
+     public void tick(ServerLevel level) {
+@@ -842,6 +843,12 @@ public final class WildDragon {
          return this.dragon.getStage() == DragonStage.ELDER ? 220 : 130;
      }
  
@@ -355,6 +387,19 @@ index 9e493dc1..14a3badd 100644
      /** Er kommt aus der Richtung seines Horts, kreist über dem Ort, und wer ihn hart trifft, vertreibt ihn. */
      private static void raid(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
+index f82aafb0..35ba080f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
+@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+ @EventBusSubscriber(modid = KingdomsAtWar.MODID)
+ public final class ModNetwork {
+     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
+-    private static final String PROTOCOL = "34";   // 2.0: die neuen Drachen (vier seltene Arten, Sattel, Taschen, Drachenfenster, wohin der Odem zielt)
++    private static final String PROTOCOL = "35";   // 2.0: die neuen Drachen (vier seltene Arten, Sattel, Taschen, Drachenfenster, wohin der Odem zielt)
+ 
+     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
+     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
 diff --git a/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast b/src/main/resources/assets/kingdomsatwar/beast/drache_bewegung.beast
 index c39ea1cf09cf7247a654fb46445afbe6e68d56f6..38a54e8458ea95e205f84346cc386d91a5fcd1a7 100644
 GIT binary patch
