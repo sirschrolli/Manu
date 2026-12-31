@@ -68,10 +68,10 @@ index 69207024..c4ea3137 100644
          level.addFreshEntity(m);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
 new file mode 100644
-index 00000000..c8d58a66
+index 00000000..8f5034e2
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
-@@ -0,0 +1,549 @@
+@@ -0,0 +1,550 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -486,7 +486,8 @@ index 00000000..c8d58a66
 +            for (int dz = -1; dz <= 1; dz++) {
 +                set(level, new BlockPos(OX - 5, set.stage.y, OZ + dz), Blocks.HAY_BLOCK.defaultBlockState());
 +            }
-+            var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
++            // (Pferde von Minecraft tauscht die Mod beim Erscheinen gegen ihre eigenen)
++            var horse = ModEntities.FARM_HORSE.get().create(level, EntitySpawnReason.COMMAND);
 +            RulerShowcase.place(level, horse, new Vec3(OX - 24.0, set.stage.y, OZ + 0.5), -90.0f, false);
 +            horse.setTamed(true);
 +            horse.setItemSlot(EquipmentSlot.SADDLE, HeroMovesShowcase.item("minecraft:saddle"));
@@ -623,7 +624,7 @@ index 00000000..c8d58a66
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..c546050f
+index 00000000..468fa79c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 @@ -0,0 +1,644 @@
@@ -1147,7 +1148,7 @@ index 00000000..c546050f
 +                    }
 +                    mount = d;
 +                } else {
-+                    var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
++                    var horse = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.FARM_HORSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 +                    horse.snapTo(OX, stage.y, OZ, -90.0f, 0.0f);
 +                    horse.setTamed(true);
 +                    horse.setItemSlot(EquipmentSlot.SADDLE, item("minecraft:saddle"));
