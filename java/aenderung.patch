@@ -59,10 +59,10 @@ index 69207024..aad0503a 100644
              d.setItemSlot(EquipmentSlot.BODY, new ItemStack(steel ? ModItems.STEEL_DRAGON_ARMOR.get() : ModItems.DRACONIUM_DRAGON_ARMOR.get()));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
 new file mode 100644
-index 00000000..9a8ebfe4
+index 00000000..5f10bfdd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
-@@ -0,0 +1,421 @@
+@@ -0,0 +1,425 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -190,12 +190,16 @@ index 00000000..9a8ebfe4
 +        ZombieShowcase.shade(steps);
 +        RulerShowcase.prepare(steps, set.stage);
 +        steps.add(Step.command("gamerule block_drops false"));
-+        for (int part = 0; part < 4; part++) {
++        steps.add(Step.server(level -> {
 +            // (frisches Gras statt der dürren Farbe der flachen Welt)
-+            int x = OX - 40 + part * 20;
-+            steps.add(Step.command("fillbiome " + x + " 60 " + (OZ - 30) + " " + (x + 19) + " 90 " + (OZ + 20) + " minecraft:flower_forest"));
-+        }
-+        steps.add(Step.server(level -> meadow(level, set.stage)));
++            var source = level.getServer().createCommandSourceStack().withSuppressedOutput();
++            int y = (int) Math.floor(set.stage.y);
++            for (int x = OX - 48; x < OX + 48; x += 16) {
++                level.getServer().getCommands().performPrefixedCommand(source, String.format(java.util.Locale.ROOT,
++                        "fillbiome %d %d %d %d %d %d minecraft:flower_forest", x, y - 8, OZ - 32, x + 15, y + 23, OZ + 31));
++            }
++            meadow(level, set.stage);
++        }));
 +        steps.add(Step.waitTicks(60));
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, set.stage)));
 +        steps.add(Step.once(minecraft -> HeroMoves.devClock = 100.0f));
@@ -486,10 +490,10 @@ index 00000000..9a8ebfe4
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..e7948b9e
+index 00000000..c546050f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
-@@ -0,0 +1,632 @@
+@@ -0,0 +1,644 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -946,7 +950,7 @@ index 00000000..e7948b9e
 +        steps.add(Step.server(level -> {
 +            String[] types = {"minecraft:horse", "minecraft:oak_boat", "minecraft:minecart"};
 +            level.setBlock(net.minecraft.core.BlockPos.containing(OX + 3.6, stage.y, OZ), net.minecraft.world.level.block.Blocks.OAK_SLAB.defaultBlockState(), 2);
-+            for (int i = 0; i < 3; i++) {
++            for (int i = 1; i < 3; i++) {
 +                net.minecraft.world.entity.Entity vehicle = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(types[i])).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 +                vehicle.snapTo(OX + i * 2.4 - 3.6, stage.y + (i == 3 ? 0.55 : 0.0), OZ, 55.0f, 0.0f);
 +                if (vehicle instanceof net.minecraft.world.entity.Mob mob) {
@@ -964,16 +968,13 @@ index 00000000..e7948b9e
 +        }));
 +        steps.add(Step.waitTicks(20));
 +        steps.add(Step.once(minecraft -> {
-+            for (int i = 0; i < 4; i++) {
++            for (int i = 1; i < 4; i++) {                                           // (der Reiter zu Pferd: helden_ritt)
 +                Puppet puppet = add(minecraft, cast, stage, i * 4 + 1, i * 2.4 - 3.6, 0.0, 55.0f);
 +                net.minecraft.world.entity.Entity vehicle = i < 3 ? minecraft.level.getEntity(ids[i]) : chair(minecraft, stage);
 +                if (vehicle != null) {
 +                    puppet.startRiding(vehicle, true, false);
 +                    vehicle.positionRider(puppet);
 +                    puppet.turn(55.0f, 0.0f);
-+                }
-+                if (i == 0) {
-+                    puppet.hold(item("steel_sword"), 1.6f);
 +                }
 +            }
 +        }));
@@ -997,8 +998,9 @@ index 00000000..e7948b9e
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(RulerShowcase.at(stage, 0.0, 1.62, 0.0, 6.0, 1.62, 0.0));
 +        steps.add(Step.waitTicks(20));
-+        for (int kind = 0; kind < 2; kind++) {
-+            boolean dragon = kind == 1;
++        for (int kind = 0; kind < 3; kind++) {
++            boolean dragon = kind > 0;
++            boolean fly = kind == 2;
 +            steps.add(Step.server(level -> {
 +                net.minecraft.server.level.ServerPlayer player = level.players().getFirst();
 +                net.minecraft.world.entity.Mob mount;
@@ -1006,6 +1008,10 @@ index 00000000..e7948b9e
 +                    var d = DragonLooksShowcase.put(level, stage, io.github.sirschrolli.kingdomsatwar.dragon.DragonType.FIRE, io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage.ADULT,
 +                            0.0, 0.0, 0.0, -90.0f);
 +                    DragonLooksShowcase.dress(d, false, false, true, false);
++                    if (fly) {
++                        d.setPos(OX, stage.y + 9.0, OZ);
++                        d.setFlying(true);
++                    }
 +                    mount = d;
 +                } else {
 +                    var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -1022,17 +1028,27 @@ index 00000000..e7948b9e
 +                player.startRiding(mount, true, true);
 +            }));
 +            steps.add(Step.waitTicks(40));
-+            for (int side = 0; side < 3; side++) {
-+                float yaw = -90.0f + new float[] {0.0f, 60.0f, -75.0f}[side];
-+                CameraType camera = side == 0 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK;
++            for (int side = 0; side < 4; side++) {
++                // von schräg vorn, von der Seite, von schräg hinten und von oben hinten (Winkel gegen die Blickrichtung des Reiters)
++                double turn = Math.toRadians(new double[] {40.0, 92.0, 150.0, 180.0}[side]);
++                double far = dragon ? 5.6 : 3.4;
++                double high = side == 3 ? 3.4 : dragon ? 1.7 : 0.9;
 +                steps.add(Step.once(minecraft -> {
-+                    minecraft.options.setCameraType(camera);
-+                    minecraft.player.setYRot(yaw);
-+                    minecraft.player.setXRot(12.0f);
++                    minecraft.player.setYRot(-90.0f);
++                    minecraft.player.setXRot(6.0f);
++                    Vec3 at = minecraft.player.position().add(0.0, 1.0, 0.0);
++                    double x = at.x + Math.cos(turn) * far;
++                    double z = at.z + Math.sin(turn) * far;
++                    var eye = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityTypes.MARKER, minecraft.level);
++                    double flat = Math.sqrt((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z));
++                    eye.snapTo(x, at.y + high, z, (float) (-Math.toDegrees(Math.atan2(at.x - x, at.z - z))), (float) Math.toDegrees(Math.atan2(high, flat)));
++                    eye.setOldPosAndRot();
++                    minecraft.setCameraEntity(eye);
 +                }));
-+                steps.add(Step.waitTicks(16));
-+                steps.add(Step.screenshot("ritt_" + (dragon ? "drache_" : "pferd_") + side));
++                steps.add(Step.waitTicks(3));
++                steps.add(Step.screenshot("ritt_" + (fly ? "flug_" : dragon ? "drache_" : "pferd_") + side));
 +            }
++            steps.add(Step.once(minecraft -> minecraft.setCameraEntity(minecraft.player)));
 +            steps.add(Step.server(level -> level.players().getFirst().stopRiding()));
 +            steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
 +            steps.add(Step.waitTicks(10));
