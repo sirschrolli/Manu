@@ -926,7 +926,7 @@ index 483a9123..a5cdbc46 100644
  
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index e211d0d5..9a3b1d9b 100644
+index e211d0d5..5cc83527 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
@@ -1085,7 +1085,7 @@ index e211d0d5..9a3b1d9b 100644
      }
  
      @Override
-@@ -471,9 +549,50 @@ public class DragonEntity extends TamableAnimal {
+@@ -471,9 +549,59 @@ public class DragonEntity extends TamableAnimal {
          return this.position().add(side);
      }
  
@@ -1118,6 +1118,15 @@ index e211d0d5..9a3b1d9b 100644
 +        return true;
 +    }
 +
++    /** Legt ihm Panzer oder Sattel an (oder ab, wenn {@code stack} leer ist); was er trägt, fällt bei seinem Tod heraus. */
++    void wear(EquipmentSlot slot, ItemStack stack) {
++        if (stack.isEmpty()) {
++            this.setItemSlot(slot, ItemStack.EMPTY);
++        } else {
++            this.setItemSlotAndDropWhenKilled(slot, stack);
++        }
++    }
++
 +    /** Nimmt die (leeren) Taschen ab, ohne sie fallen zu lassen. */
 +    void takeBags() {
 +        this.entityData.set(DATA_BAGS, false);
@@ -1137,7 +1146,7 @@ index e211d0d5..9a3b1d9b 100644
      }
  
      // =====================================================================================
-@@ -511,24 +630,120 @@ public class DragonEntity extends TamableAnimal {
+@@ -511,24 +639,120 @@ public class DragonEntity extends TamableAnimal {
          DragonBreath.tick(level, this, this.headPosition(), dir.normalize(), left);
      }
  
@@ -1270,7 +1279,7 @@ index e211d0d5..9a3b1d9b 100644
      }
  
      public int getBreathTicks() {
-@@ -736,6 +951,8 @@ public class DragonEntity extends TamableAnimal {
+@@ -736,6 +960,8 @@ public class DragonEntity extends TamableAnimal {
          this.airBlend = Mth.approach(this.airBlend, flying ? 1.0f : 0.0f, 0.075f);
          this.sitBlendO = this.sitBlend;
          this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() ? 1.0f : 0.0f, 0.06f);
@@ -1279,7 +1288,7 @@ index e211d0d5..9a3b1d9b 100644
  
          // Schritte: der Weg in Schrittfolgen (beim Drehen auf der Stelle treten die Füße mit)
          float moved = flying || this.isPassenger() ? 0.0f
-@@ -764,8 +981,8 @@ public class DragonEntity extends TamableAnimal {
+@@ -764,8 +990,8 @@ public class DragonEntity extends TamableAnimal {
          if (this.since(this.roarAnimation, 0.0f) < ROAR_LASTS) {
              return "bruellen";
          }
@@ -1290,7 +1299,7 @@ index e211d0d5..9a3b1d9b 100644
          }
          if (this.tickCount - this.landedAt < LAND_LASTS) {
              return "aufsetzen";
-@@ -785,7 +1002,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -785,7 +1011,7 @@ public class DragonEntity extends TamableAnimal {
          return switch (act) {
              case "odem" -> this.tickCount - this.breathStart + partialTicks + (this.isFlying() ? BREATH_LEAD - BREATH_LEAD_AIR : 0);
              case "bruellen" -> this.since(this.roarAnimation, partialTicks);
@@ -1299,7 +1308,7 @@ index e211d0d5..9a3b1d9b 100644
              case "aufsetzen" -> this.tickCount - this.landedAt + partialTicks;
              case "abheben" -> this.tickCount - this.liftedAt + partialTicks;
              default -> this.tickCount - this.idleEventStart + partialTicks;
-@@ -803,7 +1020,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -803,7 +1029,7 @@ public class DragonEntity extends TamableAnimal {
              this.idleEvent = BossAnims.MOOD_NONE;
          }
          boolean roaring = this.since(this.roarAnimation, 0.0f) < ROAR_LASTS;
@@ -1308,7 +1317,7 @@ index e211d0d5..9a3b1d9b 100644
          if (this.isBreathing() || this.isDeadOrDying() || roaring || biting) {
              this.idleEvent = BossAnims.MOOD_NONE;
              return;
-@@ -866,6 +1083,10 @@ public class DragonEntity extends TamableAnimal {
+@@ -866,6 +1092,10 @@ public class DragonEntity extends TamableAnimal {
              this.breathCooldown--;
          }
          this.tickBreath(level);
@@ -1319,7 +1328,7 @@ index e211d0d5..9a3b1d9b 100644
          this.tickWarOrders(level);
          this.tickCourage();
          if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
-@@ -947,6 +1168,12 @@ public class DragonEntity extends TamableAnimal {
+@@ -947,6 +1177,12 @@ public class DragonEntity extends TamableAnimal {
              this.roarAnimation.start(this.tickCount);
          } else if (id == EVENT_BITE || id >= EVENT_BITE_AIMED - 2 && id <= EVENT_BITE_AIMED + 2) {
              this.biteDip = id == EVENT_BITE ? 0.0f : (id - EVENT_BITE_AIMED) / 2.0f;
@@ -1332,7 +1341,7 @@ index e211d0d5..9a3b1d9b 100644
              this.biteAnimation.start(this.tickCount);
          } else {
              super.handleEntityEvent(id);
-@@ -955,12 +1182,17 @@ public class DragonEntity extends TamableAnimal {
+@@ -955,12 +1191,17 @@ public class DragonEntity extends TamableAnimal {
  
      @Override
      public boolean doHurtTarget(ServerLevel level, Entity target) {
@@ -1354,7 +1363,7 @@ index e211d0d5..9a3b1d9b 100644
      }
  
      // =====================================================================================
-@@ -1008,22 +1240,54 @@ public class DragonEntity extends TamableAnimal {
+@@ -1008,22 +1249,54 @@ public class DragonEntity extends TamableAnimal {
              return InteractionResult.SUCCESS;
          }
  
@@ -1415,7 +1424,7 @@ index e211d0d5..9a3b1d9b 100644
          ItemStack armor = this.getBodyArmorItem();
          if (owner && armor.isDamaged() && armor.isValidRepairItem(stack)) {
              if (!this.level().isClientSide()) {
-@@ -1034,6 +1298,13 @@ public class DragonEntity extends TamableAnimal {
+@@ -1034,6 +1307,13 @@ public class DragonEntity extends TamableAnimal {
              return InteractionResult.SUCCESS;
          }
  
@@ -1429,7 +1438,7 @@ index e211d0d5..9a3b1d9b 100644
          if (owner && (stack.isEmpty() || food)) {
              if (player.isSecondaryUseActive()) {
                  if (!this.level().isClientSide()) {
-@@ -1065,7 +1336,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1065,7 +1345,7 @@ public class DragonEntity extends TamableAnimal {
  
      @Override
      public boolean canUseSlot(EquipmentSlot slot) {
@@ -1438,7 +1447,7 @@ index e211d0d5..9a3b1d9b 100644
      }
  
      /** Nur der Besitzer kann den Panzer mit einer Schere abnehmen. */
-@@ -1372,6 +1643,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1372,6 +1652,7 @@ public class DragonEntity extends TamableAnimal {
      @Override
      protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
          super.dropCustomDeathLoot(level, source, killedByPlayer);
@@ -1446,7 +1455,7 @@ index e211d0d5..9a3b1d9b 100644
          int count = this.getStage().number() * 2 + this.random.nextInt(3);
          this.spawnAtLocation(level, new ItemStack(ModItems.DRAGON_SCALES.get(this.dragonType).get(), count));
      }
-@@ -1780,7 +2052,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1780,7 +2061,7 @@ public class DragonEntity extends TamableAnimal {
          private void ground(LivingEntity target, double dist) {
              DragonEntity d = this.dragon;
              // so weit heran, dass das Ziel vor dem Maul steht (nicht unter dem Hals)
@@ -1455,7 +1464,7 @@ index e211d0d5..9a3b1d9b 100644
              if (--this.recalc <= 0) {
                  this.recalc = 5;
                  if (dist > reach && !d.canBite(target)) {
-@@ -1796,7 +2068,7 @@ public class DragonEntity extends TamableAnimal {
+@@ -1796,7 +2077,7 @@ public class DragonEntity extends TamableAnimal {
                  this.lastPos = d.position();
              }
              double flat = target.position().subtract(d.position()).horizontalDistance();
@@ -1464,7 +1473,7 @@ index e211d0d5..9a3b1d9b 100644
                  // das Ziel steht unter dem Hals: ein, zwei Schritte zurück, damit es wieder vor dem Maul ist
                  d.getNavigation().stop();
                  d.getMoveControl().strafe(-0.55f, 0.0f);
-@@ -1875,9 +2147,12 @@ public class DragonEntity extends TamableAnimal {
+@@ -1875,9 +2156,12 @@ public class DragonEntity extends TamableAnimal {
              if (this.biteCooldown > 0 || d.isBreathing() || !(d.level() instanceof ServerLevel level)) {
                  return;
              }
@@ -1482,10 +1491,10 @@ index e211d0d5..9a3b1d9b 100644
                  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
 new file mode 100644
-index 00000000..80679a17
+index 00000000..35f3132e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonMenu.java
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,306 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.dragon;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -1770,11 +1779,7 @@ index 00000000..80679a17
 +        @Override
 +        public void setItem(int slot, ItemStack stack) {
 +            if (slot < 2) {
-+                if (stack.isEmpty()) {
-+                    this.dragon.setItemSlot(SLOTS[slot], ItemStack.EMPTY);
-+                } else {
-+                    this.dragon.setItemSlotAndDropWhenKilled(SLOTS[slot], stack);
-+                }
++                this.dragon.wear(SLOTS[slot], stack);
 +            } else if (stack.isEmpty()) {
 +                if (this.dragon.level() instanceof ServerLevel) {
 +                    this.dragon.takeBags();
