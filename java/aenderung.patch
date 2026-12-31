@@ -1414,7 +1414,7 @@ index 3ca83c88..e80f4cdb 100644
          io.github.sirschrolli.kingdomsatwar.kitchen.Served served = io.github.sirschrolli.kingdomsatwar.kitchen.Served.of(item);
          if (served != null) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
-index 1f5b7a2f..efe22c28 100644
+index 1f5b7a2f..7e1051bb 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
 @@ -2011,6 +2011,38 @@ public class ModRecipeProvider extends RecipeProvider {
@@ -1466,7 +1466,7 @@ index 1f5b7a2f..efe22c28 100644
 +                .pattern("PPP")
 +                .define('L', Items.LEATHER)
 +                .define('S', Items.STRING)
-+                .define('R', Items.RED_DYE)
++                .define('R', Items.DYE.pick(net.minecraft.world.item.DyeColor.RED))
 +                .define('P', ItemTags.PLANKS)
 +                .unlockedBy("has_leather", has(Items.LEATHER))
 +                .save(output, key("war_drum"));
@@ -1474,10 +1474,10 @@ index 1f5b7a2f..efe22c28 100644
                  .requires(ItemTags.WOOL)
                  .requires(Items.STRING, 2)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/SiegeLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/SiegeLang.java
-index 8666f896..cf382074 100644
+index 8666f896..7debc4a4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/SiegeLang.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/SiegeLang.java
-@@ -22,6 +22,18 @@ final class SiegeLang {
+@@ -22,6 +22,20 @@ final class SiegeLang {
          weapon(text, "battering_ram", "Battering Ram", "Rammbock");
          weapon(text, "siege_tower", "Siege Tower", "Belagerungsturm");
          weapon(text, "wagon", "Covered Wagon", "Planwagen");
@@ -1491,12 +1491,14 @@ index 8666f896..cf382074 100644
 +        text.add("item.kingdomsatwar.cannonball", "Cannonball", "Kanonenkugel");
 +        text.add(ModItems.loreKey("cannonball", 1), "With its charge of powder: ammunition for the dragon cannon", "Mit Pulverladung: Munition für die Drachenkanone");
 +        text.add("siege.kingdomsatwar.breach", "The wall is falling! There is a breach in the castle of %s.", "Die Mauer stürzt ein! In der Burg (%s) klafft eine Bresche.");
++        text.add("siege.kingdomsatwar.gun.manned", "Its crew is still here – defeat them first", "Die Mannschaft steht noch da – besiege sie zuerst");
++        text.add("siege.kingdomsatwar.gun.seized", "The cannon is yours – turn it around!", "Die Kanone gehört dir – dreh sie herum!");
 +        text.add("siege.kingdomsatwar.controls.cannon", "Look: aim, even up at dragons · W/S: push · Space: fire · Sneak: step back",
 +                "Blick: zielen, auch hoch zu Drachen · W/S: schieben · Leertaste: Feuer · Schleichen: zurücktreten");
          text.add("entity.kingdomsatwar.siege_projectile", "Siege Projectile", "Belagerungsgeschoss");
  
          String place = "Place it on the ground, right-click: man it";
-@@ -39,6 +51,9 @@ final class SiegeLang {
+@@ -39,6 +53,9 @@ final class SiegeLang {
          lore(text, "ballista", place, placeDe,
                  "Shoots heavy bolts fast and straight – pierces armour", "Schießt schwere Bolzen schnell und gerade – durchschlägt Rüstungen",
                  dismantle, dismantleDe, tow, towDe);
@@ -1506,7 +1508,7 @@ index 8666f896..cf382074 100644
          lore(text, "battering_ram", "Place it on the ground, right-click: push it", "Auf den Boden setzen, Rechtsklick: schieben",
                  "Breaks gates, doors and iron bars", "Bricht Tore, Türen und Eisengitter auf",
                  dismantle, dismantleDe, tow, towDe);
-@@ -143,6 +158,8 @@ final class SiegeLang {
+@@ -143,6 +160,8 @@ final class SiegeLang {
          text.add("siege.kingdomsatwar.crew.halt", "%s: halt!", "%s: halt!");
  
          // --- Tod durch Belagerungswaffen ---
@@ -1912,10 +1914,10 @@ index aee29e92..5ddc6786 100644
                  state.lordFallen(this.realm());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/CaptainMind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/CaptainMind.java
 new file mode 100644
-index 00000000..a8bfa96b
+index 00000000..67325f2c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/troop/CaptainMind.java
-@@ -0,0 +1,535 @@
+@@ -0,0 +1,537 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2372,7 +2374,7 @@ index 00000000..a8bfa96b
 +    }
 +
 +    /** (auch für Tests und Vorführungen) */
-+    public void duelWith(ServerLevel level, ServerPlayer player) {
++    public void duelWith(ServerLevel level, LivingEntity player) {
 +        this.dueled = true;
 +        this.rival = player.getUUID();
 +        Vec3 way = player.position().subtract(this.me.position()).multiply(1.0, 0.0, 1.0);
@@ -2381,8 +2383,8 @@ index 00000000..a8bfa96b
 +        this.f.start(level, "befehl");
 +        this.f.sound(ModSounds.TROOP_HORN_ADVANCE.get(), 2.0f, 0.8f);
 +        Captain captain = this.captain(level);
-+        if (captain != null) {
-+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("captain.kingdomsatwar.duel", captain.fullName().withStyle(net.minecraft.ChatFormatting.WHITE))
++        if (captain != null && player instanceof ServerPlayer reader) {
++            reader.sendSystemMessage(net.minecraft.network.chat.Component.translatable("captain.kingdomsatwar.duel", captain.fullName().withStyle(net.minecraft.ChatFormatting.WHITE))
 +                    .withStyle(net.minecraft.ChatFormatting.GOLD));
 +        }
 +        if (this.f.command() != null) {
@@ -2394,7 +2396,7 @@ index 00000000..a8bfa96b
 +        if (this.me.tickCount % 10 != 1) {
 +            return;
 +        }
-+        ServerPlayer player = this.rival != null && level.getPlayerByUUID(this.rival) instanceof ServerPlayer present ? present : null;
++        LivingEntity player = this.rival != null && level.getEntity(this.rival) instanceof LivingEntity present ? present : null;
 +        if (player == null || !player.isAlive() || player.isSpectator()) {
 +            this.rival = null;                                                               // (gefallen: Den Sieg zählt RealmWarriorEntity)
 +            return;
@@ -2410,7 +2412,9 @@ index 00000000..a8bfa96b
 +                this.f.command().dismiss();
 +            }
 +            Courage.rout(level, this.me, 30.0);
-+            this.me.yieldTo(level, player);
++            if (player instanceof ServerPlayer victor) {
++                this.me.yieldTo(level, victor);
++            }
 +            return;
 +        }
 +        this.me.setTarget(player);
@@ -3674,10 +3678,10 @@ index eb47596d..9ea0e464 100644
              ModBlockEntities.BLOCK_ENTITIES.register("field_kitchen",
                      () -> new BlockEntityType<>(FieldKitchenBlockEntity::new, FIELD_KITCHEN.get()));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-index 1d7f2640..8872c043 100644
+index 1d7f2640..313e31f8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-@@ -107,6 +107,16 @@ public final class ModAttachments {
+@@ -107,6 +107,21 @@ public final class ModAttachments {
              () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarState::new)
                      .serialize(io.github.sirschrolli.kingdomsatwar.war.WarState.CODEC.fieldOf("wars")).build());
  
@@ -3690,6 +3694,11 @@ index 1d7f2640..8872c043 100644
 +    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars>> CASTLE_SCARS = ATTACHMENTS.register("castle_scars",
 +            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars::new)
 +                    .serialize(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars.CODEC.fieldOf("castles")).build());
++
++    /** Wann die Burgen zuletzt Kanonen bekamen (seit 2.0, Teil 10, an der Oberwelt). */
++    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply>> CASTLE_GUNS = ATTACHMENTS.register("castle_guns",
++            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply::new)
++                    .serialize(io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply.CODEC.fieldOf("castles")).build());
 +
      /** Was die Reiche aus den Kämpfen mit den Spielern gelernt haben (seit 2.0, an der Oberwelt). */
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book>> WAR_LESSONS = ATTACHMENTS.register("war_lessons",
@@ -3766,6 +3775,339 @@ index d061a4a8..9cae02cd 100644
          };
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/CastleGuns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/CastleGuns.java
+new file mode 100644
+index 00000000..35434e27
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/CastleGuns.java
+@@ -0,0 +1,327 @@
++package io.github.sirschrolli.kingdomsatwar.siege;
++
++import com.mojang.serialization.Codec;
++import io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.war.Disguise;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.RealmState;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastle;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.level.ClipContext;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.HitResult;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Die Kanonen der Reiche (seit 2.0, Teil 10): Auf den Türmen jeder Burg stehen neben den Schützen Drachenkanonen. Ein Krieger in der Nähe bedient sie; sie schießen auf Feinde vor
++ * der Burg, auf ihre Belagerungswaffen und ihre Drachen. Fällt die Mannschaft, schweigen sie – und wer hinaufsteigt, kann sie herumdrehen.
++ */
++public final class CastleGuns {
++    private static final double RANGE = 76.0;
++    private static final double TOO_CLOSE = 9.0;
++    /** So nah muss jemand stehen, der sie bedient. */
++    private static final double CREW = 5.0;
++    /** Die Mannschaft der Burg lädt gemächlicher als ein geübter Schütze. */
++    private static final int PAUSE = 110;
++    /** Fehlt eine, kommt nach zwei ruhigen Tagen Ersatz. */
++    private static final long REPLACED = 48_000L;
++
++    private CastleGuns() {}
++
++    /** Wann eine Burg zuletzt mit Kanonen versorgt wurde (an der Oberwelt gespeichert). */
++    public static final class Supply {
++        public static final Codec<Supply> CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG).xmap(Supply::new, s -> s.since);
++
++        final Map<String, Long> since = new HashMap<>();
++
++        public Supply() {}
++
++        private Supply(Map<String, Long> since) {
++            this.since.putAll(since);
++        }
++    }
++
++    /** So viele Kanonen hat die Burg: eine Stammburg vier, eine große Burg drei, eine gewöhnliche zwei, ein Wohnturm eine. */
++    static int count(Realm realm) {
++        return switch (realm.seat()) {
++            case STRONGHOLD -> 4;
++            case FORTRESS -> 3;
++            case CASTLE -> 2;
++            case KEEP -> 1;
++        };
++    }
++
++    /** Stellt Kanonen auf die Türme dieser Burg: beim ersten Mal alle, später nur, was fehlt (und nur, wenn niemand zusieht). Gibt zurück, wie viele. */
++    public static int equip(ServerLevel level, RealmCastlePiece castle) {
++        Realm realm = castle.realm();
++        if (RealmState.of(level).isConquered(realm) || !level.isPositionEntityTicking(castle.center())) {
++            return 0;
++        }
++        Supply supply = level.getData(ModAttachments.CASTLE_GUNS);
++        Long last = supply.since.get(realm.id());
++        long now = level.getGameTime();
++        if (last != null && now - last < REPLACED) {
++            return 0;
++        }
++        BlockPos center = castle.center();
++        if (last != null && level.getNearestPlayer(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 70.0, false) != null) {
++            return 0;
++        }
++        List<SiegeWeaponEntity> guns = level.getEntitiesOfClass(SiegeWeaponEntity.class, AABB.of(castle.getBoundingBox()).inflate(4.0), gun -> realm.id().equals(gun.garrison()));
++        int missing = last == null ? count(realm) - guns.size() : Math.min(1, count(realm) - guns.size());
++        int placed = 0;
++        for (BlockPos post : posts(castle)) {
++            if (placed >= missing) {
++                break;
++            }
++            if (!level.isPositionEntityTicking(post)) {
++                return placed;                                                                    // (die Burg ist noch nicht ganz da)
++            }
++            if (guns.stream().anyMatch(gun -> gun.position().distanceToSqr(Vec3.atBottomCenterOf(post)) < 5.0 * 5.0)) {
++                continue;
++            }
++            SiegeWeaponEntity gun = place(level, realm, post, center);
++            if (gun != null) {
++                guns.add(gun);
++                placed++;
++            }
++        }
++        supply.since.put(realm.id(), now);
++        level.setData(ModAttachments.CASTLE_GUNS, supply);
++        return placed;
++    }
++
++    /** Die höchsten Posten der Schützen, die am weitesten auseinander liegen zuerst. */
++    static List<BlockPos> posts(RealmCastlePiece castle) {
++        List<BlockPos> out = new ArrayList<>();
++        List<RealmCastle.Post> all = new ArrayList<>(castle.plan().posts());
++        all.removeIf(post -> !post.role().equals("crossbowman") && !post.role().equals("archer"));
++        // auf die Türme (dort stehen die Armbrustschützen), dann auf den Wehrgang
++        all.sort(Comparator.comparingInt((RealmCastle.Post post) -> post.role().equals("crossbowman") ? 0 : 1).thenComparingInt(post -> -post.y()));
++        List<BlockPos> rest = new ArrayList<>();
++        for (RealmCastle.Post post : all) {
++            rest.add(castle.world(new BlockPos(post.x(), post.y(), post.z())));
++        }
++        while (!rest.isEmpty()) {
++            BlockPos next = out.isEmpty() ? rest.getFirst()
++                    : rest.stream().limit(8).max(Comparator.comparingDouble(pos -> out.stream().mapToDouble(o -> o.distSqr(pos)).min().orElse(0.0))).orElse(rest.getFirst());
++            rest.remove(next);
++            out.add(next);
++        }
++        return out;
++    }
++
++    /** Neben diesen Posten, wo Platz ist und fester Boden: eine Kanone, die von der Burg weg zeigt. */
++    static @Nullable SiegeWeaponEntity place(ServerLevel level, Realm realm, BlockPos post, BlockPos center) {
++        SiegeWeaponEntity gun = ModEntities.CANNON.get().create(level, EntitySpawnReason.STRUCTURE);
++        if (gun == null) {
++            return null;
++        }
++        Vec3 stand = Vec3.atBottomCenterOf(post);
++        Vec3 out = stand.subtract(Vec3.atBottomCenterOf(center)).multiply(1.0, 0.0, 1.0).normalize();
++        float yaw = (float) (Mth.atan2(-out.x, out.z) * Mth.RAD_TO_DEG);
++        List<Vec3> spots = new ArrayList<>();
++        for (int x = -6; x <= 6; x++) {
++            for (int z = -6; z <= 6; z++) {
++                Vec3 spot = stand.add(x * 0.5, 0.0, z * 0.5);
++                double d = spot.distanceTo(stand);
++                if (d >= 1.45 && d <= 3.2) {
++                    spots.add(spot);
++                }
++            }
++        }
++        // am liebsten nah am Schützen und eher zur Feldseite
++        spots.sort(Comparator.comparingDouble(spot -> spot.distanceTo(stand) - 0.4 * spot.subtract(stand).dot(out)));
++        for (Vec3 spot : spots) {
++            gun.snapTo(spot.x, spot.y, spot.z, yaw, 0.0f);
++            AABB box = gun.getBoundingBox();
++            if (level.noCollision(gun, box.deflate(0.03)) && carried(level, box) && level.getEntitiesOfClass(SiegeWeaponEntity.class, box).isEmpty()) {
++                gun.setGarrison(realm.id());
++                gun.setHealthFraction(1.0f);
++                gun.setAmmo(gun.capacity());
++                level.addFreshEntity(gun);
++                return gun;
++            }
++        }
++        return null;
++    }
++
++    /** Steht sie auf allen vier Seiten auf festem Boden? */
++    private static boolean carried(ServerLevel level, AABB box) {
++        for (double x : new double[] {box.minX + 0.1, box.maxX - 0.1}) {
++            for (double z : new double[] {box.minZ + 0.1, box.maxZ - 0.1}) {
++                BlockPos below = BlockPos.containing(x, box.minY - 0.2, z);
++                if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
++                    return false;
++                }
++            }
++        }
++        return true;
++    }
++
++    // =====================================================================================
++    // Die Mannschaft
++    // =====================================================================================
++
++    /** Wer sie gerade bedient: der nächste Krieger des Reichs, der bei Verstand ist. */
++    static @Nullable RealmWarriorEntity gunner(ServerLevel level, SiegeWeaponEntity gun) {
++        return level.getEntitiesOfClass(RealmWarriorEntity.class, gun.getBoundingBox().inflate(CREW, 2.5, CREW), man -> man.isAlive() && man.realm().id().equals(gun.garrison())
++                && !man.hasYielded() && !man.isPanicking() && !man.role().beast() && !man.role().mounted() && man.role() != WarriorRole.LORD).stream()
++                .min(Comparator.comparingDouble(gun::distanceToSqr)).orElse(null);
++    }
++
++    static void tick(ServerLevel level, SiegeWeaponEntity gun) {
++        Realm realm = Realm.byId(gun.garrison());
++        RealmState state = RealmState.of(level);
++        if (realm == null) {
++            gun.setGarrison(null);
++            return;
++        }
++        if (state.isConquered(realm)) {
++            // die Burg ist gefallen: Ihre Kanonen gehören dem Sieger
++            gun.setOwner(state.conqueror(realm));
++            gun.setGarrison(null);
++            return;
++        }
++        SiegeCrew.Orders orders = gun.orders;
++        if ((level.getGameTime() + gun.getId()) % 20 == 0) {
++            RealmWarriorEntity gunner = gunner(level, gun);
++            LivingEntity foe = gunner == null || state.hushed(realm, level.getGameTime()) ? null : target(level, gun, gunner, realm);
++            Entity engine = foe != null || gunner == null ? null : engine(level, gun, realm);
++            orders.autoTarget = foe != null ? foe.getUUID() : engine != null ? engine.getUUID() : null;
++            orders.gunner = gunner == null ? null : gunner.getUUID();
++        }
++        if (orders.autoTarget == null || orders.gunner == null || !(level.getEntity(orders.gunner) instanceof RealmWarriorEntity gunner) || !gunner.isAlive()) {
++            return;
++        }
++        Entity target = level.getEntity(orders.autoTarget);
++        if (target == null || !target.isAlive()) {
++            orders.autoTarget = null;
++            return;
++        }
++        Vec3 aim = target instanceof LivingEntity living ? SiegeCrew.lead(gun, living) : target.position().add(0.0, 0.6, 0.0);
++        float yaw = (float) (Mth.atan2(-(aim.x - gun.getX()), aim.z - gun.getZ()) * Mth.RAD_TO_DEG);
++        gun.turnToward(yaw, gun.siege().turnRate() * 0.8f);
++        gun.aimAt(aim);
++        gunner.getLookControl().setLookAt(aim.x, aim.y, aim.z);
++        if (gun.yawError(yaw) < 3.0f && gun.sinceFired(0.0f) >= gun.siege().reload() + PAUSE) {
++            RandomSource random = level.getRandom();
++            // sie sind geübt, aber keine Scharfschützen: Auf weite Entfernung geht jede zweite Kugel daneben
++            double off = Math.sqrt(gun.distanceToSqr(target)) * 0.035;
++            gun.aimAt(aim.add(random.nextGaussian() * off, random.nextGaussian() * off * 0.5, random.nextGaussian() * off));
++            gun.turnToward(yaw + (float) random.nextGaussian() * 1.4f, 6.0f);
++            gun.setAmmo(gun.capacity());
++            if (gun.fire(level, gunner) && gunner.fighter() != null) {
++                gunner.fighter().gesture("befehl");
++            }
++        }
++    }
++
++    /** Feinde vor der Burg: Drachen zuerst, dann Spieler im Krieg und ihre Soldaten – wen man sieht und wer nicht schon unter der Mauer steht. */
++    private static @Nullable LivingEntity target(ServerLevel level, SiegeWeaponEntity gun, RealmWarriorEntity gunner, Realm realm) {
++        RealmState state = RealmState.of(level);
++        LivingEntity best = null;
++        double least = Double.MAX_VALUE;
++        AABB area = gun.getBoundingBox().inflate(RANGE, 60.0, RANGE);
++        for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && (e instanceof Player || e instanceof SoldierEntity || e instanceof DragonEntity))) {
++            double weight;
++            if (one instanceof ServerPlayer player) {
++                if (player.isCreative() || player.isSpectator() || !state.atWar(realm, player.getUUID()) || player.isInvisible() || Disguise.fools(level, realm, player)) {
++                    continue;
++                }
++                weight = 1.0;
++            } else if (one instanceof SoldierEntity soldier) {
++                if (soldier.getOwnerId() == null || !state.atWar(realm, soldier.getOwnerId())) {
++                    continue;
++                }
++                weight = 1.15;
++            } else if (one instanceof DragonEntity dragon) {
++                UUID owner = DragonWar.ownerOf(dragon);
++                if (owner == null || !state.atWar(realm, owner) || dragon.onGround() && dragon.getTarget() == null) {
++                    continue;
++                }
++                weight = 0.5;
++            } else {
++                continue;
++            }
++            double d = one.distanceTo(gun);
++            if (d < TOO_CLOSE || d > RANGE || d * weight >= least || !sees(level, gun, one)) {
++                continue;
++            }
++            least = d * weight;
++            best = one;
++        }
++        return best;
++    }
++
++    /** Eine Belagerungswaffe der Feinde (Kanone gegen Kanone). */
++    private static @Nullable Entity engine(ServerLevel level, SiegeWeaponEntity gun, Realm realm) {
++        RealmState state = RealmState.of(level);
++        return level.getEntitiesOfClass(SiegeWeaponEntity.class, gun.getBoundingBox().inflate(RANGE, 40.0, RANGE), one -> one.garrison() == null && one.owner() != null
++                        && state.atWar(realm, one.owner()) && one.distanceTo(gun) > TOO_CLOSE && sees(level, gun, one)).stream()
++                .min(Comparator.comparingDouble(gun::distanceToSqr)).orElse(null);
++    }
++
++    /** Freie Bahn von der Mündung aus (in diese Richtung gedreht)? */
++    private static boolean sees(ServerLevel level, SiegeWeaponEntity gun, Entity target) {
++        Vec3 to = target.getBoundingBox().getCenter();
++        Vec3 pivot = gun.position().add(0.0, 1.13, 0.0);
++        Vec3 dir = to.subtract(pivot);
++        double pitch = Mth.atan2(dir.y, dir.horizontalDistance()) * Mth.RAD_TO_DEG;
++        if (pitch < gun.siege().lowest() - 8.0 || pitch > gun.siege().highest()) {
++            return false;
++        }
++        Vec3 muzzle = pivot.add(dir.normalize().scale(1.85));
++        return level.clip(new ClipContext(muzzle, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, gun)).getType() == HitResult.Type.MISS;
++    }
++
++    // =====================================================================================
++    // Erobert
++    // =====================================================================================
++
++    /** Ein Spieler greift nach ihr: Steht noch jemand dabei, der sie bedient, muss der erst weichen. */
++    static InteractionResult seize(ServerLevel level, SiegeWeaponEntity gun, Player player) {
++        RealmWarriorEntity gunner = gunner(level, gun);
++        Realm realm = Realm.byId(gun.garrison());
++        if (gunner != null) {
++            player.sendOverlayMessage(Component.translatable("siege.kingdomsatwar.gun.manned").withStyle(ChatFormatting.RED));
++            if (realm != null && !player.isCreative()) {
++                gunner.setTarget(player);
++            }
++            return InteractionResult.SUCCESS;
++        }
++        gun.setGarrison(null);
++        gun.setOwner(player.getUUID());
++        level.playSound(null, gun.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 0.7f);
++        player.sendOverlayMessage(Component.translatable("siege.kingdomsatwar.gun.seized").withStyle(ChatFormatting.GOLD));
++        return InteractionResult.SUCCESS;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/PowderKegEntity.java
 new file mode 100644
 index 00000000..1b3dbde2
@@ -4178,10 +4520,19 @@ index 00000000..d58bdb7a
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeCrew.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeCrew.java
-index f3d7aef1..95ad3f30 100644
+index f3d7aef1..edb570c1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeCrew.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeCrew.java
-@@ -322,9 +322,14 @@ public final class SiegeCrew {
+@@ -78,6 +78,8 @@ public final class SiegeCrew {
+         @Nullable UUID assigned;
+         long assignedAt;
+         @Nullable UUID autoTarget;
++        /** Auf der Burg eines Reichs: der Krieger, der sie bedient ({@link CastleGuns}). */
++        @Nullable UUID gunner;
+         int idleTicks;
+         /** Fahrzeuge: Soldaten auf dem Weg zum Aufsitzen. */
+         final List<UUID> boarding = new ArrayList<>();
+@@ -322,31 +324,39 @@ public final class SiegeCrew {
          if (siege.lobs()) {
              return dist >= SiegeAim.reach(siege, siege.minVelocity(), dy) * 0.9 && dist <= SiegeAim.reach(siege, siege.maxVelocity(), dy);
          }
@@ -4199,9 +4550,10 @@ index f3d7aef1..95ad3f30 100644
          }
          return false;
      }
-@@ -332,21 +337,24 @@ public final class SiegeCrew {
+ 
      /** Wohin zielen, damit das Geschoss ein laufendes Ziel trifft (etwa dort, wo es bei der Ankunft ist). */
-     private static Vec3 lead(SiegeWeaponEntity weapon, LivingEntity target) {
+-    private static Vec3 lead(SiegeWeaponEntity weapon, LivingEntity target) {
++    static Vec3 lead(SiegeWeaponEntity weapon, LivingEntity target) {
          Vec3 at = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0);
 -        Vec3 v = target.getDeltaMovement().multiply(1.0, 0.0, 1.0);
 +        boolean flies = target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity && !target.onGround();
@@ -4230,7 +4582,7 @@ index f3d7aef1..95ad3f30 100644
              if (d < bestDist && inRange(level, weapon, e.position())) {
                  best = e;
                  bestDist = d;
-@@ -355,6 +363,19 @@ public final class SiegeCrew {
+@@ -355,6 +365,19 @@ public final class SiegeCrew {
          return best;
      }
  
@@ -4505,10 +4857,19 @@ index a1a97aeb..57fa9c0e 100644
              case SIEGE_TOWER -> 3;
          };
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeWeaponEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeWeaponEntity.java
-index ac0408d4..8998afc1 100644
+index ac0408d4..381b5b10 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeWeaponEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/siege/SiegeWeaponEntity.java
-@@ -163,6 +163,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -114,6 +114,8 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+     public float wheelRotO;
+     /** Befehle für die Bedienmannschaft (siehe {@link SiegeCrew}). */
+     final SiegeCrew.Orders orders = new SiegeCrew.Orders();
++    /** Steht sie auf der Burg eines Reichs? Dann bedient sie dessen Besatzung (siehe {@link CastleGuns}). */
++    private @Nullable String garrison;
+ 
+     public SiegeWeaponEntity(EntityType<? extends SiegeWeaponEntity> type, Level level, SiegeType siege) {
+         super(type, level);
+@@ -163,6 +165,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          return switch (this.siege) {
              case CATAPULT, TREBUCHET -> 16;
              case BALLISTA -> 24;
@@ -4516,7 +4877,33 @@ index ac0408d4..8998afc1 100644
              case RAM, SIEGE_TOWER, WAGON -> 0;
          };
      }
-@@ -481,6 +482,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -214,6 +217,15 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         this.owner = owner;
+     }
+ 
++    /** Das Reich, auf dessen Burg sie steht; null, sobald sie jemand erobert hat. */
++    public @Nullable String garrison() {
++        return this.garrison;
++    }
++
++    public void setGarrison(@Nullable String realm) {
++        this.garrison = realm;
++    }
++
+     public boolean isOwnedBy(Entity entity) {
+         return this.owner != null && this.owner.equals(entity.getUUID());
+     }
+@@ -261,6 +273,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         Vec3 tow = this.towing(level);
+         double drive = this.control(level, tow != null);
+         SiegeCrew.tickAssignment(level, this);
++        if (this.garrison != null) {
++            CastleGuns.tick(level, this);
++        }
+         if (this.releaseAt >= 0L && level.getGameTime() >= this.releaseAt) {
+             this.release(level);
+         }
+@@ -481,6 +496,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
                  Vec3 up = fwd.scale(-Mth.sin(pitch)).add(0.0, Mth.cos(pitch), 0.0);
                  yield this.position().add(0.0, 0.875, 0.0).add(along.scale(1.0)).add(up.scale(0.125));
              }
@@ -4528,7 +4915,7 @@ index ac0408d4..8998afc1 100644
              // Widderkopf im Stoß
              case RAM -> this.position().add(fwd.scale(2.55)).add(0.0, 1.63, 0.0);
              // Fahrzeuge schießen nicht
-@@ -490,8 +496,8 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -490,8 +510,8 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
  
      /** Wurfwaffen: Wurfweite auf das anvisierte Ziel; Balliste: Neigung nach dem Blick. */
      private void aimFor(ServerLevel level, Player player) {
@@ -4539,7 +4926,7 @@ index ac0408d4..8998afc1 100644
              return;
          }
          if (!this.siege.lobs()) {
-@@ -506,9 +512,12 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -506,9 +526,12 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
  
      /** Zielt auf einen Punkt (Bedienmannschaft): Wurfweite bzw. Neigung. */
      public void aimAt(Vec3 target) {
@@ -4554,7 +4941,7 @@ index ac0408d4..8998afc1 100644
          } else if (this.siege.lobs()) {
              this.setAim((float) SiegeAim.solve(this.siege, this.launchPoint(), target));
          }
-@@ -523,7 +532,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -523,7 +546,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
      /** Abschussgeschwindigkeit als Vektor. */
      public Vec3 launchVelocity() {
          Vec3 fwd = Vec3.directionFromRotation(0.0f, this.getYRot());
@@ -4563,7 +4950,7 @@ index ac0408d4..8998afc1 100644
              float pitch = this.aim() * Mth.DEG_TO_RAD;
              return fwd.scale(Mth.cos(pitch) * this.siege.maxVelocity()).add(0.0, Mth.sin(pitch) * this.siege.maxVelocity(), 0.0);
          }
-@@ -569,6 +578,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -569,6 +592,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
              }
              case BALLISTA -> SiegeImpacts.sound(level, at, SoundEvents.CROSSBOW_QUICK_CHARGE_3.value(), 1.0f, 0.5f);
              case RAM -> SiegeImpacts.sound(level, at, SoundEvents.CHAIN_STEP, 1.2f, 0.6f);
@@ -4575,7 +4962,16 @@ index ac0408d4..8998afc1 100644
              case SIEGE_TOWER, WAGON -> {
              }
          }
-@@ -617,6 +631,10 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -580,7 +608,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         LivingEntity shooter = this.releaseShooter;
+         this.releaseAt = -1L;
+         this.releaseShooter = null;
+-        if (shooter != null && (shooter.isRemoved() || shooter.getVehicle() != this)) {
++        if (shooter != null && (shooter.isRemoved() || shooter.getVehicle() != this && this.garrison == null)) {
+             shooter = null;
+         }
+         if (this.siege == SiegeType.RAM) {
+@@ -617,6 +645,10 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          }
          float t = this.sinceFired(0.0f);
          int reload = this.siege.reload();
@@ -4586,7 +4982,7 @@ index ac0408d4..8998afc1 100644
          if (t > 12 && t < reload && (int) t % 12 == 0) {
              level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), SoundSource.NEUTRAL, 0.5f,
                      0.45f + this.random.nextFloat() * 0.1f);
-@@ -625,6 +643,24 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -625,6 +657,24 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          }
      }
  
@@ -4611,7 +5007,7 @@ index ac0408d4..8998afc1 100644
      /** Munition aus dem Inventar des Schützen in den Vorrat. */
      private void takeAmmo(Player player) {
          if (player.hasInfiniteMaterials()) {
-@@ -646,12 +682,22 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -646,12 +696,22 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          return switch (this.siege.ammo()) {
              case STONE -> stack.is(ModItems.SIEGE_STONE.get());
              case BOLT -> stack.is(ModItems.BALLISTA_BOLT.get());
@@ -4635,7 +5031,7 @@ index ac0408d4..8998afc1 100644
      }
  
      /** Zeile über der Schnellleiste für den Schützen: Vorrat, Bereitschaft, Wurfweite. */
-@@ -664,7 +710,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -664,7 +724,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          Component health = this.healthLine();
          return switch (this.siege) {
              case RAM -> Component.translatable("siege.kingdomsatwar.status.ram", name, state, health);
@@ -4644,7 +5040,17 @@ index ac0408d4..8998afc1 100644
                      Math.round(this.aim()), health);
              default -> Component.translatable("siege.kingdomsatwar.status", name, this.ammo(), this.ammoName(), state,
                      (int) Math.round(SiegeAim.range(this.siege, this.launchVelocity())), health);
-@@ -933,8 +979,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -761,6 +821,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         if (stack.getItem() instanceof CommandBatonItem || stack.getItem() instanceof SiegeKitItem) {
+             return InteractionResult.PASS;   // Befehle gibt der Kommandostab selbst
+         }
++        if (this.garrison != null) {
++            return this.level() instanceof ServerLevel level ? CastleGuns.seize(level, this, player) : InteractionResult.SUCCESS;
++        }
+         InteractionResult leash = this.leashInteract(player, hand, location, stack);
+         if (leash != null) {
+             return leash;
+@@ -933,8 +996,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
          }
          int ammo = this.ammo();
          while (ammo > 0) {
@@ -4654,7 +5060,25 @@ index ac0408d4..8998afc1 100644
              ammo -= rest.getCount();
              if (!player.getInventory().add(rest)) {
                  this.spawnAtLocation(level, rest);
-@@ -1080,6 +1125,6 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+@@ -1058,6 +1120,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         if (this.owner != null) {
+             output.store("SiegeOwner", UUIDUtil.CODEC, this.owner);
+         }
++        if (this.garrison != null) {
++            output.putString("SiegeGarrison", this.garrison);
++        }
+         this.orders.save(output);
+         this.writeLeashData(output, this.leashData);
+     }
+@@ -1069,6 +1134,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
+         int since = input.getIntOr("SiegeSinceFired", this.siege.reload() + 100);
+         this.entityData.set(DATA_FIRED_AT, this.level().getGameTime() - Math.max(since, SiegePoses.releaseTick(this.siege)));
+         this.owner = input.read("SiegeOwner", UUIDUtil.CODEC).orElse(null);
++        this.garrison = input.getString("SiegeGarrison").orElse(null);
+         this.orders.load(input);
+         this.readLeashData(input);
+     }
+@@ -1080,6 +1146,6 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
  
      /** Für die Leuchtspur der Flugbahn: Farbe je Waffe. */
      static DustParticleOptions previewDust(SiegeType siege) {
@@ -5351,10 +5775,10 @@ index 00000000..8d357943
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Courage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Courage.java
 new file mode 100644
-index 00000000..80f17b51
+index 00000000..5a4f06a7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Courage.java
-@@ -0,0 +1,499 @@
+@@ -0,0 +1,500 @@
 +package io.github.sirschrolli.kingdomsatwar.war;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
@@ -5785,7 +6209,8 @@ index 00000000..80f17b51
 +    }
 +
 +    /** Ein Knall, ein Einschlag: Wer nahe steht, verliert Mut – außer dem, der ihn verursacht hat, und seinen Leuten. */
-+    public static void shock(ServerLevel level, Vec3 at, double radius, float amount, @Nullable LivingEntity by) {
++    public static void shock(ServerLevel level, Vec3 at, double radius, float amount, @Nullable Entity causing) {
++        LivingEntity by = causing instanceof LivingEntity living ? living : null;
 +        CaptainMind.bang(level, at, radius * 1.6, by);
 +        for (Mob man : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius), m -> m instanceof Brave && m.isAlive() && (by == null || m != by && !mates(by, m)))) {
 +            double off = Math.sqrt(man.distanceToSqr(at));
@@ -5881,6 +6306,18 @@ index fed33d3d..1d68ce69 100644
                          retreat(level, raid, present);
                      }
                  } else if (raid.quiet != 0) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
+index 9eb504ca..04336f1e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
+@@ -182,6 +182,7 @@ public final class RealmWar {
+                 remember(level, piece);
+                 Dynasty.enthrone(level, piece);                                             // seit 2.0: Rückkehrer und Erben
+                 reinforce(level, piece);
++                io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.equip(level, piece);           // seit 2.0, Teil 10: Kanonen auf den Türmen
+                 payTribute(level, piece);
+                 Diplomacy.ensureEnvoy(level, piece);
+             }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java
 index 8b95e55d..c24386a9 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java
@@ -5901,7 +6338,7 @@ index 8b95e55d..c24386a9 100644
                          state.setSabotagedUntil(realm, Math.max(state.sabotagedUntil(realm), now + SPY_EFFECT));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarDrumBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarDrumBlock.java
 new file mode 100644
-index 00000000..159454eb
+index 00000000..f2b601ba
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarDrumBlock.java
 @@ -0,0 +1,84 @@
@@ -5975,7 +6412,7 @@ index 00000000..159454eb
 +        level.scheduleTick(pos, state.getBlock(), ROLL);
 +        level.playSound(null, pos, ModSounds.TROOP_DRUM_ROLL.get(), SoundSource.PLAYERS, 3.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
 +        level.sendParticles(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 4, 0.3, 0.12, 0.3, 1.0);
-+        int heard = Courage.drum(level, player, pos.getCenter(), REACH, HOLDS);
++        int heard = Courage.drum(level, player, net.minecraft.world.phys.Vec3.atCenterOf(pos), REACH, HOLDS);
 +        if (heard > 0) {
 +            player.sendOverlayMessage(Component.translatable("courage.kingdomsatwar.drummed", heard).withStyle(ChatFormatting.GOLD));
 +        }
