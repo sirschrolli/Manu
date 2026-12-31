@@ -1,0 +1,14 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
+index 5c19a9e8..a5b119bd 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
+@@ -60,7 +60,8 @@ final class MoveChecksShowcase {
+                 Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3}[i], (i - 1) * 2.7, 0.5, 26.0f);
+                 hero.hold(arms[i].item.isEmpty() ? ItemStack.EMPTY : item(arms[i].item), arms[i].speed);
+             }
+-            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.9, 5.5)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.05, 0.0)));
++            // (sie schlagen nach links vorn: Dort braucht das Bild mehr Platz)
++            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(-0.5, 1.85, 6.2)), HeroFilmShowcase.at(set, new Vec3(-0.5, 1.0, 0.0)));
+         }));
+         steps.add(Step.waitTicks(20));
+         steps.add(Step.record("film_schau" + (group + 1), 104, f -> {
