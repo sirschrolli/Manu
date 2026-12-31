@@ -1,47 +1,180 @@
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-index 7e2f5b4b..4bcb1985 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MoveChecksShowcase.java
-@@ -79,6 +79,28 @@ final class MoveChecksShowcase {
-         end(steps, set);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+index 14c1ad2d..2ff2967a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+@@ -90,7 +90,7 @@ final class HeroArmsFilm {
+ 
+         double between(Play play, int a, int b, double fallback) {
+             double to = play.cast.size() > Math.max(a, b) ? (play.cast.get(a).getX() + play.cast.get(b).getX()) * 0.5 - OX : fallback;
+-            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.12;
++            this.x = Double.isNaN(this.x) ? to : this.x + (to - this.x) * 0.042;
+             return this.x;
+         }
+     }
+@@ -145,20 +145,21 @@ final class HeroArmsFilm {
      }
  
-+    /** Dieselben Hiebe durch die eigenen Augen, drei je Waffe. */
-+    static void own(Deque<Step> steps, int from, int to) {
-+        RulerShowcase.Stage stage = new RulerShowcase.Stage();
-+        HeroMovesShowcase.eyes(steps, stage);
-+        Arm[] all = java.util.Arrays.stream(ARMS).flatMap(java.util.Arrays::stream).toArray(Arm[]::new);
-+        for (int i = from; i < to; i++) {
-+            Arm arm = all[i];
-+            String name = arm.item.isEmpty() ? "faust" : arm.item;
-+            float[] start = {100.0f};
-+            steps.add(Step.server(level -> level.players().getFirst().setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, arm.item.isEmpty() ? ItemStack.EMPTY : item(arm.item))));
-+            steps.add(Step.waitTicks(16));
-+            steps.add(Step.record("film_ich_" + name, 14 + 3 * arm.delay() + 6, f -> {
-+                if (f == 0) {
-+                    start[0] = HeroMoves.devClock;
-+                }
-+                if (f >= 14 && (f - 14) % arm.delay() == 0 && (f - 14) / arm.delay() < 3) {
-+                    HeroMovesShowcase.swing(Minecraft.getInstance().player);
-+                }
-+            }, f -> f < 12 ? 1 : 3, t -> HeroMoves.devClock = start[0] + 0.01f + (float) t));
+     /** {@code before} Ticks Vorlauf, dann {@code frames} Bilder; die Kamera folgt {@code set.eye} und {@code set.aim}. */
+-    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.IntConsumer camera) {
+-        int[] frame = {0};
++    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.DoubleConsumer camera) {
+         steps.add(Step.once(minecraft -> {
+             camera.accept(0);
+             RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+         }));
+         steps.add(Step.waitTicks(16));
+-        steps.add(Step.record("film_" + name, frames, minecraft -> {
+-            int f = frame[0]++;
++        // (seit 31.12.: 60 echte Bilder je Sekunde, drei je Tick)
++        steps.add(Step.record("film_" + name, frames, f -> {
++            Minecraft minecraft = Minecraft.getInstance();
+             var server = minecraft.getSingleplayerServer();
+             server.execute(() -> script.at(server.overworld(), f));
+-            camera.accept(f);
+             HeroFilmShowcase.quiet(minecraft);
+-            RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
++        }, f -> 3, t -> {
++            camera.accept(t);
++            RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
+         }));
+         steps.add(Step.server(level -> {
+             RulerShowcase.clear(level, play.set.stage);
+@@ -417,11 +418,9 @@ final class HeroArmsFilm {
+         }));
+         steps.add(RulerShowcase.at(play.set.stage, 0.0, 1.62, 0.4, 4.0, 1.25, 0.4));
+         steps.add(Step.waitTicks(24));
+-        int[] frame = {0};
+-        steps.add(Step.record("film_buechse_ich", 100, minecraft -> {
+-            int f = frame[0]++;
++        steps.add(Step.record("film_buechse_ich", 100, f -> {
++            Minecraft minecraft = Minecraft.getInstance();
+             HeroFilmShowcase.quiet(minecraft);
+-            HeroMoves.devClock += 1.0f;
+             minecraft.options.keyUse.setDown(f >= 2 && f < 50 || f == 68);
+             var server = minecraft.getSingleplayerServer();
+             server.execute(() -> {
+@@ -436,7 +435,7 @@ final class HeroArmsFilm {
+                     }
+                 }
+             });
+-        }));
++        }, f -> 3, t -> HeroMoves.devClock = 101.0f + (float) t));
+         steps.add(Step.once(minecraft -> {
+             minecraft.options.keyUse.setDown(false);
+             HeroMoves.devClock = Float.NaN;
+@@ -484,9 +483,9 @@ final class HeroArmsFilm {
+                 }
+             }
+         }, f -> {
+-            int i = Math.clamp(f / CUT, 0, 5);
++            int i = Math.clamp((int) (f / CUT), 0, 5);
+             double x = -10.0 + i * 4.0;
+-            double t = (f - i * CUT) / (double) CUT;
++            double t = (f - i * CUT) / CUT;
+             play.set.eye = new Vec3(x + 2.7 - 0.35 * t, 1.75 - 0.15 * t, 2.35 - 0.35 * t);
+             play.set.aim = new Vec3(x + 0.05, 1.12, 0.1);
+         });
+@@ -636,7 +635,7 @@ final class HeroArmsFilm {
+                     lord.die(level.damageSources().mobAttack(hero));
+                 }
+             });
+-        }, f -> f > last && f <= last + SLOW.length ? SLOW[f - last - 1] : 1, t -> {
++        }, f -> f > last && f <= last + SLOW.length ? 3 * SLOW[f - last - 1] : 3, t -> {
+             double since = t - last;
+             float k = (float) (Math.clamp(since / 0.8, 0.0, 1.0) * Math.clamp((SLOW.length + 1.0 - since) / 3.0, 0.0, 1.0));
+             io.github.sirschrolli.kingdomsatwar.client.arms.SlowMotion.dev = k * k * (3.0f - 2.0f * k);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
+index df737547..9e887a54 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
+@@ -105,8 +105,9 @@ public final class FirstPersonMoves {
+         }
+         int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
+         int free = right ? HeroPose.WEAPON_L : HeroPose.WEAPON_R;
+-        Vector3f palm = new Vector3f(pose.place[weapon]);
+-        Vector3f other = new Vector3f(pose.place[free]);
++        Vector3f lean = OwnView.lean(pose.place[HeroPose.CHEST], pose.turn[HeroPose.CHEST]);
++        Vector3f palm = new Vector3f(pose.place[weapon]).sub(lean);
++        Vector3f other = new Vector3f(pose.place[free]).sub(lean);
+         Quaternionf turn = new Quaternionf(pose.turn[weapon]);
+         boolean fists = pose.style == HeroStyle.FIST;
+         boolean two = pose.style.two || pose.holding && pose.style == HeroStyle.BLOWPIPE;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+index 19f9a3f9..ec38937b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+@@ -991,6 +991,7 @@ final class HeroAnimator {
+         }
+         if (busy) {
+             this.clip.sample(this.at, this.act);
++            still(this.act);
+         } else if (this.dig > 0.0f) {
+             clip(this.digging).sample(this.loop, this.act);
+         } else {
+@@ -999,6 +1000,31 @@ final class HeroAnimator {
+         this.hands.show(this.act, dt, fresh);
+     }
+ 
++    /** Dreht er sich im Hieb um sich selbst, bleibt sein eigener Blick doch vorn: Die Drehung des ganzen Leibs fällt für die eigene Sicht weg. */
++    private static void still(float[] pose) {
++        float around = 2.0f * (float) Math.atan2(pose[1], pose[3]);
++        around = Mth.wrapDegrees(around * Mth.RAD_TO_DEG);
++        float k = Mth.clamp((Math.abs(around) - 38.0f) / 24.0f, 0.0f, 1.0f);
++        if (k <= 0.0f) {
++            return;
++        }
++        float back = -around * k * k * (3.0f - 2.0f * k) * Mth.DEG_TO_RAD;
++        Quaternionf turn = new Quaternionf().rotationY(back);
++        Quaternionf hips = new Quaternionf(pose[0], pose[1], pose[2], pose[3]).premul(turn);
++        pose[0] = hips.x;
++        pose[1] = hips.y;
++        pose[2] = hips.z;
++        pose[3] = hips.w;
++        int at = MOTION.bones[0].moved();
++        if (at >= 0) {
++            int o = ALL * 4 + at * 3;
++            Vector3f off = turn.transform(new Vector3f(pose[o], pose[o + 1], pose[o + 2]));
++            pose[o] = off.x;
++            pose[o + 1] = off.y;
++            pose[o + 2] = off.z;
 +        }
 +    }
 +
-     private static void end(Deque<Step> steps, Set set) {
-         steps.add(Step.once(minecraft -> HeroMoves.devWay = null));
-         HeroFilmShowcase.close(steps, set);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 4ad6208d..151ad2ab 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -223,6 +223,9 @@ final class Showcase {
-                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
-                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
-                 case "schau_4" -> MoveChecksShowcase.combos(steps, 3);
-+                case "schau_ich1" -> MoveChecksShowcase.own(steps, 0, 4);
-+                case "schau_ich2" -> MoveChecksShowcase.own(steps, 4, 8);
-+                case "schau_ich3" -> MoveChecksShowcase.own(steps, 8, 12);
-                 case "schau_gang" -> MoveChecksShowcase.gaits(steps, "", "film_gang");
-                 case "schau_gang2" -> MoveChecksShowcase.gaits(steps, "steel_sword", "film_waffengang");
-                 case "seite_a" -> MoveStylesShowcase.side(steps, "a");
+     private boolean returned;
+     private float tame = 1.0f;
+ 
+@@ -1101,11 +1127,15 @@ final class HeroAnimator {
+                 break;
+             }
+             this.clip.sample(at, this.act);
++            if (own != null) {
++                still(this.act);
++            }
+             if (left) {
+                 HeroPose.mirror(MOTION, this.act, this.spare);
+             }
+             HeroPose.place(MOTION, this.act, TURN, PLACE);
+             if (own != null) {
++                PLACE[bone].sub(OwnView.lean(PLACE[CHEST], TURN[CHEST]));
+                 OwnView.tame(own, left ? -OwnView.EYE_X : OwnView.EYE_X, reach, PLACE[bone], TURN[bone], null);
+             }
+             TURN[bone].transform(up.set(0.0f, -1.0f, 0.0f));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
+index 948c162f..282c03f4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/OwnView.java
+@@ -43,6 +43,14 @@ final class OwnView {
+         return x <= from ? x : from + (to - from) * (1.0f - (float) Math.exp(-(x - from) / (to - from)));
+     }
+ 
++    /**
++     * Beugt er sich in den Hieb, geht das Auge mit: So weit sind die Schultern gerade von ihrer Ruhelage weg. Ohne das würde die Waffe mitten im Hieb klein, weil
++     * nur die Arme mit dem Leib nach vorn gehen.
++     */
++    static Vector3f lean(Vector3f chest, Quaternionf turn) {
++        return turn.transform(new Vector3f(0.0f, -7.0f, 0.0f)).add(chest).sub(0.0f, 2.0f, 0.0f).mul(0.9f);
++    }
++
+     /** Hält die Hand im Bild; {@code eye}: wo das Auge zur Seite sitzt. */
+     static void keep(Limits limits, float eye, Vector3f palm) {
+         float ahead = EYE_Z - palm.z;
