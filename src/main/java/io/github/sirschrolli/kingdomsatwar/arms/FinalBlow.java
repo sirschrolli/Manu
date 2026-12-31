@@ -47,6 +47,7 @@ public final class FinalBlow {
         if (!(boss.level() instanceof ServerLevel level) || !Hardness.isBoss(boss)) {
             return;
         }
+        boss.extinguishFire();                                                          // (sonst steht über dem Gefallenen eine Säule aus Feuer)
         List<ServerPlayer> victors = KillCredit.victors(event);
         if (!victors.isEmpty()) {
             slow(level, boss, victors);

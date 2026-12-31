@@ -24,6 +24,11 @@ Am 28.12. gingen die ersten Versuche dazu verloren; davon liegt nichts mehr vor.
 - 14:42: Bewegungen fertig, Kostprobe geschickt („Java 2.0 Kostprobe Neue Bewegungen.mp4“). **Offen: sein Urteil, 1 bis 10.**
 - 15:45: Neue Waffen, brechende Rüstung und Zeitlupe gebaut (Spieltests `hero_arms_*` grün), Film in Arbeit.
 
+- 16:21, sein Urteil: **„Die Animationen von Spielern sehen noch sehr klobig aus und sind eher eine 2/10“.** Auf der Karte (≈17:55) hat er alles vier angekreuzt: Knicke in Arm und Bein, es ruckelt, die Hiebe,
+  Laufen und Rennen. Stil: **drei Fassungen derselben Szene als Film zeigen, er wählt.** Die Vorschau 16 (Waffen fertig) kommt erst, wenn die Bewegungen passen.
+  Woran es lag: Ellbogen und Knie sind harte Scharniere (zwei Kisten), ein Hieb dauerte nur 2 bis 3 Bilder und stand danach still, und die Filme hatten 20 Bilder je Sekunde (`ShowcaseRunner.Step.record` mit
+  `parts` zeichnet jetzt echte Zwischenbilder).
+
 ### So sind die Bewegungen gebaut (`client/moves`)
 - `HeroStyle` (Waffenart nach Tags `moves/…`), `HeroAnimator` (mischt Gang, Haltung, Hieb, Halten), `HeroPose` (Haltung eines Bildes), `HeldGrip` (misst, wie ein Modell in der Faust liegt), `FirstPersonMoves` + `OwnView` (eigene Sicht: Hand und Spitze bleiben im Bild,
   dieselbe Rechnung wie `tools/entitygen/held/ich.py`), `HeroClicks` (Hieb, Griff oder Abbauen?). Bewegungen: `tools/entitygen/held` (`clips.py`, `mehr.py`, `neu.py`) → `held/held.moves`; Vorschau `cd tools; python3 -m entitygen.held.ich AUS.jpg CLIP[:WAFFE],…`.

@@ -110,7 +110,7 @@ public final class ShowcaseRunner {
 
     @SubscribeEvent
     static void onRenderGuiLayer(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
-        if (enabled() && bareHud) {
+        if (enabled() && bareHud && !event.getName().getPath().equals("final_blow")) {
             event.setCanceled(true);
         }
     }
