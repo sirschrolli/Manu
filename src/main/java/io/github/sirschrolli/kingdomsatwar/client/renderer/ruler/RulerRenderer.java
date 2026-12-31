@@ -231,7 +231,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
     }
 
     /** Die Wege der Klingen durch die Luft. */
-    static void trails(List<List<float[]>> trails, int color, PoseStack poseStack, SubmitNodeCollector collector) {
+    public static void trails(List<List<float[]>> trails, int color, PoseStack poseStack, SubmitNodeCollector collector) {
         for (List<float[]> points : trails) {
             if (visible(points)) {
                 List<float[]> copy = List.copyOf(points);

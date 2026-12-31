@@ -38,10 +38,14 @@ public final class ZombieJoints {
      */
     public record Build(float waist, float elbow, float armX, float knee, float ankle, float size) {
         public static final Build GROWN = new Build(9.0f, 4.0f, 1.0f, 5.0f, 10.0f, 1.0f);
+        /** Spieler mit schmalen Armen. */
+        public static final Build SLIM = new Build(9.0f, 4.0f, 0.5f, 5.0f, 10.0f, 1.0f);
         /** Kinder der Borstlinge haben ihre eigene, gedrungene Gestalt. */
         public static final Build BRISTLING_CHILD = new Build(0.75f, 2.5f, 0.0f, 1.667f, 3.333f, 0.34f);
     }
 
+    /** Vom Ellbogen bis zur Mitte der Faust. */
+    public static final float FORE = 5.0f;
     /** So weit greifen die Stücke ineinander, und so viel dünner ist das untere (sonst flimmert es). */
     private static final float OVERLAP = 1.0f;
     private static final float THIN = 0.06f;
@@ -112,15 +116,15 @@ public final class ZombieJoints {
     // Teilen
     // =====================================================================================
 
-    static List<ModelPart.Cube> cubes(ModelPart part) {
+    public static List<ModelPart.Cube> cubes(ModelPart part) {
         return ((ModelPartAccess) (Object) part).kingdomsatwar$cubes();
     }
 
-    static Map<String, ModelPart> children(ModelPart part) {
+    public static Map<String, ModelPart> children(ModelPart part) {
         return ((ModelPartAccess) (Object) part).kingdomsatwar$children();
     }
 
-    static ModelPart part(List<ModelPart.Cube> cubes, Map<String, ModelPart> children, PartPose pose) {
+    public static ModelPart part(List<ModelPart.Cube> cubes, Map<String, ModelPart> children, PartPose pose) {
         ModelPart part = new ModelPart(List.copyOf(cubes), Map.copyOf(children));
         part.setInitialPose(pose);
         part.loadPose(pose);
@@ -130,12 +134,48 @@ public final class ZombieJoints {
     /** Dasselbe Modell mit Gelenken. */
     public static ModelPart split(ModelPart root, Build build) {
         Map<String, ModelPart> parts = new HashMap<>(children(root));
-        parts.put("body", cut(parts.get("body"), 0.0f, build, new float[] {build.waist}, "pelvis"));
-        parts.put("right_arm", cut(parts.get("right_arm"), -build.armX, build, new float[] {build.elbow}, "forearm"));
-        parts.put("left_arm", cut(parts.get("left_arm"), build.armX, build, new float[] {build.elbow}, "forearm"));
-        parts.put("right_leg", cut(parts.get("right_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
-        parts.put("left_leg", cut(parts.get("left_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
+        parts.putAll(limbs(root, build));
         return part(cubes(root), parts, root.getInitialPose());
+    }
+
+    private static Map<String, ModelPart> limbs(ModelPart root, Build build) {
+        Map<String, ModelPart> limbs = new HashMap<>();
+        limbs.put("body", cut(root.getChild("body"), 0.0f, build, new float[] {build.waist}, "pelvis"));
+        limbs.put("right_arm", cut(root.getChild("right_arm"), -build.armX, build, new float[] {build.elbow}, "forearm"));
+        limbs.put("left_arm", cut(root.getChild("left_arm"), build.armX, build, new float[] {build.elbow}, "forearm"));
+        limbs.put("right_leg", cut(root.getChild("right_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
+        limbs.put("left_leg", cut(root.getChild("left_leg"), 0.0f, build, new float[] {build.knee, build.ankle}, "shin", "foot"));
+        return limbs;
+    }
+
+    /**
+     * Teilt ein Modell an Ort und Stelle: Alles, was Minecraft (oder eine andere Mod) schon kennt – Arme, Beine, Ärmel, Jacke –, bleibt dasselbe Teil und
+     * verliert nur sein unteres Stück an ein neues Kind.
+     */
+    public static void splitInPlace(ModelPart root, Build build) {
+        limbs(root, build).forEach((name, cut) -> {
+            ModelPart limb = root.getChild(name);
+            Map<String, ModelPart> now = new HashMap<>(children(cut));
+            children(limb).forEach((child, old) -> {
+                ModelPart piece = now.get(child);
+                if (piece != null && piece != old) {
+                    replace(old, cubes(piece), children(piece));
+                    now.put(child, old);
+                }
+            });
+            replace(limb, cubes(cut), now);
+        });
+    }
+
+    private static void replace(ModelPart part, List<ModelPart.Cube> cubes, Map<String, ModelPart> children) {
+        ModelPartAccess access = (ModelPartAccess) (Object) part;
+        access.kingdomsatwar$setCubes(List.copyOf(cubes));
+        access.kingdomsatwar$setChildren(Map.copyOf(children));
+    }
+
+    /** Hat dieses Modell schon Gelenke? */
+    public static boolean jointed(ModelPart root) {
+        return root.hasChild("body") && root.getChild("body").hasChild("pelvis");
     }
 
     /**
@@ -337,8 +377,40 @@ public final class ZombieJoints {
     // Bewegen
     // =====================================================================================
 
-    /** Legt die Haltung auf das Modell (nachdem Minecraft seine eigene ausgerechnet hat). */
+    /** Legt die Haltung auf das Modell (nachdem Minecraft seine eigene ausgerechnet hat) und lässt weg, was ihm fehlt. */
     public void apply(ZombiePose pose) {
+        this.bend(pose);
+        boolean legs = (pose.lost & ZombieBody.LEGS) == 0;
+        this.rightArm.visible = (pose.lost & ZombieBody.RIGHT_ARM) == 0;
+        this.leftArm.visible = (pose.lost & ZombieBody.LEFT_ARM) == 0;
+        this.rightLeg.getChild("shin").visible = legs;
+        this.leftLeg.getChild("shin").visible = legs;
+        this.head.visible = (pose.lost & ZombieBody.HEAD) == 0;
+        this.twins();
+    }
+
+    /** Die unteren Stücke einer Schicht sind zu sehen, wenn es das obere ist (Ärmel, Jacke, Hose). */
+    public void twins() {
+        for (ModelPart[] twin : this.twins) {
+            twin[1].visible = twin[0].visible;
+        }
+    }
+
+    /** Alle Gelenke gerade: Das Modell sieht aus wie vor dem Teilen. */
+    public void straighten() {
+        this.pelvis.resetPose();
+        for (ModelPart arm : new ModelPart[] {this.rightForearm, this.leftForearm}) {
+            arm.resetPose();
+        }
+        for (ModelPart leg : new ModelPart[] {this.rightLeg, this.leftLeg}) {
+            leg.getChild("shin").resetPose();
+            leg.getChild("shin").getChild("foot").resetPose();
+        }
+        this.twins();
+    }
+
+    /** Legt die Haltung auf das Modell. */
+    public void bend(ZombiePose pose) {
         Quaternionf chest = pose.turn[ZombiePose.CHEST];
         Quaternionf hips = pose.turn[ZombiePose.HIPS];
         float waist = this.build.waist;
@@ -364,19 +436,9 @@ public final class ZombieJoints {
         }
         // Arme und Beine
         this.arm(this.rightArm, this.rightForearm, -1.0f, pose.ownRight, pose, ZombiePose.ARM_R);
-        this.arm(this.leftArm, this.leftForearm, 1.0f, false, pose, ZombiePose.ARM_L);
+        this.arm(this.leftArm, this.leftForearm, 1.0f, pose.ownLeft, pose, ZombiePose.ARM_L);
         this.leg(this.rightLeg, -1.0f, pose, ZombiePose.THIGH_R);
         this.leg(this.leftLeg, 1.0f, pose, ZombiePose.THIGH_L);
-        // was ihm fehlt
-        boolean legs = (pose.lost & ZombieBody.LEGS) == 0;
-        this.rightArm.visible = (pose.lost & ZombieBody.RIGHT_ARM) == 0;
-        this.leftArm.visible = (pose.lost & ZombieBody.LEFT_ARM) == 0;
-        this.rightLeg.getChild("shin").visible = legs;
-        this.leftLeg.getChild("shin").visible = legs;
-        this.head.visible = (pose.lost & ZombieBody.HEAD) == 0;
-        for (ModelPart[] twin : this.twins) {
-            twin[1].visible = twin[0].visible;
-        }
     }
 
     /** Rock, Schürze, Beutel: Sie hängen an der Hüfte, und der Stoff geht mit den Beinen. */
@@ -413,14 +475,16 @@ public final class ZombieJoints {
         return (float) Math.atan2(down.z, Math.max(0.05f, down.y));
     }
 
-    private void arm(ModelPart arm, ModelPart forearm, float side, boolean own, ZombiePose pose, int bone) {
+    private void arm(ModelPart arm, ModelPart forearm, float side, float own, ZombiePose pose, int bone) {
         PartPose rest = arm.getInitialPose();
         float scale = rest.xScale();
         float middle = side * this.build.armX;
         Vector3f p = pose.place[bone];
-        if (own) {
-            // er hält einen Speer, wie Minecraft es zeigt: nur die Schulter geht mit
+        if (own >= 1.0f) {
+            // er hält einen Speer (einen Schild …), wie Minecraft es zeigt: nur die Schulter geht mit
             this.own.rotationZYX(arm.zRot, arm.yRot, arm.xRot);
+        } else if (own > 0.0f) {
+            this.own.set(pose.turn[bone]).slerp(this.relative.rotationZYX(arm.zRot, arm.yRot, arm.xRot), own);
         } else {
             this.own.set(pose.turn[bone]);
         }
@@ -430,10 +494,14 @@ public final class ZombieJoints {
         forearm.x = middle;
         forearm.y = this.build.elbow;
         forearm.z = 0.0f;
-        if (own) {
+        if (own >= 1.0f) {
             forearm.setRotation(0.0f, 0.0f, 0.0f);
         } else {
-            this.rotate(forearm, pose.local(bone + 1, this.own));
+            pose.local(bone + 1, this.own);
+            if (own > 0.0f) {
+                this.own.slerp(this.relative.identity(), own);
+            }
+            this.rotate(forearm, this.own);
         }
     }
 
@@ -470,5 +538,23 @@ public final class ZombieJoints {
         arm.translateAndRotate(stack);
         forearm.translateAndRotate(stack);
         stack.translate(-forearm.x / 16.0f, -forearm.y / 16.0f, 0.0f);
+    }
+
+    /** Die Mitte der Faust: Lage des Unterarms, der Ursprung in der Handfläche. */
+    public void toPalm(HumanoidArm side, PoseStack stack) {
+        boolean right = side == HumanoidArm.RIGHT;
+        (right ? this.rightArm : this.leftArm).translateAndRotate(stack);
+        (right ? this.rightForearm : this.leftForearm).translateAndRotate(stack);
+        stack.translate(0.0f, FORE / 16.0f, 0.0f);
+    }
+
+    /** Von der Schulter bis zur Mitte der Faust ist es im Modell so weit (Ellbogen und Unterarm). */
+    public float reach() {
+        return this.build.elbow + FORE;
+    }
+
+    /** So weit liegt die Mitte des Arms neben seinem Drehpunkt. */
+    public float armX() {
+        return this.build.armX;
     }
 }

@@ -47,6 +47,9 @@ public class MirrorImageRenderer extends LivingEntityRenderer<MirrorImageEntity,
         this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
                 part -> new PlayerModel(part, false)), context.getEquipmentRenderer()));
         this.addLayer(new PlayerItemInHandLayer<>(this));
+        // dieselben Gelenke wie bei den Spielern (seit 2.0), sonst verriete sich das Spiegelbild
+        io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.joint(this, io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints.Build.GROWN);
+        io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.joint(this.slim, io.github.sirschrolli.kingdomsatwar.client.renderer.monster.ZombieJoints.Build.SLIM);
     }
 
     @Override

@@ -339,6 +339,20 @@ public final class ModTags {
          * Mod – sie zerschneiden Spinnweben ({@link io.github.sirschrolli.kingdomsatwar.item.Blades}).
          */
         public static final TagKey<Item> BLADES = mod("blades");
+        /**
+         * Wie man eine Waffe führt (seit 2.0, {@code client/moves/HeroStyle}): Dolch, Degen, Keule, Großschwert, Hammer, Sense, Stange, Kampfstab, Zauberstab,
+         * Peitsche. Was in keinem steht, wird nach den Tags von Minecraft geführt (Schwerter, Äxte, Speere, Werkzeuge).
+         */
+        public static final TagKey<Item> MOVES_DAGGER = mod("moves/dagger");
+        public static final TagKey<Item> MOVES_RAPIER = mod("moves/rapier");
+        public static final TagKey<Item> MOVES_CLUB = mod("moves/club");
+        public static final TagKey<Item> MOVES_GREAT = mod("moves/great");
+        public static final TagKey<Item> MOVES_HAMMER = mod("moves/hammer");
+        public static final TagKey<Item> MOVES_SCYTHE = mod("moves/scythe");
+        public static final TagKey<Item> MOVES_POLE = mod("moves/pole");
+        public static final TagKey<Item> MOVES_STAFF = mod("moves/staff");
+        public static final TagKey<Item> MOVES_MAGIC = mod("moves/magic");
+        public static final TagKey<Item> MOVES_WHIP = mod("moves/whip");
         public static final TagKey<Item> STEEL_TOOL_MATERIALS = mod("steel_tool_materials");
         public static final TagKey<Item> DRACONIUM_TOOL_MATERIALS = mod("draconium_tool_materials");
         public static final TagKey<Item> REPAIRS_STEEL_ARMOR = mod("repairs_steel_armor");

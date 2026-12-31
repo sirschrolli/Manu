@@ -45,13 +45,17 @@
     "client.FishingHookRendererMixin",
     "client.GameRendererWatchMixin",
     "client.HudTitleMixin",
+    "client.HumanoidArmorLayerAccess",
     "client.HumanoidModelMixin",
+    "client.ItemInHandLayerMixin",
     "client.LevelExtractorWatchMixin",
     "client.LivingEntityRendererInvoker",
     "client.ModelPartAccess",
+    "client.PlayerModelMixin",
     "client.SkullBlockRendererMixin",
     "client.SoundBufferAccess",
-    "client.SoundEngineAccess"
+    "client.SoundEngineAccess",
+    "client.WingsLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

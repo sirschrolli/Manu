@@ -33,6 +33,10 @@ public final class ModClientConfig {
     public static final ModConfigSpec.BooleanValue CAVE_SCARES;
     /** Die Zeichen über den Köpfen der Monster (seit 2.0). */
     public static final ModConfigSpec.BooleanValue MONSTER_SIGNS;
+    /** Neue Bewegungen der Spieler: Gang, Kampf, Reiten … (seit 2.0). */
+    public static final ModConfigSpec.BooleanValue HERO_MOVES;
+    /** … und dieselben Hiebe aus der eigenen Sicht, mit den Händen an der Waffe. */
+    public static final ModConfigSpec.BooleanValue HERO_HANDS;
     /** Ob die Mod den Raumklang schon einmal eingeschaltet hat (danach entscheidet nur noch der Spieler). */
     public static final ModConfigSpec.BooleanValue SPATIAL_SOUND_SET;
 
@@ -123,6 +127,15 @@ public final class ModClientConfig {
                         + " Auge (es hat einen deiner Kniffe durchschaut).")
                 .translation("kingdomsatwar.configuration.monsterSigns")
                 .define("monsterSigns", true);
+        HERO_MOVES = builder
+                .comment("Neue Bewegungen für alle Spieler: Sie gehen, rennen, springen, klettern, schwimmen und reiten mit Knien und Ellbogen und führen jede Waffe"
+                        + " auf ihre Art. Aus: die Bewegungen von Minecraft.")
+                .translation("kingdomsatwar.configuration.heroMoves")
+                .define("heroMoves", true);
+        HERO_HANDS = builder
+                .comment("Zeigt die Hiebe auch aus der eigenen Sicht, mit den Händen an der Waffe. Aus: die Hand von Minecraft.")
+                .translation("kingdomsatwar.configuration.heroHands")
+                .define("heroHands", true);
         SPATIAL_SOUND_SET = builder
                 .comment("Merkt sich, dass die Mod den Raumklang schon einmal eingeschaltet hat (nicht ändern).")
                 .translation("kingdomsatwar.configuration.spatialSoundSet")

@@ -224,12 +224,11 @@ public class MonsterArmorLayer<S extends HumanoidRenderState, M extends Humanoid
 
     private void part(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart bone, ModelPart part, Identifier texture,
             Identifier glow) {
-        poseStack.pushPose();
-        bone.translateAndRotate(poseStack);
-        collector.submitModelPart(part, poseStack, RenderTypes.entityCutout(texture), light, OverlayTexture.NO_OVERLAY, null);
-        if (glow != null) {
-            collector.submitModelPart(part, poseStack, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, null);
-        }
-        poseStack.popPose();
+        io.github.sirschrolli.kingdomsatwar.client.moves.LimbParts.at(bone, part, poseStack, piece -> {
+            collector.submitModelPart(piece, poseStack, RenderTypes.entityCutout(texture), light, OverlayTexture.NO_OVERLAY, null);
+            if (glow != null) {
+                collector.submitModelPart(piece, poseStack, RenderTypes.eyes(glow), light, OverlayTexture.NO_OVERLAY, null);
+            }
+        });
     }
 }

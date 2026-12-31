@@ -26,6 +26,14 @@ final class CombatLang {
         text.add("kingdomsatwar.configuration.cleverMonsters.tooltip",
                 "Monsters hear, see light, smell blood and follow tracks, they search and lurk, surround players and adapt during a fight. Off: they behave as in Minecraft. Applies to monsters loaded afterwards.",
                 "Monster hören, sehen Licht, riechen Blut und folgen Spuren, sie suchen und lauern, umzingeln den Spieler und stellen sich im Kampf auf ihn ein. Aus: Sie verhalten sich wie in Minecraft. Gilt für Monster, die danach geladen werden.");
+        text.add("kingdomsatwar.configuration.heroMoves", "New movements", "Neue Bewegungen");
+        text.add("kingdomsatwar.configuration.heroMoves.tooltip",
+                "All players walk, run, jump, climb, swim and ride with knees and elbows, and every kind of weapon is wielded in its own way. Off: the movements of Minecraft.",
+                "Alle Spieler gehen, rennen, springen, klettern, schwimmen und reiten mit Knien und Ellbogen, und jede Waffe wird auf ihre Art geführt. Aus: die Bewegungen von Minecraft.");
+        text.add("kingdomsatwar.configuration.heroHands", "New movements in first person", "Neue Bewegungen aus eigener Sicht");
+        text.add("kingdomsatwar.configuration.heroHands.tooltip",
+                "Shows the same strikes from your own eyes, with your hands on the weapon. Off: the hand of Minecraft.",
+                "Zeigt dieselben Hiebe auch aus den eigenen Augen, mit den Händen an der Waffe. Aus: die Hand von Minecraft.");
         text.add("kingdomsatwar.configuration.monsterSigns", "Signs above monsters", "Zeichen über den Monstern");
         text.add("kingdomsatwar.configuration.monsterSigns.tooltip",
                 "Briefly shows a sign above a monster's head: question mark (it heard something), exclamation mark (it spotted you), eye (it has seen through one of your tricks).",

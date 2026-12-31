@@ -37,7 +37,9 @@ public class WildParrotOnShoulderLayer extends RenderLayer<AvatarRenderState, Pl
     private void submitOnShoulder(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState player,
             Parrot.Variant variant, float yRot, float xRot, boolean left) {
         poseStack.pushPose();
-        poseStack.translate(left ? 0.4f : -0.4f, player.isCrouching ? -1.3f : -1.5f, 0.0f);
+        // (seit 2.0 beugt sich der Spieler wirklich: Der Papagei geht mit der Schulter mit)
+        boolean leans = io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.toChest(this.getParentModel(), player, poseStack);
+        poseStack.translate(left ? 0.4f : -0.4f, player.isCrouching && !leans ? -1.3f : -1.5f, 0.0f);
         ParrotRenderState parrot = new ParrotRenderState();
         parrot.pose = ParrotModel.Pose.ON_SHOULDER;
         parrot.ageInTicks = player.ageInTicks;

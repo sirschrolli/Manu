@@ -39,7 +39,7 @@ public final class ZombiePoses {
             return;
         }
         ZombiePose pose = ANIMATORS.computeIfAbsent(zombie, ZombieAnimator::new).update(zombie, state, state.partialTick);
-        pose.ownRight = state instanceof HumanoidRenderState humanoid && humanoid.rightArmPose == HumanoidModel.ArmPose.SPEAR;
+        pose.ownRight = state instanceof HumanoidRenderState humanoid && humanoid.rightArmPose == HumanoidModel.ArmPose.SPEAR ? 1.0f : 0.0f;
         state.setRenderData(POSE, pose);
         if (entity.deathTime > 0) {
             // er fällt anderthalb Sekunden lang: rot nur vom letzten Treffer

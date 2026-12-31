@@ -5,9 +5,10 @@ import org.joml.Vector3f;
 
 /**
  * Die Haltung eines Zombies in diesem Augenblick (seit 2.0), ausgerechnet vom {@link ZombieAnimator}: für jeden Knochen des Gerüsts seine Lage im
- * Modell. Das Gerüst und die Reihenfolge der Knochen stehen in tools/entitygen/zombies/rig.py.
+ * Modell. Das Gerüst und die Reihenfolge der Knochen stehen in tools/entitygen/zombies/rig.py. (Die Spieler haben dasselbe Gerüst und zwei Knochen mehr:
+ * {@code client/moves/HeroPose}.)
  */
-public final class ZombiePose {
+public class ZombiePose {
     public static final int HIPS = 0;
     public static final int THIGH_R = 1;
     public static final int THIGH_L = 4;
@@ -29,20 +30,27 @@ public final class ZombiePose {
     public static final float HIP_X = 1.9f;
 
     /** Drehung und Ort jedes Knochens im Modell. */
-    public final Quaternionf[] turn = new Quaternionf[COUNT];
-    public final Vector3f[] place = new Vector3f[COUNT];
+    public final Quaternionf[] turn;
+    public final Vector3f[] place;
     /** Die Drehungen gegen den Elternknochen und die Versätze (siehe RulerMotion). */
-    final float[] local;
+    protected final float[] local;
     /** Was ihm fehlt ({@code ZombieBody}). */
     public int lost;
     /** Hält er gerade seinen ausgerissenen Arm in der Hand? */
     public boolean holdsArm;
-    /** Der rechte Arm bleibt, wie Minecraft ihn hält (ein Speer). */
-    public boolean ownRight;
+    /** So sehr (0 bis 1) bleiben die Arme, wie Minecraft sie hält (ein Speer, ein Schild): Nur die Schulter geht mit. */
+    public float ownRight;
+    public float ownLeft;
 
     ZombiePose(int size) {
+        this(size, COUNT);
+    }
+
+    protected ZombiePose(int size, int bones) {
         this.local = new float[size];
-        for (int i = 0; i < COUNT; i++) {
+        this.turn = new Quaternionf[bones];
+        this.place = new Vector3f[bones];
+        for (int i = 0; i < bones; i++) {
             this.turn[i] = new Quaternionf();
             this.place[i] = new Vector3f();
         }

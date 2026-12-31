@@ -32,6 +32,19 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
             "minute_hand", "cutlass", "khopesh", "nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle",
             "soul_scythe"};
 
+    /** Wie die Waffen der Mod geführt werden (seit 2.0), soweit es nicht schon in den Tags von Minecraft steht. */
+    private static final java.util.Map<TagKey<Item>, List<String>> MOVES = java.util.Map.of(
+            ModTags.Items.MOVES_DAGGER, List.of("nightsteel_dagger", "tide_dagger", "venom_fang", "throwing_knife", "grave_sickle"),
+            ModTags.Items.MOVES_RAPIER, List.of(),
+            ModTags.Items.MOVES_CLUB, List.of("bog_club", "spore_club", "troll_club", "morning_star", "throwing_axe"),
+            ModTags.Items.MOVES_GREAT, List.of("abyssite_greatsword"),
+            ModTags.Items.MOVES_HAMMER, List.of("draconium_warhammer", "ember_hammer", "keeper_maul", "tide_anchor", "bannhammer", "miner_hammer", "labrys", "steel_double_axe"),
+            ModTags.Items.MOVES_SCYTHE, List.of("soul_scythe"),
+            ModTags.Items.MOVES_POLE, List.of("steel_halberd", "frost_spear", "javelin", "knight_lance", "creator_scepter", "storm_trident"),
+            ModTags.Items.MOVES_STAFF, List.of("shepherd_crook"),
+            ModTags.Items.MOVES_MAGIC, List.of("aetherit_staff", "sea_witch_staff"),
+            ModTags.Items.MOVES_WHIP, List.of("flame_whip"));
+
     public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
             CompletableFuture<TagsProvider.TagLookup<Block>> blockTags) {
         super(output, lookupProvider, blockTags, KingdomsAtWar.MODID);
@@ -182,6 +195,12 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         for (String blade : BLADES) {
             blades.add(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, KingdomsAtWar.id(blade)));
         }
+        MOVES.forEach((tag, items) -> {
+            TagAppender<Item> style = tag(tag);
+            for (String item : items) {
+                style.add(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, KingdomsAtWar.id(item)));
+            }
+        });
         add(ItemTags.PICKAXES, ModItems.STEEL_PICKAXE);
         add(ItemTags.AXES, ModItems.STEEL_AXE, ModItems.DRACONIUM_AXE);
         add(ItemTags.AXES, io.github.sirschrolli.kingdomsatwar.registry.Adventures.LABRYS);

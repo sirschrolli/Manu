@@ -147,12 +147,12 @@ public class ArmorPartsLayer<S extends HumanoidRenderState, M extends HumanoidMo
             if (part == null || !parent.visible) {
                 continue;
             }
-            poseStack.pushPose();
-            parent.translateAndRotate(poseStack);
-            collector.submitModelPart(part, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(TEXTURE) : RenderTypes.armorCutoutNoCull(TEXTURE),
-                    light, OverlayTexture.NO_OVERLAY, null);
-            collector.submitModelPart(part, poseStack, RenderTypes.eyes(GLOW), light, OverlayTexture.NO_OVERLAY, null);
-            poseStack.popPose();
+            // (bei Spielern verteilt auf Ober- und Unterarm, Schenkel, Unterschenkel und Fuß)
+            io.github.sirschrolli.kingdomsatwar.client.moves.LimbParts.at(parent, part, poseStack, piece -> {
+                collector.submitModelPart(piece, poseStack, foil ? RenderTypes.armorCutoutNoCullGlint(TEXTURE) : RenderTypes.armorCutoutNoCull(TEXTURE),
+                        light, OverlayTexture.NO_OVERLAY, null);
+                collector.submitModelPart(piece, poseStack, RenderTypes.eyes(GLOW), light, OverlayTexture.NO_OVERLAY, null);
+            });
         }
     }
 }

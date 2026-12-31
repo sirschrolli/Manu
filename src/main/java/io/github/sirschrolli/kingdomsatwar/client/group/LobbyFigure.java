@@ -62,7 +62,10 @@ final class LobbyFigure {
         this.raised = Mth.clamp(this.raised + (ready ? dt : -dt) * 6.0f, 0.0f, 1.0f);
         this.dress(minecraft);
 
-        EntityRenderState made = minecraft.getEntityRenderDispatcher().getRenderer(this.body).createRenderState(this.body, 1.0f);
+        // (die Figur gehört zu keiner Welt, niemand zählt ihre Ticks: Ihre Uhr ist die der Halle)
+        float ticks = 20.0f * (seconds + this.number * 1.37f);
+        this.body.tickCount = Mth.floor(ticks);
+        EntityRenderState made = minecraft.getEntityRenderDispatcher().getRenderer(this.body).createRenderState(this.body, Mth.frac(ticks));
         made.shadowPieces.clear();
         made.outlineColor = 0;
         made.nameTag = null;
