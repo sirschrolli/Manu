@@ -44,6 +44,19 @@ index 321c99f1..4ba4031c 100644
 +        });
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
+index 69207024..aad0503a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
+@@ -236,7 +236,7 @@ final class DragonLooksShowcase {
+     // Was er trägt, wer auf ihm sitzt, wie er zuschlägt
+     // =====================================================================================
+ 
+-    private static void dress(DragonEntity d, boolean steel, boolean draconium, boolean saddle, boolean bags) {
++    static void dress(DragonEntity d, boolean steel, boolean draconium, boolean saddle, boolean bags) {
+         d.setTame(true, false);
+         if (steel || draconium) {
+             d.setItemSlot(EquipmentSlot.BODY, new ItemStack(steel ? ModItems.STEEL_DRAGON_ARMOR.get() : ModItems.DRACONIUM_DRAGON_ARMOR.get()));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroFilmShowcase.java
 new file mode 100644
 index 00000000..9a8ebfe4
@@ -473,10 +486,10 @@ index 00000000..9a8ebfe4
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..f7b2f504
+index 00000000..e7948b9e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
-@@ -0,0 +1,581 @@
+@@ -0,0 +1,632 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -977,6 +990,57 @@ index 00000000..f7b2f504
 +        leave(steps, cast);
 +    }
 +
++    /** Der eigene Spieler im Sattel: auf einem Pferd und auf einem Drachen, von außen gesehen. */
++    static void ride(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.command("gamemode creative"));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.62, 0.0, 6.0, 1.62, 0.0));
++        steps.add(Step.waitTicks(20));
++        for (int kind = 0; kind < 2; kind++) {
++            boolean dragon = kind == 1;
++            steps.add(Step.server(level -> {
++                net.minecraft.server.level.ServerPlayer player = level.players().getFirst();
++                net.minecraft.world.entity.Mob mount;
++                if (dragon) {
++                    var d = DragonLooksShowcase.put(level, stage, io.github.sirschrolli.kingdomsatwar.dragon.DragonType.FIRE, io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage.ADULT,
++                            0.0, 0.0, 0.0, -90.0f);
++                    DragonLooksShowcase.dress(d, false, false, true, false);
++                    mount = d;
++                } else {
++                    var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
++                    horse.snapTo(OX, stage.y, OZ, -90.0f, 0.0f);
++                    horse.setTamed(true);
++                    horse.setItemSlot(EquipmentSlot.SADDLE, item("minecraft:saddle"));
++                    horse.setNoAi(true);
++                    level.addFreshEntity(horse);
++                    mount = horse;
++                }
++                mount.setYBodyRot(-90.0f);
++                mount.setYHeadRot(-90.0f);
++                player.setItemSlot(EquipmentSlot.MAINHAND, item("steel_sword"));
++                player.startRiding(mount, true, true);
++            }));
++            steps.add(Step.waitTicks(40));
++            for (int side = 0; side < 3; side++) {
++                float yaw = -90.0f + new float[] {0.0f, 60.0f, -75.0f}[side];
++                CameraType camera = side == 0 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK;
++                steps.add(Step.once(minecraft -> {
++                    minecraft.options.setCameraType(camera);
++                    minecraft.player.setYRot(yaw);
++                    minecraft.player.setXRot(12.0f);
++                }));
++                steps.add(Step.waitTicks(16));
++                steps.add(Step.screenshot("ritt_" + (dragon ? "drache_" : "pferd_") + side));
++            }
++            steps.add(Step.server(level -> level.players().getFirst().stopRiding()));
++            steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
++            steps.add(Step.waitTicks(10));
++            steps.add(RulerShowcase.at(stage, 0.0, 1.62, 0.0, 6.0, 1.62, 0.0));
++            steps.add(Step.waitTicks(10));
++        }
++    }
++
 +    /** Ein Sitz auf der Stufe rechts – nur in diesem Spiel, der Server weiß nichts von ihm. */
 +    private static net.minecraft.world.entity.Entity chair(Minecraft minecraft, Stage stage) {
 +        var seat = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.SEAT.get().create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -1059,10 +1123,10 @@ index 00000000..f7b2f504
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 5f37701c..43a72929 100644
+index 5f37701c..94d611b1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -194,6 +194,21 @@ final class Showcase {
+@@ -194,6 +194,22 @@ final class Showcase {
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
                  case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
                  case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
@@ -1072,6 +1136,7 @@ index 5f37701c..43a72929 100644
 +                case "helden_halten" -> HeroMovesShowcase.holding(steps);
 +                case "helden_sonst" -> HeroMovesShowcase.other(steps);
 +                case "helden_sitz" -> HeroMovesShowcase.seats(steps);
++                case "helden_ritt" -> HeroMovesShowcase.ride(steps);
 +                case "helden_film_lauf" -> HeroFilmShowcase.run(steps);
 +                case "helden_film_duell" -> HeroFilmShowcase.duel(steps);
 +                case "helden_film_waffen1" -> HeroFilmShowcase.weapons(steps, 0, 2);
