@@ -463,6 +463,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(io.github.sirschrolli.kingdomsatwar.registry.Camps.TENT.get(), block -> this.createSinglePropConditionTable(block,
                 net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.WAR_DRUM.get());
         // Gärten und Statuen (3.2.1): hohe Stücke nur aus der unteren Hälfte, der Rosenbogen nur aus seinem Fuß
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get());

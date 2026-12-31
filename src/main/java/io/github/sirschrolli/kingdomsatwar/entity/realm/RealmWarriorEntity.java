@@ -26,6 +26,7 @@ import net.minecraft.util.RandomSource;
 
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 
 import net.minecraft.world.entity.Entity;
@@ -68,7 +69,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Seit 2.0 kämpft jede Rolle auf ihre eigene Art, mit Bewegungen, die man kommen sieht
  * ({@link io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter}); was sie gerade tut, erfahren die Zuschauer als Nummer.
  */
-public class RealmWarriorEntity extends Monster implements io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss {
+public class RealmWarriorEntity extends Monster implements io.github.sirschrolli.kingdomsatwar.entity.boss.PartyBoss, io.github.sirschrolli.kingdomsatwar.war.Courage.Brave {
     /** Die Kennung des Reichs (seit 3.0: daraus kennt auch der Client Farben und Wappen). */
     private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
     /** Der Zuschlag auf die Lebenskraft wehrhafter Reiche. */
@@ -78,6 +79,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.INT);
     /** Merker für das Bild (seit 2.0): {@link #ALERT} … */
     private static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.BYTE);
+    /** Ein Hauptmann mit eigenem Namen (Teil 10): was alle von ihm sehen (leer: keiner). */
+    private static final EntityDataAccessor<String> DATA_CAPTAIN = SynchedEntityData.defineId(RealmWarriorEntity.class, EntityDataSerializers.STRING);
     /** Er steht in Kampfstellung (im Sattel: mit eingelegter Lanze). */
     private static final int ALERT = 1;
     /** Seine Armbrust ist gespannt. */
@@ -86,6 +89,8 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     private static final int PLANTED = 4;
     /** Er schleicht. */
     private static final int SNEAKS = 8;
+    /** Er rennt um sein Leben (Teil 10). */
+    private static final int PANICS = 16;
     /** So lange (Ticks) liegt ein Gefallener da. */
     public static final int FALL_TICKS = 44;
     /** Bis wohin (Blöcke um die Burgmitte) Eindringlinge angegriffen und verfolgt werden. */
@@ -118,7 +123,13 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     private int yielded;
     private float yieldYaw;
     /** Wie er kämpft (seit 2.0; nur auf dem Server, die Herrscher haben ihre eigene Art). */
-    private final io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable TroopFighter fighter;
+    private io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable TroopFighter fighter;
+    /** Sein Mut (Teil 10). */
+    private final io.github.sirschrolli.kingdomsatwar.war.Courage courage = new io.github.sirschrolli.kingdomsatwar.war.Courage(this);
+    /** Hauptleute mit Namen (Teil 10): wer er im Verzeichnis ist, ob er schon gefragt wurde und was ihm im Kampf durch den Kopf geht. */
+    private java.util.@Nullable UUID captain;
+    private boolean enlisted;
+    private io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable CaptainMind mind;
     private int clientActStart;
     /** Sein Setzschild im Feld. */
     private java.util.@Nullable UUID pavise;
@@ -235,6 +246,111 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     /** Wie er kämpft ({@code null}: auf dem Client und bei den Herrschern). */
     public io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable TroopFighter fighter() {
         return this.fighter;
+    }
+
+    @Override
+    public io.github.sirschrolli.kingdomsatwar.war.Courage courage() {
+        return this.courage;
+    }
+
+    /** Rennt er gerade um sein Leben? */
+    public boolean isPanicking() {
+        return this.flag(PANICS);
+    }
+
+    public void setPanicking(boolean panics) {
+        this.flag(PANICS, panics);
+    }
+
+    // =====================================================================================
+    // Hauptleute mit Namen (Teil 10)
+    // =====================================================================================
+
+    /** Wer er im Verzeichnis der Hauptleute ist ({@code null}: einer ohne Namen). */
+    public java.util.@Nullable UUID captainId() {
+        return this.captain;
+    }
+
+    /** Was ihm im Kampf durch den Kopf geht ({@code null}: ein gewöhnlicher Krieger; nur auf dem Server). */
+    public io.github.sirschrolli.kingdomsatwar.entity.realm.troop.@Nullable CaptainMind mind() {
+        return this.mind;
+    }
+
+    /** Name, Rang, Narben, Waffe – was jeder sieht ({@code null}: einer ohne Namen). */
+    public io.github.sirschrolli.kingdomsatwar.war.captain.@Nullable CaptainBadge badge() {
+        return this.role == WarriorRole.CAPTAIN ? io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge.read(this.entityData.get(DATA_CAPTAIN)) : null;
+    }
+
+    private static final net.minecraft.resources.Identifier RANK = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("captain_rank");
+
+    /** Aus einem Burghauptmann wird dieser Hauptmann: Name, Gesicht, Waffe, und je höher sein Rang, desto mehr Kraft. */
+    public void lead(ServerLevel level, io.github.sirschrolli.kingdomsatwar.war.captain.Captain captain) {
+        boolean first = !captain.id().equals(this.captain);
+        this.captain = captain.id();
+        this.enlisted = true;
+        this.entityData.set(DATA_CAPTAIN, captain.badge().write());
+        if (first || this.mind == null) {
+            this.arm(captain);
+        }
+        boolean bear = captain.quirk() == io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.BEAR;
+        float share = this.getHealth() / Math.max(1.0f, this.getMaxHealth());
+        this.grow(Attributes.MAX_HEALTH, 0.10 * (captain.level() - 1) + (bear ? 0.35 : 0.0));
+        this.grow(Attributes.ATTACK_DAMAGE, 0.05 * (captain.level() - 1));
+        this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
+        if (first && this.raid != null && captain.quirk() == io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.HOUNDS) {
+            this.bringHounds(level);
+        }
+    }
+
+    private void grow(Holder<Attribute> attribute, double by) {
+        var instance = this.getAttribute(attribute);
+        if (instance != null) {
+            instance.addOrReplacePermanentModifier(new AttributeModifier(RANK, by, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    /** Er greift zu seiner Waffe. */
+    private void arm(io.github.sirschrolli.kingdomsatwar.war.captain.Captain captain) {
+        this.goalSelector.removeAllGoals(goal -> goal instanceof FightGoal);
+        this.fighter = new io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopFighter(this, captain.kit());
+        this.goalSelector.addGoal(3, new FightGoal(this.fighter));
+        this.mind = new io.github.sirschrolli.kingdomsatwar.entity.realm.troop.CaptainMind(this.fighter, captain);
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (captain.kit()) {
+            case HALBERD -> io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD.get();
+            case AXES -> ModItems.STEEL_AXE.get();
+            default -> ModItems.STEEL_SWORD.get();
+        }));
+        this.setItemSlot(EquipmentSlot.OFFHAND, switch (captain.kit()) {
+            case SWORD -> this.realmShield();
+            case AXES -> new ItemStack(Items.IRON_AXE);
+            default -> ItemStack.EMPTY;
+        });
+    }
+
+    /** Der Hundemeister kommt nie allein. */
+    private void bringHounds(ServerLevel level) {
+        for (int i = 0; i < 2; i++) {
+            RealmWarriorEntity hound = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.REALM_WARRIORS.get(WarriorRole.HOUND).get().create(level, EntitySpawnReason.REINFORCEMENT);
+            if (hound != null && this.raid != null && this.raidGoal != null) {
+                hound.setRealm(this.realm());
+                hound.snapTo(this.getX() + (i == 0 ? 1.2 : -1.2), this.getY(), this.getZ() + 0.6, this.getYRot(), 0.0f);
+                hound.finalizeSpawn(level, level.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.REINFORCEMENT, null);
+                hound.joinRaid(this.raid, this.raidGoal);
+                level.addFreshEntity(hound);
+                io.github.sirschrolli.kingdomsatwar.war.RealmRaids.enlist(level, this.raid, hound);
+            }
+        }
+    }
+
+    /** (für Bilder in Fenstern und Vorführungen) Er sieht aus wie dieser Hauptmann. */
+    public void showBadge(String badge) {
+        this.entityData.set(DATA_CAPTAIN, badge);
+    }
+
+    /** Er ist fort und kommt später wieder: Dieses Lebewesen ist nicht mehr er. */
+    public void forgetCaptain() {
+        this.captain = null;
+        this.mind = null;
     }
 
     /** Zeigt den Zuschauern eine Bewegung (siehe {@link #DATA_ACT}). */
@@ -444,6 +560,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_ACT, 0);
         builder.define(DATA_FLAGS, (byte) LOADED);
+        builder.define(DATA_CAPTAIN, "");
     }
 
     public Realm realm() {
@@ -698,6 +815,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         output.putString("Realm", this.realm().id());
         output.putInt("Variant", this.variant());
         output.storeNullable("Pavise", net.minecraft.core.UUIDUtil.CODEC, this.pavise);
+        output.storeNullable("Captain", net.minecraft.core.UUIDUtil.CODEC, this.captain);
+        if (this.enlisted) {
+            output.putBoolean("Enlisted", true);
+        }
         if (this.post != null) {
             output.putInt("PostX", this.post.getX());
             output.putInt("PostY", this.post.getY());
@@ -749,6 +870,20 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         if (raidId != null && goal != null) {
             this.joinRaid(raidId, goal);
         }
+        this.enlisted = input.getBooleanOr("Enlisted", false);
+        java.util.UUID captainId = input.read("Captain", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        if (captainId != null && this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.war.captain.Captain known = io.github.sirschrolli.kingdomsatwar.war.captain.Captains.byId(level, captainId);
+            // (nur wenn das Verzeichnis ihn noch für diesen hier hält: Sonst gäbe es ihn nach einem Absturz zweimal)
+            if (known != null && known.isBorneBy(this.getUUID())) {
+                float health = this.getHealth();
+                this.captain = captainId;
+                this.lead(level, known);
+                this.setHealth(Math.min(health, this.getMaxHealth()));
+            } else {
+                this.enlisted = false;
+            }
+        }
         input.read("Watch", BlockPos.CODEC).ifPresent(this::setWatch);
         this.alarmAt = input.getLongOr("AlarmAt", Long.MIN_VALUE / 2);
         this.patrolHome = input.read("PatrolHome", BlockPos.CODEC).orElse(null);
@@ -766,6 +901,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     protected Component getTypeName() {
         if (this.role == WarriorRole.LORD) {
             return this.rulerName();
+        }
+        io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge badge = this.badge();
+        if (badge != null) {
+            return badge.fullName();
         }
         return Component.translatable("entity.kingdomsatwar.realm_warrior.of", super.getTypeName(), this.realm().shortName());
     }
@@ -969,6 +1108,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             this.setYRot(this.yieldYaw);
             this.setYBodyRot(this.yieldYaw);
             this.setYHeadRot(this.yieldYaw);
+            if (this.captain != null && this.yielded == 2) {
+                this.giveParole(level);                                                      // (keine Entscheidung ist auch eine)
+            }
             if (--this.yielded <= 0) {
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.6, 0.3,
                         0.02);
@@ -981,6 +1123,25 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             if (Muster.renew(level, this)) {
                 return;
             }
+        }
+        // seit Teil 10: Wer eine Burg bewacht oder ein Heer führt, ist kein Namenloser
+        if (!this.enlisted && this.role == WarriorRole.CAPTAIN && this.tickCount > 5 && (this.raid != null && !PATROL.equals(this.raid) || this.castle != null) && this.escortOf == null
+                && !this.hasCustomName()) {
+            this.enlisted = true;
+            io.github.sirschrolli.kingdomsatwar.war.captain.Captains.enlist(level, this);
+        }
+        if (this.mind != null) {
+            this.mind.tick(level);
+            if (this.isRemoved()) {
+                return;
+            }
+            if (this.getTarget() != null && this.mind != null && this.mind.overlooks(level, this.getTarget())) {
+                this.setTarget(null);
+            }
+        }
+        this.courage.tick(level);
+        if (this.isRemoved()) {
+            return;
         }
         if (this.escortOf != null && this.tickCount % 20 == 7) {
             this.escortTick(level);
@@ -1082,10 +1243,17 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             }
             return false;
         }
+        if (this.mind != null) {
+            amount = this.mind.harm(level, source, amount);
+        }
         boolean hurt = super.hurtServer(level, source, amount * this.fighter.exposed());
         if (hurt && this.isAlive()) {
             this.spying = false;                                                             // ertappt: Jetzt wehrt er sich (oder ruft Hilfe)
             this.fighter.wounded(level, source, amount);
+            this.courage.wounded(level, amount, source.getEntity());
+            if (this.mind != null) {
+                this.mind.hurt(level, source);
+            }
         }
         return hurt;
     }
@@ -1100,7 +1268,7 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             return false;
         }
         float chance = this.role == WarriorRole.KNIGHT ? io.github.sirschrolli.kingdomsatwar.war.Diplomacy.KNIGHT_YIELDS
-                : this.role == WarriorRole.CAPTAIN ? io.github.sirschrolli.kingdomsatwar.war.Diplomacy.CAPTAIN_YIELDS : 0.0f;
+                : this.role == WarriorRole.CAPTAIN ? this.captain != null ? NAMED_YIELDS : io.github.sirschrolli.kingdomsatwar.war.Diplomacy.CAPTAIN_YIELDS : 0.0f;
         // seit 3.0.4: gehen Gerüchte über die Schwäche des Herrschers um (Spione des Spielers), ergeben sie sich doppelt so oft
         if (io.github.sirschrolli.kingdomsatwar.war.Reign.rumoured(level, this.realm(), player.getUUID())) {
             chance *= 2.0f;
@@ -1118,7 +1286,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
      */
     public void yieldTo(ServerLevel level, ServerPlayer player) {
         this.setHealth(Math.max(2.0f, this.getHealth()));
-        this.yielded = 60;
+        // (Teil 10: Ein Hauptmann mit Namen kniet länger – der Sieger entscheidet, was aus ihm wird)
+        this.yielded = this.captain != null ? KNEELS : 60;
+        this.victor = player.getUUID();
+        this.setPanicking(false);
         this.setTarget(null);
         this.navigation.stop();
         // er legt Waffe und Schild ab (beides bleibt beim Reich – keine Beute)
@@ -1135,13 +1306,13 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         if (this.fighter != null) {
             this.fighter.perform("kniet_nieder", 1);
         }
-        String name = io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierNames.random(this.random, false);
-        ItemStack parole = io.github.sirschrolli.kingdomsatwar.item.ParoleItem.of(this.realm(), this.role, name);
-        Component who = Component.translatable("diplomacy.kingdomsatwar.rank." + this.role.id()).append(" " + name);
-        player.getInventory().placeItemBackInInventory(parole, net.minecraft.util.Prediction.SERVER_ONLY);
-        player.sendSystemMessage(Component.translatable("diplomacy.kingdomsatwar.yields", who, this.realm().displayName())
-                .withStyle(net.minecraft.ChatFormatting.GOLD));
-        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/parole");
+        io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge badge = this.badge();
+        if (this.captain != null && badge != null) {
+            player.sendSystemMessage(Component.translatable("captain.kingdomsatwar.kneels", badge.fullName().withStyle(net.minecraft.ChatFormatting.WHITE)).withStyle(net.minecraft.ChatFormatting.GOLD));
+            io.github.sirschrolli.kingdomsatwar.war.Courage.rout(level, this, 26.0);
+        } else {
+            this.parole(player, io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierNames.random(this.random, false));
+        }
         level.playSound(null, this.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), this.getSoundSource(), 1.0f, 0.7f);
         RealmState state = RealmState.of(level);
         if (this.raid == null && this.watch == null) {
@@ -1151,6 +1322,69 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         // auch sein Heerhaufen zählt ihn zu den Verlorenen (sonst bliebe der Haufen ungeschlagen, wenn sich sein Hauptmann ergibt)
         io.github.sirschrolli.kingdomsatwar.war.RealmRaids.yielded(level, this);
         io.github.sirschrolli.kingdomsatwar.war.Diplomacy.war(level, this.realm(), player.getUUID());
+    }
+
+    /** So oft ergibt sich ein Hauptmann mit Namen, statt zu fallen, und so lange (Ticks) wartet er auf die Entscheidung. */
+    private static final float NAMED_YIELDS = 0.45f;
+    private static final int KNEELS = 500;
+    /** Wem er sich ergeben hat. */
+    private java.util.@Nullable UUID victor;
+
+    public java.util.@Nullable UUID victor() {
+        return this.victor;
+    }
+
+    /** Er gibt sein Ehrenwort: ein Brief, den man bei seinem Reich gegen einen Gefangenen eintauscht. */
+    private void parole(ServerPlayer player, String name) {
+        ItemStack parole = io.github.sirschrolli.kingdomsatwar.item.ParoleItem.of(this.realm(), this.role, name);
+        Component who = Component.translatable("diplomacy.kingdomsatwar.rank." + this.role.id()).append(" " + name);
+        player.getInventory().placeItemBackInInventory(parole, net.minecraft.util.Prediction.SERVER_ONLY);
+        player.sendSystemMessage(Component.translatable("diplomacy.kingdomsatwar.yields", who, this.realm().displayName())
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/parole");
+    }
+
+    /** Der Sieger nimmt sein Ehrenwort (oder hat sich nicht entschieden): Er zieht ab und ist in ein paar Tagen wieder auf seiner Burg. */
+    public void giveParole(ServerLevel level) {
+        io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge badge = this.badge();
+        if (this.victor != null && badge != null && level.getPlayerByUUID(this.victor) instanceof ServerPlayer player) {
+            this.parole(player, badge.name());
+        }
+        if (this.captain != null) {
+            io.github.sirschrolli.kingdomsatwar.war.captain.Captains.paroled(level, this.captain);
+            this.forgetCaptain();
+        }
+        this.yielded = Math.min(this.yielded, 1);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (this.yielded > 0 && this.badge() != null && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+            if (player instanceof ServerPlayer lord) {
+                io.github.sirschrolli.kingdomsatwar.war.captain.CaptainDeals.open(lord, this);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    /** Wer siegt, steigt auf (Teil 10). */
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity victim, DamageSource source) {
+        if (this.captain != null && victim instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.war.captain.Captains.triumph(level, this.captain, player);
+        }
+        return super.killedEntity(level, victim, source);
+    }
+
+    /** Zieht sein Trupp heim, sitzt er wieder auf seiner Burg. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (this.captain != null && reason == RemovalReason.DISCARDED && this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.war.captain.Captains.release(level, this.captain);
+            this.captain = null;
+        }
+        super.remove(reason);
     }
 
     /** Hat sich ergeben und kniet noch? */
@@ -1335,6 +1569,11 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
             this.stopRiding();                                                               // er stürzt vom Streitwagen
         }
         if (this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.war.Courage.fallen(level, this, source.getEntity());
+            if (this.captain != null) {
+                io.github.sirschrolli.kingdomsatwar.war.captain.Captains.fallen(level, this.captain, source.getEntity() instanceof ServerPlayer victor ? victor : null);
+                this.captain = null;
+            }
             RealmState state = RealmState.of(level);
             if (this.role == WarriorRole.LORD) {
                 state.lordFallen(this.realm());

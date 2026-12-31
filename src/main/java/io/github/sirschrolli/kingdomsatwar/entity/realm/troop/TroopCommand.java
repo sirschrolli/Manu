@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.realm.troop;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import io.github.sirschrolli.kingdomsatwar.war.captain.Quirk;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -82,11 +83,23 @@ public final class TroopCommand {
             }
             return;
         }
+        CaptainMind mind = this.me.mind();
+        if (mind != null && mind.distracted(level)) {
+            // er läuft davon, einem Schützen hinterher oder bückt sich nach Gold: Seine Leute kämpfen so lange ohne ihn
+            if (this.plan != Plan.NONE) {
+                this.dismiss();
+            }
+            return;
+        }
         this.ticks++;
         if (this.me.tickCount % 10 != 4) {
             return;
         }
         this.muster(level, target);
+        if (mind != null && mind.duels()) {
+            return;
+        }
+        this.tend(level);
         if (this.plan != Plan.NONE && !this.leads(level)) {
             this.dismiss();
             return;
@@ -151,10 +164,60 @@ public final class TroopCommand {
         }
     }
 
+    private @Nullable Quirk quirk() {
+        return this.me.mind() == null ? null : this.me.mind().quirk();
+    }
+
+    /** Der Feldscher (Eigenart): Wer in der Reihe steht oder sich sammelt, dessen Wunden werden verbunden. */
+    private void tend(ServerLevel level) {
+        if (this.quirk() != Quirk.LEECH || this.me.tickCount % 40 != 4 || this.plan == Plan.NONE || this.plan == Plan.CHARGE) {
+            return;
+        }
+        for (RealmWarriorEntity man : this.men) {
+            if (man.getHealth() < man.getMaxHealth() && man.distanceToSqr(this.me) < 18.0 * 18.0) {
+                man.heal(this.plan == Plan.RETREAT ? 5.0f : 2.5f);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, man.getX(), man.getY(0.7), man.getZ(), 3, 0.3, 0.3, 0.3, 0.0);
+            }
+        }
+    }
+
+    /** Zweikampf: Alle treten zurück und bilden einen Kreis um {@code center}. */
+    void circle(ServerLevel level, LivingEntity rival, Vec3 center) {
+        if (this.plan != Plan.NONE) {
+            this.plan = Plan.NONE;
+            this.ticks = 0;
+            this.f.order(null);
+        }
+        this.muster(level, rival);
+        List<RealmWarriorEntity> ring = new ArrayList<>(this.men);
+        ring.sort(Comparator.comparingDouble(man -> Mth.atan2(man.getZ() - center.z, man.getX() - center.x)));
+        long until = level.getGameTime() + 45;
+        double first = ring.isEmpty() ? 0.0 : Mth.atan2(ring.getFirst().getZ() - center.z, ring.getFirst().getX() - center.x);
+        for (int i = 0; i < ring.size(); i++) {
+            TroopFighter fighter = ring.get(i).fighter();
+            if (fighter != null) {
+                double a = first + Math.PI * 2.0 * i / ring.size();
+                Vec3 at = this.f.ground(center.add(Math.cos(a) * CaptainMind.RING, 0.0, Math.sin(a) * CaptainMind.RING));
+                fighter.order(new TroopOrder(TroopOrder.Kind.RING, at, CaptainMind.turn(at, center), until, false));
+            }
+        }
+    }
+
+    /** Der Zweikampf ist geplatzt: Alle auf einmal. */
+    void stormy(ServerLevel level) {
+        LivingEntity target = this.f.target();
+        if (target != null) {
+            this.muster(level, target);
+            this.plan = Plan.FORM;
+            this.strength = Math.max(this.strength, this.men.size());
+            this.charge(level, target);
+        }
+    }
+
     /** Wer hört auf ihn? Alle in der Nähe, die frei sind: keine Posten auf der Mauer, nicht der Herrscher. */
     private void muster(ServerLevel level, LivingEntity target) {
         this.men = new ArrayList<>(this.f.comrades(level, SIGHT));
-        this.men.removeIf(man -> man == this.me || man.fighter() == null || man.role() == WarriorRole.LORD || man.role() == WarriorRole.CAPTAIN || man.holdsPost()
+        this.men.removeIf(man -> man == this.me || man.fighter() == null || man.role() == WarriorRole.LORD || man.role() == WarriorRole.CAPTAIN || man.holdsPost() || man.courage().panics()
                 || man.escortOf() != null != (this.me.escortOf() != null));
         // immer in derselben Reihenfolge: Sonst tauschten sie beim Aufstellen ständig die Plätze
         this.men.sort(java.util.Comparator.comparingInt(RealmWarriorEntity::getId));
@@ -258,7 +321,14 @@ public final class TroopCommand {
                 default -> rear.add(man);
             }
         }
-        if (this.wide) {
+        if (this.quirk() == Quirk.FOX) {
+            // der Fuchs: Vorn steht nur ein dünner Schirm, die anderen kommen von hinten
+            wings.addAll(heavy);
+            heavy.clear();
+            for (int i = shields.size() - 1; i > 1; i -= 2) {
+                wings.add(shields.remove(i));
+            }
+        } else if (this.wide) {
             wings.addAll(heavy);
             heavy.clear();
         }
@@ -276,7 +346,15 @@ public final class TroopCommand {
         this.row(pikes, to, 1.35, 1.15, false);
         this.row(bows, to, 3.8, 1.5, false);
         this.row(rear, to, 6.2, 1.8, false);
-        this.place(this.me, this.anchor.subtract(to.scale(2.5)), false);
+        // der Bär steht in der ersten Reihe, die anderen führen von hinten
+        this.place(this.me, this.quirk() == Quirk.BEAR ? this.anchor.add(to.scale(1.6)) : this.anchor.subtract(to.scale(2.5)), false);
+        if (this.quirk() == Quirk.WALL) {
+            for (RealmWarriorEntity man : this.men) {
+                if (man.fighter() != null) {
+                    man.fighter().shelter(this.me.level().getGameTime() + 30);
+                }
+            }
+        }
         long until = this.me.level().getGameTime() + 60;
         for (int i = 0; i < wings.size(); i++) {
             RealmWarriorEntity man = wings.get(i);
@@ -284,7 +362,7 @@ public final class TroopCommand {
             if (fighter != null && (fighter.order() == null || fighter.order().kind() != TroopOrder.Kind.FLANK) && !fighter.flanked()) {
                 double side = i % 2 == 0 ? 1.0 : -1.0;
                 Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(side);
-                Vec3 spot = this.f.ground(target.position().add(across.scale(11.0 + i)).add(to.scale(man.role() == WarriorRole.ASSASSIN ? 7.0 : 2.0)));
+                Vec3 spot = this.f.ground(target.position().add(across.scale(11.0 + i)).add(to.scale(man.role() == WarriorRole.ASSASSIN || this.quirk() == Quirk.FOX ? 7.0 : 2.0)));
                 fighter.order(new TroopOrder(TroopOrder.Kind.FLANK, spot, this.yaw, until + 100, false));
             }
         }
@@ -328,12 +406,15 @@ public final class TroopCommand {
         for (RealmWarriorEntity man : this.men) {
             TroopFighter fighter = man.fighter();
             if (fighter != null && man.role().archer() && !man.role().mounted() && fighter.order() != null && fighter.ways.readyToVolley(level)) {
+                if (this.quirk() == Quirk.TORCH) {
+                    man.lightArrows(now + 60);
+                }
                 fighter.order(new TroopOrder(TroopOrder.Kind.VOLLEY, man.position(), this.yaw, now + 32, false));
                 count++;
             }
         }
         if (count > 0) {
-            this.volleyAt = now + 110;
+            this.volleyAt = now + (this.quirk() == Quirk.HAWK ? 58 : 110);
             this.f.start(level, "befehl");
         }
     }
@@ -362,6 +443,41 @@ public final class TroopCommand {
         if (formed) {
             this.f.sound(ModSounds.SOLDIER_WARCRY.get(), 2.0f, 0.75f);
             this.f.sound(ModSounds.TROOP_HORN_CHARGE.get(), 2.5f, 1.0f);
+        }
+        if (this.quirk() == Quirk.HORN && !this.called && this.me.raid() != null) {
+            this.called = true;
+            this.reinforce(level, target);
+        }
+    }
+
+    /** Hat er seine Verstärkung schon gerufen? */
+    private boolean called;
+
+    /** Der Rufer: Auf sein Horn kommen noch einmal vier Mann. */
+    private void reinforce(ServerLevel level, LivingEntity target) {
+        Vec3 away = this.f.toward(target.position()).scale(-1.0);
+        int came = 0;
+        for (WarriorRole role : List.of(WarriorRole.FOOTMAN, WarriorRole.HALBERDIER, WarriorRole.PIKEMAN, WarriorRole.LONGBOWMAN)) {
+            Vec3 spot = this.f.ground(this.me.position().add(away.scale(24.0)).add(new Vec3(-away.z, 0.0, away.x).scale(came * 1.6 - 2.4)));
+            RealmWarriorEntity man = io.github.sirschrolli.kingdomsatwar.registry.ModEntities.REALM_WARRIORS.get(role).get().create(level, net.minecraft.world.entity.EntitySpawnReason.REINFORCEMENT);
+            if (man == null || !level.isLoaded(BlockPos.containing(spot)) || !level.noCollision(man, man.getBoundingBox().move(spot.subtract(man.position())))) {
+                continue;
+            }
+            man.setRealm(this.me.realm());
+            man.snapTo(spot.x, spot.y, spot.z, this.yaw, 0.0f);
+            man.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(spot)), net.minecraft.world.entity.EntitySpawnReason.REINFORCEMENT, null);
+            man.joinRaid(this.me.raid(), this.me.raidGoal() == null ? this.me.blockPosition() : this.me.raidGoal());
+            level.addFreshEntity(man);
+            io.github.sirschrolli.kingdomsatwar.war.RealmRaids.enlist(level, this.me.raid(), man);
+            man.setTarget(target);
+            came++;
+        }
+        if (came > 0) {
+            this.f.sound(ModSounds.TROOP_HORN_ADVANCE.get(), 3.0f, 0.9f);
+            if (target instanceof net.minecraft.server.level.ServerPlayer player) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("captain.kingdomsatwar.reinforced", this.me.getDisplayName())
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+            }
         }
     }
 

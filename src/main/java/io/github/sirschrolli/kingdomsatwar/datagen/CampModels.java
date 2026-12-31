@@ -349,6 +349,12 @@ final class CampModels {
                         .select(true, BlockModelGenerators.plainVariant(full)))
                 .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blocks.itemModelOutput.accept(kitchen.asItem(), ItemModelUtils.plainModel(full));
+
+        // die Kriegstrommel (seit 2.0): ihr Modell baut tools/kueche/trommel.py
+        Block drum = Camps.WAR_DRUM.get();
+        Identifier drumModel = io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/war_drum");
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(drum, BlockModelGenerators.plainVariant(drumModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        blocks.itemModelOutput.accept(drum.asItem(), ItemModelUtils.plainModel(drumModel));
     }
 
     /** Verband und Feldeintopf: flach gezeichnet. */

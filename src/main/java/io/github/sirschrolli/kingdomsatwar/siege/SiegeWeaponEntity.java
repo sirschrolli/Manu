@@ -114,6 +114,8 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
     public float wheelRotO;
     /** Befehle für die Bedienmannschaft (siehe {@link SiegeCrew}). */
     final SiegeCrew.Orders orders = new SiegeCrew.Orders();
+    /** Steht sie auf der Burg eines Reichs? Dann bedient sie dessen Besatzung (siehe {@link CastleGuns}). */
+    private @Nullable String garrison;
 
     public SiegeWeaponEntity(EntityType<? extends SiegeWeaponEntity> type, Level level, SiegeType siege) {
         super(type, level);
@@ -163,6 +165,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         return switch (this.siege) {
             case CATAPULT, TREBUCHET -> 16;
             case BALLISTA -> 24;
+            case CANNON -> 12;
             case RAM, SIEGE_TOWER, WAGON -> 0;
         };
     }
@@ -214,6 +217,15 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         this.owner = owner;
     }
 
+    /** Das Reich, auf dessen Burg sie steht; null, sobald sie jemand erobert hat. */
+    public @Nullable String garrison() {
+        return this.garrison;
+    }
+
+    public void setGarrison(@Nullable String realm) {
+        this.garrison = realm;
+    }
+
     public boolean isOwnedBy(Entity entity) {
         return this.owner != null && this.owner.equals(entity.getUUID());
     }
@@ -261,6 +273,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         Vec3 tow = this.towing(level);
         double drive = this.control(level, tow != null);
         SiegeCrew.tickAssignment(level, this);
+        if (this.garrison != null) {
+            CastleGuns.tick(level, this);
+        }
         if (this.releaseAt >= 0L && level.getGameTime() >= this.releaseAt) {
             this.release(level);
         }
@@ -481,6 +496,11 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
                 Vec3 up = fwd.scale(-Mth.sin(pitch)).add(0.0, Mth.cos(pitch), 0.0);
                 yield this.position().add(0.0, 0.875, 0.0).add(along.scale(1.0)).add(up.scale(0.125));
             }
+            // die Mündung im Drachenmaul, um die Schildzapfen gedreht
+            case CANNON -> {
+                float pitch = this.aim() * Mth.DEG_TO_RAD;
+                yield this.position().add(0.0, 1.13, 0.0).add(fwd.scale(0.06)).add(fwd.scale(Mth.cos(pitch) * 1.85)).add(0.0, Mth.sin(pitch) * 1.85, 0.0);
+            }
             // Widderkopf im Stoß
             case RAM -> this.position().add(fwd.scale(2.55)).add(0.0, 1.63, 0.0);
             // Fahrzeuge schießen nicht
@@ -490,8 +510,8 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
 
     /** Wurfwaffen: Wurfweite auf das anvisierte Ziel; Balliste: Neigung nach dem Blick. */
     private void aimFor(ServerLevel level, Player player) {
-        if (this.siege == SiegeType.BALLISTA) {
-            this.setAim(Mth.clamp(-player.getXRot(), -16.0f, 20.0f));
+        if (this.siege.direct()) {
+            this.setAim(Mth.clamp(-player.getXRot(), this.siege.lowest(), this.siege.highest()));
             return;
         }
         if (!this.siege.lobs()) {
@@ -506,9 +526,12 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
 
     /** Zielt auf einen Punkt (Bedienmannschaft): Wurfweite bzw. Neigung. */
     public void aimAt(Vec3 target) {
-        if (this.siege == SiegeType.BALLISTA) {
+        if (this.siege.direct()) {
             Vec3 d = target.subtract(this.launchPoint());
-            this.setAim(Mth.clamp((float) (Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG), -16.0f, 20.0f));
+            double far = d.horizontalDistance();
+            // auf die Entfernung fällt die Kugel: etwas höher halten
+            double drop = this.siege == SiegeType.CANNON ? 0.5 * this.siege.gravity() * Math.pow(far / this.siege.maxVelocity(), 2) * (1.0 + far * 0.004) : 0.0;
+            this.setAim(Mth.clamp((float) (Mth.atan2(d.y + drop, far) * Mth.RAD_TO_DEG), this.siege.lowest(), this.siege.highest()));
         } else if (this.siege.lobs()) {
             this.setAim((float) SiegeAim.solve(this.siege, this.launchPoint(), target));
         }
@@ -523,7 +546,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
     /** Abschussgeschwindigkeit als Vektor. */
     public Vec3 launchVelocity() {
         Vec3 fwd = Vec3.directionFromRotation(0.0f, this.getYRot());
-        if (this.siege == SiegeType.BALLISTA) {
+        if (this.siege.direct()) {
             float pitch = this.aim() * Mth.DEG_TO_RAD;
             return fwd.scale(Mth.cos(pitch) * this.siege.maxVelocity()).add(0.0, Mth.sin(pitch) * this.siege.maxVelocity(), 0.0);
         }
@@ -569,6 +592,10 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
             }
             case BALLISTA -> SiegeImpacts.sound(level, at, SoundEvents.CROSSBOW_QUICK_CHARGE_3.value(), 1.0f, 0.5f);
             case RAM -> SiegeImpacts.sound(level, at, SoundEvents.CHAIN_STEP, 1.2f, 0.6f);
+            case CANNON -> {
+                // die Lunte zischt
+                SiegeImpacts.sound(level, at, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_FUSE.get(), 1.0f, 1.0f);
+            }
             case SIEGE_TOWER, WAGON -> {
             }
         }
@@ -580,7 +607,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         LivingEntity shooter = this.releaseShooter;
         this.releaseAt = -1L;
         this.releaseShooter = null;
-        if (shooter != null && (shooter.isRemoved() || shooter.getVehicle() != this)) {
+        if (shooter != null && (shooter.isRemoved() || shooter.getVehicle() != this && this.garrison == null)) {
             shooter = null;
         }
         if (this.siege == SiegeType.RAM) {
@@ -617,11 +644,33 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         }
         float t = this.sinceFired(0.0f);
         int reload = this.siege.reload();
+        if (this.siege == SiegeType.CANNON) {
+            this.reloadCannon(level, (int) t, reload);
+            return;
+        }
         if (t > 12 && t < reload && (int) t % 12 == 0) {
             level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), SoundSource.NEUTRAL, 0.5f,
                     0.45f + this.random.nextFloat() * 0.1f);
         } else if ((int) t == reload) {
             level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.NEUTRAL, 0.8f, 0.5f);
+        }
+    }
+
+    /** Die Lunte sprüht Funken; nach dem Schuss wird ausgewischt, die Kugel gestoßen und vorgeschoben. */
+    private void reloadCannon(ServerLevel level, int t, int reload) {
+        if (t >= 0 && t < SiegePoses.CANNON_RELEASE) {
+            Vec3 fwd = Vec3.directionFromRotation(0.0f, this.getYRot());
+            Vec3 vent = this.position().add(0.0, 1.62, 0.0).add(fwd.scale(-0.6));
+            level.sendParticles(ParticleTypes.SMALL_FLAME, vent.x, vent.y, vent.z, 1, 0.02, 0.02, 0.02, 0.01);
+            level.sendParticles(ParticleTypes.SMOKE, vent.x, vent.y + 0.1, vent.z, 1, 0.02, 0.05, 0.02, 0.01);
+        } else if (t == SiegePoses.CANNON_RELEASE + 16) {
+            SiegeImpacts.sound(level, this.position(), SoundEvents.LADDER_STEP, 1.0f, 0.5f);
+        } else if (t == reload * 45 / 100) {
+            SiegeImpacts.sound(level, this.position(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_SWAB.get(), 1.0f, 1.0f);
+        } else if (t == reload * 68 / 100) {
+            SiegeImpacts.sound(level, this.position(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_RAM.get(), 1.0f, 1.0f);
+        } else if (t == reload) {
+            SiegeImpacts.sound(level, this.position(), SoundEvents.IRON_TRAPDOOR_CLOSE, 0.8f, 0.6f);
         }
     }
 
@@ -646,12 +695,22 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         return switch (this.siege.ammo()) {
             case STONE -> stack.is(ModItems.SIEGE_STONE.get());
             case BOLT -> stack.is(ModItems.BALLISTA_BOLT.get());
+            case BALL -> stack.is(ModItems.CANNONBALL.get());
             case NONE -> false;
         };
     }
 
+    /** Der Gegenstand, mit dem sie geladen wird. */
+    public net.minecraft.world.item.Item ammoItem() {
+        return switch (this.siege.ammo()) {
+            case BOLT -> ModItems.BALLISTA_BOLT.get();
+            case BALL -> ModItems.CANNONBALL.get();
+            default -> ModItems.SIEGE_STONE.get();
+        };
+    }
+
     public Component ammoName() {
-        return Component.translatable(this.siege.ammo() == SiegeType.Ammo.BOLT ? "item.kingdomsatwar.ballista_bolt" : "item.kingdomsatwar.siege_stone");
+        return Component.translatable(this.ammoItem().getDescriptionId());
     }
 
     /** Zeile über der Schnellleiste für den Schützen: Vorrat, Bereitschaft, Wurfweite. */
@@ -664,7 +723,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         Component health = this.healthLine();
         return switch (this.siege) {
             case RAM -> Component.translatable("siege.kingdomsatwar.status.ram", name, state, health);
-            case BALLISTA -> Component.translatable("siege.kingdomsatwar.status.ballista", name, this.ammo(), this.ammoName(), state,
+            case BALLISTA, CANNON -> Component.translatable("siege.kingdomsatwar.status.ballista", name, this.ammo(), this.ammoName(), state,
                     Math.round(this.aim()), health);
             default -> Component.translatable("siege.kingdomsatwar.status", name, this.ammo(), this.ammoName(), state,
                     (int) Math.round(SiegeAim.range(this.siege, this.launchVelocity())), health);
@@ -760,6 +819,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() instanceof CommandBatonItem || stack.getItem() instanceof SiegeKitItem) {
             return InteractionResult.PASS;   // Befehle gibt der Kommandostab selbst
+        }
+        if (this.garrison != null) {
+            return this.level() instanceof ServerLevel level ? CastleGuns.seize(level, this, player) : InteractionResult.SUCCESS;
         }
         InteractionResult leash = this.leashInteract(player, hand, location, stack);
         if (leash != null) {
@@ -933,8 +995,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         }
         int ammo = this.ammo();
         while (ammo > 0) {
-            ItemStack rest = this.siege.ammo() == SiegeType.Ammo.BOLT ? new ItemStack(ModItems.BALLISTA_BOLT.get(), Math.min(16, ammo))
-                    : new ItemStack(ModItems.SIEGE_STONE.get(), Math.min(16, ammo));
+            ItemStack rest = new ItemStack(this.ammoItem(), Math.min(16, ammo));
             ammo -= rest.getCount();
             if (!player.getInventory().add(rest)) {
                 this.spawnAtLocation(level, rest);
@@ -1058,6 +1119,9 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         if (this.owner != null) {
             output.store("SiegeOwner", UUIDUtil.CODEC, this.owner);
         }
+        if (this.garrison != null) {
+            output.putString("SiegeGarrison", this.garrison);
+        }
         this.orders.save(output);
         this.writeLeashData(output, this.leashData);
     }
@@ -1069,6 +1133,7 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
         int since = input.getIntOr("SiegeSinceFired", this.siege.reload() + 100);
         this.entityData.set(DATA_FIRED_AT, this.level().getGameTime() - Math.max(since, SiegePoses.releaseTick(this.siege)));
         this.owner = input.read("SiegeOwner", UUIDUtil.CODEC).orElse(null);
+        this.garrison = input.getString("SiegeGarrison").orElse(null);
         this.orders.load(input);
         this.readLeashData(input);
     }
@@ -1080,6 +1145,6 @@ public class SiegeWeaponEntity extends Entity implements Leashable {
 
     /** Für die Leuchtspur der Flugbahn: Farbe je Waffe. */
     static DustParticleOptions previewDust(SiegeType siege) {
-        return new DustParticleOptions(siege == SiegeType.BALLISTA ? 0xFFD27A : 0xFFB05A, 0.9f);
+        return new DustParticleOptions(siege.direct() ? 0xFFD27A : 0xFFB05A, 0.9f);
     }
 }

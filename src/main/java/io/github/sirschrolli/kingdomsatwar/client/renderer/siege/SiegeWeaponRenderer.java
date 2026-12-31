@@ -41,6 +41,7 @@ public class SiegeWeaponRenderer extends EntityRenderer<SiegeWeaponEntity, Siege
             case RAM -> new SiegeModels.BatteringRam(context.bakeLayer(ModModelLayers.BATTERING_RAM));
             case SIEGE_TOWER -> new SiegeModels.SiegeTower(context.bakeLayer(ModModelLayers.SIEGE_TOWER));
             case WAGON -> new SiegeModels.Wagon(context.bakeLayer(ModModelLayers.WAGON));
+            case CANNON -> throw new IllegalArgumentException("Die Kanone zeichnet SiegeThings.Cannon");
         };
         String id = textureId(siege);
         this.texture = KingdomsAtWar.id("textures/entity/siege/" + id + "/" + id + ".png");
@@ -56,6 +57,7 @@ public class SiegeWeaponRenderer extends EntityRenderer<SiegeWeaponEntity, Siege
             case RAM -> "battering_ram";
             case SIEGE_TOWER -> "siege_tower";
             case WAGON -> "wagon";
+            case CANNON -> "cannon";
         };
     }
 

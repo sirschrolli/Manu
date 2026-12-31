@@ -119,10 +119,19 @@ public final class TroopFighter {
     private long flankedAt = Long.MIN_VALUE / 2;
 
     public TroopFighter(RealmWarriorEntity me) {
+        this(me, TroopStyle.of(me.role()), TroopArts.arts(me.role()));
+    }
+
+    /** Ein Hauptmann mit Namen (Teil 10) kämpft mit der Waffe, die zu ihm gehört. */
+    public TroopFighter(RealmWarriorEntity me, io.github.sirschrolli.kingdomsatwar.war.captain.CaptainKit kit) {
+        this(me, TroopStyle.captain(kit), TroopArts.captain(kit));
+    }
+
+    private TroopFighter(RealmWarriorEntity me, TroopStyle style, List<TroopAct> acts) {
         this.me = me;
-        this.style = TroopStyle.of(me.role());
+        this.style = style;
         this.moves = TroopTimes.of(this.style.kind());
-        this.acts = TroopArts.arts(me.role());
+        this.acts = acts;
         this.ready = new long[this.acts.size()];
         this.poise = this.style.poise();
         this.ways = new TroopWays(this);
@@ -178,6 +187,35 @@ public final class TroopFighter {
         double off = this.me.position().subtract(order.place()).horizontalDistance();
         boolean near = target != null && this.flat(target) < this.style.distance() + 1.0;
         switch (order.kind()) {
+            case FLEE, GO -> {
+                if (level.getGameTime() > order.until() || order.kind() == TroopOrder.Kind.FLEE && off < 1.2) {
+                    this.order(null);
+                    return;
+                }
+                if (!this.busy() && (--this.repath <= 0 || this.me.getNavigation().isDone())) {
+                    this.repath = 8;
+                    this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, order.kind() == TroopOrder.Kind.FLEE ? this.style.run() * 1.22 : this.style.run());
+                }
+            }
+            case RING -> {
+                if (level.getGameTime() > order.until()) {
+                    this.order(null);
+                    return;
+                }
+                if (off > 1.6) {
+                    if (!this.busy() && (--this.repath <= 0 || this.me.getNavigation().isDone())) {
+                        this.repath = 10;
+                        this.me.getNavigation().moveTo(order.place().x, order.place().y, order.place().z, this.style.run());
+                    }
+                } else {
+                    this.me.getNavigation().stop();
+                    this.turnTo(this.me.position().add(facing(order.yaw())), 14.0f);
+                    if (!this.acting() && this.knows("jubelt") && this.random().nextInt(150) == 0) {
+                        this.gesture("jubelt");
+                        this.sound(ModSounds.TROOP_SHIELDS.get(), 0.8f, 0.9f + this.random().nextFloat() * 0.2f);
+                    }
+                }
+            }
             case FORM, VOLLEY -> {
                 if (level.getGameTime() > order.until() + 20) {
                     this.order(null);
@@ -390,7 +428,8 @@ public final class TroopFighter {
         if (this.command != null) {
             this.command.tick(level, target);
         }
-        if (this.order != null && target == null && this.order.kind() != TroopOrder.Kind.RETREAT) {
+        if (this.order != null && target == null && this.order.kind() != TroopOrder.Kind.RETREAT && this.order.kind() != TroopOrder.Kind.FLEE && this.order.kind() != TroopOrder.Kind.GO
+                && this.order.kind() != TroopOrder.Kind.RING) {
             this.order(null);
         }
         if (this.move != null) {
@@ -888,7 +927,8 @@ public final class TroopFighter {
 
     /** So viel richtet ein einfacher Hieb von ihm an. */
     public float might(ServerLevel level) {
-        return (float) this.me.getAttributeValue(Attributes.ATTACK_DAMAGE) * Reign.sabotage(level, this.me.realm()) * (this.roused > level.getGameTime() ? 1.15f : 1.0f);
+        return (float) this.me.getAttributeValue(Attributes.ATTACK_DAMAGE) * Reign.sabotage(level, this.me.realm()) * (this.roused > level.getGameTime() ? 1.15f : 1.0f)
+                * (this.me.mind() == null ? 1.0f : this.me.mind().might(level));
     }
 
     /**
@@ -1080,7 +1120,15 @@ public final class TroopFighter {
 
     /** So viel härter trifft es ihn gerade. */
     public float exposed() {
-        return this.plays("taumelt") ? WEAKNESS : 1.0f;
+        float exposed = this.plays("taumelt") ? WEAKNESS : 1.0f;
+        return this.order != null && this.shelter > this.me.level().getGameTime() ? exposed * 0.7f : exposed;
+    }
+
+    /** Bis dahin (Spielzeit) deckt ihn die Reihe eines Hauptmanns, der „der Wall“ heißt. */
+    private long shelter;
+
+    void shelter(long until) {
+        this.shelter = Math.max(this.shelter, until);
     }
 
     /** Er taumelt: eine Weile offen. */

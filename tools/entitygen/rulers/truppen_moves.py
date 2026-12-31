@@ -55,7 +55,31 @@ def walks(rest: Rig, march: Rig, fight: Rig, run: Rig | None = None, bar: bool =
         out.append(gait("rennt" + q, R, (11.5 if not q else 10.8) * h ** 0.3 / quick, 45 * quick, bar=bar, width=width * 0.85, lift=4.0, bob=1.4, sway=0.6, roll=2.8, twist=9, lean=4, stomp=0.3 * h, carry=0.45, plant=0.45, float_=1.2))
         if q == "":
             continue
-    return out[:-1]                                                                          # im Kampf rennt er wie auf dem Marsch: eine Bewegung genügt
+    out = out[:-1]                                                                           # im Kampf rennt er wie auf dem Marsch: eine Bewegung genügt
+    # auf der Flucht (Teil 10): tief gebeugt, die Schultern hochgezogen, so schnell die Beine tragen, die Arme rudern mit
+    weg = run.but(hip=(0, 1.3, -0.9), hipr=(run.hipr[0] * 0.4 + 16, run.hipr[1] * 0.3, 0), belly=(6, 0, 0), chest=(9, run.chest[1] * 0.3, 0), look=(-10, 0, 0))
+    out.append(gait("flieht", weg, 9.0 * h ** 0.25, 44, bar=bar, width=width * 0.8, lift=4.8, bob=1.9, sway=1.1, roll=4.4, twist=15, lean=6, carry=0.8, plant=0.40, float_=1.5))
+    return out
+
+
+def _order(B: Rig, bar: bool = False, frei: bool = True) -> Clip:
+    """Der Befehl eines Hauptmanns: die Waffe hoch über den Kopf, dann weist sie nach vorn (``frei``: Die Linke lässt dabei los)."""
+    c = Clip("befehl", B, bar)
+    a = dict(lhold=0.0, lh=(9.8, 9.6, -2.8), lup=(0, 0, -1), lelb=(0.8, 0.4, 0.4)) if frei else {}
+    z = dict(lhold=0.0, lh=(10.4, 8.4, -0.6), lup=(0, 0, -1), lelb=(0.7, 0.3, 0.6)) if frei else {}
+    c.to(8, B.but(hip=(0, 0.1, 0.5), hipr=(-3, 10, 0), belly=(-5, 2, 0), chest=(-9, 10, 0), look=(-10, 0, 0), rh=(-9.8, -6.8, -3.2), rup=(-0.16, -0.98, 0.04), redge=(0.3, 0, -0.95), relb=(-0.8, -0.3, 0.2), **a))
+    c.hold(5).to(4.5, B.but(hip=(0, 1.8, -1.8), hipr=(9, -14, 0), belly=(3, -6, 0), chest=(6, -16, 0), look=(2, 0, 0), rh=(-6.2, 1.2, -12.4), rup=(0.08, -0.34, -0.94), redge=(0, 0.94, -0.34), **z), "strike")
+    c.mark("order", c.t - 1).hold(6).to(9, B)
+    return c
+
+
+def _horn(B: Rig, **rechts) -> Clip:
+    """Das Horn an den Lippen, die Waffe solange in der Rechten."""
+    c = Clip("blaest", B)
+    horn = B.but(**{**REST, "lhold": 0.0, **HORN, **rechts})
+    c.to(7, horn.but(look=(-6, 0, 0), chest=(-3, 0, 0))).mark("horn").hold(24, horn.but(look=(-10, 0, 0), chest=(-6, 0, 0), lh=(0.4, -7.4, -7.6), lup=(0.06, -0.44, -0.90), ledge=(0, -0.9, 0.44))).to(8, B)
+    c.shown("wp_horn_weapon_l", 3, 36)
+    return c
 
 
 def body(S: Rig, bar: bool = False, weight: float = 1.0, sit: dict | None = None, droop: dict | None = None, lying: dict | None = None, knee: dict | None = None) -> list[Clip]:
@@ -112,7 +136,7 @@ def sword() -> list[Clip]:
     for _ in range(3):
         c.to(4, up.but(rh=(-9.6, -4.6, -3.2), hip=(0, 0.6, 0.2))).to(4, up)
     c.to(8, KS)
-    out.append(c)
+    out += [c, _order(KS, True, False)]
     return out + body(KS, True, 1.0, droop=dict(rup=(-0.62, 0.14, -0.77), redge=(-0.78, 0, 0.62)), lying=dict(rh=(-12.2, 21.4, -15.6), rup=(-0.72, 0.0, -0.69), redge=(-0.69, 0, 0.72)),
                       knee=dict(rh=(-8.6, 15.0, -7.6), rup=(-0.36, 0.24, -0.90), redge=(0, -0.96, -0.26), lh=(9.6, 11.4, -5.4), ledge=(0.7, 0, -0.7), lup=(0, -1, 0)))
 
@@ -162,7 +186,7 @@ def greatsword() -> list[Clip]:
     c = Clip("jubelt", S)
     up = S.but(hip=(0, -0.2, 0.2), hipr=(-4, 6, 0), belly=(-5, 0, 0), chest=(-10, 4, 0), look=(-14, 0, 0), rh=(-9.4, -7.4, -2.4), rup=(-0.14, -0.99, 0.0), redge=(0.2, 0, -1), lhold=0.0, lh=(10.6, -4.6, -3.0), lup=(0, -1, 0), lelb=(0.8, -0.2, 0.3))
     c.to(8, up).hold(6).to(5, up.but(rh=(-9.4, -5.0, -3.0), hip=(0, 0.8, 0.2))).to(5, up).hold(4).to(9, S)
-    out.append(c)
+    out += [c, _order(S), _horn(S, rh=(-7.4, 6.6, -6.0), rup=(-0.30, -0.80, 0.52), redge=(-0.2, -0.50, -0.84))]
     return out + body(S, weight=1.3, lying=TWO_LIE, knee=TWO_KNEE)
 
 
@@ -193,7 +217,7 @@ def halberd() -> list[Clip]:
     for _ in range(2):
         c.to(5, up.but(rh=(-9.4, -2.6, -4.6), hip=(0, 0.6, 0.2))).to(5, up)
     c.to(9, S)
-    out.append(c)
+    out += [c, _order(S), _horn(S, rh=(-9.0, 8.6, -5.4), rup=(-0.04, -1, 0.02), redge=(0.2, 0, -0.98))]
     return out + body(S, weight=1.1, lying=TWO_LIE, knee=TWO_KNEE)
 
 
@@ -313,6 +337,7 @@ def axes() -> list[Clip]:
     c.to(8, S)
     out.append(c)
     low = dict(rh=(-8.6, 15.0, -7.0), rup=(-0.4, 0.2, -0.9), redge=(0, 0.9, 0.2), lh=(8.6, 15.0, -7.0), lup=(0.4, 0.2, -0.9), ledge=(0, 0.9, 0.2))
+    out.append(_order(S, False, False))
     return out + body(S, weight=1.4, knee=low, lying=dict(rh=(-12.2, 21.6, -15.6), rup=(-0.72, 0.0, -0.69), redge=(-0.69, 0, 0.72), lh=(11.4, 21.6, -15.0), lup=(0.7, 0, -0.7), ledge=(0.7, 0, 0.7)))
 
 

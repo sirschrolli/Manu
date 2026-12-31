@@ -267,6 +267,7 @@ public class BlunderbussItem extends ProjectileWeaponItem {
         level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 3, 0.1, 0.1, 0.1, 0.0);
         level.playSound(null, at.x, at.y, at.z, ModSounds.BLUNDERBUSS_FIRE.get(), SoundSource.PLAYERS, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
         level.gameEvent(shooter, GameEvent.EXPLODE, at);
+        io.github.sirschrolli.kingdomsatwar.war.Courage.shock(level, at, 11.0, 16.0f, shooter);
         if (shooter instanceof ServerPlayer player) {
             Senses.noise(level, player, at, LOUD);
             WildDragon.noise(level, player, at, LOUD);

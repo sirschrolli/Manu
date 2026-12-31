@@ -530,6 +530,10 @@ public class ModModelProvider extends ModelProvider {
         flat(items, ModItems.BATTERING_RAM_KIT.get());
         flat(items, ModItems.SIEGE_TOWER_KIT.get());
         flat(items, ModItems.WAGON_KIT.get());
+        flat(items, ModItems.CANNON_KIT.get());
+        // Kanonenkugel und Pulverfass: im Inventar ein Bild, sonst das Ding selbst (tools/wesen/kanone_bilder.py)
+        solid(items, ModItems.CANNONBALL.get());
+        solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
         Identifier plainBlueprint = ModelTemplates.FLAT_ITEM.create(ModItems.BLUEPRINT.get(), TextureMapping.layer0(ModItems.BLUEPRINT.get()),
                 items.modelOutput);
@@ -1116,6 +1120,15 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
                 new net.minecraft.client.renderer.item.properties.select.DisplayContext(), dish,
                 net.minecraft.client.data.models.model.ItemModelUtils.when(pictures, flat)));
+    }
+
+    /** Im Inventar das gezeichnete Bild, überall sonst das fertige 3D-Modell {@code item/siege/<name>}. */
+    private static void solid(ItemModelGenerators items, Item item) {
+        var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        var model = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                KingdomsAtWar.id("item/siege/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath()));
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(), model,
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat)));
     }
 
     static void flat(ItemModelGenerators items, Item item) {

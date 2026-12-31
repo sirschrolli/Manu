@@ -362,6 +362,13 @@ public final class ModItems {
     /** Ballistenbolzen: Munition der Balliste. */
     public static final DeferredItem<Item> BALLISTA_BOLT = addTo(KINGDOM_TAB, ITEMS.registerItem("ballista_bolt", Item::new,
             () -> new Item.Properties().stacksTo(16).component(DataComponents.LORE, lore("ballista_bolt", 1))));
+    /** Kanonenkugel und Pulverfass (seit 2.0, Teil 10). */
+    public static final DeferredItem<Item> CANNONBALL = addTo(KINGDOM_TAB, ITEMS.registerItem("cannonball", Item::new,
+            () -> new Item.Properties().stacksTo(16).component(DataComponents.LORE, lore("cannonball", 1))));
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.siege.PowderKegItem> POWDER_KEG = addTo(KINGDOM_TAB, ITEMS.registerItem("powder_keg",
+            io.github.sirschrolli.kingdomsatwar.siege.PowderKegItem::new, () -> new Item.Properties().stacksTo(4).component(DataComponents.LORE, lore("powder_keg", 4))));
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.siege.SiegeKitItem> CANNON_KIT = siegeKit("cannon",
+            io.github.sirschrolli.kingdomsatwar.siege.SiegeType.CANNON);
     public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.siege.SiegeKitItem> CATAPULT_KIT = siegeKit("catapult",
             io.github.sirschrolli.kingdomsatwar.siege.SiegeType.CATAPULT);
     public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.siege.SiegeKitItem> TREBUCHET_KIT = siegeKit("trebuchet",
@@ -390,6 +397,7 @@ public final class ModItems {
             case RAM -> BATTERING_RAM_KIT.get();
             case SIEGE_TOWER -> SIEGE_TOWER_KIT.get();
             case WAGON -> WAGON_KIT.get();
+            case CANNON -> CANNON_KIT.get();
         };
     }
 

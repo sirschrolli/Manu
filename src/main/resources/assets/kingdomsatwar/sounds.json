@@ -23521,6 +23521,165 @@
       }
     ]
   },
+  "siege.ball.impact": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/einschlag1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:siege/einschlag2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "kingdomsatwar:siege/einschlag3",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.ball.impact"
+  },
+  "siege.cannon.far": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/kanone_fern1",
+        "attenuation_distance": 420
+      },
+      {
+        "name": "kingdomsatwar:siege/kanone_fern2",
+        "attenuation_distance": 420
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.cannon.far"
+  },
+  "siege.cannon.fire": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/kanone1",
+        "attenuation_distance": 120
+      },
+      {
+        "name": "kingdomsatwar:siege/kanone2",
+        "attenuation_distance": 120
+      },
+      {
+        "name": "kingdomsatwar:siege/kanone3",
+        "attenuation_distance": 120
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.cannon.fire"
+  },
+  "siege.cannon.fuse": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/lunte1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:siege/lunte2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.cannon.fuse"
+  },
+  "siege.cannon.ram": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/ansetzen1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:siege/ansetzen2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.cannon.ram"
+  },
+  "siege.cannon.swab": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/wischer1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:siege/wischer2",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.cannon.swab"
+  },
+  "siege.keg.explode": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/fassknall1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:siege/fassknall2",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.keg.explode"
+  },
+  "siege.keg.kick": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/fasstritt1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:siege/fasstritt2",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.keg.kick"
+  },
+  "siege.keg.roll": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/fassrollen1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:siege/fassrollen2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:siege/fassrollen3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.keg.roll"
+  },
+  "siege.wall.collapse": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/einsturz1",
+        "attenuation_distance": 140
+      },
+      {
+        "name": "kingdomsatwar:siege/einsturz2",
+        "attenuation_distance": 140
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.wall.collapse"
+  },
+  "siege.wall.creak": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:siege/knirschen1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:siege/knirschen2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:siege/knirschen3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.siege.wall.creak"
+  },
   "ui.final_blow": {
     "sounds": [
       "kingdomsatwar:item/arms/todesstoss1"

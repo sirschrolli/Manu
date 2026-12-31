@@ -85,6 +85,33 @@ public final class SiegeImpacts {
             }
             case RAM, SIEGE_TOWER, WAGON -> {
             }
+            case CANNON -> blast(level, weapon, from);
+        }
+    }
+
+    /** Die Kanone kracht: eine Feuerzunge, eine Wolke, die Erde bebt – und wer in der Nähe steht und nicht dazugehört, erschrickt. */
+    private static void blast(ServerLevel level, SiegeWeaponEntity weapon, Vec3 from) {
+        Vec3 dir = weapon.launchVelocity().normalize();
+        for (int i = 0; i < 14; i++) {
+            Vec3 p = from.add(dir.scale(0.16 * i));
+            double w = 0.05 + 0.03 * i;
+            level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 3, w, w, w, 0.03);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 2, w * 1.6, w * 1.6, w * 1.6, 0.03);
+        }
+        for (int i = 0; i < 9; i++) {
+            Vec3 p = from.add(dir.scale(0.6 + 0.32 * i));
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 3, 0.35 + 0.04 * i, 0.3, 0.35 + 0.04 * i, 0.012);
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION, from.x + dir.x * 0.5, from.y + dir.y * 0.5, from.z + dir.z * 0.5, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.LAVA, from.x, from.y, from.z, 5, 0.15, 0.15, 0.15, 0.0);
+        level.sendParticles(ParticleTypes.POOF, weapon.getX(), weapon.getY() + 0.15, weapon.getZ(), 18, 0.9, 0.05, 0.9, 0.04);
+        sound(level, from, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_FIRE.get(), 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
+        thunder(level, from);
+        shake(level, from, 0.6f, 9, 16.0);
+        Entity shooter = weapon.getFirstPassenger();
+        io.github.sirschrolli.kingdomsatwar.war.Courage.shock(level, from, 15.0, 12.0f, shooter);
+        if (shooter instanceof ServerPlayer player) {
+            io.github.sirschrolli.kingdomsatwar.entity.mind.Senses.noise(level, player, from, 48.0f);
         }
     }
 
@@ -95,9 +122,10 @@ public final class SiegeImpacts {
     /** Einschlag einer Steinkugel (Katapult) oder eines Brockens (Tribok) bei {@code at}. */
     static void stone(ServerLevel level, SiegeProjectile stone, Vec3 at, @Nullable Entity direct) {
         SiegeType siege = stone.siege();
-        boolean heavy = siege == SiegeType.TREBUCHET;
+        boolean ball = siege == SiegeType.CANNON;
+        boolean heavy = siege == SiegeType.TREBUCHET || ball;
         Entity causing = stone.getOwner();
-        DamageSource source = level.damageSources().source(ModDamageTypes.SIEGE_STONE, stone, causing);
+        DamageSource source = level.damageSources().source(ball ? ModDamageTypes.CANNONBALL : ModDamageTypes.SIEGE_STONE, stone, causing);
         Vec3 dir = stone.getDeltaMovement().lengthSqr() > 1.0e-4 ? stone.getDeltaMovement().normalize() : new Vec3(0.0, -1.0, 0.0);
 
         // Wesen im Umkreis: in der Mitte voller Schaden, nach außen weniger; alle werden fortgeschleudert
@@ -118,6 +146,11 @@ public final class SiegeImpacts {
             }
             if (!(e instanceof LivingEntity living)) {
                 continue;
+            }
+            if (ball && e == direct && living instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon) {
+                // mitten im Flug getroffen: Das wirft auch einen Drachen aus der Bahn
+                damage *= 2.4f;
+                dragon.setDeltaMovement(dragon.getDeltaMovement().scale(0.2).add(dir.x * 0.6, -0.45, dir.z * 0.6));
             }
             living.hurtServer(level, source, damage);
             double resist = 1.0 - Mth.clamp(living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
@@ -159,8 +192,15 @@ public final class SiegeImpacts {
             }
         }
 
+        // eine Bresche: Was darüber keinen Halt mehr hat, stürzt ein (nur die Mauern der Reichsburgen)
+        WallCollapse.after(level, at, dir, causing);
+        io.github.sirschrolli.kingdomsatwar.war.Courage.shock(level, at, heavy ? 9.0 : 6.0, heavy ? 15.0f : 9.0f, causing);
+
         // Krach, Staub und Splitter
         float volume = heavy ? 3.0f : 2.0f;
+        if (ball) {
+            sound(level, at, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.BALL_IMPACT.get(), 1.0f, 0.92f + level.getRandom().nextFloat() * 0.16f);
+        }
         sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), heavy ? 1.6f : 0.9f, heavy ? 1.05f : 1.4f);
         sound(level, at, SoundEvents.STONE_BREAK, volume, 0.5f);
         sound(level, at, SoundEvents.ANVIL_LAND, heavy ? 0.8f : 0.5f, 0.5f);
@@ -174,6 +214,30 @@ public final class SiegeImpacts {
             level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, heavy ? 2 : 1, 0.3, 0.3, 0.3, 0.0);
         }
         shake(level, at, heavy ? 0.9f : 0.45f, heavy ? 14 : 8, heavy ? 28.0 : 16.0);
+    }
+
+    /** Ein Pulverfass geht hoch: Alles Mauerwerk und jedes Tor im Umkreis zerspringt (mit denselben Schutzregeln wie bei jedem Einschlag). */
+    static int powder(ServerLevel level, Vec3 at, double radius, @Nullable Entity causing) {
+        if (!blockDamageAllowed(level, at)) {
+            return 0;
+        }
+        Protection protection = Protection.at(level, at);
+        BlockPos c = BlockPos.containing(at);
+        int r = Mth.ceil(radius) + 1;
+        int broken = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r + 1, r))) {
+            Vec3 d = Vec3.atCenterOf(pos).subtract(at);
+            // nach oben etwas weiter als in den Boden
+            double dist = Math.sqrt(d.x * d.x + d.z * d.z + Math.pow(d.y < 0.0 ? d.y * 2.2 : d.y * 0.8, 2));
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || dist > radius - level.getRandom().nextDouble() * 0.7 || !breakable(level, pos, state, 9.0f) || protection.covers(pos)) {
+                continue;
+            }
+            smash(level, pos.immutable(), state, causing, broken < LOUD_BLOCKS, level.getRandom().nextFloat() < 0.2f);
+            broken++;
+        }
+        WallCollapse.after(level, at, Vec3.ZERO, causing);
+        return broken;
     }
 
     // =====================================================================================
@@ -371,7 +435,8 @@ public final class SiegeImpacts {
     }
 
     /** Zerschlägt einen Block (laut mit Bruchgeräusch oder leise nur mit Splittern); manchmal bleibt etwas übrig. */
-    private static void smash(ServerLevel level, BlockPos pos, BlockState state, Entity breaker, boolean loud, boolean drop) {
+    static void smash(ServerLevel level, BlockPos pos, BlockState state, @Nullable Entity breaker, boolean loud, boolean drop) {
+        WallCollapse.remember(level, pos, state);
         if (loud) {
             level.destroyBlock(pos, drop, breaker);
             return;
@@ -386,7 +451,7 @@ public final class SiegeImpacts {
     }
 
     /** Siedlungen der Spieler und das Reichsbanner einer Stammburg rund um einen Einschlag. */
-    private record Protection(ServerLevel level, @Nullable BlockPos standard, boolean towns) {
+    record Protection(ServerLevel level, @Nullable BlockPos standard, boolean towns) {
         static final Protection NONE = new Protection(null, null, false);
 
         static Protection at(ServerLevel level, Vec3 at) {
@@ -467,8 +532,19 @@ public final class SiegeImpacts {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.NEUTRAL, volume, pitch);
     }
 
+    /** Wer weit weg ist, hört die Kanonen als Donner hinter dem Hügel. */
+    static void thunder(ServerLevel level, Vec3 at) {
+        for (ServerPlayer player : level.players()) {
+            double d = player.position().distanceTo(at);
+            if (d > 95.0 && d < 420.0) {
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_FAR, SoundSource.NEUTRAL,
+                        at.x, at.y, at.z, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f, level.getRandom().nextLong()));
+            }
+        }
+    }
+
     /** Die Erde bebt für alle Spieler in der Nähe (je näher, desto stärker). */
-    private static void shake(ServerLevel level, Vec3 at, float strength, int ticks, double range) {
+    static void shake(ServerLevel level, Vec3 at, float strength, int ticks, double range) {
         for (ServerPlayer player : level.players()) {
             double d = player.position().distanceTo(at);
             if (d < range) {

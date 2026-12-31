@@ -16,5 +16,7 @@ public final class EnvoyClient {
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(OpenEnvoyPayload.TYPE, (payload, context) -> EnvoyScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.OpenVerdictPayload.TYPE, (payload, context) -> VerdictScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.OpenCaptainPayload.TYPE, (payload, context) -> CaptainOfferScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.CaptainListPayload.TYPE, (payload, context) -> CaptainsScreen.open(payload));
     }
 }

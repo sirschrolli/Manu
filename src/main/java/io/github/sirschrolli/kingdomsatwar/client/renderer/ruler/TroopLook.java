@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
+import io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,11 +22,11 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     static final int VARIETY = 96;
 
     /** {@code reins}: Er lenkt gerade einen Streitwagen (keine Waffe in der Hand, das Schwert in der Scheide); {@code worn}: so viel ist schon ab. */
-    private record Key(String role, boolean reins, String guard, int number, int worn) {}
+    private record Key(String role, boolean reins, String guard, int number, int worn, String badge) {}
 
     /** Was abplatzt, wenn die Rüstung bricht (seit Teil 9): zuerst die Schultern, dann der Helm samt Federn, zuletzt Schild und Beintaschen. */
-    private static final Set<String> SHOULDERS = Set.of("p_cap", "p_plate", "p_left", "p_scale");
-    private static final Set<String> HELMETS = Set.of("h_kettle", "h_nasal", "h_sallet", "h_morion", "h_hound", "h_captain", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan",
+    private static final Set<String> SHOULDERS = Set.of("p_cap", "p_plate", "p_left", "p_scale", "p_gold");
+    private static final Set<String> HELMETS = Set.of("h_kettle", "h_nasal", "h_sallet", "h_morion", "h_hound", "h_captain", "h_marshal", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan",
             "h_guard");
 
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
@@ -37,17 +38,27 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     /** {@code worn}: Wie weit seine Rüstung schon zerbrochen ist (0 bis 3, siehe {@code client.arms.ArmorBreak}). */
     public static TroopLook of(WarriorRole role, Realm realm, int number, int worn) {
         String guard = role != WarriorRole.GUARD ? "-" : TroopData.GUARDS.containsKey(realm.id()) ? realm.id() : "";
-        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY), worn), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role.id(), false, guard, Math.floorMod(number, VARIETY), worn, ""), TroopLook::dress);
     }
+
+    /** Ein Hauptmann mit Namen (Teil 10): seine Waffe, sein Gesicht, seine Narben – und je höher sein Rang, desto prächtiger. */
+    public static TroopLook captain(CaptainBadge badge, int worn) {
+        return KNOWN.computeIfAbsent(new Key("captain_" + badge.kit().id(), false, "-", Math.floorMod(badge.face(), VARIETY), worn,
+                badge.rank() + (badge.female() ? "f" : "m") + badge.scars()), TroopLook::dress);
+    }
+
+    /** Was erst einem Feldhauptmann und erst einem Feldherrn zusteht. */
+    private static final Set<String> SECOND = Set.of("p_gold", "p_fur");
+    private static final Set<String> THIRD = Set.of("h_marshal", "x_crest", "e_chain");
 
     /** Der Gesandte neben dem Thron: Samt, Pelz und Amtskette aus demselben Kleiderschrank. */
     public static TroopLook envoy(int number) {
-        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY), 0), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY), 0, ""), TroopLook::dress);
     }
 
     /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
     public static TroopLook driver(WarriorRole role, int number, int worn) {
-        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY), worn), TroopLook::dress);
+        return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY), worn, ""), TroopLook::dress);
     }
 
     /** Nimmt ab, was schon zerbrochen ist. */
@@ -93,6 +104,16 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         if (!key.guard.equals("-")) {
             wear.addAll(TroopData.GUARDS.get(key.guard));
         }
+        if (!key.badge.isEmpty()) {
+            int rank = key.badge.charAt(0) - '0';
+            if (rank < 2 && wear.removeAll(THIRD)) {
+                wear.add("h_captain");
+                wear.add("x_plume");
+            }
+            if (rank < 1) {
+                wear.removeAll(SECOND);
+            }
+        }
         if (key.reins) {
             wear.removeIf(piece -> piece.startsWith("wp_"));
             if (wear.contains("k_sheath")) {
@@ -107,7 +128,8 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             }
         }
         // ---- wer steckt darin?
-        boolean female = !berserker && random.nextInt(4) == 0;
+        boolean chance = !berserker && random.nextInt(4) == 0;
+        boolean female = key.badge.isEmpty() ? chance : key.badge.charAt(1) == 'f';
         List<String> faces = TroopData.FACES.entrySet().stream().filter(e -> e.getValue().female() == female).map(Map.Entry::getKey).toList();
         String face = faces.get(random.nextInt(faces.size()));
         String hair = berserker ? random.nextInt(3) == 0 ? "bald" : "wild"
@@ -130,6 +152,14 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             }
             if (beard != null && !covered(helmet, TroopData.COVERS_FACE)) {
                 folk.add("beard_" + beard);
+            }
+            if (!key.badge.isEmpty()) {
+                int scars = Integer.parseInt(key.badge.substring(2));
+                for (int i = 0; i < CaptainBadge.SCARS.length; i++) {
+                    if ((scars & 1 << i) != 0) {
+                        folk.add(CaptainBadge.SCARS[i]);
+                    }
+                }
             }
         }
         boolean[] gearFlags = flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of());

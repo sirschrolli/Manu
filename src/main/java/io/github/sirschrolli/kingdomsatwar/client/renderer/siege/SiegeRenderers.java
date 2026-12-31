@@ -29,7 +29,12 @@ public final class SiegeRenderers {
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.CANNON.get(), SiegeThings.Cannon::new);
+        event.registerEntityRenderer(ModEntities.POWDER_KEG.get(), SiegeThings.Keg::new);
         for (SiegeType siege : SiegeType.values()) {
+            if (siege == SiegeType.CANNON) {
+                continue;
+            }
             event.registerEntityRenderer(ModEntities.siegeWeapon(siege), context -> new SiegeWeaponRenderer(context, siege));
         }
         event.registerEntityRenderer(ModEntities.SIEGE_PROJECTILE.get(), SiegeProjectileRenderer::new);

@@ -453,6 +453,26 @@ def arms(k: Kit) -> None:
         sbox(m, b, sx, -0.2, 2.7, 1.0, 2.7, -2.4, 2.4, "pauldron")
     both("p_plate", plates)
 
+    def golden(s, sx):                                                                       # vergoldete Kanten und Rosetten auf den Schulterplatten (ab Feldhauptmann)
+        b = k.on(f"shoulder_{s}")
+        sbox(m, b, sx, -2.2, 2.85, -0.95, -0.35, -2.95, 2.95, "helm_gold")
+        sbox(m, b, sx, -0.35, 2.85, 2.35, 2.95, -2.55, 2.55, "helm_gold")
+        sbox(m, b, sx, -2.3, -1.5, -4.4, -2.5, -2.3, 2.3, "helm_gold")
+        q = k.sub(b, "r", (3.0 * sx, 0.3, 0), (0, 0, 90 * sx))
+        octa(m, q, -0.55, 0.05, 1.15, "helm_gold")
+        octa(m, q, -0.95, -0.4, 0.55, "gem", False)
+    both("p_gold", golden)
+
+    k.piece("e_chain")                                                                       # Amtskette über dem Brustharnisch, in der Mitte ein Medaillon
+    b = k.on("chest")
+    for i, (x, y, r) in enumerate(((3.7, -6.6, 28), (3.0, -5.2, 38), (2.0, -4.0, 52), (0.9, -3.3, 72))):
+        for sx in (-1, 1):
+            q = k.sub(b, f"g{i}{'l' if sx > 0 else 'r'}", (x * sx, y, -3.35 - 0.05 * i), (0, 0, r * sx))
+            box(m, q, -0.42, 0.42, -0.85, 0.85, -0.32, 0.32, "helm_gold")
+    q = k.sub(b, "medaillon", (0, -2.5, -3.6), (90, 0, 0))
+    octa(m, q, -0.2, 0.42, 1.35, "helm_gold")
+    octa(m, q, 0.35, 0.75, 0.75, "gem", False)
+
     k.piece("p_left")                                                                        # nur links, dafür groß
     b = k.on("shoulder_l")
     box(m, b, -2.3, 3.0, -2.9, -0.5, -3.0, 3.0, "pauldron")
@@ -691,6 +711,24 @@ def helmets(k: Kit) -> None:
     box(m, q, -3.6, 3.6, -3.1, -2.5, -4.6, -4.1, "helm_gold")
     box(m, b, -4.2, 4.2, 0.4, 1.7, -3.3, 3.9, "helm_gold")
 
+    # ---- Prunkhelm der Feldherren: goldenes Stirnband mit Stein, Kamm vom Scheitel bis in den Nacken, Wangenklappen; das Gesicht bleibt frei
+    k.piece("h_marshal")
+    b = k.on("head")
+    box(m, b, -3.95, 3.95, -8.5, -5.0, -3.5, 3.95, "helm")
+    box(m, b, -3.2, 3.2, -9.4, -8.4, -2.8, 3.3, "helm")
+    box(m, b, -3.9, 3.9, -5.2, 0.9, 2.8, 4.05, "helm")
+    box(m, b, -4.12, 4.12, -5.9, -4.9, -4.02, 4.16, "helm_gold")
+    box(m, b, -1.7, 1.7, -6.7, -5.6, -4.10, -3.3, "helm_gold")
+    mirror(lambda s, sx: (sbox(m, b, sx, 3.05, 4.0, -5.2, 0.4, -2.4, 3.4, "helm"),
+                          m.bone(f"{b}_w{s}", b, pivot=(3.55 * sx, -4.6, -2.7), rotation=(0, -8 * sx, 5 * sx)),
+                          sbox(m, f"{b}_w{s}", sx, -0.75, 0.45, 0.0, 4.4, -1.1, 0.8, "helm_gold"), sbox(m, f"{b}_w{s}", sx, -0.95, 0.3, 4.2, 5.4, -1.0, 0.3, "helm_gold")))
+    q = k.sub(b, "stein", (0, -5.75, -4.0), (90, 0, 0))
+    octa(m, q, -0.1, 0.45, 0.95, "helm_gold")
+    octa(m, q, 0.4, 0.8, 0.55, "gem", False)
+    for z, y in ((-3.1, -9.1), (-1.8, -10.3), (-0.4, -10.8), (1.0, -10.8), (2.4, -10.2), (3.7, -8.6)):
+        box(m, b, -0.36, 0.36, y, -8.3, z - 0.75, z + 0.8, "helm_gold")
+    box(m, b, -4.2, 4.2, 0.6, 1.9, -3.2, 3.9, "helm_gold")
+
     # ---- Barett des Doppelsöldners
     k.piece("h_beret")
     b = k.on("head", pivot=(0, -7.2, 0), rotation=(-8, 0, 11))
@@ -867,6 +905,15 @@ def helmets(k: Kit) -> None:
         q = k.sub(b, f"p{i}", ((0.12 if i % 2 else -0.12), -1.4 + 0.16 * i, 0.1 + 0.12 * i), (-r, 0, 0))
         box(m, q, -0.6, 0.6, -ln * 0.75, 0.2, -w * 0.5, w * 0.5, "plume" if i % 2 else "plume_b")
         box(m, q, -0.42, 0.42, -ln, -ln * 0.7, -w * 0.34, w * 0.34, "plume" if i % 2 else "plume_b")
+    k.piece("x_crest")                                                                       # Rosshaarkamm der Feldherren: steht hoch auf dem Helm und fällt weit in den Nacken
+    b = k.on("head", pivot=(0, -9.6, 0), rotation=(0, 0, 0))
+    for i, (z, y, r, ln) in enumerate(((-2.9, 0.1, 24, 3.3), (-1.9, -0.6, 15, 3.8), (-0.8, -1.0, 6, 4.1), (0.4, -1.1, -4, 4.2), (1.6, -0.8, -14, 4.1), (2.7, -0.1, -27, 3.9), (3.6, 1.1, -44, 3.7), (4.1, 2.6, -66, 3.4))):
+        q = k.sub(b, f"p{i}", (0.06 if i % 2 else -0.06, y, z), (r, 0, 0))
+        box(m, q, -0.72, 0.72, -ln * 0.74, 0.6, -0.95, 0.95, "plume" if i // 2 % 2 else "plume_b")
+        box(m, q, -0.52, 0.52, -ln, -ln * 0.66, -0.85, 0.85, "plume" if i // 2 % 2 else "plume_b")
+    q = k.sub(b, "schweif", (0, 3.4, 4.3), (12, 0, 0))
+    box(m, q, -0.8, 0.8, -0.6, 4.6, -0.7, 0.8, "plume")
+    box(m, q, -0.55, 0.55, 4.3, 7.0, -0.5, 0.6, "plume_b")
     k.piece("x_feathers")                                                                    # drei lange Federn am Barett
     b = k.on("head", pivot=(3.6, -8.6, -2.6), rotation=(-6, 0, 16))
     octa(m, b, -0.6, 0.5, 0.75, "trim_plate", False)
@@ -993,7 +1040,7 @@ def packs(k: Kit) -> None:
 
 def build() -> tuple[Model, Kit]:
     """Alles, was zum Reich gehört."""
-    m = Model("troop", 512, 384)
+    m = Model("troop", 512, 448)
     m.tex_res = 2
     skeleton(m)
     k = Kit(m)
@@ -1038,6 +1085,29 @@ def _folk(k: Kit) -> None:
     for h in BEARD:
         lords.BEARD[h](m)
         k.pieces[f"beard_{h}"] = [f"beard_{h}"]
+    # ---- Narben der Hauptleute (wer einmal entkam, trägt sie für immer) und die Augenklappe
+    k.piece("scar_cheek")                                                                    # ein Hieb schräg über die Wange
+    b = k.on("head", pivot=(-1.9, -2.6, -3.42), rotation=(0, 0, 24))
+    box(m, b, -0.16, 0.16, -1.9, 1.7, -0.12, 0.2, "scar")
+    for y in (-1.2, -0.2, 0.8):
+        box(m, b, -0.42, 0.42, y - 0.09, y + 0.09, -0.10, 0.2, "scar_low")
+    k.piece("scar_brow")                                                                     # von der Stirn durch die Braue
+    b = k.on("head", pivot=(1.7, -4.3, -3.42), rotation=(0, 0, -9))
+    box(m, b, -0.16, 0.16, -2.4, 2.6, -0.13, 0.2, "scar")
+    box(m, b, -0.3, 0.3, -0.3, 0.0, -0.12, 0.2, "scar_low")
+    k.piece("scar_nose")                                                                     # quer über den Nasenrücken
+    b = k.on("head", pivot=(0, -3.6, -3.5), rotation=(0, 0, 82))
+    box(m, b, -0.17, 0.17, -2.3, 2.1, -0.75, 0.2, "scar")
+    k.piece("scar_burn")                                                                     # eine Brandnarbe an Kinn und Wange
+    b = k.on("head", pivot=(1.9, -1.4, -3.42))
+    box(m, b, -0.9, 1.4, -1.3, 1.2, -0.10, 0.2, "scar_low")
+    box(m, b, -0.4, 1.0, -1.8, 0.4, -0.16, 0.2, "scar")
+    k.piece("scar_eye")                                                                      # Augenklappe mit Riemen
+    b = k.on("head", pivot=(-1.7, -3.7, -3.45))
+    box(m, b, -1.15, 1.15, -0.95, 1.05, -0.22, 0.2, "patch")
+    box(m, b, -0.8, 0.8, 0.9, 1.5, -0.20, 0.2, "patch")
+    q = k.sub(b, "r", (0, -0.4, 0.0), (0, 0, -30))
+    box(m, q, -2.0, 4.4, -0.2, 0.2, -0.14, 0.2, "patch")
     k.piece("n_hands")
     mirror(lambda s, sx: (m.cube(k.on(f"hand_{s}"), (-2, 0, -2), (4, 3, 4), "skin", inflate=-0.34),))
     k.piece("n_arms")                                                                        # kräftige bloße Arme (Berserker)
@@ -1060,6 +1130,8 @@ def _folk(k: Kit) -> None:
 # Wer was trägt
 # =============================================================================================
 
+#: was ein Feldherr über der Rüstung trägt
+MARSHAL = ("h_marshal", "x_crest", "p_gold", "e_chain", "c_cape", "p_fur")
 #: Rolle → feste Stücke, Auswahl (je Zeile eines), Kampfart (Bewegungen), Helm verdeckt das Gesicht ganz?
 ROLES = {
     "footman": dict(wear=("t_gamb", "b_belt", "s_coat", "a_quilt", "g_glove", "wp_sword", "wp_shield", "k_sheath"),
@@ -1085,6 +1157,12 @@ ROLES = {
     "lancer": dict(wear=("t_plate", "b_belt", "s_mail", "a_plate", "l_plate", "p_plate", "g_steel", "h_sallet", "wp_lance"), pick=(("x_plume", ""), ("c_half", "")), moves="rider"),
     "horse_archer": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "p_cap", "g_glove", "h_nasal", "wp_bow", "k_quiver"), pick=(("c_half", ""),), moves="riderbow"),
     "dragon_rider": dict(wear=("t_scale", "b_belt", "s_mail", "a_scale", "p_scale", "l_plate", "g_steel", "h_dragon", "c_half", "wp_bow", "k_quiver"), pick=(), moves="riderbow"),
+    # die Hauptleute mit Namen (Teil 10), je Waffe einer, hier in der vollen Pracht eines Feldherrn; wer weniger Siege hat, trägt weniger davon (TroopLook.captain)
+    "captain_long": dict(wear=("t_plate", "b_belt", "s_plate", "a_plate", "l_plate", "p_plate", "g_steel", "wp_longsword", "wp_horn", "k_horn") + MARSHAL, pick=(), moves="long"),
+    "captain_great": dict(wear=("t_plate", "b_sash", "s_plate", "a_puff", "l_puff", "p_plate", "g_steel", "wp_greatsword", "wp_horn", "k_horn") + MARSHAL, pick=(), moves="great"),
+    "captain_halberd": dict(wear=("t_brig", "b_belt", "s_mail", "a_mail", "l_plate", "p_plate", "g_steel", "wp_halberd", "wp_horn", "k_horn") + MARSHAL, pick=(), moves="halberd"),
+    "captain_axes": dict(wear=("t_scale", "b_wide", "s_fur", "a_plate", "l_fur", "p_plate", "g_steel", "wp_axes") + MARSHAL, pick=(), moves="axes"),
+    "captain_sword": dict(wear=("t_plate", "b_belt", "s_plate", "a_plate", "l_plate", "p_plate", "g_steel", "wp_sword", "wp_shield", "k_sheath") + MARSHAL, pick=(), moves="sword"),
     # der Gesandte neben dem Thron: kein Krieger (RealmEnvoyEntity), aber aus demselben Kleiderschrank
     "envoy": dict(wear=("t_court", "b_sash", "s_court", "a_court", "l_hose", "n_hands", "h_chaperon", "wp_charter"), pick=(), moves="court"),
     "scout": dict(wear=("t_jerkin", "b_belt", "s_strips", "a_shirt", "l_hose", "g_glove", "h_hood", "wp_shortsword", "wp_horn", "k_horn", "k_pack"), pick=(("c_half", ""),), moves="scout"),
@@ -1095,7 +1173,7 @@ DRIVERS = ("footman", "archer", "longbowman")
 GUARDS = {"eisenmark": ("h_tower", "p_fur"), "rabenstein": ("h_raven", "p_feather"), "dornfels": ("h_sun",), "silberau": ("h_swan",), "": ("h_guard", "x_plume")}
 #: unter diesen Kopfbedeckungen ist vom Haar oben nichts zu sehen – oder gar nichts
 COVERS_TOP = ("h_beret", "h_drum", "h_wolf", "h_morion", "h_chaperon")
-COVERS_HAIR = ("h_hood", "h_mage", "h_kettle", "h_nasal", "h_sallet", "h_hound", "h_captain", "h_mask", "h_coif", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan", "h_guard")
+COVERS_HAIR = ("h_hood", "h_mage", "h_kettle", "h_nasal", "h_sallet", "h_hound", "h_captain", "h_marshal", "h_mask", "h_coif", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan", "h_guard")
 #: diese verdecken das ganze Gesicht (kein Bart, der herausschaut)
 COVERS_FACE = ("h_hound", "h_mask", "h_tower", "h_raven", "h_sun", "h_guard", "h_sallet")
 #: ganz geschlossen: vom Kopf ist nichts zu sehen

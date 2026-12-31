@@ -182,6 +182,7 @@ public final class RealmWar {
                 remember(level, piece);
                 Dynasty.enthrone(level, piece);                                             // seit 2.0: Rückkehrer und Erben
                 reinforce(level, piece);
+                io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.equip(level, piece);           // seit 2.0, Teil 10: Kanonen auf den Türmen
                 payTribute(level, piece);
                 Diplomacy.ensureEnvoy(level, piece);
             }

@@ -304,6 +304,14 @@ public final class RealmRaids {
         save(level, state);
     }
 
+    /** Der nächste Heerhaufen dieses Reichs lässt mindestens so lange (Ticks) auf sich warten (Teil 10: aus Dank für einen verschonten Hauptmann). */
+    public static void postpone(ServerLevel level, Realm realm, UUID player, long ticks) {
+        State state = state(level);
+        Feud feud = feud(state, realm, player, level.getGameTime());
+        feud.last = Math.max(feud.last, level.getGameTime() + ticks - Math.round(ModServerConfig.RAID_INTERVAL_DAYS.get() * DAY * realm.raidIntervalFactor()));
+        save(level, state);
+    }
+
     private static Feud feud(State state, Realm realm, UUID player, long now) {
         for (Feud feud : state.feuds) {
             if (feud.realm == realm && feud.player.equals(player)) {
@@ -571,6 +579,7 @@ public final class RealmRaids {
                     changed = true;
                     if (raid.quiet >= PLUNDER_TICKS && town != null) {
                         plunder(level, raid, town);
+                        io.github.sirschrolli.kingdomsatwar.war.captain.Captains.triumph(level, present, raid.player);
                         retreat(level, raid, present);
                     }
                 } else if (raid.quiet != 0) {

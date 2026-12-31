@@ -56,7 +56,39 @@ public final class SiegePoses {
             case BALLISTA -> BALLISTA_RELEASE;
             case RAM -> RAM_STRIKE;
             case SIEGE_TOWER, WAGON -> 0;
+            case CANNON -> CANNON_RELEASE;
         };
+    }
+
+    // =====================================================================================
+    // Kanone
+    // =====================================================================================
+
+    /** So lange brennt die Lunte, dann kracht es. */
+    public static final int CANNON_RELEASE = 16;
+    /** Danach springt sie zurück; so lange dauert es, bis die Mannschaft sie wieder vorgeschoben hat. */
+    private static final int CANNON_ROLL = 46;
+
+    /** Wie weit die ganze Kanone zurückgesprungen ist (Blöcke). */
+    public static float cannonKick(float t) {
+        float u = t - CANNON_RELEASE;
+        if (u < 0.0f || u > CANNON_ROLL) {
+            return 0.0f;
+        }
+        return u < 3.0f ? 0.62f * smooth(u / 3.0f) : u < 14.0f ? 0.62f : 0.62f * (1.0f - smooth((u - 14.0f) / (CANNON_ROLL - 14.0f)));
+    }
+
+    /** Wie das Rohr beim Schuss hochschlägt (Grad). */
+    public static float cannonBuck(float t) {
+        float u = t - CANNON_RELEASE;
+        return u < 0.0f || u > 16.0f ? 0.0f : 9.0f * Mth.sin(Math.min(1.0f, u / 2.0f) * Mth.HALF_PI) * (float) Math.exp(-u / 4.0);
+    }
+
+    /** Beim Laden senkt sich das Rohr ein wenig, und der Wischer fährt hinein (0 bis 1). */
+    public static float cannonSwab(float t, int reload) {
+        float a = reload * 0.45f;
+        float b = reload * 0.85f;
+        return t < a || t > b ? 0.0f : Mth.sin((t - a) / (b - a) * Mth.PI);
     }
 
     // =====================================================================================

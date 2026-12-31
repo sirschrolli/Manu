@@ -957,6 +957,12 @@ public final class ModEntities {
             siege("siege_tower", io.github.sirschrolli.kingdomsatwar.siege.SiegeType.SIEGE_TOWER);
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.siege.SiegeWeaponEntity>> WAGON =
             siege("wagon", io.github.sirschrolli.kingdomsatwar.siege.SiegeType.WAGON);
+    /** Kanone und Pulverfass (seit 2.0, Teil 10). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.siege.SiegeWeaponEntity>> CANNON =
+            siege("cannon", io.github.sirschrolli.kingdomsatwar.siege.SiegeType.CANNON);
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.siege.PowderKegEntity>> POWDER_KEG =
+            ENTITIES.registerEntityType("powder_keg", io.github.sirschrolli.kingdomsatwar.siege.PowderKegEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.74f, 0.9f).noLootTable().clientTrackingRange(10).updateInterval(1));
 
     /** Steinkugeln, Brocken und Ballistenbolzen. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.siege.SiegeProjectile>> SIEGE_PROJECTILE =
@@ -982,6 +988,7 @@ public final class ModEntities {
             case RAM -> BATTERING_RAM.get();
             case SIEGE_TOWER -> SIEGE_TOWER.get();
             case WAGON -> WAGON.get();
+            case CANNON -> CANNON.get();
         };
     }
 

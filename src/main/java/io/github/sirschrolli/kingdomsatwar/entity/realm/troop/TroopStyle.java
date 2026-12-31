@@ -71,6 +71,13 @@ public record TroopStyle(String kind, Way way, double distance, double run, floa
         all.put(role, new TroopStyle(kind, way, distance, run, guard, poise, tempo, courage));
     }
 
+    /** Ein Hauptmann mit dieser Waffe (Teil 10): Reichweite und Schritt seiner Truppe, aber zäher und wachsamer. */
+    public static TroopStyle captain(io.github.sirschrolli.kingdomsatwar.war.captain.CaptainKit kit) {
+        TroopStyle own = of(WarriorRole.CAPTAIN);
+        TroopStyle like = of(kit.like());
+        return new TroopStyle(like.kind, Way.LINE, like.distance, Math.max(own.run, like.run), Math.max(own.guard - 0.06f, like.guard), Math.max(own.poise, like.poise), own.tempo, 1.0f);
+    }
+
     /** Wie {@code role} kämpft (die Herrscher haben ihre eigene Art, siehe RealmLordEntity). */
     public static TroopStyle of(WarriorRole role) {
         return ALL.getOrDefault(role, ALL.get(WarriorRole.FOOTMAN));

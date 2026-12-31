@@ -93,7 +93,9 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         boolean aboard = entity.aboard();
         boolean drives = aboard && entity.drives() && entity.deathTime == 0;
         ArmorBreak.Step worn = ArmorBreak.step(entity);
-        TroopLook look = drives ? TroopLook.driver(entity.role(), person, worn.now()) : TroopLook.of(entity.role(), entity.realm(), person, worn.now());
+        io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge badge = entity.badge();
+        TroopLook look = drives ? TroopLook.driver(entity.role(), person, worn.now()) : badge != null ? TroopLook.captain(badge, worn.now())
+                : TroopLook.of(entity.role(), entity.realm(), person, worn.now());
         if (aboard) {
             // auf dem Streitwagen steht er frei: Er dreht sich, wohin er will (im Sattel dreht sich nur der Rumpf)
             float head = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
@@ -105,7 +107,8 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         state.motion = motion;
         state.gear = TroopTextures.gear(entity.realm(), worn.now() > 0);
         if (worn.breaks() && state.gear != null) {
-            TroopLook was = drives ? TroopLook.driver(entity.role(), person, worn.before()) : TroopLook.of(entity.role(), entity.realm(), person, worn.before());
+            TroopLook was = drives ? TroopLook.driver(entity.role(), person, worn.before()) : badge != null ? TroopLook.captain(badge, worn.before())
+                    : TroopLook.of(entity.role(), entity.realm(), person, worn.before());
             ArmorBreak.shed(entity, look.lost(was), state.gear, worn.now());
         }
         state.folk = TroopTextures.folk(look.people());
@@ -155,7 +158,13 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         in.scale = state.scale;
         in.broken = entity.isAlert();
         in.eases = true;
-        in.gait = entity.isSneaking() ? "schleicht" : null;
+        in.gait = entity.isPanicking() ? "flieht" : entity.isSneaking() ? "schleicht" : null;
+        if (entity.isPanicking()) {
+            // er schaut sich im Laufen um, ob noch jemand hinter ihm ist
+            float look360 = Mth.sin(in.time * 0.14f + entity.getId());
+            in.headYaw = 70.0f * Math.signum(look360) * Mth.clamp((Math.abs(look360) - 0.55f) * 3.0f, 0.0f, 1.0f);
+            in.headPitch = 0.0f;
+        }
         in.move = state.move;
         in.moveStart = entity.deathTime > 0 ? -1 : sequence;
         in.moveTime = state.moveTime;
@@ -192,6 +201,13 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
             RulerRenderer.trails(state.trails, state.trail, poseStack, collector);
         }
         poseStack.popPose();
+    }
+
+    /** Ein Hauptmann mit Namen (Teil 10) trägt ihn über dem Kopf, sobald man nahe genug ist. */
+    @Override
+    protected boolean shouldShowName(RealmWarriorEntity entity, double distanceSquared) {
+        return entity.badge() != null && entity.isAlive() && distanceSquared < 26.0 * 26.0 && !(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.army.CaptainsScreen)
+                || super.shouldShowName(entity, distanceSquared);
     }
 
     /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */

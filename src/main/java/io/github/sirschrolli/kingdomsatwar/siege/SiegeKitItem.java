@@ -152,6 +152,12 @@ public class SiegeKitItem extends Item {
                 add(loot, Items.LADDER, random.nextInt(3));
                 add(loot, Items.IRON_NUGGET, 4 + random.nextInt(5));
             }
+            case CANNON -> {
+                add(loot, Items.OAK_PLANKS, 2 + random.nextInt(3));
+                add(loot, Items.COPPER_INGOT, 3 + random.nextInt(5));
+                add(loot, Items.IRON_INGOT, 1 + random.nextInt(3));
+                add(loot, Items.IRON_NUGGET, 3 + random.nextInt(5));
+            }
             case WAGON -> {
                 add(loot, Items.OAK_PLANKS, 3 + random.nextInt(4));
                 add(loot, Items.STICK, 2 + random.nextInt(3));

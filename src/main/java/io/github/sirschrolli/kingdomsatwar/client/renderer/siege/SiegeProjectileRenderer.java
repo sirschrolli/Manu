@@ -35,7 +35,12 @@ public class SiegeProjectileRenderer extends EntityRenderer<SiegeProjectile, Sie
         public boolean stuck;
         /** Jede Kugel dreht sich etwas anders. */
         public float spin;
+        /** Die Kanonenkugel ist geformt wie die Kanone selbst. */
+        public io.github.sirschrolli.kingdomsatwar.client.beast.@org.jspecify.annotations.Nullable BeastPose ball;
     }
+
+    private static final float CANNONBALL = 1.45f;
+    private final io.github.sirschrolli.kingdomsatwar.client.beast.BeastModels<State> balls = new io.github.sirschrolli.kingdomsatwar.client.beast.BeastModels<>(s -> s.ball);
 
     private final SiegeModels.Stone stone;
     private final SiegeModels.Bolt bolt;
@@ -63,6 +68,12 @@ public class SiegeProjectileRenderer extends EntityRenderer<SiegeProjectile, Sie
         state.age = entity.tickCount + partialTicks;
         state.stuck = entity.stuck();
         state.spin = (entity.getId() * 37 % 360);
+        if (state.siege == SiegeType.CANNON) {
+            state.ball = new io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose(io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape.of("kanonenkugel"));
+            state.ball.glow = 0.0f;
+        } else {
+            state.ball = null;
+        }
     }
 
     @Override
@@ -70,7 +81,15 @@ public class SiegeProjectileRenderer extends EntityRenderer<SiegeProjectile, Sie
         poseStack.pushPose();
         // die Mitte des Geschosses (der Abschusspunkt) liegt in der Mitte seines Kastens
         poseStack.translate(0.0f, 0.3f, 0.0f);
-        if (s.siege == SiegeType.BALLISTA) {
+        if (s.ball != null) {
+            poseStack.rotate(Axis.YP.rotationDegrees(s.yRot + 180.0f));
+            poseStack.rotate(Axis.XP.rotationDegrees(s.spin - s.age * 11.0f));
+            // (die Mitte der Kugel liegt im Modell drei Einheiten über dem Boden)
+            poseStack.translate(0.0f, -3.0f / 16.0f * CANNONBALL, 0.0f);
+            poseStack.scale(-CANNONBALL, -CANNONBALL, CANNONBALL);
+            poseStack.translate(0.0f, -1.501f, 0.0f);
+            this.balls.submit(s, poseStack, collector, s.lightCoords, OverlayTexture.NO_OVERLAY, -1);
+        } else if (s.siege == SiegeType.BALLISTA) {
             poseStack.rotate(Axis.YP.rotationDegrees(s.yRot + 180.0f));
             poseStack.rotate(Axis.XP.rotationDegrees(s.xRot));
             // im Flug dreht sich der Bolzen langsam um sich selbst (die Federn)

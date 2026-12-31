@@ -78,6 +78,8 @@ public final class SiegeCrew {
         @Nullable UUID assigned;
         long assignedAt;
         @Nullable UUID autoTarget;
+        /** Auf der Burg eines Reichs: der Krieger, der sie bedient ({@link CastleGuns}). */
+        @Nullable UUID gunner;
         int idleTicks;
         /** Fahrzeuge: Soldaten auf dem Weg zum Aufsitzen. */
         final List<UUID> boarding = new ArrayList<>();
@@ -322,37 +324,58 @@ public final class SiegeCrew {
         if (siege.lobs()) {
             return dist >= SiegeAim.reach(siege, siege.minVelocity(), dy) * 0.9 && dist <= SiegeAim.reach(siege, siege.maxVelocity(), dy);
         }
-        if (siege == SiegeType.BALLISTA) {
-            return dist <= 64.0 && level.clip(new ClipContext(from, target.add(0.0, 0.5, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-                    weapon)).getType() == HitResult.Type.MISS;
+        if (siege.direct()) {
+            boolean cannon = siege == SiegeType.CANNON;
+            if (dist > (cannon ? 90.0 : 64.0) || cannon && Mth.atan2(dy, dist) * Mth.RAD_TO_DEG > siege.highest() - 2.0f) {
+                return false;
+            }
+            HitResult hit = level.clip(new ClipContext(from, target.add(0.0, 0.5, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, weapon));
+            // (die Kanone darf auch das Mauerwerk treffen, vor dem das Ziel steht)
+            return hit.getType() == HitResult.Type.MISS || cannon && hit.getLocation().distanceToSqr(target) < 3.0 * 3.0;
         }
         return false;
     }
 
     /** Wohin zielen, damit das Geschoss ein laufendes Ziel trifft (etwa dort, wo es bei der Ankunft ist). */
-    private static Vec3 lead(SiegeWeaponEntity weapon, LivingEntity target) {
+    static Vec3 lead(SiegeWeaponEntity weapon, LivingEntity target) {
         Vec3 at = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0);
-        Vec3 v = target.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+        boolean flies = target instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity && !target.onGround();
+        Vec3 v = flies ? target.position().subtract(target.xOld, target.yOld, target.zOld) : target.getDeltaMovement().multiply(1.0, 0.0, 1.0);
         double dist = at.subtract(weapon.launchPoint()).horizontalDistance();
-        double speed = weapon.siege() == SiegeType.BALLISTA ? weapon.siege().maxVelocity()
+        double speed = weapon.siege().direct() ? weapon.siege().maxVelocity()
                 : Math.max(0.5, SiegeAim.solve(weapon.siege(), weapon.launchPoint(), at) * Math.cos(SiegeAim.launchAngle(weapon.siege())));
         return at.add(v.scale(dist / speed * 0.8));
     }
 
     /** Der nächste Gegner in Reichweite (Monster und feindliche Krieger, keine Verbündeten). */
     private static @Nullable LivingEntity findEnemy(ServerLevel level, SiegeWeaponEntity weapon, SoldierEntity crew) {
-        double reach = weapon.siege().lobs() ? SiegeAim.reach(weapon.siege(), weapon.siege().maxVelocity(), 0.0) : 64.0;
+        boolean cannon = weapon.siege() == SiegeType.CANNON;
+        double reach = weapon.siege().lobs() ? SiegeAim.reach(weapon.siege(), weapon.siege().maxVelocity(), 0.0) : cannon ? 90.0 : 64.0;
         LivingEntity best = null;
         double bestDist = Double.MAX_VALUE;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, weapon.getBoundingBox().inflate(reach, 24.0, reach),
-                e -> e.isAlive() && e instanceof Enemy && !crew.isAlliedTo(e) && crew.canAttack(e))) {
-            double d = e.distanceToSqr(weapon);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, weapon.getBoundingBox().inflate(reach, cannon ? 60.0 : 24.0, reach),
+                e -> e.isAlive() && (e instanceof Enemy || cannon && hostileDragon(crew, e)) && !crew.isAlliedTo(e) && crew.canAttack(e))) {
+            // (für einzelne Zombies ist die Kugel zu schade: Kanonen nehmen Drachen und Truppen zuerst)
+            double d = e.distanceToSqr(weapon) * (cannon ? hostileDragon(crew, e) ? 0.2 : e instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity ? 0.6 : 2.0 : 1.0);
             if (d < bestDist && inRange(level, weapon, e.position())) {
                 best = e;
                 bestDist = d;
             }
         }
         return best;
+    }
+
+    /** Ein Drache, der es auf uns abgesehen hat (kein zahmer, keiner, der friedlich vorbeifliegt). */
+    private static boolean hostileDragon(SoldierEntity crew, LivingEntity e) {
+        if (!(e instanceof io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity dragon)) {
+            return e instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.DragonBossEntity;
+        }
+        UUID owner = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonWar.ownerOf(dragon);
+        if (owner == null) {
+            return dragon.getTarget() != null;
+        }
+        return crew.getOwnerId() != null && !owner.equals(crew.getOwnerId()) && dragon.getTarget() != null
+                && (crew.getOwnerId().equals(dragon.getTarget().getUUID()) || dragon.getTarget() instanceof SoldierEntity mate && crew.getOwnerId().equals(mate.getOwnerId()));
     }
 
     /** Ein herbeigerufener Soldat läuft zur Waffe und steigt auf (bei Fahrzeugen: alle, die herbeigerufen sind). */

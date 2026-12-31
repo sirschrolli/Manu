@@ -418,5 +418,14 @@ def felder(namen) -> None:
         print(f"{n:14s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
 
 
+def kanone(namen) -> None:
+    """{@code python3 ausgeben.py kanone [NAME …]}: Kanone, Kanonenkugel, Pulverfass (Teil 10)."""
+    from kanone import DINGE
+    for n in namen or list(DINGE):
+        w, clips = DINGE[n]()
+        r = schreibe(w, clips, n, (0.5, 1.0, 2.0), blick={w.reihe()[0]: (0.0, 0.0)})
+        print(f"{n:14s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB", flush=True)
+
+
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"kanone": kanone, "creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

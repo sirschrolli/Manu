@@ -2011,6 +2011,38 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('L', ItemTags.LOGS)
                 .unlockedBy("has_crossbow", has(Items.CROSSBOW))
                 .save(output, key("ballista"));
+        // Drachenkanone: ein Rohr aus Bronze (Kupfer), eiserne Beschläge, eine Lafette aus Holz
+        shaped(RecipeCategory.COMBAT, ModItems.CANNON_KIT.get())
+                .pattern("CCB")
+                .pattern("IGI")
+                .pattern("LPL")
+                .define('C', Items.COPPER_BLOCK.weathering().unaffected())
+                .define('B', Items.BLAZE_POWDER)
+                .define('I', Items.IRON_BLOCK)
+                .define('G', Items.GUNPOWDER)
+                .define('L', ItemTags.LOGS)
+                .define('P', ItemTags.PLANKS)
+                .unlockedBy("has_gunpowder", has(Items.GUNPOWDER))
+                .save(output, key("cannon"));
+        // Kanonenkugeln: Eisen mit einer Kartusche Pulver
+        shaped(RecipeCategory.COMBAT, ModItems.CANNONBALL.get(), 4)
+                .pattern(" I ")
+                .pattern("IGI")
+                .pattern(" I ")
+                .define('I', Items.IRON_INGOT)
+                .define('G', Items.GUNPOWDER)
+                .unlockedBy("has_gunpowder", has(Items.GUNPOWDER))
+                .save(output, key("cannonball"));
+        // Pulverfass: ein Fass voll Pulver mit einer Lunte
+        shaped(RecipeCategory.COMBAT, ModItems.POWDER_KEG.get())
+                .pattern("GSG")
+                .pattern("GBG")
+                .pattern("GGG")
+                .define('G', Items.GUNPOWDER)
+                .define('S', Items.STRING)
+                .define('B', Items.BARREL)
+                .unlockedBy("has_gunpowder", has(Items.GUNPOWDER))
+                .save(output, key("powder_keg"));
         // Rammbock: Schutzdach, ein an Ketten hängender Stamm mit Eisenkopf, Gestell
         shaped(RecipeCategory.COMBAT, ModItems.BATTERING_RAM_KIT.get())
                 .pattern("PPP")
@@ -2147,6 +2179,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('F', Items.CAMPFIRE)
                 .unlockedBy("has_cauldron", has(Items.CAULDRON))
                 .save(output, key("field_kitchen"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Camps.WAR_DRUM.get())
+                .pattern("LLL")
+                .pattern("SRS")
+                .pattern("PPP")
+                .define('L', Items.LEATHER)
+                .define('S', Items.STRING)
+                .define('R', Items.DYE.pick(net.minecraft.world.item.DyeColor.RED))
+                .define('P', ItemTags.PLANKS)
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(output, key("war_drum"));
         shapeless(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Camps.BANDAGE.get(), 3)
                 .requires(ItemTags.WOOL)
                 .requires(Items.STRING, 2)

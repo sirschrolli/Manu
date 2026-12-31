@@ -43,6 +43,19 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDIT_DEATH = register("entity.bandit.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> COMMAND_BATON = register("item.command_baton.command");
     // die neuen Waffen von 2.0, brechende Rüstung, die Zeitlupe beim Todesstoß (tools/audio/waffen_klang.py)
+    // Drachenkanone, Pulverfass und einstürzende Mauern (2.0, Teil 10; tools/audio/kanonen_klang.py)
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FUSE = register("siege.cannon.fuse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FIRE = register("siege.cannon.fire");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_FAR = register("siege.cannon.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_SWAB = register("siege.cannon.swab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANNON_RAM = register("siege.cannon.ram");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BALL_IMPACT = register("siege.ball.impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WALL_CREAK = register("siege.wall.creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WALL_COLLAPSE = register("siege.wall.collapse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEG_KICK = register("siege.keg.kick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEG_ROLL = register("siege.keg.roll");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEG_EXPLODE = register("siege.keg.explode");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_FIRE = register("item.blunderbuss.fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_POWDER = register("item.blunderbuss.powder");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLUNDERBUSS_RAM = register("item.blunderbuss.ram");

@@ -144,6 +144,13 @@ final class Showcase {
                 case "herrscher_urteil" -> RulerShowcase.verdict(steps);
                 case "herrscher_thron" -> RulerShowcase.throne(steps);
                 case "herrscher_film" -> RulerShowcase.film(steps);
+                case "kanone_bild" -> CannonShowcase.portrait(steps);
+                case "kanone_burg" -> CannonShowcase.castle(steps);
+                case "kanone_tor" -> CannonShowcase.gate(steps);
+                case "hauptleute" -> CaptainShowcase.line(steps);
+                case "hauptleute_flucht" -> CaptainShowcase.rout(steps);
+                case "hauptleute_duell" -> CaptainShowcase.duel(steps);
+                case "hauptleute_fenster" -> CaptainShowcase.screens(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);

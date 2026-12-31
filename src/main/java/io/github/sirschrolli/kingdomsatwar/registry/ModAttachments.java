@@ -107,6 +107,21 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarState::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.WarState.CODEC.fieldOf("wars")).build());
 
+    /** Die Hauptleute mit eigenem Namen (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.captain.Captains.Book>> CAPTAINS = ATTACHMENTS.register("captains",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.captain.Captains.Book::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.captain.Captains.Book.CODEC.fieldOf("captains")).build());
+
+    /** Was an den Burgen der Reiche zu Bruch ging (seit 2.0, Teil 10, an der Oberwelt): Nach ein paar ruhigen Tagen mauern sie es wieder zu. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars>> CASTLE_SCARS = ATTACHMENTS.register("castle_scars",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars.CODEC.fieldOf("castles")).build());
+
+    /** Wann die Burgen zuletzt Kanonen bekamen (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply>> CASTLE_GUNS = ATTACHMENTS.register("castle_guns",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.siege.CastleGuns.Supply.CODEC.fieldOf("castles")).build());
+
     /** Was die Reiche aus den Kämpfen mit den Spielern gelernt haben (seit 2.0, an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book>> WAR_LESSONS = ATTACHMENTS.register("war_lessons",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.WarLessons.Book::new)

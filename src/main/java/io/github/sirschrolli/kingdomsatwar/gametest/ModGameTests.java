@@ -357,6 +357,8 @@ public final class ModGameTests {
         MindGameTests.init();   // seit 2.0: die klügeren Monster
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
+        CaptainGameTests.init();    // seit 2.0, Teil 10: Hauptleute mit Namen, Mut und Angst
+        CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
         Beta12GameTests.init(); // seit 1.0 Beta 12: Haltung in der Hand, schönere Burgen
@@ -646,6 +648,8 @@ public final class ModGameTests {
         MindGameTests.register(event);
         RulerGameTests.register(event);
         RealmTroopGameTests.register(event);
+        CaptainGameTests.register(event);
+        CannonGameTests.register(event);
         DynastyGameTests.register(event);
         Beta12GameTests.register(event, environment);
         Fix11SchlossGameTests.register(event, environment);

@@ -63,6 +63,25 @@ public final class TroopArts {
         return ALL.get(role);
     }
 
+    private static final Map<io.github.sirschrolli.kingdomsatwar.war.captain.CaptainKit, List<TroopAct>> CAPTAINS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Was ein Hauptmann mit dieser Waffe kann (Teil 10): die Hiebe seiner Truppe, dazu Befehl und (mit freier Hand) das Horn. */
+    static List<TroopAct> captain(io.github.sirschrolli.kingdomsatwar.war.captain.CaptainKit kit) {
+        return CAPTAINS.computeIfAbsent(kit, k -> {
+            List<TroopAct> own = arts(WarriorRole.CAPTAIN);
+            if (k.like() == WarriorRole.CAPTAIN) {
+                return own;
+            }
+            List<TroopAct> out = new java.util.ArrayList<>(arts(k.like()));
+            for (TroopAct act : own) {
+                if (act.clip.equals("befehl") || act.clip.equals("blaest") && k.horn()) {
+                    out.add(act);
+                }
+            }
+            return List.copyOf(out);
+        });
+    }
+
     /** Die Antwort auf einen abgefangenen Schlag ({@code null}: keine). */
     static @Nullable String counter(String kind) {
         return switch (kind) {

@@ -449,11 +449,20 @@ def bare_belly(ctx: Ctx):
     return tone(ctx.pal["skin"], v)
 
 
+def scar(v: float, red: float):
+    """Altes Narbengewebe: heller als die Haut, ein wenig gerötet (``v`` Helligkeit, ``red`` Anteil Rot)."""
+    def paint(ctx: Ctx):
+        p = P.Pos(ctx)
+        k = v + P.curve(p, ctx.face, 0.05) + P.grain(ctx, 211) * 0.05
+        return mix(tone(ctx.pal["skin"], k), tone(ctx.pal["blood"], 0.72), red)
+    return paint
+
+
 def folk_materials() -> dict:
     fix = lords.common_materials()
     keep = {f"face_{n}": lords._face_paint(n) for n in truppen.FACES}
     own = {k: fix[k] for k in ("skin", "nose_skin", "hair", "hair_low", "beard", "brow", "braid")}
-    return keep | own | {"hair_ring": P.leather("tail", 0.6), "trim": P.leather("tail", 0.6), "gem": P.gem("blood"), "bare": bare_chest, "muscle": muscle, "bare_belly": bare_belly}
+    return keep | own | {"scar": scar(0.86, 0.20), "scar_low": scar(0.62, 0.34), "patch": P.leather("tail", 0.20), "hair_ring": P.leather("tail", 0.6), "trim": P.leather("tail", 0.6), "gem": P.gem("blood"), "bare": bare_chest, "muscle": muscle, "bare_belly": bare_belly}
 
 
 # =============================================================================================
@@ -555,6 +564,6 @@ def gear_pair(m: Model, k) -> tuple[Image.Image, Image.Image]:
 
 
 def folk_pair(m: Model, k) -> tuple[Image.Image, Image.Image]:
-    base = ["n_neck", "n_hands", "n_arms", "n_chest"]
+    base = ["n_neck", "n_hands", "n_arms", "n_chest", "scar_cheek", "scar_brow", "scar_nose", "scar_burn", "scar_eye"]
     sets = [base + [f"face_{f}", f"hair_{truppen.HAIR[i % len(truppen.HAIR)]}", f"beard_{truppen.BEARD[i % len(truppen.BEARD)]}"] for i, f in enumerate(truppen.FACES)]
     return coded(m, folk_materials(), shadows(k, sets, {}))

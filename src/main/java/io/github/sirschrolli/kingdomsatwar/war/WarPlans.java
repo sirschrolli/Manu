@@ -778,11 +778,13 @@ public final class WarPlans {
         int taken = RealmRaids.loot(level, town) + RealmRaids.loot(level, town);
         tell(level, war, Component.translatable("war.kingdomsatwar.lost", names(war.allies), town.name(), taken).withStyle(ChatFormatting.DARK_RED));
         level.playSound(null, war.banner, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 3.0f, 0.8f);
-        for (RealmWarriorEntity man : men(level, war)) {
+        List<RealmWarriorEntity> victors = men(level, war);
+        for (RealmWarriorEntity man : victors) {
             if (man.fighter() != null) {
                 man.fighter().gesture("jubelt");
             }
         }
+        io.github.sirschrolli.kingdomsatwar.war.captain.Captains.triumph(level, victors, war.player);
         state(level).quietUntil.put(war.player, level.getGameTime() + PEACE_LOST);
         end(level, war);
         KingdomsAtWar.LOGGER.info("{} ist geplündert ({} Gegenstände)", town.name(), taken);

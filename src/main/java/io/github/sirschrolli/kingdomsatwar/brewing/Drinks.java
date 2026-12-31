@@ -78,6 +78,12 @@ public final class Drinks {
         };
     }
 
+    /** Steigt das zu Kopf (Bier, Wein, Met, Schnaps)? */
+    public static boolean strong(net.minecraft.world.item.ItemStack stack) {
+        Drink drink = stack.isEmpty() ? null : of(stack.getItem());
+        return drink != null && drink.strength() > 0;
+    }
+
     /** Das Getränk dieses Gegenstands (oder keins). */
     public static @Nullable Drink of(Item item) {
         if (table == null) {

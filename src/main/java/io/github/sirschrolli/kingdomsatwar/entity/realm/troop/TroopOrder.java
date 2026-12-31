@@ -20,6 +20,12 @@ public record TroopOrder(Kind kind, Vec3 place, float yaw, long until, boolean w
         /** Um den Feind herum und von der Seite angreifen. */
         FLANK,
         /** Zurück zum Sammelpunkt. */
-        RETREAT
+        RETREAT,
+        /** Nur weg (Teil 10): Er rennt um sein Leben und wehrt sich nicht. */
+        FLEE,
+        /** Dorthin, was auch geschieht. */
+        GO,
+        /** Im Kreis um einen Zweikampf stehen und zusehen. */
+        RING
     }
 }

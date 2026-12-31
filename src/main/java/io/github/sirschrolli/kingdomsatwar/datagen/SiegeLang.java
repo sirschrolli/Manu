@@ -22,6 +22,31 @@ final class SiegeLang {
         weapon(text, "battering_ram", "Battering Ram", "Rammbock");
         weapon(text, "siege_tower", "Siege Tower", "Belagerungsturm");
         weapon(text, "wagon", "Covered Wagon", "Planwagen");
+        weapon(text, "cannon", "Dragon Cannon", "Drachenkanone");
+        text.add("entity.kingdomsatwar.powder_keg", "Powder Keg", "Pulverfass");
+        text.add("item.kingdomsatwar.powder_keg", "Powder Keg", "Pulverfass");
+        text.add(ModItems.loreKey("powder_keg", 1), "Put it down, kick it over (right-click) and let it roll", "Hinstellen, umtreten (Rechtsklick) und rollen lassen");
+        text.add(ModItems.loreKey("powder_keg", 2), "Light the fuse with flint and steel – and run!", "Lunte mit dem Feuerzeug anzünden – und laufen!");
+        text.add(ModItems.loreKey("powder_keg", 3), "Blows up gates and the walls of the realms' castles", "Sprengt Tore und die Mauern der Reichsburgen");
+        text.add(ModItems.loreKey("powder_keg", 4), "Sneak + right-click: pick it up again", "Schleichen + Rechtsklick: wieder aufheben");
+        text.add("item.kingdomsatwar.cannonball", "Cannonball", "Kanonenkugel");
+        text.add(ModItems.loreKey("cannonball", 1), "With its charge of powder: ammunition for the dragon cannon", "Mit Pulverladung: Munition für die Drachenkanone");
+        text.add("subtitles.kingdomsatwar.siege.cannon.fuse", "Fuse hisses", "Lunte zischt");
+        text.add("subtitles.kingdomsatwar.siege.cannon.fire", "Cannon roars", "Kanone donnert");
+        text.add("subtitles.kingdomsatwar.siege.cannon.far", "Distant cannon thunder", "Kanonendonner in der Ferne");
+        text.add("subtitles.kingdomsatwar.siege.cannon.swab", "Cannon is swabbed", "Kanone wird ausgewischt");
+        text.add("subtitles.kingdomsatwar.siege.cannon.ram", "Cannonball is rammed home", "Kanonenkugel wird angesetzt");
+        text.add("subtitles.kingdomsatwar.siege.ball.impact", "Cannonball strikes", "Kanonenkugel schlägt ein");
+        text.add("subtitles.kingdomsatwar.siege.wall.creak", "Wall groans", "Mauer knirscht");
+        text.add("subtitles.kingdomsatwar.siege.wall.collapse", "Wall collapses", "Mauer stürzt ein");
+        text.add("subtitles.kingdomsatwar.siege.keg.kick", "Keg is kicked", "Fass wird umgetreten");
+        text.add("subtitles.kingdomsatwar.siege.keg.roll", "Keg rolls", "Fass rollt");
+        text.add("subtitles.kingdomsatwar.siege.keg.explode", "Powder keg explodes", "Pulverfass explodiert");
+        text.add("siege.kingdomsatwar.breach", "The wall is falling! There is a breach in the castle of %s.", "Die Mauer stürzt ein! In der Burg (%s) klafft eine Bresche.");
+        text.add("siege.kingdomsatwar.gun.manned", "Its crew is still here – defeat them first", "Die Mannschaft steht noch da – besiege sie zuerst");
+        text.add("siege.kingdomsatwar.gun.seized", "The cannon is yours – turn it around!", "Die Kanone gehört dir – dreh sie herum!");
+        text.add("siege.kingdomsatwar.controls.cannon", "Look: aim, even up at dragons · W/S: push · Space: fire · Sneak: step back",
+                "Blick: zielen, auch hoch zu Drachen · W/S: schieben · Leertaste: Feuer · Schleichen: zurücktreten");
         text.add("entity.kingdomsatwar.siege_projectile", "Siege Projectile", "Belagerungsgeschoss");
 
         String place = "Place it on the ground, right-click: man it";
@@ -38,6 +63,9 @@ final class SiegeLang {
                 dismantle, dismantleDe, tow, towDe);
         lore(text, "ballista", place, placeDe,
                 "Shoots heavy bolts fast and straight – pierces armour", "Schießt schwere Bolzen schnell und gerade – durchschlägt Rüstungen",
+                dismantle, dismantleDe, tow, towDe);
+        lore(text, "cannon", place, placeDe,
+                "Shoots iron balls far and straight – breaches castle walls, brings down dragons", "Schießt Eisenkugeln weit und gerade – schlägt Breschen, holt Drachen vom Himmel",
                 dismantle, dismantleDe, tow, towDe);
         lore(text, "battering_ram", "Place it on the ground, right-click: push it", "Auf den Boden setzen, Rechtsklick: schieben",
                 "Breaks gates, doors and iron bars", "Bricht Tore, Türen und Eisengitter auf",
@@ -143,6 +171,8 @@ final class SiegeLang {
         text.add("siege.kingdomsatwar.crew.halt", "%s: halt!", "%s: halt!");
 
         // --- Tod durch Belagerungswaffen ---
+        death(text, "cannonball", "%1$s was hit by a cannonball from %2$s", "%1$s wurde von einer Kanonenkugel von %2$s getroffen",
+                "%1$s was hit by a cannonball while fighting %2$s", "%1$s wurde im Kampf gegen %2$s von einer Kanonenkugel getroffen");
         death(text, "siege_stone", "%1$s was crushed by a stone from %2$s", "%1$s wurde von einer Steinkugel von %2$s zerschmettert",
                 "%1$s was crushed by a stone ball while fighting %2$s", "%1$s wurde im Kampf gegen %2$s von einer Steinkugel zerschmettert");
         death(text, "ballista_bolt", "%1$s was skewered by %2$s", "%1$s wurde von %2$s aufgespießt",

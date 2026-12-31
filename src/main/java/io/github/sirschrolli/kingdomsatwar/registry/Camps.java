@@ -48,6 +48,11 @@ public final class Camps {
                     .lightLevel(state -> 13).pushReaction(PushReaction.IMMOVEABLE),
             ip -> ip.component(DataComponents.LORE, ModItems.lore("field_kitchen", 2)), ModBlocks.KINGDOM_TAB);
 
+    /** Die Kriegstrommel (seit 2.0, Teil 10): macht den eigenen Soldaten Mut. */
+    public static final DeferredBlock<io.github.sirschrolli.kingdomsatwar.war.WarDrumBlock> WAR_DRUM = ModBlocks.blockWithItem("war_drum", io.github.sirschrolli.kingdomsatwar.war.WarDrumBlock::new,
+            p -> p.mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASS).strength(1.2f, 2.0f).sound(SoundType.WOOD).noOcclusion().ignitedByLava(),
+            ip -> ip.component(DataComponents.LORE, ModItems.lore("war_drum", 2)), ModBlocks.KINGDOM_TAB);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FieldKitchenBlockEntity>> FIELD_KITCHEN_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("field_kitchen",
                     () -> new BlockEntityType<>(FieldKitchenBlockEntity::new, FIELD_KITCHEN.get()));

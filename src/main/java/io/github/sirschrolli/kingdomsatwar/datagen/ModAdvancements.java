@@ -506,6 +506,15 @@ final class ModAdvancements extends AdvancementSubProvider {
         warriors.text("War of the Realms", "Krieg der Reiche", "Defeat a warrior of a foreign realm", "Besiege einen Krieger eines fremden Reiches");
         node("kingdoms/war_chariot", "kingdoms/realm_warrior", vanilla(Items.SADDLE)).when("chariot", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.CHARIOT).get()))
                 .text("Losing Its Wheels", "Rad ab", "Wreck a war chariot", "Zerbrich einen Streitwagen");
+        // seit 2.0, Teil 10: die Hauptleute mit Namen
+        node("kingdoms/captain_slain", "kingdoms/realm_warrior", vanilla(Items.GOLDEN_HELMET)).when("captain", p -> granted())
+                .text("A Name Struck Off", "Ein Name weniger", "Defeat a captain who has a name", "Besiege einen Hauptmann, der einen Namen hat");
+        node("kingdoms/captain_flaw", "kingdoms/captain_slain", vanilla(Items.SPYGLASS)).when("flaw", p -> granted())
+                .text("Everyone Has One", "Jeder hat eine", "Find out the weakness of a captain", "Finde die Schwäche eines Hauptmanns heraus");
+        node("kingdoms/captain_hired", "kingdoms/captain_slain", vanilla(Items.GOLD_INGOT)).goal().when("hired", p -> granted())
+                .text("Changing Colours", "Farbe gewechselt", "Take a defeated captain into your service", "Nimm einen besiegten Hauptmann in deinen Dienst");
+        node("kingdoms/captain_spared", "kingdoms/captain_slain", vanilla(Items.WIND_CHARGE)).when("spared", p -> granted())
+                .text("Until We Meet Again", "Man sieht sich", "Let a defeated captain go", "Lass einen besiegten Hauptmann laufen");
         node("kingdoms/dragon_rider", "kingdoms/realm_warrior", ModItems.DRAGON_SADDLE).goal().any()
                 .when("rider", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.DRAGON_RIDER).get())).when("dragon", p -> granted())
                 .text("Shot Out of the Sky", "Vom Himmel geholt", "Defeat a dragon rider of a foreign realm or bring down his dragon",
@@ -603,6 +612,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("ballista", p -> p.has(ModItems.BALLISTA_KIT.get())).when("ram", p -> p.has(ModItems.BATTERING_RAM_KIT.get()))
                 .when("tower", p -> p.has(ModItems.SIEGE_TOWER_KIT.get()))
                 .text("Siegecraft", "Belagerungskunst", "Get the kit for a siege engine", "Besorge dir den Bausatz einer Belagerungsmaschine");
+        // seit 2.0, Teil 10: Kanone, Pulverfass, Bresche
+        node("kingdoms/cannon", "kingdoms/siege", ModItems.CANNON_KIT).when("cannon", p -> p.has(ModItems.CANNON_KIT.get()))
+                .text("The Last Argument", "Das letzte Argument", "Get the kit for a dragon cannon", "Besorge dir den Bausatz einer Drachenkanone");
+        node("kingdoms/breach", "kingdoms/cannon", ModItems.POWDER_KEG).goal().when("breach", p -> granted())
+                .text("Knock, Knock", "Klopf, klopf", "Bring down a stretch of wall of a realm's castle", "Bring ein Stück Mauer einer Reichsburg zum Einsturz");
         node("kingdoms/command", "kingdoms/siege", ModItems.COMMAND_BATON).when("baton", p -> p.has(ModItems.COMMAND_BATON.get()))
                 .text("Commander", "Befehlshaber", "Get a command baton", "Besorge dir einen Befehlsstab");
         // das Heerlager (3.0.6)

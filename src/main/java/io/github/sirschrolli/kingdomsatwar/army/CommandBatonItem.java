@@ -61,6 +61,11 @@ public class CommandBatonItem extends Item {
                 player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.command.none").withStyle(ChatFormatting.GRAY));
             } else {
                 this.command(serverLevel, player, soldiers);
+                // seit 2.0, Teil 10: Wer seinen Herrn hört, fasst neuen Mut
+                int heart = io.github.sirschrolli.kingdomsatwar.war.Courage.rally(serverLevel, player, 26.0, 45.0f);
+                if (heart > 0) {
+                    player.sendOverlayMessage(Component.translatable("courage.kingdomsatwar.rallied", heart).withStyle(ChatFormatting.GOLD));
+                }
             }
             player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
         }

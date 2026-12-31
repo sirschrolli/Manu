@@ -108,7 +108,12 @@ import org.jspecify.annotations.Nullable;
  * Belagerungsknechte bessern Belagerungswaffen aus. Jeder Soldat hat einen Namen und ein eigenes Gesicht; seine Stimme
  * spricht die Sprache des jeweiligen Spielers.
  */
-public class SoldierEntity extends PathfinderMob implements OwnableEntity, RangedAttackMob {
+public class SoldierEntity extends PathfinderMob implements OwnableEntity, RangedAttackMob, io.github.sirschrolli.kingdomsatwar.war.Courage.Brave {
+    /** Sein Mut (Teil 10): Wer keinen mehr hat, läuft davon, bis er sich fängt. */
+    private final io.github.sirschrolli.kingdomsatwar.war.Courage courage = new io.github.sirschrolli.kingdomsatwar.war.Courage(this);
+    /** Ein Hauptmann mit Namen, der die Seiten gewechselt hat (Teil 10), behält seine Eigenart ({@code null}: ein gewöhnlicher Soldat). */
+    private io.github.sirschrolli.kingdomsatwar.war.captain.@Nullable Quirk quirk;
+    private boolean lady;
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER =
             SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final EntityDataAccessor<Byte> DATA_MODE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
@@ -271,6 +276,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         EntityReference.store(this.getOwnerReference(), output, "Owner");
+        if (this.quirk != null) {
+            output.putString("Quirk", this.quirk.id());
+            output.putBoolean("Lady", this.lady);
+        }
         output.putInt("SoldierMode", this.getMode());
         output.putInt("Variant", this.getVariant());
         if (this.post != null) {
@@ -318,6 +327,8 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         EntityReference<LivingEntity> owner = EntityReference.read(input, "Owner");
+        this.quirk = io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.byId(input.getStringOr("Quirk", ""));
+        this.lady = input.getBooleanOr("Lady", false);
         this.entityData.set(DATA_OWNER, Optional.ofNullable(owner));
         this.entityData.set(DATA_MODE, (byte) Mth.clamp(input.getIntOr("SoldierMode", MODE_FOLLOW), 0, 2));
         this.setVariant(input.getIntOr("Variant", 0));
@@ -668,6 +679,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return;
         }
         int rank = this.getRank();
+        if (this.quirk != null) {
+            // „Wulfram der Fuchs ★★“
+            Component full = io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge.fullName(name, this.quirk, this.lady);
+            this.setCustomName(rank == 0 ? full : full.copy().append(" " + "★".repeat(rank)));
+            return;
+        }
         this.setCustomName(rank == 0
                 ? Component.translatable("soldier.kingdomsatwar.name", Component.translatable(this.soldierType.translationKey()), name)
                 : Component.translatable("soldier.kingdomsatwar.name.ranked", Component.translatable(this.soldierType.translationKey()), name,
@@ -688,8 +705,49 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         return Mth.clamp(variant, 0, hasWoman ? Math.max(0, n - 2) : n - 1);
     }
 
+    /** Ein Hauptmann der Reiche tritt in den Dienst eines Spielers (Teil 10): Name, Eigenart und ein Teil seiner Erfahrung bleiben ihm. */
+    public void becomeCaptain(String name, boolean female, io.github.sirschrolli.kingdomsatwar.war.captain.Quirk quirk, int level) {
+        this.personalName = name;
+        this.quirk = quirk;
+        this.lady = female;
+        for (int i = 0; i < this.soldierType.variants(); i++) {
+            if (this.soldierType.isFeminine(i) == female) {
+                this.setVariant(i);
+                break;
+            }
+        }
+        int fights = Math.min(io.github.sirschrolli.kingdomsatwar.army.Veterancy.MAX_LEVEL, 2 + level);
+        for (int xp = 0; xp < 200_000; xp += 25) {
+            if (io.github.sirschrolli.kingdomsatwar.army.Veterancy.levelFor(xp) >= fights) {
+                this.setCombatExperience(xp);
+                break;
+            }
+        }
+        this.refreshName();
+        this.setHealth(this.getMaxHealth());
+    }
+
+    /** Wessen Eigenart gerade auf ihn wirkt (Hauptleute mit Namen in seiner Nähe). */
+    private java.util.Set<io.github.sirschrolli.kingdomsatwar.war.captain.Quirk> led = java.util.Set.of();
+
+    public java.util.Set<io.github.sirschrolli.kingdomsatwar.war.captain.Quirk> ledBy() {
+        return this.led;
+    }
+
+    /** Die Eigenart eines Hauptmanns mit Namen ({@code null}: keine). */
+    public io.github.sirschrolli.kingdomsatwar.war.captain.@Nullable Quirk quirk() {
+        return this.quirk;
+    }
+
+    @Override
+    public io.github.sirschrolli.kingdomsatwar.war.Courage courage() {
+        return this.courage;
+    }
+
     /** Übernimmt alles Persönliche von einem anderen Soldaten (bei der Beförderung zu einer anderen Art). */
     public void copyPersonFrom(SoldierEntity other) {
+        this.quirk = other.quirk;
+        this.lady = other.lady;
         this.entityData.set(DATA_OWNER, other.entityData.get(DATA_OWNER));
         this.entityData.set(DATA_MODE, (byte) other.getMode());
         this.post = other.post;
@@ -1011,8 +1069,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         if (this.soldierType == SoldierType.MAN_AT_ARMS && source.is(DamageTypeTags.IS_PROJECTILE)) {
             damage *= 0.7f; // am Plattenpanzer gleiten viele Pfeile ab
         }
+        damage *= io.github.sirschrolli.kingdomsatwar.war.captain.OwnCaptains.shield(level, this);
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt) {
+            this.courage.wounded(level, damage, attacker);
             this.lastHurtTick = this.tickCount;
             if (io.github.sirschrolli.kingdomsatwar.army.Veterancy.secondWind(level, this, this.lastSecondWind)) {
                 this.lastSecondWind = this.tickCount;
@@ -1076,6 +1136,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         ItemStack arrowStack = new ItemStack(Items.ARROW);
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        if (this.led.contains(io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.TORCH)) {
+            arrow.igniteForSeconds(6.0f);
+        }
+        if (this.led.contains(io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.HAWK)) {
+            arrow.setBaseDamage(2.6);
+        }
         double dx = target.getX() - this.getX();
         double dy = target.getY(0.3333) - arrow.getY();
         double dz = target.getZ() - this.getZ();
@@ -1361,6 +1427,10 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             }
             return;
         }
+        if ((this.tickCount + this.getId()) % 20 == 0) {
+            this.led = io.github.sirschrolli.kingdomsatwar.war.captain.OwnCaptains.refresh(level, this);
+        }
+        this.courage.tick(level);
         if (this.voiceCooldown > 0) {
             this.voiceCooldown--;
         }
@@ -1808,6 +1878,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         }
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.war.Courage.fallen(level, this, source.getEntity());
             io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());
             io.github.sirschrolli.kingdomsatwar.group.TroopLoans.ended(level.getServer(), this.getUUID());
         }
@@ -1834,6 +1905,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new PanicGoal());
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new DodgeFuseGoal(this) {
             @Override
@@ -1857,6 +1929,45 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 (target, level) -> this.isVillageGuard() && io.github.sirschrolli.kingdomsatwar.vampire.Vampirism.shunned(target)
                         || this.feudFoe(target)));
+    }
+
+    /** Der Mut hat ihn verlassen (Teil 10): Er rennt, und solange er rennt, denkt er an nichts anderes. */
+    private final class PanicGoal extends Goal {
+        private int repath;
+
+        PanicGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return SoldierEntity.this.courage.panics() && !SoldierEntity.this.isPassenger();
+        }
+
+        @Override
+        public void start() {
+            this.repath = 0;
+            SoldierEntity.this.stopUsingItem();
+        }
+
+        @Override
+        public void stop() {
+            SoldierEntity.this.getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            Vec3 to = SoldierEntity.this.courage.refuge();
+            if (to != Vec3.ZERO && --this.repath <= 0) {
+                this.repath = 8;
+                SoldierEntity.this.getNavigation().moveTo(to.x, to.y, to.z, 1.35);
+            }
+        }
     }
 
     /** Folgt dem Besitzer; fällt der Soldat zu weit zurück, springt er zu ihm. */

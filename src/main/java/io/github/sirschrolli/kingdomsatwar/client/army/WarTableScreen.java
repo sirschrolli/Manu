@@ -143,6 +143,9 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
                 button -> ClientPacketDistributor.sendToServer(new ProvisionPayload(this.tablePos))).icon(new ItemStack(Items.BREAD)));
         this.campaignButton = this.addRenderableWidget(new WoodButton(this.left + WIDTH - LIST_X - third, this.top + BAR_Y, third, BUTTON_H,
                 Component.translatable("gui.kingdomsatwar.recruitment.march"), button -> this.campaign()));
+        // die Hauptleute der Reiche, die man kennt (Teil 10), über dem Fenster rechts
+        this.addRenderableWidget(new WoodButton(this.left + WIDTH - 112, Math.max(2, this.top - 22), 108, BUTTON_H, Component.translatable("gui.kingdomsatwar.captains.open"),
+                button -> ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.CaptainListRequestPayload.INSTANCE)).icon(new ItemStack(Items.GOLDEN_HELMET)));
         int half = (WIDTH - LIST_X - PREVIEW_X - 4) / 2;
         this.rankButton = this.addRenderableWidget(new WoodButton(this.left + PREVIEW_X, this.top + TRAIN_Y, half, BUTTON_H,
                 Component.translatable("gui.kingdomsatwar.recruitment.rank_up"), button -> this.train(Training.Action.RANK)));

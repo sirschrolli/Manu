@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "36";   // 2.0: die neuen Waffen des Helden (Parade, Blasrohr, Donnerbüchse: was andere Spieler davon sehen)
+    private static final String PROTOCOL = "37";   // 2.0, Teil 10: Hauptleute mit Namen
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -121,6 +121,10 @@ public final class ModNetwork {
         toClient(registrar, MeteorShowerPayload.TYPE, MeteorShowerPayload.STREAM_CODEC);
         toClient(registrar, OpenEnvoyPayload.TYPE, OpenEnvoyPayload.STREAM_CODEC);
         toClient(registrar, OpenVerdictPayload.TYPE, OpenVerdictPayload.STREAM_CODEC);
+        toClient(registrar, OpenCaptainPayload.TYPE, OpenCaptainPayload.STREAM_CODEC);                   // Teil 10: ein Hauptmann kniet vor dir
+        toClient(registrar, CaptainListPayload.TYPE, CaptainListPayload.STREAM_CODEC);
+        toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
+        toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);
         toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);
         toClient(registrar, OpenDungeonMasterPayload.TYPE, OpenDungeonMasterPayload.STREAM_CODEC);
         toClient(registrar, DungeonWatchOfferPayload.TYPE, DungeonWatchOfferPayload.STREAM_CODEC);

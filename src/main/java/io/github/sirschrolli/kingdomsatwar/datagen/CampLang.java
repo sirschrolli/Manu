@@ -13,6 +13,9 @@ final class CampLang {
         text.add("lore.kingdomsatwar.field_kitchen.1", "Put food in – ladle stew out with a bowl", "Essen hinein – mit einer Schüssel Eintopf heraus");
         text.add("lore.kingdomsatwar.field_kitchen.2", "Soldiers nearby eat warm and heal twice as fast",
                 "Soldaten in der Nähe essen warm und heilen doppelt so schnell");
+        text.add("block.kingdomsatwar.war_drum", "War Drum", "Kriegstrommel");
+        text.add("lore.kingdomsatwar.war_drum.1", "Beat it: your soldiers nearby take heart", "Schlag sie: Deine Soldaten in der Nähe fassen Mut");
+        text.add("lore.kingdomsatwar.war_drum.2", "They hold their ground and run faster for a while", "Sie halten stand und sind eine Weile schneller");
         text.add("item.kingdomsatwar.bandage", "Bandage", "Verband");
         text.add("lore.kingdomsatwar.bandage.1", "Use it on one of your wounded soldiers", "An einem deiner verwundeten Soldaten benutzen");
         text.add("lore.kingdomsatwar.bandage.2", "A field surgeon is trained with it", "Damit bildet man einen Feldscher aus");

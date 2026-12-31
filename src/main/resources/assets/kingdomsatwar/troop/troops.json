@@ -960,6 +960,13 @@
    "p_plate_shoulder_r",
    "p_plate_shoulder_l"
   ],
+  "p_gold": [
+   "p_gold_shoulder_r",
+   "p_gold_shoulder_l"
+  ],
+  "e_chain": [
+   "e_chain_chest"
+  ],
   "p_left": [
    "p_left_shoulder_l"
   ],
@@ -1056,6 +1063,9 @@
   "h_captain": [
    "h_captain_head"
   ],
+  "h_marshal": [
+   "h_marshal_head"
+  ],
   "h_beret": [
    "h_beret_head"
   ],
@@ -1104,6 +1114,9 @@
   ],
   "x_plume": [
    "x_plume_head"
+  ],
+  "x_crest": [
+   "x_crest_head"
   ],
   "x_feathers": [
    "x_feathers_head"
@@ -1281,6 +1294,21 @@
   ],
   "beard_long": [
    "beard_long"
+  ],
+  "scar_cheek": [
+   "scar_cheek_head"
+  ],
+  "scar_brow": [
+   "scar_brow_head"
+  ],
+  "scar_nose": [
+   "scar_nose_head"
+  ],
+  "scar_burn": [
+   "scar_burn_head"
+  ],
+  "scar_eye": [
+   "scar_eye_head"
   ],
   "n_hands": [
    "n_hands_hand_r",
@@ -1810,23 +1838,6 @@
    ],
    "moves": "rider"
   },
-  "dragon_rider": {
-   "wear": [
-    "t_scale",
-    "b_belt",
-    "s_mail",
-    "a_scale",
-    "p_scale",
-    "l_plate",
-    "g_steel",
-    "h_dragon",
-    "c_half",
-    "wp_bow",
-    "k_quiver"
-   ],
-   "pick": [],
-   "moves": "riderbow"
-  },
   "horse_archer": {
    "wear": [
     "t_jerkin",
@@ -1847,6 +1858,131 @@
     ]
    ],
    "moves": "riderbow"
+  },
+  "dragon_rider": {
+   "wear": [
+    "t_scale",
+    "b_belt",
+    "s_mail",
+    "a_scale",
+    "p_scale",
+    "l_plate",
+    "g_steel",
+    "h_dragon",
+    "c_half",
+    "wp_bow",
+    "k_quiver"
+   ],
+   "pick": [],
+   "moves": "riderbow"
+  },
+  "captain_long": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_longsword",
+    "wp_horn",
+    "k_horn",
+    "h_marshal",
+    "x_crest",
+    "p_gold",
+    "e_chain",
+    "c_cape",
+    "p_fur"
+   ],
+   "pick": [],
+   "moves": "long"
+  },
+  "captain_great": {
+   "wear": [
+    "t_plate",
+    "b_sash",
+    "s_plate",
+    "a_puff",
+    "l_puff",
+    "p_plate",
+    "g_steel",
+    "wp_greatsword",
+    "wp_horn",
+    "k_horn",
+    "h_marshal",
+    "x_crest",
+    "p_gold",
+    "e_chain",
+    "c_cape",
+    "p_fur"
+   ],
+   "pick": [],
+   "moves": "great"
+  },
+  "captain_halberd": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_mail",
+    "a_mail",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_halberd",
+    "wp_horn",
+    "k_horn",
+    "h_marshal",
+    "x_crest",
+    "p_gold",
+    "e_chain",
+    "c_cape",
+    "p_fur"
+   ],
+   "pick": [],
+   "moves": "halberd"
+  },
+  "captain_axes": {
+   "wear": [
+    "t_scale",
+    "b_wide",
+    "s_fur",
+    "a_plate",
+    "l_fur",
+    "p_plate",
+    "g_steel",
+    "wp_axes",
+    "h_marshal",
+    "x_crest",
+    "p_gold",
+    "e_chain",
+    "c_cape",
+    "p_fur"
+   ],
+   "pick": [],
+   "moves": "axes"
+  },
+  "captain_sword": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_sword",
+    "wp_shield",
+    "k_sheath",
+    "h_marshal",
+    "x_crest",
+    "p_gold",
+    "e_chain",
+    "c_cape",
+    "p_fur"
+   ],
+   "pick": [],
+   "moves": "sword"
   },
   "envoy": {
    "wear": [
@@ -1920,6 +2056,7 @@
   "h_sallet",
   "h_hound",
   "h_captain",
+  "h_marshal",
   "h_mask",
   "h_coif",
   "h_dragon",

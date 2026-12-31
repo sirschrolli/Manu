@@ -761,6 +761,13 @@ public final class Reign {
                         }
                         lines.add(Component.translatable("reign.kingdomsatwar.spy.plans", realm.displayName()).withStyle(ChatFormatting.GOLD));
                         lines.add(plansReport(overworld, town, realm).withStyle(ChatFormatting.GRAY));
+                        // seit 2.0, Teil 10: und er hat sich unter den Hauptleuten umgehört
+                        if (reader != null) {
+                            var captain = io.github.sirschrolli.kingdomsatwar.war.captain.Captains.rumour(overworld, realm, reader, overworld.getRandom().nextFloat() < 0.6f);
+                            if (captain != null) {
+                                lines.add(Component.translatable("captain.kingdomsatwar.rumour", captain.fullName().withStyle(ChatFormatting.WHITE), captain.title()).withStyle(ChatFormatting.GRAY));
+                            }
+                        }
                     }
                     case SABOTAGE -> {
                         state.setSabotagedUntil(realm, Math.max(state.sabotagedUntil(realm), now + SPY_EFFECT));

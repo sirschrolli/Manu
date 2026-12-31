@@ -122,6 +122,7 @@ public final class SessionState {
             "inn.Inn: SLEEPING",
             "lock.BarrelLocks: FAILS",
             "siege.SiegeCrew: SELECTED",
+            "siege.WallCollapse: RUNNING",
             "tourney.Tournament: BARS",
             "war.Disguise: SUSPICION TOLD",
             "war.LandWatch: LAST",
@@ -162,6 +163,8 @@ public final class SessionState {
             // alle Stimmen der Landschaft und woraus ein Block ist
             "world.ambience.Voices#ALL", "world.ambience.Matter#KNOWN", "world.ambience.AmbienceProfiles#UNDER", "world.ambience.AmbienceProfiles#PLACES",
             "world.ambience.Landmark#KNOWN",
+            // wie ein Hauptmann aussieht (aus seiner Zeile gelesen) und welche Stufe zu welchem Stein gehört
+            "war.captain.CaptainBadge#KNOWN", "siege.WallCollapse#SLABS", "entity.realm.troop.TroopArts#CAPTAINS",
             "worldgen.lair.LairDesigns#DESIGNS", "worldgen.overworld.OverworldFeatures#ENTRIES", "worldgen.overworld.StandardBiomes#TOUCHES",
             "worldgen.overworld.StandardBiomes#PARTICLES", "worldgen.overworld.StandardBiomes#COLORS", "worldgen.realm.CastleDesign#CACHE",
             "worldgen.site.Wonders#ALL", "world.SessionState#FIELDS", "entity.creature.farm.FarmAnimalConversion$Originals#MAP",
@@ -185,6 +188,8 @@ public final class SessionState {
             new Start("group.Lobby", "room", null),
             new Start("group.Lobby", "question", null),
             new Start("group.Lobby", "heldAt", -1L),
+            new Start("siege.WallCollapse", "lastCastle", null),
+            new Start("siege.WallCollapse", "devCastle", null),
             new Start("war.RealmWar", "activeCache", List.of()),
             new Start("war.RealmWar", "activeTime", Long.MIN_VALUE));
 
