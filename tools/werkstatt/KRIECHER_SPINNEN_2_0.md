@@ -114,9 +114,26 @@ Art in `SpiderKind`.
 | Geißelspinne (groß) | Tiefe | tastet mit langen Fühlern | **Peitschenhiebe**, schlagen den Schild weg |
 | Höhlenspinne (klein) | Höhle | in Gruppen über die Decke | **Giftspritzer** |
 
-Danach mit demselben Baukasten: Eisspinne, Spinnling, Weberin, Brutmutter, Spinnenkönigin, Spinnenritter, Sternenweberin und Sternspinnling; dann Geckos und Echsen statt der Mooslinge (vier Beine, `pol` kleiner 1).
+**Dungeons und Bosse** (derselbe Baukasten): `spinne_nest.py` (Körper) und `spinne_nest_clips.py` (Bewegungen: `kunst1` … in der Reihenfolge ihrer Künste, `schlaf`, `erwachen`, `hieb`; bei der Sternenweberin heißen sie wie ihre Angriffe).
+Im Spiel: `entity/dungeon/monster/DungeonSpider` (Eisspinne, Spinnling, Netzweberin klettern, lauern, seilen sich ab), `entity/miniboss/SpiderBoss` (was der Zeichner wissen muss), `SilkDrop` (neue sechste Kunst der Königin: an die Decke, Kreis am Boden, Sturz),
+`client/renderer/spider/DungeonSpiderRenderer`, `SpiderBossRenderer`, `client/renderer/voidrealm/StarWeaverRenderer`. Die alten Modelle, Bemalungen und die Mooslinge sind fort.
 
-**Stand 31.12., 4:05:** Alle elf Körper samt Gang, Decke, Wand, Faden laufen im Spiel (Vorführungen `spinnen`, `spinnen_nacht`, `film_spinnen_gang1..3`, `film_spinnen_klettern`, `film_spinnen_kante`; Tests `spider_*`). Als Nächstes: Kostprobe schicken, dann die Angriffe.
+**Geckos und Echsen** (Einstellung „Aussehen der Spinnen“, intern weiter `MOOSLING`, damit alte Einstellungen gelten; `ModClientConfig.lizards()`): zu jeder Spinne eine Echse mit denselben Namen, Längen und Marken ihrer Bewegungen
+(`echse.py`, `echse_clips.py`, `echse_nest.py`, `echse_nest_clips.py`; `python3 echse_clips.py pruefe` vergleicht alle mit den Spinnen). Statt des Fadens eine Ranke, statt eines Beins verliert sie den Schwanz, auch die Bossleisten zeigen Echsen
+(`textures/gui/boss_bar/echse_*.png`).
+
+**Jagdspinne und Basilisk laufen über Wasser** (`CrawlingSpider.floats`, `getLiquidCollisionShape` 14 von 16 hoch). **Eingesponnen** (`Webbing`, `Webbed`, `client/spider/WebClient`): COCOON und NET halten fest, FROST bremst, GRIP ist der Griff der Spinne; vier bis zwölf Rucke mit der
+Sprungtaste, ein Freund schneidet auf einen Hieb los. Wer kein Spieler ist, strampelt von selbst; Bosse und alles über 300 Leben zerreißt die Seide.
+
+**Nach Änderungen an den Körpern:** `cd tools/wesen; python3 ausgeben.py spinne ART…` und `python3 ausgeben.py echse ART…`, Seide mit `python3 seide.py`, Bossleisten mit `bossbar_textures` (Elemente `spider_queen`, `spider_knight`, `brood_mother`, `star_weaver`), Eier mit `tools/items_eggs_spinnen.py`.
+
+**Vorführungen:** Bilder `spinnen_natur`, `echsen_natur` (jede Art in ihrer Heimat), `spinnen`, `echsen`, `nestspinnen`, `nestechsen`, `nestleisten`, `spinnen_netz` (eingesponnen, eigener Blick), `spinnen_nacht`, `spinnen_tempo` (Rechenzeit); Filme `film_spinnen_…` und `film_echsen_…`
+(`angriff1..4`, `falltuer`, `decke`, `faden`, `wasser`, `gang1..3`, `kante`), `film_nest_…` und `film_nestechse_…` (`koenigin`, `ritter`, `brutmutter`, `sternweberin`, `dungeon`). In den Filmen steht die Zeit still und geht je Bild einen Tick weiter: Was an `ServerTickEvent` hängt,
+muss `tickRateManager().runsNormally()` fragen, sonst läuft es dort fünfmal so schnell.
+Tests: `spider_*` (32), `miniboss_*`, `nest_*`, `dungeon_monster_*`, `star_weaver_*`, `voices_*`.
+
+**Stand 31.12., 6:05:** Die Kostprobe (Film „Spinnen Kostprobe.mp4“, Tafeln „Spinnen 1 Freie Welt.jpg“ und „Spinnen 2 Bosse und Geckos.jpg“, alles in `/home/claude/werk/ausgabe/spinnen/`) ist um 5:53 geschickt, mit der Frage, ob es eine 10/10 ist. **Offen: sein Urteil.**
+Übersetzt und geprüft (Läufe ns1 bis ns6: alle Tests grün, jede Attacke im Film gesehen). Als Nächstes: Vorschau 12 bauen (Netzwerk-Fassung 32) und schicken; dann auf sein Urteil eingehen.
 
 ---
 

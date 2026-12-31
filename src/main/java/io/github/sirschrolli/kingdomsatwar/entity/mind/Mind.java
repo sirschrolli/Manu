@@ -113,6 +113,8 @@ public final class Mind {
     /** So lange (Ticks) lässt seine Aufmerksamkeit nicht nach. */
     private int held;
     private boolean settled;
+    /** So oft hat es sich schon ein anderes Versteck gesucht, weil es das erste nicht erreichte. */
+    private int tries;
     private boolean eager;
     private boolean springs;
     private int watched;
@@ -557,6 +559,7 @@ public final class Mind {
      */
     void lurkAt(ServerPlayer player, Vec3 spot, Vec3 watch, boolean eager) {
         this.enter(Mood.LURKING, player);
+        this.tries = 0;
         this.eager = eager;
         this.place = spot;
         this.heading = watch;
@@ -573,7 +576,7 @@ public final class Mind {
             this.mob.ambientSoundTime = -this.mob.getAmbientSoundInterval();      // kein Laut
         }
         if (!this.settled) {
-            this.settled = this.there(this.place) || ++this.onWay > 240 || !this.walk(this.place, 1.1, 0);
+            this.settled = this.there(this.place) || (++this.onWay > 240 || !this.walk(this.place, 1.1, 0)) && !this.elsewhere(level, player);
         } else {
             this.mob.getNavigation().stop();
             this.look(this.heading.add(0.0, 1.0, 0.0));
@@ -601,6 +604,24 @@ public final class Mind {
         } else {
             this.watched = 0;
         }
+    }
+
+    /** Es ist nicht bis zu seinem Versteck gekommen: Es sucht sich von hier aus noch einmal eines ({@code false}: Dann bleibt es eben, wo es ist). */
+    private boolean elsewhere(ServerLevel level, ServerPlayer player) {
+        if (this.tries++ >= 3) {
+            return false;
+        }
+        Vec3 spot = this.eager ? null : Spots.besideDoor(level, this.mob, this.heading);
+        if (spot == null) {
+            spot = Spots.hide(level, this.mob, player.getEyePosition(), 3.0, 30.0);
+        }
+        if (spot == null || this.stays(level, spot)) {
+            return false;
+        }
+        this.place = spot;
+        this.onWay = 0;
+        this.walking = null;
+        return true;
     }
 
     /** Man sieht es dort, und es kommt nicht an ihn heran: Es sucht sich ein besseres Versteck. */

@@ -53,7 +53,7 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
 ## Woran gerade gearbeitet wird: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54; Teil 6, die Creeper, ist geschickt)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Zugesagt: erst eine Kostprobe der neuen Spinnen (Bild und Film), dann **Vorschau 12** (Spinnen samt Geckos statt der Mooslinge).
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. **Die Kostprobe ist geschickt (31.12., 5:53; ein Film, zwei Tafeln), sein Urteil ist offen.** Danach **Vorschau 12** (Spinnen samt Dungeons, Bossen und Geckos statt der Mooslinge): alles gebaut und geprüft.
 **Lehre von den Creepern:** Erst zeigen, dann viel darauf bauen – komplett eigene Creeper-Körper hat er abgelehnt („die sollen schon Standard bleiben nur verbessert“).
 
 ## Teil 5: Essen und Küche (seit 30.12., 18:37) – fertig und geschickt (Vorschau 9 und 10), sein Urteil ist offen

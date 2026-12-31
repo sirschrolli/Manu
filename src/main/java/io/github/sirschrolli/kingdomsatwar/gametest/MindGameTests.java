@@ -56,7 +56,7 @@ final class MindGameTests {
         add("mind_archer", 400, MindGameTests::archer);
         add("mind_smells", 900, MindGameTests::smells);
         add("mind_glimpse", 700, MindGameTests::glimpse);
-        add("mind_doorstep", 1500, MindGameTests::doorstep);
+        add("mind_doorstep", 2300, MindGameTests::doorstep);
         add("mind_rooted", 200, MindGameTests::rooted);
         add("mind_ring", 700, MindGameTests::ring);
         add("mind_shield", 1300, MindGameTests::shield);
@@ -379,7 +379,7 @@ final class MindGameTests {
                 return at.getZ() < 20 && at.getZ() >= 17 && Math.abs(at.getX() - 24) <= 3 && at.getX() != 24;
             };
             ModGameTests.await(helper, () -> Minds.mood(zombie) == Mind.Mood.LURKING, 900, () -> "er lauert nicht (" + moods + ", " + helper.relativePos(zombie.blockPosition()) + ")", () ->
-                    helper.runAfterDelay(40, () -> ModGameTests.await(helper, beside, 360, () -> "nicht neben der Tür: " + helper.relativePos(zombie.blockPosition()), () ->
+                    helper.runAfterDelay(40, () -> ModGameTests.await(helper, beside, 1000, () -> "nicht neben der Tür: " + helper.relativePos(zombie.blockPosition()), () ->
                             helper.runAfterDelay(50, () -> {
                                 helper.assertTrue(Minds.mood(zombie) == Mind.Mood.LURKING && zombie.getTarget() == null, "er bleibt nicht liegen: " + Minds.mood(zombie));
                                 helper.assertTrue(beside.getAsBoolean(), "er bleibt nicht neben der Tür: " + helper.relativePos(zombie.blockPosition()));
