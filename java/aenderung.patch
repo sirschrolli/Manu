@@ -340,10 +340,10 @@ index 5335d8fb..ac1e577b 100644
      /** Verband und Feldeintopf: flach gezeichnet. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java
 new file mode 100644
-index 00000000..dd6e6cd9
+index 00000000..f86cbdfe
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FeudLang.java
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,99 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte der Kriege der Reiche untereinander: Boten, Feldschlachten, Schlachtfelder, Vasallen (seit 2.0, Teil 10). */
@@ -395,6 +395,10 @@ index 00000000..dd6e6cd9
 +        text.add("feud.kingdomsatwar.under", "under the banner of %s", "unter dem Banner von %s");
 +        text.add("feud.kingdomsatwar.dragged", "%1$s stands by %2$s and is now at war with you, too.", "%1$s steht zu %2$s und liegt jetzt auch mit dir im Krieg.");
 +        text.add("feud.kingdomsatwar.freed", "%s is free again.", "%s ist wieder frei.");
++
++        text.add("command.kingdomsatwar.war.no_neighbours", "There are no two realms near you that could fall out with each other.", "In deiner Nähe gibt es keine zwei Reiche, die sich streiten könnten.");
++        text.add("command.kingdomsatwar.war.feud", "%1$s and %2$s are at war with each other.", "%1$s und %2$s liegen jetzt miteinander im Krieg.");
++        text.add("command.kingdomsatwar.war.battle", "The armies are drawing up in front of you.", "Vor dir marschieren die Heere auf.");
 +
 +        // der Bote
 +        text.add("feud.kingdomsatwar.messenger", "Messenger from %s", "Bote aus %s");
@@ -591,7 +595,7 @@ index c349ea6a..816b58cf 100644
          if (entity instanceof Player player) {
              return !player.isCreative() && !player.isSpectator() && (player == this.me.getTarget() || this.me.isIntruder(player));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/BanditEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/BanditEntity.java
-index acd57c02..4f5abfa4 100644
+index acd57c02..757f7973 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/BanditEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/BanditEntity.java
 @@ -153,6 +153,12 @@ public class BanditEntity extends Monster implements RangedAttackMob {
@@ -710,7 +714,7 @@ index acd57c02..4f5abfa4 100644
 +            bandit.setShiftKeyDown(true);
 +            this.work = Math.max(this.work, 330);
 +            if (this.work % 14 == 0) {
-+                bandit.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
++                bandit.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
 +            }
 +            if (this.work >= 380 && bandit.level() instanceof ServerLevel level) {
 +                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(this.goal);
@@ -741,6 +745,304 @@ index f9404244..d557cf42 100644
          // seit 3.0.2: die Krieger eines Reichs, mit dem der Herr nicht im Krieg liegt, sind keine Feinde
          if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior && this.getOwnerId() != null
                  && this.level() instanceof ServerLevel level
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FeudGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FeudGameTests.java
+new file mode 100644
+index 00000000..dcec0f3f
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FeudGameTests.java
+@@ -0,0 +1,272 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import com.mojang.serialization.DynamicOps;
++import io.github.sirschrolli.kingdomsatwar.economy.Coins;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.Warfields;
++import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.RealmState;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import io.github.sirschrolli.kingdomsatwar.war.feud.BattleRelicBlock;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Battlefields;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Feud;
++import io.github.sirschrolli.kingdomsatwar.war.feud.FeudTestAccess;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Feuds;
++import io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle;
++import io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Vassals;
++import io.github.sirschrolli.kingdomsatwar.war.feud.WarGraveBlock;
++import io.github.sirschrolli.kingdomsatwar.war.feud.WarGraveBlockEntity;
++import java.util.List;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.nbt.NbtOps;
++import net.minecraft.nbt.Tag;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.item.DyeColor;
++import net.minecraft.world.level.block.AbstractBannerBlock;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.WallBannerBlock;
++import net.minecraft.world.level.block.entity.BannerBlockEntity;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/** Kriege der Reiche untereinander (seit 2.0, Teil 10): Boten und ihr Gold, die Feldschlacht, was von ihr bleibt, und Burgen unter fremdem Banner. */
++final class FeudGameTests {
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SAVED = test("feud_saved", FeudGameTests::saved);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OFFER = test("feud_offer", FeudGameTests::offer);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATTLE = test("feud_battle", FeudGameTests::battle);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VASSAL = test("feud_vassal", FeudGameTests::vassal);
++
++    private FeudGameTests() {}
++
++    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> run) {
++        return ModGameTests.TEST_FUNCTIONS.register(name, () -> run);
++    }
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event) {
++        TownGameTests.own(event, SAVED, "feud_saved", 60);
++        TownGameTests.own(event, OFFER, "feud_offer", 200);
++        TownGameTests.own(event, BATTLE, "feud_battle", 2400);
++        TownGameTests.own(event, VASSAL, "feud_vassal", 100);
++    }
++
++    private static Vec3 at(GameTestHelper helper, double x, double z) {
++        return helper.absoluteVec(new Vec3(x, TownGameTests.ground(helper), z));
++    }
++
++    /** Krieg, Vasallen und Gefallen überstehen das Speichern. */
++    private static void saved(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        Feuds.reset(level);
++        BlockPos field = helper.absolutePos(new BlockPos(24, 2, 24));
++        Feud feud = Feuds.force(level, Realm.EISENMARK, Realm.RABENSTEIN, field, 30.0f);
++        FeudTestAccess.take(level, Realm.lesser(3, 5, 77L), Realm.EISENMARK);
++        DynamicOps<Tag> ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
++        Tag tag = Feuds.Book.CODEC.encodeStart(ops, Feuds.book(level)).getOrThrow();
++        Feuds.Book back = Feuds.Book.CODEC.parse(ops, tag).getOrThrow();
++        Tag again = Feuds.Book.CODEC.encodeStart(ops, back).getOrThrow();
++        helper.assertTrue(tag.equals(again), "Nach dem Laden ist etwas anders: " + tag + " / " + again);
++        helper.assertTrue(tag.toString().contains(feud.id().toString()) || tag.toString().contains("Field"), "Der Krieg ist nicht gespeichert: " + tag);
++        helper.assertTrue(FieldBattle.isCamp(feud.camp(1)) && FieldBattle.isCamp(feud.camp(-1)) && FieldBattle.foes(feud.camp(1), feud.camp(-1)) && !FieldBattle.foes(feud.camp(1), feud.camp(1)),
++                "Die Kennungen der beiden Seiten passen nicht zusammen");
++        helper.assertTrue(!FieldBattle.isCamp(RealmWarriorEntity.PATROL), "Eine Streife gilt als Heer");
++        Feuds.reset(level);
++        helper.succeed();
++    }
++
++    /** Boten beider Seiten: Gold im Voraus, Frieden dazu – und wer beide nimmt und dann zuschlägt, hat einen Feind mehr. */
++    private static void offer(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Feuds.reset(level);
++        ServerPlayer player = Fix11WesenGameTests.player(helper, "Soeldner", at(helper, 24.5, 24.5), 0.0f);
++        RealmState state = RealmState.of(level);
++        state.declareWar(Realm.EISENMARK, player.getUUID());
++        Feud feud = FeudTestAccess.quarrel(level, Realm.EISENMARK, Realm.RABENSTEIN, player.blockPosition());
++        MessengerEntity first = FeudTestAccess.dispatch(level, feud, 1, player);
++        helper.assertTrue(first != null, "Kein Bote kommt");
++        helper.assertTrue(first.realm().equals(Realm.EISENMARK) && player.getUUID().equals(first.seeks()), "Der Bote kommt vom falschen Hof");
++        first.snapTo(player.getX() + 1.5, player.getY(), player.getZ());
++        int price = FeudTestAccess.price(feud, 1);
++        int before = Coins.total(player);
++        Feuds.answer(player, first.getId(), Feuds.ACCEPT);
++        helper.assertTrue(Coins.total(player) - before == price / 2, "Vorschuss " + (Coins.total(player) - before) + " statt " + price / 2);
++        helper.assertTrue(feud.side(player.getUUID()) == 1, "Er kämpft nicht für Eisenmark");
++        helper.assertTrue(!state.atWar(Realm.EISENMARK, player.getUUID()), "Trotz Handschlag noch Krieg");
++        helper.assertTrue(!first.waits(), "Der Bote wartet weiter");
++        Feuds.answer(player, first.getId(), Feuds.ACCEPT);
++        helper.assertTrue(Coins.total(player) - before == price / 2, "Er zahlt zweimal");
++        // die andere Seite: erst feilschen, dann auch dieses Gold nehmen
++        MessengerEntity second = FeudTestAccess.dispatch(level, feud, -1, player);
++        helper.assertTrue(second != null, "Der zweite Bote kommt nicht");
++        second.snapTo(player.getX() - 1.5, player.getY(), player.getZ());
++        int middle = Coins.total(player);
++        Feuds.answer(player, second.getId(), Feuds.HAGGLE);
++        if (second.waits()) {
++            Feuds.answer(player, second.getId(), Feuds.ACCEPT);
++            int more = Coins.total(player) - middle;
++            helper.assertTrue(more == Math.round(FeudTestAccess.price(feud, -1) * 1.5f) / 2, "Nach dem Feilschen gibt es " + more);
++        } else {
++            helper.assertTrue(Coins.total(player) == middle, "Er ging, und es klimpert trotzdem");
++            MessengerEntity third = FeudTestAccess.dispatch(level, feud, -1, player);
++            third.snapTo(player.getX() - 1.5, player.getY(), player.getZ());
++            Feuds.answer(player, third.getId(), Feuds.ACCEPT);
++            third.discard();
++        }
++        helper.assertTrue(feud.side(player.getUUID()) == -1, "Das letzte Wort zählt nicht");
++        first.discard();
++        second.discard();
++        Feuds.reset(level);
++        Fix11WesenGameTests.leave(player);
++        helper.succeed();
++    }
++
++    /** Die ganze Schlacht: Aufmarsch, Sturm, der Spieler schlägt sich auf eine Seite, Sieg – und danach Fundstücke, Krähen, Gräber und wieder Gras. */
++    private static void battle(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Feuds.reset(level);
++        int ground = TownGameTests.ground(helper);
++        // breiter als die Testfläche: Die Heere brauchen Platz
++        for (int x = -16; x < 64; x++) {
++            for (int z = 0; z < 48; z++) {
++                BlockPos floor = helper.absolutePos(new BlockPos(x, ground - 1, z));
++                level.setBlock(floor.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
++                level.setBlock(floor, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
++                for (int y = 1; y < 12; y++) {
++                    if (!level.getBlockState(floor.above(y)).isAir()) {
++                        level.setBlock(floor.above(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
++                    }
++                }
++            }
++        }
++        BlockPos center = helper.absolutePos(new BlockPos(24, ground, 24));
++        ServerPlayer player = Fix11WesenGameTests.player(helper, "Zuschauer", at(helper, 24.5, 4.5), 0.0f);
++        player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0);
++        player.setHealth(1000.0f);
++        Feud feud = Feuds.force(level, Realm.EISENMARK, Realm.RABENSTEIN, center, 0.0f);
++        Battlefields.Field[] field = {null};
++        ModGameTests.await(helper, () -> feud.stage() == Feud.Stage.BATTLE, 200, () -> "Die Heere treten nicht an", () -> {
++            List<RealmWarriorEntity> a = FeudTestAccess.men(level, feud, 1);
++            List<RealmWarriorEntity> b = FeudTestAccess.men(level, feud, -1);
++            helper.assertTrue(a.size() >= 14 && b.size() >= 14, "Nur " + a.size() + " gegen " + b.size());
++            helper.assertTrue(a.stream().allMatch(man -> man.realm().equals(Realm.EISENMARK)) && b.stream().allMatch(man -> man.realm().equals(Realm.RABENSTEIN)), "Falsche Farben im Heer");
++            helper.assertTrue(a.stream().filter(man -> man.role() == WarriorRole.CAPTAIN).count() >= 1, "Niemand führt sie an");
++            helper.assertTrue(a.stream().allMatch(man -> man.getX() < center.getX()) && b.stream().allMatch(man -> man.getX() > center.getX()), "Sie stehen nicht einander gegenüber");
++            helper.assertTrue(a.stream().allMatch(man -> man.getTarget() == null), "Sie schlagen los, bevor geblasen wird");
++            // der Spieler steht noch auf keiner Seite; sein erster Hieb trifft Rabenstein
++            RealmWarriorEntity foe = b.getFirst();
++            RealmWarriorEntity friend = a.getFirst();
++            float health = foe.getHealth();
++            foe.hurtServer(level, level.damageSources().playerAttack(player), 3.0f);
++            helper.assertTrue(feud.side(player.getUUID()) == 1, "Der Hieb zählt nicht: " + feud.side(player.getUUID()));
++            helper.assertTrue(!RealmState.of(level).atWar(Realm.RABENSTEIN, player.getUUID()), "Ein Hieb auf dem Feld ist schon ein Krieg");
++            float whole = friend.getHealth();
++            friend.hurtServer(level, level.damageSources().playerAttack(player), 5.0f);
++            helper.assertTrue(friend.getHealth() == whole && feud.side(player.getUUID()) == 1, "Er trifft die eigenen Leute");
++            helper.assertTrue(foe.getHealth() <= health, "Der Gegner wird gesünder");
++            FeudTestAccess.hurry(level, feud);
++        });
++        ModGameTests.await(helper, () -> FeudTestAccess.charged(feud) && FeudTestAccess.fallen(feud) >= 3, 1200, () -> "Nach dem Sturm fielen nur " + FeudTestAccess.fallen(feud), () -> {
++            List<RealmWarriorEntity> a = FeudTestAccess.men(level, feud, 1);
++            helper.assertTrue(a.stream().noneMatch(man -> man.getTarget() == player), "Die eigene Seite greift ihn an");
++            long fighting = a.stream().filter(man -> man.getTarget() instanceof RealmWarriorEntity other && FieldBattle.foes(man.raid(), other.raid())).count();
++            helper.assertTrue(fighting * 2 >= a.size(), "Nur " + fighting + " von " + a.size() + " kämpfen");
++            FeudTestAccess.drain(feud);
++            for (RealmWarriorEntity man : FeudTestAccess.men(level, feud, -1)) {
++                man.damageCooldownTime = 0;
++                man.hurtServer(level, level.damageSources().generic(), 100_000.0f);
++            }
++        });
++        ModGameTests.await(helper, () -> feud.stage() == Feud.Stage.LULL, 1600, () -> "Die Schlacht endet nicht: " + FeudTestAccess.men(level, feud, 1).size() + " gegen "
++                + FeudTestAccess.men(level, feud, -1).size(), () -> {
++            helper.assertTrue(feud.winsA() == 1 && feud.winsB() == 0, "Falscher Sieger: " + feud.winsA() + " zu " + feud.winsB());
++            field[0] = FeudTestAccess.field(level, center);
++            helper.assertTrue(field[0] != null, "Kein Schlachtfeld");
++            helper.assertTrue(field[0].relics().size() >= 8, "Nur " + field[0].relics().size() + " Fundstücke");
++            helper.assertTrue(field[0].trampled() >= 10, "Nur " + field[0].trampled() + " Stellen zertrampelt");
++            long lying = field[0].relics().stream().filter(pos -> level.getBlockState(pos).is(Warfields.BATTLE_RELIC.get())).count();
++            helper.assertTrue(lying == field[0].relics().size(), "Es liegen nur " + lying);
++            FeudTestAccess.own(level, field[0], player, List.of("Berthold", "Kunigunde"));
++            // die Nacht vergeht: Die Toten sind begraben
++            player.teleportTo(level, center.getX() + 0.5, center.getY(), center.getZ() - 32.5, java.util.Set.of(), 0.0f, 0.0f, true);
++            Battlefields.devAge(level, field[0], 6000L);
++            for (int i = 0; i < 3; i++) {
++                Battlefields.devSecond(level);
++            }
++            helper.assertTrue(field[0].graves().size() >= 3, "Nur " + field[0].graves().size() + " Gräber");
++            long named = field[0].graves().stream().filter(pos -> level.getBlockEntity(pos) instanceof WarGraveBlockEntity grave && grave.lines().size() == 2
++                    && grave.lines().getFirst().getString().contains("Kunigunde")).count();
++            helper.assertTrue(named == 1, named + " Gräber mit den Namen der eigenen Leute");
++            // Tage später: Gras, Mohn und Moos
++            Battlefields.devAge(level, field[0], 7 * 24000L);
++            for (int i = 0; i < 60 && Battlefields.all(level).contains(field[0]); i++) {
++                Battlefields.devSecond(level);
++            }
++            helper.assertTrue(!Battlefields.all(level).contains(field[0]), "Es wächst nicht zu: noch " + field[0].trampled() + " Stellen, " + field[0].relics().size() + " Fundstücke");
++            helper.assertTrue(field[0].graves().stream().allMatch(pos -> level.getBlockState(pos).getValue(WarGraveBlock.OLD)), "Kein Moos auf den Gräbern");
++            int bare = 0;
++            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-20, -1, -18), center.offset(20, -1, 18))) {
++                bare += level.getBlockState(pos).is(Blocks.COARSE_DIRT) || level.getBlockState(pos).is(Blocks.ROOTED_DIRT) ? 1 : 0;
++            }
++            helper.assertTrue(bare == 0, bare + " Stellen bleiben kahl");
++            FeudTestAccess.discardCrows(level, field[0]);
++            level.getEntitiesOfClass(RealmWarriorEntity.class, new net.minecraft.world.phys.AABB(center).inflate(90.0)).forEach(LivingEntity::discard);
++            Feuds.reset(level);
++            Fix11WesenGameTests.leave(player);
++            helper.succeed();
++        });
++    }
++
++    /** Ein Vasall trägt die Banner seines Herrn; wer ihn angreift, hat auch den Herrn gegen sich; fällt der Herr, ist er frei. */
++    private static void vassal(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        Feuds.reset(level);
++        Realm small = Realm.lesser(7, -4, 4711L);
++        ServerPlayer player = Fix11WesenGameTests.player(helper, "Fehdehandschuh", at(helper, 10.5, 10.5), 0.0f);
++        RealmState state = RealmState.of(level);
++        helper.assertTrue(!FeudTestAccess.take(level, Realm.DORNFELS, Realm.SILBERAU) && !Vassals.isVassal(level, Realm.DORNFELS), "Eine Stammburg fällt");
++        helper.assertTrue(FeudTestAccess.take(level, small, Realm.SILBERAU) && Vassals.lord(level, small).equals(Realm.SILBERAU), "Kein neuer Herr");
++        helper.assertTrue(Vassals.of(level, Realm.SILBERAU).contains(small), "Er fehlt unter den Vasallen");
++        Diplomacy.war(level, small, player.getUUID());
++        helper.assertTrue(state.atWar(small, player.getUUID()) && state.atWar(Realm.SILBERAU, player.getUUID()), "Der Herr lässt seinen Vasallen im Stich");
++        // verliert der Herr, wechseln die Vasallen
++        FeudTestAccess.take(level, Realm.SILBERAU, Realm.DORNFELS);
++        helper.assertTrue(Vassals.lord(level, small).equals(Realm.DORNFELS), "Der Vasall bleibt beim Verlierer: " + Vassals.lord(level, small).id());
++        helper.assertTrue(Vassals.free(level, Realm.DORNFELS).contains(small) && !Vassals.isVassal(level, small), "Er kommt nicht frei");
++        // die Banner
++        BlockPos stand = helper.absolutePos(new BlockPos(6, TownGameTests.ground(helper), 6));
++        level.setBlock(stand, Realm.RABENSTEIN.standingBanner().defaultBlockState(), Block.UPDATE_ALL);
++        level.setBlock(stand.offset(3, 1, 0), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
++        level.setBlock(stand.offset(3, 1, 1), Realm.RABENSTEIN.wallBanner().defaultBlockState().setValue(WallBannerBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
++        int count = FeudTestAccess.paint(level, new BoundingBox(stand.getX() - 2, stand.getY() - 1, stand.getZ() - 2, stand.getX() + 5, stand.getY() + 3, stand.getZ() + 3), Realm.SILBERAU);
++        helper.assertTrue(count == 2, count + " Banner statt 2");
++        for (BlockPos pos : List.of(stand, stand.offset(3, 1, 1))) {
++            BlockState now = level.getBlockState(pos);
++            helper.assertTrue(now.getBlock() instanceof AbstractBannerBlock banner && banner.getColor() == Realm.SILBERAU.field(), "Falsches Tuch: " + now);
++            helper.assertTrue(level.getBlockEntity(pos) instanceof BannerBlockEntity entity && !entity.getPatterns().layers().isEmpty(), "Das Wappen fehlt");
++        }
++        helper.assertTrue(level.getBlockState(stand.offset(3, 1, 1)).getValue(WallBannerBlock.FACING) == Direction.SOUTH, "Das Banner hängt verdreht");
++        // Fundstücke gibt es in jeder Art, und jedes bringt etwas
++        for (BattleRelicBlock.Kind kind : BattleRelicBlock.Kind.values()) {
++            BlockState relic = Warfields.BATTLE_RELIC.get().defaultBlockState().setValue(BattleRelicBlock.KIND, kind).setValue(BattleRelicBlock.COLOR, DyeColor.PURPLE);
++            helper.assertTrue(BattleRelicBlock.loot(relic, level.getRandom()).stream().noneMatch(net.minecraft.world.item.ItemStack::isEmpty), "Leeres Fundstück: " + kind);
++        }
++        Feuds.reset(level);
++        Fix11WesenGameTests.leave(player);
++        helper.succeed();
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index e49f4910..7a708954 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -358,6 +358,7 @@ public final class ModGameTests {
+         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
+         RealmTroopGameTests.init(); // seit 2.0: die Truppen der Reiche
+         CaptainGameTests.init();    // seit 2.0, Teil 10: Hauptleute mit Namen, Mut und Angst
++        FeudGameTests.init();       // seit 2.0, Teil 10: Kriege der Reiche untereinander
+         CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
+         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
+         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
+@@ -649,6 +650,7 @@ public final class ModGameTests {
+         RulerGameTests.register(event);
+         RealmTroopGameTests.register(event);
+         CaptainGameTests.register(event);
++        FeudGameTests.register(event);
+         CannonGameTests.register(event);
+         DynastyGameTests.register(event);
+         Beta12GameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/FeudAnswerPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/FeudAnswerPayload.java
 new file mode 100644
 index 00000000..893611e9
@@ -929,6 +1231,78 @@ index 00000000..58336314
 +    /** Lädt die Klasse, damit alles angemeldet wird. */
 +    public static void init() {}
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
+index 5e7b248e..34912548 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
+@@ -241,6 +241,14 @@ public final class Diplomacy {
+             state.save(level);
+             return;
+         }
++        // seit Teil 10: Ein Vasall und sein Herr stehen füreinander ein
++        for (Realm other : io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.dragged(level, realm, player)) {
++            ServerPlayer told = level.getServer().getPlayerList().getPlayer(player);
++            if (told != null) {
++                told.sendSystemMessage(Component.translatable("feud.kingdomsatwar.dragged", other.displayName(), realm.shortName()).withStyle(ChatFormatting.RED));
++            }
++            war(level, other, player);
++        }
+         RealmState.Pact pact = state.pactIfPresent(realm, player);
+         if (pact != null) {
+             long now = level.getGameTime();
+@@ -372,8 +380,10 @@ public final class Diplomacy {
+                         ? Component.translatable("diplomacy.kingdomsatwar.note.alliance_wait", days(ALLIANCE_AFTER - (now - pact.since()))) : null;
+                 out.add(gate(Offer.ALLIANCE, price, refusal != null ? refusal : wait != null ? wait : afford(player, price), null));
+             }
+-            if (standing == Standing.ALLIANCE) {
+-                long since = pact.aidAt() < 0L ? Long.MAX_VALUE : now - pact.aidAt();
++            boolean owed = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, false);
++            if (standing == Standing.ALLIANCE || owed) {
++                // (seit Teil 10: Wer dem Reich zum Sieg verhalf, dem schickt es auch ohne Bündnis und ohne Wartezeit Leute)
++                long since = owed || pact == null || pact.aidAt() < 0L ? Long.MAX_VALUE : now - pact.aidAt();
+                 out.add(gate(Offer.AID, 0, refusal != null ? refusal : since < AID_EVERY
+                         ? Component.translatable("diplomacy.kingdomsatwar.note.aid_wait", days(AID_EVERY - since)) : null,
+                         Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(realm))));
+@@ -487,7 +497,11 @@ public final class Diplomacy {
+                 if (sent <= 0) {
+                     return Result.fail(Component.translatable("diplomacy.kingdomsatwar.note.unavailable"));
+                 }
+-                pact.setAidAt(now);
++                if (io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, true)) {
++                    player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.favour.used", realm.shortName()).withStyle(ChatFormatting.GRAY));
++                } else {
++                    pact.setAidAt(now);
++                }
+                 state.save(level);
+                 return Result.ok(Component.translatable("diplomacy.kingdomsatwar.done.aid", sent, realm.shortName()));
+             }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
+index 04336f1e..754cf6f0 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
+@@ -346,6 +346,11 @@ public final class RealmWar {
+             sub = Component.translatable("realm.kingdomsatwar.discover.leaderless").withStyle(ChatFormatting.GRAY);
+         } else {
+             sub = Component.translatable("realm.kingdomsatwar.discover.ruler", state.ruler(realm)).withStyle(ChatFormatting.GRAY);
++            // seit Teil 10: Seine Burg steht unter fremdem Banner
++            Component under = io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.under(level, realm);
++            if (under != null) {
++                sub = sub.copy().append(", ").append(under);
++            }
+         }
+         player.connection.send(new ClientboundSetSubtitleTextPacket(sub));
+         if (!conquered) {
+@@ -604,6 +609,10 @@ public final class RealmWar {
+         RealmState state = RealmState.of(level);
+         state.conquer(realm, player.getUUID(), level.getGameTime());
+         state.save(level);
++        // seit Teil 10: Wer dem Besiegten huldigte, ist wieder frei
++        for (Realm freed : io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.free(level, realm)) {
++            player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.freed", freed.displayName()).withStyle(ChatFormatting.GREEN));
++        }
+         // das alte Reichsbanner nimmt der Eroberer als Trophäe mit; hinter dem Thron hängt fortan sein eigenes
+         ItemStack trophy = realm.banner(level.registryAccess());
+         if (!player.getInventory().add(trophy)) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java
 index c24386a9..1fbb1ea0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Reign.java
@@ -942,6 +1316,58 @@ index c24386a9..1fbb1ea0 100644
          double angle = Math.toDegrees(Math.atan2(dx, -dz));
          int index = Math.floorMod((int) Math.round(angle / 45.0), 8);
          String[] ids = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
+index 6960fc72..6ac5788c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarCommand.java
+@@ -33,6 +33,8 @@ public final class WarCommand {
+                 .then(Commands.literal("rat").executes(context -> start(context.getSource(), Stage.COUNCIL)))
+                 .then(Commands.literal("lager").executes(context -> start(context.getSource(), Stage.CAMP)))
+                 .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
++                .then(Commands.literal("reiche").executes(context -> feud(context.getSource())))
++                .then(Commands.literal("schlacht").executes(context -> battle(context.getSource())))
+                 .then(Commands.literal("weiter").executes(context -> next(context.getSource())))
+                 .then(Commands.literal("stop").executes(context -> stop(context.getSource())));
+     }
+@@ -79,7 +81,38 @@ public final class WarCommand {
+         return 1;
+     }
+ 
++    /** Zwei Reiche in der Nähe geraten sofort aneinander (seit Teil 10): Boten, Aufmarsch, Feldschlacht. */
++    public static int feud(CommandSourceStack source) throws CommandSyntaxException {
++        io.github.sirschrolli.kingdomsatwar.war.feud.Feud feud = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.begin(source.getServer().overworld(), source.getPlayerOrException());
++        if (feud == null) {
++            source.sendFailure(Component.translatable("command.kingdomsatwar.war.no_neighbours"));
++            return 0;
++        }
++        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.feud", feud.a().displayName(), feud.b().displayName()), true);
++        return 1;
++    }
++
++    /** Eine Feldschlacht gleich hier vor dem Spieler (seit Teil 10). */
++    public static int battle(CommandSourceStack source) throws CommandSyntaxException {
++        ServerPlayer player = source.getPlayerOrException();
++        ServerLevel level = source.getServer().overworld();
++        Realm a = RealmMap.owner(level, player.blockPosition());
++        Realm b = Realm.EISENMARK.equals(a) ? Realm.RABENSTEIN : Realm.EISENMARK;
++        for (RealmMap.Site site : RealmMap.around(level, player.blockPosition(), 2)) {
++            if (!site.realm().equals(a)) {
++                b = site.realm();
++                break;
++            }
++        }
++        net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0f, player.getYRot());
++        net.minecraft.core.BlockPos field = net.minecraft.core.BlockPos.containing(player.position().add(ahead.scale(34.0)));
++        io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.force(level, a, b, field, player.getYRot());
++        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.battle"), true);
++        return 1;
++    }
++
+     public static int stop(CommandSourceStack source) {
++        io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.reset(source.getServer().overworld());
+         WarPlans.reset(source.getServer().overworld());
+         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
+         return 1;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 index d89effbd..413c650e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
@@ -972,13 +1398,13 @@ index d89effbd..413c650e 100644
      /** Gegen wen dieser Heerhaufen oder dieser Krieg zieht ({@code null}: gegen niemanden mehr). */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleRelicBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleRelicBlock.java
 new file mode 100644
-index 00000000..71cf0a81
+index 00000000..312abab2
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/BattleRelicBlock.java
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,132 @@
 +package io.github.sirschrolli.kingdomsatwar.war.feud;
 +
-+import com.mojang.serialization.MapCodec;
++
 +import java.util.List;
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.core.Direction;
@@ -1021,7 +1447,7 @@ index 00000000..71cf0a81
 +        }
 +    }
 +
-+    public static final MapCodec<BattleRelicBlock> CODEC = simpleCodec(BattleRelicBlock::new);
++
 +    public static final EnumProperty<Kind> KIND = EnumProperty.create("kind", Kind.class);
 +    /** Die Farbe des Reichs (nur Schild und Banner zeigen sie). */
 +    public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
@@ -1035,10 +1461,6 @@ index 00000000..71cf0a81
 +        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(KIND, Kind.SWORD).setValue(COLOR, DyeColor.RED).setValue(GROWN, false));
 +    }
 +
-+    @Override
-+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-+        return CODEC;
-+    }
 +
 +    @Override
 +    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -1941,9 +2363,108 @@ index 00000000..fc53b59f
 +        }
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java
+new file mode 100644
+index 00000000..c593e444
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/FeudTestAccess.java
+@@ -0,0 +1,93 @@
++package io.github.sirschrolli.kingdomsatwar.war.feud;
++
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import org.jspecify.annotations.Nullable;
++
++/** Für Tests und Vorführungen: an die Stellen des Reichskriegs, die sonst niemand von außen braucht. */
++public final class FeudTestAccess {
++    private FeudTestAccess() {}
++
++    public static @Nullable MessengerEntity dispatch(ServerLevel level, Feud feud, int side, ServerPlayer player) {
++        return Feuds.dispatch(level, feud, side, player);
++    }
++
++    /** Ein Streit, bei dem noch die Boten unterwegs sind. */
++    public static Feud quarrel(ServerLevel level, Realm a, Realm b, BlockPos field) {
++        Feud feud = Feuds.force(level, a, b, field, 0.0f);
++        feud.stage = Feud.Stage.TENSION;
++        feud.round = 0;
++        feud.due = Feuds.clock(level) + 100_000L;
++        return feud;
++    }
++
++    /** Die Hörner blasen gleich. */
++    public static void hurry(ServerLevel level, Feud feud) {
++        feud.due = Feuds.clock(level);
++        feud.drawn = level.getGameTime() - 1000L;
++    }
++
++    public static List<RealmWarriorEntity> men(ServerLevel level, Feud feud, int side) {
++        return FieldBattle.men(level, feud, side);
++    }
++
++    public static int left(Feud feud, int side) {
++        return side > 0 ? feud.leftA : feud.leftB;
++    }
++
++    /** Kein Nachschub mehr. */
++    public static void drain(Feud feud) {
++        feud.leftA = 0;
++        feud.leftB = 0;
++    }
++
++    public static boolean charged(Feud feud) {
++        return feud.charged;
++    }
++
++    public static int fallen(Feud feud) {
++        return feud.fallenA + feud.fallenB;
++    }
++
++    public static int price(Feud feud, int side) {
++        return Feuds.price(feud, side, false);
++    }
++
++    public static boolean take(ServerLevel level, Realm loser, Realm victor) {
++        return Vassals.take(level, loser, victor);
++    }
++
++    public static int paint(ServerLevel level, BoundingBox box, Realm realm) {
++        return Vassals.paint(level, box, realm);
++    }
++
++    public static void side(Feud feud, ServerPlayer player, int side) {
++        feud.sides.put(player.getUUID(), side);
++    }
++
++    public static Battlefields.@Nullable Field field(ServerLevel level, BlockPos center) {
++        for (Battlefields.Field field : Feuds.book(level).fields) {
++            if (field.center.distSqr(center) < 60.0 * 60.0) {
++                return field;
++            }
++        }
++        return null;
++    }
++
++    public static void own(ServerLevel level, Battlefields.Field field, ServerPlayer player, List<String> names) {
++        field.own.put(player.getUUID(), new java.util.ArrayList<>(names));
++    }
++
++    public static int crows(ServerLevel level, Battlefields.Field field) {
++        return Battlefields.flock(level, field).size();
++    }
++
++    public static void discardCrows(ServerLevel level, Battlefields.Field field) {
++        Battlefields.flock(level, field).forEach(net.minecraft.world.entity.Entity::discard);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
 new file mode 100644
-index 00000000..5c541f34
+index 00000000..3f4b81bb
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Feuds.java
 @@ -0,0 +1,853 @@
@@ -2778,7 +3299,7 @@ index 00000000..5c541f34
 +        feud.settled = true;
 +        feud.round = 1;
 +        feud.stage = Feud.Stage.MARCH;
-+        feud.due = clock(level) + DRAWN;
++        feud.due = clock(level) + 400L;
 +        book(level).feuds.add(feud);
 +        save(level);
 +        return feud;
@@ -3499,18 +4020,19 @@ index 00000000..be1dcbe0
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Vassals.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Vassals.java
 new file mode 100644
-index 00000000..0a19d58b
+index 00000000..39e94d1b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/Vassals.java
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,187 @@
 +package io.github.sirschrolli.kingdomsatwar.war.feud;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 +import io.github.sirschrolli.kingdomsatwar.war.Realm;
-+import io.github.sirschrolli.kingdomsatwar.war.RealmCastlePiece;
++
 +import io.github.sirschrolli.kingdomsatwar.war.RealmState;
 +import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
 +import java.util.ArrayList;
 +import java.util.List;
 +import java.util.Map;
@@ -3691,13 +4213,13 @@ index 00000000..0a19d58b
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/WarGraveBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/WarGraveBlock.java
 new file mode 100644
-index 00000000..48fd29bd
+index 00000000..8e27d7c9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/feud/WarGraveBlock.java
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,71 @@
 +package io.github.sirschrolli.kingdomsatwar.war.feud;
 +
-+import com.mojang.serialization.MapCodec;
++
 +import net.minecraft.ChatFormatting;
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.core.Direction;
@@ -3723,7 +4245,7 @@ index 00000000..48fd29bd
 +
 +/** Ein Grab der Gefallenen (seit 2.0, Teil 10): ein Hügel aus Erde und Feldsteinen, der Helm auf dem abgebrochenen Schaft, davor der Schild und die Tafel. Wer davor stehen bleibt, liest sie. */
 +public class WarGraveBlock extends BaseEntityBlock {
-+    public static final MapCodec<WarGraveBlock> CODEC = simpleCodec(WarGraveBlock::new);
++
 +    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 +    public static final EnumProperty<DyeColor> COLOR = BattleRelicBlock.COLOR;
 +    /** Nach ein paar Tagen wächst Moos darüber. */
@@ -3735,10 +4257,6 @@ index 00000000..48fd29bd
 +        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLOR, DyeColor.RED).setValue(OLD, false));
 +    }
 +
-+    @Override
-+    protected MapCodec<? extends BaseEntityBlock> codec() {
-+        return CODEC;
-+    }
 +
 +    @Override
 +    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
