@@ -46,10 +46,10 @@ index 321c99f1..4ba4031c 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..39977218
+index 00000000..325e8ca6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
-@@ -0,0 +1,341 @@
+@@ -0,0 +1,343 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -88,10 +88,12 @@ index 00000000..39977218
 +
 +    /** Ein Spieler, den die Vorführung führt: Er läuft auf der Stelle oder wirklich, je nachdem, wohin sie ihn setzt. */
 +    static final class Puppet extends RemotePlayer {
++        private static int count;
 +        Vec3 way = Vec3.ZERO;
 +
 +        Puppet(ClientLevel level, int skin, Vec3 at, float yaw) {
 +            super(level, new GameProfile(new UUID(0L, skin), "Held" + skin));
++            this.setId(-1_400_000_000 - count++);           // (kein Wesen des Servers hat so eine Nummer)
 +            this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) 127);
 +            this.setPos(at);
 +            this.turn(yaw, 0.0f);
