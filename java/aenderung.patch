@@ -199,10 +199,10 @@ index 00000000..81a5bd16
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index fc7cf5cd..786702ac 100644
+index fc7cf5cd..47bb6014 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -159,6 +159,10 @@ final class Showcase {
+@@ -159,10 +159,15 @@ final class Showcase {
                          "film_kriecher_knall3", "film_kriecher_gang", "film_kriecher_tarnung", "film_kriecher_spaehen", "film_kriecher_riese" -> CreeperShowcase.film(steps, scene);
                  case "spinnen" -> WildSpiderShowcase.portraits(steps, false);
                  case "echsen" -> WildSpiderShowcase.portraits(steps, true);
@@ -213,6 +213,12 @@ index fc7cf5cd..786702ac 100644
                  case "film_spinnen_gang1", "film_spinnen_gang2", "film_spinnen_gang3", "film_spinnen_klettern", "film_spinnen_kante",
                          "film_spinnen_angriff1", "film_spinnen_angriff2", "film_spinnen_angriff3", "film_spinnen_angriff4", "film_spinnen_falltuer", "film_spinnen_decke", "film_spinnen_faden",
                          "film_echsen_gang1", "film_echsen_gang2", "film_echsen_gang3", "film_echsen_angriff1", "film_echsen_angriff2", "film_echsen_angriff3", "film_echsen_angriff4",
+-                        "film_echsen_falltuer", "film_echsen_decke", "film_echsen_faden", "film_echsen_kante" -> WildSpiderShowcase.film(steps, scene);
++                        "film_echsen_falltuer", "film_echsen_decke", "film_echsen_faden", "film_echsen_kante", "film_spinnen_wasser", "film_echsen_wasser" -> WildSpiderShowcase.film(steps, scene);
++                case "spinnen_netz" -> WildSpiderShowcase.webbed(steps);
+                 case "zombies" -> ZombieShowcase.portraits(steps);
+                 case "mobs_nacht" -> MindShowcase.night(steps);
+                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java
 index 76f671c8..b4d04f7b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java
@@ -280,10 +286,19 @@ index 76f671c8..b4d04f7b 100644
          }
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
-index 37525109..91474c38 100644
+index 37525109..2dc64f45 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
-@@ -84,7 +84,7 @@ final class WildSpiderShowcase {
+@@ -17,6 +17,8 @@ import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawler;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider.Look;
+ import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed;
++import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbing;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import java.util.ArrayList;
+@@ -84,7 +86,7 @@ final class WildSpiderShowcase {
      }
  
      /** Spinnen oder (für alle, die keine sehen mögen) Geckos und Echsen. */
@@ -292,7 +307,95 @@ index 37525109..91474c38 100644
          steps.add(Step.once(minecraft -> ModClientConfig.SPIDER_LOOK.set(lizards ? ModClientConfig.SpiderLook.MOOSLING : ModClientConfig.SpiderLook.DETAILED)));
      }
  
-@@ -229,7 +229,7 @@ final class WildSpiderShowcase {
+@@ -142,6 +144,79 @@ final class WildSpiderShowcase {
+         }
+     }
+ 
++    /** Eingesponnen: was man selbst sieht (mit Leiste) und wie es von vorn aussieht; dazu ein Ritter im Gespinst und im Netz. */
++    static void webbed(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        look(steps, false);
++        Spider[] mob = new Spider[1];
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            SpiderStage.dress(level, stage.y, "wald", 0);
++            mob[0] = put(level, stage, Look.WITWE.ordinal(), 0.5, 0.0, -2.0, 0.0f, true);
++            LivingEntity one = dummy(level, stage, -2.2, -1.6, -20.0f);
++            LivingEntity two = dummy(level, stage, 3.0, -1.6, 20.0f);
++            Webbing.wrap(one, Webbed.Kind.COCOON, 100000, mob[0]);
++            Webbing.wrap(two, Webbed.Kind.NET, 100000, mob[0]);
++        }));
++        steps.add(Step.command("gamemode survival"));
++        steps.add(Step.command("effect give @s minecraft:resistance infinite 4 true"));
++        steps.add(Step.once(minecraft -> {
++            ShowcaseRunner.hideHand = false;
++            minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f 180 6", OX + 0.5, (double) stage.y, OZ + 2.6));
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(80));
++        steps.add(Step.waitForChunks(800));
++        for (Webbed.Kind kind : Webbed.Kind.values()) {
++            String name = kind.name().toLowerCase(java.util.Locale.ROOT);
++            steps.add(Step.server(level -> level.players().forEach(player -> {
++                Webbing.free(player);
++                Webbing.wrap(player, kind, 400, mob[0]);
++            })));
++            steps.add(Step.waitTicks(14));
++            steps.add(Step.screenshot("netz_ich_" + name));
++            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)));
++            steps.add(Step.waitTicks(6));
++            steps.add(Step.screenshot("netz_vorn_" + name));
++            steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
++            steps.add(Step.waitTicks(4));
++        }
++        steps.add(Step.server(level -> level.players().forEach(Webbing::free)));
++        steps.add(Step.waitTicks(10));
++        steps.add(Step.screenshot("netz_ritter"));
++        steps.add(Step.hud(false));
++        steps.add(Step.command("gamemode spectator"));
++    }
++
++    /** Die Jagdspinne (oder der Basilisk) läuft über einen Teich. */
++    private static void water(Deque<Step> steps, Stage stage, String name) {
++        WildSpider[] mob = new WildSpider[1];
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            SpiderStage.dress(level, stage.y, "sumpf", 0);
++            for (int x = -6; x <= 6; x++) {
++                for (int z = -3; z <= 5; z++) {
++                    if (x * x / 36.0 + (z - 1.0) * (z - 1.0) / 14.0 < 1.0) {
++                        level.setBlock(new BlockPos(OX + x, stage.y, OZ + z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
++                        level.setBlock(new BlockPos(OX + x, stage.y - 1, OZ + z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
++                    } else if (z >= 0) {
++                        level.setBlock(new BlockPos(OX + x, stage.y, OZ + z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
++                    }
++                }
++            }
++            mob[0] = (WildSpider) put(level, stage, Look.SUMPF.ordinal(), -6.5, 0.0, 1.0, -90.0f, false);
++            mob[0].removeAllGoals(goal -> true);
++        }));
++        steps.add(RulerShowcase.at(stage, -4.0, 1.5, 5.4, -5.0, 0.2, 1.0));
++        Rig rig = new Rig();
++        List<Cue> cues = List.of(new Cue(8, level -> mob[0].getNavigation().moveTo(OX + 6.5, stage.y, OZ + 1.0, 0.8)));
++        film(steps, name, 130, cues, minecraft -> {
++            Vec3 at = mob[0].position();
++            rig.follow(minecraft, new Vec3(at.x + 1.0, stage.y + 1.15, OZ + 4.4), new Vec3(at.x + 0.2, stage.y + 0.25, at.z), 0.14);
++        });
++    }
++
+     static void film(Deque<Step> steps, String film) {
+         Stage stage = new Stage();
+         RulerShowcase.prepare(steps, stage);
+@@ -161,6 +236,7 @@ final class WildSpiderShowcase {
+             case "film_spinnen_falltuer" -> trapdoor(steps, stage, film);
+             case "film_spinnen_decke" -> ceiling(steps, stage, film);
+             case "film_spinnen_faden" -> thread(steps, stage, film);
++            case "film_spinnen_wasser" -> water(steps, stage, film);
+             default -> throw new IllegalArgumentException(scene);
+         }
+     }
+@@ -229,7 +305,7 @@ final class WildSpiderShowcase {
      }
  
      /** Eine Kamera, die weich hinterherfährt. */
@@ -301,7 +404,7 @@ index 37525109..91474c38 100644
          private Vec3 eye;
          private Vec3 to;
  
-@@ -300,9 +300,9 @@ final class WildSpiderShowcase {
+@@ -300,9 +376,9 @@ final class WildSpiderShowcase {
      }
  
      /** Etwas, das zu einem bestimmten Bild geschieht. */
@@ -313,7 +416,7 @@ index 37525109..91474c38 100644
          steps.add(Step.waitTicks(60));
          steps.add(Step.waitForChunks(800));
          int[] frame = {0};
-@@ -319,13 +319,13 @@ final class WildSpiderShowcase {
+@@ -319,13 +395,13 @@ final class WildSpiderShowcase {
      }
  
      /** Ein Ritter, der stillhält und viel aushält (aber nicht so viel, dass ihn Spinnenseide nicht mehr hält). */
@@ -329,7 +432,7 @@ index 37525109..91474c38 100644
          return mob;
      }
  
-@@ -400,7 +400,7 @@ final class WildSpiderShowcase {
+@@ -400,7 +476,7 @@ final class WildSpiderShowcase {
              double from = mobs.get(i).getX();
              double to = targets.get(i).getX();
              double x = (from + to) / 2.0;
@@ -338,7 +441,7 @@ index 37525109..91474c38 100644
              if (rig[0] == null || i != seen[0]) {
                  rig[0] = new Rig();
                  seen[0] = i;
-@@ -420,7 +420,7 @@ final class WildSpiderShowcase {
+@@ -420,7 +496,7 @@ final class WildSpiderShowcase {
          }));
          steps.add(RulerShowcase.at(stage, 2.5, 1.45, 4.2, 0.4, 0.45, 0.3));
          List<Cue> cues = List.of(new Cue(8, level -> mob[0].motor().hide(false)),
@@ -347,3 +450,162 @@ index 37525109..91474c38 100644
                  new Cue(178, level -> mob[0].motor().rise(prey[0])));
          film(steps, name, 225, cues, minecraft -> { });
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spider/BeastSpiderRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spider/BeastSpiderRenderer.java
+index 1935bee9..53d37c3c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spider/BeastSpiderRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spider/BeastSpiderRenderer.java
+@@ -108,6 +108,12 @@ public class BeastSpiderRenderer<T extends Mob> extends CrawlerRenderer<T, Crawl
+         return cling(mob).face();
+     }
+ 
++    /** Auf dem Wasser stehen ihre Füße auf dem Wasserspiegel. */
++    @Override
++    protected boolean floats(T mob) {
++        return mob instanceof CrawlingSpider spider && spider.floats();
++    }
++
+     @Override
+     protected float heading(T mob) {
+         return cling(mob).yaw();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
+index 7540aeea..dc0fe8ed 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creature/spider/CrawlingSpider.java
+@@ -11,9 +11,12 @@ import net.minecraft.core.Holder;
+ import net.minecraft.network.syncher.EntityDataAccessor;
+ import net.minecraft.network.syncher.EntityDataSerializers;
+ import net.minecraft.network.syncher.SynchedEntityData;
++import net.minecraft.core.particles.ParticleTypes;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.tags.DamageTypeTags;
++import net.minecraft.tags.FluidTags;
++import net.minecraft.util.Mth;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntityDimensions;
+@@ -27,8 +30,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+ import net.minecraft.world.entity.ai.attributes.Attributes;
+ import net.minecraft.world.entity.monster.spider.Spider;
+ import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.material.FluidState;
++import net.minecraft.world.level.pathfinder.PathType;
+ import net.minecraft.world.level.storage.ValueInput;
+ import net.minecraft.world.level.storage.ValueOutput;
++import net.minecraft.world.phys.shapes.CollisionContext;
++import net.minecraft.world.phys.shapes.VoxelShape;
+ import org.jspecify.annotations.Nullable;
+ 
+ /**
+@@ -137,9 +145,62 @@ public abstract class CrawlingSpider extends Spider implements ReplacesVanilla,
+         if (this.isAlive()) {
+             this.setHealth(Math.max(1.0f, share * this.getMaxHealth()));
+         }
++        this.setPathfindingMalus(PathType.WATER, this.floats() ? 0.0f : 8.0f);
++        this.setPathfindingMalus(PathType.WATER_BORDER, this.floats() ? 0.0f : 8.0f);
+         this.refreshDimensions();
+     }
+ 
++    // =====================================================================================
++    // Auf dem Wasser
++    // =====================================================================================
++
++    /** Trägt sie das Wasser? Die Jagdspinne (und der Basilisk an ihrer Stelle) läuft darüber wie über festen Boden. */
++    public boolean floats() {
++        return this.kind() == SpiderKind.SUMPF;
++    }
++
++    @Override
++    public boolean canStandOnFluid(FluidState fluid) {
++        return this.floats() && fluid.is(FluidTags.WATER);
++    }
++
++    /** Sie steht genau auf dem Wasserspiegel. */
++    @Override
++    public VoxelShape getLiquidCollisionShape() {
++        return this.floats() ? Block.column(16.0, 0.0, 14.0) : super.getLiquidCollisionShape();
++    }
++
++    @Override
++    public void tick() {
++        super.tick();
++        if (!this.floats() || !this.isInWater() || Crawls.holds(this)) {
++            return;
++        }
++        if (CollisionContext.of(this).isAbove(this.getLiquidCollisionShape(), this.blockPosition(), true)
++                && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.WATER)) {
++            this.setOnGround(true);
++            if (this.level().isClientSide() && this.isAlive()) {
++                this.ripples();
++            }
++        } else {
++            // untergetaucht: Sie treibt nach oben
++            this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 0.5, 0.6).add(0.0, 0.08, 0.0));
++        }
++    }
++
++    /** Wo ihre Füße das Wasser berühren, laufen kleine Ringe davon. */
++    private void ripples() {
++        double way = Mth.length(this.getX() - this.xo, this.getZ() - this.zo);
++        if (way < 0.02 || this.random.nextFloat() > way * 5.0) {
++            return;
++        }
++        double w = this.random.nextDouble() * Math.PI * 2.0;
++        double far = this.getBbWidth() * (0.5 + this.random.nextDouble() * 0.35);
++        double x = this.getX() + Math.cos(w) * far;
++        double z = this.getZ() + Math.sin(w) * far;
++        this.level().addParticle(this.random.nextInt(3) == 0 ? ParticleTypes.SPLASH : ParticleTypes.FISHING, x, this.getY() + 0.06, z, Math.cos(w) * 0.05, 0.01, Math.sin(w) * 0.05);
++    }
++
+     private void base(Holder<Attribute> attribute, double value) {
+         AttributeInstance instance = this.getAttribute(attribute);
+         if (instance != null) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
+index 7c28f0be..d2de967c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
+@@ -85,6 +85,7 @@ final class SpiderGameTests {
+         add("spider_trapdoor", 900, SpiderGameTests::trapdoor);
+         add("spider_flowers", 700, SpiderGameTests::flowers);
+         add("spider_legs", 200, SpiderGameTests::legs);
++        add("spider_water", 500, SpiderGameTests::water);
+         add("spider_attack_brood", 900, SpiderGameTests::brood);
+         add("spider_attack_trapdoor", 500, SpiderGameTests::burrow);
+         add("spider_attack_leap", 400, SpiderGameTests::leaps);
+@@ -377,6 +378,35 @@ final class SpiderGameTests {
+         return mob;
+     }
+ 
++    /** Die Jagdspinne läuft trocken über einen Teich; fällt sie hinein, treibt sie nach oben und steht dann auf dem Wasser. */
++    private static void water(GameTestHelper helper) {
++        int y = room(helper);
++        for (int x = 1; x <= 7; x++) {
++            for (int z = 1; z <= 7; z++) {
++                helper.setBlock(new BlockPos(x, y - 2, z), Blocks.STONE);
++                if (x >= 2 && x <= 6) {
++                    helper.setBlock(new BlockPos(x, y - 1, z), Blocks.WATER);
++                }
++            }
++        }
++        WildSpider spider = spider(helper, 1.5, y, 4.5, false);
++        spider.setLook(WildSpider.Look.SUMPF);
++        spider.setYRot(-90.0f);
++        double floor = helper.absoluteVec(new Vec3(0.0, y, 0.0)).y;
++        Vec3 goal = helper.absoluteVec(new Vec3(7.4, y, 4.5));
++        double[] low = {9.0};
++        helper.runAfterDelay(10, () -> helper.assertTrue(spider.getNavigation().moveTo(goal.x, goal.y, goal.z, 1.0), "Sie findet keinen Weg über das Wasser"));
++        helper.onEachTick(() -> low[0] = Math.min(low[0], spider.getY() - floor));
++        ModGameTests.await(helper, () -> spider.position().distanceTo(goal) < 1.1, 160, () -> "Sie kommt nicht hinüber: " + spider.position().subtract(goal), () -> {
++            helper.assertTrue(low[0] > -0.2, "Sie ist eingesunken: " + low[0]);
++            Vec3 deep = helper.absoluteVec(new Vec3(4.5, y - 0.95, 4.5));
++            spider.getNavigation().stop();
++            spider.setDeltaMovement(Vec3.ZERO);
++            spider.snapTo(deep.x, deep.y, deep.z, 0.0f, 0.0f);
++            ModGameTests.await(helper, () -> Math.abs(spider.getY() - floor + 0.125) < 0.03 && spider.onGround(), 100, () -> "Sie taucht nicht auf: " + (spider.getY() - floor), helper::succeed);
++        });
++    }
++
+     private static void place(GameTestHelper helper, CrawlingSpider mob, Vec3 at, float yaw) {
+         mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
+         mob.setYBodyRot(yaw);
