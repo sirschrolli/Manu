@@ -1,9 +1,9 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NestSpiderShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NestSpiderShowcase.java
 new file mode 100644
-index 00000000..8b937cca
+index 00000000..81a5bd16
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NestSpiderShowcase.java
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,194 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -86,16 +86,15 @@ index 00000000..8b937cca
 +            steps.add(RulerShowcase.at(stage, 0.0, 3.0, 8.0, 0.5, 1.0, -0.5));
 +            steps.add(Step.waitTicks(80));
 +            steps.add(Step.waitForChunks(800));
-+            shot(steps, stage, mob, actor, one + actor.name(), 6.0, 0.36, 1.95);
-+            shot(steps, stage, mob, actor, one + actor.name() + "_seite", 62.0, 0.22, 2.0);
-+            shot(steps, stage, mob, actor, one + actor.name() + "_hinten", -128.0, 0.62, 1.7);
++            shot(steps, stage, mob, actor, one + actor.name(), -12.0, 0.42, 1.85);
++            shot(steps, stage, mob, actor, one + actor.name() + "_seite", 40.0, 0.26, 1.95);
 +        }
 +    }
 +
 +    /** Ein Bild; {@code turn}: Blickrichtung um sie herum (Grad, 0 = von vorn), {@code up}: wie steil von oben, {@code far}: Abstand in Breiten. */
 +    private static void shot(Deque<Step> steps, Stage stage, Mob[] mob, Actor actor, String name, double turn, double up, double far) {
 +        steps.add(Step.once(minecraft -> {
-+            double wide = Math.max(0.75, mob[0].getBbWidth()) * far;
++            double wide = Math.max(0.6, mob[0].getBbWidth()) * far;
 +            double w = Math.toRadians(turn);
 +            Vec3 to = mob[0].position().add(0.0, mob[0].getBbHeight() * actor.high(), 0.0);
 +            RulerShowcase.look(minecraft, to.add(Math.sin(w) * wide, wide * up, Math.cos(w) * wide), to);
@@ -215,7 +214,7 @@ index fc7cf5cd..786702ac 100644
                          "film_spinnen_angriff1", "film_spinnen_angriff2", "film_spinnen_angriff3", "film_spinnen_angriff4", "film_spinnen_falltuer", "film_spinnen_decke", "film_spinnen_faden",
                          "film_echsen_gang1", "film_echsen_gang2", "film_echsen_gang3", "film_echsen_angriff1", "film_echsen_angriff2", "film_echsen_angriff3", "film_echsen_angriff4",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java
-index 76f671c8..206f4613 100644
+index 76f671c8..b4d04f7b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SpiderStage.java
 @@ -244,6 +244,18 @@ final class SpiderStage {
@@ -258,7 +257,7 @@ index 76f671c8..206f4613 100644
 +    static void nest(ServerLevel level, int y, String kind, int wide, int high) {
 +        RandomSource random = RandomSource.create(kind.hashCode());
 +        switch (kind) {
-+            case "eis" -> cavern(level, y, wide, high, n -> n < 38 ? Blocks.PACKED_ICE : n < 50 ? Blocks.BLUE_ICE : n < 62 ? Blocks.CALCITE : Blocks.SNOW_BLOCK);
++            case "eis" -> cavern(level, y, wide, high, n -> n < 50 ? Blocks.DEEPSLATE : n < 68 ? Blocks.COBBLED_DEEPSLATE : n < 80 ? Blocks.PACKED_ICE : n < 86 ? Blocks.BLUE_ICE : Blocks.TUFF);
 +            case "stern" -> cavern(level, y, wide, high, n -> n < 7 ? Blocks.CRYING_OBSIDIAN : n < 40 ? Blocks.BLACKSTONE : n < 52 ? Blocks.POLISHED_BLACKSTONE_BRICKS : n < 60 ? Blocks.AMETHYST_BLOCK : Blocks.OBSIDIAN);
 +            default -> cavern(level, y, wide, high, n -> n < 24 ? Blocks.COBBLED_DEEPSLATE : n < 40 ? Blocks.MOSSY_COBBLESTONE : n < 54 ? Blocks.TUFF : n < 60 ? Blocks.BONE_BLOCK : Blocks.DEEPSLATE);
 +        }
@@ -281,7 +280,7 @@ index 76f671c8..206f4613 100644
          }
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
-index 37525109..5f3ddd99 100644
+index 37525109..91474c38 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildSpiderShowcase.java
 @@ -84,7 +84,7 @@ final class WildSpiderShowcase {
@@ -314,7 +313,7 @@ index 37525109..5f3ddd99 100644
          steps.add(Step.waitTicks(60));
          steps.add(Step.waitForChunks(800));
          int[] frame = {0};
-@@ -319,7 +319,7 @@ final class WildSpiderShowcase {
+@@ -319,13 +319,13 @@ final class WildSpiderShowcase {
      }
  
      /** Ein Ritter, der stillhält und viel aushält (aber nicht so viel, dass ihn Spinnenseide nicht mehr hält). */
@@ -323,3 +322,28 @@ index 37525109..5f3ddd99 100644
          Mob mob = ModEntities.SOLDIERS.get(SoldierType.SWORDSMAN).get().create(level, EntitySpawnReason.COMMAND);
          RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, false);
          mob.removeFreeWill();
+         mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(290.0);
+         mob.setHealth(290.0f);
+-        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.4);
++        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.75);
+         return mob;
+     }
+ 
+@@ -400,7 +400,7 @@ final class WildSpiderShowcase {
+             double from = mobs.get(i).getX();
+             double to = targets.get(i).getX();
+             double x = (from + to) / 2.0;
+-            double far = Math.max(3.1, 1.9 + Math.abs(to - from) * 0.40) + (looks[i] == Look.DUNKEL ? 1.6 : 0.0);
++            double far = Math.max(3.1, 1.9 + Math.abs(to - from) * 0.47) + (looks[i] == Look.DUNKEL ? 1.6 : 0.0);
+             if (rig[0] == null || i != seen[0]) {
+                 rig[0] = new Rig();
+                 seen[0] = i;
+@@ -420,7 +420,7 @@ final class WildSpiderShowcase {
+         }));
+         steps.add(RulerShowcase.at(stage, 2.5, 1.45, 4.2, 0.4, 0.45, 0.3));
+         List<Cue> cues = List.of(new Cue(8, level -> mob[0].motor().hide(false)),
+-                new Cue(170, level -> prey[0] = dummy(level, stage, 0.7, 2.6, 180.0f)),
++                new Cue(170, level -> prey[0] = dummy(level, stage, -1.7, -0.7, -62.0f)),
+                 new Cue(178, level -> mob[0].motor().rise(prey[0])));
+         film(steps, name, 225, cues, minecraft -> { });
+     }
