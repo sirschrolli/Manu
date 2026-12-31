@@ -390,7 +390,7 @@ final class DragonLooksShowcase {
         steps.add(RulerShowcase.at(stage, -8.5, 15.5, -14.5, 0.5, 11.0, 0.0));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("horst_deck"));
-        steps.add(RulerShowcase.at(stage, -2.6, 2.4, -17.5, -8.0, 1.2, -12.0));
+        steps.add(RulerShowcase.at(stage, -13.6, 2.2, -15.6, -8.0, 1.2, -12.2));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("horst_pfleger"));
     }

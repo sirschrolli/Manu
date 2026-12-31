@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -190,8 +190,7 @@ final class RoostDesigns {
         b.set(5, TOP + 1, 2, barrel(Direction.UP));
         b.set(5, TOP + 2, 2, barrel(Direction.WEST));
         // Leiter vom Erdgeschoss über den Heuboden bis aufs Deck
-        b.fill(-4, 1, 0, -4, TOP - 1, 0, ladder(Direction.EAST));
-        b.set(-4, TOP, 0, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.HALF, Half.TOP));
+        b.fill(-4, 1, 0, -4, TOP, 0, ladder(Direction.EAST));
         // Tür, Fenster, Banner
         b.door(0, 1, -TOWER, Blocks.DARK_OAK_DOOR, Direction.SOUTH);
         b.set(0, 3, -TOWER, s(Blocks.CHISELED_STONE_BRICKS));
