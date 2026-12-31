@@ -2853,10 +2853,10 @@ index 00000000..c7d2cfaa
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java
 new file mode 100644
-index 00000000..c2b14402
+index 00000000..0a8df0e7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Leaguers.java
-@@ -0,0 +1,784 @@
+@@ -0,0 +1,812 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import com.mojang.serialization.Codec;
@@ -3143,9 +3143,9 @@ index 00000000..c2b14402
 +            Diplomacy.war(level, realm, player.getUUID());
 +        }
 +        save(level);
-+        title(player, Component.translatable("leaguer.kingdomsatwar.begin.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
++        title(level, leaguer, Component.translatable("leaguer.kingdomsatwar.begin.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
 +                Component.translatable("leaguer.kingdomsatwar.begin.subtitle", realm.displayName()).withStyle(ChatFormatting.GOLD));
-+        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.begin", realm.shortName(), days(leaguer.stores)).withStyle(ChatFormatting.GOLD));
++        tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.begin", realm.shortName(), days(leaguer.stores)).withStyle(ChatFormatting.GOLD));
 +        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.begin.hint").withStyle(ChatFormatting.GRAY));
 +        level.playSound(null, table, ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.PLAYERS, 6.0f, 0.85f);
 +        KingdomsAtWar.LOGGER.info("{} belagert {} (Vorräte für {} Tage)", player.getName().getString(), realm.id(), leaguer.full);
@@ -3251,7 +3251,7 @@ index 00000000..c2b14402
 +        int stage = hunger >= 2 && leaguer.stores < 0.6f ? 3 : hunger;
 +        if (stage > leaguer.told) {
 +            leaguer.told = stage;
-+            player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.hunger." + stage, leaguer.realm.shortName()).withStyle(ChatFormatting.GOLD));
++            tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.hunger." + stage, leaguer.realm.shortName()).withStyle(ChatFormatting.GOLD));
 +            save(level);
 +        } else if (stage < leaguer.told) {
 +            leaguer.told = stage;                                                            // (ein Zug kam durch)
@@ -3286,7 +3286,7 @@ index 00000000..c2b14402
 +        }
 +        if (gone > 0) {
 +            state.save(level);
-+            player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.deserters", gone, leaguer.realm.shortName()).withStyle(ChatFormatting.YELLOW));
++            tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.deserters", gone, leaguer.realm.shortName()).withStyle(ChatFormatting.YELLOW));
 +        }
 +        save(level);
 +    }
@@ -3307,10 +3307,16 @@ index 00000000..c2b14402
 +        bar.setName(leaguer.flag ? Component.translatable("leaguer.kingdomsatwar.bar.flag", leaguer.realm.shortName())
 +                : Component.translatable("leaguer.kingdomsatwar.bar", leaguer.realm.shortName(), days(leaguer.stores)));
 +        bar.setProgress(leaguer.flag ? 0.0f : Mth.clamp(leaguer.stores / Math.max(0.1f, leaguer.full), 0.0f, 1.0f));
-+        if (near) {
-+            bar.addPlayer(player);
-+        } else {
-+            bar.removePlayer(player);
++        List<ServerPlayer> watching = near || leaguer.flag ? audience(level, leaguer) : List.of();
++        for (ServerPlayer old : List.copyOf(bar.getPlayers())) {
++            if (!watching.contains(old) || old == player && !near) {
++                bar.removePlayer(old);
++            }
++        }
++        for (ServerPlayer one : watching) {
++            if (one != player || near) {
++                bar.addPlayer(one);
++            }
 +        }
 +    }
 +
@@ -3319,10 +3325,32 @@ index 00000000..c2b14402
 +        return String.format(Locale.GERMAN, "%.1f", Math.max(0.0f, days));
 +    }
 +
-+    static void title(ServerPlayer player, Component title, Component subtitle) {
-+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-+        player.connection.send(new ClientboundSetTitleTextPacket(title));
-+        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
++    /** Wen das angeht: den Feldherrn, und wer sonst noch vor der Burg liegt (Freunde, die mithelfen). */
++    static List<ServerPlayer> audience(ServerLevel level, Leaguer leaguer) {
++        Vec3 castle = Vec3.atCenterOf(leaguer.castle);
++        return level.getServer().getPlayerList().getPlayers().stream().filter(player -> leaguer.player.equals(player.getUUID())
++                || player.level() == level && player.position().subtract(castle).horizontalDistance() < REACH + 40.0).toList();
++    }
++
++    static void tell(ServerLevel level, Leaguer leaguer, Component message) {
++        for (ServerPlayer player : audience(level, leaguer)) {
++            player.sendSystemMessage(message);
++        }
++    }
++
++    /** Ein Fortschritt für alle, die dabei waren. */
++    static void honour(ServerLevel level, Leaguer leaguer, String advancement) {
++        for (ServerPlayer player : audience(level, leaguer)) {
++            Achievements.grant(player, advancement);
++        }
++    }
++
++    static void title(ServerLevel level, Leaguer leaguer, Component title, Component subtitle) {
++        for (ServerPlayer player : audience(level, leaguer)) {
++            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
++            player.connection.send(new ClientboundSetTitleTextPacket(title));
++            player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
++        }
 +    }
 +
 +    /** Fester Boden in dieser Spalte – oder {@code null}, wenn dort Wasser ist oder niemand sie bewegt. */
@@ -3358,9 +3386,9 @@ index 00000000..c2b14402
 +                soldier.setTarget(null);
 +            }
 +        }
-+        title(player, Component.translatable("leaguer.kingdomsatwar.flag.title").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
++        title(level, leaguer, Component.translatable("leaguer.kingdomsatwar.flag.title").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
 +                Component.translatable("leaguer.kingdomsatwar.flag.subtitle", leaguer.realm.displayName()).withStyle(ChatFormatting.GOLD));
-+        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.flag", leaguer.realm.shortName()).withStyle(ChatFormatting.WHITE));
++        tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.flag", leaguer.realm.shortName()).withStyle(ChatFormatting.WHITE));
 +        level.playSound(null, leaguer.gate, ModSounds.TROOP_HORN_RETREAT.get(), SoundSource.HOSTILE, 8.0f, 0.8f);
 +        level.playSound(null, leaguer.gate, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 6.0f, 0.7f);
 +        save(level);
@@ -3436,7 +3464,7 @@ index 00000000..c2b14402
 +            leaguer.flag = false;
 +            leaguer.stores = 0.6f;
 +            lower(level, leaguer);
-+            player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.flag.down", leaguer.realm.shortName()).withStyle(ChatFormatting.RED));
++            tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.flag.down", leaguer.realm.shortName()).withStyle(ChatFormatting.RED));
 +            save(level);
 +            return;
 +        }
@@ -3500,8 +3528,8 @@ index 00000000..c2b14402
 +                state.lordFallen(realm);
 +                state.save(level);
 +                RealmWar.conquer(level, player, piece);
-+                player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.done.take", realm.shortName()).withStyle(ChatFormatting.GREEN));
-+                Achievements.grant(player, "kingdoms/starved_out");
++                tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.done.take", realm.shortName()).withStyle(ChatFormatting.GREEN));
++                honour(level, leaguer, "kingdoms/starved_out");
 +            }
 +            case SUBMIT -> {
 +                herald.answered();
@@ -3513,14 +3541,14 @@ index 00000000..c2b14402
 +                pact.setTributeFrom(level.getGameTime());
 +                state.save(level);
 +                Coins.give(player, ransom(realm));
-+                player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.done.submit", realm.shortName(), Coins.format(ransom(realm)), Coins.format(Diplomacy.tributePerDay(realm)))
++                tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.done.submit", realm.shortName(), Coins.format(ransom(realm)), Coins.format(Diplomacy.tributePerDay(realm)))
 +                        .withStyle(ChatFormatting.GREEN));
-+                Achievements.grant(player, "kingdoms/starved_out");
++                honour(level, leaguer, "kingdoms/starved_out");
 +            }
 +            case MERCILESS -> {
 +                herald.answered();
 +                defy(level, leaguer);
-+                player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.done.merciless", realm.shortName()).withStyle(ChatFormatting.RED));
++                tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.done.merciless", realm.shortName()).withStyle(ChatFormatting.RED));
 +            }
 +            default -> {
 +            }
@@ -3607,7 +3635,7 @@ index 00000000..c2b14402
 +            return true;
 +        }
 +        leaguer.scorn = now + DAY;
-+        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.scorn." + level.getRandom().nextInt(4), leaguer.realm.shortName()).withStyle(ChatFormatting.RED));
++        tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.scorn." + level.getRandom().nextInt(4), leaguer.realm.shortName()).withStyle(ChatFormatting.RED));
 +        level.playSound(null, leaguer.gate, SoundEvents.PILLAGER_CELEBRATE, SoundSource.HOSTILE, 5.0f, 0.8f);
 +        save(level);
 +        return false;
@@ -3643,14 +3671,13 @@ index 00000000..c2b14402
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java
 new file mode 100644
-index 00000000..c69d8559
+index 00000000..cce3927d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/Sorties.java
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,336 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 +import io.github.sirschrolli.kingdomsatwar.camp.Camp;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
@@ -3775,9 +3802,9 @@ index 00000000..c69d8559
 +        List<RealmWarriorEntity> men = men(level, leaguer);
 +        if (men.isEmpty()) {
 +            if (!leaguer.fleeing) {
-+                player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.sortie.beaten", leaguer.realm.shortName()).withStyle(ChatFormatting.GREEN));
++                Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.sortie.beaten", leaguer.realm.shortName()).withStyle(ChatFormatting.GREEN));
 +                leaguer.stores = Math.max(0.0f, leaguer.stores - 0.3f);
-+                Achievements.grant(player, "kingdoms/sortie");
++                Leaguers.honour(level, leaguer, "kingdoms/sortie");
 +            }
 +            end(level, leaguer);
 +            return;
@@ -3786,7 +3813,7 @@ index 00000000..c69d8559
 +            // die Wachen im Lager merken es, sobald die Ersten heran sind
 +            if (!leaguer.noticed && men.stream().anyMatch(man -> man.distanceToSqr(Vec3.atCenterOf(leaguer.camp)) < 46.0 * 46.0)) {
 +                leaguer.noticed = true;
-+                Leaguers.title(player, Component.translatable("leaguer.kingdomsatwar.sortie.title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
++                Leaguers.title(level, leaguer, Component.translatable("leaguer.kingdomsatwar.sortie.title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
 +                        Component.translatable("leaguer.kingdomsatwar.sortie.subtitle", leaguer.realm.displayName()).withStyle(ChatFormatting.GOLD));
 +                level.playSound(null, leaguer.camp, ModSounds.TROOP_HORN_CHARGE.get(), SoundSource.PLAYERS, 5.0f, 1.15f);
 +                level.playSound(null, leaguer.camp, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 4.0f, 1.3f);
@@ -3864,7 +3891,7 @@ index 00000000..c69d8559
 +                burn(level, leaguer, tent);
 +                tents = tents.stream().filter(pos -> Camp.isTentHead(level.getBlockState(pos))).toList();
 +                if (leaguer.burnt++ == 0) {
-+                    player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.sortie.burns").withStyle(ChatFormatting.RED));
++                    Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.sortie.burns").withStyle(ChatFormatting.RED));
 +                }
 +            } else if (engine != null) {
 +                engine.hurtServer(level, level.damageSources().mobAttack(man), 9.0f);
@@ -3934,10 +3961,10 @@ index 00000000..c69d8559
 +            man.setRaidGoal(leaguer.gate);
 +        }
 +        level.playSound(null, men.getFirst().blockPosition(), ModSounds.TROOP_HORN_RETREAT.get(), SoundSource.HOSTILE, 4.0f, 1.1f);
-+        player.sendSystemMessage(Component.translatable(leaguer.burnt > 0 ? "leaguer.kingdomsatwar.sortie.retreat.burnt" : "leaguer.kingdomsatwar.sortie.retreat", leaguer.realm.shortName(),
++        Leaguers.tell(level, leaguer, Component.translatable(leaguer.burnt > 0 ? "leaguer.kingdomsatwar.sortie.retreat.burnt" : "leaguer.kingdomsatwar.sortie.retreat", leaguer.realm.shortName(),
 +                leaguer.burnt).withStyle(ChatFormatting.YELLOW));
 +        if (men.size() * 2 <= leaguer.sent) {
-+            Achievements.grant(player, "kingdoms/sortie");
++            Leaguers.honour(level, leaguer, "kingdoms/sortie");
 +        }
 +        Leaguers.save(level);
 +    }
@@ -3986,14 +4013,13 @@ index 00000000..c69d8559
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/SupplyTrains.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/SupplyTrains.java
 new file mode 100644
-index 00000000..cd1596f7
+index 00000000..8453e892
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/leaguer/SupplyTrains.java
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,280 @@
 +package io.github.sirschrolli.kingdomsatwar.war.leaguer;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import io.github.sirschrolli.kingdomsatwar.siege.SiegeWagonEntity;
@@ -4052,7 +4078,7 @@ index 00000000..cd1596f7
 +            // niemand sah ihn kommen
 +            leaguer.came++;
 +            leaguer.stores = Math.min(leaguer.full, leaguer.stores + BRINGS * 0.6f);
-+            player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.train.slipped", leaguer.realm.shortName()).withStyle(ChatFormatting.YELLOW));
++            Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.train.slipped", leaguer.realm.shortName()).withStyle(ChatFormatting.YELLOW));
 +        }
 +        Leaguers.save(level);
 +    }
@@ -4073,7 +4099,7 @@ index 00000000..cd1596f7
 +                return null;
 +            }
 +            Component where = Reign.compass(at.getX() - leaguer.castle.getX(), at.getZ() - leaguer.castle.getZ());
-+            player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.train", leaguer.realm.shortName(), where, at.getX(), at.getZ()).withStyle(ChatFormatting.YELLOW));
++            Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.train", leaguer.realm.shortName(), where, at.getX(), at.getZ()).withStyle(ChatFormatting.YELLOW));
 +            player.level().playSound(null, player.blockPosition(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.TROOP_HORN_SCOUT.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
 +            KingdomsAtWar.LOGGER.info("Nachschub für {}: von {} mit {} Wachen", leaguer.realm.id(), at.toShortString(), leaguer.guards.size());
 +            return wagon;
@@ -4179,9 +4205,17 @@ index 00000000..cd1596f7
 +        }
 +        boolean led = wagon.getLeashHolder() instanceof Entity holder && holder.isAlive() && men.stream().anyMatch(man -> man.getRootVehicle() == holder);
 +        int i = 0;
++        // die Wachen gehen zu Fuß: Fallen sie zurück, wartet der Wagen; ihr Ziel liegt immer ein Stück voraus
++        double behind = 0.0;
++        for (RealmWarriorEntity man : men) {
++            if (!man.isPassenger() && man.getTarget() == null) {
++                behind = Math.max(behind, man.distanceTo(wagon));
++            }
++        }
++        Vec3 ahead = Vec3.atCenterOf(leaguer.gate).subtract(wagon.position()).multiply(1.0, 0.0, 1.0).normalize().scale(behind > 11.0 ? 0.0 : 5.0);
 +        for (RealmWarriorEntity man : men) {
 +            if (man.getRootVehicle() == wagon.getLeashHolder()) {
-+                man.setRaidGoal(leaguer.gate);
++                man.setRaidGoal(behind > 11.0 && behind < 30.0 ? man.blockPosition() : leaguer.gate);
 +                // ist der Wagen hängen geblieben, zieht er ihn frei
 +                if (wagon.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4 && man.getNavigation().isDone() && level.getRandom().nextInt(4) == 0) {
 +                    wagon.setDeltaMovement(wagon.getDeltaMovement().add(0.0, 0.32, 0.0));
@@ -4196,7 +4230,7 @@ index 00000000..cd1596f7
 +                }
 +            }
 +            double a = i++ * 2.1;
-+            man.setRaidGoal(BlockPos.containing(wagon.position().add(Math.cos(a) * 2.8, 0.0, Math.sin(a) * 2.8)));
++            man.setRaidGoal(BlockPos.containing(wagon.position().add(ahead).add(Math.cos(a) * 3.2, 0.0, Math.sin(a) * 3.2)));
 +            if (man.getTarget() != null && man.getTarget().distanceToSqr(wagon) > 34.0 * 34.0) {
 +                man.setTarget(null);
 +            }
@@ -4206,7 +4240,7 @@ index 00000000..cd1596f7
 +    private static void arrived(ServerLevel level, Leaguer leaguer, ServerPlayer player) {
 +        leaguer.came++;
 +        leaguer.stores = Math.min(leaguer.full, leaguer.stores + BRINGS);
-+        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.train.came", leaguer.realm.shortName(), Leaguers.days(leaguer.stores)).withStyle(ChatFormatting.RED));
++        Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.train.came", leaguer.realm.shortName(), Leaguers.days(leaguer.stores)).withStyle(ChatFormatting.RED));
 +        level.playSound(null, leaguer.gate, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 5.0f, 1.1f);
 +        scatter(level, leaguer);
 +    }
@@ -4219,9 +4253,9 @@ index 00000000..cd1596f7
 +            wagon.dropLeash();
 +            wagon.setOwner(player.getUUID());
 +        }
-+        player.sendSystemMessage(Component.translatable("leaguer.kingdomsatwar.train.caught", leaguer.realm.shortName()).withStyle(ChatFormatting.GREEN));
++        Leaguers.tell(level, leaguer, Component.translatable("leaguer.kingdomsatwar.train.caught", leaguer.realm.shortName()).withStyle(ChatFormatting.GREEN));
 +        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.3f);
-+        Achievements.grant(player, "kingdoms/supply_train");
++        Leaguers.honour(level, leaguer, "kingdoms/supply_train");
 +        for (RealmWarriorEntity man : men(level, leaguer)) {
 +            // wer noch übrig ist, sieht zu, dass er fortkommt
 +            Vec3 away = man.position().subtract(Vec3.atCenterOf(leaguer.castle)).multiply(1.0, 0.0, 1.0).normalize().scale(70.0);
