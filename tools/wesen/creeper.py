@@ -123,6 +123,22 @@ def bluete(sz, m, r, blatt, mitte, n=5, neig=(0, 0), auf=0.35) -> None:
     sz(f(kugel((m[0], m[1] + r * auf + 0.1, m[2]), r * 0.30)), mitte, wichtig=2)
 
 
+def kelch(sz, m, r, ringe, mitte, neig=(0, 0)) -> None:
+    """Eine große offene Blüte: Kränze spitzer Blätter ({@code ringe}: Zahl, Länge, wie steil, Stoff), in der Mitte Staubfäden."""
+    f = lambda s: gedreht(s, m, x=neig[0], z=neig[1])  # noqa: E731
+    for k, (n, lang, steil, s) in enumerate(ringe):
+        for i in range(n):
+            a = (i + 0.5 * (k % 2)) / n * TAU
+            c, si, h = math.cos(a) * math.cos(steil), math.sin(a) * math.cos(steil), math.sin(steil)
+            p, q = (m[0] + c * 0.3 * r, m[1] + 0.15 * r, m[2] + si * 0.3 * r), (m[0] + c * lang * r, m[1] + 0.1 * r + h * lang * r, m[2] + si * lang * r)
+            sz(f(kapsel(p, q, 0.24 * r + 0.12, 0.10 * r + 0.10)), s if i % 2 else s.mit(hell=1.1))
+    for i in range(5):
+        a = i / 5 * TAU
+        q = (m[0] + math.cos(a) * 0.24 * r, m[1] + 0.62 * r, m[2] + math.sin(a) * 0.24 * r)
+        sz(f(kapsel(m, q, 0.16, 0.16)), mitte)
+        sz(f(kugel(q, 0.30)), mitte, wichtig=2)
+
+
 def buschig(sz, m, r, s, s2, saat, n=26, gross=1.6, unten=0.0) -> None:
     """Ein Laubballen: unruhige Kugel, ringsum Blätter."""
     x, y, z = m
@@ -227,8 +243,9 @@ def _():
                        (-2.0, 23.0, -4, (-0.2, 0, -1)), (1.2, 20.4, -4, (0, 0, -1)), (-1.8, 26, -1.4, (-0.3, 1, -0.2)), (2.8, 26, -2.0, (0.5, 1, -0.4)), (-2.8, 26, 2.4, (-0.5, 1, 0.4))):
         dornen(k, (x, y, z), n)
     # Blüte und Knospe auf dem Kopf
-    for r, y, s in ((2.7, 26.0, pink), (1.8, 26.7, pink2)):
-        bluete(k, (1.1, y, 0.8), r, s, gelb, 7, (6, -8), 0.30)
+    kelch(k, (0.9, 25.9, 0.6), 2.6, ((9, 1.15, 0.42, pink), (7, 0.98, 0.85, pink2)), gelb, (6, -9))
+    k(kapsel((-2.5, 25.8, -1.6), (-2.8, 27.1, -1.8), 0.85, 0.45), pink)
+    k(kapsel((-2.5, 25.6, -1.6), (-2.6, 26.3, -1.7), 0.95, 0.85), kaktus)
     for n, y0 in (("brust", 16.4), ("bauch", 13.4), ("taille", 10.4), ("huefte", 7.6)):
         for s in (1, -1):
             dornen(p[n], (s * 4, y0 + rng.uniform(-0.4, 0.4), rng.uniform(-1.4, 1.4)), (s, 0.1, 0), 1.7)
@@ -254,8 +271,8 @@ def _():
     t(rippen(kapsel((-8.0, 9.6, -0.8), (-8.2, 15.4, -0.8), 2.3, 2.0), (-8.1, 12, -0.8), 8, 0.4), ka)
     t(weich(0.6, kapsel((-4.4, 9.2, -0.4), (-7.8, 8.8, -0.8), 1.8)), ka)
     t(schnitt(rau(ei((0, 0, 0), (8.0, 1.8, 7.6)), 0.6, (1.2, 1.2, 1.2), 8), ueber(0.0)), sand)
-    for m, q in (((0.4, 19.4, 0.2), 2.6), ((8.6, 15.2, 0.6), 1.7)):
-        bluete(t, m, q, pink, gelb, 7, (0, 6), 0.3)
+    for m, q in (((0.3, 19.2, 0.2), 2.8), ((8.6, 15.0, 0.6), 1.9)):
+        kelch(t, m, q, ((9, 1.15, 0.42, pink), (7, 0.98, 0.85, pink2)), gelb, (0, 6))
     for i in range(46):
         u, a = rng.uniform(1.5, 17.0), rng.uniform(0, TAU)
         r = 5.0 if u < 15 else 4.0
@@ -414,7 +431,7 @@ def _():
         for i in range(n):
             wedel(t, (i + ring * 0.5) / n * TAU, 0.8, y, lang, breit, fall, blatt if (i + ring) % 2 else hell, hell if (i + ring) % 2 else blatt)
     t(schnitt(rau(ei((0, 5.0, 0), (6.4, 6.6, 6.2)), 0.9, (1.6, 1.6, 1.6), 3), ueber(0.0)), blatt)
-    bluete(t, (0, 14.8, 0), 3.4, pink, gelb, 6, (8, 6), 0.45)
+    kelch(t, (0, 14.6, 0), 3.2, ((8, 1.2, 0.35, pink), (6, 0.95, 0.9, pink.mit(hell=1.2))), gelb, (8, 6))
     return p.w
 
 
@@ -436,8 +453,7 @@ def _():
     k = p["kopf"]
     teller = lambda m, r, n=(0, 0): gedreht(ohne(walze(m, r, 0.3, 0.15), gedreht(kasten((m[0] + r, m[1], m[2]), (r * 0.9, 2, 0.35), 0.0), m, y=25)), m, x=n[0], z=n[1])  # noqa: E731
     k(teller((-0.8, 26.6, -0.4), 4.4, (4, -7)), rose.mit(flecken=(wo(lambda q, n: np.hypot(q[..., 0] + 0.8, q[..., 2] + 0.4) > 3.9, rand),)))
-    for r, s, a in ((1.9, rosa, 0.35), (1.25, weiss, 0.75)):
-        bluete(k, (-1.4, 26.9, -0.8), r, s, gelb, 7, (4, -7), a)
+    kelch(k, (-1.4, 26.8, 0.6), 1.75, ((8, 1.2, 0.4, rosa), (6, 0.95, 0.95, weiss)), gelb, (4, -7))
     rng = random.Random(9)
     for i, (x, z, l) in enumerate(((4.4, 1.8, 6.0), (4.4, -1.6, 7.6), (-4.4, 0.4, 5.4), (-4.4, -2.8, 8.0), (-1.6, -4.4, 6.6), (2.0, -4.4, 8.4))):        # Algen, die vom Kopf hängen
         f = p.neu(f"alge{i}", "kopf", (x, 24.0, z), schwingt=(0.07, 0.88, 1.0))
@@ -469,7 +485,7 @@ def _():
     t(schnitt(rau(weich(2.4, ei((0, 0.5, 0), (11.0, 8.2, 10.4)), ei((3.4, 4.2, -2.4), (5.4, 5.2, 5.4))), 0.8, (2.4, 1.8, 2.4), 7), ueber(0.0)), schlamm.mit(flecken=(flecken(3.0, 0.60, alge, 6, lambda q, n: n[..., 1] > 0.3),)))
     t(teller((-4.0, 7.8, 3.6), 4.2, (20, 24)), rose)
     t(teller((4.8, 9.6, -1.0), 3.4, (-6, -18)), rose.mit(hell=1.1))
-    bluete(t, (4.6, 9.9, -1.2), 2.3, rosa, gelb, 7, (-6, -18), 0.5)
+    kelch(t, (4.6, 9.8, -1.2), 2.2, ((8, 1.2, 0.4, rosa), (6, 0.95, 0.95, weiss)), gelb, (-6, -18))
     for x, z, h, n in ((-6.0, -4.0, 14.0, -6), (-4.2, -5.6, 17.0, 2), (-7.6, -1.6, 11.0, -12), (7.0, 3.6, 12.0, 9)):
         o = (x + n * 0.3, h, z)
         t(kapsel((x, 2.0, z), o, 0.42, 0.34), halm)

@@ -133,7 +133,7 @@ public final class CreeperEffects {
                 }
             }
             case SCHNEE -> {
-                if (random.nextInt(fast ? 1 : 4) == 0) {
+                if (random.nextInt(fast ? 1 : 9) == 0) {
                     add(mob, ParticleTypes.SNOWFLAKE, 0.8, 0.6, -dx * 0.4, 0.01, -dz * 0.4);
                 }
                 if (fast) {
@@ -176,8 +176,8 @@ public final class CreeperEffects {
                 }
             }
             case TIEFE -> {
-                if (random.nextInt(8) == 0) {
-                    add(mob, ParticleTypes.END_ROD, 0.7, 0.8, 0.0, 0.01, 0.0);
+                if (random.nextInt(6) == 0) {
+                    add(mob, new DustParticleOptions(random.nextBoolean() ? 0x7AF6E4 : 0xC08AFF, 0.45f), 0.8, 0.8, 0.0, 0.01, 0.0);
                 }
             }
             case GLUT -> {

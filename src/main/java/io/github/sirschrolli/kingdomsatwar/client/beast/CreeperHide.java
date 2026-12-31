@@ -403,7 +403,7 @@ public final class CreeperHide {
                     int from = i * face.nb + j;
                     int to = (i - i0) * patch.nb + j - j0;
                     if (face.dark[from]) {
-                        patch.color[to] = face.color[from];
+                        patch.color[to] = this.tint.dark(face.color[from], face.light[from]);
                         patch.lift[to] = SUNK;
                         continue;
                     }

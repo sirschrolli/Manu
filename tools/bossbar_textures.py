@@ -4335,9 +4335,10 @@ MINI_PORTRAIT = {
     "dungeon_master": ("dungeon_master", "dungeon_master", {"body", "chest", "head", "hat", "hat_mid", "hat_tip", "collar"}, ["head"],
                        0.9, -26, 4, 1.5),
 }
-# Bildnis der geformten Wesen (seit 2.0, tools/wesen): Werkstück, Art, Blick, worauf (Bildpunkte über dem Boden, nach vorn), Abstand, Helligkeit
+# Bildnis der Creeper (seit 2.0, tools/wesen/creeper.py): Art und Helligkeit. Gemalt wird nur, was an ihm wächst; sein Gesicht zeichnet das Spiel selbst dahinter – aus dem Bild,
+# das der Spieler hat (BossBarRenderer). Dafür bleibt ein Fenster frei: 32 x 32 Bildpunkte ab (16, 22).
 WESEN_PORTRAIT = {
-    "urkriecher": ("kriecher", "riese", 24, 4, 41.0, 14.0, 4.6, 1.2),
+    "urkriecher": ("riese", 1.12),
 }
 PHASES["dungeon_master"] = (0.6, 0.25)          # unter 60 % die zweite Phase, unter 25 % die dritte (Natürliche Zwanzig)
 
@@ -4348,7 +4349,7 @@ def mini_portrait(element: str) -> Image.Image:
     from entitygen.paint import paint_model
     from entitygen.preview import render
     if element in WESEN_PORTRAIT:
-        return _round_portrait(_wesen(element), WESEN_PORTRAIT[element][-1])
+        return _round_portrait(_wesen(element), WESEN_PORTRAIT[element][1])
     module, variant, keep, focus, zoom, yaw, pitch, bright = MINI_PORTRAIT[element]
     mod = importlib.import_module("entitygen.models." + module)
     m = mod.build()
@@ -4368,30 +4369,43 @@ def mini_portrait(element: str) -> Image.Image:
 
 
 def _wesen(element: str) -> Image.Image:
-    """Ein geformtes Wesen (tools/wesen) vor durchsichtigem Grund: vor zwei verschiedenen Himmeln gezeichnet, gleich ist nur das Wesen."""
-    import importlib
+    """Moos, Ranken und Bäumchen eines Creepers genau von vorn; wo sein Gesicht hinkommt, bleibt das Bild leer (32 x 32 Bildpunkte ab (16, 22) von 64)."""
     from pathlib import Path
+
+    import numpy as np
     sys.path.insert(0, str(Path(__file__).resolve().parent / "wesen"))
     from ansehen import Buehne
-    from gestalt import netz
-    module, art, yaw, pitch, hoch, vor, dist, _ = WESEN_PORTRAIT[element]
-    w = importlib.import_module(module).ARTEN[art][0]()
-    nz = netz(w, w.info.get("fein", 0.5))
-    bilder = []
-    for himmel in ((255, 0, 255), (0, 255, 0)):
-        b = Buehne(448, 448, ss=1, sky=(himmel, himmel))
-        # (der Kopf sitzt vorn: Dreht sich der Leib zur Seite, wandert er mit)
-        b.camera(yaw=0, pitch=pitch, dist=dist, target=(math.sin(math.radians(yaw)) * (vor + 8.0), 24.0 - hoch, -vor))
-        b.zeige(nz, None, yaw=yaw, glut=1.2)
-        bilder.append(b.image().convert("RGB"))
-    eins, zwei = (im.load() for im in bilder)
-    out = Image.new("RGBA", (448, 448), CLEAR)
-    op = out.load()
-    for y in range(448):
-        for x in range(448):
-            if sum(abs(p - q) for p, q in zip(eins[x, y], zwei[x, y])) < 24:
-                op[x, y] = (*eins[x, y], 255)
-    return out
+    from creeper import ARTEN
+    from gestalt import ecken, netz
+    w = ARTEN[WESEN_PORTRAIT[element][0]][0]()
+    n = 1024
+
+    def bild(nz, himmel):
+        b = Buehne(n, n, ss=1, sky=(himmel, himmel))
+        b.camera(yaw=0, pitch=0, dist=9.0, target=(0.0, 24.0 - 22.0, -4.0))
+        b.zeige(nz, None, yaw=0, glut=1.2, ohne=("tarnung",))
+        return np.asarray(b.image().convert("RGB")).astype(int)
+
+    def frei(nz):
+        return np.abs(bild(nz, (255, 0, 255)) - bild(nz, (0, 255, 0))).sum(axis=2) > 24     # vor zwei verschiedenen Himmeln: Was sich ändert, ist Himmel
+
+    ganz, dran = netz(w, w.info["fein"]), netz(w, w.info["fein"], ohne_puppe=True)
+    dran.flaechen = dran.flaechen[ecken(dran.flaechen)[0][..., 2].max(axis=1) > 4.05]        # nur, was vor dem Gesicht hängt
+    farbe = bild(ganz, (30, 44, 20))
+    himmel, fenster = frei(ganz), frei(dran)
+    # Wo liegt das Gesicht? Acht Bildpunkte breit und hoch um die Bildmitte
+    b = Buehne(n, n, ss=1)
+    b.camera(yaw=0, pitch=0, dist=9.0, target=(0.0, 24.0 - 22.0, -4.0))
+    p = b.project(np.array([(-4.0, -2.0, -4.0), (4.0, 6.0, -4.0)]))
+    k = float(abs(p[1, 0] - p[0, 0])) / 32.0                                        # so viele Punkte sind ein Bildpunkt des Bildnisses
+    x0, y0 = n / 2 - 32 * k, n / 2 - 38 * k                                         # die Mitte des Gesichts kommt auf (32, 38)
+    im = np.zeros((n, n, 4), np.uint8)
+    im[..., :3] = np.clip(farbe, 0, 255)
+    im[..., 3] = 255
+    gesicht = np.zeros((n, n), bool)
+    gesicht[int(n / 2 - 16 * k):int(n / 2 + 16 * k), int(n / 2 - 16 * k):int(n / 2 + 16 * k)] = True
+    im[(gesicht & fenster) | himmel] = 0
+    return Image.fromarray(im, "RGBA").transform((448, 448), Image.AFFINE, (64 * k / 448, 0, x0, 0, 64 * k / 448, y0), Image.NEAREST)
 
 
 def _round_portrait(big: Image.Image, bright: float) -> Image.Image:

@@ -105,7 +105,7 @@ final class CreeperShowcase {
                     RulerShowcase.clear(level, stage);
                     for (int i = 0; i < count; i++) {
                         floor(level, stage, all[from + i], i * 4 - 8, i * 4 - 5);
-                        PlantCreeper mob = put(level, stage, all[from + i], i * 4 - 6, 0.0, i % 2 == 0 ? 24.0f : -24.0f, true);
+                        PlantCreeper mob = put(level, stage, all[from + i], i * 4 - 6, 0.0, 22.0f, true);
                         if (hidden) {
                             mob.motor().hide(true);
                         }
@@ -117,11 +117,11 @@ final class CreeperShowcase {
                 steps.add(Step.screenshot(name));
                 for (int i = 0; i < count; i++) {
                     double x = i * 4 - 6;
-                    steps.add(RulerShowcase.at(stage, x + 0.4, 1.75, 3.7, x, 0.95, 0.0));
+                    steps.add(RulerShowcase.at(stage, x + 0.3, 1.7, 2.75, x, 0.98, 0.0));
                     steps.add(Step.waitTicks(14));
                     steps.add(Step.screenshot(name + "_" + all[from + i].id()));
                     if (!hidden) {
-                        steps.add(RulerShowcase.at(stage, x - 0.6, 2.0, -3.4, x, 1.0, 0.0));
+                        steps.add(RulerShowcase.at(stage, x - 0.3, 1.8, -2.75, x, 0.98, 0.0));
                         steps.add(Step.waitTicks(14));
                         steps.add(Step.screenshot(name + "_" + all[from + i].id() + "_hinten"));
                     }

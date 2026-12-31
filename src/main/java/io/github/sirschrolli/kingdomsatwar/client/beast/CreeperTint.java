@@ -74,6 +74,7 @@ final class CreeperTint {
      */
     void paint(Dab dab, float x, float y, float z, int side) {
         float rank = dab.rank;
+        boolean face = side == 4 && y < 6.0f;                                                       // (ins Gesicht kommen keine Tupfen, die man für Augen hält)
         switch (this.pattern) {
             case PLAIN -> {}
             case SAND -> {
@@ -105,7 +106,7 @@ final class CreeperTint {
                 if (moss > 0.62f) {
                     dab.color = mix(dab.color, 0x3F8F86, 0.55f);
                 }
-                if (hash(x, y, z, 9) < 0.045f) {
+                if (!face && hash(x, y, z, 9) < 0.045f) {
                     dab.color = 0x86FFF0;
                     dab.glow = 0.95f;
                 }
@@ -142,11 +143,11 @@ final class CreeperTint {
                 }
             }
             case ROCK -> {
-                float crack = Math.abs(noise(x, y, z, 4.2f, 31) - 0.5f);
+                float crack = crack(x, y, z, 5.2f, 31);
                 this.ramp(dab);
-                if (crack < 0.030f) {
-                    dab.color = 0x3B3C42;
-                    dab.lift = -0.34f;
+                if (crack < (face ? 0.45f : 0.85f)) {
+                    dab.color = mix(dab.color, 0x3B3C42, 0.72f);
+                    dab.lift = -0.30f;
                 } else if (noise(x, y, z, 2.6f, 37) > 0.74f) {
                     dab.color = mix(dab.color, 0x9AA048, 0.55f);
                 }
@@ -160,35 +161,40 @@ final class CreeperTint {
                 dab.rank = Mth.clamp(rank * 0.62f + layer * 0.46f - 0.05f, 0.0f, 1.0f);
                 this.ramp(dab);
                 float spark = hash(x, y, z, 53);
-                if (spark < 0.034f) {
+                if (!face && spark < 0.034f) {
                     dab.color = spark < 0.017f ? 0x7AF6E4 : 0xC08AFF;
                     dab.glow = 0.9f;
                 }
             }
             case EMBERS -> {
-                float crack = Math.abs(noise(x, y, z, 3.6f, 61) - 0.5f);
-                float heat = 0.036f + Mth.clamp((y - 4.0f) / 20.0f, 0.0f, 1.0f) * 0.022f;
+                float crack = crack(x, y, z, 5.4f, 61);
+                float heat = (face ? 0.5f : 0.75f) + Mth.clamp((y - 4.0f) / 20.0f, 0.0f, 1.0f) * 0.35f;
                 this.ramp(dab);
                 if (crack < heat) {
-                    dab.color = mix(0xFFC24A, 0xF05A12, Mth.clamp(crack / heat, 0.0f, 1.0f));
+                    dab.color = mix(0xFFB83A, 0xF0560E, Mth.clamp(crack / heat, 0.0f, 1.0f));
                     dab.glow = 1.0f - 0.35f * crack / heat;
                     dab.lift = -0.40f;
-                } else if (crack < heat * 1.9f) {
-                    dab.color = mix(dab.color, 0x8A2E12, 0.5f);
+                } else if (crack < heat * 2.1f) {
+                    dab.color = mix(dab.color, 0x8A2E12, 0.42f);
                 }
             }
             case VOID -> {
-                float vein = Math.abs(noise(x, y, z, 4.0f, 71) - 0.5f);
+                float vein = crack(x, y, z, 6.4f, 71);
                 this.ramp(dab);
-                if (vein < 0.026f) {
+                if (vein < (face ? 0.35f : 0.62f)) {
                     dab.color = 0xB45CF6;
                     dab.glow = 0.85f;
                     dab.lift = -0.34f;
-                } else if (vein < 0.055f) {
-                    dab.color = mix(dab.color, 0x9A7AB0, 0.45f);
+                } else if (vein < 1.5f) {
+                    dab.color = mix(dab.color, 0x9A7AB0, 0.30f);
                 }
             }
         }
+    }
+
+    /** Die dunklen Punkte im Gesicht: Schwarz bleibt schwarz, ein dunkles Grün wird zum dunkelsten Ton der Gegend. */
+    int dark(int color, float light) {
+        return this.ramp.length == 0 ? color : mix(0x050505, CreeperHide.shade(this.ramp[0], 0.62f), Mth.clamp(light / 0.24f, 0.0f, 1.0f));
     }
 
     /** Die Farbe in den Augen ({@code eyes}) oder im Maul; {@code hot}: wie nah an der heißesten Stelle. */
@@ -217,6 +223,34 @@ final class CreeperTint {
         h *= 0xC2B2AE3D;
         h ^= h >>> 16;
         return (h & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    /** Wie weit (Modelleinheiten) ein Punkt von der Grenze zwischen zwei Schollen der Größe {@code size} weg ist – klein in den Rissen. */
+    private static float crack(float x, float y, float z, float size, int seed) {
+        float px = x / size + 64.0f;
+        float py = y / size + 64.0f;
+        float pz = z / size + 64.0f;
+        int ix = Mth.floor(px);
+        int iy = Mth.floor(py);
+        int iz = Mth.floor(pz);
+        float first = 9.0f;
+        float second = 9.0f;
+        for (int k = 0; k < 27; k++) {
+            int cx = ix + k % 3 - 1;
+            int cy = iy + k / 3 % 3 - 1;
+            int cz = iz + k / 9 - 1;
+            float dx = cx + 0.15f + 0.7f * hash(cx, cy, cz, seed) - px;
+            float dy = cy + 0.15f + 0.7f * hash(cx, cy, cz, seed + 1) - py;
+            float dz = cz + 0.15f + 0.7f * hash(cx, cy, cz, seed + 2) - pz;
+            float d = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < first) {
+                second = first;
+                first = d;
+            } else if (d < second) {
+                second = d;
+            }
+        }
+        return (second - first) * size * 0.5f;
     }
 
     /** Weiches Rauschen (0 bis 1, Mittel ein halb) mit Flecken der Größe {@code size}. */

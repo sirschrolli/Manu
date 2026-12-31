@@ -128,6 +128,7 @@ public final class BossBarRenderer {
     /** Aussehen einer Leiste: Textur, Farbe des Namens, Kampfphasen (Anteil des Lebens), Teilchen. */
     private record Style(Identifier texture, int color, float[] phases, Motes... motes) {}
 
+    private static final Identifier CREEPER = Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png");
     private static final Map<String, Style> STYLES = new HashMap<>();
     private static final Map<UUID, Bar> BARS = new HashMap<>();
     /** Die Leisten der kleineren Herrscher: jede in den Farben seines Reichs (siehe {@link LordBars}). */
@@ -643,6 +644,10 @@ public final class BossBarRenderer {
             tint = ARGB.color(Math.round(255 * appear), 255, gb, gb);
         }
         float face = ruler && last ? 192.0f : 128.0f;             // ein Herrscher in der zweiten Phase: ohne seine Rüstung
+        if ("urkriecher".equals(key)) {
+            // er ist ein Creeper: Sein Gesicht kommt aus dem Minecraft des Spielers und schaut durch Moos und Ranken (tools/bossbar_textures.py lässt dafür ein Fenster)
+            g.blit(RenderPipelines.GUI_TEXTURED, CREEPER, x + EMB_X - 8, y + EMB_Y - 5, 8.0f, 8.0f, 16, 16, 8, 8, 64, 32, tint);
+        }
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x + EMB_X - 16, y + EMB_Y - 16, 0.0f, face, 32, 32, 64, 64, TEX, TEX, tint);
         if (hitK < 0.9f) {
             float hurt = 1.0f - hitK / 0.9f;

@@ -485,6 +485,7 @@ final class CreeperGameTests {
         int y = floor(helper);
         LivingEntity knight = knight(helper, 24.5, 22.5);
         PlantCreeper mob = creeper(helper, Look.WALD, 24.5, 15.5, 0.0f);
+        mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);                                // (sonst nutzt er den Griff, geht hin und zündet)
         attack(helper, mob, MoveKind.ROOTS, knight);
         ModGameTests.await(helper, () -> around(helper, RootSnare.class).stream().anyMatch(r -> r.holds(knight)), 90, () -> "sie packen nicht zu (" + around(helper, RootSnare.class).size() + ")", () -> {
             helper.assertTrue(knight.getAttributeValue(Attributes.MOVEMENT_SPEED) < 1.0e-3, "er kann noch laufen: " + knight.getAttributeValue(Attributes.MOVEMENT_SPEED));
