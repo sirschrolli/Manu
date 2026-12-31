@@ -1,3 +1,38 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/SettlementTab.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/SettlementTab.java
+index fc6096ea..9df9cabf 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/SettlementTab.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/advancement/SettlementTab.java
+@@ -97,6 +97,7 @@ final class SettlementTab {
+         building(built, BuildingType.TOWNHOUSE, "white_glazed_terracotta", "Three Floors Up", "Drei Stockwerke hoch");
+         building(built, BuildingType.BARRACKS, "iron_helmet", "Lights Out!", "Zapfenstreich");
+         building(built, BuildingType.MAP_HOUSE, "filled_map", "The World on a Table", "Die Welt auf einem Tisch");
++        building(built, BuildingType.DRAGON_ROOST, "hay_block", "Room at the Top", "Ganz oben ist noch Platz");
+         building(built, BuildingType.HEDGE_GARDEN, "azalea_leaves", "Neatly Trimmed", "Akkurat gestutzt");
+         building(built, BuildingType.THRONE_HALL, "golden_helmet", "Take a Seat", "Nimm Platz");
+         building(built, BuildingType.CUSTOM, "surveyors_rod", "My Own Design", "Selbst entworfen", "Have a building made from your own blueprint in your settlement",
+@@ -121,6 +122,7 @@ final class SettlementTab {
+         citizen(folk, Profession.INNKEEPER, "mead", "The First One's on the House", "Der Erste geht aufs Haus");
+         citizen(folk, Profession.CARTOGRAPHER, "compass", "Here Be Dragons", "Hier gibt es Drachen");
+         citizen(folk, Profession.GLASSBLOWER, "glass", "Deep Breath", "Tief Luft holen");
++        citizen(folk, Profession.DRAGON_KEEPER, "brush", "Behind the Ears, Too", "Auch hinter den Ohren");
+     }
+ 
+     // =====================================================================================
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/ElementalDragonEggBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/ElementalDragonEggBlock.java
+index fe9ed79d..822dc85f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/ElementalDragonEggBlock.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/ElementalDragonEggBlock.java
+@@ -210,6 +210,10 @@ public class ElementalDragonEggBlock extends Block implements SimpleWaterloggedB
+ 
+     /** Liegt das Ei an einem Ort, an dem es brüten kann? */
+     public boolean canIncubate(Level level, BlockPos pos, BlockState state) {
++        // im Drachenhorst hält der Pfleger jedes Ei warm (oder kalt, oder nass), wie es das eben braucht
++        if (level instanceof ServerLevel server && io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(server, pos) == 2) {
++            return true;
++        }
+         return switch (this.breed) {
+             case FIRE -> anyNearby(level, pos, 2, s -> s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.FIRE)
+                     || s.getFluidState().is(FluidTags.LAVA) || s.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(s));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java
 index 1c03f733..0e5488db 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/boss/BossDragonRenderer.java
@@ -396,6 +431,18 @@ index 00000000..25d4ba86
 +        HeroGui.bar(g, x, y, WIDE, 6, Math.max(0.0f, breath), Math.max(0.0f, breath), 0.0f, breath <= 0.0f ? 0xFFC2412D : breath < 0.25f ? 0xFFE08A2C : 0xFF8CC8E8);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
+index e05bb137..ce45eb6d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
+@@ -56,6 +56,7 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+             case MERCHANT -> CitizenModel.CAP | CitizenModel.FEATHER | CitizenModel.POUCH;
+             case CARTOGRAPHER -> CitizenModel.CAP | CitizenModel.QUIVER;
+             case GLASSBLOWER -> CitizenModel.CAP | CitizenModel.APRON;
++            case DRAGON_KEEPER -> CitizenModel.POUCH;
+         };
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
 index ac0fb343..18058583 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
@@ -409,6 +456,38 @@ index ac0fb343..18058583 100644
          in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
          in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
          in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EconomyLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EconomyLang.java
+index 086b692a..61b3a80c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EconomyLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EconomyLang.java
+@@ -117,6 +117,13 @@ final class EconomyLang {
+         prof(t, "glassblower", "Glassblower", "Glasbläser",
+                 "Blows glass at the bench of the glassworks and leads it into stained glass windows: sells windows, glass and panes; buys sand and dyes.",
+                 "Bläst am Tisch der Glashütte Glas und setzt es zu Buntglasfenstern: verkauft Fenster, Glas und Scheiben; kauft Sand und Farbstoffe.");
++        // der Drachenpfleger (seit 2.0)
++        prof(t, "dragon_keeper", "Dragon Keeper", "Drachenpfleger",
++                "Looks after the dragons at the roost: brushes and feeds them and keeps every egg just right. Sells saddles, saddlebags, horns and food; buys meat, bones and shed scales.",
++                "Kümmert sich um die Drachen am Horst: bürstet und füttert sie und hält jedes Ei genau richtig. Verkauft Sättel, Satteltaschen, Hörner und Futter; kauft Fleisch, Knochen "
++                        + "und abgeworfene Schuppen.");
++        t.add("profession.kingdomsatwar.dragon_keeper.benefit", "Dragons near the roost heal and grow twice as fast, and any dragon egg hatches there.",
++                "Drachen am Horst heilen und wachsen doppelt so schnell, und jedes Drachenei brütet dort.");
+     }
+ 
+     private static void prof(Text t, String id, String en, String de, String descEn, String descDe) {
+@@ -244,6 +251,13 @@ final class EconomyLang {
+                         + "in ihren eigenen Wänden zeigt sie ihr schönstes Buntglas. Ein Bett; Arbeitsplatz eines Glasbläsers.");
+         designs(t, "glassworks", "Brick glassworks", "Glashütte aus Ziegeln", "Glassworks with a cone kiln", "Glashütte mit Kegelofen",
+                 "Slate-roofed glassworks with a cone kiln", "Glashütte mit Kegelofen und Schieferdach");
++        // der Drachenhorst (seit 2.0)
++        bld(t, "dragon_roost", "Dragon Roost", "Drachenhorst",
++                "A tower of fieldstone that carries a broad deck of oak beams: open in front, where they land, with a nest under a high roof at the back. Dragons nearby recover and grow "
++                        + "faster. One bed; workplace of a dragon keeper – with him, any dragon egg hatches here.",
++                "Ein Turm aus Feldstein, der ein breites Deck aus Eichenbalken trägt: vorn offen, dort landen sie, hinten unter einem hohen Dach das Nest. Drachen in der Nähe erholen "
++                        + "sich und wachsen schneller. Ein Bett; Arbeitsplatz eines Drachenpflegers – mit ihm brütet hier jedes Drachenei.");
++        designs(t, "dragon_roost", "Dark roost under slate", "Dunkler Horst unter Schiefer", "Bright roost under red tiles", "Heller Horst unter roten Ziegeln");
+         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
+         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
+         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 index 39dfa0b6..e2d9a93a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
@@ -445,6 +524,196 @@ index 27e07a7b..1dafe319 100644
          text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
          text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
          text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Jobs.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Jobs.java
+index cbf88c43..ed323d2a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Jobs.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Jobs.java
+@@ -2966,6 +2966,89 @@ final class Jobs {
+             }
+         }
+ 
++        /** Der Drache, um den sich der Pfleger gerade kümmert, seit wann er zu ihm unterwegs ist, wie lange er ihn schon bürstet und wann die nächste Runde fällig ist. */
++        private io.github.sirschrolli.kingdomsatwar.entity.dragon.@Nullable DragonEntity patient;
++        private int tending;
++        private int brushed;
++        private int nextRound = 160;
++
++        /**
++         * Der Drachenpfleger macht die Runde (seit 2.0): Er geht zu dem Drachen am Horst, der ihn am nötigsten hat, bürstet ihn und gibt ihm zu fressen; dabei löst sich ab und zu
++         * eine alte Schuppe, die ins Lager kommt. Zurück kommt, ob er gerade bei einem ist.
++         */
++        private boolean tend() {
++            Town.Building shop = this.workplace();
++            if (shop == null) {
++                return false;
++            }
++            ServerLevel level = this.level();
++            net.minecraft.util.RandomSource random = this.citizen.getRandom();
++            if (this.patient != null && (!this.patient.isAlive() || this.patient.isFlying() || this.patient.isVehicle() || this.patient.getTarget() != null || ++this.tending > 700)) {
++                this.patient = null;
++                this.nextRound = 300;
++            }
++            if (this.patient == null) {
++                if (this.nextRound-- > 0) {
++                    return false;
++                }
++                this.nextRound = 900 + random.nextInt(700);
++                for (var dragon : io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.guests(level, shop.origin())) {
++                    if (!dragon.isFlying() && !dragon.isPerched() && dragon.getTarget() == null && Math.abs(dragon.getY() - this.citizen.getY()) < 4.0
++                            && (this.patient == null || dragon.getHealth() / dragon.getMaxHealth() < this.patient.getHealth() / this.patient.getMaxHealth() - 0.01f)) {
++                        this.patient = dragon;
++                    }
++                }
++                this.tending = 0;
++                this.brushed = 0;
++                if (this.patient == null) {
++                    return false;
++                }
++            }
++            var dragon = this.patient;
++            if (!this.walkTo(dragon.blockPosition(), dragon.getBbWidth() * 0.5 + 2.2, 0.7)) {
++                this.citizen.setWorking(false);
++                return true;
++            }
++            this.citizen.setWorking(true);
++            this.citizen.getLookControl().setLookAt(dragon.getX(), dragon.getY() + dragon.getBbHeight() * 0.7, dragon.getZ());
++            this.brushed++;
++            if (this.brushed % 16 == 0) {
++                this.citizen.swingArm();
++                level.playSound(null, this.citizen.blockPosition(), SoundEvents.BRUSH_GENERIC, SoundSource.NEUTRAL, 0.7f, 0.8f + random.nextFloat() * 0.2f);
++            }
++            if (this.brushed == 70) {
++                dragon.heal(dragon.getMaxHealth() * 0.1f);
++                dragon.addGrowth(600);
++                level.playSound(null, dragon.blockPosition(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DRAGON_EAT.get(), SoundSource.NEUTRAL, 1.0f, dragon.getVoicePitch());
++                level.sendParticles(ParticleTypes.HEART, dragon.getX(), dragon.getY() + dragon.getBbHeight(), dragon.getZ(), 4, 0.5, 0.2, 0.5, 0.0);
++            }
++            if (this.brushed >= 140) {
++                level.playSound(null, dragon.blockPosition(), io.github.sirschrolli.kingdomsatwar.registry.ModSounds.DRAGON_PURR.get(), SoundSource.NEUTRAL, 1.0f, dragon.getVoicePitch());
++                Town town = this.town();
++                if (town != null && random.nextInt(10) == 0) {
++                    ItemStack scale = new ItemStack(ModItems.DRAGON_SCALES.get(dragon.getDragonType()).get());
++                    ItemStack rest = TownStorage.store(level, town, scale, this.citizen.blockPosition());
++                    if (!rest.isEmpty()) {
++                        this.citizen.spawnAtLocation(level, rest);
++                    }
++                }
++                this.patient = null;
++            }
++            return true;
++        }
++
++        /** Zwischen den Runden räuchert er Fleisch für seine Schützlinge. */
++        private void smokeMeat(Town.Building shop) {
++            BlockPos smoker = shop.world(shop.plan().anchor("trough", new BlockPos(-3, 1, 3)));
++            this.citizen.setWorking(true);
++            this.lookAt(smoker);
++            if (this.work % 44 == 0) {
++                this.citizen.swingArm();
++                this.level().playSound(null, smoker, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.8f, 1.0f);
++                this.level().sendParticles(ParticleTypes.SMOKE, smoker.getX() + 0.5, smoker.getY() + 1.1, smoker.getZ() + 0.5, 5, 0.15, 0.1, 0.15, 0.01);
++            }
++        }
++
+         private @Nullable BlockPos spot() {
+             Town.Building shop = this.workplace();
+             Town town = this.town();
+@@ -3005,6 +3088,9 @@ final class Jobs {
+             if (this.town() instanceof Town home && this.errands(home)) {
+                 return;
+             }
++            if (this.profession() == Profession.DRAGON_KEEPER && this.tend()) {
++                return;
++            }
+             BlockPos spot = this.spot();
+             if (spot == null || !this.walkTo(spot, 1.3, 0.6)) {
+                 this.citizen.setWorking(false);
+@@ -3038,6 +3124,8 @@ final class Jobs {
+                 if (this.work % 90 == 45) {
+                     this.level().playSound(null, bench, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.4f, 1.3f);
+                 }
++            } else if (this.profession() == Profession.DRAGON_KEEPER && shop != null) {
++                this.smokeMeat(shop);
+             } else {
+                 this.citizen.setWorking(false);
+                 if (this.work % 120 == 0) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Trading.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Trading.java
+index ae2aea69..8a5386e4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Trading.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/Trading.java
+@@ -188,6 +188,22 @@ public final class Trading {
+                 list.add(Offer.sell(Items.DYE.blue(), 4, 4));
+                 list.add(Offer.sell(Items.DYE.red(), 4, 4));
+             }
++            case DRAGON_KEEPER -> {
++                // seit 2.0: Futter und Sattelzeug für Drachen; er kauft Fleisch, Knochen, Heu und abgeworfene Schuppen
++                list.add(Offer.buy(ModItems.DRAGON_FOOD.get(), 4, 14));
++                list.add(Offer.buy(Items.COOKED_BEEF, 4, 12));
++                list.add(Offer.buy(ModItems.DRAGON_SADDLEBAGS.get(), 1, 150));
++                list.add(Offer.buy(ModItems.DRAGON_SADDLE.get(), 1, 240));
++                list.add(Offer.buy(ModItems.DRAGON_HORN.get(), 1, 180));
++                list.add(Offer.buy(Items.BRUSH, 1, 12));
++                list.add(Offer.sell(Items.BEEF, 12, 6));
++                list.add(Offer.sell(Items.MUTTON, 12, 5));
++                list.add(Offer.sell(Items.BONE, 16, 4));
++                list.add(Offer.sell(Items.HAY_BLOCK, 6, 5));
++                for (var scale : ModItems.DRAGON_SCALES.values()) {
++                    list.add(Offer.sell(scale.get(), 2, 12));
++                }
++            }
+             default -> {
+             }
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Advice.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Advice.java
+index 4e64323c..ea6bf53b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Advice.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Advice.java
+@@ -228,7 +228,8 @@ public final class Advice {
+             }
+         }
+         for (BuildingType type : BuildingType.values()) {
+-            if (type.jobs() > 0 && allowed(town, type) && town.count(type) == 0) {
++            // (einen Drachenhorst baut, wer Drachen hat – dazu muss der Rat niemanden drängen)
++            if (type.jobs() > 0 && type != BuildingType.DRAGON_ROOST && allowed(town, type) && town.count(type) == 0) {
+                 return type;
+             }
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
+index 291d1af3..ecf3c32c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
+@@ -52,6 +52,7 @@ final class Blueprints {
+                     StatelyHouses::tallHouseBrown);
+             case BARRACKS -> List.of(Blueprints::barracks, WorkDesigns::guardTower, CivicDesigns::armoury, CivicDesigns::armouryRed);
+             case MAP_HOUSE -> List.of(Blueprints::mapHouse, WorkDesigns::observatory, CivicDesigns::starTower, CivicDesigns::starTowerBrick);
++            case DRAGON_ROOST -> List.of(RoostDesigns::tower, RoostDesigns::towerLime);
+             case THRONE_HALL -> List.of(Blueprints::throneHall, CivicDesigns::royalHall);
+             case CASTLE -> List.of(CastleDesigns::squareTower, CastleDesigns::roundTower, CastleDesigns::wall, CastleDesigns::stairWall,
+                     CastleDesigns::gatehouse);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
+index 7a223780..27c34736 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
+@@ -43,6 +43,11 @@ public enum BuildingType implements StringRepresentable {
+     TOWNHOUSE(TownTier.MARKET_TOWN, 135, 4, 0),
+     BARRACKS(TownTier.MARKET_TOWN, 243, 0, 0),
+     MAP_HOUSE(TownTier.MARKET_TOWN, 189, 1, 1),
++    /**
++     * Der Drachenhorst (seit 2.0, {@link RoostDesigns}): ein Turm mit breitem Landedeck und Nest. In seiner Nähe erholen sich Drachen und wachsen schneller, und jedes Drachenei
++     * brütet dort (siehe {@link io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost}). Arbeitsplatz des Drachenpflegers.
++     */
++    DRAGON_ROOST(TownTier.MARKET_TOWN, 270, 1, 1),
+     THRONE_HALL(TownTier.CITY, 567, 0, 0),
+     /**
+      * Der Burgplan (seit 3.2.0): seine „Entwürfe“ sind die Bausteine einer Burg (Türme, Mauern, Torhaus, siehe {@link CastleDesigns}),
+@@ -123,6 +128,7 @@ public enum BuildingType implements StringRepresentable {
+             case TOWNHOUSE -> ModBlocks.TIMBER_FRAME.get().asItem();
+             case BARRACKS -> Items.IRON_SWORD;
+             case MAP_HOUSE -> Items.CARTOGRAPHY_TABLE;
++            case DRAGON_ROOST -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_SADDLE.get();
+             case THRONE_HALL -> ModBlocks.THRONE.get().asItem();
+             case CASTLE -> ModBlocks.MEDIEVAL_STONE_BATTLEMENT.get().asItem();
+             case HERB_GARDEN -> Items.FERN;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java
 index 0ade6e3b..4b291de5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/NordicHouses.java
@@ -458,6 +727,45 @@ index 0ade6e3b..4b291de5 100644
          int ox = out.getStepX();
          int oz = out.getStepZ();
          Block stairs = Blocks.SPRUCE_STAIRS;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Profession.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Profession.java
+index 500b791b..93de6403 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Profession.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Profession.java
+@@ -26,7 +26,9 @@ public enum Profession implements StringRepresentable {
+     INNKEEPER(54, true, 3),
+     CARTOGRAPHER(81, true, 3),
+     /** Der Glasbläser (seit 3.2.14): arbeitet am Glasbläsertisch der Glashütte und verkauft Buntglasfenster. */
+-    GLASSBLOWER(72, true, 3);
++    GLASSBLOWER(72, true, 3),
++    /** Der Drachenpfleger (seit 2.0): füttert und bürstet die Drachen am Horst, hütet die Eier und verkauft Sattelzeug und Futter. */
++    DRAGON_KEEPER(90, true, 3);
+ 
+     public static final Codec<Profession> CODEC = StringRepresentable.fromEnum(Profession::values);
+ 
+@@ -77,6 +79,7 @@ public enum Profession implements StringRepresentable {
+             case INNKEEPER -> BuildingType.TAVERN;
+             case CARTOGRAPHER -> BuildingType.MAP_HOUSE;
+             case GLASSBLOWER -> BuildingType.GLASSWORKS;
++            case DRAGON_KEEPER -> BuildingType.DRAGON_ROOST;
+         };
+     }
+ 
+@@ -92,6 +95,7 @@ public enum Profession implements StringRepresentable {
+             case INNKEEPER -> Items.BREAD;
+             case CARTOGRAPHER -> Items.MAP;
+             case GLASSBLOWER -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.GLASS_PIPE.get();
++            case DRAGON_KEEPER -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.DRAGON_FOOD.get();
+         };
+     }
+ 
+@@ -100,6 +104,7 @@ public enum Profession implements StringRepresentable {
+         return switch (this) {
+             case BUILDER, FARMER, LUMBERJACK, MINER, GLASSBLOWER -> new ItemStack(this.tool());
+             case SMITH -> new ItemStack(Items.MACE);
++            case DRAGON_KEEPER -> new ItemStack(Items.BRUSH);
+             default -> ItemStack.EMPTY;
+         };
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/RoostDesigns.java
 new file mode 100644
 index 00000000..1ec4708d
@@ -729,6 +1037,19 @@ index 00000000..1ec4708d
 +                .swap(Blocks.WALL_BANNER.red(), Blocks.WALL_BANNER.blue())).accept(b);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
+index 8eb4af50..9b475d24 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
+@@ -377,7 +377,7 @@ public final class TownLife {
+     /** Für welchen Beruf gerade jemand gebraucht wird: erst wer satt macht, dann wer Baustoffe bringt, dann die anderen. */
+     public static @Nullable Profession vacancy(Town town, int foodDays) {
+         List<Profession> order = new ArrayList<>(List.of(Profession.LUMBERJACK, Profession.MINER, Profession.FARMER, Profession.SMITH,
+-                Profession.INNKEEPER, Profession.MERCHANT, Profession.GLASSBLOWER, Profession.CARTOGRAPHER));
++                Profession.INNKEEPER, Profession.MERCHANT, Profession.GLASSBLOWER, Profession.CARTOGRAPHER, Profession.DRAGON_KEEPER));
+         if (foodDays < 4) {
+             order.remove(Profession.FARMER);
+             order.addFirst(Profession.FARMER);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
 index 0c13668a..468a6568 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
@@ -751,7 +1072,7 @@ index 0c13668a..468a6568 100644
      public static boolean jumping(Player rider) {
          return rider instanceof ServerPlayer server ? server.getLastClientInput().jump() : rider.isJumping();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
-index 7d4ff3ee..9c90a577 100644
+index 7d4ff3ee..de5d1c25 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
 @@ -117,6 +117,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
@@ -854,7 +1175,17 @@ index 7d4ff3ee..9c90a577 100644
          this.flightPitch += (pitch - this.flightPitch) * 0.15f;
          this.bankO = this.bank;
          float bankWanted = flying ? Mth.clamp(-turn * 4.0f, -32.0f, 32.0f) : 0.0f;
-@@ -1458,6 +1498,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+@@ -1374,6 +1414,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         if (!this.getStage().isLast() && this.tickCount % 20 == 0) {
+             this.addGrowth(20);
+         }
++        if ((this.tickCount + this.getId()) % 40 == 0) {
++            DragonRoost.rest(level, this);
++        }
+         if (this.isFlying() && !this.isVehicle() && !this.onWarOrder() && this.getTarget() == null && this.flyingMoveControl != null) {
+             // ohne Flugziel bleibt er nicht in der Luft stehen (kurz über dem Boden schwebend, mit schlagenden Flügeln):
+             // er sinkt sanft und landet
+@@ -1458,6 +1501,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
              this.blow = BLOWS[id - EVENT_BLOW];
              this.blowLasts = BLOW_LASTS[1 + (id - EVENT_BLOW) / 2];
              this.biteAnimation.start(this.tickCount);
@@ -1308,6 +1639,87 @@ index 00000000..e29060b8
 +        return leap == null ? null : leap.dragon;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonRoost.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonRoost.java
+new file mode 100644
+index 00000000..e65807d4
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonRoost.java
+@@ -0,0 +1,75 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Was der Drachenhorst einer Siedlung (economy/town/RoostDesigns) für die Drachen bedeutet (seit 2.0): Wer dort sitzt oder umherstreift, erholt sich und wächst schneller,
++ * doppelt so gut, solange ein Drachenpfleger da arbeitet; unter seiner Obhut brütet dort auch jedes Drachenei, gleich welcher Art.
++ */
++public final class DragonRoost {
++    /** So weit um den Fuß des Turms reicht er, und so hoch. */
++    private static final int REACH = 20;
++    private static final int HIGH = 32;
++
++    private DragonRoost() {}
++
++    /** Der Horst, zu dem diese Stelle gehört ({@code null}: keiner). */
++    public static Town.@Nullable Building at(ServerLevel level, BlockPos pos) {
++        Town town = Towns.of(level.getServer()).at(level.dimension(), pos);
++        if (town == null) {
++            return null;
++        }
++        for (Town.Building building : town.buildings()) {
++            if (building.type() == BuildingType.DRAGON_ROOST) {
++                BlockPos foot = building.origin();
++                if (Math.abs(pos.getX() - foot.getX()) <= REACH && Math.abs(pos.getZ() - foot.getZ()) <= REACH && pos.getY() >= foot.getY() - 6 && pos.getY() <= foot.getY() + HIGH) {
++                    return building;
++                }
++            }
++        }
++        return null;
++    }
++
++    /** 0: kein Horst, 1: ein Horst, 2: ein Horst mit Pfleger. */
++    public static int care(ServerLevel level, BlockPos pos) {
++        Town.Building roost = at(level, pos);
++        if (roost == null) {
++            return 0;
++        }
++        Town town = Towns.of(level.getServer()).at(level.dimension(), pos);
++        return town != null && town.workers(roost.origin()) > 0 ? 2 : 1;
++    }
++
++    /** Die Drachen, die gerade zu diesem Horst gehören. */
++    public static List<DragonEntity> guests(ServerLevel level, BlockPos foot) {
++        List<DragonEntity> found = new ArrayList<>(level.getEntitiesOfClass(DragonEntity.class, new AABB(foot).inflate(REACH, 0.0, REACH).expandTowards(0.0, HIGH, 0.0).expandTowards(0.0, -6.0, 0.0),
++                d -> d.isAlive() && d.isTame() && !d.isVehicle()));
++        Vec3 at = Vec3.atBottomCenterOf(foot);
++        found.sort((a, b) -> Double.compare(a.distanceToSqr(at), b.distanceToSqr(at)));
++        return found;
++    }
++
++    /** Alle zwei Sekunden: Ruhe und Pflege. */
++    static void rest(ServerLevel level, DragonEntity dragon) {
++        if (!dragon.isTame() || dragon.isVehicle() || dragon.getTarget() != null || dragon.isPerched()) {
++            return;
++        }
++        int care = care(level, dragon.blockPosition());
++        if (care == 0) {
++            return;
++        }
++        if (dragon.getHealth() < dragon.getMaxHealth()) {
++            dragon.heal(dragon.getMaxHealth() * 0.004f * care);
++        }
++        dragon.addGrowth(20 * care);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStunt.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStunt.java
 new file mode 100644
 index 00000000..0dd4b1b2
@@ -1398,7 +1810,7 @@ index 00000000..0dd4b1b2
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
-index f212cd34..90bcce5c 100644
+index f212cd34..86f3ca68 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
 @@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -1409,26 +1821,28 @@ index f212cd34..90bcce5c 100644
  import io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch;
  import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
-@@ -56,6 +57,9 @@ final class DragonGearGameTests {
+@@ -56,6 +57,11 @@ final class DragonGearGameTests {
  
      static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DYED = test("dragon_dyed", DragonGearGameTests::dyed);
  
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STUNTS = test("dragon_stunts", DragonGearGameTests::stunts);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEAP = test("dragon_leap", DragonGearGameTests::leap);
 +
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ROOST = test("dragon_roost", DragonGearGameTests::roost);
++
      private DragonGearGameTests() {}
  
      private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> what) {
-@@ -65,7 +69,7 @@ final class DragonGearGameTests {
+@@ -65,7 +71,7 @@ final class DragonGearGameTests {
      static void init() {}
  
      static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
 -        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED)) {
-+        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED, STUNTS, LEAP)) {
++        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED, STUNTS, LEAP, ROOST)) {
              event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                      new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
          }
-@@ -237,6 +241,103 @@ final class DragonGearGameTests {
+@@ -237,6 +243,139 @@ final class DragonGearGameTests {
          helper.succeed();
      }
  
@@ -1526,6 +1940,42 @@ index f212cd34..90bcce5c 100644
 +            helper.assertTrue(down[1] > 0.0, "Der Hieb aus dem Fall trifft nicht");
 +            dragon.discard();
 +            owner.discard();
++        });
++    }
++
++    /** Am Drachenhorst: Drachen erholen sich, mit Pfleger doppelt so gut, jedes Ei brütet, und der Pfleger geht zu ihnen und füttert sie. */
++    private static void roost(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearTowns(level.getServer());
++        DragonEntity dragon = dragon(helper, DragonBreed.EARTH, DragonStage.JUVENILE);
++        ServerPlayer owner = player(helper, dragon);
++        dragon.tame(owner);
++        BlockPos ground = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper), 24));
++        var town = TownGameTests.found(helper, owner, new BlockPos(24, TownGameTests.ground(helper), 24));
++        var roost = new io.github.sirschrolli.kingdomsatwar.economy.town.Town.Building(io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.DRAGON_ROOST, ground.offset(-6, 0, 6),
++                Rotation.NONE);
++        BlockPos nest = ground.offset(6, 0, 4);
++        var egg = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.dragonEgg(DragonBreed.WATER);
++        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 0 && !egg.canIncubate(level, nest, egg.defaultBlockState()), "Ohne Horst gibt es Pflege");
++        town.addBuilding(roost);
++        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 1, "Der Horst wirkt nicht");
++        helper.assertTrue(!egg.canIncubate(level, nest, egg.defaultBlockState()), "Ohne Pfleger brütet ein Wasserei im Trockenen");
++        dragon.setNoAi(false);
++        dragon.removeAllGoals(goal -> true);
++        dragon.setInSittingPose(true);
++        dragon.setHealth(dragon.getMaxHealth() * 0.5f);
++        float[] health = {dragon.getHealth(), 0.0f};
++        helper.runAfterDelay(121, () -> {
++            health[1] = dragon.getHealth() - health[0];
++            helper.assertTrue(health[1] > 0.0f, "Er erholt sich am Horst nicht");
++            var keeper = io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.DRAGON_KEEPER);
++            helper.assertTrue(keeper != null && town.workers(roost.origin()) == 1, "Der Pfleger findet keine Arbeit am Horst");
++            helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonRoost.care(level, nest) == 2 && egg.canIncubate(level, nest, egg.defaultBlockState()), "Mit Pfleger brütet das Ei nicht");
++            keeper.discard();
++            dragon.discard();
++            owner.discard();
++            TownGameTests.clearTowns(level.getServer());
++            helper.succeed();
 +        });
 +    }
 +
