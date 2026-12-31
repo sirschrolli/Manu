@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "hatched": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:bone_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_bone.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:bone_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_bone.title"
+    }
+  },
+  "requirements": [
+    [
+      "hatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

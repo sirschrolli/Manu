@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/saddle",
+  "criteria": {
+    "bags": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:dragon_saddlebags"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.saddlebags.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:dragon_saddlebags"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.saddlebags.title"
+    }
+  },
+  "requirements": [
+    [
+      "bags"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

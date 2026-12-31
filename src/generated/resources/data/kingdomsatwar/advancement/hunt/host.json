@@ -16,6 +16,9 @@
     "kill_realm_chariot": {
       "trigger": "minecraft:impossible"
     },
+    "kill_realm_dragon_rider": {
+      "trigger": "minecraft:impossible"
+    },
     "kill_realm_dragonhunter": {
       "trigger": "minecraft:impossible"
     },
@@ -129,6 +132,9 @@
     ],
     [
       "kill_realm_chariot"
+    ],
+    [
+      "kill_realm_dragon_rider"
     ]
   ],
   "sends_telemetry_event": true

@@ -38,7 +38,7 @@ zweiköpfiger Drache · Drachenhorst als Bau · Drachenpfleger · Wilde überfal
 - **Abspringen** (`entity/dragon/DragonLeap`): Hieb aus dem Fall, je tiefer desto härter; Sprungtaste halten = der Drache fängt ihn auf.
 - **Drachenhorst** (`economy/town/RoostDesigns`, `BuildingType.DRAGON_ROOST`, ab Marktstadt) und **Drachenpfleger** (`Profession.DRAGON_KEEPER`, seine Runde in `economy/citizen/Jobs`, Wirkung in `entity/dragon/DragonRoost`). Bilder: `townplan_dragon_roost`, `drachen_horst`.
 
-## Vorschau 15 (in Arbeit, alles gebaut und in Spieltests)
+## Fertig (Vorschau 15, geschickt 31.12., 12:49)
 - **Drachenfels** (`worldgen/site/DragonCrag`, `SiteKind.DRAGON_CRAG`, neun Gesteine nach Art und Biom, Brustkorb als Tor, Goldhaufen `CoinPileBlock`, Kern `WildLairBlock` unter dem Nest). `/kaw structure drachenfels`, Vorführung `drachenfels[fire+ice]`.
 - **Der wilde Drache** (`entity/dragon/wild`): `WildDragon` (schläft auf dem Gold, wacht von Lärm auf, Launen NEST/PATROL/HUNT/HOME/LEAVE, packt mit den Klauen), `WildLairs` (wer wo wohnt; nach 30 Tagen zieht ein neuer ein), `WildRaids` (Überfall auf Dörfer und Orte,
   Einstellung „dragonRaidDays“, Vorgabe 6 Tage, 0 = nie), `WildFoes` (wen er hasst), Rivalen (`challenge`, `yield`: Wer unterliegt, räumt das Nest).

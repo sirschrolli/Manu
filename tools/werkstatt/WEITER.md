@@ -1,4 +1,4 @@
-# Stand 31.12.2026, 11:35 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 14
+# Stand 31.12.2026, 12:50 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 15
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,8 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 15 – Wilde Drachen, Raubzüge, Luftkampf, Drachenreiter** (31.12., 12:49; Commit 24d86b3d, Push-Lauf 52956865028, 1573 Spieltests grün; `kingdomsatwar-2.0.0-vorschau15.jar`, 244 MB; dazu „Java 2.0 Vorschau 15 Wilde Drachen.mp4“ und
+  „Drachen 6 Die Drachenfelsen.jpg“). Netzwerk-Fassung 35: Server und alle Spieler brauchen sie. Damit ist seine Drachen-Auswahl (Fragerunde 2) ganz eingebaut. Die erzeugten Dateien sind aus dieser JAR übernommen. **Offen: sein Urteil.**
 - **Java 2.0 Vorschau 14 – Kunstflug, Abspringen, Drachenhorst** (31.12., 11:34; Commit 6a991774, Push-Lauf 52942564624 im zweiten Anlauf, 1562 Spieltests grün; `kingdomsatwar-2.0.0-vorschau14.jar`, 244 MB; dazu „Java 2.0 Vorschau 14 Kunstflug.mp4“ und „Drachen 5 Der Horst.jpg“).
   Netzwerk-Fassung 34: Server und alle Spieler brauchen sie. **Offen: sein Urteil.** Der erste Anlauf und beide Schwesterläufe fielen nur an `spider_trapdoor`/`spider_flowers` um: Die Spinne spazierte in den ersten 20 Ticks davon, dann stand der Spieler nicht neben ihr (`onlyHides` nimmt ihr jetzt auch das Schlendern).
 - **Java 2.0 Vorschau 13 – Die Drachen** (31.12., 10:21; Commit 5d7cf5ec, Push-Lauf 52934983102, 1559 Spieltests grün; `kingdomsatwar-2.0.0-vorschau13.jar`, 244 MB; dazu „Java 2.0 Vorschau 13 Drachenflug.mp4“, „Drachen 4 Die sieben Bosse.jpg“, „Drachen 3 Die vier seltenen.jpg“).
@@ -60,10 +62,13 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 8: Drachen (seit 31.12., 7:10)
-Auftrag (seine Wahl aus Fragerunde 2), Bauplan, Stand: **`DRACHEN_2_0.md`**. Zwei Bildtafeln sind geschickt (7:31), sein Urteil ist offen.
+## Woran gerade gearbeitet wird: Version 2.0, Teil 9: Der Held kämpft (seit 31.12., 12:20)
+Seine Wahl aus Fragerunde 1 (Kampf) und der feste Teil „Echte Bewegung“. Bauplan und Stand: **`KAMPF_2_0.md`**.
 
-## Zuletzt fertig: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54) – geschickt als Vorschau 12, sein Urteil ist offen
+## Zuletzt fertig: Version 2.0, Teil 8: Drachen (31.12., 7:10 bis 12:50) – geschickt als Vorschau 13, 14, 15, sein Urteil ist offen
+Auftrag (seine Wahl aus Fragerunde 2), Bauplan, Stand: **`DRACHEN_2_0.md`**.
+
+## Davor: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54) – geschickt als Vorschau 12, sein Urteil ist offen
 Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Als Nächstes: auf sein Urteil eingehen (Kostprobe von 5:53, Vorschau 11 und 12). Schreibt er „weiter“: Fragerunde 6 (Magie) aus `RUNDEN_2_0.md`, vorher nichts Neues bauen.
 **Lehre von den Creepern:** Erst zeigen, dann viel darauf bauen – komplett eigene Creeper-Körper hat er abgelehnt („die sollen schon Standard bleiben nur verbessert“).
 

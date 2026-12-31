@@ -10,6 +10,9 @@
     "build_custom": {
       "trigger": "minecraft:impossible"
     },
+    "build_dragon_roost": {
+      "trigger": "minecraft:impossible"
+    },
     "build_field": {
       "trigger": "minecraft:impossible"
     },
@@ -132,6 +135,9 @@
     ],
     [
       "build_map_house"
+    ],
+    [
+      "build_dragon_roost"
     ],
     [
       "build_hedge_garden"

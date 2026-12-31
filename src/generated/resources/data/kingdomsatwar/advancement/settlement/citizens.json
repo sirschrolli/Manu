@@ -7,6 +7,9 @@
     "citizen_cartographer": {
       "trigger": "minecraft:impossible"
     },
+    "citizen_dragon_keeper": {
+      "trigger": "minecraft:impossible"
+    },
     "citizen_farmer": {
       "trigger": "minecraft:impossible"
     },
@@ -69,6 +72,9 @@
     ],
     [
       "citizen_glassblower"
+    ],
+    [
+      "citizen_dragon_keeper"
     ]
   ],
   "sends_telemetry_event": true

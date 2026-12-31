@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/ride",
+  "criteria": {
+    "saddle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:dragon_saddle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.saddle.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:dragon_saddle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.saddle.title"
+    }
+  },
+  "requirements": [
+    [
+      "saddle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

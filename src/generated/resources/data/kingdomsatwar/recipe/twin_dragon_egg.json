@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "kingdomsatwar:draconium",
+    "F": "kingdomsatwar:fire_dragon_egg",
+    "G": "kingdomsatwar:gemstone",
+    "I": "kingdomsatwar:ice_dragon_egg"
+  },
+  "pattern": [
+    " G ",
+    "FDI",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:twin_dragon_egg"
+  }
+}

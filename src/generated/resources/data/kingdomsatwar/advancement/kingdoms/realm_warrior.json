@@ -97,6 +97,18 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "dragon_rider": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_dragon_rider"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "dragonhunter": {
       "conditions": {
         "entity": {
@@ -339,7 +351,8 @@
       "horse_archer",
       "scout",
       "hound",
-      "chariot"
+      "chariot",
+      "dragon_rider"
     ]
   ],
   "sends_telemetry_event": true

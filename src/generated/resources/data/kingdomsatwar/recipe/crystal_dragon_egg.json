@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:amethyst_block",
+    "E": "kingdomsatwar:ice_dragon_egg",
+    "G": "kingdomsatwar:gemstone"
+  },
+  "pattern": [
+    "AGA",
+    "GEG",
+    "AGA"
+  ],
+  "result": {
+    "id": "kingdomsatwar:crystal_dragon_egg"
+  }
+}

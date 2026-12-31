@@ -16,6 +16,9 @@
     "seen_realm_chariot": {
       "trigger": "minecraft:impossible"
     },
+    "seen_realm_dragon_rider": {
+      "trigger": "minecraft:impossible"
+    },
     "seen_realm_dragonhunter": {
       "trigger": "minecraft:impossible"
     },
@@ -129,6 +132,9 @@
     ],
     [
       "seen_realm_chariot"
+    ],
+    [
+      "seen_realm_dragon_rider"
     ]
   ],
   "sends_telemetry_event": true

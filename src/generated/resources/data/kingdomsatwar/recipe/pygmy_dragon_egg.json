@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "#c:eggs",
+    "H": "minecraft:honeycomb",
+    "S": "#kingdomsatwar:dragon_scales"
+  },
+  "pattern": [
+    "HSH",
+    "SES",
+    "HSH"
+  ],
+  "result": {
+    "id": "kingdomsatwar:pygmy_dragon_egg"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/dragon_crag",
+  "kind": "dragon_crag",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}
