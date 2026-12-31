@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
-import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.WebShot;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,18 +15,19 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Eisspinne (Eis): eine große, weiß-blau gepanzerte Spinne, die an den Wänden klettert. Aus der Ferne schießt sie ein Frostnetz, das
- * festhält (und unter den Füßen kurz ein Netz zurücklässt); ihr Biss ist eisig und macht langsam.
+ * Eisspinne (Eis): eine große Spinne, gepanzert mit Platten und Zacken aus klarem Eis; seit 2.0 lauert sie auch unter der Decke der Eishöhlen. Aus der Ferne schießt sie
+ * ein Frostnetz: Wen es trifft, den hält eisige Seide fest, bis er sich losstrampelt, und am Boden bleibt ein klebriger Fleck. Ihr Biss ist eisig und macht langsam.
  */
-public class IceSpider extends DungeonMonster {
+public class IceSpider extends DungeonSpider {
+    /** So lange (Ticks) hält ihr Frostnetz, wenn man nicht strampelt. */
+    private static final int HOLDS = 70;
     private static final List<Skill> SKILLS = List.of(
             new Skill("frost_web", 100, 3.0, 12.0, 12, 6, true, true, (self, level, target) -> ((IceSpider) self).web(level, target)));
 
@@ -56,30 +57,19 @@ public class IceSpider extends DungeonMonster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
+    public float climbs() {
+        return 0.55f;
     }
 
     @Override
-    public boolean onClimbable() {
-        return this.climbingWall();
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (!this.level().isClientSide()) {
-            this.setClimbingWall(this.horizontalCollision);
-        }
+    public float threads() {
+        return 0.35f;
     }
 
     /** Frostnetz: ein Netz, das festhält. */
     void web(ServerLevel level, LivingEntity target) {
-        Vec3 from = this.position().add(0.0, this.getBbHeight() * 0.7, 0.0).add(this.toward(target).scale(-0.3));
-        Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0);
-        int ticks = (int) Math.max(8, this.distanceTo(target) * 1.3);
-        Vec3 v = MonsterShot.lob(from, to, ticks, 0.03);
-        MonsterShot.shoot(level, this, MonsterShot.Kind.WEB, from, v, 2.0f);
+        Vec3 from = this.spinnerets(target);
+        WebShot.lob(level, this, WebShot.Kind.FROST, from, target.position().add(0.0, target.getBbHeight() * 0.45, 0.0), 0.8, 2.0f, HOLDS);
         level.sendParticles(ParticleTypes.SNOWFLAKE, from.x, from.y, from.z, 8, 0.2, 0.2, 0.2, 0.05);
         this.playSound(ModSounds.ICE_SPIDER.ambient().get(), 1.2f, 0.9f);
         this.playSound(SoundEvents.POWDER_SNOW_PLACE, 1.0f, 1.2f);
@@ -97,13 +87,6 @@ public class IceSpider extends DungeonMonster {
         return false;
     }
 
-    @Override
-    public void makeStuckInBlock(BlockState state, Vec3 speedMultiplier) {
-        // (Netze halten keine Spinne)
-        if (!state.is(net.minecraft.world.level.block.Blocks.COBWEB)) {
-            super.makeStuckInBlock(state, speedMultiplier);
-        }
-    }
 
     /** Ihre eigene Stimme (seit 4.0.3): Zischen und Kieferklappern zwischen knackendem Eis. */
     @Override

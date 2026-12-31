@@ -99,10 +99,14 @@ def _achsen(e, quer, s):
 
 def stelle(h: Haltung, orte: dict | None = None, streck: dict | None = None) -> None:
     """Stellt alle Beine: {@code orte}: Bein -> Ort der Fußspitze (sonst der Ruheplatz), {@code streck}: Bein -> wie gestreckt."""
-    m, t = h.lage("leib")
+    lagen = {}
     fuehler = h.w.info.get("fuehler", ())
     for k, (hu, lang, fuss, lehnt) in h.w.info["spinne"].items():
         s = 1 if k[0] == "l" else -1
+        eltern = h.w.knochen["o_" + k].eltern                                       # (Echsen: Die Hinterbeine sitzen an der Hüfte)
+        if eltern not in lagen:
+            lagen[eltern] = h.lage(eltern)
+        m, t = lagen[eltern]
         # der gedachte Knochen des Fußplatzes: wie frei das Bein ist (Größe x), wohin es dann will (Versatz), wie gestreckt es ist (Größe y)
         gr = h.s.get("f_" + k, np.ones(3))
         frei = 1.0 if k in fuehler else min(1.0, max(0.0, 1.0 - float(gr[0])))
@@ -320,7 +324,10 @@ def augen(b: Bau, orte, glanz, blick=0.42) -> None:
 
 def brut(b: Bau, m, r, n: int, farbe, dunkel, saat=0) -> None:
     """Die Jungen auf dem Rücken: kleine Kugeln mit Beinchen, dicht an dicht. Sie sitzen auf einem eigenen Knochen und können abspringen."""
-    sz = b.k("brut", "hinterleib", m)
+    brut_in(b.k("brut", "hinterleib", m), m, r, n, farbe, dunkel, saat)
+
+
+def brut_in(sz, m, r, n: int, farbe, dunkel, saat=0) -> None:
     rng = random.Random(saat)
     auge = stoff("#0b0a0e", glanz=1.0)
     for i in range(n):
@@ -425,6 +432,26 @@ def wolfsspinne() -> Wesen:
     return b.w
 
 
+def deckel(w) -> None:
+    """Die beiden Deckel der Falltür: einer aus Sand (kaum zu sehen: nur sein Rand wirft einen feinen Schatten, hier und da ein Faden) und einer aus Erde und Moos."""
+    form = [(0, 0.1), (8.3, 0.1), (8.7, 0.35), (8.0, 0.75), (0, 1.0)]
+    t = w.k("tarnung", None, (0, 0.5, -7.5))
+    w.info["verborgen"].append("tarnung")
+    sandig = stoff("#dccfa2", dunkel=0.50, hell=0.985, korn=0.7, zelle=0.9)
+    t(rau(drehkoerper((0, 0, 0), form, 0.08), 0.18, (1.4, 1.0, 1.4), 4), sandig)
+    t(schnitt(drehkoerper((0, 0, 0), [(8.4, 0.0), (9.1, 0.0), (9.0, 0.4), (8.5, 0.4)], 0.08), lambda p: rauschen(p, 1.6, 5) - 0.36), stoff("#ece6d4", dunkel=0.5, hell=1.0))
+    t = w.k("moosdeckel", None, (0, 0.5, -7.5))
+    w.info["verborgen"].append("moosdeckel")
+    erde = stoff("#6b4b32", dunkel=0.16, hell=0.86, korn=1.0, zelle=0.9)
+    moos = stoff("#6f8f3c", dunkel=0.22, hell=0.95, korn=0.9, zelle=0.8)
+    t(rau(drehkoerper((0, 0, 0), form, 0.08), 0.25, (1.1, 1.1, 1.1), 9), erde.mit(flecken=(wo(lambda p, n: (n[..., 1] > 0.3) & (rauschen(p, 2.4, 6) > 0.30), moos),)))
+    rng = random.Random(12)
+    for i in range(34):
+        a, r_ = rng.uniform(0, TAU), 7.8 * math.sqrt(rng.random())
+        px, pz = math.cos(a) * r_, math.sin(a) * r_
+        t(kapsel((px, 0.5, pz), (px + rng.uniform(-0.9, 0.9), rng.uniform(1.6, 3.2), pz + rng.uniform(-0.9, 0.9)), 0.34, 0.16), moos.mit(hell=rng.uniform(-0.6, 0.8)))
+
+
 @art("wueste", "Vogelspinne (Wüste)")
 def vogelspinne() -> Wesen:
     """Groß, dick bepelzt, sandfarben mit rostroten Knien. Sie wartet unter einem Deckel aus Sand."""
@@ -461,12 +488,7 @@ def vogelspinne() -> Wesen:
     pelz(b.w, "hinterleib", (0, y + 1.2, -10.6), (5.2, 4.3, 6.4), 1.75, 2.8, rothaar, ((0, (-0.7, -0.35, 0.0, 0.35, 0.7)), (1, (-0.3, 0.1, 0.5)), (2, (-0.8, -0.5, -0.2, 0.1, 0.4, 0.7))), saat=7)
     for v in (1, -1):
         h(strang([(v * 0.9, y + 0.6, -16.4), (v * 1.2, y + 0.7, -17.8), (v * 1.4, y + 1.2, -18.8)], 0.62, 0.3), dunkel)
-    # der Deckel ihrer Falltür
-    t = b.k("tarnung", None, (0, 0.5, -7.5))
-    b.w.info["verborgen"].append("tarnung")
-    sandig = stoff("#d9c48c", dunkel=0.26, hell=0.96, korn=1.1, zelle=0.9)
-    t(rau(drehkoerper((0, 0, 0), [(0, 0.2), (8.4, 0.2), (8.8, 0.7), (8.0, 1.2), (0, 1.7)], 0.1), 0.3, (1.2, 1.2, 1.2), 4), sandig)
-    t(schnitt(drehkoerper((0, 0, 0), [(8.5, 0.0), (9.4, 0.0), (9.2, 0.6), (8.6, 0.6)], 0.1), lambda p: rauschen(p, 1.6, 5) - 0.7), stoff("#e8e2d2", dunkel=0.4, hell=1.0))
+    deckel(b.w)
     b.w.info["schau"] = 1.12
     return b.w
 
@@ -690,6 +712,56 @@ def weberknecht() -> Wesen:
     h = b.k("hinterleib", "leib", (0, y, -3.0))
     h(ei((0, y + 0.2, -4.4), (2.7, 2.0, 1.9)), grau.mit(flecken=(wo(quer(0, 1.3, 0.35, 0.1), dunkel),)))
     b.w.info["schau"] = 2.1
+    return b.w
+
+
+def weberbein():
+    """Ein Bein, das der Weberknecht zurückgelassen hat: Es liegt am Boden und zuckt."""
+    from bewegung import Clip
+    w = Wesen("weberbein", weit=40, fein=0.5, verborgen=[], einzeln=[])
+    dunkel = stoff("#33261f", dunkel=0.06, hell=0.70, korn=0.5, zelle=0.7)
+    rost = stoff("#b8622c", dunkel=0.2, hell=0.95, korn=0.4)
+    a = w.k("eins", None, (0, 0.7, -14.0))
+    a(kapsel((0, 0.7, -14.0), (0, 0.7, -1.0), 0.62, 0.52), dunkel)
+    a(kugel((0, 0.7, -14.2), 0.9), rost)
+    b = w.k("zwei", "eins", (0, 0.7, -1.0))
+    b(kapsel((0, 0.7, -1.0), (0, 0.7, 13.0), 0.52, 0.40), dunkel)
+    b(kugel((0, 0.7, -1.0), 0.8), rost)
+    c = w.k("drei", "zwei", (0, 0.7, 13.0))
+    c(kapsel((0, 0.7, 13.0), (0, 0.7, 29.0), 0.40, 0.22), dunkel)
+    c(kugel((0, 0.7, 13.0), 0.62), rost)
+
+    def zucken(h):
+        t = h.t
+        k = 0.55 + 0.45 * math.sin(2 * math.pi * t / h.dauer * 3) * math.sin(2 * math.pi * t / h.dauer * 2 + 0.7)
+        z = math.sin(2 * math.pi * t / h.dauer * 9) * 3.0
+        h.schieb("eins", 0, 0.4 + 0.6 * k, 0)
+        h.dreh("eins", -30 * k + z, 0, 0)
+        h.dreh("zwei", 74 * k - z, 6 * k, 0)
+        h.dreh("drei", 58 * k + z * 1.5, -4 * k, 0)
+    return w, [Clip("ruhe", 60, True, zucken)]
+
+
+@art("brutling", "Junges der Wolfsspinne")
+def brutling() -> Wesen:
+    """Kaum so groß wie eine Hand: großer Kopf, dünne Beine – einfach gebaut, denn es kommen immer viele."""
+    y = 7.0
+    b = Bau("spinne_brutling", y, [
+        Bein((2.6, y - 0.4, 2.4), 32, 13.6, (7.8, 7.6, 6.4), (1.10, 0.95, 0.75, 0.55), 18),
+        Bein((3.0, y - 0.5, 0.9), 68, 12.8, (7.4, 7.0, 6.0), (1.05, 0.92, 0.75, 0.55), 18),
+        Bein((3.0, y - 0.5, -0.9), 108, 12.0, (7.0, 6.6, 5.8), (1.05, 0.90, 0.75, 0.55), 18),
+        Bein((2.5, y - 0.4, -2.4), 146, 14.6, (8.2, 8.0, 7.0), (1.10, 0.95, 0.75, 0.55), 18)], fein=1.0)
+    b.w.info["feiner"] = {}
+    hell = stoff("#c39a68", dunkel=0.22, hell=0.95, korn=0.3)
+    dunkel = stoff("#6d4c30", dunkel=0.14, hell=0.84, korn=0.3)
+    b.leib(weich(1.4, ei((0, y, -0.4), (3.4, 2.4, 3.6)), ei((0, y + 0.6, 2.6), (2.7, 2.3, 2.6))), hell.mit(flecken=(wo(mitte(0.9), dunkel),)))
+    augen(b, [(1.25, y + 1.2, 4.6, 0.95)], auge("#7fd6a8", 0.8))
+    b.kiefer((1.0, y - 0.9, 3.9), 1.8, 0.95, dunkel, KLAUE, 18, saat=4)
+    b.taster((2.2, y - 0.8, 3.5), ((0.7, 0.6, 1.8), (-0.2, -2.0, 1.2)), 0.6, dunkel, dunkel, None, 6)
+    b.bein(lambda nr, g: hell if g != 1 else dunkel, saat=11)
+    h = b.k("hinterleib", "leib", (0, y + 0.2, -3.6))
+    h(weich(1.2, ei((0, y + 1.0, -8.2), (4.2, 3.7, 4.8)), ei((0, y + 0.4, -4.6), (2.4, 2.0, 2.0))), hell.mit(flecken=(wo(winkelbaender(-9.0, 2.6, 1.1, 0.9, 3.0), dunkel),)))
+    b.w.info["schau"] = 0.9
     return b.w
 
 

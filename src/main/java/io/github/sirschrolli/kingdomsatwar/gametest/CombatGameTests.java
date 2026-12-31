@@ -205,8 +205,8 @@ final class CombatGameTests {
                 List<MoveKind> pool = family.pool(ranged);
                 used.addAll(pool);
                 boolean own = family == Family.NACHTWIDDER || family == Family.SEELENREIHER || family == Family.ASCHENGEIST;
-                boolean creeper = family.name().startsWith("KRIECHER_");                // je Art genau eine (seit 2.0)
-                helper.assertTrue(own ? pool.isEmpty() : creeper ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
+                boolean single = family.name().startsWith("KRIECHER_") || family.name().startsWith("SPINNE_");   // je Art genau eine (seit 2.0)
+                helper.assertTrue(own ? pool.isEmpty() : single ? pool.size() == 1 : pool.size() >= 4, family + (ranged ? " (Fernkampf)" : "") + ": " + pool);
                 helper.assertTrue(pool.stream().distinct().count() == pool.size(), family + ": doppelt: " + pool);
             }
         }
@@ -384,9 +384,12 @@ final class CombatGameTests {
     private static void web(GameTestHelper helper) {
         floor(helper);
         LivingEntity knight = knight(helper, 7.5, 4.5);
-        Mob mob = monster(helper, ModEntities.SPIDER.get(), 1.5, 4.5, Temper.UNGESTUEM, MoveKind.SPIT);
+        // (so werfen es Eisspinne, Weberin und Brutmutter; die wilden Spinnen haben seit 2.0 ihre eigene Seide)
+        Mob mob = monster(helper, ModEntities.SPIDER.get(), 1.5, 4.5, Temper.UNGESTUEM, MoveKind.BROOD);
         ServerLevel level = helper.getLevel();
-        helper.assertTrue(Combat.force(mob, MoveKind.SPIT, knight), "kein Kampf");
+        Vec3 from = mob.position().add(0.8, 0.6, 0.0);
+        Vec3 to = knight.position().add(0.0, 0.8, 0.0);
+        MonsterShot.shoot(level, mob, MonsterShot.Kind.WEB, from, MonsterShot.lob(from, to, 12, MonsterShot.gravity(MonsterShot.Kind.WEB)), 2.0f);
         ModGameTests.await(helper, () -> knight.getEffect(MobEffects.SLOWNESS) != null && knight.getEffect(MobEffects.SLOWNESS).getAmplifier() >= 3,
                 80, () -> "Netz traf nicht (" + level.getEntitiesOfClass(MonsterShot.class, ModGameTests.ownArea(helper, 8.0)).size() + " Geschosse)",
                 () -> {

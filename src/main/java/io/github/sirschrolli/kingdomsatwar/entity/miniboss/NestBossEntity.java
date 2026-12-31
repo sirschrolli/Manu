@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.SilkWalker;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
@@ -13,9 +14,14 @@ import net.minecraft.world.phys.Vec3;
  * der Client erfährt, welche Kunst gerade läuft und wann zugeschlagen wird); dazu halten sie Netze nicht auf, und um sie treiben
  * Seidenfäden.
  */
-public abstract class NestBossEntity extends TombBossEntity {
+public abstract class NestBossEntity extends TombBossEntity implements SpiderBoss, SilkWalker {
     protected NestBossEntity(EntityType<? extends NestBossEntity> type, Level level, BossEvent.BossBarColor color) {
         super(type, level, color);
+    }
+
+    @Override
+    public float swingTicks(float partialTick) {
+        return this.swingAnimation.isStarted() ? this.swingAnimation.getTimeInMillis(this.tickCount + partialTick) / 50.0f : -1.0f;
     }
 
     @Override

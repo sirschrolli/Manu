@@ -563,6 +563,7 @@ public class ModModelProvider extends ModelProvider {
         }
         io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.eggs().values().forEach(egg -> flat(items, egg.get()));   // seit 2.0
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.URKRIECHER_SPAWN_EGG.get());
+        io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities.eggs().values().forEach(egg -> flat(items, egg.get()));    // seit 2.0
         for (DeferredItem<?> item : java.util.List.of(ModItems.ZOMBIE_SPAWN_EGG, ModItems.HUSK_SPAWN_EGG, ModItems.DROWNED_SPAWN_EGG,
                 ModItems.ZOMBIE_VILLAGER_SPAWN_EGG, ModItems.SKELETON_SPAWN_EGG, ModItems.STRAY_SPAWN_EGG, ModItems.BOGGED_SPAWN_EGG,
                 ModItems.PARCHED_SPAWN_EGG, ModItems.CREEPER_SPAWN_EGG, ModItems.SPIDER_SPAWN_EGG, ModItems.CAVE_SPIDER_SPAWN_EGG,

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.miniboss;
 
-import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.SilkWalker;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.WebShot;
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -18,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
@@ -63,7 +63,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Spinnweben halten sie nicht auf. Stirbt sie, vergeht auch ihre Brut.
  */
-public class BroodMotherEntity extends Spider implements MiniBoss {
+public class BroodMotherEntity extends Spider implements MiniBoss, SpiderBoss, SilkWalker {
     public static final float MAX_HEALTH = 150.0f;
     public static final float SCALE = 2.3f;
     public static final int MAX_BROOD = 6;
@@ -74,13 +74,16 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
     public static final int COLOR = 0x5A2A6E;
     private static final EntityDataAccessor<Boolean> DATA_AWAKE = SynchedEntityData.defineId(BroodMotherEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ENRAGED = SynchedEntityData.defineId(BroodMotherEntity.class, EntityDataSerializers.BOOLEAN);
-    /** Bäumt sie sich auf (Netzsalve, Brut; für das Bild)? */
-    private static final EntityDataAccessor<Boolean> DATA_REARING = SynchedEntityData.defineId(BroodMotherEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Welche Kunst gerade läuft (für das Bild). */
+    private static final EntityDataAccessor<Byte> DATA_SPECIAL = SynchedEntityData.defineId(BroodMotherEntity.class, EntityDataSerializers.BYTE);
+    /** So lange (Ticks) hält ein Netz ihrer Salve, wenn man nicht strampelt. */
+    private static final int HOLDS = 50;
 
     private final MiniBossCore core;
-    /** Im Client: wie weit sie sich aufbäumt (0..1, weich). */
-    public float rear;
-    public float rearO;
+    /** Seit wann (Ticks des Wesens) die laufende Kunst läuft – nur auf dem Client. */
+    private int specialSince;
+    /** Aufgebäumt (Netzsalve, Brut): Ihr Maul ist dann höher. */
+    private boolean rearing;
 
     public BroodMotherEntity(EntityType<? extends BroodMotherEntity> type, Level level) {
         super(type, level);
@@ -132,7 +135,31 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         super.defineSynchedData(builder);
         builder.define(DATA_AWAKE, false);
         builder.define(DATA_ENRAGED, false);
-        builder.define(DATA_REARING, false);
+        builder.define(DATA_SPECIAL, (byte) 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_SPECIAL.equals(key)) {
+            this.specialSince = this.tickCount;
+        }
+    }
+
+    @Override
+    public int special() {
+        return this.entityData.get(DATA_SPECIAL);
+    }
+
+    @Override
+    public float specialTicks(float partialTick) {
+        return this.tickCount - this.specialSince + partialTick;
+    }
+
+    @Override
+    public float swingTicks(float partialTick) {
+        float swing = this.getSwingAnimation(partialTick);
+        return swing > 0.0f ? swing * 13.0f : -1.0f;
     }
 
     @Override
@@ -164,24 +191,16 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         }
     }
 
-    public boolean isRearing() {
-        return this.entityData.get(DATA_REARING);
-    }
-
     void setRearing(boolean rearing) {
-        this.entityData.set(DATA_REARING, rearing);
+        this.rearing = rearing;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide()) {
-            this.rearO = this.rear;
-            this.rear += ((this.isRearing() ? 1.0f : 0.0f) - this.rear) * 0.25f;
-            if (!this.isAwake() && this.random.nextInt(40) == 0) {
-                // sie schläft: ab und zu zuckt ein Bein, Staub rieselt
-                this.level().addParticle(ParticleTypes.WHITE_ASH, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 0.0, -0.02, 0.0);
-            }
+        if (this.level().isClientSide() && !this.isAwake() && this.random.nextInt(40) == 0) {
+            // sie schläft: Staub rieselt
+            this.level().addParticle(ParticleTypes.WHITE_ASH, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 0.0, -0.02, 0.0);
         }
     }
 
@@ -189,6 +208,11 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         this.core.tick(level);
+        MiniSpecial current = this.core.current();
+        byte index = (byte) (current == null ? 0 : this.core.specials().indexOf(current) + 1);
+        if (index != this.entityData.get(DATA_SPECIAL)) {
+            this.entityData.set(DATA_SPECIAL, index);
+        }
     }
 
     @Override
@@ -298,7 +322,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
     /** Wo das Maul ist (vorn am Kopf, in Blickrichtung). */
     Vec3 mouth() {
         Vec3 look = Vec3.directionFromRotation(0.0f, this.yBodyRot);
-        return this.position().add(look.scale(this.getBbWidth() * 0.55)).add(0.0, this.getBbHeight() * (this.isRearing() ? 0.75 : 0.5), 0.0);
+        return this.position().add(look.scale(this.getBbWidth() * 0.55)).add(0.0, this.getBbHeight() * (this.rearing ? 0.75 : 0.5), 0.0);
     }
 
     // =====================================================================================
@@ -343,7 +367,7 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
                     Vec3 dir = aim.yRot((float) Math.toRadians(yaw)).normalize();
                     // ein wenig höher gezielt: das Netz fällt im Bogen
                     Vec3 v = dir.scale(1.25).add(0.0, 0.04 * Math.min(aim.length(), 18.0) / 6.0, 0.0);
-                    MonsterShot.shoot(level, mother, MonsterShot.Kind.WEB, m, v, WEB_DAMAGE);
+                    WebShot.create(level, mother, WebShot.Kind.NET, m, v, WEB_DAMAGE, HOLDS);
                 }
                 mother.core.sound(SoundEvents.LLAMA_SPIT, 2.0f, 0.6f);
             }
@@ -575,10 +599,5 @@ public class BroodMotherEntity extends Spider implements MiniBoss {
         public int recharge(RandomSource random) {
             return 240 + random.nextInt(60);
         }
-    }
-
-    /** Für das Bild: wie weit sie sich gerade aufbäumt. */
-    public float rear(float partialTick) {
-        return Mth.lerp(partialTick, this.rearO, this.rear);
     }
 }

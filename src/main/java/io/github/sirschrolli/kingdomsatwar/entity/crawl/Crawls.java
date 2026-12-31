@@ -28,7 +28,16 @@ public interface Crawls {
         return cling != null && (cling.face() != net.minecraft.core.Direction.DOWN || cling.thread() > 0.0f);
     }
 
-    /** Lauert es reglos auf Beute (und beachtet deshalb niemanden, der nicht unter ihm steht)? */
+    /** Was tut es gerade (Server und Bildschirm)? */
+    static SpiderAct act(Mob mob) {
+        if (mob instanceof Crawls crawls && crawls.crawler() != null) {
+            return crawls.crawler().act();
+        }
+        Cling cling = mob.getExistingDataOrNull(ModAttachments.CLING.get());
+        return cling == null ? SpiderAct.NONE : cling.act();
+    }
+
+    /** Lauert es reglos auf Beute (und beachtet deshalb niemanden, der ihm nicht nahe genug kommt)? */
     static boolean lurks(Mob mob) {
         return mob instanceof Crawls crawls && crawls.crawler() != null && crawls.crawler().lurking();
     }

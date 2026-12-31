@@ -9,7 +9,8 @@ public class CrawlerState extends BeastState {
     public boolean leans;
     public final Quaternionf basis = new Quaternionf();
     public Vec3 ground = Vec3.ZERO;
-    /** So lang ist ihr Faden nach oben (Blöcke; 0: keiner), und wo er an ihr beginnt (vom Ort des Wesens aus). */
+    /** So lang ist ihr Faden nach oben (Blöcke; 0: keiner). */
     public float thread;
-    public Vec3 spinner = Vec3.ZERO;
+    /** Sie ist unter der Erde (man sieht höchstens den Deckel). */
+    public boolean buried;
 }

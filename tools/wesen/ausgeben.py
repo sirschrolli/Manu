@@ -5,6 +5,7 @@ Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} 
     python3 ausgeben.py creeper [ART …]        (nur Einzelheiten und Bewegungen: Körper, Gesicht und Haut holt sich das Spiel beim Spieler, siehe client/beast/CreeperHide)
     python3 ausgeben.py felder [NAME …]
     python3 ausgeben.py spinne [ART …]
+    python3 ausgeben.py echse [ART …]
     python3 ausgeben.py zeiten                 (CreeperClips.java)
 
 Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
@@ -194,12 +195,33 @@ def creeper(arten) -> None:
 def spinne(arten) -> None:
     from spinne import ARTEN
     from spinne_clips import alle
-    for a in arten or list(ARTEN):
+    for a in [n for n in arten if n in ARTEN] if arten else list(ARTEN):
         t = time.time()
         w, clips = alle(a)
         fein = w.info.get("fein", 0.5)
-        r = schreibe(w, list(clips.values()), w.name, (fein, fein * 2, fein * 4), blick={"leib": (0.22, 0.3)})
+        r = schreibe(w, list(clips.values()), w.name, (fein, fein * 2, fein * 4), blick={"leib": (0.08, 0.1), "rumpf": (0.25, 0.1), "haupt": (0.5, 0.7)} if a == "ritter" else {"leib": (0.22, 0.3)})
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
+    if not arten or "weberbein" in arten:
+        from spinne import weberbein
+        w, clips = weberbein()
+        r = schreibe(w, clips, w.name, (0.5, 1.0), blick={"eins": (0.0, 0.0)})
+        print(f"weberbein  {r['vierecke']} Vierecke")
+
+
+def echse(arten) -> None:
+    from echse import ARTEN, schwanzstueck
+    from echse_clips import alle, pruefe
+    assert pruefe()
+    for a in [n for n in arten if n in ARTEN] if arten else list(ARTEN):
+        t = time.time()
+        w, clips = alle(a)
+        fein = w.info.get("fein", 0.5)
+        r = schreibe(w, list(clips.values()), w.name, (fein, fein * 2, fein * 4), blick={"leib": (0.10, 0.1), "kopf": (0.45, 0.6)})
+        print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
+    if not arten or "schwanz" in arten:
+        w, clips = schwanzstueck()
+        r = schreibe(w, clips, w.name, (0.5, 1.0), blick={"glied1": (0.0, 0.0)})
+        print(f"echsenschwanz  {r['vierecke']} Vierecke")
 
 
 def _zeiten(paket: str, klasse: str, wer: str, datei: str, beispiel: str, alles) -> None:
@@ -267,4 +289,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "spinne": spinne, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

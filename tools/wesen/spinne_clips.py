@@ -17,6 +17,8 @@ from bewegung import Clip, Haltung, bogen_, kf, nach  # noqa: E402
 from gestalt import _kasten  # noqa: E402
 from spinne import ARTEN, stelle  # noqa: E402
 from spinne_angriff import eigene  # noqa: E402
+import spinne_nest  # noqa: E402, F401  (die Spinnen der Dungeons und die großen stehen in derselben Liste)
+from spinne_nest_clips import nest, reiten  # noqa: E402
 
 SEITEN = ((1, "l"), (-1, "r"))
 
@@ -98,7 +100,8 @@ def alle(name: str) -> dict:
 
     def gang(h):
         leben(h, a)
-        h.schieb("leib", math.sin(2 * math.pi * h.t / h.dauer) * 0.3 * g, math.sin(4 * math.pi * h.t / h.dauer) * 0.32 * g, 0)
+        # (im Takt der Füße, SpiderGait#pace: Am höchsten ist sie, wenn eine der beiden Beingruppen mitten im Schritt ist)
+        h.schieb("leib", math.sin(2 * math.pi * h.t / h.dauer) * 0.3 * g, math.sin(4 * math.pi * h.t / h.dauer - 2.07) * 0.32 * g, 0)
         h.dreh("leib", 1.5, math.sin(2 * math.pi * h.t / h.dauer) * 1.6, math.cos(2 * math.pi * h.t / h.dauer) * 1.4)
         h.dreh("hinterleib", math.sin(4 * math.pi * h.t / h.dauer + 0.8) * 1.6, math.sin(2 * math.pi * h.t / h.dauer + 0.6) * -3.2, 0)
 
@@ -259,7 +262,9 @@ def alle(name: str) -> dict:
              Clip("treffer", 9, False, treffer), Clip("drohen", 40, True, drohen), Clip("biss", 13, False, biss, marken={"beisst": 7}), Clip("ducken", 12, False, ducken),
              Clip("sprung", 20, True, sprung), Clip("landen", 8, False, landen), Clip("tod", 60, False, tod), Clip("lauern", 160, True, lauern), Clip("sturz", 24, True, sturz),
              Clip("faden", 40, True, faden), Clip("ruecken", 40, False, ruecken)]
-    liste += eigene(a, w, name, leben, frei, kiefer)
+    if name == "ritter":
+        liste = [reiten(c) for c in liste]
+    liste += eigene(a, w, name, leben, frei, kiefer) + nest(a, w, name, leben, frei, kiefer)
     return w, {c.name: c for c in liste}
 
 
@@ -277,7 +282,7 @@ def main() -> None:
             t = c.dauer * i / (8 if c.schleife else 7)
             h = c.haltung(w, t)
             stelle(h)
-            bilder.append(portrait(nz, (400, 320), 52, 12, h.pose(), hoehe=15 * g, dist=3.9 * g, boden=wi, ss=1, glut=0.3, ohne=[k for k in ("tarnung", "netz") if k in w.knochen and float(h.s.get(k, np.zeros(3))[0]) < 0.05]))
+            bilder.append(portrait(nz, (400, 320), 52, 12, h.pose(), hoehe=15 * g, dist=3.9 * g, boden=wi, ss=1, glut=0.3, ohne=[k for k in ("tarnung", "moosdeckel", "netz") if k in w.knochen and float(h.s.get(k, np.zeros(3))[0]) < 0.05 or k == "tarnung" and "-moos" in sys.argv]))
             namen.append(f"{c.name} {t:.0f}")
             if h.fehlt > 1.0:
                 print(c.name, round(t), "Fuß fehlt", round(h.fehlt, 1))

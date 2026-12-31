@@ -79,8 +79,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Revenant;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.Trickster;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.UndeadVillager;
-import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildCaveSpider;
-import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Borstling;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Brandgebein;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.nether.BristleGiant;
@@ -121,7 +120,18 @@ public enum Family {
     GEBEINE(0xE8E2D0, Kind.RANGED, List.of(VOLLEY, AIMED, BACKSTEP, BASH, SPEAR)),
     /** Brandgebeine – Schwertkämpfer der Festungen. */
     BRANDGEBEIN(0xFF7A1A, Kind.MELEE, List.of(SWEEP, LUNGE, SLAM, THROW, DISARM, SUNDER, SPEAR)),
-    SPINNE(0xB02020, Kind.MELEE, List.of(SPIT, LUNGE, BITE, SKITTER, LEECH)),
+    // Spinnen: seit 2.0 hat jede Art ihre eigene Attacke
+    SPINNE_WALD(0xCBA676, Kind.MELEE, List.of(MoveKind.BROOD)),
+    SPINNE_WUESTE(0xD0602A, Kind.MELEE, List.of(MoveKind.TRAPDOOR)),
+    SPINNE_DSCHUNGEL(0x35C88A, Kind.MELEE, List.of(MoveKind.TRIPLE_LEAP)),
+    SPINNE_SCHNEE(0x9FE8FF, Kind.MELEE, List.of(MoveKind.FROST_WEB)),
+    SPINNE_SUMPF(0xC8F07A, Kind.MELEE, List.of(MoveKind.SNATCH)),
+    SPINNE_WIESE(0xF4CF2C, Kind.MELEE, List.of(MoveKind.CAST_NET)),
+    SPINNE_BLUETE(0xF070B0, Kind.MELEE, List.of(MoveKind.GRAPPLE)),
+    SPINNE_DUNKEL(0xFF8A3C, Kind.MELEE, List.of(MoveKind.STILTS)),
+    SPINNE_WITWE(0xD01828, Kind.MELEE, List.of(MoveKind.COCOON)),
+    SPINNE_TIEFE(0x49E0FF, Kind.MELEE, List.of(MoveKind.WHIP)),
+    SPINNE_HOEHLE(0x7CC832, Kind.MELEE, List.of(MoveKind.VENOM_SPRAY)),
     // Kriecher: seit 2.0 hat jede Art ihre eigene Attacke
     KRIECHER_WALD(0xFFB03A, Kind.OTHER, List.of(ROOTS)),
     KRIECHER_WUESTE(0xFF9A2E, Kind.OTHER, List.of(SPINES)),
@@ -246,8 +256,20 @@ public enum Family {
         if (mob instanceof Brandgebein) {
             return BRANDGEBEIN;
         }
-        if (mob instanceof WildSpider || mob instanceof WildCaveSpider) {
-            return SPINNE;
+        if (mob instanceof CrawlingSpider spider) {
+            return switch (spider.kind()) {
+                case WALD -> SPINNE_WALD;
+                case WUESTE -> SPINNE_WUESTE;
+                case DSCHUNGEL -> SPINNE_DSCHUNGEL;
+                case SCHNEE -> SPINNE_SCHNEE;
+                case SUMPF -> SPINNE_SUMPF;
+                case WIESE -> SPINNE_WIESE;
+                case BLUETE -> SPINNE_BLUETE;
+                case DUNKEL -> SPINNE_DUNKEL;
+                case WITWE -> SPINNE_WITWE;
+                case TIEFE -> SPINNE_TIEFE;
+                case HOEHLE -> SPINNE_HOEHLE;
+            };
         }
         if (mob instanceof PlantCreeper creeper) {
             return switch (creeper.getLook()) {

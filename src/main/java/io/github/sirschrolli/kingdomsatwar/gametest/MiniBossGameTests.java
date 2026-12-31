@@ -93,6 +93,7 @@ final class MiniBossGameTests {
             new Case("spider_queen_brood", () -> ModEntities.SPIDER_QUEEN.get(), "brood", 6.0, Check.MINIONS),
             new Case("spider_queen_pull", () -> ModEntities.SPIDER_QUEEN.get(), "silk_pull", 6.0, Check.HURT),
             new Case("spider_queen_cloud", () -> ModEntities.SPIDER_QUEEN.get(), "poison_cloud", 3.5, Check.HURT),
+            new Case("spider_queen_drop", () -> ModEntities.SPIDER_QUEEN.get(), "silk_drop", 8.0, Check.HURT),
             // die Herren der Pilzhöhle (3.3.5)
             new Case("colossus_stomp", () -> ModEntities.FUNGAL_COLOSSUS.get(), "spore_stomp", 3.5, Check.HURT),
             new Case("colossus_bloom", () -> ModEntities.FUNGAL_COLOSSUS.get(), "spore_bloom", 8.0, Check.HURT),

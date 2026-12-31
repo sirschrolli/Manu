@@ -80,6 +80,7 @@ public abstract class CrawlerRenderer<T extends Mob, S extends CrawlerState> ext
         if (this.face(mob) != Direction.DOWN) {
             in.ahead = in.flat = motion.speed;                                           // an der Wand zählt auch der Weg nach oben
         }
+        in.pace = motion.gait.pace(partialTicks);
         this.act(mob, state, in, partialTicks);
         Vec3 ground = motion.stance.ground(partialTicks);
         motion.stance.basis(partialTicks, state.basis);

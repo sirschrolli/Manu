@@ -68,6 +68,7 @@ public class WildSpider extends CrawlingSpider implements Monsters.Varied {
     public void setLook(Look look) {
         this.entityData.set(DATA_LOOK, look.ordinal());
         this.suit();
+        this.retrain();
     }
 
     @Override
@@ -92,6 +93,8 @@ public class WildSpider extends CrawlingSpider implements Monsters.Varied {
             @Nullable SpawnGroupData groupData) {
         this.chooseLook(level, this.blockPosition());
         this.setHealth(this.getMaxHealth());
+        // (oft sitzt sie schon in ihrer Röhre oder zwischen den Blumen, wenn man sie findet)
+        this.lurks = (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) && this.random.nextFloat() < 0.7f;
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 

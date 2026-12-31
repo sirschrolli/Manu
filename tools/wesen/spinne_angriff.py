@@ -13,6 +13,9 @@ import numpy as np
 from bewegung import Clip, bogen_, kf, nach
 
 
+DECKEL = ("tarnung", "moosdeckel")                                                   # der Deckel der Vogelspinne aus Sand oder aus Erde und Moos (im Spiel ist immer nur einer da)
+
+
 def eigene(a, w, art: str, leben, frei, kiefer) -> list[Clip]:
     """Die Bewegungen, die nur diese Art hat. {@code a}: {@link spinne_clips.Wer}."""
     g = a.g
@@ -67,21 +70,29 @@ def eigene(a, w, art: str, leben, frei, kiefer) -> list[Clip]:
                 if sinkt < 0.75:
                     frei(h, n, (-f[0] * 0.3 * (1 - u), 3.4 * g * u - tief * sinkt * 0.6, (-7.0 + 9.0 * u) * g), 1.0)
             deckel = kf(t, (d - 11, 0.0), (d - 3, 1.0))
-            h.zeig("tarnung", deckel)
-            h.dreh("tarnung", -96 * (1 - kf(t, (d - 9, 0.0), (d, 1.0, "e"))), 0, 0)
+            for n in DECKEL:
+                h.zeig(n, deckel)
+                h.dreh(n, -96 * (1 - kf(t, (d - 9, 0.0), (d, 1.0, "e"))), 0, 0)
 
         def getarnt(h):
             leben(h, a, 0.5)
             h.schieb("leib", 0, -tief, 0)
             beine_ein(h, 1.0)
-            h.zeig("tarnung", 1.0)
             lugt = kf(h.t, (70, 0.0), (82, 1.0), (108, 1.0), (116, 0.0))              # ab und zu hebt sie den Deckel einen Spalt
-            h.dreh("tarnung", -(13 + 2 * math.sin(h.t * 0.6)) * lugt, 0, 0)
+            for n in DECKEL:
+                h.zeig(n, 1.0)
+                h.dreh(n, -(13 + 2 * math.sin(h.t * 0.6)) * lugt, 0, 0)
             h.schieb("leib", 0, 11.9 * g * lugt, 2.0 * g * lugt)
             h.dreh("leib", -8 * lugt, 0, 0)
             for n in vorn:
                 f = a.fuss[n]
                 frei(h, n, (-f[0] * 0.62, -tief + (tief + 1.4 * g) * lugt, -f[2] * 0.45 + 1.0 * g * lugt), 1.0)
+
+        def unter(h):                                                               # unterwegs unter der Erde: nichts zu sehen
+            h.schieb("leib", 0, -tief - 6.0 * g, 0)
+            for n in laufend:
+                f = a.fuss[n]
+                frei(h, n, (-f[0] * 0.52, -tief - 6.0 * g, -f[2] * 0.42), 1.0)
 
         def hervor(h):
             t, d = h.t, h.dauer
@@ -92,8 +103,9 @@ def eigene(a, w, art: str, leben, frei, kiefer) -> list[Clip]:
             h.dreh("leib", -30 * hoch, 0, 0)
             h.dreh("hinterleib", 14 * hoch, 0, 0)
             kiefer(h, 1.0 * hoch)
-            h.zeig("tarnung", kf(t, (12, 1.0), (d, 0.0)))
-            h.dreh("tarnung", -128 * kf(t, (0, 0.0), (3, 1.0, "e")) + 6 * nach(t, 3, 2.2, 0.35), 0, 0)
+            for n in DECKEL:
+                h.zeig(n, kf(t, (12, 1.0), (d, 0.0)))
+                h.dreh(n, -128 * kf(t, (0, 0.0), (3, 1.0, "e")) + 6 * nach(t, 3, 2.2, 0.35), 0, 0)
             for n in laufend:
                 f, p = a.fuss[n], n in vorn
                 if p:
@@ -102,7 +114,7 @@ def eigene(a, w, art: str, leben, frei, kiefer) -> list[Clip]:
                     zu(h, n, 13.0 * g, 13.0 * g * hoch - tief * unten, 9.0 * g, kf(t, (0, 1.0), (9, 1.0), (d - 2, 0.0)), 0.2 * hoch)
                 else:
                     frei(h, n, (-f[0] * 0.5 * unten, -tief * unten, -f[2] * 0.4 * unten), kf(t, (0, 1.0), (6, 0.0)))
-        aus += [Clip("angriff", 20, False, tarnen, marken={"weg": 15}), Clip("tarnen", 34, False, tarnen), Clip("getarnt", 130, True, getarnt), Clip("hervor", 20, False, hervor, marken={"treffer": 4})]
+        aus += [Clip("angriff", 20, False, tarnen, marken={"weg": 15}), Clip("tarnen", 34, False, tarnen), Clip("getarnt", 130, True, getarnt), Clip("unter", 10, True, unter), Clip("hervor", 20, False, hervor, marken={"treffer": 4})]
 
     if art == "dschungel":                                                           # der Dreisprung: ducken, wackeln, los
         def angriff(h):

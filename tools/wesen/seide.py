@@ -187,8 +187,24 @@ def gespinst():
     return f.bild((238, 240, 243), (146, 152, 163))
 
 
+def ranke():
+    """Eine Ranke mit kleinen Blättern (der Faden der Geckos), der Länge nach wiederholt."""
+    f = Blatt(16, 32, 9)
+    alt = None
+    for i in range(-2, 35):
+        p = (8 + 0.9 * math.sin(2 * math.pi * i / 32), i)
+        if alt:
+            f.strich(alt, p, 1.7, 1.0, 0.45 + 0.25 * (math.sin(2 * math.pi * i / 8) > 0))
+        alt = p
+    for y, s in ((4, 1), (12, -1), (20, 1), (28, -1)):
+        x = 8 + 0.9 * math.sin(2 * math.pi * y / 32)
+        for k in range(5):
+            f.strich((x + s * (1.0 + k), y - 0.6 * k), (x + s * (1.6 + k), y - 0.6 * k - 0.3), (0.8, 1.5, 1.8, 1.3, 0.7)[k], 1.0, 0.95 - 0.08 * k)
+    return f.bild((150, 186, 92), (74, 92, 44))
+
+
 def alle():
-    return {"faden": faden(), "netz": netz(), "fetzen": fetzen(), "ball": ball(), "gespinst": gespinst()}
+    return {"faden": faden(), "netz": netz(), "fetzen": fetzen(), "ball": ball(), "gespinst": gespinst(), "ranke": ranke()}
 
 
 def main() -> None:

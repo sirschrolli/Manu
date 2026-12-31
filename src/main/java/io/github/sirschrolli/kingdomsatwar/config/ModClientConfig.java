@@ -42,13 +42,21 @@ public final class ModClientConfig {
         DETAILED,
         /** Das schlichte Standard-Aussehen von Minecraft. */
         CLASSIC,
-        /** Arachnophobie-Modus: statt aller Spinnen der Mod (auch der besonderen) runde, freundliche Moosbälle ohne Beine. */
+        /**
+         * Arachnophobie-Modus: statt aller Spinnen der Mod (auch der besonderen) Geckos und Echsen, jede Art eine andere. (Bis Version 1 waren es runde Moosbälle, die
+         * Mooslinge; der Name bleibt, damit alte Einstellungen weiter gelten.)
+         */
         MOOSLING;
 
         @Override
         public net.minecraft.network.chat.Component getTranslatedName() {
             return net.minecraft.network.chat.Component.translatable("kingdomsatwar.configuration.spiderLook." + this.name().toLowerCase(java.util.Locale.ROOT));
         }
+    }
+
+    /** Geckos und Echsen statt Spinnen? */
+    public static boolean lizards() {
+        return SPIDER_LOOK.get() == SpiderLook.MOOSLING;
     }
 
     static {
@@ -65,7 +73,7 @@ public final class ModClientConfig {
         SPIDER_LOOK = builder
                 .comment("Aussehen der Spinnen: DETAILED (eigenes Modell), CLASSIC (Standard von Minecraft; besondere Spinnen behalten"
                         + " ihr Aussehen) oder MOOSLING (Arachnophobie-Modus: alle Spinnen – auch Eisspinne, Spinnennest und"
-                        + " Sternenweberin – werden zu runden Moosbällen ohne Beine).")
+                        + " Sternenweberin – werden zu Geckos und Echsen).")
                 .translation("kingdomsatwar.configuration.spiderLook")
                 .defineEnum("spiderLook", SpiderLook.DETAILED);
         BIOME_AMBIENCE = builder

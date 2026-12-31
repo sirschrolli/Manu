@@ -19,7 +19,7 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               cattle, chicken, donkey, goat, hare, horse, pig, sheep,
                               armadillo, bat, bear, bee, camel, feline, fox, llama, panda, parrot, wolf,
                               cave_troll, mage,
-                              bones, camel_husk, cave_spider, creeper, phantom, silverfish, slime, spider, sulfur_cube, undead, undead_horse,
+                              bones, camel_husk, creeper, phantom, silverfish, slime, sulfur_cube, undead, undead_horse,
                               witch,
                               breeze, breeze_wind, creaking, guardian, illager, ravager, vex, warden,
                               axolotl, dolphin, fish_cod, fish_puffer, fish_salmon, fish_tropical, frog, nautilus, squid, tadpole,
@@ -27,13 +27,12 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               allay, copper_golem, iron_golem, snow_golem, happy_ghast, sniffer, sniffer_baby, piglin, piglin_baby,
                               hoglin, hoglin_baby, strider, strider_baby, ghast, blaze, magma_cube, wither, wither_skull,
                               enderman, endermite, shulker, shulker_bullet, ender_dragon,
-                              crystal_crawler, deer, dragon, dragon_armor, glimmer_moth, goose, lindworm, moosling, night_wing,
+                              crystal_crawler, deer, dragon, dragon_armor, glimmer_moth, goose, lindworm, night_wing,
                               shade_stalker, umbrer, vineling, wild_boar, will_o_wisp,
                               ice_lance, icicle, ice_prison, phoenix, poison_flower, stone_fist, stone_spike, thorn_vine, moon_crystal, coral_spike,
                               void_maw, shard_warden, distortling, star_ray, warden_shard, shattered_king,
                               shattered_crown, manta_ray, glow_jellyfish, shark, anglerfish, giant_crab, reef_colossus, kraken, mermaid, sea_witch,
                               soul_shepherd,
-                              star_weaver,
                               hour_warden, clock_gear, clock_pendulum,
                               armor_parts,
                               fairy, mushroomling, thorn_wight, moth_queen, glutschmied, ignara, phasmor, sordin, robber_knight, ventor, ventor_wind, asteria, stone_keeper, keeper_boulder,
@@ -46,9 +45,9 @@ from entitygen.models import (boss_earth, boss_fire, boss_ice, boss_lightning, b
                               mud_ball, vampire, raven, owl,
                               dungeon_master, master_die,
                               grave_warden, crypt_crawler, bone_caller, wailing_spirit, slag_golem, spark_imp, hammer_thrall,
-                              soot_wing, frost_spirit, ice_spider, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
+                              soot_wing, frost_spirit, rime_wolf, frost_tortoise, shell_warrior, deep_eel, coral_golem,
                               silt_kraken, goblin_trader, scarab, sand_wraith, jackal_warden, sand_pharaoh,
-                              spiderling, web_weaver, spider_knight, spider_queen, web_cocoon,
+                              web_cocoon,
                               spore_puffer, shroom_walker, fungal_colossus, mycelium_mother,
                               clockwork_soldier, gear_roller, brass_sentinel, clockmaker,
                               basilisk, mimic, kobold, yeti, mammoth, giant_turtle, centaur, truffle_pig, bloodhound,
@@ -324,12 +323,7 @@ def main():
                 "Geometrie von Gerippe, Frostgebein, Moorgebein und Dörrgebein (Skelett-Knochen wie bei Vanilla, Pilze am Kopf).",
                 "skeleton", bones.PALETTES, preview)
     # (die Kriecher entstehen seit 2.0 in tools/wesen: creeper.py, creeper_clips.py, felder.py, ausgeben.py – und ihre Haut erst im Spiel, siehe client/beast/CreeperHide)
-    write_model(spider, "SpiderGeometry", "Geometrie der Spinnen (seit 1.0 Beta 2 naturgetreu: Kopfbrust, Stiel und Hinterleib, "
-                "acht Beine aus Schenkel, Schiene und Fuß; Knochen siehe SpiderRig).", "spider", spider.PALETTES, preview)
-    write_model(cave_spider, "CaveSpiderGeometry", "Geometrie der Höhlenspinne (seit 1.0 Beta 2: Skelett der Spinne mit sehr langen, "
-                "dünnen Beinen und hohem, rundem Hinterleib; im Spiel 0,7-fach).", "spider", cave_spider.PALETTES, preview)
-    write_model(moosling, "MooslingGeometry", "Geometrie der Mooslinge (Arachnophobie-Modus: Spinnenknochen ohne Beine; seit 1.0 Beta 2 "
-                "mit Krone, Strickmütze, Kristallen und kleinem Ritter für die besonderen Spinnen).", "moosling", moosling.PALETTES, preview)
+    # (ebenso alle Spinnen, auch die der Dungeons und die großen, und die Geckos und Echsen: spinne.py, spinne_nest.py, echse.py)
     write_model(silverfish, "SilverfishGeometry", "Geometrie der Silberfischchen (Vanilla-Segmente mit Beinen und Fühlern).",
                 "silverfish", silverfish.PALETTES, preview)
     write_model(slime, "SlimeGeometry", "Geometrie der Schleime (Kern mit Gesicht und durchscheinende Hülle als eigener Knochen).",
@@ -569,11 +563,7 @@ def main():
                 "über den Schultern, Kapuze mit Widderschädel, gerollten Hörnern und Seelenlicht in den Augen, knochige Arme, "
                 "Hirtenstab mit Haken und Seelenlaterne, Handglocke, Talismane am Strick, drei Irrlichter; im Spiel ×1,5.",
                 "soul_shepherd", soul_shepherd.PALETTES, preview)
-    write_model(star_weaver, "StarWeaverGeometry",
-                "Geometrie der Sternenweberin (seit 0.99): riesige Spinne, Vorderleib aus nachtblauem Chitin mit acht Sternenaugen, "
-                "Kieferklauen mit Giftzähnen und Tastern, ein Hinterleib wie Nachthimmel mit Spiralgalaxie, drei Kristalle der Leere, "
-                "Spinnwarzen, acht Beine aus Hüfte, Schenkel, Schiene und Fuß mit leuchtenden Gelenken; im Spiel ×2.",
-                "star_weaver", star_weaver.PALETTES, preview)
+
     write_model(hour_warden, "HourWardenGeometry",
                 "Geometrie des Stundenwächters (seit 1.01): Ritter aus Uhrbronze über geschwärztem Stahl, Uhrwerkfenster mit zwei "
                 "Zahnrädern in der Brust, Topfhelm mit T-Sehschlitz und Zeigerkamm, ein Zifferblatt wie ein Heiligenschein hinter dem "
@@ -659,13 +649,7 @@ def main():
     write_model(sand_pharaoh, "SandPharaohGeometry", "Geometrie des Sandpharaos (3.3.3): Mumie in Binden mit Totenmaske, Kopftuch "
                 "(<seite>_lappet), Bart (beard), Schurz (kilt), losen Binden (strip, <seite>_strip), Krummstab (crook) rechts und Wedel (flail "
                 "mit flail_beads) links.", "sand_pharaoh", sand_pharaoh.PALETTES, preview)
-    # das Spinnennest (3.3.4): Wächter, Endgegner und ihr Netzgefängnis
-    write_model(spider_knight, "SpiderKnightGeometry", "Geometrie des Spinnenritters (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen "
-                "Spinnen-Skelett ohne Kopfteil, Knochen siehe SpiderRig) mit dem Oberkörper eines Ritters (torso) mit Helm (helm, "
-                "<seite>_horn), Lanze (lance) rechts und Schild (shield) links.", "spider_knight", spider_knight.PALETTES, preview)
-    write_model(spider_queen, "SpiderQueenGeometry", "Geometrie der Spinnenkönigin (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen "
-                "Spinnen-Skelett, Knochen siehe SpiderRig; im Spiel 1,3-fach) mit Krone am Kopf (crown_0..4).", "spider_queen",
-                spider_queen.PALETTES, preview)
+    # das Spinnennest (3.3.4): das Netzgefängnis der Spinnenkönigin
     write_model(web_cocoon, "WebCocoonGeometry", "Geometrie des Netzgefängnisses (3.3.4): acht Seidenbahnen shard0–shard7 mit Drehpunkt "
                 "am Fuß auf dem Boden und der Seidenknoten \"cap\" (wie das Eisgefängnis; durchscheinend).", "spell/web_cocoon",
                 web_cocoon.PALETTES, preview)
@@ -790,8 +774,7 @@ DUNGEON_MONSTERS = [
      "(right_wing, right_wing_tip, left_wing, left_wing_tip), Krallenfüßen und kurzem Schwanz."),
     (frost_spirit, "FrostSpiritGeometry", "Geometrie des Frostgeists (3.2.11): Leib aus Eisschollen mit blauem Herz, Schulterkristalle, "
      "Krone aus Eiszapfen, Eiskrallen, Schneetreiben (tail, tail_low, tail_tip) und drei kreisende Splitter (orbit)."),
-    (ice_spider, "IceSpiderGeometry", "Geometrie der Eisspinne (3.2.11, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
-     "Knochen siehe SpiderRig) mit Eiskristallen am Hinterleib (crystal_0..4)."),
+
     (rime_wolf, "RimeWolfGeometry", "Geometrie des Raureifwolfs (3.2.11): Rumpf mit Halskrause, Kamm aus Eiszapfen (spike_0..5), Kopf "
      "mit Kiefer (jaw) und Ohren, vier Beine, Schwanz mit gefrorener Spitze (tail, tail_tip)."),
     (frost_tortoise, "FrostTortoiseGeometry", "Geometrie des Frostpanzers (3.2.11): Panzer (shell) mit Eisstacheln (spike_0..9), "
@@ -810,11 +793,7 @@ DUNGEON_MONSTERS = [
     (sand_wraith, "SandWraithGeometry", "Geometrie des Sandgeists (3.3.3): Leib in Binden (body), Kopf mit Totenmaske und Kopftuch "
      "(head, <seite>_lappet), lange Arme mit Krallen (<seite>_arm, <seite>_forearm, <seite>_strip), Binde am Rücken (wrap), Sandwirbel "
      "statt der Beine (vortex, vortex_mid, vortex_tip)."),
-    (spiderling, "SpiderlingGeometry", "Geometrie des Spinnlings (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
-     "Knochen siehe SpiderRig; im Spiel 0,42-fach) mit dünnen Beinen und rundem Hinterleib."),
-    (web_weaver, "WebWeaverGeometry", "Geometrie der Netzweberin (3.3.4, seit 1.0 Beta 2 auf dem naturgetreuen Spinnen-Skelett, "
-     "Knochen siehe SpiderRig) mit sehr langen Beinen, Seidenballen als Hinterleib und hängendem Faden (thread) an den "
-     "Spinnwarzen."),
+
     (spore_puffer, "SporePufferGeometry", "Geometrie des Sporenbovists (3.3.5): praller Ball (body) mit Gesicht, Schlot (vent) und "
      "zwei Stummelbeinen (<seite>_leg)."),
     (shroom_walker, "ShroomWalkerGeometry", "Geometrie des Schreitpilzes (3.3.5): Stiel mit Manschette (body), Kopf mit den Augen und "

@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.beast;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -7,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +44,7 @@ public final class SpiderGait {
     private final Quaternionf turn = new Quaternionf();
     private final Vector3f v = new Vector3f();
     private float phase;
+    private float phaseWas;
     private int still;
     private boolean stands;
 
@@ -76,6 +80,11 @@ public final class SpiderGait {
         this.phase = (seed & 255) / 255.0f;
     }
 
+    /** Wo in einer Runde aller Beine sie gerade ist (0–1; bei 0 setzt das linke Vorderbein weit vorn auf): Danach richtet sich, was der Leib beim Gehen tut. */
+    public float pace(float partialTicks) {
+        return Mth.positiveModulo(Mth.lerp(partialTicks, this.phaseWas, this.phase), 1.0f);
+    }
+
     /** So hoch liegt ihr Leib über dem Boden (Blöcke bei gewöhnlicher Größe). */
     public float body() {
         return this.body;
@@ -105,6 +114,7 @@ public final class SpiderGait {
      */
     public void tick(Level level, Entity self, Vec3 ground, Quaternionf basis, float size, boolean flies, boolean water, boolean rough) {
         System.arraycopy(this.now, 0, this.was, 0, this.now.length);
+        this.phaseWas = this.phase;
         this.v.set(0.0f, 1.0f, 0.0f);
         basis.transform(this.v);
         Vec3 up = new Vec3(this.v.x, this.v.y, this.v.z);
@@ -205,7 +215,19 @@ public final class SpiderGait {
 
     private static @Nullable Vec3 ray(Level level, Entity self, Vec3 a, Vec3 b, boolean water) {
         BlockHitResult hit = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, water ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, self));
-        return hit.getType() == HitResult.Type.MISS || hit.isInside() ? null : hit.getLocation();
+        if (hit.getType() == HitResult.Type.MISS || hit.isInside()) {
+            return null;
+        }
+        Vec3 at = hit.getLocation();
+        if (hit.getDirection() == Direction.UP) {
+            // in Schlamm und Seelensand sinkt man ein Stück ein, zu sehen ist aber ein voller Block: Die Füße stehen obenauf
+            BlockPos pos = hit.getBlockPos();
+            double top = level.getBlockState(pos).getVisualShape(level, pos, CollisionContext.empty()).max(Direction.Axis.Y);
+            if (top <= 1.0 && pos.getY() + top > at.y) {
+                return new Vec3(at.x, pos.getY() + top, at.z);
+            }
+        }
+        return at;
     }
 
     private static Vec3 get(double[] a, int k) {

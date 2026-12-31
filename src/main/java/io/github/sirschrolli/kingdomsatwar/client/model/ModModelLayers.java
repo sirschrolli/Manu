@@ -86,7 +86,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation STONE_KEEPER = new ModelLayerLocation(KingdomsAtWar.id("stone_keeper"), "main");
     public static final ModelLayerLocation SEA_WITCH = new ModelLayerLocation(KingdomsAtWar.id("sea_witch"), "main");
     public static final ModelLayerLocation SOUL_SHEPHERD = new ModelLayerLocation(KingdomsAtWar.id("soul_shepherd"), "main");
-    public static final ModelLayerLocation STAR_WEAVER = new ModelLayerLocation(KingdomsAtWar.id("star_weaver"), "main");
+
     public static final ModelLayerLocation HOUR_WARDEN = new ModelLayerLocation(KingdomsAtWar.id("hour_warden"), "main");
     public static final ModelLayerLocation CLOCK_GEAR = new ModelLayerLocation(KingdomsAtWar.id("clock_gear"), "main");
     public static final ModelLayerLocation CLOCK_PENDULUM = new ModelLayerLocation(KingdomsAtWar.id("clock_pendulum"), "main");

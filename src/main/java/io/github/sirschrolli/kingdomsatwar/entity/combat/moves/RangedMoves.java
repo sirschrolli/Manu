@@ -413,26 +413,18 @@ public final class RangedMoves {
         }
 
         static MonsterShot.Kind kind(Fight f) {
-            if (f.family == Family.SPINNE) {
-                return MonsterShot.Kind.WEB;
-            }
             return f.mob instanceof Glutschleim ? MonsterShot.Kind.MAGMA : MonsterShot.Kind.SLIME;
         }
 
         @Override
         public void begin(Fight f) {
-            f.sound(f.family == Family.SPINNE ? SoundEvents.SPIDER_AMBIENT : SoundEvents.SLIME_SQUISH_SMALL, 1.0f, 0.7f);
+            f.sound(SoundEvents.SLIME_SQUISH_SMALL, 1.0f, 0.7f);
         }
 
         @Override
         public void warn(Fight f, int t) {
             if (t % 2 == 0) {
-                ParticleOptions p = switch (kind(f)) {
-                    case WEB -> new DustParticleOptions(0xF0F0F0, 0.7f);
-                    case MAGMA -> ParticleTypes.FLAME;
-                    default -> ParticleTypes.ITEM_SLIME;
-                };
-                f.particles(p, mouth(f.mob), 2, 0.1, 0.01);
+                f.particles(kind(f) == MonsterShot.Kind.MAGMA ? ParticleTypes.FLAME : ParticleTypes.ITEM_SLIME, mouth(f.mob), 2, 0.1, 0.01);
             }
         }
 
@@ -446,13 +438,8 @@ public final class RangedMoves {
             Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0).add(target.getDeltaMovement().scale(4.0));
             int ticks = Mth.clamp((int) (from.distanceTo(to) * 1.1) + 6, 8, 24);
             MonsterShot.Kind kind = kind(f);
-            float damage = switch (kind) {
-                case WEB -> 2.0f;
-                case MAGMA -> 4.0f;
-                default -> 3.0f;
-            };
-            MonsterShot.shoot(f.level(), f.mob, kind, from, lob(from, to, ticks), damage);
-            f.sound(SoundEvents.LLAMA_SPIT, 1.0f, kind == MonsterShot.Kind.WEB ? 0.7f : 0.5f);
+            MonsterShot.shoot(f.level(), f.mob, kind, from, lob(from, to, ticks), kind == MonsterShot.Kind.MAGMA ? 4.0f : 3.0f);
+            f.sound(SoundEvents.LLAMA_SPIT, 1.0f, 0.5f);
             return false;
         }
 

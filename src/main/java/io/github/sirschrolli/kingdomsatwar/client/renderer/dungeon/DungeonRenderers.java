@@ -12,7 +12,7 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.Frost
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.FrostTortoiseModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.GraveWardenModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.HammerThrallModel;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.DungeonSpiderModel;
+
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.RimeWolfModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.ShellWarriorModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SiltKrakenModel;
@@ -20,7 +20,13 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SlagG
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SootWingModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SparkImpModel;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.WailingSpiritModel;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.monster.MooslingRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.spider.DungeonSpiderRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.spider.SpiderBossRenderer;
+import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.IceSpider;
+import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.Spiderling;
+import io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster.WebWeaver;
+import io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderKnightEntity;
+import io.github.sirschrolli.kingdomsatwar.entity.miniboss.SpiderQueenEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -39,7 +45,7 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation HAMMER_THRALL = layer("hammer_thrall");
     public static final ModelLayerLocation SOOT_WING = layer("soot_wing");
     public static final ModelLayerLocation FROST_SPIRIT = layer("frost_spirit");
-    public static final ModelLayerLocation ICE_SPIDER = layer("ice_spider");
+
     public static final ModelLayerLocation RIME_WOLF = layer("rime_wolf");
     public static final ModelLayerLocation FROST_TORTOISE = layer("frost_tortoise");
     public static final ModelLayerLocation SHELL_WARRIOR = layer("shell_warrior");
@@ -50,10 +56,7 @@ public final class DungeonRenderers {
     public static final ModelLayerLocation JACKAL_WARDEN = layer("jackal_warden");
     public static final ModelLayerLocation SAND_PHARAOH = layer("sand_pharaoh");
     // das Spinnennest (3.3.4)
-    public static final ModelLayerLocation SPIDERLING = layer("spiderling");
-    public static final ModelLayerLocation WEB_WEAVER = layer("web_weaver");
-    public static final ModelLayerLocation SPIDER_KNIGHT = layer("spider_knight");
-    public static final ModelLayerLocation SPIDER_QUEEN = layer("spider_queen");
+
     // die Pilzhöhle (3.3.5)
     public static final ModelLayerLocation SPORE_PUFFER = layer("spore_puffer");
     public static final ModelLayerLocation SHROOM_WALKER = layer("shroom_walker");
@@ -86,7 +89,7 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(HAMMER_THRALL, io.github.sirschrolli.kingdomsatwar.client.model.geom.HammerThrallGeometry::createLayer);
         event.registerLayerDefinition(SOOT_WING, io.github.sirschrolli.kingdomsatwar.client.model.geom.SootWingGeometry::createLayer);
         event.registerLayerDefinition(FROST_SPIRIT, io.github.sirschrolli.kingdomsatwar.client.model.geom.FrostSpiritGeometry::createLayer);
-        event.registerLayerDefinition(ICE_SPIDER, io.github.sirschrolli.kingdomsatwar.client.model.geom.IceSpiderGeometry::createLayer);
+
         event.registerLayerDefinition(RIME_WOLF, io.github.sirschrolli.kingdomsatwar.client.model.geom.RimeWolfGeometry::createLayer);
         event.registerLayerDefinition(FROST_TORTOISE, io.github.sirschrolli.kingdomsatwar.client.model.geom.FrostTortoiseGeometry::createLayer);
         event.registerLayerDefinition(SHELL_WARRIOR, io.github.sirschrolli.kingdomsatwar.client.model.geom.ShellWarriorGeometry::createLayer);
@@ -98,13 +101,7 @@ public final class DungeonRenderers {
         event.registerLayerDefinition(SAND_WRAITH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandWraithGeometry::createLayer);
         event.registerLayerDefinition(JACKAL_WARDEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.JackalWardenGeometry::createLayer);
         event.registerLayerDefinition(SAND_PHARAOH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SandPharaohGeometry::createLayer);
-        // (Spinnling und Königin sind auf dem Spinnen-Skelett gezeichnet und werden hier auf ihre Größe gebracht)
-        event.registerLayerDefinition(SPIDERLING, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderlingGeometry.createLayer()
-                .apply(net.minecraft.client.model.geom.builders.MeshTransformer.scaling(0.42f)));
-        event.registerLayerDefinition(WEB_WEAVER, io.github.sirschrolli.kingdomsatwar.client.model.geom.WebWeaverGeometry::createLayer);
-        event.registerLayerDefinition(SPIDER_KNIGHT, io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderKnightGeometry::createLayer);
-        event.registerLayerDefinition(SPIDER_QUEEN, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderQueenGeometry.createLayer()
-                .apply(net.minecraft.client.model.geom.builders.MeshTransformer.scaling(1.3f)));
+
         event.registerLayerDefinition(SPORE_PUFFER, io.github.sirschrolli.kingdomsatwar.client.model.geom.SporePufferGeometry::createLayer);
         event.registerLayerDefinition(SHROOM_WALKER, io.github.sirschrolli.kingdomsatwar.client.model.geom.ShroomWalkerGeometry::createLayer);
         event.registerLayerDefinition(FUNGAL_COLOSSUS, io.github.sirschrolli.kingdomsatwar.client.model.geom.FungalColossusGeometry::createLayer);
@@ -139,9 +136,7 @@ public final class DungeonRenderers {
                 new SootWingModel(context.bakeLayer(SOOT_WING)), 0.35f, "soot_wing"));
         event.registerEntityRenderer(ModEntities.FROST_SPIRIT.get(), context -> new DungeonMonsterRenderer<>(context,
                 new FrostSpiritModel(context.bakeLayer(FROST_SPIRIT)), 0.3f, "frost_spirit"));
-        event.registerEntityRenderer(ModEntities.ICE_SPIDER.get(), context -> new DungeonMonsterRenderer<>(context,
-                new DungeonSpiderModel(context.bakeLayer(ICE_SPIDER), DungeonSpiderModel.Kind.ICE), 0.8f, "ice_spider", 1.3f,
-                MooslingRenderer.Kind.FROST));
+        event.registerEntityRenderer(ModEntities.ICE_SPIDER.get(), context -> new DungeonSpiderRenderer<IceSpider>(context, "eis", 0.75f, 1.15f));
         event.registerEntityRenderer(ModEntities.RIME_WOLF.get(), context -> new DungeonMonsterRenderer<>(context,
                 new RimeWolfModel(context.bakeLayer(RIME_WOLF)), 0.5f, "rime_wolf"));
         event.registerEntityRenderer(ModEntities.FROST_TORTOISE.get(), context -> new DungeonMonsterRenderer<>(context,
@@ -166,18 +161,11 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.SAND_PHARAOH.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
                 context, new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.SandPharaohModel(context.bakeLayer(SAND_PHARAOH)), 0.8f,
                 "sand_pharaoh"));
-        event.registerEntityRenderer(ModEntities.SPIDERLING.get(), context -> new DungeonMonsterRenderer<>(context,
-                new DungeonSpiderModel(context.bakeLayer(SPIDERLING), DungeonSpiderModel.Kind.SPIDERLING), 0.35f,
-                "spiderling", 1.0f, MooslingRenderer.Kind.KLEIN));
-        event.registerEntityRenderer(ModEntities.WEB_WEAVER.get(), context -> new DungeonMonsterRenderer<>(context,
-                new DungeonSpiderModel(context.bakeLayer(WEB_WEAVER), DungeonSpiderModel.Kind.WEAVER), 0.7f,
-                "web_weaver", 1.0f, MooslingRenderer.Kind.WEBERIN));
-        event.registerEntityRenderer(ModEntities.SPIDER_KNIGHT.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
-                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderKnightModel(context.bakeLayer(SPIDER_KNIGHT)), 0.9f,
-                "spider_knight", MooslingRenderer.Kind.RITTER));
-        event.registerEntityRenderer(ModEntities.SPIDER_QUEEN.get(), context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.tomb.TombBossRenderer<>(
-                context, new io.github.sirschrolli.kingdomsatwar.client.renderer.nest.SpiderQueenModel(context.bakeLayer(SPIDER_QUEEN)), 1.2f,
-                "spider_queen", MooslingRenderer.Kind.KOENIGIN));
+        event.registerEntityRenderer(ModEntities.SPIDERLING.get(), context -> new DungeonSpiderRenderer<Spiderling>(context, "spinnling", 0.6f, 0.42f));
+        event.registerEntityRenderer(ModEntities.WEB_WEAVER.get(), context -> new DungeonSpiderRenderer<WebWeaver>(context, "weberin", 0.6f, 1.0f));
+        event.registerEntityRenderer(ModEntities.SPIDER_KNIGHT.get(), context -> new SpiderBossRenderer<SpiderKnightEntity>(context, "ritter", 0.7f, 1.0f));
+        // (in ihrer sechsten Kunst hängt sie vom 8. bis zum 46. Tick kopfüber am Faden: SilkDrop)
+        event.registerEntityRenderer(ModEntities.SPIDER_QUEEN.get(), context -> new SpiderBossRenderer<SpiderQueenEntity>(context, "koenigin", 0.8f, 1.0f, 6, 8, 46));
         // die Pilzhöhle (3.3.5)
         event.registerEntityRenderer(ModEntities.SPORE_PUFFER.get(), context -> new DungeonMonsterRenderer<>(context,
                 new io.github.sirschrolli.kingdomsatwar.client.renderer.dungeon.monster.SporePufferModel(context.bakeLayer(SPORE_PUFFER)), 0.45f,

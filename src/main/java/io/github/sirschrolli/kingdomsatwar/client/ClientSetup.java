@@ -181,7 +181,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.STONE_KEEPER, io.github.sirschrolli.kingdomsatwar.client.model.geom.StoneKeeperGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.SEA_WITCH, io.github.sirschrolli.kingdomsatwar.client.model.geom.SeaWitchGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.SOUL_SHEPHERD, io.github.sirschrolli.kingdomsatwar.client.model.geom.SoulShepherdGeometry::createLayer);
-        event.registerLayerDefinition(ModModelLayers.STAR_WEAVER, io.github.sirschrolli.kingdomsatwar.client.model.geom.StarWeaverGeometry::createLayer);
+
         event.registerLayerDefinition(ModModelLayers.HOUR_WARDEN, io.github.sirschrolli.kingdomsatwar.client.model.geom.HourWardenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.CLOCK_GEAR, io.github.sirschrolli.kingdomsatwar.client.model.geom.ClockGearGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.CLOCK_PENDULUM, io.github.sirschrolli.kingdomsatwar.client.model.geom.ClockPendulumGeometry::createLayer);
@@ -342,7 +342,9 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.HOUR_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.HourWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.CLOCK_GEAR.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.ClockGearRenderer::new);
         event.registerEntityRenderer(ModEntities.CLOCK_PENDULUM.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.ClockPendulumRenderer::new);
-        event.registerEntityRenderer(ModEntities.STAR_SPIDERLING.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.voidrealm.StarSpiderlingRenderer::new);
+        event.registerEntityRenderer(ModEntities.STAR_SPIDERLING.get(), context ->
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.spider.BeastSpiderRenderer<io.github.sirschrolli.kingdomsatwar.entity.voidrealm.StarSpiderlingEntity>(
+                        context, "sternling", 0.6f, 0.62f, mob -> "sternling", null));
         event.registerEntityRenderer(ModEntities.STAR_WEB_SHOT.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.4f, true));
         event.registerEntityRenderer(ModEntities.STAR_ARROW.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.voidrealm.StarArrowRenderer::new);
         event.registerEntityRenderer(ModEntities.INK_BOLT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.InkBoltRenderer::new);
@@ -390,7 +392,9 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.end.CometLanceRenderer::new);
         event.registerEntityRenderer(ModEntities.CAVE_TROLL.get(), CaveTrollRenderer::new);
         // die Mini-Bosse der Hallen der Tiefe (1.15)
-        event.registerEntityRenderer(ModEntities.BROOD_MOTHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.BroodMotherRenderer::new);
+        event.registerEntityRenderer(ModEntities.BROOD_MOTHER.get(), context ->
+                new io.github.sirschrolli.kingdomsatwar.client.renderer.spider.SpiderBossRenderer<io.github.sirschrolli.kingdomsatwar.entity.miniboss.BroodMotherEntity>(
+                        context, "brutmutter", 0.8f, 0.92f));
         event.registerEntityRenderer(ModEntities.CRYPT_KING.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.CryptKingRenderer::new);
         event.registerEntityRenderer(ModEntities.RUNE_WARDEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.RuneWardenRenderer::new);
         event.registerEntityRenderer(ModEntities.TROLL_FATHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.miniboss.TrollFatherRenderer::new);

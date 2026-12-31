@@ -16,10 +16,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 
 /** Zeichnet, was Kriecher werfen und zurücklassen (seit 2.0): alles aus denselben kleinen Vierecken geformt wie sie selbst. */
-abstract class ThingRenderer<T extends Entity> extends EntityRenderer<T, ThingState> {
+public abstract class ThingRenderer<T extends Entity> extends EntityRenderer<T, ThingState> {
     protected final BeastModels<ThingState> models = new BeastModels<>(state -> state.pose);
 
-    ThingRenderer(EntityRendererProvider.Context context) {
+    protected ThingRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 

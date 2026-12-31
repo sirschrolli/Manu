@@ -168,7 +168,7 @@ public final class Mind {
         return Combat.current(this.mob) != null || this.mob instanceof DungeonMonster dungeon && dungeon.busy()
                 || this.mob instanceof Shambler shambler && shambler.motor().occupied()
                 || this.mob instanceof PlantCreeper creeper && (creeper.motor().busy() || creeper.getSwelling(1.0f) > 0.0f)
-                || this.mob instanceof Crawls crawls && crawls.crawler() != null && crawls.crawler().busy()
+                || this.mob instanceof Crawls crawls && crawls.crawler() != null && (crawls.crawler().busy() || crawls.crawler().act().own())
                 || this.mob instanceof RealmWarriorEntity warrior && warrior.fighter() != null && warrior.fighter().busy();
     }
 

@@ -3,7 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.combat.moves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Fight;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Move;
-import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildCaveSpider;
+
 import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
 import net.minecraft.core.BlockPos;
@@ -107,7 +107,7 @@ public final class MeleeMoves {
 
         @Override
         public int windup(Fight f) {
-            return f.family == Family.SPINNE || f.family == Family.RISSJAEGER || f.family == Family.KRISTALLKRABBLER ? 10 : 13;
+            return f.family == Family.RISSJAEGER || f.family == Family.KRISTALLKRABBLER ? 10 : 13;
         }
 
         @Override
@@ -544,7 +544,7 @@ public final class MeleeMoves {
                 if (f.family == Family.KRISTALLKRABBLER) {
                     victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 1), mob);
                 } else {
-                    victim.addEffect(new MobEffectInstance(MobEffects.POISON, 110, mob instanceof WildCaveSpider ? 1 : 0), mob);
+                    victim.addEffect(new MobEffectInstance(MobEffects.POISON, 110, 0), mob);
                 }
                 f.level().sendParticles(new DustParticleOptions(0x58C030, 1.0f), victim.getX(), victim.getY() + victim.getBbHeight() * 0.5,
                         victim.getZ(), 8, 0.25, 0.25, 0.25, 0.0);

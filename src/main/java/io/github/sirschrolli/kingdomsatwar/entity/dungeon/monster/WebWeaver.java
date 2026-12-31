@@ -1,6 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.dungeon.monster;
 
-import io.github.sirschrolli.kingdomsatwar.entity.monster.MonsterShot;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.WebShot;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.world.TemporaryBlocks;
 import java.util.List;
@@ -16,8 +16,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -26,13 +24,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Netzweberin (Spinnennest, seit 3.3.4): eine bleiche, langbeinige Spinne mit einem großen, seidenweißen Hinterleib, aus dessen
- * Spinnwarzen stets ein Faden hängt. Sie kämpft nicht gern aus der Nähe: Sie hält Abstand, klettert an die Wände und spuckt Netzbälle,
- * die festkleben (unter den Füßen bleibt kurz ein Netz liegen) – und wer zu lange stehen bleibt, um den spannt sie eine Netzfalle:
- * Netze ringsum, für ein paar Augenblicke.
+ * Spinnwarzen stets ein Faden hängt. Sie kämpft nicht gern aus der Nähe: Sie hält Abstand, klettert an Wände und Decke und wirft Netze, in denen man hängen bleibt, bis man
+ * sich losstrampelt – und wer zu lange stehen bleibt, um den spannt sie eine Netzfalle: Netze ringsum, für ein paar Augenblicke.
  */
-public class WebWeaver extends DungeonMonster {
+public class WebWeaver extends DungeonSpider {
     /** So lange (Ticks) halten die Netze der Netzfalle. */
     public static final int TRAP_TICKS = 80;
+    /** So lange (Ticks) hält ein geworfenes Netz, wenn man nicht strampelt. */
+    private static final int HOLDS = 60;
     private static final List<Skill> SKILLS = List.of(
             new Skill("web_spit", 70, 3.0, 14.0, 12, 6, true, true, (self, level, target) -> ((WebWeaver) self).spit(level, target)),
             new Skill("web_trap", 260, 0.0, 10.0, 18, 8, true, true, (self, level, target) -> ((WebWeaver) self).trap(level, target)));
@@ -59,33 +58,24 @@ public class WebWeaver extends DungeonMonster {
 
     @Override
     protected void registerOwnGoals() {
+        super.registerOwnGoals();
         this.goalSelector.addGoal(3, new KeepDistanceGoal(this, 4.0, 10.0, 1.0));
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
+    public float climbs() {
+        return 0.75f;
     }
 
     @Override
-    public boolean onClimbable() {
-        return this.climbingWall();
+    public float threads() {
+        return 0.7f;
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (!this.level().isClientSide()) {
-            this.setClimbingWall(this.horizontalCollision);
-        }
-    }
-
-    /** Ein Netzball aus den Spinnwarzen, im Bogen auf das Ziel. */
+    /** Ein Netz aus den Spinnwarzen, im Bogen auf das Ziel. */
     void spit(ServerLevel level, LivingEntity target) {
-        Vec3 from = this.position().add(0.0, this.getBbHeight() * 0.75, 0.0).add(this.toward(target).scale(-0.2));
-        Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.4, 0.0);
-        int ticks = (int) Math.max(8, this.distanceTo(target) * 1.3);
-        MonsterShot.shoot(level, this, MonsterShot.Kind.WEB, from, MonsterShot.lob(from, to, ticks, 0.03), 2.0f);
+        Vec3 from = this.spinnerets(target);
+        WebShot.lob(level, this, WebShot.Kind.NET, from, target.position().add(0.0, target.getBbHeight() * 0.45, 0.0), 0.75, 2.0f, HOLDS);
         level.sendParticles(ParticleTypes.ITEM_COBWEB, from.x, from.y, from.z, 8, 0.2, 0.2, 0.2, 0.05);
         this.playSound(ModSounds.WEB_WEAVER.ambient().get(), 1.0f, 0.95f);
         this.playSound(SoundEvents.WOOL_PLACE, 0.9f, 1.4f);
@@ -116,19 +106,6 @@ public class WebWeaver extends DungeonMonster {
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), this);
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        // (Spinnen schadet kein Gift)
-        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
-    }
-
-    @Override
-    public void makeStuckInBlock(BlockState state, Vec3 speedMultiplier) {
-        // (Netze halten keine Spinne)
-        if (!state.is(Blocks.COBWEB)) {
-            super.makeStuckInBlock(state, speedMultiplier);
-        }
-    }
 
     @Override
     protected SoundEvent getAmbientSound() {

@@ -94,6 +94,7 @@ public final class SessionState {
             "entity.creator.TimeFreeze: FROZEN",
             "entity.creature.farm.FarmAnimalConversion: RECENT LOADED_BEES PENDING",
             "entity.creature.kobold.KoboldBurrows: STATE",
+            "entity.creature.spider.Webbing: BOUND",
             "entity.fae.CrystalLine: ACTIVE",
             // Siedlung, Reiche, Heer, Reisende
             "architect.Architect: PENDING",

@@ -50,6 +50,10 @@ public final class BeastAnimator {
         public boolean stares;
         /** So stark leuchtet, was an ihm leuchtet (Augen, die nur im Dunkeln schimmern). */
         public float shine = 1.0f;
+        /** Was ihm gerade fehlt (je Knochen ein Bit; mit allem, was daran hängt): die Brut, ein verlorenes Bein. */
+        public long gone;
+        /** Wo im Schritt es gerade ist (0–1), wenn es das selbst weiß ({@link SpiderGait#pace}); kleiner 0: Der Weg zählt. */
+        public float pace = -1.0f;
     }
 
     private static final String REST = "ruhe";
@@ -199,7 +203,8 @@ public final class BeastAnimator {
         BeastShape.Clip run = this.shape.clip("lauf", "gang");
         if (walk != null && this.moving > 0.002f) {
             float stride = Math.max(0.05f, Mth.lerp(this.running, walk.stride, run.stride));
-            this.gait = Mth.positiveModulo(this.gait + dt * (in.ahead < -0.01f ? -speed : speed) / stride, 1.0f);
+            // (wer weiß, wo seine Füße im Schritt gerade sind, gibt den Takt selbst vor)
+            this.gait = in.pace >= 0.0f ? in.pace : Mth.positiveModulo(this.gait + dt * (in.ahead < -0.01f ? -speed : speed) / stride, 1.0f);
             float done = this.blend(walk, this.gait * walk.ticks, this.moving * (1.0f - this.running), 1.0f - this.moving);
             this.blend(run, this.gait * run.ticks, this.moving * this.running, done);
         }
@@ -307,6 +312,9 @@ public final class BeastAnimator {
         for (int i = 0; i < this.shape.bones.length; i++) {
             BeastShape.Bone bone = this.shape.bones[i];
             int o = i * BeastShape.STEP;
+            if ((in.gone >>> i & 1L) != 0L) {
+                b[o + 7] = b[o + 8] = b[o + 9] = 0.0f;
+            }
             this.q.set(b[o], b[o + 1], b[o + 2], b[o + 3]);
             int limb = this.shape.limb(i);
             if (limb >= 0) {

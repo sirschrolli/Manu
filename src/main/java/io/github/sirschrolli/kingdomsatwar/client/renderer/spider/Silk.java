@@ -18,6 +18,8 @@ public final class Silk {
     public static final RenderType RAGS = type("fetzen");
     public static final RenderType BALL = type("ball");
     public static final RenderType SHROUD = type("gespinst");
+    /** Daran lassen sich die Geckos herab. */
+    public static final RenderType VINE = type("ranke");
 
     private Silk() {}
 
@@ -34,6 +36,11 @@ public final class Silk {
         collector.submitCustomGeometry(poses, THREAD, (pose, buffer) -> strand(pose, buffer, a, b, width, sway, light));
     }
 
+    /** Eine Ranke statt eines Fadens (Geckos und Echsen). */
+    public static void vine(PoseStack poses, SubmitNodeCollector collector, Vec3 a, Vec3 b, float width, float sway, int light) {
+        collector.submitCustomGeometry(poses, VINE, (pose, buffer) -> strand(pose, buffer, a, b, width, sway, light));
+    }
+
     /** Dasselbe in ein schon offenes Bild von {@link #THREAD}. */
     public static void strand(PoseStack.Pose pose, VertexConsumer buffer, Vec3 a, Vec3 b, float width, float sway, int light) {
         Vector3f from = a.toVector3f();
@@ -45,28 +52,25 @@ public final class Silk {
         Vector3f side = Math.abs(way.y) > length * 0.9f ? new Vector3f(1.0f, 0.0f, 0.0f) : new Vector3f(0.0f, 1.0f, 0.0f);
         side.cross(way).normalize();
         Vector3f other = new Vector3f(way).cross(side).normalize();
-        int steps = Math.max(1, Mth.ceil(length / 1.5f));
+        int steps = Mth.clamp(Mth.ceil(length / 0.6f), 1, 40);
         Vector3f last = new Vector3f(from);
-        float done = 0.0f;
         for (int i = 1; i <= steps; i++) {
             float t = i / (float) steps;
             Vector3f next = new Vector3f(way).mul(t).add(from).fma(sway * Mth.sin(t * Mth.PI), side);
-            float v0 = done * 2.0f;
-            done += next.distance(last);
-            band(pose, buffer, last, next, side, width, v0, done * 2.0f, light);
-            band(pose, buffer, last, next, other, width, v0, done * 2.0f, light);
+            band(pose, buffer, last, next, side, width, light);
+            band(pose, buffer, last, next, other, width, light);
             last = next;
         }
     }
 
-    private static void band(PoseStack.Pose pose, VertexConsumer buffer, Vector3f a, Vector3f b, Vector3f side, float width, float v0, float v1, int light) {
+    private static void band(PoseStack.Pose pose, VertexConsumer buffer, Vector3f a, Vector3f b, Vector3f side, float width, int light) {
         float x = side.x * width;
         float y = side.y * width;
         float z = side.z * width;
-        vertex(pose, buffer, a.x - x, a.y - y, a.z - z, 0.0f, v0, light, -1);
-        vertex(pose, buffer, a.x + x, a.y + y, a.z + z, 1.0f, v0, light, -1);
-        vertex(pose, buffer, b.x + x, b.y + y, b.z + z, 1.0f, v1, light, -1);
-        vertex(pose, buffer, b.x - x, b.y - y, b.z - z, 0.0f, v1, light, -1);
+        vertex(pose, buffer, a.x - x, a.y - y, a.z - z, 0.0f, 0.0f, light, -1);
+        vertex(pose, buffer, a.x + x, a.y + y, a.z + z, 1.0f, 0.0f, light, -1);
+        vertex(pose, buffer, b.x + x, b.y + y, b.z + z, 1.0f, 1.0f, light, -1);
+        vertex(pose, buffer, b.x - x, b.y - y, b.z - z, 0.0f, 1.0f, light, -1);
     }
 
     static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int light, int color) {

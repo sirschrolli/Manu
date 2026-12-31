@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.CreeperMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.MeleeMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.RangedMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpecialMoves;
+import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.SpiderMoves;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.moves.ZombieMoves;
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -143,7 +144,31 @@ public enum MoveKind implements StringRepresentable {
     /** Rennt mitten durch das Ziel; hinter ihm brennt der Boden. */
     EMBERS("Glutlauf", true, true, Pose.NONE, CreeperMoves.Embers::new),
     /** Zieht alles ringsum zu sich heran, dann schlagen die Schalen zu. */
-    VOID_PULL("Sog der Leere", true, true, Pose.NONE, CreeperMoves.Pull::new);
+    VOID_PULL("Sog der Leere", true, true, Pose.NONE, CreeperMoves.Pull::new),
+
+    // ---- seit 2.0: die Spinnen, je Art eine (ihre Haltung kommt aus ihren eigenen Bewegungen, siehe SpiderAct)
+    /** Schüttelt ihre Brut ab; die Jungen fallen über den Gegner her. */
+    BROOD("Brut", true, true, Pose.NONE, SpiderMoves.Brood::new),
+    /** Gräbt sich ein und bricht unter dem Ziel hervor. */
+    TRAPDOOR("Falltür", true, false, Pose.NONE, SpiderMoves.Trapdoor::new),
+    /** Links, rechts, auf ihn. */
+    TRIPLE_LEAP("Dreisprung", true, false, Pose.NONE, SpiderMoves.TripleLeap::new),
+    /** Ein Ball aus kalter Seide. */
+    FROST_WEB("Frostnetz", true, true, Pose.NONE, SpiderMoves.FrostWeb::new),
+    /** Schießt vor, packt zu, schleppt fort. */
+    SNATCH("Zupacken", true, false, Pose.NONE, SpiderMoves.Snatch::new),
+    /** Wirft ein Netz über das Ziel. */
+    CAST_NET("Fangnetz", true, true, Pose.NONE, SpiderMoves.CastNet::new),
+    /** Hält fest und pumpt Gift. */
+    GRAPPLE("Würgegriff", true, true, Pose.NONE, SpiderMoves.Grapple::new),
+    /** Fünf Stiche mit den Stelzen. */
+    STILTS("Stelzenstiche", true, true, Pose.NONE, SpiderMoves.Stilts::new),
+    /** Spinnt das Ziel ein. */
+    COCOON("Einspinnen", true, true, Pose.NONE, SpiderMoves.Cocoon::new),
+    /** Zwei Hiebe mit den langen Fühlern. */
+    WHIP("Peitschenhiebe", true, true, Pose.NONE, SpiderMoves.Whip::new),
+    /** Spritzt Gift. */
+    VENOM_SPRAY("Giftspritzer", true, true, Pose.NONE, SpiderMoves.VenomSpray::new);
 
     public static final Codec<MoveKind> CODEC = StringRepresentable.fromEnum(MoveKind::values);
 

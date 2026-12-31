@@ -94,7 +94,7 @@ public final class Crawler {
     }
 
     public boolean lurking() {
-        return this.lurks && this.holds();
+        return this.lurks && (this.holds() || this.act == SpiderAct.HIDDEN || this.act == SpiderAct.HIDE);
     }
 
     /** Liegt es auf dem Rücken? */

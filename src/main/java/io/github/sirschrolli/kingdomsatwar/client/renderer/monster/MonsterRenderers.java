@@ -10,7 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.client.model.geom.CamelHuskGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.PhantomGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SilverfishGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SlimeGeometry;
-import io.github.sirschrolli.kingdomsatwar.client.model.geom.SpiderGeometry;
+
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SulfurCubeGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.UndeadGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.UndeadHorseGeometry;
@@ -65,10 +65,7 @@ public final class MonsterRenderers {
             new ModelLayerLocation(KingdomsAtWar.id("humanoid_baby_armor"), "boots"));
     public static final ModelLayerLocation BONES = layer("bones");
 
-    public static final ModelLayerLocation SPIDER = layer("spider");
-    public static final ModelLayerLocation CAVE_SPIDER = layer("cave_spider");
-    /** Arachnophobie-Modus: der Moosling (Moosball mit Stummelfüßen; die Größe setzt sein Renderer je Spinne). */
-    public static final ModelLayerLocation MOOSLING = layer("moosling");
+
     public static final ModelLayerLocation SLIME = layer("slime");
     public static final ModelLayerLocation SLIME_OUTER = new ModelLayerLocation(KingdomsAtWar.id("slime"), "outer");
     public static final ModelLayerLocation SULFUR_CUBE = layer("sulfur_cube");
@@ -96,7 +93,7 @@ public final class MonsterRenderers {
 
     /** Pferde der Mod sind wie die lebenden Vanilla-Pferde etwas größer gezeichnet als ihr Kasten. */
     private static final float HORSE_SCALE = 1.1f;
-    static final float CAVE_SPIDER_SCALE = 0.7f;
+
 
     static final String[] ZOMBIE_NAMES = {"zombie_bauer", "zombie_soeldner", "zombie_moench"};
     static final String[] HUSK_NAMES = {"husk_mumie", "husk_wuestling"};
@@ -148,10 +145,7 @@ public final class MonsterRenderers {
         event.registerLayerDefinition(HUMANOID_BABY_ARMOR.feet(), babyArmor::feet);
         event.registerLayerDefinition(BONES, BonesGeometry::createLayer);
 
-        event.registerLayerDefinition(SPIDER, SpiderGeometry::createLayer);
-        event.registerLayerDefinition(CAVE_SPIDER, () -> io.github.sirschrolli.kingdomsatwar.client.model.geom.CaveSpiderGeometry.createLayer()
-                .apply(MeshTransformer.scaling(CAVE_SPIDER_SCALE)));
-        event.registerLayerDefinition(MOOSLING, io.github.sirschrolli.kingdomsatwar.client.model.geom.MooslingGeometry::createLayer);
+
         event.registerLayerDefinition(SLIME, () -> parts(SlimeGeometry.createMesh(), SlimeGeometry.TEXTURE_WIDTH, SlimeGeometry.TEXTURE_HEIGHT,
                 "cube", "right_eye", "left_eye", "mouth"));
         event.registerLayerDefinition(SLIME_OUTER, () -> parts(SlimeGeometry.createMesh(), SlimeGeometry.TEXTURE_WIDTH,
@@ -196,10 +190,11 @@ public final class MonsterRenderers {
         event.registerEntityRenderer(ModEntities.PARCHED.get(), context -> new BonesRenderer<>(context, new String[] {"doerrgebein"}, s -> 0));
         event.registerEntityRenderer(ModEntities.CREEPER.get(), PlantCreeperRenderer::new);
         CreeperRenderers.register(event);
-        event.registerEntityRenderer(ModEntities.SPIDER.get(), context -> new BeastSpiderRenderer<WildSpider>(context, "wald", 0.8f, 1.0f, s -> s.getLook().id(),
-                new net.minecraft.client.renderer.entity.SpiderRenderer<WildSpider>(context), MooslingRenderer.Kind.MOOS));
-        event.registerEntityRenderer(ModEntities.CAVE_SPIDER.get(), context -> new BeastSpiderRenderer<WildCaveSpider>(context, "hoehle", 0.8f * CAVE_SPIDER_SCALE, 0.62f, s -> "hoehle",
-                new net.minecraft.client.renderer.entity.CaveSpiderRenderer(context), MooslingRenderer.Kind.HOEHLE));
+        io.github.sirschrolli.kingdomsatwar.client.renderer.spider.SpiderRenderers.register(event);
+        event.registerEntityRenderer(ModEntities.SPIDER.get(), context -> new BeastSpiderRenderer<WildSpider>(context, "wald", 0.58f, 1.0f, s -> s.getLook().id(),
+                new net.minecraft.client.renderer.entity.SpiderRenderer<WildSpider>(context)));
+        event.registerEntityRenderer(ModEntities.CAVE_SPIDER.get(), context -> new BeastSpiderRenderer<WildCaveSpider>(context, "hoehle", 0.58f, 0.62f, s -> "hoehle",
+                new net.minecraft.client.renderer.entity.CaveSpiderRenderer(context)));
         event.registerEntityRenderer(ModEntities.SLIME.get(), OozeRenderer::new);
         event.registerEntityRenderer(ModEntities.SULFUR_CUBE.get(), BrimstoneCubeRenderer::new);
         event.registerEntityRenderer(ModEntities.WITCH.get(), HagRenderer::new);

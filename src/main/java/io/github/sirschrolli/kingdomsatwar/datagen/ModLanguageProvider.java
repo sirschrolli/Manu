@@ -36,6 +36,7 @@ public class ModLanguageProvider extends LanguageProvider {
         RulerLang.register(this::text);
         TroopLang.register(this::text);
         CreeperLang.register(this::text);
+        SpiderLang.register(this::text);
         ArchitectLang.register(this::text);
         SiegeLang.register(this::text);
         HeroLang.register(this::text);
@@ -399,11 +400,11 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Wind, birds, crickets, surf, streams, caves and the sounds of the other worlds. Independent of the \"Ambient/Environment\" slider.",
                 "Wind, Vögel, Grillen, Brandung, Bäche, Höhlen und die Klänge der fremden Welten. Unabhängig vom Regler „Umgebung“.");
         text("kingdomsatwar.configuration.spiderLook.tooltip",
-                "Detailed: the mod's lifelike spiders. Classic: Minecraft's plain spiders (special spiders keep their look). Mooslings: arachnophobia mode – every spider, including the ice spider, the spider nest and the Star Weaver, becomes a round, friendly moss ball without legs.",
-                "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft (besondere Spinnen bleiben, wie sie sind). Mooslinge: Arachnophobie-Modus – jede Spinne, auch Eisspinne, Spinnennest und Sternenweberin, wird zu einem runden, freundlichen Moosball ohne Beine.");
+                "Detailed: the mod's lifelike spiders. Classic: Minecraft's plain spiders (special spiders keep their look). Geckos and lizards: arachnophobia mode – every spider, including the ice spider, the spider nest and the Star Weaver, becomes a gecko or a lizard, each kind a different one.",
+                "Detailliert: die lebensechten Spinnen der Mod. Klassisch: die schlichten Spinnen von Minecraft (besondere Spinnen bleiben, wie sie sind). Geckos und Echsen: Arachnophobie-Modus – jede Spinne, auch Eisspinne, Spinnennest und Sternenweberin, wird zu einem Gecko oder einer Echse, jede Art zu einer anderen.");
         text("kingdomsatwar.configuration.spiderLook.detailed", "Detailed", "Detailliert");
         text("kingdomsatwar.configuration.spiderLook.classic", "Classic (Minecraft)", "Klassisch (Minecraft)");
-        text("kingdomsatwar.configuration.spiderLook.moosling", "Mooslings (arachnophobia)", "Mooslinge (Arachnophobie)");
+        text("kingdomsatwar.configuration.spiderLook.moosling", "Geckos and lizards (arachnophobia)", "Geckos und Echsen (Arachnophobie)");
         text("kingdomsatwar.configuration.heroHearts", "Hearts and armour in layers", "Herzen und Rüstung in Schichten");
         text("kingdomsatwar.configuration.heroHearts.tooltip",
                 "From 21 hearts (or 21 armour points) on, the bar shows a single row in coloured layers with the number next to it, instead of stacking rows into a wall (hearts) or cutting off at ten icons (armour).",

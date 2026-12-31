@@ -167,6 +167,7 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(ModEntities.DROWNED.key());
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(ModEntities.STRAY.key());
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.SPIDER.key()).add(ModEntities.CAVE_SPIDER.key()).add(ModEntities.SILVERFISH.key());
+        this.tag(EntityTypeTags.ARTHROPOD).add(io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities.BROODLING.key());
         // die Sternenweberin und ihre Brut (0.99): Spinnen – Nemesis der Gliederfüßer wirkt
         this.tag(EntityTypeTags.ARTHROPOD).add(ModEntities.STAR_WEAVER.key()).add(ModEntities.STAR_SPIDERLING.key());
         // die Mini-Bosse der Hallen der Tiefe (1.15) – NICHT in c:bosses: die Brutmutter ist eine Spinne, der Gruftkönig ein

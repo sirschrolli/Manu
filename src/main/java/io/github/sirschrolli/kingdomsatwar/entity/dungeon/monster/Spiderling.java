@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -14,11 +14,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * den Eiersäcken des Nests (wer zu nahe kommt, dem platzt das Gelege vor den Füßen) oder fallen zu dritt über einen her. Sie klettern
  * an den Wänden, springen ihr Opfer an, und ihr Biss brennt ein wenig nach (Gift); wird einer getroffen, kommen die anderen.
  */
-public class Spiderling extends DungeonMonster {
+public class Spiderling extends DungeonSpider {
     /** Wie viele zusammen kommen (der erste und zwei Geschwister). */
     public static final int SWARM = 3;
     private static final List<Skill> SKILLS = List.of(
@@ -60,21 +59,19 @@ public class Spiderling extends DungeonMonster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
+    public float climbs() {
+        return 0.8f;
     }
 
     @Override
-    public boolean onClimbable() {
-        return this.climbingWall();
+    public float threads() {
+        return 0.6f;
     }
 
+    /** Springen kann er nur vom Boden aus. */
     @Override
-    public void tick() {
-        super.tick();
-        if (!this.level().isClientSide()) {
-            this.setClimbingWall(this.horizontalCollision);
-        }
+    protected boolean ready(int index, LivingEntity target) {
+        return index != 0 || !this.aloft();
     }
 
     /** Der Sprung: geduckt, dann mit einem Satz auf das Ziel. */
@@ -119,19 +116,6 @@ public class Spiderling extends DungeonMonster {
         return hurt;
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
-        // (Spinnen schadet kein Gift)
-        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
-    }
-
-    @Override
-    public void makeStuckInBlock(BlockState state, Vec3 speedMultiplier) {
-        // (Netze halten keine Spinne)
-        if (!state.is(Blocks.COBWEB)) {
-            super.makeStuckInBlock(state, speedMultiplier);
-        }
-    }
 
     @Override
     protected SoundEvent getAmbientSound() {

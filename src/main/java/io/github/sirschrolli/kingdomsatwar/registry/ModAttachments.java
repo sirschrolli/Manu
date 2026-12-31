@@ -382,6 +382,12 @@ public final class ModAttachments {
                     .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.crawl.Cling.STREAM_CODEC)
                     .build());
 
+    /** Wie fest jemand in Spinnenseide steckt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbing}). Nicht gespeichert. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed>> WEBBED =
+            ATTACHMENTS.register("webbed", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed.NONE)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.creature.spider.Webbed.STREAM_CODEC)
+                    .build());
+
     /** Was einem Zombie fehlt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody}): Arme und Beine, die ihm abgefallen sind. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody>> ZOMBIE_BODY =
             ATTACHMENTS.register("zombie_body", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody.WHOLE)

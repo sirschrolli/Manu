@@ -30,7 +30,8 @@ import org.jspecify.annotations.Nullable;
  *     <li><b>Netzgefängnis</b> – Seide wickelt ihr Ziel ein: wer nicht hinaustritt, hängt fest;</li>
  *     <li><b>Brut</b> – Eiersäcke platzen, Spinnlinge krabbeln heraus;</li>
  *     <li><b>Seidensog</b> – Fäden ziehen alle zu ihr, dann beißt sie zu;</li>
- *     <li><b>Giftwolke</b> (nur in Rage) – ein grüner Ring um sie, dann bricht eine Wolke aus Gift los.</li>
+ *     <li><b>Giftwolke</b> (nur in Rage) – ein grüner Ring um sie, dann bricht eine Wolke aus Gift los;</li>
+ *     <li><b>Von der Decke</b> (seit 2.0) – sie schießt an einem Faden hinauf ins Dunkel und lässt sich auf ihr Ziel fallen.</li>
  * </ul>
  */
 public class SpiderQueenEntity extends NestBossEntity {
@@ -58,7 +59,8 @@ public class SpiderQueenEntity extends NestBossEntity {
                 .special(new RealmArts.Vortex("silk_pull", this, silk, 10.0, 22, 0.2, 9.0f, 4, 150, 50, false,
                         RealmArts.OnHit.effect(MobEffects.SLOWNESS, 60, 0)))
                 .special(new RealmArts.Nova("poison_cloud", this, venom, 6.5, 22, 10.0f, 1.0, 5, 160, 40, true,
-                        RealmArts.OnHit.effect(MobEffects.POISON, 120, 1)));
+                        RealmArts.OnHit.effect(MobEffects.POISON, 120, 1)))
+                .special(new SilkDrop("silk_drop", this, SILK, hiss, 4));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
