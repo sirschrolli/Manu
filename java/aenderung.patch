@@ -44,6 +44,362 @@ index 321c99f1..4ba4031c 100644
 +        });
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
+new file mode 100644
+index 00000000..829ec2d7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
+@@ -0,0 +1,333 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
++
++import com.mojang.authlib.GameProfile;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
++import java.util.ArrayList;
++import java.util.Deque;
++import java.util.List;
++import java.util.UUID;
++import java.util.function.Consumer;
++import java.util.function.IntConsumer;
++import net.minecraft.client.CameraType;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.client.player.RemotePlayer;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.Pose;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.Vec3;
++
++/** Vorführung der neuen Bewegungen der Spieler (2.0): Puppen, die gehen, rennen, springen und kämpfen, und dieselben Hiebe aus der eigenen Sicht. */
++final class HeroMovesShowcase {
++    private HeroMovesShowcase() {}
++
++    /** Ein Spieler, den die Vorführung führt: Er läuft auf der Stelle oder wirklich, je nachdem, wohin sie ihn setzt. */
++    static final class Puppet extends RemotePlayer {
++        Vec3 way = Vec3.ZERO;
++
++        Puppet(ClientLevel level, int skin, Vec3 at, float yaw) {
++            super(level, new GameProfile(new UUID(0L, skin), "Held" + skin));
++            this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) 127);
++            this.setPos(at);
++            this.turn(yaw, 0.0f);
++            this.setOnGround(true);
++            this.step();
++        }
++
++        void turn(float yaw, float pitch) {
++            this.setYRot(yaw);
++            this.yRotO = yaw;
++            this.setXRot(pitch);
++            this.xRotO = pitch;
++            this.yBodyRot = yaw;
++            this.yBodyRotO = yaw;
++            this.yHeadRot = yaw;
++            this.yHeadRotO = yaw;
++        }
++
++        /** Läuft auf der Stelle: {@code way} ist sein Weg je Tick. */
++        void step() {
++            this.xo = this.getX() - this.way.x;
++            this.yo = this.getY() - this.way.y;
++            this.zo = this.getZ() - this.way.z;
++            this.xOld = this.getX();
++            this.yOld = this.getY();
++            this.zOld = this.getZ();
++            this.tickCount++;
++        }
++
++        /** Geht wirklich dorthin. */
++        void go(Vec3 to) {
++            this.way = to.subtract(this.position());
++            this.setPos(to);
++            this.step();
++        }
++
++        void hold(ItemStack main, float attackSpeed) {
++            this.setItemSlot(EquipmentSlot.MAINHAND, main);
++            this.getAttribute(Attributes.ATTACK_SPEED).setBaseValue(attackSpeed);
++        }
++
++        @Override
++        public void tick() {
++            // (nur step() bewegt ihn)
++        }
++    }
++
++    static ItemStack item(String id) {
++        return new ItemStack(BuiltInRegistries.ITEM.getValue(id.indexOf(':') < 0 ? KingdomsAtWar.id(id) : Identifier.parse(id)));
++    }
++
++    /** Vorwärts je Tick bei diesem Blick (Grad daneben: {@code off}). */
++    private static Vec3 along(float yaw, float off, double speed) {
++        double a = Math.toRadians(yaw + off);
++        return new Vec3(-Math.sin(a) * speed, 0.0, Math.cos(a) * speed);
++    }
++
++    private static void enter(Deque<Step> steps, Stage stage) {
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.once(minecraft -> HeroMoves.devClock = 100.0f));
++    }
++
++    private static void leave(Deque<Step> steps, List<Puppet> cast) {
++        steps.add(Step.once(minecraft -> {
++            cast.forEach(Puppet::discard);
++            cast.clear();
++        }));
++        steps.add(Step.waitTicks(4));
++    }
++
++    private static Puppet add(Minecraft minecraft, List<Puppet> cast, Stage stage, int skin, double x, double z, float yaw) {
++        Puppet puppet = new Puppet(minecraft.level, skin, new Vec3(OX + x, stage.y, OZ + z), yaw);
++        minecraft.level.addEntity(puppet);
++        cast.add(puppet);
++        return puppet;
++    }
++
++    /** Lässt {@code frames} Ticks vergehen, jeder wird ein Bild. */
++    private static void film(Deque<Step> steps, String name, int frames, List<Puppet> cast, IntConsumer script, Consumer<Minecraft> camera) {
++        int[] frame = {0};
++        steps.add(Step.record("film_" + name, frames, minecraft -> {
++            script.accept(frame[0]++);
++            cast.forEach(Puppet::step);
++            HeroMoves.devClock += 1.0f;
++            camera.accept(minecraft);
++        }));
++    }
++
++    /** Lässt die Uhr ein paar Ticks laufen, ohne Bilder (jeden aber zeichnen: Die Haltung entsteht beim Zeichnen). */
++    private static void run(Deque<Step> steps, int ticks, List<Puppet> cast, IntConsumer script) {
++        int[] frame = {0};
++        steps.add((minecraft, t) -> {
++            if (t % 2 == 0) {
++                return false;
++            }
++            script.accept(frame[0]++);
++            cast.forEach(Puppet::step);
++            HeroMoves.devClock += 1.0f;
++            return frame[0] >= ticks;
++        });
++    }
++
++    // =====================================================================================
++    // Gang
++    // =====================================================================================
++
++    static void gaits(Deque<Step> steps) {
++        Stage stage = new Stage();
++        List<Puppet> cast = new ArrayList<>();
++        enter(steps, stage);
++        // die Puppen laufen auf der Stelle, Blick zur Seite: schlendern, laufen, rennen, rückwärts, schleichen, springen
++        steps.add(Step.once(minecraft -> {
++            for (int i = 0; i < 6; i++) {
++                add(minecraft, cast, stage, new int[] {15, 1, 9, 4, 12, 7}[i], i * 2.0 - 5.0, 0.0, 90.0f);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.5, 8.6, 0.0, 0.95, 0.0));
++        IntConsumer script = f -> {
++            double[] speed = {0.07, 0.216, 0.281, 0.16, 0.065, 0.281};
++            for (int i = 0; i < 6; i++) {
++                Puppet p = cast.get(i);
++                p.setSprinting(i == 2 || i == 5);
++                p.way = along(90.0f, i == 3 ? 180.0f : 0.0f, speed[i]);
++                if (i == 4) {
++                    p.setPose(Pose.CROUCHING);
++                }
++                if (i == 5) {
++                    double[] hop = {0.42, 0.333, 0.248, 0.165, 0.083, 0.0, -0.078, -0.155, -0.230, -0.304, -0.375, -0.10};
++                    int t = f % 18;
++                    double y = 0.0;
++                    for (int k = 0; k <= Math.min(t, 11); k++) {
++                        y += hop[k];
++                    }
++                    y = t >= 11 ? 0.0 : Math.max(0.0, y);
++                    p.way = new Vec3(p.way.x, stage.y + y - p.getY(), p.way.z);
++                    p.setPos(p.getX(), stage.y + y, p.getZ());
++                    p.setOnGround(y <= 0.0);
++                }
++            }
++        };
++        run(steps, 20, cast, script);
++        film(steps, "helden_gang", 90, cast, script, minecraft -> { });
++        steps.add(RulerShowcase.at(stage, 6.0, 1.7, 5.4, -0.4, 0.85, 0.0));
++        run(steps, 4, cast, script);
++        steps.add(Step.screenshot("helden_gang_schraeg"));
++        leave(steps, cast);
++    }
++
++    // =====================================================================================
++    // Waffen
++    // =====================================================================================
++
++    private record Arm(String item, float speed, int every) {}
++
++    private static final Arm[] ARMS = {
++            new Arm("steel_sword", 1.6f, 11), new Arm("nightsteel_dagger", 2.6f, 8), new Arm("abyssite_greatsword", 0.9f, 17), new Arm("draconium_warhammer", 0.8f, 20),
++            new Arm("steel_axe", 0.9f, 16), new Arm("steel_halberd", 1.1f, 14), new Arm("shepherd_crook", 1.4f, 12), new Arm("aetherit_staff", 1.4f, 14)};
++
++    /** Vier Kämpfer nebeneinander, jeder führt seine ganze Folge vor. */
++    static void combos(Deque<Step> steps, int from, String name) {
++        Stage stage = new Stage();
++        List<Puppet> cast = new ArrayList<>();
++        enter(steps, stage);
++        steps.add(Step.once(minecraft -> {
++            for (int i = 0; i < 4; i++) {
++                Arm arm = ARMS[from + i];
++                add(minecraft, cast, stage, new int[] {15, 1, 9, 4, 12, 7, 14, 2}[from + i], i * 3.4 - 5.1, 0.0, 25.0f).hold(item(arm.item), arm.speed);
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.9, 8.4, 0.0, 1.0, 0.0));
++        IntConsumer script = f -> {
++            for (int i = 0; i < cast.size(); i++) {
++                if (f >= 8 && (f - 8) % ARMS[from + i].every == 0) {
++                    cast.get(i).swing(InteractionHand.MAIN_HAND);
++                }
++            }
++        };
++        run(steps, 12, cast, f -> { });
++        film(steps, name, 110, cast, script, minecraft -> { });
++        leave(steps, cast);
++    }
++
++    /** Jede Waffe ruhig, kampfbereit und im Lauf, von vorn und von hinten. */
++    static void holding(Deque<Step> steps) {
++        Stage stage = new Stage();
++        List<Puppet> cast = new ArrayList<>();
++        enter(steps, stage);
++        String[][] sets = {
++                {"steel_sword", "minecraft:diamond_sword", "nightsteel_dagger", "abyssite_greatsword", "draconium_warhammer", "steel_axe", "minecraft:iron_axe", "steel_double_axe"},
++                {"steel_halberd", "minecraft:trident", "minecraft:iron_spear", "shepherd_crook", "aetherit_staff", "soul_scythe", "minecraft:mace", "minecraft:diamond_pickaxe"}};
++        for (int set = 0; set < sets.length; set++) {
++            String[] items = sets[set];
++            int number = set;
++            steps.add(Step.once(minecraft -> {
++                for (int i = 0; i < items.length; i++) {
++                    add(minecraft, cast, stage, (i * 5 + number * 3) % 18, i * 1.9 - 6.65, 0.0, 20.0f).hold(item(items[i]), 1.6f);
++                }
++            }));
++            for (int look = 0; look < 3; look++) {
++                int kind = look;
++                String what = look == 0 ? "steht" : look == 1 ? "wacht" : "laeuft";
++                IntConsumer script = f -> {
++                    for (Puppet p : cast) {
++                        p.way = kind == 2 ? along(20.0f, 0.0f, 0.216) : Vec3.ZERO;
++                        if (kind == 1 && f == 0) {
++                            p.swing(InteractionHand.MAIN_HAND);
++                        }
++                    }
++                };
++                steps.add(RulerShowcase.at(stage, 0.0, 1.6, 9.6, 0.0, 0.95, 0.0));
++                run(steps, kind == 1 ? 26 : 14, cast, script);
++                steps.add(Step.screenshot("halten_" + (number + 1) + "_" + what));
++                if (look < 2) {
++                    steps.add(RulerShowcase.at(stage, 0.0, 1.6, -9.6, 0.0, 0.95, 0.0));
++                    steps.add(Step.waitTicks(4));
++                    steps.add(Step.screenshot("halten_" + (number + 1) + "_" + what + "_hinten"));
++                }
++            }
++            leave(steps, cast);
++        }
++    }
++
++    // =====================================================================================
++    // Aus der eigenen Sicht
++    // =====================================================================================
++
++    private static void eyes(Deque<Step> steps, Stage stage) {
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.once(minecraft -> {
++            HeroMoves.devClock = 100.0f;
++            ShowcaseRunner.hideHand = false;
++            minecraft.options.fov().set(70);
++            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
++        }));
++        steps.add(Step.command("gamemode creative"));
++        steps.add(Step.hud(true));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.62, 6.0, 0.0, 1.3, -6.0));
++        steps.add(Step.waitTicks(10));
++    }
++
++    static void own(Deque<Step> steps) {
++        Stage stage = new Stage();
++        eyes(steps, stage);
++        String[] items = {"steel_sword", "minecraft:diamond_sword", "nightsteel_dagger", "abyssite_greatsword", "draconium_warhammer", "steel_axe", "steel_halberd", "shepherd_crook",
++                "aetherit_staff", "minecraft:diamond_pickaxe", "minecraft:air"};
++        for (String id : items) {
++            String name = id.substring(id.indexOf(':') + 1);
++            steps.add(Step.server(level -> level.players().getFirst().setItemSlot(EquipmentSlot.MAINHAND, item(id))));
++            steps.add(Step.waitTicks(16));
++            steps.add(clock(14));
++            steps.add(Step.screenshot("ich_" + name));
++            for (int hit = 1; hit <= 2; hit++) {
++                steps.add(Step.once(minecraft -> minecraft.player.swing(InteractionHand.MAIN_HAND)));
++                steps.add(clock(2));
++                steps.add(Step.screenshot("ich_" + name + "_" + hit));
++                steps.add(clock(10));
++            }
++            steps.add(clock(20));
++        }
++    }
++
++    /** Lässt nur die Uhr der Bewegungen laufen, einen Tick nach dem anderen (jeder wird gezeichnet). */
++    private static Step clock(int ticks) {
++        int[] left = {ticks};
++        return (minecraft, t) -> {
++            if (t % 2 == 0) {
++                return false;
++            }
++            HeroMoves.devClock += 1.0f;
++            return --left[0] <= 0;
++        };
++    }
++
++    static void ownFilm(Deque<Step> steps, int from, int to) {
++        String[] items = {"steel_sword", "abyssite_greatsword", "draconium_warhammer", "steel_halberd", "nightsteel_dagger", "minecraft:air"};
++        int[] every = {11, 17, 20, 14, 8, 8};
++        Stage stage = new Stage();
++        eyes(steps, stage);
++        for (int i = from; i < to; i++) {
++            int number = i;
++            steps.add(Step.server(level -> level.players().getFirst().setItemSlot(EquipmentSlot.MAINHAND, item(items[number]))));
++            steps.add(Step.waitTicks(16));
++            steps.add(clock(12));
++            int[] frame = {0};
++            steps.add(Step.record("film_helden_ich" + (i + 1), every[i] * 4 + 14, minecraft -> {
++                if (frame[0] >= 6 && (frame[0] - 6) % every[number] == 0) {
++                    minecraft.player.swing(InteractionHand.MAIN_HAND);
++                }
++                frame[0]++;
++                HeroMoves.devClock += 1.0f;
++            }));
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 5f37701c..1a5df2e1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -194,6 +194,12 @@ final class Showcase {
+                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
+                 case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
+                 case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
++                case "helden_gang" -> HeroMovesShowcase.gaits(steps);
++                case "helden_waffen1" -> HeroMovesShowcase.combos(steps, 0, "helden_waffen1");
++                case "helden_waffen2" -> HeroMovesShowcase.combos(steps, 4, "helden_waffen2");
++                case "helden_halten" -> HeroMovesShowcase.holding(steps);
++                case "helden_ich" -> HeroMovesShowcase.own(steps);
++                case "helden_ich_film" -> HeroMovesShowcase.ownFilm(steps, 0, 6);
+                 case "zombies" -> ZombieShowcase.portraits(steps);
+                 case "mobs_nacht" -> MindShowcase.night(steps);
+                 case "film_mobs_spur", "film_mobs_ring", "film_mobs_schild", "film_mobs_pfeiler", "film_mobs_lauern" -> MindShowcase.film(steps, scene);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
 new file mode 100644
 index 00000000..f0600dc2
@@ -501,7 +857,7 @@ index 00000000..6cf1d3b0
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 new file mode 100644
-index 00000000..2ecec843
+index 00000000..ca36a03b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 @@ -0,0 +1,846 @@
@@ -649,7 +1005,7 @@ index 00000000..2ecec843
 +
 +    /** Rechnet die Haltung für diesen Augenblick aus ({@code viewed}: Durch seine Augen wird geschaut). */
 +    HeroPose update(LivingEntity entity, HumanoidRenderState state, float partialTicks, boolean viewed) {
-+        float now = entity.tickCount + partialTicks;
++        float now = Float.isNaN(HeroMoves.devClock) ? entity.tickCount + partialTicks : HeroMoves.devClock;
 +        float dt = now - this.time;
 +        boolean fresh = Float.isNaN(this.time) || dt > 10.0f || dt < -1.0f;
 +        if (fresh) {
@@ -1432,10 +1788,10 @@ index 00000000..a773a263
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
 new file mode 100644
-index 00000000..58a15757
+index 00000000..ce6878b4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroMoves.java
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,235 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import com.google.common.reflect.TypeToken;
@@ -1485,6 +1841,9 @@ index 00000000..58a15757
 +    private static final Map<LivingEntity, HeroAnimator> ANIMATORS = new WeakHashMap<>();
 +    /** Minecraft rückt Schleichende zwei Pixel in den Boden; hier gehen sie stattdessen in die Knie. */
 +    private static final float SNEAK = 2.0f / 0.9375f;
++
++    /** Nur für Vorführungen: Die Uhr der Bewegungen läuft nach dieser Zahl (Ticks) statt nach der Welt (NaN: normal). */
++    public static float devClock = Float.NaN;
 +
 +    private HeroMoves() {}
 +
