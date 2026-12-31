@@ -1789,10 +1789,10 @@ index 633ade56..75a12d5d 100644
                  io.github.sirschrolli.kingdomsatwar.client.renderer.fae.StoneKeeperRenderer::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
 new file mode 100644
-index 00000000..456b7918
+index 00000000..da17a0a7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/ArmorBreak.java
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,269 @@
 +package io.github.sirschrolli.kingdomsatwar.client.arms;
 +
 +import com.google.common.reflect.TypeToken;
@@ -1801,6 +1801,7 @@ index 00000000..456b7918
 +import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
 +import io.github.sirschrolli.kingdomsatwar.registry.HeroArms;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.ArrayList;
 +import java.util.List;
 +import java.util.Map;
 +import java.util.WeakHashMap;
@@ -1866,6 +1867,7 @@ index 00000000..456b7918
 +    private static final Map<LivingEntity, Worn> WORN = new WeakHashMap<>();
 +    /** Damit in einer Schlacht nicht hunderte Teile herumfliegen. */
 +    private static final int MOST = 60;
++    private static final List<ArmorDebris> WAITING = new ArrayList<>();
 +    private static int flying;
 +    private static int number;
 +
@@ -1981,7 +1983,8 @@ index 00000000..456b7918
 +        Vec3 speed = away.scale(0.10 + random.nextDouble() * 0.10).add(aside.scale(0.22)).add((random.nextDouble() - 0.5) * 0.14, 0.24 + random.nextDouble() * 0.12,
 +                (random.nextDouble() - 0.5) * 0.14);
 +        debris.fly(at, speed, (random.nextBoolean() ? 1.0f : -1.0f) * (16.0f + random.nextFloat() * 18.0f));
-+        level.addEntity(debris);
++        // (gerade geht Minecraft die Wesen zum Zeichnen durch: Erst im nächsten Tick darf eines dazukommen)
++        WAITING.add(debris);
 +        flying++;
 +    }
 +
@@ -2033,6 +2036,12 @@ index 00000000..456b7918
 +        if (minecraft.level == null || minecraft.player == null) {
 +            return;
 +        }
++        for (ArmorDebris debris : WAITING) {
++            if (debris.level() == minecraft.level) {
++                minecraft.level.addEntity(debris);
++            }
++        }
++        WAITING.clear();
 +        if (minecraft.level.getGameTime() % 10L == 0L) {
 +            int count = 0;
 +            for (var entity : minecraft.level.entitiesForRendering()) {
@@ -2048,6 +2057,7 @@ index 00000000..456b7918
 +    @SubscribeEvent
 +    static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 +        WORN.clear();
++        WAITING.clear();
 +        flying = 0;
 +        CrackedArmor.clear();
 +    }
