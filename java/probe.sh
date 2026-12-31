@@ -9,7 +9,15 @@ grep -aE "\.java:[0-9]+: (error|Fehler)|^[0-9]+ error|BUILD |went wrong" -A4 ../
 if [ -n "${SIGNATUREN:-}" ]; then
   CP=$(find build/moddev ~/.gradle/caches -name "*.jar" -size +1M 2>/dev/null | grep -E "moddev/artifacts|minecraft|neoforge" | paste -sd:)
   # (c:Klasse: auch die privaten Methoden und was sie tun)
-  for c in $SIGNATUREN; do echo "== $c"; F=""; M=70; case $c in c:*) F="-p -c"; M=2600; c=${c#c:};; l:*) F="-protected"; M=600; c=${c#l:};; esac; javap $F -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -$M; done
+  for c in $SIGNATUREN; do echo "== $c"; F=""; M=70
+    # p:Klasse: auch was privat ist (nur die Namen); m:Klasse#methode: was diese eine Methode aufruft und liest; s:MUSTER: wie Klassen heißen
+    case $c in
+      p:*) javap -p -cp "$CP" "${c#p:}" 2>&1 | grep -v "^Compiled" | sed -E 's/net\.minecraft\.|com\.mojang\.blaze3d\.|java\.(util|lang)\.//g' | cut -c1-260 | head -120; continue;;
+      m:*) K=${c#m:}; javap -p -c -cp "$CP" "${K%%#*}" 2>&1 | awk -v n="${K##*#}" '/^  [a-z].*\(.*\)/{p = index($0, n "(") > 0; if (p) print} p && /^ +[0-9]+: /' \
+             | sed -E 's/^ +([0-9]+): ([a-z_0-9]+) *(#[0-9]+(, +[0-9]+)?)? */\1 \2 /; s/net\/minecraft\/|com\/mojang\/blaze3d\/|java\/(util|lang)\///g; s/ +\/\/ +/ /' | cut -c1-200 | head -"${ZEILEN_M:-420}"; continue;;
+      s:*) echo "$CP" | tr ':' '\n' | while read -r j; do unzip -Z1 "$j" 2>/dev/null; done | grep -E "${c#s:}" | sort -u | head -60; continue;;
+    esac
+    case $c in c:*) F="-p -c"; M=2600; c=${c#c:};; l:*) F="-protected"; M=600; c=${c#l:};; esac; javap $F -cp "$CP" "$c" 2>&1 | grep -v "^Compiled" | cut -c1-260 | head -$M; done
 fi
 # Auf Wunsch zuerst die Datengenerierung (DATEN=1), dann nur bestimmte Tests (TESTS='kingdomsatwar:realm_troop_*')
 if [ "$R" = 0 ] && [ -n "${DATEN:-}" ]; then
