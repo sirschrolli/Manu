@@ -684,10 +684,10 @@ index 00000000..961a06e9
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
 new file mode 100644
-index 00000000..92045e5e
+index 00000000..dd82e4fe
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BossLooksShowcase.java
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,154 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -745,6 +745,15 @@ index 00000000..92045e5e
 +
 +    private BossLooksShowcase() {}
 +
++    /** Der Platz ist für Bosse zu klein: Die Mauer und die Laternen dahinter kommen weg. */
++    private static void sweep(ServerLevel level, Stage stage) {
++        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(OX - 44, stage.y, OZ - 44, OX + 44, stage.y + 14, OZ + 44)) {
++            if (!level.getBlockState(pos).isAir()) {
++                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
++            }
++        }
++    }
++
 +    private static DragonBossEntity put(ServerLevel level, Stage stage, Role role, double up, boolean air) {
 +        DragonBossEntity boss = role.type.get().create(level, EntitySpawnReason.COMMAND);
 +        RulerShowcase.place(level, boss, new Vec3(OX, stage.y + up, OZ), 0.0f, true);
@@ -764,10 +773,11 @@ index 00000000..92045e5e
 +            boolean low = role == Role.THALASSA;
 +            steps.add(Step.server(level -> {
 +                RulerShowcase.clear(level, stage);
++                sweep(level, stage);
 +                DragonLooksShowcase.floor(level, stage, role.ground, 40, false);
 +                put(level, stage, role, 0.0, false);
 +            }));
-+            steps.add(RulerShowcase.at(stage, 13.5, low ? 5.0 : 6.0, 17.5, 0.0, low ? 2.4 : 5.2, 2.0));
++            steps.add(RulerShowcase.at(stage, 17.0, low ? 5.0 : 6.0, 21.0, 0.0, low ? 2.4 : 6.2, 2.0));
 +            steps.add(Step.waitTicks(60));
 +            steps.add(Step.waitForChunks(800));
 +            steps.add(Step.screenshot(id + "_vorn"));
@@ -798,10 +808,11 @@ index 00000000..92045e5e
 +        boolean low = role == Role.THALASSA;
 +        steps.add(Step.server(level -> {
 +            RulerShowcase.clear(level, stage);
++            sweep(level, stage);
 +            DragonLooksShowcase.floor(level, stage, role.ground, 40, false);
 +            boss[0] = put(level, stage, role, 0.0, false);
 +        }));
-+        steps.add(RulerShowcase.at(stage, 15.0, low ? 6.0 : 6.5, 19.0, 0.0, low ? 3.0 : 5.6, 2.0));
++        steps.add(RulerShowcase.at(stage, 19.0, low ? 6.0 : 6.5, 22.0, 0.0, low ? 3.0 : 6.4, 2.0));
 +        steps.add(Step.waitTicks(60));
 +        steps.add(Step.waitForChunks(800));
 +        int total = 24;
@@ -1289,6 +1300,39 @@ index c39693c4..fb27cddd 100644
 -        SITTING.clear();
 -    }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
+index d2de967c..ae94db17 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SpiderGameTests.java
+@@ -378,6 +378,12 @@ final class SpiderGameTests {
+         return mob;
+     }
+ 
++    /** Sie sieht nur bis zum Rand ihres eigenen Testfelds: Spieler aus dem Test nebenan gehen sie nichts an. */
++    private static void alone(WildSpider spider) {
++        spider.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(9.0);
++        spider.setTarget(null);
++    }
++
+     /** Die Jagdspinne läuft trocken über einen Teich; fällt sie hinein, treibt sie nach oben und steht dann auf dem Wasser. */
+     private static void water(GameTestHelper helper) {
+         int y = room(helper);
+@@ -642,6 +648,7 @@ final class SpiderGameTests {
+     private static void trapdoor(GameTestHelper helper) {
+         ground(helper, Blocks.SAND);
+         WildSpider spider = wild(helper, Look.WUESTE, 24.5, 24.5, 0.0f);
++        alone(spider);
+         ServerPlayer player = player(helper, "test-spinne-falltuer", 34.5, 24.5, 90.0f);
+         helper.runAfterDelay(20, () -> {
+             helper.assertTrue(spider.motor().canHide(), "sie kann sich hier nicht eingraben");
+@@ -668,6 +675,7 @@ final class SpiderGameTests {
+             helper.setBlock(new BlockPos(24 + i, y, 26), Blocks.POPPY);
+         }
+         WildSpider spider = wild(helper, Look.BLUETE, 24.5, 24.5, 0.0f);
++        alone(spider);
+         helper.runAfterDelay(20, () -> {
+             helper.assertTrue(spider.motor().canHide(), "sie sieht die Blumen nicht");
+             spider.motor().hide(false);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 4be2af54..1307da62 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
