@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
 public final class BeastShape {
     public static final int STEP = 10;
     private static final int MAGIC = 0x4B425354;
-    private static final int VERSION = 1;
+    /** Fassung 2 kennt dazu Beine, die auf ihren Füßen stehen (Spinnen, Echsen). */
+    private static final int VERSION = 2;
     private static final float UNIT = 64.0f;
     private static final Map<String, BeastShape> LOADED = new ConcurrentHashMap<>();
 
@@ -39,6 +40,17 @@ public final class BeastShape {
     public record Look(int bone, float yaw, float pitch) {}
 
     /**
+     * Ein Bein aus drei Gliedern, das auf seinem Fuß steht (Spinnen, Echsen): Schenkel, Schiene und Fuß und der gedachte Knochen, der seinen Fußplatz angibt; ihre
+     * Längen (Modelleinheiten), wie schräg der Fuß aufsteht (Grad), wie steil das Knie nach oben zeigt (1: ganz). Ein Fühler trägt nicht. Gestellt wird es
+     * von {@link LegSolver}.
+     */
+    public record Leg(int upper, int middle, int lower, int foot, float a, float b, float c, float lean, float pole, boolean feeler, int side) {
+        public float reach() {
+            return this.a + this.b + this.c;
+        }
+    }
+
+    /**
      * Die Vierecke einer Feinheit, je Knochen und Seite (−x, +x, −y, +y, −z, +z) hintereinander: Ebene, a, b, Länge in a, Länge in b, u0, v0, u1, v1. {@code glow}
      * hat nur die, an denen etwas leuchtet.
      */
@@ -47,7 +59,10 @@ public final class BeastShape {
     public final String name;
     public final Bone[] bones;
     public final Look[] looks;
+    public final Leg[] legs;
     public final Detail[] details;
+    /** Je Knochen: das wievielte Glied welchen Beins er ist (Bein · 3 + Glied; −1: keines). */
+    private final int[] limbs;
     private final Map<String, Clip> clips = new HashMap<>();
     private final Map<String, Integer> index = new HashMap<>();
     /** Eigene Bilder (sonst die aus {@code textures/entity/beast}), je Feinheit. */
@@ -59,6 +74,8 @@ public final class BeastShape {
         this.name = name;
         this.bones = bare.bones;
         this.looks = bare.looks;
+        this.legs = bare.legs;
+        this.limbs = bare.limbs;
         this.details = details;
         this.clips.putAll(bare.clips);
         this.index.putAll(bare.index);
@@ -69,7 +86,9 @@ public final class BeastShape {
     private BeastShape(DataInputStream in) throws IOException {
         this.textures = null;
         this.glows = null;
-        if (in.readInt() != MAGIC || in.readUnsignedByte() != VERSION) {
+        int magic = in.readInt();
+        int version = in.readUnsignedByte();
+        if (magic != MAGIC || version < 1 || version > VERSION) {
             throw new IOException("kein Wesen");
         }
         this.name = in.readUTF();
@@ -87,6 +106,20 @@ public final class BeastShape {
         this.looks = new Look[in.readUnsignedByte()];
         for (int i = 0; i < this.looks.length; i++) {
             this.looks[i] = new Look(in.readUnsignedByte(), in.readFloat(), in.readFloat());
+        }
+        this.legs = new Leg[version < 2 ? 0 : in.readUnsignedByte()];
+        this.limbs = new int[this.bones.length];
+        java.util.Arrays.fill(this.limbs, -1);
+        for (int i = 0; i < this.legs.length; i++) {
+            int upper = in.readUnsignedByte();
+            int middle = in.readUnsignedByte();
+            int lower = in.readUnsignedByte();
+            int foot = in.readUnsignedByte();
+            float along = this.bones[middle].x();
+            this.legs[i] = new Leg(upper, middle, lower, foot, Math.abs(along), Math.abs(this.bones[lower].x()), in.readFloat(), in.readFloat(), in.readFloat(), in.readBoolean(), along < 0.0f ? -1 : 1);
+            this.limbs[upper] = i * 3;
+            this.limbs[middle] = i * 3 + 1;
+            this.limbs[lower] = i * 3 + 2;
         }
         this.details = new Detail[in.readUnsignedByte()];
         for (int i = 0; i < this.details.length; i++) {
@@ -189,6 +222,11 @@ public final class BeastShape {
 
     public int size() {
         return this.bones.length * STEP;
+    }
+
+    /** Das wievielte Glied welchen Beins dieser Knochen ist (Bein · 3 + Glied; −1: keines). */
+    int limb(int bone) {
+        return this.limbs[bone];
     }
 
     /** Die Nummer eines Knochens (−1: gibt es nicht). */

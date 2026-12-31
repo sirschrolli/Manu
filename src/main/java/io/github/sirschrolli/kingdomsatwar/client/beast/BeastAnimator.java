@@ -48,6 +48,8 @@ public final class BeastAnimator {
         public float lookPitch;
         /** Hält es die Augen offen (es blinzelt nicht, solange es etwas tut)? */
         public boolean stares;
+        /** So stark leuchtet, was an ihm leuchtet (Augen, die nur im Dunkeln schimmern). */
+        public float shine = 1.0f;
     }
 
     private static final String REST = "ruhe";
@@ -84,6 +86,10 @@ public final class BeastAnimator {
     // auseinandergeflogen
     private float @Nullable [] start;
     private float[] middles = new float[0];
+    // Beine, die auf ihren Füßen stehen
+    private final LegSolver solver = new LegSolver();
+    /** Wo die Füße gerade stehen (je Bein x, y, z im Modell), wenn jemand darauf achtet ({@link SpiderGait}); sonst stehen sie auf ihren Ruheplätzen. */
+    public float @Nullable [] feet;
 
     public BeastAnimator(BeastShape shape, int seed) {
         this.shape = shape;
@@ -150,7 +156,7 @@ public final class BeastAnimator {
         this.blink(in);
         this.look(in, dt, fresh);
         this.assemble(in, dt);
-        this.out.glow = this.glow;
+        this.out.glow = this.glow * in.shine;
         return this.out;
     }
 
@@ -302,6 +308,13 @@ public final class BeastAnimator {
             BeastShape.Bone bone = this.shape.bones[i];
             int o = i * BeastShape.STEP;
             this.q.set(b[o], b[o + 1], b[o + 2], b[o + 3]);
+            int limb = this.shape.limb(i);
+            if (limb >= 0) {
+                if (limb % 3 == 0) {
+                    this.stand(limb / 3, b);
+                }
+                this.q.set(this.solver.bends[limb % 3]);
+            }
             BeastShape.Look look = this.watches(i);
             if (look != null && Math.abs(this.headYaw) + Math.abs(this.headPitch) > 0.05f) {
                 float yaw = this.headYaw * look.yaw() * this.lookShare * Mth.DEG_TO_RAD;
@@ -320,6 +333,38 @@ public final class BeastAnimator {
             b[o + 3] = this.q.w;
         }
         this.hangs = true;
+    }
+
+    /**
+     * Stellt ein Bein. Der gedachte Knochen seines Fußplatzes sagt, wie frei es ist (Größe x: 1 steht auf seinem Platz in der Welt, 0 folgt der Bewegung), wohin
+     * es dann will (Versatz) und wie gestreckt es ist (Größe y).
+     */
+    private void stand(int k, float[] b) {
+        BeastShape.Leg leg = this.shape.legs[k];
+        BeastShape.Bone upper = this.shape.bones[leg.upper()];
+        BeastShape.Bone foot = this.shape.bones[leg.foot()];
+        int body = upper.parent();
+        this.frames[body].transform(this.solver.hip.set(upper.x(), upper.y(), upper.z())).add(this.places[body * 3], this.places[body * 3 + 1], this.places[body * 3 + 2]);
+        int o = leg.foot() * BeastShape.STEP;
+        float free = leg.feeler() ? 1.0f : Mth.clamp(1.0f - b[o + 7], 0.0f, 1.0f);
+        this.solver.goal.set(foot.x() + b[o + 4], foot.y() + b[o + 5], foot.z() + b[o + 6]);
+        if (free < 1.0f) {
+            float[] feet = this.feet;
+            float x = feet == null ? foot.x() : feet[k * 3];
+            float y = feet == null ? foot.y() : feet[k * 3 + 1];
+            float z = feet == null ? foot.z() : feet[k * 3 + 2];
+            this.solver.goal.lerp(this.v.set(x, y, z), 1.0f - free);
+        }
+        this.solver.up.set(0.0f, -1.0f, 0.0f);
+        if (free > 0.0f) {
+            this.turns[body].transform(this.v.set(0.0f, -1.0f, 0.0f));
+            this.solver.up.lerp(this.v, free);
+            if (this.solver.up.lengthSquared() < 0.01f) {
+                this.solver.up.set(this.v);
+            }
+            this.solver.up.normalize();
+        }
+        this.solver.turn(leg, Mth.clamp(1.0f - b[o + 8], 0.0f, 1.0f), this.turns[body]);
     }
 
     private BeastShape.@Nullable Look watches(int bone) {

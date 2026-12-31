@@ -64,7 +64,7 @@ class Buehne(Stage):
         ms = np.stack([lg[n][0] for n in namen])
         ts = np.stack([lg[n][1] for n in namen])
         p = np.einsum("nij,nkj->nki", ms[b], pos) + ts[b][:, None]
-        n = np.einsum("nij,nj->ni", np.stack([np.linalg.inv(m).T for m in ms])[b], nr)
+        n = np.einsum("nij,nj->ni", np.stack([np.linalg.pinv(m).T for m in ms])[b], nr)
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         y = drehung(0, yaw, 0)
         p, n = p * scale @ y.T, n @ y.T

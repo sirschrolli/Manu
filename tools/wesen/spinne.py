@@ -59,7 +59,7 @@ def _n(v):
     return v / max(1e-9, float(np.linalg.norm(v)))
 
 
-def beuge(h, t, lang, lehnt, streck=0.0, oben=OBEN, aussen=None):
+def beuge(h, t, lang, lehnt, streck=0.0, oben=OBEN, aussen=None, pol=1.0):
     """Hüfte h, Fuß t -> Knie, Fessel, Fußspitze und die Achse, um die es sich beugt."""
     a, b, c = lang
     v = t - h
@@ -78,9 +78,10 @@ def beuge(h, t, lang, lehnt, streck=0.0, oben=OBEN, aussen=None):
         m = _n(m * 0.72 + grade * 0.28)                                             # reicht es nicht, streckt sich das Bein
     kn = _n(k)
     l = min(max(l, abs(a - b) + 0.05), (a + b) * 0.9995)
-    p = oben - kn * float(oben @ kn)
+    p = oben * pol + d * (1 - pol)                                                  # das Knie: nach oben (Spinnen) oder nach außen (Echsen)
+    p = p - kn * float(p @ kn)
     if np.linalg.norm(p) < 0.05:
-        p = -d
+        p = -d + kn * float(d @ kn)
     p = _n(p)
     x = (a * a - b * b + l * l) / (2 * l)
     y = math.sqrt(max(0.0, a * a - x * x))
@@ -99,11 +100,17 @@ def _achsen(e, quer, s):
 def stelle(h: Haltung, orte: dict | None = None, streck: dict | None = None) -> None:
     """Stellt alle Beine: {@code orte}: Bein -> Ort der Fußspitze (sonst der Ruheplatz), {@code streck}: Bein -> wie gestreckt."""
     m, t = h.lage("leib")
+    fuehler = h.w.info.get("fuehler", ())
     for k, (hu, lang, fuss, lehnt) in h.w.info["spinne"].items():
         s = 1 if k[0] == "l" else -1
-        ziel = np.array((orte or {}).get(k, fuss), float)
+        # der gedachte Knochen des Fußplatzes: wie frei das Bein ist (Größe x), wohin es dann will (Versatz), wie gestreckt es ist (Größe y)
+        gr = h.s.get("f_" + k, np.ones(3))
+        frei = 1.0 if k in fuehler else min(1.0, max(0.0, 1.0 - float(gr[0])))
+        ziel = np.array((orte or {}).get(k, fuss), float) * (1 - frei) + (np.array(fuss, float) + h.o.get("f_" + k, 0.0)) * frei
+        oben = OBEN * (1 - frei) + m[:, 1] / np.linalg.norm(m[:, 1]) * frei
+        oben = m[:, 1] if np.linalg.norm(oben) < 0.1 else _n(oben)
         hw = m @ np.array(hu, float) + t
-        knie, fessel, spitze, quer = beuge(hw, ziel, lang, lehnt, (streck or {}).get(k, 0.0), aussen=np.array([s, 0, 0.0]))
+        knie, fessel, spitze, quer = beuge(hw, ziel, lang, lehnt, (streck or {}).get(k, 1.0 - float(gr[1])), oben, np.array([s, 0, 0.0]), h.w.info.get("pol", 1.0))
         ro, rm, ru = _achsen(_n(knie - hw), quer, s), _achsen(_n(fessel - knie), quer, s), _achsen(_n(spitze - fessel), quer, s)
         h.r["o_" + k], h.r["m_" + k], h.r["u_" + k] = m.T @ ro, ro.T @ rm, rm.T @ ru
         h.fehlt = max(h.fehlt, float(np.linalg.norm(spitze - ziel)))
@@ -191,6 +198,7 @@ class Bau:
                         px = x + v * (la + lb * t)
                         m(kapsel((px, y + math.cos(w) * r1 * 0.8, z + math.sin(w) * r1 * 0.8), (px + v * 1.6, y + math.cos(w) * (r1 + 1.9), z + math.sin(w) * (r1 + 1.9)), 0.27, 0.16), dornen)
                 fuss = b.fuss()
+                self.k("f_" + k, None, (v * fuss[0], 0.0, fuss[2]))                 # sein Fußplatz (ohne Körper)
                 self.w.info["spinne"][k] = ((x, y, z), b.lang, (v * fuss[0], 0.0, fuss[2]), b.lehnt)
                 self.w.info["einzeln"] += ["o_" + k, "m_" + k, "u_" + k]
                 lo, hi = min(x, x + v * (la + lb + lc)), max(x, x + v * (la + lb + lc))

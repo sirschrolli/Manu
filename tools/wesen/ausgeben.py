@@ -4,6 +4,7 @@ Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} 
 
     python3 ausgeben.py creeper [ART …]        (nur Einzelheiten und Bewegungen: Körper, Gesicht und Haut holt sich das Spiel beim Spieler, siehe client/beast/CreeperHide)
     python3 ausgeben.py felder [NAME …]
+    python3 ausgeben.py spinne [ART …]
     python3 ausgeben.py zeiten                 (CreeperClips.java)
 
 Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
@@ -66,8 +67,9 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, o
     namen = w.reihe()
     nr = {n: i for i, n in enumerate(namen)}
     s = Schreiber()
+    beine = w.info.get("spinne")
     s.ganz(MAGIE)
-    s.byte(FASSUNG)
+    s.byte(2 if beine else FASSUNG)                                                 # Fassung 2: mit Beinen, die auf ihren Füßen stehen
     s.wort(name)
     fed = Federn(w)
     s.byte(len(namen))
@@ -92,6 +94,16 @@ def schreibe(w, clips, name: str, feinheiten, ziel: Path = WURZEL, blick=None, o
         s.byte(nr[n])
         s.komma(gier)
         s.komma(nick)
+    if beine:
+        fuehler = w.info.get("fuehler", ())
+        s.byte(len(beine))
+        for k, (_, lang, _, lehnt) in beine.items():
+            for v in "omuf":
+                s.byte(nr[f"{v}_{k}"])
+            s.komma(lang[2])
+            s.komma(lehnt)
+            s.komma(w.info.get("pol", 1.0))
+            s.byte(1 if k in fuehler else 0)
     # die Vierecke
     bilder = ziel / "textures/entity/beast"
     bilder.mkdir(parents=True, exist_ok=True)
@@ -179,6 +191,17 @@ def creeper(arten) -> None:
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {time.time() - t:.1f} s", flush=True)
 
 
+def spinne(arten) -> None:
+    from spinne import ARTEN
+    from spinne_clips import alle
+    for a in arten or list(ARTEN):
+        t = time.time()
+        w, clips = alle(a)
+        fein = w.info.get("fein", 0.5)
+        r = schreibe(w, list(clips.values()), w.name, (fein, fein * 2, fein * 4), blick={"leib": (0.22, 0.3)})
+        print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
+
+
 def zeiten(_=None) -> None:
     """Die Dauer aller Bewegungen und wann darin etwas geschieht, für den Server."""
     from creeper_clips import CLIPS, alle
@@ -237,4 +260,4 @@ def felder(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"creeper": creeper, "felder": felder, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"creeper": creeper, "felder": felder, "spinne": spinne, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

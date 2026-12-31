@@ -253,8 +253,12 @@ final class MonsterGameTests {
         helper.assertTrue(PlantCreeper.lookFor(biomes.getOrThrow(Biomes.FOREST), true) == PlantCreeper.Look.HOEHLE, "Höhlenkriecher");
         helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.BADLANDS)) == WildSpider.Look.WUESTE, "Wüstenspinne");
         helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SNOWY_TAIGA)) == WildSpider.Look.SCHNEE, "Schneespinne");
-        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SWAMP)) == WildSpider.Look.DSCHUNGEL, "Sumpfspinne");
-        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.PLAINS)) == WildSpider.Look.WALD, "Waldspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SWAMP)) == WildSpider.Look.SUMPF, "Jagdspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.JUNGLE)) == WildSpider.Look.DSCHUNGEL, "Springspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.PLAINS)) == WildSpider.Look.WIESE, "Wespenspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.CHERRY_GROVE)) == WildSpider.Look.BLUETE, "Krabbenspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.DARK_FOREST)) == WildSpider.Look.DUNKEL, "Weberknecht");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.FOREST)) == WildSpider.Look.WALD, "Wolfsspinne");
         helper.assertTrue(Monsters.wet(biomes.getOrThrow(Biomes.MANGROVE_SWAMP)), "Mangrovensumpf ist nass");
         helper.succeed();
     }
