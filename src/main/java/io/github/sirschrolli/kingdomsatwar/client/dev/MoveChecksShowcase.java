@@ -147,6 +147,47 @@ final class MoveChecksShowcase {
         end(steps, set);
     }
 
+    /** Kämpfen im Laufen: einer rennt vorwärts, einer weicht zurück, zwei gehen seitwärts – alle schlagen dabei Hieb auf Hieb, zuletzt aus dem Sprung. */
+    static void fights(Deque<Step> steps, String weapon, float speed, String name) {
+        Set set = new Set();
+        open(steps, set);
+        float[] yaws = {-90.0f, 90.0f, 0.0f, 180.0f};
+        int delay = Math.max(6, Math.round(20.0f / speed));
+        steps.add(Step.once(minecraft -> {
+            HeroMoves.devClock = 100.0f;
+            for (int i = 0; i < yaws.length; i++) {
+                Puppet hero = HeroFilmShowcase.add(minecraft, set, new int[] {15, 0, 3, 7}[i], (i - 1.5) * 2.1, 0.5, yaws[i]);
+                hero.hold(weapon.isEmpty() ? ItemStack.EMPTY : item(weapon), speed);
+            }
+            RulerShowcase.look(minecraft, HeroFilmShowcase.at(set, new Vec3(0.0, 1.7, 5.7)), HeroFilmShowcase.at(set, new Vec3(0.0, 1.1, 0.0)));
+        }));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.record(name, 126, f -> {
+            HeroFilmShowcase.quiet(Minecraft.getInstance());
+            for (int i = 0; i < yaws.length; i++) {
+                Puppet hero = set.cast.get(i);
+                hero.setSprinting(i == 0 && f >= 54 && f < 92);
+                boolean strikes = f >= 10 && f < 84 && (f - 10) % delay == 0 || f == 104 + i;
+                if (strikes) {
+                    HeroMovesShowcase.swing(hero);
+                }
+            }
+        }, f -> 3, t -> {
+            HeroMoves.devWay = new Vec3(t < 4 ? 0.0 : t < 54 ? 0.216 : t < 92 ? 0.281 : 0.12, 0.0, 0.0);
+            HeroMoves.devClock = 101.0f + (float) t;
+            for (int i = 0; i < set.cast.size(); i++) {
+                Puppet hero = set.cast.get(i);
+                double u = t - 97.0 - i;
+                double now = height(u);
+                hero.setPos(hero.getX(), set.stage.y + now, hero.getZ());
+                hero.setOldPosAndRot();
+                hero.yo = set.stage.y + height(u - 1.0);
+                hero.setOnGround(now <= 0.0);
+            }
+        }));
+        end(steps, set);
+    }
+
     /** Wie hoch man {@code t} Ticks nach dem Absprung ist. */
     private static double height(double t) {
         if (t <= 0.0) {

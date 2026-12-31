@@ -202,6 +202,7 @@ final class HeroArmsGameTests {
         helper.runAfterDelay(8 + RapierItem.PARRY + 3, () -> {
             helper.assertTrue(!Riposte.parrying(player), "Die Parade hält zu lange");
             FinalBlow.devForget(player);                                                // (fällt nebenan gerade ein Boss, wäre er geschützt)
+            player.setHealth(player.getMaxHealth());                                    // (auf „Schwer“ haben ihm die Hiebe von eben nur zwei Leben gelassen)
             float late = hit(level, player, front, 4.0f);
             helper.assertTrue(late > 2.0f, "Zu spät ist zu spät: Der Hieb müsste treffen, er nahm aber nur " + late + " (Leben " + player.getHealth() + ", " + level.getDifficulty()
                     + ", " + player.gameMode() + ", Husk lebt " + front.isAlive() + ")");

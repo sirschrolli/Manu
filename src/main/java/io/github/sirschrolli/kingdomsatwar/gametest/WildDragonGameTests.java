@@ -426,8 +426,8 @@ final class WildDragonGameTests {
         int[] waits = {0};
         helper.onEachTick(() -> {
             boolean locked = own.isLocked();
-            if (!was[0] && ++waits[0] % 50 == 0 && foe.distanceTo(own) > 12.0f) {
-                // (er ist erst einmal abgedreht: wieder vor ihn setzen)
+            if (!was[0] && ++waits[0] % 40 == 0 && (foe.distanceTo(own) > 12.0f || WildTestAccess.state(foe).startsWith("HOME"))) {
+                // (er ist erst einmal abgedreht oder will heim: wieder vor ihn setzen und wütend machen)
                 foe.wild().awake(level, null);
                 foe.setPos(middle.getX() + 3.0, middle.getY() + 24.0, middle.getZ() + 0.5);
                 foe.setFlying(true);

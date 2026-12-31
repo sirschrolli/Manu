@@ -226,6 +226,9 @@ final class Showcase {
                 case "schau_ich1" -> MoveChecksShowcase.own(steps, 0, 4);
                 case "schau_ich2" -> MoveChecksShowcase.own(steps, 4, 8);
                 case "schau_ich3" -> MoveChecksShowcase.own(steps, 8, 12);
+                case "schau_lauf1" -> MoveChecksShowcase.fights(steps, "steel_sword", 1.6f, "film_lauf1");
+                case "schau_lauf2" -> MoveChecksShowcase.fights(steps, "abyssite_greatsword", 0.9f, "film_lauf2");
+                case "schau_lauf3" -> MoveChecksShowcase.fights(steps, "steel_axe", 1.0f, "film_lauf3");
                 case "schau_gang" -> MoveChecksShowcase.gaits(steps, "", "film_gang");
                 case "schau_gang2" -> MoveChecksShowcase.gaits(steps, "steel_sword", "film_waffengang");
                 case "seite_a" -> MoveStylesShowcase.side(steps, "a");
