@@ -37,10 +37,10 @@ index 53271bda..82d0ed4e 100644
                      } else if (scene.startsWith("boss_ende_")) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
 new file mode 100644
-index 00000000..9b39fc23
+index 00000000..748a2e84
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WildDragonShowcase.java
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,104 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -60,6 +60,8 @@ index 00000000..9b39fc23
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
 +import net.minecraft.world.level.chunk.status.ChunkStatus;
 +import net.minecraft.world.level.levelgen.structure.BoundingBox;
 +
@@ -92,7 +94,7 @@ index 00000000..9b39fc23
 +            steps.add(Step.waitForChunks(1000));
 +            String name = "fels_" + breed.id().toLowerCase(Locale.ROOT);
 +            steps.add(Step.screenshot(name + "_ganz"));
-+            steps.add(RulerShowcase.at(stage, dx - 9.5, 17.5, 15.5, dx, 5.0, -2.0));
++            steps.add(RulerShowcase.at(stage, dx + 1.5, 14.5, 18.5, dx, 5.0, -2.5));
 +            steps.add(Step.waitTicks(25));
 +            steps.add(Step.screenshot(name + "_nest"));
 +            if (breeds.size() < 5) {
@@ -110,13 +112,28 @@ index 00000000..9b39fc23
 +        return breed.ordinal();
 +    }
 +
++    private static Block land(DragonBreed breed) {
++        return switch (breed) {
++            case FIRE -> Blocks.COARSE_DIRT;
++            case ICE, TWIN -> Blocks.SNOW_BLOCK;
++            case WATER -> Blocks.SAND;
++            default -> Blocks.GRASS_BLOCK;
++        };
++    }
++
 +    /** Baut den Hort und legt seinen Herrn schlafen. */
 +    static DragonEntity build(ServerLevel level, BlockPos origin, DragonBreed breed, boolean elder, boolean egg) {
 +        SitePiece piece = DragonCrag.sample(origin, breed, elder, egg);
 +        BoundingBox box = piece.getBoundingBox();
-+        for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
-+            for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
++        for (int cx = (box.minX() >> 4) - 2; cx <= (box.maxX() >> 4) + 2; cx++) {
++            for (int cz = (box.minZ() >> 4) - 2; cz <= (box.maxZ() >> 4) + 2; cz++) {
 +                level.getChunk(cx, cz, ChunkStatus.FULL, true);
++            }
++        }
++        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-52, -3, -52), origin.offset(52, -1, 52))) {
++            double far = Math.hypot(pos.getX() - origin.getX(), pos.getZ() - origin.getZ());
++            if (far < 52.0) {
++                level.setBlock(pos, land(breed).defaultBlockState(), Block.UPDATE_CLIENTS);
 +            }
 +        }
 +        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box, ChunkPos.containing(origin), origin);
@@ -1301,7 +1318,7 @@ index de5d1c25..a8ea7e69 100644
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
 new file mode 100644
-index 00000000..881628c6
+index 00000000..a41bf6b8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonGrapple.java
 @@ -0,0 +1,178 @@
@@ -1364,7 +1381,7 @@ index 00000000..881628c6
 +    }
 +
 +    /** Sind beide in der Luft, nah genug und ausgeruht, verkrallen sie sich. */
-+    static boolean begin(DragonEntity a, DragonEntity b) {
++    public static boolean begin(DragonEntity a, DragonEntity b) {
 +        if (a.grapple != null || b.grapple != null || a.grappleRest > 0 || b.grappleRest > 0 || !a.isFlying() || !b.isFlying() || a.grips() || b.grips()
 +                || a.getBreed() == DragonBreed.PYGMY || b.getBreed() == DragonBreed.PYGMY || !a.isAlive() || !b.isAlive() || a.flight().stunt() != null || b.flight().stunt() != null) {
 +            return false;
@@ -3309,6 +3326,53 @@ index 00000000..0b1f2c4f
 +        THREATS.removeIf(t -> t.dragon.equals(dragon.getUUID()));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java
+new file mode 100644
+index 00000000..a784f48e
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/wild/WildTestAccess.java
+@@ -0,0 +1,41 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon.wild;
++
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import org.jspecify.annotations.Nullable;
++
++/** Was Tests und Vorführungen von den wilden Drachen brauchen (im Spiel benutzt es niemand). */
++public final class WildTestAccess {
++    private WildTestAccess() {}
++
++    public static WildLairs.Lair settle(ServerLevel level, BlockPos core, DragonBreed breed, boolean elder) {
++        return WildLairs.settle(level, core, breed, elder);
++    }
++
++    public static WildLairs.@Nullable Lair at(ServerLevel level, BlockPos core) {
++        return WildLairs.of(level).at(core);
++    }
++
++    public static void forget(ServerLevel level, BlockPos core) {
++        WildLairs.forget(level, core);
++    }
++
++    /** Als stünde der Hort schon lange leer. */
++    public static void longAgo(ServerLevel level, WildLairs.Lair lair) {
++        lair.since = level.getGameTime() - WildLairs.EMPTY_FOR - 10L;
++    }
++
++    public static @Nullable DragonEntity wake(ServerLevel level, WildLairs.Lair lair, BlockPos nest) {
++        return WildDragon.wake(level, lair, nest, 0.0f);
++    }
++
++    public static @Nullable DragonEntity raid(ServerLevel level, WildLairs.Lair lair, BlockPos center) {
++        return WildRaids.begin(level, lair, center);
++    }
++
++    public static boolean over(ServerLevel level, BlockPos pos) {
++        return WildRaids.over(level, pos);
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
 index 99d08a83..3eca040e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/mind/Senses.java
@@ -3360,6 +3424,326 @@ index 2673b614..8c15be0b 100644
              }
          }
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index 45f62a7c..cd412485 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -441,6 +441,7 @@ public final class ModGameTests {
+         TownDesignGameTests.init(); // alte Entwürfe der Siedlung unverändert, neue im Angebot (1.0 Beta 17)
+         VillageSiteGameTests.init(); // Dörfer im echten Gelände planen und bauen (1.0 Beta 17)
+         DragonAttackGameTests.init(); // die großen eigenen Angriffe der Drachen-Bosse
++        WildDragonGameTests.init(); // die wilden Drachen, ihr Hort, der Raubzug, das Knäuel in der Luft
+         DragonGearGameTests.init(); // Sattel, Satteltaschen, Drachenfenster, Biss, Pranke und Schwanz (2.0)
+     }
+ 
+@@ -564,6 +565,7 @@ public final class ModGameTests {
+         VillageSiteGameTests.register(event, environment);
+         DragonAttackGameTests.register(event, environment);
+         DragonGearGameTests.register(event, environment);
++        WildDragonGameTests.register(event, environment);
+         // eigene Gruppe: die Siedlungstests räumen zwischendurch alle Siedlungen weg
+         RaidGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("raids")));
+         WarPlanGameTests.register(event, event.registerEnvironment(KingdomsAtWar.id("war_plans")));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+new file mode 100644
+index 00000000..474e039a
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+@@ -0,0 +1,294 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonGrapple;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildDragon;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairBlockEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildLairs;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.wild.WildTestAccess;
++import io.github.sirschrolli.kingdomsatwar.loot.ModLootTables;
++import io.github.sirschrolli.kingdomsatwar.registry.DragonWilds;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.worldgen.site.DragonCrag;
++import io.github.sirschrolli.kingdomsatwar.worldgen.site.SitePiece;
++import java.util.List;
++import java.util.UUID;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Holder;
++import net.minecraft.gametest.framework.FunctionGameTestInstance;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.gametest.framework.TestData;
++import net.minecraft.gametest.framework.TestEnvironmentDefinition;
++import net.minecraft.resources.Identifier;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.GameType;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Rotation;
++import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/** Wilde Drachen (seit 2.0): ihr Schlaf, ihr Hort, der Griff nach dem Gegner, der Raubzug und das Knäuel zweier Drachen in der Luft. */
++final class WildDragonGameTests {
++    private static final Identifier TOWN = KingdomsAtWar.id("test_town");
++
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLEEP = test("wild_dragon_sleep", WildDragonGameTests::sleep);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LAIR = test("wild_dragon_lair", WildDragonGameTests::lair);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRIP = test("wild_dragon_grip", WildDragonGameTests::grip);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RAID = test("wild_dragon_raid", WildDragonGameTests::raid);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRAPPLE = test("wild_dragon_grapple", WildDragonGameTests::grapple);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAG = test("wild_dragon_crag", WildDragonGameTests::crag);
++
++    private WildDragonGameTests() {}
++
++    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> what) {
++        return ModGameTests.TEST_FUNCTIONS.register(name, () -> what);
++    }
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
++        for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG)) {
++            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
++                    new TestData<>(environment, Level.OVERWORLD, TOWN, 600, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
++        }
++    }
++
++    private static ServerPlayer player(GameTestHelper helper, Vec3 at) {
++        ServerPlayer player = helper.makeMockServerPlayerInLevel();
++        player.setGameMode(GameType.SURVIVAL);
++        player.connection.markClientLoaded();
++        player.setPos(at);
++        return player;
++    }
++
++    private static BlockPos spot(GameTestHelper helper, int x, int z) {
++        return helper.absolutePos(new BlockPos(x, TownGameTests.ground(helper), z));
++    }
++
++    /** Ein wilder Drache mit Nest an dieser Stelle; sein Hort ist eingetragen, einen Kern gibt es nicht. */
++    private static DragonEntity wild(GameTestHelper helper, DragonBreed breed, BlockPos nest) {
++        ServerLevel level = helper.getLevel();
++        WildLairs.Lair lair = WildTestAccess.settle(level, nest.below(3), breed, false);
++        DragonEntity dragon = WildTestAccess.wake(level, lair, nest);
++        helper.assertTrue(dragon != null && dragon.isAsleep() && dragon.isWild(), "Er liegt nicht schlafend im Nest");
++        return dragon;
++    }
++
++    private static void gone(ServerLevel level, DragonEntity dragon, BlockPos core) {
++        dragon.discard();
++        WildTestAccess.forget(level, core);
++    }
++
++    /** Wer schleicht, weckt ihn nicht; wer neben ihm gräbt, hat ihn bald auf den Beinen – und gegen sich. */
++    private static void sleep(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos nest = spot(helper, 24, 20);
++        DragonEntity dragon = wild(helper, DragonBreed.ICE, nest);
++        helper.assertTrue(!dragon.shouldBeSaved() && dragon.getMaxHealth() > 300.0f, "Er wird gespeichert oder ist zu schwach: " + dragon.getMaxHealth());
++        ServerPlayer thief = player(helper, dragon.position().add(9.0, 0.0, 0.0));
++        thief.setShiftKeyDown(true);
++        helper.runAfterDelay(60, () -> {
++            helper.assertTrue(dragon.isAsleep() && dragon.wild().stir() < 40.0f, "Der Schleichende stört ihn: " + dragon.wild().stir());
++            thief.setShiftKeyDown(false);
++            for (int i = 0; i < 12 && dragon.isAsleep(); i++) {
++                WildDragon.noise(level, thief, thief.position(), 16.0f);
++            }
++            helper.assertTrue(!dragon.isAsleep(), "Er schläft trotz des Lärms weiter: " + dragon.wild().stir());
++            ModGameTests.await(helper, () -> dragon.getTarget() == thief, 60, () -> "Er geht nicht auf den Störenfried los", () -> {
++                thief.discard();
++                gone(level, dragon, nest.below(3));
++                helper.succeed();
++            });
++        });
++    }
++
++    /** Der Kern ruft ihn, sobald jemand kommt; ist er tot, bleibt der Hort leer – bis lange danach ein anderer einzieht. */
++    private static void lair(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos nest = spot(helper, 24, 24);
++        BlockPos core = nest.below(2);
++        level.setBlock(core, DragonWilds.WILD_LAIR_CORE.get().defaultBlockState(), Block.UPDATE_ALL);
++        helper.assertTrue(level.getBlockEntity(core) instanceof WildLairBlockEntity, "Der Kern hat kein Gedächtnis");
++        ((WildLairBlockEntity) level.getBlockEntity(core)).furnish(DragonBreed.EARTH, true, 2, 90.0f, null);
++        ServerPlayer player = player(helper, Vec3.atBottomCenterOf(spot(helper, 6, 6)));
++        player.setShiftKeyDown(true);
++        ModGameTests.await(helper, () -> WildTestAccess.at(level, core) != null && level.getEntity(WildTestAccess.at(level, core).dragon()) instanceof DragonEntity, 60,
++                () -> "Der Hort bleibt leer", () -> {
++                    WildLairs.Lair lair = WildTestAccess.at(level, core);
++                    DragonEntity dragon = (DragonEntity) level.getEntity(lair.dragon());
++                    helper.assertTrue(dragon.getBreed() == DragonBreed.EARTH && dragon.getStage() == DragonStage.ELDER && dragon.isAsleep(), "Der Falsche liegt im Nest");
++                    UUID first = lair.dragon();
++                    dragon.hurtServer(level, level.damageSources().playerAttack(player), 10.0f);
++                    helper.assertTrue(!dragon.isAsleep(), "Ein Hieb weckt ihn nicht");
++                    dragon.hurtServer(level, level.damageSources().genericKill(), 100000.0f);
++                    helper.assertTrue(!lair.alive(), "Sein Hort weiß nicht, dass er tot ist");
++                    helper.runAfterDelay(50, () -> {
++                        helper.assertTrue(!lair.alive() && level.getEntity(first) == null, "Er ist wieder da");
++                        WildTestAccess.longAgo(level, lair);
++                        ModGameTests.await(helper, () -> lair.alive() && !lair.dragon().equals(first) && level.getEntity(lair.dragon()) instanceof DragonEntity, 80,
++                                () -> "Niemand zieht ein", () -> {
++                                    player.discard();
++                                    level.getEntity(lair.dragon()).discard();
++                                    level.removeBlock(core, false);
++                                    WildTestAccess.forget(level, core);
++                                    helper.succeed();
++                                });
++                    });
++                });
++    }
++
++    /** Er packt jemanden mit den Klauen; der hängt an ihm, kommt frei und fällt, und danach ist wieder alles, wie es war. */
++    private static void grip(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos nest = spot(helper, 24, 20);
++        DragonEntity dragon = wild(helper, DragonBreed.FIRE, nest);
++        ServerPlayer victim = player(helper, dragon.position().add(4.0, 0.0, 0.0));
++        dragon.setNoAi(true);
++        dragon.wild().awake(level, victim);
++        dragon.setFlying(true);
++        dragon.setPos(dragon.position().add(0.0, 10.0, 0.0));
++        float before = victim.getHealth();
++        helper.assertTrue(dragon.wild().grip(level, victim, true) && victim.getVehicle() == dragon && dragon.grips(), "Er bekommt ihn nicht zu fassen");
++        helper.assertTrue(victim.getHealth() < before && dragon.getControllingPassenger() == null && !dragon.ridden(), "Der Gepackte lenkt den Drachen");
++        victim.stopRiding();
++        helper.assertTrue(victim.getVehicle() == null && victim.getY() > nest.getY() + 6.0, "Er hängt fest oder steht schon unten: " + victim.getY());
++        helper.runAfterDelay(3, () -> {
++            dragon.setNoAi(false);
++            helper.runAfterDelay(4, () -> {
++                helper.assertTrue(!dragon.grips(), "Seine Klauen bleiben zu");
++                victim.discard();
++                gone(level, dragon, nest.below(3));
++                helper.succeed();
++            });
++        });
++    }
++
++    /** Er kommt aus der Richtung seines Horts, kreist über dem Ort, und wer ihn hart trifft, vertreibt ihn. */
++    private static void raid(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos center = spot(helper, 24, 24);
++        BlockPos core = center.offset(600, 0, 0);
++        ServerPlayer hero = player(helper, Vec3.atBottomCenterOf(center));
++        WildLairs.Lair lair = WildTestAccess.settle(level, core, DragonBreed.FIRE, false);
++        DragonEntity dragon = WildTestAccess.raid(level, lair, center);
++        helper.assertTrue(dragon != null && dragon.isFlying() && dragon.onWarOrder() && lair.away() && dragon.getX() > center.getX() + 20.0, "Er kommt nicht (oder von der falschen Seite)");
++        helper.assertTrue(WildTestAccess.over(level, center), "Die Leute wissen nichts von ihm");
++        double far = dragon.position().horizontalDistance();
++        helper.runAfterDelay(40, () -> {
++            helper.assertTrue(dragon.isAlive() && dragon.isFlying(), "Er ist abgestürzt");
++            float share = dragon.getHealth();
++            for (int i = 0; i < 40 && dragon.wild().mood() != WildDragon.Mood.LEAVE; i++) {
++                dragon.invulnerableTime = 0;
++                dragon.hurtServer(level, level.damageSources().playerAttack(hero), 14.0f);
++            }
++            helper.assertTrue(dragon.isAlive() && dragon.wild().mood() == WildDragon.Mood.LEAVE && dragon.getHealth() < share && !WildTestAccess.over(level, center),
++                    "Er gibt nicht auf (" + dragon.getHealth() + " von " + share + ")");
++            dragon.wild().vanish(level);
++            helper.assertTrue(dragon.isRemoved() && !lair.away() && lair.alive() && lair.health() < 0.95f, "Sein Hort hat ihn vergessen");
++            hero.discard();
++            WildTestAccess.forget(level, core);
++            helper.succeed();
++        });
++    }
++
++    /** Zwei Drachen verkrallen sich in der Luft, stürzen, beißen sich; einer schlägt auf und liegt benommen da. */
++    private static void grapple(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++        BlockPos middle = spot(helper, 24, 24);
++        DragonEntity[] pair = new DragonEntity[2];
++        for (int i = 0; i < 2; i++) {
++            DragonEntity d = ModEntities.dragonType(i == 0 ? DragonBreed.FIRE : DragonBreed.ICE).create(level, EntitySpawnReason.COMMAND);
++            d.applyStage(DragonStage.ADULT, false);
++            d.snapTo(middle.getX() + 0.5 + (i == 0 ? -2.4 : 2.4), middle.getY() + 22.0, middle.getZ() + 0.5, i == 0 ? -90.0f : 90.0f, 0.0f);
++            level.addFreshEntity(d);
++            d.setFlying(true);
++            d.removeAllGoals(goal -> true);
++            pair[i] = d;
++        }
++        float[] health = {pair[0].getHealth(), pair[1].getHealth()};
++        helper.assertTrue(DragonGrapple.begin(pair[0], pair[1]) && pair[0].isLocked() && pair[1].isLocked(), "Sie verkrallen sich nicht");
++        double top = pair[0].getY();
++        helper.runAfterDelay(20, () -> helper.assertTrue(pair[0].isLocked() && pair[0].getY() < top - 1.0 && pair[0].distanceTo(pair[1]) < 5.0f,
++                "Sie stürzen nicht gemeinsam: " + (top - pair[0].getY()) + " Blöcke tiefer, " + pair[0].distanceTo(pair[1]) + " auseinander"));
++        ModGameTests.await(helper, () -> !pair[0].isLocked() && !pair[1].isLocked(), 120, () -> "Sie lassen nicht los", () -> {
++            helper.assertTrue(pair[0].getHealth() < health[0] && pair[1].getHealth() < health[1], "Einer blieb unverletzt");
++            helper.assertTrue(pair[0].isStunned() != pair[1].isStunned(), "Es gibt keinen Verlierer");
++            DragonEntity loser = pair[0].isStunned() ? pair[0] : pair[1];
++            ModGameTests.await(helper, () -> !loser.isStunned(), 160, () -> "Er bleibt für immer liegen", () -> {
++                helper.assertTrue(!DragonGrapple.begin(pair[0], pair[1]), "Sie verkrallen sich gleich wieder");
++                pair[0].discard();
++                pair[1].discard();
++                helper.succeed();
++            });
++        });
++    }
++
++    /** Jeder Drachenfels: Kern, Gold, Truhen mit Beute, das Ei – und alles über Chunkgrenzen hinweg wie in einem Zug gebaut. */
++    private static void crag(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        int i = 0;
++        for (DragonBreed breed : DragonBreed.values()) {
++            if (breed == DragonBreed.PYGMY) {
++                continue;
++            }
++            BlockPos origin = new BlockPos(9000 + 160 * i++, 100, 26000);
++            SitePiece piece = DragonCrag.sample(origin, breed, true, true);
++            BoundingBox area = piece.getBoundingBox();
++            for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
++                for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
++                    level.getChunk(cx, cz);
++                }
++            }
++            for (BlockPos pos : BlockPos.betweenClosed(area.minX(), 95, area.minZ(), area.maxX(), 99, area.maxZ())) {
++                level.setBlock(pos, (pos.getY() == 99 ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), Block.UPDATE_NONE);
++            }
++            for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
++                for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
++                    ChunkPos chunk = new ChunkPos(cx, cz);
++                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
++                            new BoundingBox(chunk.getMinBlockX(), level.getMinY() + 1, chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ()), chunk, origin);
++                }
++            }
++            int piles = 0;
++            int eggs = 0;
++            int chests = 0;
++            int highest = 0;
++            WildLairBlockEntity core = null;
++            for (BlockPos pos : BlockPos.betweenClosed(area.minX(), 100, area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
++                var state = level.getBlockState(pos);
++                piles += state.is(DragonWilds.COIN_PILE.get()) ? 1 : 0;
++                eggs += state.getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.ElementalDragonEggBlock egg && egg.getBreed() == breed ? 1 : 0;
++                highest = state.isAir() ? highest : Math.max(highest, pos.getY() - 100);
++                if (level.getBlockEntity(pos) instanceof WildLairBlockEntity c) {
++                    core = c;
++                }
++                if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box && (ModLootTables.SITE_DRAGON_CRAG.equals(box.getLootTable())
++                        || ModLootTables.SITE_DRAGON_CRAG_HOARD.equals(box.getLootTable()))) {
++                    chests++;
++                }
++            }
++            helper.assertTrue(piles > 90 && eggs == 1 && chests == 3 && highest >= 22, breed + ": " + piles + " Münzhaufen, " + eggs + " Eier, " + chests + " Truhen, " + highest + " hoch");
++            helper.assertTrue(core != null && core.breed() == breed && core.egg() != null
++                    && level.getBlockState(core.egg()).getBlock() instanceof io.github.sirschrolli.kingdomsatwar.block.ElementalDragonEggBlock, breed + ": der Kern weiß nicht, wer hier haust");
++            helper.assertTrue(level.getBlockState(core.nest()).isAir() && level.getBlockState(core.nest().above(8)).isAir() && level.getBlockState(core.nest().above(20)).isAir()
++                    && level.getBlockState(core.nest().below()).is(DragonWilds.COIN_PILE.get()), breed + ": Er liegt nicht auf seinem Gold unter freiem Himmel");
++        }
++        helper.succeed();
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java
 index ff9ebaf8..9561b9fb 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/loot/ModLootTables.java
@@ -3478,7 +3862,7 @@ index 8a1eec1f..5ff335a0 100644
              };
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java
 new file mode 100644
-index 00000000..252c2f87
+index 00000000..1c5fb4dc
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/site/DragonCrag.java
 @@ -0,0 +1,653 @@
@@ -3515,7 +3899,7 @@ index 00000000..252c2f87
 +import net.minecraft.world.level.levelgen.structure.Structure;
 +
 +/**
-+ * Der Drachenfels (seit 2.0): der Hort eines wilden Drachen. Acht Felskrallen, hinten über zwanzig Blöcke hoch, krümmen sich um ein Nest aus Stämmen und Knochen,
++ * Der Drachenfels (seit 2.0): der Hort eines wilden Drachen. Sieben Felskrallen, hinten über zwanzig Blöcke hoch, krümmen sich um ein Nest aus Stämmen und Knochen,
 + * oben offen, damit er hinaus- und heimfliegen kann. In der Mitte liegt sein Gold, darauf schläft er; dahinter, im Fels, eine Nische mit seinen Schätzen, und
 + * manchmal ein Ei. Vorn führt ein Weg hinauf, zwischen Stoßzähnen hindurch, die einmal einem anderen gehörten.
 + *
@@ -3530,9 +3914,9 @@ index 00000000..252c2f87
 +    /** Bis hierhin reichen Schutt und verbrannte Erde. */
 +    static final int REACH = 29;
 +    private static final int TOP = 31;
-+    private static final int CLAWS = 8;
++    private static final int CLAWS = 7;
 +    /** Halber Winkel der Lücke vorn, durch die der Weg führt. */
-+    private static final double GAP = 0.74;
++    private static final double GAP = 0.80;
 +    /** Der Kern liegt zwei Blöcke unter dem Nestboden; der Drache schläft vier Blöcke darüber auf dem Gold. */
 +    static final BlockPos CORE = new BlockPos(0, FLOOR - 2, -1);
 +    static final int ABOVE = 4;
@@ -3573,7 +3957,7 @@ index 00000000..252c2f87
 +    }
 +
 +    /** Wo der Schädel und die toten Bäume stehen (ihre Höhe wird beim Planen gemerkt, damit sie über Chunkgrenzen hinweg passen). */
-+    private static final int[][] SPOTS = {{10, 19}, {-22, 11}, {21, 7}, {-20, -13}, {18, -17}, {-13, 22}};
++    private static final int[][] SPOTS = {{10, 19}, {-24, 6}, {23, 4}, {-19, -17}, {20, -16}, {-16, 21}};
 +
 +    static SitePiece piece(BlockPos origin, Rotation rotation, long seed, int[] data) {
 +        return new SitePiece(SiteKind.DRAGON_CRAG, 0, origin, rotation, seed, data, SitePiece.box(origin, rotation, -REACH - 2, -20, -REACH - 2, REACH + 2, TOP, REACH + 2));
@@ -3821,7 +4205,7 @@ index 00000000..252c2f87
 +            }
 +        }
 +
-+        /** Richtung der Kralle Nummer {@code i} (0 und 7 stehen vorn am Weg, 3 und 4 hinten). */
++        /** Richtung der Kralle Nummer {@code i} (0 und 6 stehen vorn am Weg, 3 ganz hinten). */
 +        private double angle(int i) {
 +            return GAP + (Math.PI * 2.0 - 2.0 * GAP) * i / (CLAWS - 1) + (this.roll(i, 101) - 0.5) * 0.14;
 +        }
@@ -3840,7 +4224,7 @@ index 00000000..252c2f87
 +            double back = rear(a);
 +            double tall = this.tall(i);
 +            double out = 13.3 + back * 1.0;
-+            double lean = 4.4 + back * 3.4;
++            double lean = 3.4 + back * 2.5;
 +            double swirl = 1.6 + this.roll(i, 103) * 1.6;
 +            return Gerippe.kurve(9, around(a, out - 0.6, 0.0, -5.0), around(a, out + 1.5, 0.2, FLOOR + tall * 0.22), around(a, out + 0.6, 0.9, FLOOR + tall * 0.62),
 +                    around(a, out - lean, swirl + 0.9, FLOOR + tall));
@@ -3849,7 +4233,7 @@ index 00000000..252c2f87
 +        /** Eine Felskralle: unten dick, nach oben schmal, zur Mitte gekrümmt; Simse und Kerben, die Spitze aus anderem Stein. */
 +        private void claw(int i) {
 +            double[][] spine = this.spine(i);
-+            double thick = 2.75 + 1.7 * rear(this.angle(i));
++            double thick = 2.7 + 1.6 * rear(this.angle(i));
 +            double tall = FLOOR + this.tall(i);
 +            for (int k = 0; k < spine.length; k++) {
 +                double t = k / (double) (spine.length - 1);
