@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/captain_slain",
+  "criteria": {
+    "flaw": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_flaw.description"
+    },
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_flaw.title"
+    }
+  },
+  "requirements": [
+    [
+      "flaw"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

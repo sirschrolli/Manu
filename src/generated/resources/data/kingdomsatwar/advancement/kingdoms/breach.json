@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/cannon",
+  "criteria": {
+    "breach": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.breach.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:powder_keg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.breach.title"
+    }
+  },
+  "requirements": [
+    [
+      "breach"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:blaze_powder",
+    "C": "minecraft:copper_block",
+    "G": "minecraft:gunpowder",
+    "I": "minecraft:iron_block",
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "CCB",
+    "IGI",
+    "LPL"
+  ],
+  "result": {
+    "id": "kingdomsatwar:cannon"
+  }
+}

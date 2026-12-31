@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "minecraft:leather",
+    "P": "#minecraft:planks",
+    "R": "minecraft:red_dye",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LLL",
+    "SRS",
+    "PPP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:war_drum"
+  }
+}

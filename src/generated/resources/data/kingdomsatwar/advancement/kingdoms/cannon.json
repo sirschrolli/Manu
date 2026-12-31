@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/siege",
+  "criteria": {
+    "cannon": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:cannon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.cannon.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:cannon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.cannon.title"
+    }
+  },
+  "requirements": [
+    [
+      "cannon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,6 +1,6 @@
-# Stand 31.12.2026, 21:30 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 16
+# Stand 31.12.2026, 23:25 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 17
 
-**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Reihenfolge, wie ihm angekündigt: Hauptleute mit Namen, Mut und Angst → Kanonen, Pulverfässer, einstürzende Burgmauern → Reiche gegen Reiche, Schlachtfelder → Aushungern, Burgen verwalten → der Rest.
+**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Schritt 1 (Hauptleute, Mut) und Schritt 2 (Kanonen, Fässer, Mauern) sind mit Vorschau 17 geschickt. **Jetzt: Schritt 3, Reiche gegen Reiche** (Paket `war/feud`, Karte der Reiche, Schlachtfelder) → danach Aushungern, Burgen verwalten → der Rest.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -8,6 +8,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 17 – Hauptleute und Kanonen** (31.12., 23:22; Commit 0d1d53ec, Push-Lauf 53045417386, 1600 Spieltests grün; `kingdomsatwar-2.0.0-vorschau17.jar`, 248 MB; dazu „Java 2.0 Vorschau 17 Hauptleute und Kanonen.mp4“).
+  Teil 10, Schritt 1 und 2: Hauptleute mit Namen, Mut und Angst, Kriegstrommel, Drachenkanone, Pulverfass, einstürzende Burgmauern, Kanonen auf Burgtürmen, eigene Explosionen (`tools/explosion_partikel.py`, `client/siege/BlastFx`). Netzwerk-Fassung 37: Server und alle Spieler brauchen sie.
+  Die erzeugten Dateien sind aus dieser JAR übernommen. **Offen: sein Urteil** (gefragt: Explosionen und Hauptleute von 1 bis 10).
 - **Java 2.0 Vorschau 16 – Neue Bewegungen und Waffen** (31.12., 21:27; Commit f214c078, PR-Lauf 53029542208, 1582 Spieltests grün; `kingdomsatwar-2.0.0-vorschau16.jar`, 247 MB; dazu „Java 2.0 Vorschau 16 Neue Bewegungen und Waffen.mp4“ (60 Bilder je Sekunde) und „Vorschau 16 Neue Waffen.jpg“).
   Bewegungen in Fassung B („Weiche Gelenke“, seine Wahl um 21:08), Rapier, Kampfstab, Blasrohr, Donnerbüchse, 24 Waffen aus Drachenknochen, brechende Rüstung, Zeitlupe. Netzwerk-Fassung 36: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind aus dieser JAR übernommen.
   **Offen: sein Urteil** (die Bewegungen von 1 bis 10; davor waren sie „eher eine 2/10“). Der Push-Lauf fiel nur an `urkriecher_lairs` um (nebenan prüfte ein anderer Test eine Siedlung; der Test sieht jetzt nach). Alles dazu in `KAMPF_2_0.md`.
