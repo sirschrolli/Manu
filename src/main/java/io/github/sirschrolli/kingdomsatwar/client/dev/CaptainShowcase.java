@@ -81,6 +81,9 @@ final class CaptainShowcase {
             steps.add(Step.waitTicks(16));
             steps.add(Step.screenshot("hauptleute_" + i + "_" + CAST.get(i).name.toLowerCase(java.util.Locale.ROOT)));
         }
+        // einmal an allen vorbei
+        steps.add(Step.waitTicks(10));
+        film(steps, stage, "film_reihe", 130, f -> { }, t -> new Vec3[] {mix(new Vec3(left - 0.9, 1.9, 3.5), new Vec3(-left + 1.3, 1.9, 3.3), t), mix(new Vec3(left - 0.1, 1.4, 0.0), new Vec3(-left + 0.2, 1.42, 0.0), t)});
     }
 
     /** Die Kamera steht für dieses eine Bild genau hier (auch zwischen zwei Ticks). */
@@ -145,7 +148,7 @@ final class CaptainShowcase {
                     }
                 });
             }
-        }, t -> new Vec3[] {mix(new Vec3(5.6, 2.2, -4.6), new Vec3(8.4, 3.9, -1.8), t), mix(new Vec3(0.0, 1.2, 0.6), new Vec3(-0.6, 0.9, 6.5), t)});
+        }, t -> new Vec3[] {mix(new Vec3(4.6, 3.6, -8.4), new Vec3(3.0, 3.3, 0.5), t), mix(new Vec3(0.0, 1.1, 1.6), new Vec3(-0.4, 0.8, 11.0), t)});
     }
 
     private static SoldierEntity foe(ServerLevel level, Stage stage, double x, double z, float yaw) {
@@ -179,9 +182,20 @@ final class CaptainShowcase {
         steps.add(Step.waitTicks(100));
         steps.add(Step.waitForChunks(400));
         steps.add(Step.screenshot("duell_kreis"));
+        double[] mid = {0.0, 0.0};
         film(steps, stage, "film_duell", 130, f -> { }, t -> {
             double a = Math.toRadians(30.0 + 50.0 * t);
-            return new Vec3[] {new Vec3(Math.cos(a) * 6.4, 2.6, Math.sin(a) * 6.4), new Vec3(0.0, 1.1, 0.0)};
+            // die beiden in der Mitte behalten
+            Minecraft minecraft = Minecraft.getInstance();
+            for (net.minecraft.world.entity.Entity e : minecraft.level.entitiesForRendering()) {
+                if (e instanceof RealmWarriorEntity man && man.badge() != null) {
+                    mid[0] += (e.getX() - OX - mid[0]) * 0.06;
+                    mid[1] += (e.getZ() - OZ - mid[1]) * 0.06;
+                }
+            }
+            // über die Köpfe des Rings hinweg
+            double r = 7.6 - 2.0 * t;
+            return new Vec3[] {new Vec3(mid[0] + Math.cos(a) * r, 4.9 - 0.7 * t, mid[1] + Math.sin(a) * r), new Vec3(mid[0], 0.9, mid[1])};
         });
     }
 

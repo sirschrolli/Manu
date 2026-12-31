@@ -123,6 +123,7 @@ public final class ModNetwork {
         toClient(registrar, OpenVerdictPayload.TYPE, OpenVerdictPayload.STREAM_CODEC);
         toClient(registrar, OpenCaptainPayload.TYPE, OpenCaptainPayload.STREAM_CODEC);                   // Teil 10: ein Hauptmann kniet vor dir
         toClient(registrar, CaptainListPayload.TYPE, CaptainListPayload.STREAM_CODEC);
+        toClient(registrar, BlastPayload.TYPE, BlastPayload.STREAM_CODEC);                               // Teil 10: Kanone, Pulverfass, stürzende Mauer
         toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
         toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);
         toClient(registrar, OpenTourneyPayload.TYPE, OpenTourneyPayload.STREAM_CODEC);

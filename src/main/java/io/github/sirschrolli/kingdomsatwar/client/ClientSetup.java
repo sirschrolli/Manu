@@ -47,6 +47,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import io.github.sirschrolli.kingdomsatwar.client.boss.BossParticle;
+import io.github.sirschrolli.kingdomsatwar.client.siege.BlastParticle;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 
 /** Anmeldung aller Client-Dinge: Modelle und Renderer der Lebewesen. */
@@ -560,6 +561,13 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.NECRO_FLAME.get(), sprites -> new BossParticle.Provider(sprites, BossParticle.NECRO_FLAME));
         // seit 2.0: die Zeichen über den Köpfen der klügeren Monster
         event.registerSpriteSet(ModParticles.SLEEP_Z.get(), io.github.sirschrolli.kingdomsatwar.client.arms.SleepParticle.Provider::new);
+        // seit 2.0, Teil 10: Feuer, Rauch und Staub der Kanonen und Pulverfässer
+        event.registerSpriteSet(ModParticles.BLAST_FIRE.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.FIRE));
+        event.registerSpriteSet(ModParticles.POWDER_SMOKE.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.POWDER));
+        event.registerSpriteSet(ModParticles.SOOT_SMOKE.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.SOOT));
+        event.registerSpriteSet(ModParticles.STONE_DUST.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.DUST));
+        event.registerSpriteSet(ModParticles.BLAST_FLASH.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.FLASH));
+        event.registerSpriteSet(ModParticles.BLAST_EMBER.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.EMBER));
         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);

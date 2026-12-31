@@ -263,7 +263,9 @@ final class CaptainGameTests {
         helper.assertTrue(man.getTarget() == player, "Er sieht den Schützen nicht");
         double off = man.distanceTo(player);
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(man.distanceTo(player) < off - 4.0, "Er läuft ihm nicht nach: " + man.distanceTo(player) + " statt " + off);
+            helper.assertTrue(man.distanceTo(player) < off - 4.0, "Er läuft ihm nicht nach: " + man.distanceTo(player) + " statt " + off + "; Ziel " + man.getTarget()
+                    + ", Bewegung " + man.fighter().moveName() + ", Befehl " + (man.fighter().order() == null ? "keiner" : man.fighter().order().kind()) + ", rast " + man.mind().rages() + ", Weg "
+                    + man.getNavigation().isInProgress() + ", Krieg " + RealmState.of(level).atWar(Realm.SILBERAU, player.getUUID()));
             helper.assertTrue(captain.remembers(player.getUUID()).flaw(), "Der Spieler kennt seine Schwäche nicht");
             clear(helper, captain, player);
             helper.succeed();

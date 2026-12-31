@@ -24,7 +24,7 @@ ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets/kingdo
 HALTEN = {
     "cannonball": {
         "thirdperson_righthand": ((0, 0, 0), (0, 2.5, 1.0), 0.9), "thirdperson_lefthand": ((0, 0, 0), (0, 2.5, 1.0), 0.9),
-        "firstperson_righthand": ((0, 25, 0), (0.5, 4.5, 0.5), 0.95), "firstperson_lefthand": ((0, 25, 0), (0.5, 4.5, 0.5), 0.95),
+        "firstperson_righthand": ((0, 25, 0), (0.4, 3.4, 0.4), 0.58), "firstperson_lefthand": ((0, 25, 0), (0.4, 3.4, 0.4), 0.58),
         "ground": ((0, 0, 0), (0, 3, 0), 0.9), "fixed": ((0, 0, 0), (0, 0, 0), 1.3), "head": ((0, 0, 0), (0, 13, 0), 1.2), "gui": ((30, 225, 0), (0, 0, 0), 1.6)},
     "powder_keg": {
         "thirdperson_righthand": ((75, 45, 0), (0, 2.5, 0), 0.42), "thirdperson_lefthand": ((75, 45, 0), (0, 2.5, 0), 0.42),

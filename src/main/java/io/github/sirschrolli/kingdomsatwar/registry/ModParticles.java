@@ -54,6 +54,13 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGN_LEARNED = simple("sign_learned");
     /** Ein kleines „Z“ über dem Kopf eines Schlafenden (seit 2.0, der Schlafpfeil des Blasrohrs). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SLEEP_Z = simple("sleep_z");
+    /** Die Ballen der Explosionen (seit 2.0, Teil 10): Feuer, heller Pulverrauch, dunkler Ruß, Steinstaub, der grelle Blitz und glühende Funken. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_FIRE = simple("blast_fire");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> POWDER_SMOKE = simple("powder_smoke");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SOOT_SMOKE = simple("soot_smoke");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STONE_DUST = simple("stone_dust");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_FLASH = simple("blast_flash");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_EMBER = simple("blast_ember");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));

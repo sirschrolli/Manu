@@ -409,7 +409,7 @@ public final class WallCollapse {
                 BlockState state = level.getBlockState(pos);
                 if (!state.isAir()) {
                     level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 6, 0.4, 0.1, 0.4, 0.02);
-                    level.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() - 0.4, pos.getZ() + 0.5, 4, 0.4, 0.2, 0.4, 0.0);
+                    level.sendParticles(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.STONE_DUST.get(), pos.getX() + 0.5, pos.getY() - 0.2, pos.getZ() + 0.5, 1, 0.4, 0.1, 0.4, 0.01);
                 }
             }
             if (t == 0) {
@@ -532,10 +532,9 @@ public final class WallCollapse {
             double x = BlockPos.getX(column) + random.nextDouble() * 3.0 - 1.0;
             double z = BlockPos.getZ(column) + random.nextDouble() * 3.0 - 1.0;
             double y = fall.columns.get(column) + random.nextDouble() * 2.5 - 1.5;
-            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 1, 0.5, 0.4, 0.5, 0.015);
-            level.sendParticles(ParticleTypes.POOF, x, y, z, 2, 0.7, 0.5, 0.7, 0.06);
-            if (!fall.stone.isEmpty()) {
-                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, fall.stone.get(random.nextInt(fall.stone.size()))), x, y, z, 6, 0.6, 0.5, 0.6, 0.15);
+            if (i % 6 == 0) {
+                Blasts.rubble(level, new Vec3(x, y + 0.4, z), new Vec3(1.6, 1.0, 1.6), count > 8 ? 1.0f : 0.5f,
+                        fall.stone.isEmpty() ? Blocks.STONE_BRICKS.defaultBlockState() : fall.stone.get(random.nextInt(fall.stone.size())));
             }
         }
     }

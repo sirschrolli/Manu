@@ -170,8 +170,10 @@ public class PowderKegEntity extends Entity {
                 Vec3 at = this.vent();
                 this.level().addParticle(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 0.0, 0.02, 0.0);
                 this.level().addParticle(ParticleTypes.SMOKE, at.x, at.y + 0.05, at.z, 0.0, 0.05, 0.0);
-                if (this.random.nextInt(3) == 0) {
-                    this.level().addParticle(ParticleTypes.LAVA, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+                // die Lunte sprüht
+                for (int i = this.random.nextInt(3); i > 0; i--) {
+                    this.level().addParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.BLAST_EMBER.get(), at.x, at.y, at.z, (this.random.nextDouble() - 0.5) * 0.22,
+                            0.10 + this.random.nextDouble() * 0.16, (this.random.nextDouble() - 0.5) * 0.22);
                 }
             }
         }
@@ -271,13 +273,7 @@ public class PowderKegEntity extends Entity {
             }
         }
         SiegeImpacts.powder(level, at, HOLE, owner);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y + 0.4, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 70, 0.7, 0.5, 0.7, 0.16);
-        level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 16, 0.5, 0.3, 0.5, 0.0);
-        for (int i = 0; i < 9; i++) {
-            level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, at.x, at.y + i * 0.5, at.z, 3, 0.4 + i * 0.05, 0.3, 0.4 + i * 0.05, 0.02);
-        }
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 60, 1.4, 0.8, 1.4, 0.05);
+        Blasts.powder(level, at, 1.0f);
         SiegeImpacts.sound(level, at, ModSounds.KEG_EXPLODE.get(), 1.0f, 0.95f + this.random.nextFloat() * 0.1f);
         SiegeImpacts.thunder(level, at);
         SiegeImpacts.shake(level, at, 1.3f, 20, 34.0);

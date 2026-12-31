@@ -187,7 +187,7 @@ final class CastleShowcase {
     }
 
     /** Ebensten Platz nahe (sx, sz) suchen, Chunks erzeugen und die Burg Chunk für Chunk bauen. */
-    private static void place(ServerLevel level, Realm realm, int sx, int sz, double[] c) {
+    static void place(ServerLevel level, Realm realm, int sx, int sz, double[] c) {
         long started = System.currentTimeMillis();
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();

@@ -537,9 +537,11 @@ public final class TroopFighter {
         long time = level.getGameTime();
         double sum = 0.0;
         TroopAct pick = null;
+        // wer außer sich vor Wut ist (ein jähzorniger Hauptmann), ruft keine Befehle: Er rennt los
+        boolean rages = this.me.mind() != null && this.me.mind().rages();
         for (int i = 0; i < this.acts.size(); i++) {
             TroopAct act = this.acts.get(i);
-            if (this.ready[i] > time || !now.seen()) {
+            if (this.ready[i] > time || !now.seen() || rages && act.free) {
                 continue;
             }
             double wish = act.wish(now) * (act.clip.equals(this.last) ? 0.35 : 1.0);

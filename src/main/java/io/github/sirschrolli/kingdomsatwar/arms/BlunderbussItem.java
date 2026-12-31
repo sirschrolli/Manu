@@ -256,15 +256,8 @@ public class BlunderbussItem extends ProjectileWeaponItem {
 
     private static void bang(ServerLevel level, LivingEntity shooter, Vec3 look) {
         Vec3 at = muzzle(shooter);
-        for (int i = 0; i < 10; i++) {
-            // eine Feuerzunge und dahinter der Rauch, der langsam aufsteigt
-            Vec3 p = at.add(look.scale(0.12 * i));
-            level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 2, 0.05 + 0.02 * i, 0.05 + 0.02 * i, 0.05 + 0.02 * i, 0.02);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 2, 0.10 + 0.03 * i, 0.10 + 0.03 * i, 0.10 + 0.03 * i, 0.02);
-        }
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x + look.x * 0.8, at.y + look.y * 0.8, at.z + look.z * 0.8, 9, 0.35, 0.25, 0.35, 0.012);
-        level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.08);
-        level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 3, 0.1, 0.1, 0.1, 0.0);
+        // eine Feuerzunge und dahinter der Rauch, der langsam aufsteigt
+        io.github.sirschrolli.kingdomsatwar.siege.Blasts.muzzle(level, at, look.normalize(), 0.5f);
         level.playSound(null, at.x, at.y, at.z, ModSounds.BLUNDERBUSS_FIRE.get(), SoundSource.PLAYERS, 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
         level.gameEvent(shooter, GameEvent.EXPLODE, at);
         io.github.sirschrolli.kingdomsatwar.war.Courage.shock(level, at, 11.0, 16.0f, shooter);

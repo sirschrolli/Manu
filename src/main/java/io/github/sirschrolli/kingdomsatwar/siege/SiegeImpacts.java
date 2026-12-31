@@ -3,7 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.siege;
 import io.github.sirschrolli.kingdomsatwar.arena.ArcaneSphere;
 import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
-import io.github.sirschrolli.kingdomsatwar.entity.boss.BossFx;
+
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.network.ScreenShakePayload;
@@ -91,20 +91,7 @@ public final class SiegeImpacts {
 
     /** Die Kanone kracht: eine Feuerzunge, eine Wolke, die Erde bebt – und wer in der Nähe steht und nicht dazugehört, erschrickt. */
     private static void blast(ServerLevel level, SiegeWeaponEntity weapon, Vec3 from) {
-        Vec3 dir = weapon.launchVelocity().normalize();
-        for (int i = 0; i < 14; i++) {
-            Vec3 p = from.add(dir.scale(0.16 * i));
-            double w = 0.05 + 0.03 * i;
-            level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 3, w, w, w, 0.03);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.x, p.y, p.z, 2, w * 1.6, w * 1.6, w * 1.6, 0.03);
-        }
-        for (int i = 0; i < 9; i++) {
-            Vec3 p = from.add(dir.scale(0.6 + 0.32 * i));
-            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.x, p.y, p.z, 3, 0.35 + 0.04 * i, 0.3, 0.35 + 0.04 * i, 0.012);
-        }
-        level.sendParticles(ParticleTypes.EXPLOSION, from.x + dir.x * 0.5, from.y + dir.y * 0.5, from.z + dir.z * 0.5, 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ParticleTypes.LAVA, from.x, from.y, from.z, 5, 0.15, 0.15, 0.15, 0.0);
-        level.sendParticles(ParticleTypes.POOF, weapon.getX(), weapon.getY() + 0.15, weapon.getZ(), 18, 0.9, 0.05, 0.9, 0.04);
+        Blasts.muzzle(level, from, weapon.launchVelocity().normalize(), 1.0f);
         sound(level, from, io.github.sirschrolli.kingdomsatwar.registry.ModSounds.CANNON_FIRE.get(), 1.0f, 0.95f + level.getRandom().nextFloat() * 0.1f);
         thunder(level, from);
         shake(level, from, 0.6f, 9, 16.0);
@@ -205,14 +192,7 @@ public final class SiegeImpacts {
         sound(level, at, SoundEvents.STONE_BREAK, volume, 0.5f);
         sound(level, at, SoundEvents.ANVIL_LAND, heavy ? 0.8f : 0.5f, 0.5f);
         BlockState debris = struck.isAir() ? Blocks.COBBLESTONE.defaultBlockState() : struck;
-        BossFx.impact(level, new BlockParticleOption(ParticleTypes.BLOCK, debris), at, heavy ? 70 : 40, 0.6, 0.5, 0.6, 0.25);
-        BossFx.impact(level, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()), at, heavy ? 30 : 16,
-                0.4, 0.4, 0.4, 0.3);
-        BossFx.impact(level, ParticleTypes.POOF, at, heavy ? 30 : 16, 0.8, 0.4, 0.8, 0.05);
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.3, at.z, heavy ? 8 : 4, 0.8, 0.3, 0.8, 0.01);
-        if (heavy || broken > 0) {
-            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, heavy ? 2 : 1, 0.3, 0.3, 0.3, 0.0);
-        }
+        Blasts.strike(level, at, dir, heavy ? 1.25f : 0.95f, debris);
         shake(level, at, heavy ? 0.9f : 0.45f, heavy ? 14 : 8, heavy ? 28.0 : 16.0);
     }
 

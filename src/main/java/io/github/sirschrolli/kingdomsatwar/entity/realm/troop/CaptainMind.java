@@ -120,6 +120,11 @@ public final class CaptainMind {
         return this.flight > 0 || this.lured > 0 || this.furious > level.getGameTime();
     }
 
+    /** Außer sich vor Wut: Er rennt dem Schützen nach, egal, was er zu bewachen hat. */
+    public boolean rages() {
+        return this.furious > this.me.level().getGameTime();
+    }
+
     private @Nullable Captain captain(ServerLevel level) {
         return Captains.byId(level, this.id);
     }
