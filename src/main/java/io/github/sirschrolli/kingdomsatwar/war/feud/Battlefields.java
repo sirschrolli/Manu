@@ -482,6 +482,7 @@ public final class Battlefields {
             field.buried = true;
             dirty = true;
         }
+        smoulder(level, field);
         long time = Math.floorMod(Feuds.clock(level), DAY);
         boolean day = time > 400L && time < 12000L;
         if (age < GROWS) {
@@ -513,6 +514,25 @@ public final class Battlefields {
             }
         }
         return dirty;
+    }
+
+    /** Über der Brandstelle steht eine Rauchsäule, die man von weitem sieht. */
+    private static void smoulder(ServerLevel level, Field field) {
+        for (BlockPos relic : field.relics) {
+            BlockState state = level.getBlockState(relic);
+            if (!state.is(Warfields.BATTLE_WRECK.get()) || BattleWreckBlock.glow(state) == 0) {
+                continue;
+            }
+            RandomSource random = level.getRandom();
+            for (ServerPlayer player : level.players()) {
+                if (player.blockPosition().distSqr(relic) < 150.0 * 150.0) {
+                    for (int i = 0; i < 5; i++) {
+                        level.sendParticles(player, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, relic.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.1,
+                                relic.getY() + 0.8 + random.nextDouble() * 0.6, relic.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.1, 0, 0.0, 1.0, 0.0, 0.07 + random.nextDouble() * 0.02);
+                    }
+                }
+            }
+        }
     }
 
     /** Eine Schlacht ohne Zeugen: Jetzt kommt jemand vorbei – so sieht es dort aus. */

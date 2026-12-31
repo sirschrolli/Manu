@@ -12,6 +12,7 @@ public final class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, KingdomsAtWar.MODID);
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOSS_FLAME = simple("boss_flame");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOLT_FLAME = simple("bolt_flame");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOSS_FROST = simple("boss_frost");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOSS_SPARK = simple("boss_spark");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOSS_SPORE = simple("boss_spore");

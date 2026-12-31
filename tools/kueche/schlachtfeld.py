@@ -230,13 +230,23 @@ def helmform(sz, y=0.0, hohl=True):
     return sz
 
 
+def kleiner(sz, s, um=(8.0, 0.0, 8.0)):
+    """Die ganze Szene, um den Punkt {@code um} auf {@code s} verkleinert."""
+    m = np.array(um)
+    aus = Szene()
+    for t in sz.teile:
+        aus(lambda p, f=t.form: f((p - m) / s + m) * s, t.stoff, t.wichtig)
+    return aus
+
+
 def helm():
     """Ein verbeulter Topfhelm, auf die Seite gerollt."""
     sz = helmform(Szene())
     busch = Szene()
     busch(kasten((8.0, 13.6, 9.0), (0.7, 1.0, 2.6)), FEDER_ROT, wichtig=1.5)
     busch(kasten((8.0, 14.4, 11.4), (0.6, 0.8, 1.8)), FEDER_ROT.mit(hell=-0.8), wichtig=1.5)
-    return [Gruppe(sz, x=-34, y=28, um=(8.0, 5.0, 8.0), schieb=(0.0, 0.7, 0.0)), Gruppe(busch, x=-34, y=28, um=(8.0, 5.0, 8.0), schieb=(0.0, 0.7, 0.0)), erde(x=8.4, z=9.0, r=5.0, h=1.0, saat=13)]
+    lage = dict(x=-34, y=28, um=(8.0, 4.0, 8.0), schieb=(0.0, 0.5, 0.0))
+    return [Gruppe(kleiner(sz, 0.8), **lage), Gruppe(kleiner(busch, 0.8), **lage), erde(x=8.4, z=9.0, r=4.2, h=1.0, saat=13)]
 
 
 def fahne(sz, farbe, x, oben, breit, lang, z=7.0, saat=3):
@@ -455,7 +465,7 @@ def haufen():
     for i in range(3):
         rund(kasten((8.0, 1.4, 3.4 + i * 4.6), (6.6, 0.7, 0.5)), HOLZ_DUNKEL, wichtig=1.3)
     rund(vereint(kasten((8.0, 2.4, 8.0), (2.0, 0.6, 1.2)), kasten((8.0, 2.4, 8.0), (1.2, 0.6, 2.0))), STAHL, wichtig=1.8)
-    helm_ = helmform(Szene())
+    helm_ = kleiner(helmform(Szene()), 0.82)
     g = [Gruppe(erd, fein=1.0, dick=0.12), Gruppe(brust, x=-38, y=-20, um=(8.0, 2.0, 8.0), schieb=(1.0, 4.0, 0.0), dick=0.1), Gruppe(rund, x=34, y=60, schieb=(-7.6, 2.8, 3.0), fein=1.0, dick=0.12),
          Gruppe(helm_, x=20, y=-46, um=(8.0, 5.0, 8.0), schieb=(9.4, 2.4, 4.0), dick=0.1)]
     for (x, z, nx, ny, y) in ((5.0, 11.0, 16, 30, 1.0), (12.0, 13.0, -20, 74, 0.5), (-1.0, 8.0, 24, -60, -1.0)):

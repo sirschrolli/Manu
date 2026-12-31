@@ -209,6 +209,13 @@ public final class FieldBattle {
         }
         List<WarriorRole> roles = new ArrayList<>(Muster.troop(realm, want, 3, WarLessons.Lesson.NONE, level.getRandom()));
         roles.removeIf(role -> role == WarriorRole.CHARIOT || role == WarriorRole.DRAGON_RIDER || role == WarriorRole.ASSASSIN);
+        // Feuer und Zauber nur vereinzelt: Hier sollen Schilde und Klingen entscheiden, nicht ein brennender Haufen
+        int hot = 0;
+        for (int i = 0; i < roles.size(); i++) {
+            if ((roles.get(i) == WarriorRole.FIREPOT || roles.get(i) == WarriorRole.BATTLEMAGE) && ++hot > Math.max(1, want / 16)) {
+                roles.set(i, WarriorRole.FOOTMAN);
+            }
+        }
         BattleActs.Frame frame = BattleActs.Frame.of(feud, side);
         List<BattleActs.Slot> slots = BattleActs.lineup(roles);
         float yaw = frame.yaw();

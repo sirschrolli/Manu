@@ -185,7 +185,10 @@ public class SpellProjectile extends Projectile {
         Vec3 back = this.position().subtract(this.getDeltaMovement().scale(0.5));
         switch (this.kind()) {
             case FIREBOLT -> {
-                this.level().addParticle(ModParticles.BOSS_FLAME.get(), back.x, back.y + 0.1, back.z, 0.0, 0.01, 0.0);
+                for (int i = 0; i < 2; i++) {
+                    this.level().addParticle(ModParticles.BOLT_FLAME.get(), back.x + (this.random.nextDouble() - 0.5) * 0.2, back.y + 0.1 + (this.random.nextDouble() - 0.5) * 0.2,
+                            back.z + (this.random.nextDouble() - 0.5) * 0.2, 0.0, 0.01, 0.0);
+                }
                 if (this.random.nextInt(2) == 0) {
                     this.level().addParticle(ParticleTypes.SMOKE, back.x, back.y + 0.1, back.z, 0.0, 0.02, 0.0);
                 }
@@ -251,7 +254,7 @@ public class SpellProjectile extends Projectile {
         Vec3 at = hit.getLocation();
         switch (this.kind()) {
             case FIREBOLT -> {
-                level.sendParticles(ModParticles.BOSS_FLAME.get(), at.x, at.y, at.z, 14, 0.25, 0.25, 0.25, 0.05);
+                level.sendParticles(ModParticles.BOLT_FLAME.get(), at.x, at.y, at.z, 16, 0.22, 0.22, 0.22, 0.07);
                 level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.02);
                 if (this.spellLevel >= 3) {
                     this.fireCloud(level, at, hit instanceof EntityHitResult e ? e.getEntity() : null);
@@ -274,8 +277,8 @@ public class SpellProjectile extends Projectile {
 
     /** Feuerblitz III: eine Feuerwolke um den Einschlag. */
     private void fireCloud(ServerLevel level, Vec3 at, @Nullable Entity direct) {
-        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ModParticles.BOSS_FLAME.get(), at.x, at.y, at.z, 30, 1.0, 0.6, 1.0, 0.06);
+        io.github.sirschrolli.kingdomsatwar.siege.Blasts.powder(level, at, 0.42f);
+        level.sendParticles(ModParticles.BOLT_FLAME.get(), at.x, at.y, at.z, 24, 0.8, 0.5, 0.8, 0.06);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9f, 1.3f);
         if (!(this.getOwner() instanceof LivingEntity owner)) {
             return;
@@ -295,8 +298,8 @@ public class SpellProjectile extends Projectile {
         }
         SpellFxEntity.create(level, SpellFxEntity.Kind.PILLAR, at.add(0, -0.6, 0), DragonType.FIRE, 0xFF8A2A, 16, 1.5f).param(5.0f).spawn();
         SpellFxEntity.create(level, SpellFxEntity.Kind.CIRCLE, at.add(0, -0.55, 0), DragonType.FIRE, 0xFF5A1A, 26, 3.0f).spawn();
-        BossFx.impact(level, ParticleTypes.EXPLOSION, at, 2, 0.6, 0.3, 0.6, 0);
-        BossFx.impact(level, ModParticles.BOSS_FLAME.get(), at, 50, 1.4, 0.8, 1.4, 0.1);
+        io.github.sirschrolli.kingdomsatwar.siege.Blasts.powder(level, at, 0.8f);
+        BossFx.impact(level, ModParticles.BOSS_FLAME.get(), at, 24, 1.4, 0.8, 1.4, 0.1);
         BossFx.impact(level, ParticleTypes.LAVA, at, 10, 0.8, 0.3, 0.8, 0.1);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6f, 1.1f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.4f, 0.5f);

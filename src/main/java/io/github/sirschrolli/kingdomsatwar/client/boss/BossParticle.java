@@ -27,6 +27,8 @@ public class BossParticle extends SingleQuadParticle {
     }
 
     public static final Style FLAME = new Style(16, 26, 0.55f, 2.4f, 0.9f, -0.012f, true, false, 0.12f);
+    /** Dieselbe Flamme, klein: hinter einem Feuerbolzen und wo er einschlägt. */
+    public static final Style BOLT = new Style(8, 15, 0.16f, 0.52f, 0.88f, -0.006f, true, false, 0.1f);
     public static final Style FROST = new Style(20, 32, 0.45f, 1.9f, 0.9f, 0.004f, false, true, 0.05f);
     public static final Style SPARK = new Style(5, 10, 0.35f, 0.7f, 0.86f, 0.0f, true, false, 0.4f);
     public static final Style SPORE = new Style(30, 50, 0.35f, 1.6f, 0.92f, -0.004f, false, true, 0.03f);
@@ -46,15 +48,23 @@ public class BossParticle extends SingleQuadParticle {
     /** Totenfeuer (seit 3.5.0, der Nekromant): eine kleine grüne Flamme, die aufrecht flackert, steigt und verlischt. */
     public static final Style NECRO_FLAME = new Style(12, 22, 0.2f, 0.1f, 0.9f, -0.004f, true, true, 0.0f, true);
 
+    /** So viele Bilder hat eine Fassung, wenn es mehrere gibt. */
+    private static final int FRAMES = 8;
+
     private final SpriteSet sprites;
     private final Style style;
     private final float spinSpeed;
+    /** Wie viele Fassungen es gibt, und welche dieses Teilchen zeigt. */
+    private final int variants;
+    private final int variant;
 
     protected BossParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites,
-            Style style) {
+            Style style, int variants) {
         super(level, x, y, z, 0, 0, 0, sprites.first());
         this.sprites = sprites;
         this.style = style;
+        this.variants = variants;
+        this.variant = variants > 1 ? this.random.nextInt(variants) : 0;
         this.xd = xd;
         this.yd = yd;
         this.zd = zd;
@@ -66,14 +76,24 @@ public class BossParticle extends SingleQuadParticle {
         this.roll = style.upright() ? 0.0f : this.random.nextFloat() * Mth.TWO_PI;
         this.oRoll = this.roll;
         this.spinSpeed = style.upright() ? 0.0f : (this.random.nextFloat() - 0.5f) * style.spin();
-        this.setSpriteFromAge(sprites);
+        this.show();
+    }
+
+    /** Das Bild, das zu seinem Alter gehört. */
+    private void show() {
+        if (this.variants <= 1) {
+            this.setSpriteFromAge(this.sprites);
+        } else {
+            int frame = Math.min(FRAMES - 1, this.age * FRAMES / Math.max(1, this.lifetime));
+            this.setSprite(this.sprites.get(this.variant * FRAMES + frame, this.variants * FRAMES - 1));
+        }
     }
 
     @Override
     public void tick() {
         super.tick();
         if (!this.removed) {
-            this.setSpriteFromAge(this.sprites);
+            this.show();
             this.oRoll = this.roll;
             this.roll += this.spinSpeed;
             float t = (float) this.age / this.lifetime;
@@ -129,11 +149,15 @@ public class BossParticle extends SingleQuadParticle {
     }
 
     /** Erzeuger für eine Partikelart. */
-    public record Provider(SpriteSet sprites, Style style) implements ParticleProvider<SimpleParticleType> {
+    public record Provider(SpriteSet sprites, Style style, int variants) implements ParticleProvider<SimpleParticleType> {
+        public Provider(SpriteSet sprites, Style style) {
+            this(sprites, style, 1);
+        }
+
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xd, double yd,
                 double zd, RandomSource random) {
-            return new BossParticle(level, x, y, z, xd, yd, zd, this.sprites, this.style);
+            return new BossParticle(level, x, y, z, xd, yd, zd, this.sprites, this.style, this.variants);
         }
     }
 }

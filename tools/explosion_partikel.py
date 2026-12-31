@@ -55,7 +55,7 @@ def klein(a):
     return m.mean(axis=(1, 3))
 
 
-def ballen(seed, t, palette, zerfall, licht=1.0, hitze=None):
+def ballen(seed, t, palette, zerfall, licht=1.0, hitze=None, glut_farben=None):
     rng = np.random.default_rng(seed)
     x, y, hoch = haufen(rng, t)
     from scipy.ndimage import gaussian_filter
@@ -83,7 +83,7 @@ def ballen(seed, t, palette, zerfall, licht=1.0, hitze=None):
         # Glut in den Ritzen, Ruß auf den Buckeln: 'hitze' ist die mittlere Wärme dieses Alters
         ri = klein(np.where(da, ritze, 0))
         w = hitze + 0.55 * ri + 0.30 * (k - .5) - 0.20 * (s - .5) - 0.22 * rand
-        heiss = np.array(FEUER, float)
+        heiss = np.array(FEUER if glut_farben is None else glut_farben, float)
         i = np.clip(np.round(np.clip(w, 0, 1) * (len(heiss) - 1)), 0, len(heiss) - 1).astype(int)
         rgb = heiss[i]
         russ = np.clip(np.round(np.clip(s, 0, 1) * (len(farben) - 1)), 0, len(farben) - 1).astype(int)
@@ -104,6 +104,16 @@ FEUER = [(46, 30, 28), (92, 34, 22), (150, 46, 20), (204, 74, 20), (238, 118, 26
 RUSS = [(24, 21, 22), (36, 32, 33), (50, 45, 45), (66, 60, 59), (84, 77, 75), (104, 97, 94)]
 PULVER = [(112, 107, 106), (138, 132, 129), (164, 158, 153), (188, 182, 175), (209, 204, 196), (226, 222, 214), (240, 237, 230)]
 STAUB = [(94, 86, 74), (116, 107, 92), (138, 128, 111), (159, 149, 131), (179, 169, 150), (197, 188, 169), (212, 204, 187)]
+
+
+# die großen Teilchen der Bosse, Drachen und Magier
+EIS = [(86, 134, 176), (112, 164, 202), (142, 194, 224), (174, 218, 240), (204, 236, 250), (232, 248, 255), (250, 254, 255)]
+WASSER = [(22, 74, 132), (30, 100, 166), (44, 132, 198), (72, 164, 222), (116, 196, 240), (170, 224, 250), (228, 247, 255)]
+SPORE_HUELLE = [(52, 36, 66), (70, 50, 88), (90, 66, 110), (112, 84, 132), (134, 104, 152), (158, 128, 172)]
+SPORE_KERN = [(44, 58, 30), (66, 92, 32), (92, 128, 38), (122, 164, 46), (156, 196, 62), (192, 222, 92), (222, 240, 140), (242, 250, 196)]
+ERDSTAUB = [(74, 58, 42), (94, 75, 54), (115, 93, 68), (137, 112, 83), (159, 132, 99), (180, 153, 118), (200, 175, 140)]
+SCHATTEN_HUELLE = [(18, 12, 30), (28, 18, 46), (40, 27, 64), (54, 37, 84), (70, 50, 106), (88, 66, 128)]
+SCHATTEN_KERN = [(44, 22, 84), (66, 32, 122), (94, 48, 164), (126, 72, 204), (160, 104, 232), (196, 150, 248), (228, 200, 255), (246, 236, 255)]
 
 
 def blitz(seed, f):
@@ -153,6 +163,13 @@ ARTEN = {
     'powder_smoke': (5, 8, lambda v, f: ballen(200 + v, f / 7, PULVER, [-.2, -.1, .02, .12, .24, .38, .54, .72][f], licht=[1.12, 1.08, 1.04, 1.0, .97, .94, .92, .90][f])),
     'soot_smoke': (4, 8, lambda v, f: ballen(300 + v, f / 7, RUSS, [-.2, -.1, .02, .12, .24, .38, .54, .72][f], licht=[1.0, 1.03, 1.06, 1.1, 1.14, 1.18, 1.22, 1.25][f])),
     'stone_dust': (5, 8, lambda v, f: ballen(400 + v, f / 7, STAUB, [-.2, -.06, .06, .18, .30, .44, .58, .74][f], licht=[1.0, 1.02, 1.04, 1.06, 1.08, 1.1, 1.1, 1.1][f])),
+    # acht Bilder je Fassung, drei Fassungen (client/particle/BossParticle)
+    'boss_flame': (3, 8, lambda v, f: ballen(600 + v, f / 7, RUSS, [-.5, -.4, -.2, .02, .18, .34, .52, .72][f], hitze=[1.16, 1.06, .94, .82, .68, .54, .40, .28][f])),
+    'boss_frost': (3, 8, lambda v, f: ballen(620 + v, f / 7, EIS, [-.4, -.2, -.02, .12, .26, .42, .58, .74][f], licht=[1.22, 1.18, 1.14, 1.1, 1.06, 1.02, 1.0, .98][f])),
+    'boss_water': (3, 8, lambda v, f: ballen(640 + v, f / 7, WASSER, [-.4, -.2, .0, .16, .32, .48, .62, .76][f], licht=[1.24, 1.18, 1.12, 1.06, 1.0, .96, .92, .90][f])),
+    'boss_spore': (3, 8, lambda v, f: ballen(660 + v, f / 7, SPORE_HUELLE, [-.4, -.2, -.02, .12, .26, .42, .58, .74][f], hitze=[1.10, .96, .80, .64, .50, .38, .28, .18][f], glut_farben=SPORE_KERN)),
+    'boss_dust': (3, 8, lambda v, f: ballen(680 + v, f / 7, ERDSTAUB, [-.4, -.2, .0, .14, .28, .44, .60, .75][f], licht=[1.02, 1.04, 1.06, 1.08, 1.1, 1.12, 1.12, 1.12][f])),
+    'boss_shadow': (3, 8, lambda v, f: ballen(700 + v, f / 7, SCHATTEN_HUELLE, [-.4, -.2, -.02, .12, .28, .44, .60, .75][f], hitze=[1.08, .92, .76, .60, .46, .34, .24, .15][f], glut_farben=SCHATTEN_KERN)),
     'blast_flash': (3, 4, blitz),
     'blast_ember': (3, 4, glut),
 }
@@ -176,6 +193,8 @@ def main():
         if not bild:
             (ASSETS / f'particles/{name}.json').write_text(json.dumps({'textures': namen}, indent=2) + '\n', encoding='utf-8')
             print(name, len(namen))
+            if name == 'boss_flame':                                       # dieselben Bilder, klein: hinter einem Feuerbolzen
+                (ASSETS / 'particles/bolt_flame.json').write_text(json.dumps({'textures': namen}, indent=2) + '\n', encoding='utf-8')
     if bild:
         w = Image.new('RGBA', (10 * 100, len(zeilen) * 100), (120, 160, 210, 255))
         for r, reihe in enumerate(zeilen):

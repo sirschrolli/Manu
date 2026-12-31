@@ -137,6 +137,30 @@ final class FeudShowcase {
         }));
     }
 
+    /** Eine lange Fahrt durch mehrere Punkte: je Zeile Tick, Auge (x, y, z), Ziel (x, y, z). */
+    private static Vec3[] ride(double tick, double[][] keys) {
+        int i = 0;
+        while (i < keys.length - 2 && tick > keys[i + 1][0]) {
+            i++;
+        }
+        double[] p0 = keys[Math.max(0, i - 1)];
+        double[] p1 = keys[i];
+        double[] p2 = keys[i + 1];
+        double[] p3 = keys[Math.min(keys.length - 1, i + 2)];
+        double t = Math.clamp((tick - p1[0]) / (p2[0] - p1[0]), 0.0, 1.0);
+        double[] out = new double[6];
+        for (int k = 0; k < 6; k++) {
+            // Hermite mit Steigungen je Tick: keine Ecken in der Fahrt, auch bei ungleichen Abständen
+            double m1 = i == 0 ? 0.0 : (p2[k + 1] - p0[k + 1]) / (p2[0] - p0[0]);
+            double m2 = i == keys.length - 2 ? 0.0 : (p3[k + 1] - p1[k + 1]) / (p3[0] - p1[0]);
+            double span = p2[0] - p1[0];
+            double tt = t * t;
+            double ttt = tt * t;
+            out[k] = (2 * ttt - 3 * tt + 1) * p1[k + 1] + (ttt - 2 * tt + t) * m1 * span + (-2 * ttt + 3 * tt) * p2[k + 1] + (ttt - tt) * m2 * span;
+        }
+        return new Vec3[] {new Vec3(out[0], out[1], out[2]), new Vec3(out[3], out[4], out[5])};
+    }
+
     private static Vec3 mix(Vec3 a, Vec3 b, double t) {
         double s = t * t * (3.0 - 2.0 * t);
         return a.add(b.subtract(a).scale(s));
@@ -166,21 +190,22 @@ final class FeudShowcase {
         steps.add(stand(y, 0.0, 9.0, 27.0, 0.0, 0.0, 0.0));
         steps.add(Step.waitTicks(50));
         steps.add(Step.screenshot("feld_aufmarsch"));
-        steps.add(Step.server(level -> FeudTestAccess.hurry(level, feud[0])));
-        steps.add(Step.until(() -> FeudTestAccess.act(feud[0]).equals("HAIL"), 200));
-        // Pfeilhagel: hinter den Schützen auf, dann seitlich übers Feld
-        film(steps, y, "film_hagel", 176, f -> { }, t -> new Vec3[] {mix(new Vec3(-27.0, 3.0, 5.0), new Vec3(-4.0, 6.0, 21.0), t), mix(new Vec3(-10.0, 4.6, -1.5), new Vec3(9.0, 2.4, -2.0), t)});
-        // Sturm und Zusammenprall
-        film(steps, y, "film_sturm", 180, f -> { }, t -> new Vec3[] {mix(new Vec3(0.0, 2.6, 19.0), new Vec3(0.5, 1.9, 8.5), t), mix(new Vec3(0.0, 1.5, 0.0), new Vec3(0.0, 1.3, 0.0), t)});
+        // die ganze Schlacht in einer Fahrt: hinter den Schützen, unter den Pfeilen, dann seitlich zum Sturm und mitten ins Getümmel
+        double[][] keys = {{0, -27.5, 3.1, 6.5, -10, 2.4, -1}, {55, -27.0, 3.3, 6.0, -9, 6.0, -1}, {120, -17.0, 6.6, 16.5, 3, 5.6, -1}, {190, -1.0, 5.2, 23.5, 0, 3.0, 0},
+                {245, 0.0, 3.0, 19.0, 0, 1.8, 0}, {305, 0.5, 2.2, 10.5, 0, 1.4, 0}, {380, 5.5, 2.5, 8.0, -0.5, 1.2, 0}, {460, 9.0, 2.1, 1.5, 0, 1.2, 0}};
+        steps.add(Step.record("film_schlacht", 460, f -> {
+            if (f == 2) {
+                later(level -> FeudTestAccess.hurry(level, feud[0]));
+            }
+        }, f -> 2, t -> {
+            Vec3[] now = ride(t, keys);
+            eye(y, now[0], now[1]);
+        }));
         steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Nach dem Sturm ({}): {} gegen {}, gefallen {}", FeudTestAccess.act(feud[0]), FeudTestAccess.men(level, feud[0], 1).size(),
                 FeudTestAccess.men(level, feud[0], -1).size(), FeudTestAccess.fallen(feud[0]))));
         steps.add(stand(y, 5.0, 12.0, 14.0, 0.0, 0.0, 0.0));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("feld_schlacht"));
-        film(steps, y, "film_getuemmel", 150, f -> { }, t -> {
-            double a = Math.toRadians(80.0 - 110.0 * t);
-            return new Vec3[] {new Vec3(Math.cos(a) * 9.0, 2.4 - 0.5 * t, Math.sin(a) * 9.0), new Vec3(0.0, 1.0, 0.0)};
-        });
         // die einen laufen davon, die anderen jubeln
         steps.add(Step.server(level -> FeudTestAccess.rout(level, feud[0], -1, 3)));
         film(steps, y, "film_sieg", 130, f -> { }, t -> new Vec3[] {mix(new Vec3(12.0, 2.4, 9.0), new Vec3(8.0, 3.4, 12.0), t), new Vec3(-1.0, 1.2, 0.0)});
@@ -258,6 +283,8 @@ final class FeudShowcase {
         film(steps, y, "film_danach", 190, f -> { }, t -> new Vec3[] {mix(new Vec3(-17.0, 2.2, 14.0), new Vec3(11.0, 2.6, 8.0), t), mix(new Vec3(-4.0, 1.2, 0.0), new Vec3(4.0, 1.4, -5.0), t)});
         steps.add(Step.command("time set 6000"));
         steps.add(Step.command("gamemode creative"));
+        steps.add(stand(y, 0.0, 12.0, 36.0, 0.0, 0.0, 0.0));                                    // (die Gräber entstehen nicht vor aller Augen)
+        steps.add(Step.waitTicks(10));
         steps.add(Step.server(level -> {
             Battlefields.devAge(level, field[0], 6000L);
             Battlefields.devSecond(level);
