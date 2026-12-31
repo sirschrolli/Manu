@@ -17,3 +17,1145 @@ index 1c03f733..0e5488db 100644
          Mind mind = this.minds.computeIfAbsent(entity, e -> new Mind(new DragonRig(NECKS, this.tails)));
          this.motion.pose(state, this.pose);
          // (der Schwanz der Drachen zieht seiner Bahn schon selbst nach, siehe DragonPoser: Die Federn sehen darum keine Drehung)
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
+index 13e69f75..fc94849e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DragonLooksShowcase.java
+@@ -657,6 +657,73 @@ final class DragonLooksShowcase {
+         }));
+     }
+ 
++    /** Rolle, Looping, Kehre, und ein Sprung aus dem Sattel, den er auffängt: über demselben Tal, aus der Nähe verfolgt. */
++    static void stunts(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        int cx = OX;
++        int cz = OZ + 300;
++        DragonEntity[] who = {null};
++        steps.add(Step.command("tp @s " + cx + " 130 " + cz));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.renderDistance().set(10);
++            minecraft.options.fov().set(62);
++        }));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.server(level -> {
++            valley(level, cx, stage.y, cz);
++            DragonEntity d = ModEntities.DRAGONS.get(DragonType.LIGHTNING).get().create(level, EntitySpawnReason.COMMAND);
++            d.removeAllGoals(goal -> true);
++            d.setPersistenceRequired();
++            d.applyStage(DragonStage.ADULT, false);
++            RulerShowcase.place(level, d, new Vec3(cx - 44.0, stage.y + 34.0, cz - 6.0), -90.0f, false);
++            dress(d, false, false, true, false);
++            d.fly(banner(level, io.github.sirschrolli.kingdomsatwar.war.Realm.EISENMARK));
++            d.setFlying(true);
++            Mannequin rider = rider(level, d);
++            rider.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE));
++            rider.setItemSlot(EquipmentSlot.LEGS, new ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
++            who[0] = d;
++        }));
++        steps.add(Step.waitForChunks(3000));
++        int[] tick = {0};
++        Vec3[] eye = {null};
++        steps.add(Step.record("film_drache_kunst", 190, minecraft -> {
++            DragonEntity d = who[0];
++            int t = tick[0]++;
++            minecraft.getSingleplayerServer().execute(() -> {
++                if (t == 0) {
++                    d.setPos(cx - 44.0, stage.y + 34.0, cz - 6.0);
++                    d.setYRot(-90.0f);
++                    d.setFlying(true);
++                }
++                if (d.flight().stunt() == null) {
++                    d.setDeltaMovement(Vec3.directionFromRotation(0.0f, d.getYRot()).scale(0.72).add(0.0, t < 20 ? 0.0 : 0.02, 0.0));
++                    d.setYBodyRot(d.getYRot());
++                    d.setYHeadRot(d.getYRot());
++                }
++                if (t == 18) {
++                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.ROLL_RIGHT);
++                } else if (t == 58) {
++                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.LOOP);
++                } else if (t == 124) {
++                    d.flight().begin(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt.TURN);
++                }
++                for (net.minecraft.world.entity.Entity e : d.getPassengers()) {
++                    e.setYRot(d.getYRot());
++                    e.setYHeadRot(d.getYRot());
++                    e.setYBodyRot(d.getYRot());
++                }
++            });
++            if (minecraft.level.getEntity(d.getId()) instanceof DragonEntity shown) {
++                Vec3 at = shown.position().add(0.0, 2.0, 0.0);
++                Vec3 wanted = at.add(t < 110 ? -4.0 : 8.0, 4.0, 17.0);
++                eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.09);
++                RulerShowcase.look(minecraft, eye[0], at);
++            }
++        }));
++    }
++
+     /** Das Drachenfenster: mit Sattel und Taschen, dazu ein Schlüpfling. */
+     static void window(Deque<Step> steps) {
+         Stage stage = new Stage();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index ebd9be34..1137b3ff 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -182,6 +182,7 @@ final class Showcase {
+                 case "drachen_fenster" -> DragonLooksShowcase.window(steps);
+                 case "drachen_wappen" -> DragonLooksShowcase.crest(steps);
+                 case "drachen_farben" -> DragonLooksShowcase.dyed(steps);
++                case "drachen_kunst" -> DragonLooksShowcase.stunts(steps);
+                 case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
+                 case "drachen_tal" -> DragonLooksShowcase.flight(steps, DragonType.FIRE);
+                 case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
+index dc4765b2..144e4bc8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonPoser.java
+@@ -57,6 +57,9 @@ public final class DragonPoser {
+         public boolean perched;
+         /** Trägt er Sattel oder Reiter, legen sich die Stacheln zwischen den Schultern an (0 bis 1, weich). */
+         public float mount;
++        /** Im Kunststück: Drehung um die Längsachse (nach rechts) und Überschlag nach hinten (Bogenmaß). */
++        public float spin;
++        public float over;
+         /** Wie hoch der Boden unter jedem Fuß ist (Blöcke über seinem Ort: vorn links, vorn rechts, hinten links, hinten rechts). */
+         public final float[] ground = new float[4];
+         /** Was ein Boss über seine gewöhnlichen Bewegungen legt (sonst {@code null}). */
+@@ -616,8 +619,8 @@ public final class DragonPoser {
+                 b[o + 4] *= this.bf;
+                 b[o + 5] = b[o + 5] * this.bf - (front + hind) * 0.5f * 0.94f;
+                 b[o + 6] *= this.bf;
+-                this.q.premul(this.r.rotationZ(in.bank * up * Mth.DEG_TO_RAD - tilt));
+-                this.q.premul(this.r.rotationX(-in.pitch * up * (1.0f - 0.75f * this.hovering) * Mth.DEG_TO_RAD - slope));
++                this.q.premul(this.r.rotationZ(in.bank * up * Mth.DEG_TO_RAD - tilt + in.spin));
++                this.q.premul(this.r.rotationX(-in.pitch * up * (1.0f - 0.75f * this.hovering) * Mth.DEG_TO_RAD - slope - in.over));
+                 if (extra != null) {
+                     b[o + 5] += extra.sink;
+                     this.q.premul(this.r.rotationZYX(extra.roll, extra.yaw, extra.pitch));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
+index 0f42aae1..892c2b54 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonRiders.java
+@@ -40,7 +40,15 @@ public final class DragonRiders {
+     @SubscribeEvent
+     static void registerModifiers(RegisterRenderStateModifiersEvent event) {
+         event.registerEntityModifier(new TypeToken<LivingEntityRenderer<? extends LivingEntity, LivingEntityRenderState, ?>>() {},
+-                (entity, state) -> state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z)));
++                (entity, state) -> {
++                    state.setRenderData(SEAT, seat(entity, state.partialTick, state.x, state.y, state.z));
++                    if (entity.getVehicle() instanceof DragonEntity dragon && dragon.flight().loops()) {
++                        // im Überschlag hält er sich fest und schaut geradeaus, wohin auch immer sein Blick gerade schwenkt
++                        state.bodyRot = Mth.rotLerp(state.partialTick, dragon.yBodyRotO, dragon.yBodyRot);
++                        state.yRot = 0.0f;
++                        state.xRot = 0.0f;
++                    }
++                });
+     }
+ 
+     /** Wo ein Punkt an {@code rider} wirklich ist, wenn der auf einem Drachen sitzt (sonst: unverändert). */
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java
+index 78abde54..572bee34 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonScreen.java
+@@ -215,6 +215,15 @@ public class DragonScreen extends AbstractContainerScreen<DragonMenu> implements
+             for (int i = 1; i <= HELP; i++) {
+                 lines.add(Component.translatable("gui.kingdomsatwar.dragon.help." + i).withStyle(net.minecraft.ChatFormatting.GRAY));
+             }
++            String fly = "gui.kingdomsatwar.dragon.help.fly";
++            lines.add(Component.empty());
++            lines.add(Component.translatable(fly, Component.keybind("key.sprint")).withStyle(net.minecraft.ChatFormatting.GOLD));
++            lines.add(Component.translatable(fly + ".1", Component.keybind("key.forward")).withStyle(net.minecraft.ChatFormatting.GRAY));
++            lines.add(Component.translatable(fly + ".2", Component.keybind("key.left"), Component.keybind("key.right")).withStyle(net.minecraft.ChatFormatting.GRAY));
++            lines.add(Component.translatable(fly + ".3", Component.keybind("key.back")).withStyle(net.minecraft.ChatFormatting.GRAY));
++            lines.add(Component.translatable(fly + ".4", Component.keybind("key.jump")).withStyle(net.minecraft.ChatFormatting.GRAY));
++            lines.add(Component.empty());
++            lines.add(Component.translatable("gui.kingdomsatwar.dragon.help.leap", Component.keybind("key.jump")).withStyle(net.minecraft.ChatFormatting.GRAY));
+             g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+         } else if (this.hoveredSlot instanceof DragonMenu.WornSlot slot && !slot.hasItem()) {
+             g.setTooltipForNextFrame(this.font, Component.translatable("gui.kingdomsatwar.dragon.slot." + slot.kind()), mouseX, mouseY);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSeatView.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSeatView.java
+new file mode 100644
+index 00000000..25d4ba86
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSeatView.java
+@@ -0,0 +1,119 @@
++package io.github.sirschrolli.kingdomsatwar.client.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.hero.HeroGui;
++import io.github.sirschrolli.kingdomsatwar.entity.RiderInput;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonFlight;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt;
++import net.minecraft.client.DeltaTracker;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.player.Input;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.client.event.ClientTickEvent;
++import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
++import net.neoforged.neoforge.client.event.ViewportEvent;
++import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Der Blick aus dem Sattel (seit 2.0): Bei Rolle, Looping und Kehre dreht sich in der Ich-Sicht die Welt mit (wer „Verzerrungseffekte“ in den Bedienungshilfen
++ * abschaltet, behält den Horizont gerade), nach der Kehre schaut man in die neue Richtung. Unter dem Fadenkreuz steht, wie viel Puste der Drache noch hat – nur, wenn sie fehlt.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
++public final class DragonSeatView {
++    public static final Identifier LAYER = KingdomsAtWar.id("dragon_breath");
++    private static final int WIDE = 58;
++
++    /** Wie weit er den Blick in dieser Kehre schon mitgedreht hat (Grad). */
++    private static float turned;
++    private static boolean turning;
++    private static float shown;
++
++    private DragonSeatView() {}
++
++    @SubscribeEvent
++    static void registerLayers(RegisterGuiLayersEvent event) {
++        RiderInput.screen = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
++        event.registerAbove(VanillaGuiLayers.CROSSHAIR, LAYER, DragonSeatView::render);
++    }
++
++    /** Der Drache, den der Spieler an diesem Bildschirm gerade lenkt. */
++    private static @Nullable DragonEntity steered() {
++        LocalPlayer player = Minecraft.getInstance().player;
++        return player != null && player.getVehicle() instanceof DragonEntity dragon && dragon.getControllingPassenger() == player ? dragon : null;
++    }
++
++    private static boolean rolls(Minecraft minecraft) {
++        return minecraft.options.getCameraType().isFirstPerson() && minecraft.options.screenEffectScale().get() > 0.3;
++    }
++
++    @SubscribeEvent
++    static void onTick(ClientTickEvent.Post event) {
++        DragonEntity dragon = steered();
++        LocalPlayer player = Minecraft.getInstance().player;
++        if (dragon == null || player == null) {
++            turning = false;
++            return;
++        }
++        boolean first = Minecraft.getInstance().options.getCameraType().isFirstPerson();
++        if (dragon.flight().stunt() == DragonStunt.TURN) {
++            if (!turning) {
++                turning = true;
++                turned = 0.0f;
++            }
++            if (!first) {
++                // von außen schwenkt der Blick in einem Zug um den Drachen herum
++                float step = 180.0f / DragonStunt.TURN.ticks();
++                player.setYRot(player.getYRot() + step);
++                turned += step;
++            }
++        } else if (turning) {
++            turning = false;
++            boolean done = Math.abs(Mth.wrapDegrees(dragon.getYRot() - (player.getYRot() - turned))) > 90.0f;
++            float rest = done ? 180.0f - turned : -turned;
++            player.setYRot(player.getYRot() + rest);
++            player.yRotO += rest;
++            player.yHeadRot = player.getYRot();
++            player.yHeadRotO = player.yHeadRot;
++            if (done && rolls(Minecraft.getInstance())) {
++                player.setXRot(-player.getXRot());
++                player.xRotO = player.getXRot();
++            }
++        }
++    }
++
++    @SubscribeEvent
++    static void onCamera(ViewportEvent.ComputeCameraAngles event) {
++        Minecraft minecraft = Minecraft.getInstance();
++        if (!rolls(minecraft) || !(minecraft.getCameraEntity() instanceof LocalPlayer player) || !(player.getVehicle() instanceof DragonEntity dragon) || dragon.flight().stunt() == null) {
++            return;
++        }
++        float partial = (float) event.getPartialTick();
++        event.setRoll(event.getRoll() + dragon.flight().spin(partial) * Mth.RAD_TO_DEG);
++        event.setPitch(event.getPitch() - dragon.flight().over(partial) * Mth.RAD_TO_DEG);
++    }
++
++    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
++        Minecraft minecraft = Minecraft.getInstance();
++        DragonEntity dragon = steered();
++        if (dragon == null || minecraft.gui.hud.isHidden()) {
++            shown = 0.0f;
++            return;
++        }
++        float breath = dragon.flight().breath() / DragonFlight.FULL;
++        shown = Mth.clamp(shown + (breath < 0.995f ? 0.12f : -0.05f) * delta.getRealtimeDeltaTicks(), 0.0f, 1.0f);
++        if (shown < 0.35f) {
++            return;
++        }
++        int x = (g.guiWidth() - WIDE) / 2;
++        int y = g.guiHeight() / 2 + 13;
++        HeroGui.bar(g, x, y, WIDE, 6, Math.max(0.0f, breath), Math.max(0.0f, breath), 0.0f, breath <= 0.0f ? 0xFFC2412D : breath < 0.25f ? 0xFFE08A2C : 0xFF8CC8E8);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+index ac0fb343..18058583 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/DragonRenderer.java
+@@ -154,6 +154,8 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
+         in.climb = (float) (dragon.getY() - dragon.yo);
+         in.bank = Mth.lerp(partialTicks, dragon.bankO, dragon.bank);
+         in.pitch = Mth.lerp(partialTicks, dragon.flightPitchO, dragon.flightPitch);
++        in.spin = dragon.flight().spin(partialTicks);
++        in.over = dragon.flight().over(partialTicks);
+         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
+         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
+         in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+index 39dfa0b6..e2d9a93a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
+@@ -693,6 +693,12 @@ final class ModAdvancements extends AdvancementSubProvider {
+                 .text("Room for Two", "Platz für zwei", "Get a dragon saddle and take a friend along", "Besorge dir einen Drachensattel und nimm einen Freund mit");
+         node("dragons/saddlebags", "dragons/saddle", ModItems.DRAGON_SADDLEBAGS).when("bags", p -> p.has(ModItems.DRAGON_SADDLEBAGS.get()))
+                 .text("Flying Luggage", "Fliegendes Gepäck", "Get saddlebags for your dragon", "Besorge Satteltaschen für deinen Drachen");
++        node("dragons/stunts", "dragons/ride", vanilla(Items.FEATHER)).goal().when("done", p -> granted())
++                .text("Aerobatics", "Kunstflieger", "Fly a roll, a loop and a turn without landing in between", "Flieg eine Rolle, einen Looping und eine Kehre, ohne dazwischen zu landen");
++        node("dragons/caught", "dragons/ride", vanilla(Items.SLIME_BALL)).goal().when("done", p -> granted())
++                .text("Trust Fall", "Blindes Vertrauen", "Jump off your dragon high up in the air and let him catch you", "Spring hoch oben von deinem Drachen und lass dich von ihm auffangen");
++        node("dragons/plunge", "dragons/caught", vanilla(Items.IRON_SWORD)).goal().when("done", p -> granted())
++                .text("Death From Above", "Tod von oben", "Jump off your dragon and strike an enemy as you fall", "Spring von deinem Drachen und triff im Fallen einen Feind");
+         rareDragon(DragonBreed.PYGMY, "Shoulder Guard", "Schulterwache", "Hatch a pygmy dragon – he sits on your shoulder and hisses at whatever sneaks up behind you",
+                 "Lass einen Zwergdrachen schlüpfen – er sitzt auf deiner Schulter und faucht, wenn sich hinter dir etwas anschleicht");
+         rareDragon(DragonBreed.CRYSTAL, "Clear as Crystal", "Klar wie Kristall", "Hatch a crystal dragon between amethysts", "Lass zwischen Amethysten einen Kristalldrachen schlüpfen");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
+index 27e07a7b..1dafe319 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
+@@ -378,6 +378,14 @@ public class ModLanguageProvider extends LanguageProvider {
+         text("gui.kingdomsatwar.dragon.help.5", "Dye: his scales take on the colour", "Farbstoff: Seine Schuppen nehmen die Farbe an");
+         text("gui.kingdomsatwar.dragon.help.6", "Water bucket: washes the dye off", "Wassereimer: wäscht die Farbe ab");
+         text("gui.kingdomsatwar.dragon.help.7", "Empty hand: ride; while sneaking: follow, stay, roam", "Leere Hand: aufsitzen; geduckt: folgen, bleiben, streifen");
++        text("gui.kingdomsatwar.dragon.help.fly", "In the air, with %s held …", "In der Luft, mit gehaltener Taste %s …");
++        text("gui.kingdomsatwar.dragon.help.fly.1", "%s: fly faster, as long as his breath lasts", "%s: schneller fliegen, solange seine Puste reicht");
++        text("gui.kingdomsatwar.dragon.help.fly.2", "%s or %s: roll – arrows miss you", "%s oder %s: Rolle – Pfeile gehen daneben");
++        text("gui.kingdomsatwar.dragon.help.fly.3", "%s: turn around", "%s: Kehre");
++        text("gui.kingdomsatwar.dragon.help.fly.4", "%s: loop", "%s: Looping");
++        text("gui.kingdomsatwar.dragon.help.leap", "Jump off high up: strike an enemy as you fall, or hold %s and he catches you", "Hoch oben abspringen: im Fallen einen Feind treffen oder %s halten, dann fängt er dich auf");
++        text("message.kingdomsatwar.dragon_leap", "Strike an enemy as you fall, or hold %s: %s will catch you", "Triff im Fallen einen Feind, oder halte %s: %s fängt dich auf");
++        text("message.kingdomsatwar.dragon_caught", "%s has caught you", "%s hat dich aufgefangen");
+         text("message.kingdomsatwar.dragon_dye_more", "For all his scales, %s needs %s of this dye", "Für alle Schuppen braucht %s %s von diesem Farbstoff");
+         text("gui.kingdomsatwar.dragon.scars", "Scars: %s", "Narben: %s");
+         text("gui.kingdomsatwar.dragon.rings", "Rings for fallen bosses: %s", "Ringe für besiegte Bosse: %s");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
+index 0c13668a..468a6568 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/RiderInput.java
+@@ -10,8 +10,16 @@ import net.minecraft.world.entity.player.Player;
+  * ohne „allow-flight“ würfe den Reiter nach vier Sekunden in der Luft hinaus).
+  */
+ public final class RiderInput {
++    /** Die Tasten des Spielers an diesem Bildschirm (der Client trägt das beim Start ein; auf einem Server ohne Bildschirm bleibt es leer). */
++    public static java.util.function.Function<Player, net.minecraft.world.entity.player.Input> screen = player -> net.minecraft.world.entity.player.Input.EMPTY;
++
+     private RiderInput() {}
+ 
++    /** Alles, was der Reiter gerade drückt. */
++    public static net.minecraft.world.entity.player.Input keys(Player rider) {
++        return rider instanceof ServerPlayer server ? server.getLastClientInput() : screen.apply(rider);
++    }
++
+     /** Hält der Reiter die Sprungtaste? */
+     public static boolean jumping(Player rider) {
+         return rider instanceof ServerPlayer server ? server.getLastClientInput().jump() : rider.isJumping();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
+index 7d4ff3ee..9c90a577 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonEntity.java
+@@ -117,6 +117,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     private static final byte EVENT_BITE = 111;
+     /** Biss mit Richtung: 112 tief hinab … 114 geradeaus … 116 hoch hinauf. */
+     private static final byte EVENT_BITE_AIMED = 114;
++    /** Womit ein Kunststück beginnt: 121 bis 124 (siehe {@link DragonStunt}). */
++    static final byte EVENT_STUNT = 121;
+     /** Prankenhieb und Schwanzhieb, je links und rechts: 117 bis 120. */
+     private static final byte EVENT_BLOW = 117;
+     private static final String[] BLOWS = {"pranke_l", "pranke_r", "schwanz_l", "schwanz_r"};
+@@ -210,6 +212,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     private final DragonTraits traits = new DragonTraits(this);
+     /** Was man ihm ansieht: Narben und Ringe. */
+     private final DragonMarks marks = new DragonMarks(this);
++    /** Kunststücke, Eilflug und Puste. */
++    private final DragonFlight flight = new DragonFlight(this);
+     /** Möchte der Zwergdrache (wieder) auf die Schulter? */
+     private boolean wantsPerch;
+     /** Wen er von dort oben anstarrt, und ab wann er wieder faucht. */
+@@ -398,6 +402,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     @Override
+     protected void removePassenger(Entity passenger) {
+         super.removePassenger(passenger);
++        if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
++            DragonLeap.begin(player, this);
++        }
+         if (this.wish >= 0 && !this.isVehicle() && !this.level().isClientSide()) {
+             int mode = this.wish;
+             this.wish = -1;
+@@ -543,6 +550,20 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+         return this.marks;
+     }
+ 
++    public DragonFlight flight() {
++        return this.flight;
++    }
++
++    /** Er schaut sofort dorthin (nach einer Kehre), ohne sich erst noch hinzudrehen. */
++    void face(float yaw) {
++        this.setYRot(yaw);
++        this.yRotO = yaw;
++        this.yBodyRot = yaw;
++        this.yBodyRotO = yaw;
++        this.yHeadRot = yaw;
++        this.yHeadRotO = yaw;
++    }
++
+     void showMarks() {
+         this.entityData.set(DATA_MARKS, this.marks.packed());
+     }
+@@ -639,7 +660,18 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             return;                                                                    // (er hält sich fest, siehe Perch)
+         }
+         if (this.isFlying()) {
+-            float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED);
++            Vec3 way = this.flight.way();
++            if (way != null) {
++                // im Kunststück folgt er seiner Bahn; stößt er an, ist es vorbei
++                this.setDeltaMovement(way);
++                this.move(net.minecraft.world.entity.MoverType.SELF, way);
++                if (this.horizontalCollision || this.verticalCollision) {
++                    this.flight.stop();
++                }
++                this.calculateEntityAnimation(true);
++                return;
++            }
++            float speed = (float) this.getAttributeValue(Attributes.FLYING_SPEED) * this.flight.pace();
+             // ohne Reiter fliegt er gemächlicher (sonst schösse er mit fast dreißig Blöcken je Sekunde in weiten Bögen umher)
+             this.travelFlying(input, speed * (this.isVehicle() ? 1.0f : 0.36f));
+             this.calculateEntityAnimation(true);
+@@ -704,6 +736,13 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     @Override
+     protected void tickRidden(Player controller, Vec3 riddenInput) {
+         super.tickRidden(controller, riddenInput);
++        this.flight.steer(controller);
++        if (this.flight.loops()) {
++            // im Überschlag hält er seine Richtung
++            this.setRot(this.flight.heading(), 0.0f);
++            this.yRotO = this.yBodyRot = this.yHeadRot = this.flight.heading();
++            return;
++        }
+         Vec2 rotation = new Vec2(controller.getXRot() * 0.5f, controller.getYRot());
+         float yRot = this.getYRot();
+         yRot += Mth.wrapDegrees(rotation.y - yRot) * (this.isFlying() ? 0.12f : 0.25f);
+@@ -1147,6 +1186,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+     @Override
+     public void tick() {
+         super.tick();
++        this.flight.tick();
+         if (this.level().isClientSide()) {
+             this.clientAnimTick();
+         }
+@@ -1177,7 +1217,7 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+ 
+         // Steigen und Sinken, Schräglage in Kurven
+         this.flightPitchO = this.flightPitch;
+-        float pitch = flying ? (float) Mth.clamp(Math.atan2(dy, Math.max(horizontal, 0.08)) * Mth.RAD_TO_DEG, -40.0, 35.0) : 0.0f;
++        float pitch = flying && !this.flight.loops() ? (float) Mth.clamp(Math.atan2(dy, Math.max(horizontal, 0.08)) * Mth.RAD_TO_DEG, -40.0, 35.0) : 0.0f;
+         this.flightPitch += (pitch - this.flightPitch) * 0.15f;
+         this.bankO = this.bank;
+         float bankWanted = flying ? Mth.clamp(-turn * 4.0f, -32.0f, 32.0f) : 0.0f;
+@@ -1458,6 +1498,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
+             this.blow = BLOWS[id - EVENT_BLOW];
+             this.blowLasts = BLOW_LASTS[1 + (id - EVENT_BLOW) / 2];
+             this.biteAnimation.start(this.tickCount);
++        } else if (id >= EVENT_STUNT && id < EVENT_STUNT + DragonStunt.values().length) {
++            this.flight.show(DragonStunt.values()[id - EVENT_STUNT]);
+         } else {
+             super.handleEntityEvent(id);
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonFlight.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonFlight.java
+new file mode 100644
+index 00000000..03cf1cc1
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonFlight.java
+@@ -0,0 +1,235 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.entity.RiderInput;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.player.Input;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.entity.projectile.Projectile;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Wie ein Drache gerade fliegt: welches Kunststück er vorführt ({@link DragonStunt}), ob er sich beeilt und wie viel Puste er dafür noch hat.
++ *
++ * <p>Auf seinem Rücken: Strg + links oder rechts = Fassrolle (Geschosse gehen daneben), Strg + zurück = Kehre, Strg + Sprung = Looping, Strg + vor = Eilflug. Der Server und der
++ * Bildschirm des Reiters kennen beide seine Tasten und rechnen dasselbe, jeder für sich; bewegt wird er auf dem Bildschirm des Reiters. Alle anderen erfahren nur, womit er beginnt.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class DragonFlight {
++    public static final float FULL = 100.0f;
++    /** So lange darf nach einem Kunststück keins mehr beginnen. */
++    private static final int REST = 10;
++    private static final float HURRY = 1.32f;
++
++    private final DragonEntity dragon;
++    private @Nullable DragonStunt stunt;
++    private int since;
++    private int rest;
++    private float heading;
++    private double speed;
++    private float breath = FULL;
++    private boolean hurries;
++    /** Welche Richtung zuletzt mit Strg gedrückt war (damit ein gehaltener Knopf nur einmal zählt). */
++    private int held;
++    /** Welche er schon gezeigt hat, seit er in der Luft ist (Bits). */
++    private int shown;
++
++    DragonFlight(DragonEntity dragon) {
++        this.dragon = dragon;
++    }
++
++    public @Nullable DragonStunt stunt() {
++        return this.stunt;
++    }
++
++    /** Überschlägt er sich gerade (Looping, Kehre)? Dann hält er seine Richtung, wohin auch immer sein Reiter schaut. */
++    public boolean loops() {
++        return this.stunt != null && !this.stunt.roll();
++    }
++
++    public float heading() {
++        return this.heading;
++    }
++
++    public float breath() {
++        return this.breath;
++    }
++
++    public boolean hurries() {
++        return this.hurries;
++    }
++
++    private float progress(float partial) {
++        return this.stunt == null ? 0.0f : Mth.clamp((this.since + partial) / this.stunt.ticks(), 0.0f, 1.0f);
++    }
++
++    /** Drehung um die Längsachse und Überschlag in diesem Augenblick (Bogenmaß). */
++    public float spin(float partial) {
++        return this.stunt == null ? 0.0f : this.stunt.spin(this.progress(partial));
++    }
++
++    public float over(float partial) {
++        return this.stunt == null ? 0.0f : this.stunt.over(this.progress(partial));
++    }
++
++    /** Weicht er gerade Geschossen aus? */
++    public boolean dodges() {
++        return this.stunt != null && this.stunt.roll() && this.since >= 1 && this.since <= this.stunt.ticks() - 3;
++    }
++
++    /** Wie viel schneller er im Eilflug ist. */
++    float pace() {
++        return this.hurries ? HURRY : 1.0f;
++    }
++
++    /** Beginnt ein Kunststück, wenn er in der Luft ist, Puste hat und genug Platz ist. */
++    public boolean begin(DragonStunt wanted) {
++        if (this.stunt != null || this.rest > 0 || !this.dragon.isFlying() || this.breath < wanted.cost() || this.dragon.isDeadOrDying()) {
++            return false;
++        }
++        this.breath -= wanted.cost();
++        this.start(wanted);
++        if (this.dragon.level() instanceof ServerLevel level) {
++            level.broadcastEntityEvent(this.dragon, (byte) (DragonEntity.EVENT_STUNT + wanted.ordinal()));
++            this.dragon.playSound(ModSounds.DRAGON_FLAP.get(), 2.0f, this.dragon.getVoicePitch() * 1.25f);
++            this.shown |= 1 << wanted.ordinal();
++            if ((this.shown & 12) == 12 && (this.shown & 3) != 0 && this.dragon.getControllingPassenger() instanceof ServerPlayer rider) {
++                io.github.sirschrolli.kingdomsatwar.advancement.Collector.give(rider, "dragons/stunts");
++            }
++        }
++        return true;
++    }
++
++    private void start(DragonStunt wanted) {
++        Vec3 v = this.dragon.getDeltaMovement();
++        this.stunt = wanted;
++        this.since = 0;
++        this.heading = this.dragon.getYRot();
++        Vec3 ahead = Vec3.directionFromRotation(0.0f, this.heading);
++        this.speed = Mth.clamp(v.x * ahead.x + v.z * ahead.z, wanted.roll() ? 0.2 : 0.62, 1.05);
++        this.hurries = false;
++    }
++
++    /** Die anderen erfahren vom Server, womit er beginnt (der Reiter weiß es schon). */
++    void show(DragonStunt wanted) {
++        if (this.stunt == null) {
++            this.start(wanted);
++        }
++    }
++
++    /** Er stößt an: Schluss mit der Vorführung. */
++    void stop() {
++        this.stunt = null;
++        this.rest = REST;
++    }
++
++    /** Was sein Reiter drückt (auf dem Server und auf dem Bildschirm des Reiters). */
++    void steer(Player rider) {
++        Input keys = RiderInput.keys(rider);
++        this.hurries = false;
++        if (!this.dragon.isFlying() || !keys.sprint()) {
++            this.held = 0;
++            return;
++        }
++        int now = keys.jump() ? 4 : keys.left() && !keys.right() ? 1 : keys.right() && !keys.left() ? 2 : keys.backward() ? 3 : 0;
++        if (now != 0 && now != this.held) {
++            this.begin(switch (now) {
++                case 1 -> DragonStunt.ROLL_LEFT;
++                case 2 -> DragonStunt.ROLL_RIGHT;
++                case 3 -> DragonStunt.TURN;
++                default -> DragonStunt.LOOP;
++            });
++        }
++        this.held = now;
++        if (now == 0 && keys.forward() && this.stunt == null && this.breath > 0.0f) {
++            this.hurries = true;
++            this.breath = Math.max(0.0f, this.breath - 0.9f);
++            if (this.breath <= 0.0f) {
++                this.breath = -20.0f;                                                 // ganz außer Atem: Er muss erst verschnaufen
++            }
++        }
++    }
++
++    /** Jeden Tick, auf beiden Seiten. */
++    void tick() {
++        if (this.rest > 0) {
++            this.rest--;
++        }
++        if (!this.hurries && this.stunt == null) {
++            this.breath = Math.min(FULL, this.breath + (this.dragon.isFlying() ? 0.55f : 1.2f));
++        }
++        if (!this.dragon.isFlying()) {
++            this.shown = 0;
++            this.stunt = null;
++            this.hurries = false;
++            return;
++        }
++        if (this.stunt == null) {
++            return;
++        }
++        this.since++;
++        if (this.dragon.level().isClientSide()) {
++            this.trail();
++        }
++        if (this.since >= this.stunt.ticks()) {
++            boolean turned = this.stunt == DragonStunt.TURN;
++            this.stop();
++            if (turned) {
++                // jetzt fliegt er wirklich in die andere Richtung
++                float yaw = Mth.wrapDegrees(this.heading + 180.0f);
++                this.dragon.face(yaw);
++                this.dragon.setDeltaMovement(Vec3.directionFromRotation(0.0f, yaw).scale(this.speed));
++            }
++        }
++    }
++
++    /** Wohin er sich im Kunststück bewegt ({@code null}: er führt gerade keins vor). */
++    @Nullable Vec3 way() {
++        if (this.stunt == null) {
++            return null;
++        }
++        Vec3 path = this.stunt.path(this.progress(0.5f), this.speed);
++        float yaw = this.stunt.roll() ? this.dragon.getYRot() : this.heading;
++        return path.yRot(-yaw * Mth.DEG_TO_RAD);
++    }
++
++    /** Wirbel an den Flügelspitzen. */
++    private void trail() {
++        DragonEntity d = this.dragon;
++        double wide = 5.2 * d.size();
++        float spin = this.spin(0.0f);
++        Vec3 side = new Vec3(Math.cos(spin) * wide, Math.sin(spin) * wide, 0.0).yRot(-d.getYRot() * Mth.DEG_TO_RAD);
++        Vec3 middle = d.position().add(0.0, 1.9 * d.size(), 0.0);
++        for (int i = -1; i <= 1; i += 2) {
++            Vec3 at = middle.add(side.scale(i));
++            d.level().addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, 0.0, 0.0, 0.0);
++        }
++    }
++
++    /** In der Fassrolle gehen Geschosse daneben – am Drachen und an allen, die auf ihm sitzen. */
++    @SubscribeEvent
++    static void onHurt(LivingIncomingDamageEvent event) {
++        if (!(event.getSource().getDirectEntity() instanceof Projectile)) {
++            return;
++        }
++        DragonEntity dragon = event.getEntity() instanceof DragonEntity d ? d : event.getEntity().getVehicle() instanceof DragonEntity d ? d : null;
++        if (dragon == null) {
++            return;
++        }
++        // ohne Reiter weicht er manchmal von selbst aus
++        if (dragon.isFlying() && !(dragon.getControllingPassenger() instanceof Player) && dragon.flight().stunt == null && dragon.getStage().number() >= 3 && dragon.getRandom().nextInt(3) == 0) {
++            dragon.flight().begin(dragon.getRandom().nextBoolean() ? DragonStunt.ROLL_LEFT : DragonStunt.ROLL_RIGHT);
++            event.setCanceled(dragon.flight().stunt != null);
++        } else if (dragon.flight().dodges()) {
++            event.setCanceled(true);
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java
+new file mode 100644
+index 00000000..e29060b8
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonLeap.java
+@@ -0,0 +1,198 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Collector;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.monster.Enemy;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.ClipContext;
++import net.minecraft.world.phys.BlockHitResult;
++import net.minecraft.world.phys.HitResult;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
++import net.neoforged.neoforge.event.tick.PlayerTickEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Abspringen vom fliegenden Drachen (seit 2.0). Wer hoch oben absteigt, kann zweierlei: mit der Waffe in der Hand auf einen Feind stürzen – je tiefer der Fall, desto härter der
++ * Hieb, und der Feind federt den Sturz ab –, oder die Sprungtaste halten: Dann stürzt sein Drache hinterher und fängt ihn auf.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class DragonLeap {
++    /** So hoch über dem Boden muss man abspringen, damit es zählt. */
++    private static final double HIGH = 6.0;
++    private static final double PLUNGE = 4.0;
++    private static final double REACH = 72.0;
++
++    private static final class Leap {
++        final UUID dragon;
++        double from;
++        int ticks;
++        boolean calls;
++
++        Leap(UUID dragon, double from) {
++            this.dragon = dragon;
++            this.from = from;
++        }
++    }
++
++    private static final Map<UUID, Leap> LEAPS = new HashMap<>();
++
++    private DragonLeap() {}
++
++    /** Er ist abgestiegen – war es hoch oben, beginnt der Sprung. */
++    static void begin(ServerPlayer player, DragonEntity dragon) {
++        if (!dragon.isFlying() || !player.isAlive() || player.isSpectator() || player.getAbilities().flying || depth(player, 24.0) < HIGH) {
++            return;
++        }
++        LEAPS.put(player.getUUID(), new Leap(dragon.getUUID(), player.getY()));
++        if (dragon.isOwnedBy(player)) {
++            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_leap", Component.keybind("key.jump"), dragon.getDisplayName()));
++        }
++    }
++
++    /** Fällt dieser Spieler gerade von seinem Drachen? */
++    public static boolean leaping(ServerPlayer player) {
++        return LEAPS.containsKey(player.getUUID());
++    }
++
++    /** Wie weit es unter ihm noch hinabgeht (höchstens {@code most}). */
++    private static double depth(ServerPlayer player, double most) {
++        Vec3 from = player.position();
++        BlockHitResult hit = player.level().clip(new ClipContext(from, from.add(0.0, -most, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
++        return hit.getType() == HitResult.Type.MISS ? most : from.y - hit.getLocation().y;
++    }
++
++    @SubscribeEvent
++    static void onTick(PlayerTickEvent.Post event) {
++        if (!(event.getEntity() instanceof ServerPlayer player)) {
++            return;
++        }
++        Leap leap = LEAPS.get(player.getUUID());
++        if (leap == null) {
++            return;
++        }
++        leap.ticks++;
++        if (player.onGround() && leap.ticks > 3 || player.isInWater() || player.isPassenger() || player.isFallFlying() || !player.isAlive() || player.getAbilities().flying || leap.ticks > 600) {
++            LEAPS.remove(player.getUUID());
++            return;
++        }
++        if (leap.ticks > 6 && player.getLastClientInput().jump()) {
++            leap.calls = true;
++        }
++        if (leap.calls && player.level().getEntity(leap.dragon) instanceof DragonEntity dragon) {
++            fetch(player, dragon, leap);
++        }
++    }
++
++    /** Er stürzt seinem Herrn nach und ist unter ihm, bevor der den Boden erreicht. */
++    static void fetch(ServerPlayer player, DragonEntity dragon, Leap leap) {
++        if (!dragon.isAlive() || !dragon.isOwnedBy(player) || dragon.isVehicle() || dragon.isInSittingPose() || !dragon.canFly() || !dragon.rideable() || dragon.distanceToSqr(player) > REACH * REACH) {
++            return;
++        }
++        dragon.setTarget(null);
++        dragon.getNavigation().stop();
++        if (!dragon.isFlying()) {
++            dragon.takeOff();
++        }
++        Vec3 seat = dragon.position().add(dragon.seat(0).scale(dragon.getScale()).yRot(-dragon.getYRot() * Mth.DEG_TO_RAD));
++        Vec3 gap = player.position().subtract(seat);
++        if (gap.lengthSqr() < 3.4 * 3.4) {
++            double fell = leap.from - player.getY();
++            LEAPS.remove(player.getUUID());
++            player.resetFallDistance();
++            dragon.setDeltaMovement(player.getDeltaMovement().scale(0.4));
++            if (player.startRiding(dragon)) {
++                dragon.playSound(ModSounds.DRAGON_FLAP.get(), 2.0f, 0.8f * dragon.getVoicePitch());
++                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.dragon_caught", dragon.getDisplayName()).withStyle(ChatFormatting.GOLD));
++                if (fell > 8.0) {
++                    Collector.give(player, "dragons/caught");
++                }
++            }
++            return;
++        }
++        // wo der Fallende sein wird, wenn er bei ihm ist; vor dem Boden muss es geschehen sein
++        double fall = Math.max(0.15, -player.getDeltaMovement().y);
++        double left = Math.max(1.0, (depth(player, 64.0) - 2.5) / (fall + 0.25));
++        double k = Mth.clamp(gap.length() / 1.9, 1.0, Math.min(14.0, left));
++        Vec3 meet = player.getDeltaMovement().multiply(k, 0.0, k).add(0.0, -(fall * k + 0.035 * k * k), 0.0);
++        Vec3 speed = gap.add(meet).scale(1.0 / k);
++        double most = left < 6.0 ? 9.0 : 3.2;
++        if (speed.length() > most) {
++            speed = speed.normalize().scale(most);
++        }
++        dragon.setDeltaMovement(speed);
++        float yaw = (float) (-Mth.atan2(speed.x, speed.z) * Mth.RAD_TO_DEG);
++        if (speed.horizontalDistanceSqr() > 0.04) {
++            dragon.setYRot(yaw);
++            dragon.yBodyRot = yaw;
++            dragon.yHeadRot = yaw;
++        }
++    }
++
++    /** Ein Hieb aus dem Fall: je tiefer, desto härter. */
++    @SubscribeEvent
++    static void onHit(LivingIncomingDamageEvent event) {
++        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getSource().getDirectEntity() != player) {
++            return;
++        }
++        Leap leap = LEAPS.get(player.getUUID());
++        LivingEntity victim = event.getEntity();
++        if (leap == null || victim.getUUID().equals(leap.dragon)) {
++            return;
++        }
++        double fall = leap.from - player.getY();
++        if (fall < PLUNGE) {
++            return;
++        }
++        if (!player.getMainHandItem().is(Items.MACE)) {                                 // (der Streitkolben rechnet seinen Fall schon selbst)
++            event.setAmount(event.getAmount() * (1.0f + (float) Math.min(1.25, (fall - PLUNGE) / 16.0)));
++        }
++        land(player, victim, leap);
++    }
++
++    /** Der Feind federt den Sturz ab, und wer dicht dabeisteht, wird umgeworfen. */
++    private static void land(ServerPlayer player, LivingEntity victim, Leap leap) {
++        ServerLevel level = (ServerLevel) victim.level();
++        player.resetFallDistance();
++        leap.from = player.getY();
++        Vec3 v = player.getDeltaMovement();
++        player.setDeltaMovement(v.x * 0.3, 0.42, v.z * 0.3);
++        player.connection.send(new ClientboundSetEntityMotionPacket(player));
++        level.sendParticles(ParticleTypes.GUST, victim.getX(), victim.getY() + 0.4, victim.getZ(), 2, 0.6, 0.1, 0.6, 0.0);
++        level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() * 0.7, victim.getZ(), 24, 0.4, 0.3, 0.4, 0.5);
++        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 1.0f, 1.0f);
++        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(3.0, 1.0, 3.0), e -> e != victim && e != player && e instanceof Enemy && e.isAlive())) {
++            near.knockback(0.9, victim.getX() - near.getX(), victim.getZ() - near.getZ(), level.damageSources().playerAttack(player), 4.0f);
++        }
++        Collector.give(player, "dragons/plunge");
++    }
++
++    /** (für Tests) Als hielte er die Sprungtaste. */
++    public static void call(ServerPlayer player) {
++        Leap leap = LEAPS.get(player.getUUID());
++        if (leap != null) {
++            leap.calls = true;
++        }
++    }
++
++    static @Nullable UUID dragon(ServerPlayer player) {
++        Leap leap = LEAPS.get(player.getUUID());
++        return leap == null ? null : leap.dragon;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStunt.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStunt.java
+new file mode 100644
+index 00000000..0dd4b1b2
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/dragon/DragonStunt.java
+@@ -0,0 +1,83 @@
++package io.github.sirschrolli.kingdomsatwar.entity.dragon;
++
++import net.minecraft.util.Mth;
++import net.minecraft.world.phys.Vec3;
++
++/**
++ * Flugkunststücke (seit 2.0): Fassrolle nach links und rechts, Looping und Kehre. Jedes ist eine Bahn (wohin er sich bewegt) und eine Drehung (wie er dabei liegt), beides nur
++ * vom Augenblick {@code t} (0 bis 1) abhängig – so sehen alle dasselbe, ohne dass mehr als der Beginn übers Netz geht.
++ */
++public enum DragonStunt {
++    ROLL_LEFT(18, 20.0f),
++    ROLL_RIGHT(18, 20.0f),
++    LOOP(38, 35.0f),
++    TURN(30, 25.0f);
++
++    /** Bis hierhin steigt er bei der Kehre rücklings hinauf, danach dreht er sich wieder auf den Bauch. */
++    private static final float OVER = 0.62f;
++
++    private final int ticks;
++    private final float cost;
++
++    DragonStunt(int ticks, float cost) {
++        this.ticks = ticks;
++        this.cost = cost;
++    }
++
++    /** So viele Ticks dauert es. */
++    public int ticks() {
++        return this.ticks;
++    }
++
++    /** So viel Puste kostet es (von {@value DragonFlight#FULL}). */
++    public float cost() {
++        return this.cost;
++    }
++
++    public boolean roll() {
++        return this == ROLL_LEFT || this == ROLL_RIGHT;
++    }
++
++    private static float ease(float t) {
++        t = Mth.clamp(t, 0.0f, 1.0f);
++        return t * t * (3.0f - 2.0f * t);
++    }
++
++    /** Fast gleichmäßig, nur am Anfang und Ende etwas weicher. */
++    private static float even(float t) {
++        t = Mth.clamp(t, 0.0f, 1.0f);
++        return Mth.lerp(0.35f, t, ease(t));
++    }
++
++    /** Wie weit er sich um seine Längsachse gedreht hat (Bogenmaß; größer null: nach rechts). */
++    public float spin(float t) {
++        return switch (this) {
++            case ROLL_LEFT -> -Mth.TWO_PI * ease(t);
++            case ROLL_RIGHT -> Mth.TWO_PI * ease(t);
++            case LOOP -> 0.0f;
++            case TURN -> Mth.PI * ease((t - OVER) / (1.0f - OVER));
++        };
++    }
++
++    /** Wie weit er sich nach hinten überschlagen hat (Bogenmaß). */
++    public float over(float t) {
++        return switch (this) {
++            case ROLL_LEFT, ROLL_RIGHT -> 0.0f;
++            case LOOP -> Mth.TWO_PI * even(t);
++            case TURN -> Mth.PI * ease(t / OVER);
++        };
++    }
++
++    /**
++     * Wohin er sich gerade bewegt: zur Seite (größer null: nach links), hinauf und voraus, in Vielfachen von {@code speed}; die Rolle trägt ihn zur Seite, Looping und Kehre
++     * folgen einem Kreis.
++     */
++    public Vec3 path(float t, double speed) {
++        if (this.roll()) {
++            double aside = 0.72 * Mth.sin(Mth.PI * Mth.clamp(t, 0.0f, 1.0f));
++            return new Vec3(this == ROLL_LEFT ? aside : -aside, 0.0, speed);
++        }
++        float over = this.over(t);
++        return new Vec3(0.0, Mth.sin(over) * speed, Mth.cos(over) * speed);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
+index f212cd34..131ae153 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DragonGearGameTests.java
+@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonMenu;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStunt;
+ import io.github.sirschrolli.kingdomsatwar.entity.dragon.Perch;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+@@ -56,6 +57,9 @@ final class DragonGearGameTests {
+ 
+     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DYED = test("dragon_dyed", DragonGearGameTests::dyed);
+ 
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STUNTS = test("dragon_stunts", DragonGearGameTests::stunts);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEAP = test("dragon_leap", DragonGearGameTests::leap);
++
+     private DragonGearGameTests() {}
+ 
+     private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> what) {
+@@ -65,7 +69,7 @@ final class DragonGearGameTests {
+     static void init() {}
+ 
+     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
+-        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED)) {
++        for (var test : java.util.List.of(SADDLE, BAGS, WINDOW, BLOWS, PYGMY, PYGMY_FIGHT, RARE, RARE_EGGS, CHARACTER, CHARACTER_DEEDS, MARKS, DYED, STUNTS, LEAP)) {
+             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
+                     new TestData<>(environment, Level.OVERWORLD, TOWN, 500, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
+         }
+@@ -237,6 +241,100 @@ final class DragonGearGameTests {
+         helper.succeed();
+     }
+ 
++    private static DragonEntity airborne(GameTestHelper helper, DragonBreed breed, double high) {
++        DragonEntity dragon = dragon(helper, breed, DragonStage.ADULT);
++        dragon.setNoAi(false);
++        dragon.removeAllGoals(goal -> true);
++        dragon.setPos(dragon.getX(), dragon.getY() + high, dragon.getZ());
++        dragon.setFlying(true);
++        return dragon;
++    }
++
++    /** Looping: hinauf, rücklings hinüber und wieder dort heraus, wo er begann. Kehre: Danach fliegt er höher und andersherum. Rolle: zur Seite, und Pfeile gehen daneben. */
++    private static void stunts(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        DragonEntity dragon = airborne(helper, DragonBreed.LIGHTNING, 14.0);
++        double[] top = {0.0};
++        double y = dragon.getY();
++        dragon.setDeltaMovement(0.0, 0.0, 0.7);
++        helper.assertTrue(dragon.flight().begin(DragonStunt.LOOP) && !dragon.flight().begin(DragonStunt.TURN), "Er beginnt keinen Looping oder zwei Kunststücke zugleich");
++        helper.onEachTick(() -> top[0] = Math.max(top[0], dragon.getY() - y));
++        helper.runAfterDelay(20, () -> helper.assertTrue(dragon.flight().over(0.0f) > 2.6f && dragon.flight().over(0.0f) < 4.2f, "In der Mitte liegt er nicht auf dem Rücken: " + dragon.flight().over(0.0f)));
++        helper.runAfterDelay(41, () -> {
++            helper.assertTrue(dragon.flight().stunt() == null && top[0] > 5.0 && Math.abs(dragon.getY() - y) < 2.5, "Der Looping geht nicht auf: höchstens " + top[0] + ", am Ende " + (dragon.getY() - y));
++            helper.assertTrue(dragon.flight().breath() < 90.0f, "Es kostet keine Puste");
++        });
++        double[] at = new double[2];
++        helper.runAfterDelay(60, () -> {
++            dragon.setYRot(0.0f);
++            at[0] = dragon.getY();
++            helper.assertTrue(dragon.flight().begin(DragonStunt.TURN), "Er macht keine Kehre (Puste " + dragon.flight().breath() + ")");
++        });
++        helper.runAfterDelay(92, () -> {
++            helper.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(dragon.getYRot() - 180.0f)) < 25.0f, "Nach der Kehre schaut er nach " + dragon.getYRot());
++            helper.assertTrue(dragon.getY() > at[0] + 2.0, "Die Kehre bringt ihn nicht höher: " + (dragon.getY() - at[0]));
++            dragon.setYRot(0.0f);
++            dragon.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
++        });
++        helper.runAfterDelay(200, () -> {
++            at[1] = dragon.getX();
++            helper.assertTrue(dragon.flight().begin(DragonStunt.ROLL_LEFT), "Er rollt nicht (Puste " + dragon.flight().breath() + ")");
++        });
++        helper.runAfterDelay(206, () -> {
++            var arrow = net.minecraft.world.entity.EntityTypes.ARROW.create(level, EntitySpawnReason.COMMAND);
++            float before = dragon.getHealth();
++            dragon.hurtServer(level, level.damageSources().arrow(arrow, null), 6.0f);
++            helper.assertTrue(dragon.getHealth() == before, "In der Rolle trifft ihn ein Pfeil");
++            arrow.discard();
++        });
++        helper.runAfterDelay(222, () -> {
++            helper.assertTrue(dragon.getX() > at[1] + 4.0, "Die Rolle nach links trägt ihn nicht zur Seite: " + (dragon.getX() - at[1]));
++            dragon.discard();
++            helper.succeed();
++        });
++    }
++
++    /** Wer abspringt, trifft im Fallen härter und fällt weich; wer ruft, sitzt wieder im Sattel, bevor er unten ist. */
++    private static void leap(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        DragonEntity dragon = airborne(helper, DragonBreed.EARTH, 26.0);
++        ServerPlayer owner = player(helper, dragon);
++        dragon.tame(owner);
++        owner.setPos(dragon.getX(), dragon.getY() + 3.0, dragon.getZ());
++        helper.assertTrue(owner.startRiding(dragon), "Er sitzt nicht auf");
++        owner.stopRiding();
++        helper.assertTrue(io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonLeap.leaping(owner), "Der Sprung aus der Höhe zählt nicht");
++        double[] down = {0.0, 0.0};
++        int[] phase = {0};
++        SoldierEntity foe = foe(level, owner.getX() + 9.0, helper.absolutePos(new BlockPos(0, TownGameTests.ground(helper), 0)).getY(), owner.getZ());
++        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
++        foe.setHealth(400.0f);
++        helper.onEachTick(() -> {
++            if (owner.isPassenger() || owner.isRemoved()) {
++                return;
++            }
++            // (ein Testspieler fällt nicht von selbst)
++            down[0] = Math.min(1.6, down[0] + 0.08);
++            owner.setPos(owner.getX(), owner.getY() - down[0], owner.getZ());
++            owner.setDeltaMovement(0.0, -down[0], 0.0);
++            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(owner));
++            if (phase[0] == 0 && owner.getY() < foe.getY() + 14.0) {
++                phase[0] = 1;
++                foe.hurtServer(level, level.damageSources().playerAttack(owner), 10.0f);
++                down[1] = 400.0f - foe.getHealth();
++                foe.discard();
++                io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonLeap.call(owner);
++            }
++        });
++        helper.succeedWhen(() -> {
++            helper.assertTrue(phase[0] == 1 && owner.getVehicle() == dragon, "Er fängt ihn nicht auf (Abstand " + dragon.distanceTo(owner) + ", Phase " + phase[0] + ")");
++            helper.assertTrue(owner.getY() > foe.getY() + 0.5, "Erst am Boden fängt er ihn auf");
++            helper.assertTrue(down[1] > 0.0, "Der Hieb aus dem Fall trifft nicht");
++            dragon.discard();
++            owner.discard();
++        });
++    }
++
+     /** Gibt ihm eine Kennung, zu der dieses Wesen gehört. */
+     private static void as(DragonEntity dragon, DragonCharacter character, DragonStage stage) {
+         java.util.UUID id = java.util.UUID.randomUUID();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 1307da62..554038ea 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -86,6 +86,7 @@ public final class SessionState {
+             // Handwerk, Kochen, Angeln
+             "fishing.Fishing: SESSIONS",
+             "entity.dragon.Perch: SITTING",
++            "entity.dragon.DragonLeap: LEAPS",
+             "fishing.FishingContest: CONTESTS",
+             "kitchen.Cooking: SESSIONS",
+             "kitchen.KitchenRecipes: CHEFS",
