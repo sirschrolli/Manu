@@ -208,6 +208,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                     if leer.any():
                         st[leer] = np.rint(st[~leer].reshape(-1, 4).mean(axis=0)).astype(np.uint8)
                         gs[leer] = 0
+                    gs[gs[..., 3] == 0] = 0
                     vz = 0.9 * fein if blicke[name] else 0.0                       # … und ein wenig weiter vorn, damit keine Höhlenkante sie verdeckt
                     za, zb = (vz if quer[0] == 2 else 0.0), (vz if quer[1] == 2 else 0.0)
                     flaechen.append([nr, s, ebene + (vz if achse == 2 else 0.0), oa + a0 * fein + za, ob + b0 * fein + zb, oa + a1 * fein + za, ob + b1 * fein + zb])

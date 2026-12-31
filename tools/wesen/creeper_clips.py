@@ -216,12 +216,13 @@ def spaehen(h: Haltung, a: Wer) -> None:
     if (x, y) not in merk:                                                          # von vorn herangetastet: Wo beginnt die Deckung?
         z = np.arange(16.0, -2.0, -0.25)
         vorn = -2.0
-        for s in (-1.3, 0.0, 1.3):
-            p = np.stack([np.full_like(z, x + s), np.full_like(z, y), z], -1).astype(np.float32)
-            innen = np.flatnonzero(h.w.knochen["tarnung"].szene.abstand(p) < 0.1)
-            if len(innen):
-                vorn = max(vorn, float(z[innen[0]]))
-        merk[(x, y)] = vorn + 0.45
+        for s in np.arange(-3.0, 3.01, 0.5) * a.versteck:                           # (über die ganze Breite und Höhe beider Augen, sonst schluckt eine Stufe sie halb)
+            for u in np.arange(-1.0, 1.01, 0.5) * a.versteck:
+                p = np.stack([np.full_like(z, x + s), np.full_like(z, y + u), z], -1).astype(np.float32)
+                innen = np.flatnonzero(h.w.knochen["tarnung"].szene.abstand(p) < 0.1)
+                if len(innen):
+                    vorn = max(vorn, float(z[innen[0]]))
+        merk[(x, y)] = vorn + 0.35
     m, t = h.lage("augen")
     ist = m @ np.array([0.0, 23.0, 3.6]) + t
     mk, _ = h.lage("kopf")
