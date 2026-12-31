@@ -159,6 +159,7 @@ public class DragonRenderer extends MobRenderer<DragonEntity, DragonRenderState,
         in.pace = Mth.lerp(partialTicks, dragon.strideSpeedO, dragon.strideSpeed);
         in.sit = Mth.lerp(partialTicks, dragon.sitBlendO, dragon.sitBlend) * (1.0f - in.air);
         in.sleep = Mth.lerp(partialTicks, dragon.sleepBlendO, dragon.sleepBlend) * (1.0f - in.air);
+        in.daze = Mth.lerp(partialTicks, dragon.dazeBlendO, dragon.dazeBlend) * (1.0f - in.air);
         in.hurt = dragon.hurtTime > 0 && dragon.hurtDuration > 0 ? Mth.clamp((dragon.hurtTime - partialTicks) / dragon.hurtDuration, 0.0f, 1.0f) : 0.0f;
         in.death = dragon.deathTime > 0 ? dragon.deathTime + partialTicks : 0.0f;
         in.lookYaw = Mth.wrapDegrees(Mth.rotLerp(partialTicks, dragon.yHeadRotO, dragon.yHeadRot) - in.yaw);

@@ -307,6 +307,98 @@ final class WildDragonShowcase {
         }));
     }
 
+    /** Raubzug: Ein Dorf, die Glocke läutet, die Leute rennen in die Häuser, zwei Ritter stellen sich ihm, am Ende trägt er ein Schaf davon. */
+    static void raid(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        int x = OX + 900;
+        int z = OZ + 40;
+        BlockPos[] center = {null};
+        DragonEntity[] who = {null};
+        SoldierEntity[] foe = new SoldierEntity[2];
+        steps.add(Step.command("tp @s " + x + " 90 " + z));
+        steps.add(Step.once(minecraft -> {
+            minecraft.options.renderDistance().set(10);
+            minecraft.options.fov().set(62);
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(3000));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand("place structure minecraft:village_plains " + x + " " + (int) stage.y + " " + z)));
+        steps.add(Step.waitTicks(100));
+        steps.add(Step.server(level -> {
+            BlockPos here = new BlockPos(x, (int) stage.y, z);
+            BlockPos bell = here;
+            double least = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(here.offset(-70, -8, -70), here.offset(70, 14, 70))) {
+                if (pos.distSqr(here) < least && level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BELL)) {
+                    least = pos.distSqr(here);
+                    bell = pos.immutable();
+                }
+            }
+            center[0] = bell;
+            int people = 0;
+            for (var villager : level.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(center[0]).inflate(80.0))) {
+                people++;
+            }
+            for (int i = people; i < 9; i++) {
+                var villager = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+                villager.snapTo(center[0].getX() + 3.5 - i * 1.4, center[0].getY(), center[0].getZ() + 4.5 + i % 3, 0.0f, 0.0f);
+                level.addFreshEntity(villager);
+            }
+            for (int i = 0; i < 5; i++) {
+                var sheep = net.minecraft.world.entity.EntityTypes.SHEEP.create(level, EntitySpawnReason.COMMAND);
+                sheep.snapTo(center[0].getX() - 9.5 + i * 1.6, center[0].getY(), center[0].getZ() + 11.5, 0.0f, 0.0f);
+                level.addFreshEntity(sheep);
+            }
+            foe[0] = knight(level, Vec3.atBottomCenterOf(center[0].offset(4, 0, 7)), 180.0f);
+            foe[1] = knight(level, Vec3.atBottomCenterOf(center[0].offset(-4, 0, 8)), 180.0f);
+            foe[0].setNoAi(false);
+            foe[1].setNoAi(false);
+            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] AUGE Dorf bei {}, {} Leute", center[0], people);
+        }));
+        steps.add(Step.once(minecraft -> {
+            if (center[0] != null) {
+                RulerShowcase.look(minecraft, Vec3.atCenterOf(center[0]).add(15.0, 10.0, 24.0), Vec3.atCenterOf(center[0]).add(0.0, 3.0, 0.0));
+            }
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(3000));
+        int[] tick = {0};
+        Vec3[] aim = {null};
+        Vec3[] eye = {null};
+        steps.add(Step.record("film_wild_raubzug", 560, minecraft -> {
+            if (center[0] == null) {
+                return;
+            }
+            int t = tick[0]++;
+            minecraft.getSingleplayerServer().execute(() -> {
+                ServerLevel level = minecraft.getSingleplayerServer().overworld();
+                if (t == 24) {
+                    var lair = WildTestAccess.settle(level, center[0].offset(-700, 0, -160), DragonBreed.FIRE, false);
+                    who[0] = WildTestAccess.raid(level, lair, center[0]);
+                }
+                for (SoldierEntity knight : foe) {
+                    if (knight != null && knight.isAlive()) {
+                        knight.setHealth(knight.getMaxHealth());
+                    }
+                }
+            });
+            Vec3 middle = Vec3.atCenterOf(center[0]);
+            Vec3 at = middle.add(0.0, 3.0, 0.0);
+            Vec3 wanted = middle.add(15.0, 10.0, 24.0);
+            if (who[0] != null && minecraft.level.getEntity(who[0].getId()) instanceof DragonEntity shown) {
+                Vec3 dragon = shown.position().add(0.0, 2.0, 0.0);
+                at = dragon.lerp(middle, Math.min(0.35, dragon.distanceTo(middle) * 0.004));
+                Vec3 away = dragon.subtract(middle).multiply(1.0, 0.0, 1.0);
+                away = away.lengthSqr() < 4.0 ? new Vec3(0.4, 0.0, 0.9) : away.normalize();
+                wanted = middle.subtract(away.yRot(0.5f).scale(24.0)).add(0.0, 11.0, 0.0);
+            }
+            eye[0] = eye[0] == null ? wanted : eye[0].lerp(wanted, 0.018);
+            aim[0] = aim[0] == null ? at : aim[0].lerp(at, 0.14);
+            RulerShowcase.look(minecraft, eye[0], aim[0]);
+        }));
+    }
+
     private static int i(DragonBreed breed) {
         return breed.ordinal();
     }

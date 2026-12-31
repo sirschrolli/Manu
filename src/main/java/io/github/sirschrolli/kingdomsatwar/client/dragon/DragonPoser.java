@@ -41,6 +41,8 @@ public final class DragonPoser {
         public float pace;
         public float sit;
         public float sleep;
+        /** Wie benommen er daliegt (nach einem Sturz aus dem Kampf in der Luft). */
+        public float daze;
         /** Was er gerade tut und wie lange schon (Ticks). */
         public @Nullable String act;
         public float since;
@@ -338,7 +340,10 @@ public final class DragonPoser {
         if (in.sleep > 0.001f) {
             this.over("schlafen", in.time + shift, smooth(in.sleep));
         }
-        float moving = Mth.clamp(in.pace * 4.0f, 0.0f, 1.0f) * (1.0f - in.sit) * (1.0f - in.sleep);
+        if (in.daze > 0.001f) {
+            this.over("benommen", in.time + shift, smooth(in.daze));
+        }
+        float moving = Mth.clamp(in.pace * 4.0f, 0.0f, 1.0f) * (1.0f - in.sit) * (1.0f - in.sleep) * (1.0f - in.daze);
         if (moving > 0.002f) {
             float running = io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonGait.run(in.pace);
             float stride = Mth.lerp(running, WALK, RUN) * this.bf * in.scale;
@@ -593,7 +598,7 @@ public final class DragonPoser {
             java.util.Arrays.fill(b, i * STEP + 7, i * STEP + 10, on ? 1.0f : 0.0f);
         }
         float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.30f);
-        float share = in.death > 0.0f || in.sleep > 0.5f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
+        float share = in.death > 0.0f || in.sleep > 0.5f || in.daze > 0.3f ? 0.0f : in.ridden && !in.aims ? 0.6f : 1.0f;
         this.headYaw += (Mth.clamp(in.lookYaw, -78.0f, 78.0f) * share - this.headYaw) * follow;
         this.headPitch += (Mth.clamp(in.lookPitch, -50.0f, 50.0f) * share - this.headPitch) * follow;
         float turning = -this.before(this.pastYaw, in.yaw, 4.0f) / 4.0f;                 // Grad je Tick, > 0 nach rechts

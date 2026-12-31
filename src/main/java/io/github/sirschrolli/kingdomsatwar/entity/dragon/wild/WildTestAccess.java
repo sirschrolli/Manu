@@ -40,6 +40,11 @@ public final class WildTestAccess {
         dragon.wild().restless();
     }
 
+    /** Was er gerade vorhat (für Fehlermeldungen). */
+    public static String state(DragonEntity dragon) {
+        return dragon.wild().describe();
+    }
+
     public static boolean over(ServerLevel level, BlockPos pos) {
         return WildRaids.over(level, pos);
     }

@@ -262,6 +262,31 @@ def schlafen(t: float) -> Pose:
     return p.seiten(f)
 
 
+@clip("benommen", 100, True)
+def benommen(t: float) -> Pose:
+    """Nach einem Sturz: platt auf dem Bauch, alle viere, Hals und Flügel von sich gestreckt; der Kopf hebt sich ein wenig, pendelt und sinkt wieder hin."""
+    p, u = stehend(), t / 100
+    atem = 0.5 - 0.5 * math.cos(TAU * u * 3)
+    muh = max(0.0, math.sin(TAU * u - 0.6)) ** 1.5                                       # (einmal je Runde versucht er aufzusehen)
+    p.atem = 1.0 + 0.06 * atem
+    p.ort += (0, -20.5 + 0.6 * atem, 0)
+    p.leib += (0, 0, 4)
+    p.fuss["vl"], p.fuss["vr"] = np.array([10.0, 0, 15.0]), np.array([-8.0, 0, 19.0])
+    p.fuss["hl"], p.fuss["hr"] = np.array([10.0, 0, 4.0]), np.array([-9.0, 0, 11.0])
+    p.lehn["hl"] = p.lehn["hr"] = 74
+    p.hals[:, 0] = np.array([13, 12, 3, -4, -9]) + np.array([-6, -5, -1, 4, 5]) * muh
+    p.hals[:, 1] = np.array([5, 5, 4, 2, 0]) + 5.0 * sin(u, 0.1)
+    p.kopf = np.array([-7.0 + 5.0 * muh, 12.0 * sin(u * 2, 0.1) * (0.4 + muh), 14.0 * sin(u, 0.35)])
+    p.schwanz[:, 0] = (-13, 2, 6, 4, 0, 0, 0, 0)
+    p.schwanz[:, 1] = (6, 10, 12, 10, 8, 4, 0, -4)
+    p.schwanz[7, 1] += 6 * sin(u * 2, 0.2)
+    p.lid = 0.30 + 0.30 * muh
+    p.kiefer = 9 + 5 * atem
+    p.zunge = 5
+    p.fluegel = {"l": flugel(-20, 26, 4, 0.34, biegung=-7, zu=0.10), "r": flugel(-24, 34, 4, 0.46, biegung=-7, zu=0.16)}
+    return p
+
+
 # ------------------------------------------------------------------ Fliegen
 
 def fliegend() -> Pose:

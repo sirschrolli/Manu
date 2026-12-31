@@ -30,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -471,9 +472,9 @@ public final class WildDragon {
     // Takt
     // =====================================================================================
 
-    /** Ist das ein Spieler, um den er sich schert? */
+    /** Ist das ein Spieler, um den er sich schert? (Auf „Friedlich“ lässt er sie alle in Ruhe.) */
     public static boolean fair(Player player) {
-        return player.isAlive() && !player.isCreative() && !player.isSpectator();
+        return player.isAlive() && !player.isCreative() && !player.isSpectator() && player.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     public void tick(ServerLevel level) {
@@ -840,6 +841,12 @@ public final class WildDragon {
 
     public int experience() {
         return this.dragon.getStage() == DragonStage.ELDER ? 220 : 130;
+    }
+
+    String describe() {
+        return this.mood + ", Griff bereit in " + this.gripReady + ", am Boden seit " + this.grounded + ", Ziel " + (this.dragon.getTarget() == null ? "keins"
+                : this.dragon.getTarget().getName().getString() + " in " + Math.round(this.dragon.distanceTo(this.dragon.getTarget()) * 10.0f) / 10.0f + " Blöcken")
+                + (this.dragon.isFlying() ? ", fliegt" : ", am Boden") + " bei " + this.dragon.blockPosition().toShortString();
     }
 
     /** (für Tests und Vorführungen) Er hebt gleich ab und greift zu. */

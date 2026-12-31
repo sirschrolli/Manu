@@ -158,6 +158,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
     /** 0 = wach, 1 = eingerollt schlafend (weich); {@code calm}: so viele Ticks war nichts mehr los. */
     public float sleepBlend;
     public float sleepBlendO;
+    /** Wie benommen er am Boden liegt. */
+    public float dazeBlend;
+    public float dazeBlendO;
     private int calm;
     /** Schräglage im Kurvenflug (Grad, geglättet). */
     public float bank;
@@ -1389,8 +1392,10 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             this.sleepBlend = this.sleepBlendO = 1.0f;                                 // (er lag schon da)
             this.sitBlend = 1.0f;
         }
+        this.dazeBlendO = this.dazeBlend;
+        this.dazeBlend = Mth.approach(this.dazeBlend, this.isStunned() ? 1.0f : 0.0f, this.isStunned() ? 0.16f : 0.05f);
         this.sitBlendO = this.sitBlend;
-        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() || this.isStunned() ? 1.0f : 0.0f, this.isPerched() || this.isStunned() ? 0.12f : 0.06f);
+        this.sitBlend = Mth.approach(this.sitBlend, this.isInSittingPose() || this.isPerched() ? 1.0f : 0.0f, this.isPerched() ? 0.12f : 0.06f);
         this.mountBlendO = this.mountBlend;
         this.mountBlend = Mth.approach(this.mountBlend, this.isVehicle() && !this.grips() ? 1.0f : 0.0f, 0.10f);
 
@@ -2613,6 +2618,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
         /** Greift er diesmal zu, und wohin (steht das fest, kann man ihm noch ausweichen)? */
         private boolean grabs;
         private @Nullable Vec3 aim;
+        /** Hat er schon Anlauf genommen und sich zu ihm umgedreht, und wie lange stößt er seitdem herab? */
+        private boolean lined;
+        private int dive;
 
         FightGoal(DragonEntity dragon) {
             this.dragon = dragon;
@@ -2677,7 +2685,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             if (d.helpless()) {
                 return;
             }
-            if (target instanceof DragonEntity foe && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
+            // (wer auf einem Drachen reitet, für den steht sein Drache ein)
+            DragonEntity foe = target instanceof DragonEntity other ? other : target.getVehicle() instanceof DragonEntity mount && !mount.grips() ? mount : null;
+            if (foe != null && foe != d && d.isFlying() && foe.isFlying() && d.tickCount % 5 == 0 && d.getRandom().nextInt(4) == 0 && DragonGrapple.begin(d, foe)) {
                 return;
             }
             this.phaseTicks++;
@@ -2708,6 +2718,9 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                 this.air(target);
             } else {
                 this.ground(target, dist);
+            }
+            if (this.phase == SWOOP && this.grabs) {
+                return;                                                                        // (jetzt gelten nur die Klauen: Ein Biss vorweg, und er drehte wieder ab)
             }
             this.breathe(target, dist);
             this.bite(target);
@@ -2778,9 +2791,8 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
                     this.phase(SWOOP);
                     this.grabs = d.wild().wantsGrip(target);
                     this.aim = null;
-                    if (this.grabs) {
-                        d.roar();                                                              // (wer das hört, springt besser zur Seite)
-                    }
+                    this.lined = false;
+                    this.dive = 0;
                 }
             } else if (this.grabs) {
                 this.grab(target);
@@ -2793,24 +2805,54 @@ public class DragonEntity extends TamableAnimal implements net.minecraft.world.e
             }
         }
 
-        /** Mit offenen Klauen herab: Auf den letzten Blöcken steht fest, wohin – wer dann zur Seite springt, entkommt. */
+        /**
+         * Anlauf: Aus dem Kreis heraus flöge er an ihm vorbei. Also erst ein Stück hinaus, dann wendet er, brüllt (wer das hört, springt besser zur Seite) und kommt
+         * in gerader Linie.
+         */
+        private boolean lineUp(LivingEntity target) {
+            DragonEntity d = this.dragon;
+            Vec3 flat = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0);
+            double away = flat.length();
+            Vec3 to = away < 0.5 ? Vec3.directionFromRotation(0.0f, d.getYRot()) : flat.scale(1.0 / away);
+            double start = 12.0 + 5.0 * d.size();
+            float off = Math.abs(Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0f - d.getYRot()));
+            if (this.dive == 0 && away < start && this.phaseTicks < 60) {
+                this.flyTo(target.getX() - to.x * (start + 8.0), target.getY() + 5.0 + 2.0 * d.size(), target.getZ() - to.z * (start + 8.0), 1.35);
+                return false;
+            }
+            this.dive = 1;                                                                         // (weit genug weg: umdrehen)
+            if (off > 16.0f && this.phaseTicks < 100) {
+                d.getMoveControl().setWantedPosition(d.getX() + to.x * 4.0, d.getY(), d.getZ() + to.z * 4.0, 0.7);
+                return false;
+            }
+            d.roar();
+            return true;
+        }
+
+        /** Mit offenen Klauen herab: Schon aus gut zehn Blöcken steht fest, wohin – wer dann zur Seite rennt, entkommt. */
         private void grab(LivingEntity target) {
             DragonEntity d = this.dragon;
+            if (!this.lined) {
+                this.lined = this.lineUp(target);
+                return;
+            }
+            this.dive++;
             double far = d.position().distanceTo(target.position());
-            if (this.aim == null && far < 9.0) {
+            if (this.aim == null && far < 9.0 + 5.0 * d.size()) {
                 Vec3 way = target.position().subtract(d.position()).multiply(1.0, 0.0, 1.0).normalize();
                 this.aim = target.position().add(way.scale(2.0));
             }
             Vec3 to = this.aim != null ? this.aim : target.position();
-            d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.55);
-            double reach = 1.7 * d.size() + target.getBbWidth() * 0.5 + 0.4;
-            if (far < reach && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
+            d.getMoveControl().setWantedPosition(to.x, to.y + 0.4, to.z, 1.3);
+            // von den Klauen bis an den Leib des Opfers: Er streift über es hinweg und greift von oben zu
+            double gap = Math.sqrt(target.getBoundingBox().distanceToSqr(d.position().add(0.0, 0.2, 0.0)));
+            if (gap < 1.15 * d.size() + 0.3 && d.level() instanceof ServerLevel level && d.wild().grip(level, target, true)) {
                 this.phase(d.grips() ? CARRY : CIRCLE);
                 this.grabs = false;
                 this.passes++;
                 return;
             }
-            if (this.phaseTicks > 60 || this.aim != null && d.position().distanceToSqr(this.aim) < 2.2 * 2.2) {
+            if (this.dive > 55 || this.aim != null && d.position().distanceToSqr(this.aim) < 1.6 * 1.6) {
                 this.grabs = false;
                 this.climb(target);
             }

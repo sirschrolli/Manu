@@ -186,6 +186,7 @@ final class Showcase {
                 case "drachen_horst" -> DragonLooksShowcase.roost(steps);
                 case "wild_kampf" -> WildDragonShowcase.fight(steps, io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed.FIRE);
                 case "wild_griff" -> WildDragonShowcase.grab(steps);
+                case "wild_raubzug" -> WildDragonShowcase.raid(steps);
                 case "wild_knaeuel" -> WildDragonShowcase.grapple(steps);
                 case "wild_reiter" -> WildDragonShowcase.rider(steps);
                 case "drachen_odem" -> DragonLooksShowcase.breaths(steps);
