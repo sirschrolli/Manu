@@ -42,10 +42,10 @@ index 622b4bf8..10c066bc 100644
          trophy(boss, "tide_spear", "reef_colossus");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/ArmorDebris.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/ArmorDebris.java
 new file mode 100644
-index 00000000..10a9792a
+index 00000000..feadd2ac
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/ArmorDebris.java
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,107 @@
 +package io.github.sirschrolli.kingdomsatwar.arms;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -131,6 +131,12 @@ index 00000000..10a9792a
 +            Vec3 after = this.getDeltaMovement();
 +            this.setDeltaMovement(after.x * 0.98, after.y * 0.98, after.z * 0.98);
 +        }
++    }
++
++    /** Es lebt nur auf diesem Bildschirm: Er allein rechnet, wohin es fliegt. */
++    @Override
++    protected boolean isLocalClientAuthoritative() {
++        return true;
 +    }
 +
 +    @Override
