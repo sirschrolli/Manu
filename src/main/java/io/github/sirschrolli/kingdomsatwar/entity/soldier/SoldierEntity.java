@@ -1052,6 +1052,11 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
             return this.level() instanceof ServerLevel field && io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.hates(field, man.raid(), this)
                     && (this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 24.0));
         }
+        // seit Teil 10: Weht über einer ausgehungerten Burg die weiße Fahne, ruhen auch ihre Waffen
+        if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity garrison && this.level() instanceof ServerLevel here
+                && io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.truce(here, garrison.realm(), this.getOwnerId())) {
+            return false;
+        }
         // seit 3.0.2: die Krieger eines Reichs, mit dem der Herr nicht im Krieg liegt, sind keine Feinde
         if (target instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity warrior && this.getOwnerId() != null
                 && this.level() instanceof ServerLevel level

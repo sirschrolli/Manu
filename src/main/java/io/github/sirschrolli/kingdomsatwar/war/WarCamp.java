@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Camps;
+import io.github.sirschrolli.kingdomsatwar.war.feud.BattleWreckBlock;
 import io.github.sirschrolli.kingdomsatwar.war.WarState.Placed;
 import io.github.sirschrolli.kingdomsatwar.war.WarState.War;
 import java.util.ArrayList;
@@ -173,7 +174,7 @@ final class WarCamp {
     }
 
     /** Setzt einen Block und merkt sich, was vorher da war. Was jemand gebaut hat (oder Truhen und dergleichen), bleibt unberührt. */
-    private static boolean put(ServerLevel level, War war, BlockPos pos, BlockState state) {
+    static boolean put(ServerLevel level, War war, BlockPos pos, BlockState state) {
         BlockState before = level.getBlockState(pos);
         if (before == state || before.hasBlockEntity() || !before.canBeReplaced() && !before.is(BlockTags.LEAVES) && !before.is(BlockTags.LOGS) && !before.is(BlockTags.FLOWERS)) {
             return false;
@@ -338,6 +339,30 @@ final class WarCamp {
             put(level, war, at.above(y), Blocks.SPRUCE_FENCE.defaultBlockState());
         }
         flag(level, war, at.above(3), realm, gate);
+    }
+
+    /** Ein Posten an einem der Wege (Teil 10): ein Feuer, zur Siedlung hin Spanische Reiter und Schützenschilde, dahinter ein Zelt und das Banner. */
+    static void post(ServerLevel level, War war, BlockPos fire, Realm realm) {
+        double in = Math.atan2(war.banner.getZ() - fire.getZ(), war.banner.getX() - fire.getX());
+        put(level, war, fire, Blocks.CAMPFIRE.defaultBlockState());
+        BlockState wreck = io.github.sirschrolli.kingdomsatwar.registry.Warfields.BATTLE_WRECK.get().defaultBlockState().setValue(BattleWreckBlock.SEARCHED, true)
+                .setValue(BattleWreckBlock.COLOR, realm.field()).setValue(BattleWreckBlock.FACING, Direction.getApproximateNearest(Math.cos(in), 0.0, Math.sin(in)));
+        double[][] things = {{6.0, -3.0, 0}, {6.4, 0.0, 0}, {6.0, 3.0, 0}, {4.0, -1.6, 1}, {4.0, 1.8, 1}};
+        for (double[] thing : things) {
+            BlockPos at = top(level, fire.offset((int) Math.round(Math.cos(in) * thing[0] - Math.sin(in) * thing[1]), 0, (int) Math.round(Math.sin(in) * thing[0] + Math.cos(in) * thing[1])));
+            if (Math.abs(at.getY() - fire.getY()) <= 3 && natural(level.getBlockState(at.below()))) {
+                put(level, war, at, wreck.setValue(BattleWreckBlock.KIND, thing[2] == 0 ? BattleWreckBlock.Kind.STAKES : BattleWreckBlock.Kind.PAVISE));
+            }
+        }
+        BlockPos pole = top(level, fire.offset((int) Math.round(-Math.cos(in) * 1.5 - Math.sin(in) * 4.0), 0, (int) Math.round(-Math.sin(in) * 1.5 + Math.cos(in) * 4.0)));
+        if (Math.abs(pole.getY() - fire.getY()) <= 3 && natural(level.getBlockState(pole.below()))) {
+            standard(level, war, pole, realm, in);
+        }
+        for (double turn : new double[] {Math.PI, Math.PI - 0.7, Math.PI + 0.7}) {
+            if (tent(level, war, fire, in + turn, 5.0)) {
+                break;
+            }
+        }
     }
 
     /** Das Banner des Reichs auf einer Stange. */

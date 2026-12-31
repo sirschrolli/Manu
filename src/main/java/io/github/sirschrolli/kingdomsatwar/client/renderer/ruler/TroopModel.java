@@ -68,10 +68,15 @@ public class TroopModel extends EntityModel<TroopRenderState> {
         return out;
     }
 
+    /** Was dieses Modell davon zeigt (die weiße Fahne eines Herolds zeichnet sich für sich). */
+    protected @Nullable TroopLook look(TroopRenderState state) {
+        return state.look;
+    }
+
     @Override
     public void setupAnim(TroopRenderState state) {
         super.setupAnim(state);
-        TroopLook look = state.look;
+        TroopLook look = this.look(state);
         RulerMotion motion = state.motion;
         if (look == null || motion == null) {
             return;

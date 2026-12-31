@@ -47,6 +47,63 @@ final class WarPlanShowcase {
     static void war(Deque<Step> steps) {
         int[] g = {Integer.MIN_VALUE};
         War[] war = {null};
+        town(steps, g);
+        steps.add(force(war, Stage.CAMP));
+        steps.add(Step.until(() -> war[0] != null, 400));
+        steps.add(Step.waitTicks(60));
+        camp(steps, war);
+    }
+
+    /** Das Heer liegt vor der Siedlung (Teil 10): der Ring aus Lager und Posten, dann der Herold. */
+    static void ring(Deque<Step> steps) {
+        int[] g = {Integer.MIN_VALUE};
+        War[] war = {null};
+        town(steps, g);
+        steps.add(Step.command("gamemode creative"));
+        steps.add(force(war, Stage.SIEGE));
+        steps.add(Step.until(() -> war[0] != null, 400));
+        steps.add(Step.command("time set 11300"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Belagert: Stufe {}, Lager {}, Posten {}, Krieger {}", war[0].stage(), war[0].camp(), war[0].posts(), war[0].men().size())));
+        steps.add(view(minecraft -> {
+            Vec3 camp = Vec3.atBottomCenterOf(war[0].camp() == null ? war[0].banner() : war[0].camp());
+            Vec3 banner = Vec3.atBottomCenterOf(war[0].banner());
+            Vec3 way = camp.subtract(banner).multiply(1.0, 0.0, 1.0).normalize();
+            return new Vec3[] {banner.add(way.scale(-20.0)).add(0.0, 21.0, 0.0), banner.add(way.scale(26.0))};
+        }));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.screenshot("ring_ueberblick"));
+        for (int i = 0; i < 3; i++) {
+            int which = i;
+            steps.add(view(minecraft -> {
+                List<BlockPos> posts = war[0].posts();
+                Vec3 post = Vec3.atBottomCenterOf(posts.isEmpty() ? war[0].banner() : posts.get(which % posts.size()));
+                Vec3 way = post.subtract(Vec3.atBottomCenterOf(war[0].banner())).multiply(1.0, 0.0, 1.0).normalize();
+                return new Vec3[] {post.add(way.scale(9.0)).add(-way.z * 3.0, 3.2, way.x * 3.0), post.add(way.scale(-6.0)).add(0.0, 1.0, 0.0)};
+            }));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.screenshot("ring_posten_" + (i + 1)));
+        }
+        steps.add(gate(war, 25.0, 25.0, 10.0));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("ring_lager"));
+        // der Herold am zweiten Tag
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d %d %d", OX + 3, g[0], OZ - 4))));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(level -> {
+            var herald = WarPlans.devHerald(level, war[0]);
+            KingdomsAtWar.LOGGER.info("[Showcase] Herold: {}", herald == null ? "keiner" : herald.blockPosition().toShortString());
+        }));
+        steps.add(Step.waitTicks(260));
+        steps.add(Step.screenshot("ring_herold"));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.server(level -> WarPlans.dismiss(level, war[0])));
+    }
+
+    private static void town(Deque<Step> steps, int[] g) {
         steps.add(Step.hud(false));
         steps.add(Step.command("time set 1000"));
         steps.add(Step.command("tp @s " + OX + " 140 " + (OZ + 30) + " 180 30"));
@@ -106,9 +163,9 @@ final class WarPlanShowcase {
             RealmState.of(level).save(level);
         }));
         steps.add(Step.waitTicks(40));
-        steps.add(force(war, Stage.CAMP));
-        steps.add(Step.until(() -> war[0] != null, 400));
-        steps.add(Step.waitTicks(60));
+    }
+
+    private static void camp(Deque<Step> steps, War[] war) {
         // das Lager
         // (Winkel vom Tor aus gemessen)
         double[][] shots = {{0.0, 26.0, 9.0}, {35.0, 24.0, 13.0}, {8.0, 12.5, 2.6}, {150.0, 27.0, 12.0}, {-20.0, 5.5, 2.4}};

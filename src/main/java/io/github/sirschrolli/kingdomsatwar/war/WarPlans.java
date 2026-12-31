@@ -66,7 +66,7 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class WarPlans {
-    private static final long DAY = 24000L;
+    static final long DAY = 24000L;
     /** So viele Krieger stehen höchstens zugleich im Feld (weniger, wenn der Server nicht mitkommt). */
     public static final int FIELD = 72;
     private static final int FIELD_SLOW = 40;
@@ -83,7 +83,7 @@ public final class WarPlans {
     /** So lange muss das Banner unverteidigt sein, bis sie plündern. */
     private static final int PLUNDER = 500;
     /** So lange wartet das Heer auf einen Spieler, der nicht da ist. */
-    private static final long PATIENCE = DAY * 6;
+    static final long PATIENCE = DAY * 6;
     /** So lange haben die Reiche nach einem Krieg genug. */
     private static final long PEACE_WON = DAY * 14;
     private static final long PEACE_LOST = DAY * 10;
@@ -137,6 +137,9 @@ public final class WarPlans {
 
     /** Ziehen Krieger mit dieser Kennung noch in einem Krieg? */
     public static boolean underway(ServerLevel level, UUID id) {
+        if (io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.underway(level, id)) {
+            return true;                                                                     // Teil 10: ein Nachschubzug oder ein Ausfall
+        }
         return io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.isCamp(id) ? io.github.sirschrolli.kingdomsatwar.war.feud.FieldBattle.underway(level, id) : byId(level, id) != null;
     }
 
@@ -340,6 +343,7 @@ public final class WarPlans {
                 case CAMP -> camp(level, war, town);
                 case ASSAULT -> assault(level, war, town);
                 case REGROUP -> regroup(level, war, town);
+                case SIEGE -> TownLeaguer.tick(level, war, town);
             }
         }
     }
@@ -542,7 +546,11 @@ public final class WarPlans {
             }
         }
         if (now >= war.due && present(level, war, PRESENT) != null) {
-            begin(level, war, town);
+            if (TownLeaguer.wanted(level, war, town)) {
+                TownLeaguer.surround(level, war, town);
+            } else {
+                begin(level, war, town);
+            }
         } else if (now > war.due + PATIENCE) {
             tell(level, war, Component.translatable("war.kingdomsatwar.leaves", names(war.allies)).withStyle(ChatFormatting.GRAY));
             cancel(level, war);
@@ -758,7 +766,7 @@ public final class WarPlans {
     // =====================================================================================
 
     /** Geschlagen: Kriegskasse, Ruhm – und ihre Burgen stehen eine Weile fast leer. */
-    private static void win(ServerLevel level, War war, Town town) {
+    static void win(ServerLevel level, War war, Town town) {
         int silver = 10 + war.total / 6;
         List<ItemStack> loot = List.of(new ItemStack(Coin.SILVER.item(), Math.min(64, silver)), new ItemStack(Coin.GOLD.item(), Math.max(1, war.total / 70)),
                 new ItemStack(Items.IRON_INGOT, 24), new ItemStack(ModItems.STEEL_INGOT.get(), 8), new ItemStack(Items.EMERALD, 8), new ItemStack(ModItems.GEMSTONE.get(), 3),
@@ -905,7 +913,7 @@ public final class WarPlans {
     }
 
     /** Wen der Krieg angeht: den Spieler, wer mit ihm regiert, und wer in der Nähe ist. */
-    private static List<ServerPlayer> audience(ServerLevel level, War war) {
+    static List<ServerPlayer> audience(ServerLevel level, War war) {
         Town town = Towns.of(level.getServer()).byId(war.town);
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
@@ -923,14 +931,15 @@ public final class WarPlans {
         }
     }
 
-    private static void updateBar(ServerLevel level, War war) {
+    static void updateBar(ServerLevel level, War war) {
         ServerBossEvent bar = BARS.computeIfAbsent(war.id, id -> {
             ServerBossEvent b = new ServerBossEvent(id, Component.empty(), war.leader().barColor(), BossEvent.BossBarOverlay.NOTCHED_20);
             b.setDarkenScreen(false);
             return b;
         });
         int alive = Math.max(0, war.total - war.fallen);
-        bar.setName(Component.translatable("war.kingdomsatwar.bar." + war.stage.getSerializedName(), names(war.allies), alive, war.total));
+        bar.setName(war.stage == Stage.SIEGE ? Component.translatable("war.kingdomsatwar.bar.siege", names(war.allies), war.siege + 1, TownLeaguer.DAYS)
+                : Component.translatable("war.kingdomsatwar.bar." + war.stage.getSerializedName(), names(war.allies), alive, war.total));
         bar.setProgress(war.total == 0 ? 0.0f : Mth.clamp((float) alive / war.total, 0.0f, 1.0f));
         Vec3 banner = Vec3.atCenterOf(war.banner);
         for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
@@ -988,14 +997,51 @@ public final class WarPlans {
         war.stage = stage;
         state(level).wars.add(war);
         plan(level, war);
-        if (stage == Stage.CAMP) {
+        if (stage == Stage.CAMP || stage == Stage.SIEGE) {
             war.stage = Stage.SCOUTS;
             pitch(level, war, town);
+            if (stage == Stage.SIEGE) {
+                TownLeaguer.surround(level, war, town);
+            }
         } else if (stage == Stage.ASSAULT) {
             begin(level, war, town);
         }
         save(level);
         return war;
+    }
+
+    /** Ein Herold des Heers vor der Siedlung: Er nennt seinen Preis, der Spieler antwortet. */
+    public static void ransom(ServerPlayer player, io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity herald) {
+        TownLeaguer.terms(player, herald);
+    }
+
+    public static void answer(ServerPlayer player, io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity herald, int choice) {
+        TownLeaguer.answer(player, herald, choice);
+    }
+
+    /** Liegt ein Heer vor dieser Siedlung? Dann kommt niemand herein. */
+    public static boolean surrounded(ServerLevel level, UUID town) {
+        War war = against(level, town);
+        return war != null && war.stage == Stage.SIEGE;
+    }
+
+    /** Steht das hier in einer Siedlung, vor der gerade ein Heer liegt? */
+    public static boolean surrounded(ServerLevel level, BlockPos pos) {
+        Town town = Towns.of(level.getServer()).at(level.dimension(), pos);
+        return town != null && surrounded(level.getServer().overworld(), town.id());
+    }
+
+    /** (Für Tests und Vorführungen:) Ein Tag der Belagerung vergeht; ein Herold kommt. */
+    public static void devDawn(ServerLevel level, War war) {
+        Town town = Towns.of(level.getServer()).byId(war.town);
+        if (town != null) {
+            TownLeaguer.dawn(level, war, town);
+        }
+    }
+
+    public static io.github.sirschrolli.kingdomsatwar.war.feud.@Nullable MessengerEntity devHerald(ServerLevel level, War war) {
+        Town town = Towns.of(level.getServer()).byId(war.town);
+        return town == null ? null : TownLeaguer.herald(level, war, town);
     }
 
     /** Dieser Krieg findet nicht statt; seine Krieger verschwinden. */

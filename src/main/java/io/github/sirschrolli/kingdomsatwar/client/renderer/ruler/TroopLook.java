@@ -56,6 +56,18 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return KNOWN.computeIfAbsent(new Key("envoy", false, "-", Math.floorMod(number, VARIETY), 0, ""), TroopLook::dress);
     }
 
+    /** Der Herold unter der weißen Fahne (Teil 10): gekleidet wie der Gesandte; statt der Urkunde trägt er die Fahne ({@link #whiteFlag}). */
+    public static TroopLook herald(int number) {
+        return KNOWN.computeIfAbsent(new Key("herald", false, "-", Math.floorMod(number, VARIETY), 0, ""), TroopLook::dress);
+    }
+
+    /** Nur die Fahne in seiner Hand (sie wird für sich gezeichnet, denn sie ist weiß). */
+    static TroopLook whiteFlag() {
+        List<String> wear = List.of("wp_banner");
+        return KNOWN.computeIfAbsent(new Key("flag", false, "-", 0, 0, ""), key -> new TroopLook("banner", flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of()),
+                new boolean[TroopData.FOLK_BONES.size()], 0, chains("banner", wear, List.of())));
+    }
+
     /** Derselbe Mann als Lenker eines Streitwagens: das Schwert in der Scheide, die Zügel in den Fäusten. */
     public static TroopLook driver(WarriorRole role, int number, int worn) {
         return KNOWN.computeIfAbsent(new Key(role.id(), true, "-", Math.floorMod(number, VARIETY), worn, ""), TroopLook::dress);
@@ -89,9 +101,10 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     }
 
     private static TroopLook dress(Key key) {
-        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(key.role, TroopData.ROLES.get("footman"));
+        boolean herald = key.role.equals("herald");
+        TroopData.Outfit outfit = TroopData.ROLES.getOrDefault(herald ? "envoy" : key.role, TroopData.ROLES.get("footman"));
         boolean berserker = key.role.equals(WarriorRole.BERSERKER.id());
-        String moves = key.reins ? "reins" : outfit.moves();
+        String moves = key.reins ? "reins" : herald ? "banner" : outfit.moves();
         Random random = new Random(key.number * 0x9E3779B97F4A7C15L ^ key.role.hashCode() * 31L);
         random.nextInt();
         List<String> wear = new ArrayList<>(outfit.wear());
@@ -100,6 +113,9 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             if (!piece.isEmpty()) {
                 wear.add(piece);
             }
+        }
+        if (herald) {
+            wear.remove("wp_charter");
         }
         if (!key.guard.equals("-")) {
             wear.addAll(TroopData.GUARDS.get(key.guard));

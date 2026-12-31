@@ -392,6 +392,10 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.away").withStyle(ChatFormatting.GOLD));
             return false;
         }
+        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, this.worldPosition)) {
+            player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.besieged").withStyle(ChatFormatting.RED));
+            return false;
+        }
         VillageLocator.Found target = this.selectedVillage();
         if (target == null || !this.reachable(target.center())) {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.map_table.no_target").withStyle(ChatFormatting.GOLD));
@@ -486,6 +490,9 @@ public class MapTableBlockEntity extends BlockEntity implements WorldlyContainer
                 this.arrive(level);
             }
             return;
+        }
+        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, this.worldPosition)) {
+            return;                                                                          // (seit 2.0: Ein Heer sperrt die Wege, sie wartet, bis es abzieht)
         }
         // zurück: Ist jemand in der Nähe, kommt sie sichtbar heim – sonst liegt der Erlös einfach in der Kasse
         Vec3 center = Vec3.atCenterOf(this.worldPosition);

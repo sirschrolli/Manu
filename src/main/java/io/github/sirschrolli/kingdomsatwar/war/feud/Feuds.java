@@ -698,6 +698,14 @@ public final class Feuds {
         if (!(level.getEntity(entity) instanceof MessengerEntity messenger) || !messenger.waits() || !player.getUUID().equals(messenger.seeks()) || messenger.distanceToSqr(player) > 100.0) {
             return;
         }
+        if (messenger.errand() == MessengerEntity.TERMS) {
+            io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.answer(player, messenger, choice);
+            return;
+        }
+        if (messenger.errand() == MessengerEntity.RANSOM) {
+            io.github.sirschrolli.kingdomsatwar.war.WarPlans.answer(player, messenger, choice);
+            return;
+        }
         Feud feud = byId(level, messenger.feud());
         if (feud == null || feud.stage == Feud.Stage.BATTLE) {
             messenger.answered();

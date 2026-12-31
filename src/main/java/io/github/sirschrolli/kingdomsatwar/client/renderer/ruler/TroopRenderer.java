@@ -71,6 +71,16 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         return models(context).folk;
     }
 
+    /** Die weiße Fahne eines Herolds: derselbe Kleiderschrank, von dem nur die Fahne zu sehen ist (sie hat ihre eigene Farbe). */
+    static TroopModel flag(EntityRendererProvider.Context context) {
+        return new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true) {
+            @Override
+            protected TroopLook look(TroopRenderState state) {
+                return TroopLook.whiteFlag();
+            }
+        };
+    }
+
     private static Models models(EntityRendererProvider.Context context) {
         return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true),
                 new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), false)));

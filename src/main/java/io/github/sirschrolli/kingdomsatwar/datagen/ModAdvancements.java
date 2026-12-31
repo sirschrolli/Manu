@@ -522,6 +522,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Kingmaker", "Königsmacher", "Help a realm to win its war", "Hilf einem Reich, seinen Krieg zu gewinnen");
         node("kingdoms/two_purses", "kingdoms/field_battle", vanilla(Items.GOLD_INGOT)).when("both", p -> granted())
                 .text("Two Purses", "Zwei Geldbeutel", "Take the gold of both sides in a war", "Nimm in einem Krieg das Gold beider Seiten");
+        // seit 2.0, Teil 10: aushungern und ausgehungert werden
+        node("kingdoms/supply_train", "kingdoms/realm_warrior", vanilla(Items.HAY_BLOCK)).when("caught", p -> granted())
+                .text("No Bread Today", "Heute kein Brot", "Intercept a supply train on its way to a besieged castle", "Fange einen Nachschubzug für eine belagerte Burg ab");
+        node("kingdoms/sortie", "kingdoms/supply_train", vanilla(Items.TORCH)).when("beaten", p -> granted())
+                .text("Night Shift", "Nachtschicht", "Beat back a sortie from a besieged castle", "Schlage einen Ausfall aus einer belagerten Burg zurück");
+        node("kingdoms/starved_out", "kingdoms/supply_train", vanilla(Items.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE))).goal().when("flag", p -> granted())
+                .text("Starved Out", "Ausgehungert", "Starve a castle until it surrenders", "Hungere eine Burg aus, bis sie sich ergibt");
+        node("kingdoms/held_out", "kingdoms/realm_warrior", vanilla(Items.BREAD)).goal().when("days", p -> granted())
+                .text("The Longer Breath", "Der längere Atem", "Hold out in your settlement until the besiegers give up", "Halte in deiner Siedlung durch, bis die Belagerer aufgeben");
         node("kingdoms/dragon_rider", "kingdoms/realm_warrior", ModItems.DRAGON_SADDLE).goal().any()
                 .when("rider", p -> p.kill(ModEntities.REALM_WARRIORS.get(WarriorRole.DRAGON_RIDER).get())).when("dragon", p -> granted())
                 .text("Shot Out of the Sky", "Vom Himmel geholt", "Defeat a dragon rider of a foreign realm or bring down his dragon",

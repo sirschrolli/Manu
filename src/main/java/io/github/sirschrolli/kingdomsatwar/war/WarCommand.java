@@ -35,6 +35,12 @@ public final class WarCommand {
                 .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
                 .then(Commands.literal("reiche").executes(context -> feud(context.getSource())))
                 .then(Commands.literal("schlacht").executes(context -> battle(context.getSource())))
+                .then(Commands.literal("ring").executes(context -> start(context.getSource(), Stage.SIEGE)))
+                .then(Commands.literal("belagern").executes(context -> besiege(context.getSource(), ""))
+                        .then(Commands.literal("zug").executes(context -> besiege(context.getSource(), "zug")))
+                        .then(Commands.literal("ausfall").executes(context -> besiege(context.getSource(), "ausfall")))
+                        .then(Commands.literal("hunger").executes(context -> besiege(context.getSource(), "hunger")))
+                        .then(Commands.literal("fahne").executes(context -> besiege(context.getSource(), "fahne"))))
                 .then(Commands.literal("weiter").executes(context -> next(context.getSource())))
                 .then(Commands.literal("stop").executes(context -> stop(context.getSource())));
     }
@@ -62,7 +68,39 @@ public final class WarCommand {
             source.sendFailure(Component.translatable("command.kingdomsatwar.raid.no_room"));
             return 0;
         }
-        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war." + (stage == Stage.COUNCIL ? "council" : stage == Stage.CAMP ? "camp" : "assault")), true);
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war." + (stage == Stage.COUNCIL ? "council" : stage == Stage.CAMP || stage == Stage.SIEGE ? "camp" : "assault")), true);
+        return 1;
+    }
+
+    /** Die nächste fremde Burg belagern, auch ohne Zelte und Soldaten (seit Teil 10) – oder dort gleich etwas geschehen lassen. */
+    public static int besiege(CommandSourceStack source, String what) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = source.getServer().overworld();
+        io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguer mine = null;
+        for (io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguer leaguer : io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.all(level)) {
+            mine = leaguer.player().equals(player.getUUID()) ? leaguer : mine;
+        }
+        if (mine == null && what.isEmpty()) {
+            mine = io.github.sirschrolli.kingdomsatwar.war.leaguer.LeaguerTestAccess.begin(level, player, player.blockPosition());
+            if (mine != null) {
+                Component name = mine.realm().displayName();
+                source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.leaguer.begin", name), true);
+                return 1;
+            }
+        }
+        if (mine == null) {
+            source.sendFailure(Component.translatable("command.kingdomsatwar.leaguer.none"));
+            return 0;
+        }
+        switch (what) {
+            case "zug" -> io.github.sirschrolli.kingdomsatwar.war.leaguer.LeaguerTestAccess.train(level, mine, player, null, 0.0f);
+            case "ausfall" -> io.github.sirschrolli.kingdomsatwar.war.leaguer.LeaguerTestAccess.sortie(level, mine, player);
+            case "hunger" -> io.github.sirschrolli.kingdomsatwar.war.leaguer.LeaguerTestAccess.stores(mine, Math.max(0.01f, mine.stores() - 1.0f));
+            case "fahne" -> io.github.sirschrolli.kingdomsatwar.war.leaguer.LeaguerTestAccess.flag(level, mine, player);
+            default -> {
+            }
+        }
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.leaguer.done"), true);
         return 1;
     }
 
@@ -113,6 +151,7 @@ public final class WarCommand {
 
     public static int stop(CommandSourceStack source) {
         io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.reset(source.getServer().overworld());
+        io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.reset(source.getServer().overworld());
         WarPlans.reset(source.getServer().overworld());
         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war.stopped"), true);
         return 1;

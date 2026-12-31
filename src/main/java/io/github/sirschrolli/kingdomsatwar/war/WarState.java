@@ -29,7 +29,9 @@ public final class WarState {
         /** Der Angriff. */
         ASSAULT,
         /** Zurückgeschlagen: Das Heer sammelt sich und fasst einen neuen Plan. */
-        REGROUP;
+        REGROUP,
+        /** Teil 10: Das Heer liegt vor der Siedlung und wartet, bis ihr das Essen ausgeht. */
+        SIEGE;
 
         static final Codec<Stage> CODEC = StringRepresentable.fromEnum(Stage::values);
 
@@ -91,6 +93,11 @@ public final class WarState {
         /** Der Rat ist gestört worden: Ein Verbündeter ist abgesprungen. */
         boolean disturbed;
         int heard;
+        // die Belagerung (Teil 10): seit wie vielen Tagen (−1: keine), an welchem Tag zuletzt gezählt, wie viele davon die Siedlung hungerte, wo die Posten stehen
+        int siege = -1;
+        long dawn;
+        int hunger;
+        final List<BlockPos> posts = new ArrayList<>();
 
         /** Er hat den Rat der Herrscher belauscht. */
         public static final int HEARD = 1;
@@ -144,6 +151,10 @@ public final class WarState {
             this.blocks.addAll(tag.read("Blocks", Placed.CODEC.listOf()).orElse(List.of()));
             this.disturbed = tag.getBooleanOr("Disturbed", false);
             this.heard = tag.getIntOr("Heard", 0);
+            this.siege = tag.getIntOr("Siege", -1);
+            this.dawn = tag.getLongOr("Dawn", 0L);
+            this.hunger = tag.getIntOr("Hunger", 0);
+            this.posts.addAll(tag.read("Posts", BlockPos.CODEC.listOf()).orElse(List.of()));
         }
 
         private CompoundTag write() {
@@ -176,6 +187,10 @@ public final class WarState {
             tag.store("Blocks", Placed.CODEC.listOf(), List.copyOf(this.blocks));
             tag.putBoolean("Disturbed", this.disturbed);
             tag.putInt("Heard", this.heard);
+            tag.putInt("Siege", this.siege);
+            tag.putLong("Dawn", this.dawn);
+            tag.putInt("Hunger", this.hunger);
+            tag.store("Posts", BlockPos.CODEC.listOf(), List.copyOf(this.posts));
             return tag;
         }
 
@@ -230,6 +245,15 @@ public final class WarState {
 
         public int known() {
             return this.known;
+        }
+
+        /** Seit wie vielen Tagen sie die Siedlung belagern (−1: gar nicht). */
+        public int siege() {
+            return this.siege;
+        }
+
+        public List<BlockPos> posts() {
+            return List.copyOf(this.posts);
         }
 
         public int scouted() {

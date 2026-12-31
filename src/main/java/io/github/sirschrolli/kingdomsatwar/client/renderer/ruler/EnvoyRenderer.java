@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,6 +35,16 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
     public EnvoyRenderer(EntityRendererProvider.Context context) {
         super(context, TroopRenderer.gear(context), 0.5f);
         this.folk = TroopRenderer.folk(context);
+        TroopModel flag = TroopRenderer.flag(context);
+        this.addLayer(new RenderLayer<>(this) {
+            @Override
+            public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
+                if (state.flag != null && !state.isInvisible) {
+                    collector.order(0).submitModel(flag, state, poseStack, RenderTypes.entityCutout(state.flag), light, LivingEntityRenderer.getOverlayCoords(state, 0.0f), -1, null,
+                            state.outlineColor);
+                }
+            }
+        });
         this.addLayer(new RenderLayer<>(this) {
             @Override
             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
@@ -57,7 +69,10 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
     @Override
     public void extractRenderState(RealmEnvoyEntity envoy, TroopRenderState state, float partialTicks) {
         super.extractRenderState(envoy, state, partialTicks);
-        TroopLook look = TroopLook.envoy(envoy.getUUID().hashCode());
+        // ein Herold kommt unter der weißen Fahne (Teil 10)
+        boolean white = envoy.getMainHandItem().is(Items.BANNER.pick(DyeColor.WHITE));
+        TroopLook look = white ? TroopLook.herald(envoy.getUUID().hashCode()) : TroopLook.envoy(envoy.getUUID().hashCode());
+        state.flag = white ? TroopTextures.white() : null;
         RulerMotion motion = RulerMotion.of("troop_" + look.moves());
         state.look = look;
         state.motion = motion;
@@ -79,7 +94,7 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
             state.move = motion.number(fall.name);
             state.moveTime = state.deathTime * fall.ticks / RealmEnvoyEntity.FALL_TICKS;
         }
-        RulerAnimator animator = this.animators.computeIfAbsent(envoy, e -> new RulerAnimator(motion));
+        RulerAnimator animator = this.animators.compute(envoy, (e, known) -> known == null || known.motion() != motion ? new RulerAnimator(motion) : known);
         RulerAnimator.Input in = state.input;
         Vec3 at = envoy.getPosition(partialTicks);
         in.time = envoy.tickCount + partialTicks;

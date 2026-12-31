@@ -384,8 +384,8 @@ public final class RealmWar {
             return 0;
         }
         BlockPos center = piece.center();
-        // seit 3.0.4: Saboteure halten den Nachschub auf
-        if (state.sabotaged(realm, now)) {
+        // seit 3.0.4: Saboteure halten den Nachschub auf; seit 2.0, Teil 10: In eine belagerte Burg kommt niemand hinein
+        if (state.sabotaged(realm, now) || io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.besieged(level, realm)) {
             state.setLastReinforcement(realm, now);
             state.save(level);
             return 0;

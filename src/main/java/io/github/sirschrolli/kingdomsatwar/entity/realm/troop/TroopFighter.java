@@ -947,7 +947,7 @@ public final class TroopFighter {
     /** So viel richtet ein einfacher Hieb von ihm an. */
     public float might(ServerLevel level) {
         return (float) this.me.getAttributeValue(Attributes.ATTACK_DAMAGE) * Reign.sabotage(level, this.me.realm()) * (this.roused > level.getGameTime() ? 1.15f : 1.0f)
-                * (this.me.mind() == null ? 1.0f : this.me.mind().might(level));
+                * (this.me.mind() == null ? 1.0f : this.me.mind().might(level)) * (this.me.post() == null ? 1.0f : io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.strength(level, this.me.realm()));
     }
 
     /**

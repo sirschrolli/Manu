@@ -39,6 +39,7 @@ public final class SessionState {
             "arms.FinalBlow: SAFE",
             "war.feud.FieldBattle: BARS",
             "war.feud.BattleActs: SCENES",
+            "war.leaguer.Leaguers: BARS",
             "war.feud.RealmChart: JOBS",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",

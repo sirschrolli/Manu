@@ -13,6 +13,8 @@ public class TroopRenderState extends LivingEntityRenderState {
     /** Die Textur der Ausrüstung und die der Leute ({@code null}: wird gerade erst gerechnet). */
     public @Nullable Identifier gear;
     public @Nullable Identifier folk;
+    /** Die weiße Fahne eines Herolds ({@code null}: Er trägt keine). */
+    public @Nullable Identifier flag;
     /** Nah genug für kleine Teile? */
     public boolean near = true;
     /** Ist die Armbrust gespannt? */

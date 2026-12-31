@@ -429,6 +429,9 @@ public final class TownLife {
         }
         life.settlerDay = day;
         Towns.of(level.getServer()).save(level.getServer());
+        if (io.github.sirschrolli.kingdomsatwar.war.WarPlans.surrounded(level, town.id())) {
+            return;                                                                          // (seit 2.0: Ein Heer sperrt alle Wege)
+        }
         Outlook outlook = outlook(level, town, TownFood.pantry(level, town));
         if (outlook.state() == Welcome.OPEN && level.getRandom().nextInt(100) < outlook.chance()) {
             settle(level, town);

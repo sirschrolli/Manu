@@ -144,9 +144,12 @@ public class WarTableScreen extends Screen implements UiTheme.ParchmentStyle {
         this.campaignButton = this.addRenderableWidget(new WoodButton(this.left + WIDTH - LIST_X - third, this.top + BAR_Y, third, BUTTON_H,
                 Component.translatable("gui.kingdomsatwar.recruitment.march"), button -> this.campaign()));
         // die Hauptleute der Reiche, die man kennt (Teil 10), über dem Fenster rechts
-        this.addRenderableWidget(new WoodButton(this.left + WIDTH - 112, Math.max(2, this.top - 22), 108, BUTTON_H, Component.translatable("gui.kingdomsatwar.captains.open"),
+        this.addRenderableWidget(new WoodButton(this.left + 2, Math.max(2, this.top - 22), 98, BUTTON_H, Component.translatable("gui.kingdomsatwar.leaguer.open"),
+                button -> ClientPacketDistributor.sendToServer(new io.github.sirschrolli.kingdomsatwar.network.LeaguerRequestPayload(this.tablePos,
+                        io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.VIEW))).icon(new ItemStack(io.github.sirschrolli.kingdomsatwar.registry.Camps.WAR_DRUM.get())));
+        this.addRenderableWidget(new WoodButton(this.left + WIDTH - 102, Math.max(2, this.top - 22), 100, BUTTON_H, Component.translatable("gui.kingdomsatwar.captains.open"),
                 button -> ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.CaptainListRequestPayload.INSTANCE)).icon(new ItemStack(Items.GOLDEN_HELMET)));
-        this.addRenderableWidget(new WoodButton(this.left + WIDTH - 112 - 126, Math.max(2, this.top - 22), 122, BUTTON_H, Component.translatable("gui.kingdomsatwar.chart.open"),
+        this.addRenderableWidget(new WoodButton(this.left + 102, Math.max(2, this.top - 22), 114, BUTTON_H, Component.translatable("gui.kingdomsatwar.chart.open"),
                 button -> {
                     ClientPacketDistributor.sendToServer(io.github.sirschrolli.kingdomsatwar.network.RealmChartRequestPayload.INSTANCE);
                     button.active = false;                                                    // (die Karte wird gezeichnet und geht gleich auf)

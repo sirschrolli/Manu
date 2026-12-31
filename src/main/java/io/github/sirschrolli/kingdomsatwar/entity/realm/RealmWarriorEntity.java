@@ -1255,7 +1255,10 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
         }
         if (!battle && source.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()
                 && !RealmState.of(level).isConquered(this.realm())) {
-            if (io.github.sirschrolli.kingdomsatwar.war.Diplomacy.whiteFlag(player)) {
+            if (io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.truce(level, this.realm(), player.getUUID())) {
+                // Teil 10: Über ihrer Burg weht die weiße Fahne, und er schlägt trotzdem zu
+                io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.struck(level, this, player.getUUID());
+            } else if (io.github.sirschrolli.kingdomsatwar.war.Diplomacy.whiteFlag(player)) {
                 // Verrat unter der weißen Fahne
                 io.github.sirschrolli.kingdomsatwar.war.Diplomacy.treachery(level, player, this.realm());
             } else if (io.github.sirschrolli.kingdomsatwar.war.Diplomacy.welcome(level, this.realm(), player)) {

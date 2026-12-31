@@ -275,8 +275,8 @@ public final class Diplomacy {
      * dem Reich hat oder dem es Tribut zahlt.
      */
     public static boolean welcome(ServerLevel level, Realm realm, Player player) {
-        if (underWhiteFlag(level, player, realm)) {
-            return true;
+        if (underWhiteFlag(level, player, realm) || io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.parleys(level, realm, player)) {
+            return true;                                                                     // (Teil 10: Über einer ausgehungerten Burg weht die weiße Fahne)
         }
         RealmState state = RealmState.of(level);
         if (state.atWar(realm, player.getUUID())) {

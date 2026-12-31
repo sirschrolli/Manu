@@ -71,6 +71,24 @@ final class TroopTextures {
         return texture(entry, "gear " + name);
     }
 
+    /** Dieselbe Ausrüstung, alles Tuch ohne Farben und Wappen: die weiße Fahne ({@code null}: wird noch gerechnet). */
+    static @Nullable Identifier white() {
+        return texture(GEAR.computeIfAbsent("-white-", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            Map<String, String> choice = choice(Realm.SILBERAU);
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int[] cloth = LordTextures.fine(LordTraits.dyeRamp(net.minecraft.world.item.DyeColor.WHITE));
+                int[][] ramps = ramps(choice);
+                for (String key : List.of("field", "charge", "border")) {
+                    ramps[TroopData.KEYS.indexOf(key)] = cloth;
+                }
+                int[][] arms = new int[LordTextures.CLOTH_W * LordTextures.CLOTH_H][];
+                java.util.Arrays.fill(arms, cloth);
+                return compose(resources, "gear", ramps, arms);
+            }, Util.backgroundExecutor()));
+        }), "white flag");
+    }
+
     private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
 
     /** Kratzer und Scharten im Stahl, Schmutz auf allem. */

@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.war.feud;
 
 import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -26,6 +27,8 @@ public class MessengerEntity extends RealmEnvoyEntity {
     private @Nullable UUID feud;
     private int side;
     private @Nullable UUID seeks;
+    /** Was er will: PLEA, TERMS oder RANSOM. */
+    private int errand;
     private int age;
     /** Er hat seine Antwort (oder wartet nicht länger) und geht. */
     private boolean done;
@@ -48,6 +51,26 @@ public class MessengerEntity extends RealmEnvoyEntity {
         this.setRealm(feud.realm(side));
         this.setCustomName(Component.translatable("feud.kingdomsatwar.messenger", feud.realm(side).shortName()));
         this.setCustomNameVisible(true);
+    }
+
+    /** Womit er kommt: Er wirbt um Hilfe – oder er kommt unter der weißen Fahne (eine Burg ergibt sich, ein Heer verlangt Lösegeld). */
+    public static final int PLEA = 0;
+    public static final int TERMS = 1;
+    public static final int RANSOM = 2;
+
+    /** Er kommt als Herold, mit der weißen Fahne in der Hand. */
+    public void sue(Realm realm, ServerPlayer to, int errand) {
+        this.errand = errand;
+        this.seeks = to.getUUID();
+        this.setRealm(realm);
+        this.setCustomName(Component.translatable("leaguer.kingdomsatwar.herald.name", realm.shortName()));
+        this.setCustomNameVisible(true);
+        this.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE)));
+        this.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0.0f);
+    }
+
+    public int errand() {
+        return this.errand;
     }
 
     public @Nullable UUID feud() {
@@ -103,7 +126,11 @@ public class MessengerEntity extends RealmEnvoyEntity {
             return InteractionResult.CONSUME;
         }
         this.gesture(TALKS + this.random.nextInt(3));
-        Feuds.open(level, server, this);
+        switch (this.errand) {
+            case TERMS -> io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.terms(server, this);
+            case RANSOM -> io.github.sirschrolli.kingdomsatwar.war.WarPlans.ransom(server, this);
+            default -> Feuds.open(level, server, this);
+        }
         return InteractionResult.CONSUME;
     }
 
@@ -117,6 +144,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
             output.store("Seeks", UUIDUtil.CODEC, this.seeks);
         }
         output.putInt("Side", this.side);
+        output.putInt("Errand", this.errand);
         output.putInt("ErrandAge", this.age);
         output.putBoolean("Done", this.done);
     }
@@ -127,6 +155,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
         this.feud = input.read("Feud", UUIDUtil.CODEC).orElse(null);
         this.seeks = input.read("Seeks", UUIDUtil.CODEC).orElse(null);
         this.side = input.getIntOr("Side", 1);
+        this.errand = input.getIntOr("Errand", PLEA);
         this.age = input.getIntOr("ErrandAge", 0);
         this.done = input.getBooleanOr("Done", false);
     }

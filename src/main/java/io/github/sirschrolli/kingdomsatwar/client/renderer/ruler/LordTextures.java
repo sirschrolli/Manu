@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 public final class LordTextures {
     private static final int MAX = 24;
     // das Tuch auf den Bannermustern: 20 × 40 Bildpunkte ab (1, 1) auf 64
-    private static final int CLOTH_W = 20;
-    private static final int CLOTH_H = 40;
+    static final int CLOTH_W = 20;
+    static final int CLOTH_H = 40;
 
     private record Key(String realm, boolean broken) {}
 
