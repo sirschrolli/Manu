@@ -280,7 +280,8 @@ final class MonsterGameTests {
             mob.setCustomName(Component.literal("Probe " + i));
             mob.setNoAi(true);
             mob.setPersistenceRequired();
-            BlockPos pos = helper.absolutePos(new BlockPos(1 + (i % 4) * 2, 1, 1 + (i / 4) * 2));
+            // (alle innerhalb der Arena: Daneben kann ein Chunk liegen, der nicht geladen ist)
+            BlockPos pos = helper.absolutePos(new BlockPos((i % 5) * 2, 1, 1 + (i / 5) * 2));
             mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0f, 0.0f);
             expected.put(mob.getUUID(), pair.getValue());
             level.addFreshEntity(mob);

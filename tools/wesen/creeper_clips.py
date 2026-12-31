@@ -211,13 +211,14 @@ def spaehen(h: Haltung, a: Wer) -> None:
     """Rückt das Glühen der Augen an die Vorderseite des Verstecks: Dort glimmen sie zwischen Blättern, im Schnee oder in der Muschel."""
     if a.spaeht is None:
         return
+    h.gross("augen", 1.7, 1.0, 1.0)
     x, y = a.spaeht
     merk = h.w.info.setdefault("spaeht", {})
     if (x, y) not in merk:                                                          # von vorn herangetastet: Wo beginnt die Deckung?
         z = np.arange(16.0, -2.0, -0.25)
         vorn = -2.0
-        for s in np.arange(-3.0, 3.01, 0.5) * a.versteck:                           # (über die ganze Breite und Höhe beider Augen, sonst schluckt eine Stufe sie halb)
-            for u in np.arange(-1.0, 1.01, 0.5) * a.versteck:
+        for s in np.arange(-5.0, 5.01, 0.5) * a.versteck:                           # (über die ganze Breite und Höhe beider Augen, sonst schluckt eine Stufe sie halb)
+            for u in np.arange(-1.5, 1.51, 0.5) * a.versteck:
                 p = np.stack([np.full_like(z, x + s), np.full_like(z, y + u), z], -1).astype(np.float32)
                 innen = np.flatnonzero(h.w.knochen["tarnung"].szene.abstand(p) < 0.1)
                 if len(innen):
@@ -281,9 +282,9 @@ def verstecken(a: Wer, dauer=15, platzt=1.0, wedelt=1.0) -> list[Clip]:
         # zwei Augen glimmen auf, blinzeln, verschwinden
         t = h.t
         k = kf(t, (52, 0.0), (56, 1.0), (70, 1.0), (72, 0.0), (74, 1.0), (92, 1.0), (97, 0.0))
-        blick(h, k)
+        blick(h, k * 1.7)                                                           # (im Spiel sind sie nur zwei Bildpunkte klein: So sieht man sie)
         spaehen(h, a)
-        h.glut = 0.75 + 0.15 * h.welle(0.25)
+        h.glut = 1.7 + 0.25 * h.welle(0.25)
         h.s["tarnung"] = np.array([1 + 0.006 * h.welle(0.25), 1 + 0.010 * h.welle(0.25, 0.2), 1 + 0.006 * h.welle(0.25)])
         h.dreh("tarnung", 0.5 * wedelt * h.welle(0.25, 0.1), 0, 0.8 * wedelt * h.welle(0.125))
         a.bei(h, 0.3)
@@ -892,9 +893,9 @@ def _():
         tarn(h, 1.0)
         biege(h, 14)
         t = h.t
-        blick(h, kf(t, (52, 0.0), (56, 1.0), (70, 1.0), (72, 0.0), (74, 1.0), (92, 1.0), (97, 0.0)))
+        blick(h, kf(t, (52, 0.0), (56, 1.7), (70, 1.7), (72, 0.0), (74, 1.7), (92, 1.7), (97, 0.0)))
         spaehen(h, a)
-        h.glut = 0.75 + 0.15 * h.welle(0.25)
+        h.glut = 1.7 + 0.25 * h.welle(0.25)
         h.zeig("tarnung", 1.0)
         beine(h, 0, 0.3)
 
