@@ -23,6 +23,8 @@ public abstract class CrawlerRenderer<T extends Mob, S extends CrawlerState> ext
         final SpiderGait gait;
         final SpiderStance stance = new SpiderStance();
         int tick = Integer.MIN_VALUE;
+        Vec3 last = Vec3.ZERO;
+        float speed;
         float shine;
 
         Motion(BeastShape shape, int seed) {
@@ -40,6 +42,16 @@ public abstract class CrawlerRenderer<T extends Mob, S extends CrawlerState> ext
     /** An welcher Fläche sie sich hält. */
     protected Direction face(T mob) {
         return Direction.DOWN;
+    }
+
+    /** Wohin sie an einer Wand oder an der Decke schaut ({@link io.github.sirschrolli.kingdomsatwar.entity.crawl.Surface}). */
+    protected float heading(T mob) {
+        return mob.getYRot();
+    }
+
+    /** So lang ist der Faden, an dem sie hängt (0: keiner). */
+    protected float thread(T mob) {
+        return 0.0f;
     }
 
     /** Trägt sie das Wasser? */
@@ -65,6 +77,9 @@ public abstract class CrawlerRenderer<T extends Mob, S extends CrawlerState> ext
             this.motions.put(mob, motion);
         }
         this.follow(mob, motion, state.scale * state.size, state.distanceToCameraSq > 48.0 * 48.0);
+        if (this.face(mob) != Direction.DOWN) {
+            in.ahead = in.flat = motion.speed;                                           // an der Wand zählt auch der Weg nach oben
+        }
         this.act(mob, state, in, partialTicks);
         Vec3 ground = motion.stance.ground(partialTicks);
         motion.stance.basis(partialTicks, state.basis);
@@ -89,10 +104,13 @@ public abstract class CrawlerRenderer<T extends Mob, S extends CrawlerState> ext
             motion.gait.reset();
         }
         motion.tick = mob.tickCount;
+        Vec3 now = mob.position();
+        motion.speed = ticks < 0 || ticks > 4 ? 0.0f : (float) Math.min(1.0, now.distanceTo(motion.last) / ticks);
+        motion.last = now;
         Direction face = this.face(mob);
-        motion.stance.tick(mob, face);
+        motion.stance.tick(mob, face, this.heading(mob), this.thread(mob) > 0.0f ? motion.gait.body() * size : -1.0f);
         Vec3 at = mob.position().add(motion.stance.groundNow());
-        motion.gait.tick(mob.level(), mob, at, motion.stance.basisNow(), size, face == Direction.DOWN && this.airborne(mob), this.floats(mob), rough);
+        motion.gait.tick(mob.level(), mob, at, motion.stance.basisNow(), size, face == Direction.DOWN ? this.airborne(mob) : this.thread(mob) > 0.0f, this.floats(mob), rough);
     }
 
     /** In der Luft? ({@code onGround} kennt der Bildschirm bei fremden Wesen oft nicht – darum ein Blick unter die Füße.) */

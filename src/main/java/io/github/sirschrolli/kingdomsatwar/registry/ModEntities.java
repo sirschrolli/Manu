@@ -1304,8 +1304,10 @@ public final class ModEntities {
         event.put(BOGGED.get(), net.minecraft.world.entity.monster.skeleton.Bogged.createAttributes().build());
         event.put(PARCHED.get(), net.minecraft.world.entity.monster.skeleton.Parched.createAttributes().build());
         event.put(CREEPER.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper.attributes().build());
-        event.put(SPIDER.get(), net.minecraft.world.entity.monster.spider.Spider.createAttributes().build());
-        event.put(CAVE_SPIDER.get(), net.minecraft.world.entity.monster.spider.CaveSpider.createCaveSpider().build());
+        event.put(SPIDER.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider.attributes(
+                io.github.sirschrolli.kingdomsatwar.entity.creature.spider.SpiderKind.WALD).build());
+        event.put(CAVE_SPIDER.get(), io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider.attributes(
+                io.github.sirschrolli.kingdomsatwar.entity.creature.spider.SpiderKind.HOEHLE).build());
         event.put(SLIME.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
         event.put(SULFUR_CUBE.get(), net.minecraft.world.entity.monster.cubemob.SulfurCube.createSulfurCubeAttributes().build());
         event.put(WITCH.get(), net.minecraft.world.entity.monster.Witch.createAttributes().build());

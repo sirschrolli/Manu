@@ -91,5 +91,34 @@ Wurzelwald, Samenregen, Gebrüll (ruft Waldkriecher). Feuer 1,5-fach, Äxte 1,25
 **Prüfen:** `TESTS='kingdomsatwar:creeper_* kingdomsatwar:urkriecher_*'`; Bilder `kriecher`, Filme `film_kriecher_angriff1–4`, `film_kriecher_knall1–3`, `film_kriecher_gang`,
 `film_kriecher_tarnung`, `film_kriecher_riese`.
 
+# Bauplan der Spinnen (Vorschau 12)
+
+**Werkstatt `tools/wesen/`:** `spinne.py` (Baukasten und elf Arten; `python3 spinne.py schau|nah AUS.jpg [ART…] [-brut]`), `spinne_clips.py` (Bewegungen; `bogen AUS.jpg ART [CLIP…]`), `gang.py` (Gang zum Ausprobieren), `seide.py` (Faden, Netz, Fangball, Gespinst),
+`ausgeben.py spinne [ART…]`. Gesicht, Kiefer und Taster sind von Nahem in halb so großen Würfeln gebaut (`info["feiner"]`).
+
+**Im Spiel:** `client/beast/SpiderGait` (jeder Fuß steht auf einem wirklichen Platz), `SpiderStance` (liegt auf Boden, Wand, Decke; hängt am Faden), `CrawlerRenderer`, `client/renderer/spider/*` (`Silk` zeichnet Seide). Auf dem Server `entity/crawl`: `CrawlPath` (Wege über Flächen, um Ecken und
+Kanten), `Crawler` (klettern, halten, abseilen, fallen, heruntergeschlagen auf dem Rücken liegen), `CrawlGoals` (`Lurk` lauert an der Decke, `Stalk` jagt über die Decke), `Cling` (was die Bildschirme wissen müssen), `SpiderAct` (Bewegungen). Grundklasse `entity/creature/spider/CrawlingSpider`, Werte je
+Art in `SpiderKind`.
+
+| Art | Wo | Verhalten | eigener Angriff (jede genau einen) |
+|---|---|---|---|
+| Wolfsspinne | Wald | rennt offen, trägt Brut | **Brut**: Die Jungen springen ab, beißen, klettern später wieder auf |
+| Vogelspinne (groß) | Wüste | sitzt unter einem Deckel im Sand | **Falltür**: gräbt sich ein, bricht unter dir hervor |
+| Springspinne | Dschungel | klettert, sieht dich an | **Dreisprung**: links, rechts, auf dich |
+| Schneespinne | Schnee | hält Abstand | **Frostnetz**: Fangball, der friert und bremst |
+| Jagdspinne | Sumpf | läuft über Wasser | **Zupacken**: blitzschneller Vorstoß, schleppt dich fort |
+| Wespenspinne | Wiese | webt Radnetze als Fallen | **Fangnetz** zwischen den Vorderbeinen |
+| Krabbenspinne | Blüten | sitzt getarnt in Blumen | **Umklammern** mit Gift |
+| Weberknecht (hoch) | Dunkelwald | stelzt zu mehreren, verliert Beine | **Stelzenstiche** auf markierte Stellen |
+| Schwarze Witwe | Höhle | Decke, Faden | **Einspinnen**: freistrampeln, ein Freund schneidet dich los |
+| Geißelspinne (groß) | Tiefe | tastet mit langen Fühlern | **Peitschenhiebe**, schlagen den Schild weg |
+| Höhlenspinne (klein) | Höhle | in Gruppen über die Decke | **Giftspritzer** |
+
+Danach mit demselben Baukasten: Eisspinne, Spinnling, Weberin, Brutmutter, Spinnenkönigin, Spinnenritter, Sternenweberin und Sternspinnling; dann Geckos und Echsen statt der Mooslinge (vier Beine, `pol` kleiner 1).
+
+**Stand 31.12., 4:05:** Alle elf Körper samt Gang, Decke, Wand, Faden laufen im Spiel (Vorführungen `spinnen`, `spinnen_nacht`, `film_spinnen_gang1..3`, `film_spinnen_klettern`, `film_spinnen_kante`; Tests `spider_*`). Als Nächstes: Kostprobe schicken, dann die Angriffe.
+
+---
+
 ## Folgen für Bedrock (ruht, erst wenn er es sagt)
 Alles hier ist neu (Gestalten, Attacken, Felder, Riese). Die alten Kriechertexturen `textures/entity/creeper/` und `CreeperGeometry` gibt es nicht mehr.

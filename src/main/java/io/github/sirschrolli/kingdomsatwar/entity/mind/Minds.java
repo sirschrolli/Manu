@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.mind;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.config.ModServerConfig;
+import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawls;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 import io.github.sirschrolli.kingdomsatwar.rules.Hardness;
 import java.util.ArrayList;
@@ -256,7 +257,9 @@ public final class Minds {
     static void onTarget(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player) {
             Mind mind = of(event.getEntity());
-            if (mind != null && mind.holdsBack(player)) {
+            // (eine Spinne, die an der Decke lauert, wartet, bis er unter ihr steht – außer er hat sie getroffen)
+            boolean waits = event.getEntity() instanceof Mob mob && Crawls.lurks(mob) && mob.getLastHurtByMob() != player;
+            if (waits || mind != null && mind.holdsBack(player)) {
                 event.setCanceled(true);
             }
         }

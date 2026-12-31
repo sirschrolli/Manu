@@ -1,0 +1,75 @@
+package io.github.sirschrolli.kingdomsatwar.client.renderer.spider;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/** Zeichnet Spinnenseide (seit 2.0): Fäden und Netze; gemalt in tools/wesen/seide.py. */
+public final class Silk {
+    public static final RenderType THREAD = type("faden");
+    public static final RenderType WEB = type("netz");
+    public static final RenderType RAGS = type("fetzen");
+    public static final RenderType BALL = type("ball");
+    public static final RenderType SHROUD = type("gespinst");
+
+    private Silk() {}
+
+    private static RenderType type(String name) {
+        return RenderTypes.entityTranslucent(KingdomsAtWar.id("textures/entity/seide/" + name + ".png"));
+    }
+
+    /**
+     * Ein Faden von {@code a} nach {@code b} (vom Ort des Wesens aus): zwei gekreuzte Bänder, damit man ihn von jeder Seite sieht.
+     *
+     * @param sway wie weit er in der Mitte zur Seite schwingt
+     */
+    public static void thread(PoseStack poses, SubmitNodeCollector collector, Vec3 a, Vec3 b, float width, float sway, int light) {
+        collector.submitCustomGeometry(poses, THREAD, (pose, buffer) -> strand(pose, buffer, a, b, width, sway, light));
+    }
+
+    /** Dasselbe in ein schon offenes Bild von {@link #THREAD}. */
+    public static void strand(PoseStack.Pose pose, VertexConsumer buffer, Vec3 a, Vec3 b, float width, float sway, int light) {
+        Vector3f from = a.toVector3f();
+        Vector3f way = b.toVector3f().sub(from);
+        float length = way.length();
+        if (length < 1.0e-3f) {
+            return;
+        }
+        Vector3f side = Math.abs(way.y) > length * 0.9f ? new Vector3f(1.0f, 0.0f, 0.0f) : new Vector3f(0.0f, 1.0f, 0.0f);
+        side.cross(way).normalize();
+        Vector3f other = new Vector3f(way).cross(side).normalize();
+        int steps = Math.max(1, Mth.ceil(length / 1.5f));
+        Vector3f last = new Vector3f(from);
+        float done = 0.0f;
+        for (int i = 1; i <= steps; i++) {
+            float t = i / (float) steps;
+            Vector3f next = new Vector3f(way).mul(t).add(from).fma(sway * Mth.sin(t * Mth.PI), side);
+            float v0 = done * 2.0f;
+            done += next.distance(last);
+            band(pose, buffer, last, next, side, width, v0, done * 2.0f, light);
+            band(pose, buffer, last, next, other, width, v0, done * 2.0f, light);
+            last = next;
+        }
+    }
+
+    private static void band(PoseStack.Pose pose, VertexConsumer buffer, Vector3f a, Vector3f b, Vector3f side, float width, float v0, float v1, int light) {
+        float x = side.x * width;
+        float y = side.y * width;
+        float z = side.z * width;
+        vertex(pose, buffer, a.x - x, a.y - y, a.z - z, 0.0f, v0, light, -1);
+        vertex(pose, buffer, a.x + x, a.y + y, a.z + z, 1.0f, v0, light, -1);
+        vertex(pose, buffer, b.x + x, b.y + y, b.z + z, 1.0f, v1, light, -1);
+        vertex(pose, buffer, b.x - x, b.y - y, b.z - z, 0.0f, v1, light, -1);
+    }
+
+    static void vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int light, int color) {
+        buffer.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0f, 1.0f, 0.0f);
+    }
+}

@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.mind;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawls;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Dodge;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Style;
@@ -167,6 +168,7 @@ public final class Mind {
         return Combat.current(this.mob) != null || this.mob instanceof DungeonMonster dungeon && dungeon.busy()
                 || this.mob instanceof Shambler shambler && shambler.motor().occupied()
                 || this.mob instanceof PlantCreeper creeper && (creeper.motor().busy() || creeper.getSwelling(1.0f) > 0.0f)
+                || this.mob instanceof Crawls crawls && crawls.crawler() != null && crawls.crawler().busy()
                 || this.mob instanceof RealmWarriorEntity warrior && warrior.fighter() != null && warrior.fighter().busy();
     }
 

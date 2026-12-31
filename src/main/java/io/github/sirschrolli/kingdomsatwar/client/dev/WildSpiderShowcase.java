@@ -3,9 +3,12 @@ package io.github.sirschrolli.kingdomsatwar.client.dev;
 import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
 import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
 
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.Stage;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Combat;
+import io.github.sirschrolli.kingdomsatwar.entity.crawl.CrawlPath;
+import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawler;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.WildSpider.Look;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -127,8 +131,104 @@ final class WildSpiderShowcase {
             case "film_spinnen_gang1" -> walk(steps, stage, scene, 0, 4);
             case "film_spinnen_gang2" -> walk(steps, stage, scene, 4, 8);
             case "film_spinnen_gang3" -> walk(steps, stage, scene, 8, 11);
+            case "film_spinnen_klettern" -> climb(steps, stage, scene);
+            case "film_spinnen_kante" -> edges(steps, stage, scene);
             default -> throw new IllegalArgumentException(scene);
         }
+    }
+
+    /** Eine Halle aus Stein, nach vorn offen: Boden bei 0, Decke bei {@code high}, Wände bei −{@code wide} und {@code wide}, hinten bei z = −5. */
+    private static void hall(ServerLevel level, Stage stage, int wide, int high, Block block) {
+        RulerShowcase.clear(level, stage);
+        for (int x = -wide - 3; x <= wide + 3; x++) {
+            for (int z = -8; z <= 1; z++) {
+                for (int y = -1; y <= high + 1; y++) {
+                    boolean solid = y < 0 || y >= high || Math.abs(x) >= wide || z <= -5;
+                    level.setBlock(new BlockPos(OX + x, stage.y + y, OZ + z), (solid ? block : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
+    /** Ein Weg über Flächen bis zu diesem Platz. */
+    static void go(ServerLevel level, Stage stage, WildSpider mob, int x, int y, int z, Direction face, double speed) {
+        Crawler crawler = mob.crawler();
+        BlockPos goal = new BlockPos(OX + x, stage.y + y, OZ + z);
+        CrawlPath.Spot from = crawler.spot(level);
+        List<CrawlPath.Spot> way = from == null ? null : CrawlPath.find(level, from, Vec3.atCenterOf(goal), s -> s.face() == face && s.cell().equals(goal), 3000);
+        if (way == null) {
+            KingdomsAtWar.LOGGER.warn("Kein Weg für {} nach {} {} {}", mob.getLook(), x, y, z);
+            return;
+        }
+        crawler.follow(way, speed);
+    }
+
+    private static WildSpider crawler(ServerLevel level, Stage stage, Look look, double x, double y, double z, float yaw) {
+        WildSpider mob = (WildSpider) put(level, stage, look.ordinal(), x, y, z, yaw, false);
+        mob.removeAllGoals(goal -> true);
+        return mob;
+    }
+
+    /** Die Schwarze Witwe klettert die Wand hinauf und über die Decke, lauert, seilt sich ab, zieht sich hoch, steigt über einen Balken und lässt sich fallen. */
+    private static void climb(Deque<Step> steps, Stage stage, String name) {
+        WildSpider[] mob = new WildSpider[2];
+        steps.add(Step.server(level -> {
+            hall(level, stage, 7, 5, Blocks.COBBLED_DEEPSLATE);
+            for (int z = -5; z <= 1; z++) {
+                level.setBlock(new BlockPos(OX + 1, stage.y + 4, OZ + z), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            mob[0] = crawler(level, stage, Look.WITWE, -3.5, 0.0, -1.5, 90.0f);
+            mob[1] = crawler(level, stage, Look.WALD, 5.5, 0.0, -2.5, -90.0f);
+        }));
+        steps.add(RulerShowcase.at(stage, -1.2, 2.4, 7.4, -1.2, 2.45, -2.0));
+        int[] t = {0};
+        record(steps, name, 560, level -> {
+            Crawler c = mob[0].crawler();
+            Combat.pause(mob[0], 100000);
+            Combat.pause(mob[1], 100000);
+            switch (t[0]++) {
+                case 1 -> go(level, stage, mob[0], -2, 4, -2, Direction.UP, 0.14);
+                case 3 -> go(level, stage, mob[1], 4, 4, -3, Direction.UP, 0.10);
+                case 14 -> c.play(io.github.sirschrolli.kingdomsatwar.entity.crawl.SpiderAct.LURK);
+                case 20 -> c.descend(stage.y + 1.5, null);
+                case 34 -> c.ascend();
+                case 42 -> go(level, stage, mob[0], 4, 4, -1, Direction.UP, 0.16);
+                case 50 -> mob[1].crawler().drop(null);
+                case 58 -> c.drop(null);
+                default -> { }
+            }
+        }, minecraft -> { });
+    }
+
+    /** Eine Springspinne läuft rund um einen freistehenden Block: über jede Kante. */
+    private static void edges(Deque<Step> steps, Stage stage, String name) {
+        WildSpider[] mob = new WildSpider[1];
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            floor(level, stage, Blocks.GRASS_BLOCK, -10, 10);
+            for (int x = -1; x <= 1; x++) {
+                for (int y = 1; y <= 2; y++) {
+                    for (int z = -1; z <= 1; z++) {
+                        level.setBlock(new BlockPos(OX + x, stage.y + y, OZ + z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            level.setBlock(new BlockPos(OX, stage.y, OZ), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            mob[0] = crawler(level, stage, Look.DSCHUNGEL, 3.5, 0.0, 0.5, 90.0f);
+        }));
+        steps.add(RulerShowcase.at(stage, 2.2, 2.8, 6.4, 0.2, 1.3, 0.0));
+        int[] t = {0};
+        record(steps, name, 330, level -> {
+            Combat.pause(mob[0], 100000);
+            switch (t[0]++) {
+                case 1 -> go(level, stage, mob[0], 2, 1, 0, Direction.WEST, 0.12);
+                case 8 -> go(level, stage, mob[0], 0, 3, 0, Direction.DOWN, 0.12);
+                case 17 -> go(level, stage, mob[0], -2, 2, 1, Direction.EAST, 0.12);
+                case 25 -> go(level, stage, mob[0], -1, 0, 1, Direction.UP, 0.12);
+                case 33 -> go(level, stage, mob[0], 1, 0, 1, Direction.UP, 0.12);
+                default -> { }
+            }
+        }, minecraft -> { });
     }
 
     private static void record(Deque<Step> steps, String name, int frames, Consumer<ServerLevel> each, Consumer<Minecraft> camera) {

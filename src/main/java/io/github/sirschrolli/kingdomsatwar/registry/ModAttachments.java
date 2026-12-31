@@ -376,6 +376,12 @@ public final class ModAttachments {
                     .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.combat.Act.STREAM_CODEC)
                     .build());
 
+    /** Woran sich eine Spinne gerade hält: Boden, Wand, Decke oder Faden (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawler}). Nicht gespeichert. */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.crawl.Cling>> CLING =
+            ATTACHMENTS.register("cling", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.crawl.Cling.NONE)
+                    .sync((holder, to) -> true, io.github.sirschrolli.kingdomsatwar.entity.crawl.Cling.STREAM_CODEC)
+                    .build());
+
     /** Was einem Zombie fehlt (seit 2.0, siehe {@link io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody}): Arme und Beine, die ihm abgefallen sind. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody>> ZOMBIE_BODY =
             ATTACHMENTS.register("zombie_body", () -> AttachmentType.builder(() -> io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.ZombieBody.WHOLE)

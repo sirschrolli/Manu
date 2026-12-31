@@ -202,51 +202,58 @@ def spinne(arten) -> None:
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
 
 
-def zeiten(_=None) -> None:
-    """Die Dauer aller Bewegungen und wann darin etwas geschieht, für den Server."""
-    from creeper_clips import CLIPS, alle
-    ziel = WURZEL.parents[2] / "java/io/github/sirschrolli/kingdomsatwar/entity/creature/creeper/CreeperClips.java"
+def _zeiten(paket: str, klasse: str, wer: str, datei: str, beispiel: str, alles) -> None:
+    ziel = WURZEL.parents[2] / f"java/io/github/sirschrolli/kingdomsatwar/{paket.replace('.', '/')}/{klasse}.java"
     z = []
-    for a in CLIPS:
-        for c in alle(a).values():
-            if c.name in ("ruhe", "umsehen", "gang", "lauf", "treffer", "zuenden", "schwimmen"):
-                continue
-            m = ", ".join(f'"{k}", {int(v)}' for k, v in c.marken.items())
-            z.append(f'            Map.entry("{a}/{c.name}", new Time({int(c.dauer)}, Map.of({m})))')
+    for a, c in alles:
+        m = ", ".join(f'"{k}", {int(v)}' for k, v in c.marken.items())
+        m = f"Map.of({m})" if len(c.marken) <= 10 else "Map.ofEntries(" + ", ".join(f'Map.entry("{k}", {int(v)})' for k, v in c.marken.items()) + ")"
+        z.append(f'            Map.entry("{a}/{c.name}", new Time({int(c.dauer)}, {m}))')
     ziel.parent.mkdir(parents=True, exist_ok=True)
-    ziel.write_text('''package io.github.sirschrolli.kingdomsatwar.entity.creature.creeper;
+    ziel.write_text(f'''package io.github.sirschrolli.kingdomsatwar.{paket};
 
 import java.util.Map;
 
 /**
- * Wie lange die Bewegungen der Kriecher dauern (Ticks) und wann darin etwas geschieht, für den Server. Die Bewegungen selbst stehen in
- * {@code assets/kingdomsatwar/beast/creeper_<art>.beast}.
+ * Wie lange die Bewegungen der {wer} dauern (Ticks) und wann darin etwas geschieht, für den Server. Die Bewegungen selbst stehen in
+ * {{@code assets/kingdomsatwar/beast/{datei}_<art>.beast}}.
  *
  * <p>ERZEUGT von tools/wesen/ausgeben.py – nicht von Hand ändern.
  */
-public final class CreeperClips {
+public final class {klasse} {{
     /** Dauer und Marken einer Bewegung. */
-    public record Time(int ticks, Map<String, Integer> marks) {
+    public record Time(int ticks, Map<String, Integer> marks) {{
         /** Wann (Tick) das geschieht. */
-        public int at(String mark) {
+        public int at(String mark) {{
             return this.marks.getOrDefault(mark, this.ticks);
-        }
-    }
+        }}
+    }}
 
     private static final Time NONE = new Time(20, Map.of());
 
     private static final Map<String, Time> ALL = Map.ofEntries(
-''' + ",\n".join(z) + ''');
+''' + ",\n".join(z) + f''');
 
-    private CreeperClips() {}
+    private {klasse}() {{}}
 
-    /** Die Bewegung {@code clip} der Art {@code kind} („wald“, „riese“ …). */
-    public static Time of(String kind, String clip) {
+    /** Die Bewegung {{@code clip}} der Art {{@code kind}} ({beispiel}). */
+    public static Time of(String kind, String clip) {{
         return ALL.getOrDefault(kind + "/" + clip, NONE);
-    }
-}
+    }}
+}}
 ''')
     print(ziel, len(z))
+
+
+def zeiten(_=None) -> None:
+    """Die Dauer aller Bewegungen und wann darin etwas geschieht, für den Server."""
+    from creeper_clips import CLIPS, alle
+    ohne = ("ruhe", "umsehen", "gang", "lauf", "treffer", "zuenden", "schwimmen")
+    _zeiten("entity.creature.creeper", "CreeperClips", "Kriecher", "creeper", "„wald“, „riese“ …", [(a, c) for a in CLIPS for c in alle(a).values() if c.name not in ohne])
+    from spinne import ARTEN
+    from spinne_clips import alle as spinnen
+    nur = ("angriff", "tarnen", "getarnt", "hervor", "stoss", "halten")
+    _zeiten("entity.creature.spider", "SpiderClips", "Spinnen", "spinne", "„wald“, „witwe“ …", [(a, c) for a in ARTEN for c in spinnen(a)[1].values() if c.name in nur])
 
 
 def felder(namen) -> None:

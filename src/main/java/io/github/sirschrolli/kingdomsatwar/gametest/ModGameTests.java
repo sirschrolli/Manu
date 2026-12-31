@@ -351,7 +351,8 @@ public final class ModGameTests {
         Fix113GameTests.init(); // seit 1.1.3: der ganze Stapel mit Schleichen, Baupläne richtig herum
         Fix114GameTests.init(); // seit 1.1.4: Mimiken nur in Bauwerken, Soldaten gegen Creeper
         Fix116GameTests.init(); // seit 1.1.6: keine Mimik mehr in Höhlen, nach der Jagd zurück an ihren Platz
-        CreeperGameTests.init(); // seit 2.0: elf Kriecher mit eigenen Körpern, Attacken und Nachwirkungen
+        CreeperGameTests.init(); // seit 2.0: elf Kriecher mit eigenen Körpern
+        SpiderGameTests.init(); // seit 2.0: Spinnen an Wänden und Decken, Attacken und Nachwirkungen
         ZombieGameTests.init(); // seit 2.0: die Zombies mit eigenen Bewegungen und Attacken
         MindGameTests.init();   // seit 2.0: die klügeren Monster
         RulerGameTests.init(); // seit 2.0: die Kampfkunst der Herrscher
@@ -634,6 +635,7 @@ public final class ModGameTests {
         Fix114GameTests.register(event);
         Fix116GameTests.register(event);
         CreeperGameTests.register(event);
+        SpiderGameTests.register(event);
         ZombieGameTests.register(event);
         MindGameTests.register(event);
         RulerGameTests.register(event);

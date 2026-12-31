@@ -14,7 +14,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bewegung import Clip, Haltung, bogen_, kf, nach  # noqa: E402
+from gestalt import _kasten  # noqa: E402
 from spinne import ARTEN, stelle  # noqa: E402
+from spinne_angriff import eigene  # noqa: E402
 
 SEITEN = ((1, "l"), (-1, "r"))
 
@@ -29,6 +31,8 @@ class Wer:
         self.reich = float(np.mean([sum(v[1]) for k, v in sp.items() if k not in w.info.get("fuehler", ())]))
         self.g = self.reich / 25.0                                                  # so viel größer als eine gewöhnliche Spinne
         self.beine = list(sp)
+        kasten = _kasten(w.knochen["hinterleib"].szene, w.info.get("weit", 24))
+        self.ende = float(kasten[0][2]) if kasten else -14.0                         # so weit hinten endet der Hinterleib
         self.fuss = {k: np.array(v[2], float) for k, v in sp.items()}
         self.fuehler = w.info.get("fuehler", ())
 
@@ -192,10 +196,70 @@ def alle(name: str) -> dict:
             los = kf(t, (1 + i * 0.4, 0.0), (6 + i * 0.4, 1.0))
             frei(h, n, q - f, los if n not in a.fuehler else 1.0)
 
+    # ---- an der Decke und am Faden ------------------------------------------------------------------------------------------------------------------------------------
+
+    def lauern(h):                                                                  # flach an die Decke gedrückt, die Vorderbeine tasten
+        leben(h, a, 0.3)
+        h.schieb("leib", 0, -min(a.hoch * 0.40, 3.6 * g) + h.welle(0.25) * 0.12 * g, 0)
+        h.dreh("leib", -2 + h.welle(0.25, 0.3) * 0.8, h.welle(0.12) * 2.5, 0)
+        kiefer(h, 0.22 + 0.16 * h.welle(0.25, 0.1))
+        for i, n in enumerate(vorn):
+            s = s_(n)
+            u = 0.5 + 0.5 * h.welle(0.25, 0.5 * i)
+            frei(h, n, (s * -1.6 * g, (1.0 + 2.6 * u) * g, (3.4 + 1.8 * u) * g), 1.0, 0.45)
+
+    def sturz(h):                                                                   # im Fall: alle Beine weit offen, die Kiefer auf
+        leben(h, a, 0.3)
+        h.dreh("leib", 9, h.welle(1.7) * 2, h.welle(1.7, 0.2) * 3)
+        kiefer(h, 1.0)
+        for i, n in enumerate(a.beine):
+            if n in a.fuehler:
+                continue
+            f, p = a.fuss[n], int(n[1])
+            z = h.welle(1.7, 0.13 * i)
+            frei(h, n, (f[0] * 0.12, (12.0 - 1.4 * abs(p - 2.5) + z) * g, (4.0 if p == 1 else 1.0 if p == 2 else -1.5 if p == 3 else -4.0) * g), 1.0, 0.4)
+
+    def faden(h):                                                                   # am Faden: Kopf nach unten, die Hinterbeine am Seil, die vorderen greifen schon
+        leben(h, a, 0.7)
+        h.dreh("leib", h.welle(0.5) * 2.0, h.welle(0.5, 0.25) * 2.0, h.welle(0.5, 0.4) * 1.5)
+        h.dreh("hinterleib", 6 + h.welle(0.5, 0.1) * 2, 0, 0)
+        kiefer(h, 0.45 + 0.35 * h.welle(1.0, 0.3))
+        for i, n in enumerate(a.beine):
+            if n in a.fuehler:
+                continue
+            f, p, s = a.fuss[n], int(n[1]) - (1 if a.fuehler else 0), s_(n)
+            z = h.welle(1.0, 0.5 * (i % 2) + 0.11 * p)
+            if n in hinten:                                                          # Hand über Hand am Seil
+                q = (s * 0.6 * g, a.hoch + 0.7 * g, max(a.ende - 1.5 * g, -a.reich * 0.92) - 1.8 * g * z)
+            elif p <= 1:
+                q = (s * (4.4 + 1.4 * z) * g, a.hoch - (3.6 + 1.2 * z) * g, a.reich * (0.80 + 0.03 * z))
+            elif p == 2:
+                q = (s * (11.5 + z) * g, a.hoch - (5.0 + z) * g, a.reich * 0.52)
+            else:
+                q = (s * (8.6 + 0.8 * z) * g, a.hoch - (6.6 + 0.8 * z) * g, 0.8 * g)
+            frei(h, n, np.array(q) - f, 1.0, 0.12)
+
+    def ruecken(h):                                                                 # heruntergeschlagen: Sie liegt auf dem Rücken und strampelt
+        t, d = h.t, h.dauer
+        um = kf(t, (0, 0.6), (3, 1.0, "a"), (d - 8, 1.0), (d - 1, 0.0, "e"))
+        lage = 2.7 * g if a.hoch < 12 * g else 3.0
+        h.dreh("leib", 4 * um + 6 * math.sin(t * 0.9) * um, 8 * um, 180 * um + 13 * math.sin(t * 0.7) * um)
+        h.schieb("leib", 0, (lage - a.hoch) * um + 3.0 * g * bogen_((t - d + 9) / 9), 0)
+        h.dreh("hinterleib", -8 * um + 7 * math.sin(t * 1.1) * um, 0, 0)
+        kiefer(h, 0.7 + 0.3 * math.sin(t * 1.3))
+        m, v = h.lage("leib")
+        for i, n in enumerate(a.beine):
+            f, s = a.fuss[n], s_(n)
+            w1, w2 = math.sin(t * 1.25 + i * 1.7), math.cos(t * 1.05 + i * 2.3)
+            q = m @ np.array([s * (6.8 + 2.8 * w1) * g, a.hoch - (8.0 + 2.2 * w2) * g, f[2] * 0.62 + 3.4 * w2 * g]) + v
+            frei(h, n, q - f, kf(t, (0, 1.0), (d - 6, 1.0), (d, 0.0)) if n not in a.fuehler else 1.0)
+
     d_ = max(14.0, a.reich * 0.86 * 0.62)
     liste = [Clip("ruhe", 80, True, ruhe), Clip("umsehen", 92, False, umsehen), Clip("gang", d_, True, gang, schritt=a.reich * 0.86), Clip("lauf", d_, True, lauf, schritt=a.reich * 0.86),
              Clip("treffer", 9, False, treffer), Clip("drohen", 40, True, drohen), Clip("biss", 13, False, biss, marken={"beisst": 7}), Clip("ducken", 12, False, ducken),
-             Clip("sprung", 20, True, sprung), Clip("landen", 8, False, landen), Clip("tod", 60, False, tod)]
+             Clip("sprung", 20, True, sprung), Clip("landen", 8, False, landen), Clip("tod", 60, False, tod), Clip("lauern", 160, True, lauern), Clip("sturz", 24, True, sturz),
+             Clip("faden", 40, True, faden), Clip("ruecken", 40, False, ruecken)]
+    liste += eigene(a, w, name, leben, frei, kiefer)
     return w, {c.name: c for c in liste}
 
 
@@ -213,7 +277,7 @@ def main() -> None:
             t = c.dauer * i / (8 if c.schleife else 7)
             h = c.haltung(w, t)
             stelle(h)
-            bilder.append(portrait(nz, (400, 320), 52, 12, h.pose(), hoehe=15 * g, dist=3.9 * g, boden=wi, ss=1, glut=0.3, ohne=[k for k in ("tarnung",) if k in w.knochen]))
+            bilder.append(portrait(nz, (400, 320), 52, 12, h.pose(), hoehe=15 * g, dist=3.9 * g, boden=wi, ss=1, glut=0.3, ohne=[k for k in ("tarnung", "netz") if k in w.knochen and float(h.s.get(k, np.zeros(3))[0]) < 0.05]))
             namen.append(f"{c.name} {t:.0f}")
             if h.fehlt > 1.0:
                 print(c.name, round(t), "Fuß fehlt", round(h.fehlt, 1))

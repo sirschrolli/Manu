@@ -1,7 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.entity.creature.monster;
 
-import io.github.sirschrolli.kingdomsatwar.entity.ReplacesVanilla;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.farm.FarmAnimals;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.CrawlingSpider;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.spider.SpiderKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,7 +12,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * Spinne (statt Vanilla-Spinne): dunkelbraune, behaarte Waldspinne, sandfarbene Wüstenspinne, schwarz-rote
  * Dschungelspinne oder weißgraue Schneespinne – klettert, springt an und trägt manchmal ein Gerippe als Reiter.
  */
-public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanilla {
+public class WildSpider extends CrawlingSpider implements Monsters.Varied {
     private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(WildSpider.class, EntityDataSerializers.INT);
 
     /**
@@ -30,11 +30,29 @@ public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanil
      * unter Tage die Schwarze Witwe und ganz unten die Geißelspinne. (Nur anhängen: Gespeichert wird der Name, übertragen die Nummer.)
      */
     public enum Look implements FarmAnimals.Breed {
-        WALD, WUESTE, DSCHUNGEL, SCHNEE, SUMPF, WIESE, BLUETE, DUNKEL, WITWE, TIEFE
+        WALD, WUESTE, DSCHUNGEL, SCHNEE, SUMPF, WIESE, BLUETE, DUNKEL, WITWE, TIEFE;
+
+        public SpiderKind kind() {
+            return SpiderKind.valueOf(this.name());
+        }
     }
 
     public WildSpider(EntityType<? extends WildSpider> type, Level level) {
         super(type, level);
+        this.suit();
+    }
+
+    @Override
+    public SpiderKind kind() {
+        return this.getLook().kind();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (DATA_LOOK.equals(data)) {
+            this.refreshDimensions();
+        }
     }
 
     @Override
@@ -49,6 +67,7 @@ public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanil
 
     public void setLook(Look look) {
         this.entityData.set(DATA_LOOK, look.ordinal());
+        this.suit();
     }
 
     @Override
@@ -72,6 +91,7 @@ public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanil
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
             @Nullable SpawnGroupData groupData) {
         this.chooseLook(level, this.blockPosition());
+        this.setHealth(this.getMaxHealth());
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 
@@ -84,6 +104,7 @@ public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanil
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        // (die Grundwerte aus dem Spielstand können noch die von vor 2.0 sein: setLook gibt ihr die ihrer Art)
         this.setLook(FarmAnimals.byName(Look.values(), input.getStringOr("Look", "wald"), Look.WALD));
     }
 

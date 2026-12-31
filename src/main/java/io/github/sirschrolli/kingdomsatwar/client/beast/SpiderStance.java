@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.beast;
 import io.github.sirschrolli.kingdomsatwar.entity.crawl.Surface;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -22,6 +23,7 @@ public final class SpiderStance {
     private Direction face = Direction.DOWN;
     private int turning;
     private boolean known;
+    private boolean hung;
 
     private final Matrix3f frame = new Matrix3f();
 
@@ -36,12 +38,39 @@ public final class SpiderStance {
         return dest.setFromNormalized(this.frame);
     }
 
-    public void tick(LivingEntity mob, Direction face) {
+    /** Am Faden: der Kopf unten, der Bauch dorthin, wohin der Winkel zeigt. */
+    private Quaternionf hanging(float yaw, Quaternionf dest) {
+        Vec3 belly = Surface.forward(Direction.DOWN, yaw);
+        Vector3f up = new Vector3f((float) -belly.x, 0.0f, (float) -belly.z);
+        Vector3f ahead = new Vector3f(0.0f, -1.0f, 0.0f);
+        this.frame.setColumn(0, new Vector3f(up).cross(ahead));
+        this.frame.setColumn(1, up);
+        this.frame.setColumn(2, ahead);
+        return dest.setFromNormalized(this.frame);
+    }
+
+    /**
+     * @param yaw   wohin es an einer Wand oder Decke schaut (am Boden: sein eigener Blick)
+     * @param hangs so hoch liegt sein Leib über seiner Fläche, wenn es frei am Faden hängt (sonst kleiner 0)
+     */
+    public void tick(LivingEntity mob, Direction face, float yaw, float hangs) {
         this.was.set(this.now);
         this.groundWas = this.groundNow;
         boolean floor = face == Direction.DOWN;
-        this.basis(face, floor ? mob.yBodyRot : mob.getYRot(), this.goal);
+        boolean thread = !floor && hangs >= 0.0f;
         Vec3 ground = floor ? Vec3.ZERO : Surface.ground(face, mob.getBbWidth(), mob.getBbHeight());
+        if (thread) {
+            // es dreht sich langsam hin und her
+            float swayed = yaw + 26.0f * Mth.sin(mob.tickCount * 0.045f);
+            this.hanging(swayed, this.goal);
+            ground = new Vec3(0.0, mob.getBbHeight() / 2.0, 0.0).add(Surface.forward(Direction.DOWN, swayed).scale(hangs));
+        } else {
+            this.basis(face, floor ? mob.yBodyRot : yaw, this.goal);
+        }
+        if (thread != this.hung) {
+            this.hung = thread;
+            this.turning = 12;
+        }
         if (!this.known) {
             this.known = true;
             this.now.set(this.goal);
@@ -91,7 +120,4 @@ public final class SpiderStance {
         return this.groundNow;
     }
 
-    static float wrap(float angle) {
-        return Mth.wrapDegrees(angle);
-    }
 }

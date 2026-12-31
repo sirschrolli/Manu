@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.entity.mind;
 
 import io.github.sirschrolli.kingdomsatwar.entity.boss.BossParty;
 import io.github.sirschrolli.kingdomsatwar.entity.combat.Family;
+import io.github.sirschrolli.kingdomsatwar.entity.crawl.Crawls;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.mimic.Mimic;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.PlantCreeper;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
@@ -109,7 +110,7 @@ public record Wits(boolean walks, boolean melee, boolean ranged, boolean hands, 
      * Zombieborstlinge nur, wer sie gereizt hat. Entfernung und Sicht zählen hier nicht.
      */
     static boolean wants(ServerLevel level, Mob mob, ServerPlayer player) {
-        if (!mob.canAttack(player) || mob instanceof Spider && level.getMaxLocalRawBrightness(mob.blockPosition()) > 11) {
+        if (!mob.canAttack(player) || Crawls.lurks(mob) || mob instanceof Spider && level.getMaxLocalRawBrightness(mob.blockPosition()) > 11) {
             return false;
         }
         if (brain(mob)) {

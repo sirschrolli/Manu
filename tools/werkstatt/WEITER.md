@@ -1,4 +1,4 @@
-# Stand 30.12.2026, 22:41 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 10
+# Stand 31.12.2026, 4:01 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 11
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -6,6 +6,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 11 – Die Creeper** (31.12., 4:01; Commit 6304f501, PR-Lauf 52887639165, 1514 Spieltests grün; `kingdomsatwar-2.0.0-vorschau11.jar`, dazu der Film „Java 2.0 Vorschau 11 Creeper.mp4“). Elf Arten mit je einer eigenen Attacke, Tarnung, Nachwirkung am Boden, kein
+  Blockschaden, der Riese als schlafender Hügel. Der Minecraft-Creeper selbst bleibt (Form und Haut kommen erst im Spiel dazu, nichts davon im Repo). Netzwerk-Fassung 31: Server und alle Spieler brauchen sie. **Offen: sein Urteil.** Der Push-Lauf 52887623823 fiel nur an `mind_doorstep` um
+  (Zufall, der PR-Lauf mit demselben Stand war grün). Gebaut ohne die neuen Spinnen: eigener Index, `commit-tree`, danach sofort der Arbeitsstand mit `[skip ci]`. Alles dazu in `KRIECHER_SPINNEN_2_0.md`.
 - **Java 2.0 Vorschau 10 – Zwölf Kochtische und eine ganze Küche** (30.12., 22:41; Commit 620a48dd, Lauf 52842938407, 1485 Spieltests grün; `kingdomsatwar-2.0.0-vorschau10.jar`, dazu das Bild „Vorschau 10 Burgkueche.jpg“). Zwölf Tische mit eigenen Minispielen
   (alle mit Maus und Taste durchgespielt: Vorführung `handspiel`), 41 Gerichte und Getränke, Möbel, Tischdecke, Geschirr, Küche und gedeckte Tafel in neuen Stammburgen. Netzwerk-Fassung 30: Server und alle Spieler brauchen sie. **Offen: sein Urteil.** Alles dazu in `KUECHE_2_0.md`.
 - **Java 2.0 Vorschau 9 – Die Burgküche** (30.12., 21:03; Commit 93262955, Lauf 52826613337 grün; `kingdomsatwar-2.0.0-vorschau9.jar`, dazu das Bild „Vorschau 9 Essen.jpg“). Alles Essen neu, tragen, hinstellen, teilen, neues Kochbuch. **Offen: sein Urteil.** Stand und Plan in `KUECHE_2_0.md`.
@@ -49,8 +52,9 @@ Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den
 - **Schlafende Bosse** hält ihr Script fest: Wasser aus einem Weltensplitter schob den Stundenwächter vom Uhrturm (`sleeps()` in `boss/core/boss.js`, wie `tickDormant` in Java).
 - **Zwei Pakete im selben Ordner:** `ausliefern.sh bereit` nahm das erste nach dem Alphabet, und das war das alte ohne „Addon“ im Namen. Jetzt gilt nur der genaue Name.
 
-## Woran gerade gearbeitet wird: Version 2.0, Teil 6: Creeper, danach Teil 7: Spinnen (seit 30.12., 22:54)
-Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Zugesagt: erst ein Bild der neuen Creeper (Kostprobe), dann **Vorschau 11** (Creeper), dann **Vorschau 12** (Spinnen samt Geckos statt der Mooslinge).
+## Woran gerade gearbeitet wird: Version 2.0, Teil 7: Spinnen (Auftrag vom 30.12., 22:54; Teil 6, die Creeper, ist geschickt)
+Auftrag, seine Wahl, Bauplan und Stand stehen in **`KRIECHER_SPINNEN_2_0.md`**. Zugesagt: erst eine Kostprobe der neuen Spinnen (Bild und Film), dann **Vorschau 12** (Spinnen samt Geckos statt der Mooslinge).
+**Lehre von den Creepern:** Erst zeigen, dann viel darauf bauen – komplett eigene Creeper-Körper hat er abgelehnt („die sollen schon Standard bleiben nur verbessert“).
 
 ## Teil 5: Essen und Küche (seit 30.12., 18:37) – fertig und geschickt (Vorschau 9 und 10), sein Urteil ist offen
 Auftrag, seine Wahl, die Berichtigung („was in die Zeit passt“), Bauplan und Stand stehen in **`KUECHE_2_0.md`**. Werkzeuge: `tools/kueche` (Formen → Bild und 3D-Modell; `bauen.py setzen` Speisen, `teile.py setzen` Tische und Möbel,

@@ -76,6 +76,11 @@ public final class SpiderGait {
         this.phase = (seed & 255) / 255.0f;
     }
 
+    /** So hoch liegt ihr Leib über dem Boden (Blöcke bei gewöhnlicher Größe). */
+    public float body() {
+        return this.body;
+    }
+
     /** Es kommt neu ins Bild oder wurde versetzt: Die Füße stehen gleich auf ihren Plätzen. */
     public void reset() {
         this.stands = false;

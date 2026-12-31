@@ -123,6 +123,7 @@ class Bau:
 
     def __init__(self, name: str, hoehe: float, beine, fein=0.5, weit=36, **info):
         self.w = Wesen(name, weit=weit, fein=fein, verborgen=[], einzeln=[], spinne={}, **info)
+        self.w.info["feiner"] = {n: 2 for n in ("leib", "kiefer_l", "kiefer_r", "klaue_l", "klaue_r", "taster_l", "taster_r", "tasterspitze_l", "tasterspitze_r")}
         self.beine, self.hoehe = list(beine), hoehe
         self.leib = self.w.k("leib", None, (0, hoehe, 0))
 
@@ -303,12 +304,18 @@ def pelz(w: Wesen, knochen: str, m, r, lang: float, dicht: float, s, ebenen=((0,
 def augen(b: Bau, orte, glanz, blick=0.42) -> None:
     """Glänzende Knopfaugen: {@code orte}: (x, y, z, r) – x ≠ 0 kommt auf beide Seiten."""
     sz = b.leib
-    weiss = stoff("#f4f6ff", dunkel=0.75, hell=1.0, eigen=0.5)
+    weiss = stoff("#f4f6ff", dunkel=0.75, hell=1.0, eigen=0.32)
+    rand = replace(glanz, schein=())
     for x, y, z, r in orte:
         for v in ((1, -1) if x else (1,)):
-            sz(kugel((v * x, y, z), r), glanz, wichtig=2)
-            if r > 0.5:
-                sz(kugel((v * x + r * 0.30, y + r * blick, z + r * 0.72), r * 0.30), weiss, wichtig=4)
+            aussen = v * x * 0.10
+            if r <= 0.5:
+                sz(kugel((v * x, y, z), r), glanz, wichtig=2)
+                continue
+            # nur die Mitte wirft im Dunkeln das Licht zurück, der Rand bleibt schwarz
+            sz(kugel((v * x, y, z), r), rand, wichtig=2)
+            sz(kugel((v * x + aussen, y - r * 0.12, z + r * 0.62), r * 0.52), glanz, wichtig=3)
+            sz(kugel((v * x + r * 0.34, y + r * blick, z + r * 0.72), r * 0.26), weiss, wichtig=4)
 
 
 def brut(b: Bau, m, r, n: int, farbe, dunkel, saat=0) -> None:
@@ -354,6 +361,27 @@ def ringe(hx, ab, breite, alle):
     return lambda p, n: ((np.abs(p[..., 0]) - hx - ab) % alle) < breite
 
 
+def fangnetz(w: Wesen, m, breit: float, hoch: float) -> None:
+    """Ein gespanntes Netz quer vor ihr, auf einem eigenen, sonst verborgenen Knochen."""
+    from gestalt import Flosse
+    from seide import radnetz
+    f = HAARFEIN
+    w.k("netz", None, m)
+    w.info["verborgen"].append("netz")
+    n = 2 * int(round(breit / f / 2))
+    blatt = radnetz(n, 15, 23, 0.0, 6)
+    bild = blatt.bild()
+    h = 2 * int(round(hoch / f / 2))
+    bild = bild[(n - h) // 2:(n - h) // 2 + h] if h < n else bild
+    aus = np.zeros((n, h, 4), np.uint8)
+    da = bild[..., 3] > 92
+    for x in range(n):
+        for yy in range(h):
+            if da[h - 1 - yy, x]:
+                aus[x, yy] = (*bild[h - 1 - yy, x, :3], 255)
+    w.info.setdefault("flossen", []).append(Flosse("netz", 2, m[2], m[0] - n * f / 2, m[1] - h * f / 2, f, aus, 0.6))
+
+
 # ------------------------------------------------------------------ die Arten
 
 KLAUE = stoff("#1c1014", dunkel=0.05, hell=0.9, glanz=0.9)
@@ -363,7 +391,7 @@ GIFT = stoff("#9fe04a", dunkel=0.45, hell=0.98, glanz=0.9, eigen=0.5)
 def auge(schimmer="#7fd6a8", staerke=0.8):
     """Schwarz und nass glänzend; im Dunkeln wirft es das Licht in dieser Farbe zurück."""
     r, g, b = (int(schimmer[i:i + 2], 16) for i in (1, 3, 5))
-    return stoff("#121016", dunkel=0.04, hell=0.85, glanz=1.0, schein=(r, g, b, staerke))
+    return stoff("#121016", dunkel=0.04, hell=0.85, glanz=1.0, schein=(r, g, b, staerke * 0.62))
 
 
 @art("wald", "Wolfsspinne (Wald)")
@@ -415,6 +443,8 @@ def vogelspinne() -> Wesen:
     strahl = lambda p, n: (np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.6) * 8.0) > 0.62) & (np.hypot(p[..., 0], p[..., 2] + 0.6) > 1.2) & (n[..., 1] > 0.1)  # noqa: E731
     rand = lambda p, n: ((p[..., 0] / 4.3) ** 2 + ((p[..., 2] + 0.2) / 4.8) ** 2 > 0.74) & (p[..., 2] < 3.4) & (n[..., 1] > -0.2)  # noqa: E731
     b.leib(kb, sand.mit(flecken=(wo(rand, haar), wo(strahl, dunkel), wo(lambda p, n: n[..., 1] < -0.4, dunkel))))
+    for n in ("taster_l", "taster_r", "tasterspitze_l", "tasterspitze_r"):
+        del b.w.info["feiner"][n]                                                    # (sie ist groß: Ihre Taster brauchen das nicht)
     b.leib(ei((0, y + 2.45, 3.3), (1.25, 0.75, 0.95)), dunkel)
     pelz(b.w, "leib", (0, y + 0.1, 0.2), (4.2, 2.3, 5.2), 1.2, 2.8, haar, ((0, (-0.6, 0.6)), (1, (0.05,)), (2, (-0.55, -0.1, 0.35))), saat=3)
     augen(b, [(0.52, y + 3.0, 3.95, 0.46), (0.98, y + 2.55, 3.75, 0.36), (0.85, y + 3.0, 3.05, 0.32)], auge("#ffb35a", 0.7))
@@ -591,6 +621,8 @@ def wespenspinne() -> Wesen:
         wo(lambda p, n: (n[..., 1] <= -0.55) & (np.abs(p[..., 0]) < 1.5), schwarz))))
     for v in (1, -1):
         h(kapsel((v * 0.5, y + 0.2, -14.4), (v * 0.6, y - 0.4, -15.4), 0.5, 0.3), schwarz)
+    # das Fangnetz, das sie zwischen den Vorderbeinen spannt
+    fangnetz(b.w, (0, 11.0, 12.3), 15.8, 11.4)
     b.w.info["schau"] = 0.96
     return b.w
 
