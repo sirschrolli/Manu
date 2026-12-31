@@ -46,10 +46,10 @@ index 321c99f1..4ba4031c 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
 new file mode 100644
-index 00000000..325e8ca6
+index 00000000..44f2044f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroMovesShowcase.java
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,571 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -128,6 +128,54 @@ index 00000000..325e8ca6
 +            this.way = to.subtract(this.position());
 +            this.setPos(to);
 +            this.step();
++        }
++
++        /** Wo er ist (die Vorführung braucht dafür kein Wasser und keine Leiter). */
++        boolean water;
++        boolean swims;
++        boolean climbs;
++        int used = -1;
++
++        @Override
++        public boolean isInWater() {
++            return this.water;
++        }
++
++        @Override
++        public boolean isVisuallySwimming() {
++            return this.swims;
++        }
++
++        @Override
++        public float getSwimAmount(float partial) {
++            return this.swims ? 1.0f : 0.0f;
++        }
++
++        @Override
++        public boolean onClimbable() {
++            return this.climbs;
++        }
++
++        void glide() {
++            this.setSharedFlag(7, true);
++            this.fallFlyTicks = 40;
++        }
++
++        /** Benutzt, was er in dieser Hand hat, seit {@code ticks} Ticks. */
++        void use(InteractionHand hand, int ticks) {
++            this.startUsingItem(hand);
++            this.setLivingEntityFlag(1, true);
++            this.setLivingEntityFlag(2, hand == InteractionHand.OFF_HAND);
++            this.useItemRemaining = this.getItemInHand(hand).getUseDuration(this) - ticks;
++        }
++
++        void wear(String... items) {
++            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
++            for (int i = 0; i < items.length; i++) {
++                if (!items[i].isEmpty()) {
++                    this.setItemSlot(slots[i], item(items[i]));
++                }
++            }
 +        }
 +
 +        void hold(ItemStack main, float attackSpeed) {
@@ -322,6 +370,186 @@ index 00000000..325e8ca6
 +    }
 +
 +    // =====================================================================================
++    // Klettern, schwimmen, schießen, Rüstung, reiten
++    // =====================================================================================
++
++    /** Ein Bild von vier Puppen nebeneinander (nah), von schräg vorn und von der Seite. */
++    private static void four(Deque<Step> steps, Stage stage, List<Puppet> cast, String name, float yaw, Consumer<Puppet>... looks) {
++        steps.add(Step.once(minecraft -> {
++            for (int i = 0; i < looks.length; i++) {
++                looks[i].accept(add(minecraft, cast, stage, (i * 7 + name.length() * 5) % 18, i * 2.1 - 3.15, 0.0, yaw));
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.7, 6.2, 0.0, 1.0, 0.0));
++        run(steps, 18, cast, f -> { });
++        steps.add(Step.screenshot(name));
++        leave(steps, cast);
++    }
++
++    @SuppressWarnings("unchecked")
++    static void other(Deque<Step> steps) {
++        Stage stage = new Stage();
++        List<Puppet> cast = new ArrayList<>();
++        enter(steps, stage);
++        four(steps, stage, cast, "sonst_1", 60.0f, p -> {
++            p.climbs = true;
++            p.setOnGround(false);
++            p.way = new Vec3(0.0, 0.11, 0.0);
++        }, p -> {
++            p.setPos(p.getX(), p.getY() + 0.8, p.getZ());
++            p.water = true;
++            p.swims = true;
++            p.setOnGround(false);
++            p.way = along(60.0f, 0.0f, 0.2);
++        }, p -> {
++            p.swims = true;
++            p.way = along(60.0f, 0.0f, 0.08);
++        }, p -> {
++            p.water = true;
++            p.setOnGround(false);
++        });
++        four(steps, stage, cast, "sonst_2", 60.0f, p -> {
++            p.setPos(p.getX(), p.getY() + 1.0, p.getZ());
++            p.wear("", "minecraft:elytra");
++            p.glide();
++            p.setOnGround(false);
++        }, p -> {
++            p.setOnGround(false);
++            p.way = new Vec3(0.0, -0.8, 0.0);
++        }, p -> p.setOnGround(false), p -> p.setPose(Pose.CROUCHING));
++        four(steps, stage, cast, "fern_bogen", 55.0f, p -> {
++            p.hold(item("minecraft:bow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 4);
++        }, p -> {
++            p.hold(item("minecraft:bow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 21);
++        }, p -> {
++            p.hold(item("star_bow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 21);
++            p.turn(55.0f, -30.0f);
++        }, p -> p.hold(item("minecraft:bow"), 4.0f));
++        four(steps, stage, cast, "fern_bogen_vorn", 0.0f, p -> {
++            p.hold(item("minecraft:bow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 4);
++        }, p -> {
++            p.hold(item("minecraft:bow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 21);
++        }, p -> {
++            p.hold(charged(), 4.0f);
++        }, p -> {
++            p.hold(item("minecraft:crossbow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 14);
++        });
++        four(steps, stage, cast, "fern_armbrust", 60.0f, p -> p.hold(item("minecraft:crossbow"), 4.0f), p -> {
++            p.hold(item("minecraft:crossbow"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 14);
++        }, p -> p.hold(charged(), 4.0f), p -> {
++            p.hold(item("minecraft:trident"), 1.1f);
++            p.use(InteractionHand.MAIN_HAND, 14);
++        });
++        four(steps, stage, cast, "fern_hand", 30.0f, p -> {
++            p.hold(item("steel_sword"), 1.6f);
++            p.setItemSlot(EquipmentSlot.OFFHAND, item("minecraft:shield"));
++            p.use(InteractionHand.OFF_HAND, 10);
++        }, p -> {
++            p.hold(item("minecraft:bread"), 4.0f);
++            p.use(InteractionHand.MAIN_HAND, 12);
++        }, p -> {
++            p.hold(item("abyssite_greatsword"), 0.9f);
++            p.setItemSlot(EquipmentSlot.OFFHAND, item("minecraft:torch"));
++        }, p -> p.hold(item("minecraft:oak_log"), 4.0f));
++        four(steps, stage, cast, "ruestung_steht", 25.0f, p -> {
++            p.wear("minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots");
++            p.hold(item("steel_sword"), 1.6f);
++        }, p -> {
++            p.wear("draconium_helmet", "draconium_chestplate", "draconium_leggings", "draconium_boots");
++            p.hold(item("draconium_warhammer"), 0.8f);
++        }, p -> {
++            p.wear("abyssite_helmet", "abyssite_chestplate", "abyssite_leggings", "abyssite_boots");
++            p.hold(item("abyssite_greatsword"), 0.9f);
++        }, p -> {
++            p.wear("steel_helmet", "steel_chestplate", "steel_leggings", "steel_boots");
++            p.hold(item("steel_halberd"), 1.1f);
++        });
++        four(steps, stage, cast, "ruestung_rennt", 65.0f, p -> {
++            p.wear("minecraft:netherite_helmet", "minecraft:netherite_chestplate", "minecraft:netherite_leggings", "minecraft:netherite_boots");
++            p.way = along(65.0f, 0.0f, 0.281);
++            p.setSprinting(true);
++        }, p -> {
++            p.wear("draconium_helmet", "draconium_chestplate", "draconium_leggings", "draconium_boots");
++            p.way = along(65.0f, 0.0f, 0.281);
++            p.setSprinting(true);
++            p.hold(item("steel_sword"), 1.6f);
++        }, p -> {
++            p.wear("minecraft:diamond_helmet", "minecraft:diamond_chestplate", "minecraft:diamond_leggings", "minecraft:diamond_boots");
++            p.setPose(Pose.CROUCHING);
++            p.hold(item("minecraft:bow"), 4.0f);
++        }, p -> {
++            p.wear("nightsteel_helmet", "nightsteel_chestplate", "nightsteel_leggings", "nightsteel_boots");
++            p.way = along(65.0f, 0.0f, 0.216);
++            p.hold(item("steel_double_axe"), 0.9f);
++        });
++    }
++
++    private static ItemStack charged() {
++        ItemStack crossbow = item("minecraft:crossbow");
++        crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.ofNonEmpty(List.of(item("minecraft:arrow"))));
++        return crossbow;
++    }
++
++    /** Im Sattel, im Boot, in der Lore, auf dem Stuhl. */
++    static void seats(Deque<Step> steps) {
++        Stage stage = new Stage();
++        List<Puppet> cast = new ArrayList<>();
++        enter(steps, stage);
++        int[] ids = new int[4];
++        steps.add(Step.server(level -> {
++            String[] types = {"minecraft:horse", "minecraft:oak_boat", "minecraft:minecart", "kingdomsatwar:seat"};
++            for (int i = 0; i < 4; i++) {
++                net.minecraft.world.entity.Entity vehicle = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(types[i])).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
++                vehicle.snapTo(OX + i * 2.4 - 3.6, stage.y + (i == 3 ? 0.55 : 0.0), OZ, 55.0f, 0.0f);
++                if (vehicle instanceof net.minecraft.world.entity.Mob mob) {
++                    mob.setNoAi(true);
++                    mob.setYBodyRot(55.0f);
++                    mob.setYHeadRot(55.0f);
++                    if (mob instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
++                        horse.setTamed(true);
++                        horse.setItemSlot(EquipmentSlot.SADDLE, item("minecraft:saddle"));
++                    }
++                }
++                level.addFreshEntity(vehicle);
++                ids[i] = vehicle.getId();
++            }
++        }));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.once(minecraft -> {
++            for (int i = 0; i < 4; i++) {
++                Puppet puppet = add(minecraft, cast, stage, i * 4 + 1, i * 2.4 - 3.6, 0.0, 55.0f);
++                net.minecraft.world.entity.Entity vehicle = minecraft.level.getEntity(ids[i]);
++                if (vehicle != null) {
++                    puppet.startRiding(vehicle, true, false);
++                    vehicle.positionRider(puppet);
++                    puppet.turn(55.0f, 0.0f);
++                }
++                if (i == 0) {
++                    puppet.hold(item("steel_sword"), 1.6f);
++                }
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.9, 6.6, 0.0, 1.0, 0.0));
++        run(steps, 16, cast, f -> cast.forEach(p -> {
++            if (p.getVehicle() != null) {
++                p.getVehicle().positionRider(p);
++            }
++        }));
++        steps.add(Step.screenshot("sitz_vorn"));
++        steps.add(RulerShowcase.at(stage, 6.4, 2.1, 1.0, -0.5, 1.0, 0.0));
++        steps.add(Step.waitTicks(4));
++        steps.add(Step.screenshot("sitz_seite"));
++        leave(steps, cast);
++    }
++
++    // =====================================================================================
 +    // Aus der eigenen Sicht
 +    // =====================================================================================
 +
@@ -394,10 +622,10 @@ index 00000000..325e8ca6
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 5f37701c..1a5df2e1 100644
+index 5f37701c..29285fcd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -194,6 +194,12 @@ final class Showcase {
+@@ -194,6 +194,14 @@ final class Showcase {
                  case "drachen_ritt" -> DragonLooksShowcase.ride(steps, false);
                  case "drachen_ritt_ohne" -> DragonLooksShowcase.ride(steps, true);
                  case "drachen_hiebe" -> DragonLooksShowcase.blows(steps);
@@ -405,6 +633,8 @@ index 5f37701c..1a5df2e1 100644
 +                case "helden_waffen1" -> HeroMovesShowcase.combos(steps, 0, "helden_waffen1");
 +                case "helden_waffen2" -> HeroMovesShowcase.combos(steps, 4, "helden_waffen2");
 +                case "helden_halten" -> HeroMovesShowcase.holding(steps);
++                case "helden_sonst" -> HeroMovesShowcase.other(steps);
++                case "helden_sitz" -> HeroMovesShowcase.seats(steps);
 +                case "helden_ich" -> HeroMovesShowcase.own(steps);
 +                case "helden_ich_film" -> HeroMovesShowcase.ownFilm(steps, 0, 6);
                  case "zombies" -> ZombieShowcase.portraits(steps);
@@ -428,10 +658,10 @@ index b4076c85..894ef15f 100644
          made.nameTag = null;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
 new file mode 100644
-index 00000000..f0600dc2
+index 00000000..a273b990
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,161 @@
 +package io.github.sirschrolli.kingdomsatwar.client.moves;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -452,6 +682,7 @@ index 00000000..f0600dc2
 +import net.minecraft.util.Mth;
 +import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.entity.HumanoidArm;
++import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.player.PlayerModelType;
 +import net.minecraft.world.item.ItemDisplayContext;
 +import net.minecraft.world.item.ItemStack;
@@ -459,7 +690,9 @@ index 00000000..f0600dc2
 +import net.neoforged.bus.api.SubscribeEvent;
 +import net.neoforged.fml.common.EventBusSubscriber;
 +import net.neoforged.neoforge.client.event.RenderHandEvent;
++import org.joml.Matrix3f;
 +import org.joml.Quaternionf;
++import org.joml.Vector3f;
 +import org.jspecify.annotations.Nullable;
 +
 +/**
@@ -473,11 +706,13 @@ index 00000000..f0600dc2
 +    private static final float EYE_Y = -0.8f;
 +    private static final float EYE_Z = 7.0f;
 +
-+    /** Ein Paar Arme in der Form der eigenen Haut. */
-+    private record Arms(ModelPart root, ZombieJoints joints) {
-+        static Arms of(ModelPart whole, ZombieJoints.Build build) {
-+            ModelPart root = ZombieJoints.split(whole, build);
-+            return new Arms(root, new ZombieJoints(root, build));
++    /** Von hier unten kommen die Arme ins Bild (die eigene Schulter ist nicht zu sehen). */
++    private static final Vector3f SHOULDER = new Vector3f(9.5f, 17.0f, 6.5f);
++
++    /** Ein Paar Arme in der Form der eigenen Haut, {@code middle}: So weit liegt ihre Mitte neben dem Drehpunkt. */
++    private record Arms(ModelPart right, ModelPart left, float middle) {
++        static Arms of(ModelPart root, ZombieJoints.Build build) {
++            return new Arms(root.getChild("right_arm"), root.getChild("left_arm"), build.armX());
 +        }
 +    }
 +
@@ -529,13 +764,11 @@ index 00000000..f0600dc2
 +        }
 +        stack.scale(-1.0f, -1.0f, 1.0f);
 +        stack.translate(-side * EYE_X / 16.0f, -EYE_Y / 16.0f, -EYE_Z / 16.0f);
-+        arms.joints.bend(pose);
 +        if (!avatar.isInvisible) {
-+            boolean both = pose.style.two && minecraft.getCameraEntity() instanceof net.minecraft.world.entity.LivingEntity viewer && viewer.getOffhandItem().isEmpty()
-+                    || pose.style == HeroStyle.FIST;
-+            arm(arms, right, avatar, stack, collector, light);
++            boolean both = pose.style.two && minecraft.getCameraEntity() instanceof LivingEntity viewer && viewer.getOffhandItem().isEmpty() || pose.style == HeroStyle.FIST;
++            arm(arms, right, pose, avatar, stack, collector, light);
 +            if (both) {
-+                arm(arms, !right, avatar, stack, collector, light);
++                arm(arms, !right, pose, avatar, stack, collector, light);
 +            }
 +        }
 +        ItemStack held = event.getItemStack();
@@ -544,9 +777,11 @@ index 00000000..f0600dc2
 +            minecraft.getItemModelResolver().updateForTopItem(ITEM, held, right ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
 +                    minecraft.level, minecraft.player, 0);
 +            if (!ITEM.isEmpty()) {
++                int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
++                Vector3f palm = pose.place[weapon];
 +                stack.pushPose();
-+                arms.joints.toPalm(arm, stack);
-+                stack.rotate(pose.local(right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L, new Quaternionf()));
++                stack.translate(palm.x / 16.0f, palm.y / 16.0f, palm.z / 16.0f);
++                stack.rotate(pose.turn[weapon]);
 +                HeldGrip.of(held, ITEM, arm, pose.style).apply(stack);
 +                ITEM.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, 0);
 +                stack.popPose();
@@ -558,11 +793,34 @@ index 00000000..f0600dc2
 +        stack.popPose();
 +    }
 +
-+    private static void arm(Arms arms, boolean right, AvatarRenderState avatar, PoseStack stack, SubmitNodeCollector collector, int light) {
-+        ModelPart arm = arms.root.getChild(right ? "right_arm" : "left_arm");
++    /** Ein Arm von unten her, die Faust um den Schaft: Er zeigt von der Schulter zur Hand, seine Vorderseite dorthin, wohin die Waffe zeigt. */
++    private static void arm(Arms arms, boolean right, HeroPose pose, AvatarRenderState avatar, PoseStack stack, SubmitNodeCollector collector, int light) {
++        int weapon = right ? HeroPose.WEAPON_R : HeroPose.WEAPON_L;
++        Vector3f palm = pose.place[weapon];
++        Vector3f along = new Vector3f(palm.x + (right ? SHOULDER.x : -SHOULDER.x), palm.y - SHOULDER.y, palm.z - SHOULDER.z).normalize();
++        Vector3f up = pose.style == HeroStyle.FIST ? new Vector3f(0.0f, -1.0f, 0.0f) : pose.turn[weapon].transform(new Vector3f(0.0f, -1.0f, 0.0f));
++        up.sub(new Vector3f(along).mul(up.dot(along)));
++        // zeigt die Waffe in Richtung des Arms (ein Stich), bleibt die Hand, wie sie ist
++        float clear = Mth.clamp((up.length() - 0.25f) / 0.35f, 0.0f, 1.0f);
++        Vector3f plain = new Vector3f(0.0f, -1.0f, 0.0f);
++        plain.sub(new Vector3f(along).mul(plain.dot(along))).normalize();
++        if (clear < 1.0f) {
++            up.mul(clear / Math.max(0.01f, up.length())).add(plain.mul(1.0f - clear));
++        }
++        Vector3f back = up.normalize().negate();
++        Quaternionf turn = new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(along).cross(back), along, back));
++        ModelPart arm = right ? arms.right : arms.left;
++        arm.resetPose();
++        arm.x = 0.0f;
++        arm.y = 0.0f;
++        arm.z = 0.0f;
 +        arm.getChild(right ? "right_sleeve" : "left_sleeve").visible = right ? avatar.showRightSleeve : avatar.showLeftSleeve;
-+        arms.joints.twins();
++        stack.pushPose();
++        stack.translate(palm.x / 16.0f, palm.y / 16.0f, palm.z / 16.0f);
++        stack.rotate(turn);
++        stack.translate((right ? arms.middle : -arms.middle) / 16.0f, -9.0f / 16.0f, 0.0f);
 +        collector.submitModelPart(arm, stack, RenderTypes.entityTranslucent(avatar.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, null);
++        stack.popPose();
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeldGrip.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeldGrip.java
