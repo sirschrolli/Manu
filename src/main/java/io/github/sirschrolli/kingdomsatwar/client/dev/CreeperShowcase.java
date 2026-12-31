@@ -413,12 +413,12 @@ final class CreeperShowcase {
     private static void peek(Deque<Step> steps, Stage stage, String name) {
         steps.add(Step.server(level -> {
             floor(level, stage, Look.WALD, -18, 18);
-            for (Look look : Look.values()) {
-                int i = look.ordinal();
-                put(level, stage, look, i % 6 * 1.9 - 4.75 + i / 6 * 0.95, 2.4 - i / 6 * 2.4, 0.0f, true).motor().hide(true);
+            Look[] looks = {Look.WALD, Look.WUESTE, Look.BERG, Look.DSCHUNGEL};
+            for (int i = 0; i < looks.length; i++) {
+                put(level, stage, looks[i], i * 1.7 - 2.55, 0.0, 0.0f, true).motor().hide(true);
             }
         }));
-        steps.add(RulerShowcase.at(stage, 0.0, 2.6, 7.6, 0.0, 0.6, 1.0));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.0, 3.1, 0.0, 0.55, 0.0));
         record(steps, name, 180, new ArrayList<>(), minecraft -> { });
     }
 

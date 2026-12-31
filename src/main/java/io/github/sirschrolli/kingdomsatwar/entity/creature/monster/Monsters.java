@@ -53,6 +53,16 @@ public final class Monsters {
         return biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN);
     }
 
+    /** Voller Blüten: Kirschhain und Blumenwald. */
+    public static boolean blooming(Holder<Biome> biome) {
+        return biome.is(Biomes.CHERRY_GROVE) || biome.is(Biomes.FLOWER_FOREST);
+    }
+
+    /** Offenes Grasland. */
+    public static boolean open(Holder<Biome> biome) {
+        return biome.is(Biomes.PLAINS) || biome.is(Biomes.SUNFLOWER_PLAINS) || biome.is(Biomes.MEADOW);
+    }
+
     public static boolean river(Holder<Biome> biome) {
         return biome.is(Biomes.RIVER) || biome.is(Biomes.FROZEN_RIVER);
     }

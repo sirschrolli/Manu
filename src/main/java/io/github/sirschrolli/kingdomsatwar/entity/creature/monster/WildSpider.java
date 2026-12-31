@@ -25,8 +25,12 @@ import org.jspecify.annotations.Nullable;
 public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanilla {
     private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(WildSpider.class, EntityDataSerializers.INT);
 
+    /**
+     * Zehn Arten (seit 2.0), jede mit eigenem Körper: Wolfsspinne, Vogelspinne, Springspinne, Schneespinne, Jagdspinne, Wespenspinne, Krabbenspinne, Weberknecht,
+     * unter Tage die Schwarze Witwe und ganz unten die Geißelspinne. (Nur anhängen: Gespeichert wird der Name, übertragen die Nummer.)
+     */
     public enum Look implements FarmAnimals.Breed {
-        WALD, WUESTE, DSCHUNGEL, SCHNEE
+        WALD, WUESTE, DSCHUNGEL, SCHNEE, SUMPF, WIESE, BLUETE, DUNKEL, WITWE, TIEFE
     }
 
     public WildSpider(EntityType<? extends WildSpider> type, Level level) {
@@ -49,13 +53,18 @@ public class WildSpider extends Spider implements Monsters.Varied, ReplacesVanil
 
     @Override
     public void chooseLook(ServerLevelAccessor level, BlockPos pos) {
-        this.setLook(lookFor(level.getBiome(pos)));
+        this.setLook(Monsters.underground(level, pos) ? pos.getY() < 0 ? Look.TIEFE : Look.WITWE : lookFor(level.getBiome(pos)));
     }
 
+    /** Welche Art über Tage hier zu Hause ist. */
     public static Look lookFor(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {
         return Monsters.snowy(biome) ? Look.SCHNEE
                 : Monsters.dry(biome) ? Look.WUESTE
-                : Monsters.jungle(biome) || Monsters.wet(biome) ? Look.DSCHUNGEL
+                : Monsters.jungle(biome) ? Look.DSCHUNGEL
+                : Monsters.wet(biome) ? Look.SUMPF
+                : Monsters.blooming(biome) ? Look.BLUETE
+                : Monsters.dark(biome) ? Look.DUNKEL
+                : Monsters.open(biome) ? Look.WIESE
                 : Look.WALD;
     }
 

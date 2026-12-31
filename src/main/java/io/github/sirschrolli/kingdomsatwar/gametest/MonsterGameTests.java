@@ -253,8 +253,12 @@ final class MonsterGameTests {
         helper.assertTrue(PlantCreeper.lookFor(biomes.getOrThrow(Biomes.FOREST), true) == PlantCreeper.Look.HOEHLE, "Höhlenkriecher");
         helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.BADLANDS)) == WildSpider.Look.WUESTE, "Wüstenspinne");
         helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SNOWY_TAIGA)) == WildSpider.Look.SCHNEE, "Schneespinne");
-        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SWAMP)) == WildSpider.Look.DSCHUNGEL, "Sumpfspinne");
-        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.PLAINS)) == WildSpider.Look.WALD, "Waldspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.SWAMP)) == WildSpider.Look.SUMPF, "Jagdspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.JUNGLE)) == WildSpider.Look.DSCHUNGEL, "Springspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.PLAINS)) == WildSpider.Look.WIESE, "Wespenspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.CHERRY_GROVE)) == WildSpider.Look.BLUETE, "Krabbenspinne");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.DARK_FOREST)) == WildSpider.Look.DUNKEL, "Weberknecht");
+        helper.assertTrue(WildSpider.lookFor(biomes.getOrThrow(Biomes.FOREST)) == WildSpider.Look.WALD, "Wolfsspinne");
         helper.assertTrue(Monsters.wet(biomes.getOrThrow(Biomes.MANGROVE_SWAMP)), "Mangrovensumpf ist nass");
         helper.succeed();
     }
@@ -276,6 +280,7 @@ final class MonsterGameTests {
             mob.setCustomName(Component.literal("Probe " + i));
             mob.setNoAi(true);
             mob.setPersistenceRequired();
+            // (alle innerhalb der Arena: Daneben kann ein Chunk liegen, der nicht geladen ist)
             BlockPos pos = helper.absolutePos(new BlockPos((i % 5) * 2, 1, 1 + (i / 5) * 2));
             mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0f, 0.0f);
             expected.put(mob.getUUID(), pair.getValue());
