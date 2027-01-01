@@ -360,7 +360,7 @@ public final class Diplomacy {
             if (beaten(level, realm)) {
                 out.add(gate(Offer.SUBMIT, 0, refusal, Component.translatable("diplomacy.kingdomsatwar.note.submit", Coins.format(tributePerDay(realm)))));
             }
-            int price = Reign.peacePrice(level, realm, id);
+            int price = Goodwill.price(level, realm, id, Reign.peacePrice(level, realm, id));
             out.add(gate(Offer.PEACE, price, refusal != null ? refusal : afford(player, price), null));
         } else {
             if (pact != null && pact.tributary()) {
@@ -370,12 +370,13 @@ public final class Diplomacy {
                         null));
             }
             if (standing == Standing.PEACE) {
-                int price = tradePrice(realm);
+                int price = Goodwill.price(level, realm, id, tradePrice(realm));
                 out.add(gate(Offer.TRADE, price, refusal != null ? refusal : afford(player, price), null));
             }
             if (standing == Standing.PEACE || standing == Standing.TRADE) {
-                int price = alliancePrice(realm);
-                Component wait = standing == Standing.PEACE ? Component.translatable("diplomacy.kingdomsatwar.note.trade_first")
+                int price = Goodwill.price(level, realm, id, alliancePrice(realm));
+                // (seit dem Hofball: Wer einem herzlich zugetan ist, braucht weder Handel noch Bedenkzeit)
+                Component wait = Goodwill.warm(level, realm, id) ? null : standing == Standing.PEACE ? Component.translatable("diplomacy.kingdomsatwar.note.trade_first")
                         : now - pact.since() < ALLIANCE_AFTER
                         ? Component.translatable("diplomacy.kingdomsatwar.note.alliance_wait", days(ALLIANCE_AFTER - (now - pact.since()))) : null;
                 out.add(gate(Offer.ALLIANCE, price, refusal != null ? refusal : wait != null ? wait : afford(player, price), null));
@@ -386,7 +387,7 @@ public final class Diplomacy {
                 long since = owed || pact == null || pact.aidAt() < 0L ? Long.MAX_VALUE : now - pact.aidAt();
                 out.add(gate(Offer.AID, 0, refusal != null ? refusal : since < AID_EVERY
                         ? Component.translatable("diplomacy.kingdomsatwar.note.aid_wait", days(AID_EVERY - since)) : null,
-                        Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(realm))));
+                        Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(level, realm, id))));
             }
         }
         // Gefangene: wer Ehrenworte des Reichs hat oder Leute in seiner Haft
@@ -430,12 +431,27 @@ public final class Diplomacy {
         return Math.min(4, 1 + size(realm));
     }
 
+    /** Ein Freund schickt mehr. */
+    static int aidSize(ServerLevel level, Realm realm, UUID player) {
+        return aidSize(realm) + (Goodwill.warm(level, realm, player) ? Goodwill.MORE_AID : 0);
+    }
+
+    /** Mit wem er gerade verhandelt: dem Gesandten bei Hof oder (seit dem Hofball) einem Herrscher, der bei ihm zu Gast ist. */
+    public interface Partner {
+        Realm realm();
+
+        net.minecraft.world.entity.Entity body();
+
+        /** Man ist sich einig. */
+        void bow();
+    }
+
     // =====================================================================================
     // Handeln
     // =====================================================================================
 
     /** Der Spieler nimmt ein Angebot an. Gibt die Antwort des Gesandten zurück (und ob es geklappt hat). */
-    public static Result act(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, Offer offer) {
+    public static Result act(ServerLevel level, ServerPlayer player, Partner envoy, Offer offer) {
         Realm realm = envoy.realm();
         Option option = null;
         for (Option o : options(level, player, realm)) {
@@ -511,7 +527,7 @@ public final class Diplomacy {
                 int swapped = 0;
                 while (!paroles.isEmpty() && !captives.isEmpty()) {
                     paroles.removeFirst().shrink(1);
-                    if (release(level, captives.removeFirst(), player, envoy.position()) != null) {
+                    if (release(level, captives.removeFirst(), player, envoy.body().position()) != null) {
                         swapped++;
                     }
                     paroles = paroles(player, realm);
@@ -539,7 +555,7 @@ public final class Diplomacy {
                 }
                 CompoundTag tag = captives.removeFirst();
                 state.save(level);
-                SoldierEntity soldier = release(level, tag, player, envoy.position());
+                SoldierEntity soldier = release(level, tag, player, envoy.body().position());
                 return Result.ok(Component.translatable("diplomacy.kingdomsatwar.done.buyback",
                         soldier != null ? soldier.getDisplayName() : Component.literal(captiveName(tag))));
             }
@@ -559,9 +575,9 @@ public final class Diplomacy {
     }
 
     /** Ein Vertrag ist geschlossen: Siegel und Fortschritt. */
-    private static void agreed(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy) {
-        level.playSound(null, envoy.blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.NEUTRAL, 1.0f, 0.9f);
-        level.playSound(null, envoy.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6f, 1.3f);
+    private static void agreed(ServerLevel level, ServerPlayer player, Partner envoy) {
+        level.playSound(null, envoy.body().blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.NEUTRAL, 1.0f, 0.9f);
+        level.playSound(null, envoy.body().blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6f, 1.3f);
         envoy.bow();
         Achievements.grant(player, "kingdoms/envoy");
     }
@@ -662,8 +678,9 @@ public final class Diplomacy {
     // =====================================================================================
 
     /** Die Waffenhilfe eines Verbündeten: ein paar Krieger, die einen Tag lang folgen. Gibt zurück, wie viele es sind. */
-    public static int sendAid(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, Realm realm) {
-        int count = aidSize(realm);
+    public static int sendAid(ServerLevel level, ServerPlayer player, Partner partner, Realm realm) {
+        net.minecraft.world.entity.Entity envoy = partner.body();
+        int count = aidSize(level, realm, player.getUUID());
         List<WarriorRole> roles = new ArrayList<>(List.of(WarriorRole.FOOTMAN,
                 realm.has(Realm.Trait.CAVALRY) ? WarriorRole.LANCER : Muster.favourites(realm).getFirst(),
                 realm.has(Realm.Trait.MARKSMEN) ? WarriorRole.LONGBOWMAN : WarriorRole.CROSSBOWMAN, WarriorRole.HEALER, WarriorRole.HALBERDIER, WarriorRole.ARCHER));

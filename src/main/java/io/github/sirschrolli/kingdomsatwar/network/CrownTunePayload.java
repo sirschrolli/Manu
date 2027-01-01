@@ -22,6 +22,8 @@ public record CrownTunePayload(int tune, double x, double y, double z, int follo
     public static final int RITE = 1;
     public static final int MARCH = 2;
     public static final int NIGHT = 3;
+    /** Seit dem Hofball: Schreittanz und Springtanz im Thronsaal. */
+    public static final int BALL = 4;
 
     public static final CustomPacketPayload.Type<CrownTunePayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("crown_tune"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CrownTunePayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {

@@ -81,6 +81,8 @@ public class SeatBlock extends HorizontalDirectionalBlock {
         if (sat && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && state.is(ModBlocks.THRONE.get())) {
             // auf dem Thron des eigenen Thronsaals beginnt (wenn alles erfüllt ist) die Krönung
             io.github.sirschrolli.kingdomsatwar.economy.town.Coronation.onSit(serverPlayer, pos);
+            // alle paar Tage kann er zum Ball laden
+            io.github.sirschrolli.kingdomsatwar.festival.ball.Balls.offer(serverPlayer);
             // und bei Tag kommen Leute zur Audienz
             io.github.sirschrolli.kingdomsatwar.court.Court.onSit(serverPlayer, pos, state.getValue(FACING));
         }

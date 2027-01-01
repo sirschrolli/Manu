@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * Wer auf dem Jahrmarkt hinter der Theke steht (seit 2.0): Er handelt wie jeder andere Händler ({@link Trading}), nur mit Waren, die es so nur heute gibt ({@link Stalls}). Die Wahrsagerin
  * handelt nicht, sie schaut in ihre Kugel ({@link Oracle}) oder legt die Karten.
  */
-public class KeeperEntity extends RevellerEntity implements CoinTrader, Teller, TalkPayload.Partner {
+public class KeeperEntity extends RevellerEntity implements CoinTrader, Teller {
     private static final EntityDataAccessor<Byte> DATA_STALL = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.BYTE);
 
     private List<Trading.Offer> goods = List.of();

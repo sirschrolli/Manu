@@ -164,6 +164,69 @@
   "wt_pipe": [
    "wt_pipe_weapon_r"
   ],
+  "h_hennin": [
+   "h_hennin_head",
+   "h_hennin_head_schleier",
+   "h_hennin_head_stirn"
+  ],
+  "h_escoffion": [
+   "h_escoffion_head",
+   "h_escoffion_head_schleier_r",
+   "h_escoffion_head_schleier_l"
+  ],
+  "h_circlet": [
+   "h_circlet_head"
+  ],
+  "h_coronet": [
+   "h_coronet_head"
+  ],
+  "t_gown": [
+   "t_gown_chest",
+   "t_gown_belly"
+  ],
+  "s_gown": [
+   "s_gown_hips",
+   "s_gown_skirt_f",
+   "s_gown_skirt_f2",
+   "s_gown_skirt_b",
+   "s_gown_skirt_b2",
+   "s_gown_tasset_r",
+   "s_gown_tasset_l"
+  ],
+  "p_train": [
+   "p_train_skirt_b_schleppe"
+  ],
+  "a_bell": [
+   "a_bell_arm_r",
+   "a_bell_forearm_r",
+   "a_bell_arm_l",
+   "a_bell_forearm_l"
+  ],
+  "t_houppe": [
+   "t_houppe_chest",
+   "t_houppe_belly",
+   "t_houppe_hips"
+  ],
+  "s_houppe": [
+   "s_houppe_skirt_f",
+   "s_houppe_skirt_f2",
+   "s_houppe_skirt_b",
+   "s_houppe_skirt_b2",
+   "s_houppe_tasset_r",
+   "s_houppe_tasset_l"
+  ],
+  "a_wide": [
+   "a_wide_arm_r",
+   "a_wide_forearm_r",
+   "a_wide_arm_l",
+   "a_wide_forearm_l"
+  ],
+  "k_tray": [
+   "k_tray_hand_l"
+  ],
+  "k_cup": [
+   "k_cup_hand_r"
+  ],
   "wp_hatchet": [
    "wp_hatchet_weapon_r"
   ],
@@ -222,6 +285,13 @@
   "t_waist_chest_f",
   "k_bundle_chest_last_topf_f",
   "x_bandage_head_f",
+  "h_hennin_head_stirn_f",
+  "h_circlet_head_f",
+  "h_coronet_head_f",
+  "t_gown_chest_f",
+  "t_gown_belly_f",
+  "t_houppe_hips_f",
+  "k_tray_hand_l_f",
   "wp_hatchet_weapon_r_f",
   "t_rags_chest_f",
   "v_vest_chest_f",
@@ -2702,6 +2772,137 @@
    "pick": [],
    "moves": "alltag"
   },
+  "ball_ruler_m": {
+   "wear": [
+    "t_houppe",
+    "a_wide",
+    "n_hands",
+    "s_houppe",
+    "l_hose",
+    "e_chain",
+    "h_coronet"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "ball_ruler_f": {
+   "wear": [
+    "t_gown",
+    "a_bell",
+    "n_hands",
+    "s_gown",
+    "p_train",
+    "l_robe",
+    "h_coronet"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "ball_guest_m": {
+   "wear": [
+    "t_houppe",
+    "a_wide",
+    "n_hands",
+    "s_houppe",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_chaperon",
+     "h_beret+x_feather",
+     ""
+    ],
+    [
+     "e_chain",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "ball_guest_f": {
+   "wear": [
+    "t_gown",
+    "a_bell",
+    "n_hands",
+    "s_gown",
+    "p_train",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_hennin",
+     "h_hennin",
+     "h_escoffion",
+     "h_circlet"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cupbearer_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_beret",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cupbearer_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_circlet",
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "false_cupbearer_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "g_glove",
+    "b_sash",
+    "l_hose",
+    "k_knives"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "false_cupbearer_f": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "g_glove",
+    "b_sash",
+    "l_hose",
+    "k_knives"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
   "child_m": {
    "wear": [
     "t_tunic",
@@ -3035,6 +3236,24 @@
    "koenig"
   ],
   "bearer": [
+   "koenig"
+  ],
+  "ball_ruler": [
+   "samt",
+   "purpur",
+   "hofgruen",
+   "hofblau"
+  ],
+  "ball_guest": [
+   "samt",
+   "purpur",
+   "hofgruen",
+   "hofblau"
+  ],
+  "cupbearer": [
+   "koenig"
+  ],
+  "false_cupbearer": [
    "koenig"
   ],
   "child": [

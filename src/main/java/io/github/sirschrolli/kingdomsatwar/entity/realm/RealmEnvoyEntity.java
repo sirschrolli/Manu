@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * Urkunde in der Hand. Er kämpft nicht und verlässt seinen Platz nicht; wer ihn anspricht, verhandelt mit dem Reich
  * ({@link Diplomacy}). Wer ihn angreift, liegt mit dem Reich im Krieg; fällt er, kommt nach einem Tag ein neuer.
  */
-public class RealmEnvoyEntity extends PathfinderMob {
+public class RealmEnvoyEntity extends PathfinderMob implements io.github.sirschrolli.kingdomsatwar.war.Diplomacy.Partner {
     private static final EntityDataAccessor<String> DATA_REALM = SynchedEntityData.defineId(RealmEnvoyEntity.class, EntityDataSerializers.STRING);
     /** Seine Geste (seit 2.0): unten die Nummer, darüber ein Zähler, damit dieselbe Geste zweimal hintereinander ankommt. */
     private static final EntityDataAccessor<Integer> DATA_GESTURE = SynchedEntityData.defineId(RealmEnvoyEntity.class, EntityDataSerializers.INT);
@@ -134,6 +134,12 @@ public class RealmEnvoyEntity extends PathfinderMob {
         this.free = this.tickCount + LONG[number];
     }
 
+    @Override
+    public net.minecraft.world.entity.Entity body() {
+        return this;
+    }
+
+    @Override
     public Realm realm() {
         return Realm.byId(this.entityData.get(DATA_REALM));
     }
@@ -154,6 +160,7 @@ public class RealmEnvoyEntity extends PathfinderMob {
     }
 
     /** Nach einem Vertrag verneigt er sich. */
+    @Override
     public void bow() {
         this.gesture(BOWS);
     }

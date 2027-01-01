@@ -130,10 +130,29 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return TOWNSFOLK.computeIfAbsent(new Townsman(role, female, Math.floorMod(number, VARIETY), tool, asleep, moves), TroopLook::neighbour);
     }
 
-    private static TroopLook neighbour(Townsman who) {
-        String sex = who.female ? "f" : "m";
-        TroopData.Outfit outfit = TroopData.CIVILS.getOrDefault(who.role + "_" + sex, TroopData.CIVILS.get("peasant_" + sex));
-        Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L);
+    /** Ein Herrscher auf dem Hofball: das Festkleid seiner Rolle, aber sein eigenes Gesicht, sein Haar, sein Bart. */
+    private record Dignitary(String role, boolean female, int number, String face, String hair, @Nullable String beard, @Nullable String tool, String moves) {}
+
+    private static final Map<Dignitary, TroopLook> DIGNITARIES = new HashMap<>();
+
+    public static TroopLook dignitary(String role, boolean female, int number, String face, String hair, @Nullable String beard, @Nullable String tool, String moves) {
+        return DIGNITARIES.computeIfAbsent(new Dignitary(role, female, Math.floorMod(number, VARIETY), face, hair, beard, tool, moves), who -> {
+            List<String> wear = outfit(who.role, who.female, new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L));
+            if (who.tool != null) {
+                wear.add(who.tool);
+            }
+            List<String> folk = new ArrayList<>(List.of("face_" + who.face));
+            if (who.beard != null) {
+                folk.add("beard_" + who.beard);
+            }
+            return assemble(wear, who.moves, folk, who.hair, 0, TroopData.CIVIL_BONES, TroopData.CIVIL);
+        });
+    }
+
+    /** Die Kleider einer Rolle, aus jeder Zeile eines gewählt. */
+    private static List<String> outfit(String role, boolean female, Random random) {
+        String sex = female ? "f" : "m";
+        TroopData.Outfit outfit = TroopData.CIVILS.getOrDefault(role + "_" + sex, TroopData.CIVILS.get("peasant_" + sex));
         random.nextInt();
         List<String> wear = new ArrayList<>(outfit.wear());
         for (List<String> row : outfit.pick()) {
@@ -143,6 +162,13 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
                 }
             }
         }
+        return wear;
+    }
+
+    private static TroopLook neighbour(Townsman who) {
+        String sex = who.female ? "f" : "m";
+        Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L);
+        List<String> wear = outfit(who.role, who.female, random);
         if (who.tool != null) {
             wear.add(who.tool);
             if (who.tool.equals("wp_sword")) {
@@ -442,7 +468,9 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("h_chaperon") && wear.contains("h_chaperon") || bone.startsWith("c_cape") && (wear.contains("c_cape") || wear.contains("c_rag"))
                     || bone.startsWith("c_half") && wear.contains("c_half") || bone.startsWith("long") && folk.contains("hair_long")
                     || bone.startsWith("tail") && folk.contains("hair_tail") || bone.startsWith("mane") && folk.contains("hair_wild")
-                    || bone.startsWith("beard_long") && folk.contains("beard_long");
+                    || bone.startsWith("beard_long") && folk.contains("beard_long")
+                    // (die Ketten der Festkleider heißen nach ihrem Stück: Ärmel, Schleier, Tablett)
+                    || wear.stream().anyMatch(piece -> bone.startsWith(piece + "_"));
         }
         return out;
     }

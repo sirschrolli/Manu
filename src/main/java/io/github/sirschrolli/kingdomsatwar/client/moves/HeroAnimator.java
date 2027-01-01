@@ -677,6 +677,13 @@ final class HeroAnimator {
                 name = Choreography.figure(beat).clip;
                 at = (float) Choreography.phase(beat) * clip(name).ticks;
             }
+            case BALL -> {
+                io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance.Step step = this.revel.step(ticks);
+                name = step.clip();
+                if (step.phase() >= 0.0) {
+                    at = (float) step.phase() * clip(name).ticks;
+                }
+            }
             case SACK -> name = entity.onGround() ? "sack_steht" : "sack_fliegt";
             default -> name = ticks < 0.0 ? "steht" : "wettisst";
         }

@@ -238,6 +238,23 @@ public final class LordTraits {
         return this.realm;
     }
 
+    /** Sein Gesicht, sein Haar, sein Bart ({@code null}: keiner) und eine seiner Farben („skin“, „hair“, „eye“ …), für alle, die ihn in anderen Kleidern zeichnen. */
+    String face() {
+        return this.face;
+    }
+
+    String hair() {
+        return this.hair;
+    }
+
+    @Nullable String beard() {
+        return this.beard;
+    }
+
+    String color(String key) {
+        return this.colors.get(key);
+    }
+
     /** Kennung dieses Herrschers. */
     public String key() {
         return this.head.key();

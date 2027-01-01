@@ -45,6 +45,10 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         public @Nullable ItemStackRenderState crown;
     }
 
+    /** So viel schneller als beim Tanz schreiten die Paare herein ({@code BallNight.PACE} durch das Tempo der Bewegung). */
+    private static final double ENTERS = 0.0572 / (18.0 / 16.0 / (4.0 * io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance.EIGHTH));
+    private static final String SERVES = "serviert";
+
     /** Das Schwert der Leibwache, das Banner, und womit man beides trägt: {@code <Haltung>} im Stehen, {@code <Haltung>_geht} im Gehen. */
     private static final String SWORD = "wp_longsword";
     private static final String BANNER = "wp_banner";
@@ -125,9 +129,33 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
             return;
         }
         state.input.stanceTime = Float.NaN;
+        if (loop.equals(SERVES)) {
+            return;                                                                            // (mit dem Tablett geht er auch)
+        }
         double ticks = ticks(who, partialTicks);
         state.input.still = true;
         state.input.fade = 4.0f;
+        if (loop.equals(RevellerEntity.BALL)) {
+            io.github.sirschrolli.kingdomsatwar.festival.ball.BallFloor floor = who.floor();
+            if (floor != null) {
+                // (auf dem Ball steht jeder im Bild genau dort, wo ihn die Musik haben will)
+                io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance.Step step = who.step(floor, ticks);
+                RulerMotion.Clip clip = RulerMotion.of("troop_alltag").clip(step.clip());
+                state.input.stanceTime = clip == null || step.phase() < 0.0 ? Float.NaN : (float) (step.phase() * clip.ticks);
+                state.input.fade = 5.0f;
+                state.x = step.at().x;
+                state.z = step.at().z;
+                state.bodyRot = step.yaw();
+                state.yRot = 0.0f;
+                state.xRot = 0.0f;
+            }
+            return;
+        }
+        if (loop.equals(RevellerEntity.ESCORT) || loop.equals(RevellerEntity.ESCORTED)) {
+            RulerMotion.Clip clip = RulerMotion.of("troop_alltag").clip(loop.equals(RevellerEntity.ESCORT) ? "schreitet_m" : "schreitet_f");
+            state.input.stanceTime = clip == null ? Float.NaN : (float) Mth.positiveModulo(ticks * ENTERS, clip.ticks);
+            return;
+        }
         if (loop.equals(RevellerEntity.DANCE)) {
             double beat = Choreography.beat(ticks);
             RulerMotion.Clip clip = RulerMotion.of("troop_alltag").clip(Choreography.figure(beat).clip);
@@ -173,6 +201,18 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         return tool.isEmpty() ? super.weapon(who) : carries(who) ? EMPTY : tool;
     }
 
+    /** Auf dem Hofball: in den Farben seines Reichs. */
+    @Override
+    TroopLook dress(RevellerEntity who, TroopRenderState state, String kind, @Nullable String weapon) {
+        TroopLook look = super.dress(who, state, kind, weapon);
+        if (who.garb().isEmpty()) {
+            return look;
+        }
+        Gala gala = Gala.of(who.garb(), who.trade(), who.isFeminine(), who.getUUID().hashCode(), weapon == null || weapon.isEmpty() || weapon.equals(EMPTY) ? null : weapon, kind);
+        gala.dress(state);
+        return gala.look();
+    }
+
     /** Trägt er das Kissen? */
     private static boolean carries(RevellerEntity who) {
         return who.tool().equals(Crownings.CUSHION) || who.tool().equals(Crownings.EMPTY_CUSHION);
@@ -205,6 +245,9 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         String loop = who.loop();
         if (loop.equals(RevellerEntity.POLE_RIGHT) || loop.equals(RevellerEntity.POLE_LEFT)) {
             return loop + "_geht";
+        }
+        if (loop.equals(SERVES)) {
+            return "serviert_geht";
         }
         return carries(who) ? "bringt_geht" : who.tool().equals(SWORD) ? "wacht_geht" : who.tool().equals(BANNER) ? "geht_stab" : super.gait(who);
     }

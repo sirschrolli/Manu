@@ -178,6 +178,12 @@ final class Showcase {
                 case "kroenung" -> CrownShowcase.rite(steps);
                 case "kroenungsgaeste" -> CrownShowcase.guests(steps);
                 case "kroenungszug" -> CrownShowcase.parade(steps);
+                case "ball_einzug" -> BallShowcase.entry(steps);
+                case "ball_tanz" -> BallShowcase.dance(steps);
+                case "ball_gastgeber" -> BallShowcase.host(steps);
+                case "ball_gaeste" -> BallShowcase.talk(steps);
+                case "ball_kelch" -> BallShowcase.cup(steps);
+                case "ball_streit" -> BallShowcase.quarrel(steps);
                 case "kroenungsnacht" -> CrownShowcase.night(steps);
                 case "kroenungsmantel" -> CrownShowcase.mantle(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);

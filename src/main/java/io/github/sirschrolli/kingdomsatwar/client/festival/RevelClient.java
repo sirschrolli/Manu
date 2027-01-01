@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.festival.FairParts;
+import io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Choreography;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.HorseshoeItem;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
@@ -163,7 +164,7 @@ public final class RevelClient {
                 minecraft.options.setCameraType(view);
             }
             view = null;
-        } else if ((revel.is(Revel.Kind.DANCE) || revel.is(Revel.Kind.SACK)) && minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+        } else if ((revel.is(Revel.Kind.DANCE) || revel.is(Revel.Kind.SACK) || revel.is(Revel.Kind.BALL)) && minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             // (man will sich ja tanzen sehen; wer umschaltet, behält seine Sicht)
             view = minecraft.options.getCameraType();
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -178,6 +179,7 @@ public final class RevelClient {
         Revel revel = Revel.of(player);
         switch (revel.kind()) {
             case DANCE -> dance(player, revel);
+            case BALL -> ball(player, revel);
             case SACK -> hop(player, revel);
             case PIES -> player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
             default -> {}
@@ -202,6 +204,25 @@ public final class RevelClient {
         } else {
             // die Kamera dreht sich mit dem Kreis, umschauen kann er sich trotzdem
             player.setYRot(player.getYRot() + Mth.wrapDegrees(yaw - Choreography.yaw(revel.center(), revel.radius(), revel.slot(), revel.count(), before)));
+        }
+    }
+
+    /** Auf dem Hofball: auf seinem Platz neben der Dame (oder dem Herrn); die Kamera folgt dem Paar, nicht jeder Drehung. */
+    private static void ball(LocalPlayer player, Revel revel) {
+        double ticks = player.level().getGameTime() - revel.since();
+        BallDance.Step step = revel.step(ticks);
+        Vec3 way = new Vec3(step.at().x - player.getX(), 0.0, step.at().z - player.getZ());
+        double far = way.length();
+        if (far > APPROACH) {
+            way = way.scale(APPROACH / far);
+        }
+        player.setPos(player.getX() + way.x, player.getY(), player.getZ() + way.z);
+        player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
+        if (age < 16) {
+            player.setYRot(Mth.approachDegrees(player.getYRot(), step.course(), 16.0f));
+            player.setXRot(Mth.approach(player.getXRot(), 16.0f, 5.0f));
+        } else {
+            player.setYRot(player.getYRot() + Mth.wrapDegrees(step.course() - revel.step(ticks - 1.0).course()));
         }
     }
 
@@ -277,6 +298,13 @@ public final class RevelClient {
                     state.x = at.x;
                     state.z = at.z;
                 }
+            }
+        } else if (revel.is(Revel.Kind.BALL)) {
+            BallDance.Step step = revel.step(entity.level().getGameTime() - 1 + state.partialTick - revel.since());
+            yaw = step.yaw();
+            if (entity != Minecraft.getInstance().player && Math.hypot(step.at().x - state.x, step.at().z - state.z) < 1.5) {
+                state.x = step.at().x;
+                state.z = step.at().z;
             }
         } else {
             yaw = revel.is(Revel.Kind.SACK) ? 90.0f * revel.slot() : revel.radius();

@@ -139,5 +139,63 @@ def wettessen():
     return schleife("wettisst", 9, fn)
 
 
+#: der Hofball (tools/audio/fest_music.py, hofball): ein halber Takt des Schreittanzes (vier Achtel bei 168 in der Minute) und ein ganzer Takt des Springtanzes, in Ticks
+HALBTAKT = 4 * 60 / 168 * 20
+SPRINGTAKT = 6 * 0.62 * 60 / 168 * 20
+
+
+def ball() -> list:
+    """Auf dem Hofball (wie truppen_alltag.ball): zu zweit schreiten, der Herr hält die Linke der Dame hoch in seiner Rechten; umeinander gehen; der Springtanz."""
+    aufrecht = STAND.but(hipr=(-2, 0, 0), chest=(-5, 0, 0))
+    huefte_r, huefte_l, rock_r, rock_l = (-6.5, 9.8, -0.4), (6.5, 9.8, -0.4), (-9.6, 8.6, -2.2), (9.6, 8.6, -2.2)
+    hoch_r, hoch_l, innen = (-11.8, 0.6, -5.4), (11.8, 0.6, -5.4), (-12.4, -2.0, -3.2)
+    out = []
+
+    def haltend(r, l):
+        def arme(s, a, mitte_, last):
+            s["rh"] = np.array(r) + np.array([0, 0.3 * mitte_, 0])
+            s["lh"] = np.array(l) + np.array([0, 0.3 * mitte_, 0])
+        return arme
+
+    for name, r, l, blick in (("schreitet_m", hoch_r, huefte_l, -12), ("schreitet_f", rock_r, hoch_l, 12)):
+        steht = aufrecht.but(rh=r, lh=l, look=(0, blick, 0))
+        out.append(gang(name, steht, HALBTAKT, 18, 0.62, hub=1.5, ferse=0.9, neig=0, federn=0.6, tief=0.1, dreh=2, gegen=1.5, wiege=0.4, kipp=1.0, breit=1.5, zeh=20, arme=haltend(r, l), kopf=0.2))
+
+        def ruht(a, steht=steht):
+            s = State.of(steht)
+            plus(s, hip=(0.2 * math.sin(a), 0.25 - 0.25 * math.cos(2 * a), 0), chest=(0.8 * math.cos(2 * a), 0, 0.5 * math.sin(a)))
+            return s
+        out.append(schleife(name + "_steht", HALBTAKT * 2, ruht))
+    for name, l in (("umkreist_m", huefte_l), ("umkreist_f", rock_l)):
+        out.append(gang(name, aufrecht.but(hipr=(-2, -4, 0), chest=(-4, -14, 0)), HALBTAKT, 20, 0.62, hub=1.6, ferse=1.0, neig=0, federn=0.6, tief=0.1, dreh=3, gegen=1.5, wiege=0.5, kipp=1.3, breit=1.6,
+                        zeh=22, arme=haltend(innen, l), kopf=0.2))
+    for name, r, l, wurf, luft in (("springt_m", huefte_r, huefte_l, 1.0, 5.2), ("springt_f", rock_r, rock_l, 0.62, 2.8)):
+        steht = aufrecht.but(hip=(0, 0.5, 0), rh=r, lh=l)
+
+        def hupft(a, steht=steht, wurf=wurf, luft=luft):
+            t = a / TAU * 6                                                      # sechs Achtel: vier Beinwürfe, dann ein hoher Sprung
+            s = State.of(steht)
+            if t < 4:
+                k, u = int(t), t - int(t)
+                w = math.sin(math.pi * u) ** 1.2
+                hub = luft * 0.3 * (math.sin(math.pi * u / 0.72) if u < 0.72 else 0.0)
+                f, sx = ("fr", -1) if k % 2 == 0 else ("fl", 1)
+                plus(s, hip=(-0.8 * sx * w, 0.5 * (1 - w) - hub, 0.5 * w), hipr=(-6 * w * wurf, -8 * sx * w, -2 * sx * w), chest=(-2 * w, 8 * sx * w, 2 * sx * w))
+                for g in ("fr", "fl"):
+                    s[g] = s[g] + np.array([0, 0, 0, 0, hub])
+                s[f] = s[f] + np.array([0.5 * sx * w, -8.0 * wurf * w, 0, -25 * wurf * w, 4.8 * wurf * w])
+            else:
+                x = (t - 4) / 2
+                v = min(1.0, max(0.0, (x - 0.24) / 0.52))
+                hub = luft * 4 * v * (1 - v)
+                duck = 1.9 * (math.exp(-((x - 0.13) / 0.10) ** 2) + math.exp(-((x - 0.86) / 0.09) ** 2))
+                plus(s, hip=(0, duck - hub, 0), hipr=(2.2 * duck, 0, 0), chest=(-4 * math.sin(math.pi * v), 0, 0))
+                for g, z in (("fr", -2.4), ("fl", 2.6)):
+                    s[g] = s[g] + np.array([0, z * math.sin(math.pi * v), 0, 26 * math.sin(math.pi * v), hub + 0.8 * math.sin(math.pi * v)])
+            return s
+        out.append(schleife(name, SPRINGTAKT, hupft))
+    return out
+
+
 def feste() -> list:
-    return [reigen("tanzt_reigen", 1), reigen("tanzt_reigen2", -1), springt(), mitte(), paar(), *sack(), wettessen()]
+    return [reigen("tanzt_reigen", 1), reigen("tanzt_reigen2", -1), springt(), mitte(), paar(), *sack(), wettessen(), *ball()]

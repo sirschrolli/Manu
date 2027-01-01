@@ -283,7 +283,8 @@ public final class WarPlans {
         for (RealmMap.Site site : near) {
             Realm realm = site.realm();
             RealmState.Pact pact = realms.pactIfPresent(realm, player.getUUID());
-            boolean bound = pact != null && (pact.treaty() != RealmState.Treaty.NONE || pact.tributary());
+            // (wer ihn gern hat, lässt sich gegen ihn nicht überreden)
+            boolean bound = pact != null && (pact.treaty() != RealmState.Treaty.NONE || pact.tributary()) || Goodwill.friendly(level, realm, player.getUUID());
             if (allies.size() < count && !allies.contains(realm) && !bound && !realms.isConquered(realm) && !realms.isLordFallen(realm)) {
                 allies.add(realm);
             }
@@ -399,7 +400,7 @@ public final class WarPlans {
     }
 
     /** Was der Plan verrät: wie viele, woher, wann. */
-    static MutableComponent details(ServerLevel level, War war) {
+    public static MutableComponent details(ServerLevel level, War war) {
         MutableComponent from = Component.empty();
         for (int i = 0; i < war.sides.size(); i++) {
             if (i > 0) {

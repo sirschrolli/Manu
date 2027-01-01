@@ -645,6 +645,12 @@ ROLES = {
     "page": _rolle("koenig", ("t_court a_court b_sash s_court l_hose n_hands h_beret x_feather",), ("t_court a_court b_sash s_court l_hose n_hands h_beret x_feather",)),
     "royal_guard": _rolle("koenig", ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath h_sallet x_plume",), ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath h_sallet x_plume",)),
     "bearer": _rolle("koenig", ("t_court a_court b_sash s_court l_cuffs n_hands h_beret x_feathers",), ("t_court a_court b_sash s_court l_robe n_hands h_beret x_feathers",)),
+    # ---- der Hofball (seit Vorschau 31): die Herrscher, ihre Gemahlinnen und Gemahle (beide in den Farben ihres Reichs), der Adel des Hauses, die Mundschenke – und der falsche
+    "ball_ruler": _rolle("samt purpur hofgruen hofblau", ("t_houppe a_wide n_hands s_houppe l_hose e_chain h_coronet",), ("t_gown a_bell n_hands s_gown p_train l_robe h_coronet",)),
+    "ball_guest": _rolle("samt purpur hofgruen hofblau", ("t_houppe a_wide n_hands s_houppe l_hose", "h_beret+x_feathers h_chaperon h_beret+x_feather -", "e_chain - -"),
+                         ("t_gown a_bell n_hands s_gown p_train l_robe", "h_hennin h_hennin h_escoffion h_circlet")),
+    "cupbearer": _rolle("koenig", ("t_waist v_vest a_puffy n_hands b_sash l_hose", "h_beret - -"), (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK}", "h_circlet h_kerchief -")),
+    "false_cupbearer": _rolle("koenig", ("t_waist v_vest a_puffy g_glove b_sash l_hose k_knives",), ("t_waist v_vest a_puffy g_glove b_sash l_hose k_knives",)),
     "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }

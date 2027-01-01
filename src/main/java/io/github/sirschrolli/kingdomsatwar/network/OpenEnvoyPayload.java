@@ -20,10 +20,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * Server an Spiel: das Fenster des Gesandten {@code entity} öffnen oder auffrischen (seit 3.0.2) – das Reich, wie man zu ihm steht
  * ({@link Diplomacy.Standing}), ob es tributpflichtig ist, wie viel seiner Besatzung es verloren hat (in Prozent), wie viele eigene
- * Soldaten es gefangen hält, und die Angebote; dazu die Antwort auf das letzte Angebot ({@code feedback}, leer: keine).
+ * Soldaten es gefangen hält, und die Angebote; dazu die Antwort auf das letzte Angebot ({@code feedback}, leer: keine). {@code goodwill}:
+ * wie gern es den Spieler hat (seit 2.0, {@link io.github.sirschrolli.kingdomsatwar.war.Goodwill}).
  */
 public record OpenEnvoyPayload(int entity, String realm, String standing, boolean tributary, int losses, int captives, List<Line> offers,
-        Component feedback, boolean good) implements CustomPacketPayload {
+        Component feedback, boolean good, int goodwill) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<OpenEnvoyPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("open_envoy"));
 
     /** Ein Angebot: was, Preis in Bronze (negativ: man bekommt), ob es geht, und eine Zeile dazu (oder warum es nicht geht). */
@@ -36,17 +37,20 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
                 Line::new);
     }
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenEnvoyPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::entity,
-            ByteBufCodecs.STRING_UTF8, OpenEnvoyPayload::realm,
-            ByteBufCodecs.STRING_UTF8, OpenEnvoyPayload::standing,
-            ByteBufCodecs.BOOL, OpenEnvoyPayload::tributary,
-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::losses,
-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::captives,
-            Line.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenEnvoyPayload::offers,
-            ComponentSerialization.STREAM_CODEC, OpenEnvoyPayload::feedback,
-            ByteBufCodecs.BOOL, OpenEnvoyPayload::good,
-            OpenEnvoyPayload::new);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Line>> LINES = Line.STREAM_CODEC.apply(ByteBufCodecs.list());
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenEnvoyPayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {
+        buffer.writeVarInt(p.entity);
+        buffer.writeUtf(p.realm);
+        buffer.writeUtf(p.standing);
+        buffer.writeBoolean(p.tributary);
+        buffer.writeVarInt(p.losses);
+        buffer.writeVarInt(p.captives);
+        LINES.encode(buffer, p.offers);
+        ComponentSerialization.STREAM_CODEC.encode(buffer, p.feedback);
+        buffer.writeBoolean(p.good);
+        buffer.writeByte(p.goodwill);
+    }, buffer -> new OpenEnvoyPayload(buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), LINES.decode(buffer),
+            ComponentSerialization.STREAM_CODEC.decode(buffer), buffer.readBoolean(), buffer.readByte()));
 
     /** Das Fenster für diesen Spieler beim Gesandten {@code envoy}, mit der Antwort {@code feedback} (oder ohne). */
     public static OpenEnvoyPayload of(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, @Nullable Component feedback, boolean good) {
@@ -59,7 +63,8 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
         }
         return new OpenEnvoyPayload(envoy.getId(), state.head(realm).key(), Diplomacy.standing(level, realm, player.getUUID()).id(),
                 pact != null && pact.tributary(), (int) Math.round(Diplomacy.losses(level, realm) * 100.0),
-                state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good);
+                state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good,
+                io.github.sirschrolli.kingdomsatwar.war.Goodwill.of(level, realm, player.getUUID()));
     }
 
     @Override

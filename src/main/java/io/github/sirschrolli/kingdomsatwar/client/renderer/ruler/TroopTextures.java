@@ -170,6 +170,36 @@ final class TroopTextures {
         }), "homespun " + palette);
     }
 
+    /** Festkleider in den Farben eines Reichs (auf dem Hofball, {@code name}: „gear“ oder „civil“): kein Wappen, weißer Pelz, und selbst ein armer Graf hat seinen Schmuck poliert. */
+    static @Nullable Identifier festive(Realm realm, String name) {
+        return texture(GEAR.computeIfAbsent(realm.id() + "~" + name, id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            Map<String, String> choice = new HashMap<>(choice(realm));
+            choice.put("fur", "white");
+            choice.put("trim", realm.has(Realm.Trait.POOR) ? "silver" : "gold");
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int[][] ramps = ramps(choice);
+                ramps[TroopData.KEYS.indexOf("field")] = LordTextures.fine(LordTraits.dyeRamp(realm.field()));
+                ramps[TroopData.KEYS.indexOf("charge")] = LordTextures.fine(LordTraits.dyeRamp(realm.charge()));
+                ramps[TroopData.KEYS.indexOf("border")] = LordTextures.fine(LordTraits.dyeRamp(realm.accent()));
+                int[][] plain = new int[name.equals("gear") ? LordTextures.CLOTH_W * LordTextures.CLOTH_H : 0][];
+                java.util.Arrays.fill(plain, ramps[TroopData.KEYS.indexOf("field")]);
+                return compose(resources, name, ramps, plain);
+            }, Util.backgroundExecutor()));
+        }), "festive " + realm.id() + " " + name);
+    }
+
+    private static final Map<String, Entry> NOBLE = new HashMap<>();
+
+    /** Gesicht und Haar eines bestimmten Herrschers. */
+    static @Nullable Identifier noble(String skin, String hair, String eye) {
+        return texture(NOBLE.computeIfAbsent(skin + "/" + hair + "/" + eye, id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            Map<String, String> choice = Map.of("skin", skin, "hair", hair, "eye", eye);
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "folk", ramps(choice), new int[0][]), Util.backgroundExecutor()));
+        }), "noble " + skin + "/" + hair + "/" + eye);
+    }
+
     private static final int UNDEAD = -1000;
 
     /** Die Haut eines Vampirs: blass, mit roten Augen ({@code hair} aus den gewöhnlichen Haarfarben). */

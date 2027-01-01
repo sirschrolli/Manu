@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.festival.fair;
 
+import io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance;
+import io.github.sirschrolli.kingdomsatwar.festival.ball.BallFloor;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +19,8 @@ import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
  * @param slot der wievielte im Kreis, {@code count} von wie vielen; beim Sackhüpfen ist {@code slot} die Richtung der Bahn (Viertelkreise)
  */
 public record Revel(Kind kind, long since, Vec3 center, float radius, int slot, int count) {
-    public enum Kind {NONE, DANCE, SACK, PIES}
+    /** {@code BALL}: Er tanzt auf dem Hofball; {@code slot} ist sein Platz ({@link RevellerEntity#slot()}), {@code count} die Tanzfläche ({@link BallFloor#code()}). */
+    public enum Kind {NONE, DANCE, SACK, PIES, BALL}
 
     public static final Revel NONE = new Revel(Kind.NONE, 0L, Vec3.ZERO, 0.0f, 0, 0);
 
@@ -36,6 +39,11 @@ public record Revel(Kind kind, long since, Vec3 center, float radius, int slot, 
 
     public boolean is(Kind kind) {
         return this.kind == kind;
+    }
+
+    /** Auf dem Hofball: wo er so viele Ticks nach dem ersten Ton ist. */
+    public BallDance.Step step(double ticks) {
+        return BallDance.step(BallFloor.of(this.center, this.count), this.slot >> 1, (this.slot & 1) != 0, BallDance.beat(ticks));
     }
 
     /** Die Richtung der Bahn beim Sackhüpfen. */

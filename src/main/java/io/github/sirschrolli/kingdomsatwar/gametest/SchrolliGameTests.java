@@ -960,9 +960,15 @@ final class SchrolliGameTests {
         boss.setTarget(knight);
         boolean[] seen = {false, false};
         int[] meleeArts = {0};
+        int[] aloft = {0};
         Attack[] last = {Attack.NONE};
         helper.onEachTick(() -> {
             knight.setHealth(knight.getMaxHealth());
+            // (haben ihn die Hände aus Licht emporgehoben, fällt er ohne eigenen Willen nicht von selbst herunter – und zu einem, der hoch in der Luft hängt, landet der Schöpfer nicht)
+            aloft[0] = Math.abs(knight.getY() - pos.getY()) > 0.6 || DivineFxProbe.flat(knight.position(), Vec3.atBottomCenterOf(pos)) > 30.0 ? aloft[0] + 1 : 0;
+            if (aloft[0] > 60) {
+                knight.snapTo(pos.getX() + 3.5, pos.getY(), pos.getZ() + 10.5, 180.0f, 0.0f);
+            }
             if (boss.isGrounded()) {
                 seen[0] = true;
             } else if (seen[0]) {
@@ -975,7 +981,7 @@ final class SchrolliGameTests {
             last[0] = now;
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(seen[0], "Er landet nicht von selbst");
+            helper.assertTrue(seen[0], "Er landet nicht von selbst (" + boss.currentAttack() + ", der Ritter steht " + knight.position().subtract(Vec3.atBottomCenterOf(pos)) + " vom Platz)");
             helper.assertTrue(meleeArts[0] >= 2, "Am Boden ficht er nicht: " + meleeArts[0]);
             helper.assertTrue(seen[1], "Er schwingt sich nicht wieder empor");
             field.close();

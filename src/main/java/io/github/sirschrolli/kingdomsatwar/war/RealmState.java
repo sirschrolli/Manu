@@ -55,7 +55,9 @@ public final class RealmState {
                 Codec.LONG.optionalFieldOf("aid_at", -1L).forGetter(p -> p.aidAt),
                 Codec.LONG.optionalFieldOf("faithless_until", 0L).forGetter(p -> p.faithlessUntil),
                 Codec.LONG.optionalFieldOf("intel_until", 0L).forGetter(p -> p.intelUntil),
-                Codec.LONG.optionalFieldOf("rumour_until", 0L).forGetter(p -> p.rumourUntil)
+                Codec.LONG.optionalFieldOf("rumour_until", 0L).forGetter(p -> p.rumourUntil),
+                Codec.INT.optionalFieldOf("goodwill", 0).forGetter(p -> p.goodwill),
+                Codec.LONG.optionalFieldOf("goodwill_day", 0L).forGetter(p -> p.goodwillDay)
         ).apply(instance, Pact::new));
 
         private Treaty treaty = Treaty.NONE;
@@ -69,11 +71,14 @@ public final class RealmState {
         /** Seit 3.0.4: bis wann die gestohlenen Kriegspläne gelten und bis wann die Gerüchte der Spione wirken. */
         private long intelUntil;
         private long rumourUntil;
+        /** Seit dem Hofball (2.0): wie gern das Reich ihn hat ({@link Goodwill}), und an welchem Tag das zuletzt so war. */
+        private int goodwill;
+        private long goodwillDay;
 
         Pact() {}
 
         private Pact(Treaty treaty, long since, boolean tributary, long tributeFrom, long peaceAt, long refuseUntil, long aidAt,
-                long faithlessUntil, long intelUntil, long rumourUntil) {
+                long faithlessUntil, long intelUntil, long rumourUntil, int goodwill, long goodwillDay) {
             this.treaty = treaty;
             this.since = since;
             this.tributary = tributary;
@@ -84,6 +89,21 @@ public final class RealmState {
             this.faithlessUntil = faithlessUntil;
             this.intelUntil = intelUntil;
             this.rumourUntil = rumourUntil;
+            this.goodwill = goodwill;
+            this.goodwillDay = goodwillDay;
+        }
+
+        int goodwill() {
+            return this.goodwill;
+        }
+
+        long goodwillDay() {
+            return this.goodwillDay;
+        }
+
+        void setGoodwill(int goodwill, long day) {
+            this.goodwill = goodwill;
+            this.goodwillDay = day;
         }
 
         public Treaty treaty() {

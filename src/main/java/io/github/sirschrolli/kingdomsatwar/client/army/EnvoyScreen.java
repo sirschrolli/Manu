@@ -193,7 +193,9 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
         ItemStack banner = this.minecraft.level == null ? new ItemStack(Items.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE))
                 : realm.banner(this.minecraft.level.registryAccess());
         Component title = Component.translatable("gui.kingdomsatwar.envoy.title.realm", realm.shortName().copy().withStyle(ChatFormatting.BOLD));
-        Component standing = Component.translatable("gui.kingdomsatwar.envoy.standing." + this.view.standing());
+        // (seit dem Hofball steht dahinter, wie gern das Reich ihn hat)
+        Component standing = Component.translatable("gui.kingdomsatwar.envoy.standing." + this.view.standing()).append(" · ")
+                .append(Component.translatable("goodwill.kingdomsatwar." + io.github.sirschrolli.kingdomsatwar.war.Goodwill.mood(this.view.goodwill()).name().toLowerCase(java.util.Locale.ROOT)));
         boolean feedback = this.feedbackTicks > 0;
         Component answer = null;
         if (feedback) {

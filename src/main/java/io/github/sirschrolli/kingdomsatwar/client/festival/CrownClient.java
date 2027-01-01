@@ -118,6 +118,7 @@ public final class CrownClient {
             case CrownTunePayload.RITE -> Crowning.RITE.get();
             case CrownTunePayload.MARCH -> Crowning.MARCH.get();
             case CrownTunePayload.NIGHT -> Crowning.NIGHT.get();
+            case CrownTunePayload.BALL -> io.github.sirschrolli.kingdomsatwar.registry.Fairground.BALL_MUSIC.get();
             default -> null;
         };
         if (sound == null) {

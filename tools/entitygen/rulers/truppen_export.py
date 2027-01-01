@@ -44,6 +44,13 @@ FLAGS = {
     "banner": (Chain("weapon_r", ("flag1", "flag2", "flag3"), (6.9, 6.9, 6.2), (-70, 70), (-24, 24), 0.015, 0.16, 0.8, wind=1.6),),
     "rider": (Chain("weapon_r", ("pennon1", "pennon2"), (4.3, 5.4), (-80, 80), (-40, 40), 0.02, 0.14, 0.5, wind=1.4),),
     "court": (Chain("head", ("h_chaperon_head_band1", "h_chaperon_head_band1_2"), (4.8, 4.8), (-30, 40), (-4, 34), 0.05, 0.16, 1.1),),
+    # auf dem Hofball (truppen_ball): die langen Hängeärmel, die Schleier – und das Tablett des Mundschenks, ein Pendel auf seiner Hand, das immer gerade bleibt
+    "alltag": (Chain("arm_r", ("a_bell_arm_r_haengt", "a_bell_arm_r_haengt_2"), (5.4, 4.6), (-150, 150), (-150, 150), 0.015, 0.17, 1.2, wind=0.25),
+               Chain("arm_l", ("a_bell_arm_l_haengt", "a_bell_arm_l_haengt_2"), (5.4, 4.6), (-150, 150), (-150, 150), 0.015, 0.17, 1.2, wind=0.25),
+               Chain("head", ("h_hennin_head_schleier", "h_hennin_head_schleier_2", "h_hennin_head_schleier_2_3"), (5.0, 6.2, 6.4), (-34, 60), (-34, 34), 0.03, 0.20, 0.8, wind=0.4),
+               Chain("head", ("h_escoffion_head_schleier_r", "h_escoffion_head_schleier_r_2"), (6.6, 5.4), (-22, 55), (-34, 12), 0.04, 0.18, 0.9, wind=0.3),
+               Chain("head", ("h_escoffion_head_schleier_l", "h_escoffion_head_schleier_l_2"), (6.6, 5.4), (-22, 55), (-12, 34), 0.04, 0.18, 0.9, wind=0.3),
+               Chain("hand_l", ("k_tray_hand_l",), (3.4,), (-180, 180), (-180, 180), 0.0, 0.34, 2.0, wind=0.0)),
 }
 #: was sich an ihm bewegt und deshalb beim Prüfen der Waffen nicht zählt
 LOOSE = ("h_chaperon_head_band1", "c_cape1", "c_half_chest", "hair_", "beard_", "x_plume", "x_feather", "flag1", "pennon1", "k_quiver", "k_pack", "k_pots", "k_pavise", "k_horn", "k_sheath", "k_hilt", "k_bag", "k_net", "k_bolts", "k_knives")
@@ -315,8 +322,10 @@ def run(textures_dir: Path, resources: Path, only=(), draw: bool = True) -> None
     target = resources / "assets/kingdomsatwar/troop"
     target.mkdir(parents=True, exist_ok=True)
     total = 0
+    from . import truppen_volk
+    volk = truppen_volk.build()[0] if "alltag" in kinds else None
     for k in kinds:
-        b = moves(k, (gear[0], folk[0]), all_moves[k])
+        b = moves(k, (gear[0], folk[0]) + ((volk,) if k == "alltag" else ()), all_moves[k])
         total += len(b)
         (resources / "assets/kingdomsatwar/ruler" / f"troop_{k}.moves").write_bytes(b)
     if not only:

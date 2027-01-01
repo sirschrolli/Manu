@@ -1,8 +1,12 @@
 package io.github.sirschrolli.kingdomsatwar.festival.fair;
 
 import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance;
+import io.github.sirschrolli.kingdomsatwar.festival.ball.BallFloor;
+import io.github.sirschrolli.kingdomsatwar.festival.ball.Balls;
 import io.github.sirschrolli.kingdomsatwar.festival.crown.CanopyEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings;
+import io.github.sirschrolli.kingdomsatwar.network.TalkPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * Ein Festgast (seit 2.0): Er tanzt im Reigen, spielt zum Tanz auf, jongliert, speit Feuer oder hüpft im Sack um die Wette. Was er gerade macht, steht in {@link #loop()}; beim Tanz rechnet das
  * Bild aus {@link #since()}, wo im Takt er ist. (Nicht gespeichert: Solange gefeiert wird, schickt {@link Fair} immer genug Leute.)
  */
-public class RevellerEntity extends CourtierEntity {
+public class RevellerEntity extends CourtierEntity implements TalkPayload.Partner {
     /** Die Haltung, die er beibehält (leer: keine); {@link #DANCE}: was die Choreografie gerade verlangt. */
     private static final EntityDataAccessor<String> DATA_LOOP = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.STRING);
     /** Der erste Ton der Musik (Spielzeit der Welt). */
@@ -35,7 +39,14 @@ public class RevellerEntity extends CourtierEntity {
     private static final EntityDataAccessor<Integer> DATA_SLOT = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
     /** Beim Krönungszug: der Himmel, dessen Stange {@link #slot()} er trägt (Nummer des Wesens, 0: keiner). */
     private static final EntityDataAccessor<Integer> DATA_CANOPY = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
+    /** Auf dem Hofball: wessen Festkleid er trägt ({@code <Kennung des Herrschers>|r} er selbst, {@code |c} Gemahlin oder Gemahl; leer: keins), und die Tanzfläche ({@link BallFloor#code()}). */
+    private static final EntityDataAccessor<String> DATA_GARB = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_FLOOR = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
     public static final String DANCE = "tanz";
+    /** Er tanzt auf dem Hofball ({@link #slot()}: das Paar mal zwei, plus eins für die Dame); er schreitet mit seiner Dame herein, sie mit ihrem Herrn. */
+    public static final String BALL = "ball";
+    public static final String ESCORT = "einzug_m";
+    public static final String ESCORTED = "einzug_f";
     /** Er hält eine Stange in der Rechten oder in der Linken, im Stehen und im Gehen. */
     public static final String POLE_RIGHT = "himmel_r";
     public static final String POLE_LEFT = "himmel_l";
@@ -58,6 +69,34 @@ public class RevellerEntity extends CourtierEntity {
         builder.define(DATA_RING, BlockPos.ZERO);
         builder.define(DATA_SLOT, 0);
         builder.define(DATA_CANOPY, 0);
+        builder.define(DATA_GARB, "");
+        builder.define(DATA_FLOOR, 0);
+    }
+
+    public String garb() {
+        return this.entityData.get(DATA_GARB);
+    }
+
+    public void garb(String garb) {
+        this.entityData.set(DATA_GARB, garb);
+    }
+
+    /** Die Tanzfläche, auf der er tanzt ({@code null}: Er tanzt auf keinem Ball). */
+    public @Nullable BallFloor floor() {
+        int code = this.entityData.get(DATA_FLOOR);
+        return code == 0 ? null : BallFloor.of(Vec3.atBottomCenterOf(this.entityData.get(DATA_RING)), code);
+    }
+
+    /** Er bekommt seinen Platz auf der Tanzfläche. */
+    public void floor(BallFloor floor, int pair, boolean lady) {
+        this.entityData.set(DATA_RING, BlockPos.containing(floor.center().add(0.0, 0.01, 0.0)));
+        this.entityData.set(DATA_FLOOR, floor.code());
+        this.entityData.set(DATA_SLOT, pair * 2 + (lady ? 1 : 0));
+    }
+
+    /** Wo er bei diesem Schlag tanzt. */
+    public BallDance.Step step(BallFloor floor, double ticks) {
+        return BallDance.step(floor, this.slot() >> 1, (this.slot() & 1) != 0, BallDance.beat(ticks));
     }
 
     public String loop() {
@@ -174,7 +213,11 @@ public class RevellerEntity extends CourtierEntity {
         if (loop.equals(DANCE)) {
             return Choreography.figure(Choreography.beat(this.level().getGameTime() - this.since())).clip;
         }
-        return loop;
+        if (loop.equals(BALL)) {
+            BallFloor floor = this.floor();
+            return floor == null ? "steht" : this.step(floor, this.level().getGameTime() - this.since()).clip();
+        }
+        return loop.equals(ESCORT) ? "schreitet_m" : loop.equals(ESCORTED) ? "schreitet_f" : loop;
     }
 
     /** Bleibt er in seiner Haltung, auch wenn er dabei von der Stelle kommt? */
@@ -195,12 +238,18 @@ public class RevellerEntity extends CourtierEntity {
 
     @Override
     protected boolean wanted() {
-        return Fairs.knows(this) || Crownings.knows(this);
+        return Fairs.knows(this) || Crownings.knows(this) || Balls.knows(this);
     }
 
     @Override
     protected boolean talk(ServerPlayer player) {
-        return Fairs.talk(player, this) || Crownings.talk(player, this);
+        return Fairs.talk(player, this) || Crownings.talk(player, this) || Balls.talk(player, this);
+    }
+
+    /** Im Gesprächsfenster wurde eine Antwort gewählt (die Budenbesitzer auf dem Jahrmarkt machen es auf ihre Weise). */
+    @Override
+    public void answered(ServerPlayer player, int option) {
+        Balls.answered(player, this, option);
     }
 
     @Override

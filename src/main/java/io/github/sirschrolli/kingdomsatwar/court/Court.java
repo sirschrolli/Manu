@@ -378,7 +378,7 @@ public final class Court {
     }
 
     /** Ob er gerade auf einem Thron sitzt, auf dem er Hof halten darf. */
-    static boolean enthroned(ServerPlayer lord) {
+    public static boolean enthroned(ServerPlayer lord) {
         ServerLevel level = lord.level();
         return lord.getVehicle() instanceof SeatEntity seat && level.getBlockState(seat.blockPosition()).is(ModBlocks.THRONE.get()) && own(level, lord, seat.blockPosition());
     }

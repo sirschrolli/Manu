@@ -21,11 +21,11 @@ def koepfe(k: Kit) -> None:
     for y0, y1, r in ((-4.0, -1.1, 3.55), (-6.7, -3.8, 2.85), (-9.3, -6.5, 2.15), (-11.6, -9.1, 1.45), (-13.2, -11.4, 0.85)):
         _rund(m, b, y0, y1, r, "ballhaube")
     _rund(m, b, -7.1, -6.4, 2.75, "ballband")
-    q = k.sub(b, "schleier", (0, -12.8, 0.3), (62, 0, 0))                                       # (erst nach hinten weg, dann fällt er gerade herab)
+    q = k.on("head", "_schleier", pivot=(0, -17.2, 7.4), rotation=(24, 0, 0))                   # (er hängt am Kopf selbst, nicht am schrägen Hut: So weht er im Spiel als Kette, truppen_export)
     box(m, q, -1.1, 1.1, -0.3, 5.2, -0.12, 0.12, "schleier")
-    q = k.sub(q, "2", (0, 5.0, 0), (-16, 0, 0))
+    q = k.sub(q, "2", (0, 5.0, 0), (-9, 0, 0))
     box(m, q, -2.0, 2.0, -0.2, 6.4, -0.12, 0.12, "schleier")
-    q = k.sub(q, "3", (0, 6.2, 0), (-10, 0, 0))
+    q = k.sub(q, "3", (0, 6.2, 0), (-7, 0, 0))
     box(m, q, -2.9, 2.9, -0.2, 6.9, -0.12, 0.12, "schleier_saum")
     f = k.sub(k.small(k.on("head", "_stirn")), "schmuck", (0, -5.6, -3.9), (0, 0, 45))                    # über der Stirn eine Schlaufe mit einem Stein
     box(m, f, -0.55, 0.55, -0.55, 0.55, -0.25, 0.2, "trim_plate")
@@ -40,7 +40,7 @@ def koepfe(k: Kit) -> None:
         _rund(m, q, -2.6, 0.8, 2.5, "ballhaube")
         _rund(m, q, -5.0, -2.4, 1.95, "ballhaube")
         _rund(m, q, -5.6, -4.8, 1.55, "ballband")
-        v = k.sub(q, "schleier", (0, -5.2, 0.3), (0, 0, -46 * sx))
+        v = k.on("head", f"_schleier_{'r' if sx < 0 else 'l'}", pivot=(6.0 * sx, -10.9, 1.7))
         box(m, v, *sorted((-1.9 * sx, 0.9 * sx)), -0.3, 6.8, 0.1, 0.34, "schleier")
         v = k.sub(v, "2", (0, 6.6, 0.1), (9, 0, 0))
         box(m, v, *sorted((-2.1 * sx, 1.1 * sx)), 0.0, 5.6, 0.0, 0.24, "schleier_saum")

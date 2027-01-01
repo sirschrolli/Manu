@@ -671,6 +671,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Long Live the King!", "Lang lebe der König!", "Be crowned in your throne hall in front of all your guests", "Lass dich im Thronsaal vor allen Gästen krönen");
         node("kingdoms/night_of_fire", "kingdoms/great_coronation", vanilla(Items.FIREWORK_ROCKET)).goal().when("watched", p -> granted())
                 .text("The Sky Is Burning", "Der Himmel brennt", "See the great fireworks on the night of your coronation", "Erlebe das große Feuerwerk in der Nacht deiner Krönung");
+        // der Hofball (seit 2.0)
+        node("kingdoms/ball", "kingdoms/court", () -> ModItems.WINE.get()).when("hosted", p -> granted())
+                .text("May We Come In?", "Es wird getanzt", "Invite the rulers of the realms to a ball in your throne room", "Lade die Herrscher der Reiche zu einem Ball in deinen Thronsaal");
+        node("kingdoms/ball_dance", "kingdoms/ball", vanilla(Items.ROSE_BUSH)).when("danced", p -> granted())
+                .text("May I Have This Dance?", "Darf ich bitten?", "Dance with a guest at a ball until the last note", "Tanz auf einem Ball bis zum letzten Ton mit einem Gast");
+        node("kingdoms/ball_poison", "kingdoms/ball", vanilla(Items.POISONOUS_POTATO)).challenge().when("caught", p -> granted())
+                .text("You First", "Trink du zuerst", "Catch the false cupbearer with the poisoned goblet", "Entlarve den falschen Mundschenk mit dem vergifteten Kelch");
+        node("kingdoms/ball_peace", "kingdoms/ball", vanilla(Items.DANDELION)).challenge().when("settled", p -> granted())
+                .text("Let's Drink to That", "Darauf trinken wir", "Reconcile two quarrelling rulers at your ball", "Versöhne auf deinem Ball zwei Herrscher, die sich streiten");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

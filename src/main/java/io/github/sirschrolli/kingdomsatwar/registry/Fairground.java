@@ -57,6 +57,11 @@ public final class Fairground {
     public static final Supplier<AttachmentType<Revel>> REVEL = ModAttachments.ATTACHMENTS.register("revel",
             () -> AttachmentType.builder(() -> Revel.NONE).sync((holder, to) -> true, Revel.STREAM_CODEC).build());
 
+    /** Wer wann zum Hofball geladen hat (an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.festival.ball.Balls.Book>> BALLS = ModAttachments.ATTACHMENTS.register("balls",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.festival.ball.Balls.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.festival.ball.Balls.Book.CODEC.fieldOf("balls")).build());
+
     /** Die Musik zum Reigen: hundert Sekunden, gesetzt in tools/audio/fest_music.py; danach richtet sich {@code Choreography}. */
     public static final DeferredHolder<SoundEvent, SoundEvent> DANCE_MUSIC = ModSounds.SOUNDS.register("fair.dance", SoundEvent::createVariableRangeEvent);
     /** Die Musik zum Hofball. */

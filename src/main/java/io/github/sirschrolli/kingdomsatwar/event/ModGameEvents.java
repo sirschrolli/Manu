@@ -110,6 +110,7 @@ public final class ModGameEvents {
                 .then(festivalCommand())
                 .then(marketCommand())
                 .then(crownCommand())
+                .then(io.github.sirschrolli.kingdomsatwar.festival.ball.BallCommand.create())
                 .then(fishingContestCommand())
                 .then(campfireCommand()));
     }
