@@ -167,7 +167,7 @@ index 4b1ee3ef..0162e8d0 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
-index 1f76a376..eb2c062f 100644
+index 1f76a376..2c2fe484 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
 @@ -279,6 +279,7 @@ final class DeepSeaGameTests {
@@ -178,6 +178,24 @@ index 1f76a376..eb2c062f 100644
          player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 4000));
          Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
          player.teleportTo(at.x, at.y, at.z);
+@@ -298,9 +299,16 @@ final class DeepSeaGameTests {
+         int[] held = {0};
+         float[] hurt = {0.0f};
+         boolean[] freed = {false};
++        StringBuilder story = new StringBuilder();
++        DeepAct[] last = {null};
+         helper.onEachTick(() -> {
++            if (fish.act() != last[0]) {
++                last[0] = fish.act();
++                story.append(String.format(java.util.Locale.ROOT, " %d:%s(%.1f weit, %.0f Leben%s)", helper.getTick(), last[0], fish.mouth().distanceTo(player.position()),
++                        player.getHealth(), player.getVehicle() == fish ? ", im Maul" : ""));
++            }
+             if (!freed[0] && !player.isAlive()) {
+-                helper.fail("Der Schlinger hat den Taucher auf einen Streich gefressen");
++                helper.fail("Der Schlinger hat den Taucher auf einen Streich gefressen;" + story);
+             }
+             player.doTick();                        // (seine Verbindung tickt ihn sonst nicht)
+             player.setAirSupply(player.getMaxAirSupply());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java
 index 7e64401f..dfd8c4f3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java
