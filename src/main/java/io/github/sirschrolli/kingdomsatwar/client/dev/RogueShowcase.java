@@ -93,6 +93,22 @@ final class RogueShowcase {
         return a.add(b.subtract(a).scale(s));
     }
 
+    /** Die Mitte aller Räuber und Soldaten, die gerade noch stehen, ohne Sprünge. */
+    private static Vec3 fray(Vec3[] middle, double t) {
+        Vec3 sum = Vec3.ZERO;
+        int count = 0;
+        for (net.minecraft.world.entity.Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
+            if ((entity instanceof BanditEntity || entity instanceof SoldierEntity) && ((net.minecraft.world.entity.LivingEntity) entity).deathTime == 0) {
+                sum = sum.add(entity.getX() - OX, 0.0, entity.getZ() - OZ);
+                count++;
+            }
+        }
+        if (count > 0) {
+            middle[0] = middle[0].lerp(sum.scale(1.0 / count), t == 0.0 ? 1.0 : 0.05);
+        }
+        return middle[0];
+    }
+
     private static SoldierEntity soldier(ServerLevel level, Stage stage, SoldierType type, int number, double x, double z, float yaw) {
         SoldierEntity soldier = ModEntities.SOLDIERS.get(type).get().create(level, EntitySpawnReason.COMMAND);
         soldier.equip();
@@ -123,7 +139,7 @@ final class RogueShowcase {
         steps.add(Step.waitTicks(60));
         steps.add(Step.waitForChunks(800));
         steps.add(Step.server(level -> {
-            SoldierType[] guards = {SoldierType.SWORDSMAN, SoldierType.SPEARMAN, SoldierType.SWORDSMAN, SoldierType.MAN_AT_ARMS};
+            SoldierType[] guards = {SoldierType.SWORDSMAN, SoldierType.SPEARMAN, SoldierType.SWORDSMAN, SoldierType.MAN_AT_ARMS, SoldierType.SHIELDBEARER};
             SoldierEntity[] men = new SoldierEntity[guards.length];
             for (int i = 0; i < guards.length; i++) {
                 men[i] = soldier(level, stage, guards[i], i, i * 1.8 - 2.7, 2.0, 180.0f);
@@ -133,9 +149,13 @@ final class RogueShowcase {
                 men[i % men.length].setTarget(gang[i]);
             }
         }));
-        film(steps, stage, "film_raeuber_kampf", 220, t -> new Vec3[] {mix(new Vec3(-6.5, 2.0, -7.5), new Vec3(-4.2, 1.9, 1.2), t), mix(new Vec3(0.0, 1.0, -6.0), new Vec3(0.5, 1.0, -1.0), t)});
+        // (die Kamera bleibt beim Getümmel: Sie folgt der Mitte aller, die noch stehen)
+        Vec3[] middle = {new Vec3(0.0, 0.0, -5.0)};
+        film(steps, stage, "film_raeuber_sturm", 240, t -> {
+            Vec3 now = fray(middle, t);
+            return new Vec3[] {now.add(mix(new Vec3(-5.6, 2.1, -4.2), new Vec3(4.4, 2.0, -4.0), t)), now.add(0.0, 0.95, 0.0)};
+        });
         steps.add(Step.screenshot("raeuber_kampf"));
-        film(steps, stage, "film_raeuber_kampf_2", 120, t -> new Vec3[] {mix(new Vec3(4.6, 1.9, 2.0), new Vec3(3.6, 2.0, -4.6), t), new Vec3(0.0, 1.0, -1.2)});
         // die Hiebe für sich
         String[] moves = {"hieb", "hackt", "stich", "kopfstoss", "wurf", "jubelt"};
         steps.add(Step.server(level -> {

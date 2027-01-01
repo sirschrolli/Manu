@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class RogueRenderer extends WardrobeRenderer<BanditEntity> {
     /** So viel höher als seine Füße sitzt ein Gefangener auf der Pritsche. */
-    private static final float BUNK = 0.0f;
+    private static final float BUNK = 0.375f;
 
     public RogueRenderer(EntityRendererProvider.Context context) {
         super(context, ModModelLayers.TROOP_ROGUE, TroopModel.Part.ROGUE);

@@ -941,7 +941,8 @@ def _captive(S: Rig) -> list[Clip]:
     out.append(c)
     out.append(breathe("gefesselt", bound, 58, amp=0.9, weapon=0.1, weight=0.9))
     out.append(gait("gefesselt_geht", bound, 19, 17, width=1.8, lift=1.3, bob=0.8, sway=1.0, roll=3.2, twist=4, lean=2, plant=0.66, carry=0.1))
-    sit = bound.but(hip=(0, 8.4, 1.8), hipr=(-4, 0, 0), belly=(8, 0, 0), chest=(14, 0, 0), look=(20, 0, 0), rh=(-2.4, 18.6, 5.6), lh=(2.4, 18.6, 5.6), fr=(-2.4, -6.6, 10, 0, 0), fl=(2.5, -6.0, 8, 0, 0))
+    # auf der Kante der Pritsche, die Füße knapp über dem Boden (RogueRenderer hebt ihn auf die Höhe der Pritsche)
+    sit = bound.but(hip=(0, 6.2, 1.6), hipr=(-4, 0, 0), belly=(8, 0, 0), chest=(14, 0, 0), look=(20, 0, 0), rh=(-2.4, 16.4, 5.4), lh=(2.4, 16.4, 5.4), fr=(-2.3, -5.6, 10, 0, 0), fl=(2.4, -5.1, 8, 0, 0))
     out.append(breathe("sitzt", sit, 66, amp=1.0, weapon=0.1, weight=0.3))
     return out
 
