@@ -37,16 +37,17 @@ index 8e586e8f..69739c31 100644
          // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
 new file mode 100644
-index 00000000..f79a2ca0
+index 00000000..79ef2631
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
-@@ -0,0 +1,396 @@
+@@ -0,0 +1,397 @@
 +package io.github.sirschrolli.kingdomsatwar.client.army;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
 +import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
 +import io.github.sirschrolli.kingdomsatwar.client.town.Parchment;
++import io.github.sirschrolli.kingdomsatwar.client.town.WoodButton;
 +import io.github.sirschrolli.kingdomsatwar.court.Court;
 +import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
 +import io.github.sirschrolli.kingdomsatwar.court.Trials;
@@ -451,15 +452,16 @@ index 2b433fbd..2f7c116e 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 new file mode 100644
-index 00000000..76d9481b
+index 00000000..249197bf
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
-@@ -0,0 +1,269 @@
+@@ -0,0 +1,270 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.block.TownBannerBlock;
 +import io.github.sirschrolli.kingdomsatwar.client.army.CourtScreen;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 +import io.github.sirschrolli.kingdomsatwar.court.Court;
 +import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
 +import io.github.sirschrolli.kingdomsatwar.court.Heralds;
