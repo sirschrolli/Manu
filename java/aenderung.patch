@@ -11,10 +11,39 @@ index 2bbdc2f1..a0a460b3 100644
          io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
          io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
-index e3d51ddd..bf151754 100644
+index e3d51ddd..1f574e8d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
-@@ -298,6 +298,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -85,8 +85,9 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+         for (int i = 0; i < Math.min(VISIBLE, offers.size() - this.scroll); i++) {
+             OpenEnvoyPayload.Line line = offers.get(this.scroll + i);
+             int y = this.top + ROWS_Y + i * ROW_H;
++            // (kostet es etwas, steht nur der Preis darauf: Für beides ist der Knopf zu schmal)
+             WoodButton button = new WoodButton(this.left + WIDTH - 12 - BUTTON_W, y + 1, BUTTON_W, ROW_H - 3,
+-                    Component.translatable("gui.kingdomsatwar.envoy.do." + line.offer()), b -> this.accept(line));
++                    line.price() > 0 ? Component.empty() : Component.translatable("gui.kingdomsatwar.envoy.do." + line.offer()), b -> this.accept(line));
+             if (line.price() > 0) {
+                 button.price(line.price());
+             }
+@@ -250,8 +251,15 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+             }
+         }
+         if (offers.size() > VISIBLE) {
+-            String more = (this.scroll > 0 ? "▲ " : "") + (this.scroll + VISIBLE < offers.size() ? "▼" : "");
+-            g.text(this.font, more, x0 + WIDTH - 12 - this.font.width(more), y0 + ROWS_Y + VISIBLE * ROW_H - 2, ArmyWidgets.MUTED, false);
++            // (mit dem Mausrad geht es weiter; wie viel noch kommt, steht auf der Linie)
++            int below = offers.size() - VISIBLE - this.scroll;
++            Component more = Component.literal(this.scroll > 0 ? "▲ " : "").append(below > 0 ? Component.translatable("gui.kingdomsatwar.envoy.more", below) : Component.empty());
++            int mw = this.font.width(more);
++            if (mw > 0) {
++                int my = y0 + BAR_Y - 9;
++                g.fill(x0 + WIDTH / 2 - mw / 2 - 4, my - 1, x0 + WIDTH / 2 + mw / 2 + 4, my + 9, 0xFFEAD9B0);
++                g.text(this.font, more, x0 + WIDTH / 2 - mw / 2, my, ArmyWidgets.LABEL, false);
++            }
+         }
+ 
+         // unten: die eigene Börse und die Ehrenworte dieses Reichs
+@@ -298,6 +306,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
              case "alliance" -> Items.SHIELD;
              case "aid" -> Items.IRON_SWORD;
              case "exchange", "ransom" -> Envoys.PAROLE.get();
@@ -27,9 +56,32 @@ index e3d51ddd..bf151754 100644
              default -> Items.LEAD;
          });
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TalkScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TalkScreen.java
+index 31918bfc..e308b558 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TalkScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/TalkScreen.java
+@@ -93,7 +93,8 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
+             Parchment.card(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), hover, false);
+             int cost = this.price > 0 ? Parchment.priceWidth(TalkScreen.this.font, this.price) + 10 : 0;
+             int ink = !this.active ? 0xFF9A8A70 : hover ? 0xFF7A3E08 : ArmyWidgets.LABEL;
+-            List<FormattedCharSequence> lines = TalkScreen.this.font.split(this.getMessage(), this.getWidth() - 14 - cost);
++            // (ohne die Farben im Text: Silber und Gold könnte auf dem Pergament niemand lesen)
++            List<FormattedCharSequence> lines = TalkScreen.this.font.split(Component.literal(this.getMessage().getString()), this.getWidth() - 14 - cost);
+             int count = Math.min(2, lines.size());
+             int y = this.getY() + (this.getHeight() - count * 9) / 2 + 1;
+             for (int i = 0; i < count; i++) {
+@@ -172,7 +173,7 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
+ 
+     /** Was sie sagt, erscheint nach und nach, als spräche sie es gerade. */
+     private void said(GuiGraphicsExtractor g) {
+-        List<FormattedCharSequence> lines = this.font.split(this.view.text().copy().withStyle(ChatFormatting.ITALIC), TEXT_W);
++        List<FormattedCharSequence> lines = this.font.split(Component.literal(this.view.text().getString()).withStyle(ChatFormatting.ITALIC), TEXT_W);
+         int room = Math.max(1, (HEIGHT - 10 - this.view.choices().size() * (CARD_H + 3) - 40) / 10);
+         int left = (int) ((Util.getMillis() - this.saidAt) / 14L);
+         for (int i = 0; i < Math.min(room, lines.size()) && left > 0; i++) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
 new file mode 100644
-index 00000000..684b6ec5
+index 00000000..42e73f84
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
 @@ -0,0 +1,264 @@
@@ -134,14 +186,17 @@ index 00000000..684b6ec5
 +        }));
 +        steps.add((minecraft, t) -> t > 60 || !Embassies.cast(lord().getUUID()).isEmpty());
 +        steps.add(Step.waitTicks(20));
-+        film(steps, y, "film_zug", 200, t -> {
-+            Vec3 chest = chest(y);
-+            return new Vec3[] {chest.add(HonourShowcase.mix(new Vec3(4.4, 1.5, 3.6), new Vec3(-3.4, 1.7, 4.6), t)), chest.add(0.0, 0.75, 0.0)};
-+        });
++        film(steps, y, "film_zug", 200, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(5.6, 1.5, 3.6), new Vec3(1.2, 1.9, 5.2), t)), off(y, new Vec3(1.2, 0.8, 0.0))});
 +        steps.add(Step.screenshot("zug"));
 +        steps.add((minecraft, t) -> t > 700 || Embassies.stage(lord().getUUID()).equals("WAITS"));
++        steps.add(Step.server(level -> {
++            // der Burgherr steht schräg vor der Truhe und schaut den Gesandten an
++            Vec3 at = off(y, new Vec3(2.5, 0.0, 2.5)).add(HonourShowcase.OX, 0.0, HonourShowcase.OZ);
++            Vec3 to = Embassies.cast(lord().getUUID()).getFirst().position();
++            stand(lord(), at.x, y[0], at.z, (float) Math.toDegrees(Math.atan2(to.z - at.z, to.x - at.x)) - 90.0f);
++        }));
 +        steps.add(Step.waitTicks(50));
-+        film(steps, y, "film_wartet", 90, t -> new Vec3[] {chest(y).add(HonourShowcase.mix(new Vec3(3.6, 1.9, 2.6), new Vec3(3.0, 1.7, 3.2), t)), chest(y).add(0.0, 0.9, 0.0)});
++        film(steps, y, "film_wartet", 90, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(-2.6, 1.9, 4.0), new Vec3(-1.6, 1.8, 4.2), t)), off(y, new Vec3(1.1, 1.0, 0.3))});
 +        steps.add(Step.server(level -> {
 +            // das Fenster (für die Kamera: als stünde sie an seiner Stelle)
 +            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
@@ -153,23 +208,29 @@ index 00000000..684b6ec5
 +        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 +        steps.add(Step.hud(false));
 +        steps.add(Step.once(minecraft -> server().execute(() -> Embassies.answered(lord(), (RevellerEntity) Embassies.cast(lord().getUUID()).getFirst(), 2))));
-+        film(steps, y, "film_truhe", 110, t -> new Vec3[] {chest(y).add(HonourShowcase.mix(new Vec3(1.9, 1.75, 1.9), new Vec3(1.5, 1.95, 2.3), t)), chest(y).add(0.0, 0.85, 0.0)});
++        film(steps, y, "film_truhe", 110, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(-1.5, 1.8, 2.6), new Vec3(-0.6, 2.0, 3.0), t)), off(y, new Vec3(0.3, 0.95, 0.0))});
 +        steps.add(Step.screenshot("truhe"));
 +        steps.add((minecraft, t) -> t > 200 || Embassies.stage(lord().getUUID()).equals("LEAVES"));
 +        steps.add(Step.waitTicks(40));
-+        film(steps, y, "film_abschied", 120, t -> new Vec3[] {chest(y).add(new Vec3(3.6, 1.8, 4.4)), chest(y).add(0.0, 0.8, 0.0)});
++        film(steps, y, "film_abschied", 120, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(4.8, 1.7, -4.0), new Vec3(-4.6, 2.2, -4.4), t)), off(y, new Vec3(0.9, 0.8, 0.0))});
 +        steps.add(leave());
 +    }
 +
-+    private static Vec3 last = Vec3.ZERO;
-+
-+    private static Vec3 chest(int[] y) {
-+        List<Entity> cast = Embassies.cast(lord().getUUID());
++    /** Von der Truhe aus gerechnet: so weit in Laufrichtung (x), so hoch (y), so weit vor ihre schöne Seite (z). */
++    private static Vec3 off(int[] y, Vec3 by) {
++        List<Entity> cast = Embassies.cast(lord().getUUID()).size() == 4 ? Embassies.cast(lord().getUUID()) : Smugglers.cast(lord().getUUID());
 +        if (cast.size() == 4) {
 +            last = rel(y, cast.get(3).position());
++            lastYaw = cast.get(3).getYRot();
 +        }
-+        return last;
++        Vec3 along = Vec3.directionFromRotation(0.0f, lastYaw);
++        return last.add(along.x * by.x + along.z * by.z, by.y, along.z * by.x - along.x * by.z);
 +    }
++
++    private static float lastYaw;
++
++    private static Vec3 last = Vec3.ZERO;
++
 +
 +    /** Nachts: Schmuggler schleichen vorbei, der Burgherr stellt sie, und sie rennen davon. */
 +    static void smugglers(Deque<Step> steps) {
@@ -183,10 +244,7 @@ index 00000000..684b6ec5
 +        }));
 +        steps.add((minecraft, t) -> t > 60 || !Smugglers.cast(lord().getUUID()).isEmpty());
 +        steps.add(Step.waitTicks(30));
-+        film(steps, y, "film_schleichen", 180, t -> {
-+            Vec3 crate = crate(y);
-+            return new Vec3[] {crate.add(HonourShowcase.mix(new Vec3(3.6, 1.5, 3.4), new Vec3(-2.6, 1.6, 4.0), t)), crate.add(0.0, 0.8, 0.0)};
-+        });
++        film(steps, y, "film_schleichen", 180, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(5.4, 1.4, 3.4), new Vec3(1.0, 1.7, 5.0), t)), off(y, new Vec3(1.2, 0.85, 0.0))});
 +        steps.add(Step.server(level -> {
 +            Vec3 at = Smugglers.cast(lord().getUUID()).getFirst().position();
 +            Vec3 ahead = Vec3.directionFromRotation(0.0f, Smugglers.cast(lord().getUUID()).getFirst().getYRot());
@@ -194,7 +252,7 @@ index 00000000..684b6ec5
 +            Smugglers.talk(lord(), Smugglers.cast(lord().getUUID()).getFirst());
 +        }));
 +        steps.add(Step.waitTicks(16));
-+        film(steps, y, "film_gestellt", 80, t -> new Vec3[] {crate(y).add(HonourShowcase.mix(new Vec3(2.9, 1.8, 2.6), new Vec3(2.3, 1.7, 3.0), t)), crate(y).add(0.0, 1.0, 0.0)});
++        film(steps, y, "film_gestellt", 80, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(-1.4, 1.9, 4.4), new Vec3(-0.4, 1.8, 4.6), t)), off(y, new Vec3(1.9, 1.05, 0.0))});
 +        steps.add(Step.server(level -> Smugglers.peek(server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID()), lord().getUUID())));
 +        steps.add(Step.hud(true));
 +        steps.add(Step.waitTicks(20));
@@ -202,16 +260,8 @@ index 00000000..684b6ec5
 +        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 +        steps.add(Step.hud(false));
 +        steps.add(Step.server(level -> Smugglers.answered(lord(), (RevellerEntity) Smugglers.cast(lord().getUUID()).getFirst(), 0)));
-+        film(steps, y, "film_davon", 90, t -> new Vec3[] {crate(y).add(HonourShowcase.mix(new Vec3(3.2, 2.4, 3.4), new Vec3(3.6, 2.9, 4.4), t)), crate(y).add(0.0, 0.6, 0.0)});
++        film(steps, y, "film_davon", 90, t -> new Vec3[] {off(y, HonourShowcase.mix(new Vec3(-1.2, 2.3, 4.8), new Vec3(-1.6, 2.9, 6.0), t)), off(y, new Vec3(1.2, 0.7, 0.0))});
 +        steps.add(leave());
-+    }
-+
-+    private static Vec3 crate(int[] y) {
-+        List<Entity> cast = Smugglers.cast(lord().getUUID());
-+        if (cast.size() == 4) {
-+            last = rel(y, cast.get(3).position());
-+        }
-+        return last;
 +    }
 +
 +    /** Im Saal eines Reichs: das Fenster des Gesandten mit den neuen Angeboten, und die Prunktruhe geht vor ihm auf. */
@@ -272,9 +322,11 @@ index 00000000..684b6ec5
 +            stand(lord(), HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 3.4, 180.0f);
 +            Wards.want(level.getServer(), lord().getUUID(), REALM, "item:minecraft:book");
 +            lord().getInventory().add(new ItemStack(net.minecraft.world.item.Items.BOOK));
-+            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
-+            Wards.peek(me, lord().getUUID(), REALM);
 +        }));
++        // (das Fenster geht gleich wieder zu, wenn man zu weit weg steht)
++        steps.add(HonourShowcase.look(y, 2.2, 1.7, 3.6, 0.5, 1.2, 1.6));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.server(level -> Wards.peek(server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID()), lord().getUUID(), REALM)));
 +        steps.add(Step.hud(true));
 +        steps.add(Step.waitTicks(20));
 +        steps.add(Step.screenshot("fenster_muendel"));
@@ -510,6 +562,29 @@ index dc1aab67..d5a1cfe4 100644
                  habit.from = time;
              }
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/Parchment.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/Parchment.java
+index dea2d39b..46bf533e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/Parchment.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/Parchment.java
+@@ -56,7 +56,8 @@ public final class Parchment {
+         int color = !active ? 0xFFE6DECB : UiMotion.mix(0xFFF3E6C4, 0xFFFFF4D6, glow);
+         int iconSize = icon == null || icon.isEmpty() ? 0 : h >= 16 ? 10 : 8;
+         int gap = iconSize > 0 ? 3 : 0;
+-        int coinsW = price >= 0 ? 4 + smallPriceWidth(font, price) : 0;
++        int lead = label.getString().isEmpty() ? 0 : 4;
++        int coinsW = price >= 0 ? lead + smallPriceWidth(font, price) : 0;
+         int room = w - (w < 24 ? 2 : 6) - iconSize - gap - coinsW;
+         int tw = font.width(label);
+         float scale = tw <= room ? 1.0f : Math.max(0.75f, room / (float) tw);
+@@ -79,7 +80,7 @@ public final class Parchment {
+         g.text(font, shown, 0, 0, color, false);
+         g.pose().popMatrix();
+         if (price >= 0) {
+-            smallPrice(g, font, Math.round(tx + textW + 4), y + (h - 8) / 2, price, color, active);
++            smallPrice(g, font, Math.round(tx + textW + lead), y + (h - 8) / 2, price, color, active);
+         }
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
 index d629351c..b0c6735e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
@@ -534,10 +609,10 @@ index d629351c..b0c6735e 100644
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EmbassyLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EmbassyLang.java
 new file mode 100644
-index 00000000..413eb1f6
+index 00000000..d22452ef
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EmbassyLang.java
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,169 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zu Geschenken, Gesandtschaften, Mündeln und Pfändern (seit 2.0). */
@@ -557,23 +632,24 @@ index 00000000..413eb1f6
 +
 +    static void register(WarLang.Text text) {
 +        // ---- beim Gesandten
-+        offer(text, "gift_purse", "Gift: a purse", "Geschenk: ein Beutel Münzen", "Give", "Geben", "A small gift that is always welcome. A realm accepts one gift every two days.",
++        offer(text, "gift_purse", "Purse of coins", "Münzbeutel", "Give", "Geben", "A small gift that is always welcome. A realm accepts one gift every two days.",
 +                "Ein kleines Geschenk, das immer gern gesehen ist. Alle zwei Tage nimmt ein Reich ein Geschenk an.");
-+        offer(text, "gift_wish", "Gift: their heart's desire", "Geschenk: ihr Herzenswunsch", "Give", "Geben", "What this court longs for this week. It pleases them twice as much as money.",
++        offer(text, "gift_wish", "Heart's desire", "Herzenswunsch", "Give", "Geben", "What this court longs for this week. It pleases them twice as much as money.",
 +                "Was sich dieser Hof diese Woche wünscht. Darüber freuen sie sich mehr als doppelt so sehr wie über Geld.");
-+        offer(text, "gift_chest", "Gift: a treasure chest", "Geschenk: eine Prunktruhe", "Give", "Geben", "A chest full of treasures, opened before the whole court. Nothing impresses them more.",
++        offer(text, "gift_chest", "Treasure chest", "Prunktruhe", "Give", "Geben", "A chest full of treasures, opened before the whole court. Nothing impresses them more.",
 +                "Eine Truhe voller Kostbarkeiten, vor dem ganzen Hof geöffnet. Nichts beeindruckt sie mehr.");
-+        offer(text, "ward", "Take in a ward", "Ein Mündel aufnehmen", "Agree", "Zusagen",
++        text.add("gui.kingdomsatwar.envoy.more", "▼ %s more", "▼ %s weitere");
++        offer(text, "ward", "Take in a ward", "Mündel aufnehmen", "Agree", "Zusagen",
 +                "A young relative of the ruler lives at your court for ten days, as a pledge of peace. Until then their realm will not attack you. Look after them well.",
 +                "Ein junger Verwandter des Herrschers lebt zehn Tage an deinem Hof, als Pfand für den Frieden. Solange greift sein Reich dich nicht an. Sorge gut für ihn.");
-+        offer(text, "pledge", "Peace for a pledge", "Frieden gegen ein Pfand", "Agree", "Zusagen",
++        offer(text, "pledge", "Peace for a pledge", "Frieden mit Pfand", "Agree", "Zusagen",
 +                "One of your soldiers goes to their court for ten days, and there is peace without blood money. He returns with one rank more, unless you break the peace.",
 +                "Einer deiner Soldaten geht für zehn Tage an ihren Hof, und es ist Frieden ohne Sühnegeld. Er kehrt mit einem Rang mehr zurück – es sei denn, du brichst den Frieden.");
-+        offer(text, "embargo", "Trade embargo", "Handelssperre verhängen", "Impose", "Verhängen",
++        offer(text, "embargo", "Trade embargo", "Handelssperre", "Impose", "Verhängen",
 +                "No one from your market trades with this realm any more. Every day the pressure grows, and once it is full, they give in, without a war. Other realms that like you can join.",
 +                "Niemand von deinem Markt handelt mehr mit diesem Reich. Jeden Tag wächst der Druck, und ist er voll, geben sie nach – ganz ohne Krieg. Andere Reiche, die dich mögen, können mitmachen.");
 +        offer(text, "embargo_lift", "Your trade embargo", "Deine Handelssperre", "Lift", "Aufheben", "The goods may pass again. They will be relieved.", "Die Waren dürfen wieder durch. Man wird dort aufatmen.");
-+        offer(text, "embargo_join", "Join the embargo", "Bei der Sperre mitmachen", "Ask", "Bitten", "With every realm that joins, the pressure grows faster.", "Mit jedem Reich, das mitmacht, wächst der Druck schneller.");
++        offer(text, "embargo_join", "Joint embargo", "Gemeinsame Sperre", "Ask", "Bitten", "With every realm that joins, the pressure grows faster.", "Mit jedem Reich, das mitmacht, wächst der Druck schneller.");
 +
 +        // ---- Handelssperre
 +        text.add("embargo.kingdomsatwar.title", "Embargo", "Handelssperre");
@@ -1217,7 +1293,7 @@ index 00000000..1b9c1137
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
 new file mode 100644
-index 00000000..40c18a9b
+index 00000000..45028b6a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
 @@ -0,0 +1,586 @@
@@ -1721,7 +1797,7 @@ index 00000000..40c18a9b
 +        }
 +        String mood = Goodwill.mood(player.level(), visit.realm, player.getUUID()).name().toLowerCase(Locale.ROOT);
 +        TalkPayload.say(player, visit.convoy.leader, Component.translatable("embassy.kingdomsatwar.title"), new ItemStack(Items.CHEST), visit.realm.shortName(),
-+                Component.translatable("embassy.kingdomsatwar.greet." + (mood.equals("warm") ? "warm" : "friendly"), RealmState.of(player.level().getServer().overworld()).head(visit.realm).name(), player.getDisplayName()), choices);
++                Component.translatable("embassy.kingdomsatwar.greet." + (mood.equals("warm") ? "warm" : "friendly"), RealmState.of(player.level().getServer().overworld()).head(visit.realm).name(), player.getName()), choices);
 +    }
 +
 +    private static void line(ServerPlayer player, RevellerEntity who, String key, Component more) {
@@ -2158,10 +2234,10 @@ index 00000000..97317b4e
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Gifts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Gifts.java
 new file mode 100644
-index 00000000..f77f0fa1
+index 00000000..ba1c738b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Gifts.java
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,236 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2367,6 +2443,9 @@ index 00000000..f77f0fa1
 +
 +    @SubscribeEvent
 +    static void onServerTick(ServerTickEvent.Post event) {
++        if (!event.getServer().tickRateManager().runsNormally()) {
++            return;
++        }
 +        for (GiftChestEntity chest : new ArrayList<>(SHOW.keySet())) {
 +            int t = SHOW.merge(chest, 1, Integer::sum);
 +            if (chest.isRemoved() || !(chest.level() instanceof ServerLevel level)) {
@@ -2556,10 +2635,10 @@ index 00000000..2322d700
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
 new file mode 100644
-index 00000000..51f8185a
+index 00000000..fcc2f18b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
-@@ -0,0 +1,405 @@
+@@ -0,0 +1,408 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2907,6 +2986,9 @@ index 00000000..51f8185a
 +
 +    @SubscribeEvent
 +    static void onFleeing(ServerTickEvent.Post event) {
++        if (!event.getServer().tickRateManager().runsNormally()) {
++            return;
++        }
 +        for (Run run : List.copyOf(FLEEING)) {
 +            if (++run.t > 130) {
 +                for (RevellerEntity who : run.convoy.people()) {
@@ -3827,6 +3909,19 @@ index da4ec424..d62bee35 100644
                  .then(fishingContestCommand())
                  .then(campfireCommand()));
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallTalks.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallTalks.java
+index e2e053c9..3dcb6fa1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallTalks.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallTalks.java
+@@ -110,7 +110,7 @@ final class BallTalks {
+     private static Component greeting(ServerPlayer player, BallNight.Guest guest) {
+         int variant = 1 + (guest.couple + (guest.lady ? 1 : 0)) % 2;
+         String mood = guest.realm == null ? "home" : Goodwill.mood(player.level(), guest.realm, player.getUUID()).name().toLowerCase(Locale.ROOT);
+-        return Component.translatable("ball.kingdomsatwar.greet." + mood + "." + variant, player.getDisplayName());
++        return Component.translatable("ball.kingdomsatwar.greet." + mood + "." + variant, player.getName());
+     }
+ 
+     // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/RevellerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/RevellerEntity.java
 index 7d8a98ee..dda891db 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/RevellerEntity.java
