@@ -1,0 +1,26 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
+index db10a3fb..a8ecb685 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
+@@ -61,7 +61,7 @@ final class EchoImage {
+     }
+ 
+     private void fail(RuntimeException error) {
+-        KingdomsAtWar.LOGGER.debug("Ein Abbild lässt sich nicht zeichnen", error);
++        KingdomsAtWar.LOGGER.warn("Ein Abbild lässt sich nicht zeichnen", error);
+         this.broken = true;
+         this.body = null;
+         this.state = null;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
+index 4cbf1b01..3873a055 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
+@@ -69,7 +69,7 @@ final class LightCollector implements SubmitNodeCollector {
+                     }
+                 }
+             } catch (ReflectiveOperationException | RuntimeException error) {
+-                KingdomsAtWar.LOGGER.debug("Abbild: Textur nicht lesbar", error);
++                KingdomsAtWar.LOGGER.warn("Abbild: Textur nicht lesbar", error);
+             }
+             return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
+         });
