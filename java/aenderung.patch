@@ -345,7 +345,7 @@ index 00000000..ca203c23
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/OwnTroopRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/OwnTroopRenderer.java
-index 80432108..5afa206d 100644
+index 80432108..39e64dc2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/OwnTroopRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/OwnTroopRenderer.java
 @@ -3,9 +3,18 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
@@ -367,7 +367,7 @@ index 80432108..5afa206d 100644
  import net.minecraft.world.item.ItemStack;
  import net.minecraft.world.item.Items;
  import org.jspecify.annotations.Nullable;
-@@ -15,8 +24,41 @@ import org.jspecify.annotations.Nullable;
+@@ -15,12 +24,48 @@ import org.jspecify.annotations.Nullable;
   * an Schärpe, Armbinde, Schulterstücken, Orden und Lorbeerkranz. Gibt man ihm eine andere Waffe, hält er genau diese.
   */
  public class OwnTroopRenderer extends WardrobeRenderer<SoldierEntity> {
@@ -409,16 +409,29 @@ index 80432108..5afa206d 100644
      }
  
      @Override
-@@ -33,7 +75,7 @@ public class OwnTroopRenderer extends WardrobeRenderer<SoldierEntity> {
+     @Nullable String weapon(SoldierEntity soldier) {
++        if (soldier.parade() > SoldierEntity.PARADE_MARCH && !soldier.isPassenger()) {
++            return soldier.parade() == SoldierEntity.PARADE_BANNER ? "wp_banner" : "wp_drum";
++        }
+         ItemStack held = soldier.getMainHandItem();
+         if (held.getItem() instanceof CrossbowItem) {
+             return held.is(Items.CROSSBOW) ? "wp_crossbow" : "wp_arbalest";
+@@ -33,7 +78,7 @@ public class OwnTroopRenderer extends WardrobeRenderer<SoldierEntity> {
  
      @Override
      TroopLook dress(SoldierEntity soldier, TroopRenderState state, String kind, @Nullable String weapon) {
 -        TroopLook look = TroopLook.soldier(soldier.getSoldierType(), soldier.getUUID().hashCode() + soldier.getVariant() * 31, soldier.getRank(), kind, weapon, SoldierMoves.shielded(soldier),
-+        TroopLook look = TroopLook.soldier(soldier.getSoldierType(), soldier.getUUID().hashCode() + soldier.getVariant() * 31, soldier.getRank(), soldier.medals(), kind, weapon, SoldierMoves.shielded(soldier),
++        TroopLook look = TroopLook.soldier(soldier.getSoldierType(), soldier.getUUID().hashCode() + soldier.getVariant() * 31, soldier.getRank(), soldier.medals(), kind, weapon, this.shielded(soldier),
                  soldier.isFeminine());
          state.gear = TroopTextures.army();
          state.folk = TroopTextures.folk(look.people());
-@@ -53,6 +95,20 @@ public class OwnTroopRenderer extends WardrobeRenderer<SoldierEntity> {
+@@ -48,14 +93,32 @@ public class OwnTroopRenderer extends WardrobeRenderer<SoldierEntity> {
+ 
+     @Override
+     boolean shielded(SoldierEntity soldier) {
+-        return SoldierMoves.shielded(soldier);
++        return SoldierMoves.shielded(soldier) && soldier.parade() <= SoldierEntity.PARADE_MARCH;
+     }
  
      @Override
      @Nullable String gesture(SoldierEntity soldier, float partialTicks, float[] at) {
@@ -439,6 +452,13 @@ index 80432108..5afa206d 100644
          if ((at[0] = soldier.cheerProgress(partialTicks)) > 0.0f) {
              return "jubelt";
          }
++        if (soldier.parade() == SoldierEntity.PARADE_DRUM && !soldier.isPassenger()) {
++            at[0] = Math.max(0.001f, (soldier.level().getGameTime() % 20 + partialTicks) / 20.0f % 1.0f);     // (alle Trommler im selben Takt)
++            return "trommelt";
++        }
+         return (at[0] = soldier.saluteProgress(partialTicks)) > 0.0f ? "gruesst" : null;
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
 index 225e18fe..b9028074 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
@@ -580,10 +600,10 @@ index 61b3a80c..6b383e20 100644
          t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java
 new file mode 100644
-index 00000000..3db5d5e1
+index 00000000..fa5126b2
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,75 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zu Orden, Ehrenmal und Triumphzug (seit 2.0, Teil 10). */
@@ -633,15 +653,37 @@ index 00000000..3db5d5e1
 +        text.add("gui.kingdomsatwar.fallen.day", "Day %s", "Tag %s");
 +        text.add("gui.kingdomsatwar.fallen.nobody", "No one yet", "Noch keiner");
 +        text.add("gui.kingdomsatwar.fallen.none", "None of your soldiers has fallen yet. May it stay that way for a long time.", "Noch ist keiner deiner Soldaten gefallen. Möge es lange so bleiben.");
++        // ---------------------------------------------------------------- Triumphzug
++        text.add("triumph.kingdomsatwar.invite", "⚑ Victory over %s! Your settlement wants to celebrate you.", "⚑ Ein Sieg über %s! Deine Siedlung will dich feiern.");
++        text.add("triumph.kingdomsatwar.invite.hint", "Go to the edge of your settlement with at least %1$s soldiers. You have %2$s days.",
++                "Geh mit mindestens %1$s Soldaten an den Rand deiner Siedlung. Du hast %2$s Tage Zeit.");
++        text.add("triumph.kingdomsatwar.begin", "[Begin the triumph]", "[Triumphzug beginnen]");
++        text.add("triumph.kingdomsatwar.begin.tip", "Or type /kaw triumph", "Oder gib /kaw triumph ein");
++        text.add("triumph.kingdomsatwar.running", "The triumph has already begun.", "Der Triumphzug läuft schon.");
++        text.add("triumph.kingdomsatwar.no_victory", "There is no victory to celebrate yet. Conquer a castle or repel an army.", "Noch gibt es keinen Sieg zu feiern. Erobere eine Burg oder schlage ein Heer zurück.");
++        text.add("triumph.kingdomsatwar.no_town", "You need a settlement for a triumph.", "Für einen Triumphzug brauchst du eine Siedlung.");
++        text.add("triumph.kingdomsatwar.far", "Go to the edge of %s first.", "Geh erst an den Rand von %s.");
++        text.add("triumph.kingdomsatwar.few", "You need at least %1$s soldiers near you (there are %2$s).", "Du brauchst mindestens %1$s Soldaten in deiner Nähe (es sind %2$s).");
++        text.add("triumph.kingdomsatwar.forms", "Your men line up behind you. Lead them through the streets of %s to your banner!", "Deine Leute stellen sich hinter dir auf. Führe sie durch die Straßen von %s bis zu deinem Banner!");
++        text.add("triumph.kingdomsatwar.bar", "Triumph through %s", "Triumphzug durch %s");
++        text.add("triumph.kingdomsatwar.bar.banner", "On to the banner of %s!", "Jetzt zum Banner von %s!");
++        text.add("triumph.kingdomsatwar.bar.feast", "%s celebrates!", "%s feiert!");
++        text.add("triumph.kingdomsatwar.attacked", "You are under attack! The triumph breaks up. You can try again later.", "Ihr werdet angegriffen! Der Zug löst sich auf. Du kannst es später noch einmal versuchen.");
++        text.add("triumph.kingdomsatwar.scattered", "The triumph has broken up. You can try again later.", "Der Zug hat sich aufgelöst. Du kannst es später noch einmal versuchen.");
++        text.add("triumph.kingdomsatwar.title", "Triumph!", "Triumph!");
++        text.add("triumph.kingdomsatwar.subtitle", "%1$s celebrates the victory over %2$s", "%1$s feiert den Sieg über %2$s");
++        text.add("triumph.kingdomsatwar.done", "%1$s will not forget this day. For %2$s days everyone is happier, and your soldiers are full of courage.",
++                "%1$s wird diesen Tag nicht vergessen. %2$s Tage lang sind alle zufriedener, und deine Soldaten sind voller Mut.");
++        text.add("honour.kingdomsatwar.command.nobody", "None of your soldiers is near.", "Keiner deiner Soldaten ist in der Nähe.");
 +        text.add("gui.kingdomsatwar.fallen.flowers", "Right-click a tablet with a flower: your soldiers fight with more courage that day.",
 +                "Rechtsklick auf eine Tafel mit einer Blume: An diesem Tag kämpfen deine Soldaten mutiger.");
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index cfc7d5d5..36da63fc 100644
+index cfc7d5d5..18538501 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-@@ -595,6 +595,13 @@ final class ModAdvancements extends AdvancementSubProvider {
+@@ -595,6 +595,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                  .text("Order Restored", "Ruhe im Land", "Put down an uprising in one of your castles", "Schlage einen Aufstand in einer deiner Burgen nieder");
          node("kingdoms/heard_them", "kingdoms/steward", vanilla(Items.BREAD)).when("yielded", p -> granted())
                  .text("An Open Ear", "Ein offenes Ohr", "Give in to the people during an uprising", "Gib bei einem Aufstand den Leuten nach");
@@ -650,6 +692,8 @@ index cfc7d5d5..36da63fc 100644
 +                .text("For Bravery", "Für Tapferkeit", "Award a medal to a soldier who has done a heroic deed", "Zeichne einen Soldaten nach einer Heldentat mit einem Orden aus");
 +        node("kingdoms/all_medals", "kingdoms/medal", io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL).challenge().when("all", p -> granted())
 +                .text("The Chain Is Full", "Die Kette ist voll", "One of your soldiers wears all five medals", "Einer deiner Soldaten trägt alle fünf Orden");
++        node("kingdoms/triumph", "kingdoms/medal", vanilla(Items.FIREWORK_ROCKET)).goal().when("celebrated", p -> granted())
++                .text("Three Cheers!", "Dreimal hoch!", "Lead a triumph through your settlement after a victory", "Führe nach einem Sieg einen Triumphzug durch deine Siedlung");
 +        node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
 +                .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
          node("kingdoms/envoy", "kingdoms/realm_castle", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
@@ -757,17 +801,72 @@ index 7e1051bb..63b6e40c 100644
                  .requires(ItemTags.WOOL)
                  .requires(Items.STRING, 2)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TownLifeLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TownLifeLang.java
-index 3c5595f6..98ee2357 100644
+index 3c5595f6..6b80071e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TownLifeLang.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/TownLifeLang.java
-@@ -319,6 +319,7 @@ final class TownLifeLang {
+@@ -319,6 +319,8 @@ final class TownLifeLang {
          // was die Bürger freut und ärgert (Stimmung im Reiter „Herrschaft“)
          t.add("reign.kingdomsatwar.reason.well", "A well", "Ein Brunnen");
          t.add("reign.kingdomsatwar.reason.garden", "A garden", "Ein Garten");
 +        t.add("reign.kingdomsatwar.reason.memorial", "The memorial", "Das Ehrenmal");
++        t.add("reign.kingdomsatwar.reason.triumph", "The triumph", "Der Triumphzug");
          t.add("reign.kingdomsatwar.reason.tavern", "An innkeeper in the tavern", "Ein Wirt in der Taverne");
          t.add("reign.kingdomsatwar.reason.homeless", "Citizens without a bed", "Bürger ohne Bett");
          t.add("reign.kingdomsatwar.reason.damage", "Damaged buildings", "Beschädigte Gebäude");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
+index 730f828a..5172b7a4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
+@@ -67,6 +67,11 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+     private static final EntityDataAccessor<ItemStack> DATA_LACKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.ITEM_STACK);
+     /** Seit 1.0 Beta 17: was ihm fehlt ({@link Idle#icon}) – für das Bild über seinem Kopf. */
+     private static final EntityDataAccessor<Byte> DATA_WOE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
++    /** Jubelt er gerade am Straßenrand (0: nein), und wie: hüpfen, klatschen, hoch winken, Blumen werfen. */
++    private static final EntityDataAccessor<Byte> DATA_FESTIVE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
++    private static final java.util.List<String> FESTIVE = java.util.List.of("jubelt", "klatscht", "winkt_hoch", "wirft_blumen");
++    public static final int CHEERS = FESTIVE.size();
++    public static final int THROWS = CHEERS;
+     /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
+     private static final int LACKING_TICKS = 160;
+     private int lackingTicks;
+@@ -159,6 +164,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
+         // seit 1.0 Beta 17: bei Alarm heim in Sicherheit
+         this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
++        // seit 2.0, Teil 10: am Straßenrand, wenn der Herr im Triumph einzieht
++        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.war.honour.SpectateGoal(this));
+         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
+         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
+         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
+@@ -188,6 +195,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+         builder.define(DATA_REBEL, (byte) 0);
+         builder.define(DATA_LACKING, ItemStack.EMPTY);
+         builder.define(DATA_WOE, (byte) 0);
++        builder.define(DATA_FESTIVE, (byte) 0);
+     }
+ 
+     @Override
+@@ -283,6 +291,20 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+         return this.getVariant() == this.getProfession().variants() - 1;
+     }
+ 
++    public void festive(int kind) {
++        this.entityData.set(DATA_FESTIVE, (byte) Mth.clamp(kind, 0, CHEERS));
++    }
++
++    public int festive() {
++        return this.entityData.get(DATA_FESTIVE);
++    }
++
++    @Override
++    public @Nullable String posture() {
++        int kind = this.festive();
++        return kind == 0 ? null : FESTIVE.get(kind - 1);
++    }
++
+     @Override
+     public boolean isWorking() {
+         return this.entityData.get(DATA_WORKING);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
 index ecf3c32c..a48cc33b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
@@ -813,6 +912,20 @@ index 27c34736..81add568 100644
              default -> 0;
          };
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
+index 4f02af89..6071d7d6 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
+@@ -246,7 +246,8 @@ public final class Coronation {
+         }
+     }
+ 
+-    private static void launchFirework(ServerLevel level, BlockPos throne, int t) {
++    /** Eine Rakete im Kreis um {@code throne} ({@code t}: die wievielte, bestimmt Farbe und Ort). */
++    public static void launchFirework(ServerLevel level, BlockPos throne, int t) {
+         int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}, {0x8E44AD, 0xF2C23A}};
+         int[] pick = colors[(t / 12) % colors.length];
+         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/MemorialDesigns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/MemorialDesigns.java
 new file mode 100644
 index 00000000..41a17ac9
@@ -966,41 +1079,50 @@ index 00000000..41a17ac9
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
-index 7910ff07..a3986c16 100644
+index 7910ff07..29c6fff2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownLife.java
-@@ -113,6 +113,9 @@ public final class TownLife {
+@@ -113,6 +113,12 @@ public final class TownLife {
          if (town.count(BuildingType.HERB_GARDEN) + town.count(BuildingType.ROSE_GARDEN) + town.count(BuildingType.HEDGE_GARDEN) > 0) {
              reasons.add(new Reason("garden", 1));
          }
 +        if (town.count(BuildingType.MEMORIAL) > 0) {
 +            reasons.add(new Reason("memorial", 1));
 +        }
++        if (level != null && io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.glows(level.getServer(), town.owner())) {
++            reasons.add(new Reason("triumph", 2));
++        }
          if (employed(town, Profession.INNKEEPER) > 0) {
              reasons.add(new Reason("tavern", 1));
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierEntity.java
-index f2cdca68..10ff7837 100644
+index f2cdca68..40ca4b2f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierEntity.java
-@@ -134,6 +134,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -134,6 +134,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
      private static final EntityDataAccessor<Boolean> DATA_CAMPAIGN = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BOOLEAN);
      /** Kampferfahrung (die Stufe folgt daraus, siehe {@link io.github.sirschrolli.kingdomsatwar.army.Veterancy}). */
      private static final EntityDataAccessor<Integer> DATA_EXPERIENCE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
 +    /** Seine Orden (die unteren acht Bits) und die Heldentaten, für die er noch keinen bekam (die nächsten acht), siehe {@code war.honour.Deed}. */
 +    private static final EntityDataAccessor<Integer> DATA_HONOURS = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
++    /** Was er im Triumphzug tut (0: nicht dabei), siehe {@code war.honour.Triumph}; wird nicht gespeichert. */
++    private static final EntityDataAccessor<Byte> DATA_PARADE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
++    public static final int PARADE_MARCH = 1;
++    public static final int PARADE_BANNER = 2;
++    public static final int PARADE_DRUM = 3;
  
      /**
       * Ränge: 0 Rekrut, 1 Veteran, 2 Elite, 3 Meister, 4 Legende (am Feldherrentisch befördert, ab einer Stufe der
-@@ -281,6 +283,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -281,6 +288,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          builder.define(DATA_HUNGRY, false);
          builder.define(DATA_CAMPAIGN, false);
          builder.define(DATA_EXPERIENCE, 0);
 +        builder.define(DATA_HONOURS, 0);
++        builder.define(DATA_PARADE, (byte) 0);
      }
  
      @Override
-@@ -335,6 +338,11 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -335,6 +344,11 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          if (this.hotMealDay != Long.MIN_VALUE) {
              output.putLong("HotMealDay", this.hotMealDay);
          }
@@ -1012,7 +1134,7 @@ index f2cdca68..10ff7837 100644
      }
  
      @Override
-@@ -383,6 +391,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -383,6 +397,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          this.steedId = input.read("Steed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
          this.levyUntil = input.getLongOr("LevyUntil", 0L);
          this.hotMealDay = input.getLongOr("HotMealDay", Long.MIN_VALUE);
@@ -1023,7 +1145,7 @@ index f2cdca68..10ff7837 100644
      }
  
      /** Seit 3.0.4: Er kommt mit dem Heerbann und zieht bis {@code until} (Spielzeit) mit, dann geht er heim. */
-@@ -676,6 +688,100 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -676,6 +694,109 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
                  net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
      }
  
@@ -1040,6 +1162,15 @@ index f2cdca68..10ff7837 100644
 +    private int honourLeft;
 +    private int honourStart = -1000;
 +    private @Nullable UUID honouredBy;
++
++    /** Was er gerade im Triumphzug tut (0: nicht dabei). */
++    public int parade() {
++        return this.entityData.get(DATA_PARADE);
++    }
++
++    public void parade(int role) {
++        this.entityData.set(DATA_PARADE, (byte) role);
++    }
 +
 +    /** Die Orden, die er trägt (Bits aus {@code Deed}). */
 +    public int medals() {
@@ -1124,7 +1255,7 @@ index f2cdca68..10ff7837 100644
      /** Der eigene Name ohne Art und Rang (bei alten Soldaten aus dem gespeicherten Namen gelesen). */
      public String getPersonalName() {
          if (this.personalName.isEmpty() && this.getCustomName() != null
-@@ -774,6 +880,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -774,6 +895,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          this.entityData.set(DATA_EXPERIENCE, other.getCombatExperience());
          this.experienceRemainder = other.experienceRemainder;
          this.applyLevel();
@@ -1135,7 +1266,7 @@ index f2cdca68..10ff7837 100644
          this.setHealth(Math.max(1.0f, other.getHealth() / Math.max(1.0f, other.getMaxHealth()) * this.getMaxHealth()));
          this.refreshName();
          this.entityData.set(DATA_RATIONS, (byte) other.getRations());
-@@ -1152,6 +1262,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1152,6 +1277,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
              this.speak("victory");
              this.cheer();
          }
@@ -1143,7 +1274,7 @@ index f2cdca68..10ff7837 100644
          return super.killedEntity(level, entity, source);
      }
  
-@@ -1469,6 +1580,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1469,6 +1595,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
              this.led = io.github.sirschrolli.kingdomsatwar.war.captain.OwnCaptains.refresh(level, this);
          }
          this.courage.tick(level);
@@ -1151,7 +1282,7 @@ index f2cdca68..10ff7837 100644
          if (this.voiceCooldown > 0) {
              this.voiceCooldown--;
          }
-@@ -1550,6 +1662,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1550,6 +1677,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          if (!this.hasOwner()) {
              return this.offerService(player, stack);
          }
@@ -1165,7 +1296,7 @@ index f2cdca68..10ff7837 100644
          if (this.isKeeper()) {
              // ein Burgmann bleibt auf seinem Posten: Er meldet sich, und sein Herr sieht, wie es um die Burg steht
              if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
-@@ -1618,9 +1737,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1618,9 +1752,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
      }
  
      public Component statusMessage() {
@@ -1182,7 +1313,7 @@ index f2cdca68..10ff7837 100644
                  Mth.ceil(this.getHealth()), Mth.ceil(this.getMaxHealth()),
                  Component.translatable("message.kingdomsatwar.soldier_mode." + this.getMode()),
                  this.isHungry() ? Component.translatable("gui.kingdomsatwar.recruitment.rations.hungry")
-@@ -1917,6 +2040,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1917,6 +2055,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
              this.saluteStart = this.tickCount;
          } else if (id == EVENT_CHEER) {
              this.cheerStart = this.tickCount;
@@ -1191,7 +1322,7 @@ index f2cdca68..10ff7837 100644
          } else {
              super.handleEntityEvent(id);
          }
-@@ -1979,6 +2104,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+@@ -1979,6 +2119,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
          }
          super.die(source);
          if (this.level() instanceof ServerLevel level) {
@@ -1199,6 +1330,44 @@ index f2cdca68..10ff7837 100644
              io.github.sirschrolli.kingdomsatwar.war.Courage.fallen(level, this, source.getEntity());
              io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());
              io.github.sirschrolli.kingdomsatwar.group.TroopLoans.ended(level.getServer(), this.getUUID());
+@@ -2016,6 +2157,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
+                 }
+             }
+         });
++        this.goalSelector.addGoal(1, new io.github.sirschrolli.kingdomsatwar.war.honour.MarchGoal(this));
+         this.goalSelector.addGoal(4, new FollowOwnerGoal());
+         this.goalSelector.addGoal(5, new ReturnToPostGoal());
+         this.goalSelector.addGoal(6, new PatrolGoal());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierMoves.java
+index 5d1f6b94..2bfb2732 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/SoldierMoves.java
+@@ -36,6 +36,12 @@ public final class SoldierMoves {
+ 
+     /** Seine Kampfart (Name der Bewegungen in {@link TroopTimes}). */
+     public static String kind(SoldierEntity soldier) {
++        if (soldier.parade() == SoldierEntity.PARADE_BANNER && !soldier.isPassenger()) {
++            return "banner";                                                                 // im Triumphzug trägt er das Banner oder schlägt die Trommel
++        }
++        if (soldier.parade() == SoldierEntity.PARADE_DRUM && !soldier.isPassenger()) {
++            return "drum";
++        }
+         ItemStack weapon = soldier.getMainHandItem();
+         if (soldier.isPassenger()) {
+             return weapon.getItem() instanceof BowItem ? "riderbow" : "rider";
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
+index 212dc411..b1efa4df 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
+@@ -92,6 +92,8 @@ public final class ModGameEvents {
+                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.WarCommand.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.holding.HoldingCommand.command())
++                .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.triumph())
++                .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.medal())
+                 .then(io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhalePods.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
+                 .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/GardenGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/GardenGameTests.java
 index 0cd8497d..fba203ee 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/GardenGameTests.java
@@ -1532,10 +1701,10 @@ index 00000000..75fe46d3
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-index d4511de3..7426ce72 100644
+index d4511de3..1059a725 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-@@ -122,6 +122,11 @@ public final class ModAttachments {
+@@ -122,6 +122,16 @@ public final class ModAttachments {
              () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book::new)
                      .serialize(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book.CODEC.fieldOf("leaguers")).build());
  
@@ -1543,6 +1712,11 @@ index d4511de3..7426ce72 100644
 +    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook>> FALLEN_BOOK = ATTACHMENTS.register("fallen_book",
 +            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook())
 +                    .serialize(io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook.CODEC.fieldOf("rolls")).build());
++
++    /** Welche Siege noch nicht gefeiert sind und wer zuletzt im Triumph einzog (seit 2.0, Teil 10, an der Oberwelt). */
++    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book>> TRIUMPHS = ATTACHMENTS.register("triumphs",
++            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book())
++                    .serialize(io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book.CODEC.fieldOf("triumphs")).build());
 +
      /** Die eroberten Burgen der Spieler und wie sie verwaltet werden (seit 2.0, Teil 10, an der Oberwelt). */
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book>> HOLDINGS = ATTACHMENTS.register("holdings",
@@ -1571,18 +1745,45 @@ index 5a4f06a7..1b7651c2 100644
              Entity player = lord == null ? null : level.getPlayerByUUID(lord);
              if (player != null && player.isAlive() && player.distanceToSqr(this.me) < 14.0 * 14.0) {
                  gain += 4.0f;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
+index 1d68ce69..fe807c2b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmRaids.java
+@@ -683,6 +683,9 @@ public final class RealmRaids {
+             }
+         }
+         level.playSound(null, raid.banner, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
++        if (town != null) {
++            io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), town.owner(), raid.realm.shortName());
++        }
+         KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} geschlagen", raid.number, raid.realm.id());
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
-index d1502996..c8cbe505 100644
+index d1502996..7c1b23d0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmWar.java
-@@ -656,6 +656,7 @@ public final class RealmWar {
+@@ -656,6 +656,8 @@ public final class RealmWar {
          player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.tribute").withStyle(ChatFormatting.YELLOW));
          // seit Teil 10: Jemand muss sie verwalten
          io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.take(level, realm, player.getUUID());
 +        io.github.sirschrolli.kingdomsatwar.war.honour.Honours.stormed(level, player, piece);
++        io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), player.getUUID(), realm.shortName());
          Moments.once(player, "castle_taken");
          KingdomsAtWar.LOGGER.info("{} hat {} erobert ({} Banner im neuen Wappen)", player.getName().getString(), realm.id(), banners);
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+index a041524b..a7b3aa69 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
+@@ -786,6 +786,7 @@ public final class WarPlans {
+         realms.save(level);
+         tell(level, war, Component.translatable("war.kingdomsatwar.won", names(war.allies), silver).withStyle(ChatFormatting.GREEN));
+         tell(level, war, Component.translatable("war.kingdomsatwar.won.hint").withStyle(ChatFormatting.YELLOW));
++        io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), town.owner(), names(war.allies));
+         for (ServerPlayer player : audience(level, war)) {
+             Achievements.grant(player, "kingdoms/war_won");
+             io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "war/warband");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Deed.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Deed.java
 new file mode 100644
 index 00000000..5d3dd890
@@ -2036,6 +2237,74 @@ index 00000000..fe4682f3
 +        return false;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/HonourCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/HonourCommand.java
+new file mode 100644
+index 00000000..b1184e99
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/HonourCommand.java
+@@ -0,0 +1,62 @@
++package io.github.sirschrolli.kingdomsatwar.war.honour;
++
++import com.mojang.brigadier.builder.LiteralArgumentBuilder;
++import com.mojang.brigadier.exceptions.CommandSyntaxException;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import java.util.Comparator;
++import net.minecraft.ChatFormatting;
++import net.minecraft.commands.CommandSourceStack;
++import net.minecraft.commands.Commands;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerPlayer;
++
++/**
++ * {@code /kaw triumph} beginnt den Triumphzug nach einem Sieg (seit 2.0, Teil 10). Mit Cheats: {@code /kaw triumph sieg} schenkt einen Sieg, den man feiern kann, und
++ * {@code /kaw orden krone|schild|baer|schwerter|turm} lässt den nächsten eigenen Soldaten eine Heldentat vollbringen.
++ */
++public final class HonourCommand {
++    private static final String[] NAMES = {"krone", "schild", "baer", "schwerter", "turm"};
++
++    private HonourCommand() {}
++
++    public static LiteralArgumentBuilder<CommandSourceStack> triumph() {
++        return Commands.literal("triumph").executes(context -> {
++                    ServerPlayer player = context.getSource().getPlayerOrException();
++                    Component missing = Triumph.start(player);
++                    if (missing != null) {
++                        player.sendSystemMessage(missing.copy().withStyle(ChatFormatting.RED));
++                        return 0;
++                    }
++                    return 1;
++                })
++                .then(Commands.literal("sieg").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
++                    ServerPlayer player = context.getSource().getPlayerOrException();
++                    Triumph.victory(context.getSource().getServer(), player.getUUID(), io.github.sirschrolli.kingdomsatwar.war.Realm.RABENSTEIN.shortName());
++                    if (!Triumph.waits(context.getSource().getServer(), player.getUUID())) {
++                        context.getSource().sendFailure(Component.translatable("triumph.kingdomsatwar.no_town"));
++                        return 0;
++                    }
++                    return 1;
++                }));
++    }
++
++    public static LiteralArgumentBuilder<CommandSourceStack> medal() {
++        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("orden").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
++        for (Deed deed : Deed.values()) {
++            root.then(Commands.literal(NAMES[deed.ordinal()]).executes(context -> earn(context.getSource(), deed)));
++        }
++        return root;
++    }
++
++    private static int earn(CommandSourceStack source, Deed deed) throws CommandSyntaxException {
++        ServerPlayer player = source.getPlayerOrException();
++        SoldierEntity man = SoldierEntity.soldiersOf(player, 24.0).stream().filter(s -> ((s.medals() | s.deeds()) & deed.bit()) == 0)
++                .min(Comparator.comparingDouble(s -> s.distanceToSqr(player))).orElse(null);
++        if (man == null) {
++            source.sendFailure(Component.translatable("honour.kingdomsatwar.command.nobody"));
++            return 0;
++        }
++        Honours.earned(player.level(), man, deed, "");
++        return 1;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Honours.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Honours.java
 new file mode 100644
 index 00000000..816f121c
@@ -2270,6 +2539,74 @@ index 00000000..816f121c
 +    /** Ist dieses Wesen einer der eigenen Leute dessen, der es ansieht? */
 +    public static boolean waits(SoldierEntity man, @Nullable Entity viewer) {
 +        return man.deeds() != 0 && man.honoured() <= 0 && viewer != null && viewer.getUUID().equals(man.getOwnerId());
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MarchGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MarchGoal.java
+new file mode 100644
+index 00000000..373833d8
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MarchGoal.java
+@@ -0,0 +1,62 @@
++package io.github.sirschrolli.kingdomsatwar.war.honour;
++
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import java.util.EnumSet;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.ai.goal.Goal;
++import org.jspecify.annotations.Nullable;
++
++/** Im Triumphzug geht jeder Soldat auf seinem Platz hinter seinem Herrn (siehe {@link Triumph}); steht der Zug, steht auch er und blickt nach vorn. */
++public class MarchGoal extends Goal {
++    private final SoldierEntity man;
++    private Triumph.@Nullable Place place;
++    private int repath;
++
++    public MarchGoal(SoldierEntity man) {
++        this.man = man;
++        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
++    }
++
++    @Override
++    public boolean canUse() {
++        if (this.man.parade() == 0 || this.man.getTarget() != null || this.man.flees()) {
++            return false;
++        }
++        this.place = Triumph.place(this.man);
++        return this.place != null;
++    }
++
++    @Override
++    public boolean requiresUpdateEveryTick() {
++        return true;
++    }
++
++    @Override
++    public void tick() {
++        if (this.place == null) {
++            return;
++        }
++        double dx = this.place.at().x - this.man.getX();
++        double dz = this.place.at().z - this.man.getZ();
++        double far = Math.hypot(dx, dz);
++        if (far > 0.75) {
++            if (--this.repath <= 0) {
++                this.repath = far > 6.0 ? 10 : 4;
++                this.man.getNavigation().moveTo(this.place.at().x, this.place.at().y, this.place.at().z, Mth.clamp(0.72 + far * 0.2, 0.75, 1.55));
++            }
++            this.man.getLookControl().setLookAt(this.place.at().x + dx, this.man.getEyeY(), this.place.at().z + dz);
++        } else {
++            this.repath = 0;
++            this.man.getNavigation().stop();
++            this.man.setYRot(Mth.approachDegrees(this.man.getYRot(), this.place.yaw(), 14.0f));
++            this.man.setYBodyRot(Mth.approachDegrees(this.man.yBodyRot, this.place.yaw(), 14.0f));
++            this.man.setYHeadRot(Mth.approachDegrees(this.man.getYHeadRot(), this.place.yaw(), 14.0f));
++        }
++    }
++
++    @Override
++    public void stop() {
++        this.man.getNavigation().stop();
++        this.place = null;
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MemorialTabletBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MemorialTabletBlock.java
@@ -2609,6 +2946,748 @@ index 00000000..c3789be7
 +        return this.saveCustomOnly(registries);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
+new file mode 100644
+index 00000000..4492f9b1
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
+@@ -0,0 +1,107 @@
++package io.github.sirschrolli.kingdomsatwar.war.honour;
++
++import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.EnumSet;
++import java.util.List;
++import net.minecraft.core.particles.ItemParticleOption;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.ai.goal.Goal;
++import net.minecraft.world.item.Item;
++
++import net.minecraft.world.item.Items;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/** Kommt ein Triumphzug durch die Siedlung, läuft ein Bürger an den Straßenrand und jubelt auf seine Weise: Er hüpft, klatscht, winkt oder wirft Blumen (siehe {@link Triumph}). */
++public class SpectateGoal extends Goal {
++    /** So lange (Ticks) dauert ein Wurf, und in seinem wievielten Tick fliegen die Blumen. */
++    private static final int THROW = 30;
++    private static final int FLIES = 12;
++    private static final List<Item> PETALS = List.of(Items.POPPY, Items.DANDELION, Items.PINK_TULIP, Items.OXEYE_DAISY, Items.CORNFLOWER);
++
++    private final CitizenEntity citizen;
++    private int repath;
++    private int cheers;
++
++    public SpectateGoal(CitizenEntity citizen) {
++        this.citizen = citizen;
++        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
++    }
++
++    @Override
++    public boolean canUse() {
++        return Triumph.spot(this.citizen) != null && !this.citizen.isSleeping();
++    }
++
++    @Override
++    public boolean requiresUpdateEveryTick() {
++        return true;
++    }
++
++    @Override
++    public void start() {
++        this.citizen.setWorking(false);
++        this.citizen.stopRiding();
++        this.repath = 0;
++        this.cheers = 0;
++    }
++
++    @Override
++    public void tick() {
++        Vec3 spot = Triumph.spot(this.citizen);
++        if (spot == null || !(this.citizen.level() instanceof ServerLevel level)) {
++            return;
++        }
++        ServerPlayer hero = Triumph.hero(this.citizen);
++        if (this.citizen.position().distanceToSqr(spot) > 1.4 * 1.4) {
++            this.cheer(0);
++            if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
++                this.repath = 12;
++                this.citizen.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.0);
++            }
++            return;
++        }
++        this.citizen.getNavigation().stop();
++        if (hero != null) {
++            this.citizen.getLookControl().setLookAt(hero, 30.0f, 30.0f);
++            float yaw = (float) Math.toDegrees(Math.atan2(hero.getZ() - this.citizen.getZ(), hero.getX() - this.citizen.getX())) - 90.0f;
++            this.citizen.setYBodyRot(net.minecraft.util.Mth.approachDegrees(this.citizen.yBodyRot, yaw, 12.0f));
++        }
++        int kind = 1 + Math.floorMod(this.citizen.getUUID().hashCode() + (this.cheers++ / 180), CitizenEntity.CHEERS);
++        this.cheer(kind);
++        if (kind == CitizenEntity.THROWS && this.citizen.tickCount % THROW == FLIES && hero != null) {
++            this.toss(level, hero);
++        }
++        if (this.citizen.getRandom().nextInt(140) == 0) {
++            this.citizen.playSound(ModSounds.humanYes(this.citizen.isFeminine()), 0.7f, this.citizen.getVoicePitch());
++        }
++    }
++
++    private void cheer(int kind) {
++        if (this.citizen.festive() != kind) {
++            this.citizen.festive(kind);
++        }
++    }
++
++    /** Eine Handvoll Blüten in hohem Bogen zur Straße. */
++    private void toss(ServerLevel level, ServerPlayer hero) {
++        Vec3 to = hero.position().subtract(this.citizen.position());
++        double far = Math.max(1.0, Math.hypot(to.x, to.z));
++        Item petal = PETALS.get(this.citizen.getRandom().nextInt(PETALS.size()));
++        for (int i = 0; i < 7; i++) {
++            double speed = 0.10 + this.citizen.getRandom().nextDouble() * 0.12;
++            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, petal), this.citizen.getX(), this.citizen.getY() + 2.0, this.citizen.getZ(), 0,
++                    to.x / far * speed + (this.citizen.getRandom().nextDouble() - 0.5) * 0.06, 0.26 + this.citizen.getRandom().nextDouble() * 0.1,
++                    to.z / far * speed + (this.citizen.getRandom().nextDouble() - 0.5) * 0.06, 1.0);
++        }
++    }
++
++    @Override
++    public void stop() {
++        this.citizen.festive(0);
++        this.citizen.getNavigation().stop();
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
+new file mode 100644
+index 00000000..675ce9ac
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
+@@ -0,0 +1,611 @@
++package io.github.sirschrolli.kingdomsatwar.war.honour;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
++import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Coronation;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.LinkedList;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.ClickEvent;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.ComponentSerialization;
++import net.minecraft.network.chat.HoverEvent;
++import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
++import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
++import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerBossEvent;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.BossEvent;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.tick.ServerTickEvent;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Der Triumphzug (seit 2.0, Teil 10): Nach einem Sieg will die Siedlung ihren Herrn feiern. Er stellt sich mit seinen Soldaten an den Rand der Siedlung und führt sie durch die Straßen:
++ * vorn die Banner und Trommeln, dahinter die Hauptleute und alle anderen in Zweierreihen, immer auf seiner eigenen Spur. Die Bürger laufen an den Straßenrand, jubeln, klatschen und werfen
++ * Blumen. Am Banner der Siedlung gibt es Fanfaren und Feuerwerk; danach sind alle ein paar Tage lang zufriedener und die Soldaten voller Mut.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class Triumph {
++    /** So viele Tage lang kann man einen Sieg feiern, und so viele Tage zehrt die Siedlung davon. */
++    public static final int DAYS = 5;
++    public static final int GLOW = 4;
++    /** So viele Soldaten braucht es mindestens, und so viele ziehen höchstens mit. */
++    public static final int LEAST = 4;
++    private static final int MOST = 40;
++    /** So weit (Blöcke) muss der Zug durch die Siedlung, und so nah ans Banner. */
++    public static final double NEED = 60.0;
++    private static final double GOAL = 9.0;
++    /** So lange (Ticks) feiern sie am Banner; so lange darf der ganze Zug dauern. */
++    public static final int FEAST = 260;
++    private static final int LIMIT = 20 * 60 * 9;
++
++    /** Ein Sieg, der noch nicht gefeiert ist. */
++    private record Claim(Component foe, long day) {
++        private static final Codec<Claim> CODEC = RecordCodecBuilder.create(i -> i.group(
++                ComponentSerialization.CODEC.fieldOf("foe").forGetter(Claim::foe),
++                Codec.LONG.fieldOf("day").forGetter(Claim::day)
++        ).apply(i, Claim::new));
++    }
++
++    /** Was davon gespeichert wird (an der Oberwelt): offene Siege und wann zuletzt gefeiert wurde. */
++    public static final class Book {
++        public static final Codec<Book> CODEC = RecordCodecBuilder.create(i -> i.group(
++                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Claim.CODEC).optionalFieldOf("claims", Map.of()).forGetter(b -> Map.copyOf(b.claims)),
++                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("last", Map.of()).forGetter(b -> Map.copyOf(b.last))
++        ).apply(i, Book::new));
++
++        private final Map<UUID, Claim> claims = new HashMap<>();
++        private final Map<UUID, Long> last = new HashMap<>();
++
++        public Book() {}
++
++        private Book(Map<UUID, Claim> claims, Map<UUID, Long> last) {
++            this.claims.putAll(claims);
++            this.last.putAll(last);
++        }
++    }
++
++    /** Wo einer im Zug geht ({@code yaw}: wohin er schaut, wenn alles steht). */
++    public record Place(Vec3 at, float yaw) {}
++
++    /** Ein Platz am Straßenrand. */
++    private record Spot(Vec3 at, int since) {}
++
++    private static final class Parade {
++        private final UUID lord;
++        private final UUID town;
++        private final Component foe;
++        private final List<UUID> men = new ArrayList<>();
++        private final LinkedList<Vec3> trail = new LinkedList<>();
++        private final Map<UUID, Place> places = new HashMap<>();
++        private final Map<UUID, Spot> crowd = new HashMap<>();
++        private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
++        private double walked;
++        private int age;
++        private int still;
++        private int feast = -1;
++
++        private Parade(UUID lord, UUID town, Component foe) {
++            this.lord = lord;
++            this.town = town;
++            this.foe = foe;
++        }
++    }
++
++    private static final Map<UUID, Parade> RUNNING = new HashMap<>();
++
++    private Triumph() {}
++
++    private static Book book(MinecraftServer server) {
++        return server.overworld().getData(ModAttachments.TRIUMPHS);
++    }
++
++    private static void save(MinecraftServer server) {
++        server.overworld().setData(ModAttachments.TRIUMPHS, book(server));
++    }
++
++    // =====================================================================================
++    // Der Sieg
++    // =====================================================================================
++
++    /** {@code lord} hat gesiegt: Seine Siedlung will ihn feiern (hat er keine, bleibt es still). */
++    public static void victory(MinecraftServer server, @Nullable UUID lord, Component foe) {
++        if (lord == null || Towns.of(server).ruledBy(lord) == null) {
++            return;
++        }
++        boolean fresh = !book(server).claims.containsKey(lord);
++        book(server).claims.put(lord, new Claim(foe, PlayerRealms.day(server)));
++        save(server);
++        ServerPlayer player = server.getPlayerList().getPlayer(lord);
++        if (player != null && fresh) {
++            invite(player, foe);
++        }
++    }
++
++    private static void invite(ServerPlayer player, Component foe) {
++        player.sendSystemMessage(Component.translatable("triumph.kingdomsatwar.invite", foe).withStyle(ChatFormatting.GOLD));
++        player.sendSystemMessage(Component.translatable("triumph.kingdomsatwar.invite.hint", LEAST, DAYS).withStyle(ChatFormatting.GRAY).append(" ").append(
++                Component.translatable("triumph.kingdomsatwar.begin").withStyle(style -> style.withColor(ChatFormatting.GREEN).withUnderlined(true)
++                        .withClickEvent(new ClickEvent.RunCommand("/kaw triumph")).withHoverEvent(new HoverEvent.ShowText(Component.translatable("triumph.kingdomsatwar.begin.tip"))))));
++    }
++
++    private static @Nullable Claim claim(MinecraftServer server, UUID lord) {
++        Claim claim = book(server).claims.get(lord);
++        if (claim != null && PlayerRealms.day(server) > claim.day + DAYS) {
++            book(server).claims.remove(lord);
++            save(server);
++            return null;
++        }
++        return claim;
++    }
++
++    public static boolean waits(MinecraftServer server, UUID lord) {
++        return claim(server, lord) != null;
++    }
++
++    /** Zehrt diese Siedlung noch von der Feier? */
++    public static boolean glows(MinecraftServer server, UUID lord) {
++        Long last = book(server).last.get(lord);
++        return last != null && PlayerRealms.day(server) < last + GLOW;
++    }
++
++    public static boolean running(UUID lord) {
++        return RUNNING.containsKey(lord);
++    }
++
++    // =====================================================================================
++    // Der Zug
++    // =====================================================================================
++
++    /** Der Herr ruft zum Triumphzug; die Antwort sagt, was fehlt ({@code null}: Er beginnt). */
++    public static @Nullable Component start(ServerPlayer lord) {
++        MinecraftServer server = lord.level().getServer();
++        ServerLevel level = lord.level();
++        Claim claim = claim(server, lord.getUUID());
++        if (RUNNING.containsKey(lord.getUUID())) {
++            return Component.translatable("triumph.kingdomsatwar.running");
++        }
++        if (claim == null) {
++            return Component.translatable("triumph.kingdomsatwar.no_victory");
++        }
++        Town town = Towns.of(server).ruledBy(lord.getUUID());
++        if (town == null || !town.hasBanner()) {
++            return Component.translatable("triumph.kingdomsatwar.no_town");
++        }
++        if (!level.dimension().equals(town.dimension()) || Math.sqrt(town.banner().distSqr(lord.blockPosition())) > town.radius() + 40.0) {
++            return Component.translatable("triumph.kingdomsatwar.far", town.name());
++        }
++        List<SoldierEntity> men = new ArrayList<>(SoldierEntity.soldiersOf(lord, 48.0));
++        men.removeIf(man -> !man.isAlive() || man.isSleeping() || man.getTarget() != null || man.flees() || man.honoured() > 0);
++        if (men.size() < LEAST) {
++            return Component.translatable("triumph.kingdomsatwar.few", LEAST, men.size());
++        }
++        Parade parade = new Parade(lord.getUUID(), town.id(), claim.foe);
++        line(parade, lord, men);
++        RUNNING.put(lord.getUUID(), parade);
++        parade.bar.addPlayer(lord);
++        level.playSound(null, lord.blockPosition(), ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.NEUTRAL, 2.0f, 1.05f);
++        lord.sendSystemMessage(Component.translatable("triumph.kingdomsatwar.forms", town.name()).withStyle(ChatFormatting.GOLD));
++        KingdomsAtWar.LOGGER.info("Triumphzug von {} durch {}: {} Soldaten", lord.getName().getString(), town.name(), parade.men.size());
++        return null;
++    }
++
++    /** Wer wo geht: erst zwei Banner, dann die Trommeln, dann die Hauptleute, dann alle anderen nach Rang; die Reiter zuletzt. */
++    private static void line(Parade parade, ServerPlayer lord, List<SoldierEntity> men) {
++        men.sort(Comparator.comparingInt((SoldierEntity man) -> man.getSoldierType() == SoldierType.CAPTAIN || man.quirk() != null ? 0 : man.isPassenger() || man.getSoldierType().mounted() ? 2 : 1)
++                .thenComparingInt(man -> -Integer.bitCount(man.medals())).thenComparingInt(man -> -man.getRank()).thenComparing(man -> man.getUUID().toString()));
++        while (men.size() > MOST) {
++            men.removeLast();
++        }
++        int pairs = men.size() >= 8 ? 2 : 1;
++        List<SoldierEntity> front = new ArrayList<>();
++        for (int i = men.size() - 1; i >= 0 && front.size() < (men.size() >= 6 ? 2 * pairs : 2); i--) {
++            SoldierEntity man = men.get(i);
++            if (man.getSoldierType() != SoldierType.CAPTAIN && man.quirk() == null && !man.isPassenger() && !man.getSoldierType().mounted()) {
++                front.add(man);
++            }
++        }
++        men.removeAll(front);
++        int banners = Math.min(2, (front.size() + 1) / 2);
++        for (int i = 0; i < front.size(); i++) {
++            front.get(i).parade(i < banners ? SoldierEntity.PARADE_BANNER : SoldierEntity.PARADE_DRUM);
++            parade.men.add(front.get(i).getUUID());
++        }
++        for (SoldierEntity man : men) {
++            man.parade(SoldierEntity.PARADE_MARCH);
++            parade.men.add(man.getUUID());
++        }
++        // die Spur: erst einmal gerade nach hinten
++        Vec3 back = Vec3.directionFromRotation(0.0f, lord.getYRot()).scale(-0.5);
++        for (int i = 0; i < parade.men.size() * 2 + 16; i++) {
++            parade.trail.addLast(lord.position().add(back.scale(i)));
++        }
++    }
++
++    /** Der Platz dieses Soldaten im Zug ({@code null}: Er geht in keinem mit). */
++    public static @Nullable Place place(SoldierEntity man) {
++        Parade parade = man.getOwnerId() == null ? null : RUNNING.get(man.getOwnerId());
++        return parade == null ? null : parade.places.get(man.getUUID());
++    }
++
++    /** Wohin dieser Bürger läuft, um den Zug zu sehen ({@code null}: Es gibt keinen). */
++    public static @Nullable Vec3 spot(CitizenEntity citizen) {
++        for (Parade parade : RUNNING.values()) {
++            Spot spot = parade.crowd.get(citizen.getUUID());
++            if (spot != null) {
++                return spot.at;
++            }
++        }
++        return null;
++    }
++
++    /** Wen er dort ansieht. */
++    public static @Nullable ServerPlayer hero(CitizenEntity citizen) {
++        for (Parade parade : RUNNING.values()) {
++            if (parade.crowd.containsKey(citizen.getUUID()) && citizen.level().getServer() != null) {
++                return citizen.level().getServer().getPlayerList().getPlayer(parade.lord);
++            }
++        }
++        return null;
++    }
++
++    @SubscribeEvent
++    static void onServerTick(ServerTickEvent.Post event) {
++        MinecraftServer server = event.getServer();
++        if (server.getTickCount() % 1200 == 300) {
++            remind(server);
++        }
++        if (RUNNING.isEmpty()) {
++            return;
++        }
++        for (Parade parade : List.copyOf(RUNNING.values())) {
++            ServerPlayer lord = server.getPlayerList().getPlayer(parade.lord);
++            Town town = Towns.of(server).byId(parade.town);
++            if (lord == null || town == null || !lord.isAlive() || !lord.level().dimension().equals(town.dimension())) {
++                end(server, parade, null);
++                continue;
++            }
++            tick(lord.level(), parade, lord, town);
++        }
++    }
++
++    /** Jeden Morgen einmal: Der Sieg ist noch nicht gefeiert. */
++    private static void remind(MinecraftServer server) {
++        long time = Math.floorMod(server.overworld().getOverworldClockTime(), 24000L);
++        if (time > 1200L) {
++            return;
++        }
++        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
++            Claim claim = claim(server, player.getUUID());
++            if (claim != null && claim.day < PlayerRealms.day(server) && !RUNNING.containsKey(player.getUUID())) {
++                invite(player, claim.foe);
++            }
++        }
++    }
++
++    private static void tick(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
++        parade.age++;
++        Vec3 here = lord.position();
++        Vec3 last = parade.trail.peekFirst();
++        double step = last == null ? 1.0 : Math.hypot(here.x - last.x, here.z - last.z);
++        if (step > 24.0) {
++            end(level.getServer(), parade, Component.translatable("triumph.kingdomsatwar.scattered"));          // (er ist fort: Wegstein, Tod, Befehl)
++            return;
++        }
++        if (step >= 0.5) {
++            parade.trail.addFirst(here);
++            if (parade.feast < 0 && town.contains(level.dimension(), lord.blockPosition())) {
++                parade.walked += step;
++            }
++            while (parade.trail.size() > parade.men.size() * 2 + 60) {
++                parade.trail.removeLast();
++            }
++            parade.still = 0;
++        } else {
++            parade.still++;
++        }
++        if (parade.feast < 0) {
++            boolean attacked = lord.getLastHurtByMob() != null && lord.tickCount - lord.getLastHurtByMobTimestamp() < 30;
++            if (attacked || parade.age > LIMIT || Math.sqrt(town.banner().distSqr(lord.blockPosition())) > town.radius() + 70.0) {
++                end(level.getServer(), parade, Component.translatable(attacked ? "triumph.kingdomsatwar.attacked" : "triumph.kingdomsatwar.scattered"));
++                return;
++            }
++        }
++        if (parade.age % 4 == 1) {
++            arrange(level, parade);
++        }
++        if (parade.age % 10 == 3) {
++            crowd(level, parade, lord, town);
++        }
++        music(level, parade, lord);
++        boolean near = parade.walked >= NEED;
++        if (parade.age % 10 == 0) {
++            parade.bar.setName(Component.translatable(parade.feast >= 0 ? "triumph.kingdomsatwar.bar.feast" : near ? "triumph.kingdomsatwar.bar.banner" : "triumph.kingdomsatwar.bar", town.name())
++                    .withStyle(ChatFormatting.GOLD));
++            parade.bar.setProgress(parade.feast >= 0 ? 1.0f : Mth.clamp((float) (parade.walked / NEED), 0.0f, 1.0f));
++            for (ServerPlayer player : level.players()) {
++                if (player.distanceToSqr(lord) < 64.0 * 64.0) {
++                    parade.bar.addPlayer(player);
++                } else {
++                    parade.bar.removePlayer(player);
++                }
++            }
++        }
++        if (parade.feast < 0 && near && lord.position().distanceToSqr(Vec3.atCenterOf(town.banner())) < GOAL * GOAL) {
++            parade.feast = 0;
++            arrive(level, parade, lord, town);
++        } else if (parade.feast >= 0) {
++            feast(level, parade, lord, town, ++parade.feast);
++        }
++    }
++
++    /** Jeder bekommt seinen Platz auf der Spur: Zweierreihen, die Reiter mit mehr Abstand. */
++    private static void arrange(ServerLevel level, Parade parade) {
++        parade.places.clear();
++        parade.men.removeIf(id -> !(level.getEntity(id) instanceof SoldierEntity man) || !man.isAlive());
++        double behind = 2.8;
++        for (int i = 0; i < parade.men.size(); i += 2) {
++            boolean riders = false;
++            for (int k = i; k < Math.min(i + 2, parade.men.size()); k++) {
++                riders |= level.getEntity(parade.men.get(k)) instanceof SoldierEntity man && man.isPassenger();
++            }
++            behind += riders && i > 0 ? 1.2 : 0.0;
++            Vec3[] at = along(parade.trail, behind);
++            Vec3 dir = at[1];
++            Vec3 side = new Vec3(-dir.z, 0.0, dir.x).scale(riders ? 1.25 : 0.9);
++            float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0f;
++            boolean alone = i + 1 >= parade.men.size();
++            for (int k = i; k < Math.min(i + 2, parade.men.size()); k++) {
++                Vec3 spot = alone ? at[0] : at[0].add(side.scale(k == i ? 1.0 : -1.0));
++                parade.places.put(parade.men.get(k), new Place(ground(level, spot), yaw));
++            }
++            behind += riders ? 3.1 : 1.9;
++        }
++    }
++
++    /** Der Punkt {@code behind} Blöcke hinter dem Herrn auf seiner Spur, und wohin es dort geht. */
++    private static Vec3[] along(List<Vec3> trail, double behind) {
++        double way = 0.0;
++        Vec3 last = null;
++        for (Vec3 p : trail) {
++            if (last != null) {
++                double step = Math.hypot(p.x - last.x, p.z - last.z);
++                if (way + step >= behind && step > 1.0e-4) {
++                    double t = (behind - way) / step;
++                    return new Vec3[] {last.add(p.subtract(last).scale(t)), new Vec3(last.x - p.x, 0.0, last.z - p.z).normalize()};
++                }
++                way += step;
++            }
++            last = p;
++        }
++        Vec3 first = trail.isEmpty() ? Vec3.ZERO : trail.getFirst();
++        Vec3 end = last == null ? Vec3.ZERO : last;
++        Vec3 dir = new Vec3(first.x - end.x, 0.0, first.z - end.z);
++        dir = dir.lengthSqr() < 1.0e-4 ? new Vec3(0.0, 0.0, 1.0) : dir.normalize();
++        return new Vec3[] {end.subtract(dir.scale(behind - way)), dir};
++    }
++
++    /** Fester Boden an dieser Stelle (höchstens zwei Blöcke höher oder tiefer), sonst der Punkt selbst. */
++    private static Vec3 ground(ServerLevel level, Vec3 at) {
++        BlockPos pos = BlockPos.containing(at);
++        for (int dy : new int[] {0, 1, -1, 2, -2}) {
++            BlockPos p = pos.above(dy);
++            if (stands(level, p)) {
++                return new Vec3(at.x, p.getY(), at.z);
++            }
++        }
++        return at;
++    }
++
++    private static boolean stands(ServerLevel level, BlockPos p) {
++        return level.isLoaded(p) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
++                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getFluidState(p).isEmpty();
++    }
++
++    // =====================================================================================
++    // Die Bürger
++    // =====================================================================================
++
++    /** Wer in der Siedlung wohnt und wach ist, läuft an den Straßenrand – immer ein Stück voraus; am Ziel stehen alle im Kreis. */
++    private static void crowd(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
++        RandomSource random = level.getRandom();
++        Vec3 dir = along(parade.trail, 3.0)[1];
++        if (dir.lengthSqr() < 0.5 || parade.still > 60) {
++            dir = Vec3.directionFromRotation(0.0f, lord.getYRot());
++        }
++        Vec3 side = new Vec3(-dir.z, 0.0, dir.x);
++        int number = 0;
++        for (Town.Resident resident : town.residents()) {
++            number++;
++            if (!(level.getEntity(resident.entity()) instanceof CitizenEntity citizen) || !citizen.isAlive() || citizen.isSleeping() || citizen.rebelState() != 0
++                    || citizen.distanceToSqr(lord) > 72.0 * 72.0) {
++                parade.crowd.remove(resident.entity());
++                continue;
++            }
++            Spot old = parade.crowd.get(citizen.getUUID());
++            if (parade.feast >= 0) {
++                if (old == null || old.at.distanceToSqr(Vec3.atCenterOf(town.banner())) > 12.0 * 12.0) {
++                    double a = number * 2.399963;
++                    for (int i = 0; i < 6; i++) {
++                        double r = 6.2 + (number % 3) * 1.1 + i * 0.5;
++                        Vec3 at = ground(level, Vec3.atBottomCenterOf(town.banner()).add(Math.cos(a + i * 0.3) * r, 0.0, Math.sin(a + i * 0.3) * r));
++                        if (stands(level, BlockPos.containing(at))) {
++                            parade.crowd.put(citizen.getUUID(), new Spot(at, parade.age));
++                            break;
++                        }
++                    }
++                }
++                continue;
++            }
++            if (old != null) {
++                Vec3 to = old.at.subtract(lord.position());
++                boolean passed = to.x * dir.x + to.z * dir.z < -(4.0 + parade.men.size() * 0.95);
++                if (!passed && old.at.distanceToSqr(lord.position()) < 26.0 * 26.0 && parade.age - old.since < 900) {
++                    continue;
++                }
++            }
++            for (int i = 0; i < 10; i++) {
++                Vec3 at = ground(level, lord.position().add(dir.scale(4.0 + random.nextDouble() * 11.0)).add(side.scale((random.nextBoolean() ? 1.0 : -1.0) * (2.9 + random.nextDouble() * 1.6))));
++                BlockPos pos = BlockPos.containing(at);
++                if (stands(level, pos) && level.canSeeSky(pos.above()) && parade.crowd.values().stream().noneMatch(s -> s.at.distanceToSqr(at) < 1.3 * 1.3)) {
++                    parade.crowd.put(citizen.getUUID(), new Spot(at, parade.age));
++                    break;
++                }
++            }
++        }
++    }
++
++    // =====================================================================================
++    // Musik und Blüten
++    // =====================================================================================
++
++    private static void music(ServerLevel level, Parade parade, ServerPlayer lord) {
++        int beat = parade.age % 20;
++        if (beat == 0 || beat == 5 || beat == 10 || beat == 15) {
++            int drummer = 0;
++            for (UUID id : parade.men) {
++                if (level.getEntity(id) instanceof SoldierEntity man && man.parade() == SoldierEntity.PARADE_DRUM && drummer++ < 2) {
++                    level.playSound(null, man.blockPosition(), ModSounds.TROOP_DRUM.get(), SoundSource.RECORDS, beat == 0 ? 1.5f : 0.9f, beat == 10 ? 1.08f : 1.0f);
++                }
++            }
++        }
++        if (parade.age % 360 == 200 && parade.feast < 0) {
++            level.playSound(null, lord.blockPosition(), ModSounds.TROOP_HORN_SCOUT.get(), SoundSource.RECORDS, 1.6f, 1.1f);
++        }
++        if (parade.age % 110 == 60 && parade.crowd.size() >= 3) {
++            level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, Math.min(1.1f, 0.25f + 0.06f * parade.crowd.size()), 1.0f);
++        }
++        if (parade.age % 3 == 0 && parade.crowd.size() >= 2) {
++            level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 4.2, lord.getZ(), 2, 2.6, 0.5, 2.6, 0.0);
++        }
++    }
++
++    // =====================================================================================
++    // Am Banner
++    // =====================================================================================
++
++    private static void arrive(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
++        Component title = Component.translatable("triumph.kingdomsatwar.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
++        Component sub = Component.translatable("triumph.kingdomsatwar.subtitle", town.name(), parade.foe).withStyle(ChatFormatting.YELLOW);
++        for (ServerPlayer player : level.players()) {
++            if (player.distanceToSqr(lord) < 80.0 * 80.0) {
++                player.connection.send(new ClientboundSetTitlesAnimationPacket(12, 90, 25));
++                player.connection.send(new ClientboundSetTitleTextPacket(title));
++                player.connection.send(new ClientboundSetSubtitleTextPacket(sub));
++            }
++        }
++        level.playSound(null, lord.blockPosition(), ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.RECORDS, 2.2f, 1.0f);
++        level.playSound(null, lord.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
++    }
++
++    private static void feast(ServerLevel level, Parade parade, ServerPlayer lord, Town town, int t) {
++        if (t % 70 == 20) {
++            for (UUID id : parade.men) {
++                if (level.getEntity(id) instanceof SoldierEntity man) {
++                    man.cheer();
++                }
++            }
++            level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 1.3f, 1.0f);
++            level.playSound(null, lord.blockPosition(), ModSounds.MYSTIK_APPLAUSE.get(), SoundSource.NEUTRAL, 0.9f, 1.0f);
++        }
++        if (t > 20 && t < FEAST - 40 && t % 12 == 0) {
++            Coronation.launchFirework(level, town.banner(), t);
++        }
++        if (t % 2 == 0) {
++            level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 5.0, lord.getZ(), 4, 4.0, 0.6, 4.0, 0.0);
++        }
++        if (t >= FEAST) {
++            complete(level, parade, lord, town);
++        }
++    }
++
++    private static void complete(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
++        MinecraftServer server = level.getServer();
++        Book book = book(server);
++        book.claims.remove(parade.lord);
++        book.last.put(parade.lord, PlayerRealms.day(server));
++        save(server);
++        Reputation.add(lord, 6);
++        for (UUID id : parade.men) {
++            if (level.getEntity(id) instanceof SoldierEntity man) {
++                man.gainCombatExperience(25.0f);
++                man.courage().gain(100.0f);
++            }
++        }
++        Achievements.grant(lord, "kingdoms/triumph");
++        end(server, parade, null);
++        lord.sendSystemMessage(Component.translatable("triumph.kingdomsatwar.done", town.name(), GLOW).withStyle(ChatFormatting.GOLD));
++    }
++
++    /** Der Zug löst sich auf; der Sieg bleibt, wenn er noch nicht gefeiert ist. */
++    private static void end(MinecraftServer server, Parade parade, @Nullable Component why) {
++        RUNNING.remove(parade.lord);
++        parade.bar.removeAllPlayers();
++        for (ServerLevel level : server.getAllLevels()) {
++            for (UUID id : parade.men) {
++                if (level.getEntity(id) instanceof SoldierEntity man) {
++                    man.parade(0);
++                }
++            }
++        }
++        ServerPlayer lord = server.getPlayerList().getPlayer(parade.lord);
++        if (lord != null && why != null) {
++            lord.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
++        }
++    }
++
++    // =====================================================================================
++    // Für Prüfungen und Vorführungen
++    // =====================================================================================
++
++    /** Bricht jeden Zug ab und vergisst alle Siege. */
++    public static void reset(MinecraftServer server) {
++        for (Parade parade : List.copyOf(RUNNING.values())) {
++            end(server, parade, null);
++        }
++        book(server).claims.clear();
++        book(server).last.clear();
++        save(server);
++    }
++
++    /** So viele Bürger stehen gerade am Straßenrand oder laufen dorthin. */
++    public static int watchers(UUID lord) {
++        Parade parade = RUNNING.get(lord);
++        return parade == null ? 0 : parade.crowd.size();
++    }
++
++    /** Wie weit der Zug schon durch die Siedlung ging (Blöcke), {@code -1}: keiner unterwegs, {@code 1000}: Sie feiern schon. */
++    public static double progress(UUID lord) {
++        Parade parade = RUNNING.get(lord);
++        return parade == null ? -1.0 : parade.feast >= 0 ? 1000.0 : parade.walked;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index 6ec6c181..985b1985 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -41,6 +41,7 @@ public final class SessionState {
+             "war.feud.BattleActs: SCENES",
+             "war.leaguer.Leaguers: BARS",
+             "war.holding.Uprisings: BARS",
++            "war.honour.Triumph: RUNNING",
+             "war.feud.RealmChart: JOBS",
+             // Tore, Kampfdimensionen, Fallen
+             "abyss.AbyssGate: OPENINGS",
 diff --git a/src/main/resources/assets/kingdomsatwar/models/block/memorial/fire_bowl.json b/src/main/resources/assets/kingdomsatwar/models/block/memorial/fire_bowl.json
 new file mode 100644
 index 00000000..32849190
