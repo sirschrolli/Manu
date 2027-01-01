@@ -41,6 +41,8 @@ public final class ModDamageTypes {
      * jedem Schild vorbei, ohne Rückstoß, auf jeder Schwierigkeit gleich – „… wurde von einem Kobold zu Tode gezwickt“.
      */
     public static final ResourceKey<DamageType> KOBOLD_PINCH = key("kobold_pinch");
+    /** Der Stromschlag des Blitzaals (seit 2.0). */
+    public static final ResourceKey<DamageType> EEL_SHOCK = key("eel_shock");
 
     private ModDamageTypes() {}
 
@@ -60,6 +62,7 @@ public final class ModDamageTypes {
         context.register(QUAGMIRE, new DamageType(KingdomsAtWar.MODID + ".quagmire", DamageScaling.NEVER, 0.0f));
         context.register(BLEEDING, new DamageType(KingdomsAtWar.MODID + ".bleeding", DamageScaling.NEVER, 0.0f));
         context.register(KOBOLD_PINCH, new DamageType(KingdomsAtWar.MODID + ".kobold_pinch", DamageScaling.NEVER, 0.0f));
+        context.register(EEL_SHOCK, new DamageType(KingdomsAtWar.MODID + ".eel_shock", DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0.1f));
     }
 
     private static ResourceKey<DamageType> key(String name) {

@@ -188,6 +188,12 @@ final class Showcase {
                 case "eigene_tempo" -> OwnTroopShowcase.pace(steps);
                 case "wale_meer" -> WhaleShowcase.surface(steps);
                 case "wale_tiefe" -> WhaleShowcase.below(steps);
+                case "tiefsee" -> DeepSeaShowcase.places(steps, "");
+                case "tiefsee_schlot", "tiefsee_knochen", "tiefsee_laternen", "tiefsee_kristall", "tiefsee_graben", "tiefsee_leuchttiefe" ->
+                        DeepSeaShowcase.places(steps, scene.trim().substring(8));
+                case "tiefsee_schlinger" -> DeepSeaShowcase.gulper(steps);
+                case "tiefsee_aal" -> DeepSeaShowcase.eel(steps);
+                case "tiefsee_hinab" -> DeepSeaShowcase.dive(steps);
                 case "alltag_reihe" -> CivilShowcase.line(steps);
                 case "alltag_platz" -> CivilShowcase.square(steps);
                 case "alltag_arbeit" -> CivilShowcase.work(steps);

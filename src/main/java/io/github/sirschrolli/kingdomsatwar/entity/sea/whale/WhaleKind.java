@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.sea.whale;
 
 import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
@@ -105,6 +106,15 @@ public enum WhaleKind {
         if (water < this.depth) {
             return 0;
         }
+        if (biome.is(UrmeerBiomes.HIGH_SEA)) {
+            // in der Hochsee des Urmeers ziehen vor allem die Riesen
+            return switch (this) {
+                case BLUE -> 40;
+                case SPERM -> 40;
+                case HUMPBACK -> 15;
+                case ORCA, NARWHAL -> 0;
+            };
+        }
         boolean frozen = biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN);
         boolean cold = SeaCreatures.cold(biome);
         boolean warm = SeaCreatures.warm(biome);
@@ -119,7 +129,7 @@ public enum WhaleKind {
 
     /** Wer hier auftauchen könnte; {@code water}: wie tief das Meer hier ist ({@code null}: niemand). */
     public static @Nullable WhaleKind pick(Holder<Biome> biome, int water, RandomSource random) {
-        if (!biome.is(BiomeTags.IS_OCEAN)) {
+        if (!biome.is(BiomeTags.IS_OCEAN) && !biome.is(UrmeerBiomes.HIGH_SEA)) {
             return null;
         }
         int all = 0;

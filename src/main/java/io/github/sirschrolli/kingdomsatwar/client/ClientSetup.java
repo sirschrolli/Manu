@@ -533,6 +533,10 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.MemorialTabletRenderer::new);
         event.registerEntityRenderer(ModEntities.MANTA_RAY.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.MantaRayRenderer::new);
         io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleEntity.show = new io.github.sirschrolli.kingdomsatwar.client.sea.WhaleSpray();
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.DeepFishRenderer<>(context, "schlinger", 1.6f));
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL.get(),
+                context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.DeepFishRenderer<>(context, "blitzaal", 0.6f));
         for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {
             event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Whales.type(kind),
                     context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.WhaleRenderer(context, kind));

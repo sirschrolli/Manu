@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.urmeer;
 
 import com.mojang.datafixers.util.Pair;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.registry.DeepFish;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,16 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  *     <li><b>Tangwald</b> – in den Weiten, wo es grünt: hohe Tangbäume, dazwischen Riesentang und Seegras;</li>
  *     <li><b>Korallengarten</b> – an den Flanken der Korallenbänke: Korallenbäume, Korallen und Anemonen;</li>
  *     <li><b>Perlmuttgründe</b> – helle Gründe aus Sand und Kalk: Perlbäume, Muschelbänke und Perlmuttfelsen;</li>
- *     <li><b>Leuchtende Tiefe</b> – die Hälfte der Gräben, in der alles leuchtet: Tiefseebäume, Leuchtfelder, heiße Schlote.</li>
+ *     <li><b>Leuchtende Tiefe</b> – die Hälfte der Tiefsee-Ebene, in der alles leuchtet: Tiefseebäume, Leuchtfelder, heiße Schlote.</li>
+ * </ul>
+ * Seit 2.0 ist das Urmeer sechshundert Blöcke tief, und die Biome liegen auch übereinander: Jenseits des Schelfs kommt erst die <b>Hochsee</b> (bis
+ * Höhe {@link #TWILIGHT}), darunter Tiefseegraben und Leuchtende Tiefe, und unter Höhe {@link #MIDNIGHT} vier Landschaften ganz unten, jede mit eigenem
+ * Gestein und eigenen Pflanzen:
+ * <ul>
+ *     <li><b>Schlotfelder</b> – schwarze Raucher, Schwefel, riesige Röhrenwürmer; hier trägt einen der Blasenstrom nach oben;</li>
+ *     <li><b>Knochengründe</b> – Gerippe gewaltiger Wale im bleichen Sand, dazwischen Knochenkorallen und Geistergras;</li>
+ *     <li><b>Laternengärten</b> – Wälder aus Laternentang, Glockenblumen und Farne, die von selbst leuchten;</li>
+ *     <li><b>Kristallklüfte</b> – dunkler Druckstein, aus dem turmhohe Kristalle wachsen.</li>
  * </ul>
  */
 public final class UrmeerBiomes {
@@ -60,7 +70,17 @@ public final class UrmeerBiomes {
     public static final ResourceKey<Biome> PEARL_GROUNDS = key("urmeer_pearl_grounds");
     public static final ResourceKey<Biome> GLOW_DEPTHS = key("urmeer_glow_depths");
 
-    public static final List<ResourceKey<Biome>> ALL = List.of(DEEP, REEF, TRENCH, ISLES, KELP_FOREST, CORAL_GARDEN, PEARL_GROUNDS, GLOW_DEPTHS);
+    /** Das offene Wasser über der Tiefe (seit 2.0). */
+    public static final ResourceKey<Biome> HIGH_SEA = key("urmeer_high_sea");
+    public static final ResourceKey<Biome> VENT_FIELDS = key("urmeer_vent_fields");
+    public static final ResourceKey<Biome> BONE_FIELDS = key("urmeer_bone_fields");
+    public static final ResourceKey<Biome> LANTERN_GARDENS = key("urmeer_lantern_gardens");
+    public static final ResourceKey<Biome> CRYSTAL_CHASM = key("urmeer_crystal_chasm");
+
+    public static final List<ResourceKey<Biome>> ALL = List.of(DEEP, REEF, TRENCH, ISLES, KELP_FOREST, CORAL_GARDEN, PEARL_GROUNDS, GLOW_DEPTHS,
+            HIGH_SEA, VENT_FIELDS, BONE_FIELDS, LANTERN_GARDENS, CRYSTAL_CHASM);
+    /** Die vier Landschaften ganz unten (seit 2.0). */
+    public static final List<ResourceKey<Biome>> BOTTOM = List.of(VENT_FIELDS, BONE_FIELDS, LANTERN_GARDENS, CRYSTAL_CHASM);
     /** Die vier Landschaften unter Wasser (seit 0.92). */
     public static final List<ResourceKey<Biome>> UNDERWATER = List.of(KELP_FOREST, CORAL_GARDEN, PEARL_GROUNDS, GLOW_DEPTHS);
 
@@ -70,6 +90,14 @@ public final class UrmeerBiomes {
     public static final float GLOW_EDGE = 0.05f;
     /** So breit ist der Korallengarten am Rand der Korallenbänke (in der Riff-Noise). */
     public static final float GARDEN_WIDTH = 0.1f;
+
+    /** Ab hier (in {@link UrmeerTerrain#FALL_F}) ist es Tiefsee: ein Stück vor der Kante, damit kein Bauwerk des Schelfs über ihr hängt. */
+    public static final float DEEP_EDGE = -0.06f;
+    /** Um Inseln reicht der Schelf ein wenig weiter. */
+    public static final float ISLE_EDGE = 0.02f;
+    /** Unter dieser Höhe endet die Hochsee, unter dieser beginnen die Landschaften ganz unten. */
+    public static final int TWILIGHT = -70;
+    public static final int MIDNIGHT = -250;
 
     private static final Climate.Parameter FULL = Climate.Parameter.span(-2.0f, 2.0f);
 
@@ -83,27 +111,50 @@ public final class UrmeerBiomes {
         return ResourceKey.create(Registries.PLACED_FEATURE, KingdomsAtWar.id("overworld/" + path));
     }
 
-    /** Klimapunkte passend zum Gelände: Inseln (Kontinentalität), Gräben (Erosion), Riffe (Temperatur), sonst das weite Meer. */
+    /** Die Höhe als Klimawert „Tiefe“ (siehe {@link UrmeerTerrain#DEPTH_F}). */
+    static float depth(int y) {
+        return 2.0f * (UrmeerTerrain.SEA_LEVEL - y) / (UrmeerTerrain.SEA_LEVEL - UrmeerTerrain.MIN_Y);
+    }
+
+    /**
+     * Klimapunkte passend zum Gelände: auf dem Schelf Inseln (Kontinentalität), Riffe (Temperatur) und das weite Meer; jenseits davon („Absonderlichkeit“, das ist
+     * {@link UrmeerTerrain#FALL_F}) liegen die Biome nach der Tiefe übereinander.
+     */
     public static Climate.ParameterList<Holder<Biome>> parameters(HolderGetter<Biome> biomes) {
         List<Pair<Climate.ParameterPoint, Holder<Biome>>> list = new ArrayList<>();
         Climate.Parameter sea = Climate.Parameter.span(-2.0f, UrmeerTerrain.ISLAND_EDGE);
-        Climate.Parameter flat = Climate.Parameter.span(UrmeerTerrain.TRENCH_EDGE, 2.0f);
-        Climate.Parameter trench = Climate.Parameter.span(-2.0f, UrmeerTerrain.TRENCH_EDGE);
+        Climate.Parameter land = Climate.Parameter.span(UrmeerTerrain.ISLAND_EDGE, 2.0f);
         Climate.Parameter open = Climate.Parameter.span(-2.0f, UrmeerTerrain.REEF_EDGE - GARDEN_WIDTH);
-        add(list, biomes, ISLES, FULL, FULL, Climate.Parameter.span(UrmeerTerrain.ISLAND_EDGE, 2.0f), FULL);
-        add(list, biomes, GLOW_DEPTHS, FULL, Climate.Parameter.span(GLOW_EDGE, 2.0f), sea, trench);
-        add(list, biomes, TRENCH, FULL, Climate.Parameter.span(-2.0f, GLOW_EDGE), sea, trench);
-        add(list, biomes, REEF, Climate.Parameter.span(UrmeerTerrain.REEF_EDGE, 2.0f), FULL, sea, flat);
-        add(list, biomes, CORAL_GARDEN, Climate.Parameter.span(UrmeerTerrain.REEF_EDGE - GARDEN_WIDTH, UrmeerTerrain.REEF_EDGE), FULL, sea, flat);
-        add(list, biomes, KELP_FOREST, open, Climate.Parameter.span(KELP_EDGE, 2.0f), sea, flat);
-        add(list, biomes, PEARL_GROUNDS, open, Climate.Parameter.span(-2.0f, PEARL_EDGE), sea, flat);
-        add(list, biomes, DEEP, open, Climate.Parameter.span(PEARL_EDGE, KELP_EDGE), sea, flat);
+        Climate.Parameter shelf = Climate.Parameter.span(-2.0f, DEEP_EDGE);
+        add(list, biomes, ISLES, FULL, FULL, land, FULL, Climate.Parameter.span(-2.0f, ISLE_EDGE));
+        add(list, biomes, REEF, Climate.Parameter.span(UrmeerTerrain.REEF_EDGE, 2.0f), FULL, sea, FULL, shelf);
+        add(list, biomes, CORAL_GARDEN, Climate.Parameter.span(UrmeerTerrain.REEF_EDGE - GARDEN_WIDTH, UrmeerTerrain.REEF_EDGE), FULL, sea, FULL, shelf);
+        add(list, biomes, KELP_FOREST, open, Climate.Parameter.span(KELP_EDGE, 2.0f), sea, FULL, shelf);
+        add(list, biomes, PEARL_GROUNDS, open, Climate.Parameter.span(-2.0f, PEARL_EDGE), sea, FULL, shelf);
+        add(list, biomes, DEEP, open, Climate.Parameter.span(PEARL_EDGE, KELP_EDGE), sea, FULL, shelf);
+        Climate.Parameter high = Climate.Parameter.span(-2.0f, depth(TWILIGHT));
+        Climate.Parameter dark = Climate.Parameter.span(depth(TWILIGHT), depth(MIDNIGHT));
+        Climate.Parameter black = Climate.Parameter.span(depth(MIDNIGHT), 2.0f);
+        Climate.Parameter less = Climate.Parameter.span(-2.0f, 0.0f);
+        Climate.Parameter more = Climate.Parameter.span(0.0f, 2.0f);
+        // (zweimal: im offenen Meer ab DEEP_EDGE, unter den Inseln erst ab ISLE_EDGE)
+        for (int i = 0; i < 2; i++) {
+            Climate.Parameter where = i == 0 ? sea : land;
+            Climate.Parameter deep = Climate.Parameter.span(i == 0 ? DEEP_EDGE : ISLE_EDGE, 2.0f);
+            add(list, biomes, HIGH_SEA, FULL, FULL, where, high, deep);
+            add(list, biomes, GLOW_DEPTHS, FULL, Climate.Parameter.span(GLOW_EDGE, 2.0f), where, dark, deep);
+            add(list, biomes, TRENCH, FULL, Climate.Parameter.span(-2.0f, GLOW_EDGE), where, dark, deep);
+            add(list, biomes, LANTERN_GARDENS, more, more, where, black, deep);
+            add(list, biomes, CRYSTAL_CHASM, more, less, where, black, deep);
+            add(list, biomes, BONE_FIELDS, less, more, where, black, deep);
+            add(list, biomes, VENT_FIELDS, less, less, where, black, deep);
+        }
         return new Climate.ParameterList<>(list);
     }
 
     private static void add(List<Pair<Climate.ParameterPoint, Holder<Biome>>> list, HolderGetter<Biome> biomes, ResourceKey<Biome> biome,
-            Climate.Parameter temperature, Climate.Parameter humidity, Climate.Parameter continentalness, Climate.Parameter erosion) {
-        list.add(Pair.of(Climate.parameters(temperature, humidity, continentalness, erosion, FULL, FULL, 0.0f), biomes.getOrThrow(biome)));
+            Climate.Parameter temperature, Climate.Parameter humidity, Climate.Parameter continentalness, Climate.Parameter depth, Climate.Parameter fall) {
+        list.add(Pair.of(Climate.parameters(temperature, humidity, continentalness, FULL, depth, fall, 0.0f), biomes.getOrThrow(biome)));
     }
 
     private static ResourceKey<PlacedFeature> tree(String wood) {
@@ -133,7 +184,8 @@ public final class UrmeerBiomes {
         context.register(TRENCH, biome(0x3A70A8, 0x6A9AB8, 0x14507A, 0x061A30, features(placed, carvers,
                         own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 10, 1, 3)
-                        .add(ModEntities.GLOW_JELLYFISH.get(), 10, 3, 6).add(ModEntities.SHARK.get(), 1, 1, 1).build()));
+                        .add(ModEntities.GLOW_JELLYFISH.get(), 10, 3, 6).add(ModEntities.SHARK.get(), 1, 1, 1)
+                        .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
         context.register(ISLES, biome(0x4E96CE, 0xA6D2DE, 0x2A8CC0, 0x10405E, features(placed, carvers,
                         own("storm_coast/sea_stacks"), own("storm_coast/boulders"), own("coral_coast/nacre_rocks"),
                         own("coral_coast/palms"), own("storm_coast/windswept_trees"),
@@ -152,7 +204,7 @@ public final class UrmeerBiomes {
                         AquaticPlacements.SEAGRASS_DEEP, AquaticPlacements.KELP_COLD),
                 spawns().add(ModEntities.SQUID.get(), 4, 2, 4).add(ModEntities.SALMON.get(), 10, 3, 6).add(ModEntities.COD.get(), 10, 3, 6)
                         .add(ModEntities.MANTA_RAY.get(), 2, 1, 2).add(ModEntities.SHARK.get(), 1, 1, 1).add(ModEntities.DOLPHIN.get(), 2, 2, 3)
-                        .build()));
+                        .add(DeepFish.GULPER.get(), 1, 1, 1).add(DeepFish.STORM_EEL.get(), 4, 1, 1).build()));
         context.register(CORAL_GARDEN, biome(0x5AA8D8, 0xACDCE4, 0x3AB0C8, 0x1A6078, features(placed, carvers,
                         tree("coralwood"), own("coral_coast/coral_gardens"), own("standard/ocean/anemone_gardens"),
                         AquaticPlacements.WARM_OCEAN_VEGETATION, AquaticPlacements.SEAGRASS_WARM, AquaticPlacements.SEA_PICKLE),
@@ -167,7 +219,24 @@ public final class UrmeerBiomes {
         context.register(GLOW_DEPTHS, biome(0x2A5898, 0x4A7AA8, 0x10406A, 0x020C1A, features(placed, carvers,
                         tree("abysswood"), own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 14, 1, 3)
-                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).build()));
+                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
+        // seit 2.0: das offene Wasser über der Tiefe und die vier Landschaften ganz unten
+        context.register(HIGH_SEA, biome(0x4488C4, 0x94C4D6, 0x1A6AA8, 0x082848, features(placed, carvers, AquaticPlacements.SEAGRASS_DEEP, AquaticPlacements.KELP_COLD),
+                spawns().add(ModEntities.SHARK.get(), 3, 1, 2).add(ModEntities.MANTA_RAY.get(), 4, 1, 2).add(ModEntities.DOLPHIN.get(), 2, 2, 4)
+                        .add(ModEntities.SQUID.get(), 5, 2, 4).add(ModEntities.GLOW_JELLYFISH.get(), 9, 3, 6).add(ModEntities.COD.get(), 10, 3, 6)
+                        .add(ModEntities.SALMON.get(), 6, 2, 5).build()));
+        context.register(VENT_FIELDS, biome(0x3A4A68, 0x5A5A68, 0x5A3E3A, 0x1A0A08, features(placed, carvers,
+                        UrmeerFeatures.BLACK_SMOKERS.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.WORM_BEDS.placed(), own("standard/ocean/vent_fields")),
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), new AmbientParticle(ParticleTypes.ASH, 0.05f)));
+        context.register(BONE_FIELDS, biome(0x3A4A68, 0x6A7480, 0x56707E, 0x0B141C, features(placed, carvers,
+                        UrmeerFeatures.WHALE_FALLS.placed(), UrmeerFeatures.BONE_CORALS.placed(), UrmeerFeatures.SPARSE_LANTERNS.placed()),
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.05f)));
+        context.register(LANTERN_GARDENS, biome(0x2A5878, 0x3A7A78, 0x1E7A70, 0x04211F, features(placed, carvers,
+                        UrmeerFeatures.LANTERN_FORESTS.placed(), UrmeerFeatures.LANTERN_MEADOWS.placed(), own("standard/ocean/glow_fields")),
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), new AmbientParticle(ParticleTypes.GLOW, 0.0025f)));
+        context.register(CRYSTAL_CHASM, biome(0x3A4488, 0x5A58A0, 0x4636A0, 0x0C0726, features(placed, carvers,
+                        UrmeerFeatures.CRYSTAL_SPIRES.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.CRYSTAL_BEDS.placed()),
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 5).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.02f)));
     }
 
     @SafeVarargs
@@ -181,6 +250,7 @@ public final class UrmeerBiomes {
         for (ResourceKey<PlacedFeature> key : vegetation) {
             String path = key.identifier().getPath();
             GenerationStep.Decoration step = path.contains("sea_stacks") || path.contains("boulders") || path.contains("rocks")
+                    || path.contains("smokers") || path.contains("whale_falls") || path.contains("spires")
                     ? GenerationStep.Decoration.LOCAL_MODIFICATIONS : GenerationStep.Decoration.VEGETAL_DECORATION;
             builder.addFeature(step, key);
         }
@@ -204,8 +274,18 @@ public final class UrmeerBiomes {
         return new Spawns();
     }
 
-    /** Ein Biom des Urmeers: Himmel, Dunst, Wasser und Wassernebel. */
+    /** Was überall ganz unten lebt: Anglerfische, Leuchtkraken und die beiden bösen Fische. */
+    private static Spawns deep() {
+        return spawns().add(ModEntities.ANGLERFISH.get(), 6, 1, 2).add(ModEntities.GLOW_SQUID.get(), 10, 1, 3).add(DeepFish.GULPER.get(), 7, 1, 1)
+                .add(DeepFish.STORM_EEL.get(), 6, 1, 2);
+    }
+
     private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns) {
+        return biome(sky, fog, water, waterFog, generation, spawns, new AmbientParticle(ParticleTypes.UNDERWATER, 0.004f));
+    }
+
+    /** Ein Biom des Urmeers: Himmel, Dunst, Wasser und Wassernebel; was darin schwebt (ganz unten rieselt es aus der Höhe herab wie Schnee). */
+    private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns, AmbientParticle adrift) {
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(true)
                 .temperature(0.6f)
@@ -219,7 +299,7 @@ public final class UrmeerBiomes {
                 .setAttribute(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(sky))
                 .setAttribute(EnvironmentAttributes.FOG_COLOR, ARGB.vector3fFromRGB24(fog))
                 .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, ARGB.vector3fFromRGB24(waterFog))
-                .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, List.of(new AmbientParticle(ParticleTypes.UNDERWATER, 0.004f)))
+                .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, List.of(adrift))
                 .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_UNDER_WATER))
                 .setAttribute(EnvironmentAttributes.AMBIENT_SOUNDS, new AmbientSounds(Optional.empty(),
                         Optional.of(new AmbientMoodSettings(SoundEvents.AMBIENT_CAVE, 6000, 8, 2.0)), List.of()))

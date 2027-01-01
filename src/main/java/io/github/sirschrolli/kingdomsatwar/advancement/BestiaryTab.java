@@ -122,6 +122,8 @@ final class BestiaryTab {
         seen(water, "giant_crab", Where.COAST, "crab_claw");
         seen(water, "shark", Where.WARM_SEA, "shark_tooth");
         seen(water, "anglerfish", Where.DEEP_SEA, "angler_lure");
+        seen(water, "gulper", Where.DEEP_SEA, "gulper_spawn_egg");
+        seen(water, "storm_eel", Where.DEEP_SEA, "storm_eel_spawn_egg");
         seen(water, "mermaid", Where.URMEER, "pearl");
         seen(water, "triton", Where.URMEER, "trident");
     }

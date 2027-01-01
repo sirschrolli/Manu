@@ -1005,7 +1005,8 @@ public class ModRecipeProvider extends RecipeProvider {
         // Aquamarin (0.97): Block, Erz schmelzen, die Taucherrüstung
         Item aquamarine = io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get();
         storage(aquamarine, io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE_BLOCK.get());
-        smeltOre(aquamarine, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE_ORE.get());
+        smeltOre(aquamarine, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE_ORE.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.DEEP_AQUAMARINE_ORE.get());
         this.aquamarineArmor(aquamarine);
         Item duskQuartz = io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ.get();
         storage(duskQuartz, io.github.sirschrolli.kingdomsatwar.registry.ShadowGear.DUSK_QUARTZ_BLOCK.get());
@@ -1733,6 +1734,31 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(tideBricks), has(tideBricks))
                 .save(output, key("chiseled_tide_stone"));
         stonecut(chiseledTide, 1, tideStone, tideBricks);
+        // der Druckstein (2.0): Ziegel und gemeißelter Druckstein, und aus vier Drusen ein ganzer Kristallblock
+        ItemLike pressure = io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.PRESSURE_STONE.base().get();
+        ItemLike pressureBricks = io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.PRESSURE_STONE_BRICKS.base().get();
+        ItemLike pressureEye = io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.CHISELED_PRESSURE_STONE.get();
+        shaped(RecipeCategory.BUILDING_BLOCKS, pressureBricks, 4)
+                .pattern("##")
+                .pattern("##")
+                .define('#', pressure)
+                .unlockedBy(getHasName(pressure), has(pressure))
+                .save(output, key("pressure_stone_bricks"));
+        stonecut(pressureBricks, 1, pressure);
+        shaped(RecipeCategory.BUILDING_BLOCKS, pressureEye)
+                .pattern("#")
+                .pattern("#")
+                .define('#', io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.PRESSURE_STONE_BRICKS.slab().get())
+                .unlockedBy(getHasName(pressureBricks), has(pressureBricks))
+                .save(output, key("chiseled_pressure_stone"));
+        stonecut(pressureEye, 1, pressure, pressureBricks);
+        ItemLike druse = io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.DEEP_CRYSTAL_CLUSTER.get();
+        shaped(RecipeCategory.BUILDING_BLOCKS, io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.DEEP_CRYSTAL.get())
+                .pattern("##")
+                .pattern("##")
+                .define('#', druse)
+                .unlockedBy(getHasName(druse), has(druse))
+                .save(output, key("deep_crystal"));
         Item lure = io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.ANGLER_LURE.get();
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.DEEP_SEA_LANTERN.get())
                 .pattern("NPN")
@@ -3161,7 +3187,8 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(rose, io.github.sirschrolli.kingdomsatwar.registry.Minerals.ROSE_QUARTZ_BLOCK.get());
         Item seaSilver = io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_INGOT.get();
         smeltOre(seaSilver, 1.0f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER.get(),
-                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE.get());
+                io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_ORE.get(),
+                io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.DEEP_SEA_SILVER_ORE.get());
         storage(seaSilver, io.github.sirschrolli.kingdomsatwar.registry.Minerals.SEA_SILVER_BLOCK.get());
         Item chaosIron = io.github.sirschrolli.kingdomsatwar.registry.Minerals.CHAOS_IRON_INGOT.get();
         smeltOre(chaosIron, 1.5f, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_CHAOS_IRON.get(),

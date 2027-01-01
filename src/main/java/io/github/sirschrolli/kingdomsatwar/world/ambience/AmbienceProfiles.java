@@ -804,6 +804,15 @@ public final class AmbienceProfiles {
             sea(b);
             b.voice(DOLPHINS, 0.6f).voice(WHALE_SONG, 0.35f).voice(CHIMES, 0.3f);
         });
+        // (die Landschaften ganz unten hört nur, wer taucht: siehe underWater; hier steht, was ein Ohr an der Luft dort hörte – in einer Glocke zum Beispiel)
+        put(UrmeerBiomes.HIGH_SEA, b -> {
+            sea(b);
+            b.without(GULL_PASS).voice(DOLPHINS, 0.3f).voice(WHALE_SONG, 0.7f).voice(WHALE_DEEP, 0.5f).voice(LEVIATHAN, 0.12f);
+        });
+        put(UrmeerBiomes.VENT_FIELDS, b -> b.everywhere("vent_field", 0.5f, 0.6f).voice(VENT_BURST, 0.8f).voice(DEEP_CRACK, 0.3f));
+        put(UrmeerBiomes.BONE_FIELDS, b -> b.everywhere("bone_water", 0.5f, 0.6f).voice(BONE_KNOCK, 0.8f).voice(DEEP_HEART, 0.3f));
+        put(UrmeerBiomes.LANTERN_GARDENS, b -> b.everywhere("lantern_water", 0.5f, 0.6f).voice(LANTERN_CHIME, 0.8f).voice(LEVIATHAN, 0.2f));
+        put(UrmeerBiomes.CRYSTAL_CHASM, b -> b.everywhere("crystal_water", 0.5f, 0.6f).voice(CRYSTAL_SONG, 0.8f).voice(DEEP_CRACK, 0.4f));
         put(UrmeerBiomes.GLOW_DEPTHS, b -> {
             sea(b);
             b.without(GULL).without(GULL_PASS).everywhere("deep_water", 0.39f, 0.5f).voice(WHALE_SONG, 0.4f).voice(WHALE_DEEP, 0.5f).voice(WAIL, 0.25f).voice(CRYSTAL, 0.3f);
@@ -832,6 +841,22 @@ public final class AmbienceProfiles {
                 .voice(DIVE_BUBBLES, 1.2f).voice(FISH_PASS, 0.8f).voice(PEBBLE_ROLL, 0.5f).voice(DRIPS_OVERHEAD, 0.4f));
         under(Waters.CAVE, b -> b.everywhere("sunken_air", 0.72f, 1.0f)
                 .voice(DRIPS_OVERHEAD, 2.6f).voice(GURGLE_BELOW, 1.0f).voice(PRESSURE, 0.8f).voice(DIVE_BUBBLES, 0.8f).voice(PEBBLE_ROLL, 0.5f));
+        under(Waters.TWILIGHT, b -> b.everywhere("deep_pressure", 0.62f, 1.0f)
+                .everywhere("under_sea", 0.30f, 1.0f)
+                .voice(DEEP_GROAN, 1.0f).voice(LEVIATHAN, 0.5f).voice(LEVIATHAN_ANSWER, 0.35f).voice(WHALE_SONG.pitched(0.8f), 0.3f).voice(PRESSURE, 0.7f)
+                .voice(FISH_PASS, 0.4f).voice(DIVE_BUBBLES, 0.5f).voice(DEEP_WHISPER, 0.15f));
+        under(Waters.VENTS, b -> b.everywhere("vent_field", 0.78f, 1.0f)
+                .everywhere("deep_pressure", 0.40f, 1.0f)
+                .voice(VENT_BURST, 2.0f).voice(VENT_BUBBLES, 2.4f).voice(DEEP_CRACK, 0.8f).voice(DEEP_GROAN, 0.5f).voice(LEVIATHAN, 0.3f));
+        under(Waters.BONES, b -> b.everywhere("bone_water", 0.72f, 1.0f)
+                .everywhere("deep_pressure", 0.45f, 1.0f)
+                .voice(BONE_KNOCK, 1.4f).voice(DEEP_WHISPER, 1.0f).voice(DEEP_HEART, 0.9f).voice(LEVIATHAN, 0.7f).voice(LEVIATHAN_ANSWER, 0.5f).voice(DEEP_GROAN, 0.4f));
+        under(Waters.LANTERNS, b -> b.everywhere("lantern_water", 0.72f, 1.0f)
+                .everywhere("deep_pressure", 0.30f, 1.0f)
+                .voice(LANTERN_CHIME, 1.8f).voice(FISH_PASS, 0.9f).voice(DIVE_BUBBLES, 0.8f).voice(LEVIATHAN_ANSWER, 0.4f).voice(DEEP_GROAN, 0.3f));
+        under(Waters.CRYSTALS, b -> b.everywhere("crystal_water", 0.72f, 1.0f)
+                .everywhere("deep_pressure", 0.42f, 1.0f)
+                .voice(CRYSTAL_SONG, 1.7f).voice(DEEP_CRACK, 1.2f).voice(DEEP_GROAN, 0.7f).voice(DEEP_WHISPER, 0.3f).voice(LEVIATHAN, 0.4f));
         under(Waters.DARK, b -> b.everywhere("shadow_depths", 0.65f, 1.0f)
                 .everywhere("under_sea", 0.39f, 1.0f)
                 .voice(WHALE_SONG.pitched(0.62f), 0.4f).voice(PRESSURE, 0.8f).voice(SOUL_VOICES, 0.4f).voice(SUNKEN_SONG, 0.4f));

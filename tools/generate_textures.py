@@ -122,6 +122,7 @@ import kampf_waffen  # noqa: E402
 import ruestung_risse  # noqa: E402
 import sea_blocks  # noqa: E402
 import urmeer_textures  # noqa: E402
+import tiefsee_gestein  # noqa: E402
 import sea_wood_textures  # noqa: E402
 import world_blocks  # noqa: E402
 from pixelart import Color, hexc  # noqa: E402
@@ -448,6 +449,7 @@ def build_all() -> dict[str, Image.Image]:
     sea_textures.build(put)
     sea_blocks.build(put)
     urmeer_textures.build(put)
+    tiefsee_gestein.build(put)
     sea_wood_textures.build(put)
     fae_textures.build(put)
     forge_textures.build(put)

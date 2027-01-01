@@ -133,8 +133,8 @@ ding("bone_coral_2", 1.0)(lambda: koralle(8, 9.5, 8))
 ding("bone_coral_3", 1.0)(lambda: koralle(21, 19.0, 5))
 
 
-def wuermer(saat: int, zahl: int, hoch: float) -> Szene:
-    """Riesenröhrenwürmer: helle Röhren, aus denen rote Federbüsche ragen."""
+def wuermer(saat: int, zahl: int, hoch: float, zu: bool = False) -> Szene:
+    """Riesenröhrenwürmer: helle Röhren, aus denen rote Federbüsche ragen (``zu``: Sie haben sich verkrochen, nur die Spitzen schauen heraus)."""
     sz, rng = Szene(), random.Random(saat)
     for i in range(zahl):
         a, d = 2 * math.pi * i / zahl + rng.uniform(-0.4, 0.4), rng.uniform(1.2, 4.6) if i else 0.0
@@ -143,6 +143,9 @@ def wuermer(saat: int, zahl: int, hoch: float) -> Szene:
         ob = (x + math.cos(a) * rng.uniform(0.4, 2.0), h, z + math.sin(a) * rng.uniform(0.4, 2.0))
         ringe = lambda p, n: np.where((p[..., 1] * 0.5 % 1.0) < 0.22, -2.2, 0.0)  # noqa: E731
         sz(strang([(x, 0, z), (x - math.cos(a) * 0.5, h * 0.5, z - math.sin(a) * 0.5), ob], 1.10, 1.30), ROEHRE.mit(muster=ringe))
+        if zu:
+            sz(kugel((ob[0], h + 0.1, ob[2]), 0.95), FEDER, wichtig=2)
+            continue
         sz(drehkoerper((ob[0], h - 0.4, ob[2]), [(0, 0), (1.0, 0.2), (1.75, 1.6), (1.55, 3.2), (0.7, 4.6), (0, 5.0)], 0.1),
            FEDER.mit(muster=lambda p, n: np.where(np.cos(np.arctan2(p[..., 2] - ob[2], p[..., 0] - ob[0]) * 6) > 0.3, 1.8, -1.2)), wichtig=2)
         sz(kugel((ob[0], h + 4.7, ob[2]), 0.62), FEDER_HELL, wichtig=3)
@@ -151,6 +154,8 @@ def wuermer(saat: int, zahl: int, hoch: float) -> Szene:
 
 ding("giant_tube_worms_1", 1.0)(lambda: wuermer(2, 6, 17.0))
 ding("giant_tube_worms_2", 1.0)(lambda: wuermer(5, 8, 11.0))
+ding("giant_tube_worms_1_hidden", 1.0)(lambda: wuermer(2, 6, 17.0, zu=True))
+ding("giant_tube_worms_2_hidden", 1.0)(lambda: wuermer(5, 8, 11.0, zu=True))
 
 
 def kristalle(saat: int, zahl: int, lang: float) -> Szene:

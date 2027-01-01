@@ -146,6 +146,7 @@ final class SeaModels {
         for (var egg : io.github.sirschrolli.kingdomsatwar.registry.Whales.eggs().values()) {
             ModModelProvider.flat(items, egg.get());
         }
+        DeepModels.register(blocks, items);
         seafloor(blocks);
         atoll(blocks);
         seaWoods(blocks);

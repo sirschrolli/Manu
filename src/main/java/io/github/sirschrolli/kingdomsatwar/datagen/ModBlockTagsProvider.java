@@ -4,6 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
+import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModTags;
 import io.github.sirschrolli.kingdomsatwar.registry.ShadowBlocks;
@@ -80,6 +81,17 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.PORTALS, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);
         add(BlockTags.DRAGON_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);
         add(BlockTags.WITHER_IMMUNE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TIDE_GATE);
+        // der Grund des tiefen Urmeers (2.0)
+        DeepBlocks.rocks().forEach(rock -> add(BlockTags.MINEABLE_WITH_PICKAXE, rock));
+        add(BlockTags.MINEABLE_WITH_SHOVEL, DeepBlocks.BONE_SAND, DeepBlocks.LANTERN_SILT);
+        add(BlockTags.NEEDS_IRON_TOOL, DeepBlocks.DEEP_AQUAMARINE_ORE, DeepBlocks.DEEP_SEA_SILVER_ORE);
+        add(ModTags.Blocks.ORES_AQUAMARINE, DeepBlocks.DEEP_AQUAMARINE_ORE);
+        add(ModTags.Blocks.ORES_SEA_SILVER, DeepBlocks.DEEP_SEA_SILVER_ORE);
+        add(BlockItemTags.SAND.block(), DeepBlocks.BONE_SAND);
+        add(BlockItemTags.SMELTS_TO_GLASS.block(), DeepBlocks.BONE_SAND);
+        add(BlockTags.CRYSTAL_SOUND_BLOCKS, DeepBlocks.DEEP_CRYSTAL);
+        tag(ModTags.Blocks.NATURAL_GROUND).add(DeepBlocks.PRESSURE_STONE.base().key(), DeepBlocks.BONE_SAND.key(), DeepBlocks.LANTERN_SILT.key(),
+                DeepBlocks.DEEP_CRYSTAL.key());
         // Gezeitenstein bewusst nicht als natürlicher Fels der Oberwelt: sonst würfelten die Erzadern (Granit, Kies, Erde …) die
         // Säulen des Versunkenen Tempels durcheinander
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.SULFUR_CRUST);

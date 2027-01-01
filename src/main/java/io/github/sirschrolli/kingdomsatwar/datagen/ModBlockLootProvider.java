@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.datagen;
 
 import io.github.sirschrolli.kingdomsatwar.registry.BuildingSet;
+import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
@@ -696,6 +697,14 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                             .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.12f))));
         }
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.TUBE_WORMS.get());
+        // der Grund des tiefen Urmeers (2.0)
+        for (DeferredBlock<? extends Block> self : java.util.List.of(DeepBlocks.CHISELED_PRESSURE_STONE, DeepBlocks.BONE_SAND, DeepBlocks.LANTERN_SILT, DeepBlocks.DEEP_CRYSTAL,
+                DeepBlocks.DEEP_CRYSTAL_CLUSTER, DeepBlocks.BONE_CORAL, DeepBlocks.GLOW_BELL, DeepBlocks.SPIRAL_FERN, DeepBlocks.GIANT_TUBE_WORMS, DeepBlocks.LANTERN_KELP)) {
+            dropSelf(self.get());
+        }
+        dropOther(DeepBlocks.LANTERN_KELP_PLANT.get(), DeepBlocks.LANTERN_KELP.get());
+        ore(DeepBlocks.DEEP_AQUAMARINE_ORE, io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get());
+        ore(DeepBlocks.DEEP_SEA_SILVER_ORE, io.github.sirschrolli.kingdomsatwar.registry.Minerals.RAW_SEA_SILVER.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.VENT_ROCK.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.SULFUR_CRUST.get());
         add(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.HYDROTHERMAL_VENT.get(), block -> this.createSingleItemTableWithSilkTouch(block,

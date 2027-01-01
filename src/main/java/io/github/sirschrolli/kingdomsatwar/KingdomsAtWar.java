@@ -57,6 +57,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.AccessoryItems.init();  // seit 2.0: Ringe, Amulette, Armreife, Gürtel
         io.github.sirschrolli.kingdomsatwar.registry.ClockTower.init();   // seit 1.1: der Uhrturm und der Stundenwächter
         io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.init();
+        io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks.init();       // seit 2.0: der Grund des tiefen Urmeers
         io.github.sirschrolli.kingdomsatwar.registry.SeaWoods.init();
         io.github.sirschrolli.kingdomsatwar.registry.SeaGear.init();
         io.github.sirschrolli.kingdomsatwar.registry.SeaWitch.init();
@@ -98,6 +99,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities.init();   // seit 2.0: Netze, Fangbälle, die Brut der Wolfsspinne
         io.github.sirschrolli.kingdomsatwar.registry.HeroArms.init();         // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
         io.github.sirschrolli.kingdomsatwar.registry.Whales.init();           // seit 2.0: die Wale
+        io.github.sirschrolli.kingdomsatwar.registry.DeepFish.init();         // seit 2.0: Tiefenschlinger und Blitzaal
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Warfields.init();       // seit 2.0, Teil 10: was von Feldschlachten bleibt
@@ -184,6 +186,8 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Whales::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.DeepFish::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.DeepFish::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Cursed::registerAttributes);
         modBus.addListener(this::commonSetup);

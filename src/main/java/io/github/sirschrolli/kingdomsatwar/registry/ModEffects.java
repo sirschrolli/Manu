@@ -132,6 +132,19 @@ public final class ModEffects {
             () -> new io.github.sirschrolli.kingdomsatwar.fletching.Bleeding(0x9A1414));
 
     /**
+     * Gelähmt (seit 2.0): Der Strom des Blitzaals fährt einem in die Glieder – anderthalb Sekunden lang kommt man kaum vom Fleck (siehe
+     * {@code entity.sea.deep.Paralysis}; was man davon sieht, zeigt {@code client.sea.DeepSeaClient}).
+     */
+    public static final DeferredHolder<MobEffect, MobEffect> PARALYZED = EFFECTS.register("paralyzed",
+            () -> new io.github.sirschrolli.kingdomsatwar.entity.sea.deep.Paralysis(0x6FD8FF)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, KingdomsAtWar.id("effect.paralyzed.speed"), -0.85,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.JUMP_STRENGTH, KingdomsAtWar.id("effect.paralyzed.jump"), -0.7,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ATTACK_SPEED, KingdomsAtWar.id("effect.paralyzed.attack"), -0.5,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    /**
      * Zerbeulte Rüstung (seit 1.0 Beta 8): Der Rüstungsbrecher eines Monsters hat eine Delle in den Panzer geschlagen – eine
      * Weile hält die Rüstung weniger ab (je Stufe vier Punkte Rüstung und einen Punkt Härte). Milch hilft, wie bei allem.
      */

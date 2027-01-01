@@ -499,3 +499,8 @@ from welten_tabelle import WELT_EINZEL, WELT_SCHLEIFEN  # noqa: E402
 
 EINZEL.update(WELT_EINZEL)
 SCHLEIFEN.update(WELT_SCHLEIFEN)
+
+from tiefsee_tabelle import TIEF_EINZEL, TIEF_SCHLEIFEN  # noqa: E402
+
+EINZEL.update(TIEF_EINZEL)
+SCHLEIFEN.update(TIEF_SCHLEIFEN)

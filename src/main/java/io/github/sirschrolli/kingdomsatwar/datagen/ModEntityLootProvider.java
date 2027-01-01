@@ -494,6 +494,15 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.ANGLERFISH.get(), LootTable.lootTable()
                 .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.ANGLER_LURE.get(), 0.6f, 0.1f))
                 .withPool(drop(net.minecraft.world.item.Items.PRISMARINE_SHARD, 0, 2)));
+        // die bösen Fische der Tiefe (2.0)
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER.get(), LootTable.lootTable()
+                .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.ANGLER_LURE.get(), 0.9f, 0.05f))
+                .withPool(drop(net.minecraft.world.item.Items.BONE, 2, 5))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.PEARL.get(), 1, 3))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.SeaGear.AQUAMARINE.get(), 0, 2)));
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL.get(), LootTable.lootTable()
+                .withPool(drop(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS, 1, 3))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.GLOW_JELLY.get(), 0, 1)));
         this.add(ModEntities.GIANT_CRAB.get(), LootTable.lootTable()
                 .withPool(meat(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CRAB_MEAT.get(), 1, 2))
                 .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.CRAB_CLAW.get(), 0.2f, 0.05f)));

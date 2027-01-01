@@ -31,7 +31,8 @@ public final class AmbientSounds {
             "fae_night", "abyss_chaos", "earth_rumble", "storm_charge", "under_sea", "deep_water",
             "river_under", "swamp_under", "rain_under", "boat_wash", "crypt_air", "forge_air",
             "ice_air", "sunken_air", "tomb_air", "nest_air", "fungal_air", "clock_air",
-            "maw_air", "error_air", "creation_air");
+            "maw_air", "error_air", "creation_air", "deep_pressure", "vent_field", "bone_water",
+            "lantern_water", "crystal_water");
     public static final List<String> SPOTS = List.of(
             "bird_blackbird", "bird_tit", "bird_finch", "bird_cuckoo", "woodpecker", "bird_owl",
             "bird_crow", "bird_gull", "wolf_howl", "wood_creak", "twig_snap", "ice_crack",
@@ -63,7 +64,8 @@ public final class AmbientSounds {
             "reverse_song", "fae_choir", "plant_chime", "mushroom_hum", "whale_song", "deep_giant",
             "sub_creak", "dive_bubbles", "fish_dart", "swim_stroke", "pebble_roll", "ruin_song",
             "boss_breath", "boss_heart", "trap_tick", "trap_hiss", "door_scratch", "door_snort",
-            "dungeon_moan");
+            "dungeon_moan", "deep_groan", "deep_crack", "leviathan_call", "leviathan_answer", "deep_whisper",
+            "deep_heart", "vent_burst", "vent_bubbles", "bone_knock", "lantern_chime", "crystal_song");
     /** Untertitel der Einzelklänge: Englisch, Deutsch. */
     public static final Map<String, List<String>> SUBTITLES = Map.ofEntries(
             Map.entry("bird_blackbird", List.of("Blackbird sings", "Amsel singt")),
@@ -246,7 +248,18 @@ public final class AmbientSounds {
             Map.entry("trap_hiss", List.of("A hiss from the wall", "Es zischt aus der Wand")),
             Map.entry("door_scratch", List.of("Something scratches next door", "Etwas kratzt nebenan")),
             Map.entry("door_snort", List.of("A snort from next door", "Ein Schnaufen von nebenan")),
-            Map.entry("dungeon_moan", List.of("A moan in the halls", "Ein Stöhnen in den Gängen"))
+            Map.entry("dungeon_moan", List.of("A moan in the halls", "Ein Stöhnen in den Gängen")),
+            Map.entry("deep_groan", List.of("The deep groans beneath its own weight", "Die Tiefe ächzt unter ihrer Last")),
+            Map.entry("deep_crack", List.of("Rock bursts under the pressure", "Fels springt unter dem Druck")),
+            Map.entry("leviathan_call", List.of("Something colossal calls in the deep", "Etwas Riesiges ruft in der Tiefe")),
+            Map.entry("leviathan_answer", List.of("Another giant answers", "Ein anderer Riese antwortet")),
+            Map.entry("deep_whisper", List.of("Something whispers in the water", "Etwas flüstert im Wasser")),
+            Map.entry("deep_heart", List.of("A heart beats, far beneath you", "Ein Herz schlägt, tief unter dir")),
+            Map.entry("vent_burst", List.of("A hot spring erupts", "Eine heiße Quelle bricht aus")),
+            Map.entry("vent_bubbles", List.of("Bubbles stream from the rock", "Blasen perlen aus dem Fels")),
+            Map.entry("bone_knock", List.of("Bones knock together", "Knochen schlagen aneinander")),
+            Map.entry("lantern_chime", List.of("Lanterns chime in the water", "Laternen läuten im Wasser")),
+            Map.entry("crystal_song", List.of("Crystals sing in the dark", "Kristalle singen im Dunkeln"))
     );
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> EVENTS = new LinkedHashMap<>();
 

@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
 import io.github.sirschrolli.kingdomsatwar.registry.Whales;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +45,7 @@ public final class WhalePods {
 
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % EVERY != 71
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD && level.dimension() != UrmeerDimension.LEVEL || level.getGameTime() % EVERY != 71
                 || !level.tickRateManager().runsNormally() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) {
             return;
         }

@@ -151,6 +151,20 @@ public final class Voices {
     public static final Voice DIVE_BUBBLES = one("dive_bubbles", Habitat.BELOW, 5, 18).loud(0.7f);
     public static final Voice PRESSURE = one("sub_creak", Habitat.ANY, 8, 34);
     public static final Voice PEBBLE_ROLL = one("pebble_roll", Habitat.ANY, 3, 12);
+    // ---- die Tiefe des Urmeers (seit 2.0 Vorschau 30)
+    /** Hunderte Blöcke Wasser liegen auf dem Fels: Er ächzt und springt. */
+    public static final Voice DEEP_GROAN = one("deep_groan", Habitat.ANY, 14, 52);
+    public static final Voice DEEP_CRACK = one("deep_crack", Habitat.ANY, 18, 60);
+    /** Zwei Riesen, die einander über die ganze Tiefsee hinweg rufen; gesehen hat sie noch niemand. */
+    public static final Voice LEVIATHAN = sing("leviathan_call", Habitat.HORIZON, 70, 130).sings(1, 2, 9.0f, 18.0f);
+    public static final Voice LEVIATHAN_ANSWER = sing("leviathan_answer", Habitat.HORIZON, 80, 140).sings(1, 2, 8.0f, 15.0f);
+    public static final Voice DEEP_WHISPER = one("deep_whisper", Habitat.ANY, 2, 8);
+    public static final Voice DEEP_HEART = one("deep_heart", Habitat.BELOW, 10, 30);
+    public static final Voice VENT_BURST = one("vent_burst", Habitat.BELOW, 6, 26);
+    public static final Voice VENT_BUBBLES = one("vent_bubbles", Habitat.BELOW, 4, 18);
+    public static final Voice BONE_KNOCK = one("bone_knock", Habitat.ANY, 8, 30);
+    public static final Voice LANTERN_CHIME = one("lantern_chime", Habitat.ANY, 5, 26);
+    public static final Voice CRYSTAL_SONG = one("crystal_song", Habitat.ANY, 8, 34);
     public static final Voice SUNKEN_SONG = one("ruin_song", Habitat.ANY, 12, 40);
     /** Von unten gehört: Das Eis arbeitet über einem. */
     public static final Voice ICE_OVERHEAD = keep("ice_overhead", one("ice_crack", Habitat.SURFACE, 8, 44));

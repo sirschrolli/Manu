@@ -375,6 +375,7 @@ public final class ModGameTests {
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
         CivilGameTests.init();      // seit 2.0: Bürger, Dorfbewohner und Reisende in 3D
         WhaleGameTests.init();      // seit 2.0: die Wale
+        DeepSeaGameTests.init();    // seit 2.0: das tiefe Urmeer
         CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
@@ -683,6 +684,7 @@ public final class ModGameTests {
         RogueGameTests.register(event);
         CivilGameTests.register(event);
         WhaleGameTests.register(event);
+        DeepSeaGameTests.register(event);
         CannonGameTests.register(event);
         DynastyGameTests.register(event);
         Beta12GameTests.register(event, environment);

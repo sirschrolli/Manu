@@ -255,7 +255,9 @@ final class ExplorerTab {
         lands(dream, Where.FAE, "*glimmerwood", "fae_berries", "*fae_meadows", "pink_petals", "*fae_mushroom_grove", "red_mushroom_block", "*moonlit_lakes",
                 "moonstone", "*thornwild", "rose_bush");
         lands(dream, Where.URMEER, "*urmeer_isles", "sand", "*urmeer_reef", "tube_coral", "*urmeer_deep", "aquamarine", "*urmeer_trench", "angler_lure",
-                "*urmeer_kelp_forest", "kelp", "*urmeer_glow_depths", "glow_jelly", "*urmeer_coral_garden", "horn_coral", "*urmeer_pearl_grounds", "pearl");
+                "*urmeer_kelp_forest", "kelp", "*urmeer_glow_depths", "glow_jelly", "*urmeer_coral_garden", "horn_coral", "*urmeer_pearl_grounds", "pearl",
+                "*urmeer_high_sea", "heart_of_the_sea", "*urmeer_vent_fields", "giant_tube_worms", "*urmeer_bone_fields", "bone_coral",
+                "*urmeer_lantern_gardens", "glow_bell", "*urmeer_crystal_chasm", "deep_crystal_cluster");
     }
 
     // =====================================================================================

@@ -91,17 +91,14 @@ public enum Habitat {
         if (dim == Level.END) {
             return EnumSet.of(END);
         }
-        // das Urmeer (0.89): überall Salzwasser; über den Weiten und Gräben die Fische der Tiefe, an Riffen und Inseln die warmen
+        // das Urmeer (0.89): überall Salzwasser; an Riffen, Korallengärten und Inseln die warmen Fische, sonst die der Tiefe (seit 2.0 liegt über Gräben und
+        // Abgrund die Hochsee: dort beißen sie weiter)
         if (dim == io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension.LEVEL) {
             set.add(SALT);
-            if (biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP) || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.TRENCH)
-                    || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST)
-                    || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS)
-                    || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.GLOW_DEPTHS)) {
-                set.add(DEEP);
-            } else {
-                set.add(SALT_WARM);
-            }
+            boolean warm = biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.REEF)
+                    || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN)
+                    || biome.is(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.ISLES);
+            set.add(warm ? SALT_WARM : DEEP);
             return set;
         }
         boolean cold = biome.is(Tags.Biomes.IS_COLD_OVERWORLD) || biome.is(Tags.Biomes.IS_SNOWY);

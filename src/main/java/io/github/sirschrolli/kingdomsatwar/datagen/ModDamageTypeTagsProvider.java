@@ -60,5 +60,9 @@ public class ModDamageTypeTagsProvider extends DamageTypeTagsProvider {
         this.tag(DamageTypeTags.BYPASSES_ARMOR).add(ModDamageTypes.KOBOLD_PINCH);
         this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.KOBOLD_PINCH);
         this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.KOBOLD_PINCH);
+        // der Blitzaal (2.0): ein Blitz im Wasser, den kein Schild abhält
+        this.tag(DamageTypeTags.IS_LIGHTNING).add(ModDamageTypes.EEL_SHOCK);
+        this.tag(DamageTypeTags.BYPASSES_SHIELD).add(ModDamageTypes.EEL_SHOCK);
+        this.tag(DamageTypeTags.NO_KNOCKBACK).add(ModDamageTypes.EEL_SHOCK);
     }
 }

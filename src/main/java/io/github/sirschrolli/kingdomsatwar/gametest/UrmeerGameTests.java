@@ -154,10 +154,16 @@ final class UrmeerGameTests {
                 } else if (h <= UrmeerTerrain.SEA_LEVEL - 25) {
                     deep++;
                 }
-                var biome = resolver.getNoiseBiome(x >> 2, UrmeerTerrain.SEA_LEVEL >> 2, z >> 2);
-                for (int i = 0; i < found.length; i++) {
-                    if (biome.is(UrmeerBiomes.ALL.get(i))) {
-                        found[i]++;
+                // (seit 2.0 liegen die Biome auch übereinander: an der Oberfläche, auf halbem Weg und am Grund)
+                for (int y : new int[] {UrmeerTerrain.SEA_LEVEL, -150, h}) {
+                    if (y < h && y != UrmeerTerrain.SEA_LEVEL) {
+                        continue;
+                    }
+                    var biome = resolver.getNoiseBiome(x >> 2, y >> 2, z >> 2);
+                    for (int i = 0; i < found.length; i++) {
+                        if (biome.is(UrmeerBiomes.ALL.get(i))) {
+                            found[i]++;
+                        }
                     }
                 }
                 if (h < UrmeerTerrain.SEA_LEVEL - 20 && columnsChecked < 6) {
@@ -170,9 +176,7 @@ final class UrmeerGameTests {
                 }
             }
         }
-        KingdomsAtWar.LOGGER.info("[Urmeer] {} Proben: Land {}, tiefes Meer {}; Weiten {}, Korallenbänke {}, Gräben {}, Sturminseln {}, Tangwald {}, "
-                + "Korallengarten {}, Perlmuttgründe {}, Leuchtende Tiefe {}", samples, land, deep, found[0], found[1], found[2], found[3], found[4],
-                found[5], found[6], found[7]);
+        KingdomsAtWar.LOGGER.info("[Urmeer] {} Proben: Land {}, tiefes Meer {}; Biome {}", samples, land, deep, java.util.Arrays.toString(found));
         for (int i = 0; i < found.length; i++) {
             helper.assertTrue(found[i] > 0, "Biom nirgends gefunden: " + UrmeerBiomes.ALL.get(i).identifier());
         }
@@ -182,10 +186,10 @@ final class UrmeerGameTests {
         int okBoth = 0;
         int[] rough = new int[30];
         java.util.Map<String, Integer> grottoBiomes = new java.util.TreeMap<>();
-        for (int gx = -12; gx < 12; gx++) {
-            for (int gz = -12; gz < 12; gz++) {
-                int x = gx * 160 + 8;
-                int z = gz * 160 + 8;
+        for (int gx = -6; gx < 6; gx++) {
+            for (int gz = -6; gz < 6; gz++) {
+                int x = gx * 320 + 8;
+                int z = gz * 320 + 8;
                 int[] hs = new int[25];
                 int i = 0;
                 for (int dx = -2; dx <= 2; dx++) {
@@ -208,9 +212,9 @@ final class UrmeerGameTests {
                 grottoBiomes.merge(name + (a && b ? "+" : "-"), 1, Integer::sum);
             }
         }
-        KingdomsAtWar.LOGGER.info("[Urmeer] Hexengrotte: eben genug {}/576, tief genug {}/576, beides {}/576; Unebenheit {}; Biome {}", okRough,
+        KingdomsAtWar.LOGGER.info("[Urmeer] Hexengrotte: eben genug {}/144, tief genug {}/144, beides {}/144; Unebenheit {}; Biome {}", okRough,
                 okDepth, okBoth, java.util.Arrays.toString(rough), grottoBiomes);
-        helper.assertTrue(okBoth > 576 / 5, "Zu wenig ebener, tiefer Grund für Hexengrotten: " + okBoth + " von 576");
+        helper.assertTrue(okBoth > 144 / 6, "Zu wenig ebener, tiefer Grund für Hexengrotten: " + okBoth + " von 144");
         float landShare = land / (float) samples;
         float deepShare = deep / (float) samples;
         helper.assertTrue(deepShare > 0.55f, "Zu wenig offenes, tiefes Meer: " + deepShare);

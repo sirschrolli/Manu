@@ -24,7 +24,17 @@ public enum Waters {
     /** Geflutete Höhle: hohl, von oben fallen Tropfen ins Wasser. */
     CAVE,
     /** Fremde Meere (Schattenwelt, Abgrund): Da singt nichts, was man kennt. */
-    DARK;
+    DARK,
+    /** Die dunkle Hälfte des Urmeers (Tiefseegraben, Leuchtende Tiefe): Der Druck arbeitet, Riesen rufen. */
+    TWILIGHT,
+    /** Ganz unten: die Schlotfelder brodeln. */
+    VENTS,
+    /** Die Knochengründe: Gerippe, Flüstern, ein Herzschlag unter dem Sand. */
+    BONES,
+    /** Die Laternengärten: Es läutet leise. */
+    LANTERNS,
+    /** Die Kristallklüfte: Die Kristalle singen, der Fels springt. */
+    CRYSTALS;
 
     /** In welchem Gewässer dieses Ohr steckt. */
     public static Waters of(Level level, BlockPos ear) {
@@ -36,6 +46,26 @@ public enum Waters {
         }
         if (realm == Realm.SHADOW || realm == Realm.ABYSS || realm == Realm.VOID) {
             return DARK;
+        }
+        if (realm == Realm.SEA) {
+            switch (name) {
+                case "urmeer_trench", "urmeer_glow_depths" -> {
+                    return TWILIGHT;
+                }
+                case "urmeer_vent_fields" -> {
+                    return VENTS;
+                }
+                case "urmeer_bone_fields" -> {
+                    return BONES;
+                }
+                case "urmeer_lantern_gardens" -> {
+                    return LANTERNS;
+                }
+                case "urmeer_crystal_chasm" -> {
+                    return CRYSTALS;
+                }
+                default -> { }
+            }
         }
         if (name.contains("frozen") || name.contains("snowy") || name.contains("ice") && !name.contains("spice")) {
             return ICE;

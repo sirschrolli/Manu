@@ -121,6 +121,19 @@ public final class ModFeatureTypes {
     /** Die Bäume der Meereshölzer (0.92). */
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaTreeFeature>> SEA_TREE =
             FEATURE_TYPES.register("sea_tree", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaTreeFeature.CODEC);
+    /** Ganz unten im Urmeer (2.0): schwarze Raucher, Walgerippe, Laternenhaine, Kristalltürme, Drusen an den Wänden, Pflanzenflecken. */
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature>> BLACK_SMOKER =
+            FEATURE_TYPES.register("black_smoker", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature>> WHALE_FALL =
+            FEATURE_TYPES.register("whale_fall", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.LanternForestFeature>> LANTERN_FOREST =
+            FEATURE_TYPES.register("lantern_forest", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.LanternForestFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature>> CRYSTAL_SPIRE =
+            FEATURE_TYPES.register("crystal_spire", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.WallCrystalFeature>> WALL_CRYSTALS =
+            FEATURE_TYPES.register("wall_crystals", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.WallCrystalFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeabedPatchFeature>> SEABED_PATCH =
+            FEATURE_TYPES.register("seabed_patch", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeabedPatchFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.AnemoneGardenFeature>> ANEMONE_GARDEN =
             FEATURE_TYPES.register("anemone_garden", () -> io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.AnemoneGardenFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.ShellBedFeature>> SHELL_BED =
