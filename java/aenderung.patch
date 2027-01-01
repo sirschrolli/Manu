@@ -3061,6 +3061,57 @@ index 00000000..0df4afbb
 +        return TYPE;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java
+index 9a2a528a..6350503c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java
+@@ -14,5 +14,5 @@ public final class Courtiers {
+ 
+     /** Wer in die Audienz kommt, wer vor Gericht steht, und der Herold. (Nicht gespeichert: Nach einem Neustart kommen sie einfach wieder durch die Tür.) */
+     public static final DeferredHolder<EntityType<?>, EntityType<CourtierEntity>> COURTIER = ModEntities.ENTITIES.registerEntityType(
+-            "courtier", CourtierEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).noSave());
++            "courtier", CourtierEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10).noSave());
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java
+index fbf6d620..c3313c50 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Envoys.java
+@@ -35,18 +35,18 @@ public final class Envoys {
+ 
+     public static final DeferredHolder<EntityType<?>, EntityType<RealmEnvoyEntity>> REALM_ENVOY = ModEntities.ENTITIES.registerEntityType(
+             "realm_envoy", RealmEnvoyEntity::new, MobCategory.MISC,
+-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+ 
+     /** Ein Bote, der für den Krieg der Reiche um einen Spieler wirbt (seit 2.0, Teil 10). */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity>> MESSENGER = ModEntities.ENTITIES.registerEntityType(
+             "realm_messenger", io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity::new, MobCategory.MISC,
+-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+ 
+     /** Der Statthalter einer eroberten Burg und die Bauern, die sich gegen ihren neuen Herrn erheben (seit 2.0, Teil 10). */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.holding.StewardEntity>> STEWARD = ModEntities.ENTITIES.registerEntityType(
+             "castle_steward", io.github.sirschrolli.kingdomsatwar.war.holding.StewardEntity::new, MobCategory.MISC,
+-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity>> INSURGENT = ModEntities.ENTITIES.registerEntityType(
+             "castle_insurgent", io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity::new, MobCategory.MISC,
+-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Inns.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Inns.java
+index a7cbd1ab..1c06973c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Inns.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Inns.java
+@@ -45,7 +45,7 @@ public final class Inns {
+ 
+     /** Ein Reisender (seit 3.2.12): Pilger, Kaufmann oder Söldner, der abends in einer Herberge einkehrt. */
+     public static final DeferredHolder<EntityType<?>, EntityType<TravelerEntity>> TRAVELER = ModEntities.ENTITIES.registerEntityType("traveler",
+-            TravelerEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f)
++            TravelerEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).ridingOffset(-0.7f)
+                     .clientTrackingRange(10));
+ 
+     public static final DeferredItem<SpawnEggItem> TRAVELER_SPAWN_EGG = ModItems.ITEMS.registerItem("traveler_spawn_egg", SpawnEggItem::new,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 index 2bf2acc6..2756a4ce 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
@@ -3075,6 +3126,97 @@ index 2bf2acc6..2756a4ce 100644
      public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Heralds.Book>> HERALDS = ATTACHMENTS.register("heralds",
              () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Heralds.Book())
                      .serialize(io.github.sirschrolli.kingdomsatwar.court.Heralds.Book.CODEC.fieldOf("heralds")).build());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
+index 82d9ce9b..57adb93d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
+@@ -78,6 +78,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
+  * Alle Lebewesen der Mod.
+  */
+ public final class ModEntities {
++    /**
++     * So hoch sind Menschen (seit 2.0; vorher 1,95): Hinter den Toren der Thronsäle und Burgen liegt ein Teppich, und wer 1,95 hoch ist, kommt unter dem Türsturz nicht auf ihn hinauf – Gäste,
++     * Bürger und Soldaten blieben im Tor stehen.
++     */
++    public static final float PERSON = 1.85f;
++
+     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(KingdomsAtWar.MODID);
+ 
+     /** Ein Drachen-Typ je Drachenart (gleiche Klasse, eigene Texturen und Fähigkeiten). */
+@@ -124,7 +130,7 @@ public final class ModEntities {
+         for (SoldierType type : SoldierType.values()) {
+             SOLDIERS.put(type, ENTITIES.registerEntityType(type.id(),
+                     (entityType, level) -> new SoldierEntity(entityType, level, type), MobCategory.MISC,
+-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
++                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
+         }
+     }
+ 
+@@ -159,7 +165,7 @@ public final class ModEntities {
+             }
+             REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
+                     (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity(entityType, level, role),
+-                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
++                    MobCategory.MONSTER, builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
+         }
+     }
+ 
+@@ -174,15 +180,15 @@ public final class ModEntities {
+     /** Bürger: am Stadtbanner angeheuert, mit Beruf, Bett und Werkstatt. */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity>> CITIZEN =
+             ENTITIES.registerEntityType("citizen", io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity::new, MobCategory.MISC,
+-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
++                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+     /** Dorfbewohner: leben in den Dörfern der Welt, mit Beruf, Bett, Arbeitsplatz und Tagesablauf. */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity>> VILLAGER =
+             ENTITIES.registerEntityType("villager", io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity::new, MobCategory.MISC,
+-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
++                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+     /** Ein Wanderer (seit 3.7.9): lagert nachts an einem Lagerfeuer und erzählt Sagen von Orten, die es wirklich gibt. */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity>> WANDERER =
+             ENTITIES.registerEntityType("wanderer", io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity::new, MobCategory.MISC,
+-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
++                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+ 
+     // ---------------------------------------------------------------- Eigene Hof- und Weidetiere (ersetzen Vanilla)
+     public static final DeferredHolder<EntityType<?>, EntityType<Cattle>> CATTLE = ENTITIES.registerEntityType("cattle",
+@@ -399,11 +405,11 @@ public final class ModEntities {
+                     .ridingOffset(0.5f).clientTrackingRange(10));
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant>> WANDERING_TRADER = ENTITIES.registerEntityType(
+             "wandering_trader", io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant::new, MobCategory.CREATURE, builder -> builder
+-                    .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++                    .sized(0.6f, PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+     /** Der Gildenherold auf dem Dorfplatz: gibt Aufträge (seit 2.0). */
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald>> GUILD_HERALD = ENTITIES.registerEntityType(
+             "guild_herald", io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald::new, MobCategory.MISC, builder -> builder
+-                    .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++                    .sized(0.6f, PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+ 
+     // ---------------------------------------------------------------- Nether-Volk (E5a)
+     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Borstling>> PIGLIN = ENTITIES.registerEntityType(
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Trade.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Trade.java
+index fac93f58..08cff7d9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Trade.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Trade.java
+@@ -47,6 +47,6 @@ public final class Trade {
+             ModMenus.MENUS.register("map_table", () -> IMenuTypeExtension.create((id, inventory, buf) -> new MapTableMenu(id, inventory)));
+     /** Der Karawanenführer mit seinen Packlamas – nur ein Bild der Fahrt, nie gespeichert. */
+     public static final DeferredHolder<EntityType<?>, EntityType<CaravanLeader>> CARAVAN_LEADER = ModEntities.ENTITIES.registerEntityType(
+-            "caravan_leader", CaravanLeader::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10)
++            "caravan_leader", CaravanLeader::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10)
+                     .noSave());
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Uprooted.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Uprooted.java
+index b139cf28..8e435a6a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Uprooted.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Uprooted.java
+@@ -14,5 +14,5 @@ public final class Uprooted {
+ 
+     /** Flüchtlinge, ihre Kinder, der Dorfälteste eines geplünderten Dorfs und die Zimmerleute. */
+     public static final DeferredHolder<EntityType<?>, EntityType<DisplacedEntity>> DISPLACED = ModEntities.ENTITIES.registerEntityType(
+-            "refugee", DisplacedEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
++            "refugee", DisplacedEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
 index a0a9f74a..cd368572 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
