@@ -12,10 +12,10 @@ index f04a010a..9e331c0e 100644
          io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java
 new file mode 100644
-index 00000000..9a330dac
+index 00000000..605df3c9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,408 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -250,7 +250,29 @@ index 00000000..9a330dac
 +            }
 +        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.STRIKER, 2.9, 2.3, 5.4), near(FairProp.STRIKER, 2.2, 1.7, 5.9), t), near(FairProp.STRIKER, 0.0, 2.2 + 1.0 * Math.clamp((t - 0.5) * 4.0, 0.0, 1.0), 0.2)});
 +        steps.add(Step.screenshot("fest_lukas"));
-+        // ---------------------------------------------------------------- Hufeisen: drei echte Würfe
++        throwing(steps, y);
++        // ---------------------------------------------------------------- Wettessen
++        pies(steps, y);
++        // ---------------------------------------------------------------- Sackhüpfen
++        race(steps, y);
++        // ---------------------------------------------------------------- Gaukler
++        artists(steps, y);
++        ownRace(steps, y);
++        end(steps);
++    }
++
++    /** Nur das Hufeisenwerfen (zum Nachbessern der Kamera). */
++    static void horseshoes(Deque<Step> steps) {
++        int[] y = new int[1];
++        square(steps, y, 7000);
++        steps.add(Step.server(level -> level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.class, new AABB(GUEST[0].blockPosition()).inflate(64.0))
++                .forEach(net.minecraft.world.entity.Entity::discard)));
++        throwing(steps, y);
++        end(steps);
++    }
++
++    /** Drei echte Würfe: einer knapp zu kurz, einer knapp daneben, einer genau. */
++    private static void throwing(Deque<Step> steps, int[] y) {
 +        steps.add(Step.server(level -> {
 +            GUEST[0].setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 +            put(GUEST[0], y, near(FairProp.HORSESHOES, -1.0, 0.0, 0.2), near(FairProp.HORSESHOES, -1.0, 0.0, -7.3));
@@ -258,22 +280,30 @@ index 00000000..9a330dac
 +            Fairs.play(GUEST[0], FAIR[0], FairProp.HORSESHOES);
 +        }));
 +        steps.add((minecraft, t) -> {
-+            HonourShowcase.eye(y, near(FairProp.HORSESHOES, -3.3, 2.2, 3.0), near(FairProp.HORSESHOES, -0.9, 0.7, -4.0));
++            HonourShowcase.eye(y, near(FairProp.HORSESHOES, -0.1, 2.5, 3.0), near(FairProp.HORSESHOES, -1.0, 0.7, -4.0));
 +            return t > 30;
 +        });
 +        HonourShowcase.film(steps, y, "film_fest_hufeisen", 190, f -> {
 +            int into = f % 60;
 +            if (into == 6) {
 +                server(level -> {
-+                    GUEST[0].setXRot(9.0f);
++                    GUEST[0].setXRot(0.0f);
 +                    GUEST[0].startUsingItem(InteractionHand.MAIN_HAND);
 +                });
 +            } else if (into == 21) {
-+                server(level -> GUEST[0].releaseUsingItem());
++                int held = new int[] {12, 16, 14, 14}[Math.min(3, f / 60)];
++                server(level -> {
++                    ItemStack shoe = GUEST[0].getMainHandItem();
++                    shoe.releaseUsing(level, GUEST[0], shoe.getUseDuration(GUEST[0]) - held);
++                    GUEST[0].stopUsingItem();
++                    GUEST[0].swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
++                });
 +            }
-+        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.HORSESHOES, -3.3, 2.2, 3.0), near(FairProp.HORSESHOES, -3.6, 2.0, -1.6), t), HonourShowcase.mix(near(FairProp.HORSESHOES, -0.9, 0.7, -4.0), near(FairProp.HORSESHOES, -1.0, 0.3, -7.0), t)});
++        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.HORSESHOES, -0.1, 2.5, 3.0), near(FairProp.HORSESHOES, -0.2, 1.7, -3.4), t), HonourShowcase.mix(near(FairProp.HORSESHOES, -1.0, 0.7, -4.0), near(FairProp.HORSESHOES, -1.0, 0.2, -7.2), t)});
 +        steps.add(Step.screenshot("fest_hufeisen"));
-+        // ---------------------------------------------------------------- Wettessen
++    }
++
++    private static void pies(Deque<Step> steps, int[] y) {
 +        steps.add(Step.server(level -> {
 +            put(GUEST[0], y, near(FairProp.PIES, -1.15, 0.0, 2.2), near(FairProp.PIES, 0.0, 0.0, 0.0));
 +            Fairs.play(GUEST[0], FAIR[0], FairProp.PIES);
@@ -290,9 +320,9 @@ index 00000000..9a330dac
 +            }
 +        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.PIES, 3.4, 2.7, 3.4), near(FairProp.PIES, 0.6, 2.5, 3.9), t), near(FairProp.PIES, 0.0, 1.0, 0.0)});
 +        steps.add(Step.screenshot("fest_essen"));
-+        // ---------------------------------------------------------------- Sackhüpfen
-+        race(steps, y);
-+        // ---------------------------------------------------------------- Gaukler
++    }
++
++    private static void artists(Deque<Step> steps, int[] y) {
 +        for (int i = 0; i < 2; i++) {
 +            int which = i;
 +            Vec3[] at = {Vec3.ZERO, Vec3.ZERO};
@@ -312,8 +342,6 @@ index 00000000..9a330dac
 +                    at[0].add(at[1].scale(3.4)).add(-at[1].z * (1.6 - 2.6 * t), 1.7, at[1].x * (1.6 - 2.6 * t)), at[0].add(at[1].scale(which * 0.9)).add(0.0, 1.4, 0.0)});
 +            steps.add(Step.screenshot(which == 0 ? "fest_jongleur" : "fest_feuer"));
 +        }
-+        ownRace(steps, y);
-+        end(steps);
 +    }
 +
 +    /** Ein Gast hüpft gegen drei Festgäste. */
@@ -397,15 +425,16 @@ index 00000000..9a330dac
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 22258a33..466396c6 100644
+index 22258a33..6998d75c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -169,6 +169,8 @@ final class Showcase {
+@@ -169,6 +169,9 @@ final class Showcase {
                  case "ausrufer" -> CourtShowcase.herald(steps);
                  case "adel" -> NobleShowcase.houses(steps);
                  case "verrat" -> NobleShowcase.treason(steps);
 +                case "festtanz" -> FairShowcase.dance(steps);
 +                case "festspiele" -> FairShowcase.games(steps);
++                case "festhufeisen" -> FairShowcase.horseshoes(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
@@ -1614,10 +1643,19 @@ index d76bdcfc..f76eb2bd 100644
          int z = Mth.floor(at.z);
          int y = Mth.floor(at.y + 0.01);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
-index fd53246e..ea32fd4d 100644
+index fd53246e..357e27f9 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
-@@ -92,7 +92,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -65,6 +65,8 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+         if (this.getNavigation() instanceof GroundPathNavigation navigation) {
+             navigation.setCanOpenDoors(true);
+         }
++        // (wer neben einem Thronsaal ankommt, muss erst an der Wand entlang zur Tür: So weit denkt ein Wesen sonst nicht voraus)
++        this.getNavigation().setMaxVisitedNodesMultiplier(4.0f);
+     }
+ 
+     public static AttributeSupplier.Builder createAttributes() {
+@@ -92,7 +94,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
      // Wer er ist
      // =====================================================================================
  
@@ -1626,7 +1664,7 @@ index fd53246e..ea32fd4d 100644
          this.entityData.set(DATA_TRADE, trade);
          this.entityData.set(DATA_STATE, (byte) (female ? FEMALE : 0));
          this.personName = name;
-@@ -185,7 +185,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -185,7 +187,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
      }
  
      /** Eine einzelne Geste ({@link Townsfolk#ACTS}). */
@@ -1635,7 +1673,7 @@ index fd53246e..ea32fd4d 100644
          int number = ACTS.indexOf(gesture);
          if (number >= 0) {
              this.entityData.set(DATA_ACT, ((this.act() >> 4) + 1 & 0xffffff) << 4 | number);
-@@ -197,7 +197,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -197,7 +199,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
      // =====================================================================================
  
      /** Geh dorthin ({@code null}: bleib, wo du bist). */
@@ -1644,7 +1682,7 @@ index fd53246e..ea32fd4d 100644
          this.way = to;
          this.pace = pace;
          if (to != null) {
-@@ -216,12 +216,12 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -216,12 +218,12 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
          return this.pace;
      }
  
@@ -1659,7 +1697,7 @@ index fd53246e..ea32fd4d 100644
          double dx = at.x - this.getX();
          double dz = at.z - this.getZ();
          if (dx * dx + dz * dz > 0.01) {
-@@ -232,12 +232,17 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -232,12 +234,17 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
          this.getLookControl().setLookAt(at.x, at.y, at.z, 30.0f, 30.0f);
      }
  
@@ -1678,7 +1716,7 @@ index fd53246e..ea32fd4d 100644
              if (this.lost > 60) {
                  vanish(level, this);
              }
-@@ -256,12 +261,17 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
+@@ -256,12 +263,17 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
              return super.mobInteract(player, hand);
          }
          if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
@@ -1697,6 +1735,46 @@ index fd53246e..ea32fd4d 100644
      @Override
      public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
          return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(level, source);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/ListenGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/ListenGoal.java
+index 4a5b3f83..9b5da256 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/ListenGoal.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/ListenGoal.java
+@@ -24,6 +24,7 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
+     private final T who;
+     private final double pace;
+     private int repath;
++    private int tries;
+     private int late;
+ 
+     public ListenGoal(T who, double pace) {
+@@ -46,6 +47,7 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
+     public void start() {
+         this.who.stopRiding();
+         this.repath = 0;
++        this.tries = 0;
+         // (nicht alle jubeln im selben Augenblick)
+         this.late = this.who.getRandom().nextInt(16);
+     }
+@@ -56,11 +58,17 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
+         if (spot == null) {
+             return;
+         }
+-        if (this.who.position().distanceToSqr(spot) > 1.3 * 1.3) {
++        double far = this.who.position().distanceToSqr(spot);
++        // (steht schon jemand auf seinem Platz, tut es auch der daneben)
++        if (far > 1.3 * 1.3 && (far > 2.8 * 2.8 || this.tries < 4)) {
+             this.cheer(0);
+             if (--this.repath <= 0 || this.who.getNavigation().isDone()) {
+                 this.repath = 14;
+-                this.who.getNavigation().moveTo(spot.x, spot.y, spot.z, this.pace);
++                this.tries = far < 2.8 * 2.8 ? this.tries + 1 : 0;
++                var path = this.who.getNavigation().createPath(net.minecraft.core.BlockPos.containing(spot), 0);
++                if (path != null) {
++                    this.who.getNavigation().moveTo(path, this.pace);
++                }
+             }
+             return;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FairLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FairLang.java
 new file mode 100644
 index 00000000..1ec75197
@@ -5126,6 +5204,22 @@ index 57adb93d..630e3af5 100644
          event.put(Tourneys.TOURNEY_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.tourney.TourneyKnightEntity.createAttributes().build());
          event.put(CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.createAttributes().build());
          event.put(VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.createAttributes().build());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
+index 76049627..2e58f1d9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
+@@ -60,7 +60,10 @@ public class SpectateGoal extends Goal {
+             this.cheer(0);
+             if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
+                 this.repath = 12;
+-                this.citizen.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.25);                 // (etwas schneller als der Zug, sonst käme er nie nach vorn)
++                var path = this.citizen.getNavigation().createPath(net.minecraft.core.BlockPos.containing(spot), 0);
++                if (path != null) {
++                    this.citizen.getNavigation().moveTo(path, 1.25);                               // (etwas schneller als der Zug, sonst käme er nie nach vorn)
++                }
+             }
+             return;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 499114c1..45b745a6 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
