@@ -786,10 +786,10 @@ index f5ac1073..8b157961 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/HoldingScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/HoldingScreen.java
 new file mode 100644
-index 00000000..9a9c5a25
+index 00000000..f2a5db68
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/HoldingScreen.java
-@@ -0,0 +1,379 @@
+@@ -0,0 +1,396 @@
 +package io.github.sirschrolli.kingdomsatwar.client.army;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -892,11 +892,20 @@ index 00000000..9a9c5a25
 +        int x = this.left + X;
 +        // die Steuern
 +        ReignState.Tax[] taxes = ReignState.Tax.values();
-+        int w = (W - 8) / taxes.length;
++        int words = 0;
++        for (ReignState.Tax tax : taxes) {
++            words += this.font.width(Component.translatable("reign.kingdomsatwar.tax." + tax.id()));
++        }
++        // (so breit, wie das Wort es braucht: „Erdrückend“ passt sonst nicht hinein)
++        float stretch = Math.min(1.0f, (W - 8 - 5 * 6) / (float) Math.max(1, words));
++        int spare = Math.max(0, W - 8 - Math.round(words * stretch));
++        int at = x;
 +        for (int i = 0; i < taxes.length; i++) {
 +            int tax = i;
-+            TaxButton one = this.addRenderableWidget(new TaxButton(x + i * (w + 2), this.top + 70, w, 15, taxes[i], i == this.view.tax(), b -> this.send(Holdings.TAX, tax)));
++            int w = i == taxes.length - 1 ? x + W - at : Math.round(this.font.width(Component.translatable("reign.kingdomsatwar.tax." + taxes[i].id())) * stretch) + spare / taxes.length;
++            TaxButton one = this.addRenderableWidget(new TaxButton(at, this.top + 70, w, 15, taxes[i], i == this.view.tax(), b -> this.send(Holdings.TAX, tax)));
 +            one.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.holding.tax.tip", Component.translatable("reign.kingdomsatwar.tax." + taxes[i].id()), signed(taxes[i].mood()))));
++            at += w + 2;
 +        }
 +        // die Burgkasse
 +        WoodButton take = this.addRenderableWidget(new WoodButton(x + W - 62, this.top + 91, 62, 16, Component.translatable("gui.kingdomsatwar.holding.take"), b -> this.send(Holdings.TAKE, 0)));
@@ -1015,6 +1024,10 @@ index 00000000..9a9c5a25
 +        int under = y + 100;
 +        if (this.view.steward() < 0) {
 +            Parchment.item(g, CaptainsScreen.banner(this.realm), x + 12, y + 22, 2.8f);
++            for (FormattedCharSequence line : this.font.split(this.view.name().copy().withStyle(ChatFormatting.BOLD), 76)) {
++                g.text(this.font, line, x - 1, under, ArmyWidgets.LABEL, false);
++                under += 10;
++            }
 +            for (FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.holding.led").withStyle(ChatFormatting.ITALIC), 74)) {
 +                g.text(this.font, line, x, under, ArmyWidgets.MUTED, false);
 +                under += 10;
@@ -1060,7 +1073,7 @@ index 00000000..9a9c5a25
 +        // die Burgkasse
 +        y = this.top + 91;
 +        Parchment.item(g, new ItemStack(Items.CHEST), x, y, 1.0f);
-+        Parchment.price(g, this.font, x + 20, y + 1, this.view.coffers(), ArmyWidgets.LABEL);
++        Parchment.price(g, this.font, x + 20, y - 2, this.view.coffers(), ArmyWidgets.LABEL);
 +        Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.holding.coffers", this.view.income(), this.view.costs()), x + 20, y + 10, W - 86, ArmyWidgets.MUTED);
 +        // die Burgmannen
 +        y = this.top + 112;
@@ -1096,14 +1109,18 @@ index 00000000..9a9c5a25
 +        Parchment.bar(g, x, y + 11, W, 7, Mth.clamp(this.view.standing() / (float) Math.max(1, this.view.strength()), 0.0f, 1.0f), 0xFFB03A2A);
 +        y += 24;
 +        int minutes = Math.max(1, Mth.ceil(this.view.left() / 1200.0f));
-+        g.text(this.font, Component.translatable("gui.kingdomsatwar.holding.left", minutes), x, y, minutes < 15 ? RED : ArmyWidgets.LABEL, false);
++        Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.holding.left", minutes), x, y, W, minutes < 15 ? RED : ArmyWidgets.LABEL);
 +        Parchment.bar(g, x, y + 11, W, 7, Mth.clamp(this.view.left() / 48_000.0f, 0.0f, 1.0f), 0xFFC99A2E);
 +        y += 24;
-+        if (this.view.led()) {
-+            return;
-+        }
 +        Parchment.hLine(g, x, y, W);
 +        y += 5;
++        if (this.view.led()) {
++            for (FormattedCharSequence line : this.font.split(Component.translatable("gui.kingdomsatwar.holding.betrayed.fate"), W)) {
++                g.text(this.font, line, x, y, ArmyWidgets.LABEL, false);
++                y += 10;
++            }
++            return;
++        }
 +        g.text(this.font, Component.translatable("gui.kingdomsatwar.holding.demands").withStyle(ChatFormatting.BOLD), x, y, ArmyWidgets.LABEL, false);
 +        y += 11;
 +        Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.holding.demand.tax"), x + 4, y, W - 4, ArmyWidgets.LABEL);
@@ -1208,10 +1225,10 @@ index 386f780b..c7ea8edb 100644
                  lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown.desc"));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java
 new file mode 100644
-index 00000000..df615ae7
+index 00000000..98362b2e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,224 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.LeaguerShowcase.OX;
@@ -1222,6 +1239,7 @@ index 00000000..df615ae7
 +import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
 +import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 +import io.github.sirschrolli.kingdomsatwar.network.HoldingViewPayload;
 +import io.github.sirschrolli.kingdomsatwar.war.Realm;
 +import io.github.sirschrolli.kingdomsatwar.war.RealmState;
@@ -1239,7 +1257,6 @@ index 00000000..df615ae7
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.world.entity.Entity;
-+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 +import net.minecraft.world.phys.AABB;
 +import net.minecraft.world.phys.Vec3;
 +
@@ -1286,15 +1303,45 @@ index 00000000..df615ae7
 +        LeaguerShowcase.film(steps, y, "film_burg_vogt", 120, t -> {
 +            Vec3 throne = rel(y, piece[0].world(piece[0].plan().throne()));
 +            Vec3 steward = rel(y, piece[0].world(piece[0].plan().envoy()));
-+            return new Vec3[] {LeaguerShowcase.mix(throne.add(-2.6, 1.9, 9.0), steward.add(-1.4, 1.65, 3.0), t), LeaguerShowcase.mix(throne.add(0.0, 1.2, 0.0), steward.add(0.0, 1.45, 0.0), t)};
++            return new Vec3[] {LeaguerShowcase.mix(throne.add(-2.4, 1.9, 6.4), steward.add(-1.3, 1.6, 2.7), t), LeaguerShowcase.mix(throne.add(0.6, 1.1, 0.0), steward.add(0.0, 1.45, 0.0), t)};
 +        });
-+        // die Burgmannen und die neuen Banner
-+        steps.add(Step.once(minecraft -> {
-+            BoundingBox box = piece[0].getBoundingBox();
-+            LeaguerShowcase.eye(y, new Vec3(13.0, 7.0, box.maxZ() - OZ + 16.0), new Vec3(0.0, 7.0, box.maxZ() - OZ - 12.0));
++        // ein Burgmann auf der Mauer, das Land dahinter
++        Vec3[] guard = {null, null};
++        steps.add(Step.server(level -> {
++            BlockPos middle = piece[0].center();
++            SoldierEntity best = null;
++            double score = -1.0e9;
++            for (java.util.UUID id : HoldingTestAccess.men(holding[0])) {
++                if (level.getEntity(id) instanceof SoldierEntity man) {
++                    boolean open = level.canSeeSky(man.blockPosition().above());
++                    double value = (open ? 100.0 : 0.0) + man.getY() - y[0] + Math.sqrt(man.blockPosition().distSqr(middle)) * 0.1;
++                    KingdomsAtWar.LOGGER.info("[Showcase] Burgmann {} bei {}/{}/{}, Himmel {}", man.getName().getString(), man.getBlockX() - OX, man.getBlockY() - y[0], man.getBlockZ() - OZ, open);
++                    if (value > score) {
++                        score = value;
++                        best = man;
++                    }
++                }
++            }
++            if (best != null) {
++                Vec3 at = new Vec3(best.getX() - OX, best.getY() - y[0], best.getZ() - OZ);
++                Vec3 in = new Vec3(middle.getX() - OX - at.x, 0.0, middle.getZ() - OZ - at.z).normalize();
++                guard[0] = at;
++                guard[1] = in;
++                float out = (float) Math.toDegrees(Math.atan2(-in.z, -in.x)) - 90.0f;
++                best.setMode(SoldierEntity.MODE_HOLD, best.blockPosition());
++                best.snapTo(best.getX(), best.getY(), best.getZ(), out + 150.0f, 0.0f);
++                best.setYBodyRot(out + 150.0f);
++                best.setYHeadRot(out + 150.0f);
++            }
 +        }));
++        steps.add(Step.waitTicks(4));
++        steps.add(Step.once(minecraft -> LeaguerShowcase.eye(y, guard[0].add(guard[1].scale(3.4)).add(0.0, 2.3, 0.0), guard[0].add(0.0, 1.3, 0.0))));
 +        steps.add(Step.waitTicks(40));
 +        steps.add(Step.screenshot("burg_wachen"));
++        LeaguerShowcase.film(steps, y, "film_burg_wache", 90, t -> {
++            Vec3 side = new Vec3(-guard[1].z, 0.0, guard[1].x);
++            return new Vec3[] {guard[0].add(guard[1].scale(3.6)).add(side.scale(1.2 - 2.0 * t)).add(0.0, 2.6 - 0.5 * t, 0.0), guard[0].add(0.0, 1.3, 0.0)};
++        });
 +        // der Aufstand am Abend
 +        steps.add(Step.command("time set 12700"));
 +        steps.add(Step.server(level -> {
@@ -1308,6 +1355,30 @@ index 00000000..df615ae7
 +        steps.add(Step.screenshot("burg_aufstand"));
 +        LeaguerShowcase.film(steps, y, "film_burg_aufstand", 220, t -> yardPath(y, piece[0], t));
 +        steps.add(Step.screenshot("burg_aufstand_2"));
++        // zwei geben auf, einer wird noch geholt
++        InsurgentEntity[] last = {null, null};
++        steps.add(Step.server(level -> {
++            BlockPos at = piece[0].center().offset(1, 1, 6);
++            for (int i = 0; i < 2; i++) {
++                last[i] = HoldingTestAccess.peasant(level, holding[0], level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset(-2 * i, 0, i)));
++                if (last[i] != null) {
++                    last[i].snapTo(last[i].getX(), last[i].getY(), last[i].getZ(), 0.0f, 0.0f);
++                    last[i].setYBodyRot(0.0f);
++                    last[i].setYHeadRot(0.0f);
++                }
++            }
++        }));
++        LeaguerShowcase.film(steps, y, "film_burg_aufgeben", 150, t -> {
++            if (t > 0.16 && last[0] != null) {
++                give(last, 0);
++            }
++            if (t > 0.3 && last[1] != null) {
++                give(last, 1);
++            }
++            Vec3 middle = rel(y, piece[0].center()).multiply(1.0, 0.0, 1.0);
++            return new Vec3[] {LeaguerShowcase.mix(middle.add(-2.6, 2.2, 11.2), middle.add(1.6, 1.9, 10.8), t), middle.add(0.0, 1.0, 6.2)};
++        });
++        steps.add(Step.screenshot("burg_aufgeben"));
 +        steps.add(Step.once(minecraft -> {
 +            Vec3 throne = rel(y, piece[0].world(piece[0].plan().throne()));
 +            LeaguerShowcase.eye(y, throne.add(-2.2, 1.7, 6.6), throne.add(0.9, 0.7, 0.4));
@@ -1359,7 +1430,13 @@ index 00000000..df615ae7
 +
 +    private static Vec3[] yardPath(int[] y, RealmCastlePiece piece, double t) {
 +        Vec3 middle = rel(y, piece.center()).multiply(1.0, 0.0, 1.0);
-+        return new Vec3[] {LeaguerShowcase.mix(middle.add(-9.0, 5.2, 12.0), middle.add(9.0, 4.2, 11.0), t), middle.add(0.0, 1.0, 1.0)};
++        return new Vec3[] {LeaguerShowcase.mix(middle.add(-4.6, 4.8, 11.0), middle.add(4.4, 3.4, 10.4), t), middle.add(0.0, 1.0, 1.0)};
++    }
++
++    private static void give(InsurgentEntity[] all, int i) {
++        InsurgentEntity one = all[i];
++        all[i] = null;
++        net.minecraft.client.Minecraft.getInstance().getSingleplayerServer().execute(() -> HoldingTestAccess.surrender(one));
 +    }
 +
 +    private static void yard(int[] y, RealmCastlePiece piece, double t) {
@@ -1498,10 +1575,10 @@ index 4f1187e7..225e18fe 100644
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HoldingLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HoldingLang.java
 new file mode 100644
-index 00000000..21c66048
+index 00000000..b2e561b1
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HoldingLang.java
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,140 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zum Verwalten eroberter Burgen: Statthalter, Steuern, Burgkasse, Burgmannen, Aufstand und Verrat (seit 2.0, Teil 10). */
@@ -1525,15 +1602,15 @@ index 00000000..21c66048
 +        text.add("entity.kingdomsatwar.castle_insurgent", "Rebellious Peasant", "Aufständischer Bauer");
 +
 +        steward(text, "merchant", "Merchant", "Merchant", "Kaufmann", "Kauffrau", "Gets much more out of the land.", "Holt viel mehr Geld aus dem Land.",
-+                "The people feel it (mood −1 a day).", "Das spüren die Leute (Stimmung −1 am Tag).", "Much more money", "Viel mehr Geld", "Mood −1 a day", "Stimmung −1 am Tag");
++                "The people feel it (mood −1 a day).", "Das spüren die Leute (Stimmung −1 am Tag).", "Much more money", "Viel mehr Geld", "Mood −1", "Stimmung −1");
 +        steward(text, "knight", "Sir", "Dame", "Ritter", "Ritterin", "12 instead of 8 guards at half pay, uprisings are rare.", "12 statt 8 Burgmannen für halben Sold, selten ein Aufstand.",
-+                "Strict with everyone (mood −1 a day).", "Streng mit allen (Stimmung −1 am Tag).", "12 guards, half pay", "12 Mann, halber Sold", "Mood −1 a day", "Stimmung −1 am Tag");
++                "Strict with everyone (mood −1 a day).", "Streng mit allen (Stimmung −1 am Tag).", "12 guards, half pay", "12 Mann, halber Sold", "Mood −1", "Stimmung −1");
 +        steward(text, "elder", "Village Elder", "Village Elder", "Dorfältester", "Dorfälteste", "The people love him: mood +3 a day.", "Die Leute mögen ihren Ältesten: Stimmung +3 am Tag.",
-+                "Turns a blind eye: a fifth less money.", "Drückt ein Auge zu: ein Fünftel weniger Geld.", "Mood +3 a day", "Stimmung +3 am Tag", "A fifth less money", "Ein Fünftel weniger Geld");
++                "Turns a blind eye: a fifth less money.", "Drückt ein Auge zu: ein Fünftel weniger Geld.", "Mood +3", "Stimmung +3", "A fifth less money", "Ein Fünftel weniger Geld");
 +        steward(text, "builder", "Master Builder", "Master Builder", "Baumeister", "Baumeisterin", "Repairs the walls every day, free of charge.", "Bessert jeden Tag umsonst die Mauern aus.",
 +                "No head for money or people.", "Kein Händchen für Geld und Leute.", "Walls repaired for free", "Mauern umsonst geflickt", "No other talents", "Sonst keine Gaben");
 +        steward(text, "lord", "", "", "", "", "Knows the land: most money, four guards for free.", "Kennt das Land: am meisten Geld, vier Mann umsonst.",
-+                "This used to be his castle. Will he keep his oath?", "Es war einmal seine Burg. Hält er seinen Schwur?", "Most money, 4 guards free", "Am meisten Geld, 4 Mann umsonst", "Is he loyal?", "Ist er treu?");
++                "Once ruled here alone. Will that oath hold?", "Herrschte hier einst selbst. Ob der Schwur hält?", "Most money, 4 guards free", "Am meisten Geld, 4 Mann frei", "But loyal?", "Aber auch treu?");
 +
 +        // das Burgfenster
 +        text.add("gui.kingdomsatwar.holding.title", "Your castle", "Deine Burg");
@@ -1568,11 +1645,13 @@ index 00000000..21c66048
 +        text.add("gui.kingdomsatwar.holding.revolt.desc", "They hold the castle. Ride there and put them down, or give in. Beaten peasants yield and go home.",
 +                "Sie halten die Burg besetzt. Reite hin und schlag sie nieder, oder gib nach. Besiegte Bauern geben auf und gehen heim.");
 +        text.add("gui.kingdomsatwar.holding.betrayed", "Betrayed!", "Verraten!");
-+        text.add("gui.kingdomsatwar.holding.betrayed.desc", "Your steward wants his castle back and has opened the gate to his old followers. He will not talk. Ride there and beat him!",
-+                "Dein Statthalter will seine Burg zurück und hat seinen alten Getreuen das Tor geöffnet. Er lässt nicht mit sich reden. Reite hin und besiege ihn!");
-+        text.add("gui.kingdomsatwar.holding.led", "He leads them himself.", "Er führt sie selbst an.");
++        text.add("gui.kingdomsatwar.holding.betrayed.desc", "Your steward wants the castle back and has opened the gate to old followers. The time for talking is over. Ride there and take it back!",
++                "Dein Statthalter will die Burg zurück und hat alten Getreuen das Tor geöffnet. Zum Reden ist es zu spät. Reite hin und hol sie dir wieder!");
++        text.add("gui.kingdomsatwar.holding.betrayed.fate", "Beat their leader in the castle and you decide again: mercy, dungeon or banishment.",
++                "Besiegst du in der Burg den Anführer, entscheidest du noch einmal über sein Schicksal.");
++        text.add("gui.kingdomsatwar.holding.led", "leads them in person.", "führt sie selbst an.");
 +        text.add("gui.kingdomsatwar.holding.rebels", "Rebels: %1$s of %2$s", "Aufständische: %1$s von %2$s");
-+        text.add("gui.kingdomsatwar.holding.left", "Your people hold out for another %s minutes.", "Noch %s Minuten, dann ist die Burg verloren.");
++        text.add("gui.kingdomsatwar.holding.left", "%s more minutes, then the castle is lost.", "Noch %s Minuten, dann ist die Burg verloren.");
 +        text.add("gui.kingdomsatwar.holding.demands", "What they want:", "Das verlangen sie:");
 +        text.add("gui.kingdomsatwar.holding.demand.tax", "· mild taxes and money for bread", "· milde Steuern und Geld für Brot");
 +        text.add("gui.kingdomsatwar.holding.demand.steward", "· the steward must go", "· der Statthalter muss gehen");
@@ -1594,7 +1673,7 @@ index 00000000..21c66048
 +        text.add("holding.kingdomsatwar.rose.half", "The castle of %s will only hold for one more day!", "Die Burg von %s hält nur noch einen Tag!");
 +        text.add("holding.kingdomsatwar.betrayed.title", "Betrayal!", "Verrat!");
 +        text.add("holding.kingdomsatwar.betrayed", "⚔ %1$s has broken his oath and taken back the castle of %2$s!", "⚔ %1$s hat seinen Schwur gebrochen und sich die Burg von %2$s zurückgeholt!");
-+        text.add("holding.kingdomsatwar.betrayed.hint", "Beat him within two days, or the castle is lost. Click here for the castle window.", "Besiege ihn in zwei Tagen, sonst ist die Burg verloren. Klick hier für das Burgfenster.");
++        text.add("holding.kingdomsatwar.betrayed.hint", "Win the castle back within two days, or it is lost. Click here for the castle window.", "Hol dir die Burg in zwei Tagen zurück, sonst ist sie verloren. Klick hier für das Burgfenster.");
 +        text.add("holding.kingdomsatwar.bar", "Uprising in %1$s: %2$s of %3$s", "Aufstand in %1$s: %2$s von %3$s");
 +        text.add("holding.kingdomsatwar.head_down", "Their leader has fallen! Many lay down their tools.", "Ihr Anführer ist besiegt! Viele werfen ihr Werkzeug weg.");
 +        text.add("holding.kingdomsatwar.quelled.title", "Uprising quelled", "Aufstand niedergeschlagen");
@@ -2969,10 +3048,10 @@ index 00000000..fbed3078
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/HoldingTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/HoldingTestAccess.java
 new file mode 100644
-index 00000000..1e9a4151
+index 00000000..7d31c73c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/HoldingTestAccess.java
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,121 @@
 +package io.github.sirschrolli.kingdomsatwar.war.holding;
 +
 +import io.github.sirschrolli.kingdomsatwar.network.HoldingViewPayload;
@@ -3083,13 +3162,20 @@ index 00000000..1e9a4151
 +        return one;
 +    }
 +
++    /** Er gibt auf (für die Vorführung). */
++    public static void surrender(InsurgentEntity one) {
++        if (one.level() instanceof ServerLevel level) {
++            one.surrender(level, null);
++        }
++    }
++
 +    public static boolean known(ServerLevel level, Holding holding) {
 +        return Holdings.all(level).contains(holding);
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java
 new file mode 100644
-index 00000000..355a3589
+index 00000000..7fdad1aa
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java
 @@ -0,0 +1,867 @@
@@ -3719,7 +3805,7 @@ index 00000000..355a3589
 +        RulerHead head = RealmState.of(level).head(holding.realm);
 +        int broken = WallCollapse.damage(level, holding.realm);
 +        return new HoldingViewPayload(holding.realm.id(), holding.steward == null ? -1 : holding.steward.kind().ordinal(), holding.steward != null && holding.steward.female(),
-+                holding.steward == null ? Component.empty() : name(level, holding, holding.steward), head.reign(), holding.mood, trend(holding), danger(holding), holding.tax.ordinal(), holding.coffers, income(holding),
++                holding.risen && holding.led ? RealmState.of(level).ruler(holding.realm) : holding.steward == null ? Component.empty() : name(level, holding, holding.steward), head.reign(), holding.mood, trend(holding), danger(holding), holding.tax.ordinal(), holding.coffers, income(holding),
 +                costs(holding), holding.guards, holding.men.size(), maxGuards(holding), near(level, holding, player), broken, mendPrice(level, holding),
 +                holding.feast == Long.MIN_VALUE ? 0 : (int) Math.max(0L, holding.feast + FEAST_EVERY - day), holding.bread == day, holding.risen, holding.standing, holding.strength,
 +                holding.left, holding.price, holding.out, holding.led, candidates, notes);
@@ -4681,7 +4767,7 @@ index 00000000..55c68238
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java
 new file mode 100644
-index 00000000..46cd60e8
+index 00000000..d1ace31b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java
 @@ -0,0 +1,442 @@
@@ -4858,7 +4944,7 @@ index 00000000..46cd60e8
 +        count(level, holding, piece);
 +        bar(level, holding, piece);
 +        if (holding.standing <= 0) {
-+            quelled(level, holding, owner);
++            quelled(level, holding, owner, Vec3.atCenterOf(piece.center()));
 +        }
 +    }
 +
@@ -4869,7 +4955,7 @@ index 00000000..46cd60e8
 +        for (UUID id : holding.rebels) {
 +            Entity entity = level.getEntity(id);
 +            boolean down = entity == null ? whole : !entity.isAlive() || entity instanceof InsurgentEntity one && one.hasSurrendered()
-+                    || entity instanceof RealmWarriorEntity man && man.isPanicking() || entity instanceof RealmLordEntity lord && lord.fate() != RealmLordEntity.FREE;
++                    || entity instanceof RealmWarriorEntity man && (man.isPanicking() || man.hasYielded()) || entity instanceof RealmLordEntity lord && lord.fate() != RealmLordEntity.FREE;
 +            if (down) {
 +                gone.add(id);
 +            }
@@ -5036,12 +5122,12 @@ index 00000000..46cd60e8
 +    // Ende
 +    // =====================================================================================
 +
-+    private static void quelled(ServerLevel level, Holding holding, ServerPlayer owner) {
++    private static void quelled(ServerLevel level, Holding holding, ServerPlayer owner, Vec3 middle) {
 +        holding.note(Holdings.day(level), "quelled", "", holding.strength);
 +        over(level, holding, Math.max(holding.mood, QUELLED_MOOD));
 +        Reputation.add(owner, 3);
 +        for (ServerPlayer player : level.players()) {
-+            if (Holdings.may(holding, player.getUUID()) && player.distanceToSqr(Vec3.atCenterOf(RealmState.of(level).castle(holding.realm))) < NEAR * NEAR) {
++            if (Holdings.may(holding, player.getUUID()) && player.distanceToSqr(middle) < NEAR * NEAR) {
 +                Achievements.grant(player, "kingdoms/quelled");
 +            }
 +        }
