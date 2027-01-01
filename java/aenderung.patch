@@ -5009,7 +5009,7 @@ index 00000000..600bbf5a
              SoldierEntity self = SoldierEntity.this;
              if (this.windup > 0) {
                  if (--this.windup == 0) {
-+                    io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Hieb] {} trifft: nah {}, fern {}, Leben {}", self.tickCount, self.isWithinMeleeAttackRange(target), self.distanceToSqr(target), target.getHealth());
++                    io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("[Hieb] {} trifft: nah {}, fern {}, Leben {}", self.tickCount, self.isWithinMeleeAttackRange(target), self.distanceToSqr(target), target.getHealth());
                      this.resetAttackCooldown();
                      if (self.level() instanceof ServerLevel level && (self.isWithinMeleeAttackRange(target) || self.distanceToSqr(target) < 2.4 * 2.4 + target.getBbWidth())) {
                          self.doHurtTarget(level, target);
@@ -5017,7 +5017,7 @@ index 00000000..600bbf5a
              int hit = Math.max(1, Math.round(SoldierMoves.times(self).get(name).at("hit")[0]));
              if (this.getTicksUntilNextAttack() <= hit) {
                  self.act(name);
-+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Hieb] {} holt aus: {} in {}, Pause {}", self.tickCount, name, hit, this.getTicksUntilNextAttack());
++                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("[Hieb] {} holt aus: {} in {}, Pause {}", self.tickCount, name, hit, this.getTicksUntilNextAttack());
                  this.windup = hit;
              }
          }
@@ -5025,7 +5025,7 @@ index 00000000..600bbf5a
          @Override
          public void stop() {
              super.stop();
-+            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Hieb] {} hört auf ({} offen), Ziel {}", SoldierEntity.this.tickCount, this.windup, SoldierEntity.this.getTarget());
++            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.error("[Hieb] {} hört auf ({} offen), Ziel {}", SoldierEntity.this.tickCount, this.windup, SoldierEntity.this.getTarget());
              this.windup = 0;
          }
      }
