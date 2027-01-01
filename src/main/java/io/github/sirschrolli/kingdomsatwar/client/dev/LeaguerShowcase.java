@@ -298,7 +298,11 @@ final class LeaguerShowcase {
         steps.add(Step.waitTicks(30));
         film(steps, y, "film_ausfall_1", 110, t -> new Vec3[] {mix(new Vec3(9.0, 2.0, CAMP - 26.0), new Vec3(12.0, 2.4, CAMP - 18.0), t), mix(new Vec3(0.0, 1.6, CAMP - 46.0), new Vec3(0.0, 1.2, CAMP - 26.0), t)});
         steps.add(Step.until(() -> leaguer[0].burnt() > 0, 900));
-        film(steps, y, "film_ausfall_2", 190, t -> new Vec3[] {mix(new Vec3(-1.0, 6.5, CAMP + 13.0), new Vec3(3.0, 4.2, CAMP + 9.0), t), mix(new Vec3(-6.0, 1.2, CAMP - 3.0), new Vec3(6.0, 1.2, CAMP - 3.0), t)});
+        Vec3[] middle = {null};
+        film(steps, y, "film_ausfall_2", 190, t -> {
+            Vec3 men = raiders(realm, middle);
+            return new Vec3[] {men.add(mix(new Vec3(7.5, 4.6, 9.5), new Vec3(-5.5, 3.4, 9.0), t)), men.add(0.0, 1.0, 0.0)};
+        });
         steps.add(Step.screenshot("bel_ausfall"));
         server(steps, level -> {
             KingdomsAtWar.LOGGER.info("[Showcase] Ausfall: {} Zelte verbrannt, {} Krieger übrig", leaguer[0].burnt(), LeaguerTestAccess.raiders(level, leaguer[0]).size());
@@ -319,7 +323,7 @@ final class LeaguerShowcase {
         steps.add(Step.command("gamemode spectator"));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("bel_fahne"));
-        film(steps, y, "film_fahne", 150, t -> new Vec3[] {mix(new Vec3(10.0, 2.4, CAMP - 14.0), new Vec3(5.0, 8.0, CAMP - 26.0), t), mix(new Vec3(0.0, 5.0, CASTLE + 40.0), new Vec3(0.0, 22.0, CASTLE + 22.0), t)});
+        film(steps, y, "film_fahne", 150, t -> new Vec3[] {mix(new Vec3(4.5, 1.9, CASTLE + 53.0), new Vec3(9.0, 9.0, CASTLE + 60.0), t), mix(new Vec3(0.0, 2.2, CASTLE + 37.0), new Vec3(0.0, 13.0, CASTLE + 28.0), t)});
         server(steps, level -> {
             MessengerEntity herald = LeaguerTestAccess.herald(level, leaguer[0]);
             KingdomsAtWar.LOGGER.info("[Showcase] Herold: {}", herald == null ? "keiner" : herald.blockPosition().toShortString());
@@ -361,6 +365,21 @@ final class LeaguerShowcase {
         steps.add(Step.waitTicks(14));
         steps.add(Step.screenshot(name));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+    }
+
+    /** Die Mitte der Schar im Lager (von OX/OZ aus); die Kamera zieht ihr weich nach. */
+    private static Vec3 raiders(Realm realm, Vec3[] middle) {
+        Vec3 sum = Vec3.ZERO;
+        int count = 0;
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (entity instanceof RealmWarriorEntity man && man.realm().equals(realm) && man.isAlive() && man.getZ() > OZ + CAMP - 26) {
+                sum = sum.add(man.getX() - OX, 0.0, man.getZ() - OZ);
+                count++;
+            }
+        }
+        Vec3 now = count == 0 ? middle[0] == null ? new Vec3(0.0, 0.0, CAMP) : middle[0] : sum.scale(1.0 / count);
+        middle[0] = middle[0] == null ? now : middle[0].add(now.subtract(middle[0]).scale(0.03));
+        return middle[0];
     }
 
     /** Wo der Wagen gerade fährt (von OX/OZ aus). */

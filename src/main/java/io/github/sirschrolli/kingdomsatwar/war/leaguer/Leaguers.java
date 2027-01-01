@@ -535,19 +535,73 @@ public final class Leaguers {
         save(level);
     }
 
-    /** Eine hohe Stange mit weißem Tuch auf dem höchsten Punkt über dem Tor. */
+    /** Die weiße Fahne: ein großes Tuch, das sie vorn über die Mauer hängen – oder, wo dafür kein Platz ist, eine hohe Stange über dem Tor. */
     private static void hoist(ServerLevel level, Leaguer leaguer) {
         lower(level, leaguer);
-        Vec3 in = Vec3.atCenterOf(leaguer.castle).subtract(Vec3.atCenterOf(leaguer.gate)).multiply(1.0, 0.0, 1.0).normalize();
-        Direction along = Direction.getApproximateNearest(-in.z, 0.0, in.x);
-        // von außen nach innen: Wo zum ersten Mal Mauerwerk aufragt, ist das Tor; darüber soll sie wehen, möglichst weit vorn und in der Mitte
+        Vec3 way = Vec3.atCenterOf(leaguer.castle).subtract(Vec3.atCenterOf(leaguer.gate));
+        Direction in = Direction.getApproximateNearest(way.x, 0.0, way.z);
+        Direction along = in.getClockWise();
+        if (!drape(level, leaguer, in, along)) {
+            mast(level, leaguer, in, along);
+        }
+    }
+
+    private static boolean drape(ServerLevel level, Leaguer leaguer, Direction in, Direction along) {
+        BlockPos best = null;
+        double worth = Double.MAX_VALUE;
+        // von außen nach innen: die erste Wand, vor der es frei hängt; möglichst mitten über dem Tor
+        for (int back = 2; back <= 44 && best == null; back++) {
+            for (int side = -8; side <= 5; side++) {
+                for (int up = 7; up <= 24; up++) {
+                    BlockPos corner = leaguer.gate.relative(in, back).relative(along, side).above(up);
+                    double price = Math.abs(side + 1.5) + up * 0.45;
+                    if (price < worth && level.isLoaded(corner) && hangs(level, corner, in, along)) {
+                        best = corner;
+                        worth = price;
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+        BlockState cloth = Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState();
+        for (int x = 0; x < 4; x++) {
+            for (int y = 0; y < 6; y++) {
+                if (y > 0 || x == 0 || x == 3) {                                             // (unten eingeschnitten)
+                    sew(level, leaguer, best.relative(along, x).above(y), cloth);
+                }
+            }
+        }
+        BlockState pole = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, along.getAxis());
+        for (int x = -1; x <= 4; x++) {
+            sew(level, leaguer, best.relative(along, x).above(6), pole);
+        }
+        return true;
+    }
+
+    /** Ist vor der Wand Platz für vier mal sechs Blöcke Tuch, und hat es fast überall Mauer hinter sich? */
+    private static boolean hangs(ServerLevel level, BlockPos corner, Direction in, Direction along) {
+        int backed = 0;
+        for (int x = 0; x < 4; x++) {
+            for (int y = 0; y < 7; y++) {
+                BlockPos pos = corner.relative(along, x).above(y);
+                if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.relative(in.getOpposite())).isAir()) {
+                    return false;
+                }
+                backed += level.getBlockState(pos.relative(in)).isAir() ? 0 : 1;
+            }
+        }
+        return backed >= 22;
+    }
+
+    private static void mast(ServerLevel level, Leaguer leaguer, Direction in, Direction along) {
         BlockPos best = null;
         double height = 0.0;
         int wall = -1;
         for (int back = 2; back <= 44 && (wall < 0 || back <= wall + 6); back++) {
             for (int side = -7; side <= 7; side++) {
-                BlockPos at = BlockPos.containing(leaguer.gate.getX() + 0.5 + in.x * back + along.getStepX() * side, leaguer.gate.getY(),
-                        leaguer.gate.getZ() + 0.5 + in.z * back + along.getStepZ() * side);
+                BlockPos at = leaguer.gate.relative(in, back).relative(along, side);
                 if (!level.isLoaded(at)) {
                     continue;
                 }
@@ -556,7 +610,7 @@ public final class Leaguers {
                 if (wall < 0 && up >= 5.0 && Math.abs(side) <= 5) {
                     wall = back;
                 }
-                double worth = up - Math.abs(side) * 0.7;
+                double worth = up - Math.abs(side) * 0.7 - (wall < 0 ? 0.0 : (back - wall) * 0.8);
                 if (level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP) && (best == null || worth > height)) {
                     best = top;
                     height = worth;
@@ -571,12 +625,11 @@ public final class Leaguers {
         }
         // das Tuch: leicht gebauscht, am Ende eingeschnitten
         BlockState cloth = Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState();
-        Direction out = Direction.getApproximateNearest(-in.x, 0.0, -in.z);
         for (int x = 1; x <= 6; x++) {
             for (int y = 0; y < 4; y++) {
                 if (x < 6 || y == 0 || y == 3) {
                     BlockPos at = best.above(5 + y).relative(along, x);
-                    sew(level, leaguer, x == 3 || x == 4 ? at.relative(out) : at, cloth);
+                    sew(level, leaguer, x == 3 || x == 4 ? at.relative(in.getOpposite()) : at, cloth);
                 }
             }
         }
@@ -592,7 +645,7 @@ public final class Leaguers {
     private static void lower(ServerLevel level, Leaguer leaguer) {
         for (BlockPos pos : leaguer.cloth) {
             BlockState now = level.getBlockState(pos);
-            if (now.is(Blocks.SPRUCE_FENCE) || now.is(Blocks.WOOL.pick(DyeColor.WHITE))) {
+            if (now.is(Blocks.SPRUCE_FENCE) || now.is(Blocks.STRIPPED_SPRUCE_LOG) || now.is(Blocks.WOOL.pick(DyeColor.WHITE))) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }

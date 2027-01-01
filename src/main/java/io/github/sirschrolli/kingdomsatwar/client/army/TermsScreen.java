@@ -155,7 +155,7 @@ public class TermsScreen extends Screen implements UiTheme.ParchmentStyle {
                     Component.translatable("gui.kingdomsatwar.terms.men", this.view.men()), null, true);
             ArmyWidgets.portrait(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y);
             if (this.minecraft.level != null && this.minecraft.level.getEntity(this.view.entity()) instanceof MessengerEntity herald) {
-                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 40, 0.06f, mouseX, mouseY, herald);
+                InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + PORTRAIT_X + 4, y0 + PORTRAIT_Y + 4, x0 + PORTRAIT_X + 64, y0 + PORTRAIT_Y + 92, 29, 0.42f, mouseX, mouseY, herald);     // (so passt auch die Fahne ins Bild)
             }
             int y = y0 + 34;
             Component speech = this.castle ? Component.translatable("gui.kingdomsatwar.terms.speech.castle", this.view.name())
