@@ -49,7 +49,7 @@ index 8b157961..99530efe 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FallenScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FallenScreen.java
 new file mode 100644
-index 00000000..fc40da30
+index 00000000..9d61f50d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FallenScreen.java
 @@ -0,0 +1,150 @@
@@ -191,24 +191,24 @@ index 00000000..fc40da30
 +
 +    private void row(GuiGraphicsExtractor g, FallenBook.Fallen man, int x, int y, int w) {
 +        Parchment.card(g, x, y, w - 4, ROW - 2, false, false);
-+        int right = x + w - 9;
-+        for (Deed deed : Deed.of(man.medals()).reversed()) {
-+            right -= 13;
-+            g.blit(RenderPipelines.GUI_TEXTURED, medal(deed), right, y + 2, 0.0f, 0.0f, 12, 12, 12, 12);
-+        }
-+        Parchment.fitted(g, this.font, man.name().copy().withStyle(ChatFormatting.BOLD), x + 6, y + 3, right - x - 10, man.medals() != 0 ? 0xFF8A5A08 : ArmyWidgets.LABEL);
 +        Component day = Component.translatable("gui.kingdomsatwar.fallen.day", man.day());
 +        int dw = this.font.width(day);
-+        Parchment.fitted(g, this.font, man.how(), x + 6, y + 13, w - dw - 24, ArmyWidgets.MUTED);
-+        g.text(this.font, day, x + w - dw - 10, y + 13, ArmyWidgets.MUTED, false);
++        g.text(this.font, day, x + w - dw - 10, y + 3, ArmyWidgets.MUTED, false);
++        int right = x + w - dw - 13;
++        for (Deed deed : Deed.of(man.medals()).reversed()) {
++            right -= 13;
++            g.blit(RenderPipelines.GUI_TEXTURED, medal(deed), right, y + 1, 0.0f, 0.0f, 12, 12, 12, 12);
++        }
++        Parchment.fitted(g, this.font, man.name().copy().withStyle(ChatFormatting.BOLD), x + 6, y + 3, right - x - 10, man.medals() != 0 ? 0xFF8A5A08 : ArmyWidgets.LABEL);
++        Parchment.fitted(g, this.font, man.how(), x + 6, y + 13, w - 18, ArmyWidgets.MUTED);
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
 new file mode 100644
-index 00000000..27665fb7
+index 00000000..0ec03e3b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-@@ -0,0 +1,400 @@
+@@ -0,0 +1,463 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -448,22 +448,23 @@ index 00000000..27665fb7
 +        int px = 34;
 +        steps.add(Step.server(level -> {
 +            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + px + 0.5, y[0], OZ + 2.1), 0.0f, new ItemStack(Honour.MEDAL.get(), 3), GameType.SURVIVAL, HonourShowcase::crown);
-+            hero[0] = soldier(level, y[0], guest[0], SoldierType.KNIGHT, 1, 2, px + 0.5, 4.0, 180.0f);
++            Honours.shown = true;
++            hero[0] = soldier(level, y[0], guest[0], SoldierType.SWORDSMAN, 1, 2, px + 0.5, 4.0, 180.0f);
 +            hero[0].earn(Deed.CROWN, "Graf Gernot");
-+            SoldierType[] types = {SoldierType.SWORDSMAN, SoldierType.ARCHER, SoldierType.SPEARMAN, SoldierType.SWORDSMAN, SoldierType.CROSSBOWMAN, SoldierType.SHIELDBEARER, SoldierType.MAN_AT_ARMS};
++            SoldierType[] types = {SoldierType.KNIGHT, SoldierType.ARCHER, SoldierType.SPEARMAN, SoldierType.SWORDSMAN, SoldierType.CROSSBOWMAN, SoldierType.SHIELDBEARER, SoldierType.MAN_AT_ARMS};
 +            for (int i = 0; i < types.length; i++) {
-+                double a = Math.toRadians(-62.0 + 150.0 * i / (types.length - 1));
++                double a = Math.toRadians(242.0 - 150.0 * i / (types.length - 1));
 +                soldier(level, y[0], guest[0], types[i], i, i % 3, px + 0.5 + Math.cos(a) * 4.6, 3.2 + Math.sin(a) * 5.6, (float) Math.toDegrees(a) + 90.0f);
 +            }
 +        }));
-+        steps.add(look(y, px - 3.9, 1.9, 2.3, px + 0.5, 1.25, 3.2));
++        steps.add(look(y, px + 4.9, 1.9, 2.0, px + 0.5, 1.25, 3.3));
 +        steps.add(Step.waitTicks(50));
 +        steps.add(Step.screenshot("orden_verdient"));
 +        film(steps, y, "film_orden", 150, f -> {
 +            if (f == 14) {
 +                Minecraft.getInstance().getSingleplayerServer().execute(() -> Honours.decorate((ServerLevel) hero[0].level(), guest[0], hero[0], InteractionHand.MAIN_HAND));
 +            }
-+        }, t -> new Vec3[] {mix(new Vec3(px - 3.9, 1.9, 2.2), new Vec3(px - 1.9, 1.7, 2.7), t), mix(new Vec3(px + 0.5, 1.2, 3.1), new Vec3(px + 0.5, 1.3, 3.9), t)});
++        }, t -> new Vec3[] {mix(new Vec3(px + 4.7, 1.95, 1.9), new Vec3(px + 2.5, 1.75, 2.0), t), mix(new Vec3(px + 0.5, 1.2, 3.2), new Vec3(px + 0.5, 1.3, 3.9), t)});
 +        steps.add(Step.screenshot("orden_getragen"));
 +        // ---------------------------------------------------------------- fünf Orden an fünf Leuten
 +        steps.add(Step.server(level -> {
@@ -490,28 +491,70 @@ index 00000000..27665fb7
 +    // Der Triumphzug
 +    // =====================================================================================
 +
-+    /** Der Weg des Zugs: von Süden herein, dreiviertel um den Platz, dann zum Banner. */
++    /** Der Weg des Zugs: von Süden herein, einmal um den Platz, dann zum Banner. */
 +    private static Vec3 way(double s) {
 +        double in = 62.0 - RING;
 +        if (s < in) {
 +            return new Vec3(0.0, 0.0, 62.0 - s);
 +        }
-+        double round = RING * Math.toRadians(250.0);
++        double round = RING * Math.PI * 2.0;
 +        if (s < in + round) {
 +            double a = Math.PI / 2.0 - (s - in) / RING;
 +            return new Vec3(Math.cos(a) * RING, 0.0, Math.sin(a) * RING);
 +        }
-+        double a = Math.PI / 2.0 - Math.toRadians(250.0);
-+        double r = Math.max(5.6, RING - (s - in - round));
-+        return new Vec3(Math.cos(a) * r, 0.0, Math.sin(a) * r);
++        return new Vec3(0.0, 0.0, Math.max(5.4, RING - (s - in - round)));
++    }
++
++    /** Ein Haus mit der Vorderseite zur Straße: {@code side} −1 links (Westen), 1 rechts; gibt zurück, wo das nächste beginnt. */
++    private static int lot(ServerLevel level, int y, Town town, BuildingType type, int side, int front, int z) {
++        Rotation turn = side < 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90;
++        int[] b = extent(type, turn);
++        int x = side < 0 ? -front - b[1] : front - b[0];
++        TownManager.buildInstantly(level, town, type, new BlockPos(OX + x, y, OZ + z - b[2]), turn);
++        return z + b[3] - b[2] + 2;
++    }
++
++    /** Ausdehnung eines gedrehten Bauplans: von x, bis x, von z, bis z. */
++    private static int[] extent(BuildingType type, Rotation turn) {
++        var b = type.blueprint().bounds();
++        BlockPos p = new BlockPos(b.minX(), 0, b.minZ()).rotate(turn);
++        BlockPos q = new BlockPos(b.maxX(), 0, b.maxZ()).rotate(turn);
++        return new int[] {Math.min(p.getX(), q.getX()), Math.max(p.getX(), q.getX()), Math.min(p.getZ(), q.getZ()), Math.max(p.getZ(), q.getZ())};
++    }
++
++    private static void post(ServerLevel level, int y, double x, double z, boolean flag) {
++        BlockPos foot = BlockPos.containing(OX + x, y, OZ + z);
++        level.setBlock(foot, Blocks.COBBLESTONE_WALL.defaultBlockState(), Block.UPDATE_ALL);
++        for (int i = 1; i <= 2; i++) {
++            level.setBlock(foot.above(i), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_ALL);
++        }
++        level.setBlock(foot.above(3), flag ? Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState().setValue(net.minecraft.world.level.block.BannerBlock.ROTATION, x < 0 ? 12 : 4)
++                : Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
++    }
++
++    private static Step ride(ServerPlayer[] guest, int[] y, double[] s, double step, int ticks) {
++        return (minecraft, t) -> {
++            minecraft.getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, step));
++            return t >= ticks;
++        };
 +    }
 +
 +    static void triumph(Deque<Step> steps) {
 +        int[] y = new int[1];
 +        ServerPlayer[] guest = {null};
 +        double[] s = {0.0, 0.0};
-+        land(steps, y, 7200, true);
++        land(steps, y, 2600, true);
 +        steps.add(look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
++        // Bäume hinter den Häusern und am Platz
++        double[][] trees = {{-7, -19}, {8, -20}, {-20, -24}, {21, -25}, {-34, 2}, {35, 0}, {-30, 22}, {31, 24}, {-27, 40}, {28, 42}, {-29, 56}, {27, 58}, {-36, -16}, {38, -14}, {-16, -40}, {17, -41}};
++        for (int i = 0; i < trees.length; i++) {
++            double[] at = trees[i];
++            boolean big = i % 3 == 0;
++            steps.add((minecraft, t) -> {
++                minecraft.player.connection.sendCommand("place feature minecraft:" + (big ? "fancy_oak" : "birch") + " " + (int) (OX + at[0]) + " " + y[0] + " " + (int) (OZ + at[1]));
++                return true;
++            });
++        }
 +        steps.add(Step.server(level -> {
 +            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX, y[0], OZ + 62.0), 180.0f, ItemStack.EMPTY, GameType.SURVIVAL, HonourShowcase::crown);
 +            BlockPos banner = new BlockPos(OX, y[0], OZ);
@@ -524,21 +567,30 @@ index 00000000..27665fb7
 +                KingdomsAtWar.LOGGER.error("[Showcase] Keine Siedlung");
 +                return;
 +            }
-+            TownManager.buildInstantly(level, town, BuildingType.HOUSE, new BlockPos(OX - 25, y[0], OZ + 9), Rotation.CLOCKWISE_90);
-+            TownManager.buildInstantly(level, town, BuildingType.TOWNHOUSE, new BlockPos(OX - 26, y[0], OZ - 10), Rotation.CLOCKWISE_90);
-+            TownManager.buildInstantly(level, town, BuildingType.TOWNHOUSE, new BlockPos(OX + 26, y[0], OZ + 10), Rotation.COUNTERCLOCKWISE_90);
-+            TownManager.buildInstantly(level, town, BuildingType.HOUSE, new BlockPos(OX + 25, y[0], OZ - 9), Rotation.COUNTERCLOCKWISE_90);
-+            TownManager.buildInstantly(level, town, BuildingType.HOUSE, new BlockPos(OX - 13, y[0], OZ + 30), Rotation.CLOCKWISE_90);
-+            TownManager.buildInstantly(level, town, BuildingType.HOUSE, new BlockPos(OX + 13, y[0], OZ + 33), Rotation.COUNTERCLOCKWISE_90);
++            int z = 20;
++            for (BuildingType type : new BuildingType[] {BuildingType.TOWNHOUSE, BuildingType.HOUSE, BuildingType.TAVERN}) {
++                z = lot(level, y[0], town, type, -1, 7, z);
++            }
++            z = 20;
++            for (BuildingType type : new BuildingType[] {BuildingType.HOUSE, BuildingType.TOWNHOUSE, BuildingType.HOUSE, BuildingType.HOUSE}) {
++                z = lot(level, y[0], town, type, 1, 7, z);
++            }
++            lot(level, y[0], town, BuildingType.TOWNHOUSE, -1, 20, 2);
++            lot(level, y[0], town, BuildingType.HOUSE, -1, 20, -10);
++            lot(level, y[0], town, BuildingType.SMITHY, 1, 20, 3);
++            lot(level, y[0], town, BuildingType.TOWNHOUSE, 1, 20, -9);
 +            TownManager.buildInstantly(level, town, BuildingType.MEMORIAL, new BlockPos(OX, y[0], OZ - 29), Rotation.CLOCKWISE_180);
++            for (int i = 0; i < 9; i++) {
++                post(level, y[0], -5.0, 18.5 + i * 5.0, i % 2 == 0);
++                post(level, y[0], 5.0, 18.5 + i * 5.0, i % 2 == 0);
++            }
 +            Profession[] jobs = Profession.values();
 +            int made = 0;
-+            for (int i = 0; i < 20; i++) {
++            for (int i = 0; i < 24; i++) {
 +                CitizenEntity c = TownManager.spawnCitizen(level, town, jobs[1 + i % (jobs.length - 1)]);
 +                if (c != null) {
 +                    made++;
-+                    double a = i * 0.9;
-+                    c.snapTo(OX + Math.cos(a) * 9.0, y[0], OZ + 10.0 + Math.sin(a) * 9.0, 0.0f, 0.0f);
++                    c.snapTo(OX + (i % 2 == 0 ? -4.4 : 4.4), y[0], OZ + 22.0 + i * 1.4, 0.0f, 0.0f);
 +                }
 +            }
 +            SoldierType[] types = {SoldierType.CAPTAIN, SoldierType.KNIGHT, SoldierType.KNIGHT, SoldierType.KNIGHT, SoldierType.KNIGHT, SoldierType.MAN_AT_ARMS, SoldierType.MAN_AT_ARMS, SoldierType.SHIELDBEARER,
@@ -553,6 +605,12 @@ index 00000000..27665fb7
 +                    }
 +                }
 +            }
++            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "summon minecraft:horse " + OX + " " + y[0] + " " + (OZ + 62)
++                    + " {NoAI:1b,Tame:1b,Variant:0,equipment:{saddle:{id:\"minecraft:saddle\"},body:{id:\"minecraft:golden_horse_armor\"}},PersistenceRequired:1b}");
++            var horses = level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.Horse.class, new net.minecraft.world.phys.AABB(OX, y[0], OZ + 62.0, OX, y[0], OZ + 62.0).inflate(4.0));
++            if (horses.isEmpty() || !guest[0].startRiding(horses.getFirst(), true, true)) {
++                KingdomsAtWar.LOGGER.error("[Showcase] Kein Pferd");
++            }
 +            Triumph.victory(level.getServer(), guest[0].getUUID(), Realm.RABENSTEIN.shortName());
 +            KingdomsAtWar.LOGGER.info("[Showcase] Siedlung {} mit {} Bürgern, Umkreis {}", town.name(), made, town.radius());
 +        }));
@@ -562,34 +620,33 @@ index 00000000..27665fb7
 +            Component missing = Triumph.start(guest[0]);
 +            KingdomsAtWar.LOGGER.info("[Showcase] Triumphzug: {}", missing == null ? "beginnt" : missing.getString());
 +        }));
-+        steps.add(Step.waitTicks(70));
-+        IntConsumer walk = f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.15));
++        steps.add(ride(guest, y, s, 0.12, 110));
++        IntConsumer walk = f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.14));
 +        // ---------------------------------------------------------------- die Straße herauf
-+        film(steps, y, "film_triumph_strasse", 220, walk, t -> {
++        film(steps, y, "film_triumph_strasse", 170, walk, t -> {
 +            Vec3 lord = way(s[1]);
-+            return new Vec3[] {lord.add(mix(new Vec3(-2.4, 2.1, -7.5), new Vec3(2.7, 2.8, -6.6), t)), lord.add(0.0, 1.3, 3.0)};
++            return new Vec3[] {lord.add(mix(new Vec3(-1.6, 2.3, -8.0), new Vec3(1.9, 2.9, -7.0), t)), lord.add(0.0, 1.7, 2.0)};
 +        });
 +        steps.add(Step.screenshot("triumph_strasse"));
 +        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
 +        // ---------------------------------------------------------------- vom Straßenrand aus
-+        film(steps, y, "film_triumph_rand", 190, walk, t -> {
-+            Vec3 lord = way(s[1]);
-+            return new Vec3[] {new Vec3(-4.6, 1.9, 20.0), mix(new Vec3(-0.5, 1.2, 24.0), new Vec3(1.2, 1.1, 23.0), t)};
-+        });
++        film(steps, y, "film_triumph_rand", 170, walk, t -> new Vec3[] {mix(new Vec3(-4.3, 3.0, 14.6), new Vec3(-3.9, 2.5, 15.2), t), mix(new Vec3(0.3, 1.5, 21.0), new Vec3(1.6, 1.2, 19.0), t)});
 +        steps.add(Step.screenshot("triumph_rand"));
-+        // ---------------------------------------------------------------- von oben um den Platz
-+        film(steps, y, "film_triumph_platz", 260, walk, t -> {
-+            double a = Math.toRadians(100.0 - 80.0 * t);
-+            return new Vec3[] {new Vec3(Math.cos(a) * 27.0, 15.0 - 4.0 * t, Math.sin(a) * 27.0), new Vec3(0.0, 1.0, 0.0)};
++        // ---------------------------------------------------------------- vom Banner aus rings um den Platz
++        film(steps, y, "film_triumph_platz", 210, walk, t -> {
++            Vec3 lord = way(Math.max(0.0, s[1] - 5.0));
++            double a = Math.atan2(lord.z, lord.x);
++            return new Vec3[] {new Vec3(-Math.cos(a) * 2.6, 4.6, -Math.sin(a) * 2.6), new Vec3(lord.x, 1.5, lord.z)};
 +        });
 +        steps.add(Step.screenshot("triumph_platz"));
 +        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
-+        // ---------------------------------------------------------------- am Banner, bei Sonnenuntergang
-+        steps.add(Step.command("time set 12600"));
-+        film(steps, y, "film_triumph_feier", 300, walk, t -> {
-+            double a = Math.toRadians(60.0 + 50.0 * t);
-+            return new Vec3[] {new Vec3(Math.cos(a) * 15.0, 3.6 + 2.0 * t, Math.sin(a) * 15.0), new Vec3(0.0, 2.2 + 3.0 * t, 0.0)};
++        // ---------------------------------------------------------------- am Banner, in der Dämmerung
++        steps.add(Step.command("time set 13100"));
++        steps.add((minecraft, t) -> {
++            minecraft.getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.2));
++            return s[0] > 62.0 - RING + RING * Math.PI * 2.0 + 3.0 || t > 1200;
 +        });
++        film(steps, y, "film_triumph_feier", 260, walk, t -> new Vec3[] {mix(new Vec3(-5.5, 1.9, -6.6), new Vec3(-3.6, 1.7, -8.4), t), mix(new Vec3(0.6, 2.2, 6.0), new Vec3(0.4, 8.5, 6.0), t)});
 +        steps.add(Step.screenshot("triumph_feier"));
 +        steps.add(Step.server(level -> {
 +            KingdomsAtWar.LOGGER.info("[Showcase] Zug am Ende: {}", Triumph.progress(guest[0].getUUID()));
@@ -603,9 +660,15 @@ index 00000000..27665fb7
 +        Vec3 at = way(s[0]);
 +        Vec3 next = way(s[0] + 0.4);
 +        float yaw = next.distanceToSqr(at) < 1.0e-4 ? lord.getYRot() : (float) (Mth.atan2(next.z - at.z, next.x - at.x) * Mth.RAD_TO_DEG) - 90.0f;
-+        lord.snapTo(OX + at.x, y, OZ + at.z, Mth.approachDegrees(lord.getYRot(), yaw, 10.0f), 0.0f);
-+        lord.setYHeadRot(lord.getYRot());
-+        lord.setYBodyRot(lord.getYRot());
++        var mover = lord.getVehicle() == null ? lord : lord.getVehicle();
++        mover.snapTo(OX + at.x, y, OZ + at.z, Mth.approachDegrees(mover.getYRot(), yaw, 10.0f), 0.0f);
++        mover.setYHeadRot(mover.getYRot());
++        mover.setYBodyRot(mover.getYRot());
++        if (mover != lord) {
++            lord.setYRot(mover.getYRot());
++            lord.setYHeadRot(mover.getYRot());
++            lord.setYBodyRot(mover.getYRot());
++        }
 +        s[1] = s[0];
 +    }
 +}
@@ -646,10 +709,10 @@ index 72b09c5e..1cd2e926 100644
          level.getServer().getPlayerList().placeNewPlayer(connection, guest, cookie);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/MemorialTabletRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/MemorialTabletRenderer.java
 new file mode 100644
-index 00000000..ca203c23
+index 00000000..848ba8fc
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/MemorialTabletRenderer.java
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,145 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -672,6 +735,7 @@ index 00000000..ca203c23
 +import net.minecraft.core.Direction;
 +import net.minecraft.network.chat.Component;
 +import net.minecraft.util.FormattedCharSequence;
++import net.minecraft.util.LightCoordsUtil;
 +import net.minecraft.world.item.ItemDisplayContext;
 +import net.minecraft.world.item.ItemStack;
 +import net.minecraft.world.phys.Vec3;
@@ -680,11 +744,11 @@ index 00000000..ca203c23
 +/** Schlägt die Namen der Gefallenen in die Bronzeplatte einer {@link MemorialTabletBlock Tafel} und legt die Blumen davor (seit 2.0, Teil 10). */
 +public class MemorialTabletRenderer implements BlockEntityRenderer<MemorialTabletBlockEntity, MemorialTabletRenderer.State> {
 +    /** Die Platte: so breit (Blöcke) darf eine Zeile werden. */
-+    private static final float WIDTH = 0.80f;
++    private static final float WIDTH = 0.72f;
 +    private static final float SCALE = 1.0f / 104.0f;
-+    private static final int GOLD = 0xFFF0D08A;
-+    private static final int NAME = 0xFFD9B878;
-+    private static final int PALE = 0xFFA78C60;
++    private static final int GOLD = 0xFFFFE29A;
++    private static final int NAME = 0xFFF2D9A4;
++    private static final int PALE = 0xFFC9AC78;
 +
 +    /** Eine Zeile: der Text, seine Farbe, wie groß, und wo ihre Oberkante liegt (Blöcke unter der Oberkante der Tafel). */
 +    private record Line(FormattedCharSequence text, int width, int color, float scale, float y) {}
@@ -722,8 +786,12 @@ index 00000000..ca203c23
 +        BlockEntityRenderer.super.extractRenderState(tablet, state, partialTicks, cameraPosition, breakProgress);
 +        var block = tablet.getBlockState();
 +        state.yaw = (block.hasProperty(MemorialTabletBlock.FACING) ? block.getValue(MemorialTabletBlock.FACING) : Direction.NORTH).toYRot();
++        // (im Block selbst ist es finster: Es zählt das Licht davor)
++        if (tablet.getLevel() != null && block.hasProperty(MemorialTabletBlock.FACING)) {
++            state.lightCoords = LightCoordsUtil.getLightCoords(tablet.getLevel(), tablet.getBlockPos().relative(block.getValue(MemorialTabletBlock.FACING)));
++        }
 +        state.lines.clear();
-+        float y = 0.15f;
++        float y = 0.16f;
 +        if (tablet.page() == 0) {
 +            this.line(state, Component.translatable("gui.kingdomsatwar.fallen.heading").withStyle(ChatFormatting.BOLD), GOLD, 1.0f, y);
 +            y += 0.115f;
@@ -735,9 +803,14 @@ index 00000000..ca203c23
 +                this.line(state, Component.translatable("gui.kingdomsatwar.fallen.nobody"), NAME, 0.9f, 0.50f);
 +            }
 +        }
++        // alle Namen einer Tafel gleich groß, wie aus einer Hand
++        float size = 0.86f;
 +        for (Component name : tablet.names()) {
-+            this.line(state, name, NAME, 1.0f, y);
-+            y += 0.108f;
++            size = Math.min(size, WIDTH / (Math.max(1, this.font.width(name)) * SCALE));
++        }
++        for (Component name : tablet.names()) {
++            this.line(state, name, NAME, size, y);
++            y += 0.103f;
 +        }
 +        state.flowers.clear();
 +        state.drop = tablet.drop();
@@ -757,7 +830,7 @@ index 00000000..ca203c23
 +    private void line(State state, Component text, int color, float scale, float y) {
 +        int width = this.font.width(text);
 +        float fit = Math.min(scale, WIDTH / (width * SCALE));
-+        state.lines.add(new Line(text.getVisualOrderText(), width, color, fit, y + (scale - fit) * 4.0f * SCALE));
++        state.lines.add(new Line(text.getVisualOrderText(), width, color, fit, y + (1.0f - fit) * 4.0f * SCALE));
 +    }
 +
 +    @Override
@@ -1041,10 +1114,10 @@ index 61b3a80c..6b383e20 100644
          t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java
 new file mode 100644
-index 00000000..fa5126b2
+index 00000000..57ff16c7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HonourLang.java
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,74 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zu Orden, Ehrenmal und Triumphzug (seit 2.0, Teil 10). */
@@ -1116,8 +1189,7 @@ index 00000000..fa5126b2
 +        text.add("triumph.kingdomsatwar.done", "%1$s will not forget this day. For %2$s days everyone is happier, and your soldiers are full of courage.",
 +                "%1$s wird diesen Tag nicht vergessen. %2$s Tage lang sind alle zufriedener, und deine Soldaten sind voller Mut.");
 +        text.add("honour.kingdomsatwar.command.nobody", "None of your soldiers is near.", "Keiner deiner Soldaten ist in der Nähe.");
-+        text.add("gui.kingdomsatwar.fallen.flowers", "Right-click a tablet with a flower: your soldiers fight with more courage that day.",
-+                "Rechtsklick auf eine Tafel mit einer Blume: An diesem Tag kämpfen deine Soldaten mutiger.");
++        text.add("gui.kingdomsatwar.fallen.flowers", "Flowers on a tablet give your soldiers courage for a day.", "Blumen an einer Tafel machen deinen Soldaten einen Tag lang Mut.");
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
@@ -1796,6 +1868,21 @@ index 5d1f6b94..2bfb2732 100644
          ItemStack weapon = soldier.getMainHandItem();
          if (soldier.isPassenger()) {
              return weapon.getItem() instanceof BowItem ? "riderbow" : "rider";
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
+index e9fad310..eb5dfd3e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
+@@ -391,6 +391,10 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
+         this.house = area;
+     }
+ 
++    public @Nullable BoundingBox house() {
++        return this.house;
++    }
++
+     /** Ist der Bewohner gerade in seinem Haus (oder auf dessen Grundstück)? */
+     public boolean atHome() {
+         return this.house != null && this.house.isInside(this.blockPosition());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
 index 212dc411..b1efa4df 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
@@ -2846,10 +2933,10 @@ index 00000000..b1184e99
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Honours.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Honours.java
 new file mode 100644
-index 00000000..816f121c
+index 00000000..3dfe45c2
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Honours.java
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,233 @@
 +package io.github.sirschrolli.kingdomsatwar.war.honour;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3077,8 +3164,11 @@ index 00000000..816f121c
 +
 +    /** Ist dieses Wesen einer der eigenen Leute dessen, der es ansieht? */
 +    public static boolean waits(SoldierEntity man, @Nullable Entity viewer) {
-+        return man.deeds() != 0 && man.honoured() <= 0 && viewer != null && viewer.getUUID().equals(man.getOwnerId());
++        return man.deeds() != 0 && man.honoured() <= 0 && viewer != null && (shown || viewer.getUUID().equals(man.getOwnerId()));
 +    }
++
++    /** Nur für Vorführungen: Jeder sieht, wer einen Orden verdient hat. */
++    public static boolean shown;
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MarchGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MarchGoal.java
 new file mode 100644
@@ -3487,7 +3577,7 @@ index 00000000..c3789be7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
 new file mode 100644
-index 00000000..4492f9b1
+index 00000000..76049627
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/SpectateGoal.java
 @@ -0,0 +1,107 @@
@@ -3553,7 +3643,7 @@ index 00000000..4492f9b1
 +            this.cheer(0);
 +            if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
 +                this.repath = 12;
-+                this.citizen.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.0);
++                this.citizen.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.25);                 // (etwas schneller als der Zug, sonst käme er nie nach vorn)
 +            }
 +            return;
 +        }
@@ -3600,10 +3690,10 @@ index 00000000..4492f9b1
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
 new file mode 100644
-index 00000000..eda65ccd
+index 00000000..ecb78fb4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-@@ -0,0 +1,614 @@
+@@ -0,0 +1,624 @@
 +package io.github.sirschrolli.kingdomsatwar.war.honour;
 +
 +import com.mojang.serialization.Codec;
@@ -4053,6 +4143,10 @@ index 00000000..eda65ccd
 +        }
 +        Vec3 side = new Vec3(-dir.z, 0.0, dir.x);
 +        int number = 0;
++        int right = 0;                                                                        // so viele mehr stehen rechts des Wegs als links
++        for (Spot spot : parade.crowd.values()) {
++            right += (spot.at.x - lord.getX()) * side.x + (spot.at.z - lord.getZ()) * side.z > 0.0 ? 1 : -1;
++        }
 +        for (Town.Resident resident : town.residents()) {
 +            number++;
 +            if (!(level.getEntity(resident.entity()) instanceof CitizenEntity citizen) || !citizen.isAlive() || citizen.isSleeping() || citizen.rebelState() != 0
@@ -4075,17 +4169,23 @@ index 00000000..eda65ccd
 +                }
 +                continue;
 +            }
++            // die einen laufen gleich wieder nach vorn, die anderen bleiben, bis der ganze Zug vorbei ist
++            double lasts = number % 2 == 0 ? 5.0 : 4.0 + parade.men.size() * 0.95;
 +            if (old != null) {
 +                Vec3 to = old.at.subtract(lord.position());
-+                boolean passed = to.x * dir.x + to.z * dir.z < -(4.0 + parade.men.size() * 0.95);
-+                if (!passed && old.at.distanceToSqr(lord.position()) < 26.0 * 26.0 && parade.age - old.since < 900) {
++                boolean passed = to.x * dir.x + to.z * dir.z < -lasts;
++                if (!passed && old.at.distanceToSqr(lord.position()) < 30.0 * 30.0 && parade.age - old.since < 900) {
 +                    continue;
 +                }
 +            }
-+            for (int i = 0; i < 10; i++) {
-+                Vec3 at = ground(level, lord.position().add(dir.scale(4.0 + random.nextDouble() * 11.0)).add(side.scale((random.nextBoolean() ? 1.0 : -1.0) * (2.9 + random.nextDouble() * 1.6))));
++            // er bleibt auf seiner Straßenseite (niemand läuft dem Herrn vor die Füße), nur wer weit voraus ist, wechselt dorthin, wo weniger stehen
++            Vec3 from = citizen.position().subtract(lord.position());
++            double ahead = from.x * dir.x + from.z * dir.z;
++            double which = ahead > 9.0 && Math.abs(right) > 2 ? -Math.signum(right) : from.x * side.x + from.z * side.z > 0.0 ? 1.0 : -1.0;
++            for (int i = 0; i < 12; i++) {
++                Vec3 at = ground(level, lord.position().add(dir.scale(4.0 + random.nextDouble() * 11.0)).add(side.scale((i < 9 ? which : -which) * (2.9 + random.nextDouble() * 1.7))));
 +                BlockPos pos = BlockPos.containing(at);
-+                if (stands(level, pos) && level.canSeeSky(pos.above()) && parade.crowd.values().stream().noneMatch(s -> s.at.distanceToSqr(at) < 1.3 * 1.3)) {
++                if (stands(level, pos) && level.canSeeSky(pos.above()) && parade.crowd.values().stream().noneMatch(s -> s.at.distanceToSqr(at) < 1.25 * 1.25)) {
 +                    parade.crowd.put(citizen.getUUID(), new Spot(at, parade.age));
 +                    break;
 +                }
@@ -4218,6 +4318,1036 @@ index 00000000..eda65ccd
 +        return parade == null ? -1.0 : parade.feast >= 0 ? 1000.0 : parade.walked;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java
+new file mode 100644
+index 00000000..031cebd1
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java
+@@ -0,0 +1,403 @@
++package io.github.sirschrolli.kingdomsatwar.war.ruin;
++
++import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.Volcanic;
++import io.github.sirschrolli.kingdomsatwar.registry.Wildfire;
++import java.util.ArrayDeque;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.tags.BlockTags;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.BedBlock;
++import net.minecraft.world.level.block.DoorBlock;
++import net.minecraft.world.level.block.RotatedPillarBlock;
++import net.minecraft.world.level.block.SlabBlock;
++import net.minecraft.world.level.block.StairBlock;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.block.state.properties.Property;
++import net.minecraft.world.level.block.state.properties.SlabType;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++
++/**
++ * Wie ein Haus nach dem Brand aussieht: Das Dach ist fort, die Mauern stehen noch mannshoch mit zackigem Rand (an den Ecken höher), der steinerne Kamin ragt allein in den Himmel, das Holz ist
++ * verkohlt, drinnen liegen gestürzte Balken, Asche und Schutt, ringsum ist die Erde verbrannt. Was hängt, fällt: Nichts schwebt. Truhen und alles andere mit Inhalt bleibt stehen.
++ */
++final class Arson {
++    /** So weit (Blöcke) um das Haus brennt die Erde, und so weit ragt ein Dach über die Mauer. */
++    private static final int AROUND = 2;
++    /** So weit zur Seite trägt ein Balken, der nirgends aufliegt. */
++    private static final int SPAN = 3;
++    private static final int FAR = 1_000_000;
++
++    private final ServerLevel level;
++    private final BoundingBox box;
++    private final RandomSource random;
++    private final int floor;
++    private final int x0;
++    private final int y0;
++    private final int z0;
++    private final int w;
++    private final int h;
++    private final int d;
++    private final BlockState[] old;
++    private final BlockState[] now;
++
++    private Arson(ServerLevel level, BoundingBox house, long seed) {
++        this.level = level;
++        this.box = house;
++        this.random = RandomSource.create(seed);
++        // (der Kasten eines Hauses beginnt zwei Blöcke unter seinem Fußboden)
++        this.floor = house.minY() + 2;
++        this.x0 = house.minX() - AROUND;
++        this.z0 = house.minZ() - AROUND;
++        this.y0 = this.floor - 1;
++        this.w = house.getXSpan() + 2 * AROUND;
++        this.d = house.getZSpan() + 2 * AROUND;
++        this.h = house.maxY() - this.y0 + 1;
++        this.old = new BlockState[this.w * this.h * this.d];
++        for (int cell = 0; cell < this.old.length; cell++) {
++            this.old[cell] = level.getBlockState(this.pos(cell));
++        }
++        this.now = this.old.clone();
++    }
++
++    /**
++     * Brennt {@code house} nieder und merkt sich darin, was vorher dort stand.
++     *
++     * @param others die Kästen der Nachbarhäuser: Ihnen geschieht nichts
++     */
++    static void burn(ServerLevel level, Ruin.House house, List<BoundingBox> others, long seed) {
++        Arson fire = new Arson(level, house.box, seed);
++        fire.walls(others);
++        fire.fall();
++        fire.rubble();
++        fire.scorch(others);
++        fire.apply(house);
++    }
++
++    private int at(int x, int y, int z) {
++        return (y * this.d + z) * this.w + x;
++    }
++
++    private BlockPos pos(int cell) {
++        return new BlockPos(this.x0 + cell % this.w, this.y0 + cell / (this.w * this.d), this.z0 + cell / this.w % this.d);
++    }
++
++    private boolean inside(int x, int z) {
++        return x >= AROUND && z >= AROUND && x < this.w - AROUND && z < this.d - AROUND;
++    }
++
++    private static boolean elsewhere(List<BoundingBox> others, int x, int z) {
++        for (BoundingBox other : others) {
++            if (x >= other.minX() && x <= other.maxX() && z >= other.minZ() && z <= other.maxZ()) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    // =====================================================================================
++    // Was brennt
++    // =====================================================================================
++
++    private static boolean wooden(BlockState state) {
++        return state.is(BlockTags.LOGS) || state.is(BlockTags.PLANKS) || state.is(BlockTags.WOODEN_STAIRS) || state.is(BlockTags.WOODEN_SLABS);
++    }
++
++    /** Brennt ab, ohne dass etwas davon bleibt (Türen, Betten, Zäune, Stoffe, Stroh, Pflanzen). */
++    private static boolean tinder(BlockState state) {
++        return state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.WOODEN_TRAPDOORS) || state.is(BlockTags.WOODEN_FENCES) || state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.BEDS)
++                || state.is(BlockTags.WOOL) || state.is(BlockTags.WOOL_CARPETS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.WOODEN_PRESSURE_PLATES)
++                || state.is(BlockTags.WOODEN_BUTTONS) || state.is(Blocks.HAY_BLOCK) || state.is(Blocks.BOOKSHELF) || state.is(Blocks.LADDER) || state.ignitedByLava();
++    }
++
++    /** Der Boden der Landschaft: Ihm tut das Feuer nichts. */
++    private static boolean land(BlockState state) {
++        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.FARMLAND)
++                || !state.getFluidState().isEmpty();
++    }
++
++    private static boolean solid(BlockState state) {
++        return state.blocksMotion() && !state.is(BlockTags.LEAVES);
++    }
++
++    @SuppressWarnings({"rawtypes", "unchecked"})
++    private static BlockState like(BlockState from, BlockState to) {
++        for (Property property : from.getProperties()) {
++            if (to.hasProperty(property)) {
++                to = to.setValue(property, from.getValue(property));
++            }
++        }
++        return to;
++    }
++
++    /** Dasselbe Stück, verkohlt. */
++    private static BlockState charred(BlockState state) {
++        if (state.is(BlockTags.LOGS)) {
++            return like(state, ModBlocks.CHARRED_LOG.get().defaultBlockState());
++        }
++        if (state.getBlock() instanceof StairBlock) {
++            return like(state, ModBlocks.CHARRED_PLANKS.stairs().get().defaultBlockState());
++        }
++        if (state.getBlock() instanceof SlabBlock) {
++            return like(state, ModBlocks.CHARRED_PLANKS.slab().get().defaultBlockState());
++        }
++        return ModBlocks.CHARRED_PLANKS.base().get().defaultBlockState();
++    }
++
++    /** Ein weicher Verlauf zwischen 0 und 1 (damit der Mauerrand in Zacken läuft und nicht flimmert). */
++    private double wave(double x, double z, double phase) {
++        return 0.5 + 0.25 * (Math.sin(x * 0.83 + phase) + Math.sin(z * 0.71 + phase * 1.7)) * 0.9 + 0.12 * Math.sin((x + z) * 1.9 + phase * 2.3);
++    }
++
++    // =====================================================================================
++    // Dach und Mauern
++    // =====================================================================================
++
++    private void walls(List<BoundingBox> others) {
++        double phase = this.random.nextDouble() * 20.0;
++        // der Kamin: wo Stein vom Fußboden bis ganz nach oben reicht (ganze Mauern aus Stein sind keiner)
++        int[] stone = new int[this.w * this.d];
++        int highest = 0;
++        for (int x = AROUND; x < this.w - AROUND; x++) {
++            for (int z = AROUND; z < this.d - AROUND; z++) {
++                int y = 1;
++                while (y + 1 < this.h && solid(this.old[this.at(x, y + 1, z)]) && !wooden(this.old[this.at(x, y + 1, z)]) && !tinder(this.old[this.at(x, y + 1, z)])) {
++                    y++;
++                }
++                stone[z * this.w + x] = y;
++                highest = Math.max(highest, y);
++            }
++        }
++        int tall = Math.max(8, highest - 1);
++        boolean one = Arrays.stream(stone).filter(y -> y >= tall).count() <= 9;
++        for (int x = 0; x < this.w; x++) {
++            for (int z = 0; z < this.d; z++) {
++                if (!this.inside(x, z) && elsewhere(others, this.x0 + x, this.z0 + z)) {
++                    continue;
++                }
++                boolean chimney = one && stone[z * this.w + x] >= tall;
++                int edge = Math.min(Math.min(x - AROUND, this.w - 1 - AROUND - x), Math.min(z - AROUND, this.d - 1 - AROUND - z));
++                boolean corner = Math.min(x - AROUND, this.w - 1 - AROUND - x) <= 1 && Math.min(z - AROUND, this.d - 1 - AROUND - z) <= 1;
++                double stands = 1.3 + 3.7 * Mth.clamp(this.wave(this.x0 + x, this.z0 + z, phase), 0.0, 1.0) + (corner ? 1.6 : 0.0) + this.random.nextDouble() * 0.9 - (edge > 1 ? 1.6 : 0.0);
++                for (int y = 1; y < this.h; y++) {
++                    int cell = this.at(x, y, z);
++                    BlockState state = this.old[cell];
++                    if (state.isAir() || state.hasBlockEntity() && !state.is(BlockTags.ALL_SIGNS) && !state.is(BlockTags.BANNERS)) {
++                        continue;
++                    }
++                    int over = y - 1;                                                          // Blöcke über dem Fußboden (0: er selbst)
++                    if (!this.inside(x, z) && (over < 3 || land(state))) {
++                        continue;                                                              // ringsum nur der Dachüberstand
++                    }
++                    if (chimney && y <= stone[z * this.w + x]) {
++                        continue;
++                    }
++                    if (over == 0) {
++                        if (wooden(state) && this.random.nextInt(100) < 64) {
++                            this.now[cell] = charred(state);
++                        }
++                        continue;
++                    }
++                    if (land(state)) {
++                        continue;
++                    }
++                    if (over > stands) {
++                        // nur einzelne Balken stehen noch
++                        boolean beam = state.is(BlockTags.LOGS) && over < stands + 3.0 && this.random.nextInt(100) < 38;
++                        this.now[cell] = beam ? charred(state) : Blocks.AIR.defaultBlockState();
++                    } else if (wooden(state)) {
++                        this.now[cell] = charred(state);
++                    } else if (tinder(state) || !solid(state) && this.random.nextInt(100) < 80) {
++                        this.now[cell] = Blocks.AIR.defaultBlockState();
++                    }
++                }
++            }
++        }
++    }
++
++    /** Was keinen Halt mehr hat, fällt: Senkrecht trägt alles, zur Seite nur {@value #SPAN} Blöcke weit. */
++    private void fall() {
++        int[] cost = new int[this.now.length];
++        Arrays.fill(cost, FAR);
++        ArrayDeque<Integer> open = new ArrayDeque<>();
++        for (int x = 0; x < this.w; x++) {
++            for (int z = 0; z < this.d; z++) {
++                for (int y = 0; y <= 1; y++) {
++                    int cell = this.at(x, y, z);
++                    if (solid(this.now[cell])) {
++                        cost[cell] = 0;
++                        open.add(cell);
++                    }
++                }
++            }
++        }
++        while (!open.isEmpty()) {
++            int cell = open.pollFirst();
++            int x = cell % this.w;
++            int z = cell / this.w % this.d;
++            int y = cell / (this.w * this.d);
++            for (Direction side : Direction.values()) {
++                int nx = x + side.getStepX();
++                int ny = y + side.getStepY();
++                int nz = z + side.getStepZ();
++                if (nx < 0 || ny < 0 || nz < 0 || nx >= this.w || ny >= this.h || nz >= this.d) {
++                    continue;
++                }
++                int next = this.at(nx, ny, nz);
++                int more = side == Direction.UP ? 0 : 1;
++                if (solid(this.now[next]) && cost[next] > cost[cell] + more) {
++                    cost[next] = cost[cell] + more;
++                    if (more == 0) {
++                        open.addFirst(next);
++                    } else {
++                        open.addLast(next);
++                    }
++                }
++            }
++        }
++        for (int cell = this.w * this.d * 2; cell < this.now.length; cell++) {
++            if (solid(this.now[cell]) && cost[cell] > SPAN && !this.now[cell].hasBlockEntity()) {
++                this.now[cell] = Blocks.AIR.defaultBlockState();
++            }
++        }
++    }
++
++    // =====================================================================================
++    // Was am Boden liegt
++    // =====================================================================================
++
++    private void rubble() {
++        for (int x = AROUND; x < this.w - AROUND; x++) {
++            for (int z = AROUND; z < this.d - AROUND; z++) {
++                int cell = this.at(x, 2, z);
++                BlockState below = this.now[this.at(x, 1, z)];
++                if (!this.now[cell].isAir() || !below.isFaceSturdy(this.level, this.pos(this.at(x, 1, z)), Direction.UP)) {
++                    continue;
++                }
++                int roll = this.random.nextInt(100);
++                if (roll < 13) {
++                    this.now[cell] = ModBlocks.CHARRED_PLANKS.slab().get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
++                } else if (roll < 21) {
++                    // ein gestürzter Balken, wenn Platz ist, zwei Blöcke lang
++                    Direction.Axis axis = this.random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
++                    BlockState log = ModBlocks.CHARRED_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
++                    this.now[cell] = log;
++                    int nx = x + (axis == Direction.Axis.X ? 1 : 0);
++                    int nz = z + (axis == Direction.Axis.Z ? 1 : 0);
++                    if (this.inside(nx, nz) && this.now[this.at(nx, 2, nz)].isAir()) {
++                        this.now[this.at(nx, 2, nz)] = log;
++                    }
++                } else if (roll < 27) {
++                    this.now[cell] = Blocks.COBBLESTONE_SLAB.defaultBlockState();
++                } else if (roll < 74) {
++                    this.now[cell] = Volcanic.FRESH_ASH.get().defaultBlockState();
++                }
++            }
++        }
++    }
++
++    /** Ringsum ist das Gras verbrannt und die Asche verweht. */
++    private void scorch(List<BoundingBox> others) {
++        for (int x = 0; x < this.w; x++) {
++            for (int z = 0; z < this.d; z++) {
++                if (this.inside(x, z) || elsewhere(others, this.x0 + x, this.z0 + z)) {
++                    continue;
++                }
++                double off = Math.hypot(Math.max(0, Math.max(AROUND - x, x - (this.w - 1 - AROUND))), Math.max(0, Math.max(AROUND - z, z - (this.d - 1 - AROUND))));
++                if (this.random.nextDouble() > 0.95 - 0.28 * off) {
++                    continue;
++                }
++                for (int y = 3; y >= 0; y--) {
++                    int cell = this.at(x, y, z);
++                    BlockState state = this.now[cell];
++                    if (state.isAir() || !solid(state)) {
++                        continue;
++                    }
++                    int up = this.at(x, y + 1, z);
++                    if (state.is(Blocks.GRASS_BLOCK)) {
++                        this.now[cell] = Wildfire.BURNT_SOIL.get().defaultBlockState();
++                        if (!this.now[up].hasBlockEntity() && !solid(this.now[up]) && this.now[up].getFluidState().isEmpty()) {
++                            this.now[up] = this.random.nextInt(5) < 2 ? Volcanic.FRESH_ASH.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
++                        }
++                    } else if (state.isFaceSturdy(this.level, this.pos(cell), Direction.UP) && this.now[up].isAir() && this.random.nextInt(3) == 0) {
++                        this.now[up] = Volcanic.FRESH_ASH.get().defaultBlockState();
++                    }
++                    break;
++                }
++            }
++        }
++    }
++
++    // =====================================================================================
++    // In die Welt
++    // =====================================================================================
++
++    private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
++
++    private void apply(Ruin.House house) {
++        // (ganze Türen und Betten: Eine Hälfte allein gibt es nicht)
++        for (int cell = 0; cell < this.now.length; cell++) {
++            BlockState state = this.old[cell];
++            if (this.now[cell] == state || !(state.getBlock() instanceof DoorBlock) && !(state.getBlock() instanceof BedBlock)) {
++                continue;
++            }
++            BlockPos at = this.pos(cell);
++            BlockPos other = state.getBlock() instanceof DoorBlock
++                    ? state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? at.above() : at.below()
++                    : at.relative(BedBlock.getConnectedDirection(state));
++            int there = this.cell(other);
++            if (there >= 0 && this.old[there].is(state.getBlock())) {
++                this.now[there] = Blocks.AIR.defaultBlockState();
++            }
++        }
++        List<Integer> changed = new ArrayList<>();
++        for (int cell = 0; cell < this.now.length; cell++) {
++            if (this.now[cell] != this.old[cell]) {
++                changed.add(cell);
++            }
++        }
++        // von oben nach unten: So fällt beim Setzen nichts von selbst ab
++        for (int i = changed.size() - 1; i >= 0; i--) {
++            this.level.setBlock(this.pos(changed.get(i)), this.now[changed.get(i)], QUIET);
++        }
++        // was jetzt an nichts mehr hängt (Fackeln, Ranken, Laternen), ist auch fort
++        for (int round = 0; round < 3; round++) {
++            boolean any = false;
++            for (int cell = this.now.length - 1; cell >= 0; cell--) {
++                BlockPos at = this.pos(cell);
++                BlockState state = this.now[cell];
++                if (!state.isAir() && !solid(state) && !state.hasBlockEntity() && state.getFluidState().isEmpty() && !state.canSurvive(this.level, at)) {
++                    this.now[cell] = Blocks.AIR.defaultBlockState();
++                    this.level.setBlock(at, this.now[cell], QUIET);
++                    any = true;
++                }
++            }
++            if (!any) {
++                break;
++            }
++        }
++        house.was.clear();
++        for (int cell = 0; cell < this.now.length; cell++) {
++            if (this.now[cell] != this.old[cell]) {
++                house.was.put(this.pos(cell).asLong(), this.old[cell]);
++            }
++        }
++        house.burnt = true;
++        house.back = 0;
++    }
++
++    private int cell(BlockPos pos) {
++        int x = pos.getX() - this.x0;
++        int y = pos.getY() - this.y0;
++        int z = pos.getZ() - this.z0;
++        return x < 0 || y < 0 || z < 0 || x >= this.w || y >= this.h || z >= this.d ? -1 : this.at(x, y, z);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
+new file mode 100644
+index 00000000..624c2d83
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
+@@ -0,0 +1,384 @@
++package io.github.sirschrolli.kingdomsatwar.war.ruin;
++
++import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.EnumSet;
++import java.util.Locale;
++import java.util.Optional;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.syncher.EntityDataAccessor;
++import net.minecraft.network.syncher.EntityDataSerializers;
++import net.minecraft.network.syncher.SynchedEntityData;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvent;
++import net.minecraft.tags.DamageTypeTags;
++import net.minecraft.util.Mth;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.PathfinderMob;
++import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.ai.goal.FloatGoal;
++import net.minecraft.world.entity.ai.goal.Goal;
++import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
++import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
++import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
++import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.pathfinder.Path;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Leute, die der Krieg um ihr Zuhause gebracht hat (seit 2.0, Teil 10): Flüchtlinge mit allem, was sie tragen können, ihre Kinder, der Älteste eines geplünderten Dorfs und die Zimmerleute, die
++ * es wieder aufbauen. Wohin sie gehen, sagen {@link Refugees} und {@link Ruins}; niemand kann ihnen etwas tun.
++ */
++public class DisplacedEntity extends PathfinderMob implements Townsfolk {
++    public enum Role {
++        REFUGEE("refugee"), CHILD("child"), ELDER("steward_elder"), CARPENTER("builder");
++
++        private final String trade;
++
++        Role(String trade) {
++            this.trade = trade;
++        }
++
++        public String id() {
++            return this.name().toLowerCase(Locale.ROOT);
++        }
++    }
++
++    private static final EntityDataAccessor<Byte> DATA_ROLE = SynchedEntityData.defineId(DisplacedEntity.class, EntityDataSerializers.BYTE);
++    private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(DisplacedEntity.class, EntityDataSerializers.BYTE);
++    private static final int FEMALE = 1;
++    private static final int SITS = 2;
++    private static final int WORKS = 4;
++    private static final int ASKS = 8;
++    private static final int CHEERS = 16;
++    /** So groß ist ein Kind, gemessen an einem Erwachsenen. */
++    private static final double SMALL = 0.64;
++
++    private String personName = "";
++    /** Seine Gruppe oder sein Dorf (wer ihn nicht mehr kennt, schickt ihn fort). */
++    private @Nullable UUID group;
++    private @Nullable Vec3 way;
++    private double pace = 0.42;
++
++    public DisplacedEntity(EntityType<? extends DisplacedEntity> type, Level level) {
++        super(type, level);
++        if (this.getNavigation() instanceof GroundPathNavigation navigation) {
++            navigation.setCanOpenDoors(true);
++        }
++        this.setPersistenceRequired();
++    }
++
++    public static AttributeSupplier.Builder createAttributes() {
++        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.FOLLOW_RANGE, 48.0).add(Attributes.STEP_HEIGHT, 1.0);
++    }
++
++    @Override
++    protected void defineSynchedData(SynchedEntityData.Builder builder) {
++        super.defineSynchedData(builder);
++        builder.define(DATA_ROLE, (byte) 0);
++        builder.define(DATA_STATE, (byte) 0);
++    }
++
++    @Override
++    protected void registerGoals() {
++        this.goalSelector.addGoal(0, new FloatGoal(this));
++        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
++        this.goalSelector.addGoal(2, new Journey(this));
++        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0f, 0.5f));
++        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
++    }
++
++    // =====================================================================================
++    // Wer er ist
++    // =====================================================================================
++
++    void become(Role role, String name, boolean female, @Nullable UUID group) {
++        this.entityData.set(DATA_ROLE, (byte) role.ordinal());
++        this.entityData.set(DATA_STATE, (byte) (female ? FEMALE : 0));
++        this.personName = name;
++        this.group = group;
++        this.grow();
++        this.named();
++    }
++
++    private void grow() {
++        if (this.getAttribute(Attributes.SCALE) != null) {
++            this.getAttribute(Attributes.SCALE).setBaseValue(this.role() == Role.CHILD ? SMALL : 1.0);
++        }
++        this.refreshDimensions();
++    }
++
++    private void named() {
++        Role role = this.role();
++        this.setCustomName(role == Role.REFUGEE || role == Role.CHILD
++                ? Component.literal(this.personName).withStyle(this.asks() ? ChatFormatting.GOLD : ChatFormatting.WHITE)
++                : Component.translatable("refugee.kingdomsatwar.role." + role.id(), this.personName).withStyle(role == Role.ELDER ? ChatFormatting.GOLD : ChatFormatting.WHITE));
++        this.setCustomNameVisible(role == Role.ELDER || this.asks());
++    }
++
++    public Role role() {
++        return Role.values()[Math.floorMod(this.entityData.get(DATA_ROLE), Role.values().length)];
++    }
++
++    public String personName() {
++        return this.personName;
++    }
++
++    public @Nullable UUID group() {
++        return this.group;
++    }
++
++    private boolean is(int flag) {
++        return (this.entityData.get(DATA_STATE) & flag) != 0;
++    }
++
++    private void set(int flag, boolean on) {
++        int state = this.entityData.get(DATA_STATE);
++        int next = on ? state | flag : state & ~flag;
++        if (next != state) {
++            this.entityData.set(DATA_STATE, (byte) next);
++        }
++    }
++
++    /** Er spricht für seine Leute und wartet auf eine Antwort. */
++    public boolean asks() {
++        return this.is(ASKS);
++    }
++
++    void asks(boolean asks) {
++        if (asks != this.asks()) {
++            this.set(ASKS, asks);
++            this.named();
++        }
++    }
++
++    void sit(boolean sits) {
++        this.set(SITS, sits);
++    }
++
++    public boolean sits() {
++        return this.is(SITS);
++    }
++
++    void cheer(boolean cheers) {
++        this.set(CHEERS, cheers);
++    }
++
++    void work(boolean works) {
++        this.set(WORKS, works);
++    }
++
++    @Override
++    public String trade() {
++        return this.role().trade;
++    }
++
++    @Override
++    public boolean isFeminine() {
++        return this.is(FEMALE);
++    }
++
++    @Override
++    public boolean isWorking() {
++        return this.is(WORKS);
++    }
++
++    @Override
++    public @Nullable String posture() {
++        return this.is(SITS) ? "sitzt_boden" : this.is(CHEERS) ? "jubelt" : null;
++    }
++
++    // =====================================================================================
++    // Unterwegs
++    // =====================================================================================
++
++    /** Geh dorthin ({@code null}: bleib, wo du bist). */
++    void send(@Nullable Vec3 to, double pace) {
++        this.way = to;
++        this.pace = pace;
++        if (to != null) {
++            this.sit(false);
++            this.work(false);
++        }
++    }
++
++    @Nullable Vec3 way() {
++        return this.way;
++    }
++
++    /** Ist er angekommen (oder will er nirgendwohin)? */
++    boolean there(double near) {
++        return this.way == null || this.way.distanceToSqr(this.getX(), this.way.y, this.getZ()) < near * near && Math.abs(this.way.y - this.getY()) < 4.0;
++    }
++
++    /** Er geht seinen Weg, auch wenn er lang ist: in Abschnitten, und wo es nicht weitergeht, sucht er sich ein Stück daneben. */
++    private static final class Journey extends Goal {
++        private final DisplacedEntity who;
++        private int wait;
++        private int stuck;
++        private Vec3 last = Vec3.ZERO;
++
++        Journey(DisplacedEntity who) {
++            this.who = who;
++            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
++        }
++
++        @Override
++        public boolean canUse() {
++            return !this.who.there(0.9);
++        }
++
++        @Override
++        public boolean canContinueToUse() {
++            return this.canUse();
++        }
++
++        @Override
++        public void start() {
++            this.wait = 0;
++            this.stuck = 0;
++            this.last = this.who.position();
++        }
++
++        @Override
++        public boolean requiresUpdateEveryTick() {
++            return true;
++        }
++
++        @Override
++        public void tick() {
++            Vec3 to = this.who.way;
++            if (to == null) {
++                return;
++            }
++            if (--this.wait > 0 && !this.who.getNavigation().isDone()) {
++                return;
++            }
++            this.wait = 30 + this.who.random.nextInt(10);
++            this.stuck = this.who.position().distanceToSqr(this.last) < 0.5 ? this.stuck + 1 : 0;
++            this.last = this.who.position();
++            Vec3 away = to.subtract(this.who.position());
++            double far = Math.hypot(away.x, away.z);
++            Vec3 next = to;
++            if (far > 20.0 || this.stuck > 1) {
++                double step = Math.min(16.0, far);
++                double turn = this.stuck == 0 ? 0.0 : (this.who.random.nextDouble() - 0.5) * Math.min(2.6, 0.9 * this.stuck);
++                double a = Math.atan2(away.z, away.x) + turn;
++                next = this.who.position().add(Math.cos(a) * step, 0.0, Math.sin(a) * step);
++                next = new Vec3(next.x, this.who.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(next.x), Mth.floor(next.z)), next.z);
++            }
++            Path path = this.who.getNavigation().createPath(BlockPos.containing(next), far > 20.0 ? 2 : 0);
++            if (path != null) {
++                this.who.getNavigation().moveTo(path, this.who.pace);
++            }
++            if (this.stuck > 9 && far < 90.0) {
++                // er kommt einfach nicht durch: dann eben ohne ihn zu quälen das letzte Stück
++                this.who.teleportTo(to.x, to.y, to.z);
++                this.stuck = 0;
++            }
++        }
++
++        @Override
++        public void stop() {
++            this.who.getNavigation().stop();
++        }
++    }
++
++    @Override
++    protected void customServerAiStep(ServerLevel level) {
++        super.customServerAiStep(level);
++        if (this.isWorking() && this.tickCount % 24 == this.getId() % 24) {
++            this.swing(InteractionHand.MAIN_HAND);
++            this.playSound(net.minecraft.sounds.SoundEvents.WOOD_HIT, 0.55f, 0.85f + this.random.nextFloat() * 0.25f);
++        }
++        if (this.tickCount % 100 == 70 && !(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) && !Refugees.knows(level, this) && !Ruins.knows(level, this)) {
++            io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.puff(level, this);
++            this.discard();
++        }
++    }
++
++    @Override
++    public InteractionResult mobInteract(Player player, InteractionHand hand) {
++        if (!this.isAlive() || player.isSecondaryUseActive() && !player.getItemInHand(hand).isEmpty()) {
++            return super.mobInteract(player, hand);
++        }
++        if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
++            this.getLookControl().setLookAt(player, 30.0f, 30.0f);
++            boolean opened = switch (this.role()) {
++                case REFUGEE, CHILD -> Refugees.talk(server, this);
++                case ELDER, CARPENTER -> Ruins.talk(server, this);
++            };
++            this.playSound(opened ? ModSounds.humanYes(this.isFeminine()) : ModSounds.humanNo(this.isFeminine()), 0.8f, this.getVoicePitch());
++        }
++        return InteractionResult.SUCCESS;
++    }
++
++    @Override
++    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
++        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(level, source);
++    }
++
++    @Override
++    public boolean removeWhenFarAway(double distance) {
++        return false;
++    }
++
++    @Override
++    protected @Nullable SoundEvent getAmbientSound() {
++        return null;
++    }
++
++    @Override
++    protected SoundEvent getHurtSound(DamageSource source) {
++        return ModSounds.human(this.isFeminine()).hurt().get();
++    }
++
++    @Override
++    protected SoundEvent getDeathSound() {
++        return ModSounds.human(this.isFeminine()).death().get();
++    }
++
++    @Override
++    public float getVoicePitch() {
++        return (this.role() == Role.CHILD ? 1.45f : 0.94f) + ((this.getUUID().hashCode() & 0xff) / 255.0f) * 0.12f;
++    }
++
++    @Override
++    protected void addAdditionalSaveData(ValueOutput output) {
++        super.addAdditionalSaveData(output);
++        output.putString("PersonName", this.personName);
++        output.putInt("Role", this.role().ordinal());
++        output.putInt("State", this.entityData.get(DATA_STATE));
++        output.storeNullable("Group", UUIDUtil.CODEC, this.group);
++        output.storeNullable("Way", Vec3.CODEC, this.way);
++        output.putDouble("Pace", this.pace);
++    }
++
++    @Override
++    protected void readAdditionalSaveData(ValueInput input) {
++        super.readAdditionalSaveData(input);
++        this.personName = input.getStringOr("PersonName", "");
++        this.entityData.set(DATA_ROLE, (byte) input.getIntOr("Role", 0));
++        this.entityData.set(DATA_STATE, (byte) input.getIntOr("State", 0));
++        Optional<UUID> mine = input.read("Group", UUIDUtil.CODEC);
++        this.group = mine.orElse(null);
++        this.way = input.read("Way", Vec3.CODEC).orElse(null);
++        this.pace = input.getDoubleOr("Pace", 0.42);
++        this.grow();
++        this.named();
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Ruin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Ruin.java
+new file mode 100644
+index 00000000..d044b9d7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Ruin.java
+@@ -0,0 +1,225 @@
++package io.github.sirschrolli.kingdomsatwar.war.ruin;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import java.util.stream.IntStream;
++import java.util.stream.LongStream;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Ein geplündertes Dorf (seit 2.0, Teil 10, {@link Ruins}): wem es gehörte, wer es anzündete, welche Häuser brannten und was dort einmal stand. Jeder Block ist gemerkt – beim Wiederaufbau
++ * steht am Ende wieder genau dasselbe Haus da.
++ */
++public final class Ruin {
++    /** Geplündert, aber noch hat es niemand gesehen · es liegt in Schutt und Asche · alles steht wieder. */
++    public enum Stage { MARKED, BURNT, REBUILT }
++
++    /** Was ein Haus noch braucht. */
++    public static final int GOODS = 3;
++    public static final int WOOD = 0;
++    public static final int STONE = 1;
++    public static final int BREAD = 2;
++
++    // (Ströme lassen sich nur einmal lesen und taugen deshalb nicht als Vorgabe)
++    private static final Codec<long[]> LONGS = Codec.LONG_STREAM.xmap(LongStream::toArray, LongStream::of);
++    private static final Codec<int[]> INTS = Codec.INT_STREAM.xmap(IntStream::toArray, IntStream::of);
++
++    /** Ein Haus, das brannte. */
++    public static final class House {
++        private static final Codec<House> CODEC = RecordCodecBuilder.create(i -> i.group(
++                BoundingBox.CODEC.fieldOf("box").forGetter(h -> h.box),
++                Codec.STRING.fieldOf("kind").forGetter(h -> h.kind),
++                Codec.BOOL.optionalFieldOf("burnt", false).forGetter(h -> h.burnt),
++                BlockState.CODEC.listOf().optionalFieldOf("states", List.of()).forGetter(h -> List.copyOf(new java.util.LinkedHashSet<>(h.was.values()))),
++                LONGS.optionalFieldOf("at", new long[0]).forGetter(h -> h.was.keySet().stream().mapToLong(Long::longValue).toArray()),
++                INTS.optionalFieldOf("what", new int[0]).forGetter(House::numbers),
++                INTS.optionalFieldOf("need", new int[0]).forGetter(h -> h.need.clone()),
++                INTS.optionalFieldOf("have", new int[0]).forGetter(h -> h.have.clone()),
++                Codec.INT.optionalFieldOf("back", 0).forGetter(h -> h.back),
++                CompoundTag.CODEC.listOf().optionalFieldOf("family", List.of()).forGetter(h -> List.copyOf(h.family)),
++                BlockPos.CODEC.optionalFieldOf("door").forGetter(h -> java.util.Optional.ofNullable(h.door))
++        ).apply(i, House::new));
++
++        public final BoundingBox box;
++        /** Was für ein Haus es war ({@code VillageBuilding#id}). */
++        public final String kind;
++        boolean burnt;
++        /** Was an jeder veränderten Stelle stand, von unten nach oben. */
++        final Map<Long, BlockState> was = new LinkedHashMap<>();
++        final int[] need = new int[GOODS];
++        final int[] have = new int[GOODS];
++        /** So viele dieser Blöcke stehen wieder. */
++        int back;
++        /** Wer hier wohnte: Sie kehren heim, wenn das Haus fertig ist. */
++        final List<CompoundTag> family = new ArrayList<>();
++        @Nullable BlockPos door;
++
++        House(BoundingBox box, String kind) {
++            this.box = box;
++            this.kind = kind;
++        }
++
++        private House(BoundingBox box, String kind, boolean burnt, List<BlockState> states, long[] places, int[] numbers, int[] need, int[] have, int back, List<CompoundTag> family,
++                java.util.Optional<BlockPos> door) {
++            this(box, kind);
++            this.burnt = burnt;
++            for (int i = 0; i < Math.min(places.length, numbers.length); i++) {
++                if (numbers[i] >= 0 && numbers[i] < states.size()) {
++                    this.was.put(places[i], states.get(numbers[i]));
++                }
++            }
++            copy(need, this.need);
++            copy(have, this.have);
++            this.back = back;
++            this.family.addAll(family);
++            this.door = door.orElse(null);
++        }
++
++        private static void copy(int[] from, int[] to) {
++            System.arraycopy(from, 0, to, 0, Math.min(from.length, to.length));
++        }
++
++        private int[] numbers() {
++            Map<BlockState, Integer> number = new HashMap<>();
++            for (BlockState state : new java.util.LinkedHashSet<>(this.was.values())) {
++                number.put(state, number.size());
++            }
++            return this.was.values().stream().mapToInt(number::get).toArray();
++        }
++
++        public boolean burnt() {
++            return this.burnt;
++        }
++
++        public int need(int good) {
++            return this.need[good];
++        }
++
++        public int have(int good) {
++            return this.have[good];
++        }
++
++        /** Alles da, was es braucht? */
++        public boolean supplied() {
++            for (int i = 0; i < GOODS; i++) {
++                if (this.have[i] < this.need[i]) {
++                    return false;
++                }
++            }
++            return true;
++        }
++
++        public boolean stands() {
++            return this.burnt && this.back >= this.was.size();
++        }
++
++        /** Wie weit der Bau ist (0 bis 1). */
++        public float built() {
++            return this.was.isEmpty() ? 1.0f : this.back / (float) this.was.size();
++        }
++
++        public int size() {
++            return this.was.size();
++        }
++
++        public BlockPos middle() {
++            return new BlockPos((this.box.minX() + this.box.maxX()) / 2, this.box.minY() + 2, (this.box.minZ() + this.box.maxZ()) / 2);
++        }
++    }
++
++    static final Codec<Ruin> CODEC = RecordCodecBuilder.create(i -> i.group(
++            BlockPos.CODEC.fieldOf("center").forGetter(r -> r.center),
++            Codec.STRING.fieldOf("name").forGetter(r -> r.name),
++            Codec.STRING.fieldOf("realm").forGetter(r -> r.realm),
++            Codec.STRING.fieldOf("foe").forGetter(r -> r.foe),
++            Codec.LONG.fieldOf("since").forGetter(r -> r.since),
++            Codec.STRING.xmap(Stage::valueOf, Stage::name).fieldOf("stage").forGetter(r -> r.stage),
++            House.CODEC.listOf().optionalFieldOf("houses", List.of()).forGetter(r -> List.copyOf(r.houses)),
++            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).optionalFieldOf("helpers", Map.of()).forGetter(r -> Map.copyOf(r.helpers)),
++            Codec.BOOL.optionalFieldOf("laid", false).forGetter(r -> r.laid),
++            UUIDUtil.CODEC.optionalFieldOf("elder").forGetter(r -> java.util.Optional.ofNullable(r.elder)),
++            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("gifts", Map.of()).forGetter(r -> Map.copyOf(r.gifts)),
++            Codec.INT.optionalFieldOf("hands", 0).forGetter(r -> r.hands)
++    ).apply(i, Ruin::new));
++
++    public final BlockPos center;
++    public final String name;
++    /** Das Reich, dem das Dorf gehört, und wer es geplündert hat. */
++    public final String realm;
++    public final String foe;
++    long since;
++    Stage stage = Stage.MARKED;
++    /** Die Häuser sind ausgesucht (das geht erst, wenn das Dorf geladen ist). */
++    boolean laid;
++    final List<House> houses = new ArrayList<>();
++    /** Wer wie viel gespendet hat. */
++    final Map<UUID, Integer> helpers = new HashMap<>();
++    @Nullable UUID elder;
++    /** An welchem Tag wer zuletzt ein Geschenk vom Dorfältesten bekam. */
++    final Map<UUID, Long> gifts = new HashMap<>();
++    /** So viele Heimkehrer packen mit an (Flüchtlinge, die du versorgt hast). */
++    int hands;
++
++    Ruin(BlockPos center, String name, String realm, String foe, long since) {
++        this.center = center;
++        this.name = name;
++        this.realm = realm;
++        this.foe = foe;
++        this.since = since;
++    }
++
++    private Ruin(BlockPos center, String name, String realm, String foe, long since, Stage stage, List<House> houses, Map<UUID, Integer> helpers, boolean laid, java.util.Optional<UUID> elder,
++            Map<UUID, Long> gifts, int hands) {
++        this(center, name, realm, foe, since);
++        this.stage = stage;
++        this.houses.addAll(houses);
++        this.helpers.putAll(helpers);
++        this.laid = laid;
++        this.elder = elder.orElse(null);
++        this.gifts.putAll(gifts);
++        this.hands = hands;
++    }
++
++    public Stage stage() {
++        return this.stage;
++    }
++
++    public List<House> houses() {
++        return this.houses;
++    }
++
++    public boolean helped(UUID player) {
++        return this.helpers.getOrDefault(player, 0) > 0;
++    }
++
++    /** Das Haus, an dem gerade gebaut wird ({@code null}: keines hat alles, was es braucht). */
++    @Nullable House site() {
++        for (House house : this.houses) {
++            if (house.burnt && !house.stands() && house.supplied()) {
++                return house;
++            }
++        }
++        return null;
++    }
++
++    /** Das nächste Haus, dem noch etwas fehlt. */
++    public @Nullable House wanting() {
++        for (House house : this.houses) {
++            if (house.burnt && !house.supplied()) {
++                return house;
++            }
++        }
++        return null;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 index 6ec6c181..985b1985 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
@@ -4230,6 +5360,70 @@ index 6ec6c181..985b1985 100644
              "war.feud.RealmChart: JOBS",
              // Tore, Kampfdimensionen, Fallen
              "abyss.AbyssGate: OPENINGS",
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/KingdomVillagePiece.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/KingdomVillagePiece.java
+index a90d7f31..919444ed 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/KingdomVillagePiece.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/KingdomVillagePiece.java
+@@ -524,6 +524,11 @@ public class KingdomVillagePiece extends StructurePiece {
+         b.finish();
+     }
+ 
++    /** Die Grundfläche dieses Hauses, zwei Blöcke unter seinem Fußboden bis zum First ({@code null}: Platz, Weg, Mauer). */
++    public @Nullable BoundingBox house() {
++        return this.building == null ? null : footprint(this.origin, this.rotation, this.width(), this.depth(), this.origin.getY() - 2, this.origin.getY() + this.height());
++    }
++
+     /**
+      * Ein Bewohner, der in diesem Gebäude lebt (und arbeitet): erscheint bei (x, y, z), schläft im Bett bei {@code bed},
+      * arbeitet bei {@code work} (beides in Gebäude-Koordinaten, {@code null}: keins). Gesetzt wird er nur in dem Chunk,
+@@ -537,10 +542,8 @@ public class KingdomVillagePiece extends StructurePiece {
+         // vor der Haustür: von dort aus findet jeder hinein (auch wenn der Weg ums Haus herum weit ist)
+         BlockPos door = b.entrance != null ? b.world(b.entrance.getX(), b.entrance.getY(), b.entrance.getZ())
+                 : this.building == null ? null : b.world(this.door(), 1, -1);
+-        BoundingBox house = this.building == null ? null
+-                : footprint(this.origin, this.rotation, this.width(), this.depth(), this.origin.getY() - 2, this.origin.getY() + this.height());
+         VillageResidents.villager(b.level, pos, profession, bed == null ? null : b.world(bed.getX(), bed.getY(), bed.getZ()),
+-                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, house, this.center, this.villageName, this.night(),
++                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, this.house(), this.center, this.villageName, this.night(),
+                 b.random);
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/VillageLocator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/VillageLocator.java
+index 120c9f9d..4b2c8028 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/VillageLocator.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/worldgen/village/VillageLocator.java
+@@ -263,6 +263,31 @@ public final class VillageLocator {
+         return null;
+     }
+ 
++    /** Alle Stücke des Dorfs mit dieser Mitte (leer: Dort steht keins, oder sein Anfang ist gerade nicht geladen). */
++    public static List<KingdomVillagePiece> pieces(ServerLevel level, BlockPos center) {
++        ChunkPos at = startChunk(center);
++        if (!level.hasChunk(at.x(), at.z())) {
++            return List.of();
++        }
++        var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
++        ChunkAccess chunk = level.getChunk(at.x(), at.z());
++        for (VillageStyle style : VillageStyle.values()) {
++            var holder = registry.get(ModStructures.village(style));
++            StructureStart start = holder.isEmpty() ? null : chunk.getStartForStructure(holder.get().value());
++            if (start == null || !start.isValid()) {
++                continue;
++            }
++            List<KingdomVillagePiece> out = new ArrayList<>();
++            for (var piece : start.getPieces()) {
++                if (piece instanceof KingdomVillagePiece one) {
++                    out.add(one);
++                }
++            }
++            return out;
++        }
++        return List.of();
++    }
++
+     /** Der Startchunk eines Dorfs mit dieser Mitte (der Dorfplatz liegt in der Mitte seines Startchunks). */
+     public static ChunkPos startChunk(BlockPos center) {
+         return ChunkPos.containing(center);
 diff --git a/src/main/resources/assets/kingdomsatwar/models/block/memorial/fire_bowl.json b/src/main/resources/assets/kingdomsatwar/models/block/memorial/fire_bowl.json
 new file mode 100644
 index 00000000..32849190
