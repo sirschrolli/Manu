@@ -120,14 +120,134 @@ index 00000000..24b8e838
 +        return knight;
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
+index 3020b080..db6dfe89 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
+@@ -540,6 +540,113 @@ final class SchrolliShowcase {
+         steps.add(Step.quit());
+     }
+ 
++    // =====================================================================================
++    // Filme (Vorschau 29): der neue Leib und der neue Nahkampf
++    // =====================================================================================
++
++    /** Wo das Auge ist und wohin es blickt: {@code t} 0 – 1, {@code b} seine Füße (geglättet), {@code k} der Ritter. */
++    private interface Eye {
++        Vec3[] at(double t, Vec3 b, Vec3 k);
++    }
++
++    private static Vec3 turned(Vec3 at, double angle, double distance, double height) {
++        double a = Math.toRadians(angle);
++        return at.add(Math.sin(a) * distance, height, Math.cos(a) * distance);
++    }
++
++    private static double ease(double t) {
++        double u = Math.clamp(t, 0.0, 1.0);
++        return u * u * (3.0 - 2.0 * u);
++    }
++
++    private static void film(Deque<Step> steps, Court s, String name, int ticks, Attack attack, double distance, double height, Eye eye) {
++        if (!Step.wanted(name)) {
++            return;
++        }
++        steps.add(Step.server(any -> {
++            ServerLevel court = court(any.getServer());
++            clearEffects(court, s);
++            place(court, s, distance, height);
++            if (boss(court, s) instanceof SchrolliEntity boss) {
++                if (attack.melee()) {
++                    boss.forceAttack(Attack.GUARD);
++                }
++                boss.forceAttack(Attack.NONE);
++            }
++        }));
++        steps.add(Step.waitTicks(14));
++        double[] last = {Double.NaN, 0.0, 0.0};
++        steps.add(Step.record(name, ticks, f -> {
++            if (f == 1) {
++                Minecraft.getInstance().getSingleplayerServer().execute(() -> {
++                    ServerLevel court = court(Minecraft.getInstance().getSingleplayerServer());
++                    if (boss(court, s) instanceof SchrolliEntity boss) {
++                        boss.forceAttack(attack);
++                    }
++                });
++            }
++        }, f -> 2, t -> {
++            Minecraft minecraft = Minecraft.getInstance();
++            Entity boss = minecraft.level.getEntity(s.boss);
++            Entity knight = minecraft.level.getEntity(s.knight);
++            if (boss == null || knight == null) {
++                return;
++            }
++            float part = (float) (t - Math.floor(t));
++            Vec3 b = boss.getPosition(part == 0.0f ? 1.0f : part);
++            double k = Double.isNaN(last[0]) ? 1.0 : 0.16;
++            last[0] = Double.isNaN(last[0]) ? b.x : last[0] + (b.x - last[0]) * k;
++            last[1] += (b.y - last[1]) * k;
++            last[2] += (b.z - last[2]) * k;
++            Vec3[] now = eye.at(Math.clamp(t / ticks, 0.0, 1.0), new Vec3(last[0], last[1], last[2]), knight.position());
++            Vec3 way = now[1].subtract(now[0]);
++            var player = minecraft.player;
++            float yaw = (float) (-Math.atan2(way.x, way.z) * 180.0 / Math.PI);
++            float pitch = (float) (-Math.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z)) * 180.0 / Math.PI);
++            player.snapTo(now[0].x, now[0].y - player.getEyeHeight(), now[0].z, yaw, pitch);
++            player.setDeltaMovement(Vec3.ZERO);
++            player.setOldPosAndRot();
++            player.yHeadRot = player.yHeadRotO = yaw;
++        }));
++    }
++
++    private static Step becomes(Court s, int form) {
++        return Step.server(any -> {
++            if (boss(court(any.getServer()), s) instanceof SchrolliEntity boss) {
++                if (form == 2) {
++                    boss.forceTrueForm();
++                } else {
++                    boss.forceAlmighty();
++                }
++            }
++        });
++    }
++
++    static void films(Deque<Step> steps) {
++        Court s = new Court();
++        enter(steps, s);
++        steps.add(Step.server(any -> knight(court(any.getServer()), s)));
++        steps.add(Step.once(minecraft -> minecraft.options.fov().set(55)));
++        steps.add(Step.command("gamemode spectator"));
++        // der neue Leib: einmal um ihn herum
++        film(steps, s, "film_leib", 170, Attack.NONE, 14.0, 2.0, (t, b, k) -> new Vec3[] {turned(b, -42.0 + 96.0 * ease(t), 11.0 - 3.0 * t, 3.4 + 1.2 * t), b.add(0.0, 3.4 + 0.8 * t, 0.0)});
++        film(steps, s, "film_speer", 104, Attack.SPEAR_WHIRL, 13.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 62.0 - 30.0 * ease(t), 13.0, 3.4), b.add(0.0, 2.6, 1.5)});
++        film(steps, s, "film_schwingen", 104, Attack.WING_BLADES, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 38.0 - 60.0 * ease(t), 11.5, 3.6), b.add(0.0, 2.8, 0.6)});
++        film(steps, s, "film_trug", 150, Attack.MIRAGES, 11.0, 4.0, (t, b, k) -> new Vec3[] {k.add(20.0 - 4.0 * t, 13.0 - 2.5 * t, 16.0), k.add(0.0, 2.0, -1.0)});
++        film(steps, s, "film_griff", 112, Attack.GRAB, 6.5, 0.5, (t, b, k) -> new Vec3[] {turned(b, 66.0 - 24.0 * ease(t), 12.5, 2.2 + 1.4 * t), b.add(0.0, 3.0, 1.0)});
++        film(steps, s, "film_kampf", 260, Attack.STRIKE, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 70.0 - 110.0 * ease(t), 13.5, 4.6), b.add(0.0, 2.6, 0.0)});
++        film(steps, s, "film_luft", 130, Attack.SUNBEAM, 15.0, 9.0, (t, b, k) -> new Vec3[] {turned(b, 58.0 - 34.0 * ease(t), 15.0, 0.5), b.add(0.0, 1.5, 3.0)});
++        steps.add(becomes(s, 2));
++        steps.add(Step.waitTicks(10));
++        film(steps, s, "film_wahr", 140, Attack.NONE, 15.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, 40.0 - 80.0 * ease(t), 15.0 - 3.0 * t, 4.2), b.add(0.0, 4.4, 0.0)});
++        film(steps, s, "film_weltenklinge", 136, Attack.WORLD_BLADE, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 56.0 - 20.0 * ease(t), 27.0, 9.0), b.add(0.0, 4.0, 4.0)});
++        steps.add(becomes(s, 3));
++        steps.add(Step.waitTicks(10));
++        film(steps, s, "film_allmacht", 140, Attack.NONE, 16.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, -36.0 + 76.0 * ease(t), 17.0 - 3.0 * t, 4.8), b.add(0.0, 5.0, 0.0)});
++        film(steps, s, "film_allmacht_speer", 104, Attack.SPEAR_WHIRL, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, -58.0 + 24.0 * ease(t), 17.0, 4.6), b.add(0.0, 3.4, 1.5)});
++        steps.add(Step.quit());
++    }
++
+     /** Der Weg in die Schöpfung: das Heiligtum mit dem Altar, die Berührung, der Sog – bis der Hof geladen ist. */
+     private static void enter(Deque<Step> steps, Court s) {
+         steps.add(Step.hud(false));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 43496870..93496e9c 100644
+index 43496870..bb6f08e7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -851,6 +851,8 @@ final class Showcase {
+@@ -851,6 +851,10 @@ final class Showcase {
                          TownShowcase.plans(steps, scene.substring(9));
                      } else if (scene.startsWith("drachenfels")) {
                          WildDragonShowcase.crags(steps, scene.substring(11));
++                    } else if (scene.equals("creator_melee_film")) {
++                        SchrolliShowcase.films(steps);
 +                    } else if (scene.equals("schrolli_leib")) {
 +                        CreatorShowcase.body(steps);
                      } else if (scene.startsWith("boss_neu")) {
@@ -1288,10 +1408,10 @@ index 00000000..d163c641
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorPose.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorPose.java
 new file mode 100644
-index 00000000..83c64eeb
+index 00000000..513553a5
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorPose.java
-@@ -0,0 +1,316 @@
+@@ -0,0 +1,317 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 +
 +import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerAnimator;
@@ -1314,8 +1434,8 @@ index 00000000..83c64eeb
 +    private static final int[] PRIMARIES = {9, 8, 7};
 +    private static final int[] SECONDARIES = {8, 7, 6};
 +    private static final float[] BEAT = {13.0f, 10.0f, 7.0f};
-+    /** Neigung, Kippung und Tempo der drei Räder (Grad, Grad, Grad je Sekunde). */
-+    private static final float[][] WHEELS = {{62.0f, 20.0f, 34.0f}, {70.0f, -24.0f, -27.0f}, {80.0f, 6.0f, 21.0f}};
++    /** Neigung, Kippung und Tempo der drei Räder (Grad, Grad, Grad je Sekunde): Zwei kreisen flach um seine Mitte, das größte steht aufrecht hinter ihm. */
++    private static final float[][] WHEELS = {{78.0f, 15.0f, 34.0f}, {84.0f, -17.0f, -27.0f}, {3.0f, 0.0f, 21.0f}};
 +
 +    private enum Kind {
 +        /** Steht in der Bewegung / hängt im Umhang / sitzt fest an seinem Elternknochen. */
@@ -1533,8 +1653,9 @@ index 00000000..83c64eeb
 +                    float grown = k < 2 ? look.wheels : look.crown;
 +                    shown &= grown > 0.01f;
 +                    sx = sy = sz = grown;
-+                    at.y += 6.0f;
-+                    this.euler(WHEELS[k][0] + 9.0f * Mth.sin(t * 0.7f + k * 2.0f), 0.0f, WHEELS[k][1] + 11.0f * Mth.cos(t * 0.6f + k * 1.7f));
++                    float sway = k < 2 ? 1.0f : 0.3f;
++                    at.add(0.0f, k < 2 ? 9.0f : -4.0f, k < 2 ? 0.0f : 11.0f);
++                    this.euler(WHEELS[k][0] + sway * 7.0f * Mth.sin(t * 0.7f + k * 2.0f), 0.0f, WHEELS[k][1] + sway * 9.0f * Mth.cos(t * 0.6f + k * 1.7f));
 +                }
 +                case WHEEL_SPIN -> this.euler(0.0f, 0.0f, WHEELS[k][2] * t);
 +                case FLAMES -> {
@@ -1649,10 +1770,10 @@ index 89a94453..c3533bb9 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorShape.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorShape.java
 new file mode 100644
-index 00000000..9559d361
+index 00000000..be879447
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorShape.java
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,121 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 +
 +import java.io.BufferedInputStream;
@@ -1743,6 +1864,17 @@ index 00000000..9559d361
 +    /** Die Nummer eines Knochens (−1: gibt es nicht). */
 +    public int bone(String name) {
 +        return this.index.getOrDefault(name, -1);
++    }
++
++    /** Wie weit ein Knochen nach unten reicht (Modelleinheiten) – bei einer Feder ihre Länge. */
++    float reach(int bone) {
++        Bone b = this.bones[bone];
++        float far = 0.0f;
++        for (int i = b.first(); i < b.first() + b.count(); i++) {
++            int o = i * STEP;
++            far = Math.max(far, this.quads[o + 1] + Math.max(0.0f, this.quads[o + 4]) + Math.max(0.0f, this.quads[o + 7]));
++        }
++        return far;
 +    }
 +
 +    /** So viele Vierecke eines Knochens sind mindestens so groß. */
@@ -2683,7 +2815,7 @@ index 549078a6..312e9bae 100644
 +    @Nullable Vector3f bladeTo;
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/SchrolliRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/SchrolliRenderer.java
-index 86b61c87..38e90831 100644
+index 86b61c87..8eae304e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/SchrolliRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/SchrolliRenderer.java
 @@ -2,10 +2,17 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
@@ -2705,7 +2837,7 @@ index 86b61c87..38e90831 100644
  import net.minecraft.client.renderer.SubmitNodeCollector;
  import net.minecraft.client.renderer.entity.EntityRendererProvider;
  import net.minecraft.client.renderer.entity.MobRenderer;
-@@ -18,98 +25,100 @@ import net.minecraft.core.BlockPos;
+@@ -18,98 +25,178 @@ import net.minecraft.core.BlockPos;
  import net.minecraft.resources.Identifier;
  import net.minecraft.util.ARGB;
  import net.minecraft.util.Mth;
@@ -2768,9 +2900,87 @@ index 86b61c87..38e90831 100644
 +    private static final class Figure {
 +        final RulerAnimator animator = new RulerAnimator(CreatorBody.motion());
 +        final CreatorPose pose = new CreatorPose(CreatorBody.motion());
++        final Ribbon[] wings = new Ribbon[6];
 +        float time = Float.NaN;
 +        float ahead;
 +        float aside;
++
++        Figure() {
++            for (int i = 0; i < 6; i++) {
++                this.wings[i] = new Ribbon(this.pose.shape.bone("w" + (i / 2 + 1) + "_" + ((i & 1) == 0 ? "r" : "l") + "_p0"), this.pose.shape);
++            }
++        }
++    }
++
++    /** Das Band, das eine Schwinge in die Luft zieht, wenn sie schlägt: die Wege von Mitte und Spitze ihrer äußersten Feder, fest im Raum. */
++    private static final class Ribbon {
++        private static final int MANY = 24;
++        private static final float STAYS = 4.0f;
++        private final int bone;
++        private final float length;
++        private final double[] ring = new double[MANY * 6];
++        private final float[] times = new float[MANY];
++        private int head;
++        private int count;
++
++        Ribbon(int bone, CreatorShape shape) {
++            this.bone = bone;
++            this.length = shape.reach(bone);
++        }
++
++        void add(float time, Vec3 at, @Nullable Vector3f inner, @Nullable Vector3f outer) {
++            if (inner == null || outer == null || this.count > 0 && Math.abs(time - this.times[this.head]) > 8.0f) {
++                this.count = 0;
++            }
++            if (inner == null || outer == null) {
++                return;
++            }
++            if (this.count < 2 || time - this.times[Math.floorMod(this.head - 1, MANY)] >= 0.25f) {
++                this.head = (this.head + 1) % MANY;
++                this.count = Math.min(MANY, this.count + 1);
++            }
++            int o = this.head * 6;
++            this.ring[o] = at.x + inner.x;
++            this.ring[o + 1] = at.y + inner.y;
++            this.ring[o + 2] = at.z + inner.z;
++            this.ring[o + 3] = at.x + outer.x;
++            this.ring[o + 4] = at.y + outer.y;
++            this.ring[o + 5] = at.z + outer.z;
++            this.times[this.head] = time;
++        }
++
++        /** Wie {@link RulerAnimator#trail}: je Stelle Mitte, Spitze und wie hell – nur was schnell ist, leuchtet. */
++        void draw(float time, Vec3 at, List<float[]> out) {
++            double px = 0.0;
++            double py = 0.0;
++            double pz = 0.0;
++            float before = 0.0f;
++            for (int k = 0; k < this.count; k++) {
++                int i = Math.floorMod(this.head - k, MANY);
++                float age = time - this.times[i];
++                if (age > STAYS || age < 0.0f) {
++                    break;
++                }
++                int o = i * 6;
++                double x = this.ring[o + 3];
++                double y = this.ring[o + 4];
++                double z = this.ring[o + 5];
++                float fast = 0.0f;
++                if (k > 0) {
++                    double way = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py) + (z - pz) * (z - pz)) / Math.max(0.02f, age - before);
++                    fast = Mth.clamp(((float) way - 0.7f) / 1.1f, 0.0f, 1.0f);
++                }
++                px = x;
++                py = y;
++                pz = z;
++                before = age;
++                out.add(new float[] {(float) (this.ring[o] - at.x), (float) (this.ring[o + 1] - at.y), (float) (this.ring[o + 2] - at.z), (float) (x - at.x), (float) (y - at.y),
++                        (float) (z - at.z), 0.75f * fast * (1.0f - age / STAYS)});
++            }
++            if (out.size() > 1) {
++                out.getFirst()[6] = out.get(1)[6];
++            }
++        }
      }
  
 -    /** Die Spur der Klinge: so viele Zwischenlagen, so weit auseinander (Ticks). */
@@ -2871,7 +3081,7 @@ index 86b61c87..38e90831 100644
          return d < 0.82f ? 1.0f : Math.max(0.0f, 1.0f - (d - 0.82f) / 0.12f);
      }
  
-@@ -117,43 +126,46 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
+@@ -117,43 +204,46 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
      private static float flash(SchrolliEntity entity, Attack attack, float a, float age) {
          if (entity.deathTime > 0) {
              float d = entity.deathTime / (float) SchrolliEntity.DEATH_TICKS;
@@ -2933,7 +3143,7 @@ index 86b61c87..38e90831 100644
      }
  
      @Override
-@@ -165,199 +177,268 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
+@@ -165,199 +255,291 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
      public void extractRenderState(SchrolliEntity entity, SchrolliRenderState state, float partialTicks) {
          super.extractRenderState(entity, state, partialTicks);
          Attack attack = entity.currentAttack();
@@ -3111,17 +3321,23 @@ index 86b61c87..38e90831 100644
 +        body.set(figure.animator, pose, look);
 +        state.figure = body;
 +
-+        int trails = entity.deathTime == 0 && !state.isInvisible ? figure.animator.trailCount() : 0;
-+        while (state.trails.size() < trails) {
++        int trails = figure.animator.trailCount();
++        while (state.trails.size() < trails + figure.wings.length) {
 +            state.trails.add(new ArrayList<>());
          }
 -        // vergessene Schöpfer (nicht mehr zu sehen) räumen
 -        if (this.history.size() > 6) {
 -            this.history.values().removeIf(d -> d.isEmpty() || now - d.peekLast()[0] > 200.0 || d.peekLast()[0] - now > 200.0);
++        boolean there = entity.deathTime == 0 && !state.isInvisible;
 +        for (int i = 0; i < state.trails.size(); i++) {
 +            state.trails.get(i).clear();
-+            if (i < trails) {
++            if (there && i < trails) {
 +                figure.animator.trail(i, in, state.trails.get(i));
++            } else if (i >= trails && i - trails < figure.wings.length) {
++                Ribbon wing = figure.wings[i - trails];
++                wing.add(in.time, at, there ? feet(in, body.where(wing.bone, 0.0f, wing.length * 0.45f, 0.0f)) : null,
++                        there ? feet(in, body.where(wing.bone, 0.0f, wing.length, 0.0f)) : null);
++                wing.draw(in.time, at, state.trails.get(i));
 +            }
          }
 -        return past;
@@ -3287,17 +3503,34 @@ index 86b61c87..38e90831 100644
 -        // wie schnell die Spitze fuhr (Blöcke je Tick) – nur rasche Hiebe ziehen eine Spur
 -        float[] glow = new float[count];
 +        float flicker = 0.88f + 0.08f * Mth.sin(state.ageInTicks * 0.7f) + 0.04f * Mth.sin(state.ageInTicks * 1.9f);
-+        side.normalize(0.62f * state.scale * state.look.wider);
-+        Vector3f tip = new Vector3f(along).normalize(0.5f * state.scale).add(b);
++        side.normalize(0.5f * state.scale * state.look.wider);
 +        int color = SOFT[state.form - 1];
-+        int in = ARGB.color(Math.round(150 * fade * flicker), color);
 +        int out = ARGB.color(0, color);
++        // zwei Hüllen ineinander, innen schmal und hell, außen breit und matt; zur Spitze hin laufen sie aus
 +        collector.order(4).submitCustomGeometry(poses, RenderTypes.lightning(), (pose, buffer) -> {
-+            band(pose, buffer, new Vector3f(a).add(side), new Vector3f(b).add(side), b, a, out, out, in, in);
-+            band(pose, buffer, a, b, new Vector3f(b).sub(side), new Vector3f(a).sub(side), in, in, out, out);
-+            band(pose, buffer, new Vector3f(b).add(side), tip, tip, b, out, out, out, in);
-+            band(pose, buffer, b, tip, tip, new Vector3f(b).sub(side), in, out, out, out);
++            for (int shell = 0; shell < 2; shell++) {
++                int in = ARGB.color(Math.round((shell == 0 ? 95 : 42) * fade * flicker), color);
++                float wide = shell == 0 ? 0.55f : 1.25f;
++                int parts = 8;
++                for (int i = 0; i < parts; i++) {
++                    float u = i / (float) parts;
++                    float v = (i + 1) / (float) parts;
++                    Vector3f p = new Vector3f(a).lerp(b, u * 1.04f);
++                    Vector3f q = new Vector3f(a).lerp(b, v * 1.04f);
++                    Vector3f ps = new Vector3f(side).mul(wide * taper(u));
++                    Vector3f qs = new Vector3f(side).mul(wide * taper(v));
++                    int pc = i == 0 ? out : in;
++                    int qc = i == parts - 1 ? out : in;
++                    band(pose, buffer, new Vector3f(p).add(ps), new Vector3f(q).add(qs), q, p, out, out, qc, pc);
++                    band(pose, buffer, p, q, new Vector3f(q).sub(qs), new Vector3f(p).sub(ps), pc, qc, out, out);
++                }
++            }
 +        });
++    }
++
++    /** So breit ist der Schein je Stelle der Klinge: am Heft und an der Spitze schmal. */
++    private static float taper(float u) {
++        return (float) Math.sqrt(Math.max(0.0f, 4.0f * (0.06f + 0.94f * u) * (1.0f - u)));
 +    }
 +
 +    /** Die Spur einer Waffe: ein weiches, breites Band und daran die gleißende Schneide (je Stelle Anfang, Spitze und wie hell, siehe {@link RulerAnimator#trail}). */
@@ -3360,7 +3593,7 @@ index 86b61c87..38e90831 100644
          buffer.addVertex(pose, p0.x, p0.y, p0.z).setColor(c0);
          buffer.addVertex(pose, p1.x, p1.y, p1.z).setColor(c1);
          buffer.addVertex(pose, p2.x, p2.y, p2.z).setColor(c2);
-@@ -379,6 +460,13 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
+@@ -379,6 +561,13 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
          return 0.0f;
      }
  
@@ -4743,7 +4976,7 @@ index 00000000..1aa4e9b7
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
-index 3e22b8ba..6b5f0efb 100644
+index 3e22b8ba..d5e84026 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
 @@ -68,13 +68,20 @@ final class SchrolliGameTests {
@@ -4768,7 +5001,7 @@ index 3e22b8ba..6b5f0efb 100644
              event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                      new TestData<>(environment, Level.OVERWORLD, ARENA, 2400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
          }
-@@ -677,6 +684,176 @@ final class SchrolliGameTests {
+@@ -677,6 +684,179 @@ final class SchrolliGameTests {
          });
      }
  
@@ -4793,6 +5026,7 @@ index 3e22b8ba..6b5f0efb 100644
 +        if (palm.x > -0.5 || palm.y < 1.5 || palm.y > 4.5) {
 +            problems.add("Die offene Hand ist bei " + palm);
 +        }
++        boss.forceAttack(Attack.GUARD);                                                 // (damit er auf dem Boden steht, ehe der Ritter vor ihn tritt)
 +        float hp = before(boss, knight, 5.0);
 +        boss.forceAttack(Attack.SPEAR_WHIRL);
 +        helper.runAfterDelay(42, () -> {
@@ -4890,6 +5124,7 @@ index 3e22b8ba..6b5f0efb 100644
 +        player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
 +        List<String> problems = new ArrayList<>();
 +        boss.setTarget(knight);
++        boss.forceAttack(Attack.GUARD);
 +        before(boss, knight, 5.0);
 +        boss.forceAttack(Attack.GRAB);
 +        helper.runAfterDelay(24, () -> {
@@ -4912,6 +5147,7 @@ index 3e22b8ba..6b5f0efb 100644
 +                        problems.add("Das Opfer hängt " + String.format("%.1f", knight.getY() - field.origin().getY()) + " hoch in der Luft");
 +                    }
 +                    // noch einmal: Diesmal hilft der Spieler
++                    boss.forceAttack(Attack.GUARD);
 +                    before(boss, knight, 5.0);
 +                    boss.forceAttack(Attack.GRAB);
 +                    helper.runAfterDelay(40, () -> {
