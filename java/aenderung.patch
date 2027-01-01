@@ -299,10 +299,10 @@ index e944f73f..32a5f645 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java
 new file mode 100644
-index 00000000..1b85df8f
+index 00000000..a6064e14
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,322 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -479,7 +479,7 @@ index 00000000..1b85df8f
 +            server(() -> walk(0.16));
 +            return WAY[0] > START - 34.0 || t > 400;
 +        });
-+        HonourShowcase.film(steps, y, "film_krone_tor", 130, walk, t -> new Vec3[] {HonourShowcase.mix(new Vec3(-2.6, 2.2, 19.5), new Vec3(-3.6, 2.6, 17.5), t), HonourShowcase.mix(new Vec3(0.5, 2.0, 31.0), new Vec3(0.5, 1.9, 25.0), t)});
++        HonourShowcase.film(steps, y, "film_krone_tor", 130, walk, t -> new Vec3[] {HonourShowcase.mix(new Vec3(-4.4, 4.7, 20.0), new Vec3(-5.0, 4.3, 17.0), t), HonourShowcase.mix(new Vec3(0.5, 2.0, 31.0), new Vec3(0.5, 1.9, 25.0), t)});
 +        steps.add(Step.screenshot("krone_tor"));
 +        steps.add(info());
 +        steps.add((minecraft, t) -> {
@@ -490,7 +490,7 @@ index 00000000..1b85df8f
 +        HonourShowcase.film(steps, y, "film_krone_zug", 190, walk, t -> {
 +            Vec3 lord = way(WAY[0]);
 +            double a = Math.atan2(lord.z, lord.x) - 0.30 + 0.16 * t;
-+            return new Vec3[] {new Vec3(Math.cos(a) * 6.6, 2.5, Math.sin(a) * 6.6), lord.add(0.0, 1.75, 0.0)};
++            return new Vec3[] {new Vec3(Math.cos(a) * 6.2, 4.3, Math.sin(a) * 6.2), lord.add(0.0, 1.5, 0.0)};
 +        });
 +        steps.add(Step.screenshot("krone_zug"));
 +        steps.add(info());
@@ -542,6 +542,7 @@ index 00000000..1b85df8f
 +            lord().snapTo(HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 7.5, 180.0f, -20.0f);
 +            lord().setYHeadRot(180.0f);
 +            lord().setYBodyRot(180.0f);
++            WornAccessories.set(lord(), WornAccessories.of(lord()).with(AccessorySlot.CLOAK.first(), new ItemStack(Crowning.ROYAL_MANTLE.get())));
 +            Crownings.night(level, lord(), CourtShowcase.HOME[0]);
 +            SHOW[0] = level.getEntitiesOfClass(SkyShowEntity.class, new AABB(lord().blockPosition()).inflate(24.0)).stream().filter(show -> show.plan() == SkyPlan.CORONATION).findFirst().orElse(null);
 +            KingdomsAtWar.LOGGER.info("[Showcase] Feuerwerk: {}", SHOW[0] == null ? "keines" : "nach " + Math.round(SHOW[0].turn()) + " Grad");
@@ -881,10 +882,10 @@ index 00000000..7a66711c
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/CrownScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/CrownScreen.java
 new file mode 100644
-index 00000000..ed156bb1
+index 00000000..9a5f957c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/CrownScreen.java
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,248 @@
 +package io.github.sirschrolli.kingdomsatwar.client.festival;
 +
 +import io.github.sirschrolli.kingdomsatwar.festival.crown.CrownFlightEntity;
@@ -1075,7 +1076,8 @@ index 00000000..ed156bb1
 +        // der Name des Königs, sobald die Krone sitzt
 +        float title = Math.min(Mth.clamp((t - Rite.CROWNED - 3.0f) / 9.0f, 0.0f, 1.0f), Mth.clamp((Rite.STANDS - 2.0f - t) / 12.0f, 0.0f, 1.0f));
 +        if (title > 0.03f && this.minecraft.player != null) {
-+            Component name = Component.translatable("crown.kingdomsatwar.film.title", this.minecraft.player.getDisplayName()).withStyle(ChatFormatting.BOLD);
++            Entity king = this.who(this.scene.crowned());
++            Component name = Component.translatable("crown.kingdomsatwar.film.title", (king == null ? this.minecraft.player : king).getName()).withStyle(ChatFormatting.BOLD);
 +            graphics.pose().pushMatrix();
 +            graphics.pose().translate(w / 2.0f, h * 0.20f);
 +            float big = Math.min(scale * 2.1f, (w * 0.9f) / Math.max(1, this.font.width(name)));
@@ -1676,7 +1678,7 @@ index 00000000..0c0a2500
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/festival/SkyShowRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/festival/SkyShowRenderer.java
 new file mode 100644
-index 00000000..5864ebbf
+index 00000000..9e50fa14
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/festival/SkyShowRenderer.java
 @@ -0,0 +1,854 @@
@@ -1685,7 +1687,7 @@ index 00000000..5864ebbf
 +import com.mojang.blaze3d.vertex.PoseStack;
 +import com.mojang.blaze3d.vertex.VertexConsumer;
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.client.renderer.sky.GlowRenderTypes;
++import io.github.sirschrolli.kingdomsatwar.client.renderer.sky.LateGlow;
 +import io.github.sirschrolli.kingdomsatwar.festival.crown.SkyPlan;
 +import io.github.sirschrolli.kingdomsatwar.festival.crown.SkyShowEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.Crowning;
@@ -1695,10 +1697,10 @@ index 00000000..5864ebbf
 +import net.minecraft.client.renderer.entity.EntityRenderer;
 +import net.minecraft.client.renderer.entity.EntityRendererProvider;
 +import net.minecraft.client.renderer.entity.state.EntityRenderState;
-+import net.minecraft.client.renderer.rendertype.RenderSetup;
-+import net.minecraft.client.renderer.rendertype.RenderType;
++
 +import net.minecraft.client.renderer.state.level.CameraRenderState;
 +import net.minecraft.client.renderer.texture.OverlayTexture;
++import net.minecraft.resources.Identifier;
 +import net.minecraft.server.level.ParticleStatus;
 +import net.minecraft.util.ARGB;
 +import net.minecraft.util.Mth;
@@ -1714,8 +1716,7 @@ index 00000000..5864ebbf
 + */
 +@EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 +public class SkyShowRenderer extends EntityRenderer<SkyShowEntity, SkyShowRenderer.State> {
-+    private static final RenderType SPARKS = RenderType.create("kingdomsatwar_sky_show", RenderSetup.builder(GlowRenderTypes.GLOW)
-+            .withTexture("Sampler0", KingdomsAtWar.id("textures/entity/crown/sparks.png")).createRenderSetup());
++    private static final Identifier SPARKS = KingdomsAtWar.id("textures/entity/crown/sparks.png");
 +
 +    public static class State extends EntityRenderState {
 +        public int plan;
@@ -1770,7 +1771,8 @@ index 00000000..5864ebbf
 +        float age = state.age;
 +        List<SkyPlan.Shell> shells = state.shells;
 +        float turn = state.turn * Mth.DEG_TO_RAD;
-+        collector.submitCustomGeometry(poseStack, SPARKS, (pose, buffer) -> new Sky(pose, buffer, eye, right, up, turn, share, seed).paint(plan, age, shells));
++        // (erst nach den Wolken, sonst legen sie sich über die Funken)
++        LateGlow.submit(SPARKS, poseStack, (pose, buffer) -> new Sky(pose, buffer, eye, right, up, turn, share, seed).paint(plan, age, shells));
 +        super.submit(state, poseStack, collector, camera);
 +    }
 +
@@ -2724,6 +2726,128 @@ index fff9810f..0b553aba 100644
      /** Wo eine Hand nach so vielen Ticks der Schleife ist. */
      private static Vector3f hand(Vector3f[] path, float t) {
          float u = Mth.positiveModulo(t, LOOP) / LOOP * STEPS;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sky/LateGlow.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sky/LateGlow.java
+new file mode 100644
+index 00000000..6761aa5c
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sky/LateGlow.java
+@@ -0,0 +1,116 @@
++package io.github.sirschrolli.kingdomsatwar.client.renderer.sky;
++
++import com.mojang.blaze3d.pipeline.RenderTarget;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.BufferBuilder;
++import com.mojang.blaze3d.vertex.ByteBufferBuilder;
++import com.mojang.blaze3d.vertex.MeshData;
++import com.mojang.blaze3d.vertex.PoseStack;
++import com.mojang.blaze3d.vertex.VertexConsumer;
++import com.mojang.renderpearl.api.buffers.GpuBuffer;
++import com.mojang.renderpearl.api.commands.RenderPass;
++import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import java.util.ArrayDeque;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.OptionalDouble;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.resources.Identifier;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import org.joml.Matrix4f;
++import org.joml.Vector4f;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Licht ganz zuletzt (seit 2.0). Die Wolken zeichnet das Spiel nach allen Wesen; weil Licht keine Tiefe schreibt, legten sie sich als graue Flecken über alles, was hoch am Himmel leuchtet
++ * (aufgefallen am Drachen des Feuerwerks). Was hier angemeldet wird, kommt erst ins Bild, wenn die Welt samt Wolken fertig ist – Berge und Häuser verdecken es trotzdem.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
++public final class LateGlow {
++    /** Zeichnet Vierecke im Format der Wesen (Ort, Farbe, Textur, Überzug, Licht, Normale). */
++    @FunctionalInterface
++    public interface Painter {
++        void paint(PoseStack.Pose pose, VertexConsumer buffer);
++    }
++
++    private record Job(Identifier texture, PoseStack.Pose pose, Painter painter) {}
++
++    /** So viele Bilder lang bleibt ein Puffer liegen, ehe er freigegeben wird (die Grafikkarte liest ihn vielleicht noch). */
++    private static final int KEEP = 4;
++    private static final int MOST = 64;
++    private static final List<Job> JOBS = new ArrayList<>();
++    private static final ArrayDeque<GpuBuffer> USED = new ArrayDeque<>();
++    private static @Nullable ByteBufferBuilder memory;
++    private static int idle;
++
++    private LateGlow() {}
++
++    /** Meldet etwas für dieses Bild an; {@code poseStack} steht wie beim Zeichnen eines Wesens. */
++    public static void submit(Identifier texture, PoseStack poseStack, Painter painter) {
++        if (JOBS.size() < MOST) {
++            JOBS.add(new Job(texture, poseStack.last().copy(), painter));
++        }
++    }
++
++    @SubscribeEvent
++    static void afterLevel(RenderLevelStageEvent.AfterLevel event) {
++        if (JOBS.isEmpty()) {
++            if (memory != null && ++idle > 200) {
++                memory.close();
++                memory = null;
++                while (!USED.isEmpty()) {
++                    USED.removeFirst().close();
++                }
++            }
++            return;
++        }
++        idle = 0;
++        ByteBufferBuilder bytes = memory == null ? memory = new ByteBufferBuilder(1 << 19) : memory;
++        Matrix4f view = new Matrix4f(event.getModelViewMatrix());
++        int i = 0;
++        while (i < JOBS.size()) {
++            Identifier texture = JOBS.get(i).texture();
++            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, GlowRenderTypes.glow(texture).format());
++            for (; i < JOBS.size() && JOBS.get(i).texture().equals(texture); i++) {
++                JOBS.get(i).painter().paint(JOBS.get(i).pose(), builder);
++            }
++            try (MeshData mesh = builder.build()) {
++                if (mesh != null) {
++                    draw(mesh, texture, view);
++                }
++            }
++        }
++        JOBS.clear();
++    }
++
++    private static void draw(MeshData mesh, Identifier texture, Matrix4f view) {
++        int count = mesh.drawState().indexCount();
++        GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Late glow", 32, mesh.vertexBuffer());
++        USED.addLast(vertices);
++        while (USED.size() > KEEP) {
++            USED.removeFirst().close();
++        }
++        RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
++        GpuBuffer indexBuffer = indices.getBuffer(count);
++        Minecraft minecraft = Minecraft.getInstance();
++        AbstractTexture image = minecraft.getTextureManager().getTexture(texture);
++        RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
++        var transforms = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(1.0f, 1.0f, 1.0f, 1.0f));
++        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
++                .createRenderPass(() -> "Late glow", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
++            pass.setPipeline(RenderSystem.getCompiledPipeline(GlowRenderTypes.GLOW));
++            RenderSystem.bindDefaultUniforms(pass);
++            pass.setUniform("DynamicTransforms", transforms);
++            pass.setUniform("Sampler0", image.getTextureView(), image.getSampler());
++            pass.setVertexBuffer(0, vertices.slice());
++            pass.setIndexBuffer(indexBuffer, indices.type());
++            pass.drawIndexed(count, 1, 0, 0, 0);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/story/BossNarration.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/story/BossNarration.java
 index ef59ad92..880c7c5a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/story/BossNarration.java
@@ -3041,10 +3165,10 @@ index f3a2ca6c..76e6ebd4 100644
  
          /** Das Bett (Kopfende) oder – ohne Bett – ein Platz am Lagerfeuer beim Banner. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
-index a9ca77d7..bf585468 100644
+index a9ca77d7..8fd8539f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
-@@ -1,19 +1,14 @@
+@@ -1,24 +1,18 @@
  package io.github.sirschrolli.kingdomsatwar.economy.town;
  
 -import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3065,7 +3189,12 @@ index a9ca77d7..bf585468 100644
  import java.util.UUID;
  import net.minecraft.ChatFormatting;
  import net.minecraft.core.BlockPos;
-@@ -35,27 +30,16 @@ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.core.component.DataComponents;
+-import net.minecraft.core.particles.ParticleTypes;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+@@ -35,27 +29,16 @@ import net.minecraft.world.item.ItemStack;
  import net.minecraft.world.item.Items;
  import net.minecraft.world.item.component.FireworkExplosion;
  import net.minecraft.world.item.component.Fireworks;
@@ -3096,7 +3225,7 @@ index a9ca77d7..bf585468 100644
      private Coronation() {}
  
      /** Welche Voraussetzungen erfüllt sind (Bits aus {@link TownView}). */
-@@ -97,6 +81,7 @@ public final class Coronation {
+@@ -97,6 +80,7 @@ public final class Coronation {
          if (town.crowned()) {
              player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.crown.already", title(town), Component.literal(town.name()))
                      .withStyle(ChatFormatting.GOLD));
@@ -3104,7 +3233,7 @@ index a9ca77d7..bf585468 100644
              return;
          }
          int bits = requirements(player, town);
-@@ -114,15 +99,12 @@ public final class Coronation {
+@@ -114,15 +98,12 @@ public final class Coronation {
              }
              return;
          }
@@ -3122,7 +3251,7 @@ index a9ca77d7..bf585468 100644
      }
  
      /** Der Thron im Thronsaal der eigenen Stadt? */
-@@ -146,70 +128,14 @@ public final class Coronation {
+@@ -146,70 +127,14 @@ public final class Coronation {
          return Component.translatable(town.queen() ? "message.kingdomsatwar.crown.queen" : "message.kingdomsatwar.crown.king");
      }
  
@@ -3195,7 +3324,30 @@ index a9ca77d7..bf585468 100644
          MinecraftServer server = player.level().getServer();
          town.setCrowned(true);
          Towns.of(server).save(server);
-@@ -231,32 +157,6 @@ public final class Coronation {
+@@ -218,45 +143,22 @@ public final class Coronation {
+         io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(server, player.getUUID(), "crown", Component.literal(town.name()));
+         Component headline = Component.translatable(town.queen() ? "message.kingdomsatwar.crown.title_queen" : "message.kingdomsatwar.crown.title")
+                 .withStyle(ChatFormatting.GOLD);
+-        Component sub = Component.translatable("message.kingdomsatwar.crown.subtitle", player.getDisplayName(), Component.literal(town.name()));
++        Component sub = Component.translatable("message.kingdomsatwar.crown.subtitle", player.getName(), Component.literal(town.name()));
+         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+-            p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 100, 30));
+-            p.connection.send(new ClientboundSetTitleTextPacket(headline));
+-            p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
+-            p.sendSystemMessage(Component.translatable(town.queen() ? "message.kingdomsatwar.crown.announce_queen" : "message.kingdomsatwar.crown.announce",
+-                    player.getDisplayName(), Component.literal(town.name())).withStyle(ChatFormatting.GOLD));
++            // wer dabei ist, sieht den Titel; im ganzen Land wird nur ausgerufen, wenn der Server das so eingestellt hat
++            if (p == player || p.level() == player.level() && p.distanceToSqr(player) < 96.0 * 96.0) {
++                p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 100, 30));
++                p.connection.send(new ClientboundSetTitleTextPacket(headline));
++                p.connection.send(new ClientboundSetSubtitleTextPacket(sub));
++            }
++            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(p, Component.translatable(town.queen() ? "message.kingdomsatwar.crown.announce_queen" : "message.kingdomsatwar.crown.announce",
++                    player.getName(), Component.literal(town.name())).withStyle(ChatFormatting.GOLD));
+         }
+         player.level().playSound(null, throne, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.2f, 1.0f);
+-        player.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.6, player.getZ(), 80, 0.6, 0.8, 0.6, 0.4);
++        player.level().sendParticles(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.CONFETTI.get(), player.getX(), player.getY() + 2.6, player.getZ(), 60, 1.1, 0.5, 1.1, 0.05);
          player.sendSystemMessage(Component.translatable("message.kingdomsatwar.crown.free").withStyle(ChatFormatting.YELLOW));
      }
  
@@ -3606,14 +3758,14 @@ index 00000000..f2e2c467
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/CrownFlightEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/CrownFlightEntity.java
 new file mode 100644
-index 00000000..e1d9ea22
+index 00000000..b2dbc49a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/CrownFlightEntity.java
 @@ -0,0 +1,125 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.crown;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.Crowning;
-+import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.core.particles.DustParticleOptions;
 +import net.minecraft.network.syncher.EntityDataAccessor;
 +import net.minecraft.network.syncher.EntityDataSerializers;
 +import net.minecraft.network.syncher.SynchedEntityData;
@@ -3694,6 +3846,9 @@ index 00000000..e1d9ea22
 +        return above.lerp(head, ease((u - 0.82f) / 0.18f));
 +    }
 +
++    /** Goldstaub, der von der Krone rieselt (fein, denn der König sieht ihn aus nächster Nähe). */
++    static final DustParticleOptions GLEAM = new DustParticleOptions(0xFFE08A, 0.45f);
++
 +    private static float ease(float t) {
 +        t = Mth.clamp(t, 0.0f, 1.0f);
 +        return t * t * (3.0f - 2.0f * t);
@@ -3704,11 +3859,8 @@ index 00000000..e1d9ea22
 +        super.tick();
 +        if (this.level().isClientSide()) {
 +            Vec3 at = this.place(0.0f);
-+            for (int i = 0; i < 2; i++) {
-+                double a = this.random.nextDouble() * Math.PI * 2.0;
-+                this.level().addParticle(i == 0 ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, at.x + Math.cos(a) * 0.34, at.y + 0.1 + this.random.nextDouble() * 0.3, at.z + Math.sin(a) * 0.34,
-+                        Math.cos(a) * 0.01, i == 0 ? -0.012 : 0.0, Math.sin(a) * 0.01);
-+            }
++            double a = this.random.nextDouble() * Math.PI * 2.0;
++            this.level().addParticle(GLEAM, at.x + Math.cos(a) * 0.38, at.y + 0.05 + this.random.nextDouble() * 0.3, at.z + Math.sin(a) * 0.38, 0.0, -0.01, 0.0);
 +        } else if (this.tickCount > this.entityData.get(DATA_TICKS) + 40) {
 +            this.discard();
 +        }
@@ -3737,7 +3889,7 @@ index 00000000..e1d9ea22
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Crownings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Crownings.java
 new file mode 100644
-index 00000000..a6026348
+index 00000000..30244372
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Crownings.java
 @@ -0,0 +1,670 @@
@@ -4031,8 +4183,8 @@ index 00000000..a6026348
 +                : houses > 0 ? Component.translatable(houses == 1 ? "crown.kingdomsatwar.line.house" + sex : "crown.kingdomsatwar.line.houses" + sex, houses)
 +                : !epithet.getString().isEmpty() ? Component.translatable("crown.kingdomsatwar.line.called" + sex, epithet)
 +                : Component.translatable("crown.kingdomsatwar.line.town" + sex, town.residents().size());
-+        return List.of(Component.translatable("crown.kingdomsatwar.line.1", Component.literal(town.name())), Component.translatable("crown.kingdomsatwar.line.2" + sex, king.getDisplayName()), deed,
-+                Component.translatable("crown.kingdomsatwar.line.4"), Component.translatable("crown.kingdomsatwar.line.5"), Component.translatable("crown.kingdomsatwar.line.6" + sex, king.getDisplayName()));
++        return List.of(Component.translatable("crown.kingdomsatwar.line.1", Component.literal(town.name())), Component.translatable("crown.kingdomsatwar.line.2" + sex, king.getName()), deed,
++                Component.translatable("crown.kingdomsatwar.line.4"), Component.translatable("crown.kingdomsatwar.line.5"), Component.translatable("crown.kingdomsatwar.line.6" + sex, king.getName()));
 +    }
 +
 +    /** Die Krone sitzt. */
@@ -4042,7 +4194,7 @@ index 00000000..a6026348
 +        if (first) {
 +            Coronation.crown(king, town, throne);
 +        } else {
-+            Component title = Component.translatable("crown.kingdomsatwar.title" + (town.queen() ? ".female" : ""), king.getDisplayName()).withStyle(ChatFormatting.GOLD);
++            Component title = Component.translatable("crown.kingdomsatwar.title" + (town.queen() ? ".female" : ""), king.getName()).withStyle(ChatFormatting.GOLD);
 +            for (ServerPlayer player : king.level().players()) {
 +                if (player.distanceToSqr(king) < 96.0 * 96.0) {
 +                    title(player, title, Component.translatable("crown.kingdomsatwar.subtitle", Component.literal(town.name())).withStyle(ChatFormatting.YELLOW));
@@ -4193,7 +4345,7 @@ index 00000000..a6026348
 +
 +    /** Der König ist an seinem Banner angekommen. */
 +    public static void arrived(ServerLevel level, ServerPlayer king, Town town) {
-+        Component title = Component.translatable("crown.kingdomsatwar.arrived" + (town.queen() ? ".female" : ""), king.getDisplayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
++        Component title = Component.translatable("crown.kingdomsatwar.arrived" + (town.queen() ? ".female" : ""), king.getName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 +        Component sub = Component.translatable("crown.kingdomsatwar.arrived.sub", Component.literal(town.name())).withStyle(ChatFormatting.YELLOW);
 +        for (ServerPlayer player : level.players()) {
 +            if (player.distanceToSqr(king) < 80.0 * 80.0) {
@@ -4867,10 +5019,10 @@ index 00000000..09228693
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Rite.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Rite.java
 new file mode 100644
-index 00000000..c124bca2
+index 00000000..0e9d6016
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Rite.java
-@@ -0,0 +1,346 @@
+@@ -0,0 +1,345 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.crown;
 +
 +import io.github.sirschrolli.kingdomsatwar.court.Nobles;
@@ -5174,8 +5326,7 @@ index 00000000..c124bca2
 +            this.herald.act("verneigt");
 +        }
 +        Vec3 head = king.position().add(0.0, 1.9, 0.0);
-+        level.sendParticles(ParticleTypes.END_ROD, head.x, head.y, head.z, 46, 0.25, 0.2, 0.25, 0.14);
-+        level.sendParticles(ParticleTypes.WAX_ON, head.x, head.y, head.z, 30, 0.5, 0.5, 0.5, 0.2);
++        level.sendParticles(CrownFlightEntity.GLEAM, head.x, head.y, head.z, 70, 0.55, 0.45, 0.55, 0.0);
 +        for (int i = 0; i < 2; i++) {
 +            level.playSound(null, king.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, i == 0 ? 0.75f : 1.0f);
 +        }
@@ -5865,7 +6016,7 @@ index 266324a3..e9cc65d5 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CrownGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CrownGameTests.java
 new file mode 100644
-index 00000000..c01343b6
+index 00000000..5642ccfa
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CrownGameTests.java
 @@ -0,0 +1,298 @@
@@ -5994,7 +6145,7 @@ index 00000000..c01343b6
 +        helper.assertTrue(hall.length() > 9.0 && hall.length() < 26.0, "Der Saal ist angeblich " + hall.length() + " Blöcke lang");
 +        Component why = Crownings.again(king, true);
 +        helper.assertTrue(why == null, "Die Krönung beginnt nicht: " + (why == null ? "" : why.getString()));
-+        helper.assertTrue(king.getData(Crowning.BARE), "Die Krone liegt noch nicht auf dem Kissen");
++        helper.runAfterDelay(4, () -> helper.assertTrue(king.getData(Crowning.BARE), "Die Krone liegt noch nicht auf dem Kissen"));
 +        at(helper, id, Rite.SPEAKS + Rite.BAR + 3, () -> {
 +            List<RevellerEntity> cast = Crownings.cast(id);
 +            helper.assertTrue(cast.size() >= 12, "Es sind nur " + cast.size() + " Leute im Saal");
@@ -6772,7 +6923,7 @@ index 2e58f1d9..1122dbd3 100644
          }
          if (this.citizen.getRandom().nextInt(140) == 0) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-index cd368572..f069d0c1 100644
+index cd368572..03fdeafb 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
 @@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
@@ -6808,8 +6959,8 @@ index cd368572..f069d0c1 100644
 +    /** Die ganze Siedlung steht abends um ihr Banner und schaut in den Himmel (das Feuerwerk zur Krönung). */
 +    private static final class Vigil {
 +        private final Map<UUID, Spot> crowd = new HashMap<>();
-+        /** Bis zu diesem Tick des Servers bleiben alle auf. */
-+        private int until;
++        /** Bis zu diesem Tick der Welt bleiben alle auf. */
++        private long until;
 +        private @Nullable Vec3 sky;
 +    }
 +
@@ -6871,7 +7022,7 @@ index cd368572..f069d0c1 100644
 +     */
 +    public static void gather(MinecraftServer server, Town town, int ticks, @Nullable Vec3 sky) {
 +        Vigil vigil = VIGILS.computeIfAbsent(town.id(), id -> new Vigil());
-+        vigil.until = server.getTickCount() + ticks;
++        vigil.until = server.overworld().getGameTime() + ticks;
 +        vigil.sky = sky;
 +    }
 +
@@ -6891,7 +7042,7 @@ index cd368572..f069d0c1 100644
          return null;
      }
  
-@@ -280,6 +343,50 @@ public final class Triumph {
+@@ -280,6 +343,51 @@ public final class Triumph {
          return null;
      }
  
@@ -6910,7 +7061,8 @@ index cd368572..f069d0c1 100644
 +            Vigil vigil = VIGILS.get(id);
 +            Town town = Towns.of(server).byId(id);
 +            ServerLevel level = town == null ? null : server.getLevel(town.dimension());
-+            if (level == null || !town.hasBanner() || server.getTickCount() > vigil.until || server.getTickCount() < vigil.until - 20 * 60 * 30) {
++            long now = server.overworld().getGameTime();
++            if (level == null || !town.hasBanner() || now > vigil.until || now < vigil.until - 20 * 60 * 30) {
 +                VIGILS.remove(id);
 +                continue;
 +            }
@@ -6942,7 +7094,7 @@ index cd368572..f069d0c1 100644
      @SubscribeEvent
      static void onServerTick(ServerTickEvent.Post event) {
          MinecraftServer server = event.getServer();
-@@ -289,6 +396,9 @@ public final class Triumph {
+@@ -289,6 +397,9 @@ public final class Triumph {
          if (server.getTickCount() % 1200 == 300) {
              remind(server);
          }
@@ -6952,7 +7104,7 @@ index cd368572..f069d0c1 100644
          if (RUNNING.isEmpty()) {
              return;
          }
-@@ -306,7 +416,7 @@ public final class Triumph {
+@@ -306,7 +417,7 @@ public final class Triumph {
      /** Jeden Morgen einmal: Der Sieg ist noch nicht gefeiert. */
      private static void remind(MinecraftServer server) {
          long time = Math.floorMod(server.overworld().getOverworldClockTime(), 24000L);
@@ -6961,7 +7113,7 @@ index cd368572..f069d0c1 100644
              return;
          }
          for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-@@ -323,7 +433,7 @@ public final class Triumph {
+@@ -323,7 +434,7 @@ public final class Triumph {
          Vec3 last = parade.trail.peekFirst();
          double step = last == null ? 1.0 : Math.hypot(here.x - last.x, here.z - last.z);
          if (step > 24.0) {
@@ -6970,7 +7122,7 @@ index cd368572..f069d0c1 100644
              return;
          }
          if (step >= 0.5) {
-@@ -331,7 +441,7 @@ public final class Triumph {
+@@ -331,7 +442,7 @@ public final class Triumph {
              if (parade.feast < 0 && town.contains(level.dimension(), lord.blockPosition())) {
                  parade.walked += step;
              }
@@ -6979,7 +7131,7 @@ index cd368572..f069d0c1 100644
                  parade.trail.removeLast();
              }
              parade.still = 0;
-@@ -339,9 +449,10 @@ public final class Triumph {
+@@ -339,9 +450,10 @@ public final class Triumph {
              parade.still++;
          }
          if (parade.feast < 0) {
@@ -6992,7 +7144,7 @@ index cd368572..f069d0c1 100644
                  return;
              }
          }
-@@ -354,8 +465,8 @@ public final class Triumph {
+@@ -354,8 +466,8 @@ public final class Triumph {
          music(level, parade, lord);
          boolean near = parade.walked >= NEED;
          if (parade.age % 10 == 0) {
@@ -7003,7 +7155,7 @@ index cd368572..f069d0c1 100644
              parade.bar.setProgress(parade.feast >= 0 ? 1.0f : Mth.clamp((float) (parade.walked / NEED), 0.0f, 1.0f));
              for (ServerPlayer player : level.players()) {
                  if (player.distanceToSqr(lord) < 64.0 * 64.0) {
-@@ -373,6 +484,10 @@ public final class Triumph {
+@@ -373,6 +485,10 @@ public final class Triumph {
          }
      }
  
@@ -7014,7 +7166,7 @@ index cd368572..f069d0c1 100644
      /** Jeder bekommt seinen Platz auf der Spur: Zweierreihen, die Reiter mit mehr Abstand. */
      private static void arrange(ServerLevel level, Parade parade) {
          parade.places.clear();
-@@ -463,20 +578,12 @@ public final class Triumph {
+@@ -463,20 +579,12 @@ public final class Triumph {
              Spot old = parade.crowd.get(citizen.getUUID());
              if (parade.feast >= 0) {
                  if (old == null || old.at.distanceToSqr(Vec3.atCenterOf(town.banner())) > 12.0 * 12.0) {
@@ -7037,7 +7189,7 @@ index cd368572..f069d0c1 100644
              if (old != null) {
                  Vec3 to = old.at.subtract(lord.position());
                  boolean passed = to.x * dir.x + to.z * dir.z < -lasts;
-@@ -513,14 +620,21 @@ public final class Triumph {
+@@ -513,14 +621,21 @@ public final class Triumph {
                  }
              }
          }
@@ -7061,7 +7213,7 @@ index cd368572..f069d0c1 100644
          }
      }
  
-@@ -529,6 +643,10 @@ public final class Triumph {
+@@ -529,6 +644,10 @@ public final class Triumph {
      // =====================================================================================
  
      private static void arrive(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
@@ -7072,7 +7224,7 @@ index cd368572..f069d0c1 100644
          Component title = Component.translatable("triumph.kingdomsatwar.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
          Component sub = Component.translatable("triumph.kingdomsatwar.subtitle", town.name(), parade.foe).withStyle(ChatFormatting.YELLOW);
          for (ServerPlayer player : level.players()) {
-@@ -552,14 +670,22 @@ public final class Triumph {
+@@ -552,14 +671,22 @@ public final class Triumph {
              level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 1.3f, 1.0f);
              level.playSound(null, lord.blockPosition(), ModSounds.MYSTIK_APPLAUSE.get(), SoundSource.NEUTRAL, 0.9f, 1.0f);
          }
@@ -7099,7 +7251,7 @@ index cd368572..f069d0c1 100644
          }
      }
  
-@@ -596,6 +722,17 @@ public final class Triumph {
+@@ -596,6 +723,17 @@ public final class Triumph {
          if (lord != null && why != null) {
              lord.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
          }
@@ -7117,7 +7269,7 @@ index cd368572..f069d0c1 100644
      }
  
      // =====================================================================================
-@@ -607,6 +744,7 @@ public final class Triumph {
+@@ -607,6 +745,7 @@ public final class Triumph {
          for (Parade parade : List.copyOf(RUNNING.values())) {
              end(server, parade, null);
          }
