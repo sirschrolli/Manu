@@ -43,7 +43,13 @@
     "land_thornwild": {
       "trigger": "minecraft:impossible"
     },
+    "land_urmeer_bone_fields": {
+      "trigger": "minecraft:impossible"
+    },
     "land_urmeer_coral_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_crystal_chasm": {
       "trigger": "minecraft:impossible"
     },
     "land_urmeer_deep": {
@@ -52,10 +58,16 @@
     "land_urmeer_glow_depths": {
       "trigger": "minecraft:impossible"
     },
+    "land_urmeer_high_sea": {
+      "trigger": "minecraft:impossible"
+    },
     "land_urmeer_isles": {
       "trigger": "minecraft:impossible"
     },
     "land_urmeer_kelp_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_lantern_gardens": {
       "trigger": "minecraft:impossible"
     },
     "land_urmeer_pearl_grounds": {
@@ -65,6 +77,9 @@
       "trigger": "minecraft:impossible"
     },
     "land_urmeer_trench": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_urmeer_vent_fields": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -147,6 +162,21 @@
     ],
     [
       "land_urmeer_pearl_grounds"
+    ],
+    [
+      "land_urmeer_high_sea"
+    ],
+    [
+      "land_urmeer_vent_fields"
+    ],
+    [
+      "land_urmeer_bone_fields"
+    ],
+    [
+      "land_urmeer_lantern_gardens"
+    ],
+    [
+      "land_urmeer_crystal_chasm"
     ]
   ],
   "sends_telemetry_event": true

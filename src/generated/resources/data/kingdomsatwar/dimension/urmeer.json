@@ -31,67 +31,7 @@
             ],
             "weirdness": [
               -2.0,
-              2.0
-            ]
-          }
-        },
-        {
-          "biome": "kingdomsatwar:urmeer_glow_depths",
-          "parameters": {
-            "continentalness": [
-              -2.0,
-              0.47
-            ],
-            "depth": [
-              -2.0,
-              2.0
-            ],
-            "erosion": [
-              -2.0,
-              -0.36
-            ],
-            "humidity": [
-              0.05,
-              2.0
-            ],
-            "offset": 0.0,
-            "temperature": [
-              -2.0,
-              2.0
-            ],
-            "weirdness": [
-              -2.0,
-              2.0
-            ]
-          }
-        },
-        {
-          "biome": "kingdomsatwar:urmeer_trench",
-          "parameters": {
-            "continentalness": [
-              -2.0,
-              0.47
-            ],
-            "depth": [
-              -2.0,
-              2.0
-            ],
-            "erosion": [
-              -2.0,
-              -0.36
-            ],
-            "humidity": [
-              -2.0,
-              0.05
-            ],
-            "offset": 0.0,
-            "temperature": [
-              -2.0,
-              2.0
-            ],
-            "weirdness": [
-              -2.0,
-              2.0
+              0.02
             ]
           }
         },
@@ -107,7 +47,7 @@
               2.0
             ],
             "erosion": [
-              -0.36,
+              -2.0,
               2.0
             ],
             "humidity": [
@@ -121,7 +61,7 @@
             ],
             "weirdness": [
               -2.0,
-              2.0
+              -0.06
             ]
           }
         },
@@ -137,7 +77,7 @@
               2.0
             ],
             "erosion": [
-              -0.36,
+              -2.0,
               2.0
             ],
             "humidity": [
@@ -151,7 +91,7 @@
             ],
             "weirdness": [
               -2.0,
-              2.0
+              -0.06
             ]
           }
         },
@@ -167,7 +107,7 @@
               2.0
             ],
             "erosion": [
-              -0.36,
+              -2.0,
               2.0
             ],
             "humidity": [
@@ -181,7 +121,7 @@
             ],
             "weirdness": [
               -2.0,
-              2.0
+              -0.06
             ]
           }
         },
@@ -197,7 +137,7 @@
               2.0
             ],
             "erosion": [
-              -0.36,
+              -2.0,
               2.0
             ],
             "humidity": [
@@ -211,7 +151,7 @@
             ],
             "weirdness": [
               -2.0,
-              2.0
+              -0.06
             ]
           }
         },
@@ -227,7 +167,7 @@
               2.0
             ],
             "erosion": [
-              -0.36,
+              -2.0,
               2.0
             ],
             "humidity": [
@@ -241,6 +181,426 @@
             ],
             "weirdness": [
               -2.0,
+              -0.06
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_high_sea",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              -2.0,
+              0.532
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_glow_depths",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              0.532,
+              1.1089
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.05,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_trench",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              0.532,
+              1.1089
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.05
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_lantern_gardens",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.0,
+              2.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_crystal_chasm",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.0,
+              2.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_bone_fields",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              0.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_vent_fields",
+          "parameters": {
+            "continentalness": [
+              -2.0,
+              0.47
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              0.0
+            ],
+            "weirdness": [
+              -0.06,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_high_sea",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              0.532
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_glow_depths",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              0.532,
+              1.1089
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.05,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_trench",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              0.532,
+              1.1089
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.05
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_lantern_gardens",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.0,
+              2.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_crystal_chasm",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.0,
+              2.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_bone_fields",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              0.0,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              0.0
+            ],
+            "weirdness": [
+              0.02,
+              2.0
+            ]
+          }
+        },
+        {
+          "biome": "kingdomsatwar:urmeer_vent_fields",
+          "parameters": {
+            "continentalness": [
+              0.47,
+              2.0
+            ],
+            "depth": [
+              1.1089,
+              2.0
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              0.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              0.0
+            ],
+            "weirdness": [
+              0.02,
               2.0
             ]
           }

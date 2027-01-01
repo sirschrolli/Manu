@@ -28,6 +28,20 @@
                 "min_inclusive": 1
               },
               "weight": 8
+            },
+            {
+              "type": "kingdomsatwar:gulper",
+              "count": 1,
+              "weight": 5
+            },
+            {
+              "type": "kingdomsatwar:storm_eel",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 6
             }
           ],
           "underground_water_creature": [
@@ -66,9 +80,9 @@
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
-          "type": "minecraft:underwater"
+          "type": "kingdomsatwar:marine_snow"
         },
-        "probability": 0.004
+        "probability": 0.0045
       }
     ],
     "minecraft:visual/fog_color": "#6a9ab8",
@@ -87,7 +101,9 @@
     [],
     [],
     [
-      "kingdomsatwar:urmeer/aquamarine_rocks"
+      "kingdomsatwar:urmeer/aquamarine_rocks",
+      "kingdomsatwar:urmeer/sea_arches",
+      "kingdomsatwar:urmeer/lone_whale_falls"
     ],
     [],
     [],
@@ -99,9 +115,9 @@
     [],
     [],
     [
-      "kingdomsatwar:overworld/standard/ocean/glow_fields",
-      "kingdomsatwar:overworld/standard/ocean/vent_fields",
-      "minecraft:seagrass_deep_cold"
+      "kingdomsatwar:urmeer/glow_meadows",
+      "kingdomsatwar:urmeer/vent_clusters",
+      "kingdomsatwar:urmeer/twilight_ferns"
     ]
   ],
   "has_precipitation": true,

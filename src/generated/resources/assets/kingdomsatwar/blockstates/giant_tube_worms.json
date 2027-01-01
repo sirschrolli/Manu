@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "hidden=false": [
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2",
+        "y": 270
+      }
+    ],
+    "hidden=true": [
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1_hidden"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1_hidden",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1_hidden",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_1_hidden",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2_hidden"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2_hidden",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2_hidden",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/giant_tube_worms_2_hidden",
+        "y": 270
+      }
+    ]
+  }
+}

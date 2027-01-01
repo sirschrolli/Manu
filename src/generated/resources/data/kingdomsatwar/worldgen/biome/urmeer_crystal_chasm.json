@@ -1,0 +1,116 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.under_water"
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "kingdomsatwar:anglerfish",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 6
+            },
+            {
+              "type": "kingdomsatwar:gulper",
+              "count": 1,
+              "weight": 7
+            },
+            {
+              "type": "kingdomsatwar:storm_eel",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 6
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "kingdomsatwar:glow_squid",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 10
+            }
+          ],
+          "water_ambient": [
+            {
+              "type": "kingdomsatwar:glow_jellyfish",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 5,
+                "min_inclusive": 2
+              },
+              "weight": 6
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "kingdomsatwar:marine_snow"
+        },
+        "probability": 0.0035
+      }
+    ],
+    "minecraft:visual/fog_color": "#5a58a0",
+    "minecraft:visual/sky_color": "#3a4488",
+    "minecraft:visual/water_fog_color": "#0c0726"
+  },
+  "carvers": [],
+  "downfall": 0.7,
+  "effects": {
+    "dry_foliage_color": "#8a9a4a",
+    "foliage_color": "#4fae4a",
+    "grass_color": "#6abf5a",
+    "water_color": "#4636a0"
+  },
+  "features": [
+    [],
+    [],
+    [
+      "kingdomsatwar:urmeer/aquamarine_rocks",
+      "kingdomsatwar:urmeer/crystal_spires"
+    ],
+    [],
+    [],
+    [],
+    [
+      "kingdomsatwar:urmeer/ore_aquamarine",
+      "kingdomsatwar:urmeer/ore_sea_silver"
+    ],
+    [],
+    [],
+    [
+      "kingdomsatwar:urmeer/wall_crystals",
+      "kingdomsatwar:urmeer/crystal_beds"
+    ]
+  ],
+  "has_precipitation": true,
+  "temperature": 0.6
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "kingdomsatwar:block/pressure_stone",
+    "side": "kingdomsatwar:block/pressure_stone",
+    "top": "kingdomsatwar:block/pressure_stone"
+  }
+}

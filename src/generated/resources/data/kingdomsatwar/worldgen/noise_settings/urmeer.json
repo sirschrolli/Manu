@@ -17,6 +17,10 @@
       "label": "E"
     },
     {
+      "function": "kingdomsatwar:urmeer/fall",
+      "label": "F"
+    },
+    {
       "function": "kingdomsatwar:urmeer/height",
       "label": "H"
     }
@@ -27,16 +31,16 @@
   "legacy_random_source": false,
   "material_rule": "kingdomsatwar:urmeer",
   "noise": {
-    "height": 288,
-    "min_y": -32
+    "height": 784,
+    "min_y": -528
   },
   "noise_router": {
     "chunk_surface_level": "kingdomsatwar:urmeer/height",
     "continents": "kingdomsatwar:urmeer/islands",
-    "depth": 0.0,
+    "depth": "kingdomsatwar:urmeer/depth",
     "erosion": "kingdomsatwar:urmeer/trench",
     "final_density": "kingdomsatwar:urmeer/final_density",
-    "ridges": 0.0,
+    "ridges": "kingdomsatwar:urmeer/fall",
     "temperature": "kingdomsatwar:urmeer/reef",
     "vegetation": "kingdomsatwar:urmeer/vegetation"
   },

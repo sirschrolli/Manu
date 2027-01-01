@@ -1,217 +1,27 @@
 {
   "type": "minecraft:cache",
   "input": {
-    "type": "minecraft:add",
+    "type": "minecraft:max",
     "left": {
       "type": "minecraft:add",
       "left": {
-        "type": "minecraft:sub",
+        "type": "minecraft:add",
         "left": {
           "type": "minecraft:add",
           "left": {
-            "type": "minecraft:add",
+            "type": "minecraft:sub",
             "left": {
-              "type": "minecraft:add",
+              "type": "minecraft:sub",
               "left": {
-                "type": "minecraft:mul",
-                "left": {
-                  "type": "minecraft:mul",
-                  "left": {
-                    "type": "minecraft:noise",
-                    "noise": "kingdomsatwar:urmeer/hills",
-                    "xz_scale": 1.0,
-                    "y_scale": 0.0
-                  },
-                  "right": 11.0
-                },
-                "right": {
-                  "type": "minecraft:sub",
-                  "left": 1.0,
-                  "right": {
-                    "type": "minecraft:mul",
-                    "left": {
-                      "type": "minecraft:add",
-                      "left": {
-                        "type": "minecraft:mul",
-                        "left": {
-                          "type": "minecraft:clamp",
-                          "input": "kingdomsatwar:urmeer/reef",
-                          "max": 0.35999998,
-                          "min": 0.16
-                        },
-                        "right": 5.0000005
-                      },
-                      "right": -0.8000001
-                    },
-                    "right": 0.7
-                  }
-                }
-              },
-              "right": {
-                "type": "minecraft:mul",
-                "left": {
-                  "type": "minecraft:noise",
-                  "noise": "kingdomsatwar:urmeer/swell",
-                  "xz_scale": 1.0,
-                  "y_scale": 0.0
-                },
-                "right": 2.6
-              }
-            },
-            "right": {
-              "type": "minecraft:mul",
-              "left": {
-                "type": "minecraft:add",
-                "left": {
-                  "type": "minecraft:mul",
-                  "left": {
-                    "type": "minecraft:clamp",
-                    "input": "kingdomsatwar:urmeer/reef",
-                    "max": 0.35999998,
-                    "min": 0.16
-                  },
-                  "right": 5.0000005
-                },
-                "right": -0.8000001
-              },
-              "right": 36.0
-            }
-          },
-          "right": {
-            "type": "minecraft:add",
-            "left": {
-              "type": "minecraft:mul",
-              "left": {
-                "type": "minecraft:add",
-                "left": {
-                  "type": "minecraft:mul",
-                  "left": {
-                    "type": "minecraft:clamp",
-                    "input": "kingdomsatwar:urmeer/islands",
-                    "max": 0.59,
-                    "min": 0.39
-                  },
-                  "right": 5.0000005
-                },
-                "right": -1.9500002
-              },
-              "right": 58.0
-            },
-            "right": {
-              "type": "minecraft:mul",
-              "left": {
-                "type": "minecraft:mul",
+                "type": "minecraft:sub",
                 "left": {
                   "type": "minecraft:add",
-                  "left": {
-                    "type": "minecraft:mul",
-                    "left": {
-                      "type": "minecraft:clamp",
-                      "input": "kingdomsatwar:urmeer/islands",
-                      "max": 0.59,
-                      "min": 0.39
-                    },
-                    "right": 5.0000005
-                  },
-                  "right": -1.9500002
-                },
-                "right": {
-                  "type": "minecraft:mul",
-                  "left": {
-                    "type": "minecraft:noise",
-                    "noise": "kingdomsatwar:urmeer/hills",
-                    "xz_scale": 1.0,
-                    "y_scale": 0.0
-                  },
-                  "right": 11.0
-                }
-              },
-              "right": 0.6
-            }
-          }
-        },
-        "right": {
-          "type": "minecraft:mul",
-          "left": {
-            "type": "minecraft:mul",
-            "left": {
-              "type": "minecraft:add",
-              "left": {
-                "type": "minecraft:mul",
-                "left": {
-                  "type": "minecraft:clamp",
-                  "input": "kingdomsatwar:urmeer/trench",
-                  "max": -0.33,
-                  "min": -0.48000002
-                },
-                "right": -6.6666665
-              },
-              "right": -2.2
-            },
-            "right": {
-              "type": "minecraft:sub",
-              "left": 1.0,
-              "right": {
-                "type": "minecraft:add",
-                "left": {
-                  "type": "minecraft:mul",
-                  "left": {
-                    "type": "minecraft:clamp",
-                    "input": "kingdomsatwar:urmeer/islands",
-                    "max": 0.59,
-                    "min": 0.39
-                  },
-                  "right": 5.0000005
-                },
-                "right": -1.9500002
-              }
-            }
-          },
-          "right": 70.0
-        }
-      },
-      "right": 56.0
-    },
-    "right": {
-      "type": "minecraft:mul",
-      "left": {
-        "type": "minecraft:mul",
-        "left": {
-          "type": "minecraft:mul",
-          "left": {
-            "type": "minecraft:add",
-            "left": {
-              "type": "minecraft:mul",
-              "left": {
-                "type": "minecraft:clamp",
-                "input": {
-                  "type": "minecraft:noise",
-                  "noise": "kingdomsatwar:urmeer/spires",
-                  "xz_scale": 1.0,
-                  "y_scale": 0.0
-                },
-                "max": 0.68,
-                "min": 0.6
-              },
-              "right": 12.500003
-            },
-            "right": -7.500002
-          },
-          "right": {
-            "type": "minecraft:max",
-            "left": {
-              "type": "minecraft:sub",
-              "left": 89.0,
-              "right": {
-                "type": "minecraft:add",
-                "left": {
-                  "type": "minecraft:sub",
                   "left": {
                     "type": "minecraft:add",
                     "left": {
                       "type": "minecraft:add",
                       "left": {
-                        "type": "minecraft:add",
+                        "type": "minecraft:mul",
                         "left": {
                           "type": "minecraft:mul",
                           "left": {
@@ -248,17 +58,42 @@
                           }
                         },
                         "right": {
-                          "type": "minecraft:mul",
+                          "type": "minecraft:add",
                           "left": {
-                            "type": "minecraft:noise",
-                            "noise": "kingdomsatwar:urmeer/swell",
-                            "xz_scale": 1.0,
-                            "y_scale": 0.0
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": "kingdomsatwar:urmeer/fall",
+                                  "max": 0.1,
+                                  "min": -0.02
+                                },
+                                "right": 8.333333
+                              },
+                              "right": 0.16666666
+                            },
+                            "right": 1.1
                           },
-                          "right": 2.6
+                          "right": 1.0
                         }
                       },
                       "right": {
+                        "type": "minecraft:mul",
+                        "left": {
+                          "type": "minecraft:noise",
+                          "noise": "kingdomsatwar:urmeer/swell",
+                          "xz_scale": 1.0,
+                          "y_scale": 0.0
+                        },
+                        "right": 2.6
+                      }
+                    },
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": {
                         "type": "minecraft:mul",
                         "left": {
                           "type": "minecraft:add",
@@ -274,64 +109,30 @@
                           },
                           "right": -0.8000001
                         },
-                        "right": 36.0
-                      }
-                    },
-                    "right": {
-                      "type": "minecraft:add",
-                      "left": {
-                        "type": "minecraft:mul",
-                        "left": {
-                          "type": "minecraft:add",
-                          "left": {
-                            "type": "minecraft:mul",
-                            "left": {
-                              "type": "minecraft:clamp",
-                              "input": "kingdomsatwar:urmeer/islands",
-                              "max": 0.59,
-                              "min": 0.39
-                            },
-                            "right": 5.0000005
-                          },
-                          "right": -1.9500002
-                        },
-                        "right": 58.0
-                      },
-                      "right": {
-                        "type": "minecraft:mul",
-                        "left": {
-                          "type": "minecraft:mul",
-                          "left": {
+                        "right": {
+                          "type": "minecraft:sub",
+                          "left": 1.0,
+                          "right": {
                             "type": "minecraft:add",
                             "left": {
                               "type": "minecraft:mul",
                               "left": {
                                 "type": "minecraft:clamp",
-                                "input": "kingdomsatwar:urmeer/islands",
-                                "max": 0.59,
-                                "min": 0.39
+                                "input": "kingdomsatwar:urmeer/fall",
+                                "max": 0.1,
+                                "min": -0.02
                               },
-                              "right": 5.0000005
+                              "right": 8.333333
                             },
-                            "right": -1.9500002
-                          },
-                          "right": {
-                            "type": "minecraft:mul",
-                            "left": {
-                              "type": "minecraft:noise",
-                              "noise": "kingdomsatwar:urmeer/hills",
-                              "xz_scale": 1.0,
-                              "y_scale": 0.0
-                            },
-                            "right": 11.0
+                            "right": 0.16666666
                           }
-                        },
-                        "right": 0.6
-                      }
+                        }
+                      },
+                      "right": 36.0
                     }
                   },
                   "right": {
-                    "type": "minecraft:mul",
+                    "type": "minecraft:add",
                     "left": {
                       "type": "minecraft:mul",
                       "left": {
@@ -340,18 +141,21 @@
                           "type": "minecraft:mul",
                           "left": {
                             "type": "minecraft:clamp",
-                            "input": "kingdomsatwar:urmeer/trench",
-                            "max": -0.33,
-                            "min": -0.48000002
+                            "input": "kingdomsatwar:urmeer/islands",
+                            "max": 0.59,
+                            "min": 0.39
                           },
-                          "right": -6.6666665
+                          "right": 5.0000005
                         },
-                        "right": -2.2
+                        "right": -1.9500002
                       },
-                      "right": {
-                        "type": "minecraft:sub",
-                        "left": 1.0,
-                        "right": {
+                      "right": 58.0
+                    },
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:mul",
+                        "left": {
                           "type": "minecraft:add",
                           "left": {
                             "type": "minecraft:mul",
@@ -364,19 +168,203 @@
                             "right": 5.0000005
                           },
                           "right": -1.9500002
+                        },
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:noise",
+                            "noise": "kingdomsatwar:urmeer/hills",
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0
+                          },
+                          "right": 11.0
                         }
-                      }
-                    },
-                    "right": 70.0
+                      },
+                      "right": 0.6
+                    }
                   }
                 },
-                "right": 56.0
+                "right": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:clamp",
+                        "input": "kingdomsatwar:urmeer/fall",
+                        "max": 0.1,
+                        "min": -0.02
+                      },
+                      "right": 8.333333
+                    },
+                    "right": 0.16666666
+                  },
+                  "right": 205.0
+                }
+              },
+              "right": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": "kingdomsatwar:urmeer/fall",
+                      "max": 0.31,
+                      "min": 0.2
+                    },
+                    "right": 9.090909
+                  },
+                  "right": -1.8181819
+                },
+                "right": 215.0
               }
             },
-            "right": 0.0
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": {
+                        "type": "minecraft:abs",
+                        "input": "kingdomsatwar:urmeer/trench"
+                      },
+                      "max": 0.09,
+                      "min": 0.03
+                    },
+                    "right": -16.666666
+                  },
+                  "right": 1.5
+                },
+                "right": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": "kingdomsatwar:urmeer/fall",
+                      "max": 0.1,
+                      "min": -0.02
+                    },
+                    "right": 8.333333
+                  },
+                  "right": 0.16666666
+                }
+              },
+              "right": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:clamp",
+                        "input": "kingdomsatwar:urmeer/fall",
+                        "max": 0.31,
+                        "min": 0.2
+                      },
+                      "right": 9.090909
+                    },
+                    "right": -1.8181819
+                  },
+                  "right": 75.0
+                },
+                "right": 70.0
+              }
+            }
+          },
+          "right": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:noise",
+                      "noise": "kingdomsatwar:urmeer/mounts",
+                      "xz_scale": 1.0,
+                      "y_scale": 0.0
+                    },
+                    "max": 0.95,
+                    "min": 0.42
+                  },
+                  "right": 283.0189
+                },
+                "right": -118.86793
+              },
+              "right": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:clamp",
+                    "input": "kingdomsatwar:urmeer/fall",
+                    "max": 0.1,
+                    "min": -0.02
+                  },
+                  "right": 8.333333
+                },
+                "right": 0.16666666
+              }
+            },
+            "right": {
+              "type": "minecraft:sub",
+              "left": 1.0,
+              "right": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": {
+                        "type": "minecraft:abs",
+                        "input": "kingdomsatwar:urmeer/trench"
+                      },
+                      "max": 0.09,
+                      "min": 0.03
+                    },
+                    "right": -16.666666
+                  },
+                  "right": 1.5
+                },
+                "right": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": "kingdomsatwar:urmeer/fall",
+                      "max": 0.1,
+                      "min": -0.02
+                    },
+                    "right": 8.333333
+                  },
+                  "right": 0.16666666
+                }
+              }
+            }
           }
         },
-        "right": {
+        "right": 56.0
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": {
           "type": "minecraft:add",
           "left": {
             "type": "minecraft:mul",
@@ -394,26 +382,505 @@
             "right": 0.55
           },
           "right": 0.725
-        }
-      },
-      "right": {
-        "type": "minecraft:sub",
-        "left": 1.0,
+        },
         "right": {
           "type": "minecraft:add",
           "left": {
             "type": "minecraft:mul",
             "left": {
-              "type": "minecraft:clamp",
-              "input": "kingdomsatwar:urmeer/trench",
-              "max": -0.33,
-              "min": -0.48000002
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:noise",
+                      "noise": "kingdomsatwar:urmeer/spires",
+                      "xz_scale": 1.0,
+                      "y_scale": 0.0
+                    },
+                    "max": 0.68,
+                    "min": 0.6
+                  },
+                  "right": 12.500003
+                },
+                "right": -7.500002
+              },
+              "right": {
+                "type": "minecraft:max",
+                "left": {
+                  "type": "minecraft:sub",
+                  "left": 89.0,
+                  "right": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:add",
+                      "left": {
+                        "type": "minecraft:sub",
+                        "left": {
+                          "type": "minecraft:sub",
+                          "left": {
+                            "type": "minecraft:sub",
+                            "left": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:add",
+                                "left": {
+                                  "type": "minecraft:add",
+                                  "left": {
+                                    "type": "minecraft:mul",
+                                    "left": {
+                                      "type": "minecraft:mul",
+                                      "left": {
+                                        "type": "minecraft:mul",
+                                        "left": {
+                                          "type": "minecraft:noise",
+                                          "noise": "kingdomsatwar:urmeer/hills",
+                                          "xz_scale": 1.0,
+                                          "y_scale": 0.0
+                                        },
+                                        "right": 11.0
+                                      },
+                                      "right": {
+                                        "type": "minecraft:sub",
+                                        "left": 1.0,
+                                        "right": {
+                                          "type": "minecraft:mul",
+                                          "left": {
+                                            "type": "minecraft:add",
+                                            "left": {
+                                              "type": "minecraft:mul",
+                                              "left": {
+                                                "type": "minecraft:clamp",
+                                                "input": "kingdomsatwar:urmeer/reef",
+                                                "max": 0.35999998,
+                                                "min": 0.16
+                                              },
+                                              "right": 5.0000005
+                                            },
+                                            "right": -0.8000001
+                                          },
+                                          "right": 0.7
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "type": "minecraft:add",
+                                      "left": {
+                                        "type": "minecraft:mul",
+                                        "left": {
+                                          "type": "minecraft:add",
+                                          "left": {
+                                            "type": "minecraft:mul",
+                                            "left": {
+                                              "type": "minecraft:clamp",
+                                              "input": "kingdomsatwar:urmeer/fall",
+                                              "max": 0.1,
+                                              "min": -0.02
+                                            },
+                                            "right": 8.333333
+                                          },
+                                          "right": 0.16666666
+                                        },
+                                        "right": 1.1
+                                      },
+                                      "right": 1.0
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": {
+                                      "type": "minecraft:noise",
+                                      "noise": "kingdomsatwar:urmeer/swell",
+                                      "xz_scale": 1.0,
+                                      "y_scale": 0.0
+                                    },
+                                    "right": 2.6
+                                  }
+                                },
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:mul",
+                                    "left": {
+                                      "type": "minecraft:add",
+                                      "left": {
+                                        "type": "minecraft:mul",
+                                        "left": {
+                                          "type": "minecraft:clamp",
+                                          "input": "kingdomsatwar:urmeer/reef",
+                                          "max": 0.35999998,
+                                          "min": 0.16
+                                        },
+                                        "right": 5.0000005
+                                      },
+                                      "right": -0.8000001
+                                    },
+                                    "right": {
+                                      "type": "minecraft:sub",
+                                      "left": 1.0,
+                                      "right": {
+                                        "type": "minecraft:add",
+                                        "left": {
+                                          "type": "minecraft:mul",
+                                          "left": {
+                                            "type": "minecraft:clamp",
+                                            "input": "kingdomsatwar:urmeer/fall",
+                                            "max": 0.1,
+                                            "min": -0.02
+                                          },
+                                          "right": 8.333333
+                                        },
+                                        "right": 0.16666666
+                                      }
+                                    }
+                                  },
+                                  "right": 36.0
+                                }
+                              },
+                              "right": {
+                                "type": "minecraft:add",
+                                "left": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:add",
+                                    "left": {
+                                      "type": "minecraft:mul",
+                                      "left": {
+                                        "type": "minecraft:clamp",
+                                        "input": "kingdomsatwar:urmeer/islands",
+                                        "max": 0.59,
+                                        "min": 0.39
+                                      },
+                                      "right": 5.0000005
+                                    },
+                                    "right": -1.9500002
+                                  },
+                                  "right": 58.0
+                                },
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:mul",
+                                    "left": {
+                                      "type": "minecraft:add",
+                                      "left": {
+                                        "type": "minecraft:mul",
+                                        "left": {
+                                          "type": "minecraft:clamp",
+                                          "input": "kingdomsatwar:urmeer/islands",
+                                          "max": 0.59,
+                                          "min": 0.39
+                                        },
+                                        "right": 5.0000005
+                                      },
+                                      "right": -1.9500002
+                                    },
+                                    "right": {
+                                      "type": "minecraft:mul",
+                                      "left": {
+                                        "type": "minecraft:noise",
+                                        "noise": "kingdomsatwar:urmeer/hills",
+                                        "xz_scale": 1.0,
+                                        "y_scale": 0.0
+                                      },
+                                      "right": 11.0
+                                    }
+                                  },
+                                  "right": 0.6
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "minecraft:mul",
+                              "left": {
+                                "type": "minecraft:add",
+                                "left": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:clamp",
+                                    "input": "kingdomsatwar:urmeer/fall",
+                                    "max": 0.1,
+                                    "min": -0.02
+                                  },
+                                  "right": 8.333333
+                                },
+                                "right": 0.16666666
+                              },
+                              "right": 205.0
+                            }
+                          },
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": "kingdomsatwar:urmeer/fall",
+                                  "max": 0.31,
+                                  "min": 0.2
+                                },
+                                "right": 9.090909
+                              },
+                              "right": -1.8181819
+                            },
+                            "right": 215.0
+                          }
+                        },
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": {
+                                    "type": "minecraft:abs",
+                                    "input": "kingdomsatwar:urmeer/trench"
+                                  },
+                                  "max": 0.09,
+                                  "min": 0.03
+                                },
+                                "right": -16.666666
+                              },
+                              "right": 1.5
+                            },
+                            "right": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": "kingdomsatwar:urmeer/fall",
+                                  "max": 0.1,
+                                  "min": -0.02
+                                },
+                                "right": 8.333333
+                              },
+                              "right": 0.16666666
+                            }
+                          },
+                          "right": {
+                            "type": "minecraft:add",
+                            "left": {
+                              "type": "minecraft:mul",
+                              "left": {
+                                "type": "minecraft:add",
+                                "left": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:clamp",
+                                    "input": "kingdomsatwar:urmeer/fall",
+                                    "max": 0.31,
+                                    "min": 0.2
+                                  },
+                                  "right": 9.090909
+                                },
+                                "right": -1.8181819
+                              },
+                              "right": 75.0
+                            },
+                            "right": 70.0
+                          }
+                        }
+                      },
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:add",
+                            "left": {
+                              "type": "minecraft:mul",
+                              "left": {
+                                "type": "minecraft:clamp",
+                                "input": {
+                                  "type": "minecraft:noise",
+                                  "noise": "kingdomsatwar:urmeer/mounts",
+                                  "xz_scale": 1.0,
+                                  "y_scale": 0.0
+                                },
+                                "max": 0.95,
+                                "min": 0.42
+                              },
+                              "right": 283.0189
+                            },
+                            "right": -118.86793
+                          },
+                          "right": {
+                            "type": "minecraft:add",
+                            "left": {
+                              "type": "minecraft:mul",
+                              "left": {
+                                "type": "minecraft:clamp",
+                                "input": "kingdomsatwar:urmeer/fall",
+                                "max": 0.1,
+                                "min": -0.02
+                              },
+                              "right": 8.333333
+                            },
+                            "right": 0.16666666
+                          }
+                        },
+                        "right": {
+                          "type": "minecraft:sub",
+                          "left": 1.0,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": {
+                                    "type": "minecraft:abs",
+                                    "input": "kingdomsatwar:urmeer/trench"
+                                  },
+                                  "max": 0.09,
+                                  "min": 0.03
+                                },
+                                "right": -16.666666
+                              },
+                              "right": 1.5
+                            },
+                            "right": {
+                              "type": "minecraft:add",
+                              "left": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:clamp",
+                                  "input": "kingdomsatwar:urmeer/fall",
+                                  "max": 0.1,
+                                  "min": -0.02
+                                },
+                                "right": 8.333333
+                              },
+                              "right": 0.16666666
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": 56.0
+                  }
+                },
+                "right": 0.0
+              }
             },
-            "right": -6.6666665
+            "right": {
+              "type": "minecraft:sub",
+              "left": 1.0,
+              "right": {
+                "type": "minecraft:add",
+                "left": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:clamp",
+                    "input": "kingdomsatwar:urmeer/fall",
+                    "max": 0.1,
+                    "min": -0.02
+                  },
+                  "right": 8.333333
+                },
+                "right": 0.16666666
+              }
+            }
           },
-          "right": -2.2
+          "right": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:square",
+                  "input": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:noise",
+                          "noise": "kingdomsatwar:urmeer/spires",
+                          "xz_scale": 1.0,
+                          "y_scale": 0.0
+                        },
+                        "max": 0.74,
+                        "min": 0.4
+                      },
+                      "right": 2.9411764
+                    },
+                    "right": -1.1764706
+                  }
+                },
+                "right": {
+                  "type": "minecraft:add",
+                  "left": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:clamp",
+                      "input": "kingdomsatwar:urmeer/fall",
+                      "max": 0.31,
+                      "min": 0.2
+                    },
+                    "right": 9.090909
+                  },
+                  "right": -1.8181819
+                }
+              },
+              "right": {
+                "type": "minecraft:sub",
+                "left": 1.0,
+                "right": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:abs",
+                          "input": "kingdomsatwar:urmeer/trench"
+                        },
+                        "max": 0.09,
+                        "min": 0.03
+                      },
+                      "right": -16.666666
+                    },
+                    "right": 1.5
+                  },
+                  "right": {
+                    "type": "minecraft:add",
+                    "left": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:clamp",
+                        "input": "kingdomsatwar:urmeer/fall",
+                        "max": 0.1,
+                        "min": -0.02
+                      },
+                      "right": 8.333333
+                    },
+                    "right": 0.16666666
+                  }
+                }
+              }
+            },
+            "right": 80.0
+          }
         }
       }
-    }
+    },
+    "right": -519.0
   }
 }

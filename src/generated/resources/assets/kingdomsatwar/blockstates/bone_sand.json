@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "kingdomsatwar:block/bone_sand"
+      },
+      {
+        "model": "kingdomsatwar:block/bone_sand",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/bone_sand",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/bone_sand",
+        "y": 270
+      }
+    ]
+  }
+}

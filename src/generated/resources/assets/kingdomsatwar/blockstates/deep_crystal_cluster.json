@@ -1,0 +1,92 @@
+{
+  "variants": {
+    "facing=down": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "x": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "x": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "x": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "x": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=up": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "y": 270
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/deep_crystal_cluster_2",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}

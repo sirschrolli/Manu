@@ -28,6 +28,9 @@
     "seen_glow_squid": {
       "trigger": "minecraft:impossible"
     },
+    "seen_gulper": {
+      "trigger": "minecraft:impossible"
+    },
     "seen_humpback_whale": {
       "trigger": "minecraft:impossible"
     },
@@ -59,6 +62,9 @@
       "trigger": "minecraft:impossible"
     },
     "seen_squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_storm_eel": {
       "trigger": "minecraft:impossible"
     },
     "seen_triton": {
@@ -147,6 +153,12 @@
     ],
     [
       "seen_anglerfish"
+    ],
+    [
+      "seen_gulper"
+    ],
+    [
+      "seen_storm_eel"
     ],
     [
       "seen_mermaid"

@@ -1,0 +1,9 @@
+{
+  "type": "kingdomsatwar:seabed_patch",
+  "plants": [
+    "kingdomsatwar:glow_bell",
+    "kingdomsatwar:spiral_fern"
+  ],
+  "spread": 6,
+  "tries": 9
+}

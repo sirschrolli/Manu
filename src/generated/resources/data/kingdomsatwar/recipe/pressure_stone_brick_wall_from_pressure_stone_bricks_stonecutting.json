@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "kingdomsatwar:pressure_stone_bricks",
+  "result": {
+    "id": "kingdomsatwar:pressure_stone_brick_wall"
+  }
+}

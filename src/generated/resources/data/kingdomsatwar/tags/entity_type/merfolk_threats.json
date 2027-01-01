@@ -2,6 +2,8 @@
   "values": [
     "kingdomsatwar:shark",
     "kingdomsatwar:anglerfish",
+    "kingdomsatwar:gulper",
+    "kingdomsatwar:storm_eel",
     "minecraft:drowned",
     "minecraft:guardian",
     "minecraft:elder_guardian",

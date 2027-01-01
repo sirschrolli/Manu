@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_1"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_1",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_1",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_1",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_2"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_2",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_2",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_2",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_3"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_3",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_3",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/bone_coral_3",
+        "y": 270
+      }
+    ]
+  }
+}
