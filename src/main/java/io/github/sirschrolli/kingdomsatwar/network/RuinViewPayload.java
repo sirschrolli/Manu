@@ -19,13 +19,11 @@ public record RuinViewPayload(BlockPos center, String name, String realm, String
     public record House(String kind, int[] need, int[] have, int built, int family) {}
 
     private static void numbers(RegistryFriendlyByteBuf buffer, int[] numbers) {
-        for (int i = 0; i < 3; i++) {
-            buffer.writeVarInt(Math.max(0, numbers[i]));
-        }
+        buffer.writeVarIntArray(numbers);
     }
 
     private static int[] numbers(RegistryFriendlyByteBuf buffer) {
-        return new int[] {buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt()};
+        return buffer.readVarIntArray(16);
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, RuinViewPayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {
