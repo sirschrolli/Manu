@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 019797db..9af0614b 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau22
++mod_version=2.0.0-vorschau23
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
 index 539270a3..694d51d2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
@@ -375,10 +387,10 @@ index 00000000..c70ee0fa
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
 new file mode 100644
-index 00000000..4ab96746
+index 00000000..a9133eb2
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
-@@ -0,0 +1,377 @@
+@@ -0,0 +1,389 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -641,6 +653,19 @@ index 00000000..4ab96746
 +        return best == null ? group() : best;
 +    }
 +
++    /** Die Mitte zwischen den Kindern, die gerade Fangen spielen (sonst das nächste Kind). */
++    private static Vec3 play(Vec3 last) {
++        Vec3 sum = Vec3.ZERO;
++        int n = 0;
++        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
++            if (entity instanceof DisplacedEntity who && who.trade().equals("child")) {
++                sum = sum.add(who.position());
++                n++;
++            }
++        }
++        return n == 0 ? child(last) : sum.scale(1.0 / n);
++    }
++
 +    static void refugees(Deque<Step> steps) {
 +        int[] y = new int[1];
 +        ServerPlayer[] guest = {null};
@@ -715,14 +740,13 @@ index 00000000..4ab96746
 +        }));
 +        steps.add(Step.waitTicks(20));
 +        steps.add(Step.once(minecraft -> last[0] = group()));
-+        // (von der Seite: links der Graf, rechts der Sprecher mit den Seinen; die Blickrichtung des Grafen gibt den Winkel vor)
++        // (über die Schulter des Grafen: So sieht man allen ins Gesicht)
 +        film(steps, "film_flucht_bitte", 130, f -> { }, t -> {
 +            Vec3 lord = guest[0].position();
 +            double side = Math.toRadians(guest[0].getYRot());
 +            Vec3 ahead = new Vec3(-Math.sin(side), 0.0, Math.cos(side));
 +            Vec3 aside = new Vec3(ahead.z, 0.0, -ahead.x);
-+            Vec3 mid = lord.add(ahead.scale(1.5));
-+            return new Vec3[] {mid.add(aside.scale(4.4 - 0.9 * t)).add(ahead.scale(-1.9 + 1.0 * t)).add(0.0, 1.9 - 0.2 * t, 0.0), mid.add(ahead.scale(0.5)).add(0.0, 1.05, 0.0)};
++            return new Vec3[] {lord.add(aside.scale(1.9 - 0.7 * t)).add(ahead.scale(-2.3 + 0.7 * t)).add(0.0, 2.35 - 0.25 * t, 0.0), lord.add(ahead.scale(2.6)).add(aside.scale(-0.3)).add(0.0, 0.95, 0.0)};
 +        });
 +        steps.add(Step.screenshot("flucht_bitte"));
 +        steps.add(Step.command("gamemode creative"));
@@ -742,7 +766,7 @@ index 00000000..4ab96746
 +        }));
 +        steps.add(Step.waitTicks(120));
 +        steps.add(Step.once(minecraft -> last[0] = child(group())));
-+        film(steps, "film_flucht_kinder", 200, f -> last[0] = last[0].add(child(last[0]).subtract(last[0]).scale(0.14)), t -> new Vec3[] {around(last[0], 70.0 + 40.0 * t, 3.9, 1.5), last[0].add(0.0, 0.7, 0.0)});
++        film(steps, "film_flucht_kinder", 260, f -> last[0] = last[0].add(play(last[0]).subtract(last[0]).scale(0.10)), t -> new Vec3[] {around(last[0], 60.0 + 60.0 * t, 4.9, 1.7), last[0].add(0.0, 0.6, 0.0)});
 +        steps.add(Step.screenshot("flucht_kinder"));
 +        steps.add(Step.server(level -> ShowcaseGuest.leave(level, guest[0])));
 +    }
@@ -782,6 +806,35 @@ index e31086e3..14bcbf4b 100644
                  || SCENES.contains("magefight") || SCENES.contains("biome") || SCENES.contains("villages") || SCENES.contains("worldsite")
                  || SCENES.contains("wonder_") || SCENES.contains("endbiome")
                  || SCENES.contains("castleworld") || SCENES.contains("conquest") || SCENES.contains("burgkampf") || SCENES.contains("thronsaal") || SCENES.contains("reiche") || SCENES.contains("reichswelt") || SCENES.contains("grenzen") || SCENES.contains("grenzland") || SCENES.contains("verhandeln") || SCENES.contains("mehrspieler") || SCENES.contains("herrschen") || SCENES.contains("turnier") || SCENES.contains("heerlager")
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+index 859a142a..43cc6288 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
+@@ -421,7 +421,7 @@ final class HeroAnimator {
+         this.gait = Mth.positiveModulo(this.gait + dt * this.speed / stride, 1.0f);
+         this.crouch += ((state.isCrouching && this.ground == Ground.LAND ? 1.0f : 0.0f) - this.crouch) * this.follow(dt, fresh, 0.55f);
+         // Sprung, Fall und Landung
+-        boolean grounded = entity.onGround() || this.ground != Ground.LAND || fresh;
++        boolean grounded = entity.onGround() || this.ground != Ground.LAND || fresh || Math.abs(up) < 0.02f && stands(entity);
+         if (!grounded) {
+             if (this.airborne == 0.0f) {
+                 this.top = entity.getY();
+@@ -457,6 +457,15 @@ final class HeroAnimator {
+     private float fall;
+     private float hover;
+ 
++    /**
++     * Steht er auf etwas? Ob ein anderer Spieler am Boden ist, sagt der Server erst, wenn er sich bewegt: Wer schon dastand, als man ihn zum ersten Mal sah, hing sonst mit gebeugten Knien in der Luft
++     * (bis Vorschau 22).
++     */
++    private static boolean stands(LivingEntity entity) {
++        net.minecraft.world.phys.AABB box = entity.getBoundingBox();
++        return !entity.level().noCollision(entity, new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.07, box.minZ, box.maxX, box.minY, box.maxZ));
++    }
++
+     // =====================================================================================
+     // Klicks: Hiebe, Griffe, Abbauen
+     // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 index 2373fb86..6e3923f5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
@@ -1064,6 +1117,123 @@ index d2e0c4b2..aa5fb7ad 100644
          citizen.setCustomName(Component.literal(name));
          Town.Building work = freeWorkplace(town, profession);
          Town.Resident resident = new Town.Resident(citizen.getUUID(), profession, name, citizen.getVariant(), Optional.empty(),
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/JourneyGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/JourneyGoal.java
+new file mode 100644
+index 00000000..8eca99d7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/JourneyGoal.java
+@@ -0,0 +1,111 @@
++package io.github.sirschrolli.kingdomsatwar.entity.villager;
++
++import java.util.EnumSet;
++import net.minecraft.core.BlockPos;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.PathfinderMob;
++import net.minecraft.world.entity.ai.goal.Goal;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.level.pathfinder.Path;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Er geht seinen Weg, auch wenn er lang ist: in Abschnitten, und wo es nicht weitergeht, sucht er sich ein Stück daneben (Flüchtlinge, Gäste der Audienz, der Herold). Kommt er gar nicht durch,
++ * erspart ihm das Spiel am Ende das letzte Stück.
++ */
++public final class JourneyGoal<T extends PathfinderMob & JourneyGoal.Traveller> extends Goal {
++    /** Einer, dem gesagt wird, wohin er gehen soll. */
++    public interface Traveller {
++        /** Wohin er will ({@code null}: nirgendwohin). */
++        @Nullable Vec3 way();
++
++        double pace();
++    }
++
++    private final T who;
++    private int wait;
++    /** So oft kam er seitdem dem Ziel nicht näher als {@code best}. */
++    private int stuck;
++    private double best;
++    private @Nullable Vec3 to;
++
++    public JourneyGoal(T who) {
++        this.who = who;
++        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
++    }
++
++    /** Ist er angekommen (oder will er nirgendwohin)? */
++    public static <M extends PathfinderMob & Traveller> boolean there(M who, double near) {
++        Vec3 way = who.way();
++        return way == null || way.distanceToSqr(who.getX(), way.y, who.getZ()) < near * near && Math.abs(way.y - who.getY()) < 4.0;
++    }
++
++    @Override
++    public boolean canUse() {
++        return !there(this.who, 0.9);
++    }
++
++    @Override
++    public boolean canContinueToUse() {
++        return this.canUse();
++    }
++
++    @Override
++    public void start() {
++        this.wait = 0;
++        this.to = null;
++    }
++
++    @Override
++    public boolean requiresUpdateEveryTick() {
++        return true;
++    }
++
++    @Override
++    public void tick() {
++        Vec3 to = this.who.way();
++        if (to == null) {
++            return;
++        }
++        if (--this.wait > 0 && (this.wait > 20 || !this.who.getNavigation().isDone())) {
++            return;
++        }
++        this.wait = 30 + this.who.getRandom().nextInt(10);
++        Vec3 away = to.subtract(this.who.position());
++        double far = Math.hypot(away.x, away.z);
++        if (!to.equals(this.to)) {
++            this.to = to;
++            this.best = Double.MAX_VALUE;
++            this.stuck = 0;
++        }
++        if (far < this.best - 0.8) {
++            this.best = far;
++            this.stuck = 0;
++        } else {
++            this.stuck++;
++        }
++        Vec3 next = to;
++        if (far > 20.0 || this.stuck > 2) {
++            double step = Math.min(16.0, far);
++            double turn = this.stuck < 2 ? 0.0 : (this.who.getRandom().nextDouble() - 0.5) * Math.min(2.8, 0.7 * this.stuck);
++            double a = Math.atan2(away.z, away.x) + turn;
++            next = this.who.position().add(Math.cos(a) * step, 0.0, Math.sin(a) * step);
++            next = new Vec3(next.x, this.who.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(next.x), Mth.floor(next.z)), next.z);
++        }
++        Path path = this.who.getNavigation().createPath(BlockPos.containing(next), far > 20.0 ? 2 : 0);
++        if (path != null) {
++            this.who.getNavigation().moveTo(path, this.who.pace());
++        }
++        if (this.stuck > 11 && far < 90.0) {
++            // er kommt einfach nicht durch: dann eben ohne ihn zu quälen das letzte Stück
++            this.who.teleportTo(to.x, to.y, to.z);
++            this.stuck = 0;
++        }
++    }
++
++    @Override
++    public void stop() {
++        this.who.getNavigation().stop();
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
 index e9fad310..eb5dfd3e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
@@ -1101,10 +1271,10 @@ index 8c03e899..5b7d73ac 100644
          CivilGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
 new file mode 100644
-index 00000000..2160a490
+index 00000000..d777f891
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,199 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
@@ -1147,6 +1317,8 @@ index 00000000..2160a490
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BURN = test("ruin_burn", RuinGameTests::burn);
 +    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFUGEES = test("ruin_refugees", RuinGameTests::refugees);
 +
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHILDREN = test("ruin_children", RuinGameTests::children);
++
 +    private RuinGameTests() {}
 +
 +    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> run) {
@@ -1158,6 +1330,24 @@ index 00000000..2160a490
 +    static void register(RegisterGameTestsEvent event) {
 +        TownGameTests.own(event, BURN, "ruin_burn", 200);
 +        TownGameTests.own(event, REFUGEES, "ruin_refugees", 2600);
++        TownGameTests.own(event, CHILDREN, "ruin_children", 1500);
++    }
++
++    /** Zwei Kinder auf einer Wiese fangen an zu spielen, und einer fängt den anderen. */
++    private static void children(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        TownGameTests.clearArea(helper);
++
++        List<DisplacedEntity> kids = RuinTestAccess.kids(level, helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 20.5)), 5.0);
++        boolean[] caught = {false};
++        ModGameTests.await(helper, () -> RuinTestAccess.plays(kids.get(0)) && RuinTestAccess.plays(kids.get(1)), 500, () -> "Die Kinder spielen nicht", () ->
++                ModGameTests.await(helper, () -> {
++                    caught[0] |= "jubelt".equals(kids.get(0).posture()) || "jubelt".equals(kids.get(1).posture());
++                    return caught[0];
++                }, 800, () -> "Keiner fängt den anderen: " + Math.sqrt(kids.get(0).distanceToSqr(kids.get(1))), () -> {
++                    kids.forEach(net.minecraft.world.entity.Entity::discard);
++                    helper.succeed();
++                }));
 +    }
 +
 +    private static void burn(GameTestHelper helper) {
@@ -1285,9 +1475,18 @@ index 00000000..2160a490
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-index 30453f7a..cd705412 100644
+index 30453f7a..2558cbc3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
+@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+ @EventBusSubscriber(modid = KingdomsAtWar.MODID)
+ public final class ModNetwork {
+     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
+-    private static final String PROTOCOL = "42";   // 2.0, Vorschau 22: Orden, Ehrenmal, Triumphzug
++    private static final String PROTOCOL = "43";   // 2.0, Vorschau 22: Orden, Ehrenmal, Triumphzug
+ 
+     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
+     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
 @@ -133,6 +133,10 @@ public final class ModNetwork {
          toClient(registrar, HoldingViewPayload.TYPE, HoldingViewPayload.STREAM_CODEC);                   // Teil 10: eine eroberte Burg verwalten
          toServer(registrar, HoldingOrderPayload.TYPE, HoldingOrderPayload.STREAM_CODEC, HoldingOrderPayload::handle);
@@ -2059,12 +2258,13 @@ index 00000000..87803bc2
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
 new file mode 100644
-index 00000000..2cfef6c6
+index 00000000..833db61f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
-@@ -0,0 +1,395 @@
+@@ -0,0 +1,463 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
++import io.github.sirschrolli.kingdomsatwar.entity.villager.JourneyGoal;
 +import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 +import java.util.EnumSet;
@@ -2072,7 +2272,6 @@ index 00000000..2cfef6c6
 +import java.util.Optional;
 +import java.util.UUID;
 +import net.minecraft.ChatFormatting;
-+import net.minecraft.core.BlockPos;
 +import net.minecraft.core.UUIDUtil;
 +import net.minecraft.network.chat.Component;
 +import net.minecraft.network.syncher.EntityDataAccessor;
@@ -2082,7 +2281,6 @@ index 00000000..2cfef6c6
 +import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.sounds.SoundEvent;
 +import net.minecraft.tags.DamageTypeTags;
-+import net.minecraft.util.Mth;
 +import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.InteractionResult;
 +import net.minecraft.world.damagesource.DamageSource;
@@ -2098,7 +2296,6 @@ index 00000000..2cfef6c6
 +import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 +import net.minecraft.world.entity.player.Player;
 +import net.minecraft.world.level.Level;
-+import net.minecraft.world.level.pathfinder.Path;
 +import net.minecraft.world.level.storage.ValueInput;
 +import net.minecraft.world.level.storage.ValueOutput;
 +import net.minecraft.world.phys.Vec3;
@@ -2108,7 +2305,7 @@ index 00000000..2cfef6c6
 + * Leute, die der Krieg um ihr Zuhause gebracht hat (seit 2.0, Teil 10): Flüchtlinge mit allem, was sie tragen können, ihre Kinder, der Älteste eines geplünderten Dorfs und die Zimmerleute, die
 + * es wieder aufbauen. Wohin sie gehen, sagen {@link Refugees} und {@link Ruins}; niemand kann ihnen etwas tun.
 + */
-+public class DisplacedEntity extends PathfinderMob implements Townsfolk {
++public class DisplacedEntity extends PathfinderMob implements Townsfolk, JourneyGoal.Traveller {
 +    public enum Role {
 +        REFUGEE("refugee"), CHILD("child"), ELDER("steward_elder"), CARPENTER("builder");
 +
@@ -2138,6 +2335,9 @@ index 00000000..2cfef6c6
 +    private @Nullable UUID group;
 +    private @Nullable Vec3 way;
 +    private double pace = 0.42;
++    /** Ein Kind spielt Fangen (läuft ab, wenn niemand mehr mitspielt), und danach ruht es sich aus. */
++    private int playing;
++    private int rest;
 +
 +    public DisplacedEntity(EntityType<? extends DisplacedEntity> type, Level level) {
 +        super(type, level);
@@ -2162,7 +2362,8 @@ index 00000000..2cfef6c6
 +    protected void registerGoals() {
 +        this.goalSelector.addGoal(0, new FloatGoal(this));
 +        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-+        this.goalSelector.addGoal(2, new Journey(this));
++        this.goalSelector.addGoal(2, new JourneyGoal<>(this));
++        this.goalSelector.addGoal(2, new TagGoal(this));
 +        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0f, 0.5f));
 +        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
 +    }
@@ -2282,43 +2483,68 @@ index 00000000..2cfef6c6
 +        }
 +    }
 +
-+    @Nullable Vec3 way() {
++    @Override
++    public @Nullable Vec3 way() {
 +        return this.way;
++    }
++
++    @Override
++    public double pace() {
++        return this.pace;
 +    }
 +
 +    /** Ist er angekommen (oder will er nirgendwohin)? */
 +    boolean there(double near) {
-+        return this.way == null || this.way.distanceToSqr(this.getX(), this.way.y, this.getZ()) < near * near && Math.abs(this.way.y - this.getY()) < 4.0;
++        return JourneyGoal.there(this, near);
 +    }
 +
-+    /** Er geht seinen Weg, auch wenn er lang ist: in Abschnitten, und wo es nicht weitergeht, sucht er sich ein Stück daneben. */
-+    private static final class Journey extends Goal {
-+        private final DisplacedEntity who;
-+        private int wait;
-+        /** So oft kam er seitdem dem Ziel nicht näher als {@code best}. */
-+        private int stuck;
-+        private double best;
-+        private @Nullable Vec3 to;
++    /** Spielt dieses Kind gerade Fangen? */
++    boolean plays() {
++        return this.playing > 0;
++    }
 +
-+        Journey(DisplacedEntity who) {
-+            this.who = who;
++    /**
++     * Zwei Kinder spielen Fangen: Eines läuft weg, das andere hinterher; wer gefangen ist, ist dran. Nach ein paar Runden setzen sich beide ins Gras. Den Ablauf führt immer das Kind, das gerade
++     * fängt.
++     */
++    private static final class TagGoal extends Goal {
++        private final DisplacedEntity me;
++        private @Nullable DisplacedEntity friend;
++        private Vec3 yard = Vec3.ZERO;
++        private int rounds;
++        private int pause;
++        private int run;
++        private int chase;
++        private int time;
++        private boolean catching;
++
++        TagGoal(DisplacedEntity me) {
++            this.me = me;
 +            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
++        }
++
++        private boolean ready(DisplacedEntity kid) {
++            return kid.isAlive() && kid.role() == Role.CHILD && !kid.plays() && kid.there(1.6) && !kid.is(CHEERS);
 +        }
 +
 +        @Override
 +        public boolean canUse() {
-+            return !this.who.there(0.9);
++            if (this.me.role() != Role.CHILD || this.me.rest > 0 || !this.ready(this.me) || this.me.random.nextInt(8) != 0
++                    || Math.floorMod(this.me.level().getOverworldClockTime(), 24_000L) > 11_800L && !(this.me.level().getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
++                return false;
++            }
++            for (DisplacedEntity other : this.me.level().getEntitiesOfClass(DisplacedEntity.class, this.me.getBoundingBox().inflate(14.0, 4.0, 14.0))) {
++                if (other != this.me && this.ready(other) && other.rest <= 0) {
++                    this.friend = other;
++                    return true;
++                }
++            }
++            return false;
 +        }
 +
 +        @Override
 +        public boolean canContinueToUse() {
-+            return this.canUse();
-+        }
-+
-+        @Override
-+        public void start() {
-+            this.wait = 0;
-+            this.to = null;
++            return this.friend != null && this.friend.isAlive() && this.rounds > 0 && this.me.there(1.6) && this.friend.there(1.6) && this.me.distanceToSqr(this.friend) < 30.0 * 30.0;
 +        }
 +
 +        @Override
@@ -2327,56 +2553,97 @@ index 00000000..2cfef6c6
 +        }
 +
 +        @Override
++        public void start() {
++            this.rounds = 4 + this.me.random.nextInt(4);
++            this.yard = this.me.position();
++            this.catching = this.me.random.nextBoolean();
++            this.pause = 14;
++            this.time = 0;
++            this.run = 0;
++            this.chase = 0;
++            for (DisplacedEntity kid : new DisplacedEntity[] {this.me, this.friend}) {
++                kid.way = null;
++                kid.sit(false);
++            }
++        }
++
++        @Override
 +        public void tick() {
-+            Vec3 to = this.who.way;
-+            if (to == null) {
++            DisplacedEntity friend = this.friend;
++            if (friend == null) {
 +                return;
 +            }
-+            if (--this.wait > 0 && (this.wait > 20 || !this.who.getNavigation().isDone())) {
++            this.me.playing = 3;
++            friend.playing = 3;
++            DisplacedEntity hunter = this.catching ? this.me : friend;
++            DisplacedEntity hare = this.catching ? friend : this.me;
++            if (this.pause > 0) {
++                this.pause--;
++                hunter.getLookControl().setLookAt(hare, 40.0f, 30.0f);
++                hare.getLookControl().setLookAt(hunter, 40.0f, 30.0f);
++                if (this.pause == 0) {
++                    hare.cheer(false);
++                    hunter.cheer(false);
++                }
 +                return;
 +            }
-+            this.wait = 30 + this.who.random.nextInt(10);
-+            Vec3 away = to.subtract(this.who.position());
-+            double far = Math.hypot(away.x, away.z);
-+            if (!to.equals(this.to)) {
-+                this.to = to;
-+                this.best = Double.MAX_VALUE;
-+                this.stuck = 0;
++            this.time++;
++            if (--this.run <= 0 || hare.getNavigation().isDone()) {
++                // der Hase schlägt Haken: weg vom Fänger, aber nicht vom Platz
++                this.run = 16 + this.me.random.nextInt(14);
++                Vec3 away = hare.position().subtract(hunter.position());
++                double a = Math.atan2(away.z, away.x) + (this.me.random.nextDouble() - 0.5) * 2.2;
++                Vec3 to = hare.position().add(Math.cos(a) * 7.0, 0.0, Math.sin(a) * 7.0);
++                if (to.distanceToSqr(this.yard) > 11.0 * 11.0) {
++                    to = this.yard.add((this.me.random.nextDouble() - 0.5) * 12.0, 0.0, (this.me.random.nextDouble() - 0.5) * 12.0);
++                }
++                hare.getNavigation().moveTo(to.x, hare.getY(), to.z, 0.64);
 +            }
-+            if (far < this.best - 0.8) {
-+                this.best = far;
-+                this.stuck = 0;
-+            } else {
-+                this.stuck++;
++            if (--this.chase <= 0) {
++                this.chase = 5;
++                // (nach einer Weile holt der Fänger auf, sonst liefen sie ewig)
++                hunter.getNavigation().moveTo(hare, Math.min(0.90, 0.60 + this.time * 0.0016));
 +            }
-+            Vec3 next = to;
-+            if (far > 20.0 || this.stuck > 2) {
-+                double step = Math.min(16.0, far);
-+                double turn = this.stuck < 2 ? 0.0 : (this.who.random.nextDouble() - 0.5) * Math.min(2.8, 0.7 * this.stuck);
-+                double a = Math.atan2(away.z, away.x) + turn;
-+                next = this.who.position().add(Math.cos(a) * step, 0.0, Math.sin(a) * step);
-+                next = new Vec3(next.x, this.who.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(next.x), Mth.floor(next.z)), next.z);
-+            }
-+            Path path = this.who.getNavigation().createPath(BlockPos.containing(next), far > 20.0 ? 2 : 0);
-+            if (path != null) {
-+                this.who.getNavigation().moveTo(path, this.who.pace);
-+            }
-+            if (this.stuck > 11 && far < 90.0) {
-+                // er kommt einfach nicht durch: dann eben ohne ihn zu quälen das letzte Stück
-+                this.who.teleportTo(to.x, to.y, to.z);
-+                this.stuck = 0;
++            hunter.getLookControl().setLookAt(hare, 30.0f, 30.0f);
++            if (hunter.distanceToSqr(hare) < 1.15 * 1.15) {
++                hunter.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
++                hare.playSound(ModSounds.humanYes(hare.isFeminine()), 0.55f, hare.getVoicePitch() + 0.1f);
++                hunter.getNavigation().stop();
++                hare.getNavigation().stop();
++                hunter.cheer(true);
++                this.catching = !this.catching;
++                this.rounds--;
++                this.pause = 34;
++                this.time = 0;
++                this.run = 0;
++            } else if (this.time > 500) {
++                this.rounds = 0;
 +            }
 +        }
 +
 +        @Override
 +        public void stop() {
-+            this.who.getNavigation().stop();
++            for (DisplacedEntity kid : this.friend == null ? new DisplacedEntity[] {this.me} : new DisplacedEntity[] {this.me, this.friend}) {
++                kid.playing = 0;
++                kid.rest = 300 + kid.random.nextInt(500);
++                kid.cheer(false);
++                kid.getNavigation().stop();
++                if (this.rounds <= 0) {
++                    kid.sit(true);
++                }
++            }
++            this.friend = null;
 +        }
 +    }
 +
 +    @Override
 +    protected void customServerAiStep(ServerLevel level) {
 +        super.customServerAiStep(level);
++        if (this.playing > 0) {
++            this.playing--;
++        } else if (this.rest > 0) {
++            this.rest--;
++        }
 +        if (this.isWorking() && this.tickCount % 24 == this.getId() % 24) {
 +            this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
 +            this.playSound(net.minecraft.sounds.SoundEvents.WOOD_HIT, 0.55f, 0.85f + this.random.nextFloat() * 0.25f);
@@ -2460,7 +2727,7 @@ index 00000000..2cfef6c6
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
 new file mode 100644
-index 00000000..489ae8d7
+index 00000000..3f6ef037
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
 @@ -0,0 +1,771 @@
@@ -3142,7 +3409,7 @@ index 00000000..489ae8d7
 +            if (!(level.getEntity(kid.entity) instanceof DisplacedEntity who) || !who.isAlive()) {
 +                continue;
 +            }
-+            if (!who.there(1.6)) {
++            if (!who.there(1.6) || who.plays()) {
 +                continue;
 +            }
 +            if (day) {
@@ -3472,10 +3739,10 @@ index 00000000..b9e21f72
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java
 new file mode 100644
-index 00000000..61700039
+index 00000000..0bb07d4a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,105 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
 +import com.mojang.serialization.JsonOps;
@@ -3560,6 +3827,20 @@ index 00000000..61700039
 +    /** Flüchtlinge kommen in diese Siedlung, aus der Richtung von {@code origin}. */
 +    public static void refugees(ServerLevel level, io.github.sirschrolli.kingdomsatwar.economy.town.Town town, String village, BlockPos origin) {
 +        Refugees.arrive(level, Refugees.send(level, town, village, origin, Realm.DORNFELS.id(), Realm.EISENMARK.id(), 0L), town);
++    }
++
++    /** Zwei Kinder an dieser Stelle, {@code apart} Blöcke auseinander. */
++    public static List<DisplacedEntity> kids(ServerLevel level, Vec3 at, double apart) {
++        List<DisplacedEntity> out = new ArrayList<>();
++        for (int i = 0; i < 2; i++) {
++            DisplacedEntity kid = Ruins.person(level, DisplacedEntity.Role.CHILD, i == 0 ? "Liesl" : "Jost", i == 0, null, at.add(i * apart, 0.0, 0.0));
++            out.add(kid);
++        }
++        return out;
++    }
++
++    public static boolean plays(DisplacedEntity kid) {
++        return kid.plays();
 +    }
 +
 +    /** So viele packen zusätzlich mit an. */
