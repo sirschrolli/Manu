@@ -588,6 +588,13 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("My Land", "Mein Land", "Stake out the land of your settlement with border stones",
                         "Stecke mit Grenzsteinen das Land deiner Siedlung ab");
         // Verhandeln (3.0.2)
+        // seit 2.0, Teil 10: eroberte Burgen verwalten
+        node("kingdoms/steward", "kingdoms/realm_lord", vanilla(Items.WRITABLE_BOOK)).goal().when("appointed", p -> granted())
+                .text("Someone Has to Do It", "Einer muss es ja machen", "Appoint a steward in a castle you have conquered", "Setze in einer eroberten Burg einen Statthalter ein");
+        node("kingdoms/quelled", "kingdoms/steward", vanilla(Items.IRON_HOE)).goal().when("quelled", p -> granted())
+                .text("Order Restored", "Ruhe im Land", "Put down an uprising in one of your castles", "Schlage einen Aufstand in einer deiner Burgen nieder");
+        node("kingdoms/heard_them", "kingdoms/steward", vanilla(Items.BREAD)).when("yielded", p -> granted())
+                .text("An Open Ear", "Ein offenes Ohr", "Give in to the people during an uprising", "Gib bei einem Aufstand den Leuten nach");
         node("kingdoms/envoy", "kingdoms/realm_castle", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
                 .when("treaty", p -> granted())
                 .text("At the Negotiating Table", "Am Verhandlungstisch", "Make peace or a treaty with the envoy of a realm",

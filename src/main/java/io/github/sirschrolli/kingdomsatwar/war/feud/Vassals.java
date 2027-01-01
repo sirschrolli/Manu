@@ -127,6 +127,13 @@ public final class Vassals {
         }
     }
 
+    /** In dieser Burg hängen noch die Banner ihres Eroberers: Sobald sie geladen ist, kommen wieder die eigenen. */
+    public static void repaint(ServerLevel level, Realm realm) {
+        Feuds.book(level).painted.put(realm, realm.equals(Realm.EISENMARK) ? Realm.RABENSTEIN : Realm.EISENMARK);
+        Feuds.save(level);
+        refresh(level);
+    }
+
     private static boolean loaded(ServerLevel level, BoundingBox box) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {

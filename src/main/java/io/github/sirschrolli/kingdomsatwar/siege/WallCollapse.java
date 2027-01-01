@@ -652,10 +652,13 @@ public final class WallCollapse {
         for (Map.Entry<String, Damage> one : List.copyOf(scars.castles.entrySet())) {
             Realm realm = Realm.byId(one.getKey());
             Damage damage = one.getValue();
-            if (realm == null || damage.was.isEmpty() || RealmState.of(level).isConquered(realm)) {
-                scars.castles.remove(one.getKey());                                                 // (jetzt ist es die Burg eines Spielers: Er baut selbst)
+            if (realm == null || damage.was.isEmpty()) {
+                scars.castles.remove(one.getKey());
                 save(level);
                 continue;
+            }
+            if (RealmState.of(level).isConquered(realm)) {
+                continue;                                                                           // (jetzt ist es die Burg eines Spielers: Er baut selbst oder gibt es in Auftrag, mend)
             }
             if (!now && level.getGameTime() - damage.last < REPAIRS) {
                 continue;
@@ -686,7 +689,44 @@ public final class WallCollapse {
         return laid;
     }
 
-    /** (für Tests) Wie viele Blöcke an der Burg dieses Reichs fehlen oder zu viel sind. */
+    /**
+     * Die Maurer des neuen Herrn bessern seine eroberte Burg aus (höchstens {@code most} Blöcke): von unten nach oben, und nur, wo nichts anderes gebaut wurde – dort liegt Schutt oder nichts.
+     * Gibt zurück, wie viele Blöcke wieder stehen.
+     */
+    public static int mend(ServerLevel level, Realm realm, int most) {
+        Scars scars = scars(level);
+        Damage damage = scars.castles.get(realm.id());
+        if (damage == null || most <= 0) {
+            return 0;
+        }
+        int laid = 0;
+        List<Long> order = new ArrayList<>(damage.was.keySet());
+        order.sort(java.util.Comparator.comparingInt(BlockPos::getY));
+        for (Long key : order) {
+            BlockPos pos = BlockPos.of(key);
+            if (laid >= most) {
+                break;
+            }
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            BlockState now = level.getBlockState(pos);
+            BlockState then = damage.was.get(key);
+            // (Truhen, Betten, Tische: Das hat jemand hingestellt)
+            if (level.getBlockEntity(pos) == null && (now.isAir() || now.canBeReplaced() || then.isAir() || now.is(then.getBlock()))) {
+                level.setBlock(pos, then, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                laid++;
+            }
+            damage.was.remove(key);
+        }
+        if (damage.was.isEmpty()) {
+            scars.castles.remove(realm.id());
+        }
+        save(level);
+        return laid;
+    }
+
+    /** Wie viele Blöcke an der Burg dieses Reichs fehlen oder zu viel sind. */
     public static int damage(ServerLevel level, Realm realm) {
         Damage damage = scars(level).castles.get(realm.id());
         return damage == null ? 0 : damage.was.size();

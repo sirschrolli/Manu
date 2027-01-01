@@ -531,6 +531,10 @@ public final class RealmWar {
         if (breaking && state.isConquered(piece.realm()) && player.getUUID().equals(state.conqueror(piece.realm()))) {
             return false;
         }
+        // seit Teil 10: An seinem Banner verwaltet der Herr die Burg
+        if (!breaking && state.isConquered(piece.realm()) && io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.open(player, piece.realm())) {
+            return true;
+        }
         tryConquer(level, player, piece);
         return true;
     }
@@ -650,6 +654,8 @@ public final class RealmWar {
         }
         player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.trophy", realm.shortName()).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.tribute").withStyle(ChatFormatting.YELLOW));
+        // seit Teil 10: Jemand muss sie verwalten
+        io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.take(level, realm, player.getUUID());
         Moments.once(player, "castle_taken");
         KingdomsAtWar.LOGGER.info("{} hat {} erobert ({} Banner im neuen Wappen)", player.getName().getString(), realm.id(), banners);
     }
@@ -727,9 +733,11 @@ public final class RealmWar {
     public static int payTribute(ServerLevel level, RealmCastlePiece piece) {
         Realm realm = piece.realm();
         RealmState state = RealmState.of(level);
-        if (!state.isConquered(realm)) {
+        if (!state.isConquered(realm) || io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.revolt(level, realm)) {
             return 0;
         }
+        // seit Teil 10: Ein Statthalter legt die Münzen in die Burgkasse; die Waren kommen weiter in die Truhe
+        boolean governed = io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.governed(level, realm);
         long days = (level.getGameTime() - state.lastTribute(realm)) / DAY;
         if (days <= 0) {
             return 0;
@@ -744,7 +752,9 @@ public final class RealmWar {
         RandomSource random = level.getRandom();
         for (int day = 0; day < pay; day++) {
             // nur Bronze: Silber und Gold entstehen allein durch Zusammenlegen und im Handel
-            insert(container, new ItemStack(ModItems.BRONZE_COIN.get(), scaled(8 + random.nextInt(9), scale)));
+            if (!governed) {
+                insert(container, new ItemStack(ModItems.BRONZE_COIN.get(), scaled(8 + random.nextInt(9), scale)));
+            }
             // Waren: bei kleinen und armen Reichen nicht jeden Tag, bei reichen mehr
             if (random.nextDouble() >= Math.min(1.0, scale)) {
                 continue;

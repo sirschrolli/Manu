@@ -82,6 +82,8 @@ final class TroopData {
     static final Map<String, Work> WORK;
     /** Wer auch beim Gehen und Warten seinen Stab bei sich hat. */
     static final Set<String> STAFF;
+    /** Wer immer graues Haar hat. */
+    static final Set<String> OLD;
     /** Die Gesichter der Leute im Alltag ({@code m}, {@code f}). */
     static final Map<String, List<String>> CIVIL_FACES;
 
@@ -154,6 +156,7 @@ final class TroopData {
         });
         WORK = Map.copyOf(work);
         STAFF = Set.copyOf(strings(civil.getAsJsonArray("staff")));
+        OLD = civil.has("old") ? Set.copyOf(strings(civil.getAsJsonArray("old"))) : Set.of();
         CIVIL_FACES = pieces(civil.getAsJsonObject("faces"));
         List<Chief> chiefs = new ArrayList<>();
         rogue.getAsJsonArray("captains").forEach(e -> {

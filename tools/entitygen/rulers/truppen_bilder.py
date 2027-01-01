@@ -15,7 +15,8 @@ from ..stage import Mesh, Stage
 from . import lords, truppen, truppen_alltag, truppen_farben as F, truppen_volk as V
 from .truppen_export import PEOPLE
 
-BERUFE = ("builder", "farmer", "lumberjack", "miner", "smith", "innkeeper", "merchant", "cartographer", "glassblower", "dragon_keeper")
+BERUFE = ("builder", "farmer", "lumberjack", "miner", "smith", "innkeeper", "merchant", "cartographer", "glassblower", "dragon_keeper",
+          "steward_merchant", "steward_knight", "steward_elder", "steward_builder")
 SIZE = 64
 
 
@@ -52,6 +53,7 @@ def run(resources: Path) -> None:
             hair = rng.choice(["long", "tail", "curls"] if sex == "f" else ["short", "short", "curls", "tail"])
             beard = "" if sex == "f" else rng.choice(["full", "goat", "stache", "", "full"])
             skin, tint, eye = PEOPLE[rng.randrange(len(PEOPLE))]
+            tint = "grey" if role in V.OLD else tint
             closed, covered = any(w in full for w in wear), any(w in top for w in wear)
             base = ["n_neck", "face_" + face] + [w for w in wear if w in folk[1].pieces] + (["beard_" + beard] if beard else []) + ([] if closed else ["hair_" + hair])
             hidden = F.hidden(folk[1], base) + ([f"hair_{hair}_top"] if covered and not closed else [])

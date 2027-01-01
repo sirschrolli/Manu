@@ -360,6 +360,7 @@ public final class ModGameTests {
         CaptainGameTests.init();    // seit 2.0, Teil 10: Hauptleute mit Namen, Mut und Angst
         FeudGameTests.init();       // seit 2.0, Teil 10: Kriege der Reiche untereinander
         LeaguerGameTests.init();    // seit 2.0, Teil 10: Belagerungen
+        HoldingGameTests.init();    // seit 2.0, Teil 10: eroberte Burgen verwalten
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
         CivilGameTests.init();      // seit 2.0: Bürger, Dorfbewohner und Reisende in 3D
@@ -657,6 +658,7 @@ public final class ModGameTests {
         CaptainGameTests.register(event);
         FeudGameTests.register(event);
         LeaguerGameTests.register(event);
+        HoldingGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

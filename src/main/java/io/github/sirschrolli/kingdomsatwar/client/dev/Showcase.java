@@ -158,6 +158,7 @@ final class Showcase {
                 case "eigene_reihe" -> OwnTroopShowcase.line(steps);
                 case "eigene_kampf" -> OwnTroopShowcase.fight(steps);
                 case "burg_belagerung" -> LeaguerShowcase.siege(steps);
+                case "burg_verwalten" -> HoldingShowcase.govern(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);

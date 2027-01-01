@@ -1685,6 +1685,160 @@
    ],
    "moves": "alltag"
   },
+  "steward_merchant_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "k_purse",
+    "k_keys",
+    "p_fur",
+    "e_chain",
+    "h_beret+x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "steward_merchant_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "k_purse",
+    "k_keys",
+    "p_fur",
+    "e_chain"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_beret+x_feathers"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "steward_knight_m": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "c_cape",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "steward_knight_f": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "c_cape",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "steward_elder_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "p_shawl",
+    "k_keys"
+   ],
+   "pick": [
+    [
+     "",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "steward_elder_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "p_shawl",
+    "k_keys"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "steward_builder_m": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_tools",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_felt"
+    ],
+    [
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "steward_builder_f": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_tools",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_kerchief"
+    ],
+    [
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
   "drover_m": {
    "wear": [
     "t_waist",
@@ -1878,6 +2032,23 @@
    "glut",
    "stein"
   ],
+  "steward_merchant": [
+   "samt",
+   "purpur"
+  ],
+  "steward_knight": [
+   "samt"
+  ],
+  "steward_elder": [
+   "hirte",
+   "moos",
+   "kraut"
+  ],
+  "steward_builder": [
+   "ocker",
+   "holz",
+   "moos"
+  ],
   "drover": [
    "hirte",
    "ocker",
@@ -2005,7 +2176,11 @@
   "shepherd",
   "drover",
   "pilgrim",
-  "dragon_keeper"
+  "dragon_keeper",
+  "steward_elder"
+ ],
+ "old": [
+  "steward_elder"
  ],
  "faces": {
   "m": [

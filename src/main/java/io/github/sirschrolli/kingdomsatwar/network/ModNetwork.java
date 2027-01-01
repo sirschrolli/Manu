@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "40";   // 2.0, Vorschau 20: Wale
+    private static final String PROTOCOL = "41";   // 2.0, Vorschau 21: eroberte Burgen verwalten
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -130,6 +130,8 @@ public final class ModNetwork {
         toServer(registrar, RealmChartRequestPayload.TYPE, RealmChartRequestPayload.STREAM_CODEC, RealmChartRequestPayload::handle);
         toClient(registrar, LeaguerViewPayload.TYPE, LeaguerViewPayload.STREAM_CODEC);                   // Teil 10: eine Burg aushungern
         toServer(registrar, LeaguerRequestPayload.TYPE, LeaguerRequestPayload.STREAM_CODEC, LeaguerRequestPayload::handle);
+        toClient(registrar, HoldingViewPayload.TYPE, HoldingViewPayload.STREAM_CODEC);                   // Teil 10: eine eroberte Burg verwalten
+        toServer(registrar, HoldingOrderPayload.TYPE, HoldingOrderPayload.STREAM_CODEC, HoldingOrderPayload::handle);
         toClient(registrar, OpenTermsPayload.TYPE, OpenTermsPayload.STREAM_CODEC);                       // Teil 10: ein Herold unter der weißen Fahne
         toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
         toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);

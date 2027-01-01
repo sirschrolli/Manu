@@ -193,6 +193,22 @@ public class RealmChartScreen extends Screen implements UiTheme.ParchmentStyle {
         return super.keyPressed(event);
     }
 
+    /** Ein Klick auf eine eigene, eroberte Burg öffnet das Burgfenster. */
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
+        int x = (int) event.x() - this.left - MAP_X;
+        int y = (int) event.y() - this.top - MAP_Y;
+        if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) {
+            int over = this.owner(x, y);
+            if (over >= 0 && this.view.seats().get(over).standing() == 4) {
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                        new io.github.sirschrolli.kingdomsatwar.network.HoldingOrderPayload(this.realms[over].id(), io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.VIEW, 0));
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubled);
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
@@ -373,6 +389,9 @@ public class RealmChartScreen extends Screen implements UiTheme.ParchmentStyle {
                     default -> "peace";
                 }));
                 lines.add(Component.translatable("gui.kingdomsatwar.chart.seat", seat.x(), seat.z()));
+                if (seat.standing() == 4) {
+                    lines.add(Component.translatable("gui.kingdomsatwar.chart.govern").withStyle(ChatFormatting.ITALIC));
+                }
             } else {
                 lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown").withStyle(ChatFormatting.BOLD));
                 lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown.desc"));

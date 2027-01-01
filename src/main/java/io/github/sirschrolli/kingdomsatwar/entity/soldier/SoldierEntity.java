@@ -165,6 +165,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
     private final SoldierType soldierType;
     private @Nullable BlockPos post;
+    /** Burgmann in einer eroberten Burg seines Herrn (seit Teil 10; leer: nein): Er steht nicht in der Stammrolle und folgt niemandem. */
+    private String keep = "";
     /** Wache eines Dorfs: bewacht es, lässt sich nicht anwerben und schützt die Dorfbewohner. */
     private String village = "";
     /** Diese Dorfwache ruft beim ersten Erwachen den Eisenwächter des Dorfs herbei (einmal je Dorf). */
@@ -290,6 +292,9 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             output.putBoolean("Lady", this.lady);
         }
         output.putInt("SoldierMode", this.getMode());
+        if (!this.keep.isEmpty()) {
+            output.putString("Keep", this.keep);
+        }
         output.putInt("Variant", this.getVariant());
         if (this.post != null) {
             output.putInt("PostX", this.post.getX());
@@ -340,6 +345,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         this.lady = input.getBooleanOr("Lady", false);
         this.entityData.set(DATA_OWNER, Optional.ofNullable(owner));
         this.entityData.set(DATA_MODE, (byte) Mth.clamp(input.getIntOr("SoldierMode", MODE_FOLLOW), 0, 2));
+        this.keep = input.getStringOr("Keep", "");
         this.setVariant(input.getIntOr("Variant", 0));
         if (hasOldArms(this.getOffhandItem())) {
             this.setItemSlot(EquipmentSlot.OFFHAND, this.kingdomShield());
@@ -457,7 +463,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
      */
     public void rationTick(ServerLevel level) {
         UUID owner = this.getOwnerId();
-        if (owner == null) {
+        if (owner == null || this.isKeeper()) {
             return;
         }
         if (!io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.of(level.getServer()).contains(owner, this.getUUID())) {
@@ -871,6 +877,18 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         }
     }
 
+    /** Er steht als Burgmann auf einem Posten in der eroberten Burg von {@code lord} (siehe {@code war.holding.Holdings}): bezahlt aus der Burgkasse, satt aus der Burgküche. */
+    public void keep(io.github.sirschrolli.kingdomsatwar.war.Realm castle, UUID lord, BlockPos post) {
+        this.keep = castle.id();
+        this.entityData.set(DATA_OWNER, Optional.of(EntityReference.<LivingEntity>of(lord)));
+        this.setMode(MODE_HOLD, post);
+        this.setPersistenceRequired();
+    }
+
+    public boolean isKeeper() {
+        return !this.keep.isEmpty();
+    }
+
     public @Nullable UUID getOwnerId() {
         EntityReference<LivingEntity> owner = this.getOwnerReference();
         return owner == null ? null : owner.getUUID();
@@ -1053,7 +1071,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         if (this.feudFoe(target)) {
             return this.post == null || this.getMode() == MODE_FOLLOW || target.blockPosition().closerThan(this.post, 20.0);
         }
-        if (!(target instanceof Enemy) || target instanceof NeutralMob || this.isAlliedTo(target)) {
+        if (!(target instanceof Enemy) || target instanceof NeutralMob || this.isAlliedTo(target)
+                || target instanceof io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity peasant && !peasant.isRebel()) {
             return false;
         }
         // seit Teil 10: in einer Feldschlacht die Gegner der Seite, für die der Herr kämpft
@@ -1531,6 +1550,14 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         if (!this.hasOwner()) {
             return this.offerService(player, stack);
         }
+        if (this.isKeeper()) {
+            // ein Burgmann bleibt auf seinem Posten: Er meldet sich, und sein Herr sieht, wie es um die Burg steht
+            if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
+                this.salute();
+                io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.open(server, io.github.sirschrolli.kingdomsatwar.war.Realm.byId(this.keep));
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!this.isOwnedBy(player)) {
             return super.mobInteract(player, hand);
         }
@@ -1943,6 +1970,9 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
     @Override
     public void die(DamageSource source) {
+        if (this.isKeeper() && this.level() instanceof ServerLevel castle) {
+            io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.guardFell(castle, this);
+        }
         // seit 3.0.2: gegen die Krieger eines Reichs gerät mancher in Gefangenschaft, statt zu fallen
         if (this.level() instanceof ServerLevel captive && io.github.sirschrolli.kingdomsatwar.war.Diplomacy.capture(captive, this, source)) {
             return;
@@ -2797,6 +2827,6 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
     /** Alle Soldaten eines Spielers in Reichweite (für Befehle). */
     public static List<SoldierEntity> soldiersOf(Player player, double range) {
-        return player.level().getEntitiesOfClass(SoldierEntity.class, player.getBoundingBox().inflate(range), s -> s.isOwnedBy(player));
+        return player.level().getEntitiesOfClass(SoldierEntity.class, player.getBoundingBox().inflate(range), s -> s.isOwnedBy(player) && !s.isKeeper());
     }
 }

@@ -104,6 +104,8 @@ public class RealmLordEntity extends RealmWarriorEntity {
     public static final int BOUND = 4;
     /** Im Kerker, auf seiner Pritsche. */
     public static final int JAILED = 5;
+    /** Statthalter in seiner eigenen, eroberten Burg (seit Teil 10): Er steht neben dem Thron und wartet auf Befehle. */
+    public static final int SERVES = 6;
     /** So lange (Ticks) wartet er auf sein Urteil, ehe er sich davonmacht. */
     public static final int PATIENCE = 3600;
     /** So lange (Ticks) bleibt ein Gefesselter ohne Kette stehen. */
@@ -1385,6 +1387,24 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.play("steht_auf");
     }
 
+    /** Er dient dem Eroberer seiner Burg (siehe {@code war.holding.Holdings}). */
+    public void serves() {
+        this.fate(SERVES);
+        super.setTarget(null);
+        this.bar.removeAllPlayers();
+        this.rest();
+        this.setHealth(this.getMaxHealth());
+    }
+
+    /** Er bricht seinen Schwur und greift zur Waffe. */
+    public void betrays() {
+        this.fate(FREE);
+        this.setHealth(this.getMaxHealth());
+        this.pause = 30;
+        this.gesture("droht");
+        this.sound(ModSounds.SOLDIER_WARCRY.get(), 1.8f, 0.68f * this.look().pitch());
+    }
+
     /** Er wird gefesselt und an die Kette von {@code player} gelegt. */
     public void bind(ServerLevel level, ServerPlayer player) {
         this.victor = player.getUUID();
@@ -1458,8 +1478,8 @@ public class RealmLordEntity extends RealmWarriorEntity {
                     this.rest();
                     this.pause = 40;
                     this.setHealth(this.getMaxHealth() * 0.5f);
-                    if (this.post() == null || this.raid() != null) {
-                        this.leave(level);                                                  // er kam mit einem Heer: Er zieht heim
+                    if (this.post() == null || this.raid() != null || io.github.sirschrolli.kingdomsatwar.war.RealmState.of(level).isConquered(this.realm())) {
+                        this.leave(level);                                                  // er kam mit einem Heer (oder die Burg gehört ihm nicht mehr): Er zieht fort
                     }
                 }
             }
@@ -1476,6 +1496,23 @@ public class RealmLordEntity extends RealmWarriorEntity {
                     this.leave(level);
                 }
             }
+            case SERVES -> {
+                ServerPlayer near = (ServerPlayer) level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), 9.0, p -> !p.isSpectator() && p.isAlive());
+                if (near != null) {
+                    this.turnTo(near.position(), 3.0f);
+                }
+                if (this.move != null && this.move.loop()) {
+                    this.rest();
+                }
+                if (t % 100 == 60 && !(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+                    var holding = io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.of(level, this.realm());
+                    if (holding != null && holding.led()) {
+                        this.betrays();                                                     // (es begann, als er gerade nicht geladen war)
+                    } else if (holding == null || holding.steward() == null || holding.steward().kind() != io.github.sirschrolli.kingdomsatwar.war.holding.StewardKind.LORD) {
+                        this.leave(level);
+                    }
+                }
+            }
             case BOUND -> {
                 boolean walks = Mth.square(this.getX() - this.xo) + Mth.square(this.getZ() - this.zo) > 4.0e-4;
                 String clip = walks ? "gebunden_geht" : "gebunden";
@@ -1490,6 +1527,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
                         Dynasty.escaped(level, this);
                     }
                 }
+                this.released(level, t);
             }
             case JAILED -> {
                 this.navigation.stop();
@@ -1499,8 +1537,19 @@ public class RealmLordEntity extends RealmWarriorEntity {
                 if (!this.isPassenger() && t % 20 == 5) {
                     io.github.sirschrolli.kingdomsatwar.bounty.Jail.reseat(level, this);
                 }
+                this.released(level, t);
             }
             default -> this.fate(FREE);
+        }
+    }
+
+    /** Sein Herr hat ihn aus der Haft geholt, damit er ihm als Statthalter dient: Hier ist er nicht mehr. */
+    private void released(ServerLevel level, int t) {
+        if (t % 40 == 30 && !this.isRemoved()) {
+            var holding = io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.of(level, this.realm());
+            if (holding != null && (holding.led() || holding.steward() != null && holding.steward().kind() == io.github.sirschrolli.kingdomsatwar.war.holding.StewardKind.LORD)) {
+                this.leave(level);
+            }
         }
     }
 
@@ -1559,6 +1608,13 @@ public class RealmLordEntity extends RealmWarriorEntity {
             if (this.level() instanceof ServerLevel) {
                 this.setLeashedTo(player, true);
                 this.sound(SoundEvents.CHAIN_HIT, 0.8f, 1.2f);
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        }
+        if (this.fate() == SERVES) {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server
+                    && !io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.open(server, this.realm())) {
+                server.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("holding.kingdomsatwar.steward.stranger", this.rulerName()));
             }
             return net.minecraft.world.InteractionResult.SUCCESS;
         }
@@ -1660,7 +1716,7 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.guardsCalled = input.getIntOr("GuardsCalled", 0);
         this.setNoGravity(false);
         this.setHead(input.getIntOr("Reign", 0), input.getIntOr("Grudge", 0));
-        int fate = Mth.clamp(input.getIntOr("Fate", FREE), FREE, JAILED);
+        int fate = Mth.clamp(input.getIntOr("Fate", FREE), FREE, SERVES);
         if (fate != FREE) {
             this.fate(fate);
             this.fateTicks = input.getIntOr("FateTicks", 0);

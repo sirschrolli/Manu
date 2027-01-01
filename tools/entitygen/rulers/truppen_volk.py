@@ -429,6 +429,11 @@ ROLES = {
     "wanderer": _rolle("erde moos hirte", (f"{_ROBE} k_bag", "h_hood h_hood h_hood h_straw", "- - c_half"), (f"{_ROBE} k_bag", "h_hood h_hood h_wimple", "- - c_half")),
     "dungeon_trader": _rolle("nacht purpur", (f"{_ROBE} k_bag k_purse k_knives h_hood",), (f"{_ROBE} k_bag k_purse k_knives h_hood",)),
     "mercenary": _rolle("russ glut stein", ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "h_kettle h_coif h_beret+x_feather -"), ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "h_coif - -")),
+    # ---- die Statthalter in eroberten Burgen (seit Vorschau 21)
+    "steward_merchant": _rolle("samt purpur", ("t_court a_court b_sash s_court l_cuffs n_hands k_purse k_keys p_fur e_chain h_beret+x_feathers",), ("t_court a_court b_sash s_court l_robe n_hands k_purse k_keys p_fur e_chain", "h_wimple h_beret+x_feathers")),
+    "steward_knight": _rolle("samt", ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath k_hilt",), ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath k_hilt",)),
+    "steward_elder": _rolle("hirte moos kraut", (f"{_ROBE} p_shawl k_keys", "- h_hood"), (f"{_ROBE} p_shawl k_keys", "h_wimple h_kerchief")),
+    "steward_builder": _rolle("ocker holz moos", ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_felt", "x_specs -"), ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_kerchief", "x_specs -")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }
 #: womit und wie jeder arbeitet: das Gerät (ersetzt den Gegenstand in seiner Hand), die Haltung dabei, der Handgriff; ``None``: keines
@@ -467,7 +472,9 @@ def _outfit(d: tuple) -> dict:
 
 
 #: wer auch beim Gehen und Warten seinen Stab bei sich hat
-STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper")
+STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper", "steward_elder")
+#: wer immer graues Haar hat
+OLD = ("steward_elder",)
 #: die freundlichen Gesichter aus dem Kleiderschrank (keine Augenklappe, keine Narben); öfter genannt: häufiger
 FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m2", "m1", "m8"], "f": ["f1", "f1", "f2"]}
 
@@ -483,7 +490,7 @@ def run(textures: Path, resources: Path) -> None:
         "civil": k.pieces, "fine": k.fine, "coversTop": list(COVERS_TOP), "coversHair": list(COVERS_HAIR), "coversFace": [], "palettes": PALETTES,
         "roles": {f"{r}_{s}": _outfit(d[s]) for r, d in ROLES.items() for s in "mf"}, "colors": {r: d["palettes"] for r, d in ROLES.items()},
         "work": {r: {"tool": t, "stance": h, "stroke": g} for r, (t, h, g) in WORK.items()},
-        "staff": list(STAFF), "faces": FACES}, ensure_ascii=False, indent=1) + "\n")
+        "staff": list(STAFF), "old": list(OLD), "faces": FACES}, ensure_ascii=False, indent=1) + "\n")
     pair = F.coded(m, materials(), F.shadows(k, [[p] for p in k.pieces], F.HELD))
     for part, img in zip("ab", pair):
         img.save(textures / "troop" / f"civil_{part}.png", optimize=True)

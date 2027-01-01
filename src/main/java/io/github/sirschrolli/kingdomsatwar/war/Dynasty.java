@@ -498,6 +498,58 @@ public final class Dynasty {
         return lord;
     }
 
+    // =====================================================================================
+    // Als Statthalter in der eigenen, eroberten Burg (seit Teil 10)
+    // =====================================================================================
+
+    /** Der Begnadigte oder Gefangene tritt in den Dienst des Eroberers. Gibt zurück, ob er seinen Schwur brechen wird. */
+    public static boolean serve(ServerLevel level, Realm realm, RandomSource random) {
+        RealmState.Throne throne = RealmState.of(level).throne(realm);
+        throne.fate = RealmState.Fate.PARDONED;
+        throne.plan = RealmState.Plan.NONE;
+        throne.due = 0L;
+        throne.vacant = false;
+        throne.campaign = false;
+        return random.nextFloat() < treachery(RealmState.of(level).head(realm));
+    }
+
+    /** Er steht in seiner alten Burg neben dem Thron und wartet auf Befehle. */
+    public static @Nullable RealmLordEntity servant(ServerLevel level, Realm realm, BlockPos at, BlockPos castle) {
+        RealmLordEntity lord = lord(level, realm);
+        if (lord == null) {
+            return null;
+        }
+        lord.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+        lord.setPost(at, castle);
+        lord.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+        lord.setPersistenceRequired();
+        lord.serves();
+        level.addFreshEntity(lord);
+        return lord;
+    }
+
+    /** Fortgeschickt: Er geht im Zorn und kommt mit einem Heer wieder. */
+    public static void scorned(ServerLevel level, Realm realm, UUID owner) {
+        RealmState state = RealmState.of(level);
+        RealmState.Throne throne = state.throne(realm);
+        throne.fate = RealmState.Fate.EXILED;
+        throne.victor = owner;
+        plan(throne, RealmState.Plan.RETURN, level.getGameTime(), RETURNS, level.getRandom());
+        state.save(level);
+    }
+
+    /** Ein Aufstand hat dem Eroberer die Burg genommen: Der alte Herrscher ({@code old}) oder ein Erbe sitzt wieder auf dem Thron. */
+    public static void regained(ServerLevel level, Realm realm, UUID owner, boolean old) {
+        RealmState state = RealmState.of(level);
+        RealmState.Throne throne = state.throne(realm);
+        throne.victor = owner;
+        crown(throne, old ? RealmState.Plan.RETURN : RealmState.Plan.HEIR);
+        throne.vacant = true;
+        throne.campaign = false;
+        state.free(realm, io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(realm).garrison(realm).size(), level.getGameTime());
+        state.save(level);
+    }
+
     private static void news(ServerLevel level, Vec3 at, Component message) {
         for (ServerPlayer near : level.players()) {
             if (near.distanceToSqr(at) < NEWS * NEWS) {

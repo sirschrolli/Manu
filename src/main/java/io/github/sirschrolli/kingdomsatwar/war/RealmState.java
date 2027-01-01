@@ -314,6 +314,8 @@ public final class RealmState {
         private long lastAlarm = -100000L;
         /** Bis wann die Waffen ruhen, weil der Herrscher kniet (nicht gespeichert). */
         private long hushUntil;
+        /** Ist in der eroberten Burg Aufstand (nicht hier gespeichert)? */
+        private boolean revolt;
 
         Entry() {}
 
@@ -454,7 +456,28 @@ public final class RealmState {
 
     /** Liegt der Spieler mit dem Reich im Krieg (hat er einen seiner Krieger erschlagen)? */
     public boolean atWar(Realm realm, UUID player) {
-        return this.entry(realm).enemies.contains(player);
+        Entry entry = this.entry(realm);
+        return entry.enemies.contains(player) || entry.revolt && player.equals(entry.conqueror);
+    }
+
+    /** Erheben sich die Leute gerade gegen ihren Eroberer (seit Teil 10; merkt sich {@link io.github.sirschrolli.kingdomsatwar.war.holding.Holdings})? */
+    public void revolt(Realm realm, boolean revolt) {
+        this.entry(realm).revolt = revolt;
+    }
+
+    /** Die Burg ist ihrem Eroberer entglitten (seit Teil 10): Das Reich ist wieder sein eigener Herr; die Posten füllen sich, sobald niemand zusieht. */
+    public void free(Realm realm, int garrison, long gameTime) {
+        Entry entry = this.entry(realm);
+        UUID was = entry.conqueror;
+        entry.conqueror = null;
+        entry.conqueredAt = 0L;
+        entry.revolt = false;
+        entry.lordFallen = false;
+        entry.fallen = Math.max(entry.fallen, garrison);
+        entry.lastReinforcement = gameTime - 40L * 24000L;
+        if (was != null) {
+            entry.enemies.add(was);
+        }
     }
 
     public void declareWar(Realm realm, UUID player) {

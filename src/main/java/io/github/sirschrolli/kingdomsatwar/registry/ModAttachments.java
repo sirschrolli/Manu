@@ -122,6 +122,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book.CODEC.fieldOf("leaguers")).build());
 
+    /** Die eroberten Burgen der Spieler und wie sie verwaltet werden (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book>> HOLDINGS = ATTACHMENTS.register("holdings",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book.CODEC.fieldOf("holdings")).build());
+
     /** Was an den Burgen der Reiche zu Bruch ging (seit 2.0, Teil 10, an der Oberwelt): Nach ein paar ruhigen Tagen mauern sie es wieder zu. */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars>> CASTLE_SCARS = ATTACHMENTS.register("castle_scars",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.siege.WallCollapse.Scars::new)

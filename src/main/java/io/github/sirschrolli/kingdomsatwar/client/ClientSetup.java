@@ -288,6 +288,8 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.EnvoyRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.MESSENGER.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.EnvoyRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.STEWARD.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
+        event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Envoys.INSURGENT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Tourneys.TOURNEY_KNIGHT.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
         // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)

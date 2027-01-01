@@ -50,15 +50,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** Die Belagerung im Bild (seit 2.0, Teil 10): das Lager vor der Burg, ein Nachschubzug, der Ausfall in der Nacht, die weiße Fahne – und die beiden Fenster. */
 final class LeaguerShowcase {
-    private static final int OX = 9000;
-    private static final int OZ = 9000;
+    static final int OX = 9000;
+    static final int OZ = 9000;
     /** Die Mitte des Lagers und der Burg (von OX/OZ aus nach Süden gezählt). */
     private static final int CAMP = 36;
-    private static final int CASTLE = -44;
+    static final int CASTLE = -44;
 
     private LeaguerShowcase() {}
 
-    private static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
+    static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
         boolean[] ready = {false};
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
@@ -196,7 +196,7 @@ final class LeaguerShowcase {
         }
     }
 
-    private static void eye(int[] y, Vec3 eye, Vec3 target) {
+    static void eye(int[] y, Vec3 eye, Vec3 target) {
         LocalPlayer player = Minecraft.getInstance().player;
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
@@ -207,7 +207,7 @@ final class LeaguerShowcase {
         player.yHeadRot = player.yHeadRotO = yaw;
     }
 
-    private static Step stand(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
+    static Step stand(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
         return Step.once(minecraft -> {
             eye(y, new Vec3(ex, ey, ez), new Vec3(tx, ty, tz));
             LocalPlayer player = minecraft.player;
@@ -215,19 +215,19 @@ final class LeaguerShowcase {
         });
     }
 
-    private static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
+    static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
         steps.add(Step.record(name, ticks, f -> { }, f -> 2, t -> {
             Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
             eye(y, now[0], now[1]);
         }));
     }
 
-    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
+    static Vec3 mix(Vec3 a, Vec3 b, double t) {
         double s = t * t * (3.0 - 2.0 * t);
         return a.add(b.subtract(a).scale(s));
     }
 
-    private static ServerPlayer player(ServerLevel level) {
+    static ServerPlayer player(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
     }
 
@@ -236,7 +236,7 @@ final class LeaguerShowcase {
     }
 
     /** Ein blauer Burgherr mittlerer Größe, dessen Leute vollzählig sind. */
-    private static Realm foe() {
+    static Realm foe() {
         for (long s = 1; s < 6000; s++) {
             Realm realm = Realm.lesser(77, 77, s * 0x9E3779B1L);
             if (realm.seat() == Realm.Seat.CASTLE && realm.field() == DyeColor.RED && !realm.has(Realm.Trait.UNDERMANNED)) {
