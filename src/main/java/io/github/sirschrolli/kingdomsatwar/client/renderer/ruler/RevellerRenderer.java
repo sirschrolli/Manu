@@ -3,6 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.festival.FairParts;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.festival.RoyalCrownLayer;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.CanopyEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Choreography;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.KeeperEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
@@ -37,7 +40,20 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         public float juggles = -1.0f;
         /** Um wie viel Grad der Akrobat gerade über die Hände gerollt ist (0: Er steht). */
         public float wheel;
+        /** Was der Page vor sich her trägt: das Samtkissen und darauf die Krone ({@code null}: nichts). */
+        public @Nullable ItemStackRenderState cushion;
+        public @Nullable ItemStackRenderState crown;
     }
+
+    /** Das Schwert der Leibwache, das Banner, und womit man beides trägt: {@code <Haltung>} im Stehen, {@code <Haltung>_geht} im Gehen. */
+    private static final String SWORD = "wp_longsword";
+    private static final String BANNER = "wp_banner";
+    /** So groß liegt das Kissen auf den Händen des Pagen. */
+    private static final float CUSHION = 0.62f;
+    /** So hoch ist es (Blöcke, vor dem Verkleinern): Darauf liegt die Krone. */
+    private static final float PLUMP = 0.41f;
+    /** Der Page ist klein, die Krone nicht: So viel größer wird sie gezeichnet als er. */
+    private static final float GROWN = 1.47f;
 
     /** Um so viel schneller spielen die Spielleute auf dem Jahrmarkt (118 statt 104 Schläge in der Minute). */
     private static final double LIVELY = 118.0 / 104.0;
@@ -59,6 +75,9 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
             public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TroopRenderState state, float yRot, float xRot) {
                 if (state instanceof State reveller && reveller.juggles >= 0.0f && !state.isInvisible && state.motion != null) {
                     juggle(reveller, state.motion, poseStack, collector, light);
+                }
+                if (state instanceof State reveller && reveller.cushion != null && !state.isInvisible && state.animator != null) {
+                    carry(reveller, poseStack, collector, light);
                 }
             }
         });
@@ -88,6 +107,21 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         }
         String loop = who.loop();
         if (loop.isEmpty()) {
+            return;
+        }
+        if (loop.equals(RevellerEntity.POLE_RIGHT) || loop.equals(RevellerEntity.POLE_LEFT)) {
+            CanopyEntity canopy = who.canopy();
+            if (canopy != null) {
+                // (die Stange läuft durch seine Hand: Er steht im Bild genau dort, wo der Himmel gerade ist)
+                float turn = canopy.heading(partialTicks);
+                net.minecraft.world.phys.Vec3 at = CanopyEntity.beside(canopy.place(partialTicks), turn, who.slot());
+                state.x = at.x;
+                state.z = at.z;
+                state.bodyRot = turn;
+                state.yRot = 0.0f;
+                state.xRot = 0.0f;
+            }
+            state.input.stanceTime = Float.NaN;
             return;
         }
         state.input.stanceTime = Float.NaN;
@@ -136,7 +170,43 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
     @Override
     @Nullable String weapon(RevellerEntity who) {
         String tool = who.tool();
-        return tool.isEmpty() ? super.weapon(who) : tool;
+        return tool.isEmpty() ? super.weapon(who) : carries(who) ? EMPTY : tool;
+    }
+
+    /** Trägt er das Kissen? */
+    private static boolean carries(RevellerEntity who) {
+        return who.tool().equals(Crownings.CUSHION) || who.tool().equals(Crownings.EMPTY_CUSHION);
+    }
+
+    @Override
+    @Nullable String stance(RevellerEntity who) {
+        if (who.posture() == null) {
+            if (carries(who)) {
+                return "bringt";
+            }
+            if (who.tool().equals(SWORD)) {
+                return "wacht";
+            }
+            if (who.tool().equals(BANNER)) {
+                return "steht_stab";
+            }
+        }
+        return super.stance(who);
+    }
+
+    /** Wer Schwert, Banner oder Kissen trägt, winkt und streckt sich nicht. */
+    @Override
+    boolean idles(RevellerEntity who) {
+        return !carries(who) && !who.tool().equals(SWORD) && !who.tool().equals(BANNER);
+    }
+
+    @Override
+    @Nullable String gait(RevellerEntity who) {
+        String loop = who.loop();
+        if (loop.equals(RevellerEntity.POLE_RIGHT) || loop.equals(RevellerEntity.POLE_LEFT)) {
+            return loop + "_geht";
+        }
+        return carries(who) ? "bringt_geht" : who.tool().equals(SWORD) ? "wacht_geht" : who.tool().equals(BANNER) ? "geht_stab" : super.gait(who);
     }
 
     @Override
@@ -145,6 +215,8 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         if (state instanceof State reveller) {
             reveller.juggles = -1.0f;
             reveller.wheel = 0.0f;
+            reveller.cushion = carries(who) ? FairParts.part(this.items, "crown_cushion", who.level()) : null;
+            reveller.crown = who.tool().equals(Crownings.CUSHION) ? FairParts.part(this.items, "crown", who.level()) : null;
         }
         super.extractRenderState(who, state, partialTicks);
     }
@@ -158,6 +230,33 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
             stack.rotate(Axis.ZP.rotationDegrees(reveller.wheel));
             stack.translate(0.0f, -NAVEL, 0.0f);
         }
+    }
+
+    /** Wo diese Faust gerade ist (Blöcke, im Raum des Modells). */
+    private static Vector3f fist(RulerAnimator animator, String bone) {
+        PoseStack stack = new PoseStack();
+        animator.enter(bone, stack);
+        return stack.last().pose().getTranslation(new Vector3f());
+    }
+
+    /** Das Kissen liegt waagerecht auf beiden Händen, darauf die Krone. */
+    private static void carry(State state, PoseStack stack, SubmitNodeCollector collector, int light) {
+        Vector3f at = fist(state.animator, "weapon_r").add(fist(state.animator, "weapon_l")).mul(0.5f);
+        stack.pushPose();
+        stack.translate(at.x, at.y - 0.09f, at.z - 0.02f);
+        stack.rotate(Axis.ZP.rotationDegrees(180.0f));                                          // (im Modell zeigt y nach unten)
+        stack.pushPose();
+        stack.scale(CUSHION, CUSHION, CUSHION);
+        stack.translate(0.0f, 0.5f, 0.0f);
+        state.cushion.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        stack.popPose();
+        if (state.crown != null) {
+            stack.translate(0.0f, PLUMP * CUSHION, 0.0f);
+            stack.scale(RoyalCrownLayer.WIDE * GROWN, RoyalCrownLayer.HIGH * GROWN, RoyalCrownLayer.WIDE * GROWN);
+            stack.translate(0.0f, 0.5f, 0.0f);
+            state.crown.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
+        stack.popPose();
     }
 
     /** Wo eine Hand nach so vielen Ticks der Schleife ist. */

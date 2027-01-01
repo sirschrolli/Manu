@@ -146,7 +146,7 @@ public class RavenBannerBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.raven_banner.warning").withColor(RobberKnightEntity.GOLD));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.raven_banner.warning").withColor(RobberKnightEntity.GOLD));
                 level.playSound(null, this.worldPosition, net.minecraft.sounds.SoundEvents.HORSE_ANGRY, SoundSource.HOSTILE, 2.0f, 0.7f);
             }
         }

@@ -175,7 +175,7 @@ public final class DungeonMastery {
         manuel.arrive(realm);
         dungeon.setManuel(DungeonWorlds.Mastery.WAITING);
         for (ServerPlayer player : party) {
-            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.dungeon_master.waiting").withColor(COLOR));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.dungeon_master.waiting").withColor(COLOR));
         }
     }
 

@@ -141,7 +141,7 @@ final class TownGameTests {
         own(event, TOWN_STORAGE, "town_storage", 200);
         own(event, TOWN_EVENING, "town_evening", 1200);
         own(event, TOWN_TRADE, "town_trade", 4000);
-        own(event, TOWN_CROWN, "town_crown", 600);
+        own(event, TOWN_CROWN, "town_crown", 1000);
         own(event, TOWN_FOOD, "town_food", 200);
         own(event, TOWN_GARRISON, "town_garrison", 300);
         own(event, TOWN_LUMBERJACK, "town_lumberjack", 4000);
@@ -1933,6 +1933,7 @@ final class TownGameTests {
             helper.assertValueEqual(TownManager.hirePrice(town, Profession.SMITH, owner), 0, "Anheuern nach der Krönung");
             helper.assertValueEqual(TownManager.buildPrice(town, BuildingType.TOWNHOUSE, owner), 0, "Bauen nach der Krönung");
             helper.assertTrue((Coronation.requirements(owner, town) & TownView.CROWN_DONE) != 0, "Krönung nicht vermerkt");
+            io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings.reset(server);
             seal.setBroken(sealBefore);
             seal.save(server.overworld());
             owner.stopRiding();

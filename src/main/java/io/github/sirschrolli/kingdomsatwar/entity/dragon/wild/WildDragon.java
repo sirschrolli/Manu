@@ -258,7 +258,7 @@ public final class WildDragon {
         rival.roar();
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(lord) < 128.0 * 128.0) {
-                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.wild_rival", rival.getDisplayName(), lord.getDisplayName()).withStyle(ChatFormatting.GOLD));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("message.kingdomsatwar.wild_rival", rival.getDisplayName(), lord.getDisplayName()).withStyle(ChatFormatting.GOLD));
             }
         }
         return rival;

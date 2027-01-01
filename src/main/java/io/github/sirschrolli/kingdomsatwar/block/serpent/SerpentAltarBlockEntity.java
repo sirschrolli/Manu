@@ -137,7 +137,7 @@ public class SerpentAltarBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.serpent_altar.warning").withColor(QuetzaraEntity.JADE));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.serpent_altar.warning").withColor(QuetzaraEntity.JADE));
                 level.playSound(null, this.worldPosition, ModSounds.QUETZARA_HISS.get(), SoundSource.HOSTILE, 2.5f, 0.8f);
             }
         }

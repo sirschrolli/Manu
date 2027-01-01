@@ -199,7 +199,7 @@ public final class BloodMoon {
         if (t >= WARN && t < RISE && warned != day && (day == forcedDay || scheduled(level.getSeed(), day))) {
             warned = day;
             for (ServerPlayer player : level.players()) {
-                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.blood_moon.warning").withStyle(ChatFormatting.DARK_RED));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.blood_moon.warning").withStyle(ChatFormatting.DARK_RED));
             }
         }
         if (now && level.getGameTime() % 100L == 3L) {
@@ -215,7 +215,7 @@ public final class BloodMoon {
         }
     }
 
-    /** Der Blutmond geht auf: groß angekündigt, wer jetzt in der Oberwelt ist, erlebt die Nacht mit. */
+    /** Der Blutmond geht auf (seit 2.0 ohne Ansage): Wer jetzt in der Oberwelt ist, erlebt die Nacht mit. */
     static void rise(ServerLevel level) {
         WITNESSES.clear();
         KILLS.clear();
@@ -223,12 +223,14 @@ public final class BloodMoon {
             if (!player.isSpectator()) {
                 WITNESSES.add(player.getUUID());
             }
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 70, 30));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.blood_moon")
-                    .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.blood_moon.subtitle")
-                    .withStyle(ChatFormatting.RED)));
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.AMBIENT, 1.6f, 0.55f);
+            if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+                player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 70, 30));
+                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.blood_moon")
+                        .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.blood_moon.subtitle")
+                        .withStyle(ChatFormatting.RED)));
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN, SoundSource.AMBIENT, 1.6f, 0.55f);
+            }
             Moments.always(player, "blood_moon");
         }
         KingdomsAtWar.LOGGER.info("[Blutmond] Der Blutmond geht auf (Tag {})", Math.floorDiv(clock(level), 24000L));
@@ -237,7 +239,7 @@ public final class BloodMoon {
     /** Er geht unter: Wer die Nacht überstanden hat, dem gehört der Fortschritt. */
     static void set(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
-            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.blood_moon.over").withStyle(ChatFormatting.GOLD));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.blood_moon.over").withStyle(ChatFormatting.GOLD));
             if (WITNESSES.contains(player.getUUID()) && player.isAlive()) {
                 Achievements.grant(player, "adventure/blood_moon");
             }

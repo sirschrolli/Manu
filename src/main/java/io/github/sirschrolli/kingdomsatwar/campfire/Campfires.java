@@ -98,7 +98,7 @@ public final class Campfires {
             BlockPos fire = spot(level, player.blockPosition(), player.getRandom());
             if (fire != null) {
                 camp(level, fire, player.getRandom(), -1);
-                player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.campfire.far").withStyle(ChatFormatting.GOLD));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("message.kingdomsatwar.campfire.far").withStyle(ChatFormatting.GOLD));
             }
         }
     }

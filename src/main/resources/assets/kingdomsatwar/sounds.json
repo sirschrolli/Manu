@@ -6817,6 +6817,33 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.boss.sky_ward.release"
   },
+  "crown.march": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:crown/march",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.crown.march"
+  },
+  "crown.night": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:crown/night",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.crown.night"
+  },
+  "crown.rite": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:crown/rite",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.crown.rite"
+  },
   "entity.anglerfish.ambient": {
     "sounds": [
       {

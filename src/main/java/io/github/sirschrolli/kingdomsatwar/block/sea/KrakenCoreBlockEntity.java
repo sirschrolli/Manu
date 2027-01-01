@@ -100,7 +100,7 @@ public class KrakenCoreBlockEntity extends BlockEntity {
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("kraken.kingdomsatwar.warning").withColor(0x5AD8E8));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("kraken.kingdomsatwar.warning").withColor(0x5AD8E8));
                     level.playSound(null, player.blockPosition(), SoundEvents.AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE, SoundSource.HOSTILE,
                             1.2f, 0.5f);
                 }

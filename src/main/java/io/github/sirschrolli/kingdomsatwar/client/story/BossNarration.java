@@ -77,7 +77,8 @@ public final class BossNarration {
     }
 
     private static void announce(@Nullable String boss) {
-        if (boss == null || !Language.getInstance().has("story.kingdomsatwar.narration.boss_" + boss)) {
+        // (seit 2.0 wird kein Boss mehr angekündigt: Sein Name steht im Titel und in der Leiste, mehr nicht)
+        if (boss == null || !io.github.sirschrolli.kingdomsatwar.world.Tidings.told() || !Language.getInstance().has("story.kingdomsatwar.narration.boss_" + boss)) {
             return;
         }
         long now = Util.getMillis();

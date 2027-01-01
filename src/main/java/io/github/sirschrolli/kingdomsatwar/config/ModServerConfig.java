@@ -29,6 +29,8 @@ public final class ModServerConfig {
     public static final ModConfigSpec.BooleanValue VAMPIRE_MODE_FOR_NEW_WORLDS;
     /** Öffnet sich jeder Abschnitt der Geschichte erst, wenn der davor geschafft ist (seit 1.0 Beta 17)? */
     public static final ModConfigSpec.BooleanValue STORY_IN_ORDER;
+    /** Werden Bosse und Ereignisse angekündigt (seit 2.0 von Haus aus nicht, {@link io.github.sirschrolli.kingdomsatwar.world.Tidings})? */
+    public static final ModConfigSpec.BooleanValue ANNOUNCEMENTS;
     /** So viele Chunks freies Land liegen mindestens zwischen zwei Bauwerken (seit 1.0 Beta 17); 0: keine Rücksicht aufeinander. */
     public static final ModConfigSpec.IntValue STRUCTURE_GAP;
     /** Mehrspieler: Wer fällt, liegt erst am Boden, und ein Mitspieler kann ihm aufhelfen (seit 1.0 Beta 17). */
@@ -85,6 +87,11 @@ public final class ModServerConfig {
                         "die Leere öffnet sich erst nach der Krönung, und der Schöpfer kommt erst, wenn der Weltenfresser besiegt ist.")
                 .translation("kingdomsatwar.configuration.storyInOrder")
                 .define("storyInOrder", true);
+        ANNOUNCEMENTS = builder
+                .comment("Bosse und Ereignisse (Blutmond, Finsternis, Feste, Jahrmärkte, Vulkane, Schlachten der Reiche …) werden im Chat und mit großen Titeln angekündigt.",
+                        "Aus: Alles geschieht still; nur ein Angriff auf die eigene Siedlung und der Name eines Bosses beim Kampfbeginn werden gemeldet.")
+                .translation("kingdomsatwar.configuration.announcements")
+                .define("announcements", false);
         STRUCTURE_GAP = builder
                 .comment("So viele Chunks freies Land liegen mindestens zwischen den Rändern zweier Bauwerke (1 Chunk = 16 Blöcke). 0: Bauwerke nehmen",
                         "keine Rücksicht aufeinander, wie in Minecraft. Gilt für Gegenden, die noch niemand betreten hat.")

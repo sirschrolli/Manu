@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "47";   // 2.0, Vorschau 27: Jahrmarkt
+    private static final String PROTOCOL = "48";   // 2.0, Vorschau 28: die Große Krönung
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -140,6 +140,8 @@ public final class ModNetwork {
         toClient(registrar, CourtViewPayload.TYPE, CourtViewPayload.STREAM_CODEC);                       // Audienz und Gericht
         toServer(registrar, CourtAnswerPayload.TYPE, CourtAnswerPayload.STREAM_CODEC, CourtAnswerPayload::handle);
         toClient(registrar, TalkPayload.TYPE, TalkPayload.STREAM_CODEC);                                 // ein Gespräch (seit 2.0: die Wahrsagerin)
+        toClient(registrar, CrownTunePayload.TYPE, CrownTunePayload.STREAM_CODEC);                       // die Große Krönung (seit 2.0): Musik
+        toClient(registrar, CrownScenePayload.TYPE, CrownScenePayload.STREAM_CODEC);                     // … und der Film für den, der gekrönt wird
         toServer(registrar, TalkAnswerPayload.TYPE, TalkAnswerPayload.STREAM_CODEC, TalkAnswerPayload::handle);
         toClient(registrar, NobleViewPayload.TYPE, NobleViewPayload.STREAM_CODEC);                       // Adelshäuser und Verschwörung
         toServer(registrar, AccusePayload.TYPE, AccusePayload.STREAM_CODEC, AccusePayload::handle);

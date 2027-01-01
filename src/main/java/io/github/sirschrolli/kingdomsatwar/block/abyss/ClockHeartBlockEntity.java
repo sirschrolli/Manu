@@ -117,7 +117,7 @@ public class ClockHeartBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.clock_heart.warning").withColor(0xFFC86A));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.clock_heart.warning").withColor(0xFFC86A));
                 level.playSound(null, this.worldPosition, ModSounds.HOUR_WARDEN_AMBIENT.get(), SoundSource.HOSTILE, 1.4f, 0.8f);
             }
         }

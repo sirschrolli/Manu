@@ -1,5 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.festival;
 
+import io.github.sirschrolli.kingdomsatwar.festival.crown.SkyPlan;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.SkyShowEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Sky;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -52,6 +54,8 @@ public class FestivalEntity extends Entity {
     private long day = -1L;
     private String villageName = "";
     private int nextRocket;
+    /** Wann das nächste kleine Feuerwerk am Himmel steigt (Ticks; seit 2.0). */
+    private int nextShow = 60;
 
     public FestivalEntity(EntityType<? extends FestivalEntity> type, Level level) {
         super(type, level);
@@ -253,9 +257,15 @@ public class FestivalEntity extends Entity {
         }
         // Tanz, Spiele und Gaukler (seit 2.0)
         io.github.sirschrolli.kingdomsatwar.festival.fair.Fairs.tick(level, this);
-        if (this.rockets() && Festivals.time(level) >= Festivals.FIREWORKS && --this.nextRocket <= 0) {
-            this.nextRocket = 70 + this.random.nextInt(150);
-            this.firework(level, 1 + this.random.nextInt(2));
+        if (this.rockets() && Festivals.time(level) >= Festivals.FIREWORKS) {
+            if (--this.nextRocket <= 0) {
+                this.nextRocket = 70 + this.random.nextInt(150);
+                this.firework(level, 1 + this.random.nextInt(2));
+            }
+            if (--this.nextShow <= 0) {
+                this.nextShow = SkyPlan.length(SkyPlan.VILLAGE) + 260 + this.random.nextInt(300);
+                SkyShowEntity.launch(level, this.position(), this.random.nextInt(360), SkyPlan.VILLAGE, 30);
+            }
         }
     }
 

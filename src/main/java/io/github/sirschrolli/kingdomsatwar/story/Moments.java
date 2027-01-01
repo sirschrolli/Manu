@@ -44,11 +44,14 @@ public final class Moments {
     private static final Map<String, String> BY_ADVANCEMENT = Map.of("dragons/hatch_*", "hatched", "dragons/ride", "first_flight",
             "adventure/griffin_flight", "first_flight", "hero/vampire", "vampire", "adventure/dungeon", "dungeon");
 
+    /** Ereignisse in der Welt: Sie werden seit 2.0 nicht mehr angekündigt ({@link io.github.sirschrolli.kingdomsatwar.world.Tidings}). */
+    private static final java.util.Set<String> EVENTS = java.util.Set.of("blood_moon", "eclipse", "wild_hunt", "eruption");
+
     private Moments() {}
 
     /** Zum ersten Mal: Der Erzähler spricht, und der Spieler hört die Zeile nie wieder von selbst. */
     public static boolean once(ServerPlayer player, String moment) {
-        if (!Story.tellOnce(player, moment)) {
+        if (silent(moment) || !Story.tellOnce(player, moment)) {
             return false;
         }
         always(player, moment);
@@ -57,7 +60,13 @@ public final class Moments {
 
     /** Jedes Mal. */
     public static void always(ServerPlayer player, String moment) {
-        ModNetwork.send(player, new ChapterCardPayload(ChapterCardPayload.MOMENT, -1, moment));
+        if (!silent(moment)) {
+            ModNetwork.send(player, new ChapterCardPayload(ChapterCardPayload.MOMENT, -1, moment));
+        }
+    }
+
+    private static boolean silent(String moment) {
+        return EVENTS.contains(moment) && !io.github.sirschrolli.kingdomsatwar.world.Tidings.told();
     }
 
     /** Der Augenblick zu einem Fortschritt der Mod ({@code null}: keiner). */

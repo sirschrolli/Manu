@@ -295,11 +295,11 @@ public final class Eclipse {
 
     private static void tell(ServerLevel level, String key, ChatFormatting color) {
         for (ServerPlayer player : level.players()) {
-            player.sendSystemMessage(Component.translatable(key).withStyle(color));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable(key).withStyle(color));
         }
     }
 
-    /** Die Sonne ist verdeckt: groß angekündigt, wer jetzt in der Oberwelt ist, erlebt sie mit, und um jeden erwachen Monster. */
+    /** Die Sonne ist verdeckt (seit 2.0 ohne Ansage): Wer jetzt in der Oberwelt ist, erlebt sie mit, und um jeden erwachen Monster. */
     static void darken(ServerLevel level) {
         WITNESSES.clear();
         KILLS.clear();
@@ -307,11 +307,13 @@ public final class Eclipse {
             if (!player.isSpectator()) {
                 WITNESSES.add(player.getUUID());
             }
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 70, 30));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.eclipse")
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.eclipse.subtitle")
-                    .withStyle(ChatFormatting.GRAY)));
+            if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+                player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 70, 30));
+                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.eclipse")
+                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.eclipse.subtitle")
+                        .withStyle(ChatFormatting.GRAY)));
+            }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.AMBIENT, 1.4f, 0.5f);
             Moments.always(player, "eclipse");
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.0f, 0.7f);
@@ -325,7 +327,7 @@ public final class Eclipse {
     /** Die Sonne kehrt zurück: Wer die Finsternis erlebt und überstanden hat, dem gehört der Fortschritt. */
     static void brighten(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
-            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.eclipse.over").withStyle(ChatFormatting.GOLD));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.eclipse.over").withStyle(ChatFormatting.GOLD));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.AMBIENT, 1.0f, 0.8f);
             if (WITNESSES.contains(player.getUUID()) && player.isAlive()) {
                 Achievements.grant(player, "adventure/eclipse");

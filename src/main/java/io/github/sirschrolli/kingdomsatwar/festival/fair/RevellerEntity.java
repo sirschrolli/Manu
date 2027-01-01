@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.festival.fair;
 
 import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.CanopyEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,7 +33,12 @@ public class RevellerEntity extends CourtierEntity {
     /** Beim Tanz: der Block in der Mitte des Kreises, und sein Platz darin (unten acht Bit; darüber, wie viele es sind – 0: Er tanzt nicht mit). */
     private static final EntityDataAccessor<BlockPos> DATA_RING = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_SLOT = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
+    /** Beim Krönungszug: der Himmel, dessen Stange {@link #slot()} er trägt (Nummer des Wesens, 0: keiner). */
+    private static final EntityDataAccessor<Integer> DATA_CANOPY = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
     public static final String DANCE = "tanz";
+    /** Er hält eine Stange in der Rechten oder in der Linken, im Stehen und im Gehen. */
+    public static final String POLE_RIGHT = "himmel_r";
+    public static final String POLE_LEFT = "himmel_l";
     /** Der Akrobat: Arme und Beine von sich gestreckt, {@link #WHEEL_TICKS} Ticks lang dreht er sich über die Hände (wohin, sagt {@link #slot()}: 1 nach rechts, 2 nach links). */
     public static final String WHEEL = "rad";
     public static final int WHEEL_TICKS = 26;
@@ -50,6 +57,7 @@ public class RevellerEntity extends CourtierEntity {
         builder.define(DATA_TOOL, "");
         builder.define(DATA_RING, BlockPos.ZERO);
         builder.define(DATA_SLOT, 0);
+        builder.define(DATA_CANOPY, 0);
     }
 
     public String loop() {
@@ -60,7 +68,7 @@ public class RevellerEntity extends CourtierEntity {
         return this.entityData.get(DATA_SINCE);
     }
 
-    void loop(String loop, long since) {
+    public void loop(String loop, long since) {
         this.entityData.set(DATA_LOOP, loop);
         this.entityData.set(DATA_SINCE, since);
     }
@@ -99,12 +107,47 @@ public class RevellerEntity extends CourtierEntity {
         return this.entityData.get(DATA_TOOL);
     }
 
-    void tool(String tool) {
+    public void tool(String tool) {
         this.entityData.set(DATA_TOOL, tool);
     }
 
+    /** Er geht vor jemandem in die Knie (oder steht wieder auf). */
+    public void kneels(boolean kneels) {
+        if (kneels) {
+            this.loop("kniet_da", this.level().getGameTime());
+        } else if (this.loop().equals("kniet_da")) {
+            this.loop("", 0L);
+        }
+    }
+
+    /** Er trägt eine Stange dieses Himmels (gerade Nummern links vom König, mit der rechten Hand). */
+    public void carry(CanopyEntity canopy, int pole) {
+        this.entityData.set(DATA_SLOT, pole);
+        this.entityData.set(DATA_CANOPY, canopy.getId());
+        this.loop(pole % 2 == 0 ? POLE_RIGHT : POLE_LEFT, this.level().getGameTime());
+    }
+
+    /** Der Himmel, den er trägt ({@code null}: keiner). */
+    public @Nullable CanopyEntity canopy() {
+        int id = this.entityData.get(DATA_CANOPY);
+        return id == 0 ? null : this.level().getEntity(id) instanceof CanopyEntity canopy ? canopy : null;
+    }
+
+    /** Wer geführt wird, steht niemandem im Weg: Der König soll mitten hindurchgehen können, ohne jemanden zu schubsen. */
+    @Override
+    public boolean isPushable() {
+        return !this.isNoAi() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(net.minecraft.world.entity.Entity other) {
+        if (!this.isNoAi()) {
+            super.doPush(other);
+        }
+    }
+
     /** Er steht genau dort und schaut genau dorthin (im Tanz und im Wettlauf führt ihn das Fest, nicht sein eigener Kopf). */
-    void lead(Vec3 to, float yaw) {
+    public void lead(Vec3 to, float yaw) {
         this.setPos(to.x, to.y, to.z);
         this.setYRot(yaw);
         this.yBodyRot = yaw;
@@ -114,7 +157,7 @@ public class RevellerEntity extends CourtierEntity {
     }
 
     /** Geführt: Seine eigenen Ziele ruhen so lange. */
-    void led(boolean led) {
+    public void led(boolean led) {
         if (led != this.isNoAi()) {
             this.setNoAi(led);
             this.send(null, 0.5);
@@ -152,18 +195,18 @@ public class RevellerEntity extends CourtierEntity {
 
     @Override
     protected boolean wanted() {
-        return Fairs.knows(this);
+        return Fairs.knows(this) || Crownings.knows(this);
     }
 
     @Override
     protected boolean talk(ServerPlayer player) {
-        return Fairs.talk(player, this);
+        return Fairs.talk(player, this) || Crownings.talk(player, this);
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND && this.level() instanceof ServerLevel) {
-            boolean glad = Fairs.talk(server, this);
+            boolean glad = this.talk(server);
             this.playSound(glad ? ModSounds.humanYes(this.isFeminine()) : ModSounds.humanNo(this.isFeminine()), 0.8f, this.getVoicePitch());
         }
         return InteractionResult.SUCCESS;

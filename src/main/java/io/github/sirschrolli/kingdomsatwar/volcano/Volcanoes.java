@@ -249,7 +249,7 @@ public final class Volcanoes {
             // ---- das Grollen
             if (TOLD.add(key + ":rumble")) {
                 for (ServerPlayer player : near) {
-                    player.sendSystemMessage(Component.translatable("message.kingdomsatwar.volcano.rumble").withStyle(ChatFormatting.GOLD));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.volcano.rumble").withStyle(ChatFormatting.GOLD));
                     Moments.always(player, "eruption");
                 }
             }
@@ -267,11 +267,13 @@ public final class Volcanoes {
                 Set<UUID> witnesses = WITNESSES.computeIfAbsent(crater, c -> new HashSet<>());
                 for (ServerPlayer player : near) {
                     witnesses.add(player.getUUID());
-                    player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 30));
-                    player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.volcano")
-                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
-                    player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.volcano.subtitle")
-                            .withStyle(ChatFormatting.GOLD)));
+                    if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+                        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 30));
+                        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.kingdomsatwar.volcano")
+                                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
+                        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.volcano.subtitle")
+                                .withStyle(ChatFormatting.GOLD)));
+                    }
                 }
                 level.playSound(null, top.x, top.y, top.z, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 10.0f, 0.45f);
                 shake(near, top, 1.0f);
@@ -322,7 +324,7 @@ public final class Volcanoes {
         if (phase >= DURATION - 2 && TOLD.add(key + ":calm")) {
             Set<UUID> witnesses = WITNESSES.getOrDefault(crater, Set.of());
             for (ServerPlayer player : near) {
-                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.volcano.calm").withStyle(ChatFormatting.GREEN));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.volcano.calm").withStyle(ChatFormatting.GREEN));
                 if (witnesses.contains(player.getUUID()) && player.isAlive()) {
                     Achievements.grant(player, "adventure/eruption");
                 }

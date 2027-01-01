@@ -134,7 +134,7 @@ public class HoardSealBlockEntity extends BlockEntity implements io.github.sirsc
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("hoard.kingdomsatwar.warning").withColor(0xFF8A5A));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("hoard.kingdomsatwar.warning").withColor(0xFF8A5A));
                     level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.4f, 0.4f);
                 }
             }

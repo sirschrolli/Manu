@@ -109,6 +109,7 @@ public final class ModGameEvents {
                 .then(meteorCommand())
                 .then(festivalCommand())
                 .then(marketCommand())
+                .then(crownCommand())
                 .then(fishingContestCommand())
                 .then(campfireCommand()));
     }
@@ -227,6 +228,39 @@ public final class ModGameEvents {
             }));
         }
         return node;
+    }
+
+    /**
+     * {@code /kaw kroenung} (seit 2.0): Wer schon König ist und auf seinem Thron sitzt, beginnt seine Feier; mit Cheats {@code an} (ohne zu warten, auch wenn noch etwas fehlt),
+     * {@code nacht} (gleich das große Feuerwerk) und {@code aus}.
+     */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> crownCommand() {
+        var node = Commands.literal("kroenung").executes(context -> crowning(context.getSource(), false));
+        node.then(Commands.literal("an").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> crowning(context.getSource(), true)));
+        node.then(Commands.literal("nacht").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            if (!io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings.call(context.getSource().getPlayerOrException())) {
+                context.getSource().sendFailure(Component.translatable("command.kingdomsatwar.crown.no_town"));
+                return 0;
+            }
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.crown.night"), true);
+            return 1;
+        }));
+        node.then(Commands.literal("aus").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings.stop(context.getSource().getServer());
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.crown.off"), true);
+            return 1;
+        }));
+        return node;
+    }
+
+    private static int crowning(net.minecraft.commands.CommandSourceStack source, boolean force) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        Component why = io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings.again(source.getPlayerOrException(), force);
+        if (why != null) {
+            source.sendFailure(why);
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.crown.on"), force);
+        return 1;
     }
 
     /** {@code /kaw jahrmarkt}: ob heute einer ist oder wann der nächste kommt; mit Cheats {@code an|aus} sofort (wenn nötig wird es dafür Morgen) oder nicht mehr (seit 2.0). */

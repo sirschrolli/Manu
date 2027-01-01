@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T> {
     /** In seiner Hand ist nichts zu sehen, auch wenn er etwas hält. */
-    private static final String EMPTY = "-";
+    static final String EMPTY = "-";
     private static final String CROOK = "wt_crook";
     private static final String TRUMPET = "wt_trumpet";
     private static final String DOLL = "wt_doll";
@@ -268,6 +268,11 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         return habit;
     }
 
+    /** Ob er im Stehen kleine Gesten macht (die Leibwache mit dem Schwert vor der Brust nicht). */
+    boolean idles(T mob) {
+        return true;
+    }
+
     /** Kleine Gesten zwischendurch: wer allein ist, schaut sich um, kratzt sich, gähnt; wer Gesellschaft hat, redet; und wer einen Spieler kommen sieht, grüßt ihn. */
     @Override
     @Nullable String gesture(T mob, float partialTicks, float[] at) {
@@ -300,7 +305,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
             }
             habit.told = null;
         }
-        boolean free = !this.armed(mob) && !mob.isWorking() && !mob.isRebel() && !mob.hasSurrendered() && mob.posture() == null && !mob.isPassenger() && !serves(mob)
+        boolean free = this.idles(mob) && !this.armed(mob) && !mob.isWorking() && !mob.isRebel() && !mob.hasSurrendered() && mob.posture() == null && !mob.isPassenger() && !serves(mob)
                 && !TroopData.STAFF.contains(mob.trade());
         double dx = mob.getX() - mob.xo;
         double dz = mob.getZ() - mob.zo;

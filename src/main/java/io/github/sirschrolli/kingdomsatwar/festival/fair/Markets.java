@@ -132,7 +132,7 @@ public final class Markets {
         long day = day(level);
         if (heraldedDay != day && time(level) >= EVE && time(level) < EVE + 2400L && marketDay(day + 1) && Seasons.enabled(level.getServer())) {
             heraldedDay = day;
-            level.players().forEach(player -> player.sendSystemMessage(Component.translatable("message.kingdomsatwar.market.tomorrow").withStyle(ChatFormatting.GRAY)));
+            level.players().forEach(player -> io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.market.tomorrow").withStyle(ChatFormatting.GRAY)));
         }
         if (!active(level)) {
             return;
@@ -181,6 +181,9 @@ public final class Markets {
         }
         GREETED.put(player.getUUID(), day);
         Achievements.grant(player, "adventure/market_day");
+        if (!io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+            return;
+        }
         player.connection.send(new ClientboundSetTitlesAnimationPacket(15, 60, 25));
         player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("market.kingdomsatwar.title").withStyle(ChatFormatting.GOLD)));
         player.connection.send(new ClientboundSetSubtitleTextPacket(square.villageName().isEmpty() ? Component.translatable("market.kingdomsatwar.subtitle").withStyle(ChatFormatting.GRAY)
@@ -188,7 +191,7 @@ public final class Markets {
     }
 
     private static void announce(ServerPlayer player) {
-        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.market.today", Component.translatable("market.kingdomsatwar.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+        io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.market.today", Component.translatable("market.kingdomsatwar.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
                 .withStyle(ChatFormatting.GRAY));
     }
 

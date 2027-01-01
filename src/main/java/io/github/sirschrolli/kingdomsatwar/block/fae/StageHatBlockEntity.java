@@ -111,7 +111,7 @@ public class StageHatBlockEntity extends BlockEntity implements io.github.sirsch
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.stage_hat.warning").withColor(0xE8A8FF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.stage_hat.warning").withColor(0xE8A8FF));
                 }
             }
         }

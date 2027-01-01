@@ -35,8 +35,17 @@ Gewählt: „Buden, Gaukler und besondere Händler“. Am Tag nach Vollmond von 
 - Gaukler: Jongleur, Akrobat (Rad), Feuerspeier, Stelzenläufer; eine Münze in den Hut, und sie zeigen etwas. Spielleute mit Drehleier (`fair.market`).
 - Zum Ausprobieren: `/kaw jahrmarkt an`. Vorführungen `marktbuden`, `marktgaukler`, `marktzelt`, Spieltests `market_*`.
 
-## 5. Danach
-- Feste: Große Krönung „Mit Umzug, Musik und Feuerwerk“ (Vorschau 28, in Arbeit), Hofball „Gäste aus allen Reichen im Schloss“.
+## 5. Große Krönung und Stille (Vorschau 28)
+Gewählt: „Mit Umzug, Musik und Feuerwerk“. Dazu sein Wunsch vom 1.1.2027: Bosse und Ereignisse werden nicht mehr angekündigt; bleiben dürfen nur der Alarm für die eigene Siedlung und der Name des Bosses, wenn der Kampf beginnt.
+
+- **Stille:** Alles, was nur ankündigt, geht durch `world/Tidings` und schweigt, solange der Server es nicht wieder einschaltet (Einstellung `announcements`, „Bosse und Ereignisse ankündigen“, aus). Neue Ansagen immer dorthin, nie direkt in den Chat. Erlaubt bleiben Ergebnisse, Antworten auf eigenes Tun, was Leute zu einem sagen, Bossleiste und Bossname.
+- **Im Saal** (`festival/crown/Rite`, alles auf den Takten von `crown.rite`, ein Takt 64 Ticks): Leibwache, Gäste und Adel stellen sich auf, der Herold spricht, der Page bringt die Krone, sie schwebt auf seinen Kopf (`CrownFlightEntity`), die Gäste knien, die Wache kreuzt die Schwerter. Der König sieht es als Film (`client/festival/CrownScreen`, Leertaste: mit eigenen Augen). `Hall` misst jeden Thronsaal aus.
+- **Umzug** (`Retinue`): unter dem Himmel (`CanopyEntity`, vier Träger) bis zum Banner, dahinter Leibwache und Gäste. Wer fertig ist, trägt den Krönungsmantel (`RoyalMantleItem`, weht und schleift über `client/festival/MantleLayer`).
+- **Nacht:** Feuerwerk mit Drache und Krone aus Funken (`SkyPlan`, `SkyShowEntity`, `SkyShowRenderer`), jeder Funke folgt allein aus der Zeit. Gezeichnet wird es über `client/renderer/sky/LateGlow` erst nach den Wolken; **Lehre:** Die Wolken kommen nach allen Wesen, und weil Licht keine Tiefe schreibt, liegen sie sonst als graue Flecken darüber.
+- Einmal im Jahr darf man sich noch einmal krönen lassen (`/kaw kroenung`); zum Ausprobieren `/kaw kroenung an`, `/kaw kroenung nacht`, `/kaw kroenung aus`. Netzwerk-Fassung 48. Vorführungen `kroenung`, `kroenungszug`, `kroenungsnacht`, `kroenungsmantel`, `kroenungsgaeste` (je Lauf nur eine mit Dorf), Spieltests `crown_*`.
+
+## 6. Danach
+- Feste: Hofball „Gäste aus allen Reichen im Schloss“ (Musik `fair.ball` und die Tanzbewegungen sind da).
 - Diplomatie: Handelssperren „Druck machen ohne Krieg“, Geschenke und Geiseln „Frieden sichern wie im Mittelalter“, Reiche zerfallen „Alte Reiche gehen unter, neue entstehen“.
 - Gefahren: Diebesgilde „Bestehlen oder heimlich für dich arbeiten“.
 - Wunder: Große Arena „Kämpfe und Turniere vor Zuschauern“, Hängende Gärten „Terrassen voller Blumen und Wasser“.

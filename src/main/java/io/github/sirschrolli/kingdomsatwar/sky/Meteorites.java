@@ -167,7 +167,7 @@ public final class Meteorites {
             }
             if (now) {
                 for (ServerPlayer player : level.players()) {
-                    player.sendSystemMessage(Component.translatable("message.kingdomsatwar.meteor.shower").withStyle(ChatFormatting.GRAY,
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.meteor.shower").withStyle(ChatFormatting.GRAY,
                             ChatFormatting.ITALIC));
                     Achievements.grant(player, "adventure/meteor_shower");
                 }
@@ -344,7 +344,7 @@ public final class Meteorites {
         List<BlockPos> core = site(level, target) ? crater(level, target, random) : List.of();
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(at) < HEARD * HEARD) {
-                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.meteor.impact", Bounties.direction(player.blockPosition(), target))
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.meteor.impact", Bounties.direction(player.blockPosition(), target))
                         .withStyle(ChatFormatting.GOLD));
             }
         }

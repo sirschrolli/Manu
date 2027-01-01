@@ -160,7 +160,10 @@ public final class WildRaids {
         ring(level, center);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(Vec3.atCenterOf(center)) < 96.0 * 96.0) {
-                player.sendSystemMessage(Component.translatable("message.kingdomsatwar.wild_raid", dragon.getDisplayName()).withStyle(ChatFormatting.RED));
+                Town home = Towns.of(level.getServer()).ruledBy(player.getUUID());
+                if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told() || home != null && home.contains(level.dimension(), center)) {
+                    player.sendSystemMessage(Component.translatable("message.kingdomsatwar.wild_raid", dragon.getDisplayName()).withStyle(ChatFormatting.RED));      // (Alarm für die eigene Siedlung)
+                }
                 Vec3 ear = player.position().add(way.scale(14.0));
                 level.playSound(null, ear.x, ear.y + 8.0, ear.z, ModSounds.dragon(dragon.getDragonType()).roar(), SoundSource.HOSTILE, 1.6f, 0.7f);
             }

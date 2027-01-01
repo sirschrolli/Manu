@@ -117,7 +117,7 @@ public class WeaverNestBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.weaver_nest.warning").withColor(0xB8D4FF));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.weaver_nest.warning").withColor(0xB8D4FF));
                 level.playSound(null, this.worldPosition, ModSounds.STAR_WEAVER_AMBIENT.get(), SoundSource.HOSTILE, 1.0f, 0.8f);
             }
         }

@@ -175,6 +175,11 @@ final class Showcase {
                 case "marktbuden" -> MarketShowcase.stalls(steps);
                 case "marktgaukler" -> MarketShowcase.artists(steps);
                 case "marktzelt" -> MarketShowcase.tent(steps);
+                case "kroenung" -> CrownShowcase.rite(steps);
+                case "kroenungsgaeste" -> CrownShowcase.guests(steps);
+                case "kroenungszug" -> CrownShowcase.parade(steps);
+                case "kroenungsnacht" -> CrownShowcase.night(steps);
+                case "kroenungsmantel" -> CrownShowcase.mantle(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);

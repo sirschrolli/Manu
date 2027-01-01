@@ -68,6 +68,10 @@ final class WarLang {
         text.add("kingdomsatwar.configuration.soldierVoices.tooltip",
                 "Your troops speak when recruited, commanded, attacking and victorious. Off since 0.79: they salute and fight in silence.",
                 "Deine Truppen sprechen beim Anwerben, bei Befehlen, im Angriff und nach dem Sieg. Seit 0.79 aus: Sie salutieren und kämpfen stumm.");
+        text.add("kingdomsatwar.configuration.announcements", "Announce bosses and events", "Bosse und Ereignisse ankündigen");
+        text.add("kingdomsatwar.configuration.announcements.tooltip",
+                "Blood moon, eclipse, festivals, fairs, volcanoes, battles of the realms and bosses are announced in chat and with large titles. Off: everything happens quietly; only an attack on your own settlement and a boss's name at the start of a fight are shown.",
+                "Blutmond, Finsternis, Feste, Jahrmärkte, Vulkane, Schlachten der Reiche und Bosse werden im Chat und mit großen Titeln angekündigt. Aus: Alles geschieht still; nur ein Angriff auf die eigene Siedlung und der Name eines Bosses beim Kampfbeginn werden gemeldet.");
         text.add("kingdomsatwar.configuration.storyInOrder", "Story in order", "Geschichte der Reihe nach");
         text.add("kingdomsatwar.configuration.storyInOrder.tooltip",
                 "Each part of the story opens only once the one before is done: Seal Circle, dragons, Nyxar, crown, Void, Abyss, Creator.",

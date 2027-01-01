@@ -293,9 +293,11 @@ public final class FieldBattle {
         }
         horns(level, feud, ModSounds.TROOP_HORN_CHARGE.get());
         for (ServerPlayer player : audience(level, feud, NEAR)) {
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 16));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.subtitle", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.GOLD)));
+            if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+                player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 16));
+                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.subtitle", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.GOLD)));
+            }
             if (feud.side(player.getUUID()) == 0) {
                 player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.battle.hint").withStyle(ChatFormatting.GRAY));
             }

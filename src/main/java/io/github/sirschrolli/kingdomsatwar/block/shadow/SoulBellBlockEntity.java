@@ -116,7 +116,7 @@ public class SoulBellBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.soul_bell.warning").withColor(0x7AE8DC));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.soul_bell.warning").withColor(0x7AE8DC));
                 level.playSound(null, this.worldPosition, ModSounds.SOUL_SHEPHERD_BELL.get(), SoundSource.HOSTILE, 1.2f, 0.7f);
             }
         }

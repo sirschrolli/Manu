@@ -70,6 +70,9 @@ public enum AccessorySlot {
         if (stack.getItem() instanceof io.github.sirschrolli.kingdomsatwar.tailoring.GarmentItem garment) {
             return garment.garment().slot();
         }
+        if (stack.getItem() instanceof io.github.sirschrolli.kingdomsatwar.festival.crown.RoyalMantleItem) {
+            return CLOAK;
+        }
         return stack.getItem() instanceof AccessoryItem item ? item.accessory().slot() : null;
     }
 

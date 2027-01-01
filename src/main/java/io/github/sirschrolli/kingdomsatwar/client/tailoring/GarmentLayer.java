@@ -143,7 +143,7 @@ public class GarmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             pose.popPose();
         }
         // die Kapuze (unter einem Helm nicht)
-        if (clothes.hood() != null && state.headEquipment.isEmpty()) {
+        if (clothes.hood() != null && state.headEquipment.isEmpty() && state.getRenderData(io.github.sirschrolli.kingdomsatwar.client.renderer.festival.RoyalCrownLayer.CROWN) == null) {
             int color = 0xFF000000 | clothes.hood().color();
             pose.pushPose();
             model.head.translateAndRotate(pose);

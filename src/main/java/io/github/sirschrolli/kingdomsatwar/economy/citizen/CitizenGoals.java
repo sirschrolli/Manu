@@ -74,12 +74,17 @@ final class CitizenGoals {
 
         @Override
         public boolean canUse() {
-            return bedtime(this.citizen) && this.target() != null;
+            return bedtime(this.citizen) && !this.watches() && this.target() != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return bedtime(this.citizen) && this.target() != null;
+            return bedtime(this.citizen) && !this.watches() && this.target() != null;
+        }
+
+        /** Heute Nacht gibt es etwas zu sehen (ein Zug oder das Feuerwerk zur Krönung): Da geht keiner ins Bett. */
+        private boolean watches() {
+            return io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.spot(this.citizen) != null && !this.citizen.isSleeping();
         }
 
         /** Das Bett (Kopfende) oder – ohne Bett – ein Platz am Lagerfeuer beim Banner. */

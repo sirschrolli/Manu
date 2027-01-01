@@ -137,7 +137,7 @@ public class FlameAltarBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.flame_altar.warning").withColor(0xFF9A3A));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.flame_altar.warning").withColor(0xFF9A3A));
                 level.playSound(null, this.worldPosition, ModSounds.IGNARA_PRAY.get(), SoundSource.HOSTILE, 1.6f, 1.0f);
             }
         }

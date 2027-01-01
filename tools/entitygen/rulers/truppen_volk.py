@@ -554,6 +554,9 @@ PALETTES = {
     "hirte": _farbe("brown", "ochre", leather="tan", cloth="grey", fur="white"), "magd": _farbe("night", "red", "grey"), "erde": _farbe("brown", "moss", "ochre", cloth="grey"),
     "zucker": _farbe("white", "red", leather="tan", cloth="wine"), "zimt": _farbe("orange", "wine", leather="tan", cloth="ochre", trim="gold"),
     "weissage": _farbe("night", "wine", "yellow", leather="black", hide="black", cloth="night", trim="gold", gem="ruby"),
+    "koenig": _farbe("red", "yellow", "white", leather="tan", cloth="night", fur="white", trim="gold", steel="bright", gem="ruby"),
+    "hofgruen": _farbe("green", "yellow", "white", leather="tan", cloth="night", fur="white", trim="gold", gem="emerald"),
+    "hofblau": _farbe("blue", "white", "yellow", leather="tan", cloth="night", fur="white", trim="gold", gem="sapphire"),
     "gaukler": _farbe("red", "yellow", leather="tan", cloth="night"), "papagei": _farbe("green", "orange", leather="tan", cloth="wine"),
     "nacht": _farbe("night", "wine", "black", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
     "blutnacht": _farbe("black", "red", "wine", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
@@ -632,6 +635,12 @@ ROLES = {
     "puppeteer": _rolle("gaukler papagei", ("t_waist v_vest a_puffy n_hands b_sash l_cuffs k_purse", "h_beret+x_feathers h_chaperon"), (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK} k_purse", "h_beret+x_feathers h_beret+x_feather")),
     "stilt_walker": _rolle("gaukler papagei", ("t_court a_puffy b_sash s_court n_hands l_stilt h_beret x_feathers",), ("t_court a_puffy b_sash s_court n_hands l_stilt h_beret x_feathers",)),
     "acrobat": _rolle("papagei gaukler", ("t_waist a_rolled n_arms n_hands b_sash l_hose", "- - h_wreath"), ("t_waist a_rolled n_arms n_hands b_sash l_hose", "- h_wreath")),
+    # ---- die Große Krönung (seit Vorschau 28): Gäste bei Hof, der Page mit der Krone, die Leibwache und die Träger des Himmels
+    "noble": _rolle("samt purpur hofgruen hofblau", ("t_court a_court b_sash s_court l_cuffs n_hands e_chain", "h_beret+x_feathers h_chaperon h_beret+x_feather -", "p_fur p_fur p_cloth -"),
+                    ("t_court a_court b_sash s_court l_robe n_hands e_chain", "h_wimple h_beret+x_feathers - -", "p_fur p_shawl -")),
+    "page": _rolle("koenig", ("t_court a_court b_sash s_court l_hose n_hands h_beret x_feather",), ("t_court a_court b_sash s_court l_hose n_hands h_beret x_feather",)),
+    "royal_guard": _rolle("koenig", ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath h_sallet x_plume",), ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath h_sallet x_plume",)),
+    "bearer": _rolle("koenig", ("t_court a_court b_sash s_court l_cuffs n_hands h_beret x_feathers",), ("t_court a_court b_sash s_court l_robe n_hands h_beret x_feathers",)),
     "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }
@@ -681,7 +690,7 @@ STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper", "steward_elder")
 #: wer immer graues Haar hat
 OLD = ("steward_elder",)
 #: wer noch keinen Bart und keine Falten hat
-YOUNG = ("child",)
+YOUNG = ("child", "page")
 #: die freundlichen Gesichter aus dem Kleiderschrank (keine Augenklappe, keine Narben); öfter genannt: häufiger
 FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m2", "m1", "m8"], "f": ["f1", "f1", "f2"]}
 

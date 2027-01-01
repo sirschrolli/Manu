@@ -11,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
+import io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
@@ -104,6 +105,8 @@ public final class Triumph {
         private final UUID lord;
         private final UUID town;
         private final Component foe;
+        /** Kein Sieg, sondern eine Krönung ({@link Crownings}): Das Gefolge bringt sie selbst mit, von hier kommen der Weg und das Volk. */
+        private final boolean crown;
         private final List<UUID> men = new ArrayList<>();
         private final LinkedList<Vec3> trail = new LinkedList<>();
         private final Map<UUID, Place> places = new HashMap<>();
@@ -114,14 +117,25 @@ public final class Triumph {
         private int still;
         private int feast = -1;
 
-        private Parade(UUID lord, UUID town, Component foe) {
+        private Parade(UUID lord, UUID town, Component foe, boolean crown) {
             this.lord = lord;
             this.town = town;
             this.foe = foe;
+            this.crown = crown;
         }
     }
 
+    /** Die ganze Siedlung steht abends um ihr Banner und schaut in den Himmel (das Feuerwerk zur Krönung). */
+    private static final class Vigil {
+        private final Map<UUID, Spot> crowd = new HashMap<>();
+        /** Bis zu diesem Tick der Welt bleiben alle auf. */
+        private long until;
+        private @Nullable Vec3 sky;
+    }
+
     private static final Map<UUID, Parade> RUNNING = new HashMap<>();
+    /** Nach Siedlungen. */
+    private static final Map<UUID, Vigil> VIGILS = new HashMap<>();
 
     private Triumph() {}
 
@@ -211,7 +225,7 @@ public final class Triumph {
         if (men.size() < LEAST) {
             return Component.translatable("triumph.kingdomsatwar.few", LEAST, men.size());
         }
-        Parade parade = new Parade(lord.getUUID(), town.id(), claim.foe);
+        Parade parade = new Parade(lord.getUUID(), town.id(), claim.foe, false);
         line(parade, lord, men);
         RUNNING.put(lord.getUUID(), parade);
         parade.bar.addPlayer(lord);
@@ -219,6 +233,49 @@ public final class Triumph {
         lord.sendSystemMessage(Component.translatable("triumph.kingdomsatwar.forms", town.name()).withStyle(ChatFormatting.GOLD));
         KingdomsAtWar.LOGGER.info("Triumphzug von {} durch {}: {} Soldaten", lord.getName().getString(), town.name(), parade.men.size());
         return null;
+    }
+
+    /** Der frisch gekrönte König zieht durch seine Stadt; wer ihm folgt, weiß {@link Crownings}. */
+    public static void coronation(ServerPlayer king, Town town) {
+        Parade old = RUNNING.get(king.getUUID());
+        if (old != null) {
+            end(king.level().getServer(), old, null);
+        }
+        Parade parade = new Parade(king.getUUID(), town.id(), Component.empty(), true);
+        parade.trail.addFirst(king.position());
+        RUNNING.put(king.getUUID(), parade);
+        parade.bar.addPlayer(king);
+    }
+
+    /** So viele Blöcke hinter ihm auf seiner eigenen Spur, und wohin es dort geht ({@code null}: Er zieht gerade nicht). */
+    public static Vec3 @Nullable [] behind(ServerPlayer lord, double back) {
+        Parade parade = RUNNING.get(lord.getUUID());
+        if (parade == null || parade.trail.isEmpty()) {
+            return null;
+        }
+        // (die Spur bekommt nur jeden halben Block einen Punkt: Das Stück bis zu seinen Füßen gehört noch dazu, sonst ruckte der ganze Zug)
+        Vec3 here = lord.position();
+        Vec3 last = parade.trail.getFirst();
+        double gap = Math.hypot(here.x - last.x, here.z - last.z);
+        if (gap > 1.0e-3 && back <= gap) {
+            return new Vec3[] {here.lerp(last, back / gap), new Vec3(here.x - last.x, 0.0, here.z - last.z).normalize()};
+        }
+        return along(parade.trail, back - gap);
+    }
+
+    /** So weit (Blöcke) ist er schon durch seine Siedlung gezogen. */
+    public static double walked(UUID lord) {
+        Parade parade = RUNNING.get(lord);
+        return parade == null ? 0.0 : parade.walked;
+    }
+
+    /**
+     * So lange (Ticks) bleiben alle in dieser Siedlung auf und stehen um das Banner; {@code sky}: wohin sie schauen ({@code null}: Sie warten noch). Wer schon schläft, schläft weiter.
+     */
+    public static void gather(MinecraftServer server, Town town, int ticks, @Nullable Vec3 sky) {
+        Vigil vigil = VIGILS.computeIfAbsent(town.id(), id -> new Vigil());
+        vigil.until = server.overworld().getGameTime() + ticks;
+        vigil.sky = sky;
     }
 
     /** Wer wo geht: erst zwei Banner, dann die Trommeln, dann die Hauptleute, dann alle anderen nach Rang; die Reiter zuletzt. */
@@ -267,6 +324,12 @@ public final class Triumph {
                 return spot.at;
             }
         }
+        for (Vigil vigil : VIGILS.values()) {
+            Spot spot = vigil.crowd.get(citizen.getUUID());
+            if (spot != null) {
+                return spot.at;
+            }
+        }
         return null;
     }
 
@@ -280,6 +343,51 @@ public final class Triumph {
         return null;
     }
 
+    /** Wohin er schaut, wenn er abends mit allen anderen am Banner steht ({@code null}: Er wartet noch, oder er steht gar nicht dort). */
+    public static @Nullable Vec3 sky(CitizenEntity citizen) {
+        for (Vigil vigil : VIGILS.values()) {
+            if (vigil.crowd.containsKey(citizen.getUUID())) {
+                return vigil.sky;
+            }
+        }
+        return null;
+    }
+
+    private static void watch(MinecraftServer server) {
+        for (UUID id : List.copyOf(VIGILS.keySet())) {
+            Vigil vigil = VIGILS.get(id);
+            Town town = Towns.of(server).byId(id);
+            ServerLevel level = town == null ? null : server.getLevel(town.dimension());
+            long now = server.overworld().getGameTime();
+            if (level == null || !town.hasBanner() || now > vigil.until || now < vigil.until - 20 * 60 * 30) {
+                VIGILS.remove(id);
+                continue;
+            }
+            int number = 0;
+            for (Town.Resident resident : town.residents()) {
+                number++;
+                if (!(level.getEntity(resident.entity()) instanceof CitizenEntity citizen) || !citizen.isAlive() || citizen.isSleeping() || citizen.rebelState() != 0) {
+                    vigil.crowd.remove(resident.entity());
+                } else if (!vigil.crowd.containsKey(citizen.getUUID())) {
+                    circle(level, town, number, 5.2, server.getTickCount(), vigil.crowd, citizen.getUUID());
+                }
+            }
+        }
+    }
+
+    /** Ein Platz im Kreis um das Banner; {@code number}: der wievielte er ist. */
+    private static void circle(ServerLevel level, Town town, int number, double near, int now, Map<UUID, Spot> crowd, UUID who) {
+        double a = number * 2.399963;
+        for (int i = 0; i < 6; i++) {
+            double r = near + (number % 3) * 1.1 + i * 0.5;
+            Vec3 at = ground(level, Vec3.atBottomCenterOf(town.banner()).add(Math.cos(a + i * 0.3) * r, 0.0, Math.sin(a + i * 0.3) * r));
+            if (stands(level, BlockPos.containing(at))) {
+                crowd.put(who, new Spot(at, now));
+                return;
+            }
+        }
+    }
+
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -288,6 +396,9 @@ public final class Triumph {
         }
         if (server.getTickCount() % 1200 == 300) {
             remind(server);
+        }
+        if (!VIGILS.isEmpty() && server.getTickCount() % 20 == 9) {
+            watch(server);
         }
         if (RUNNING.isEmpty()) {
             return;
@@ -306,7 +417,7 @@ public final class Triumph {
     /** Jeden Morgen einmal: Der Sieg ist noch nicht gefeiert. */
     private static void remind(MinecraftServer server) {
         long time = Math.floorMod(server.overworld().getOverworldClockTime(), 24000L);
-        if (time > 1200L) {
+        if (time > 1200L || !io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -323,7 +434,7 @@ public final class Triumph {
         Vec3 last = parade.trail.peekFirst();
         double step = last == null ? 1.0 : Math.hypot(here.x - last.x, here.z - last.z);
         if (step > 24.0) {
-            end(level.getServer(), parade, Component.translatable("triumph.kingdomsatwar.scattered"));          // (er ist fort: Wegstein, Tod, Befehl)
+            end(level.getServer(), parade, scattered(parade));                                // (er ist fort: Wegstein, Tod, Befehl)
             return;
         }
         if (step >= 0.5) {
@@ -331,7 +442,7 @@ public final class Triumph {
             if (parade.feast < 0 && town.contains(level.dimension(), lord.blockPosition())) {
                 parade.walked += step;
             }
-            while (parade.trail.size() > parade.men.size() * 2 + 60) {
+            while (parade.trail.size() > (parade.crown ? 130 : parade.men.size() * 2 + 60)) {
                 parade.trail.removeLast();
             }
             parade.still = 0;
@@ -339,9 +450,10 @@ public final class Triumph {
             parade.still++;
         }
         if (parade.feast < 0) {
-            boolean attacked = lord.getLastHurtByMob() != null && lord.tickCount - lord.getLastHurtByMobTimestamp() < 30;
+            // (eine Krönung lässt sich von keinem Räuber stören)
+            boolean attacked = !parade.crown && lord.getLastHurtByMob() != null && lord.tickCount - lord.getLastHurtByMobTimestamp() < 30;
             if (attacked || parade.age > LIMIT || Math.sqrt(town.banner().distSqr(lord.blockPosition())) > town.radius() + 70.0) {
-                end(level.getServer(), parade, Component.translatable(attacked ? "triumph.kingdomsatwar.attacked" : "triumph.kingdomsatwar.scattered"));
+                end(level.getServer(), parade, attacked ? Component.translatable("triumph.kingdomsatwar.attacked") : scattered(parade));
                 return;
             }
         }
@@ -354,8 +466,8 @@ public final class Triumph {
         music(level, parade, lord);
         boolean near = parade.walked >= NEED;
         if (parade.age % 10 == 0) {
-            parade.bar.setName(Component.translatable(parade.feast >= 0 ? "triumph.kingdomsatwar.bar.feast" : near ? "triumph.kingdomsatwar.bar.banner" : "triumph.kingdomsatwar.bar", town.name())
-                    .withStyle(ChatFormatting.GOLD));
+            String bar = parade.crown ? "crown.kingdomsatwar.bar" : "triumph.kingdomsatwar.bar";
+            parade.bar.setName(Component.translatable(parade.feast >= 0 ? bar + ".feast" : near ? bar + ".banner" : bar, town.name()).withStyle(ChatFormatting.GOLD));
             parade.bar.setProgress(parade.feast >= 0 ? 1.0f : Mth.clamp((float) (parade.walked / NEED), 0.0f, 1.0f));
             for (ServerPlayer player : level.players()) {
                 if (player.distanceToSqr(lord) < 64.0 * 64.0) {
@@ -371,6 +483,10 @@ public final class Triumph {
         } else if (parade.feast >= 0) {
             feast(level, parade, lord, town, ++parade.feast);
         }
+    }
+
+    private static Component scattered(Parade parade) {
+        return Component.translatable(parade.crown ? "crown.kingdomsatwar.scattered" : "triumph.kingdomsatwar.scattered");
     }
 
     /** Jeder bekommt seinen Platz auf der Spur: Zweierreihen, die Reiter mit mehr Abstand. */
@@ -463,20 +579,12 @@ public final class Triumph {
             Spot old = parade.crowd.get(citizen.getUUID());
             if (parade.feast >= 0) {
                 if (old == null || old.at.distanceToSqr(Vec3.atCenterOf(town.banner())) > 12.0 * 12.0) {
-                    double a = number * 2.399963;
-                    for (int i = 0; i < 6; i++) {
-                        double r = 6.2 + (number % 3) * 1.1 + i * 0.5;
-                        Vec3 at = ground(level, Vec3.atBottomCenterOf(town.banner()).add(Math.cos(a + i * 0.3) * r, 0.0, Math.sin(a + i * 0.3) * r));
-                        if (stands(level, BlockPos.containing(at))) {
-                            parade.crowd.put(citizen.getUUID(), new Spot(at, parade.age));
-                            break;
-                        }
-                    }
+                    circle(level, town, number, 6.2, parade.age, parade.crowd, citizen.getUUID());
                 }
                 continue;
             }
             // die einen laufen gleich wieder nach vorn, die anderen bleiben, bis der ganze Zug vorbei ist
-            double lasts = number % 2 == 0 ? 5.0 : 4.0 + parade.men.size() * 0.95;
+            double lasts = number % 2 == 0 ? 5.0 : 4.0 + (parade.crown ? 20.0 : parade.men.size() * 0.95);
             if (old != null) {
                 Vec3 to = old.at.subtract(lord.position());
                 boolean passed = to.x * dir.x + to.z * dir.z < -lasts;
@@ -513,14 +621,21 @@ public final class Triumph {
                 }
             }
         }
-        if (parade.age % 360 == 200 && parade.feast < 0) {
+        if (parade.age % 360 == 200 && parade.feast < 0 && !parade.crown) {
             level.playSound(null, lord.blockPosition(), ModSounds.TROOP_HORN_SCOUT.get(), SoundSource.RECORDS, 1.6f, 1.1f);
         }
         if (parade.age % 110 == 60 && parade.crowd.size() >= 3) {
             level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, Math.min(1.1f, 0.25f + 0.06f * parade.crowd.size()), 1.0f);
         }
         if (parade.age % 3 == 0 && parade.crowd.size() >= 2) {
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 4.2, lord.getZ(), 2, 2.6, 0.5, 2.6, 0.0);
+            if (!parade.crown) {
+                level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 4.2, lord.getZ(), 2, 2.6, 0.5, 2.6, 0.0);
+            } else if (level.canSeeSky(lord.blockPosition().above(2))) {
+                // (über ihm ist der Himmel aus Samt: Es regnet links und rechts davon)
+                double a = lord.getRandom().nextDouble() * Math.PI * 2.0;
+                double r = 2.8 + lord.getRandom().nextDouble() * 3.0;
+                level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX() + Math.cos(a) * r, lord.getY() + 4.6, lord.getZ() + Math.sin(a) * r, 2, 0.6, 0.4, 0.6, 0.0);
+            }
         }
     }
 
@@ -529,6 +644,10 @@ public final class Triumph {
     // =====================================================================================
 
     private static void arrive(ServerLevel level, Parade parade, ServerPlayer lord, Town town) {
+        if (parade.crown) {
+            Crownings.arrived(level, lord, town);
+            return;
+        }
         Component title = Component.translatable("triumph.kingdomsatwar.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         Component sub = Component.translatable("triumph.kingdomsatwar.subtitle", town.name(), parade.foe).withStyle(ChatFormatting.YELLOW);
         for (ServerPlayer player : level.players()) {
@@ -552,14 +671,22 @@ public final class Triumph {
             level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 1.3f, 1.0f);
             level.playSound(null, lord.blockPosition(), ModSounds.MYSTIK_APPLAUSE.get(), SoundSource.NEUTRAL, 0.9f, 1.0f);
         }
-        if (t > 20 && t < FEAST - 30 && t % 9 == 0) {
-            Coronation.launchFirework(level, town.banner(), t, t % 36 == 0 ? 2 : 1);
+        if (t > 20 && t < FEAST - 30 && t % 9 == 0 && !parade.crown) {
+            Coronation.launchFirework(level, town.banner(), t, t % 36 == 0 ? 2 : 1);           // (das Feuerwerk zur Krönung kommt erst, wenn es dunkel ist)
         }
-        if (t % 2 == 0) {
+        if (t % 2 == 0 && !parade.crown) {
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 5.0, lord.getZ(), 4, 4.0, 0.6, 4.0, 0.0);
         }
+        if (parade.crown && t % 36 == 10) {
+            level.playSound(null, town.banner(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.6f, t % 72 == 10 ? 0.8f : 1.0f);
+        }
         if (t >= FEAST) {
-            complete(level, parade, lord, town);
+            if (parade.crown) {
+                end(level.getServer(), parade, null);
+                Crownings.honoured(level, lord, town);
+            } else {
+                complete(level, parade, lord, town);
+            }
         }
     }
 
@@ -596,6 +723,17 @@ public final class Triumph {
         if (lord != null && why != null) {
             lord.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
         }
+        if (parade.crown && (why != null || lord == null)) {
+            Crownings.finish(server, parade.lord, lord);
+        }
+    }
+
+    /** Die Krönung ist vorbei oder wurde abgebrochen: Auch der Zug löst sich auf. */
+    public static void disperse(MinecraftServer server, UUID king) {
+        Parade parade = RUNNING.get(king);
+        if (parade != null && parade.crown) {
+            end(server, parade, null);
+        }
     }
 
     // =====================================================================================
@@ -607,6 +745,7 @@ public final class Triumph {
         for (Parade parade : List.copyOf(RUNNING.values())) {
             end(server, parade, null);
         }
+        VIGILS.clear();
         book(server).claims.clear();
         book(server).last.clear();
         save(server);

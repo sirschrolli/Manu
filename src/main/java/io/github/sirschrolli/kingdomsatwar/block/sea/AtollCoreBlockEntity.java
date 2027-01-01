@@ -101,7 +101,7 @@ public class AtollCoreBlockEntity extends BlockEntity {
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("atoll.kingdomsatwar.warning").withColor(0x7AE8FF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("atoll.kingdomsatwar.warning").withColor(0x7AE8FF));
                     level.playSound(null, player.blockPosition(), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, SoundSource.HOSTILE, 1.0f, 0.5f);
                 }
             }

@@ -105,6 +105,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Uprooted.init();        // seit 2.0, Teil 10: Flüchtlinge
         io.github.sirschrolli.kingdomsatwar.registry.Courtiers.init();       // seit 2.0: Audienz, Gericht und Herold
         io.github.sirschrolli.kingdomsatwar.registry.Fairground.init();      // seit 2.0: Dorffest mit Tanz und Spielen
+        io.github.sirschrolli.kingdomsatwar.registry.Crowning.init();        // seit 2.0: die Große Krönung
         io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
         io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
         io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge

@@ -319,7 +319,7 @@ public final class Seasons {
     /** Eine neue Jahreszeit beginnt: Wer in der Oberwelt ist, erfährt es; zu Winterbeginn fällt der erste Schnee. */
     static void begin(MinecraftServer server, Season season) {
         ServerLevel overworld = server.overworld();
-        for (ServerPlayer player : overworld.players()) {
+        for (ServerPlayer player : io.github.sirschrolli.kingdomsatwar.world.Tidings.told() ? overworld.players() : java.util.List.<ServerPlayer>of()) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 60, 30));
             player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("season.kingdomsatwar." + season.id()).withStyle(color(season))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.kingdomsatwar.season." + season.id())

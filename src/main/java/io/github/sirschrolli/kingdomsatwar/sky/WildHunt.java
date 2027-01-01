@@ -112,7 +112,7 @@ public final class WildHunt {
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(player) < 96.0 * 96.0) {
                 HUNTED.put(p.getUUID(), night);
-                p.sendOverlayMessage(message);
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(p, message);
                 level.playSound(null, p.getX() - dir.x * 30.0, p.getY() + 16.0, p.getZ() - dir.z * 30.0, ModSounds.WILD_HUNT_HORN.get(),
                         SoundSource.HOSTILE, 4.0f, 0.95f);
             }

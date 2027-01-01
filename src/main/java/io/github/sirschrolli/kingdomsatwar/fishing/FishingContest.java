@@ -654,7 +654,7 @@ public final class FishingContest {
     // =====================================================================================
 
     static void announce(ServerPlayer player) {
-        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.fishing_contest.today",
+        io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.fishing_contest.today",
                 Component.translatable("message.kingdomsatwar.fishing_contest.name").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
                 .withStyle(ChatFormatting.GRAY));
     }

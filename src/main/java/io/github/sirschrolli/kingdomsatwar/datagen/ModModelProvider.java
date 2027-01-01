@@ -538,6 +538,7 @@ public class ModModelProvider extends ModelProvider {
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.HORSESHOE.get(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART.get(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.FLOWER_WREATH.get(), true);
+        flat(items, io.github.sirschrolli.kingdomsatwar.registry.Crowning.ROYAL_MANTLE.get());
         solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
         Identifier plainBlueprint = ModelTemplates.FLAT_ITEM.create(ModItems.BLUEPRINT.get(), TextureMapping.layer0(ModItems.BLUEPRINT.get()),

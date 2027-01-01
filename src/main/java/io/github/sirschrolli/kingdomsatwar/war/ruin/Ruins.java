@@ -243,7 +243,7 @@ public final class Ruins {
         KingdomsAtWar.LOGGER.info("{} plündert {} ({}) bei {}", ruin.foe, ruin.name, ruin.realm, ruin.center.toShortString());
         for (ServerPlayer player : level.getServer().overworld().players()) {
             if (player.blockPosition().distSqr(ruin.center) < 4000.0 * 4000.0) {
-                player.sendSystemMessage(Component.translatable("ruin.kingdomsatwar.struck", Realm.byId(ruin.foe).displayName(), Component.literal(ruin.name).withStyle(ChatFormatting.WHITE), victim.shortName(),
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("ruin.kingdomsatwar.struck", Realm.byId(ruin.foe).displayName(), Component.literal(ruin.name).withStyle(ChatFormatting.WHITE), victim.shortName(),
                         where(player.blockPosition(), ruin.center)).withStyle(ChatFormatting.RED));
             }
         }

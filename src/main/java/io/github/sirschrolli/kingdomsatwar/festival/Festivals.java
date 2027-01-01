@@ -186,7 +186,7 @@ public final class Festivals {
                 continue;
             }
             List<FestivalEntity> near = level.getEntitiesOfClass(FestivalEntity.class, player.getBoundingBox().inflate(NEAR, 12.0, NEAR),
-                    square -> !(square instanceof io.github.sirschrolli.kingdomsatwar.festival.fair.MarketEntity));
+                    square -> !(square instanceof io.github.sirschrolli.kingdomsatwar.festival.fair.MarketEntity || square instanceof io.github.sirschrolli.kingdomsatwar.festival.crown.CrownFeastEntity));
             if (!near.isEmpty()) {
                 celebrate(player, near.getFirst(), day);
             }
@@ -226,6 +226,9 @@ public final class Festivals {
 
     /** Die Begrüßung: der Name des Fests in groß, darunter das Dorf. */
     public static void greet(ServerPlayer player, FestivalEntity square) {
+        if (!io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+            return;
+        }
         Festival festival = square.festival();
         player.connection.send(new ClientboundSetTitlesAnimationPacket(15, 60, 25));
         player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(festival.key()).withStyle(festival.color())));
@@ -265,7 +268,7 @@ public final class Festivals {
     }
 
     static void announce(ServerPlayer player, Festival festival) {
-        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.festival.today", Component.translatable(festival.key())
+        io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("message.kingdomsatwar.festival.today", Component.translatable(festival.key())
                 .withStyle(festival.color(), ChatFormatting.BOLD)).withStyle(ChatFormatting.GRAY));
     }
 

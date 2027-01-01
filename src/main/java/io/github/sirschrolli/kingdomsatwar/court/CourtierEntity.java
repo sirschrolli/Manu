@@ -104,7 +104,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
     }
 
     private boolean child() {
-        return this.trade().equals("child");
+        return this.trade().equals("child") || this.trade().equals("page");
     }
 
     private void grow() {

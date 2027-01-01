@@ -1,7 +1,9 @@
-# Stand 1.1.2027, 12:55 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 27
+# Stand 1.1.2027, 14:12 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 28 (wird gerade gebaut)
 
 **Woran gerade gearbeitet wird:** seine neuen Wünsche vom 1.1.2027, 12:44 (`URMEER_SCHROLLI_2_0.md`: Ankündigungen raus, Schrolli der Schöpfer, Urmeer 600 Blöcke tief) und das Königreich (`KOENIGREICH_2_0.md`; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
-**In Arbeit: Vorschau 28 – keine Ankündigungen mehr und die Große Krönung** (Paket `festival/crown`: `Rite` die Feier im Saal auf den Takten der Musik, `Retinue` und `CanopyEntity` der Umzug unter dem Himmel, `SkyShowEntity`/`SkyPlan` das Feuerwerk, `Crownings` der Ablauf; Bilder `client/festival/CrownScreen`, `MantleLayer`, `client/renderer/festival/SkyShowRenderer`; Befehl `/kaw kroenung an|nacht`). **Danach** Schrolli (erst eine Kostprobe vom Aussehen), dann das Urmeer, dann Hofball, Diplomatie, Diebesgilde, Arena, Hängende Gärten.
+**Kostprobe „Schrolli der Schöpfer“ geschickt (1.1., 13:57):** neuer Engel mit weiß-goldener Rüstung und sechs 3D-Flügeln (Entwurf `tools/entitygen/rulers/schrolli.py`, Film `tools/werkstatt/schrolli/`). **Eingebaut wird er erst nach seinem Urteil.**
+**In Arbeit: das tiefe Urmeer (Vorschau 29)** – Entwurf in `URMEER_SCHROLLI_2_0.md`; die beiden Fische liegen schon in `tools/wesen/tiefsee.py`.
+**Fertig, wird gebaut: Vorschau 28 – keine Ankündigungen mehr und die Große Krönung** (Paket `festival/crown`: `Rite` die Feier im Saal auf den Takten der Musik, `Retinue` und `CanopyEntity` der Umzug unter dem Himmel, `SkyShowEntity`/`SkyPlan` das Feuerwerk, `Crownings` der Ablauf; Bilder `client/festival/CrownScreen`, `MantleLayer`, `client/renderer/festival/SkyShowRenderer`; Befehl `/kaw kroenung an|nacht`). **Danach** das Urmeer, Schrolli (nach seinem Urteil), dann Hofball, Diplomatie, Diebesgilde, Arena, Hängende Gärten.
 
 **Noch kein Urteil von ihm** zu Vorschau 16 bis 27 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 

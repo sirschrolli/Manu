@@ -585,6 +585,24 @@ public final class Nobles {
         save(server);
     }
 
+    /** Ein Oberhaupt, das seinem Herrn geschworen hat: Haus, Aussehen, Name und voller Titel („Frau Adelheid von Falkenstein“). */
+    public record Head(String house, String look, String name, boolean female, Component full) {}
+
+    /** Die Oberhäupter aller Häuser, die ihm dienen (sie kommen zu seiner Krönung). */
+    public static List<Head> heads(MinecraftServer server, UUID lord) {
+        Peers peers = known(server, lord);
+        return peers == null ? List.of() : peers.sworn.stream().map(s -> new Head(s.house, s.info().look, s.head, s.female, s.full())).toList();
+    }
+
+    /** Ein großer Tag bei Hof: Alle Häuser sind stolz auf ihren Herrn. */
+    public static void proud(MinecraftServer server, UUID lord, int more) {
+        Peers peers = known(server, lord);
+        if (peers != null && !peers.sworn.isEmpty()) {
+            peers.sworn.forEach(sworn -> sworn.loyalty = Math.min(100, sworn.loyalty + more));
+            save(server);
+        }
+    }
+
     // =====================================================================================
     // Das Fenster
     // =====================================================================================

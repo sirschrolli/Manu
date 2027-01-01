@@ -251,7 +251,7 @@ public final class ForestFires {
             level.setBlock(at, flame, Block.UPDATE_ALL);
             for (ServerPlayer player : level.players()) {
                 if (player.distanceToSqr(Vec3.atCenterOf(at)) < 96.0 * 96.0) {
-                    player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.wildfire.fire").withStyle(ChatFormatting.GOLD));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("message.kingdomsatwar.wildfire.fire").withStyle(ChatFormatting.GOLD));
                 }
             }
             return true;
@@ -697,7 +697,7 @@ public final class ForestFires {
 
     private static void tell(ServerLevel level, String key, ChatFormatting color) {
         for (ServerPlayer player : level.players()) {
-            player.sendSystemMessage(Component.translatable(key).withStyle(color));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable(key).withStyle(color));
         }
     }
 }

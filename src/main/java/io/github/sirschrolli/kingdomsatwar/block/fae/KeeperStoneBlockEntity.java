@@ -124,7 +124,7 @@ public class KeeperStoneBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.keeper_stone.warning").withColor(0xA8D4FF));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.keeper_stone.warning").withColor(0xA8D4FF));
             }
         }
     }

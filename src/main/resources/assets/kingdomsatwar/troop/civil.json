@@ -498,6 +498,42 @@
    "cloth": "night",
    "gem": "ruby"
   },
+  "koenig": {
+   "field": "red",
+   "charge": "yellow",
+   "border": "white",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "hofgruen": {
+   "field": "green",
+   "charge": "yellow",
+   "border": "white",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "night",
+   "gem": "emerald"
+  },
+  "hofblau": {
+   "field": "blue",
+   "charge": "white",
+   "border": "yellow",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "night",
+   "gem": "sapphire"
+  },
   "gaukler": {
    "field": "red",
    "charge": "yellow",
@@ -2525,6 +2561,147 @@
    ],
    "moves": "alltag"
   },
+  "noble_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "e_chain"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_chaperon",
+     "h_beret+x_feather",
+     ""
+    ],
+    [
+     "p_fur",
+     "p_fur",
+     "p_cloth",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "noble_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "e_chain"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_beret+x_feathers",
+     "",
+     ""
+    ],
+    [
+     "p_fur",
+     "p_shawl",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "page_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_hose",
+    "n_hands",
+    "h_beret",
+    "x_feather"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "page_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_hose",
+    "n_hands",
+    "h_beret",
+    "x_feather"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "royal_guard_m": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "c_cape",
+    "k_sheath",
+    "h_sallet",
+    "x_plume"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "royal_guard_f": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "c_cape",
+    "k_sheath",
+    "h_sallet",
+    "x_plume"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "bearer_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "bearer_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
   "child_m": {
    "wear": [
     "t_tunic",
@@ -2845,6 +3022,21 @@
    "papagei",
    "gaukler"
   ],
+  "noble": [
+   "samt",
+   "purpur",
+   "hofgruen",
+   "hofblau"
+  ],
+  "page": [
+   "koenig"
+  ],
+  "royal_guard": [
+   "koenig"
+  ],
+  "bearer": [
+   "koenig"
+  ],
   "child": [
    "ocker",
    "moos",
@@ -2985,7 +3177,8 @@
   "steward_elder"
  ],
  "young": [
-  "child"
+  "child",
+  "page"
  ],
  "faces": {
   "m": [

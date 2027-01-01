@@ -113,7 +113,7 @@ public class StarstoneBlockEntity extends BlockEntity implements io.github.sirsc
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.starstone.warning").withColor(0x9AD8FF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.starstone.warning").withColor(0x9AD8FF));
                 }
             }
         }

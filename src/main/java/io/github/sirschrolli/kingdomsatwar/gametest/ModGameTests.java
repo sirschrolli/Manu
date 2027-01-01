@@ -366,6 +366,7 @@ public final class ModGameTests {
         NobleGameTests.init();      // seit 2.0: Adelshäuser und Verschwörung
         FairGameTests.init();       // seit 2.0: Dorffest mit Tanz und Spielen
         MarketGameTests.init();     // seit 2.0: der Jahrmarkt
+        CrownGameTests.init();      // seit 2.0: die Große Krönung
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
@@ -671,6 +672,7 @@ public final class ModGameTests {
         NobleGameTests.register(event);
         FairGameTests.register(event);
         MarketGameTests.register(event);
+        CrownGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

@@ -691,8 +691,9 @@ public final class Court {
     }
 
     private static boolean stands(ServerLevel level, BlockPos p) {
-        return free(level, p) && free(level, p.above()) && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
-                && level.getBlockState(p.below()).getCollisionShape(level, p.below()).max(Direction.Axis.Y) <= 1.0 && level.getFluidState(p).isEmpty();
+        var below = level.getBlockState(p.below()).getCollisionShape(level, p.below());
+        // (ein Teppich trägt niemanden: Wer darauf steht, steht in seinem Block – bis Vorschau 27 maß der Thronsaal sich dort einen Block zu hoch)
+        return free(level, p) && free(level, p.above()) && !below.isEmpty() && below.max(Direction.Axis.Y) > 0.26 && below.max(Direction.Axis.Y) <= 1.0 && level.getFluidState(p).isEmpty();
     }
 
     /** Leer oder nur ein Teppich. */
@@ -789,6 +790,20 @@ public final class Court {
             session.leaving.add(party);
         }
         session.closed = true;
+    }
+
+    /** Heute ist anderes wichtiger (die Krönung): Wer wartet, geht, und der Saal ist frei; ihre Bitten bleiben bis zum nächsten Mal. */
+    public static void rest(ServerPlayer lord) {
+        Session session = SESSIONS.remove(lord.getUUID());
+        if (session != null) {
+            for (List<Party> list : List.of(session.row, session.leaving)) {
+                list.forEach(party -> party.people.forEach(who -> {
+                    if (!who.isRemoved() && who.level() instanceof ServerLevel level) {
+                        CourtierEntity.vanish(level, who);
+                    }
+                }));
+            }
+        }
     }
 
     static Component signed(int amount) {

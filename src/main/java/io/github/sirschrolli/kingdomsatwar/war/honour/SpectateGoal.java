@@ -69,13 +69,25 @@ public class SpectateGoal extends Goal {
         }
         this.citizen.getNavigation().stop();
         if (hero != null) {
+            // (wohin die Parade zieht, dorthin schauen alle)
             this.citizen.getLookControl().setLookAt(hero, 30.0f, 30.0f);
             float yaw = (float) Math.toDegrees(Math.atan2(hero.getZ() - this.citizen.getZ(), hero.getX() - this.citizen.getX())) - 90.0f;
             this.citizen.setYBodyRot(net.minecraft.util.Mth.approachDegrees(this.citizen.yBodyRot, yaw, 12.0f));
         }
-        int kind = 1 + Math.floorMod(this.citizen.getUUID().hashCode() + (this.cheers++ / 180), CitizenEntity.CHEERS);
+        int turn = Math.floorMod(this.citizen.getUUID().hashCode() + (this.cheers++ / 180), CitizenEntity.CHEERS * 3);
+        int kind = 1 + turn % CitizenEntity.CHEERS;
+        if (hero == null) {
+            // abends am Banner: Alle schauen hinauf, und nur manchmal klatscht oder winkt einer
+            Vec3 sky = Triumph.sky(this.citizen);
+            Vec3 at = sky != null ? sky : this.citizen.town() != null ? Vec3.atCenterOf(this.citizen.town().banner()) : spot;
+            this.citizen.getLookControl().setLookAt(at.x, at.y, at.z, 30.0f, 60.0f);
+            float yaw = (float) Math.toDegrees(Math.atan2(at.z - this.citizen.getZ(), at.x - this.citizen.getX())) - 90.0f;
+            this.citizen.setYBodyRot(net.minecraft.util.Mth.approachDegrees(this.citizen.yBodyRot, yaw, 12.0f));
+            this.cheer(sky == null || turn >= CitizenEntity.CHEERS || kind == CitizenEntity.THROWS ? 0 : kind);
+            return;
+        }
         this.cheer(kind);
-        if (kind == CitizenEntity.THROWS && this.citizen.tickCount % THROW == FLIES && hero != null) {
+        if (kind == CitizenEntity.THROWS && this.citizen.tickCount % THROW == FLIES) {
             this.toss(level, hero);
         }
         if (this.citizen.getRandom().nextInt(140) == 0) {

@@ -142,7 +142,7 @@ public class DragonLairCoreBlockEntity extends BlockEntity {
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 600) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("lair.kingdomsatwar." + this.element.id() + ".warning")
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("lair.kingdomsatwar." + this.element.id() + ".warning")
                             .withColor(this.element.color()));
                 }
             }

@@ -298,8 +298,10 @@ public final class Feuds {
         feud.due = now + TALK;
         book.feuds.add(feud);
         save(level);
-        tell(level, feud, Component.translatable("feud.kingdomsatwar.outbreak", feud.a.displayName(), feud.b.displayName()).withStyle(ChatFormatting.GOLD));
-        tell(level, feud, feud.reason().copy().withStyle(ChatFormatting.YELLOW));
+        if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+            tell(level, feud, Component.translatable("feud.kingdomsatwar.outbreak", feud.a.displayName(), feud.b.displayName()).withStyle(ChatFormatting.GOLD));
+            tell(level, feud, feud.reason().copy().withStyle(ChatFormatting.YELLOW));
+        }
         for (ServerPlayer player : audience(level, feud)) {
             player.level().playSound(null, player.blockPosition(), ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.HOSTILE, 0.35f, 0.8f);
         }
@@ -376,7 +378,7 @@ public final class Feuds {
         feud.visited.replaceAll((player, bits) -> bits & 3);
         save(level);
         boolean today = Math.floorDiv(feud.due, DAY) == Math.floorDiv(now, DAY);
-        for (ServerPlayer player : audience(level, feud)) {
+        for (ServerPlayer player : concerned(level, feud)) {
             player.sendSystemMessage(Component.translatable(today ? "feud.kingdomsatwar.march.today" : "feud.kingdomsatwar.march.tomorrow", feud.a.shortName(), feud.b.shortName(),
                     where(feud, player)).withStyle(ChatFormatting.GOLD));
         }
@@ -412,7 +414,7 @@ public final class Feuds {
             feud.alone = 0;
             save(level);
             for (ServerPlayer player : near) {
-                player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.drawn", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.YELLOW));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.drawn", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.YELLOW));
             }
         } else if (level.getGameTime() % 200 < 20) {
             feud.settled = false;                                                             // (hier ging es nicht: noch einmal suchen)
@@ -658,7 +660,7 @@ public final class Feuds {
             messenger.send(feud, side, player);
             level.addFreshEntity(messenger);
             level.sendParticles(ParticleTypes.POOF, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 8, 0.3, 0.5, 0.3, 0.01);
-            player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.messenger.comes", feud.realm(side).shortName()).withStyle(ChatFormatting.YELLOW));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.messenger.comes", feud.realm(side).shortName()).withStyle(ChatFormatting.YELLOW));
             level.playSound(null, at, ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.NEUTRAL, 0.6f, 1.25f);
             return messenger;
         }
@@ -833,8 +835,17 @@ public final class Feuds {
         return out;
     }
 
+    /** Wen ein Krieg zwischen zwei Reichen etwas angeht: wer für eine Seite kämpft oder gerade am Schlachtfeld steht. (Allen anderen wird seit 2.0 nichts mehr angekündigt.) */
+    private static List<ServerPlayer> concerned(ServerLevel level, Feud feud) {
+        List<ServerPlayer> out = audience(level, feud);
+        if (!io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
+            out.removeIf(player -> feud.side(player.getUUID()) == 0 && feud.field.distToCenterSqr(player.getX(), feud.field.getY(), player.getZ()) > 140.0 * 140.0);
+        }
+        return out;
+    }
+
     static void tell(ServerLevel level, Feud feud, Component text) {
-        for (ServerPlayer player : audience(level, feud)) {
+        for (ServerPlayer player : concerned(level, feud)) {
             player.sendSystemMessage(text);
         }
     }

@@ -298,7 +298,7 @@ public final class WarPlans {
         state(level).wars.add(war);
         save(level);
         Component where = WarCouncil.where(level, war, player);
-        player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.rumour", names(allies), where).withStyle(ChatFormatting.GOLD));
+        io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("war.kingdomsatwar.council.rumour", names(allies), where).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("war.kingdomsatwar.council.hint").withStyle(ChatFormatting.YELLOW));
         player.level().playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.5f, 0.7f);
         KingdomsAtWar.LOGGER.info("Rat der Herrscher gegen {} ({}): {} – {} Krieger, Bedrohung {}", player.getScoreboardName(), town.name(), allies.stream().map(Realm::id).toList(),
@@ -464,7 +464,7 @@ public final class WarPlans {
                     }
                 }
             }
-            if (now % 600 < 20 && player != null && !men.isEmpty() && !enough) {
+            if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told() && now % 600 < 20 && player != null && !men.isEmpty() && !enough) {
                 RealmWarriorEntity seen = men.getFirst();
                 tell(level, war, Component.translatable("war.kingdomsatwar.scouts", town.name(),
                         Reign.compass(seen.getBlockX() - war.banner.getX(), seen.getBlockZ() - war.banner.getZ())).withStyle(ChatFormatting.YELLOW));

@@ -206,7 +206,7 @@ public class OrganDeskBlockEntity extends BlockEntity {
             Long last = this.warned.get(player.getUUID());
             if (last == null || now - last > 900) {
                 this.warned.put(player.getUUID(), now);
-                player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.organ_desk.warning").withColor(SordinEntity.SCULK));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.organ_desk.warning").withColor(SordinEntity.SCULK));
                 level.playSound(null, this.worldPosition, ModSounds.SORDIN_ORGAN.get(), SoundSource.HOSTILE, 1.8f, 0.85f);
             }
         }

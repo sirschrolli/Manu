@@ -102,7 +102,7 @@ public class ShadowThroneCoreBlockEntity extends BlockEntity {
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("citadel.kingdomsatwar.warning").withColor(0xB46CFF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("citadel.kingdomsatwar.warning").withColor(0xB46CFF));
                     level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.0f, 0.5f);
                 }
             }

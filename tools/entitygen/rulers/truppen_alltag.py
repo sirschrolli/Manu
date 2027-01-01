@@ -368,6 +368,33 @@ def hof() -> list[Clip]:
     return out
 
 
+def kroenung() -> list[Clip]:
+    """Zur Großen Krönung: die Krone auf dem Kissen bringen, den Himmel über dem König tragen, das Schwert grüßend vor dem Gesicht und schräg nach vorn oben – mit dem Gegenüber ein Dach aus Klingen."""
+    out = []
+    # beide Hände flach unter dem Kissen, aufrecht, der Blick darüber hinweg
+    kissen = S.but(hip=(0, 0.0, 0.3), hipr=(-1, 0, 0), belly=(-2, 0, 0), chest=(-5, 0, 0), look=(5, 0, 0), rh=(-4.0, 4.4, -9.6), rup=(-0.10, 0.06, -0.99), redge=(-0.35, 0.93, 0.08), relb=(-0.92, 0.6, 0.35),
+                   lh=(4.0, 4.4, -9.6), lup=(0.10, 0.06, -0.99), ledge=(0.35, 0.93, 0.08), lelb=(0.92, 0.6, 0.35), fr=(-1.9, 0.2, 9, 0, 0), fl=(1.9, -0.2, 7, 0, 0))
+    out.append(breathe("bringt", kissen, 72, amp=0.7, weapon=0.1, weight=0.2))
+    out.append(gait("bringt_geht", kissen, 32, 21, width=1.5, lift=2.2, bob=0.5, sway=0.3, roll=0.8, twist=1.5, lean=0.3, carry=0.0))
+    # eine Hand hält die Stange, die andere liegt im Kreuz; wo die Hand ist, weiß auch CanopyEntity (HAND_SIDE, HAND_FRONT)
+    rechts = dict(rh=(-6.8, 1.6, -7.6), rup=(0, -1, 0), redge=(0.3, 0, -0.95), relb=(-0.95, 0.5, 0.2), lh=(2.2, 11.8, 5.2), lup=(-0.86, 0.12, 0.49), ledge=(-0.1, 0.95, -0.3), lelb=(0.95, 0.1, 0.45))
+    links = dict(lh=(6.8, 1.6, -7.6), lup=(0, -1, 0), ledge=(-0.3, 0, -0.95), lelb=(0.95, 0.5, 0.2), rh=(-2.2, 11.8, 5.2), rup=(0.86, 0.12, 0.49), redge=(0.1, 0.95, -0.3), relb=(-0.95, 0.1, 0.45))
+    for name, hand in (("himmel_r", rechts), ("himmel_l", links)):
+        haelt = S.but(hip=(0, 0.0, 0.1), hipr=(-1, 0, 0), chest=(-4, 0, 0), look=(-1, 0, 0), fr=(-2.0, 0.2, 10, 0, 0), fl=(2.0, -0.2, 9, 0, 0), **hand)
+        out.append(breathe(name, haelt, 70, amp=0.5, weapon=0.0, weight=0.3))
+        out.append(gait(name + "_geht", haelt, 26, 25, width=1.7, lift=2.2, bob=0.5, sway=0.4, roll=1.0, twist=1.0, lean=0.5, carry=0.0))
+    hoch = S.but(hip=(0, -0.1, 0.1), hipr=(-1, 0, 0), chest=(-6, 4, -2), look=(-5, 0, 0), rh=(-5.6, -11.4, -7.4), rup=(0.10, -0.74, -0.67), redge=(0.0, 0.67, -0.74), relb=(-0.95, 0.3, 0.1),
+                 lh=(6.3, 10.6, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25), fr=(-2.0, 0.2, 10, 0, 0), fl=(2.0, -0.2, 9, 0, 0))
+    out.append(breathe("spalier", hoch, 74, amp=0.6, weapon=0.1, weight=0.2))
+    gruss = hoch.but(chest=(-4, 0, 0), look=(0, 0, 0), rh=(-1.6, 0.6, -8.2), rup=(0.02, -0.99, -0.12), redge=(1.0, 0.02, 0.0), relb=(-0.95, 0.5, 0.1))
+    out.append(breathe("praesentiert", gruss, 74, amp=0.6, weapon=0.1, weight=0.2))
+    # die Leibwache steht und geht: der Griff vor der Hüfte, die Klinge aufrecht vor der Schulter
+    wacht = hoch.but(chest=(-4, 0, 0), look=(-1, 0, 0), rh=(-5.9, 6.2, -6.8), rup=(-0.06, -0.99, 0.10), redge=(0.0, 0.10, 0.99), relb=(-0.95, 0.4, 0.35))
+    out.append(breathe("wacht", wacht, 78, amp=0.6, weapon=0.1, weight=0.2))
+    out.append(gait("wacht_geht", wacht, 30, 23, width=1.7, lift=2.6, bob=0.6, sway=0.4, roll=1.2, twist=2.0, lean=0.8, carry=0.0))
+    return out
+
+
 #: ein Schlag der Festmusik (tools/audio/fest_music.py: drei Achtel bei 312 Achteln in der Minute) in Ticks; die Tänze sind Vielfache davon
 SCHLAG = 3 * 60 / 312 * 20
 
@@ -506,7 +533,7 @@ def spielleute() -> list[Clip]:
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + tanz() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

@@ -111,7 +111,7 @@ public class ErrorCoreBlockEntity extends BlockEntity implements io.github.sirsc
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("block.kingdomsatwar.error_core.warning").withColor(0x20E8FF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("block.kingdomsatwar.error_core.warning").withColor(0x20E8FF));
                 }
             }
         }

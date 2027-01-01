@@ -666,6 +666,11 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Out of the Ashes", "Aus der Asche", "Rebuild a village that was burnt down in the war", "Baue ein Dorf wieder auf, das im Krieg niedergebrannt wurde");
         node("kingdoms/court", "kingdoms/hot_meal", () -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.THRONE.get()).when("held", p -> granted())
                 .text("The Audience Is Open", "Die Audienz ist eröffnet", "Sit down on your own throne in daylight and hear your people", "Setz dich bei Tag auf deinen eigenen Thron und hör deine Leute an");
+        // die Große Krönung (seit 2.0)
+        node("kingdoms/great_coronation", "kingdoms/court", ModItems.GEMSTONE_CROWN).challenge().when("crowned", p -> granted())
+                .text("Long Live the King!", "Lang lebe der König!", "Be crowned in your throne hall in front of all your guests", "Lass dich im Thronsaal vor allen Gästen krönen");
+        node("kingdoms/night_of_fire", "kingdoms/great_coronation", vanilla(Items.FIREWORK_ROCKET)).goal().when("watched", p -> granted())
+                .text("The Sky Is Burning", "Der Himmel brennt", "See the great fireworks on the night of your coronation", "Erlebe das große Feuerwerk in der Nacht deiner Krönung");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

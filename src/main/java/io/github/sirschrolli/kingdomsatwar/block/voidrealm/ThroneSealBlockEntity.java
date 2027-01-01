@@ -111,7 +111,7 @@ public class ThroneSealBlockEntity extends BlockEntity implements io.github.sirs
                 Long last = this.warned.get(player.getUUID());
                 if (last == null || now - last > 900) {
                     this.warned.put(player.getUUID(), now);
-                    player.sendOverlayMessage(Component.translatable("throne.kingdomsatwar.warning").withColor(0xC8A8FF));
+                    io.github.sirschrolli.kingdomsatwar.world.Tidings.overlay(player, Component.translatable("throne.kingdomsatwar.warning").withColor(0xC8A8FF));
                     level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.0f, 0.5f);
                 }
             }
