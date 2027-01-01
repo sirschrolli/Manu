@@ -786,6 +786,7 @@ public final class WarPlans {
         realms.save(level);
         tell(level, war, Component.translatable("war.kingdomsatwar.won", names(war.allies), silver).withStyle(ChatFormatting.GREEN));
         tell(level, war, Component.translatable("war.kingdomsatwar.won.hint").withStyle(ChatFormatting.YELLOW));
+        io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), town.owner(), names(war.allies));
         for (ServerPlayer player : audience(level, war)) {
             Achievements.grant(player, "kingdoms/war_won");
             io.github.sirschrolli.kingdomsatwar.advancement.Tally.add(player, "war/warband");

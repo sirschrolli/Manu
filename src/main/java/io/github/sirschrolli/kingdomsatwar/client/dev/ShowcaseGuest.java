@@ -25,11 +25,17 @@ final class ShowcaseGuest {
 
     /** Lässt {@code name} mitspielen: an {@code pos}, mit Blick nach {@code yaw}, {@code hand} in der Hand. */
     static ServerPlayer join(ServerLevel level, String name, Vec3 pos, float yaw, ItemStack hand, GameType mode) {
+        return join(level, name, pos, yaw, hand, mode, guest -> { });
+    }
+
+    /** Wie oben; {@code dress} zieht ihn vorher an (später angezogene Sachen sieht man nicht: Ohne Client merkt der Server nicht, dass sich etwas geändert hat). */
+    static ServerPlayer join(ServerLevel level, String name, Vec3 pos, float yaw, ItemStack hand, GameType mode, java.util.function.Consumer<ServerPlayer> dress) {
         UUID id = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, name), false);
         ServerPlayer guest = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
         guest.snapTo(pos.x, pos.y, pos.z, yaw, 0.0f);
         guest.setItemInHand(InteractionHand.MAIN_HAND, hand);
+        dress.accept(guest);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, guest, cookie);

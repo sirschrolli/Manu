@@ -58,6 +58,7 @@ final class Blueprints {
                     CastleDesigns::gatehouse);
             case HERB_GARDEN -> List.of(GardenDesigns::herbGarden);
             case ROSE_GARDEN -> List.of(GardenDesigns::roseGarden);
+            case MEMORIAL -> List.of(MemorialDesigns::grove);
             case HEDGE_GARDEN -> List.of(GardenDesigns::hedgeGarden);
             case JAIL -> List.of(JailDesigns::jail, CivicDesigns::jailYard, CivicDesigns::jailYardBrown);
             case INN -> List.of(InnDesigns::inn, CivicDesigns::galleryInn, CivicDesigns::galleryInnRed);

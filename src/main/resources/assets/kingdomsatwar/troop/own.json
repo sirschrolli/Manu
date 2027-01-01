@@ -27,8 +27,14 @@
   "r_elite": [
    "r_elite_chest"
   ],
+  "r_elite_sign": [
+   "r_elite_sign_chest"
+  ],
   "r_elite_w": [
    "r_elite_w_chest"
+  ],
+  "r_elite_sign_w": [
+   "r_elite_sign_w_chest"
   ],
   "r_elite_arm": [
    "r_elite_arm_arm_l"
@@ -36,8 +42,14 @@
   "r_meister": [
    "r_meister_chest"
   ],
+  "r_meister_sign": [
+   "r_meister_sign_chest"
+  ],
   "r_meister_w": [
    "r_meister_w_chest"
+  ],
+  "r_meister_sign_w": [
+   "r_meister_sign_w_chest"
   ],
   "r_meister_arm": [
    "r_meister_arm_arm_l"
@@ -45,8 +57,14 @@
   "r_legende": [
    "r_legende_chest"
   ],
+  "r_legende_sign": [
+   "r_legende_sign_chest"
+  ],
   "r_legende_w": [
    "r_legende_w_chest"
+  ],
+  "r_legende_sign_w": [
+   "r_legende_sign_w_chest"
   ],
   "r_legende_arm": [
    "r_legende_arm_arm_l"
@@ -57,6 +75,42 @@
   ],
   "r_laurel": [
    "r_laurel_head"
+  ],
+  "o_chain": [
+   "o_chain_chest"
+  ],
+  "o_crown": [
+   "o_crown_chest"
+  ],
+  "o_shield": [
+   "o_shield_chest"
+  ],
+  "o_bear": [
+   "o_bear_chest"
+  ],
+  "o_swords": [
+   "o_swords_chest"
+  ],
+  "o_tower": [
+   "o_tower_chest"
+  ],
+  "o_chain_w": [
+   "o_chain_w_chest"
+  ],
+  "o_crown_w": [
+   "o_crown_w_chest"
+  ],
+  "o_shield_w": [
+   "o_shield_w_chest"
+  ],
+  "o_bear_w": [
+   "o_bear_w_chest"
+  ],
+  "o_swords_w": [
+   "o_swords_w_chest"
+  ],
+  "o_tower_w": [
+   "o_tower_w_chest"
   ]
  },
  "fine": [

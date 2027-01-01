@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube", "textures": {"north": "kingdomsatwar:block/memorial/tablet_front", "south": "minecraft:block/stone_bricks", "east": "minecraft:block/stone_bricks", "west": "minecraft:block/stone_bricks", "up": "minecraft:block/stone_bricks", "down": "minecraft:block/stone_bricks", "particle": "minecraft:block/stone_bricks"}}

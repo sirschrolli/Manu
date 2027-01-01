@@ -48,6 +48,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         }
         ModBlocks.COPPER_ROOF.all().forEach(block -> add(BlockTags.NEEDS_STONE_TOOL, block));
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.STONE_PILLAR);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Honour.MEMORIAL_TABLET);
+        add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Honour.FIRE_BOWL);
         add(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.WAYSTONE);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.DEEP_SEA_LANTERN);
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks.VENT_ROCK);

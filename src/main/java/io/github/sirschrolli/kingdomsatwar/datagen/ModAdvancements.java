@@ -653,6 +653,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .when("field_surgeon", p -> granted())
                 .text("Patched Up", "Wieder zusammengeflickt", "Have a field surgeon bandage one of your wounded soldiers",
                         "Lass einen Feldscher einen deiner Verwundeten verbinden");
+        // seit 2.0, Teil 10: Orden und Ehrenmal
+        node("kingdoms/medal", "kingdoms/field_surgeon", io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL).goal().when("awarded", p -> granted())
+                .text("For Bravery", "Für Tapferkeit", "Award a medal to a soldier who has done a heroic deed", "Zeichne einen Soldaten nach einer Heldentat mit einem Orden aus");
+        node("kingdoms/all_medals", "kingdoms/medal", io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL).challenge().when("all", p -> granted())
+                .text("The Chain Is Full", "Die Kette ist voll", "One of your soldiers wears all five medals", "Einer deiner Soldaten trägt alle fünf Orden");
+        node("kingdoms/triumph", "kingdoms/medal", vanilla(Items.FIREWORK_ROCKET)).goal().when("celebrated", p -> granted())
+                .text("Three Cheers!", "Dreimal hoch!", "Lead a triumph through your settlement after a victory", "Führe nach einem Sieg einen Triumphzug durch deine Siedlung");
+        node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
+                .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
                 .when("backpack", p -> p.has(Backpacks.BACKPACK.get())).when("large", p -> p.has(Backpacks.LARGE_BACKPACK.get()))
                 .text("Packed and Ready", "Gepackt und bereit", "Get a backpack", "Besorge dir einen Rucksack");

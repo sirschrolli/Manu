@@ -92,6 +92,8 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.RealmRaids.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.WarCommand.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.holding.HoldingCommand.command())
+                .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.triumph())
+                .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.medal())
                 .then(io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhalePods.command())
                 .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
                 .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())

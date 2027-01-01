@@ -683,6 +683,9 @@ public final class RealmRaids {
             }
         }
         level.playSound(null, raid.banner, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
+        if (town != null) {
+            io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), town.owner(), raid.realm.shortName());
+        }
         KingdomsAtWar.LOGGER.info("Heerhaufen Nr. {} von {} geschlagen", raid.number, raid.realm.id());
     }
 

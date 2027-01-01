@@ -2302,7 +2302,8 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.beds", type.beds()).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
                 }
                 // seit 1.0 Beta 17: was die Bürger freut
-                if (type == BuildingType.WELL || type == BuildingType.HERB_GARDEN || type == BuildingType.ROSE_GARDEN || type == BuildingType.HEDGE_GARDEN) {
+                if (type == BuildingType.WELL || type == BuildingType.HERB_GARDEN || type == BuildingType.ROSE_GARDEN || type == BuildingType.HEDGE_GARDEN
+                        || type == BuildingType.MEMORIAL) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood").withStyle(ChatFormatting.GREEN).getVisualOrderText());
                 } else if (type == BuildingType.TAVERN) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood.innkeeper").withStyle(ChatFormatting.GREEN).getVisualOrderText());

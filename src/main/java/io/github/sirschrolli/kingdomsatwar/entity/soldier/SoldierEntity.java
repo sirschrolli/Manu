@@ -134,6 +134,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
     private static final EntityDataAccessor<Boolean> DATA_CAMPAIGN = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BOOLEAN);
     /** Kampferfahrung (die Stufe folgt daraus, siehe {@link io.github.sirschrolli.kingdomsatwar.army.Veterancy}). */
     private static final EntityDataAccessor<Integer> DATA_EXPERIENCE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
+    /** Seine Orden (die unteren acht Bits) und die Heldentaten, für die er noch keinen bekam (die nächsten acht), siehe {@code war.honour.Deed}. */
+    private static final EntityDataAccessor<Integer> DATA_HONOURS = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
+    /** Was er im Triumphzug tut (0: nicht dabei), siehe {@code war.honour.Triumph}; wird nicht gespeichert. */
+    private static final EntityDataAccessor<Byte> DATA_PARADE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
+    public static final int PARADE_MARCH = 1;
+    public static final int PARADE_BANNER = 2;
+    public static final int PARADE_DRUM = 3;
 
     /**
      * Ränge: 0 Rekrut, 1 Veteran, 2 Elite, 3 Meister, 4 Legende (am Feldherrentisch befördert, ab einer Stufe der
@@ -281,6 +288,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         builder.define(DATA_HUNGRY, false);
         builder.define(DATA_CAMPAIGN, false);
         builder.define(DATA_EXPERIENCE, 0);
+        builder.define(DATA_HONOURS, 0);
+        builder.define(DATA_PARADE, (byte) 0);
     }
 
     @Override
@@ -335,6 +344,11 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         if (this.hotMealDay != Long.MIN_VALUE) {
             output.putLong("HotMealDay", this.hotMealDay);
         }
+        if (this.entityData.get(DATA_HONOURS) != 0) {
+            output.putInt("Honours", this.entityData.get(DATA_HONOURS));
+            output.putString("CrownFoe", this.crownFoe);
+        }
+        output.putInt("Foes", this.foes);
     }
 
     @Override
@@ -383,6 +397,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         this.steedId = input.read("Steed", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         this.levyUntil = input.getLongOr("LevyUntil", 0L);
         this.hotMealDay = input.getLongOr("HotMealDay", Long.MIN_VALUE);
+        this.entityData.set(DATA_HONOURS, input.getIntOr("Honours", 0));
+        this.crownFoe = input.getStringOr("CrownFoe", "");
+        this.foes = input.getIntOr("Foes", 0);
+        this.applyMedals();
     }
 
     /** Seit 3.0.4: Er kommt mit dem Heerbann und zieht bis {@code until} (Spielzeit) mit, dann geht er heim. */
@@ -676,6 +694,109 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
     }
 
+    // =====================================================================================
+    // Orden (Teil 10, siehe war.honour.Honours)
+    // =====================================================================================
+
+    private static final net.minecraft.resources.Identifier MEDAL_MODIFIER = KingdomsAtWar.id("soldier_medals");
+    public static final byte EVENT_HONOUR = 114;
+    /** So viele Gegner hat er besiegt, und welchen Anführer. */
+    private int foes;
+    private String crownFoe = "";
+    /** So viele Ticks dauert seine Ehrung noch; beim Zeichnen: wann sie begann. */
+    private int honourLeft;
+    private int honourStart = -1000;
+    private @Nullable UUID honouredBy;
+
+    /** Was er gerade im Triumphzug tut (0: nicht dabei). */
+    public int parade() {
+        return this.entityData.get(DATA_PARADE);
+    }
+
+    public void parade(int role) {
+        this.entityData.set(DATA_PARADE, (byte) role);
+    }
+
+    /** Die Orden, die er trägt (Bits aus {@code Deed}). */
+    public int medals() {
+        return this.entityData.get(DATA_HONOURS) & 0xff;
+    }
+
+    /** Seine Heldentaten, für die er noch keinen Orden bekam. */
+    public int deeds() {
+        return this.entityData.get(DATA_HONOURS) >> 8 & 0xff;
+    }
+
+    public int countFoe() {
+        return ++this.foes;
+    }
+
+    public int foes() {
+        return this.foes;
+    }
+
+    public String crownFoe() {
+        return this.crownFoe;
+    }
+
+    public void earn(io.github.sirschrolli.kingdomsatwar.war.honour.Deed deed, String foe) {
+        if (!foe.isEmpty()) {
+            this.crownFoe = foe;
+        }
+        this.entityData.set(DATA_HONOURS, this.entityData.get(DATA_HONOURS) | deed.bit() << 8);
+    }
+
+    /** Der Orden hängt an seiner Kette. */
+    public void award(io.github.sirschrolli.kingdomsatwar.war.honour.Deed deed) {
+        float missing = this.getMaxHealth() - this.getHealth();
+        this.entityData.set(DATA_HONOURS, this.entityData.get(DATA_HONOURS) & ~(deed.bit() << 8) | deed.bit());
+        this.applyMedals();
+        this.setHealth(Math.max(1.0f, this.getMaxHealth() - missing));
+    }
+
+    private void applyMedals() {
+        int count = Integer.bitCount(this.medals());
+        this.modifier(MEDAL_MODIFIER, Attributes.MAX_HEALTH, io.github.sirschrolli.kingdomsatwar.war.honour.Honours.HEALTH * count,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        this.modifier(MEDAL_MODIFIER, Attributes.ATTACK_DAMAGE, io.github.sirschrolli.kingdomsatwar.war.honour.Honours.DAMAGE * count,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    /** Er kniet vor seinem Herrn nieder und bekommt seinen Orden. */
+    public void kneelFor(Player lord) {
+        this.honourLeft = io.github.sirschrolli.kingdomsatwar.war.honour.Honours.CEREMONY;
+        this.honouredBy = lord.getUUID();
+        this.getNavigation().stop();
+        this.setTarget(null);
+        this.level().broadcastEntityEvent(this, EVENT_HONOUR);
+    }
+
+    /** So viele Ticks seiner Ehrung bleiben noch (0: keine). */
+    public int honoured() {
+        return this.honourLeft;
+    }
+
+    private void honourTick(ServerLevel level) {
+        if (this.honourLeft <= 0) {
+            return;
+        }
+        io.github.sirschrolli.kingdomsatwar.war.honour.Honours.ceremony(level, this, this.honourLeft--);
+        this.getNavigation().stop();
+        Entity lord = this.honouredBy == null ? null : level.getPlayerByUUID(this.honouredBy);
+        if (lord != null && lord.distanceToSqr(this) < 12.0 * 12.0) {
+            float yaw = (float) (Mth.atan2(lord.getZ() - this.getZ(), lord.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0f;
+            this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, 18.0f));
+            this.setYBodyRot(this.getYRot());
+            this.setYHeadRot(this.getYRot());
+        }
+    }
+
+    /** Beim Zeichnen: so viele Ticks läuft seine Ehrung schon (negativ: keine). */
+    public float honourTime(float partialTick) {
+        float t = this.tickCount - this.honourStart + partialTick;
+        return t >= 0.0f && t < io.github.sirschrolli.kingdomsatwar.war.honour.Honours.CEREMONY ? t : -1.0f;
+    }
+
     /** Der eigene Name ohne Art und Rang (bei alten Soldaten aus dem gespeicherten Namen gelesen). */
     public String getPersonalName() {
         if (this.personalName.isEmpty() && this.getCustomName() != null
@@ -774,6 +895,10 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         this.entityData.set(DATA_EXPERIENCE, other.getCombatExperience());
         this.experienceRemainder = other.experienceRemainder;
         this.applyLevel();
+        this.entityData.set(DATA_HONOURS, other.entityData.get(DATA_HONOURS));
+        this.crownFoe = other.crownFoe;
+        this.foes = other.foes;
+        this.applyMedals();
         this.setHealth(Math.max(1.0f, other.getHealth() / Math.max(1.0f, other.getMaxHealth()) * this.getMaxHealth()));
         this.refreshName();
         this.entityData.set(DATA_RATIONS, (byte) other.getRations());
@@ -1152,6 +1277,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             this.speak("victory");
             this.cheer();
         }
+        io.github.sirschrolli.kingdomsatwar.war.honour.Honours.felled(level, this, entity);
         return super.killedEntity(level, entity, source);
     }
 
@@ -1469,6 +1595,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             this.led = io.github.sirschrolli.kingdomsatwar.war.captain.OwnCaptains.refresh(level, this);
         }
         this.courage.tick(level);
+        this.honourTick(level);
         if (this.voiceCooldown > 0) {
             this.voiceCooldown--;
         }
@@ -1550,6 +1677,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         if (!this.hasOwner()) {
             return this.offerService(player, stack);
         }
+        if (this.isOwnedBy(player) && stack.is(io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL.get())) {
+            // seit Teil 10: ein Orden für eine Heldentat
+            if (this.level() instanceof ServerLevel level && player instanceof ServerPlayer lord) {
+                io.github.sirschrolli.kingdomsatwar.war.honour.Honours.decorate(level, lord, this, hand);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (this.isKeeper()) {
             // ein Burgmann bleibt auf seinem Posten: Er meldet sich, und sein Herr sieht, wie es um die Burg steht
             if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
@@ -1618,9 +1752,13 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
     }
 
     public Component statusMessage() {
-        return Component.translatable("message.kingdomsatwar.soldier_status", Component.translatable("soldier.kingdomsatwar.rank." + this.getRank())
-                        .append(" ").append(this.getDisplayName()).append(" · ")
-                        .append(Component.translatable("soldier.kingdomsatwar.level", this.getCombatLevel())),
+        net.minecraft.network.chat.MutableComponent who = Component.translatable("soldier.kingdomsatwar.rank." + this.getRank())
+                .append(" ").append(this.getDisplayName()).append(" · ")
+                .append(Component.translatable("soldier.kingdomsatwar.level", this.getCombatLevel()));
+        if (this.medals() != 0) {
+            who.append(" · ").append(io.github.sirschrolli.kingdomsatwar.war.honour.Honours.list(this.medals()));
+        }
+        return Component.translatable("message.kingdomsatwar.soldier_status", who,
                 Mth.ceil(this.getHealth()), Mth.ceil(this.getMaxHealth()),
                 Component.translatable("message.kingdomsatwar.soldier_mode." + this.getMode()),
                 this.isHungry() ? Component.translatable("gui.kingdomsatwar.recruitment.rations.hungry")
@@ -1917,6 +2055,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             this.saluteStart = this.tickCount;
         } else if (id == EVENT_CHEER) {
             this.cheerStart = this.tickCount;
+        } else if (id == EVENT_HONOUR) {
+            this.honourStart = this.tickCount;
         } else {
             super.handleEntityEvent(id);
         }
@@ -1979,6 +2119,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         }
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
+            io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook.add(level, this, source);
             io.github.sirschrolli.kingdomsatwar.war.Courage.fallen(level, this, source.getEntity());
             io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), this.getUUID());
             io.github.sirschrolli.kingdomsatwar.group.TroopLoans.ended(level.getServer(), this.getUUID());
@@ -2016,6 +2157,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
                 }
             }
         });
+        this.goalSelector.addGoal(1, new io.github.sirschrolli.kingdomsatwar.war.honour.MarchGoal(this));
         this.goalSelector.addGoal(4, new FollowOwnerGoal());
         this.goalSelector.addGoal(5, new ReturnToPostGoal());
         this.goalSelector.addGoal(6, new PatrolGoal());

@@ -120,9 +120,71 @@ def _orden(k: Kit, b: str, x: float, y: float, z: float, big: bool, stone: str) 
     m = k.m
     q = k.sub(b, f"medal{abs(int(x * 10))}", (x, y, z))
     box(m, q, -0.55, 0.55, 0.0, 1.5, -0.14, 0.18, "ribbon_b")
-    r = k.sub(q, "disc", (0, 2.1, -0.12), (90, 0, 0))
+    r = k.sub(q, "disc", (0, 2.1, -0.12), (-90, 0, 0))
     octa(m, r, -0.16, 0.34, 1.05 if big else 0.82, "medal")
     octa(m, r, 0.28, 0.55, 0.46, stone, False)
+
+
+#: die Orden für Heldentaten (Reihenfolge wie in war/honour/Deed.java): wo sie an der Kette hängen und welche Farbe ihr Schmelz hat
+ORDEN = {"crown": (0.0, -3.35, "blood"), "shield": (1.95, -4.6, "field"), "bear": (3.2, -6.35, "wood"), "swords": (-1.95, -4.6, "pearl"), "tower": (-3.2, -6.35, "herb")}
+
+
+def orden(k: Kit) -> None:
+    """Die goldene Ordenskette über der Brust, und je Heldentat ein Medaillon daran."""
+    m = k.m
+    linie = lambda t: (3.75 * t, -4.45 - 3.3 * abs(t) ** 1.55)                                    # noqa: E731  (t von −1 rechts bis 1 links)
+    for tag, depth in DEPTHS.items():
+        z = depth[0] - 0.36
+        k.piece(f"o_chain{tag}")
+        b = k.on("chest")
+        n = 21
+        for i in range(n):
+            t = -1.0 + 2.0 * i / (n - 1)
+            x, y = linie(t)
+            x1, y1 = linie(min(1.0, t + 0.04))
+            x0, y0 = linie(max(-1.0, t - 0.04))
+            q = k.sub(b, f"g{i}", (x, y, z), (0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))))
+            gross = i % 2 == 0
+            box(m, q, *((-0.30, 0.30, -0.36, 0.36, -0.20, 0.20) if gross else (-0.24, 0.24, -0.16, 0.16, -0.13, 0.13)), "medal")
+        for s in (-1, 1):                                                                          # über die Schultern nach hinten
+            x, y = linie(float(s))
+            for i, (yy, zz, r) in enumerate(((y - 0.55, z + 0.5, 50), (y - 0.95, z + 1.35, 84), (y - 1.0, z + 2.3, 90), (y - 1.0, z + 3.2, 90))):
+                q = k.sub(b, f"h{'l' if s > 0 else 'r'}{i}", (x - 0.15 * s, yy, zz), (r, 0, 0))
+                box(m, q, -0.30, 0.30, -0.36, 0.36, -0.18, 0.18, "medal")
+        for name, (x, y, _) in ORDEN.items():
+            k.piece(f"o_{name}{tag}")
+            b = k.on("chest")
+            mitte = name == "crown"
+            r = 1.22 if mitte else 1.02
+            q = k.sub(b, "m", (x, y, z - 0.06))
+            box(m, q, -0.16, 0.16, -r - 0.55, -r + 0.25, -0.10, 0.10, "medal")                     # die Öse
+            d = k.sub(q, "disc", (0, 0, 0), (-90, 0, 0))
+            octa(m, d, -0.22, 0.24, r, "medal")
+            octa(m, d, 0.18, 0.36, r - 0.28, f"enamel_{name}", False)
+            f = k.sub(q, "bild", (0, 0, -0.36))
+            if name == "crown":
+                box(m, f, -0.55, 0.55, 0.12, 0.42, -0.10, 0.06, "medal")
+                for j, h in ((-0.42, 0.52), (0.0, 0.66), (0.42, 0.52)):
+                    box(m, f, j - 0.13, j + 0.13, 0.15 - h, 0.15, -0.10, 0.06, "medal")
+            elif name == "shield":
+                box(m, f, -0.36, 0.36, -0.42, 0.10, -0.10, 0.06, "medal")
+                box(m, f, -0.24, 0.24, 0.08, 0.32, -0.10, 0.06, "medal")
+                box(m, f, -0.11, 0.11, 0.30, 0.48, -0.10, 0.06, "medal")
+            elif name == "bear":                                                                   # eine Tatze
+                box(m, f, -0.28, 0.28, 0.00, 0.40, -0.10, 0.06, "medal")
+                for j, h in ((-0.40, -0.16), (-0.14, -0.36), (0.14, -0.36), (0.40, -0.16)):
+                    box(m, f, j - 0.10, j + 0.10, h - 0.10, h + 0.14, -0.10, 0.06, "medal")
+            elif name == "swords":                                                                 # zwei Klingen
+                for s in (-1, 1):
+                    w = k.sub(f, f"k{s + 1}", (0, 0, -0.02 * s), (0, 0, 42 * s))
+                    box(m, w, -0.07, 0.07, -0.58, 0.34, -0.07, 0.05, "iron")
+                    box(m, w, -0.20, 0.20, 0.28, 0.40, -0.09, 0.06, "medal")
+                    box(m, w, -0.07, 0.07, 0.38, 0.58, -0.08, 0.06, "medal")
+            else:                                                                                  # ein Turm
+                box(m, f, -0.24, 0.24, -0.22, 0.48, -0.10, 0.06, "medal")
+                box(m, f, -0.36, 0.36, -0.34, -0.18, -0.11, 0.06, "medal")
+                for j in (-0.27, 0.0, 0.27):
+                    box(m, f, j - 0.09, j + 0.09, -0.52, -0.32, -0.11, 0.06, "medal")
 
 
 def rang(k: Kit) -> None:
@@ -133,6 +195,9 @@ def rang(k: Kit) -> None:
             b = k.on("chest")
             _schaerpe(k, b, n, depth)
             z = depth[0] - 0.14
+            if n > 1:                                                                          # die Ehrenzeichen des Rangs: nur, solange er keine Ordenskette trägt
+                k.piece(f"r_{name}_sign{tag}")
+                b = k.on("chest")
             if n == 2:
                 _orden(k, b, 2.35, -5.6, z, False, "gem")
             elif n == 3:
@@ -189,6 +254,7 @@ def materials() -> dict:
         "sash1": P.cloth("cloth", 0.48, 0.20, 1.1, hem=hem("steel", 0.64)), "sash2": P.cloth("cloth", 0.50, 0.20, 1.1, hem=hem("trim", 0.62)),
         "sash3": P.cloth("blood", 0.50, 0.20, 1.1, hem=hem("trim", 0.62)), "sash4": P.cloth("white", 0.66, 0.16, 1.1, hem=hem("trim", 0.62)),
         "stripe1": P.plate("steel", None, 0.66, rnd=0.1, worn=0.2), "medal": P.plate("trim", None, 0.58, rnd=0.16, worn=0.35), "epaulette": P.cloth("field", 0.50, 0.10, 1.6, hem=(("lrtb", 0.5, "trim", 0.6),)),
+        **{f"enamel_{name}": P.plate(farbe, None, 0.62 if farbe == "pearl" else 0.70, rnd=0.20, worn=0.0) for name, (_, _, farbe) in ORDEN.items()},
         "leaf": P.feathers("trim", None, 0.60, row=1.4, width=0.9), "twig": P.plate("trim", None, 0.42, rnd=0.1, worn=0.3),
         "ribbon": P.cloth("charge", 0.52, 0.18, 0.9), "ribbon_b": P.cloth("field", 0.52, 0.16, 0.9), "rope_coil": F.rope, "strap_plain": P.leather("hide", 0.36, stitch="tb"),
     })
@@ -213,14 +279,17 @@ ROLES = {
 WIDE = ("t_brig", "t_plate", "t_scale")
 
 
-def dress(role: str, number: int = 0, rank: int = 0) -> list[str]:
+def dress(role: str, number: int = 0, rank: int = 0, medals: tuple = ()) -> list[str]:
     """Was einer trägt (so rechnet auch TroopLook.java)."""
     r = ROLES[role]
     wear = list(r["wear"]) + [row[number % len(row)] for row in r["pick"] if row[number % len(row)]]
+    wide = "_w" if any(w in WIDE for w in wear) else ""
+    if medals:
+        wear = [w for w in wear if w not in ("e_chain",)] + ["o_chain" + wide] + [f"o_{name}{wide}" for name in medals]
     if rank > 0:
         name = RANKS[rank - 1]
         wear = [w for w in wear if w not in ("e_chain",)]
-        wear += [f"r_{name}" + ("_w" if any(w in WIDE for w in wear) else ""), f"r_{name}_arm"]
+        wear += [f"r_{name}" + wide, f"r_{name}_arm"] + ([f"r_{name}_sign{wide}"] if rank > 1 and not medals else [])
         if rank > 1:
             if "p_plate" in wear:
                 wear[wear.index("p_plate")] = "p_gold"
@@ -239,6 +308,7 @@ def build() -> tuple[Model, Kit]:
     waffen(k)
     werkzeug(k)
     rang(k)
+    orden(k)
     return m, k
 
 

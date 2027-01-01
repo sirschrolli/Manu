@@ -312,10 +312,43 @@ def schlafen() -> list[Clip]:
     return [breathe("schlaeft", lang.but(look=(3, 17, 0)), 92, amp=1.7, weapon=0.0, weight=0.0), breathe("schlaeft2", zu, 84, amp=1.7, weapon=0.0, weight=0.0)]
 
 
+def fest() -> list[Clip]:
+    """Am Straßenrand, wenn der Triumphzug vorbeikommt: die Arme hoch und hüpfen, klatschen, hoch winken, Blumen aus dem Korb werfen (alles Schleifen)."""
+    out = []
+    hoch = S.but(hip=(0, -0.3, 0), hipr=(-2, 0, 0), belly=(-4, 0, 0), chest=(-8, 0, 0), look=(-12, 0, 0), rh=(-7.4, -15.6, -1.6), rup=(-0.12, -0.98, -0.12), redge=(0.1, 0.1, -0.98),
+                 relb=(-0.95, 0.2, 0.1), lh=(7.4, -15.6, -1.6), lup=(0.12, -0.98, -0.12), ledge=(-0.1, 0.1, -0.98), lelb=(0.95, 0.2, 0.1))
+    tief = hoch.but(hip=(0, 1.3, 0.5), hipr=(5, 0, 0), belly=(3, 0, 0), chest=(2, 0, 0), look=(-4, 0, 0), rh=(-9.2, -8.8, -4.2), lh=(9.2, -8.8, -4.2))
+    c = Clip("jubelt", tief.but(chest=(2, 4, 0)), loop=True)
+    for s in (4, -4):
+        c.to(5.5, hoch.but(chest=(-8, s, 0), look=(-12, s, s * 0.6)), "out", air=1.5).to(5.5, tief.but(chest=(2, -s, 0)))
+    out.append(c)
+    auf = S.but(hip=(0, 0.2, 0.2), chest=(1, 0, 0), look=(-3, 0, 0), rh=(-4.4, 2.6, -8.8), rup=(0.10, -0.52, -0.85), redge=(0.96, 0.15, 0.0), relb=(-0.95, 0.5, 0.1),
+                lh=(4.4, 2.6, -8.8), lup=(-0.10, -0.52, -0.85), ledge=(-0.96, 0.15, 0.0), lelb=(0.95, 0.5, 0.1))
+    zu = auf.but(hip=(0, 0.5, 0.1), chest=(3, 0, 0), look=(1, 0, 0), rh=(-0.9, 1.9, -9.6), lh=(0.9, 2.3, -9.6))
+    c = Clip("klatscht", auf, loop=True)
+    for s in (3, -3):
+        c.to(2.4, zu.but(look=(1, s, 0)), "strike").mark("hit", c.t - 0.3).hold(0.5).to(4.1, auf.but(look=(-3, 0, 0)))
+    out.append(c)
+    w = S.but(hip=(-0.4, 0.1, 0), chest=(-5, 8, -3), look=(-8, 0, -3), rh=(-8.6, -14.6, -2.2), rup=(-0.10, -0.97, -0.20), redge=(0.1, 0.2, -0.97), relb=(-0.95, 0.4, 0.1),
+              lh=(6.3, 10.6, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25))
+    c = Clip("winkt_hoch", w, loop=True)
+    for _ in range(2):
+        c.to(4.2, w.but(rh=(-13.2, -12.0, -2.2), rup=(-0.55, -0.82, -0.16), chest=(-5, 5, -5))).to(4.2, w)
+    out.append(c)
+    korb = S.but(hip=(0.3, 0.3, 0.2), chest=(3, -4, 0), look=(8, 8, 0), lh=(6.0, 8.6, -5.2), lup=(-0.30, 0.10, -0.95), ledge=(0.1, 0.99, 0.1), lelb=(0.95, 0.5, 0.2),
+                 rh=(3.2, 7.4, -7.4), rup=(0.66, 0.42, -0.62), redge=(0.3, -0.9, -0.3), relb=(-0.95, 0.5, 0.1))
+    c = Clip("wirft_blumen", korb, loop=True)
+    c.hold(3).to(5, korb.but(hip=(0, 0.6, 0.6), chest=(1, 12, 0), look=(-2, 0, 0), rh=(-6.6, 8.8, -3.4), rup=(-0.2, 0.3, -0.93), redge=(-0.2, 0.9, 0.3)))
+    c.to(4, korb.but(hip=(0, -0.1, -0.5), chest=(-5, -6, 0), look=(-10, 0, 0), rh=(-5.4, -7.6, -8.6), rup=(0.0, -0.85, -0.52), redge=(0.0, 0.5, -0.86)), "strike").mark("hit", c.t - 0.8)
+    c.to(5, korb.but(chest=(-3, -4, 0), look=(-8, 0, 0), rh=(-6.0, -4.0, -8.8), rup=(-0.1, -0.5, -0.86), redge=(-0.1, 0.85, -0.5))).to(9, korb).hold(4)
+    out.append(c)
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

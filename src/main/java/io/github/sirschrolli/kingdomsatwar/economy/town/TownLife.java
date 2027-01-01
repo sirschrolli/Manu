@@ -113,6 +113,12 @@ public final class TownLife {
         if (town.count(BuildingType.HERB_GARDEN) + town.count(BuildingType.ROSE_GARDEN) + town.count(BuildingType.HEDGE_GARDEN) > 0) {
             reasons.add(new Reason("garden", 1));
         }
+        if (town.count(BuildingType.MEMORIAL) > 0) {
+            reasons.add(new Reason("memorial", 1));
+        }
+        if (level != null && io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.glows(level.getServer(), town.owner())) {
+            reasons.add(new Reason("triumph", 2));
+        }
         if (employed(town, Profession.INNKEEPER) > 0) {
             reasons.add(new Reason("tavern", 1));
         }

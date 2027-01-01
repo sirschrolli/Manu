@@ -19,6 +19,8 @@ public class TroopRenderState extends LivingEntityRenderState {
     public @Nullable Identifier badges;
     public final net.minecraft.client.renderer.item.ItemStackRenderState held = new net.minecraft.client.renderer.item.ItemStackRenderState();
     public net.minecraft.world.item.ItemStack heldStack = net.minecraft.world.item.ItemStack.EMPTY;
+    /** Der Orden, den er verdient hat und der über ihm schwebt, bis sein Herr ihn ehrt. */
+    public final net.minecraft.client.renderer.item.ItemStackRenderState due = new net.minecraft.client.renderer.item.ItemStackRenderState();
     /** Die weiße Fahne eines Herolds ({@code null}: Er trägt keine). */
     public @Nullable Identifier flag;
     /** Nah genug für kleine Teile? */

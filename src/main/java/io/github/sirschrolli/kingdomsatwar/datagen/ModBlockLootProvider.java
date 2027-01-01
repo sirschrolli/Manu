@@ -464,6 +464,11 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                 net.minecraft.world.level.block.AbstractBedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.FIELD_KITCHEN.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Camps.WAR_DRUM.get());
+        // das Ehrenmal (2.0, Teil 10): der Wächter nur aus seinem untersten Block
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Honour.MEMORIAL_TABLET.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Honour.FIRE_BOWL.get());
+        add(io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get(), block -> this.createSinglePropConditionTable(block,
+                io.github.sirschrolli.kingdomsatwar.war.honour.GuardianStatueBlock.PART, io.github.sirschrolli.kingdomsatwar.war.honour.GuardianStatueBlock.Part.LOWER));
         // Gärten und Statuen (3.2.1): hohe Stücke nur aus der unteren Hälfte, der Rosenbogen nur aus seinem Fuß
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get());

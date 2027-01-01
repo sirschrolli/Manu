@@ -58,6 +58,11 @@ public enum BuildingType implements StringRepresentable {
     HERB_GARDEN(TownTier.HAMLET, 27, 0, 0),
     ROSE_GARDEN(TownTier.VILLAGE, 54, 0, 0),
     HEDGE_GARDEN(TownTier.MARKET_TOWN, 81, 0, 0),
+    /**
+     * Das Ehrenmal (seit 2.0, Teil 10, {@link MemorialDesigns}): der Wächter aus Bronze auf einem Sockel mit den Namen aller Gefallenen, davor die Feuerschale. Legt man Blumen nieder, gehen
+     * die Soldaten an diesem Tag mutiger in den Kampf (siehe {@link io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook}).
+     */
+    MEMORIAL(TownTier.VILLAGE, 108, 0, 0),
     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
     CUSTOM(TownTier.CAMP, 0, 0, 0);
 
@@ -137,6 +142,7 @@ public enum BuildingType implements StringRepresentable {
             case JAIL -> Items.IRON_BARS;
             case INN -> io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get().asItem();
             case GLASSWORKS -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get();
+            case MEMORIAL -> io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get().asItem();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }
@@ -147,7 +153,7 @@ public enum BuildingType implements StringRepresentable {
      */
     public int page() {
         return switch (this) {
-            case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN -> 1;
+            case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN, MEMORIAL -> 1;
             default -> 0;
         };
     }

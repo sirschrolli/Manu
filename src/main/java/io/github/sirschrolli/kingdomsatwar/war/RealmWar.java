@@ -656,6 +656,8 @@ public final class RealmWar {
         player.sendSystemMessage(Component.translatable("realm.kingdomsatwar.conquer.tribute").withStyle(ChatFormatting.YELLOW));
         // seit Teil 10: Jemand muss sie verwalten
         io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.take(level, realm, player.getUUID());
+        io.github.sirschrolli.kingdomsatwar.war.honour.Honours.stormed(level, player, piece);
+        io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), player.getUUID(), realm.shortName());
         Moments.once(player, "castle_taken");
         KingdomsAtWar.LOGGER.info("{} hat {} erobert ({} Banner im neuen Wappen)", player.getName().getString(), realm.id(), banners);
     }

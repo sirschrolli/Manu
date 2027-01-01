@@ -360,6 +360,41 @@ final class CampModels {
         blocks.itemModelOutput.accept(drum.asItem(), ItemModelUtils.plainModel(drumModel));
 
         fields(blocks);
+        memorial(blocks);
+    }
+
+    /** Das Ehrenmal (seit 2.0, Teil 10): Die Modelle baut tools/kueche/ehrenmal.py. Der Wächter hängt ganz am mittleren seiner drei Blöcke. */
+    private static void memorial(BlockModelGenerators blocks) {
+        Block guardian = io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get();
+        Block tablet = io.github.sirschrolli.kingdomsatwar.registry.Honour.MEMORIAL_TABLET.get();
+        Block bowl = io.github.sirschrolli.kingdomsatwar.registry.Honour.FIRE_BOWL.get();
+        var statue = net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(guardian);
+        var plates = net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(tablet);
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            statue = statue.with(BlockModelGenerators.condition().term(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, side)
+                    .term(io.github.sirschrolli.kingdomsatwar.war.honour.GuardianStatueBlock.PART, io.github.sirschrolli.kingdomsatwar.war.honour.GuardianStatueBlock.Part.MIDDLE),
+                    turned("block/memorial/guardian", side));
+            plates = plates.with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.MemorialTabletBlock.FACING, side), turned("block/memorial/tablet", side));
+        }
+        blocks.blockStateOutput.accept(statue);
+        blocks.blockStateOutput.accept(plates);
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(bowl)
+                .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.FireBowlBlock.LIT, true), turned("block/memorial/fire_bowl", net.minecraft.core.Direction.NORTH))
+                .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.FireBowlBlock.LIT, false),
+                        turned("block/memorial/fire_bowl_cold", net.minecraft.core.Direction.NORTH)));
+        blocks.itemModelOutput.accept(guardian.asItem(), ItemModelUtils.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/memorial/guardian_statue")));
+        blocks.itemModelOutput.accept(tablet.asItem(), ItemModelUtils.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/memorial/tablet")));
+        blocks.itemModelOutput.accept(bowl.asItem(), ItemModelUtils.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/memorial/fire_bowl")));
+    }
+
+    private static net.minecraft.client.data.models.MultiVariant turned(String model, net.minecraft.core.Direction side) {
+        var plain = BlockModelGenerators.plainVariant(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id(model));
+        return switch (side) {
+            case EAST -> plain.with(BlockModelGenerators.Y_ROT_90);
+            case SOUTH -> plain.with(BlockModelGenerators.Y_ROT_180);
+            case WEST -> plain.with(BlockModelGenerators.Y_ROT_270);
+            default -> plain;
+        };
     }
 
     /** Was nach einer Feldschlacht liegen bleibt (seit 2.0): Die Modelle baut tools/kueche/schlachtfeld.py. */

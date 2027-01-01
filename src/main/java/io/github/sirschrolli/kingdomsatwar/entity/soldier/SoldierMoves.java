@@ -36,6 +36,12 @@ public final class SoldierMoves {
 
     /** Seine Kampfart (Name der Bewegungen in {@link TroopTimes}). */
     public static String kind(SoldierEntity soldier) {
+        if (soldier.parade() == SoldierEntity.PARADE_BANNER && !soldier.isPassenger()) {
+            return "banner";                                                                 // im Triumphzug trägt er das Banner oder schlägt die Trommel
+        }
+        if (soldier.parade() == SoldierEntity.PARADE_DRUM && !soldier.isPassenger()) {
+            return "drum";
+        }
         ItemStack weapon = soldier.getMainHandItem();
         if (soldier.isPassenger()) {
             return weapon.getItem() instanceof BowItem ? "riderbow" : "rider";

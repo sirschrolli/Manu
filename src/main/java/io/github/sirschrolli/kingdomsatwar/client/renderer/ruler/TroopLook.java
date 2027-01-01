@@ -34,7 +34,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     private static final boolean[] NOTHING = new boolean[TroopData.OWN_BONES.size()];
 
     /** {@code weapon}: welche Waffe des Kleiderschranks er hält ({@code null}: die seiner Art; leer: keine, er führt eine eigene). */
-    private record Soldier(SoldierType type, int number, int rank, String moves, @Nullable String weapon, boolean shield, boolean female) {}
+    private record Soldier(SoldierType type, int number, int rank, int medals, String moves, @Nullable String weapon, boolean shield, boolean female) {}
 
     private static final Map<Soldier, TroopLook> SOLDIERS = new HashMap<>();
 
@@ -54,8 +54,8 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
      * Ein eigener Soldat (seit 2.0): Kleidung und Waffe seiner Art, darüber die Zeichen seines Rangs – Schärpe und Armbinde, ab Elite Schulterstücke und Orden, eine Legende trägt Umhang und
      * Lorbeerkranz (wie in tools/entitygen/rulers/truppen_eigen.py).
      */
-    public static TroopLook soldier(SoldierType type, int number, int rank, String moves, @Nullable String weapon, boolean shield, boolean female) {
-        return SOLDIERS.computeIfAbsent(new Soldier(type, Math.floorMod(number, VARIETY), Math.clamp(rank, 0, TroopData.RANKS.size()), moves, weapon, shield, female), TroopLook::enlist);
+    public static TroopLook soldier(SoldierType type, int number, int rank, int medals, String moves, @Nullable String weapon, boolean shield, boolean female) {
+        return SOLDIERS.computeIfAbsent(new Soldier(type, Math.floorMod(number, VARIETY), Math.clamp(rank, 0, TroopData.RANKS.size()), medals, moves, weapon, shield, female), TroopLook::enlist);
     }
 
     /**
@@ -212,10 +212,22 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         if (who.shield) {
             wear.add("wp_shield");
         }
+        String wide = wear.stream().anyMatch(TroopData.WIDE::contains) ? "_w" : "";
+        if (who.medals != 0) {
+            // seit Teil 10: die goldene Ordenskette, daran je Heldentat ein Medaillon
+            wear.remove("e_chain");
+            wear.add("o_chain" + wide);
+            for (io.github.sirschrolli.kingdomsatwar.war.honour.Deed deed : io.github.sirschrolli.kingdomsatwar.war.honour.Deed.of(who.medals)) {
+                wear.add("o_" + deed.id() + wide);
+            }
+        }
         if (who.rank > 0) {
             String name = TroopData.RANKS.get(who.rank - 1);
             wear.remove("e_chain");
-            wear.add("r_" + name + (wear.stream().anyMatch(TroopData.WIDE::contains) ? "_w" : ""));
+            wear.add("r_" + name + wide);
+            if (who.rank > 1 && who.medals == 0) {
+                wear.add("r_" + name + "_sign" + wide);
+            }
             wear.add("r_" + name + "_arm");
             if (who.rank > 1) {
                 if (wear.remove("p_plate")) {

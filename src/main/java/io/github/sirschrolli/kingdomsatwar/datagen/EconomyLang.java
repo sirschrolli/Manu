@@ -258,6 +258,13 @@ final class EconomyLang {
                 "Ein Turm aus Feldstein, der ein breites Deck aus Eichenbalken trägt: vorn offen, dort landen sie, hinten unter einem hohen Dach das Nest. Drachen in der Nähe erholen "
                         + "sich und wachsen schneller. Ein Bett; Arbeitsplatz eines Drachenpflegers – mit ihm brütet hier jedes Drachenei.");
         designs(t, "dragon_roost", "Dark roost under slate", "Dunkler Horst unter Schiefer", "Bright roost under red tiles", "Heller Horst unter roten Ziegeln");
+        // das Ehrenmal (seit 2.0, Teil 10)
+        bld(t, "memorial", "Memorial", "Ehrenmal",
+                "A quiet round court behind a hedge: a knight of old bronze keeps watch on a plinth that bears the names of all your fallen soldiers, and a fire burns before him. Lay down a "
+                        + "flower, and your soldiers fight with more courage that day.",
+                "Ein stiller runder Platz hinter einer Hecke: Auf einem Sockel mit den Namen aller gefallenen Soldaten wacht ein Ritter aus alter Bronze, und vor ihm brennt ein Feuer. Leg eine "
+                        + "Blume nieder, und deine Soldaten kämpfen an diesem Tag mutiger.");
+        designs(t, "memorial", "Memorial grove", "Ehrenhain");
         t.add("item.kingdomsatwar.blueprint.castle.design", "Building block: %s (%s of %s)", "Baustein: %s (%s von %s)");
         t.add("item.kingdomsatwar.blueprint.castle.piece", "Castle plan: %s", "Burgplan: %s");
         t.add("item.kingdomsatwar.blueprint.castle.grid", "Snaps into the grid around the town banner", "Rastet im Raster um das Stadtbanner ein");

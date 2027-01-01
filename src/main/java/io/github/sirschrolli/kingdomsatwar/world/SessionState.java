@@ -41,6 +41,7 @@ public final class SessionState {
             "war.feud.BattleActs: SCENES",
             "war.leaguer.Leaguers: BARS",
             "war.holding.Uprisings: BARS",
+            "war.honour.Triumph: RUNNING",
             "war.feud.RealmChart: JOBS",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",

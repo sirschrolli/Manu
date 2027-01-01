@@ -90,7 +90,8 @@ public final class Courage {
                 case SWORDSMAN, SPEARMAN -> 0.5f;
                 default -> 0.38f;
             };
-            return Math.min(1.0f, calm + 0.07f * soldier.getRank() + 0.012f * (soldier.getCombatLevel() - 1));
+            return Math.min(1.0f, calm + 0.07f * soldier.getRank() + 0.012f * (soldier.getCombatLevel() - 1)
+                    + io.github.sirschrolli.kingdomsatwar.war.honour.Honours.NERVE * Integer.bitCount(soldier.medals()));
         }
         return 0.5f;
     }
@@ -135,6 +136,9 @@ public final class Courage {
                 gain += 4.0f;
             }
             UUID lord = soldier.getOwnerId();
+            if (lord != null && io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook.honoured(level.getServer(), lord)) {
+                gain += 1.5f;                                                                // heute liegen Blumen am Ehrenmal
+            }
             Entity player = lord == null ? null : level.getPlayerByUUID(lord);
             if (player != null && player.isAlive() && player.distanceToSqr(this.me) < 14.0 * 14.0) {
                 gain += 4.0f;

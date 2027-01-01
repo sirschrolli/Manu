@@ -521,6 +521,8 @@ public final class ClientSetup {
         // seit 3.0.1: die Wappen auf den Grenzsteinen
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.BorderStoneRenderer::new);
+        event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Honour.MEMORIAL_TABLET_ENTITY.get(),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.MemorialTabletRenderer::new);
         event.registerEntityRenderer(ModEntities.MANTA_RAY.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.MantaRayRenderer::new);
         io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleEntity.show = new io.github.sirschrolli.kingdomsatwar.client.sea.WhaleSpray();
         for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {

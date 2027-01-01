@@ -122,6 +122,16 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book.CODEC.fieldOf("leaguers")).build());
 
+    /** Das Buch der Gefallenen: wer für welchen Herrn fiel (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook>> FALLEN_BOOK = ATTACHMENTS.register("fallen_book",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook.CODEC.fieldOf("rolls")).build());
+
+    /** Welche Siege noch nicht gefeiert sind und wer zuletzt im Triumph einzog (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book>> TRIUMPHS = ATTACHMENTS.register("triumphs",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book.CODEC.fieldOf("triumphs")).build());
+
     /** Die eroberten Burgen der Spieler und wie sie verwaltet werden (seit 2.0, Teil 10, an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book>> HOLDINGS = ATTACHMENTS.register("holdings",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book::new)

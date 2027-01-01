@@ -246,7 +246,8 @@ public final class Coronation {
         }
     }
 
-    private static void launchFirework(ServerLevel level, BlockPos throne, int t) {
+    /** Eine Rakete im Kreis um {@code throne} ({@code t}: die wievielte, bestimmt Farbe und Ort). */
+    public static void launchFirework(ServerLevel level, BlockPos throne, int t) {
         int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}, {0x8E44AD, 0xF2C23A}};
         int[] pick = colors[(t / 12) % colors.length];
         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);

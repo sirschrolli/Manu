@@ -207,8 +207,8 @@ final class GardenGameTests {
     private static void gardens(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         TownGameTests.clearArea(helper);
-        BuildingType[] types = {BuildingType.HERB_GARDEN, BuildingType.ROSE_GARDEN, BuildingType.HEDGE_GARDEN};
-        int[][] spots = {{9, 9}, {32, 9}, {20, 32}};
+        BuildingType[] types = {BuildingType.HERB_GARDEN, BuildingType.ROSE_GARDEN, BuildingType.HEDGE_GARDEN, BuildingType.MEMORIAL};
+        int[][] spots = {{9, 9}, {32, 9}, {12, 32}, {34, 32}};
         BlockPos[] origins = new BlockPos[types.length];
         for (int i = 0; i < types.length; i++) {
             Blueprint plan = types[i].blueprint();

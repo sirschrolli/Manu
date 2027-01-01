@@ -98,6 +98,7 @@ final class SettlementTab {
         building(built, BuildingType.BARRACKS, "iron_helmet", "Lights Out!", "Zapfenstreich");
         building(built, BuildingType.MAP_HOUSE, "filled_map", "The World on a Table", "Die Welt auf einem Tisch");
         building(built, BuildingType.DRAGON_ROOST, "hay_block", "Room at the Top", "Ganz oben ist noch Platz");
+        building(built, BuildingType.MEMORIAL, "poppy", "We Will Remember", "Wir vergessen euch nicht");
         building(built, BuildingType.HEDGE_GARDEN, "azalea_leaves", "Neatly Trimmed", "Akkurat gestutzt");
         building(built, BuildingType.THRONE_HALL, "golden_helmet", "Take a Seat", "Nimm Platz");
         building(built, BuildingType.CUSTOM, "surveyors_rod", "My Own Design", "Selbst entworfen", "Have a building made from your own blueprint in your settlement",

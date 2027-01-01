@@ -67,6 +67,11 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
     private static final EntityDataAccessor<ItemStack> DATA_LACKING = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.ITEM_STACK);
     /** Seit 1.0 Beta 17: was ihm fehlt ({@link Idle#icon}) – für das Bild über seinem Kopf. */
     private static final EntityDataAccessor<Byte> DATA_WOE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
+    /** Jubelt er gerade am Straßenrand (0: nein), und wie: hüpfen, klatschen, hoch winken, Blumen werfen. */
+    private static final EntityDataAccessor<Byte> DATA_FESTIVE = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
+    private static final java.util.List<String> FESTIVE = java.util.List.of("jubelt", "klatscht", "winkt_hoch", "wirft_blumen");
+    public static final int CHEERS = FESTIVE.size();
+    public static final int THROWS = CHEERS;
     /** So lange bleibt das Bild über dem Kopf stehen, wenn er nicht mehr nachfragt (er fragt alle fünf Sekunden). */
     private static final int LACKING_TICKS = 160;
     private int lackingTicks;
@@ -159,6 +164,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         this.goalSelector.addGoal(2, new CitizenGoals.Sleep(this));
         // seit 1.0 Beta 17: bei Alarm heim in Sicherheit
         this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
+        // seit 2.0, Teil 10: am Straßenrand, wenn der Herr im Triumph einzieht
+        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.war.honour.SpectateGoal(this));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
@@ -188,6 +195,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         builder.define(DATA_REBEL, (byte) 0);
         builder.define(DATA_LACKING, ItemStack.EMPTY);
         builder.define(DATA_WOE, (byte) 0);
+        builder.define(DATA_FESTIVE, (byte) 0);
     }
 
     @Override
@@ -281,6 +289,20 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
     /** Die letzte Gesichtsvariante jedes Berufs ist eine Frau. */
     public boolean isFeminine() {
         return this.getVariant() == this.getProfession().variants() - 1;
+    }
+
+    public void festive(int kind) {
+        this.entityData.set(DATA_FESTIVE, (byte) Mth.clamp(kind, 0, CHEERS));
+    }
+
+    public int festive() {
+        return this.entityData.get(DATA_FESTIVE);
+    }
+
+    @Override
+    public @Nullable String posture() {
+        int kind = this.festive();
+        return kind == 0 ? null : FESTIVE.get(kind - 1);
     }
 
     @Override

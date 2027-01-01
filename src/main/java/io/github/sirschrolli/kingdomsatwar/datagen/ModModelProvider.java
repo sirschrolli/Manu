@@ -533,6 +533,7 @@ public class ModModelProvider extends ModelProvider {
         flat(items, ModItems.CANNON_KIT.get());
         // Kanonenkugel und Pulverfass: im Inventar ein Bild, sonst das Ding selbst (tools/wesen/kanone_bilder.py)
         solid(items, ModItems.CANNONBALL.get());
+        solid(items, io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL.get());
         solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
         Identifier plainBlueprint = ModelTemplates.FLAT_ITEM.create(ModItems.BLUEPRINT.get(), TextureMapping.layer0(ModItems.BLUEPRINT.get()),

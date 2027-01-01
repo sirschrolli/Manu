@@ -319,6 +319,8 @@ final class TownLifeLang {
         // was die Bürger freut und ärgert (Stimmung im Reiter „Herrschaft“)
         t.add("reign.kingdomsatwar.reason.well", "A well", "Ein Brunnen");
         t.add("reign.kingdomsatwar.reason.garden", "A garden", "Ein Garten");
+        t.add("reign.kingdomsatwar.reason.memorial", "The memorial", "Das Ehrenmal");
+        t.add("reign.kingdomsatwar.reason.triumph", "The triumph", "Der Triumphzug");
         t.add("reign.kingdomsatwar.reason.tavern", "An innkeeper in the tavern", "Ein Wirt in der Taverne");
         t.add("reign.kingdomsatwar.reason.homeless", "Citizens without a bed", "Bürger ohne Bett");
         t.add("reign.kingdomsatwar.reason.damage", "Damaged buildings", "Beschädigte Gebäude");
