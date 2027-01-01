@@ -39,6 +39,9 @@ public class SiteStructure extends Structure {
             case ASH_FORGE, HORTFESTE, FLAME_SANCTUARY, GIANT_BONES, LOST_GATE, SKY_STAIRS, VOID_ANGLER, VOID_BEACON -> true;
             case TIDE_SHRINE -> context.couldValidBiomeExistInTerrainColumn(context.chunkPos().getBlockX(TideShrine.CENTER),
                     context.chunkPos().getBlockZ(TideShrine.CENTER));
+            // im Urmeer liegen seit 2.0 Biome übereinander: An der Oberfläche ist Hochsee, das Wrack liegt im Graben darunter
+            case GALLEON, DIVING_BELL, RESEARCH_DOME -> context.couldValidBiomeExistInTerrainColumn(context.chunkPos().getMiddleBlockX(),
+                    context.chunkPos().getMiddleBlockZ());
             default -> context.couldValidBiomeExistOnTopOfChunkCenter();
         };
     }

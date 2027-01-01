@@ -19,6 +19,7 @@ import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerTerrain;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.LanternForestFeature;
+import io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.IOException;
@@ -220,6 +221,19 @@ final class DeepSeaGameTests {
         int crystal = count(helper, floor, s -> s.is(DeepBlocks.DEEP_CRYSTAL.get()));
         int tufts = count(helper, floor, s -> s.is(DeepBlocks.DEEP_CRYSTAL_CLUSTER.get()));
         helper.assertTrue(crystal > 90 && tufts > 0, "Kristallturm: " + crystal + " Blöcke, " + tufts + " Drusen");
+        // im Graben: Bögen und Nadeln aus Fels, auf ihren Simsen leuchtet es
+        int arches = 0;
+        int algae = 0;
+        for (long seed = 1L; seed <= 4L; seed++) {
+            floor = basin(helper, 29, SeaBlocks.TIDE_STONE.base().get().defaultBlockState());
+            BlockState band = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.ABYSSAL_STONE.base().get().defaultBlockState();
+            helper.assertTrue(new SeaArchFeature(Blocks.SMOOTH_BASALT.defaultBlockState(), band).place(level, generator, RandomSource.create(seed), middle), "Kein Fels im Graben");
+            int mass = count(helper, floor, s -> s.is(Blocks.SMOOTH_BASALT) || s.is(band.getBlock()));
+            helper.assertTrue(mass > 60, "Der Fels ist winzig: " + mass);
+            arches += helper.getBlockState(new BlockPos(24, floor + 1, 24)).is(Blocks.WATER) ? 1 : 0;
+            algae += count(helper, floor, s -> s.is(SeaBlocks.GLOW_ALGAE.get()));
+        }
+        helper.assertTrue(arches >= 1 && arches <= 3 && algae > 10, "Felsen: " + arches + " Bögen von 4, " + algae + " Leuchtalgen");
         // auf einem Bauwerk entsteht nichts
         basin(helper, 29, Blocks.STONE_BRICKS.defaultBlockState());
         helper.assertFalse(new BlackSmokerFeature().place(level, generator, RandomSource.create(9L), middle), "Ein Raucher mitten auf einem Bauwerk");

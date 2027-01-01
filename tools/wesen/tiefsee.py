@@ -154,7 +154,7 @@ def zahnreihe(k, punkte, richtung, lang, r, wer, rng, krumm=0.25):
 @art("schlinger", "Tiefenschlinger")
 def schlinger() -> Wesen:
     rng = random.Random(11)
-    haut = stoff("#2a2440", dunkel=0.03, hell=0.72, glanz=0.9, korn=0.5, zelle=1.5)
+    haut = stoff("#40375f", dunkel=0.05, hell=0.80, glanz=0.95, korn=0.5, zelle=1.5)            # (dunkel, aber nicht schwarz: im Restlicht der Tiefe muss man die Gestalt ahnen)
     bauch = stoff("#473d5e", dunkel=0.08, hell=0.8, glanz=0.5)
     narbe = stoff("#6d6284", dunkel=0.2, hell=0.9)
     schlund = stoff("#7c1f34", dunkel=0.10, hell=0.86, glanz=0.5)
@@ -254,7 +254,7 @@ def schlinger() -> Wesen:
             x, _ = rand(u, 1.02, 1.13)
             kf(kugel((v * (f.seite(min(u, 0.95), -8.0) * 1.03), -8.0, z(u)), 0.85), licht, wichtig=4)
     # Flossen: ein zerrissener Kamm, ein langer Saum unten, Fächer an der Brust, eine lange Spitze am Schwanz
-    hautfarbe, strahl, rand_ = (44, 36, 72), (120, 104, 160), (96, 214, 208)
+    hautfarbe, strahl, rand_ = (64, 54, 100), (148, 130, 192), (96, 214, 208)
     for i in range(1, 5):
         n, _, a, b = f.glieder[i]
         u1, u0 = b / L + 0.5 - 0.01, a / L + 0.5 + 0.01

@@ -29,8 +29,8 @@ DRUCK = vs.tones("#333a55", 5, spread=0.30, cool=255, warm=225, hue=10, sat=0.05
 DRUCK_ZIEGEL = vs.tones("#39405e", 7, spread=0.34, cool=255, warm=225, hue=10, sat=0.06)
 DRUCK_PLATTE = vs.tones("#414a6b", 7, spread=0.30, cool=255, warm=225, hue=10, sat=0.06)
 SPLITTER = [hexc("#6a5cd8"), hexc("#8fb8ff")]
-KNOCHEN = vs.tones("#cfc6ae", 5, spread=0.20, cool=40, warm=50, hue=4, sat=0.04)
-KNOCHEN_DUNKEL = hexc("#a2967a")
+KNOCHEN = vs.tones("#a9a292", 5, spread=0.20, cool=40, warm=50, hue=4, sat=0.04)     # (grauer als Knochen: die Gerippe sollen sich davon abheben)
+KNOCHEN_DUNKEL = hexc("#7d7566")
 KNOCHEN_HELL = hexc("#f4efe0")
 SCHLICK = vs.tones("#1d3a3c", 5, spread=0.26, cool=195, warm=165, hue=12, sat=0.10)
 LICHT = [hexc("#2fa89c"), hexc("#58e8cc"), hexc("#c8fff0")]

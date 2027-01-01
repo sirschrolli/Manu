@@ -111,10 +111,9 @@ public final class UrmeerSurface {
                 MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.PEARL_GROUNDS), pearlBed),
                 seabed);
         MaterialRule under = MaterialRules.sequence(
-                // unter dem Sand und dem Schlick der Tiefe liegt ihr Fels (im Übergang entscheidet die Höhe, siehe unten)
-                MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.BONE_FIELDS), MaterialRules.ifTrue(MaterialRules.not(steep), state(DeepBlocks.BONE_SAND.get()))),
+                // unter dem Sand und dem Schlick der Tiefe liegt ihr Fels: An steilen Nadeln schaut er zwischen den hellen Simsen hervor
                 MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.LANTERN_GARDENS), abyssStone),
-                MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.VENT_FIELDS, UrmeerBiomes.CRYSTAL_CHASM), pressure),
+                MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.VENT_FIELDS, UrmeerBiomes.CRYSTAL_CHASM, UrmeerBiomes.BONE_FIELDS), pressure),
                 MaterialRules.ifTrue(steep, stone),
                 MaterialRules.ifTrue(MaterialRules.isBiome(biomes, UrmeerBiomes.TRENCH, UrmeerBiomes.GLOW_DEPTHS), abyssStone),
                 MaterialRules.ifTrue(deepDown, abyssStone),

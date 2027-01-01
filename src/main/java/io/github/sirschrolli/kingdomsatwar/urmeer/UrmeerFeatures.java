@@ -2,11 +2,13 @@ package io.github.sirschrolli.kingdomsatwar.urmeer;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaGear;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.LanternForestFeature;
+import io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeabedPatchFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.WallCrystalFeature;
 import io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature;
@@ -61,6 +63,12 @@ public final class UrmeerFeatures {
     public static final Deep BONE_CORALS = deep("bone_corals");
     public static final Deep WORM_BEDS = deep("worm_beds");
     public static final Deep SPARSE_LANTERNS = deep("sparse_lanterns");
+    // ---- im Tiefseegraben und in der Leuchtenden Tiefe (die Felder der flachen Meere wachsen nur bis 64 Blöcke unter den Wellen)
+    public static final Deep SEA_ARCHES = deep("sea_arches");
+    public static final Deep LONE_WHALE_FALLS = deep("lone_whale_falls");
+    public static final Deep GLOW_MEADOWS = deep("glow_meadows");
+    public static final Deep VENT_CLUSTERS = deep("vent_clusters");
+    public static final Deep TWILIGHT_FERNS = deep("twilight_ferns");
 
     /** Ein Landschaftsteil und wo er entsteht (beide heißen gleich). */
     public record Deep(ResourceKey<Feature> feature, ResourceKey<PlacedFeature> placed) {}
@@ -105,6 +113,11 @@ public final class UrmeerFeatures {
         context.register(BONE_CORALS.feature(), patch(14, 6, DeepBlocks.BONE_CORAL));
         context.register(WORM_BEDS.feature(), patch(16, 4, DeepBlocks.GIANT_TUBE_WORMS));
         context.register(SPARSE_LANTERNS.feature(), patch(9, 6, DeepBlocks.GLOW_BELL, DeepBlocks.SPIRAL_FERN));
+        context.register(SEA_ARCHES.feature(), new SeaArchFeature(SeaBlocks.TIDE_STONE.base().get().defaultBlockState(), ModBlocks.ABYSSAL_STONE.base().get().defaultBlockState()));
+        context.register(LONE_WHALE_FALLS.feature(), new WhaleFallFeature());
+        context.register(GLOW_MEADOWS.feature(), new io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.GlowFieldFeature());
+        context.register(VENT_CLUSTERS.feature(), new io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.VentFieldFeature());
+        context.register(TWILIGHT_FERNS.feature(), patch(13, 6, DeepBlocks.SPIRAL_FERN, DeepBlocks.SPIRAL_FERN, DeepBlocks.SPIRAL_FERN, DeepBlocks.GLOW_BELL));
     }
 
     @SafeVarargs
@@ -128,6 +141,11 @@ public final class UrmeerFeatures {
         place(context, features, BONE_CORALS, floor(CountPlacement.of(1)));
         place(context, features, WORM_BEDS, floor(RarityFilter.onAverageOnceEvery(2)));
         place(context, features, SPARSE_LANTERNS, floor(RarityFilter.onAverageOnceEvery(3)));
+        place(context, features, SEA_ARCHES, floor(RarityFilter.onAverageOnceEvery(4)));
+        place(context, features, LONE_WHALE_FALLS, floor(RarityFilter.onAverageOnceEvery(60)));
+        place(context, features, GLOW_MEADOWS, floor(RarityFilter.onAverageOnceEvery(3)));
+        place(context, features, VENT_CLUSTERS, floor(RarityFilter.onAverageOnceEvery(14)));
+        place(context, features, TWILIGHT_FERNS, floor(CountPlacement.of(1)));
         // (irgendwo im Wasser der Tiefe: von dort sucht sich die Druse ihre Wand)
         place(context, features, WALL_CRYSTALS, List.of(CountPlacement.of(14), InSquarePlacement.spread(),
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(UrmeerTerrain.MIN_Y + 10), VerticalAnchor.absolute(UrmeerBiomes.MIDNIGHT)), BiomeFilter.biome()));

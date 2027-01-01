@@ -2,12 +2,14 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.sea;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastAnimator;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastState;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creator.DivineShotRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.sky.GlowRenderTypes;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepFishEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
@@ -44,6 +47,8 @@ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T,
         public final List<Vector3f> struck = new ArrayList<>();
     }
 
+    /** Ein Lichthof, der das Dunkel aufhellt. */
+    private static final RenderType HALO = GlowRenderTypes.glow(KingdomsAtWar.id("textures/entity/schrolli/glow_disc.png"));
     private static final Vector3f[] NONE = {};
     private static final String[] SPINE = {"leib", "glied1", "glied2", "glied3", "glied4", "glied5"};
 
@@ -142,8 +147,12 @@ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T,
         if (state.lureGlow > 0.01f) {
             poses.pushPose();
             poses.translate(state.lure.x, state.lure.y, state.lure.z);
-            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 2.6f * state.scale, ARGB.color(Math.round(120 * state.lureGlow), 0xFFB050), 0.0f);
-            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 0.8f * state.scale, ARGB.color(Math.round(235 * state.lureGlow), 0xFFEBC0), 0.0f);
+            // (ein Stück zum Auge hin, das Bild bleibt gleich groß: sonst verdeckt die Laterne selbst die Mitte ihres Lichts)
+            poses.last().pose().scaleLocal(Math.max(0.3f, 1.0f - 0.55f * state.scale / (float) Math.max(1.0, Math.sqrt(state.distanceToCameraSq))));
+            float glow = state.lureGlow;
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 4.4f * state.scale, ARGB.color(Math.round(70 * glow), 0xFF9A3C), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 1.7f * state.scale, ARGB.color(Math.round(170 * glow), 0xFFB858), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 0.75f * state.scale, ARGB.color(Math.round(255 * glow), 0xFFF2D0), 0.0f);
             poses.popPose();
         }
         if (state.spine.length > 0 && (state.charge > 0.0f || state.zap >= 0.0f)) {

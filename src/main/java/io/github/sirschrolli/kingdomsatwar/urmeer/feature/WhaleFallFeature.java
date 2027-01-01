@@ -86,7 +86,7 @@ public record WhaleFallFeature() implements Feature {
         if (!DeepKit.ground(level.getBlockState(new BlockPos(origin.getX(), floor - 1, origin.getZ())))) {
             return false;
         }
-        double length = 19.0 + random.nextInt(9);
+        double length = 24.0 + random.nextInt(7);                   // (länger geht nicht: Weiter als fünfzehn Blöcke darf ein Landschaftsteil nicht hinausreichen)
         double half = length * 0.5;
         Frame f = new Frame(level, random, origin, random.nextDouble() * Mth.TWO_PI, half);
         // nicht an einer Felswand: der Grund darf unter dem Gerippe nicht zu stark springen
@@ -96,7 +96,7 @@ public record WhaleFallFeature() implements Feature {
             }
         }
         this.sand(f);
-        double high = length * 0.19;
+        double high = length * 0.225;
         double neck = half - length * 0.29;
         this.skull(f, neck, half, high);
         this.spine(f, neck, high, length);
@@ -197,7 +197,7 @@ public record WhaleFallFeature() implements Feature {
     /** Die Rippen: paarweise Bögen von den Wirbeln bis in den Sand; manche sind abgebrochen. Davor liegen die Knochen der Flossen. */
     private void ribs(Frame f, double neck, double high, double length) {
         double end = neck + f.half;
-        for (double s = 1.0; s < end * 0.48; s += 2.0) {
+        for (double s = 1.0; s < end * 0.50; s += 2.6) {
             double t = s / end;
             double h = this.height(t, high);
             double wide = (1.9 + length * 0.105) * (0.62 + 0.38 * Math.sin(Math.min(1.0, t / 0.34) * Mth.PI * 0.5)) * (t > 0.34 ? 1.0 - (t - 0.34) * 1.6 : 1.0);

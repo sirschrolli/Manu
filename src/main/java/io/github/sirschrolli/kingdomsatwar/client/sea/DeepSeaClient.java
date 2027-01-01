@@ -130,8 +130,8 @@ public final class DeepSeaClient {
         float most = Math.max(0.004f, Math.max(fog.x(), Math.max(fog.y(), fog.z())));
         HUE.lerp(new Vector3f(fog.x() / most, fog.y() / most, fog.z() / most), 0.12f);
         // ganz unten bleibt ein Rest: ein wenig Grau, ein wenig von der Farbe des Wassers; der Blitz ist fast weiß
-        DeepLight.show(Math.max(deep, flash), Mth.lerp(flash, 0.035f + 0.075f * HUE.x, 0.55f), Mth.lerp(flash, 0.035f + 0.075f * HUE.y, 0.72f),
-                Mth.lerp(flash, 0.035f + 0.075f * HUE.z, 0.80f));
+        DeepLight.show(Math.max(deep, flash), Mth.lerp(flash, 0.045f + 0.09f * HUE.x, 0.55f), Mth.lerp(flash, 0.045f + 0.09f * HUE.y, 0.72f),
+                Mth.lerp(flash, 0.045f + 0.09f * HUE.z, 0.80f));
     }
 
     /** Die Farbe der Ferne unter Wasser: Der Ton bleibt, nur leuchtet er mit der Tiefe immer schwächer. */
@@ -147,7 +147,9 @@ public final class DeepSeaClient {
         if (most < 0.004f) {
             return;
         }
-        float used = NIGHT + USED * Math.min(1.0f, most);                                // (das Auge gewöhnt sich: Minecraft macht „most“ mit der Zeit größer)
+        // Das Auge gewöhnt sich (Minecraft macht „most“ mit der Zeit größer); Violett und Rot wirken bei gleicher Stärke dunkler als Türkis und dürfen kräftiger sein
+        float bright = (0.21f * event.getRed() + 0.72f * event.getGreen() + 0.07f * event.getBlue()) / most;
+        float used = (NIGHT + USED * Math.min(1.0f, most)) * Mth.clamp(Mth.sqrt(0.66f / Math.max(0.1f, bright)), 0.85f, 1.55f);
         if (player.hasEffect(MobEffects.NIGHT_VISION) || player.hasEffect(MobEffects.CONDUIT_POWER)) {
             used = SEEING;
         }

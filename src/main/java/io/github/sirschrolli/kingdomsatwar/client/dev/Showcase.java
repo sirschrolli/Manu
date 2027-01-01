@@ -191,6 +191,7 @@ final class Showcase {
                 case "tiefsee" -> DeepSeaShowcase.places(steps, "");
                 case "tiefsee_schlot", "tiefsee_knochen", "tiefsee_laternen", "tiefsee_kristall", "tiefsee_graben", "tiefsee_leuchttiefe" ->
                         DeepSeaShowcase.places(steps, scene.trim().substring(8));
+                case "tiefsee_gerippe", "tiefsee_raucher", "tiefsee_bogen" -> DeepSeaShowcase.landmark(steps, scene.trim().substring(8));
                 case "tiefsee_schlinger" -> DeepSeaShowcase.gulper(steps);
                 case "tiefsee_aal" -> DeepSeaShowcase.eel(steps);
                 case "tiefsee_hinab" -> DeepSeaShowcase.dive(steps);

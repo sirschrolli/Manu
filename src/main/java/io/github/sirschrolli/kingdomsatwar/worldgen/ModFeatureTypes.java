@@ -132,6 +132,8 @@ public final class ModFeatureTypes {
             FEATURE_TYPES.register("crystal_spire", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.WallCrystalFeature>> WALL_CRYSTALS =
             FEATURE_TYPES.register("wall_crystals", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.WallCrystalFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature>> SEA_ARCH =
+            FEATURE_TYPES.register("sea_arch", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeabedPatchFeature>> SEABED_PATCH =
             FEATURE_TYPES.register("seabed_patch", () -> io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeabedPatchFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<io.github.sirschrolli.kingdomsatwar.worldgen.overworld.feature.AnemoneGardenFeature>> ANEMONE_GARDEN =

@@ -1,9 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.sea.deep;
 
-import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
 import io.github.sirschrolli.kingdomsatwar.entity.SpawnCrowd;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
-import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.DeepFish;
 import io.github.sirschrolli.kingdomsatwar.registry.ModDamageTypes;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
@@ -155,7 +153,7 @@ public class StormEelEntity extends DeepFishEntity {
         }
     }
 
-    /** Ein Schlag, der durchs Wasser springt: Bögen zu allen, die er trifft, und ein paar ins Leere. */
+    /** Ein Schlag, der durchs Wasser springt (das Geäst aus Licht zeichnet jeder Spieler selbst: {@code client/renderer/sea/DeepArcs}). */
     public void shock(ServerLevel level) {
         Vec3 c = this.center();
         this.playSound(DeepFish.STORM_EEL_SHOCK.get(), 2.6f, 0.95f + this.random.nextFloat() * 0.1f);
@@ -170,23 +168,15 @@ public class StormEelEntity extends DeepFishEntity {
             if (m.distanceTo(c) > SHOCK_RANGE + e.getBbWidth() * 0.5) {
                 continue;
             }
-            this.arc(level, c, m, 0.20f);
             if (e.hurtServer(level, source, SHOCK_DAMAGE)) {
                 e.addEffect(new MobEffectInstance(ModEffects.PARALYZED, ticks, 0, false, true, true), this);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, m.x, m.y, m.z, 16, e.getBbWidth() * 0.5, e.getBbHeight() * 0.35, e.getBbWidth() * 0.5, 0.1);
             }
         }
-        for (int i = 0; i < 7; i++) {
-            Vec3 d = new Vec3(this.random.nextGaussian(), this.random.nextGaussian() * 0.7, this.random.nextGaussian());
-            this.arc(level, c, c.add(d.normalize().scale(2.6 + this.random.nextDouble() * (SHOCK_RANGE - 2.6))), 0.12f);
-        }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 50, 1.8, 1.4, 1.8, 0.25);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 30, 1.8, 1.4, 1.8, 0.25);
         level.sendParticles(ParticleTypes.BUBBLE, c.x, c.y, c.z, 40, 1.6, 1.2, 1.6, 0.15);
     }
 
-    private void arc(ServerLevel level, Vec3 from, Vec3 to, float width) {
-        SpellFxEntity.create(level, SpellFxEntity.Kind.ARC, from, DragonType.LIGHTNING, 0x8FE8FF, 7, width).end(to).spawn();
-    }
 
     /** Nur wer im Wasser ist, leitet den Strom weiter (andere Blitzaale kitzelt er). */
     private boolean reaches(LivingEntity e) {

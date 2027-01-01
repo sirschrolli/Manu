@@ -31,9 +31,12 @@ final class DeepModels {
     static void register(BlockModelGenerators blocks, ItemModelGenerators items) {
         Block stone = DeepBlocks.PRESSURE_STONE.base().get();
         ModModelProvider.glowingCube(blocks, DeepBlocks.CHISELED_PRESSURE_STONE.get());
-        ModModelProvider.glowingCube(blocks, DeepBlocks.LANTERN_SILT.get());
+        // (die Böden liegen in alle vier Richtungen gedreht: sonst sähe man auf weiten Flächen, wie sich das Bild wiederholt)
+        Block silt = DeepBlocks.LANTERN_SILT.get();
+        blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(silt,
+                BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(ModModelProvider.glowingCubeModel(blocks, silt)))));
         ModModelProvider.glowingCube(blocks, DeepBlocks.DEEP_CRYSTAL.get());
-        blocks.createTrivialCube(DeepBlocks.BONE_SAND.get());
+        blocks.createRotatedVariantBlock(DeepBlocks.BONE_SAND.get());
         ModModelProvider.ore(blocks, DeepBlocks.DEEP_AQUAMARINE_ORE, stone, "aquamarine");
         ModModelProvider.ore(blocks, DeepBlocks.DEEP_SEA_SILVER_ORE, stone, "sea_silver");
 

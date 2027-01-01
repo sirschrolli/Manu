@@ -5,10 +5,14 @@ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepFishEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.DeepFish;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
 import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
 import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
 import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerTerrain;
+import io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature;
+import io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature;
+import io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -44,7 +49,7 @@ final class DeepSeaShowcase {
             new Place("laternen", UrmeerBiomes.LANTERN_GARDENS, s -> s.is(DeepBlocks.LANTERN_KELP_PLANT.get()), 17.0, 6.0),
             new Place("kristall", UrmeerBiomes.CRYSTAL_CHASM, s -> s.is(DeepBlocks.DEEP_CRYSTAL.get()), 23.0, 9.0),
             new Place("graben", UrmeerBiomes.TRENCH, s -> s.is(SeaBlocks.HYDROTHERMAL_VENT.get()) || s.is(SeaBlocks.GLOW_ALGAE.get()), 16.0, 6.0),
-            new Place("leuchttiefe", UrmeerBiomes.GLOW_DEPTHS, s -> s.is(SeaBlocks.GLOW_ALGAE.get()), 16.0, 6.0));
+            new Place("leuchttiefe", UrmeerBiomes.GLOW_DEPTHS, s -> s.is(SeaBlocks.GLOW_ALGAE.get()), 16.0, 4.0));
 
     /** Was die Kamera gerade ansieht. */
     private static final class Stage {
@@ -162,25 +167,94 @@ final class DeepSeaShowcase {
                     }
                 }
             }
-            stage.look = middle;
-            double most = -1.0;
-            for (int i = 0; i < 24; i++) {
-                double a = Mth.TWO_PI * i / 24;
-                Vec3 eye = middle.add(Math.cos(a) * place.far(), place.high(), Math.sin(a) * place.far());
-                int free = 0;
-                for (int k = 0; k <= 24; k++) {
-                    Vec3 p = eye.lerp(middle, k / 28.0);
-                    free += wet(level, BlockPos.containing(p)) && level.getBlockState(BlockPos.containing(p)).getCollisionShape(level, BlockPos.containing(p)).isEmpty() ? 1 : k < 8 ? -6 : 0;
-                }
-                if (free > most) {
-                    most = free;
-                    stage.eye = eye;
-                }
-            }
+            double most = sight(level, stage, middle, place.far(), place.high());
             KingdomsAtWar.LOGGER.info("[Showcase] {}: {} Blöcke, Mitte {}, Sicht {}", place.name(), best, BlockPos.containing(middle), most);
             stage.ready = true;
         }));
         steps.add(Step.until(() -> stage.ready, 2400));
+    }
+
+    /** Von welcher Seite man {@code middle} am freiesten sieht. */
+    private static double sight(ServerLevel level, Stage stage, Vec3 middle, double far, double high) {
+        stage.look = middle;
+        double most = -1000.0;
+        for (int i = 0; i < 24; i++) {
+            double a = Mth.TWO_PI * i / 24;
+            Vec3 eye = middle.add(Math.cos(a) * far, high, Math.sin(a) * far);
+            int free = 0;
+            for (int k = 0; k <= 24; k++) {
+                BlockPos p = BlockPos.containing(eye.lerp(middle, k / 28.0));
+                free += wet(level, p) && level.getBlockState(p).getCollisionShape(level, p).isEmpty() ? 1 : k < 8 ? -6 : 0;
+            }
+            if (free > most) {
+                most = free;
+                stage.eye = eye;
+            }
+        }
+        return most;
+    }
+
+    /** Ein großer Bau für sich, auf dem ebensten Fleck seines Bioms. */
+    static void landmark(Deque<Step> steps, String name) {
+        prepare(steps, 9);
+        Stage stage = new Stage();
+        ResourceKey<Biome> key = switch (name) {
+            case "gerippe" -> UrmeerBiomes.BONE_FIELDS;
+            case "raucher" -> UrmeerBiomes.VENT_FIELDS;
+            default -> UrmeerBiomes.TRENCH;
+        };
+        int views = name.equals("bogen") ? 3 : 2;
+        for (int view = 0; view < views; view++) {
+            int nr = view;
+            if (view == 0) {
+                locate(steps, stage, key, 0);
+            }
+            steps.add(Step.server(any -> {
+                stage.ready = false;
+                ServerLevel level = sea(any);
+                BlockPos at = stage.spot;
+                int least = 99;
+                for (int i = 0; i < 500; i++) {
+                    double a = i * 2.39996 + nr * 1.3;
+                    double r = Math.sqrt(i) * 2.2 + nr * 9.0;
+                    int x = Mth.floor(stage.spot.getX() + Math.cos(a) * r);
+                    int z = Mth.floor(stage.spot.getZ() + Math.sin(a) * r);
+                    int low = 9999;
+                    int top = -9999;
+                    for (int dx = -14; dx <= 14; dx += 4) {
+                        for (int dz = -14; dz <= 14; dz += 4) {
+                            int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + dx, z + dz);
+                            low = Math.min(low, h);
+                            top = Math.max(top, h);
+                        }
+                    }
+                    if (top - low < least) {
+                        least = top - low;
+                        at = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
+                    }
+                }
+                var generator = level.getChunkSource().getGenerator();
+                RandomSource random = RandomSource.create(31L + nr * 17L);
+                boolean made = switch (name) {
+                    case "gerippe" -> new WhaleFallFeature().place(level, generator, random, at);
+                    case "raucher" -> new BlackSmokerFeature().place(level, generator, random, at);
+                    default -> new SeaArchFeature(SeaBlocks.TIDE_STONE.base().get().defaultBlockState(), ModBlocks.ABYSSAL_STONE.base().get().defaultBlockState())
+                            .place(level, generator, random, at);
+                };
+                double far = name.equals("raucher") ? 30.0 : 22.0;
+                double most = sight(level, stage, Vec3.atCenterOf(at).add(0.0, name.equals("raucher") ? 11.0 : 3.5, 0.0), far, name.equals("gerippe") ? 9.0 : 4.0);
+                KingdomsAtWar.LOGGER.info("[Showcase] {} bei {}: gebaut {}, Unebenheit {}, Sicht {}", name, at, made, least, most);
+                stage.ready = true;
+            }));
+            steps.add(Step.until(() -> stage.ready, 2400));
+            steps.add(Step.command("effect clear @s"));
+            stand(steps, stage);
+            steps.add(Step.waitTicks(140));
+            steps.add(Step.screenshot("bau_" + name + view));
+            steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
+            steps.add(Step.waitTicks(20));
+            steps.add(Step.screenshot("bau_" + name + view + "_hell"));
+        }
     }
 
     private static void eye(Vec3 eye, Vec3 target) {
@@ -267,7 +341,7 @@ final class DeepSeaShowcase {
                 steps.add(Step.once(minecraft -> eye(stage.look.add(12.5, 2.0, -1.0), stage.look)));
             }
             steps.add(Step.waitTicks(4));
-            steps.add(Step.record(front ? "film_schlinger_vorn" : "film_schlinger", 150, f -> { }, f -> 2, t -> {
+            steps.add(Step.record(front ? "film_maul" : "film_schlinger", 150, f -> { }, f -> 2, t -> {
                 Vec3 fish = seen(stage.fish, t, stage.look);
                 if (front) {
                     // aus den Augen des Tauchers

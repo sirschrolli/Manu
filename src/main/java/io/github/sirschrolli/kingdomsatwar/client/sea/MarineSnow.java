@@ -5,11 +5,13 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import org.joml.Quaternionf;
 
 /**
  * Meeresschnee (seit 2.0): In der Tiefe des Urmeers rieselt es unaufhörlich aus der Höhe herab, was oben gelebt hat. Die Flocken sinken langsam, wiegen sich in der
@@ -55,6 +57,19 @@ public class MarineSnow extends SingleQuadParticle {
         if (this.age % 8 == 0 && !this.level.getFluidState(BlockPos.containing(this.x, this.y, this.z)).is(FluidTags.WATER)) {
             this.remove();
         }
+    }
+
+    /** Eine Flocke dicht vor dem Auge verblasst (sonst verdeckte eine einzige das halbe Bild). */
+    @Override
+    protected void extractRotatedQuad(QuadParticleRenderState state, Quaternionf rotation, float x, float y, float z, float partial) {
+        float near = Mth.clamp((Mth.sqrt(x * x + y * y + z * z) - 1.4f) / 2.2f, 0.0f, 1.0f);
+        if (near <= 0.0f) {
+            return;
+        }
+        float alpha = this.alpha;
+        this.alpha = alpha * near;
+        super.extractRotatedQuad(state, rotation, x, y, z, partial);
+        this.alpha = alpha;
     }
 
     /** Ein wenig heller als das Wasser ringsum (sonst wären sie im Dunkeln schwarze Punkte). */

@@ -182,7 +182,8 @@ public final class UrmeerBiomes {
                         .add(ModEntities.TURTLE.get(), 3, 1, 2).add(ModEntities.MANTA_RAY.get(), 2, 1, 1)
                         .add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 4).add(ModEntities.GIANT_CRAB.get(), 3, 1, 2).build()));
         context.register(TRENCH, biome(0x3A70A8, 0x6A9AB8, 0x14507A, 0x061A30, features(placed, carvers,
-                        own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
+                        UrmeerFeatures.SEA_ARCHES.placed(), UrmeerFeatures.LONE_WHALE_FALLS.placed(), UrmeerFeatures.GLOW_MEADOWS.placed(),
+                        UrmeerFeatures.VENT_CLUSTERS.placed(), UrmeerFeatures.TWILIGHT_FERNS.placed()),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 10, 1, 3)
                         .add(ModEntities.GLOW_JELLYFISH.get(), 10, 3, 6).add(ModEntities.SHARK.get(), 1, 1, 1)
                         .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
@@ -217,7 +218,7 @@ public final class UrmeerBiomes {
                         .add(ModEntities.GIANT_CRAB.get(), 2, 1, 2).add(ModEntities.COD.get(), 8, 3, 6).add(ModEntities.DOLPHIN.get(), 2, 2, 4)
                         .build()));
         context.register(GLOW_DEPTHS, biome(0x2A5898, 0x4A7AA8, 0x10406A, 0x020C1A, features(placed, carvers,
-                        tree("abysswood"), own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
+                        tree("abysswood"), UrmeerFeatures.GLOW_MEADOWS.placed(), UrmeerFeatures.VENT_CLUSTERS.placed(), UrmeerFeatures.TWILIGHT_FERNS.placed()),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 14, 1, 3)
                         .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
         // seit 2.0: das offene Wasser über der Tiefe und die vier Landschaften ganz unten
@@ -226,13 +227,13 @@ public final class UrmeerBiomes {
                         .add(ModEntities.SQUID.get(), 5, 2, 4).add(ModEntities.GLOW_JELLYFISH.get(), 9, 3, 6).add(ModEntities.COD.get(), 10, 3, 6)
                         .add(ModEntities.SALMON.get(), 6, 2, 5).build()));
         context.register(VENT_FIELDS, biome(0x3A4A68, 0x5A5A68, 0x5A3E3A, 0x1A0A08, features(placed, carvers,
-                        UrmeerFeatures.BLACK_SMOKERS.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.WORM_BEDS.placed(), own("standard/ocean/vent_fields")),
+                        UrmeerFeatures.BLACK_SMOKERS.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.WORM_BEDS.placed(), UrmeerFeatures.VENT_CLUSTERS.placed()),
                 deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), snow(0.0025f), new AmbientParticle(ParticleTypes.ASH, 0.03f)));
         context.register(BONE_FIELDS, biome(0x3A4A68, 0x6A7480, 0x56707E, 0x0B141C, features(placed, carvers,
                         UrmeerFeatures.WHALE_FALLS.placed(), UrmeerFeatures.BONE_CORALS.placed(), UrmeerFeatures.SPARSE_LANTERNS.placed()),
                 deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), snow(0.0065f)));
         context.register(LANTERN_GARDENS, biome(0x2A5878, 0x3A7A78, 0x1E7A70, 0x04211F, features(placed, carvers,
-                        UrmeerFeatures.LANTERN_FORESTS.placed(), UrmeerFeatures.LANTERN_MEADOWS.placed(), own("standard/ocean/glow_fields")),
+                        UrmeerFeatures.LANTERN_FORESTS.placed(), UrmeerFeatures.LANTERN_MEADOWS.placed(), UrmeerFeatures.GLOW_MEADOWS.placed()),
                 deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), snow(0.003f), new AmbientParticle(ParticleTypes.GLOW, 0.0016f)));
         context.register(CRYSTAL_CHASM, biome(0x3A4488, 0x5A58A0, 0x4636A0, 0x0C0726, features(placed, carvers,
                         UrmeerFeatures.CRYSTAL_SPIRES.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.CRYSTAL_BEDS.placed()),
@@ -250,7 +251,7 @@ public final class UrmeerBiomes {
         for (ResourceKey<PlacedFeature> key : vegetation) {
             String path = key.identifier().getPath();
             GenerationStep.Decoration step = path.contains("sea_stacks") || path.contains("boulders") || path.contains("rocks")
-                    || path.contains("smokers") || path.contains("whale_falls") || path.contains("spires")
+                    || path.contains("smokers") || path.contains("whale_falls") || path.contains("spires") || path.contains("arches")
                     ? GenerationStep.Decoration.LOCAL_MODIFICATIONS : GenerationStep.Decoration.VEGETAL_DECORATION;
             builder.addFeature(step, key);
         }
