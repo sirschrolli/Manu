@@ -445,6 +445,262 @@ index 386f780b..c7ea8edb 100644
              } else {
                  lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown").withStyle(ChatFormatting.BOLD));
                  lines.add(Component.translatable("gui.kingdomsatwar.chart.unknown.desc"));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java
+new file mode 100644
+index 00000000..df615ae7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HoldingShowcase.java
+@@ -0,0 +1,164 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import static io.github.sirschrolli.kingdomsatwar.client.dev.LeaguerShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.LeaguerShowcase.OZ;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.army.HoldingScreen;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.network.HoldingViewPayload;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.RealmState;
++import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
++import io.github.sirschrolli.kingdomsatwar.war.ReignState;
++import io.github.sirschrolli.kingdomsatwar.war.holding.Holding;
++import io.github.sirschrolli.kingdomsatwar.war.holding.HoldingTestAccess;
++import io.github.sirschrolli.kingdomsatwar.war.holding.Holdings;
++import io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity;
++import io.github.sirschrolli.kingdomsatwar.war.holding.StewardKind;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
++import java.util.Deque;
++import java.util.function.Function;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Eine eroberte Burg im Bild (seit 2.0, Teil 10): der Statthalter neben dem Thron, die Burgmannen auf den Mauern, der Aufstand im Hof – und das Burgfenster in allen Lagen. */
++final class HoldingShowcase {
++    private HoldingShowcase() {}
++
++    /** Ein Ort in der Burg, von OX/OZ und dem Boden aus gezählt. */
++    private static Vec3 rel(int[] y, BlockPos pos) {
++        return new Vec3(pos.getX() + 0.5 - OX, pos.getY() - y[0], pos.getZ() + 0.5 - OZ);
++    }
++
++    static void govern(Deque<Step> steps) {
++        int[] y = new int[1];
++        Realm realm = LeaguerShowcase.foe();
++        RealmCastlePiece[] piece = {null};
++        Holding[] holding = {null};
++        LeaguerShowcase.land(steps, y, realm, piece, 3000);
++        steps.add(LeaguerShowcase.stand(y, 0.0, 16.0, LeaguerShowcase.CASTLE + 46.0, 0.0, 8.0, LeaguerShowcase.CASTLE));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(1500));
++        steps.add(Step.server(level -> {
++            ServerPlayer player = LeaguerShowcase.player(level);
++            clear(level, piece[0]);
++            Holdings.reset(level);
++            RealmState.of(level).reset(realm);
++            RealmState.of(level).lordFallen(realm);
++            RealmWar.conquer(level, player, piece[0]);
++            holding[0] = Holdings.of(level, realm);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.APPOINT, StewardKind.MERCHANT.ordinal());
++            HoldingTestAccess.settle(level, holding[0], piece[0]);
++            HoldingTestAccess.coffers(holding[0], 400);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.GUARDS, 8);
++            KingdomsAtWar.LOGGER.info("[Showcase] Burg: {} Burgmannen, Statthalter {}", HoldingTestAccess.muster(level, holding[0], piece[0]), HoldingTestAccess.steward(level, holding[0]));
++        }));
++        steps.add(Step.waitTicks(140));
++        // im Thronsaal
++        steps.add(Step.once(minecraft -> {
++            Vec3 throne = rel(y, piece[0].world(piece[0].plan().throne()));
++            LeaguerShowcase.eye(y, throne.add(-1.6, 1.5, 6.2), throne.add(1.3, 0.9, 0.6));
++        }));
++        steps.add(Step.waitTicks(30));
++        steps.add(Step.screenshot("burg_vogt"));
++        LeaguerShowcase.film(steps, y, "film_burg_vogt", 120, t -> {
++            Vec3 throne = rel(y, piece[0].world(piece[0].plan().throne()));
++            Vec3 steward = rel(y, piece[0].world(piece[0].plan().envoy()));
++            return new Vec3[] {LeaguerShowcase.mix(throne.add(-2.6, 1.9, 9.0), steward.add(-1.4, 1.65, 3.0), t), LeaguerShowcase.mix(throne.add(0.0, 1.2, 0.0), steward.add(0.0, 1.45, 0.0), t)};
++        });
++        // die Burgmannen und die neuen Banner
++        steps.add(Step.once(minecraft -> {
++            BoundingBox box = piece[0].getBoundingBox();
++            LeaguerShowcase.eye(y, new Vec3(13.0, 7.0, box.maxZ() - OZ + 16.0), new Vec3(0.0, 7.0, box.maxZ() - OZ - 12.0));
++        }));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.screenshot("burg_wachen"));
++        // der Aufstand am Abend
++        steps.add(Step.command("time set 12700"));
++        steps.add(Step.server(level -> {
++            HoldingTestAccess.mood(holding[0], 12);
++            HoldingTestAccess.rise(level, holding[0], false);
++            HoldingTestAccess.place(level, holding[0], piece[0]);
++            KingdomsAtWar.LOGGER.info("[Showcase] Aufstand: {} Leute", HoldingTestAccess.rebels(holding[0]).size());
++        }));
++        steps.add(Step.once(minecraft -> yard(y, piece[0], 0.0)));
++        steps.add(Step.waitTicks(30));
++        steps.add(Step.screenshot("burg_aufstand"));
++        LeaguerShowcase.film(steps, y, "film_burg_aufstand", 220, t -> yardPath(y, piece[0], t));
++        steps.add(Step.screenshot("burg_aufstand_2"));
++        steps.add(Step.once(minecraft -> {
++            Vec3 throne = rel(y, piece[0].world(piece[0].plan().throne()));
++            LeaguerShowcase.eye(y, throne.add(-2.2, 1.7, 6.6), throne.add(0.9, 0.7, 0.4));
++        }));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("burg_aufstand_thron"));
++        // die Fenster
++        steps.add(Step.command("gamemode creative"));
++        steps.add(Step.waitTicks(20));
++        steps.add(DiplomacyShowcase.quiet());
++        HoldingViewPayload[] view = {null};
++        window(steps, view, "burgfenster_aufstand", level -> HoldingTestAccess.view(level, holding[0], LeaguerShowcase.player(level)));
++        window(steps, view, "burgfenster_verwalten", level -> {
++            ServerPlayer player = LeaguerShowcase.player(level);
++            HoldingTestAccess.coffers(holding[0], 400);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.YIELD, 0);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.APPOINT, StewardKind.KNIGHT.ordinal());
++            HoldingTestAccess.order(level, holding[0], player, Holdings.TAX, ReignState.Tax.FAIR.ordinal());
++            HoldingTestAccess.days(level, holding[0], 2);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.FEAST, 0);
++            return HoldingTestAccess.view(level, holding[0], player);
++        });
++        window(steps, view, "burgfenster_bewerber", level -> {
++            ServerPlayer player = LeaguerShowcase.player(level);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.DISMISS, 0);
++            return HoldingTestAccess.view(level, holding[0], player);
++        });
++        window(steps, view, "burgfenster_bewerber_5", level -> {
++            RealmState.of(level).throne(realm).fate = RealmState.Fate.PARDONED;
++            return HoldingTestAccess.view(level, holding[0], LeaguerShowcase.player(level));
++        });
++        window(steps, view, "burgfenster_verrat", level -> {
++            ServerPlayer player = LeaguerShowcase.player(level);
++            HoldingTestAccess.order(level, holding[0], player, Holdings.APPOINT, StewardKind.LORD.ordinal());
++            HoldingTestAccess.rise(level, holding[0], true);
++            return HoldingTestAccess.view(level, holding[0], player);
++        });
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.server(Holdings::reset));
++    }
++
++    /** Leert die Burg: Die alte Besatzung ist geschlagen. */
++    private static void clear(ServerLevel level, RealmCastlePiece piece) {
++        for (Entity entity : level.getEntitiesOfClass(Entity.class, AABB.of(piece.getBoundingBox()).inflate(24.0), e -> e instanceof RealmWarriorEntity || e instanceof RealmEnvoyEntity || e instanceof InsurgentEntity
++                || e instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.WarHoundEntity)) {
++            entity.discard();
++        }
++    }
++
++    private static Vec3[] yardPath(int[] y, RealmCastlePiece piece, double t) {
++        Vec3 middle = rel(y, piece.center()).multiply(1.0, 0.0, 1.0);
++        return new Vec3[] {LeaguerShowcase.mix(middle.add(-9.0, 5.2, 12.0), middle.add(9.0, 4.2, 11.0), t), middle.add(0.0, 1.0, 1.0)};
++    }
++
++    private static void yard(int[] y, RealmCastlePiece piece, double t) {
++        Vec3[] now = yardPath(y, piece, t);
++        LeaguerShowcase.eye(y, now[0], now[1]);
++    }
++
++    private static void window(Deque<Step> steps, HoldingViewPayload[] view, String name, Function<ServerLevel, HoldingViewPayload> make) {
++        steps.add(Step.server(level -> view[0] = make.apply(level)));
++        steps.add(Step.waitTicks(12));
++        steps.add(Step.screen(minecraft -> new HoldingScreen(view[0])));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot(name));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
+index 58251c5e..44e113d2 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
+@@ -50,15 +50,15 @@ import net.minecraft.world.phys.Vec3;
+ 
+ /** Die Belagerung im Bild (seit 2.0, Teil 10): das Lager vor der Burg, ein Nachschubzug, der Ausfall in der Nacht, die weiße Fahne – und die beiden Fenster. */
+ final class LeaguerShowcase {
+-    private static final int OX = 9000;
+-    private static final int OZ = 9000;
++    static final int OX = 9000;
++    static final int OZ = 9000;
+     /** Die Mitte des Lagers und der Burg (von OX/OZ aus nach Süden gezählt). */
+     private static final int CAMP = 36;
+-    private static final int CASTLE = -44;
++    static final int CASTLE = -44;
+ 
+     private LeaguerShowcase() {}
+ 
+-    private static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
++    static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
+         boolean[] ready = {false};
+         steps.add(Step.hud(false));
+         steps.add(Step.once(minecraft -> {
+@@ -196,7 +196,7 @@ final class LeaguerShowcase {
+         }
+     }
+ 
+-    private static void eye(int[] y, Vec3 eye, Vec3 target) {
++    static void eye(int[] y, Vec3 eye, Vec3 target) {
+         LocalPlayer player = Minecraft.getInstance().player;
+         Vec3 d = target.subtract(eye);
+         float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
+@@ -207,7 +207,7 @@ final class LeaguerShowcase {
+         player.yHeadRot = player.yHeadRotO = yaw;
+     }
+ 
+-    private static Step stand(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
++    static Step stand(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
+         return Step.once(minecraft -> {
+             eye(y, new Vec3(ex, ey, ez), new Vec3(tx, ty, tz));
+             LocalPlayer player = minecraft.player;
+@@ -215,19 +215,19 @@ final class LeaguerShowcase {
+         });
+     }
+ 
+-    private static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
++    static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
+         steps.add(Step.record(name, ticks, f -> { }, f -> 2, t -> {
+             Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
+             eye(y, now[0], now[1]);
+         }));
+     }
+ 
+-    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
++    static Vec3 mix(Vec3 a, Vec3 b, double t) {
+         double s = t * t * (3.0 - 2.0 * t);
+         return a.add(b.subtract(a).scale(s));
+     }
+ 
+-    private static ServerPlayer player(ServerLevel level) {
++    static ServerPlayer player(ServerLevel level) {
+         return level.getServer().getPlayerList().getPlayers().getFirst();
+     }
+ 
+@@ -236,7 +236,7 @@ final class LeaguerShowcase {
+     }
+ 
+     /** Ein blauer Burgherr mittlerer Größe, dessen Leute vollzählig sind. */
+-    private static Realm foe() {
++    static Realm foe() {
+         for (long s = 1; s < 6000; s++) {
+             Realm realm = Realm.lesser(77, 77, s * 0x9E3779B1L);
+             if (realm.seat() == Realm.Seat.CASTLE && realm.field() == DyeColor.RED && !realm.has(Realm.Trait.UNDERMANNED)) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 4896483c..35567b2d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -158,6 +158,7 @@ final class Showcase {
+                 case "eigene_reihe" -> OwnTroopShowcase.line(steps);
+                 case "eigene_kampf" -> OwnTroopShowcase.fight(steps);
+                 case "burg_belagerung" -> LeaguerShowcase.siege(steps);
++                case "burg_verwalten" -> HoldingShowcase.govern(steps);
+                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
+                 case "truppen" -> RealmTroopShowcase.portraits(steps);
+                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java
 index 40e0556c..67b86387 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopData.java
@@ -2937,7 +3193,7 @@ index 00000000..49b625ba
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/InsurgentEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/InsurgentEntity.java
 new file mode 100644
-index 00000000..9d3ed1da
+index 00000000..968e4ee6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/InsurgentEntity.java
 @@ -0,0 +1,396 @@
@@ -3216,9 +3472,9 @@ index 00000000..9d3ed1da
 +    }
 +
 +    @Override
-+    public boolean isAlliedTo(Entity other) {
++    protected boolean considersEntityAsAlly(Entity other) {
 +        return other instanceof InsurgentEntity one && one.realm.equals(this.realm)
-+                || other instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity man && man.realm().id().equals(this.realm) || super.isAlliedTo(other);
++                || other instanceof io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity man && man.realm().id().equals(this.realm) || super.considersEntityAsAlly(other);
 +    }
 +
 +    @Override
