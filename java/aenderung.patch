@@ -212,10 +212,10 @@ index 00000000..31918bfc
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java
 new file mode 100644
-index 00000000..9dc660c7
+index 00000000..46a3e6a5
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,267 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -308,6 +308,16 @@ index 00000000..9dc660c7
 +        steps.add(Step.waitTicks(60));
 +    }
 +
++    /** Für die Kamera: Niemand steht ihr im Weg. */
++    private static void clear(ServerLevel level, int[] y) {
++        double far = 34.0;
++        for (RevellerEntity who : Markets.visitors(MARKET[0])) {
++            who.teleportTo(HonourShowcase.OX + far, y[0], HonourShowcase.OZ + far);
++            far += 1.4;
++        }
++        level.getEntitiesOfClass(CitizenEntity.class, new AABB(GUEST[0].blockPosition()).inflate(40.0)).forEach(net.minecraft.world.entity.Entity::discard);
++    }
++
 +    private static void end(Deque<Step> steps) {
 +        steps.add(Step.server(level -> {
 +            Markets.force(level, false);
@@ -327,22 +337,24 @@ index 00000000..9dc660c7
 +        // an den Buden entlang: erst die ganze Bude, dann näher an die Theke
 +        for (FairProp kind : FairProp.STALLS) {
 +            steps.add(Step.server(level -> {
-+                // (für die Kamera: Sonst steht immer jemand davor)
-+                Vec3 front = near(kind, 0.0, 0.0, 3.0).add(HonourShowcase.OX, y[0], HonourShowcase.OZ);
-+                level.getEntitiesOfClass(CitizenEntity.class, new AABB(front, front).inflate(7.0)).forEach(net.minecraft.world.entity.Entity::discard);
-+                put(GUEST[0], y, near(kind, kind == FairProp.STAGE ? 2.4 : 1.15, 0.0, kind == FairProp.STAGE ? 3.4 : 2.0), near(kind, 0.0, 0.0, 0.0));
++                clear(level, y);
++                put(GUEST[0], y, near(kind, kind == FairProp.STAGE ? 2.6 : 1.9, 0.0, kind == FairProp.STAGE ? 3.0 : 2.0), near(kind, 0.0, 0.0, 0.0));
 +            }));
 +            steps.add((minecraft, t) -> {
-+                HonourShowcase.eye(y, near(kind, -1.9, 2.1, 5.2), near(kind, 0.0, 1.45, 0.0));
++                HonourShowcase.eye(y, near(kind, -2.1, 2.3, 5.4), near(kind, 0.0, 1.5, 0.0));
 +                return t > 12;
 +            });
-+            CourtShowcase.film(steps, y, "film_markt_" + kind.id(), 56, t -> new Vec3[] {HonourShowcase.mix(near(kind, -1.9, 2.1, 5.2), near(kind, -0.5, 1.9, 3.5), t), near(kind, 0.0, 1.45, 0.0)});
++            CourtShowcase.film(steps, y, "film_markt_" + kind.id(), 56, t -> new Vec3[] {HonourShowcase.mix(near(kind, -2.1, 2.3, 5.4), near(kind, -0.6, 1.95, 3.7), t), near(kind, 0.0, 1.5, 0.0)});
 +            steps.add(Step.screenshot("markt_" + kind.id()));
 +        }
 +        // ein Hund wird gekauft
-+        steps.add(Step.server(level -> put(GUEST[1], y, near(FairProp.ANIMALS, 0.4, 0.0, 2.3), near(FairProp.ANIMALS, 0.0, 0.0, 0.0))));
++        steps.add(Step.server(level -> {
++            clear(level, y);
++            put(GUEST[0], y, new Vec3(18.0, 0.0, 18.0), Vec3.ZERO);
++            put(GUEST[1], y, near(FairProp.ANIMALS, 0.9, 0.0, 2.3), near(FairProp.ANIMALS, 0.0, 0.0, 0.0));
++        }));
 +        steps.add((minecraft, t) -> {
-+            HonourShowcase.eye(y, near(FairProp.ANIMALS, -2.6, 1.9, 4.4), near(FairProp.ANIMALS, 0.3, 0.9, 1.6));
++            HonourShowcase.eye(y, near(FairProp.ANIMALS, -2.8, 2.0, 4.6), near(FairProp.ANIMALS, 0.3, 0.9, 1.6));
 +            return t > 12;
 +        });
 +        HonourShowcase.film(steps, y, "film_markt_hund", 110, f -> {
@@ -358,7 +370,7 @@ index 00000000..9dc660c7
 +                    }
 +                });
 +            }
-+        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.ANIMALS, -2.6, 1.9, 4.4), near(FairProp.ANIMALS, -1.8, 1.5, 4.0), t), near(FairProp.ANIMALS, 0.3, 0.9, 1.6)});
++        }, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.ANIMALS, -2.8, 2.0, 4.6), near(FairProp.ANIMALS, -2.0, 1.5, 4.0), t), near(FairProp.ANIMALS, 0.3, 0.9, 1.6)});
 +        steps.add(Step.screenshot("markt_hund"));
 +        for (FairProp kind : new FairProp[] {FairProp.SWEETS, FairProp.ARMS, FairProp.ANIMALS, FairProp.MAPS}) {
 +            window(steps, y, kind, "fenster_markt_" + kind.id(), -1);
@@ -450,6 +462,7 @@ index 00000000..9dc660c7
 +                    Coins.give(GUEST[1], 20);
 +                }
 +            }));
++            steps.add(Step.server(level -> clear(level, y)));
 +            steps.add((minecraft, t) -> {
 +                HonourShowcase.eye(y, at[0].add(at[1].scale(4.6)).add(-at[1].z * 1.4, 1.8, at[1].x * 1.4), at[0].add(0.0, 1.2, 0.0));
 +                return t > 16;
@@ -812,10 +825,10 @@ index 2ef51409..2bf24266 100644
          Nobles.Peers peers = Nobles.known(server, lord);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MarketLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MarketLang.java
 new file mode 100644
-index 00000000..7230d713
+index 00000000..9ce46052
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MarketLang.java
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,145 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zum Jahrmarkt (seit 2.0). */
@@ -934,6 +947,7 @@ index 00000000..7230d713
 +        fair(text, "oracle.welcome.1", "Sit down, %s. The crystal has told me about you. What do you want to know?", "Setz dich, %s. Die Kugel hat mir schon von dir erzählt. Was willst du wissen?");
 +        fair(text, "oracle.welcome.2", "Ah, %s. I expected you earlier. Or later. Ask.", "Ah, %s. Ich habe dich früher erwartet. Oder später. Frag.");
 +        fair(text, "oracle.welcome.3", "Three things I see today: where something lies, what is coming, and who speaks of you. Where shall we begin, %s?", "Drei Dinge sehe ich heute: wo etwas liegt, was kommt und wer über dich redet. Womit fangen wir an, %s?");
++        fair(text, "oracle.title", "The Crystal Ball", "Die Kristallkugel");
 +        fair(text, "oracle.ask.0", "Draw a card for me", "Leg mir die Karten");
 +        fair(text, "oracle.ask.1", "Show me a place where something waits", "Zeig mir einen Ort, an dem etwas wartet");
 +        fair(text, "oracle.ask.2", "What will the next days bring?", "Was bringen die nächsten Tage?");
@@ -1550,10 +1564,49 @@ index 3b53b5fe..0df3096f 100644
          return values()[Math.floorMod(ordinal, values().length)];
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/FairPropEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/FairPropEntity.java
-index c97a85e2..4888bcdc 100644
+index c97a85e2..589f74b8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/FairPropEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/FairPropEntity.java
-@@ -108,10 +108,11 @@ public class FairPropEntity extends Entity {
+@@ -10,7 +10,11 @@ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntityAttachment;
++import net.minecraft.world.entity.EntityAttachments;
++import net.minecraft.world.entity.EntityDimensions;
+ import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.Pose;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.storage.ValueInput;
+@@ -49,9 +53,18 @@ public class FairPropEntity extends Entity {
+         this.entityData.set(DATA_KIND, (byte) kind.ordinal());
+         this.entityData.set(DATA_TURN, (byte) Math.floorMod(turn, 4));
+         this.setCustomName(kind == FairProp.PODIUM ? null : Component.translatable("fair.kingdomsatwar." + kind.id()));
++        this.refreshDimensions();
+         this.setBoundingBox(this.makeBoundingBox());
+     }
+ 
++    /** Der Name einer Bude steht über ihrem Dach, nicht mitten im Gesicht des Händlers. */
++    @Override
++    public EntityDimensions getDimensions(Pose pose) {
++        EntityDimensions plain = super.getDimensions(pose);
++        return this.entityData == null || !this.kind().market() ? plain
++                : plain.withAttachments(EntityAttachments.builder().attach(EntityAttachment.NAME_TAG, 0.0f, 3.1f, 0.0f));
++    }
++
+     public FairProp kind() {
+         return FairProp.of(this.entityData.get(DATA_KIND));
+     }
+@@ -82,6 +95,7 @@ public class FairPropEntity extends Entity {
+     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+         super.onSyncedDataUpdated(key);
+         if (key.equals(DATA_KIND) || key.equals(DATA_TURN)) {
++            this.refreshDimensions();
+             this.setBoundingBox(this.makeBoundingBox());
+         }
+     }
+@@ -108,10 +122,11 @@ public class FairPropEntity extends Entity {
          return true;
      }
  
@@ -3023,7 +3076,7 @@ index 00000000..3107db28
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Oracle.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Oracle.java
 new file mode 100644
-index 00000000..fc489f18
+index 00000000..7a6dd137
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Oracle.java
 @@ -0,0 +1,172 @@
@@ -3096,7 +3149,7 @@ index 00000000..fc489f18
 +            boolean open = (purse >= PRICE[i] || player.hasInfiniteMaterials()) && !(i == CARDS && Tarot.drewToday(player));
 +            choices.add(new TalkPayload.Choice(Component.translatable("fair.kingdomsatwar.oracle.ask." + i), PRICE[i], open));
 +        }
-+        TalkPayload.say(player, teller, Component.translatable("fair.kingdomsatwar.fortune"), new ItemStack(Items.AMETHYST_CLUSTER), Component.translatable(teller.professionKey()), text, choices);
++        TalkPayload.say(player, teller, Component.translatable("fair.kingdomsatwar.oracle.title"), new ItemStack(Items.AMETHYST_CLUSTER), Component.translatable(teller.professionKey()), text, choices);
 +    }
 +
 +    /** Der Spieler hat gefragt: bezahlen, in die Kugel schauen, antworten. */
