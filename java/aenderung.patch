@@ -1,3 +1,76 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index e9b4d241..25099ea3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -140,26 +140,46 @@ public final class ShowcaseRunner {
+ 
+     /** Zwischenbilder für Zeitlupen: So weit zwischen dem vorigen und diesem Tick wird gezeichnet (NaN: wie das Spiel es will). */
+     static float between = Float.NaN;
+-    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field residual;
+-    private static java.lang.reflect.@org.jspecify.annotations.Nullable Field frozen;
+ 
+-    @SubscribeEvent
+-    static void beforeFrame(RenderFrameEvent.Pre event) {
+-        if (Float.isNaN(between)) {
++    /**
++     * Die Uhr des Spiels für Zwischenbilder: Sie zeigt den Augenblick zwischen zwei Ticks, den die Aufnahme haben will. Sie muss schon stimmen, wenn das Spiel die
++     * Wesen und Teilchen für das Bild einsammelt – das geschieht vor {@link RenderFrameEvent.Pre}; bis 1.1.2027 standen sie in den Zwischenbildern deshalb still.
++     */
++    private static final class FilmClock extends net.minecraft.client.DeltaTracker.Timer {
++        FilmClock() {
++            super(20.0f, 0L, mspt -> mspt);
++        }
++
++        @Override
++        public float getGameTimeDeltaPartialTick(boolean anyway) {
++            return Float.isNaN(between) ? super.getGameTimeDeltaPartialTick(anyway) : between;
++        }
++    }
++
++    /** Setzt die {@link FilmClock} ein (einmal; sie übernimmt den Stand der alten Uhr). */
++    private static void filmClock(Minecraft minecraft) {
++        net.minecraft.client.DeltaTracker old = minecraft.getDeltaTracker();
++        if (old instanceof FilmClock) {
+             return;
+         }
+         try {
+-            Object tracker = event.getPartialTick();
+-            if (residual == null) {
+-                residual = tracker.getClass().getDeclaredField("deltaTickResidual");
+-                residual.setAccessible(true);
+-                frozen = tracker.getClass().getDeclaredField("frozen");
+-                frozen.setAccessible(true);
++            FilmClock clock = new FilmClock();
++            for (java.lang.reflect.Field field : net.minecraft.client.DeltaTracker.Timer.class.getDeclaredFields()) {
++                if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
++                    field.setAccessible(true);
++                    field.set(clock, field.get(old));
++                }
++            }
++            int set = 0;
++            for (java.lang.reflect.Field field : Minecraft.class.getDeclaredFields()) {
++                if (field.getType() == net.minecraft.client.DeltaTracker.Timer.class) {
++                    field.setAccessible(true);
++                    field.set(minecraft, clock);
++                    set++;
++                }
+             }
+-            residual.setFloat(tracker, between);
+-            frozen.setBoolean(tracker, false);
++            LOGGER.info("[Showcase] Filmuhr eingesetzt ({} Stelle, gilt: {})", set, minecraft.getDeltaTracker() == clock);
+         } catch (ReflectiveOperationException | RuntimeException e) {
+-            between = Float.NaN;
+             LOGGER.error("[Showcase] Zwischenbilder gehen nicht", e);
+         }
+     }
+@@ -421,6 +441,7 @@ public final class ShowcaseRunner {
+                 switch (state[2]) {
+                     case 0 -> {
+                         if (state[0] == 0) {
++                            filmClock(minecraft);
+                             minecraft.player.connection.sendCommand("tick freeze");
+                         }
+                         between = 1.0f;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 index b1ceb491..8a3e6b53 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
