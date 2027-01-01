@@ -71,6 +71,39 @@ def koepfe(k: Kit) -> None:
     q = k.sub(q, "2", (0, -2.0, -0.6), (42, 0, 0))
     box(m, q, -1.4, 1.4, -2.0, 0.6, -1.5, 1.3, "kappe")
 
+    k.piece("h_wreath")                                                                         # Blumenkranz vom Dorffest, hinten hängen Bänder herunter
+    b = k.on("head", pivot=(0, -6.4, 0), rotation=(-7, 0, 0))
+    for a in (0, 90):
+        q = k.sub(b, f"r{a}", (0, 0, 0), (0, a, 0))
+        for sx in (-1, 1):
+            box(m, q, *sorted((3.65 * sx, 4.25 * sx)), -0.45, 0.35, -4.1, 4.1, "laub")
+    blumen = ("bluete_w", "bluete_r", "bluete_g", "bluete_b")
+    for i in range(12):
+        q = k.sub(k.sub(b, f"b{i}", (0, 0, 0), (0, 30 * i + 8, 0)), "k", (0, -0.25 + 0.25 * (i % 2), -4.25 - 0.35 * (i % 3 == 1)), (12, 0, 18 * (i % 3) - 18))
+        r = (0.95, 0.72, 0.84)[i % 3]
+        box(m, q, -r, r, -r, r, -0.45, 0.25, blumen[(i * 5) % 4])
+        box(m, q, -0.34, 0.34, -0.34, 0.34, -0.65, 0.0, "bluete_g" if (i * 5) % 4 != 2 else "bluete_w")
+    for i, x in enumerate((-1.5, 0.0, 1.5)):
+        q = k.sub(b, f"band{i}", (x, 0.2, 4.1), (-10 + 4 * (i % 2), 0, 5 * (i - 1)))
+        box(m, q, -0.5, 0.5, 0.0, 6.8 - 1.1 * (i % 2), -0.1, 0.1, ("band", "bluete_w", "schal")[i])
+
+    k.piece("h_jester")                                                                         # die Kappe eines Gauklers: zwei Farben, zwei Hörner, an jedem ein Glöckchen
+    b = k.on("head", pivot=(0, -6.6, 0), rotation=(-5, 0, 0))
+    for sx, mat in ((-1, "kappe"), (1, "mieder")):
+        box(m, b, *sorted((0.0, 3.95 * sx)), -2.1, 1.5, -3.95, 3.95, mat)
+        box(m, b, *sorted((0.0, 3.3 * sx)), -3.1, -1.9, -3.2, 3.3, mat)
+        q = k.sub(b, "hr" if sx < 0 else "hl", (2.1 * sx, -2.2, 0.2), (0, 0, 52 * sx))
+        box(m, q, -1.9, 1.9, -3.4, 0.9, -1.9, 1.9, mat)
+        q = k.sub(q, "2", (0, -3.1, 0), (0, 0, 46 * sx))
+        box(m, q, -1.3, 1.3, -3.3, 0.5, -1.3, 1.3, mat)
+        q = k.sub(q, "3", (0, -3.0, 0), (0, 0, 34 * sx))
+        box(m, q, -0.75, 0.75, -2.4, 0.4, -0.75, 0.75, mat)
+        box(m, q, -0.85, 0.85, -3.8, -2.2, -0.85, 0.85, "ring")
+        box(m, b, *sorted((3.3 * sx, 4.1 * sx)), 1.2, 4.6, -2.0, 2.4, mat)
+    for i in range(5):
+        q = k.sub(b, f"z{i}", (-3.1 + 1.55 * i, 1.4, -3.95), (0, 0, 45))
+        box(m, q, -0.75, 0.75, -0.75, 0.75, -0.12, 0.3, "kappe" if i % 2 else "mieder")
+
     k.piece("h_mine")                                                                           # der lederne Grubenhelm mit einer Kerze in Lehm
     b = k.on("head", rotation=(-3, 0, 0))
     box(m, b, -3.9, 3.9, -7.4, -5.6, -3.95, 3.95, "grubenleder")
@@ -321,6 +354,62 @@ def geraet(k: Kit) -> None:
     box(m, t, -0.14, 0.14, -4.2, 4.4, -7.2, 0.0, "kleid")
     box(m, t, -0.18, 0.18, -4.3, 4.5, -7.9, -7.0, "schal")
     box(m, t, -0.17, 0.17, -1.4, 1.6, -5.0, -2.2, "mieder")
+    k.piece("wt_flute")                                                                         # eine Blockflöte aus hellem Holz (+y: Mundstück)
+    b = k.on("weapon_r")
+    octa(m, b, -4.6, 5.4, 0.55, "krug")
+    octa(m, b, -5.6, -4.4, 0.82, "krug")
+    octa(m, b, 3.6, 4.4, 0.74, "ring")
+    octa(m, b, 5.2, 7.0, 0.48, "brot", False)
+    box(m, b, -0.3, 0.3, 4.5, 5.1, -0.72, -0.45, "grubenleder")
+    for i in range(4):
+        box(m, b, -0.2, 0.2, -3.4 + 1.7 * i, -3.0 + 1.7 * i, -0.66, -0.5, "grubenleder")
+    k.piece("wt_fiddle")                                                                        # Fidel in der Linken (der Hals dort, der Leib an der Brust), der Bogen in der Rechten
+    b = k.on("weapon_l")
+    box(m, b, -0.55, 0.55, -2.2, 5.0, -0.45, 0.35, "grubenleder")
+    box(m, b, -1.15, 1.15, -4.4, -2.0, -0.35, 0.55, "krug")
+    for x, y in ((-1.5, -3.9), (-1.5, -2.8), (1.5, -3.9), (1.5, -2.8)):
+        box(m, b, x - 0.45, x + 0.45, y - 0.2, y + 0.2, -0.15, 0.25, "grubenleder")
+    box(m, b, -1.9, 1.9, 4.2, 12.6, -0.9, 0.9, "krug")
+    box(m, b, -2.7, 2.7, 4.9, 7.6, -0.85, 0.85, "krug")
+    box(m, b, -2.9, 2.9, 9.0, 12.0, -0.85, 0.85, "krug")
+    box(m, b, -1.3, 1.3, 7.9, 8.3, -1.55, -0.8, "brot")
+    for x in (-0.66, 0.0, 0.66):
+        box(m, b, x - 0.08, x + 0.08, -3.4, 11.4, -1.5, -1.36, "leinen")
+    for sx in (-1, 1):
+        box(m, b, *sorted((1.5 * sx, 1.9 * sx)), 7.2, 9.0, -0.98, -0.85, "grubenleder")
+    b = k.on("weapon_r")
+    octa(m, b, -13.4, 2.2, 0.28, "shaft", False)
+    box(m, b, -0.3, 0.3, 0.2, 1.8, -1.2, 0.2, "grubenleder")
+    box(m, k.sub(b, "spitze", (0, -13.2, 0), (24, 0, 0)), -0.25, 0.25, -1.4, 0.2, -0.25, 0.25, "shaft")
+    box(m, b, -0.2, 0.2, -13.6, 0.9, -1.15, -1.0, "leinen")
+    k.piece("wt_tabor")                                                                         # eine Trommel am Gurt vor dem Bauch, zwei Schlägel
+    b = k.on("belly", pivot=(0, 1.0, -8.4), rotation=(10, 0, 0))
+    octa(m, b, -2.3, 2.6, 4.3, "kleid")
+    for y in (-2.9, 2.0):
+        octa(m, b, y, y + 0.9, 4.65, "krug")
+    octa(m, b, -3.05, -2.7, 4.1, "leinen")
+    for i in range(8):
+        q = k.sub(b, f"s{i}", (0, 0, 0), (0, 45 * i + 22, 0))
+        box(m, k.sub(q, "a", (0, -0.1, -4.5), (0, 0, 16 if i % 2 else -16)), -0.14, 0.14, -2.3, 2.3, -0.14, 0.14, "leinen")
+    for sx in (-1, 1):
+        box(m, k.sub(b, "gr" if sx < 0 else "gl", (4.3 * sx, -1.4, 0.6), (-6, 0, 0)), *sorted((-0.1 * sx, 0.45 * sx)), -0.6, 0.6, 0.0, 6.4, "strap_plain")
+    for hand in ("weapon_r", "weapon_l"):
+        b = k.on(hand)
+        octa(m, b, -6.6, 2.0, 0.32, "shaft", False)
+        octa(m, b, -7.6, -6.2, 0.62, "krug")
+    k.piece("wt_torch")                                                                         # die Fackel des Feuerspeiers
+    b = k.on("weapon_r")
+    octa(m, b, -7.0, 4.4, 0.5, "shaft", False)
+    octa(m, b, -9.4, -6.6, 1.05, "strap_plain")
+    octa(m, b, -11.2, -9.2, 1.0, "glut")
+    box(m, b, -0.6, 0.6, -13.4, -10.8, -0.6, 0.6, "glut")
+    k.piece("wt_sack")                                                                          # im Sack: bis zur Hüfte hochgezogen, oben umgeschlagen
+    b = k.on("hips", pivot=(0, 0, -1.7), rotation=(-4, 0, 0))
+    octa(m, b, 0.2, 8.0, 6.2, "sack")
+    octa(m, b, 7.6, 11.6, 6.4, "sack")
+    octa(m, b, -1.4, 0.6, 6.5, "sack_rand")
+    for sx in (-1, 1):
+        box(m, k.sub(b, "zr" if sx < 0 else "zl", (5.3 * sx, 10.8, -1.0), (0, 0, -38 * sx)), -0.9, 0.9, -0.4, 2.2, -0.9, 0.9, "sack")
     k.piece("wt_doll")                                                                          # eine Stoffpuppe, an einem Arm gehalten
     b = k.on("hand_r", pivot=(0.2, 1.2, -0.2), rotation=(0, 0, 6))
     box(m, b, -0.5, 0.5, -0.5, 2.6, -0.45, 0.45, "leinen")
@@ -377,6 +466,8 @@ def materials() -> dict:
         "kittel": P.cloth("field", 0.46, 0.17, 1.8), "kittel_rand": P.cloth("field", 0.38, 0.10, 1.8), "kittel_saum": P.cloth("field", 0.44, 0.18, 1.8, hem=hem("b", 0.5, "charge", 0.5)),
         "ruesche": P.cloth("linen", 0.74, 0.24, 0.8), "mieder": P.cloth("charge", 0.42, 0.10, 1.6, hem=hem("tb", 0.5, "charge", 0.58)), "schnur": P.cloth("linen", 0.60, 0.05, 1.2),
         "kleid": P.cloth("field", 0.46, 0.22, 1.5), "kleid_saum": P.cloth("field", 0.44, 0.24, 1.5, hem=hem("b", 1.0, "charge", 0.5)), "weste2": P.cloth("field", 0.42, 0.08, 2.0, hem=hem("lrb", 0.5, "field", 0.30)),
+        "laub": P.cloth("herb", 0.44, 0.26, 0.7), "bluete_w": P.cloth("white", 0.84, 0.08, 1.0), "bluete_r": P.cloth("rot", 0.52, 0.12, 1.0), "bluete_g": P.cloth("gelb", 0.60, 0.10, 1.0),
+        "bluete_b": P.cloth("blau", 0.54, 0.12, 1.0), "sack": P.cloth("jute", 0.50, 0.24, 1.1), "sack_rand": P.cloth("jute", 0.58, 0.20, 1.0, hem=hem("b", 0.5, "jute", 0.34)),
         "schuerze": P.cloth("linen", 0.68, 0.13, 1.9), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
         "papier": R.ringel("linen", "bone", 0.9, 0.74), "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
@@ -437,6 +528,7 @@ PALETTES = {
     "stein": _farbe("grey", "brown", hide="black"), "russ": _farbe("night", "orange", cloth="night"), "mehl": _farbe("white", "ochre", leather="tan", cloth="grey"),
     "blut": _farbe("red", "white", hide="black", cloth="grey"), "kraut": _farbe("green", "white", cloth="moss"), "see": _farbe("moss", "blue", leather="tan", cloth="ochre"),
     "hirte": _farbe("brown", "ochre", leather="tan", cloth="grey", fur="white"), "magd": _farbe("night", "red", "grey"), "erde": _farbe("brown", "moss", "ochre", cloth="grey"),
+    "gaukler": _farbe("red", "yellow", leather="tan", cloth="night"), "papagei": _farbe("green", "orange", leather="tan", cloth="wine"),
     "nacht": _farbe("night", "wine", "black", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
     "blutnacht": _farbe("black", "red", "wine", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
 }
@@ -496,6 +588,12 @@ ROLES = {
     # ---- wer vor dem Krieg flieht (seit Vorschau 23)
     "refugee": _rolle("erde stein hirte flachs", ("a_torn n_arms n_hands b_rope l_wraps k_bundle", "t_rags t_rags t_tunic+s_tunic", "x_bandage h_hood h_felt - h_hood", "p_shawl c_half -"),
                       (f"t_bodice {ARM} b_cord {ROCK} k_bundle", "h_kerchief h_kerchief h_hood x_bandage", "p_shawl p_shawl c_half -")),
+    # ---- die Festgäste, Spielleute und Gaukler (seit Vorschau 26)
+    "reveller": _rolle("wein blau kraut ocker see", (f"{ARM} l_hose", "t_tunic+s_tunic+b_sash t_waist+b_belt t_waist+v_vest+b_sash", "h_beret+x_feather h_felt h_straw h_wreath -"),
+                       (f"t_bodice {ARM} b_cord {ROCK}", "h_wreath h_wreath h_wreath h_kerchief")),
+    "minstrel": _rolle("gaukler samt kraut", ("t_waist v_vest a_puffy n_hands b_sash l_hose", "h_beret+x_feathers h_chaperon h_beret+x_feather"),
+                       (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK}", "h_beret+x_feathers h_beret+x_feather")),
+    "juggler": _rolle("gaukler papagei", ("t_waist a_puffy n_hands b_sash l_hose h_jester",), ("t_waist a_puffy n_hands b_sash l_hose h_jester",)),
     "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }
@@ -529,6 +627,9 @@ LEUTE = {
     "refugee": dict(wear="t_rags a_torn n_arms n_hands b_rope l_wraps k_bundle x_bandage c_half", c=dict(field="brown", charge="moss", border="ochre", leather="brown", hide="brown", cloth="grey"), face="m6", hair="short", beard="full", people=6),
     "refugee2": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe k_bundle h_kerchief p_shawl", c=dict(field="grey", charge="brown", leather="brown", hide="black", cloth="brown"), face="f1", hair="long", beard="", people=2),
     "child": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe wt_doll", c=dict(field="moss", charge="red", border="ochre", leather="brown", hide="brown", cloth="brown"), face="f1", hair="tail", beard="", people=4),
+    "tanzt": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_wreath", c=dict(field="blue", charge="red", border="white", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=1),
+    "spielt": dict(wear="t_waist v_vest a_puffy n_hands b_sash l_hose h_beret x_feathers", c=dict(field="red", charge="yellow", leather="tan", hide="brown", cloth="night"), face="m6", hair="short", beard="goatee", people=0),
+    "gaukelt": dict(wear="t_waist a_puffy n_hands b_sash l_hose h_jester", c=dict(field="red", charge="yellow", leather="tan", hide="brown", cloth="night"), face="m1", hair="short", beard="", people=4),
     "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=0),
 }
 

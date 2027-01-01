@@ -15,6 +15,12 @@
   "h_felt": [
    "h_felt_head"
   ],
+  "h_wreath": [
+   "h_wreath_head"
+  ],
+  "h_jester": [
+   "h_jester_head"
+  ],
   "h_mine": [
    "h_mine_head"
   ],
@@ -117,6 +123,24 @@
   ],
   "wt_trumpet": [
    "wt_trumpet_weapon_r"
+  ],
+  "wt_flute": [
+   "wt_flute_weapon_r"
+  ],
+  "wt_fiddle": [
+   "wt_fiddle_weapon_l",
+   "wt_fiddle_weapon_r"
+  ],
+  "wt_tabor": [
+   "wt_tabor_belly",
+   "wt_tabor_weapon_r",
+   "wt_tabor_weapon_l"
+  ],
+  "wt_torch": [
+   "wt_torch_weapon_r"
+  ],
+  "wt_sack": [
+   "wt_sack_hips"
   ],
   "wt_doll": [
    "wt_doll_hand_r"
@@ -430,6 +454,30 @@
    "hide": "brown",
    "fur": "bear",
    "cloth": "grey",
+   "gem": "topaz"
+  },
+  "gaukler": {
+   "field": "red",
+   "charge": "yellow",
+   "border": "yellow",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "night",
+   "gem": "topaz"
+  },
+  "papagei": {
+   "field": "green",
+   "charge": "orange",
+   "border": "orange",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "wine",
    "gem": "topaz"
   },
   "nacht": {
@@ -1938,6 +1986,109 @@
    ],
    "moves": "alltag"
   },
+  "reveller_m": {
+   "wear": [
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "t_tunic+s_tunic+b_sash",
+     "t_waist+b_belt",
+     "t_waist+v_vest+b_sash"
+    ],
+    [
+     "h_beret+x_feather",
+     "h_felt",
+     "h_straw",
+     "h_wreath",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "reveller_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_wreath",
+     "h_wreath",
+     "h_wreath",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "minstrel_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_chaperon",
+     "h_beret+x_feather"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "minstrel_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_beret+x_feather"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "juggler_m": {
+   "wear": [
+    "t_waist",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_hose",
+    "h_jester"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "juggler_f": {
+   "wear": [
+    "t_waist",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_hose",
+    "h_jester"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
   "child_m": {
    "wear": [
     "t_tunic",
@@ -2195,6 +2346,22 @@
    "stein",
    "hirte",
    "flachs"
+  ],
+  "reveller": [
+   "wein",
+   "blau",
+   "kraut",
+   "ocker",
+   "see"
+  ],
+  "minstrel": [
+   "gaukler",
+   "samt",
+   "kraut"
+  ],
+  "juggler": [
+   "gaukler",
+   "papagei"
   ],
   "child": [
    "ocker",

@@ -35,18 +35,18 @@ public final class Envoys {
 
     public static final DeferredHolder<EntityType<?>, EntityType<RealmEnvoyEntity>> REALM_ENVOY = ModEntities.ENTITIES.registerEntityType(
             "realm_envoy", RealmEnvoyEntity::new, MobCategory.MISC,
-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
 
     /** Ein Bote, der für den Krieg der Reiche um einen Spieler wirbt (seit 2.0, Teil 10). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity>> MESSENGER = ModEntities.ENTITIES.registerEntityType(
             "realm_messenger", io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity::new, MobCategory.MISC,
-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
 
     /** Der Statthalter einer eroberten Burg und die Bauern, die sich gegen ihren neuen Herrn erheben (seit 2.0, Teil 10). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.holding.StewardEntity>> STEWARD = ModEntities.ENTITIES.registerEntityType(
             "castle_steward", io.github.sirschrolli.kingdomsatwar.war.holding.StewardEntity::new, MobCategory.MISC,
-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity>> INSURGENT = ModEntities.ENTITIES.registerEntityType(
             "castle_insurgent", io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity::new, MobCategory.MISC,
-            builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
 }

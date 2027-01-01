@@ -68,7 +68,8 @@ public final class Recruitment {
      * geladen ist. Verliehene zählen weiter bei ihrem Herrn, geliehene nicht (seit 1.0 Beta 17).
      */
     public static int armySize(ServerLevel level, UUID owner) {
-        return Math.max(0, ArmyRoster.of(level.getServer()).count(owner)
+        // (die Leute seiner Adelshäuser kommen obendrauf, seit 2.0)
+        return Math.max(0, ArmyRoster.of(level.getServer()).count(owner) - io.github.sirschrolli.kingdomsatwar.court.Nobles.men(level.getServer(), owner)
                 + io.github.sirschrolli.kingdomsatwar.group.TroopLoans.balance(level.getServer(), owner));
     }
 }

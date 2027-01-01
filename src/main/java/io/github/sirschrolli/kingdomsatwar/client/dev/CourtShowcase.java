@@ -42,11 +42,11 @@ final class CourtShowcase {
 
     private CourtShowcase() {}
 
-    private static final ServerPlayer[] LORD = {null};
-    private static final Town[] HOME = {null};
+    static final ServerPlayer[] LORD = {null};
+    static final Town[] HOME = {null};
 
     /** Die Siedlung mit Banner, Thronsaal und ein paar Häusern; der Graf ist da. */
-    private static void town(Deque<Step> steps, int[] y, boolean hall) {
+    static void town(Deque<Step> steps, int[] y, boolean hall) {
         HonourShowcase.land(steps, y, 2_600, true);
         steps.add(HonourShowcase.look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
         double[][] trees = {{-7, -19}, {8, -20}, {-20, -24}, {21, -25}, {-34, 2}, {35, 0}, {-30, 24}, {31, 26}, {-31, 44}, {32, 46}};
@@ -87,21 +87,21 @@ final class CourtShowcase {
     }
 
     /** Eine Stelle im Thronsaal (Maße des Bauplans). */
-    private static Vec3 hall(double x, double y, double z) {
+    static Vec3 hall(double x, double y, double z) {
         return new Vec3(x + 0.5, y, HALL + z + 0.5);
     }
 
-    private static void film(Deque<Step> steps, int[] y, String name, int ticks, java.util.function.DoubleFunction<Vec3[]> path) {
+    static void film(Deque<Step> steps, int[] y, String name, int ticks, java.util.function.DoubleFunction<Vec3[]> path) {
         HonourShowcase.film(steps, y, name, ticks, f -> { }, path);
     }
 
     /** Wo der Erste (oder Zweite) vor dem Thron gerade ist, in den Maßen der Vorführung. */
-    private static Vec3 where(int[] y, int id, Vec3 last) {
+    static Vec3 where(int[] y, int id, Vec3 last) {
         Entity who = Minecraft.getInstance().level.getEntity(id);
         return who == null ? last : who.position().subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ);
     }
 
-    private static void sit(ServerLevel level, int y, String... cases) {
+    static void sit(ServerLevel level, int y, String... cases) {
         BlockPos throne = new BlockPos(HonourShowcase.OX, y + 4, HonourShowcase.OZ + HALL + 8);
         LORD[0].stopRiding();
         Court.renew(level.getServer(), LORD[0].getUUID(), cases);
@@ -109,15 +109,15 @@ final class CourtShowcase {
         Court.onSit(LORD[0], throne, Direction.NORTH);
     }
 
-    private static Step stage(String stage, int most) {
+    static Step stage(String stage, int most) {
         return (minecraft, t) -> t > most || Court.stage(LORD[0].getUUID()).startsWith(stage);
     }
 
-    private static Step answer(int kind, int value) {
+    static Step answer(int kind, int value) {
         return Step.server(level -> Court.answer(LORD[0], kind, value));
     }
 
-    private static void window(Deque<Step> steps, String name, java.util.function.Supplier<CourtScreen> screen) {
+    static void window(Deque<Step> steps, String name, java.util.function.Supplier<? extends net.minecraft.client.gui.screens.Screen> screen) {
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.waitTicks(8));
         steps.add(Step.screen(minecraft -> screen.get()));
@@ -134,10 +134,10 @@ final class CourtShowcase {
         CourtierEntity second = level.getEntity(who[1]) instanceof CourtierEntity one ? one : first;
         // (den Namen kennt nur der Server; auf dem Client steht er im Namensschild)
         return new CourtViewPayload(id, trial, who[0], who[1], first == null ? "?" : name(first), second == null ? "?" : name(second), first == null ? "peasant" : first.trade(),
-                first != null && first.isFeminine(), List.of(), 90, waiting, epithet, false, asked, answer, right, coins, mood, fame);
+                first != null && first.isFeminine(), List.of(), 90, waiting, epithet, false, asked, answer, right, coins, mood, fame, "", 0, 0);
     }
 
-    private static String name(CourtierEntity who) {
+    static String name(CourtierEntity who) {
         return who.getCustomName() == null ? "?" : who.getCustomName().getString();
     }
 
@@ -191,7 +191,7 @@ final class CourtShowcase {
             CourtierEntity first = Court.first(LORD[0].getUUID());
             who[0] = who[1] = first == null ? 0 : first.getId();
         }));
-        film(steps, y, "film_hof_spielmann", 90, t -> new Vec3[] {HonourShowcase.mix(hall(-1.8, 3.2, 6.6), hall(-0.8, 2.7, 6.3), t), hall(0.0, 1.9, 4.7)});
+        film(steps, y, "film_hof_spielmann", 90, t -> new Vec3[] {HonourShowcase.mix(hall(-1.9, 3.8, 7.3), hall(-1.1, 3.3, 7.0), t), hall(0.1, 2.25, 4.7)});
         window(steps, "fenster_hof_spielmann", () -> new CourtScreen(view("bard", false, who, 1, "just", 0, -1, true, 0, 0, 0)));
         // das Gericht
         steps.add(Step.server(level -> {
@@ -250,7 +250,7 @@ final class CourtShowcase {
             double yaw = Math.toRadians(crier == null ? 0.0 : crier.getYRot());
             Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
             Vec3 beside = new Vec3(ahead.z, 0.0, -ahead.x);
-            return new Vec3[] {last[0].add(ahead.scale(2.9)).add(beside.scale(2.3 - 0.9 * t)).add(0.0, 1.5, 0.0), last[0].add(ahead.scale(0.4)).add(0.0, 1.5, 0.0)};
+            return new Vec3[] {last[0].add(ahead.scale(3.1 - 0.3 * t)).add(beside.scale(1.3 - 1.0 * t)).add(0.0, 1.9, 0.0), last[0].add(ahead.scale(0.5)).add(0.0, 1.45, 0.0)};
         });
         steps.add(Step.screenshot("herold_fanfare"));
         film(steps, y, "film_herold_rede", 150, t -> {

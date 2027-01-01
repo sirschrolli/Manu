@@ -155,6 +155,15 @@ public final class Pleas {
 
     static final List<Plea> ALL = new ArrayList<>();
 
+    /** Forderungen der Adelshäuser (seit 2.0): Sie stehen nicht bei den gewöhnlichen Bitten, {@link Nobles} schickt sie. */
+    private static final List<Plea> NOBLE = new ArrayList<>();
+
+    static Plea noble(String id) {
+        Plea plea = new Plea(id, "steward_knight", null);
+        NOBLE.add(plea);
+        return plea;
+    }
+
     private static Plea plea(String id, String trade, @Nullable Boolean female) {
         Plea plea = new Plea(id, trade, female);
         ALL.add(plea);
@@ -204,7 +213,11 @@ public final class Pleas {
     private Pleas() {}
 
     static @Nullable Plea of(String id) {
-        for (Plea plea : ALL) {
+        boolean noble = id.startsWith("noble_");
+        if (noble) {
+            Nobles.init();
+        }
+        for (Plea plea : noble ? NOBLE : ALL) {
             if (plea.id.equals(id)) {
                 return plea;
             }

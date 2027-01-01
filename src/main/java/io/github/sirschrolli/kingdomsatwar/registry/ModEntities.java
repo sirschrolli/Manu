@@ -78,6 +78,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Alle Lebewesen der Mod.
  */
 public final class ModEntities {
+    /**
+     * So hoch sind Menschen (seit 2.0; vorher 1,95): Hinter den Toren der Thronsäle und Burgen liegt ein Teppich, und wer 1,95 hoch ist, kommt unter dem Türsturz nicht auf ihn hinauf – Gäste,
+     * Bürger und Soldaten blieben im Tor stehen.
+     */
+    public static final float PERSON = 1.85f;
+
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(KingdomsAtWar.MODID);
 
     /** Ein Drachen-Typ je Drachenart (gleiche Klasse, eigene Texturen und Fähigkeiten). */
@@ -124,7 +130,7 @@ public final class ModEntities {
         for (SoldierType type : SoldierType.values()) {
             SOLDIERS.put(type, ENTITIES.registerEntityType(type.id(),
                     (entityType, level) -> new SoldierEntity(entityType, level, type), MobCategory.MISC,
-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
+                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
         }
     }
 
@@ -159,7 +165,7 @@ public final class ModEntities {
             }
             REALM_WARRIORS.put(role, ENTITIES.registerEntityType(role.entityId(),
                     (entityType, level) -> new io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity(entityType, level, role),
-                    MobCategory.MONSTER, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
+                    MobCategory.MONSTER, builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10)));
         }
     }
 
@@ -174,15 +180,15 @@ public final class ModEntities {
     /** Bürger: am Stadtbanner angeheuert, mit Beruf, Bett und Werkstatt. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity>> CITIZEN =
             ENTITIES.registerEntityType("citizen", io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity::new, MobCategory.MISC,
-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
     /** Dorfbewohner: leben in den Dörfern der Welt, mit Beruf, Bett, Arbeitsplatz und Tagesablauf. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity>> VILLAGER =
             ENTITIES.registerEntityType("villager", io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity::new, MobCategory.MISC,
-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
     /** Ein Wanderer (seit 3.7.9): lagert nachts an einem Lagerfeuer und erzählt Sagen von Orten, die es wirklich gibt. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity>> WANDERER =
             ENTITIES.registerEntityType("wanderer", io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity::new, MobCategory.MISC,
-                    builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
+                    builder -> builder.sized(0.6f, PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).clientTrackingRange(10));
 
     // ---------------------------------------------------------------- Eigene Hof- und Weidetiere (ersetzen Vanilla)
     public static final DeferredHolder<EntityType<?>, EntityType<Cattle>> CATTLE = ENTITIES.registerEntityType("cattle",
@@ -399,11 +405,11 @@ public final class ModEntities {
                     .ridingOffset(0.5f).clientTrackingRange(10));
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant>> WANDERING_TRADER = ENTITIES.registerEntityType(
             "wandering_trader", io.github.sirschrolli.kingdomsatwar.entity.villager.TravelingMerchant::new, MobCategory.CREATURE, builder -> builder
-                    .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+                    .sized(0.6f, PERSON).eyeHeight(1.62f).clientTrackingRange(10));
     /** Der Gildenherold auf dem Dorfplatz: gibt Aufträge (seit 2.0). */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald>> GUILD_HERALD = ENTITIES.registerEntityType(
             "guild_herald", io.github.sirschrolli.kingdomsatwar.entity.villager.GuildHerald::new, MobCategory.MISC, builder -> builder
-                    .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+                    .sized(0.6f, PERSON).eyeHeight(1.62f).clientTrackingRange(10));
 
     // ---------------------------------------------------------------- Nether-Volk (E5a)
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creature.nether.Borstling>> PIGLIN = ENTITIES.registerEntityType(

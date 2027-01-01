@@ -76,12 +76,13 @@ def daten(alle) -> bytes:
 
 def bestand() -> list:
     """Alle Bewegungen: die neuen, fließenden (stil, waffen, grund) ersetzen die alten gleichen Namens."""
-    from . import grund, waffen
+    from . import feste, grund, waffen
     from .stil import fassung_b
     neu = {c.name: c for c in fassung_b()}
     for art in waffen.ALLE:
         neu.update({c.name: c for c in getattr(waffen, art)()})
     neu.update({c.name: c for c in grund.grund()})
+    neu.update({c.name: c for c in feste.feste()})
     return [neu.pop(c.name, c) for c in clips()] + list(neu.values())
 
 

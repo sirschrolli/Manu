@@ -143,6 +143,7 @@ public final class Triumph {
             return;
         }
         io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(server, lord, "victory", foe);
+        io.github.sirschrolli.kingdomsatwar.court.Nobles.victory(server, lord);
         boolean fresh = !book(server).claims.containsKey(lord);
         book(server).claims.put(lord, new Claim(foe, PlayerRealms.day(server)));
         save(server);

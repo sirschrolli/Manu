@@ -19,6 +19,7 @@ import io.github.sirschrolli.kingdomsatwar.network.CourtViewPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 import io.github.sirschrolli.kingdomsatwar.registry.Courtiers;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
@@ -87,6 +88,8 @@ public final class Court {
     private static final int QUEUE = 3;
     private static final String PLEA = "plea:";
     private static final String TRIAL = "trial:";
+    /** Ein Adelshaus ({@code noble:noble_feast@falkenstein@goldbach}). */
+    private static final String NOBLE = "noble:";
 
     /** Was der Spieler im Fenster tut. */
     public static final int CHOOSE = 0;
@@ -242,12 +245,21 @@ public final class Court {
         int coins;
         int mood;
         int fame;
+        /** Vom Adel: wer da kommt, und um wie viel sich seine Treue geändert hat. */
+        final Nobles.@Nullable Guest guest;
+        int loyalty;
 
-        Party(String id, Pleas.@Nullable Plea plea, Trials.@Nullable Trial trial, List<Component> names) {
+        Party(String id, Pleas.@Nullable Plea plea, Trials.@Nullable Trial trial, List<Component> names, Nobles.@Nullable Guest guest) {
             this.id = id;
             this.plea = plea;
             this.trial = trial;
             this.names = names;
+            this.guest = guest;
+        }
+
+        /** Die Kennung ohne {@code noble:}. */
+        String noble() {
+            return this.id.substring(NOBLE.length());
         }
 
         CourtierEntity first() {
@@ -353,6 +365,7 @@ public final class Court {
             ledger.today.addAll(roll(new Pleas.Scene(player, TownLand.at(level, throne)), ledger));
             save(level.getServer());
         }
+        Nobles.tribute(player);
         if (ledger.today.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("court.kingdomsatwar.nobody").withStyle(ChatFormatting.GRAY));
             return;
@@ -364,7 +377,13 @@ public final class Court {
         Achievements.grant(player, "kingdoms/court");
     }
 
-    /** Wer heute kommt: zwei oder drei Bitten, und an jedem dritten Tag ein Streit. */
+    /** Ob er gerade auf einem Thron sitzt, auf dem er Hof halten darf. */
+    static boolean enthroned(ServerPlayer lord) {
+        ServerLevel level = lord.level();
+        return lord.getVehicle() instanceof SeatEntity seat && level.getBlockState(seat.blockPosition()).is(ModBlocks.THRONE.get()) && own(level, lord, seat.blockPosition());
+    }
+
+    /** Wer heute kommt: zwei oder drei Bitten, an jedem dritten Tag ein Streit – und wer vom Adel gerade etwas will. */
     private static List<String> roll(Pleas.Scene scene, Ledger ledger) {
         RandomSource random = scene.level().getRandom();
         List<String> out = new ArrayList<>();
@@ -388,6 +407,10 @@ public final class Court {
             if (!trials.isEmpty()) {
                 out.add(random.nextInt(out.size() + 1), trials.get(random.nextInt(trials.size())));
             }
+        }
+        String noble = Nobles.due(scene);
+        if (noble != null) {
+            out.add(Math.min(1, out.size()), NOBLE + noble);                                   // (lange lässt sich der Adel nicht warten)
         }
         return out;
     }
@@ -571,13 +594,14 @@ public final class Court {
         session.next = 46 + level.getRandom().nextInt(30);
         RandomSource random = level.getRandom();
         List<Trials.Who> who = party.trial != null ? List.of(party.trial.accuser(), party.trial.accused())
+                : party.guest != null ? List.of(new Trials.Who(party.guest.trade(), party.guest.female()))
                 : List.of(new Trials.Who(party.plea.trade, party.plea.female == null ? random.nextBoolean() : party.plea.female));
         for (int i = 0; i < who.size(); i++) {
             CourtierEntity one = Courtiers.COURTIER.get().create(level, EntitySpawnReason.EVENT);
             if (one == null) {
                 return;
             }
-            one.become(who.get(i).trade(), TownNames.citizen(random, who.get(i).female()), who.get(i).female(), session.lord);
+            one.become(who.get(i).trade(), party.guest != null ? party.guest.name() : TownNames.citizen(random, who.get(i).female()), who.get(i).female(), session.lord);
             Vec3 at = party.home;
             if (i > 0) {
                 Vec3 beside = ground(level, at.add(0.9, 0.0, 0.4), 1);
@@ -596,11 +620,17 @@ public final class Court {
     private static @Nullable Party party(Pleas.Scene scene, String id) {
         if (id.startsWith(TRIAL)) {
             Trials.Trial trial = Trials.of(id.substring(TRIAL.length()));
-            return trial == null ? null : new Party(id, null, trial, List.of());
+            return trial == null ? null : new Party(id, null, trial, List.of(), null);
+        }
+        if (id.startsWith(NOBLE)) {
+            String of = id.substring(NOBLE.length());
+            Nobles.Guest guest = Nobles.guest(scene, of);
+            Pleas.Plea demand = Pleas.of(of.split("@")[0]);
+            return guest == null || demand == null ? null : new Party(id, demand, null, guest.names(), guest);
         }
         Pleas.Plea plea = Pleas.of(id.substring(PLEA.length()));
         List<Component> names = plea == null ? null : plea.names.apply(scene);
-        return names == null ? null : new Party(id, plea, null, names);
+        return names == null ? null : new Party(id, plea, null, names, null);
     }
 
     /** Woher der Nächste kommt: erst durch die Tür gegenüber, dann von irgendwo, zuletzt auch von ganz nah ({@code null}: dieser Versuch ging daneben). */
@@ -803,7 +833,8 @@ public final class Court {
         int waiting = Math.max(0, ledger.today.size() - (party.stage == Stage.TOLD ? 0 : 1));
         ModNetwork.send(lord, new CourtViewPayload(party.trial != null ? party.trial.id() : party.plea.id, party.trial != null, first.getId(), last.getId(), first.personName(), last.personName(),
                 first.trade(), first.isFeminine(), party.names, lord.hasInfiniteMaterials() ? Integer.MAX_VALUE : Coins.total(lord), waiting, ledger.name, queen(lord.level().getServer(), session.lord),
-                party.asked, party.answer, party.right, party.coins, party.mood, party.fame));
+                party.asked, party.answer, party.right, party.coins, party.mood, party.fame, party.guest == null ? "" : party.noble().split("@")[1],
+                party.guest == null ? 0 : Nobles.price(party.noble(), 0), party.loyalty));
     }
 
     /** Was der Spieler im Fenster angeklickt hat ({@link #CHOOSE} …). */
@@ -836,8 +867,10 @@ public final class Court {
             return;
         }
         Pleas.Choice choice = party.plea.choices.get(option);
-        if (choice.coins < 0 && !lord.hasInfiniteMaterials() && !Coins.pay(lord, -choice.coins)) {
-            lord.sendOverlayMessage(Component.translatable("court.kingdomsatwar.poor", Coins.format(-choice.coins)).withStyle(ChatFormatting.RED));
+        int oath = party.guest == null ? 0 : Nobles.price(party.noble(), option);
+        int coins = oath > 0 ? -oath : choice.coins;
+        if (coins < 0 && !lord.hasInfiniteMaterials() && !Coins.pay(lord, -coins)) {
+            lord.sendOverlayMessage(Component.translatable("court.kingdomsatwar.poor", Coins.format(-coins)).withStyle(ChatFormatting.RED));
             return;
         }
         ServerLevel level = lord.level();
@@ -845,7 +878,9 @@ public final class Court {
         if (choice.coins < 0) {
             ledger.spent -= choice.coins;
         }
-        if (choice.mood <= -3) {
+        if (party.guest != null) {
+            party.loyalty = Nobles.answered(lord, party.noble(), option, party.first(), party.home);
+        } else if (choice.mood <= -3) {
             ledger.cold++;
         }
         if (choice.item != null) {
@@ -868,7 +903,7 @@ public final class Court {
         if (party.plea.id.equals("cat") && option == 0) {
             Achievements.grant(lord, "kingdoms/cat_knight");
         }
-        tell(lord, session, party, option, Math.max(0, choice.coins), choice.coins, choice.mood, choice.fame, true);
+        tell(lord, session, party, option, Math.max(0, coins), coins, choice.mood, choice.fame, true);
     }
 
     private static void judge(ServerPlayer lord, Session session, Party party, int verdict) {
@@ -915,7 +950,9 @@ public final class Court {
         party.right = right;
         party.stage(Stage.TOLD);
         ledger.today.remove(party.id);
-        ledger.seen.add(party.id);
+        if (party.guest == null) {
+            ledger.seen.add(party.id);
+        }
         while (ledger.seen.size() > KEEP) {
             ledger.seen.removeFirst();
         }
@@ -937,10 +974,12 @@ public final class Court {
         CourtierEntity glad = party.trial == null ? party.first() : party.trial.guilty() == (answer != Trials.ACQUIT) ? party.first() : party.people.getLast();
         for (CourtierEntity who : party.people) {
             who.asks(false);
-            boolean happy = party.trial == null ? mood > 0 : who == party.people.getLast() ? answer >= Trials.MERCY : answer != Trials.ACQUIT;
+            boolean happy = party.guest != null ? party.loyalty > 0 : party.trial == null ? mood > 0 : who == party.people.getLast() ? answer >= Trials.MERCY : answer != Trials.ACQUIT;
             who.playSound(happy ? ModSounds.humanYes(who.isFeminine()) : ModSounds.humanNo(who.isFeminine()), 0.8f, who.getVoicePitch());
             level.sendParticles(happy ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SMOKE, who.getX(), who.getY() + who.getBbHeight() * 0.8, who.getZ(), happy ? 9 : 5, 0.35, 0.35, 0.35, 0.01);
-            if (happy && mood >= 5 && who == glad) {
+            if (party.guest != null && oath(party) && answer == 0) {
+                who.kneel(true);                                                               // (der Eid: auf ein Knie)
+            } else if (happy && mood >= 5 && who == glad) {
                 who.accuse(false);
                 who.cheer(true);
             } else if (happy) {
@@ -951,6 +990,10 @@ public final class Court {
             }
         }
         show(lord, session, party);
+    }
+
+    private static boolean oath(Party party) {
+        return party.noble().startsWith(Nobles.OATH);
     }
 
     private static @Nullable Town town(ServerLevel level, Session session) {
@@ -965,7 +1008,7 @@ public final class Court {
         ReignState.of(server).save(server);
     }
 
-    private static void hand(ServerPlayer lord, ItemStack stack) {
+    static void hand(ServerPlayer lord, ItemStack stack) {
         if (!lord.getInventory().add(stack)) {
             lord.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }

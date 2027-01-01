@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "44";   // 2.0, Vorschau 22: Orden, Ehrenmal, Triumphzug
+    private static final String PROTOCOL = "45";   // 2.0, Vorschau 25: Adelshäuser, Verschwörung, Attentäter
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -139,6 +139,8 @@ public final class ModNetwork {
         toServer(registrar, RuinOrderPayload.TYPE, RuinOrderPayload.STREAM_CODEC, RuinOrderPayload::handle);
         toClient(registrar, CourtViewPayload.TYPE, CourtViewPayload.STREAM_CODEC);                       // Audienz und Gericht
         toServer(registrar, CourtAnswerPayload.TYPE, CourtAnswerPayload.STREAM_CODEC, CourtAnswerPayload::handle);
+        toClient(registrar, NobleViewPayload.TYPE, NobleViewPayload.STREAM_CODEC);                       // Adelshäuser und Verschwörung
+        toServer(registrar, AccusePayload.TYPE, AccusePayload.STREAM_CODEC, AccusePayload::handle);
         toClient(registrar, OpenTermsPayload.TYPE, OpenTermsPayload.STREAM_CODEC);                       // Teil 10: ein Herold unter der weißen Fahne
         toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
         toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);

@@ -14,5 +14,5 @@ public final class Uprooted {
 
     /** Flüchtlinge, ihre Kinder, der Dorfälteste eines geplünderten Dorfs und die Zimmerleute. */
     public static final DeferredHolder<EntityType<?>, EntityType<DisplacedEntity>> DISPLACED = ModEntities.ENTITIES.registerEntityType(
-            "refugee", DisplacedEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+            "refugee", DisplacedEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10));
 }

@@ -237,7 +237,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
         super.customServerAiStep(level);
         if (this.tickCount % 20 == 7) {
             // wer keinen Hof mehr hat (der Server ging aus, der Graf ist fort), geht seiner Wege
-            this.lost = Court.knows(this) || Heralds.knows(this) ? 0 : this.lost + 20;
+            this.lost = Court.knows(this) || Heralds.knows(this) || Plots.knows(this) ? 0 : this.lost + 20;
             if (this.lost > 60) {
                 vanish(level, this);
             }

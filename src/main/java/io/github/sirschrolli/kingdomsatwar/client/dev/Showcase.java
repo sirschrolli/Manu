@@ -167,6 +167,8 @@ final class Showcase {
                 case "fluechtlinge" -> RuinShowcase.refugees(steps);
                 case "hof_halten" -> CourtShowcase.court(steps);
                 case "ausrufer" -> CourtShowcase.herald(steps);
+                case "adel" -> NobleShowcase.houses(steps);
+                case "verrat" -> NobleShowcase.treason(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);

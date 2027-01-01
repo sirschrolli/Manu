@@ -47,6 +47,6 @@ public final class Trade {
             ModMenus.MENUS.register("map_table", () -> IMenuTypeExtension.create((id, inventory, buf) -> new MapTableMenu(id, inventory)));
     /** Der Karawanenführer mit seinen Packlamas – nur ein Bild der Fahrt, nie gespeichert. */
     public static final DeferredHolder<EntityType<?>, EntityType<CaravanLeader>> CARAVAN_LEADER = ModEntities.ENTITIES.registerEntityType(
-            "caravan_leader", CaravanLeader::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10)
+            "caravan_leader", CaravanLeader::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10)
                     .noSave());
 }

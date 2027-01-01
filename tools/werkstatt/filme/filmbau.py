@@ -27,7 +27,28 @@ def _titel(tmp, i, t, u):
     return png
 
 
+def _ticks(pfad):
+    """Wie viele Ticks ein aufgenommener Film hat (zwei Bilder je Tick)."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', str(pfad)], capture_output=True, text=True)
+    return int(r.stdout.strip().strip(',') or 0) // 2
+
+
+def _passend(szenen):
+    """Kürzt Szenen, die länger sein sollen als ihr Film: Sonst bliebe am Ende das letzte Bild stehen."""
+    out = []
+    for s in szenen:
+        f = s[0].split('@')[0].split('#')[0]
+        if f.endswith('.mp4') and Path(B + f).exists():
+            hat = _ticks(B + f)
+            if s[2] > hat:
+                print(f'  {f}: nur {hat} Ticks, nicht {s[2]}')
+                s = (s[0], min(s[1], max(0, hat - 30)), hat, *s[3:])
+        out.append(s)
+    return out
+
+
 def baue(ziel, szenen, name, betten=(), musik=(), crf=25):
+    szenen = _passend(szenen)
     tmp = Path('/tmp/vs') / name; tmp.mkdir(exist_ok=True)
     langsam = lambda f: float(f.split('@')[1]) if '@' in f else 1.0
     nackt = lambda f: f.split('@')[0].split('#')[0]

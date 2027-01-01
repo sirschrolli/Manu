@@ -144,6 +144,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Court.Book>> COURT = ATTACHMENTS.register("court",
             () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Court.Book())
                     .serialize(io.github.sirschrolli.kingdomsatwar.court.Court.Book.CODEC.fieldOf("court")).build());
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Nobles.Book>> NOBLES = ATTACHMENTS.register("nobles",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Nobles.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Nobles.Book.CODEC.fieldOf("nobles")).build());
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Heralds.Book>> HERALDS = ATTACHMENTS.register("heralds",
             () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Heralds.Book())
                     .serialize(io.github.sirschrolli.kingdomsatwar.court.Heralds.Book.CODEC.fieldOf("heralds")).build());

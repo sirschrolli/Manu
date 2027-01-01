@@ -368,10 +368,128 @@ def hof() -> list[Clip]:
     return out
 
 
+#: ein Schlag der Festmusik (tools/audio/fest_music.py: drei Achtel bei 312 Achteln in der Minute) in Ticks; die Tänze sind Vielfache davon
+SCHLAG = 3 * 60 / 312 * 20
+
+
+def tanz() -> list[Clip]:
+    """Auf dem Fest und auf dem Ball: der Reigen (Hand in Hand, seitwärts im Hüpfschritt), der Springtanz auf der Stelle, der Schreittanz zu zweit (rechte Hand an rechter Hand),
+    der Knicks – und die Gaukler: einer jongliert, einer speit Feuer, und wer verliert, hüpft im Sack."""
+    out = []
+    # Hand in Hand: die Arme weit offen, die Hände der Nachbarn auf Hüfthöhe; ein Galoppschritt je Schlag
+    hand = S.but(hip=(0, 0.1, 0), hipr=(-1, 0, 0), chest=(-3, 0, 0), look=(-4, 0, 0), rh=(-12.3, 4.6, -1.6), rup=(-0.86, -0.18, -0.48), redge=(-0.2, 0.97, 0.0), relb=(-0.6, 0.75, 0.3),
+                 lh=(12.3, 4.6, -1.6), lup=(0.86, -0.18, -0.48), ledge=(0.2, 0.97, 0.0), lelb=(0.6, 0.75, 0.3))
+    for name, sd in (("tanzt_reigen", 1), ("tanzt_reigen2", -1)):
+        c = gait(name, hand, SCHLAG, 18, side=sd, width=2.2, lift=3.2, bob=1.6, sway=0.4, roll=3.0, twist=3, lean=2.2, carry=0.0, float_=1.5)
+        for t, s in c.frames:                                                    # die Arme schwingen mit
+            w = math.cos(2 * math.tau * t / SCHLAG + 0.5)
+            s["rh"] = s["rh"] + (0.0, w * 0.9, -w * 0.5)
+            s["lh"] = s["lh"] + (0.0, w * 0.9, -w * 0.5)
+        out.append(c)
+    # auf der Stelle (vier Schläge): Hände in die Hüften, ein Bein fliegt nach vorn, dann das andere; dann die Arme hoch und hin und her gedreht
+    steh = S.but(hip=(0, 0.6, 0), hipr=(-1, 0, 0), chest=(-3, 0, 0), look=(-3, 0, 0), rh=(-6.3, 10.2, -0.2), rup=(0.55, 0.20, -0.81), redge=(0.2, 0.9, 0.3), relb=(-0.99, 0.0, 0.25),
+                 lh=(6.3, 10.2, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25), fr=(-2.0, 0.0, 12, 0, 0), fl=(2.0, 0.0, 12, 0, 0))
+    rechts = steh.but(hip=(0.9, 0.0, 0.4), hipr=(-7, 10, 3), chest=(-5, -12, -4), look=(-4, 8, 4), fr=(-2.6, -7.6, 8, -24, 4.6), fl=(1.1, 0.5, 10, 0, 0))
+    links = steh.but(hip=(-0.9, 0.0, 0.4), hipr=(-7, -10, -3), chest=(-5, 12, 4), look=(-4, -8, -4), fl=(2.6, -7.6, 8, -24, 4.6), fr=(-1.1, 0.5, 10, 0, 0))
+    hoch = steh.but(hip=(0, -0.3, 0), chest=(-6, 0, 0), look=(-10, 0, 0), rh=(-9.6, -12.6, -2.0), rup=(-0.35, -0.92, -0.18), redge=(0.1, 0.2, -0.97), relb=(-0.95, 0.3, 0.1),
+                    lh=(9.6, -12.6, -2.0), lup=(0.35, -0.92, -0.18), ledge=(-0.1, 0.2, -0.97), lelb=(0.95, 0.3, 0.1))
+    halb = SCHLAG / 2
+    c = Clip("tanzt_springt", steh, loop=True)
+    for bein in (rechts, links, rechts, links):
+        c.to(halb * 0.52, bein, "out", air=1.9).hold(halb * 0.10).to(halb * 0.38, steh.but(hip=(0, 1.1, 0.2)))
+    for s in (26, -26, 26):
+        c.to(halb * 0.55, hoch.but(chest=(-6, s, 0), look=(-10, s * 0.3, 0)), "out", air=1.6).to(halb * 0.45, hoch.but(hip=(0, 1.2, 0.3), chest=(0, s * 0.4, 0), look=(-4, 0, 0)))
+    c.to(halb * 0.55, hoch.but(chest=(-6, -26, 0), look=(-10, -8, 0)), "out", air=1.6).to(halb * 0.45, steh)
+    out.append(c)
+    # in die Mitte und die Arme hoch (vier Schläge vor, vier zurück – gehen lässt ihn das Spiel)
+    c = Clip("tanzt_mitte", hand, loop=True)
+    arme = hand.but(hip=(0, -0.2, 0), chest=(-6, 0, 0), look=(-9, 0, 0), rh=(-9.8, -13.2, -3.2), rup=(-0.4, -0.88, -0.26), redge=(0.1, 0.28, -0.95), relb=(-0.9, 0.4, 0.1),
+                    lh=(9.8, -13.2, -3.2), lup=(0.4, -0.88, -0.26), ledge=(-0.1, 0.28, -0.95), lelb=(0.9, 0.4, 0.1))
+    for i in range(4):
+        z = -3.4 if i % 2 == 0 else 3.4
+        k = (i + 1) / 4
+        mix = lambda p, q: tuple(x + (y - x) * k for x, y in zip(p, q))
+        h = arme.but(rh=mix(hand.rh, arme.rh), lh=mix(hand.lh, arme.lh), rup=mix(hand.rup, arme.rup), lup=mix(hand.lup, arme.lup), fr=(-2.2, z, 9, 0, 0), fl=(2.2, -z, 9, 0, 0))
+        c.to(SCHLAG, h, "io", air=0.9)
+    for i in range(4):
+        z = 3.4 if i % 2 == 0 else -3.4
+        k = (i + 1) / 4
+        mix = lambda p, q: tuple(x + (y - x) * k for x, y in zip(p, q))
+        h = hand.but(rh=mix(arme.rh, hand.rh), lh=mix(arme.lh, hand.lh), rup=mix(arme.rup, hand.rup), lup=mix(arme.lup, hand.lup), fr=(-2.2, z if i < 3 else hand.fr[1], 9, 0, 0),
+                     fl=(2.2, -z if i < 3 else hand.fl[1], 9, 0, 0))
+        c.to(SCHLAG, h if i < 3 else hand, "io", air=0.9)
+    out.append(c)
+    # zu zweit umeinander: die rechten Hände aneinander auf Schulterhöhe, aufrecht, langsame Schritte
+    paar = S.but(hip=(0, -0.3, 0), hipr=(-2, -4, 0), belly=(-2, 0, 0), chest=(-5, -14, 0), look=(-3, -34, 0), rh=(-12.6, -2.4, -3.0), rup=(-0.10, -0.97, -0.20), redge=(-0.97, 0.1, 0.0), relb=(-0.45, 0.85, 0.3),
+                 lh=(6.3, 10.6, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25))
+    out.append(gait("tanzt_paar", paar, 26, 20, width=1.5, lift=2.4, bob=1.0, sway=0.5, roll=1.6, twist=3, lean=0.5, carry=0.05))
+    # der Knicks: ein Fuß nach hinten, beide Hände am Rock
+    c = Clip("knickst", S)
+    rock = S.but(hip=(0, 3.2, 0.9), hipr=(7, 0, 0), belly=(3, 0, 0), chest=(5, 0, 0), look=(20, 0, 0), rh=(-10.2, 8.2, -1.0), rup=(-0.62, 0.38, -0.69), redge=(-0.5, 0.8, 0.0), relb=(-0.8, 0.2, 0.6),
+                 lh=(10.2, 8.2, -1.0), lup=(0.62, 0.38, -0.69), ledge=(0.5, 0.8, 0.0), lelb=(0.8, 0.2, 0.6), fr=(1.3, 5.6, 16, 42, 0), fl=(1.4, -1.0, 8, 0, 0))
+    c.to(5, S.but(rh=(-9.4, 9.6, -0.6), rup=(-0.5, 0.3, -0.8), lh=(9.4, 9.6, -0.6), lup=(0.5, 0.3, -0.8), look=(-2, 0, 0)), "out").to(9, rock).hold(8).to(10, S.but(look=(-3, 0, 0))).to(3, S)
+    out.append(c)
+    # drei Bälle: die Hände werfen abwechselnd, der Blick hängt oben
+    wurf = S.but(hip=(0, 0.4, 0.2), hipr=(-2, 0, 0), chest=(-5, 0, 0), look=(-20, 0, 0), rh=(-5.2, 5.0, -7.6), rup=(0.05, 0.16, -0.98), redge=(0, 0.98, 0.16), relb=(-0.95, 0.5, 0.2),
+                 lh=(5.2, 5.0, -7.6), lup=(-0.05, 0.16, -0.98), ledge=(0, 0.98, 0.16), lelb=(0.95, 0.5, 0.2), fr=(-2.8, 0.4, 14, 0, 0), fl=(2.8, -0.4, 14, 0, 0))
+
+    def baelle(a):
+        r, l = max(0.0, math.sin(a)) ** 1.6, max(0.0, -math.sin(a)) ** 1.6
+        return dict(rh=(math.cos(a) * 1.3, 0.9 - r * 4.4, -r * 0.8), lh=(math.cos(a) * 1.3, 0.9 - l * 4.4, -l * 0.8), look=(-1.5 * (r + l), math.cos(a) * 5.0, 0), hip=(math.cos(a) * 0.25, 0.25 * (r + l), 0),
+                    chest=(0, math.cos(a) * 3.0, 0))
+    out.append(kreis("jongliert", wurf, 16, baelle, amp=0.4))
+    # Feuer: Luft holen, die Fackel vor den Mund, und dann
+    fackel = S.but(rh=(-9.8, 2.6, -6.6), rup=(-0.30, -0.90, -0.30), redge=(0.0, 0.3, -0.95), relb=(-0.95, 0.5, 0.2))
+    c = Clip("speit_feuer", fackel)
+    c.to(9, fackel.but(hip=(0, 0.2, 1.0), hipr=(-6, 0, 0), belly=(-7, 0, 0), chest=(-12, 0, 0), look=(-18, 0, 0), rh=(-9.6, -1.0, -6.8), lh=(8.6, 6.4, -4.2), lup=(0.3, -0.3, -0.9)), "out")
+    weit = fackel.but(hip=(0, 1.2, -1.2), hipr=(8, 0, 0), belly=(5, 0, 0), chest=(7, 0, 0), look=(-10, 0, 0), rh=(-5.4, -4.6, -13.2), rup=(0.0, -0.96, -0.26), redge=(0, 0.26, -0.96), relb=(-0.9, 0.5, 0.2),
+                      lh=(9.6, 4.6, -3.2), lup=(0.55, -0.35, -0.75), lelb=(0.9, 0.3, 0.3), fr=(-2.6, 4.2, 22, 14, 0), fl=(2.6, -4.8, 6, 0, 0))
+    c.to(5, weit, "strike").mark("hit", c.t - 1.0).hold(15, weit.but(hip=(0, 1.5, -1.6), chest=(9, 0, 0))).to(10, fackel).hold(4)
+    out.append(c)
+    # im Sack: beide Beine zusammen, in die Knie, und hopp
+    sack = S.but(hip=(0, 0.6, 0.2), hipr=(4, 0, 0), chest=(5, 0, 0), look=(-5, 0, 0), rh=(-5.6, 7.6, -4.6), rup=(0.18, -0.90, -0.40), redge=(0.95, 0.2, 0.0), relb=(-0.9, -0.2, 0.5),
+                 lh=(5.6, 7.6, -4.6), lup=(-0.18, -0.90, -0.40), ledge=(-0.95, 0.2, 0.0), lelb=(0.9, -0.2, 0.5), fr=(-1.3, 0.0, 2, 0, 0), fl=(1.3, 0.0, 2, 0, 0))
+    hock = sack.but(hip=(0, 2.1, 0.7), hipr=(11, 0, 0), belly=(6, 0, 0), chest=(10, 0, 0), look=(-17, 0, 0), rh=(-5.8, 9.2, -4.4), lh=(5.8, 9.2, -4.4))
+    c = Clip("huepft_im_sack", sack.but(hip=(0, 1.2, 0.3)), loop=True)
+    c.to(5, hock).to(6, sack.but(hip=(0, -0.4, -0.6), hipr=(2, 0, 0), chest=(-2, 0, 0), look=(-2, 0, 0), fr=(-1.3, 0.6, 2, 26, 0), fl=(1.3, 0.6, 2, 26, 0)), "out", air=5.2).to(3, sack.but(hip=(0, 1.9, 0.6)), air=0.0).to(2, sack.but(hip=(0, 1.2, 0.3)))
+    out.append(c)
+    return out
+
+
+def spielleute() -> list[Clip]:
+    """Die Musik auf dem Dorffest: einer bläst die Flöte, einer streicht die Fidel, einer schlägt die Trommel an seinem Gürtel (Schleifen zu je zwei oder vier Schlägen)."""
+    out = []
+    blas = S.but(hip=(0, 0.1, 0.1), hipr=(-1, 4, 0), chest=(-3, 4, 0), look=(9, -3, 0), rh=(-1.5, -1.2, -9.7), rup=(-0.20, 0.64, -0.74), redge=(0.0, -0.76, -0.65), relb=(-0.95, 0.35, 0.3),
+                 lh=(0.9, -3.0, -7.3), lup=(-0.55, 0.10, -0.83), ledge=(-0.8, 0.1, 0.5), lelb=(0.95, 0.35, 0.3), fr=(-2.5, 1.6, 20, 0, 0), fl=(2.2, -1.2, 8, 0, 0))
+
+    def atem(a):
+        return dict(hip=(0.5 * math.sin(a), 0.25 * math.cos(2 * a), 0), chest=(2.2 * math.sin(2 * a), 5 * math.sin(a), 0), look=(2.0 * math.sin(2 * a + 0.5), 5 * math.sin(a), 0),
+                    rh=(0.2 * math.sin(a), 0.35 * math.sin(2 * a), 0), lh=(0.2 * math.sin(a), 0.35 * math.sin(2 * a), 0))
+    out.append(kreis("spielt_floete", blas, SCHLAG * 4, atem, amp=0.3))
+    # die Fidel an der Brust, der Bogen hin und her (je Schlag ein Strich), das Gewicht wandert mit
+    fidel = S.but(hip=(0, 0.1, 0.1), hipr=(0, 10, 0), chest=(-2, 12, 0), look=(8, 16, 4), lh=(9.0, 0.6, -9.4), lup=(0.42, -0.26, -0.87), ledge=(-0.13, -0.96, 0.22), lelb=(0.8, 0.6, 0.2),
+                  rh=(-2.0, 0.6, -7.2), rup=(0.90, -0.02, 0.43), redge=(0.0, 1.0, 0.05), relb=(-0.9, 0.45, 0.2), fr=(-2.6, 1.8, 22, 0, 0), fl=(2.4, -1.4, 6, 0, 0))
+
+    def strich(a):
+        b = math.sin(2 * a)
+        return dict(rh=(-b * 2.8, 0.25 * math.cos(2 * a), -b * 1.35), hip=(0.5 * math.sin(a), 0.2 * math.cos(2 * a), 0), chest=(1.0 * math.cos(2 * a), 4 * math.sin(a), 1.5 * math.sin(a)), look=(1.5 * math.cos(2 * a), 0, 3 * math.sin(a)))
+    out.append(kreis("spielt_fidel", fidel, SCHLAG * 2, strich, amp=0.2))
+    # die Trommel vor dem Bauch: rechts auf den Schlag, links dazwischen
+    tr = S.but(hip=(0, 0.3, 0.1), hipr=(2, 0, 0), chest=(2, 0, 0), look=(2, 0, 0), rh=(-6.0, 2.6, -5.0), rup=(0.55, 0.26, -0.79), redge=(0, 0.95, 0.31), relb=(-0.95, 0.4, 0.3),
+               lh=(6.0, 2.6, -5.0), lup=(-0.55, 0.26, -0.79), ledge=(0, 0.95, 0.31), lelb=(0.95, 0.4, 0.3), fr=(-2.6, 0.8, 16, 0, 0), fl=(2.6, -0.8, 14, 0, 0))
+
+    def wirbel(a):
+        r, l = max(0.0, math.cos(a)) ** 3, max(0.0, math.cos(a + math.pi * 0.66)) ** 3
+        r2 = max(0.0, math.cos(a - math.pi)) ** 3 * 0.7
+        return dict(rh=(0.4, -3.6 * (r + r2), 1.2 * (r + r2)), lh=(-0.4, -3.2 * l, 1.0 * l), chest=(1.5 * math.cos(a), 4 * math.sin(a), 0), look=(4 * math.cos(a), 0, 0), hip=(0, 0.35 * math.cos(a), 0))
+    out.append(kreis("spielt_trommel", tr, SCHLAG, wirbel, amp=0.1))
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + tanz() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

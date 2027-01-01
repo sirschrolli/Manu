@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.client.town.Parchment;
 import io.github.sirschrolli.kingdomsatwar.client.town.WoodButton;
 import io.github.sirschrolli.kingdomsatwar.court.Court;
 import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
+import io.github.sirschrolli.kingdomsatwar.court.Nobles;
 import io.github.sirschrolli.kingdomsatwar.court.Trials;
 import io.github.sirschrolli.kingdomsatwar.network.CourtAnswerPayload;
 import io.github.sirschrolli.kingdomsatwar.network.CourtViewPayload;
@@ -151,7 +152,7 @@ public class CourtScreen extends Screen implements UiTheme.ParchmentStyle {
         Choice(int x, int y, int option) {
             super(x, y, TEXT_W, CARD_H, CourtScreen.this.text("." + (option + 1)), b -> send(Court.CHOOSE, option), DEFAULT_NARRATION);
             this.option = option;
-            this.price = Math.max(0, -Court.coins(CourtScreen.this.view.id(), option));
+            this.price = option == 0 && CourtScreen.this.view.price() > 0 ? CourtScreen.this.view.price() : Math.max(0, -Court.coins(CourtScreen.this.view.id(), option));
             if (this.price > CourtScreen.this.view.purse()) {
                 this.active = false;
                 this.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.court.poor")));
@@ -305,12 +306,18 @@ public class CourtScreen extends Screen implements UiTheme.ParchmentStyle {
     }
 
     private Component trade() {
+        if (!this.view.house().isEmpty()) {
+            return Component.translatable("noble.kingdomsatwar.full", Nobles.house(this.view.house()).title());
+        }
         return Component.translatable("court.kingdomsatwar.trade." + this.view.trade() + (this.view.female() ? ".female" : ""));
     }
 
     private void plea(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = this.left + TEXT_X;
         this.portrait(g, this.left + 12, this.view.first(), this.view.name(), this.trade(), mouseX, mouseY);
+        if (!this.view.house().isEmpty() && this.minecraft.level != null) {
+            NobleScreen.crest(g, this.minecraft.level.registryAccess(), this.view.house(), this.left + 15, this.top + TOP + 118, 2.6f);
+        }
         int y = this.lines(g, this.text("").copy().withStyle(ChatFormatting.ITALIC), x, this.top + 37, TEXT_W, 7, ArmyWidgets.LABEL);
         if (!this.answered()) {
             return;
@@ -364,14 +371,20 @@ public class CourtScreen extends Screen implements UiTheme.ParchmentStyle {
     private void gains(GuiGraphicsExtractor g, int x, int y, int width, boolean middle) {
         MutableComponent mood = this.view.mood() == 0 ? null : Component.translatable("gui.kingdomsatwar.court.mood", signed(this.view.mood()));
         MutableComponent fame = this.view.fame() == 0 ? null : Component.translatable("gui.kingdomsatwar.court.fame", signed(this.view.fame()));
+        MutableComponent loyal = this.view.house().isEmpty() || this.view.loyalty() == 0 || this.view.price() > 0 ? null : Component.translatable("gui.kingdomsatwar.court.loyalty", signed(this.view.loyalty()));
         int coins = this.view.coins();
-        int w = (coins == 0 ? 0 : 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12) + (mood == null ? 0 : this.font.width(mood) + 12) + (fame == null ? 0 : this.font.width(fame) + 12) - 12;
+        int w = (coins == 0 ? 0 : 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12) + (mood == null ? 0 : this.font.width(mood) + 12) + (fame == null ? 0 : this.font.width(fame) + 12)
+                + (loyal == null ? 0 : this.font.width(loyal) + 12) - 12;
         int at = middle ? x + (width - w) / 2 : x;
         if (coins != 0) {
             int ink = coins > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD;
             g.text(this.font, coins > 0 ? "+" : "–", at, y, ink, false);
             Parchment.price(g, this.font, at + 8, y, Math.abs(coins), ink);
             at += 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12;
+        }
+        if (loyal != null) {
+            g.text(this.font, loyal, at, y, this.view.loyalty() > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD, false);
+            at += this.font.width(loyal) + 12;
         }
         if (mood != null) {
             g.text(this.font, mood, at, y, this.view.mood() > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD, false);

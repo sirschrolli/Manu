@@ -672,6 +672,16 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Arise, Mousefoot", "Erhebe dich, Mausebein", "Knight a cat", "Schlag eine Katze zum Ritter");
         node("kingdoms/herald", "kingdoms/court", vanilla(Items.GOAT_HORN)).when("heard", p -> granted())
                 .text("Hear Ye, Hear Ye!", "Hört, hört!", "Let a herald proclaim your deeds in three villages", "Lass einen Herold deine Taten in drei Dörfern ausrufen");
+        node("kingdoms/noble_oath", "kingdoms/court", vanilla(Items.PAPER)).when("sworn", p -> granted())
+                .text("Friends in High Places", "Freunde von Stand", "Accept the oath of a noble house", "Nimm den Eid eines Adelshauses an");
+        node("kingdoms/three_houses", "kingdoms/noble_oath", vanilla(Items.GOLDEN_HELMET)).challenge().when("three", p -> granted())
+                .text("Table of Three", "Ein Tisch für drei", "Have three noble houses at your court at the same time", "Hab drei Adelshäuser gleichzeitig an deinem Hof");
+        node("kingdoms/eavesdropper", "kingdoms/noble_oath", vanilla(Items.SPYGLASS)).when("heard", p -> granted())
+                .text("All Ears", "Ganz Ohr", "Overhear the conspirators at night", "Belausch nachts die Verschwörer");
+        node("kingdoms/survived_assassins", "kingdoms/noble_oath", vanilla(Items.IRON_SWORD)).when("survived", p -> granted())
+                .text("Sleepless in the Castle", "Schlaflos im Schloss", "Survive an attack by assassins", "Überleb einen Anschlag von Attentätern");
+        node("kingdoms/traitor_found", "kingdoms/noble_oath", vanilla(Items.WRITTEN_BOOK)).challenge().when("found", p -> granted())
+                .text("It Was the Gardener", "Der Gärtner war's nicht", "Expose the traitor at your court", "Entlarve den Verräter an deinem Hof");
         node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
                 .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()

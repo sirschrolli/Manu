@@ -38,6 +38,7 @@ final class CourtGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TRIAL = test("court_trial", CourtGameTests::trial);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TEXTS = test("court_texts", CourtGameTests::texts);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> HERALD = test("court_herald", CourtGameTests::herald);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DOOR = test("court_door", CourtGameTests::door);
 
     private CourtGameTests() {}
 
@@ -52,6 +53,7 @@ final class CourtGameTests {
         TownGameTests.own(event, TRIAL, "court_trial", 2000);
         TownGameTests.own(event, TEXTS, "court_texts", 100);
         TownGameTests.own(event, HERALD, "court_herald", 2200);
+        TownGameTests.own(event, DOOR, "court_door", 2600);
     }
 
     /** Ein Thron mit Blick nach Süden, und der Spieler sitzt darauf. */
@@ -122,6 +124,60 @@ final class CourtGameTests {
         });
     }
 
+    /** Im richtigen Thronsaal: Drei Erwachsene kommen nacheinander durch das Tor, ohne darin hängen zu bleiben. */
+    private static void door(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        int y = TownGameTests.ground(helper);
+        ServerPlayer lord = Fix11WesenGameTests.player(helper, "Burgherr", helper.absoluteVec(new Vec3(24.5, y, 12.5)), 0.0f);
+        Town town = TownGameTests.found(helper, lord, new BlockPos(10, y, 10));
+        TownManager.buildInstantly(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.THRONE_HALL, helper.absolutePos(new BlockPos(24, y - 1, 30)), net.minecraft.world.level.block.Rotation.NONE);
+        BlockPos throne = null;
+        for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(18, y, 20)), helper.absolutePos(new BlockPos(30, y + 7, 41)))) {
+            if (level.getBlockState(p).is(ModBlocks.THRONE.get())) {
+                throne = p.immutable();
+            }
+        }
+        helper.assertTrue(throne != null, "Im Thronsaal steht kein Thron");
+        BlockPos seat = throne;
+        Court.reset(server, lord.getUUID());
+        Court.renew(server, lord.getUUID(), "plea:road", "plea:fence", "plea:school");
+        Direction facing = level.getBlockState(seat).getValue(SeatBlock.FACING);
+        helper.assertTrue(SeatEntity.sit(level, seat, ModBlocks.THRONE.get().seatHeight(), facing, lord), "Er kann sich nicht setzen");
+        Court.onSit(lord, seat, facing);
+        int[] ticks = {0, 0, 0};
+        StringBuilder track = new StringBuilder();
+        helper.onEachTick(() -> {
+            CourtierEntity first = Court.first(lord.getUUID());
+            String stage = Court.stage(lord.getUUID());
+            if (first != null && stage.startsWith("COMES") && ticks[2] < 3) {
+                ticks[0]++;
+                if (ticks[0] % 10 == 1) {
+                    track.append(String.format(java.util.Locale.ROOT, "%.1f/%.1f/%.1f%s ", first.getX() - seat.getX(), first.getY() - seat.getY(), first.getZ() - seat.getZ(), first.horizontalCollision ? "!" : ""));
+                }
+            }
+        });
+        arrives(helper, server, lord, town, ticks, track, 0);
+    }
+
+    private static void arrives(GameTestHelper helper, MinecraftServer server, ServerPlayer lord, Town town, int[] ticks, StringBuilder track, int number) {
+        ticks[0] = 0;
+        track.setLength(0);
+        ModGameTests.await(helper, () -> Court.stage(lord.getUUID()).startsWith("ASKS"), 800, () -> number + " kommt nicht: " + Court.stage(lord.getUUID()) + " " + track, () -> {
+            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Thronsaal] Gast {} brauchte {} Ticks: {}", number, ticks[0], track);
+            helper.assertTrue(ticks[0] < 420, "Gast " + number + " hängt " + ticks[0] + " Ticks fest: " + track);
+            Court.answer(lord, Court.CHOOSE, 1);
+            Court.answer(lord, Court.NEXT, 0);
+            if (number < 2) {
+                arrives(helper, server, lord, town, ticks, track, number + 1);
+            } else {
+                over(server, lord, town);
+                helper.succeed();
+            }
+        });
+    }
+
     private static void trial(GameTestHelper helper) {
         TownGameTests.clearArea(helper);
         ServerLevel level = helper.getLevel();
@@ -164,7 +220,9 @@ final class CourtGameTests {
                 throw new IllegalStateException(e);
             }
             List<String> wrong = new ArrayList<>();
-            for (String id : Court.pleas()) {
+            List<String> ids = new ArrayList<>(Court.pleas());
+            ids.addAll(io.github.sirschrolli.kingdomsatwar.court.Nobles.demands());
+            for (String id : ids) {
                 String key = "court.kingdomsatwar.plea." + id;
                 check(texts, wrong, key, 175);
                 for (int i = 1; i <= Court.options(id); i++) {

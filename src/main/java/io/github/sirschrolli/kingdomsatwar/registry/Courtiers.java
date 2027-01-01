@@ -14,5 +14,5 @@ public final class Courtiers {
 
     /** Wer in die Audienz kommt, wer vor Gericht steht, und der Herold. (Nicht gespeichert: Nach einem Neustart kommen sie einfach wieder durch die Tür.) */
     public static final DeferredHolder<EntityType<?>, EntityType<CourtierEntity>> COURTIER = ModEntities.ENTITIES.registerEntityType(
-            "courtier", CourtierEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).noSave());
+            "courtier", CourtierEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10).noSave());
 }

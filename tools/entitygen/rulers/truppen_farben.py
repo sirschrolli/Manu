@@ -39,6 +39,11 @@ FIXED = {k: lords.FIXED[k] for k in ("under", "linen", "tail", "blade", "wood", 
     "herb": _r("#0a1408", "#172a11", "#28451c", "#3d652b", "#5b8a42", "#87b268", "#bcd9a2"),
     "scale": _r("#12070a", "#281016", "#451b21", "#672c2f", "#8b4742", "#b06d5f", "#d8a48f"),
     "white": _r("#5d626c", "#8a909a", "#b3b8c0", "#d4d7dc", "#ebedf0", "#f8f9fa", "#ffffff"),
+    # (neue nur hinten anhängen: In den Bildern steht die Nummer)
+    "rot": _r("#2c0406", "#5a0b10", "#8e161a", "#c02a26", "#e04c3c", "#f08068", "#fac0ac"),
+    "gelb": _r("#4a2c04", "#7c4e08", "#b47a10", "#e0a820", "#f6ca3c", "#fde27a", "#fff6c8"),
+    "blau": _r("#0a1238", "#16246a", "#253c9c", "#3a5cc8", "#5c82e4", "#90acf2", "#cbdafb"),
+    "jute": _r("#241808", "#443116", "#6a5028", "#8f7140", "#b2945e", "#d0b684", "#ead9b2"),
 }
 KEYS = tuple(CHOICES) + tuple(PEOPLE) + tuple(FIXED)
 CODED = {k: CodeRamp(i) for i, k in enumerate(KEYS)}
