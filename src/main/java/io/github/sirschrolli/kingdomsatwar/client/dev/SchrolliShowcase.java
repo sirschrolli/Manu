@@ -658,7 +658,8 @@ final class SchrolliShowcase {
         steps.add(Step.waitForChunks(1600));
         flight(steps, s, "film_stern", 200, court -> { }, (u, t) -> orbit(128.0 - 110.0 * ease(u), 30.0 - 9.0 * Math.sin(Math.PI * u), 12.0 + 7.0 * u, 0.0, 15.0, 0.0));
         steps.add(release(s));
-        film(steps, s, "film_schlangenstoss", 212, Attack.SERPENT, 30.0, 8.0, (t, b, k) -> new Vec3[] {k.add(40.0 - 10.0 * t, 15.0, 36.0), k.add(0.0, 7.0, 0.0)});
+        // (von hoch oben: Aus welcher Richtung sie kommt, weiß man vorher nicht)
+        film(steps, s, "film_schlangenstoss", 212, Attack.SERPENT, 30.0, 8.0, (t, b, k) -> new Vec3[] {k.add(16.0 - 10.0 * t, 46.0, 38.0), k.add(0.0, 6.0, 0.0)});
         film(steps, s, "film_blick", 154, Attack.STARE, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(20.0 - 30.0 * ease(t), 3.0, 27.0), b.add(0.0, 15.0 - 9.0 * ease(t), 0.0)});
         film(steps, s, "film_schwerelos", 198, Attack.WEIGHTLESS, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(26.0, 7.0 + 2.0 * t, 24.0 - 8.0 * t), k.add(0.0, 7.0, -4.0)});
         film(steps, s, "film_umlauf", 208, Attack.ORBIT, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(46.0 - 20.0 * ease(t), 26.0, 44.0), k.add(0.0, 2.0, -8.0)});
@@ -747,7 +748,10 @@ final class SchrolliShowcase {
                 steps.add(Step.waitTicks(30));
                 steps.add(shot("bild_" + names[i] + "_koloss"));
             }
-            flight(steps, s, "film_" + names[i], 150, court -> { }, (u, t) -> orbit(64.0 + 70.0 * ease(u), 84.0 - 30.0 * ease(u), 46.0 - 36.0 * ease(u), 0.0, 9.0 + 9.0 * u, -14.0 * u));
+            // (die Mauern des Hofs stehen enger als die Ränder der anderen)
+            double far = i == 0 ? 50.0 : 84.0;
+            flight(steps, s, "film_" + names[i], 150, court -> { },
+                    (u, t) -> orbit(64.0 + 70.0 * ease(u), far - 0.36 * far * ease(u), 46.0 - 36.0 * ease(u), 0.0, 9.0 + 9.0 * u, -14.0 * u));
             flight(steps, s, "film_koloss_" + names[i], 140, court -> {
                 clearEffects(court, s);
                 if (court.getEntity(s.knight) instanceof Mob knight) {

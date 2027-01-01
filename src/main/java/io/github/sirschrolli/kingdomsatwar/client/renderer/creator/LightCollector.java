@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -39,7 +40,9 @@ import org.jspecify.annotations.Nullable;
 final class LightCollector implements SubmitNodeCollector {
     private static final int BRIGHT = 0xF000F0;
     private static final Identifier PLAIN = KingdomsAtWar.id("textures/entity/creator/white.png");
-    private static final Map<RenderType, RenderType> TYPES = new WeakHashMap<>();
+    private static final Map<RenderType, RenderType[]> TYPES = new WeakHashMap<>();
+    /** So dunkel ist der Leib unter dem Licht: Auf weißem Marmor sähe man bloßes Licht nicht. */
+    private static final int NIGHT = 0x2A3A78;
     private final SubmitNodeCollector real;
     private final int tint;
 
@@ -48,8 +51,8 @@ final class LightCollector implements SubmitNodeCollector {
         this.tint = tint;
     }
 
-    /** Dieselbe Textur wie {@code type}, aber als Licht; ist sie nicht zu lesen, ein blankes Weiß. */
-    private static RenderType light(RenderType type) {
+    /** Dieselbe Textur wie {@code type}, aber einmal als Licht und einmal durchscheinend; ist sie nicht zu lesen, ein blankes Weiß. */
+    private static RenderType[] light(RenderType type) {
         return TYPES.computeIfAbsent(type, t -> {
             Identifier texture = PLAIN;
             try {
@@ -68,7 +71,7 @@ final class LightCollector implements SubmitNodeCollector {
             } catch (ReflectiveOperationException | RuntimeException error) {
                 KingdomsAtWar.LOGGER.debug("Abbild: Textur nicht lesbar", error);
             }
-            return GlowRenderTypes.glow(texture);
+            return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
         });
     }
 
@@ -79,7 +82,10 @@ final class LightCollector implements SubmitNodeCollector {
 
     @Override
     public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int tint, @Nullable UvMapping uv, int outline) {
-        this.real.order(1).submitModel(model, state, pose, light(type), BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
+        RenderType[] types = light(type);
+        int shown = (this.tint >>> 24) * 7 / 8;
+        this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
+        this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
     }
 
     @Override
