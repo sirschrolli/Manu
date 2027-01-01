@@ -12,7 +12,7 @@ index c732a65f..2b9dcf98 100644
                  case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                  case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-index e28d88ad..1526ab38 100644
+index e28d88ad..d40b5975 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 @@ -40,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
@@ -88,17 +88,25 @@ index e28d88ad..1526ab38 100644
                  if (f == 1 || f == 24) {
                      later(level -> bolt(level, 26.0, 52.0));
                  }
+@@ -644,7 +652,7 @@ final class TrailerShowcase {
+         steps.add(Step.waitForChunks(2000));
+         // die Lichter richten sich nach dem Kopf
+         Vec3[] eye = {null};
+-        int side = Integer.getInteger("kingdomsatwar.seite", 1);
++        int side = Integer.getInteger("kingdomsatwar.seite", -1);
+         steps.add(Step.once(minecraft -> {
+             eye[0] = bone(who[0], "augen", 0.0, 0.0, 0.0).subtract(CX, ground, CZ);
+             Vec3 out = outward(who[0], side);
 @@ -653,42 +661,33 @@ final class TrailerShowcase {
              Vec3 key = eye[0].add(out.scale(4.5)).add(ahead.scale(3.0));
              Vec3 rim = eye[0].add(out.scale(-3.0)).add(ahead.scale(-1.0));
              later(level -> {
 -                lamp(level, key.x, key.y + 2.0, key.z, Integer.getInteger("kingdomsatwar.lampe", 6));
--                lamp(level, rim.x, rim.y + 4.0, rim.z, 7);
++                lamp(level, key.x, key.y + 2.0, key.z, Integer.getInteger("kingdomsatwar.lampe", 7));
+                 lamp(level, rim.x, rim.y + 4.0, rim.z, 7);
 -                lamp(level, -13.0, 5.0, HORT - 12.0, 8);
 -                lamp(level, 14.0, 5.0, HORT - 9.0, 6);
-+                lamp(level, key.x, key.y + 2.0, key.z, Integer.getInteger("kingdomsatwar.lampe", 9));
-+                lamp(level, rim.x, rim.y + 4.0, rim.z, 10);
-+                lamp(level, 0.0, 5.0, HORT, 9);
++                lamp(level, 0.0, 5.0, HORT, 7);
 +                lamp(level, -13.0, 5.0, HORT - 12.0, 11);
 +                lamp(level, 14.0, 5.0, HORT - 9.0, 9);
 +                lamp(level, 6.0, 5.0, HORT + 15.0, 8);
@@ -286,13 +294,55 @@ index e28d88ad..1526ab38 100644
          }
      }
  
-@@ -897,30 +906,30 @@ final class TrailerShowcase {
+@@ -874,6 +883,18 @@ final class TrailerShowcase {
+         }
+     }
+ 
++    /** Kein hohes Gras vor der Kamera. */
++    private static void mow(ServerLevel level, double x0, double x1, double z0, double z1) {
++        for (int x = (int) x0; x <= x1; x++) {
++            for (int z = (int) z0; z <= z1; z++) {
++                BlockPos pos = new BlockPos(CX + x, level.getHeight(Heightmap.Types.WORLD_SURFACE, CX + x, CZ + z) - 1, CZ + z);
++                if (level.getBlockState(pos).is(Blocks.SHORT_GRASS) || level.getBlockState(pos).is(Blocks.FERN)) {
++                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), STILL);
++                }
++            }
++        }
++    }
++
+     private static void gunner(ServerLevel level, SiegeWeaponEntity cannon) {
+         SoldierEntity soldier = ModEntities.SOLDIERS.get(SoldierType.ENGINEER).get().create(level, EntitySpawnReason.COMMAND);
+         soldier.snapTo(cannon.getX(), cannon.getY(), cannon.getZ(), cannon.getYRot(), 0.0f);
+@@ -883,11 +904,19 @@ final class TrailerShowcase {
+     }
+ 
+     private static void cannons(Deque<Step> steps) {
+-        int[] ids = new int[6];
+-        double wall = BURG + 30.5;
++        int[] ids = new int[9];
+         steps.add(Step.server(level -> {
+             ablaze(level, 50);
+-            fires(level, 10, -40.0, 40.0, -44.0, 20.0, 0, 9L);
++            fires(level, 10, -40.0, 40.0, -30.0, 20.0, 0, 9L);
++            mow(level, -4.0, 34.0, -48.0, -33.0);
++            mow(level, 32.0, 62.0, BURG - 16.0, BURG + 22.0);
++            for (int i = 0; i < 3; i++) {
++                double x = 50.0 + (i == 1 ? 0.0 : 1.5);
++                double z = BURG + (i - 1) * 4.6;
++                SiegeWeaponEntity cannon = CannonShowcase.cannon(level, at(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) (CX + x), (int) Math.floor(CZ + z)) - ground, z), 90.0f, 12);
++                gunner(level, cannon);
++                ids[6 + i] = cannon.getId();
++            }
+             for (int i = 0; i < 6; i++) {
+                 double x = 5.0 + i * 4.0;
+                 double z = -38.0 + (i % 2) * 0.8;
+@@ -897,30 +926,36 @@ final class TrailerShowcase {
              }
          }));
          if (Step.wanted("film_kanone")) {
 -            ready(steps, 100, 30.5, 1.5, -45.5, 14.0, 1.5, -37.0);
 -            film(steps, "kanone", 42, 44, 5, f -> later(level -> {
-+            ready(steps, 100, 28.6, 1.5, -42.6, 12.0, 1.9, -38.6);
++            ready(steps, 100, 27.6, 1.5, -41.4, 12.0, 2.4, -38.4);
 +            film(steps, "kanone", 44, 34, 7, f -> later(level -> {
                  for (int i = 0; i < 6; i++) {
                      // die hinterste zuerst, dann läuft das Feuer auf die Kamera zu
@@ -303,30 +353,39 @@ index e28d88ad..1526ab38 100644
                      }
                  }
 -            }), t -> new Vec3[] {at(30.5 - t * 0.02, 1.5, -45.5), at(14.0, 1.7, -37.0)});
-+            }), t -> new Vec3[] {at(28.6 - t * 0.02, 1.45, -42.6), at(12.0, 1.9, -38.6)});
++            }), t -> new Vec3[] {at(27.6 - t * 0.02, 1.45, -41.4), at(12.0, 2.4, -38.4)});
              steps.add(Step.waitTicks(80));
          }
          if (Step.wanted("film_mauer")) {
 -            ready(steps, 100, 22.0, 2.0, wall + 15.0, 14.0, 6.0, wall);
 -            film(steps, "mauer", 52, 90, 4, f -> later(level -> {
 -                int[] when = {6, 7, 9, 12, 26, 29};
-+            ready(steps, 100, -3.0, 2.6, -27.0, 13.0, 15.0, -60.0);
-+            film(steps, "mauer", 58, 110, 4, f -> later(level -> {
-+                int[] when = {2, 3, 5, 8, 18, 21};
-                 for (int i = 0; i < 6; i++) {
-                     if (f <= when[i]) {
-                         shoot(level, ids[i], at(11.0 + (i % 3) * 3.0, i < 3 ? 2.6 : 5.0, wall), f == when[i]);
+-                for (int i = 0; i < 6; i++) {
+-                    if (f <= when[i]) {
+-                        shoot(level, ids[i], at(11.0 + (i % 3) * 3.0, i < 3 ? 2.6 : 5.0, wall), f == when[i]);
++            // die Ostmauer, dahinter die Abendsonne: drei Kugeln auf einmal, dazu fliegt das Pulver in die Luft
++            ready(steps, 100, 46.5, 2.6, BURG + 10.0, 31.0, 6.0, BURG - 1.0);
++            film(steps, "mauer", 56, 60, 5, f -> later(level -> {
++                for (int i = 0; i < 3; i++) {
++                    for (int salvo = 0; salvo < 2; salvo++) {
++                        int when = salvo == 0 ? 4 : 22 + i * 2;
++                        if (f <= when && f > when - 4) {
++                            shoot(level, ids[6 + i], at(30.5, salvo == 0 ? 2.4 : 3.6, BURG + (i - 1) * (salvo == 0 ? 2.6 : 2.0)), f == when);
++                        }
                      }
                  }
++                if (f == 11 || f == 14 || f == 29) {
++                    Blasts.powder(level, at(31.5, f == 14 ? 7.0 : 3.5, BURG + (f == 14 ? 3.0 : f == 29 ? -4.0 : 0.0)), f == 11 ? 1.8f : 1.2f);
++                }
              }), t -> {
 -                double u = t / 90.0;
 -                return new Vec3[] {at(22.0 - u * 1.0, 2.0 + u * 1.2, wall + 15.0 - u * 1.5), at(14.0, 6.0 - u * 1.0, wall)};
-+                double u = t / 110.0;
-+                return new Vec3[] {at(-3.0 + u * 1.0, 2.6, -27.0 - u * 1.5), at(13.0, 15.0 - u * 3.0, -60.0)};
++                double u = t / 60.0;
++                return new Vec3[] {at(46.5 - u * 1.5, 2.6 + u * 0.6, BURG + 10.0 - u * 1.0), at(31.0, 6.0 - u * 0.8, BURG - 1.0)};
              });
              steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Trailer: {} Blöcke der Burg anders", WallCollapse.damage(level, HERR))));
          }
-@@ -938,42 +947,43 @@ final class TrailerShowcase {
+@@ -938,42 +973,43 @@ final class TrailerShowcase {
          }));
          ready(steps, 100, 3.2, 1.4, 20.0, -2.0, 20.0, -20.0);
          if (Step.wanted("film_sturz")) {
@@ -343,7 +402,7 @@ index e28d88ad..1526ab38 100644
              steps.add(Step.waitTicks(20));
              Vec3[] aim = {null};
 -            film(steps, "sturz", 56, 42, 6, f -> later(level -> {
-+            film(steps, "sturz", 50, 36, 7, f -> later(level -> {
++            film(steps, "sturz", 42, 36, 7, f -> later(level -> {
                  fly(who[0], way, f, 12.0f);
 -                if (f == 9) {
 -                    who[0].startBreath(at(0.0, 0.0, 9.0).subtract(at(-6.0, 42.0, -32.0)).normalize());
@@ -384,7 +443,16 @@ index e28d88ad..1526ab38 100644
          }
          if (Step.wanted("film_tiefflug")) {
              double[][] way = {{0, 13.0, 21.0, 74.0}, {14, 8.0, 12.0, 40.0}, {26, 3.0, 8.6, 14.0}, {40, -2.0, 8.2, -16.0}, {54, -8.0, 15.0, -44.0}, {70, -18.0, 34.0, -74.0}};
-@@ -1054,7 +1064,7 @@ final class TrailerShowcase {
+@@ -1039,7 +1075,7 @@ final class TrailerShowcase {
+             Vec3 now = spot(two[0]).add(spot(two[1])).scale(0.5).add(0.0, 2.0, 0.0);
+             aim[0] = aim[0] == null ? now : aim[0].lerp(now, 0.20);
+             double high = aim[0].y - ground;
+-            Vec3 want = at(15.0 + Math.min(12.0, high * 0.28), Math.max(1.8, high - 8.0), 3.0 - t * 0.04);
++            Vec3 want = at(12.0 + Math.min(8.0, high * 0.19), Math.max(1.6, high - 6.5), 3.0 - t * 0.04);
+             eye[0] = eye[0] == null ? want : eye[0].lerp(want, 0.16);
+             return new Vec3[] {eye[0], aim[0]};
+         });
+@@ -1054,7 +1090,7 @@ final class TrailerShowcase {
              ablaze(level, 60);
              fires(level, 14, -46.0, 46.0, -44.0, 30.0, 0, 9L);
          }));
@@ -393,7 +461,7 @@ index e28d88ad..1526ab38 100644
          for (int i = 0; i < 2; i++) {
              boolean carts = i == 1;
              if (!Step.wanted(carts ? "film_wagen" : "film_reiter")) {
-@@ -1062,8 +1072,10 @@ final class TrailerShowcase {
+@@ -1062,8 +1098,10 @@ final class TrailerShowcase {
              }
              steps.add(Step.server(level -> {
                  clear(level);
@@ -405,7 +473,7 @@ index e28d88ad..1526ab38 100644
                  }
                  if (carts) {
                      for (int k = 0; k < 3; k++) {
-@@ -1071,12 +1083,14 @@ final class TrailerShowcase {
+@@ -1071,12 +1109,14 @@ final class TrailerShowcase {
                      }
                  } else {
                      for (int k = 0; k < 9; k++) {
@@ -422,7 +490,7 @@ index e28d88ad..1526ab38 100644
          }
      }
  
-@@ -1102,13 +1116,13 @@ final class TrailerShowcase {
+@@ -1102,13 +1142,13 @@ final class TrailerShowcase {
                      KingdomsAtWar.LOGGER.info("[Showcase] Trailer: Turm {} bei {}/{} hoch {}", towers.size(), top[0], top[2], top[1]);
                  }
              }
@@ -439,7 +507,7 @@ index e28d88ad..1526ab38 100644
          if (Step.wanted("film_ende")) {
              film(steps, "ende", 46, 72, 4, f -> later(level -> {
                  if (f == 1 || f == 22 || f == 45) {
-@@ -1118,12 +1132,13 @@ final class TrailerShowcase {
+@@ -1118,12 +1158,13 @@ final class TrailerShowcase {
                      who[0].roar();
                  }
                  if (f == 40) {
