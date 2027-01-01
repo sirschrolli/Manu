@@ -1436,20 +1436,45 @@ index 00000000..cdd8a304
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
-index db10a3fb..a8ecb685 100644
+index db10a3fb..ce7d190d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
-@@ -61,7 +61,7 @@ final class EchoImage {
+@@ -31,6 +31,7 @@ final class EchoImage {
+     EchoImage(CreatorWorkEntity work) {
+         Minecraft minecraft = Minecraft.getInstance();
+         Identifier id = Identifier.tryParse(work.what());
++        KingdomsAtWar.LOGGER.info("[Showcase] ABBILD neu: '{}' bekannt={} Ort {}", work.what(), id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id), work.position());
+         if (id == null || minecraft.level == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+             this.broken = true;
+             return;
+@@ -61,7 +62,7 @@ final class EchoImage {
      }
  
      private void fail(RuntimeException error) {
 -        KingdomsAtWar.LOGGER.debug("Ein Abbild lässt sich nicht zeichnen", error);
-+        KingdomsAtWar.LOGGER.warn("Ein Abbild lässt sich nicht zeichnen", error);
++        KingdomsAtWar.LOGGER.warn("[Showcase] ABBILD kaputt: " + error + " bei " + java.util.Arrays.stream(error.getStackTrace()).limit(9).toList(), error);
          this.broken = true;
          this.body = null;
          this.state = null;
+@@ -132,7 +133,16 @@ final class EchoImage {
+         return (EntityRenderer<LivingEntity, EntityRenderState>) (EntityRenderer<?, ?>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body);
+     }
+ 
++    private int told;
++
+     void draw(PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera, int tint) {
++        if (this.told++ % 20 == 0) {
++            var m = poses.last().pose();
++            KingdomsAtWar.LOGGER.info("[Showcase] ABBILD zeichnen: kaputt={} leib={} zustand={} unsichtbar={} tint={} ort={} {} {} groesse={} alter={} renderer={}", this.broken, this.body == null ? null : this.body.getType(),
++                    this.state == null ? null : this.state.getClass().getSimpleName(), this.state != null && this.state.isInvisible, Integer.toHexString(tint), m.m30(), m.m31(), m.m32(),
++                    this.state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState l ? l.scale : -1.0f, this.state == null ? -1.0f : this.state.ageInTicks,
++                    this.body == null ? null : renderer(this.body).getClass().getSimpleName());
++        }
+         if (this.broken || this.body == null || this.state == null) {
+             return;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
-index 4cbf1b01..3873a055 100644
+index 4cbf1b01..a6d33a9d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
 @@ -69,7 +69,7 @@ final class LightCollector implements SubmitNodeCollector {
@@ -1461,6 +1486,21 @@ index 4cbf1b01..3873a055 100644
              }
              return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
          });
+@@ -80,9 +80,14 @@ final class LightCollector implements SubmitNodeCollector {
+         return this;
+     }
+ 
++    private static int told;
++
+     @Override
+     public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int tint, @Nullable UvMapping uv, int outline) {
+         RenderType[] types = light(type);
++        if (told++ % 60 == 0) {
++            KingdomsAtWar.LOGGER.info("[Showcase] ABBILD Modell {} Art {} -> {} {} licht {}", model.getClass().getSimpleName(), type, types[0], types[1], Integer.toHexString(this.tint));
++        }
+         int shown = (this.tint >>> 24) * 7 / 8;
+         this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
+         this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java
 new file mode 100644
 index 00000000..60799be5
