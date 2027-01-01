@@ -1,0 +1,127 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
+index 52285b50..a03aca24 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
+@@ -1,13 +1,19 @@
+ package io.github.sirschrolli.kingdomsatwar.client.sea;
+ 
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.config.ModClientConfig;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
+ import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.Paralysis;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
+ import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.client.resources.sounds.SimpleSoundInstance;
++import net.minecraft.client.resources.sounds.SoundInstance;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.sounds.SoundSource;
+ import net.minecraft.util.ARGB;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.effect.MobEffectInstance;
+@@ -21,12 +27,18 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+ 
+ /**
+  * Was man selbst vom tiefen Urmeer spürt (seit 2.0): Trifft einen der Strom des Blitzaals, zuckt es kurz hell am Rand des Bildes, die Arme werden schwer, und der
+- * Blick folgt der Maus nur noch mühsam – bis die Lähmung nachlässt.
++ * Blick folgt der Maus nur noch mühsam – bis die Lähmung nachlässt. Lauert ein Tiefenschlinger in der Nähe, hört man das eigene Herz schlagen.
+  */
+ @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
+ public final class DeepSeaClient {
+     public static final Identifier LAYER = KingdomsAtWar.id("paralysis");
+ 
++    /** So weit (Blöcke) spürt man einen Tiefenschlinger; so viele Ticks liegen zwischen zwei Herzschlägen (er ist weit weg, er ist ganz nah). */
++    private static final double FEAR = 30.0;
++    private static final int CALM = 36;
++    private static final int PANIC = 14;
++    private static int beat;
++
+     private DeepSeaClient() {}
+ 
+     /** Wie gelähmt man gerade ist (1 frisch getroffen, 0 gar nicht). */
+@@ -39,9 +51,36 @@ public final class DeepSeaClient {
+     @SubscribeEvent
+     static void onClientTick(ClientTickEvent.Post event) {
+         LocalPlayer player = Minecraft.getInstance().player;
+-        if (player != null && player.hasEffect(ModEffects.PARALYZED) && !player.isPassenger() && !player.getAbilities().flying) {
++        if (player == null) {
++            return;
++        }
++        if (player.hasEffect(ModEffects.PARALYZED) && !player.isPassenger() && !player.getAbilities().flying) {
+             player.setDeltaMovement(player.getDeltaMovement().multiply(Paralysis.DRAG, player.isInWater() ? Paralysis.DRAG : 1.0, Paralysis.DRAG));
+         }
++        if (!Minecraft.getInstance().isPaused() && beat-- <= 0) {
++            heart(player);
++        }
++    }
++
++    /** Das eigene Herz: Es schlägt umso schneller, je näher der Schlinger ist, der einen belauert. So spürt man ihn, bevor man ihn sieht. */
++    private static void heart(LocalPlayer player) {
++        beat = 10;
++        if (!player.isInWater() || player.isCreative() || player.isSpectator() || !ModClientConfig.CAVE_SCARES.get()) {
++            return;
++        }
++        double best = FEAR;
++        for (GulperEntity fish : player.level().getEntitiesOfClass(GulperEntity.class, player.getBoundingBox().inflate(FEAR))) {
++            if (fish.isAlive() && (fish.act() == DeepAct.LURK || fish.act() == DeepAct.HUNT || fish.act() == DeepAct.WARN)) {
++                best = Math.min(best, fish.distanceTo(player));
++            }
++        }
++        if (best >= FEAR) {
++            return;
++        }
++        float near = (float) (1.0 - best / FEAR);
++        beat = Math.round(Mth.lerp(near, CALM, PANIC));
++        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(KingdomsAtWar.id("ambient.spot.deep_heart"), SoundSource.AMBIENT, 0.3f + 0.5f * near,
++                1.15f + 0.3f * near, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
+     }
+ 
+     @SubscribeEvent
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java
+index 240d656f..a37de08e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java
+@@ -173,6 +173,9 @@ final class NarrationTexts {
+         out.text("story.kingdomsatwar.narration.world_urmeer",
+                 "The Primordial Sea. Older than any land. What swims down here has never seen a king.",
+                 "Das Urmeer. Älter als jedes Land. Was hier unten schwimmt, hat noch nie einen König gesehen.");
++        out.text("story.kingdomsatwar.narration.urmeer_abyss",
++                "No one has ever been down here. The light turned back long ago … and something heard you coming.",
++                "So tief war noch niemand. Das Licht ist längst umgekehrt … und irgendetwas hat dich kommen hören.");
+         out.text("story.kingdomsatwar.narration.world_mirror",
+                 "The Mirror Realm. Everything is as you know it. Only that here, someone is looking back.",
+                 "Das Spiegelreich. Alles ist, wie du es kennst. Nur dass hier jemand zurückblickt.");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java
+index 00d8b449..ca565d2e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java
+@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+ import io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm;
+ import io.github.sirschrolli.kingdomsatwar.network.ChapterCardPayload;
+ import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
+ import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
+ import java.util.List;
+ import java.util.Map;
+@@ -34,7 +35,7 @@ public final class Moments {
+     /** Alle Augenblicke (für den Spieltest: Zu jedem gibt es einen Text und eine Aufnahme). */
+     public static final List<String> ALL = List.of("circle_early", "gate_dragons", "gate_void", "gate_creator", "first_shard", "town_founded",
+             "town_village", "town_market", "town_city", "castle_taken", "raid", "world_nether", "world_end", "world_fae", "world_urmeer",
+-            "world_mirror", "blood_moon", "eclipse", "wild_hunt", "eruption", "dungeon", "first_death", "hatched", "first_flight", "vampire",
++            "urmeer_abyss", "world_mirror", "blood_moon", "eclipse", "wild_hunt", "eruption", "dungeon", "first_death", "hatched", "first_flight", "vampire",
+             "hero_100", "hero_500", "hero_1000");
+ 
+     private static final Map<ResourceKey<Level>, String> WORLDS = Map.of(Level.NETHER, "world_nether", Level.END, "world_end",
+@@ -124,6 +125,9 @@ public final class Moments {
+         if (world != null) {
+             once(player, world);
+         }
++        if (player.level().dimension() == UrmeerDimension.LEVEL && player.getY() < UrmeerBiomes.MIDNIGHT) {
++            once(player, "urmeer_abyss");
++        }
+         Town town = Towns.of(player.level().getServer()).ruledBy(player.getUUID());
+         String tier = town == null ? null : byTier(town.tier());
+         if (tier != null) {
