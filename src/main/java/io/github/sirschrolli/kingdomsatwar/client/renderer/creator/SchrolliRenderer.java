@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerAnimator;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -25,6 +27,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -144,14 +148,19 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
 
     private final Map<SchrolliEntity, Figure> figures = new WeakHashMap<>();
     private final CreatorModel shining = CreatorModel.create(true);
+    private final ItemModelResolver items;
 
     public SchrolliRenderer(EntityRendererProvider.Context context) {
         super(context, CreatorModel.create(false), 2.6f);
+        this.items = context.getItemModelResolver();
         this.addLayer(new RenderLayer<>(this) {
             @Override
             public void submit(PoseStack poses, SubmitNodeCollector collector, int light, SchrolliRenderState state, float yRot, float xRot) {
                 if (!state.isInvisible && state.figure != null) {
                     SchrolliRenderer.this.shine(poses, collector, state);
+                    if (state.copying > 0.01f) {
+                        copied(poses, collector, state);
+                    }
                 }
             }
         });
@@ -169,6 +178,13 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
             glow = 1.0f;
         }
         RenderType type = GLOW[state.form - 1];
+        if (state.dark > 0.02f) {
+            poses.pushPose();
+            poses.last().pose().scaleLocal(0.04f);
+            collector.order(1).submitModel(this.shining, state, poses, type, BRIGHT, OverlayTexture.NO_OVERLAY, white(glow * state.fade), null, state.outlineColor);
+            poses.popPose();
+            return;
+        }
         collector.order(1).submitModel(this.shining, state, poses, type, BRIGHT, OverlayTexture.NO_OVERLAY, white(glow * state.fade), null, state.outlineColor);
         if (state.form > 1 && state.fade > 0.99f && state.deathTime <= 0.0f) {
             // das Weltall (die Glut) in Gewand und Schwingen schimmert ein zweites Mal, langsam pulsierend
@@ -181,6 +197,24 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
             collector.order(3).submitModel(this.getParentModel(), state, poses, WHITE, BRIGHT, OverlayTexture.NO_OVERLAY,
                     ARGB.color(Math.round(Mth.clamp(state.flash * state.fade, 0.0f, 1.0f) * 255.0f), tint), null, state.outlineColor);
         }
+    }
+
+    /** Die Waffe, die er dir nachgebildet hat: riesig und aus Licht, in seiner rechten Faust. */
+    private static void copied(PoseStack poses, SubmitNodeCollector collector, SchrolliRenderState state) {
+        CreatorPose body = state.figure;
+        int hand = body.shape.bone("weapon_r");
+        Vector3f at = body.where(hand, 0.0f, 0.0f, 0.0f);
+        if (at == null) {
+            return;
+        }
+        poses.pushPose();
+        poses.translate(at.x / 16.0f, at.y / 16.0f, at.z / 16.0f);
+        poses.rotate(new Quaternionf().setFromNormalized(body.turn(hand)));
+        poses.rotate(Axis.XP.rotationDegrees(180.0f));                        // (an seiner Faust zeigt die Klinge nach −y, bei einem Gegenstand nach +y)
+        float size = 2.35f * state.copying * (1.0f + 0.02f * Mth.sin(state.ageInTicks * 0.4f));
+        poses.scale(size, size, size);
+        state.copied.submit(poses, collector, BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        poses.popPose();
     }
 
     private CreatorModel getParentModel() {
@@ -243,7 +277,14 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
 
     @Override
     protected int getModelTint(SchrolliRenderState state) {
-        return white(state.fade);
+        // hat er die Sonne verschlungen, ist er nur noch ein schwarzer Umriss, in dem leuchtet, was leuchtet
+        int c = Math.round(255.0f * (1.0f - 0.96f * state.dark));
+        return ARGB.color(Math.round(Mth.clamp(state.fade, 0.0f, 1.0f) * 255.0f), c, c, c);
+    }
+
+    /** Wie finster es durch „Die Sonne verschlingen“ gerade ist (0 – 1). */
+    public static float dark(Attack attack, float time) {
+        return attack != Attack.SUN_EATER ? 0.0f : Mth.clamp((time - SchrolliEntity.SUN_GONE + 6.0f) / 6.0f, 0.0f, 1.0f) * Mth.clamp((SchrolliEntity.SUN_BACK + 5.0f - time) / 5.0f, 0.0f, 1.0f);
     }
 
     @Override
@@ -277,6 +318,15 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
         }
         // (ein Treffer blitzt nur kurz rot auf: Sonst stünde er im Kampf dauernd in Rot; und im Vergehen nicht, er vergeht in Licht)
         state.hasRedOverlay = entity.hurtTime > 6 && entity.deathTime == 0;
+        state.dark = dark(attack, time);
+        ItemStack copy = entity.copied();
+        state.copying = attack != Attack.COPY_WEAPON || copy.isEmpty() ? 0.0f
+                : Mth.clamp((time - SchrolliEntity.COPY_FROM) / 5.0f, 0.0f, 1.0f) * Mth.clamp((SchrolliEntity.COPY_TO + 4.0f - time) / 4.0f, 0.0f, 1.0f);
+        if (state.copying > 0.0f) {
+            this.items.updateForLiving(state.copied, copy, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+        } else {
+            state.copied.clear();
+        }
         this.move(entity, state, attack, time, ground, grounded, partialTicks, shown);
     }
 
@@ -351,6 +401,9 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
                 look.open = false;
             }
         }
+        if (state.copying > 0.0f) {
+            look.sword *= 1.0f - state.copying;
+        }
         look.wheels = state.form < 2 ? 0.0f : attack == Attack.ASCEND ? grown(time - SchrolliEntity.ASCEND_REVEAL) : 1.0f;
         look.crown = state.form < 3 ? 0.0f : attack == Attack.TRANSCEND ? grown(time - SchrolliEntity.TRANSCEND_REVEAL) : 1.0f;
         if (entity.deathTime > 0) {
@@ -422,6 +475,18 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
         if (state.isInvisible || state.figure == null) {
             return;
         }
+        if (state.dark > 0.02f) {
+            // in der Finsternis bleibt nur, was an ihm leuchtet: so dicht vors Auge geholt, dass kein Dunst dazwischen liegt (das Bild bleibt dasselbe)
+            poses.pushPose();
+            poses.last().pose().scaleLocal(0.04f);
+            this.lights(state, poses, collector, camera);
+            poses.popPose();
+        } else {
+            this.lights(state, poses, collector, camera);
+        }
+    }
+
+    private void lights(SchrolliRenderState state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
         float fade = state.fade * (state.deathTime > 0.0f ? Math.max(0.0f, 1.0f - state.deathTime / SchrolliEntity.DEATH_TICKS) : 1.0f);
         float t = state.ageInTicks;
         int form = state.form - 1;

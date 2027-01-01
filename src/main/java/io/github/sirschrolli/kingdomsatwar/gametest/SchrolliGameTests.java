@@ -799,16 +799,20 @@ final class SchrolliGameTests {
         ((Mob) knight).goalSelector.removeAllGoals(goal -> true);
         ((Mob) knight).targetSelector.removeAllGoals(goal -> true);
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-creator-grab", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);                  // (sonst wählt er sich ihn als Ziel und greift in die falsche Richtung)
         player.connection.markClientLoaded();
         player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
         List<String> problems = new ArrayList<>();
         boss.setTarget(knight);
+        // (er erscheint acht Blöcke hoch: erst hinunter mit ihm, sonst greift er über das Opfer hinweg)
+        boss.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 0.5, 0.0f, 0.0f);
         boss.forceAttack(Attack.GUARD);
         before(boss, knight, 5.0);
         boss.forceAttack(Attack.GRAB);
         helper.runAfterDelay(24, () -> {
             if (knight.getVehicle() != boss) {
-                problems.add("Er hat nicht zugepackt");
+                problems.add(String.format("Er hat nicht zugepackt (Abstand %.1f, Höhe %.1f, vor ihm %b, Ziel %s, Kunst %s)", Math.hypot(knight.getX() - boss.getX(), knight.getZ() - boss.getZ()),
+                        boss.getY() - knight.getY(), boss.inFront(knight.position(), 42.0), boss.getTarget() == knight, boss.currentAttack()));
             }
             helper.runAfterDelay(34, () -> {
                 if (knight.getY() < field.origin().getY() + 8.0) {

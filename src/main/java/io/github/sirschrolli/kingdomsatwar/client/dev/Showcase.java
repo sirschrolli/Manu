@@ -853,6 +853,8 @@ final class Showcase {
                         WildDragonShowcase.crags(steps, scene.substring(11));
                     } else if (scene.equals("creator_melee_film")) {
                         SchrolliShowcase.films(steps);
+                    } else if (scene.equals("creator_melee_arenen")) {
+                        SchrolliShowcase.arenas(steps);
                     } else if (scene.equals("schrolli_leib")) {
                         CreatorShowcase.body(steps);
                     } else if (scene.startsWith("boss_neu")) {

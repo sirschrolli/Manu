@@ -64,8 +64,8 @@ def auge(b: Buehne):
         m = (z <= vorn + (x / 24.0) ** 2 * 5.0) & (np.abs(x) <= 25.0 - h * 0.6) & (z >= -84)
         b.flach(m, h, "obsidian")
         b.flach(m & (z > vorn + (x / 24.0) ** 2 * 5.0 - 1.1), h, "lapis" if h % 2 else "perle_y")
-    b.flach(np.hypot(x, z + 74) < 4.6, 7, "diamant")
-    b.flach(np.hypot(x, z + 74) < 3.0, 7, "perle_y")
+    b.flach(np.hypot(x, z + 75) < 4.6, 7, "diamant")
+    b.flach(np.hypot(x, z + 75) < 3.0, 7, "perle_y")
     cy, cz, halb, hoch = 50, -104, 62.0, 30.0
 
     def fn(x, y, zz):

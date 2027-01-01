@@ -199,6 +199,12 @@ public class MinotaurEntity extends Monster implements MiniBoss {
         this.entityData.set(DATA_POSE, pose);
     }
 
+    /** Nur im Bild, für Schrollis Abbild aus Licht (seit 2.0): 0 er steht, 1 er stürmt, 2 er hebt die Axt, 3 er schlägt zu. */
+    public void mime(int act) {
+        this.entityData.set(DATA_AWAKE, true);
+        this.entityData.set(DATA_POSE, act == 0 ? POSE_NONE : act == 1 ? POSE_CHARGE : act == 2 ? POSE_RAISE : POSE_SLAM);
+    }
+
     /** Ist er betäubt (gegen eine Mauer gerannt)? */
     public boolean isStunned() {
         return this.bullPose() == POSE_STUN;

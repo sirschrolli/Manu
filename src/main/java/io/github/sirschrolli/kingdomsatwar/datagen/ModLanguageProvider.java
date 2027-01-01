@@ -2748,6 +2748,9 @@ public class ModLanguageProvider extends LanguageProvider {
         creature(ModEntities.SERAPHLING, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.SERAPHLING_SPAWN_EGG, "Seraphling", "Seraphling",
                 "Seraphling");
         add(ModEntities.DIVINE_SHOT.get(), pick("Divine Light", "Göttliches Licht"));
+        add(ModEntities.CREATOR_WORK.get(), pick("Work of Light", "Werk aus Licht"));
+        add(ModEntities.CREATOR_COLOSSUS.get(), pick("Colossus of Creation", "Koloss der Schöpfung"));
+        add(ModEntities.CREATOR_VISTA.get(), pick("The World Serpent", "Die Weltenschlange"));
         text("itemGroup.kingdomsatwar.creation", "Kingdoms at War: Creation", "Kingdoms at War: Die Schöpfung");
         text("boss.kingdomsatwar.schrolli", "Schrolli the Creator", "Schrolli der Schöpfer");
         text("boss.kingdomsatwar.schrolli.title", "Creator of All Worlds", "Schöpfer aller Welten");
@@ -2786,6 +2789,14 @@ public class ModLanguageProvider extends LanguageProvider {
                 {"hand", "Now I shall test you with my own hand!", "Nun prüfe ich euch mit eigener Hand!"},
                 {"world_blade", "This blade parted night from day!", "Diese Klinge schied die Nacht vom Tag!"},
                 {"mirage", "Which of me is real?", "Welcher von mir ist echt?"},
+                {"hands", "These hands shaped mountains. What are you?", "Diese Hände formten Berge. Was seid ihr?"},
+                {"world", "I lay the whole world at your feet!", "Ich lege euch die ganze Welt zu Füßen!"},
+                {"elements", "Water, fire, ice and storm – they all remember their maker!", "Wasser, Feuer, Eis und Sturm – sie alle kennen ihren Schöpfer!"},
+                {"rewind", "You have come far. Go back!", "Ihr seid weit gekommen. Geht zurück!"},
+                {"echoes", "You slew my creatures. They have not forgotten you.", "Ihr habt meine Geschöpfe erschlagen. Sie haben euch nicht vergessen."},
+                {"copy", "A fine weapon. I made the hand that forged it.", "Eine gute Waffe. Ich schuf die Hand, die sie geschmiedet hat."},
+                {"sun_eater", "I lit the sun. Now see what you are without it.", "Ich habe die Sonne entzündet. Seht, was ihr ohne sie seid."},
+                {"colossus", "Wake, you ancient ones, and strike!", "Erwacht, ihr Alten, und schlagt zu!"},
                 {"transcend", "You have broken even my true form … then all light shall fall into darkness!",
                         "Ihr habt selbst meine Wahre Gestalt gebrochen … so falle alles Licht in die Finsternis!"},
                 {"almighty", "From the darkness I rise – as the sun itself. I am ALMIGHTY!",
@@ -2906,7 +2917,15 @@ public class ModLanguageProvider extends LanguageProvider {
                 {"blade", "Blade of light forms", "Klinge aus Licht entsteht"}, {"swing", "Blade swings", "Klinge schwingt"},
                 {"slash", "Blade cuts", "Klinge schneidet"}, {"dash", "The Creator dashes", "Der Schöpfer stürmt vor"},
                 {"whirl", "Blade whirls", "Klinge wirbelt"}, {"guard", "The Creator raises his wings", "Der Schöpfer hebt die Schwingen"},
-                {"parry", "The Creator parries", "Der Schöpfer pariert"}, {"land", "The Creator lands", "Der Schöpfer landet"}}) {
+                {"parry", "The Creator parries", "Der Schöpfer pariert"}, {"land", "The Creator lands", "Der Schöpfer landet"},
+                {"hands", "Giant hands move", "Riesige Hände bewegen sich"}, {"clap", "Giant hands clap", "Riesige Hände klatschen"}, {"roll", "A world rolls", "Eine Welt rollt"},
+                {"flood", "A flood rushes in", "Eine Flut rauscht heran"}, {"frost", "Ice bursts from the ground", "Eis bricht aus dem Boden"}, {"bolt", "Lightning strikes", "Ein Blitz schlägt ein"},
+                {"rewind", "Time runs backwards", "Die Zeit läuft zurück"}, {"echoes", "Fallen bosses return", "Gefallene Bosse kehren zurück"},
+                {"echo_roar", "A dragon of light roars", "Ein Drache aus Licht brüllt"}, {"dark", "The sun is devoured", "Die Sonne wird verschlungen"},
+                {"hunt", "Something moves in the dark", "Etwas bewegt sich im Dunkeln"}, {"colossus", "A colossus awakens", "Ein Koloss erwacht"},
+                {"colossus_hit", "A giant sword strikes", "Ein riesiges Schwert schlägt ein"}, {"crumble", "The ground cracks", "Der Boden knackt"},
+                {"collapse", "The ground falls away", "Der Boden stürzt ab"}, {"serpent", "The World Serpent calls", "Die Weltenschlange ruft"},
+                {"gaze", "Something is watching", "Etwas blickt herab"}}) {
             subtitle("entity.schrolli." + e[0], e[1], e[2]);
         }
         for (String[] e : new String[][] {{"ambient", "Seraphling hums", "Seraphling summt"}, {"hurt", "Seraphling hurts", "Seraphling nimmt Schaden"},

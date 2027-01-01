@@ -96,6 +96,7 @@ final class SchrolliShowcase {
             ServerLevel level = any.getServer().overworld();
             ServerPlayer player = cam(any.getServer());
             hover(player);
+            unlock(level, player);
             Vec3 a = Vec3.atBottomCenterOf(s.altar);
             look(player, level, a.add(7.0, 7.5, 10.0), a.add(0.0, 4.0, 0.0));
             if (level.getBlockEntity(s.altar) instanceof CreatorAltarBlockEntity altar) {
@@ -618,8 +619,127 @@ final class SchrolliShowcase {
                 } else {
                     boss.forceAlmighty();
                 }
+                boss.forceStage(form);
             }
         });
+    }
+
+    /** Ein Flug der Kamera: {@code eye} gibt zu jedem Augenblick (0 – 1, Ticks) Auge und Ziel an, von der Mitte des Hofs aus; {@code first} geschieht im ersten Tick. */
+    private static void flight(Deque<Step> steps, Court s, String name, int ticks, java.util.function.Consumer<ServerLevel> first, java.util.function.BiFunction<Double, Double, Vec3[]> eye) {
+        if (!Step.wanted(name)) {
+            return;
+        }
+        Vec3[] start = eye.apply(0.0, 0.0);
+        steps.add(courtCam(s, start[0].x, start[0].y, start[0].z, start[1].x, start[1].y, start[1].z));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.waitForChunks(1200));
+        steps.add(Step.record(name, ticks, f -> {
+            if (f == 1) {
+                Minecraft.getInstance().getSingleplayerServer().execute(() -> first.accept(court(Minecraft.getInstance().getSingleplayerServer())));
+            }
+        }, f -> 2, t -> {
+            Vec3[] now = eye.apply(Math.clamp(t / ticks, 0.0, 1.0), t);
+            Vec3 way = now[1].subtract(now[0]);
+            var player = Minecraft.getInstance().player;
+            float yaw = (float) (-Math.atan2(way.x, way.z) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z)) * 180.0 / Math.PI);
+            player.snapTo(s.c.x + now[0].x, s.c.y + now[0].y - player.getEyeHeight(), s.c.z + now[0].z, yaw, pitch);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setOldPosAndRot();
+            player.yHeadRot = player.yHeadRotO = yaw;
+        }));
+    }
+
+    /** Auge und Ziel auf einem Bogen um die Mitte: Winkel (Grad, 0 Osten, 90 Süden), Abstand, Höhe; Ziel über der Mitte. */
+    private static Vec3[] orbit(double angle, double far, double high, double tx, double ty, double tz) {
+        double a = Math.toRadians(angle);
+        return new Vec3[] {new Vec3(Math.cos(a) * far, high, Math.sin(a) * far), new Vec3(tx, ty, tz)};
+    }
+
+    /**
+     * Die vier Bühnen ({@code creator_melee_arenen}, seit 2.0): ein Flug über jede, dazu der Koloss, der erwacht und zuschlägt, der Boden, der wegbricht, und die
+     * Weltenschlange über den Mauern.
+     */
+    static void arenas(Deque<Step> steps) {
+        Court s = new Court();
+        enter(steps, s);
+        steps.add(Step.server(any -> knight(court(any.getServer()), s)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
+        steps.add(Step.server(any -> hover(cam(any.getServer()))));
+        String[] names = {"hof", "firmament", "sonne", "all"};
+        for (int i = 0; i < 4; i++) {
+            int form = i + 1;
+            boolean any = false;
+            for (String part : new String[] {"film_", "film_boden_", "film_koloss_", "film_schlange_"}) {
+                any |= Step.wanted(part + names[i]);
+            }
+            if (!any && !Step.wanted("bild_" + names[i])) {
+                continue;
+            }
+            steps.add(Step.server(x -> {
+                if (boss(court(x.getServer()), s) instanceof SchrolliEntity boss) {
+                    if (form == 2) {
+                        boss.forceTrueForm();
+                    } else if (form == 3) {
+                        boss.forceAlmighty();
+                    }
+                    boss.forceStage(form);
+                }
+            }));
+            // (solange er denkt, stellt er die Kolosse auf und ruft die Ungeheuer am Himmel; danach hält er still)
+            steps.add(release(s));
+            steps.add(Step.waitTicks(70));
+            steps.add(pose(s, 10.0));
+            steps.add(Step.waitTicks(30));
+            steps.add(Step.waitForChunks(1600));
+            if (Step.wanted("bild_" + names[i])) {
+                steps.add(courtCam(s, 70.0, 52.0, 96.0, 0.0, 6.0, -10.0));
+                steps.add(Step.waitTicks(30));
+                steps.add(Step.waitForChunks(900));
+                steps.add(shot("bild_" + names[i] + "_oben"));
+                steps.add(courtCam(s, 8.0, 2.2, 46.0, 0.0, 16.0, -60.0));
+                steps.add(Step.waitTicks(30));
+                steps.add(shot("bild_" + names[i] + "_mitte"));
+                steps.add(courtCam(s, 30.0, 3.0, 30.0, 62.0, 16.0, 62.0));
+                steps.add(Step.waitTicks(30));
+                steps.add(shot("bild_" + names[i] + "_koloss"));
+            }
+            flight(steps, s, "film_" + names[i], 150, court -> { }, (u, t) -> orbit(64.0 + 70.0 * ease(u), 84.0 - 30.0 * ease(u), 46.0 - 36.0 * ease(u), 0.0, 9.0 + 9.0 * u, -14.0 * u));
+            flight(steps, s, "film_koloss_" + names[i], 140, court -> {
+                clearEffects(court, s);
+                if (court.getEntity(s.knight) instanceof Mob knight) {
+                    knight.teleportTo(s.c.x + 36.0, s.c.y, s.c.z + 36.0);
+                }
+                if (boss(court, s) instanceof SchrolliEntity boss) {
+                    boss.setNoAi(false);
+                    boss.forceAttack(Attack.NONE);
+                    boss.hurryCourt(true, false);
+                }
+            }, (u, t) -> new Vec3[] {new Vec3(14.0 + 4.0 * u, 7.0 + 3.0 * u, 46.0 - 6.0 * u), new Vec3(50.0 - 9.0 * u, 20.0 - 11.0 * ease(u), 50.0 - 9.0 * u)});
+            if (form >= 3) {
+                flight(steps, s, "film_boden_" + names[i], 130, court -> {
+                    clearEffects(court, s);
+                    if (court.getEntity(s.knight) instanceof Mob knight) {
+                        knight.teleportTo(s.c.x + 40.0, s.c.y, s.c.z);
+                    }
+                    if (boss(court, s) instanceof SchrolliEntity boss) {
+                        boss.setNoAi(false);
+                        boss.forceAttack(Attack.NONE);
+                        boss.hurryCourt(false, true);
+                    }
+                }, (u, t) -> new Vec3[] {new Vec3(18.0, 17.0 + 3.0 * u, 16.0), new Vec3(44.0, -1.0 - 4.0 * u, -2.0)});
+            }
+            flight(steps, s, "film_schlange_" + names[i], 160, court -> { }, (u, t) -> {
+                // der Kopf der Schlange zieht vorüber: Die Kamera folgt ihm von der Mitte aus
+                var vista = Minecraft.getInstance().level == null ? java.util.List.<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity>of()
+                        : Minecraft.getInstance().level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity.class, new net.minecraft.world.phys.AABB(s.c, s.c).inflate(12.0));
+                float time = vista.isEmpty() ? (float) (double) t : vista.getFirst().tickCount + (float) (t - Math.floor(t));
+                Vec3 head = io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity.serpent(26.0, time);
+                Vec3 side = new Vec3(head.x, 0.0, head.z).normalize();
+                return new Vec3[] {side.scale(34.0).add(side.z * -14.0, 6.0, side.x * 14.0), head};
+            });
+        }
+        steps.add(Step.quit());
     }
 
     static void films(Deque<Step> steps) {
@@ -627,7 +747,8 @@ final class SchrolliShowcase {
         enter(steps, s);
         steps.add(Step.server(any -> knight(court(any.getServer()), s)));
         steps.add(Step.once(minecraft -> minecraft.options.fov().set(55)));
-        steps.add(Step.command("gamemode spectator"));
+        // (nicht als Zuschauer: Ist kein Kämpfer mehr da, gilt der Kampf als verloren und alle kehren heim)
+        steps.add(Step.server(any -> hover(cam(any.getServer()))));
         // der neue Leib: einmal um ihn herum
         film(steps, s, "film_leib", 170, Attack.NONE, 14.0, 2.0, (t, b, k) -> new Vec3[] {turned(b, -42.0 + 96.0 * ease(t), 11.0 - 3.0 * t, 3.4 + 1.2 * t), b.add(0.0, 3.4 + 0.8 * t, 0.0)});
         film(steps, s, "film_speer", 104, Attack.SPEAR_WHIRL, 13.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 62.0 - 30.0 * ease(t), 13.0, 3.4), b.add(0.0, 2.6, 1.5)});
@@ -636,8 +757,16 @@ final class SchrolliShowcase {
         film(steps, s, "film_griff", 112, Attack.GRAB, 6.5, 0.5, (t, b, k) -> new Vec3[] {turned(b, 66.0 - 24.0 * ease(t), 12.5, 2.2 + 1.4 * t), b.add(0.0, 3.0, 1.0)});
         film(steps, s, "film_kampf", 260, Attack.STRIKE, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 70.0 - 110.0 * ease(t), 13.5, 4.6), b.add(0.0, 2.6, 0.0)});
         film(steps, s, "film_luft", 130, Attack.SUNBEAM, 15.0, 9.0, (t, b, k) -> new Vec3[] {turned(b, 58.0 - 34.0 * ease(t), 15.0, 0.5), b.add(0.0, 1.5, 3.0)});
+        // die großen Künste und seine Tricks
+        film(steps, s, "film_haende", 150, Attack.LIGHT_HANDS, 16.0, 9.0, (t, b, k) -> new Vec3[] {k.add(21.0 - 6.0 * ease(t), 7.0 + 2.0 * t, 17.0), k.add(0.0, 6.5, 0.0)});
+        film(steps, s, "film_welt", 240, Attack.WORLD_THROW, 20.0, 8.0, (t, b, k) -> new Vec3[] {k.add(25.0 - 8.0 * ease(t), 11.0, 19.0), k.lerp(b, 0.35 * (1.0 - ease(t))).add(0.0, 6.0 - 2.0 * t, 0.0)});
+        film(steps, s, "film_elemente", 200, Attack.ELEMENTS, 15.0, 9.0, (t, b, k) -> new Vec3[] {k.add(20.0, 15.0 - 3.0 * ease(t), 22.0 - 5.0 * t), k.add(0.0, 2.0, -2.0)});
+        film(steps, s, "film_echos", 150, Attack.ECHOES, 16.0, 10.0, (t, b, k) -> new Vec3[] {k.add(24.0 - 40.0 * ease(t), 15.0, 25.0), k.add(0.0, 3.0, 0.0)});
+        film(steps, s, "film_kopie", 142, Attack.COPY_WEAPON, 8.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 64.0 - 80.0 * ease(t), 13.0, 3.8), b.add(0.0, 2.8, 0.5)});
         steps.add(becomes(s, 2));
         steps.add(Step.waitTicks(10));
+        film(steps, s, "film_finster", 176, Attack.SUN_EATER, 15.0, 6.0, (t, b, k) -> new Vec3[] {k.add(0.0, 2.6, 0.0), b.add(0.0, 4.6, 0.0)});
+        film(steps, s, "film_haende_wahr", 150, Attack.LIGHT_HANDS, 16.0, 9.0, (t, b, k) -> new Vec3[] {k.add(-22.0 + 6.0 * ease(t), 8.0, 17.0), k.add(0.0, 7.0, 0.0)});
         film(steps, s, "film_wahr", 140, Attack.NONE, 15.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, 40.0 - 80.0 * ease(t), 15.0 - 3.0 * t, 4.2), b.add(0.0, 4.4, 0.0)});
         film(steps, s, "film_weltenklinge", 136, Attack.WORLD_BLADE, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 56.0 - 20.0 * ease(t), 27.0, 9.0), b.add(0.0, 4.0, 4.0)});
         steps.add(becomes(s, 3));
@@ -645,6 +774,11 @@ final class SchrolliShowcase {
         film(steps, s, "film_allmacht", 140, Attack.NONE, 16.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, -36.0 + 76.0 * ease(t), 17.0 - 3.0 * t, 4.8), b.add(0.0, 5.0, 0.0)});
         film(steps, s, "film_allmacht_speer", 104, Attack.SPEAR_WHIRL, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, -58.0 + 24.0 * ease(t), 17.0, 4.6), b.add(0.0, 3.4, 1.5)});
         steps.add(Step.quit());
+    }
+
+    /** Der Altar hört nur auf den, der den Weltenfresser besiegt hat: So tun, als wäre es geschehen. */
+    private static void unlock(ServerLevel level, ServerPlayer player) {
+        io.github.sirschrolli.kingdomsatwar.story.Story.onVictory(level, io.github.sirschrolli.kingdomsatwar.story.StoryProgress.Flag.EATER_DEFEATED, 0);
     }
 
     /** Der Weg in die Schöpfung: das Heiligtum mit dem Altar, die Berührung, der Sog – bis der Hof geladen ist. */
@@ -663,10 +797,12 @@ final class SchrolliShowcase {
         steps.add(Step.until(() -> s.state != 0, 600));
         steps.add(Step.waitForChunks(1200));
         steps.add(Step.command("gamemode survival"));
+        steps.add(Step.waitTicks(4));
         steps.add(Step.server(any -> {
             ServerLevel level = any.getServer().overworld();
             ServerPlayer player = cam(any.getServer());
             hover(player);
+            unlock(level, player);
             Vec3 a = Vec3.atBottomCenterOf(s.altar);
             look(player, level, a.add(4.0, 4.5, 6.0), a.add(0.0, 2.0, 0.0));
             if (level.getBlockEntity(s.altar) instanceof CreatorAltarBlockEntity altar) {

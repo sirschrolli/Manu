@@ -479,6 +479,263 @@ def land(seed: int) -> np.ndarray:
 # Seraphlinge, Altar, Zepter
 # =====================================================================================
 
+# ------------------------------------------------------------------ die großen Künste (seit 2.0, siehe SchrolliWonders)
+
+def hands(seed: int) -> np.ndarray:
+    """Gewaltige Hände aus Licht öffnen sich: ein tiefer Atemzug, darunter Erz, das sich spannt, und ein Chor, der anschwillt."""
+    n = n_of(2.0)
+    t = np.linspace(0, 1, n)
+    y = air(n, seed, 140, 620, 0.7) * env_swell(n, 1.2, 1.0, 0.45) * 1.1
+    y += lp(saw(glide(n, 58.0, 82.0, 0.8), env_swell(n, 1.0, 1.4, 0.35), SR, partials=12, rolloff=1.5), 420.0) * 0.45
+    y += dark_choir(n, [98.0, 146.8, 196.0], seed + 2, "o") * env_swell(n, 1.6, 1.0, 0.5) * 0.45
+    mix_at(y, low_metal(73.4, 1.6, seed + 3, 0.9) * 0.5, 0.05)
+    mix_at(y, low_metal(110.0, 1.0, seed + 4, 0.5) * 0.25, 0.55)
+    return y + glow(n, seed + 5, 22.0) * np.sin(np.pi * t) * 0.8
+
+
+def clap(seed: int) -> np.ndarray:
+    """Zwei Hände, groß wie Häuser, schlagen zusammen: ein Knall, ein Donner, und danach singt das Erz."""
+    n = n_of(3.2)
+    y = lp(noise(n, seed), 2600.0) * env_ad(n, SR, 0.0015, 0.09) * 2.0
+    y += thud(n, 92, 27, 1.5) * 1.9
+    y += lp(noise(n, seed + 1), 700.0) * env_ad(n, SR, 0.01, 1.1) * 1.0
+    mix_at(y, low_metal(98.0, 2.6, seed + 2, 1.5) * 0.6, 0.0)
+    mix_at(y, warm_bell(65.4, 3.0, seed + 3, 1.6) * 0.7, 0.01)
+    r = rng(seed + 4)
+    for k in range(5):                                                                              # der Widerhall von den Rändern des Hofs
+        m = n_of(0.35)
+        mix_at(y, lp(noise(m, int(r.integers(1, 1 << 30))), 900.0) * env_ad(m, SR, 0.02, 0.22) * 0.34 * 0.72 ** k, 0.28 + 0.24 * k + r.uniform(0.0, 0.05))
+    return y
+
+
+def roll(seed: int) -> np.ndarray:
+    """Eine Welt rollt vorbei: tiefes Mahlen von Stein, das auf und ab schwillt, darin das Knacken ihrer Rinde."""
+    n = n_of(1.5)
+    t = np.arange(n) / SR
+    r = rng(seed)
+    am = 0.62 + 0.38 * np.sin(2 * np.pi * (3.1 + 0.4 * (seed % 3)) * t + r.uniform(0, 6))
+    y = filt(noise(n, seed), "low", 150, SR, 2) * am * 2.0
+    y += lp(filt(noise(n, seed + 1), "band", [180, 760], SR, 2), 800.0) * am ** 2 * 0.55
+    y += thud(n, 46, 30, 1.0) * 0.7
+    for _ in range(14):
+        m = n_of(0.05)
+        mix_at(y, lp(filt(noise(m, int(r.integers(1, 1 << 30))), "band", [260, 1700], SR, 2), 1700.0) * env_ad(m, SR, 0.001, 0.03) * r.uniform(0.1, 0.42), r.uniform(0.0, 1.35))
+    return y * env_asr(n, SR, 0.16, 0.5)
+
+
+def flood(seed: int) -> np.ndarray:
+    """Die Flut bricht herein: erst der Sog, dann rauscht eine Wand aus Wasser heran und fällt in Gischt."""
+    n = n_of(3.4)
+    t = np.linspace(0, 1, n)
+    swell = np.clip(t / 0.34, 0, 1) ** 1.7 * np.clip((1 - t) / 0.60, 0, 1) ** 1.3
+    wob = 0.78 + 0.22 * lp(noise(n, seed + 5), 7.0) / 0.05
+    y = lp(noise(n, seed), 420.0) * swell * np.clip(wob, 0.4, 1.3) * 1.5
+    y += lp(filt(noise(n, seed + 1), "band", [300, 2600], SR, 2), 2800.0) * swell ** 1.5 * 0.75
+    y += lp(filt(noise(n, seed + 2), "band", [900, 4000], SR, 2), 3800.0) * np.clip((t - 0.3) * 4, 0, 1) * np.clip((1 - t) / 0.7, 0, 1) ** 2 * 0.34
+    mix_at(y, thud(n_of(1.6), 54, 28, 1.3) * 1.1, 0.95)
+    return y
+
+
+def frost(seed: int) -> np.ndarray:
+    """Eis bricht aus dem Boden: ein trockenes Splittern, dann klirrt es nach."""
+    n = n_of(1.3)
+    r = rng(seed)
+    y = lp(noise(n, seed), 2600.0) * env_ad(n, SR, 0.001, 0.05) * 0.9
+    y += thud(n, 130, 60, 0.3) * 0.6
+    for k in range(16):
+        m = n_of(0.16)
+        f = r.uniform(900.0, 2300.0)
+        mix_at(y, bell(f, 0.16, SR, ratios=(1.0, 1.52, 2.31), amps=(1.0, 0.5, 0.25), decay=0.05 + 0.04 * r.random(), seed=int(r.integers(1, 1 << 30)))[:m] * r.uniform(0.05, 0.2), 0.01 + 0.5 * r.random() ** 2)
+    y += lp(filt(noise(n, seed + 1), "band", [1200, 3800], SR, 2), 3600.0) * env_ad(n, SR, 0.004, 0.16) * 0.5
+    return y
+
+
+def bolt(seed: int) -> np.ndarray:
+    """Ein Blitz schlägt neben dir ein: ein Peitschenknall, Knistern, und der Donner rollt davon."""
+    n = n_of(2.4)
+    r = rng(seed)
+    y = lp(noise(n, seed), 4000.0) * env_ad(n, SR, 0.0008, 0.035) * 2.0
+    for k in range(9):
+        m = n_of(0.03)
+        mix_at(y, lp(noise(m, int(r.integers(1, 1 << 30))), 3800.0) * env_ad(m, SR, 0.0006, 0.012) * r.uniform(0.3, 1.0), 0.02 + 0.14 * r.random())
+    rumble = np.clip(0.7 + 0.6 * lp(noise(n, seed + 3), 5.0) / 0.03, 0.2, 1.5)
+    y += lp(noise(n, seed + 2), 260.0) * env_ad(n, SR, 0.03, 1.0) * rumble * 1.7
+    y += thud(n, 80, 30, 0.9) * 1.0
+    return y
+
+
+def rewind(seed: int) -> np.ndarray:
+    """Die Zeit läuft zurück: Glocken, die anschwellen statt zu verklingen, ein Uhrwerk, das rückwärts tickt, und ein Sog."""
+    n = n_of(3.1)
+    t = np.linspace(0, 1, n)
+    y = np.zeros(n)
+    for k, (f, at) in enumerate(((196.0, 0.95), (246.9, 1.55), (329.6, 2.05), (440.0, 2.45))):
+        b = warm_bell(f, 0.95, seed + k, 0.5)[::-1] * (0.45 + 0.1 * k)
+        mix_at(y, b, max(0.0, at - 0.95))
+    step = 0.30
+    at = 0.1
+    while at < 2.6:                                                                                 # das Uhrwerk: jeder Schlag rückwärts, immer schneller
+        m = n_of(0.16)
+        mix_at(y, (tone(np.full(m, 520.0), env_ad(m, SR, 0.002, 0.06), SR, harmonics=((1, 1.0), (2.4, 0.2))) * 0.35)[::-1], at)
+        at += step
+        step = max(0.07, step * 0.86)
+    y += tape(n, 70.0, 260.0, seed + 9) * t ** 1.6 * 0.5
+    y += air(n, seed + 10, 180, 1500, 0.6) * t ** 2 * 0.9
+    m = n_of(0.5)
+    mix_at(y, lp(noise(m, seed + 11), 1400.0) * env_ad(m, SR, 0.002, 0.2) * 0.9, 2.62)
+    return y
+
+
+def echoes(seed: int) -> np.ndarray:
+    """Alte Bosse treten aus dem Licht: viele Stimmen, die aus der Ferne näher kommen, und eine tiefe Glocke ruft sie."""
+    n = n_of(3.4)
+    t = np.linspace(0, 1, n)
+    y = np.zeros(n)
+    mix_at(y, warm_bell(73.4, 3.2, seed, 1.8) * 1.0, 0.0)
+    mix_at(y, warm_bell(110.0, 2.6, seed + 1, 1.3) * 0.5, 0.35)
+    y += dark_choir(n, [73.4, 110.0, 130.8], seed + 2, "o") * env_swell(n, 1.3, 1.1, 0.4) * 0.7
+    growl = 0.55 + 0.45 * np.sin(2 * np.pi * (23.0 + 7.0 * t) * np.arange(n) / SR)
+    y += lp(saw(glide(n, 62.0, 44.0, 1.0), growl, SR, partials=16, rolloff=1.2), 620.0) * env_swell(n, 1.5, 1.3, 0.35) * 0.5
+    return y + glow(n, seed + 4, 26.0) * env_swell(n, 1.0, 1.0, 0.3)
+
+
+def echo_roar(seed: int) -> np.ndarray:
+    """Ein Drache brüllt, aber aus Licht: das Brüllen hohl und fern, darin ein Chor."""
+    n = n_of(2.8)
+    t = np.linspace(0, 1, n)
+    k = np.arange(n) / SR
+    rough = 0.5 + 0.5 * np.sin(2 * np.pi * (31.0 + 9.0 * np.sin(2 * np.pi * 1.3 * k)) * k)
+    env = np.clip(t / 0.12, 0, 1) ** 0.8 * np.clip((1 - t) / 0.6, 0, 1) ** 1.2
+    y = lp(saw(glide(n, 128.0, 62.0, 0.7) * (1 + 0.02 * np.sin(2 * np.pi * 5.2 * k)), rough, SR, partials=22, rolloff=1.05), 1300.0) * env * 0.9
+    y += lp(filt(noise(n, seed), "band", [140, 1100], SR, 2), 1200.0) * rough * env * 0.9
+    y += filt(noise(n, seed + 1), "low", 110, SR, 2) * env * 1.0
+    y += dark_choir(n, [123.5, 185.0, 246.9], seed + 2, "a") * env * 0.35
+    return y
+
+
+def dark(seed: int) -> np.ndarray:
+    """Er verschlingt die Sonne: Alles wird hineingesogen, dann ein Schlag ins Nichts, und nur ein Herz schlägt noch."""
+    n = n_of(5.0)
+    y = np.zeros(n)
+    m = n_of(1.0)
+    u = np.linspace(0, 1, m)
+    mix_at(y, (tape(m, 200.0, 45.0, seed) * 0.8 + air(m, seed + 1, 1400, 160, 0.6)) * u ** 1.4 * 1.1, 0.0)
+    mix_at(y, thud(n_of(2.4), 52, 20, 2.2) * 2.0, 0.98)
+    mix_at(y, lp(noise(n_of(1.4), seed + 2), 300.0) * env_ad(n_of(1.4), SR, 0.01, 0.8) * 1.0, 0.98)
+    for at, strong in ((2.5, 1.0), (2.78, 0.6), (3.7, 0.9), (3.98, 0.55)):
+        mix_at(y, thud(n_of(0.5), 58, 36, 0.28) * strong * 1.5, at)
+    y += filt(noise(n, seed + 3), "low", 90, SR, 2) * np.clip(np.linspace(-0.3, 1, n), 0, 1) * 0.5
+    return y
+
+
+def hunt(seed: int) -> np.ndarray:
+    """Aus dem Dunkeln, ganz nah: ein heiserer Atem, eine Klinge, die über Stein streicht, ein leises Aufglimmen."""
+    n = n_of(1.3)
+    t = np.linspace(0, 1, n)
+    y = lp(filt(noise(n, seed), "band", [260, 1500], SR, 2), 1700.0) * env_swell(n, 1.0, 1.6, 0.38) * 0.8
+    y += lp(saw(glide(n, 84.0, 66.0, 1.0), 0.5 + 0.5 * np.sin(2 * np.pi * 27.0 * np.arange(n) / SR), SR, partials=12, rolloff=1.3), 620.0) * env_swell(n, 1.0, 1.2, 0.4) * 0.45
+    scrape = lp(filt(noise(n, seed + 1), "band", [1700, 3900], SR, 2), 3800.0) * np.clip((t - 0.25) * 4, 0, 1) * np.clip((0.95 - t) * 3, 0, 1)
+    y += scrape * (0.6 + 0.4 * np.sin(2 * np.pi * 46.0 * np.arange(n) / SR)) * 0.28
+    mix_at(y, soft_glass(311.1, 0.9, seed + 2, 1.6) * 0.3, 0.42)
+    return y
+
+
+# ------------------------------------------------------------------ sein Hof lebt (seit 2.0, siehe CourtLife)
+
+def _stein(y: np.ndarray, r, n: int, von: float, bis: float, tief=(160, 900), laut=(0.15, 0.6), lang=0.07) -> None:
+    """Viele Brocken, die knacken und aufschlagen."""
+    for _ in range(n):
+        m = n_of(lang * r.uniform(0.5, 1.8))
+        mix_at(y, lp(filt(noise(m, int(r.integers(1, 1 << 30))), "band", [tief[0] * r.uniform(0.8, 1.6), tief[1] * r.uniform(0.8, 1.6)], SR, 2), 1800.0) * env_ad(m, SR, 0.001, 0.03 * r.uniform(0.6, 2.0))
+               * r.uniform(*laut), r.uniform(von, bis))
+
+
+def colossus(seed: int) -> np.ndarray:
+    """Ein Koloss erwacht: Stein mahlt auf Stein, Fugen reißen auf, und aus der Tiefe steigt ein Ton, als atme ein Berg."""
+    n = n_of(4.2)
+    t = np.linspace(0, 1, n)
+    k = np.arange(n) / SR
+    r = rng(seed)
+    grind = 0.5 + 0.5 * np.clip(lp(noise(n, seed + 7), 14.0) / 0.05, -1, 1)
+    y = lp(filt(noise(n, seed), "band", [70, 420], SR, 2), 460.0) * grind * env_swell(n, 0.8, 1.3, 0.35) * 2.0
+    y += lp(filt(noise(n, seed + 1), "band", [300, 1300], SR, 2), 1300.0) * grind ** 2 * env_swell(n, 1.0, 1.6, 0.3) * 0.6
+    y += lp(saw(glide(n, 36.0, 58.0, 0.7), 0.7 + 0.3 * np.sin(2 * np.pi * 7.0 * k), SR, partials=20, rolloff=1.25), 420.0) * env_swell(n, 1.3, 1.1, 0.55) * 0.9
+    y += dark_choir(n, [73.4, 87.3, 110.0], seed + 2, "o") * env_swell(n, 1.6, 1.0, 0.6) * 0.5
+    _stein(y, r, 46, 0.1, 2.9)
+    return y + 0.0 * t
+
+
+def colossus_hit(seed: int) -> np.ndarray:
+    """Ein Schwert, lang wie ein Turm, schlägt in den Hof: ein Schlag in den Bauch, berstender Stein, und die Klinge singt nach."""
+    n = n_of(4.4)
+    r = rng(seed)
+    y = lp(noise(n, seed), 3000.0) * env_ad(n, SR, 0.001, 0.07) * 1.9
+    y += thud(n, 78, 21, 2.2) * 2.3
+    y += lp(noise(n, seed + 1), 520.0) * env_ad(n, SR, 0.008, 1.5) * 1.5
+    mix_at(y, low_metal(61.7, 4.2, seed + 2, 2.4) * 0.8, 0.0)
+    mix_at(y, low_metal(92.5, 3.0, seed + 3, 1.5) * 0.35, 0.02)
+    _stein(y, r, 70, 0.02, 2.2, tief=(200, 1500), laut=(0.2, 0.9))
+    return y
+
+
+def crumble(seed: int) -> np.ndarray:
+    """Der Boden knackt: ein Riss läuft, Steinchen springen, darunter ein Grollen."""
+    n = n_of(1.9)
+    r = rng(seed)
+    y = filt(noise(n, seed), "low", 120, SR, 2) * env_swell(n, 0.9, 1.3, 0.4) * 1.6
+    at = 0.02
+    while at < 1.2:                                                                                 # der Riss: Schlag um Schlag, unregelmäßig
+        m = n_of(0.09)
+        mix_at(y, lp(filt(noise(m, int(r.integers(1, 1 << 30))), "band", [240, 2400], SR, 2), 2400.0) * env_ad(m, SR, 0.0008, 0.022) * r.uniform(0.35, 1.0), at)
+        at += r.uniform(0.015, 0.16)
+    _stein(y, r, 20, 0.2, 1.7, laut=(0.08, 0.3), lang=0.04)
+    return y
+
+
+def collapse(seed: int) -> np.ndarray:
+    """Ein ganzes Stück Boden reißt ab und stürzt in die Tiefe: der Abriss, das Poltern, das sich entfernt und verhallt."""
+    n = n_of(5.0)
+    t = np.linspace(0, 1, n)
+    r = rng(seed)
+    y = lp(noise(n, seed), 2200.0) * env_ad(n, SR, 0.002, 0.2) * 1.3
+    y += thud(n, 70, 24, 1.8) * 1.8
+    far = np.clip(1.0 - t * 1.15, 0, 1)
+    y += lp(noise(n, seed + 1), 460.0) * (0.6 + 0.4 * np.clip(lp(noise(n, seed + 5), 9.0) / 0.04, -1, 1)) * far ** 1.4 * np.clip(t * 12, 0, 1) * 1.7
+    _stein(y, r, 90, 0.05, 2.0, laut=(0.2, 0.8))
+    _stein(y, r, 60, 1.6, 4.2, tief=(120, 500), laut=(0.05, 0.25))
+    y += lp(tone(glide(n, 120.0, 42.0, 0.8), np.ones(n), SR, harmonics=((1, 1.0), (2, 0.3))), 400.0) * far ** 2 * 0.25
+    return y
+
+
+def serpent(seed: int) -> np.ndarray:
+    """Die Weltenschlange ruft: ein Laut wie von einem Wal, aber so groß, dass er die Luft bewegt; ein Zischen folgt ihm nach."""
+    n = n_of(6.4)
+    t = np.linspace(0, 1, n)
+    k = np.arange(n) / SR
+    r = rng(seed)
+    bend = np.interp(t, [0, 0.18, 0.42, 0.62, 1.0], [46, 92 + 14 * (seed % 3), 70, 108, 38])
+    vib = 1 + 0.025 * np.sin(2 * np.pi * (4.2 + 0.5 * (seed % 2)) * k)
+    env = env_swell(n, 1.1, 1.2, 0.38)
+    y = lp(saw(bend * vib, 0.62 + 0.38 * np.sin(2 * np.pi * 19.0 * k + 3 * np.sin(2 * np.pi * 0.7 * k)), SR, partials=24, rolloff=1.2), 900.0) * env * 0.9
+    y += lp(tone(bend * 2.01 * vib, env, SR, harmonics=((1, 1.0), (2, 0.4), (3, 0.15))), 800.0) * 0.35
+    y += lp(filt(noise(n, seed), "band", [90, 520], SR, 2), 560.0) * env * 0.8
+    hiss = np.clip((t - 0.55) * 5, 0, 1) * np.clip((1 - t) * 2.6, 0, 1)
+    y += lp(filt(noise(n, seed + 1), "band", [1200, 3900], SR, 2), 3800.0) * hiss * (0.7 + 0.3 * np.sin(2 * np.pi * 11.0 * k)) * 0.22
+    return y + 0.0 * r.random()
+
+
+def gaze(seed: int) -> np.ndarray:
+    """Ein riesiges Auge öffnet sich am Himmel: ein feuchtes Gleiten, ein Herzschlag, ein schiefer Chor, der flüstert."""
+    n = n_of(3.8)
+    t = np.linspace(0, 1, n)
+    y = lp(filt(noise(n, seed), "band", [160, 900], SR, 2), 900.0) * env_swell(n, 1.0, 2.2, 0.22) * (0.5 + 0.5 * np.sin(2 * np.pi * 9.0 * t * t)) * 0.7
+    y += dark_choir(n, [155.6, 164.8, 220.0, 233.1], seed + 1, "o") * env_swell(n, 1.7, 1.0, 0.5) * 0.75
+    for at, strong in ((0.9, 1.0), (1.18, 0.6), (2.3, 0.8), (2.58, 0.5)):
+        mix_at(y, thud(n_of(0.5), 60, 34, 0.26) * strong * 1.1, at)
+    y += lp(filt(noise(n, seed + 2), "band", [700, 2600], SR, 2), 2600.0) * env_swell(n, 1.4, 1.4, 0.55) * (0.4 + 0.6 * np.clip(lp(noise(n, seed + 3), 7.0) / 0.03, 0, 1)) * 0.16
+    return y
+
+
 def seraph_ambient(seed: int) -> np.ndarray:
     n = n_of(1.0)
     f = 392.0 * (1.0 + 0.06 * (seed % 3))
@@ -564,6 +821,24 @@ SYNTH = {
     "guard": (guard, 2, (2.0, 0.35), -24.0),
     "parry": (parry, 3, (1.8, 0.3), -21.0),
     "land": (land, 2, (2.0, 0.3), -20.0),
+    # seit 2.0: die großen Künste
+    "hands": (hands, 3, (2.6, 0.35), -19.0),
+    "clap": (clap, 2, (3.6, 0.4), -15.0),
+    "roll": (roll, 4, (1.4, 0.2), -18.0),
+    "flood": (flood, 2, (2.0, 0.25), -17.0),
+    "frost": (frost, 3, (1.4, 0.25), -21.0),
+    "bolt": (bolt, 3, (2.4, 0.3), -16.0),
+    "rewind": (rewind, 1, (2.4, 0.35), -18.0),
+    "echoes": (echoes, 1, (3.4, 0.45), -17.0),
+    "echo_roar": (echo_roar, 3, (3.2, 0.45), -17.0),
+    "dark": (dark, 1, (3.4, 0.35), -15.0),
+    "hunt": (hunt, 4, (1.2, 0.2), -20.0),
+    "colossus": (colossus, 3, (3.4, 0.35), -15.0),
+    "colossus_hit": (colossus_hit, 3, (3.6, 0.35), -13.0),
+    "crumble": (crumble, 4, (1.6, 0.25), -19.0),
+    "collapse": (collapse, 2, (3.2, 0.35), -14.0),
+    "serpent": (serpent, 3, (4.0, 0.45), -16.0),
+    "gaze": (gaze, 2, (3.0, 0.4), -19.0),
     "seraph_ambient": (seraph_ambient, 3, (1.6, 0.35), -33.0),
     "seraph_hurt": (seraph_hurt, 3, (1.2, 0.3), -29.0),
     "seraph_death": (seraph_death, 1, (1.6, 0.35), -27.0),
@@ -579,7 +854,9 @@ EVENTS = {f"entity.schrolli.{name}": (name, reach) for name, reach in (
     ("spear_fly", 48), ("pillar", 64), ("charge", 96), ("beam", 96), ("smite", 80), ("halo", 64), ("orb", 80), ("blast", 80),
     ("wings", 64), ("feathers", 64), ("blink", 64), ("choir", 96), ("judgment", 128), ("timestop", 160), ("time_resume", 160),
     ("tick", 96), ("word", 160), ("supernova", 200), ("planet", 96), ("impact", 96), ("star", 64), ("stun", 96), ("heal", 96),
-    ("blade", 96), ("swing", 48), ("slash", 48), ("dash", 64), ("whirl", 48), ("guard", 64), ("parry", 64), ("land", 96))}
+    ("blade", 96), ("swing", 48), ("slash", 48), ("dash", 64), ("whirl", 48), ("guard", 64), ("parry", 64), ("land", 96),
+    ("hands", 128), ("clap", 160), ("roll", 80), ("flood", 128), ("frost", 64), ("bolt", 96), ("rewind", 160), ("echoes", 160), ("echo_roar", 128), ("dark", 200), ("hunt", 64),
+    ("colossus", 200), ("colossus_hit", 200), ("crumble", 96), ("collapse", 160), ("serpent", 300), ("gaze", 300))}
 EVENTS.update({
     "entity.seraphling.ambient": ("seraph_ambient", 24), "entity.seraphling.hurt": ("seraph_hurt", 24),
     "entity.seraphling.death": ("seraph_death", 32), "entity.seraphling.shoot": ("seraph_shoot", 32),
@@ -594,7 +871,7 @@ def files_of(name: str) -> list[str]:
 
 # Seit 1.1.4: diese sehr tiefen Klänge bekommen Obertöne ihres Basses, damit sie auch auf kleinen Lautsprechern
 # (Laptop, Fernseher, Kopfhörer ohne Bass) zu hören sind – siehe ambience_dsp.audible_bass.
-AUDIBLE = {"judgment", "land", "impact", "stun", "smite"}
+AUDIBLE = {"judgment", "land", "impact", "stun", "smite", "clap", "roll", "dark", "hands", "colossus", "colossus_hit", "crumble", "collapse", "serpent"}
 
 
 def render(name: str) -> list[str]:

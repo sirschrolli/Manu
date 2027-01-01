@@ -17492,6 +17492,23 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.blink"
   },
+  "entity.schrolli.bolt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/bolt1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:creator/bolt2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:creator/bolt3",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.bolt"
+  },
   "entity.schrolli.charge": {
     "sounds": [
       {
@@ -17522,6 +17539,96 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.choir"
   },
+  "entity.schrolli.clap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/clap1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:creator/clap2",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.clap"
+  },
+  "entity.schrolli.collapse": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/collapse1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "kingdomsatwar:creator/collapse2",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.collapse"
+  },
+  "entity.schrolli.colossus": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/colossus1",
+        "attenuation_distance": 200
+      },
+      {
+        "name": "kingdomsatwar:creator/colossus2",
+        "attenuation_distance": 200
+      },
+      {
+        "name": "kingdomsatwar:creator/colossus3",
+        "attenuation_distance": 200
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.colossus"
+  },
+  "entity.schrolli.colossus_hit": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/colossus_hit1",
+        "attenuation_distance": 200
+      },
+      {
+        "name": "kingdomsatwar:creator/colossus_hit2",
+        "attenuation_distance": 200
+      },
+      {
+        "name": "kingdomsatwar:creator/colossus_hit3",
+        "attenuation_distance": 200
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.colossus_hit"
+  },
+  "entity.schrolli.crumble": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/crumble1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:creator/crumble2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:creator/crumble3",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "kingdomsatwar:creator/crumble4",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.crumble"
+  },
+  "entity.schrolli.dark": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/dark1",
+        "attenuation_distance": 200
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.dark"
+  },
   "entity.schrolli.dash": {
     "sounds": [
       {
@@ -17544,6 +17651,32 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.death"
   },
+  "entity.schrolli.echo_roar": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/echo_roar1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:creator/echo_roar2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:creator/echo_roar3",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.echo_roar"
+  },
+  "entity.schrolli.echoes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/echoes1",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.echoes"
+  },
   "entity.schrolli.feathers": {
     "sounds": [
       {
@@ -17556,6 +17689,49 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.feathers"
+  },
+  "entity.schrolli.flood": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/flood1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:creator/flood2",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.flood"
+  },
+  "entity.schrolli.frost": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/frost1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:creator/frost2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:creator/frost3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.frost"
+  },
+  "entity.schrolli.gaze": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/gaze1",
+        "attenuation_distance": 300
+      },
+      {
+        "name": "kingdomsatwar:creator/gaze2",
+        "attenuation_distance": 300
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.gaze"
   },
   "entity.schrolli.guard": {
     "sounds": [
@@ -17583,6 +17759,23 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.halo"
   },
+  "entity.schrolli.hands": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/hands1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:creator/hands2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "kingdomsatwar:creator/hands3",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.hands"
+  },
   "entity.schrolli.heal": {
     "sounds": [
       {
@@ -17595,6 +17788,27 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.heal"
+  },
+  "entity.schrolli.hunt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/hunt1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:creator/hunt2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:creator/hunt3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:creator/hunt4",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.hunt"
   },
   "entity.schrolli.hurt": {
     "sounds": [
@@ -17715,6 +17929,53 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.schrolli.planet"
+  },
+  "entity.schrolli.rewind": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/rewind1",
+        "attenuation_distance": 160
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.rewind"
+  },
+  "entity.schrolli.roll": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/roll1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:creator/roll2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:creator/roll3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:creator/roll4",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.roll"
+  },
+  "entity.schrolli.serpent": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:creator/serpent1",
+        "attenuation_distance": 300
+      },
+      {
+        "name": "kingdomsatwar:creator/serpent2",
+        "attenuation_distance": 300
+      },
+      {
+        "name": "kingdomsatwar:creator/serpent3",
+        "attenuation_distance": 300
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.schrolli.serpent"
   },
   "entity.schrolli.slash": {
     "sounds": [

@@ -7,11 +7,12 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Der Leib Schrollis des Schöpfers (seit 2.0): 180 Knochen und gut vierzehntausend kleine Vierecke, wie sie in {@code assets/kingdomsatwar/creator/schrolli.mesh}
- * stehen. Geformt wird er in tools/entitygen/rulers/schrolli.py, ausgegeben von schrolli_export.py.
+ * Ein geformtes Ding aus vielen kleinen Vierecken an festen Knochen (seit 2.0), wie es in {@code assets/kingdomsatwar/creator/<name>.mesh} steht: Schrolli der
+ * Schöpfer selbst (180 Knochen, gut vierzehntausend Vierecke), seine Hände aus Licht, die riesige Weltkugel. Geformt werden sie in tools/entitygen/rulers
+ * (schrolli.py, schoepfer_dinge.py).
  *
  * <p>Ein Viereck sind {@value #STEP} Zahlen: eine Ecke (x, y, z), seine beiden Kanten (je x, y, z), wohin es schaut (x, y, z) und sein Ausschnitt im Bild (u0, v0,
  * u1, v1) – alles in Modelleinheiten und fest an seinem Knochen. Je Knochen stehen die größten zuerst: In der Ferne fallen die kleinsten weg.
@@ -19,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 public final class CreatorShape {
     public static final int STEP = 16;
     private static final int MAGIC = 0x4B534348;
-    private static @Nullable CreatorShape loaded;
+    private static final Map<String, CreatorShape> LOADED = new ConcurrentHashMap<>();
 
     /** Ein Knochen: sein Elternknochen (−1: keiner), sein Drehpunkt darin, seine Ruhedrehung und seine Vierecke. */
     public record Bone(String name, int parent, float x, float y, float z, float qx, float qy, float qz, float qw, int first, int count) {}
@@ -70,19 +71,18 @@ public final class CreatorShape {
         }
     }
 
-    public static synchronized CreatorShape get() {
-        if (loaded == null) {
-            String path = "/assets/kingdomsatwar/creator/schrolli.mesh";
+    public static CreatorShape of(String name) {
+        return LOADED.computeIfAbsent(name, key -> {
+            String path = "/assets/kingdomsatwar/creator/" + key + ".mesh";
             try (InputStream raw = CreatorShape.class.getResourceAsStream(path)) {
                 if (raw == null) {
                     throw new IOException("fehlt: " + path);
                 }
-                loaded = new CreatorShape(new DataInputStream(new BufferedInputStream(raw, 1 << 16)));
+                return new CreatorShape(new DataInputStream(new BufferedInputStream(raw, 1 << 16)));
             } catch (IOException error) {
                 throw new UncheckedIOException(error);
             }
-        }
-        return loaded;
+        });
     }
 
     /** Die Nummer eines Knochens (−1: gibt es nicht). */

@@ -4,8 +4,10 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.arena.ArenaIsland;
 import io.github.sirschrolli.kingdomsatwar.arena.BossArenaBuilder;
 import io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind;
+import io.github.sirschrolli.kingdomsatwar.arena.BossArenas;
 import io.github.sirschrolli.kingdomsatwar.arena.CreatorArena;
 import io.github.sirschrolli.kingdomsatwar.arena.CreatorStages;
+import io.github.sirschrolli.kingdomsatwar.arena.StagePlan;
 import io.github.sirschrolli.kingdomsatwar.block.creator.CreatorAltarBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.creator.CreatorGear;
 import io.github.sirschrolli.kingdomsatwar.creator.CreatorWings;
@@ -215,82 +217,93 @@ final class AlmightyGameTests {
     }
 
     /**
-     * Der Hof verwandelt sich ins Firmament (Polarstern in der Mitte, Obelisken, keine Brücken) und ins Herz der Sonne (weißer
-     * Kern, Pylonen); der Altar bleibt jedes Mal stehen und merkt sich die Bühne; auf jeder Bühne finden Herausforderer ihre
-     * Plätze am Rand. Beim nächsten Kampf entsteht wieder der Hof (mit Säulen und Brücken).
+     * Der Hof verwandelt sich ins Firmament (Polarstern in der Mitte, Obelisken), ins Herz der Sonne und ins All; der Altar bleibt jedes Mal stehen und merkt sich die Bühne;
+     * auf jeder Bühne finden Herausforderer ihre Plätze, und der Kampfplatz ist überall eben und fest. Beim nächsten Kampf entsteht wieder der Hof – auch dort, wo noch der
+     * kleinere Hof von vor 2.0 steht.
      */
     private static void stages(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
         BlockPos center = new BlockPos(base.getX() + 40_000, CreatorArena.FLOOR_Y + 1, base.getZ() + 40_000);
         BlockPos floor = center.below();
-        List<long[]> chunks = new ArrayList<>();
-        for (int cx = (center.getX() - 72) >> 4; cx <= (center.getX() + 72) >> 4; cx++) {
-            for (int cz = (center.getZ() - 72) >> 4; cz <= (center.getZ() + 72) >> 4; cz++) {
-                level.getChunk(cx, cz);
-                level.setChunkForced(cx, cz, true);
-                chunks.add(new long[] {cx, cz});
-            }
+        List<long[]> chunks = BossArenas.chunks(center, CreatorStages.REACH);
+        for (long[] chunk : chunks) {
+            level.getChunk((int) chunk[0], (int) chunk[1]);
+            level.setChunkForced((int) chunk[0], (int) chunk[1], true);
         }
         List<String> problems = new ArrayList<>();
+        BlockPos shelter = floor.offset((int) Math.round(Math.cos(Math.toRadians(15.0)) * 44.0), 6, (int) Math.round(Math.sin(Math.toRadians(15.0)) * 44.0));
         try {
+            // Reste eines alten Hofs: Sie müssen verschwinden
+            BlockPos relic = floor.offset(33, 9, 9);
+            level.setBlock(relic, Blocks.QUARTZ_PILLAR.defaultBlockState(), 2);
             BlockPos altar = CreatorArena.build(level, center);
             helper.assertTrue(level.getBlockEntity(altar) instanceof CreatorAltarBlockEntity, "Kein Altar im Hof");
-            double pillarAngle = Math.toRadians(15.0);
-            BlockPos pillar = floor.offset((int) Math.round(Math.cos(pillarAngle) * 35), 6, (int) Math.round(Math.sin(pillarAngle) * 35));
-            double bridgeAngle = Math.toRadians(45.0);
-            BlockPos bridge = floor.offset((int) Math.round(Math.cos(bridgeAngle) * 55), 0, (int) Math.round(Math.sin(bridgeAngle) * 55));
-            helper.assertTrue(solid(level, bridge), "Im Hof fehlt die Brücke");
-            // das Firmament
-            CreatorStages.transform(level, center, CreatorStages.Stage.FIRMAMENT, altar);
-            if (!level.getBlockState(floor).is(Blocks.SEA_LANTERN)) {
-                problems.add("Firmament: kein Polarstern, sondern " + level.getBlockState(floor));
+            if (solid(level, relic)) {
+                problems.add("Hof: Ein Rest des alten Hofs steht noch");
             }
-            BlockState obelisk = level.getBlockState(pillar);
-            if (!obelisk.is(Blocks.OBSIDIAN) && !obelisk.is(Blocks.CRYING_OBSIDIAN) && !obelisk.is(Blocks.AMETHYST_BLOCK)) {
-                problems.add("Firmament: kein Obelisk, sondern " + obelisk);
+            checkFloor(level, floor, "Hof", problems);
+            checkAltar(level, altar, 0, "Hof", problems);
+            checkSpots(level, center, "Hof", problems);
+            for (CreatorStages.Stage stage : List.of(CreatorStages.Stage.FIRMAMENT, CreatorStages.Stage.SUN_HEART, CreatorStages.Stage.COSMOS)) {
+                // in Portionen, wie im Kampf
+                StagePlan.Job job = CreatorStages.begin(level, center, stage, altar);
+                job.stepWithin(46.0);
+                checkSpots(level, center, stage + " (halb fertig)", problems);
+                int steps = 0;
+                while (!job.done() && steps < 100) {
+                    job.step(26_000);
+                    steps++;
+                }
+                if (steps > 20) {
+                    problems.add(stage + ": braucht " + steps + " Ticks");
+                }
+                checkFloor(level, floor, stage.name(), problems);
+                checkAltar(level, altar, stage.ordinal(), stage.name(), problems);
+                checkSpots(level, center, stage.name(), problems);
+                boolean obelisk = level.getBlockState(shelter).is(Blocks.OBSIDIAN) || level.getBlockState(shelter).is(Blocks.CRYING_OBSIDIAN);
+                if (obelisk != (stage == CreatorStages.Stage.FIRMAMENT)) {
+                    problems.add(stage + ": wo im Firmament der Obelisk steht, ist " + level.getBlockState(shelter));
+                }
             }
-            if (solid(level, bridge)) {
-                problems.add("Firmament: die Brücke steht noch");
-            }
-            checkAltar(level, altar, 1, "Firmament", problems);
-            checkSpots(level, center, "Firmament", problems);
-            // das Herz der Sonne
-            CreatorStages.transform(level, center, CreatorStages.Stage.SUN_HEART, altar);
-            if (!level.getBlockState(floor).is(Blocks.PEARLESCENT_FROGLIGHT)) {
-                problems.add("Herz der Sonne: kein weißer Kern, sondern " + level.getBlockState(floor));
-            }
-            double pylonAngle = Math.toRadians(22.5);
-            BlockPos pylon = floor.offset((int) Math.round(Math.cos(pylonAngle) * 34), 6, (int) Math.round(Math.sin(pylonAngle) * 34));
-            if (!solid(level, pylon)) {
-                problems.add("Herz der Sonne: kein Pylon");
-            }
-            if (solid(level, pillar) && level.getBlockState(pillar).is(Blocks.OBSIDIAN)) {
-                problems.add("Herz der Sonne: der Obelisk steht noch");
-            }
-            checkAltar(level, altar, 2, "Herz der Sonne", problems);
-            checkSpots(level, center, "Herz der Sonne", problems);
-            // der nächste Kampf: wieder der Hof (wie im Bauplan der Kampfdimension)
-            CreatorStages.clear(level, center, altar);
+            // der nächste Kampf: wieder der Hof
             BlockPos again = CreatorArena.build(level, center);
             if (level.getBlockEntity(again) instanceof CreatorAltarBlockEntity be) {
                 be.setArenaStage(0);
             }
-            if (!level.getBlockState(pillar).is(Blocks.QUARTZ_PILLAR) && !level.getBlockState(pillar).is(Blocks.GOLD_BLOCK)) {
-                problems.add("Hof: keine Säule, sondern " + level.getBlockState(pillar));
-            }
-            if (!solid(level, bridge)) {
-                problems.add("Hof: die Brücke fehlt");
-            }
-            checkAltar(level, again, 0, "Hof", problems);
+            checkFloor(level, floor, "Hof danach", problems);
+            checkAltar(level, again, 0, "Hof danach", problems);
         } finally {
-            ArenaIsland.clear(level, center, BossArenaKind.CREATOR.reach(), 60, 90);
+            ArenaIsland.clear(level, center, CreatorStages.REACH, 60, 115);
             for (long[] c : chunks) {
                 level.setChunkForced((int) c[0], (int) c[1], false);
             }
         }
         helper.assertTrue(problems.isEmpty(), "Bühnen der Schöpfung: " + problems);
         helper.succeed();
+    }
+
+    /** Der Kampfplatz: überall bis an seinen Rand ein fester, ebener Boden, und darüber (außer den Obelisken) nichts im Weg. */
+    private static void checkFloor(ServerLevel level, BlockPos floor, String name, List<String> problems) {
+        int holes = 0;
+        int blocked = 0;
+        for (int x = -60; x <= 60; x += 3) {
+            for (int z = -60; z <= 60; z += 3) {
+                if (x * x + z * z > 60 * 60) {
+                    continue;
+                }
+                if (!level.getBlockState(floor.offset(x, 0, z)).isCollisionShapeFullBlock(level, floor.offset(x, 0, z))) {
+                    holes++;
+                }
+                double ring = Math.hypot(x, z);
+                if ((ring < 36.0 || ring > 52.0) && solid(level, floor.offset(x, 2, z))) {
+                    blocked++;
+                }
+            }
+        }
+        if (holes > 0 || blocked > 0) {
+            problems.add(name + ": " + holes + " Löcher im Boden, " + blocked + " Stellen verstellt");
+        }
     }
 
     private static void checkAltar(ServerLevel level, BlockPos altar, int stage, String name, List<String> problems) {

@@ -674,6 +674,25 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_GUARD = register("entity.schrolli.guard");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_PARRY = register("entity.schrolli.parry");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_LAND = register("entity.schrolli.land");
+    /** Die großen Künste (seit 2.0). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_HANDS = register("entity.schrolli.hands");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_CLAP = register("entity.schrolli.clap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_ROLL = register("entity.schrolli.roll");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_FLOOD = register("entity.schrolli.flood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_FROST = register("entity.schrolli.frost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_BOLT = register("entity.schrolli.bolt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_REWIND = register("entity.schrolli.rewind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_ECHOES = register("entity.schrolli.echoes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_ECHO_ROAR = register("entity.schrolli.echo_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_DARK = register("entity.schrolli.dark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_HUNT = register("entity.schrolli.hunt");
+    /** Sein Hof lebt: Kolosse, brechender Boden, die Weltenschlange (seit 2.0). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_COLOSSUS = register("entity.schrolli.colossus");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_COLOSSUS_HIT = register("entity.schrolli.colossus_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_CRUMBLE = register("entity.schrolli.crumble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_COLLAPSE = register("entity.schrolli.collapse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_SERPENT = register("entity.schrolli.serpent");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCHROLLI_GAZE = register("entity.schrolli.gaze");
     public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_AMBIENT = register("entity.seraphling.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_HURT = register("entity.seraphling.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_DEATH = register("entity.seraphling.death");

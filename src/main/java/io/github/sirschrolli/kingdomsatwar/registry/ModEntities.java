@@ -796,6 +796,19 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage>> SCHROLLI_MIRAGE =
             ENTITIES.registerEntityType("schrolli_mirage", io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage::new, MobCategory.MONSTER,
                     builder -> builder.sized(2.4f, 5.8f).eyeHeight(4.9f).fireImmune().noLootTable().noSave().notInPeaceful().clientTrackingRange(24).updateInterval(1));
+    /** Was Schrolli im Kampf aus Licht formt (seit 2.0): riesige Hände, die rollende Welt, Abbilder alter Bosse. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorWorkEntity>> CREATOR_WORK =
+            // (ohne noSave: Auf etwas, das sich nicht speichern lässt, setzt Minecraft niemanden – die Hände könnten nicht packen; siehe CreatorWorkEntity.shouldBeSaved)
+            ENTITIES.registerEntityType("creator_work", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorWorkEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(1.0f, 1.0f).fireImmune().noLootTable().noSummon().clientTrackingRange(16).updateInterval(1));
+    /** Ein Koloss am Rand seines Hofs (seit 2.0): vierzig Blöcke hoch, aus Stein, bis er erwacht. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity>> CREATOR_COLOSSUS =
+            ENTITIES.registerEntityType("creator_colossus", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(4.0f, 8.0f).fireImmune().noLootTable().noSave().noSummon().clientTrackingRange(24).updateInterval(4));
+    /** Was um seinen Hof treibt (seit 2.0): die Weltenschlange, Augen am Himmel, ferne Welten, die Räder des Himmels – nur ein Bild. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity>> CREATOR_VISTA =
+            ENTITIES.registerEntityType("creator_vista", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(1.0f, 1.0f).fireImmune().noLootTable().noSave().noSummon().clientTrackingRange(24).updateInterval(20));
     /** Seraphling: ein kleiner Lichtbote Schrollis. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SeraphlingEntity>> SERAPHLING =
             ENTITIES.registerEntityType("seraphling", io.github.sirschrolli.kingdomsatwar.entity.creator.SeraphlingEntity::new, MobCategory.MONSTER,

@@ -9,8 +9,9 @@ import numpy as np
 from .grund import WEIT, Buehne, polar, winkel
 
 NISCHEN = (45.0, 135.0, 225.0, 315.0)
+KOLOSS = 88.0                                                                                       # so weit von der Mitte stehen die Kolosse (auf der Oberseite von y = 3)
 KAMPF = 62                                                                                          # so weit reicht der Platz, auf dem gekämpft wird
-ALTAR_Z, ALTAR_HOCH = -70, 7
+ALTAR_Z, ALTAR_HOCH = -75, 7
 
 
 def boden(b: Buehne):
@@ -172,12 +173,12 @@ def nischen(b: Buehne):
     """Vier Portale für die Kolosse: zwei Türme, dazwischen ein Rundbogen mit einer halben Sonne; davor ein Sockel, auf dem der Koloss steht."""
     for w in NISCHEN:
         for s in (-1, 1):
-            px, pz = polar(97.0, w + s * 12.6)
-            turm(b, round(px), round(pz), 6, 3, 62, w + s * 12.6)
+            px, pz = polar(98.0, w + s * 16.6)
+            turm(b, round(px), round(pz), 6, 3, 62, w + s * 16.6)
         r, g = b.r, b.grad
-        reihe = 99.0
+        reihe = 100.0
         s = np.radians(winkel(g, w)) * reihe
-        weite = math.radians(12.6) * reihe - 4.0
+        weite = math.radians(16.6) * reihe - 4.0
         zone = (np.abs(r - reihe) < 2.6) & (np.abs(s) < weite + 2.0)
         fuss = 38
         for h in range(fuss, 70):
@@ -187,17 +188,17 @@ def nischen(b: Buehne):
             b.flach(zone & (d >= weite - 0.8) & (d < weite + 0.4), h, "gold")
             # Strahlen nach außen
             a = np.degrees(np.arctan2(h - fuss, s))
-            zack = np.abs(a % 18.0 - 9.0)
-            b.flach((np.abs(r - reihe) < 1.1) & (np.abs(s) < 40) & (d >= weite) & (d < weite + 11.0) & (zack < 5.2 - (d - weite) * 0.45) & (a > 4) & (a < 176), h, "gold")
-        # der Sockel
-        px, pz = polar(95.0, w)
+            zack = np.abs(a % 15.0 - 7.5)
+            b.flach((np.abs(r - reihe) < 1.1) & (np.abs(s) < 48) & (d >= weite) & (d < weite + 12.0) & (zack < 4.2 - (d - weite) * 0.33) & (a > 4) & (a < 176), h, "gold")
+        # der Sockel: flach, damit das Schwert des Kolosses den Platz erreicht
+        px, pz = polar(KOLOSS, w)
         px, pz = round(px), round(pz)
 
         def fn(x, y, z):
             d = np.hypot(x - px, z - pz)
-            return [((y >= 3) & (y < 9) & (d < 11.0), "quarzziegel"), ((y == 3) & (d < 12.2), "gold"), ((y == 8) & (d < 11.8), "gemeisselt"), ((y == 8) & (d < 11.8) & (d > 10.6), "gold"),
-                    ((y >= 4) & (y < 8) & (d < 11.0) & (d > 9.6) & (np.floor(np.degrees(np.arctan2(z - pz, x - px)) / 12.0) % 2 == 0), "lapis")]
-        b.form((px - 13, 3, pz - 13), (px + 13, 9, pz + 13), fn)
+            a = np.degrees(np.arctan2(z - pz, x - px))
+            return [((y == 3) & (d < 11.6), "quarzziegel"), ((y == 3) & (d < 11.6) & (d > 10.2), "gold"), ((y == 3) & (d < 10.2) & (d > 8.6) & (np.floor(a / 15.0) % 2 == 0), "lapis")]
+        b.form((px - 13, 3, pz - 13), (px + 13, 3, pz + 13), fn)
 
 
 def turm(b: Buehne, px: int, pz: int, halb: int, y0: int, y1: int, w: float):
@@ -287,8 +288,8 @@ def thron(b: Buehne):
 
 def wasserfaelle(b: Buehne):
     """Zu beiden Seiten des Throns und aus den Gebälken fällt Himmelswasser in den Graben."""
-    for w in (270.0 - 27.0, 270.0 + 27.0):
-        px, pz = polar(86.0, w)
+    for w in (270.0 - 23.0, 270.0 + 23.0):
+        px, pz = polar(85.0, w)
         turm(b, round(px), round(pz), 5, 3, 44, w)
     for w in (0.0, 90.0, 180.0):
         for s in (-1, 1):

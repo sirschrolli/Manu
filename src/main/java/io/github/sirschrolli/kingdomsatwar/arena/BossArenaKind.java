@@ -32,7 +32,7 @@ public enum BossArenaKind implements net.minecraft.util.StringRepresentable {
     ANNI("error_space", 36, 28, 22.0, 14.0, 5, 10),
     KING("throne_realm", 48, 40, 26.0, 16.0, 6, 13),
     WORLD_EATER("world_maw", 92, 48, 34.0, 18.0, 15, 24),
-    CREATOR("creation", 132, 70, CreatorArena.CALL_RADIUS, 10.0, 16, 30);
+    CREATOR("creation", CreatorStages.REACH, 70, CreatorArena.CALL_RADIUS, 10.0, 16, 30);
 
     /** Abstand der Arenen voneinander (jeder Kampf bekommt seine eigene). */
     public static final int SPACING = 4096;

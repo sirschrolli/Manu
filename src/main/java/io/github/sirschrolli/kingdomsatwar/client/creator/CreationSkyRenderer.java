@@ -121,6 +121,7 @@ public final class CreationSkyRenderer {
         float flare = CreatorClient.flare();
         float sunrise = CreatorClient.sunrise(partial);
         float eclipse = CreatorClient.eclipse(partial);
+        float dark = CreatorClient.dark(partial);
         AbstractTexture texture = minecraft.getTextureManager().getTexture(TEXTURE);
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = indices.getBuffer(6);
@@ -148,7 +149,7 @@ public final class CreationSkyRenderer {
                 }
                 // das Schwarze Loch verschlingt das Licht des Himmels
                 glow *= 1.0f - 0.85f * eclipse;
-                glow = Mth.clamp(glow + flare * 0.35f * (1.0f - eclipse), 0.0f, 1.0f);
+                glow = Mth.clamp(glow + flare * 0.35f * (1.0f - eclipse), 0.0f, 1.0f) * (1.0f - dark);
                 if (glow < 0.01f) {
                     continue;
                 }

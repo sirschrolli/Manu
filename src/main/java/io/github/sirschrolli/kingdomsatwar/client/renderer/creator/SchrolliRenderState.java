@@ -22,6 +22,10 @@ public class SchrolliRenderState extends LivingEntityRenderState {
     public int flags;
     /** Wie hell er gerade aufleuchtet (Erscheinen, Aufsteigen, Lichtsprung, Neuschöpfung, Vergehen). */
     public float flash;
+    /** Wie finster es gerade ist (er hat die Sonne verschlungen), und wie weit die nachgebildete Waffe in seiner Faust entstanden ist (je 0 – 1). */
+    public float dark;
+    public float copying;
+    public final net.minecraft.client.renderer.item.ItemStackRenderState copied = new net.minecraft.client.renderer.item.ItemStackRenderState();
     /** Im Vergehen wird er durchsichtig. */
     public float fade = 1.0f;
     /** Die Wege seiner Waffen durch die Luft (Blöcke, von seinen Füßen aus). */

@@ -7,6 +7,7 @@ import math
 import numpy as np
 
 from .grund import WEIT, Buehne, polar, winkel
+from .hof import KOLOSS
 
 OBELISKEN = 44.0
 
@@ -71,6 +72,23 @@ def obelisk(b: Buehne, px: int, pz: int, hoch: int):
     b.form((px - 5, 1, pz - 5), (px + 5, hoch + 6, pz + 5), fn)
 
 
+def podest(b: Buehne, w: float):
+    """Worauf ein Koloss steht: eine Scheibe aus Nachtstein mit goldenem Rand, darunter läuft sie in Kristallen aus; eine Zunge verbindet sie mit dem Platz."""
+    px, pz = polar(KOLOSS, w)
+    ux, uz = polar(1.0, w)
+
+    def fn(x, y, z):
+        d = np.hypot(x - px, z - pz)
+        laengs, quer = (x - px) * ux + (z - pz) * uz, np.abs((x - px) * -uz + (z - pz) * ux)
+        platte = (d < 14.0) | (laengs < 0) & (laengs > -24) & (quer < 6.5)
+        rand = (d < 14.0) & (d > 12.6)
+        return [(platte & (y >= 0) & (y <= 3) & ((y == 0) | (laengs > -18 + y * 2.0) & (quer < 6.5) | (d < 14)), "schwarzziegel"), (rand & (y <= 3) & (y >= 2), "gold"),
+                ((d < 12.6) & (y == 3) & (d > 9.5), "purpur"), ((d < 9.5) & (y == 3), "obsidian"), ((d < 9.5) & (y == 3) & ((x * 5 + z * 9) % 13 == 0), "perle_y"),
+                ((y < 0) & (d < 13.0 * (1 + y / 22.0) + 1.4 * np.sin(x * 0.9) * np.cos(z * 1.1)), "obsidian"),
+                ((y < 0) & (d < 13.0 * (1 + y / 22.0) + 1.4 * np.sin(x * 0.9) * np.cos(z * 1.1)) & (np.sin(x * 1.1 + y * 0.8 + z * 0.7) > 0.62), "amethyst")]
+    b.form((px - 26, -22, pz - 26), (px + 26, 3, pz + 26), fn)
+
+
 def zeichen(b: Buehne):
     """Zwölf Steine am Rand, schräg zur Mitte geneigt, auf jedem ein Zeichen aus Sternen."""
     z = np.random.default_rng(71)
@@ -78,17 +96,20 @@ def zeichen(b: Buehne):
         w = 15.0 + k * 30.0
         if abs((w - 270 + 180) % 360 - 180) < 20:
             continue
-        hoch, breit = 58 + 9 * math.sin(k * 2.1), 9.5
-        cx, cz = polar(97.0, w)
+        gross = abs((w + 45.0) % 90.0) < 1.0                                                       # hinter den Kolossen stehen die vier größten, weiter draußen
+        hoch, breit = (88, 17.0) if gross else (58 + 9 * math.sin(k * 2.1), 9.5)
+        cx, cz = polar(116.0 if gross else 97.0, w)
+        if gross:
+            podest(b, w)
         ux, uz = polar(1.0, w)                                                                     # nach außen
         sx, sz = -uz, ux                                                                           # zur Seite
         n = int(z.integers(5, 8))
-        orte = [(z.uniform(-6.0, 6.0), 14 + (hoch - 24) * (i + 0.5) / n) for i in range(n)]
+        orte = [(z.uniform(-6.0, 6.0) * breit / 9.5, 14 + (hoch - 24) * (i + 0.5) / n) for i in range(n)]
 
-        def fn(x, y, zz, hoch=hoch, orte=orte):
+        def fn(x, y, zz, hoch=hoch, orte=orte, breit=breit, gross=gross):
             t = (x - cx) * ux + (zz - cz) * uz + (y - 2) * 0.10                                     # oben weiter innen
             s = (x - cx) * sx + (zz - cz) * sz
-            weite = breit - np.clip((y - hoch + 10) / 12.0, 0, 1) ** 2 * 7.0 + 0.5 * np.sin(y * 0.35)
+            weite = breit - np.clip((y - hoch + breit) / (breit + 2.0), 0, 1) ** 2 * breit * 0.74 + 0.5 * np.sin(y * 0.35)
             platte = (np.abs(t) <= 2.6) & (np.abs(s) <= weite) & (y >= -3) & (y <= hoch)
             vorn = platte & (t < -1.5)
             out = [(platte, "schwarzziegel"), (platte & (np.sin(x * 0.7 + y * 0.9 + zz * 0.5) > 0.55), "obsidian"), (platte & (np.abs(s) > weite - 1.4), "purpur_y"),
@@ -97,11 +118,11 @@ def zeichen(b: Buehne):
             for (a0, h0), (a1, h1) in zip(orte, orte[1:]):
                 l2 = (a1 - a0) ** 2 + (h1 - h0) ** 2
                 q = np.clip(((s - a0) * (a1 - a0) + (y - h0) * (h1 - h0)) / l2, 0, 1)
-                out.append((vorn & (np.hypot(s - a0 - q * (a1 - a0), y - h0 - q * (h1 - h0)) < 0.62), "amethyst"))
+                out.append((vorn & (np.hypot(s - a0 - q * (a1 - a0), y - h0 - q * (h1 - h0)) < (1.0 if gross else 0.62)), "amethyst"))
             for i, (a0, h0) in enumerate(orte):
-                out.append((vorn & (np.abs(s - a0) + np.abs(y - h0) < (2.7 if i % 3 == 1 else 1.7)), "perle_y"))
+                out.append((vorn & (np.abs(s - a0) + np.abs(y - h0) < (2.7 if i % 3 == 1 else 1.7) * (1.6 if gross else 1.0)), "perle_y"))
             return out
-        b.form((cx - 20, -6, cz - 20), (cx + 20, hoch + 2, cz + 20), fn)
+        b.form((cx - 26, -6, cz - 26), (cx + 26, hoch + 2, cz + 26), fn)
         # Kristalle an seinem Fuß
         for i in range(5):
             s = (i - 2) * 4.6 + z.uniform(-1, 1)
@@ -120,8 +141,8 @@ def tor(b: Buehne):
         rand = m & (z > vorn + (x / 24.0) ** 2 * 5.0 - 1.1)
         b.flach(m, h, "schwarzziegel")
         b.flach(rand, h, "purpur" if h % 2 else "gold")
-    b.flach(np.hypot(x, z + 74) < 4.6, 7, "gold")
-    b.flach(np.hypot(x, z + 74) < 3.0, 7, "perle_y")
+    b.flach(np.hypot(x, z + 75) < 4.6, 7, "gold")
+    b.flach(np.hypot(x, z + 75) < 3.0, 7, "perle_y")
     cy, cz, ra = 42, -96, 36.0
 
     def fn(x, y, zz):

@@ -128,8 +128,13 @@ def packen(flaechen: list[Flaeche], breite: int = 256) -> tuple[list, np.ndarray
     return plaetze, bild, glanz
 
 
-def schreiben(name: str, knochen: list, flaechen: list[Flaeche], farben: dict | None = None, breite: int = 256) -> dict:
-    """``knochen``: [(Name, Eltern oder −1, Ort, Quaternion)], Eltern zuerst. Schreibt creator/<name>.mesh und die Bilder (``farben``: Endung → Funktion, die Bild und Leuchten umfärbt)."""
+#: was im letzten Byte eines Vierecks steht: 1, 2, 4 – es leuchtet in der ersten, zweiten, dritten Gestalt; 8 – es ist nur Licht (ohne festes Bild); 16 – es ist Nacht (siehe stern.py)
+NUR_LICHT, NACHT = 8, 16
+
+
+def schreiben(name: str, knochen: list, flaechen: list[Flaeche], farben: dict | None = None, breite: int = 256, nacht=()) -> dict:
+    """``knochen``: [(Name, Eltern oder −1, Ort, Quaternion)], Eltern zuerst. Schreibt creator/<name>.mesh und die Bilder (``farben``: Endung → Funktion, die Bild und Leuchten umfärbt).
+    ``nacht``: Nummern der Knochen, deren Vierecke aus Nacht sind."""
     plaetze, bild, glanz = packen(flaechen, breite)
     o = Out()
     o.b += struct.pack(">i", 0x4B534348)
@@ -161,7 +166,7 @@ def schreiben(name: str, knochen: list, flaechen: list[Flaeche], farben: dict | 
             o.short(u, v0, u + w, v1)
             o.short(gross[i] * 256)
             g = glanz[v:v + h, u:u + w, 3]
-            o.byte(7 if g.size and g.max() > 40 and g.mean() > 10 else 0)
+            o.byte((7 if g.size and g.max() > 40 and g.mean() > 10 else 0) | (NACHT if f.knochen in nacht else 0) | (NUR_LICHT if bild[v:v + h, u:u + w, 3].max() < 26 else 0))
     ziel = ASSETS / "creator" / f"{name}.mesh"
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_bytes(bytes(o.b))

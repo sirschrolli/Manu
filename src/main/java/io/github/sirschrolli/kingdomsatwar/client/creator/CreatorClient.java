@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
@@ -25,6 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jspecify.annotations.Nullable;
 
@@ -66,6 +68,12 @@ public final class CreatorClient {
     private static float sunriseO;
     private static float eclipse;
     private static float eclipseO;
+    /** Er hat die Sonne verschlungen (seit 2.0): wie finster es ist (0 – 1). */
+    private static float dark;
+    private static float darkO;
+    /** Die Zeit läuft zurück (seit 2.0): wie stark das Bild davon flirrt (0 – 1). */
+    private static float turning;
+    private static float turningO;
 
     private CreatorClient() {}
 
@@ -95,6 +103,35 @@ public final class CreatorClient {
         return Mth.lerp(partialTicks, eclipseO, eclipse);
     }
 
+    public static float dark(float partialTicks) {
+        return Mth.lerp(partialTicks, darkO, dark);
+    }
+
+    /** Die Finsternis rückt bis auf ein Dutzend Blöcke heran: Was weiter weg ist, verschwindet – außer dem, was an ihm leuchtet (siehe SchrolliRenderer). */
+    @SubscribeEvent
+    static void onRenderFog(ViewportEvent.RenderFog event) {
+        float d = dark((float) event.getPartialTick());
+        if (d <= 0.002f) {
+            return;
+        }
+        float far = Math.max(1.0f, event.getFarPlaneDistance());
+        event.setFarPlaneDistance(1.0f / Mth.lerp(d, 1.0f / far, 1.0f / 13.0f));
+        event.setNearPlaneDistance(Mth.lerp(d, event.getNearPlaneDistance(), -9.0f));
+        FogData data = event.getFogData();
+        data.skyEnd = Mth.lerp(d, data.skyEnd, 1.0f);
+        data.cloudEnd = Mth.lerp(d, data.cloudEnd, 1.0f);
+    }
+
+    @SubscribeEvent
+    static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        float light = 1.0f - dark((float) event.getPartialTick());
+        if (light < 0.998f) {
+            event.setRed(event.getRed() * light);
+            event.setGreen(event.getGreen() * light);
+            event.setBlue(event.getBlue() * light);
+        }
+    }
+
     @SubscribeEvent
     static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, LAYER, CreatorClient::render);
@@ -110,11 +147,15 @@ public final class CreatorClient {
         revealO = reveal;
         sunriseO = sunrise;
         eclipseO = eclipse;
+        darkO = dark;
+        turningO = turning;
         flash = Math.max(0.0f, flash - 0.035f);
         flare = Math.max(0.0f, flare - 0.02f);
         if (player == null || level == null) {
             near = null;
             grey = 0.0f;
+            dark = 0.0f;
+            turning = 0.0f;
             return;
         }
         SchrolliEntity boss = null;
@@ -132,6 +173,8 @@ public final class CreatorClient {
         }
         near = boss;
         boolean frozen = false;
+        boolean back = false;
+        float night = 0.0f;
         float wantReveal = 0.0f;
         float wantSunrise = 0.0f;
         float wantEclipse = 0.0f;
@@ -161,6 +204,20 @@ public final class CreatorClient {
             if (attack == Attack.GENESIS && crossed(from, time, SchrolliEntity.GENESIS_BANG)) {
                 flash(0.6f, 0xD8B0FF);
                 flare = 0.8f;
+            }
+            if (boss.deathTime == 0) {
+                night = io.github.sirschrolli.kingdomsatwar.client.renderer.creator.SchrolliRenderer.dark(attack, time);
+            }
+            back = attack == Attack.REWIND && time >= 46.0f && time < 62.0f;
+            if (attack == Attack.REWIND && crossed(from, time, 62.0f)) {
+                flash(0.55f, 0xD8F4FF);
+            }
+            if (attack == Attack.SUN_EATER && crossed(from, time, SchrolliEntity.SUN_BACK)) {
+                flash(0.9f, 0xFFF4D0);
+                flare = 1.0f;
+            }
+            if (attack == Attack.LIGHT_HANDS && crossed(from, time, 74.0f)) {
+                flash(0.35f, 0xFFF4D8);
             }
             if (attack == Attack.APOCALYPSE) {
                 flare = Math.max(flare, 0.45f + Mth.sin(time * 0.3f) * 0.15f);
@@ -197,6 +254,8 @@ public final class CreatorClient {
             lastTime = -1.0f;
         }
         grey = frozen ? Math.min(1.0f, grey + 0.2f) : Math.max(0.0f, grey - 0.12f);
+        dark = night;
+        turning = back ? Math.min(1.0f, turning + 0.25f) : Math.max(0.0f, turning - 0.2f);
         reveal += (wantReveal - reveal) * 0.03f;
         sunrise += (wantSunrise - sunrise) * 0.04f;
         eclipse += (wantEclipse - eclipse) * (wantEclipse > eclipse ? 0.08f : 0.03f);
@@ -229,6 +288,19 @@ public final class CreatorClient {
                 graphics.fill(width - e, 0, width, height, ARGB.color(a, 0x283040));
             }
         }
+        float back = Mth.lerp(pt, turningO, turning);
+        if (back > 0.0f) {
+            // die Zeit läuft zurück: ein kalter Schleier, und Streifen jagen über das Bild nach oben
+            graphics.fill(0, 0, width, height, ARGB.color(Math.round(back * 70.0f), 0x80D8FF));
+            float clock = (Minecraft.getInstance().level == null ? 0.0f : Minecraft.getInstance().level.getGameTime() % 1000L + pt) * 1.7f;
+            for (int i = 0; i < 14; i++) {
+                float at = Mth.frac(i * 0.618f - clock * (0.05f + 0.012f * (i % 5)));
+                int y = Math.round(at * (height + 30)) - 15;
+                int thick = 1 + i % 3;
+                graphics.fill(0, y, width, y + thick, ARGB.color(Math.round(back * (36 + 18 * (i % 4))), 0xE8FBFF));
+                graphics.fill(0, y + thick, width, y + thick + 5, ARGB.color(Math.round(back * 20), 0x3078B0));
+            }
+        }
         float f = Mth.lerp(pt, flashO, flash);
         if (f > 0.0f) {
             graphics.fill(0, 0, width, height, ARGB.color(Math.round(Mth.clamp(f * f, 0.0f, 1.0f) * 235.0f), flashColor));
@@ -257,16 +329,17 @@ public final class CreatorClient {
         if (attack == Attack.ASCEND) {
             in = SchrolliEntity.ASCEND_WHITE;
             full = SchrolliEntity.ASCEND_SHIFT - 2;
-            hold = SchrolliEntity.ASCEND_SHIFT + 8;
-            clear = SchrolliEntity.ASCEND_CLEAR;
+            // (die neue Bühne ist riesig: Das Licht hält, bis sie überall steht)
+            hold = SchrolliEntity.ASCEND_SHIFT + 20;
+            clear = SchrolliEntity.ASCEND_CLEAR + 20;
             stage = "firmament";
             light = 0xFFFDF4;
             ink = 0x3A2A6A;
         } else if (attack == Attack.TRANSCEND) {
             in = SchrolliEntity.TRANSCEND_WHITE;
             full = SchrolliEntity.TRANSCEND_SHIFT - 2;
-            hold = SchrolliEntity.TRANSCEND_SHIFT + 12;
-            clear = SchrolliEntity.TRANSCEND_CLEAR;
+            hold = SchrolliEntity.TRANSCEND_SHIFT + 24;
+            clear = SchrolliEntity.TRANSCEND_CLEAR + 16;
             stage = "sun_heart";
             light = 0xFFF1D2;
             ink = 0x8A3008;

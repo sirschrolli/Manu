@@ -3,10 +3,8 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerAnimator;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Die Haltung Schrollis in diesem Augenblick (seit 2.0): Leib, Arme und Beine kommen aus seiner Bewegung ({@link RulerAnimator}), der Umhang schwingt nach; was
@@ -14,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  * als die Schulter), der Strahlenkranz, die Räder voller Augen, die Krone aus Flammen und die Weltkugel, die über seiner Linken schwebt und hinter seine Schulter
  * weicht, wenn er die Hand braucht. Genau so rechnet tools/entitygen/rulers/schrolli_export.py ({@code lage}).
  */
-final class CreatorPose {
+final class CreatorPose extends CreatorStance {
     private static final float D = Mth.DEG_TO_RAD;
     /** Mittelpunkt des Leibs, Zahl der Hand- und Armschwingen je Paar, Ausschlag der Schwingen je Paar (Grad). */
     private static final int[] PRIMARIES = {9, 8, 7};
@@ -48,16 +46,6 @@ final class CreatorPose {
         boolean open = true;
     }
 
-    final CreatorShape shape = CreatorShape.get();
-    final Vector3f[] place;
-    final boolean[] shown;
-    int form = 1;
-    /** Kleinere Vierecke werden weggelassen (Modelleinheiten). */
-    float smallest;
-    /** Darf weggelassen werden, was dem Auge abgewandt ist? */
-    boolean cull;
-    private final Matrix3f[] shapes;
-    private final Matrix3f[] turns;
     private final Kind[] kinds;
     /** Je Knochen: Nummer in der Bewegung, Kette, Paar, Rad oder Flamme – und Glied, Seite (+1 links) oder Feder. */
     private final int[] first;
@@ -67,25 +55,17 @@ final class CreatorPose {
     private final int palm;
     private final int[] flight = new int[6];
     private final int beat;
-    private final Quaternionf q = new Quaternionf();
-    private final Matrix3f local = new Matrix3f();
     private final float[] fold = new float[6];
     private final float[] stroke = new float[6];
 
     CreatorPose(RulerMotion motion) {
+        super(CreatorShape.of("schrolli"));
         int n = this.shape.bones.length;
-        this.place = new Vector3f[n];
-        this.shown = new boolean[n];
-        this.shapes = new Matrix3f[n];
-        this.turns = new Matrix3f[n];
         this.kinds = new Kind[n];
         this.first = new int[n];
         this.second = new int[n];
         this.third = new int[n];
         for (int i = 0; i < n; i++) {
-            this.place[i] = new Vector3f();
-            this.shapes[i] = new Matrix3f();
-            this.turns[i] = new Matrix3f();
             this.kinds[i] = this.kind(i, this.shape.bones[i].name(), motion);
         }
         this.chest = motion.bone("chest");
@@ -151,15 +131,6 @@ final class CreatorPose {
         };
     }
 
-    /** Die Drehung eines Knochens im Modell, mit seinem Maßstab. */
-    Matrix3f shape(int bone) {
-        return this.shapes[bone];
-    }
-
-    /** … und ohne ihn. */
-    Matrix3f turn(int bone) {
-        return this.turns[bone];
-    }
 
     /** Rechnet die Lage aller Knochen aus; {@code animator} hat die Bewegung dieses Augenblicks gerade gerechnet, {@code pose} ist, was er zurückgab. */
     void set(RulerAnimator animator, float[] pose, Look look) {
@@ -291,27 +262,12 @@ final class CreatorPose {
                 default -> this.q.set(bone.qx(), bone.qy(), bone.qz(), bone.qw());
             }
             this.shown[b] = shown;
-            this.local.set(this.q);
-            if (p >= 0) {
-                this.turns[p].mul(this.local, this.turns[b]);
-                this.shapes[p].mul(this.local, this.shapes[b]);
-            } else {
-                this.turns[b].set(this.local);
-                this.shapes[b].set(this.local);
-            }
-            if (sx != 1.0f || sy != 1.0f || sz != 1.0f) {
-                this.shapes[b].scale(sx, sy, sz);
-            }
+            this.set(b, p, sx, sy, sz);
         }
     }
 
     /** Wie ein ModelPart (Grad): erst um x, dann um y, dann um z. */
     private void euler(float x, float y, float z) {
         this.q.rotationZYX(z * D, y * D, x * D);
-    }
-
-    /** Wo eine Stelle an einem Knochen gerade ist (Modelleinheiten); {@code null}, wenn er nicht zu sehen ist. */
-    @Nullable Vector3f where(int bone, float x, float y, float z) {
-        return bone < 0 || !this.shown[bone] ? null : this.shapes[bone].transform(new Vector3f(x, y, z)).add(this.place[bone]);
     }
 }

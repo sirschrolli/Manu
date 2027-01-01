@@ -229,6 +229,12 @@ public class CyclopsEntity extends Monster implements MiniBoss {
         this.entityData.set(DATA_POSE, pose);
     }
 
+    /** Nur im Bild, für Schrollis Abbild aus Licht (seit 2.0): 0 er steht, 1 er stampft, 2 er hebt die Keule, 3 er schlägt zu. */
+    public void mime(int act) {
+        this.entityData.set(DATA_AWAKE, true);
+        this.entityData.set(DATA_POSE, act == 0 ? POSE_NONE : act == 1 ? POSE_STOMP : act == 2 ? POSE_LIFT : POSE_SMASH);
+    }
+
     /** Im Client: die Haltung, die gerade eingenommen wird oder abklingt. */
     public byte shownPose() {
         return this.lastPose;

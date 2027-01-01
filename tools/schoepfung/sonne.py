@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from .grund import WEIT, Buehne, polar, winkel
+from .hof import KOLOSS
 
 
 def boden(b: Buehne):
@@ -100,6 +101,21 @@ def pylon(b: Buehne, w: float, hoch: int):
     b.rundstab((vor[0] - ux * 3, vor[1] + 3, vor[2] - uz * 3), (vor[0] - ux * 3, vor[1] + 3.1, vor[2] - uz * 3), 3.1, "ocker_y")
 
 
+def podest(b: Buehne, w: float):
+    """Worauf ein Koloss steht: erkaltete Kruste, in deren Rissen es glüht."""
+    px, pz = polar(KOLOSS, w)
+    ux, uz = polar(1.0, w)
+
+    def fn(x, y, z):
+        d = np.hypot(x - px, z - pz) + 0.9 * np.sin(x * 0.8) * np.cos(z * 0.9)
+        laengs, quer = (x - px) * ux + (z - pz) * uz, np.abs((x - px) * -uz + (z - pz) * ux)
+        platte = (d < 14.0) | (laengs < 0) & (laengs > -24) & (quer < 7.0)
+        riss = np.sin(x * 0.9 + 2 * np.sin(z * 0.35)) * np.sin(z * 0.8 + 2 * np.sin(x * 0.3)) > 0.72
+        return [(platte & (y >= 0) & (y <= 3) & ((y == 0) | (laengs > -18 + y * 2.0) & (quer < 7.0) | (d < 14)), "schwarzstein"), (platte & riss & (y >= 0) & (y <= 3) & ((d < 14) | (y == 0)), "magma"),
+                ((d < 11.4) & (d > 10.2) & (y == 3), "gold"), ((y < 0) & (d < 13.0 * (1 + y / 20.0)), "schwarzstein"), ((y < 0) & (d < 13.0 * (1 + y / 20.0)) & (np.sin(x * 1.1 + y * 0.9 + z) > 0.5), "magma")]
+    b.form((px - 26, -20, pz - 26), (px + 26, 3, pz + 26), fn)
+
+
 def loch(b: Buehne):
     """Im Norden: das Loch, das das Licht verschlingt: eine schwarze Kugel, um die eine gleißende Scheibe kreist."""
     x, z = b.x, b.z
@@ -109,8 +125,8 @@ def loch(b: Buehne):
         rand = m & (z > vorn + (x / 24.0) ** 2 * 5.0 - 1.1)
         b.flach(m, h, "schwarzziegel")
         b.flach(rand, h, "gold" if h % 2 else "magma")
-    b.flach(np.hypot(x, z + 74) < 4.6, 7, "gold")
-    b.flach(np.hypot(x, z + 74) < 3.0, 7, "ocker_y")
+    b.flach(np.hypot(x, z + 75) < 4.6, 7, "gold")
+    b.flach(np.hypot(x, z + 75) < 3.0, 7, "ocker_y")
     cy, cz, ra = 52, -104, 19.0
     kipp = math.radians(17.0)
 
@@ -146,14 +162,15 @@ def brocken(b: Buehne):
 def bauen() -> Buehne:
     b = Buehne("sonne", 7)
     boden(b)
-    bogen(b, 8, 52, 84, 62, 4.2, 20, 1)
-    bogen(b, 62, 88, 80, 38, 3.2, 14, 2)
-    bogen(b, 100, 150, 86, 74, 4.8, 24, 3)
-    bogen(b, 160, 184, 80, 34, 3.0, 12, 4)
-    bogen(b, 192, 232, 84, 58, 4.0, 18, 5)
-    bogen(b, 312, 350, 84, 52, 3.8, 18, 6)
-    for k, w in enumerate((0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 315.0)):
-        pylon(b, w + 10.0, 66 if k % 2 else 52)
+    # hinter jedem Koloss bäumt sich ein Bogen aus Plasma auf, kleinere dazwischen
+    for k, w in enumerate((45.0, 135.0, 225.0, 315.0)):
+        bogen(b, w - 22.0, w + 22.0, 94, (76, 84, 72, 80)[k], 4.6, 20, 1 + k)
+        podest(b, w)
+    bogen(b, 78, 104, 80, 36, 3.0, 12, 5)
+    bogen(b, 168, 190, 80, 32, 2.8, 12, 6)
+    bogen(b, 352, 376, 80, 34, 3.0, 12, 7)
+    for k, w in enumerate((8.0, 78.0, 98.0, 172.0, 188.0, 352.0, 244.0, 296.0)):
+        pylon(b, w, 64 if k % 2 else 50)
     loch(b)
     brocken(b)
     b.hohl()

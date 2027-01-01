@@ -92,6 +92,13 @@ final class SchrolliAttacks {
             case WING_BLADES -> SchrolliMelee.wingBlades(boss, level, target, t);
             case MIRAGES -> SchrolliMelee.mirages(boss, level, target, t);
             case GRAB -> SchrolliMelee.grab(boss, level, target, t);
+            case LIGHT_HANDS -> SchrolliWonders.lightHands(boss, level, target, t);
+            case WORLD_THROW -> SchrolliWonders.worldThrow(boss, level, target, t);
+            case ELEMENTS -> SchrolliWonders.elements(boss, level, target, t);
+            case REWIND -> SchrolliWonders.rewind(boss, level, target, t);
+            case ECHOES -> SchrolliWonders.echoes(boss, level, target, t);
+            case COPY_WEAPON -> SchrolliWonders.copyWeapon(boss, level, target, t);
+            case SUN_EATER -> SchrolliWonders.sunEater(boss, level, target, t);
             default -> {
             }
         }
@@ -278,7 +285,7 @@ final class SchrolliAttacks {
             } else {
                 double a = boss.getRandom().nextDouble() * Math.PI * 2.0;
                 double r = Math.sqrt(boss.getRandom().nextDouble()) * 34.0;
-                mark = boss.ground(boss.center().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
+                mark = boss.ground(boss.hub().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
             }
             DivineFx.fx(level, SpellFxEntity.Kind.CIRCLE, mark.add(0.0, 0.06, 0.0), DivineFx.GOLD, 26, 2.4f).spawn();
             DivineShotEntity.star(level, boss, mark, 30.0, 1.15, 12.0f * boss.power(), 2.6);
@@ -602,7 +609,7 @@ final class SchrolliAttacks {
 
     /** Sonnenrad: über der Mitte drehen sich sechs (acht) Strahlen dicht über dem Boden – springen oder ausweichen. */
     private static void sunwheel(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 hub = boss.ground(boss.center());
+        Vec3 hub = boss.ground(boss.hub());
         int spokes = boss.isTrueForm() ? 8 : 6;
         boss.steer(hub.add(0.0, 10.0, 0.0), 0.06, 0.5);
         if (t == 1) {
@@ -883,7 +890,7 @@ final class SchrolliAttacks {
 
     /** Urknall: ein Wirbel in der Mitte zieht alles an – dann zerbirst alles in einem neuen Anfang. */
     private static void genesis(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 c = boss.center();
+        Vec3 c = boss.hub();
         Vec3 g = boss.ground(c);
         Vec3 hub = g.add(0.0, 2.0, 0.0);
         boss.steer(c.add(0.0, 12.0, 0.0), 0.06, 0.6);
@@ -1022,7 +1029,7 @@ final class SchrolliAttacks {
 
     /** Das Jüngste Gericht: hoch über dem Hof ruft er einen Regen aus Säulen des Lichts herab – überall. */
     private static void apocalypse(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 c = boss.center();
+        Vec3 c = boss.hub();
         boss.steer(c.add(0.0, 24.0, 0.0), 0.06, 0.6);
         boss.turnTo(boss.getYRot() + 1.5f, 360.0f);
         if (t == 1) {
@@ -1203,7 +1210,7 @@ final class SchrolliAttacks {
      * Schaden zufügt, unterbricht ihn: Er stürzt und taumelt (und nimmt dann mehr Schaden).
      */
     private static void recreation(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 c = boss.center();
+        Vec3 c = boss.hub();
         boss.steer(c.add(0.0, 6.0, 0.0), 0.06, 0.5);
         int players = Math.max(1, boss.challengers(level).size());
         float threshold = SchrolliEntity.DESIGNED_HEALTH * 0.035f * players;
@@ -1288,7 +1295,7 @@ final class SchrolliAttacks {
     /** Nicht über den Rand des Hofs hinaus (die Säulen stehen auf 35). */
     static Vec3 inCourt(SchrolliEntity boss, Vec3 at) {
         Vec3 c = boss.center();
-        double limit = io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.isArena(boss.level()) ? 33.0 : 58.0;
+        double limit = boss.court() - 1.0;
         Vec3 off = at.subtract(c);
         double flat = Math.sqrt(off.x * off.x + off.z * off.z);
         if (flat <= limit) {
@@ -2225,7 +2232,7 @@ final class SchrolliAttacks {
             } else {
                 double a = boss.getRandom().nextDouble() * Math.PI * 2.0;
                 double r = 4.0 + boss.getRandom().nextDouble() * 26.0;
-                mark = boss.ground(boss.center().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
+                mark = boss.ground(boss.hub().add(Math.cos(a) * r, 0.0, Math.sin(a) * r));
             }
             DivineShotEntity.fallingSun(level, boss, mark, 30.0, 1.25, 18.0f * boss.power(), 4.6);
             DivineFx.fx(level, SpellFxEntity.Kind.CIRCLE, mark.add(0.0, 0.06, 0.0), DivineFx.EMBER, 24, 4.6f).spawn();
@@ -2246,7 +2253,7 @@ final class SchrolliAttacks {
      * Die Strahlen liegen dicht über dem Boden: drüberspringen!
      */
     private static void prism(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 g = boss.ground(boss.center());
+        Vec3 g = boss.ground(boss.hub());
         Vec3 hub = g.add(0.0, 0.7, 0.0);
         boss.steer(g.add(0.0, 14.0, 0.0), 0.06, 0.5);
         boss.turnTo(boss.getYRot() + 3.0f, 360.0f);
@@ -2373,7 +2380,7 @@ final class SchrolliAttacks {
      */
     private static void flare(SchrolliEntity boss, ServerLevel level, @Nullable LivingEntity target, int t) {
         keepNear(boss, target, 16.0, 13.0);
-        Vec3 c = boss.center();
+        Vec3 c = boss.hub();
         if (t == 1) {
             boss.sound(level, ModSounds.SCHROLLI_CHARGE.get(), 4.0f, 0.7f);
             boss.marks.clear();
@@ -2441,7 +2448,7 @@ final class SchrolliAttacks {
      * nur dort ist man sicher, wenn die Sonne über dem ganzen Hof zerbirst.
      */
     private static void solarJudgment(SchrolliEntity boss, ServerLevel level, int t) {
-        Vec3 c = boss.center();
+        Vec3 c = boss.hub();
         Vec3 g = boss.ground(c);
         boss.steer(g.add(0.0, 16.0, 0.0), 0.06, 0.5);
         boss.turnTo(boss.getYRot() + 2.5f, 360.0f);

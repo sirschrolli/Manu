@@ -40,5 +40,8 @@ public final class CreatorRenderers {
         event.registerEntityRenderer(ModEntities.SCHROLLI_MIRAGE.get(), SchrolliRenderer::new);
         event.registerEntityRenderer(ModEntities.SERAPHLING.get(), SeraphlingRenderer::new);
         event.registerEntityRenderer(ModEntities.DIVINE_SHOT.get(), DivineShotRenderer::new);
+        event.registerEntityRenderer(ModEntities.CREATOR_WORK.get(), CreatorWorkRenderer::new);
+        event.registerEntityRenderer(ModEntities.CREATOR_COLOSSUS.get(), CreatorColossusRenderer::new);
+        event.registerEntityRenderer(ModEntities.CREATOR_VISTA.get(), CreatorVistaRenderer::new);
     }
 }
