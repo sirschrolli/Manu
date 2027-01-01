@@ -26,19 +26,243 @@ index e3d51ddd..8c4c91a9 100644
              default -> Items.LEAD;
          });
      }
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
-index d93c019b..05cd2e90 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
-@@ -199,7 +199,7 @@ final class BallShowcase {
-             Balls.hurry(lord(), 8.0);
-         }));
-         IntConsumer moves = f -> server(BallShowcase::led);
--        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 1.75));
-+        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 3.3));
-         dance(steps, y, "film_mittanz", 300.64, 150, moves, t -> host(y, 3.5, 1.7));
-         steps.add(leave());
-     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
+new file mode 100644
+index 00000000..7dfbdca7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
+@@ -0,0 +1,217 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.economy.Coins;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.embassy.Embassies;
++import io.github.sirschrolli.kingdomsatwar.embassy.Gifts;
++import io.github.sirschrolli.kingdomsatwar.embassy.Wards;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
++import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
++import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.network.OpenEnvoyPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.Envoys;
++import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
++import io.github.sirschrolli.kingdomsatwar.war.Goodwill;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import java.util.Deque;
++import java.util.List;
++import java.util.function.DoubleFunction;
++import net.minecraft.client.Minecraft;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.Vec3;
++
++/** Vorführungen zu den Gesandtschaften: der Zug mit der Truhe, die Gabe, das Geschenk vor dem Gesandten eines Reichs, und das Mündel. */
++final class EmbassyShowcase {
++    private static final int HALL = 40;
++    private static final Realm REALM = Realm.EISENMARK;
++
++    private EmbassyShowcase() {}
++
++    private static ServerPlayer lord() {
++        return CourtShowcase.LORD[0];
++    }
++
++    private static MinecraftServer server() {
++        return Minecraft.getInstance().getSingleplayerServer();
++    }
++
++    private static Town town() {
++        return Towns.of(server()).byOwner(lord().getUUID());
++    }
++
++    private static Vec3 rel(int[] y, Vec3 at) {
++        return at.subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ);
++    }
++
++    private static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
++        HonourShowcase.film(steps, y, name, ticks, f -> { }, path);
++    }
++
++    private static void stand(ServerPlayer who, double x, double y, double z, float yaw) {
++        who.stopRiding();
++        who.snapTo(x, y, z, yaw, 0.0f);
++        who.setYHeadRot(yaw);
++        who.setYBodyRot(yaw);
++        who.setOnGround(true);
++    }
++
++    private static void begin(Deque<Step> steps, int[] y) {
++        CourtShowcase.town(steps, y, true, 1, BallShowcase::dress);
++        steps.add(Step.command("time set 2400"));
++        steps.add(Step.command("kill @e[type=item]"));
++        steps.add(Step.server(level -> {
++            BallShowcase.mantle(lord());
++            Goodwill.set(level, REALM, lord().getUUID(), 70);
++            stand(lord(), HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 4.5, 180.0f);
++        }));
++        steps.add(Step.waitTicks(30));
++    }
++
++    private static Step leave() {
++        return Step.server(level -> {
++            Embassies.reset(level.getServer());
++            Wards.reset(level.getServer());
++            Gifts.reset(level.getServer());
++            Embassies.edge = 58.0;
++            ShowcaseGuest.leave(level, lord());
++        });
++    }
++
++    /** Ein Zug kommt ins Dorf, stellt die Truhe vor dem Banner ab, und der Burgherr sucht sich etwas aus. */
++    static void visit(Deque<Step> steps) {
++        int[] y = new int[1];
++        begin(steps, y);
++        steps.add(Step.server(level -> {
++            Embassies.edge = 27.0;
++            KingdomsAtWar.LOGGER.info("[Showcase] Gesandtschaft unterwegs: {}", Embassies.send(lord(), town(), REALM, false, -Math.PI / 2.0));
++        }));
++        steps.add((minecraft, t) -> t > 60 || !Embassies.cast(lord().getUUID()).isEmpty());
++        steps.add(Step.waitTicks(20));
++        film(steps, y, "film_zug", 200, t -> {
++            Vec3 chest = chest(y);
++            return new Vec3[] {chest.add(HonourShowcase.mix(new Vec3(4.4, 1.5, 3.6), new Vec3(-3.4, 1.7, 4.6), t)), chest.add(0.0, 0.75, 0.0)};
++        });
++        steps.add(Step.screenshot("zug"));
++        steps.add((minecraft, t) -> t > 700 || Embassies.stage(lord().getUUID()).equals("WAITS"));
++        steps.add(Step.waitTicks(50));
++        film(steps, y, "film_wartet", 90, t -> new Vec3[] {chest(y).add(HonourShowcase.mix(new Vec3(3.6, 1.9, 2.6), new Vec3(3.0, 1.7, 3.2), t)), chest(y).add(0.0, 0.9, 0.0)});
++        steps.add(Step.server(level -> {
++            // das Fenster (für die Kamera: als stünde sie an seiner Stelle)
++            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
++            Embassies.peek(me, lord().getUUID());
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("fenster_gabe"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++        steps.add(Step.hud(false));
++        steps.add(Step.once(minecraft -> server().execute(() -> Embassies.answered(lord(), (RevellerEntity) Embassies.cast(lord().getUUID()).getFirst(), 2))));
++        film(steps, y, "film_truhe", 110, t -> new Vec3[] {chest(y).add(HonourShowcase.mix(new Vec3(1.9, 1.75, 1.9), new Vec3(1.5, 1.95, 2.3), t)), chest(y).add(0.0, 0.85, 0.0)});
++        steps.add(Step.screenshot("truhe"));
++        steps.add((minecraft, t) -> t > 200 || Embassies.stage(lord().getUUID()).equals("LEAVES"));
++        steps.add(Step.waitTicks(40));
++        film(steps, y, "film_abschied", 120, t -> new Vec3[] {chest(y).add(new Vec3(3.6, 1.8, 4.4)), chest(y).add(0.0, 0.8, 0.0)});
++        steps.add(leave());
++    }
++
++    private static Vec3 last = Vec3.ZERO;
++
++    private static Vec3 chest(int[] y) {
++        List<Entity> cast = Embassies.cast(lord().getUUID());
++        if (cast.size() == 4) {
++            last = rel(y, cast.get(3).position());
++        }
++        return last;
++    }
++
++    /** Im Saal eines Reichs: das Fenster des Gesandten mit den neuen Angeboten, und die Prunktruhe geht vor ihm auf. */
++    static void gift(Deque<Step> steps) {
++        int[] y = new int[1];
++        RealmEnvoyEntity[] envoy = new RealmEnvoyEntity[1];
++        begin(steps, y);
++        steps.add(Step.server(level -> {
++            envoy[0] = Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.EVENT);
++            envoy[0].snapTo(HonourShowcase.OX + 0.5, y[0] + 1.07, HonourShowcase.OZ + HALL + 3.0, 180.0f, 0.0f);
++            envoy[0].setRealm(REALM);
++            envoy[0].setHome(envoy[0].blockPosition());
++            level.addFreshEntity(envoy[0]);
++            stand(lord(), HonourShowcase.OX + 0.5, y[0] + 1.07, HonourShowcase.OZ + HALL - 0.6, 0.0f);
++            Coins.give(lord(), 3000);
++            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
++            Goodwill.set(level, REALM, me.getUUID(), 24);
++            Coins.give(me, 2000);
++        }));
++        steps.add(HonourShowcase.look(y, 3.4, 3.0, HALL - 1.4, 0.5, 1.9, HALL + 1.6));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.server(level -> {
++            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
++            ModNetwork.send(me, OpenEnvoyPayload.of(level, me, envoy[0], null, false));
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("fenster_gesandter"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++        steps.add(Step.hud(false));
++        steps.add(Step.server(level -> {
++            Diplomacy.Result result = Diplomacy.act(level, lord(), envoy[0], Diplomacy.Offer.GIFT_CHEST);
++            KingdomsAtWar.LOGGER.info("[Showcase] Geschenk: {}", result.message().getString());
++        }));
++        film(steps, y, "film_geschenk", 130, t -> new Vec3[] {HonourShowcase.mix(new Vec3(3.2, 3.0, HALL + 0.2), new Vec3(2.4, 3.1, HALL - 0.6), t), new Vec3(0.5, 1.95, HALL + 1.6)});
++        steps.add(Step.screenshot("geschenk"));
++        steps.add(Step.server(level -> envoy[0].discard()));
++        steps.add(leave());
++    }
++
++    /** Ein Mündel lebt sich ein: Es schaut den Leuten zu, liest, staunt – und bekommt seinen Wunsch. */
++    static void ward(Deque<Step> steps) {
++        int[] y = new int[1];
++        begin(steps, y);
++        steps.add(Step.server(level -> {
++            Embassies.edge = 20.0;
++            Wards.take(level, lord().getUUID(), REALM);
++        }));
++        steps.add((minecraft, t) -> t > 100 || Wards.here(server(), lord().getUUID(), REALM) != null);
++        steps.add(Step.waitTicks(30));
++        film(steps, y, "film_kommt", 110, t -> beside(y, HonourShowcase.mix(new Vec3(2.0, 1.5, 3.2), new Vec3(-1.6, 1.6, 3.0), t)));
++        steps.add(Step.waitTicks(160));
++        film(steps, y, "film_bummelt", 200, t -> beside(y, HonourShowcase.mix(new Vec3(2.6, 1.7, 2.6), new Vec3(2.0, 1.9, -2.8), t)));
++        steps.add(Step.server(level -> {
++            RevellerEntity who = Wards.here(level.getServer(), lord().getUUID(), REALM);
++            who.send(null, 0.4);
++            who.snapTo(HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 1.4, 0.0f, 0.0f);
++            stand(lord(), HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 3.4, 180.0f);
++            Wards.want(level.getServer(), lord().getUUID(), REALM, "item:minecraft:book");
++            lord().getInventory().add(new ItemStack(net.minecraft.world.item.Items.BOOK));
++            ServerPlayer me = server().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
++            Wards.peek(me, lord().getUUID(), REALM);
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("fenster_muendel"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++        steps.add(Step.hud(false));
++        steps.add(Step.once(minecraft -> server().execute(() -> {
++            RevellerEntity who = Wards.here(server(), lord().getUUID(), REALM);
++            Wards.talk(lord(), who);
++            Wards.answered(lord(), who, 0);
++        })));
++        film(steps, y, "film_wunsch", 130, t -> beside(y, HonourShowcase.mix(new Vec3(1.9, 1.6, 2.1), new Vec3(1.2, 1.55, 2.5), t)));
++        steps.add(Step.screenshot("wunsch"));
++        steps.add(leave());
++    }
++
++    private static Vec3[] beside(int[] y, Vec3 off) {
++        RevellerEntity who = Wards.here(server(), lord().getUUID(), REALM);
++        Vec3 at = who == null ? last : rel(y, who.position());
++        last = at;
++        return new Vec3[] {at.add(off), at.add(0.0, 1.15, 0.0)};
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index ed8486ef..0e154f2c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -179,6 +179,9 @@ final class Showcase {
+                 case "kroenungsgaeste" -> CrownShowcase.guests(steps);
+                 case "kroenungszug" -> CrownShowcase.parade(steps);
+                 case "ball_einzug" -> BallShowcase.entry(steps);
++                case "gesandte_zug" -> EmbassyShowcase.visit(steps);
++                case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);
++                case "gesandte_muendel" -> EmbassyShowcase.ward(steps);
+                 case "ball_saal" -> BallShowcase.hall(steps);
+                 case "ball_tanz" -> BallShowcase.dance(steps);
+                 case "ball_gastgeber" -> BallShowcase.host(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/festival/GiftChestRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/festival/GiftChestRenderer.java
 new file mode 100644
 index 00000000..17fd76ba
@@ -568,10 +792,10 @@ index 00000000..9eb939e9
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
 new file mode 100644
-index 00000000..35936f55
+index 00000000..312ef63b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
-@@ -0,0 +1,535 @@
+@@ -0,0 +1,552 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -753,11 +977,16 @@ index 00000000..35936f55
 +
 +    /** Ein Zug dieses Reichs macht sich auf ({@code note}: und der nächste kommt erst wieder in ein paar Tagen). {@code false}: Es gibt keinen Weg ins Dorf. */
 +    public static boolean send(ServerPlayer host, Town town, Realm realm, boolean note) {
++        Vec3 banner = Vec3.atBottomCenterOf(town.banner());
++        RealmMap.Site site = RealmMap.site(host.level().getServer().overworld(), realm);
++        return send(host, town, realm, note, site == null ? host.getRandom().nextDouble() * Math.PI * 2.0 : Math.atan2(site.z() - banner.z, site.x() - banner.x));
++    }
++
++    /** {@code from}: aus dieser Richtung (Winkel vom Banner aus). */
++    public static boolean send(ServerPlayer host, Town town, Realm realm, boolean note, double from) {
 +        ServerLevel level = host.level();
 +        MinecraftServer server = level.getServer();
 +        Vec3 banner = Vec3.atBottomCenterOf(town.banner());
-+        RealmMap.Site site = RealmMap.site(server.overworld(), realm);
-+        double from = site == null ? level.getRandom().nextDouble() * Math.PI * 2.0 : Math.atan2(site.z() - banner.z, site.x() - banner.x);
 +        Vec3 start = border(level, town, from);
 +        if (start == null) {
 +            return false;
@@ -1029,14 +1258,18 @@ index 00000000..35936f55
 +            return true;
 +        }
 +        leader.act("redet_" + List.of("a", "b", "c").get(player.getRandom().nextInt(3)));
++        show(player, visit);
++        return true;
++    }
++
++    private static void show(ServerPlayer player, Visit visit) {
 +        List<TalkPayload.Choice> choices = new ArrayList<>();
 +        for (int i = 0; i < visit.gifts.size(); i++) {
 +            choices.add(new TalkPayload.Choice(name(visit, i), 0, true));
 +        }
 +        String mood = Goodwill.mood(player.level(), visit.realm, player.getUUID()).name().toLowerCase(Locale.ROOT);
-+        TalkPayload.say(player, leader, Component.translatable("embassy.kingdomsatwar.title"), new ItemStack(Items.CHEST), visit.realm.shortName(),
++        TalkPayload.say(player, visit.convoy.leader, Component.translatable("embassy.kingdomsatwar.title"), new ItemStack(Items.CHEST), visit.realm.shortName(),
 +                Component.translatable("embassy.kingdomsatwar.greet." + (mood.equals("warm") ? "warm" : "friendly"), RealmState.of(player.level().getServer().overworld()).head(visit.realm).name(), player.getDisplayName()), choices);
-+        return true;
 +    }
 +
 +    private static void line(ServerPlayer player, RevellerEntity who, String key, Component more) {
@@ -1088,6 +1321,14 @@ index 00000000..35936f55
 +        stop();
 +        EmbassyBook.of(server).visits.clear();
 +        EmbassyBook.save(server);
++    }
++
++    /** Für Vorführungen: Ein anderer sieht das Fenster, das der Burgherr sähe. */
++    public static void peek(ServerPlayer player, UUID host) {
++        Visit visit = RUNNING.get(host);
++        if (visit != null) {
++            show(player, visit);
++        }
 +    }
 +
 +    /** Wie weit die Gesandtschaft ist (leer: keine unterwegs). */
@@ -1890,10 +2131,10 @@ index 00000000..1758cded
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Wards.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Wards.java
 new file mode 100644
-index 00000000..7e7702ea
+index 00000000..6b754d9f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Wards.java
-@@ -0,0 +1,739 @@
+@@ -0,0 +1,748 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2586,6 +2827,15 @@ index 00000000..7e7702ea
 +        Ward ward = of(server, host, realm);
 +        Stay stay = ward == null ? null : LIVE.get(ward.id);
 +        return stay == null ? null : stay.who;
++    }
++
++    /** Für Vorführungen: Ein anderer sieht das Fenster, das der Burgherr sähe. */
++    public static void peek(ServerPlayer player, UUID host, Realm realm) {
++        Ward ward = of(player.level().getServer(), host, realm);
++        Stay stay = ward == null ? null : LIVE.get(ward.id);
++        if (stay != null) {
++            show(player, ward, stay);
++        }
 +    }
 +
 +    /** Für Prüfungen und Vorführungen: Er wünscht sich das. */
