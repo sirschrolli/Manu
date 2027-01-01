@@ -37,7 +37,7 @@ index 8e586e8f..69739c31 100644
          // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
 new file mode 100644
-index 00000000..79ef2631
+index 00000000..82dea061
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
 @@ -0,0 +1,397 @@
@@ -328,7 +328,7 @@ index 00000000..79ef2631
 +        ArmyWidgets.portrait(g, x, y);
 +        if (this.minecraft.level != null && this.minecraft.level.getEntity(id) instanceof CourtierEntity who) {
 +            boolean small = who.trade().equals("child");
-+            InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 4, y + 4, x + 64, y + 92, small ? 50 : 38, small ? 0.1f : -0.02f, mouseX, mouseY, who);
++            InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 4, y + 4, x + 64, y + 92, small ? 29 : 35, small ? 0.16f : 0.05f, mouseX, mouseY, who);
 +        }
 +        this.centred(g, Component.literal(name).withStyle(ChatFormatting.BOLD), x + 34, y + 98, 72, ArmyWidgets.LABEL);
 +        this.centred(g, what, x + 34, y + 108, 72, ArmyWidgets.MUTED);
@@ -452,7 +452,7 @@ index 2b433fbd..2f7c116e 100644
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 new file mode 100644
-index 00000000..1b82d616
+index 00000000..7cdb6d62
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 @@ -0,0 +1,271 @@
@@ -623,15 +623,15 @@ index 00000000..1b82d616
 +        // sie kommen herein
 +        steps.add((minecraft, t) -> {
 +            Vec3 at = where(y, who[0], last[0]);
-+            HonourShowcase.eye(y, hall(4.4, 4.6, 3.0), hall(0.0, 2.0, -9.0));
-+            return t > 900 || at.z > HALL - 11.0 && at.distanceTo(hall(0.0, 1.0, 0.0)) < 14.0;
++            HonourShowcase.eye(y, hall(1.7, 2.5, -1.5), hall(0.0, 2.0, -9.0));
++            return t > 900 || at.z > HALL - 10.0 && at.distanceTo(hall(0.0, 1.0, 0.0)) < 11.0;
 +        });
 +        film(steps, y, "film_hof_einzug", 150, t -> {
-+            last[0] = last[0].add(where(y, who[0], last[0]).subtract(last[0]).scale(0.07));
-+            return new Vec3[] {HonourShowcase.mix(hall(4.4, 4.6, 3.0), hall(3.2, 3.2, 7.2), t), last[0].add(0.0, 1.2, 0.0)};
++            last[0] = last[0].add(where(y, who[0], last[0]).subtract(last[0]).scale(0.09));
++            return new Vec3[] {HonourShowcase.mix(hall(1.7, 2.5, -1.5), hall(1.9, 2.7, 1.2), t), last[0].add(0.0, 1.2 + 0.9 * t, 0.0)};
 +        });
 +        steps.add(stage("BOWS", 900));
-+        film(steps, y, "film_hof_verneigung", 60, t -> new Vec3[] {HonourShowcase.mix(hall(2.3, 4.2, 9.0), hall(1.9, 3.9, 8.4), t), hall(-0.2, 1.7, 4.6)});
++        film(steps, y, "film_hof_verneigung", 60, t -> new Vec3[] {HonourShowcase.mix(hall(-1.7, 3.1, 6.5), hall(-1.2, 2.8, 6.2), t), hall(0.1, 1.9, 4.7)});
 +        steps.add(stage("ASKS", 300));
 +        steps.add(Step.waitTicks(20));
 +        steps.add(HonourShowcase.look(y, 2.4, 2.9, HALL + 1.6, 0.2, 2.8, HALL + 8.0));
@@ -641,7 +641,7 @@ index 00000000..1b82d616
 +        window(steps, "fenster_hof_antwort", () -> new CourtScreen(view("cat", false, who, 2, "just", 0, 0, true, 0, 6, 0)));
 +        steps.add(answer(Court.CHOOSE, 0));
 +        steps.add(Step.waitTicks(4));
-+        film(steps, y, "film_hof_freude", 80, t -> new Vec3[] {HonourShowcase.mix(hall(1.9, 3.0, 7.6), hall(1.0, 2.7, 7.4), t), hall(0.0, 1.7, 4.8)});
++        film(steps, y, "film_hof_freude", 80, t -> new Vec3[] {HonourShowcase.mix(hall(1.7, 3.1, 6.5), hall(0.8, 2.7, 6.2), t), hall(0.0, 1.8, 4.7)});
 +        steps.add(Step.screenshot("hof_freude"));
 +        steps.add(answer(Court.NEXT, 0));
 +        steps.add(stage("ASKS plea:bard", 900));
@@ -649,7 +649,7 @@ index 00000000..1b82d616
 +            CourtierEntity first = Court.first(LORD[0].getUUID());
 +            who[0] = who[1] = first == null ? 0 : first.getId();
 +        }));
-+        film(steps, y, "film_hof_spielmann", 90, t -> new Vec3[] {HonourShowcase.mix(hall(-3.4, 3.4, 4.4), hall(-2.6, 2.8, 7.0), t), hall(0.0, 1.9, 4.8)});
++        film(steps, y, "film_hof_spielmann", 90, t -> new Vec3[] {HonourShowcase.mix(hall(-1.8, 3.2, 6.6), hall(-0.8, 2.7, 6.3), t), hall(0.0, 1.9, 4.7)});
 +        window(steps, "fenster_hof_spielmann", () -> new CourtScreen(view("bard", false, who, 1, "just", 0, -1, true, 0, 0, 0)));
 +        // das Gericht
 +        steps.add(Step.server(level -> {
@@ -664,7 +664,7 @@ index 00000000..1b82d616
 +            who[1] = second == null ? 0 : second.getId();
 +            KingdomsAtWar.LOGGER.info("[Showcase] Gericht: {} gegen {}", first, second);
 +        }));
-+        film(steps, y, "film_hof_gericht", 110, t -> new Vec3[] {HonourShowcase.mix(hall(3.0, 3.3, 8.4), hall(0.2, 3.5, 8.9), t), hall(0.0, 1.8, 4.8)});
++        film(steps, y, "film_hof_gericht", 110, t -> new Vec3[] {HonourShowcase.mix(hall(1.7, 3.9, 6.9), hall(0.0, 3.4, 6.7), t), hall(0.0, 1.9, 4.6)});
 +        steps.add(Step.screenshot("hof_gericht"));
 +        window(steps, "fenster_gericht", () -> new CourtScreen(view("hens", true, who, 0, "just", 0, -1, true, 0, 0, 0)));
 +        window(steps, "fenster_gericht_zeuge", () -> {
@@ -4551,7 +4551,7 @@ index 0bfc0657..f22810c5 100644
                  continue;
              }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
-index 55b31c5f..8e5e1a69 100644
+index 55b31c5f..5ce3bacd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 @@ -43,6 +43,7 @@ public final class SessionState {
@@ -4562,3 +4562,12 @@ index 55b31c5f..8e5e1a69 100644
              "war.feud.RealmChart: JOBS",
              // Tore, Kampfdimensionen, Fallen
              "abyss.AbyssGate: OPENINGS",
+@@ -163,7 +164,7 @@ public final class SessionState {
+             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus
+             "economy.town.VillagePlans#PLANS", "economy.town.VillagePlans#BY_KIND", "worldgen.village.VillageStamps#STAMPS",
+             "fae.FaeFeatures#ENTRIES", "fishing.FishSpecies#ALL", "fishing.FishSpecies#BY_ID", "fishing.FishSpecies#BY_BIOME",
+-            "hero.HeroSkill#BY_TALENT", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
++            "hero.HeroSkill#BY_TALENT", "court.Pleas#ALL", "court.Trials#ALL", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
+             "shadow.ShadowFeatures#ENTRIES", "voidrealm.VoidFeatures#ENTRIES", "war.Realm#LESSER", "war.RealmNames#HEIRS",
+             "world.ambience.AmbienceProfiles#PROFILES",
+             "world.ambience.AmbienceProfiles#FALLBACKS", "world.music.BattleThemes#BOSSES", "world.music.BattleThemes#MINI_BOSSES",
