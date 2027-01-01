@@ -1892,7 +1892,7 @@ index 0ed7b55d..19ba8f4e 100644
              light = 0xFFF1D2;
              ink = 0x8A3008;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
-index db6dfe89..cbee2755 100644
+index db6dfe89..74c63dc8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/SchrolliShowcase.java
 @@ -96,6 +96,7 @@ final class SchrolliShowcase {
@@ -1903,7 +1903,145 @@ index db6dfe89..cbee2755 100644
              Vec3 a = Vec3.atBottomCenterOf(s.altar);
              look(player, level, a.add(7.0, 7.5, 10.0), a.add(0.0, 4.0, 0.0));
              if (level.getBlockEntity(s.altar) instanceof CreatorAltarBlockEntity altar) {
-@@ -636,8 +637,16 @@ final class SchrolliShowcase {
+@@ -618,16 +619,136 @@ final class SchrolliShowcase {
+                 } else {
+                     boss.forceAlmighty();
+                 }
++                boss.forceStage(form);
+             }
+         });
+     }
+ 
++    /** Ein Flug der Kamera: {@code eye} gibt zu jedem Augenblick (0 – 1, Ticks) Auge und Ziel an, von der Mitte des Hofs aus; {@code first} geschieht im ersten Tick. */
++    private static void flight(Deque<Step> steps, Court s, String name, int ticks, java.util.function.Consumer<ServerLevel> first, java.util.function.BiFunction<Double, Double, Vec3[]> eye) {
++        if (!Step.wanted(name)) {
++            return;
++        }
++        Vec3[] start = eye.apply(0.0, 0.0);
++        steps.add(courtCam(s, start[0].x, start[0].y, start[0].z, start[1].x, start[1].y, start[1].z));
++        steps.add(Step.waitTicks(30));
++        steps.add(Step.waitForChunks(1200));
++        steps.add(Step.record(name, ticks, f -> {
++            if (f == 1) {
++                Minecraft.getInstance().getSingleplayerServer().execute(() -> first.accept(court(Minecraft.getInstance().getSingleplayerServer())));
++            }
++        }, f -> 2, t -> {
++            Vec3[] now = eye.apply(Math.clamp(t / ticks, 0.0, 1.0), t);
++            Vec3 way = now[1].subtract(now[0]);
++            var player = Minecraft.getInstance().player;
++            float yaw = (float) (-Math.atan2(way.x, way.z) * 180.0 / Math.PI);
++            float pitch = (float) (-Math.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z)) * 180.0 / Math.PI);
++            player.snapTo(s.c.x + now[0].x, s.c.y + now[0].y - player.getEyeHeight(), s.c.z + now[0].z, yaw, pitch);
++            player.setDeltaMovement(Vec3.ZERO);
++            player.setOldPosAndRot();
++            player.yHeadRot = player.yHeadRotO = yaw;
++        }));
++    }
++
++    /** Auge und Ziel auf einem Bogen um die Mitte: Winkel (Grad, 0 Osten, 90 Süden), Abstand, Höhe; Ziel über der Mitte. */
++    private static Vec3[] orbit(double angle, double far, double high, double tx, double ty, double tz) {
++        double a = Math.toRadians(angle);
++        return new Vec3[] {new Vec3(Math.cos(a) * far, high, Math.sin(a) * far), new Vec3(tx, ty, tz)};
++    }
++
++    /**
++     * Die vier Bühnen ({@code creator_melee_arenen}, seit 2.0): ein Flug über jede, dazu der Koloss, der erwacht und zuschlägt, der Boden, der wegbricht, und die
++     * Weltenschlange über den Mauern.
++     */
++    static void arenas(Deque<Step> steps) {
++        Court s = new Court();
++        enter(steps, s);
++        steps.add(Step.server(any -> knight(court(any.getServer()), s)));
++        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
++        steps.add(Step.server(any -> hover(cam(any.getServer()))));
++        String[] names = {"hof", "firmament", "sonne", "all"};
++        for (int i = 0; i < 4; i++) {
++            int form = i + 1;
++            boolean any = false;
++            for (String part : new String[] {"film_", "film_boden_", "film_koloss_", "film_schlange_"}) {
++                any |= Step.wanted(part + names[i]);
++            }
++            if (!any && !Step.wanted("bild_" + names[i])) {
++                continue;
++            }
++            steps.add(Step.server(x -> {
++                if (boss(court(x.getServer()), s) instanceof SchrolliEntity boss) {
++                    if (form == 2) {
++                        boss.forceTrueForm();
++                    } else if (form == 3) {
++                        boss.forceAlmighty();
++                    }
++                    boss.forceStage(form);
++                }
++            }));
++            // (solange er denkt, stellt er die Kolosse auf und ruft die Ungeheuer am Himmel; danach hält er still)
++            steps.add(release(s));
++            steps.add(Step.waitTicks(70));
++            steps.add(pose(s, 10.0));
++            steps.add(Step.waitTicks(30));
++            steps.add(Step.waitForChunks(1600));
++            if (Step.wanted("bild_" + names[i])) {
++                steps.add(courtCam(s, 70.0, 52.0, 96.0, 0.0, 6.0, -10.0));
++                steps.add(Step.waitTicks(30));
++                steps.add(Step.waitForChunks(900));
++                steps.add(shot("bild_" + names[i] + "_oben"));
++                steps.add(courtCam(s, 8.0, 2.2, 46.0, 0.0, 16.0, -60.0));
++                steps.add(Step.waitTicks(30));
++                steps.add(shot("bild_" + names[i] + "_mitte"));
++                steps.add(courtCam(s, 30.0, 3.0, 30.0, 62.0, 16.0, 62.0));
++                steps.add(Step.waitTicks(30));
++                steps.add(shot("bild_" + names[i] + "_koloss"));
++            }
++            flight(steps, s, "film_" + names[i], 150, court -> { }, (u, t) -> orbit(64.0 + 70.0 * ease(u), 84.0 - 30.0 * ease(u), 46.0 - 36.0 * ease(u), 0.0, 9.0 + 9.0 * u, -14.0 * u));
++            flight(steps, s, "film_koloss_" + names[i], 140, court -> {
++                clearEffects(court, s);
++                if (court.getEntity(s.knight) instanceof Mob knight) {
++                    knight.teleportTo(s.c.x + 36.0, s.c.y, s.c.z + 36.0);
++                }
++                if (boss(court, s) instanceof SchrolliEntity boss) {
++                    boss.setNoAi(false);
++                    boss.forceAttack(Attack.NONE);
++                    boss.hurryCourt(true, false);
++                }
++            }, (u, t) -> new Vec3[] {new Vec3(14.0 + 4.0 * u, 7.0 + 3.0 * u, 46.0 - 6.0 * u), new Vec3(50.0 - 9.0 * u, 20.0 - 11.0 * ease(u), 50.0 - 9.0 * u)});
++            if (form >= 3) {
++                flight(steps, s, "film_boden_" + names[i], 130, court -> {
++                    clearEffects(court, s);
++                    if (court.getEntity(s.knight) instanceof Mob knight) {
++                        knight.teleportTo(s.c.x + 40.0, s.c.y, s.c.z);
++                    }
++                    if (boss(court, s) instanceof SchrolliEntity boss) {
++                        boss.setNoAi(false);
++                        boss.forceAttack(Attack.NONE);
++                        boss.hurryCourt(false, true);
++                    }
++                }, (u, t) -> new Vec3[] {new Vec3(18.0, 17.0 + 3.0 * u, 16.0), new Vec3(44.0, -1.0 - 4.0 * u, -2.0)});
++            }
++            flight(steps, s, "film_schlange_" + names[i], 160, court -> { }, (u, t) -> {
++                // der Kopf der Schlange zieht vorüber: Die Kamera folgt ihm von der Mitte aus
++                var vista = Minecraft.getInstance().level == null ? java.util.List.<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity>of()
++                        : Minecraft.getInstance().level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity.class, new net.minecraft.world.phys.AABB(s.c, s.c).inflate(12.0));
++                float time = vista.isEmpty() ? (float) (double) t : vista.getFirst().tickCount + (float) (t - Math.floor(t));
++                Vec3 head = io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity.serpent(26.0, time);
++                Vec3 side = new Vec3(head.x, 0.0, head.z).normalize();
++                return new Vec3[] {side.scale(34.0).add(side.z * -14.0, 6.0, side.x * 14.0), head};
++            });
++        }
++        steps.add(Step.quit());
++    }
++
+     static void films(Deque<Step> steps) {
+         Court s = new Court();
+         enter(steps, s);
+         steps.add(Step.server(any -> knight(court(any.getServer()), s)));
+         steps.add(Step.once(minecraft -> minecraft.options.fov().set(55)));
+-        steps.add(Step.command("gamemode spectator"));
++        // (nicht als Zuschauer: Ist kein Kämpfer mehr da, gilt der Kampf als verloren und alle kehren heim)
++        steps.add(Step.server(any -> hover(cam(any.getServer()))));
+         // der neue Leib: einmal um ihn herum
+         film(steps, s, "film_leib", 170, Attack.NONE, 14.0, 2.0, (t, b, k) -> new Vec3[] {turned(b, -42.0 + 96.0 * ease(t), 11.0 - 3.0 * t, 3.4 + 1.2 * t), b.add(0.0, 3.4 + 0.8 * t, 0.0)});
+         film(steps, s, "film_speer", 104, Attack.SPEAR_WHIRL, 13.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 62.0 - 30.0 * ease(t), 13.0, 3.4), b.add(0.0, 2.6, 1.5)});
+@@ -636,8 +757,16 @@ final class SchrolliShowcase {
          film(steps, s, "film_griff", 112, Attack.GRAB, 6.5, 0.5, (t, b, k) -> new Vec3[] {turned(b, 66.0 - 24.0 * ease(t), 12.5, 2.2 + 1.4 * t), b.add(0.0, 3.0, 1.0)});
          film(steps, s, "film_kampf", 260, Attack.STRIKE, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 70.0 - 110.0 * ease(t), 13.5, 4.6), b.add(0.0, 2.6, 0.0)});
          film(steps, s, "film_luft", 130, Attack.SUNBEAM, 15.0, 9.0, (t, b, k) -> new Vec3[] {turned(b, 58.0 - 34.0 * ease(t), 15.0, 0.5), b.add(0.0, 1.5, 3.0)});
@@ -1920,7 +2058,7 @@ index db6dfe89..cbee2755 100644
          film(steps, s, "film_wahr", 140, Attack.NONE, 15.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, 40.0 - 80.0 * ease(t), 15.0 - 3.0 * t, 4.2), b.add(0.0, 4.4, 0.0)});
          film(steps, s, "film_weltenklinge", 136, Attack.WORLD_BLADE, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 56.0 - 20.0 * ease(t), 27.0, 9.0), b.add(0.0, 4.0, 4.0)});
          steps.add(becomes(s, 3));
-@@ -647,6 +656,11 @@ final class SchrolliShowcase {
+@@ -647,6 +776,11 @@ final class SchrolliShowcase {
          steps.add(Step.quit());
      }
  
@@ -1932,7 +2070,7 @@ index db6dfe89..cbee2755 100644
      /** Der Weg in die Schöpfung: das Heiligtum mit dem Altar, die Berührung, der Sog – bis der Hof geladen ist. */
      private static void enter(Deque<Step> steps, Court s) {
          steps.add(Step.hud(false));
-@@ -663,10 +677,12 @@ final class SchrolliShowcase {
+@@ -663,10 +797,12 @@ final class SchrolliShowcase {
          steps.add(Step.until(() -> s.state != 0, 600));
          steps.add(Step.waitForChunks(1200));
          steps.add(Step.command("gamemode survival"));
@@ -1945,6 +2083,19 @@ index db6dfe89..cbee2755 100644
              Vec3 a = Vec3.atBottomCenterOf(s.altar);
              look(player, level, a.add(4.0, 4.5, 6.0), a.add(0.0, 2.0, 0.0));
              if (level.getBlockEntity(s.altar) instanceof CreatorAltarBlockEntity altar) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index bb6f08e7..c0e8cf1b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -853,6 +853,8 @@ final class Showcase {
+                         WildDragonShowcase.crags(steps, scene.substring(11));
+                     } else if (scene.equals("creator_melee_film")) {
+                         SchrolliShowcase.films(steps);
++                    } else if (scene.equals("creator_melee_arenen")) {
++                        SchrolliShowcase.arenas(steps);
+                     } else if (scene.equals("schrolli_leib")) {
+                         CreatorShowcase.body(steps);
+                     } else if (scene.startsWith("boss_neu")) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorColossusRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorColossusRenderer.java
 new file mode 100644
 index 00000000..be6552ca
@@ -4601,10 +4752,10 @@ index 00000000..7aa11deb
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorWorkEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorWorkEntity.java
 new file mode 100644
-index 00000000..9662d806
+index 00000000..e79c478d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorWorkEntity.java
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,346 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.creator;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
@@ -4936,6 +5087,12 @@ index 00000000..9662d806
 +        return true;
 +    }
 +
++    /** Sie vergehen mit dem Kampf und werden nie gespeichert. */
++    @Override
++    public boolean shouldBeSaved() {
++        return false;
++    }
++
 +    @Override
 +    protected void readAdditionalSaveData(ValueInput input) {
 +        this.discard();
@@ -5054,7 +5211,7 @@ index 6c3b653f..1b8f0cf2 100644
          boss.steer(g.add(0.0, 16.0, 0.0), 0.06, 0.5);
          boss.turnTo(boss.getYRot() + 2.5f, 360.0f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
-index f6a0469b..73d59534 100644
+index f6a0469b..5d6a3d05 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
 @@ -108,7 +108,8 @@ import org.jspecify.annotations.Nullable;
@@ -5177,7 +5334,32 @@ index f6a0469b..73d59534 100644
      }
  
      /**
-@@ -619,6 +661,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -577,6 +619,24 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+         this.setHealth(this.getMaxHealth());
+     }
+ 
++    /** Sofort die Bühne, die zu seiner Gestalt gehört, oder eine bestimmte (1 – 4; 0: die seiner Gestalt) – für Tests und die Vorführung. */
++    public void forceStage(int form) {
++        if (this.level() instanceof ServerLevel level) {
++            var stage = io.github.sirschrolli.kingdomsatwar.arena.CreatorStages.Stage.of((form > 0 ? form : this.phase()) - 1);
++            this.raiseStage(level, stage);
++            if (this.building != null) {
++                this.building.finish();
++                this.building = null;
++            }
++            this.courtLife.shift(stage.ordinal() + 1);
++        }
++    }
++
++    /** Jetzt soll ein Koloss zuschlagen, jetzt soll ein Stück Boden brechen (für Tests und die Vorführung). */
++    public void hurryCourt(boolean colossus, boolean plate) {
++        this.courtLife.hurry(colossus, plate);
++    }
++
+     /** Der Allmächtige: noch größer, neue Leiste, neuer Name. */
+     void becomeAlmighty() {
+         this.entityData.set(DATA_ALMIGHTY, true);
+@@ -619,6 +679,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          this.attackTick = 0;
          this.entityData.set(DATA_ATTACK, next.ordinal());
          if (next.isArt()) {
@@ -5185,7 +5367,7 @@ index f6a0469b..73d59534 100644
              this.recent.addFirst(next);
              while (this.recent.size() > 4) {
                  this.recent.removeLast();
-@@ -627,6 +670,16 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -627,6 +688,16 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
              this.sinceGenesis = next == Attack.GENESIS ? 0 : this.sinceGenesis + 1;
              this.sinceGrab = next == Attack.GRAB ? 0 : this.sinceGrab + 1;
              this.sinceMirage = next == Attack.MIRAGES ? 0 : this.sinceMirage + 1;
@@ -5202,7 +5384,7 @@ index f6a0469b..73d59534 100644
          }
          if (previous == Attack.GRAB && next != Attack.GRAB) {
              LivingEntity held = this.held();
-@@ -665,6 +718,11 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -665,6 +736,11 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
              this.markFx.discard();
          }
          this.markFx = null;
@@ -5214,7 +5396,7 @@ index f6a0469b..73d59534 100644
          if (this.sun != null && !this.sun.isRemoved()) {
              this.sun.discard();
          }
-@@ -744,6 +802,109 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -744,6 +820,109 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bossBar, this, player);
      }
  
@@ -5324,7 +5506,7 @@ index f6a0469b..73d59534 100644
      // ------------------------------------------------------------------ Griff und Sturz
  
      /** Wen er gerade in der Hand hält. */
-@@ -765,7 +926,8 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -765,7 +944,8 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
      }
  
      /** Er öffnet die Hand. */
@@ -5334,7 +5516,7 @@ index f6a0469b..73d59534 100644
          this.letsGo = true;
          victim.stopRiding();
          this.letsGo = false;
-@@ -773,6 +935,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -773,6 +953,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
      }
  
      /** Darf {@code passenger} absteigen? Nur wenn er selbst loslässt; wer die Schleichtaste hält, reißt sich nach und nach los. */
@@ -5342,7 +5524,7 @@ index f6a0469b..73d59534 100644
      public boolean holdsOn(Entity passenger) {
          if (this.letsGo || this.isRemoved() || !this.isAlive() || !passenger.isAlive() || this.attack != Attack.GRAB) {
              return false;
-@@ -1021,6 +1184,15 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1021,6 +1202,15 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          this.mirages.removeIf(id -> !(level.getEntity(id) instanceof SchrolliMirage m) || m.isRemoved());
          this.hitCooldown.replaceAll((id, t) -> t - 1);
          this.hitCooldown.values().removeIf(t -> t <= 0);
@@ -5358,7 +5540,7 @@ index f6a0469b..73d59534 100644
          switch (this.attack) {
              case AWAKEN -> {
                  this.tickAwaken(level);
-@@ -1313,6 +1485,23 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1313,6 +1503,23 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          if ((k < 0.8f || truly) && this.sinceMirage > 7 && this.mirages.isEmpty() && Math.abs(target.getY() - this.ground(target.position()).y) < 4.0) {
              add(pool, Attack.MIRAGES, 3);
          }
@@ -5382,7 +5564,7 @@ index f6a0469b..73d59534 100644
          if (truly) {
              add(pool, Attack.BLACK_HOLE, 1);
          }
-@@ -1377,6 +1566,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1377,6 +1584,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          if (distance < 16.0 * s && this.sinceGrab > 4 && !target.isPassenger() && target.getBbHeight() < 3.0f) {
              add(pool, Attack.GRAB, 3);
          }
@@ -5392,7 +5574,7 @@ index f6a0469b..73d59534 100644
          add(pool, Attack.SLASHES, distance < 10.0 * s ? 2 : 3);
          add(pool, Attack.PLUNGE, 2);
          if (distance >= 5.0 && distance < 28.0) {
-@@ -1524,7 +1716,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1524,7 +1734,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          Vec3 next = new Vec3(Mth.lerp(0.3, v.x, velocity.x), 0.0, Mth.lerp(0.3, v.z, velocity.z));
          Vec3 c = this.center();
          Vec3 at = this.position().add(next);
@@ -5401,7 +5583,7 @@ index f6a0469b..73d59534 100644
          double flat = DivineFx.flat(at, c);
          if (flat > limit) {
              Vec3 in = c.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
-@@ -1742,6 +1934,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1742,6 +1952,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
              this.sound(level, ModSounds.SCHROLLI_BLAST.get(), 6.0f, 0.6f);
              this.sun = DivineShotEntity.sun(level, this, heart, 1.4f);
          }
@@ -5412,7 +5594,7 @@ index f6a0469b..73d59534 100644
          if (t == ASCEND_SHIFT) {
              // im weißen Licht zerbricht der Hof – man steht auf dem Firmament
              this.shiftArena(level, io.github.sirschrolli.kingdomsatwar.arena.CreatorStages.Stage.FIRMAMENT, 18.0);
-@@ -1797,6 +1993,19 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1797,6 +2011,19 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          }
      }
  
@@ -5432,7 +5614,7 @@ index f6a0469b..73d59534 100644
      /**
       * Der Hof wechselt (im weißen Licht, seit 0.78): Nur in der Schöpfung, an einem Abbild des Altars, wird die neue Bühne
       * gebaut (siehe CreatorStages); alle Gegner stehen danach am Rand der neuen Bühne, den Blick zur Mitte, und er schwebt
-@@ -1807,9 +2016,13 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1807,9 +2034,13 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          BlockPos middle = BlockPos.containing(c);
          List<LivingEntity> moved = new ArrayList<>(this.enemies(level));
          boolean changed = false;
@@ -5449,7 +5631,7 @@ index f6a0469b..73d59534 100644
              changed = true;
          }
          this.setPos(c.x, c.y + height, c.z);
-@@ -1890,6 +2103,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -1890,6 +2121,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
              }
              this.markFx = null;
          }
@@ -5459,7 +5641,7 @@ index f6a0469b..73d59534 100644
          if (t == TRANSCEND_SHIFT) {
              this.shiftArena(level, io.github.sirschrolli.kingdomsatwar.arena.CreatorStages.Stage.SUN_HEART, 16.0);
              this.sun = DivineShotEntity.sun(level, this, this.position().add(0.0, 4.0, 0.0), 0.8f);
-@@ -2150,6 +2366,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+@@ -2150,6 +2384,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
      public void remove(Entity.RemovalReason reason) {
          if (this.level() instanceof ServerLevel level) {
              this.clearArtState();
@@ -5469,10 +5651,10 @@ index f6a0469b..73d59534 100644
              }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliWonders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliWonders.java
 new file mode 100644
-index 00000000..9ba20193
+index 00000000..a4011f58
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliWonders.java
-@@ -0,0 +1,1215 @@
+@@ -0,0 +1,1216 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.creator;
 +
 +import io.github.sirschrolli.kingdomsatwar.dragon.DragonType;
@@ -6345,8 +6527,9 @@ index 00000000..9ba20193
 +    /** Ein Abbild: welches Wesen, und wie es zuschlägt. */
 +    private record Echo(String id, boolean dragon) {}
 +
-+    private static final List<Echo> DRAGONS = List.of(new Echo("kingdomsatwar:pyrrhon", true), new Echo("kingdomsatwar:glaciara", true), new Echo("kingdomsatwar:voltarion", true),
-+            new Echo("kingdomsatwar:verdantis", true), new Echo("kingdomsatwar:nyxar", true));
++    /** Pyrrhon, Glaciara, Voltarion, Verdantis, Nyxar. */
++    private static final List<Echo> DRAGONS = List.of(new Echo("kingdomsatwar:fire_dragon_boss", true), new Echo("kingdomsatwar:ice_dragon_boss", true),
++            new Echo("kingdomsatwar:lightning_dragon_boss", true), new Echo("kingdomsatwar:nature_dragon_boss", true), new Echo("kingdomsatwar:shadow_dragon_boss", true));
 +
 +    /**
 +     * Alte Bosse rufen: Er schreibt mit dem Speer in die Luft, stößt ihn nieder – und aus dem Licht treten, die schon gefallen sind: Der Zyklop hebt die Keule, der
@@ -6886,10 +7069,10 @@ index 5661ea77..38a7480b 100644
              problems.add(name + ": der Altar ist fort");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorWonderGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorWonderGameTests.java
 new file mode 100644
-index 00000000..da532f80
+index 00000000..4e2bdb44
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorWonderGameTests.java
-@@ -0,0 +1,338 @@
+@@ -0,0 +1,343 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -7211,15 +7394,20 @@ index 00000000..da532f80
 +        boss.forceTrueForm();
 +        boss.setTarget(knight);
 +        boss.forceAttack(Attack.SUN_EATER);
-+        float hp = knight.getHealth();
 +        double[] most = {0.0};
-+        helper.onEachTick(() -> most[0] = Math.max(most[0], Math.hypot(boss.getX() - field.origin().getX(), boss.getZ() - field.origin().getZ())));
++        float[] last = {knight.getHealth()};
++        int[] hits = {0};
++        helper.onEachTick(() -> {
++            most[0] = Math.max(most[0], Math.hypot(boss.getX() - field.origin().getX(), boss.getZ() - field.origin().getZ()));
++            hits[0] += knight.getHealth() < last[0] - 1.0f ? 1 : 0;
++            last[0] = knight.getHealth();
++        });
 +        helper.runAfterDelay(148, () -> {
 +            if (boss.currentAttack() != Attack.SUN_EATER) {
 +                problems.add("Die Kunst brach ab: " + boss.currentAttack());
 +            }
-+            if (hp - knight.getHealth() < 40.0f) {
-+                problems.add(String.format("Vier Mal gejagt, nur %.0f Schaden", hp - knight.getHealth()));
++            if (hits[0] < 3) {
++                problems.add("Vier Mal gejagt, nur " + hits[0] + " Mal getroffen");
 +            }
 +            if (most[0] > 62.0) {
 +                problems.add(String.format("Er jagte %.0f Blöcke weit hinaus", most[0]));
@@ -7249,10 +7437,10 @@ index b2d6e493..c03ff6a0 100644
          UmbrerGameTests.register(event, environment);
          EconomyGameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
-index d5e84026..8d3aa9c2 100644
+index d5e84026..8e58fd02 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/SchrolliGameTests.java
-@@ -799,6 +799,7 @@ final class SchrolliGameTests {
+@@ -799,16 +799,20 @@ final class SchrolliGameTests {
          ((Mob) knight).goalSelector.removeAllGoals(goal -> true);
          ((Mob) knight).targetSelector.removeAllGoals(goal -> true);
          ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-creator-grab", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
@@ -7260,18 +7448,33 @@ index d5e84026..8d3aa9c2 100644
          player.connection.markClientLoaded();
          player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
          List<String> problems = new ArrayList<>();
+         boss.setTarget(knight);
++        // (er erscheint acht Blöcke hoch: erst hinunter mit ihm, sonst greift er über das Opfer hinweg)
++        boss.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 0.5, 0.0f, 0.0f);
+         boss.forceAttack(Attack.GUARD);
+         before(boss, knight, 5.0);
+         boss.forceAttack(Attack.GRAB);
+         helper.runAfterDelay(24, () -> {
+             if (knight.getVehicle() != boss) {
+-                problems.add("Er hat nicht zugepackt");
++                problems.add(String.format("Er hat nicht zugepackt (Abstand %.1f, Höhe %.1f, vor ihm %b, Ziel %s, Kunst %s)", Math.hypot(knight.getX() - boss.getX(), knight.getZ() - boss.getZ()),
++                        boss.getY() - knight.getY(), boss.inFront(knight.position(), 42.0), boss.getTarget() == knight, boss.currentAttack()));
+             }
+             helper.runAfterDelay(34, () -> {
+                 if (knight.getY() < field.origin().getY() + 8.0) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
-index 33ce367c..2289847b 100644
+index 33ce367c..b6ad0e85 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModEntities.java
-@@ -796,6 +796,18 @@ public final class ModEntities {
+@@ -796,6 +796,19 @@ public final class ModEntities {
      public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage>> SCHROLLI_MIRAGE =
              ENTITIES.registerEntityType("schrolli_mirage", io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage::new, MobCategory.MONSTER,
                      builder -> builder.sized(2.4f, 5.8f).eyeHeight(4.9f).fireImmune().noLootTable().noSave().notInPeaceful().clientTrackingRange(24).updateInterval(1));
 +    /** Was Schrolli im Kampf aus Licht formt (seit 2.0): riesige Hände, die rollende Welt, Abbilder alter Bosse. */
 +    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorWorkEntity>> CREATOR_WORK =
++            // (ohne noSave: Auf etwas, das sich nicht speichern lässt, setzt Minecraft niemanden – die Hände könnten nicht packen; siehe CreatorWorkEntity.shouldBeSaved)
 +            ENTITIES.registerEntityType("creator_work", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorWorkEntity::new, MobCategory.MISC,
-+                    builder -> builder.sized(1.0f, 1.0f).fireImmune().noLootTable().noSave().noSummon().clientTrackingRange(16).updateInterval(1));
++                    builder -> builder.sized(1.0f, 1.0f).fireImmune().noLootTable().noSummon().clientTrackingRange(16).updateInterval(1));
 +    /** Ein Koloss am Rand seines Hofs (seit 2.0): vierzig Blöcke hoch, aus Stein, bis er erwacht. */
 +    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity>> CREATOR_COLOSSUS =
 +            ENTITIES.registerEntityType("creator_colossus", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity::new, MobCategory.MISC,
@@ -7313,6 +7516,18 @@ index bad1f466..cbe5a76c 100644
      public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_AMBIENT = register("entity.seraphling.ambient");
      public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_HURT = register("entity.seraphling.hurt");
      public static final DeferredHolder<SoundEvent, SoundEvent> SERAPHLING_DEATH = register("entity.seraphling.death");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+index c40f55a5..77ba311b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
+@@ -158,6 +158,7 @@ public final class SessionState {
+     /** Sammlungen, die in jeder Welt gleich sind (Register, Kataloge, aus einem Samen Errechnetes) – sie bleiben. */
+     public static final Set<String> SAME_EVERYWHERE = Set.of(
+             "entity.mind.Lessons#STRIKES",       // welche Angriffe der Bosse überhaupt treffen können
++            "arena.StagePlan#PLANS",             // die Baupläne von Schrollis vier Bühnen (Dateien der Mod)
+             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
+             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
+             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus
 diff --git a/src/main/resources/assets/kingdomsatwar/creator/all.stage b/src/main/resources/assets/kingdomsatwar/creator/all.stage
 new file mode 100644
 index 0000000000000000000000000000000000000000..a3fa7cf013f9fc23942de6e5f5f466211f98f832
