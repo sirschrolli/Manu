@@ -11,6 +11,21 @@ index 556cb36c..86e638bb 100644
              // und bei Tag kommen Leute zur Audienz
              io.github.sirschrolli.kingdomsatwar.court.Court.onSit(serverPlayer, pos, state.getValue(FACING));
          }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
+index 026fcc07..e3d51ddd 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
+@@ -193,7 +193,9 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+         ItemStack banner = this.minecraft.level == null ? new ItemStack(Items.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE))
+                 : realm.banner(this.minecraft.level.registryAccess());
+         Component title = Component.translatable("gui.kingdomsatwar.envoy.title.realm", realm.shortName().copy().withStyle(ChatFormatting.BOLD));
+-        Component standing = Component.translatable("gui.kingdomsatwar.envoy.standing." + this.view.standing());
++        // (seit dem Hofball steht dahinter, wie gern das Reich ihn hat)
++        Component standing = Component.translatable("gui.kingdomsatwar.envoy.standing." + this.view.standing()).append(" · ")
++                .append(Component.translatable("goodwill.kingdomsatwar." + io.github.sirschrolli.kingdomsatwar.war.Goodwill.mood(this.view.goodwill()).name().toLowerCase(java.util.Locale.ROOT)));
+         boolean feedback = this.feedbackTicks > 0;
+         Component answer = null;
+         if (feedback) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
 new file mode 100644
 index 00000000..683aceb1
@@ -4062,7 +4077,7 @@ index bbfd2954..7d8a98ee 100644
      @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java
 new file mode 100644
-index 00000000..f5b76eb0
+index 00000000..bdf5bc2c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java
 @@ -0,0 +1,398 @@
@@ -4071,7 +4086,7 @@ index 00000000..f5b76eb0
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
 +import io.github.sirschrolli.kingdomsatwar.economy.Coins;
-+import io.github.sirschrolli.kingdomsatwar.economy.blueprint.Blueprint;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
@@ -4539,6 +4554,66 @@ index 9452b8d8..5377ed2a 100644
  
      /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
      public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/OpenEnvoyPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/OpenEnvoyPayload.java
+index 8b28d612..cc08120a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/OpenEnvoyPayload.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/OpenEnvoyPayload.java
+@@ -20,10 +20,11 @@ import org.jspecify.annotations.Nullable;
+ /**
+  * Server an Spiel: das Fenster des Gesandten {@code entity} öffnen oder auffrischen (seit 3.0.2) – das Reich, wie man zu ihm steht
+  * ({@link Diplomacy.Standing}), ob es tributpflichtig ist, wie viel seiner Besatzung es verloren hat (in Prozent), wie viele eigene
+- * Soldaten es gefangen hält, und die Angebote; dazu die Antwort auf das letzte Angebot ({@code feedback}, leer: keine).
++ * Soldaten es gefangen hält, und die Angebote; dazu die Antwort auf das letzte Angebot ({@code feedback}, leer: keine). {@code goodwill}:
++ * wie gern es den Spieler hat (seit 2.0, {@link io.github.sirschrolli.kingdomsatwar.war.Goodwill}).
+  */
+ public record OpenEnvoyPayload(int entity, String realm, String standing, boolean tributary, int losses, int captives, List<Line> offers,
+-        Component feedback, boolean good) implements CustomPacketPayload {
++        Component feedback, boolean good, int goodwill) implements CustomPacketPayload {
+     public static final CustomPacketPayload.Type<OpenEnvoyPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("open_envoy"));
+ 
+     /** Ein Angebot: was, Preis in Bronze (negativ: man bekommt), ob es geht, und eine Zeile dazu (oder warum es nicht geht). */
+@@ -36,17 +37,20 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
+                 Line::new);
+     }
+ 
+-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenEnvoyPayload> STREAM_CODEC = StreamCodec.composite(
+-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::entity,
+-            ByteBufCodecs.STRING_UTF8, OpenEnvoyPayload::realm,
+-            ByteBufCodecs.STRING_UTF8, OpenEnvoyPayload::standing,
+-            ByteBufCodecs.BOOL, OpenEnvoyPayload::tributary,
+-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::losses,
+-            ByteBufCodecs.VAR_INT, OpenEnvoyPayload::captives,
+-            Line.STREAM_CODEC.apply(ByteBufCodecs.list()), OpenEnvoyPayload::offers,
+-            ComponentSerialization.STREAM_CODEC, OpenEnvoyPayload::feedback,
+-            ByteBufCodecs.BOOL, OpenEnvoyPayload::good,
+-            OpenEnvoyPayload::new);
++    private static final StreamCodec<RegistryFriendlyByteBuf, List<Line>> LINES = Line.STREAM_CODEC.apply(ByteBufCodecs.list());
++    public static final StreamCodec<RegistryFriendlyByteBuf, OpenEnvoyPayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {
++        buffer.writeVarInt(p.entity);
++        buffer.writeUtf(p.realm);
++        buffer.writeUtf(p.standing);
++        buffer.writeBoolean(p.tributary);
++        buffer.writeVarInt(p.losses);
++        buffer.writeVarInt(p.captives);
++        LINES.encode(buffer, p.offers);
++        ComponentSerialization.STREAM_CODEC.encode(buffer, p.feedback);
++        buffer.writeBoolean(p.good);
++        buffer.writeByte(p.goodwill);
++    }, buffer -> new OpenEnvoyPayload(buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), LINES.decode(buffer),
++            ComponentSerialization.STREAM_CODEC.decode(buffer), buffer.readBoolean(), buffer.readByte()));
+ 
+     /** Das Fenster für diesen Spieler beim Gesandten {@code envoy}, mit der Antwort {@code feedback} (oder ohne). */
+     public static OpenEnvoyPayload of(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, @Nullable Component feedback, boolean good) {
+@@ -59,7 +63,8 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
+         }
+         return new OpenEnvoyPayload(envoy.getId(), state.head(realm).key(), Diplomacy.standing(level, realm, player.getUUID()).id(),
+                 pact != null && pact.tributary(), (int) Math.round(Diplomacy.losses(level, realm) * 100.0),
+-                state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good);
++                state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good,
++                io.github.sirschrolli.kingdomsatwar.war.Goodwill.of(level, realm, player.getUUID()));
+     }
+ 
+     @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Fairground.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Fairground.java
 index 0289713f..c6a750f4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Fairground.java
