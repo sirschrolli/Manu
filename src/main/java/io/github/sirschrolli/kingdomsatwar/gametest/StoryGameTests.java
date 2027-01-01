@@ -189,9 +189,11 @@ final class StoryGameTests {
                 Story.progress(player).set(Flag.CROWNED);
                 helper.assertTrue(StoryGate.open(player, StoryGate.Step.VOID), "Auch mit Krone gehorcht das Herz nicht");
             }
-            helper.assertTrue(Moments.once(player, "eclipse") && !Moments.once(player, "eclipse"), "Ein Augenblick wird zweimal erzählt");
+            helper.assertTrue(Moments.once(player, "hatched") && !Moments.once(player, "hatched"), "Ein Augenblick wird zweimal erzählt");
             Story.reset(player);
-            helper.assertTrue(Moments.once(player, "eclipse"), "Nach dem Zurücksetzen bleibt der Erzähler stumm");
+            helper.assertTrue(Moments.once(player, "hatched"), "Nach dem Zurücksetzen bleibt der Erzähler stumm");
+            // (Ereignisse kündigt er seit 2.0 nicht mehr an, außer der Server will es)
+            helper.assertTrue(Moments.once(player, "eclipse") == io.github.sirschrolli.kingdomsatwar.world.Tidings.told(), "Der Erzähler kündigt die Finsternis an");
             for (String advancement : List.of("dragons/hatch_fire", "dragons/ride", "adventure/griffin_flight", "hero/vampire", "adventure/dungeon")) {
                 helper.assertTrue(player.level().getServer().getAdvancements().get(KingdomsAtWar.id(advancement)) != null
                         && Moments.byAdvancement(advancement) != null, "Kein Augenblick oder kein Fortschritt: " + advancement);
