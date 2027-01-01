@@ -108,7 +108,14 @@ public final class RulerAnimator {
         public @Nullable String run;
         /** So lange (Ticks) geht eine Haltung in die nächste über. */
         public float fade = FADE;
+        /** Ab diesem Tempo (Blöcke je Tick) rennt er, statt zu gehen (Riesen schreiten noch, wo andere schon laufen). */
+        public float runAt = 0.17f;
+        /** Der ganze Leib neigt sich (Bogenmaß; + nach vorn, + nach seiner Linken) – wer fliegt, legt sich in seine Bahn. */
+        public float leanAhead;
+        public float leanAside;
     }
+
+    private final Quaternionf lean = new Quaternionf();
 
     public RulerAnimator(RulerMotion motion) {
         this.motion = motion;
@@ -164,6 +171,7 @@ public final class RulerAnimator {
         this.lastY = in.y;
         this.lastZ = in.z;
         this.lastYaw = in.bodyYaw;
+        this.lean.rotationXYZ(in.leanAhead, 0.0f, in.leanAside);
         if (fresh) {
             dt = 0.0f;
             this.fade = 0.0f;
@@ -261,7 +269,7 @@ public final class RulerAnimator {
         float follow = fresh || in.still && this.moving < 0.02f ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.35f);
         float want = Mth.clamp(speed / 0.05f, 0.0f, 1.0f);
         this.moving += (want - this.moving) * follow;
-        this.running += (Mth.clamp((ahead - 0.17f) / 0.06f, 0.0f, 1.0f) - this.running) * follow;
+        this.running += (Mth.clamp((ahead - in.runAt) / (in.runAt * 0.353f), 0.0f, 1.0f) - this.running) * follow;
         float sum = Math.max(1.0e-4f, Math.abs(ahead) + Math.abs(aside));
         float[] to = {Math.max(0.0f, ahead) / sum, Math.max(0.0f, -ahead) / sum, Math.max(0.0f, aside) / sum, Math.max(0.0f, -aside) / sum};
         if (speed > 0.004f || fresh) {
@@ -330,8 +338,22 @@ public final class RulerAnimator {
             if (b.parent() >= 0) {
                 q.premul(this.turn[b.parent()]);
                 this.turn[b.parent()].transform(v).add(this.place[b.parent()]);
+            } else if (i == 0) {
+                // die Hüfte trägt alles: Neigt sich der Leib, dann um sie
+                q.premul(this.lean);
+                this.lean.transform(v.sub(b.x(), b.y(), b.z())).add(b.x(), b.y(), b.z());
             }
         }
+    }
+
+    /** Die Drehung eines gesteuerten Knochens im Modell, wie sie zuletzt ausgerechnet wurde (nicht verändern). */
+    public Quaternionf turn(int bone) {
+        return this.turn[bone];
+    }
+
+    /** … und sein Ort (Modelleinheiten; nicht verändern). */
+    public Vector3f place(int bone) {
+        return this.place[bone];
     }
 
     /** Ein Treffer geht durch den Oberkörper. */

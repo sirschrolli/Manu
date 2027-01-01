@@ -241,7 +241,7 @@ public class RulerRenderer extends MobRenderer<RealmWarriorEntity, RulerRenderSt
     }
 
     /** Runde Bögen statt Ecken: zwischen je zwei Stationen der Klinge noch drei auf der Kurve durch ihre Nachbarn. */
-    private static List<float[]> round(List<float[]> points) {
+    public static List<float[]> round(List<float[]> points) {
         int last = points.size() - 1;
         List<float[]> out = new ArrayList<>(last * 4 + 1);
         for (int i = 0; i < last; i++) {

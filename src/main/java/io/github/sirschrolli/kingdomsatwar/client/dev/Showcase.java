@@ -851,6 +851,10 @@ final class Showcase {
                         TownShowcase.plans(steps, scene.substring(9));
                     } else if (scene.startsWith("drachenfels")) {
                         WildDragonShowcase.crags(steps, scene.substring(11));
+                    } else if (scene.equals("creator_melee_film")) {
+                        SchrolliShowcase.films(steps);
+                    } else if (scene.equals("schrolli_leib")) {
+                        CreatorShowcase.body(steps);
                     } else if (scene.startsWith("boss_neu")) {
                         BossLooksShowcase.looks(steps, scene.substring(8));
                     } else if (scene.startsWith("boss_ende_")) {

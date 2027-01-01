@@ -5069,11 +5069,33 @@ def _sun_behind(head: Image.Image) -> Image.Image:
     return out
 
 
+def schrolli_portrait(element: str) -> Image.Image:
+    """Der neue Schrolli (2.0): Kopf und Schultern, hinter ihm der Strahlenkranz; beim Allmächtigen brennt die Krone."""
+    import numpy as np
+    from entitygen.rulers import schrolli as model
+    from entitygen.rulers.schrolli_export import TEX, modell
+    from entitygen.stage import Mesh, Stage
+    form = {"schrolli": 1, "schrolli_true": 2, "schrolli_almighty": 3}[element]
+    m = modell()
+    tex, glow = (Image.open(TEX / f"schrolli_{form}{a}.png").convert("RGBA") for a in ("", "_glow"))
+    weg = tuple(model.WHEELS) + ("spear", "sword", "orb", "fist_r", "open_l", "halo_rays") + (() if form == 3 else ("flames",)) + tuple(f"w{k}_{s}" for k in (1, 2, 3) for s in "rl")
+    st = Stage(448, 448, ss=2)
+    st.camera(yaw=24, pitch=3, dist=2.25 if form < 3 else 2.5, target=(0.0, -13.2 if form < 3 else -14.6, 0.0))
+    st.draw(Mesh(m), tex, glow, hidden=weg)
+    alpha = Image.fromarray(((st.z > 0) * 255).astype(np.uint8)).resize((448, 448), Image.LANCZOS)
+    img = st.image().convert("RGBA")
+    img.putalpha(alpha)
+    out = _round_portrait(img, {1: 1.12, 2: 1.3, 3: 1.08}[form])
+    return _sun_behind(out) if form == 3 else out
+
+
 def portrait(element: str) -> Image.Image:
     """Kopf des Bosses schräg von vorn, aus dem Modell gerendert und auf 64 x 64 verkleinert, kreisrund beschnitten,
     mit dunkler Kontur (2 Pixel = 1 Pixel im Spiel), damit er sich vom Grund des Medaillons abhebt."""
     if element in MINI_PORTRAIT or element in WESEN_PORTRAIT or element in SPINNEN_PORTRAIT:
         return mini_portrait(element)
+    if element.startswith("schrolli"):
+        return schrolli_portrait(element)
     from entitygen.models import (asteria, boss_earth, boss_fire, boss_ice, boss_lightning, boss_nature, boss_shadow, boss_water,
                                   glutschmied, kraken, miss_mystik, moth_queen, reef_colossus, shattered_king, anni_troll,
                                   schrolli, sea_witch, soul_shepherd, stone_keeper, world_eater, hour_warden, ignara,

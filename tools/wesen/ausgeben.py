@@ -8,6 +8,7 @@ Schreibt die Wesen für das Spiel: je Art eine Datei {@code beast/<name>.beast} 
     python3 ausgeben.py echse [ART …]
     python3 ausgeben.py drache [ART …] [bewegung]
     python3 ausgeben.py wal [ART …]
+    python3 ausgeben.py tiefsee [ART …]
     python3 ausgeben.py zeiten                 (CreeperClips.java)
 
 Im Spiel steht das Modell auf dem Kopf: Aus (x, y, z) wird (x, 24 − y, −z), aus einer Drehung (x, y, z, w) also (x, −y, −z, w).
@@ -273,6 +274,16 @@ def wal(arten) -> None:
         print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
 
 
+def tiefsee(arten) -> None:
+    from tiefsee import ARTEN
+    from tiefsee_clips import BLICK, alle
+    for a in [n for n in arten if n in ARTEN] if arten else list(ARTEN):
+        t = time.time()
+        w, clips = alle(a)
+        r = schreibe(w, list(clips.values()), a, (1.0, 2.0, 4.0) if a == "schlinger" else (0.5, 1.0, 2.0), blick=BLICK[a])
+        print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
+
+
 def _eins(auftrag) -> str:
     """Ein Drache in einem Alter: Körper in drei Feinheiten, Flughaut, Maße."""
     import drache as dr
@@ -439,4 +450,4 @@ def kanone(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"wal": wal, "kanone": kanone, "creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"wal": wal, "tiefsee": tiefsee, "kanone": kanone, "creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

@@ -68,13 +68,20 @@ final class SchrolliGameTests {
             ModGameTests.TEST_FUNCTIONS.register("schrolli_stance", () -> SchrolliGameTests::stance);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BAR_NAME =
             ModGameTests.TEST_FUNCTIONS.register("schrolli_bar_name", () -> SchrolliGameTests::barName);
+    // der neue Nahkampf (seit 2.0)
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPEAR =
+            ModGameTests.TEST_FUNCTIONS.register("schrolli_spear", () -> SchrolliGameTests::spear);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MIRAGES =
+            ModGameTests.TEST_FUNCTIONS.register("schrolli_mirages", () -> SchrolliGameTests::mirages);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GRAB =
+            ModGameTests.TEST_FUNCTIONS.register("schrolli_grab", () -> SchrolliGameTests::grab);
 
     private SchrolliGameTests() {}
 
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(CORE, ARTS, TRUE_ARTS, ALTAR, WINGS, MELEE, GUARD, STANCE, BAR_NAME)) {
+        for (var test : List.of(CORE, ARTS, TRUE_ARTS, ALTAR, WINGS, MELEE, GUARD, STANCE, BAR_NAME, SPEAR, MIRAGES, GRAB)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 2400, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
@@ -670,6 +677,179 @@ final class SchrolliGameTests {
                                     });
                                 });
                             });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /**
+     * Speerwirbel (der Speer kreist und trifft, dann stürmt er weit über den Hof) und Flügelklingen (die Schwingen treffen) – und die Spitze seines Speers ist dort, wo
+     * das Bild sie zeigt: weit über oder vor ihm, nicht in seinem Bauch.
+     */
+    private static void spear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Field field = field(helper, 21, 40);
+        SchrolliEntity boss = schrolli(level, field.origin());
+        LivingEntity knight = dummy(level, field.origin().offset(0, 0, 12));
+        List<String> problems = new ArrayList<>();
+        boss.setTarget(knight);
+        Vec3 tip = io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorBody.at("sunbeam", false, 60.0f, "weapon_r",
+                io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorBody.SPEAR_TIP);
+        if (tip.z < 4.0 || tip.y < 0.0 || tip.y > 9.0) {
+            problems.add("Die Spitze des Speers ist beim Strahl bei " + tip);
+        }
+        Vec3 palm = io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorBody.at(null, false, 0.0f, "weapon_l",
+                io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorBody.PALM);
+        if (palm.x > -0.5 || palm.y < 1.5 || palm.y > 4.5) {
+            problems.add("Die offene Hand ist bei " + palm);
+        }
+        boss.forceAttack(Attack.GUARD);                                                 // (damit er auf dem Boden steht, ehe der Ritter vor ihn tritt)
+        float hp = before(boss, knight, 5.0);
+        boss.forceAttack(Attack.SPEAR_WHIRL);
+        helper.runAfterDelay(42, () -> {
+            if (knight.getHealth() >= hp) {
+                problems.add("Speerwirbel: kein Treffer");
+            }
+            Vec3 start = boss.position();
+            helper.runAfterDelay(39, () -> {
+                double run = DivineFxProbe.flat(start, boss.position());
+                if (run < 14.0) {
+                    problems.add("Ansturm: nur " + String.format("%.1f", run) + " Blöcke");
+                }
+                float hp2 = before(boss, knight, 5.0);
+                boss.forceAttack(Attack.WING_BLADES);
+                helper.runAfterDelay(62, () -> {
+                    if (knight.getHealth() >= hp2) {
+                        problems.add("Flügelklingen: kein Treffer");
+                    }
+                    float hp3 = knight.getHealth();
+                    helper.runAfterDelay(18, () -> {
+                        if (knight.getHealth() >= hp3) {
+                            problems.add("Flügelklingen: Der Schlag aller Schwingen trifft nicht");
+                        }
+                        field.close();
+                        helper.assertTrue(problems.isEmpty(), "Speer und Schwingen: " + problems);
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /** Trugbilder: Es gibt zwei, sie stürmen mit, zerspringen beim Treffer – und trifft man den echten, verlöschen alle. */
+    private static void mirages(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Field field = field(helper, 22, 34);
+        SchrolliEntity boss = schrolli(level, field.origin());
+        LivingEntity knight = dummy(level, field.origin());
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-creator-mirage", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        player.connection.markClientLoaded();
+        player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
+        List<String> problems = new ArrayList<>();
+        java.util.function.Supplier<List<io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage>> copies = () -> level
+                .getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage.class, field.area(), m -> !m.isRemoved());
+        boss.setTarget(knight);
+        boss.forceAttack(Attack.MIRAGES);
+        helper.runAfterDelay(30, () -> {
+            var two = copies.get();
+            if (two.size() != 2) {
+                problems.add(two.size() + " Trugbilder statt zwei");
+            }
+            if (!boss.isGrounded()) {
+                problems.add("Der echte steht nicht am Boden");
+            }
+            if (two.stream().anyMatch(m -> DivineFxProbe.flat(m.position(), boss.position()) < 8.0)) {
+                problems.add("Sie stehen ineinander");
+            }
+            helper.runAfterDelay(34, () -> {
+                if (copies.get().stream().noneMatch(m -> m.currentAttack() == Attack.DASH) || boss.currentAttack() != Attack.DASH) {
+                    problems.add("Nach den Trugbildern stürmen sie nicht zugleich: " + boss.currentAttack() + ", " + copies.get().stream().map(SchrolliEntity::currentAttack).toList());
+                }
+                if (!copies.get().isEmpty()) {
+                    copies.get().getFirst().hurtServer(level, level.damageSources().playerAttack(player), 5.0f);
+                }
+                if (copies.get().size() != 1) {
+                    problems.add("Getroffen und doch " + copies.get().size() + " Trugbilder");
+                }
+                float hp = boss.getHealth();
+                boss.hurtServer(level, level.damageSources().playerAttack(player), 8.0f);
+                if (boss.getHealth() >= hp) {
+                    problems.add("Der echte nahm keinen Schaden");
+                }
+                if (!copies.get().isEmpty()) {
+                    problems.add("Der echte ist getroffen, und die Trugbilder stehen noch da");
+                }
+                player.discard();
+                field.close();
+                helper.assertTrue(problems.isEmpty(), "Trugbilder: " + problems);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** Griff und Sturz: Er packt, trägt sein Opfer hoch hinauf und schmettert es hinab; wer sich wehrt, kommt frei; greift er ins Leere, endet die Kunst. */
+    private static void grab(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Field field = field(helper, 23, 34);
+        SchrolliEntity boss = schrolli(level, field.origin());
+        LivingEntity knight = dummy(level, field.origin().offset(0, 0, 6));
+        ((Mob) knight).setNoAi(false);
+        ((Mob) knight).goalSelector.removeAllGoals(goal -> true);
+        ((Mob) knight).targetSelector.removeAllGoals(goal -> true);
+        ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-creator-grab", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
+        player.connection.markClientLoaded();
+        player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
+        List<String> problems = new ArrayList<>();
+        boss.setTarget(knight);
+        boss.forceAttack(Attack.GUARD);
+        before(boss, knight, 5.0);
+        boss.forceAttack(Attack.GRAB);
+        helper.runAfterDelay(24, () -> {
+            if (knight.getVehicle() != boss) {
+                problems.add("Er hat nicht zugepackt");
+            }
+            helper.runAfterDelay(34, () -> {
+                if (knight.getY() < field.origin().getY() + 8.0) {
+                    problems.add("Das Opfer ist nur " + String.format("%.1f", knight.getY() - field.origin().getY()) + " hoch");
+                }
+                float hp = knight.getHealth();
+                helper.runAfterDelay(34, () -> {
+                    if (knight.getVehicle() != null) {
+                        problems.add("Er hält es noch");
+                    }
+                    if (knight.getHealth() >= hp) {
+                        problems.add("Der Sturz tat nicht weh");
+                    }
+                    if (knight.getY() > field.origin().getY() + 3.0) {
+                        problems.add("Das Opfer hängt " + String.format("%.1f", knight.getY() - field.origin().getY()) + " hoch in der Luft");
+                    }
+                    // noch einmal: Diesmal hilft der Spieler
+                    boss.forceAttack(Attack.GUARD);
+                    before(boss, knight, 5.0);
+                    boss.forceAttack(Attack.GRAB);
+                    helper.runAfterDelay(40, () -> {
+                        boolean held = knight.getVehicle() == boss;
+                        for (int i = 0; i < 4; i++) {
+                            boss.damageCooldownTime = 0;
+                            boss.hurtServer(level, level.damageSources().playerAttack(player), 60.0f);
+                        }
+                        if (!held || knight.getVehicle() != null || boss.currentAttack() == Attack.GRAB) {
+                            problems.add("Trotz vier harter Treffer hält er sein Opfer (gehalten " + held + ")");
+                        }
+                        // und ins Leere
+                        knight.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 30.5, 180.0f, 0.0f);
+                        boss.forceAttack(Attack.GRAB);
+                        boss.setPos(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() - 24.5);
+                        helper.runAfterDelay(26, () -> {
+                            if (boss.currentAttack() == Attack.GRAB || knight.getVehicle() != null) {
+                                problems.add("Er griff ins Leere, und die Kunst läuft weiter");
+                            }
+                            player.discard();
+                            field.close();
+                            helper.assertTrue(problems.isEmpty(), "Griff und Sturz: " + problems);
+                            helper.succeed();
                         });
                     });
                 });

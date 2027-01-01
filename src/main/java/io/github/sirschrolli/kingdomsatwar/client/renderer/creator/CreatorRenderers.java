@@ -5,7 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.model.geom.DivineFeatherGeomet
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.DivineHaloGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.DivinePlanetGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.DivineSpearGeometry;
-import io.github.sirschrolli.kingdomsatwar.client.model.geom.SchrolliGeometry;
+
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.SeraphlingGeometry;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** Modell-Ebenen und Renderer Schrollis des Schöpfers, seiner Seraphlinge und seiner Geschosse. */
 public final class CreatorRenderers {
-    public static final ModelLayerLocation SCHROLLI = layer("schrolli");
+
     public static final ModelLayerLocation SERAPHLING = layer("seraphling");
     public static final ModelLayerLocation DIVINE_SPEAR = layer("divine_spear");
     public static final ModelLayerLocation DIVINE_FEATHER = layer("divine_feather");
@@ -27,7 +27,7 @@ public final class CreatorRenderers {
     }
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(SCHROLLI, SchrolliGeometry::createLayer);
+
         event.registerLayerDefinition(SERAPHLING, SeraphlingGeometry::createLayer);
         event.registerLayerDefinition(DIVINE_SPEAR, DivineSpearGeometry::createLayer);
         event.registerLayerDefinition(DIVINE_FEATHER, DivineFeatherGeometry::createLayer);
@@ -37,6 +37,7 @@ public final class CreatorRenderers {
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SCHROLLI.get(), SchrolliRenderer::new);
+        event.registerEntityRenderer(ModEntities.SCHROLLI_MIRAGE.get(), SchrolliRenderer::new);
         event.registerEntityRenderer(ModEntities.SERAPHLING.get(), SeraphlingRenderer::new);
         event.registerEntityRenderer(ModEntities.DIVINE_SHOT.get(), DivineShotRenderer::new);
     }

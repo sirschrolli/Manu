@@ -121,6 +121,9 @@ public final class CreatorClient {
         double best = Double.MAX_VALUE;
         List<SchrolliEntity> found = level.getEntitiesOfClass(SchrolliEntity.class, new AABB(player.blockPosition()).inflate(220.0));
         for (SchrolliEntity s : found) {
+            if (!s.real()) {
+                continue;
+            }
             double d = s.distanceToSqr(player);
             if (d < best) {
                 best = d;

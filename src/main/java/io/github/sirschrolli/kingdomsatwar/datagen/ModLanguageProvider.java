@@ -2785,6 +2785,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 {"farewell", "Then go … and create your own world.", "So geht … und erschafft … eure eigene Welt."},
                 {"hand", "Now I shall test you with my own hand!", "Nun prüfe ich euch mit eigener Hand!"},
                 {"world_blade", "This blade parted night from day!", "Diese Klinge schied die Nacht vom Tag!"},
+                {"mirage", "Which of me is real?", "Welcher von mir ist echt?"},
                 {"transcend", "You have broken even my true form … then all light shall fall into darkness!",
                         "Ihr habt selbst meine Wahre Gestalt gebrochen … so falle alles Licht in die Finsternis!"},
                 {"almighty", "From the darkness I rise – as the sun itself. I am ALMIGHTY!",
@@ -2802,6 +2803,10 @@ public class ModLanguageProvider extends LanguageProvider {
         text("entity.kingdomsatwar.schrolli.look_away", "Look away!", "Seht weg!");
         text("entity.kingdomsatwar.schrolli.guard", "He raises his wings in guard – strike him from behind!",
                 "Er hebt die Schwingen zur Wehr – greift ihn von hinten an!");
+        text("entity.kingdomsatwar.schrolli_mirage", "Schrolli the Creator", "Schrolli der Schöpfer");
+        text("entity.kingdomsatwar.schrolli.grabs", "He has you in his grip! Strike him or hold %s to break free!",
+                "Er hat dich gepackt! Schlag nach ihm oder halte %s, um dich loszureißen!");
+        text("entity.kingdomsatwar.schrolli.freed", "You broke free!", "Du hast dich losgerissen!");
         text("entity.kingdomsatwar.schrolli.stuck", "His blade is stuck in the ground – strike now!",
                 "Seine Klinge steckt im Boden – jetzt zuschlagen!");
         text("entity.kingdomsatwar.schrolli.blinded", "Blinded by the light!", "Vom Licht geblendet!");

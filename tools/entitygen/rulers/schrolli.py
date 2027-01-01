@@ -356,11 +356,12 @@ def kilt(m: Model):
         m.bone(n, "hips", pivot=(0, -0.5, -2.6), rotation=(0, 0, i * 45))
         box(m, n, -0.52, 0.52, -1.35, 1.35, -0.25, 0.4, "gold")
     box(m, "hips", -0.60, 0.60, -1.1, 0.1, -3.12, -2.7, "sunstone")
-    for s, z, turn in (("f", -2.85, -17), ("b", 2.85, 13)):
+    # (die Streifen hängen an Schurz und Rock: Hebt er ein Bein, weichen sie ihm aus)
+    for s, z, turn in (("f", -0.10, -15), ("b", 0.35, 11)):
         for i in range(7):
             x = -3.15 + 1.05 * i
             n = f"strap_{s}{i}"
-            m.bone(n, "hips", pivot=(x, 0.35, z), rotation=(turn, 0, -2.6 * (i - 3)))
+            m.bone(n, f"skirt_{s}", pivot=(x, -0.15, z), rotation=(turn, 0, -2.6 * (i - 3)))
             ln = 5.4 - 0.25 * abs(i - 3)
             box(m, n, -0.47, 0.47, 0, ln, -0.16, 0.16, "strap")
             box(m, n, -0.52, 0.52, ln - 0.95, ln + 0.15, -0.22, 0.22, "gold")
@@ -677,13 +678,14 @@ ALMIGHTY = CREATOR | {
     "sun": stops("#e85008", "#ff9020", "#ffc850", "#fff0a8", "#ffffff"),
 }
 PALETTES = {"schrolli": CREATOR, "schrolli_true": TRUE, "schrolli_almighty": ALMIGHTY}
-#: Haarfarben der vier Köpfe (erste Gestalt)
+#: Haarfarben der vier Köpfe (erste Gestalt); gewählt hat er am 1.1.2027 Kopf b
 HAAR = {
     "a": stops("#7a4c18", "#a8722a", "#d2a04a", "#f0cc7c", "#ffeab4"),
     "b": stops("#6a3e14", "#965f22", "#c48e3c", "#e8be68", "#ffe6a8"),
     "c": stops("#4a2c14", "#6e4420", "#986430", "#c08c4c", "#e4bc80"),
     "d": stops("#8a8a98", "#b6b6c2", "#dcdce4", "#f4f4f8", "#ffffff"),
 }
+CREATOR["hair"] = HAAR["b"]
 
 
 # =============================================================================================

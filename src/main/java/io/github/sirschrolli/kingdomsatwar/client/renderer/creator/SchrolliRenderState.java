@@ -1,26 +1,36 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 
+import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerAnimator;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** Zeichenzustand Schrollis des Schöpfers. */
 public class SchrolliRenderState extends LivingEntityRenderState {
+    /** Seine Haltung in diesem Augenblick. */
+    @Nullable CreatorPose figure;
+    final RulerAnimator.Input input = new RulerAnimator.Input();
+    final CreatorPose.Look look = new CreatorPose.Look();
     /** Laufende Kunst (Ordinalzahl von {@code SchrolliEntity.Attack}) und Ticks darin. */
     public int attack;
     public float attackTime;
-    /** Die Wahre Gestalt? */
-    public boolean trueForm;
-    /** Der Allmächtige (seit 0.78)? */
-    public boolean almighty;
+    /** Die Gestalt: 1 der Schöpfer, 2 die Wahre Gestalt, 3 der Allmächtige. */
+    public int form = 1;
     /** Merker (Heiligenschein geworfen, Weltkugel geworfen, verborgen, Neuschöpfung, Taumeln, gleißende Augen). */
     public int flags;
-    /** Phase des Flügelschlags. */
-    public float wing;
-    /** Wie weit der Aufstieg in die Wahre Gestalt ist (0 – 1). */
-    public float ascension;
     /** Wie hell er gerade aufleuchtet (Erscheinen, Aufsteigen, Lichtsprung, Neuschöpfung, Vergehen). */
     public float flash;
-    /** Wie weit Beine und Klinge geformt sind (0 schwebend – 1 am Boden). */
-    public float ground;
-    /** Wer er ist (für die Spur seiner Klinge). */
-    public int id;
+    /** Im Vergehen wird er durchsichtig. */
+    public float fade = 1.0f;
+    /** Die Wege seiner Waffen durch die Luft (Blöcke, von seinen Füßen aus). */
+    final List<List<float[]>> trails = new ArrayList<>();
+    /** Wo Licht an ihm hängt (Blöcke, von seinen Füßen aus): Strahlenkranz, Augen, Weltkugel, Anfang und Spitze der Klinge. */
+    @Nullable Vector3f haloAt;
+    @Nullable Vector3f leftEye;
+    @Nullable Vector3f rightEye;
+    @Nullable Vector3f orbAt;
+    @Nullable Vector3f bladeFrom;
+    @Nullable Vector3f bladeTo;
 }

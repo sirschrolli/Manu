@@ -540,6 +540,113 @@ final class SchrolliShowcase {
         steps.add(Step.quit());
     }
 
+    // =====================================================================================
+    // Filme (Vorschau 29): der neue Leib und der neue Nahkampf
+    // =====================================================================================
+
+    /** Wo das Auge ist und wohin es blickt: {@code t} 0 – 1, {@code b} seine Füße (geglättet), {@code k} der Ritter. */
+    private interface Eye {
+        Vec3[] at(double t, Vec3 b, Vec3 k);
+    }
+
+    private static Vec3 turned(Vec3 at, double angle, double distance, double height) {
+        double a = Math.toRadians(angle);
+        return at.add(Math.sin(a) * distance, height, Math.cos(a) * distance);
+    }
+
+    private static double ease(double t) {
+        double u = Math.clamp(t, 0.0, 1.0);
+        return u * u * (3.0 - 2.0 * u);
+    }
+
+    private static void film(Deque<Step> steps, Court s, String name, int ticks, Attack attack, double distance, double height, Eye eye) {
+        if (!Step.wanted(name)) {
+            return;
+        }
+        steps.add(Step.server(any -> {
+            ServerLevel court = court(any.getServer());
+            clearEffects(court, s);
+            place(court, s, distance, height);
+            if (boss(court, s) instanceof SchrolliEntity boss) {
+                if (attack.melee()) {
+                    boss.forceAttack(Attack.GUARD);
+                }
+                boss.forceAttack(Attack.NONE);
+            }
+        }));
+        steps.add(Step.waitTicks(14));
+        double[] last = {Double.NaN, 0.0, 0.0};
+        steps.add(Step.record(name, ticks, f -> {
+            if (f == 1) {
+                Minecraft.getInstance().getSingleplayerServer().execute(() -> {
+                    ServerLevel court = court(Minecraft.getInstance().getSingleplayerServer());
+                    if (boss(court, s) instanceof SchrolliEntity boss) {
+                        boss.forceAttack(attack);
+                    }
+                });
+            }
+        }, f -> 2, t -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            Entity boss = minecraft.level.getEntity(s.boss);
+            Entity knight = minecraft.level.getEntity(s.knight);
+            if (boss == null || knight == null) {
+                return;
+            }
+            float part = (float) (t - Math.floor(t));
+            Vec3 b = boss.getPosition(part == 0.0f ? 1.0f : part);
+            double k = Double.isNaN(last[0]) ? 1.0 : 0.16;
+            last[0] = Double.isNaN(last[0]) ? b.x : last[0] + (b.x - last[0]) * k;
+            last[1] += (b.y - last[1]) * k;
+            last[2] += (b.z - last[2]) * k;
+            Vec3[] now = eye.at(Math.clamp(t / ticks, 0.0, 1.0), new Vec3(last[0], last[1], last[2]), knight.position());
+            Vec3 way = now[1].subtract(now[0]);
+            var player = minecraft.player;
+            float yaw = (float) (-Math.atan2(way.x, way.z) * 180.0 / Math.PI);
+            float pitch = (float) (-Math.atan2(way.y, Math.sqrt(way.x * way.x + way.z * way.z)) * 180.0 / Math.PI);
+            player.snapTo(now[0].x, now[0].y - player.getEyeHeight(), now[0].z, yaw, pitch);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setOldPosAndRot();
+            player.yHeadRot = player.yHeadRotO = yaw;
+        }));
+    }
+
+    private static Step becomes(Court s, int form) {
+        return Step.server(any -> {
+            if (boss(court(any.getServer()), s) instanceof SchrolliEntity boss) {
+                if (form == 2) {
+                    boss.forceTrueForm();
+                } else {
+                    boss.forceAlmighty();
+                }
+            }
+        });
+    }
+
+    static void films(Deque<Step> steps) {
+        Court s = new Court();
+        enter(steps, s);
+        steps.add(Step.server(any -> knight(court(any.getServer()), s)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(55)));
+        steps.add(Step.command("gamemode spectator"));
+        // der neue Leib: einmal um ihn herum
+        film(steps, s, "film_leib", 170, Attack.NONE, 14.0, 2.0, (t, b, k) -> new Vec3[] {turned(b, -42.0 + 96.0 * ease(t), 11.0 - 3.0 * t, 3.4 + 1.2 * t), b.add(0.0, 3.4 + 0.8 * t, 0.0)});
+        film(steps, s, "film_speer", 104, Attack.SPEAR_WHIRL, 13.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 62.0 - 30.0 * ease(t), 13.0, 3.4), b.add(0.0, 2.6, 1.5)});
+        film(steps, s, "film_schwingen", 104, Attack.WING_BLADES, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 38.0 - 60.0 * ease(t), 11.5, 3.6), b.add(0.0, 2.8, 0.6)});
+        film(steps, s, "film_trug", 150, Attack.MIRAGES, 11.0, 4.0, (t, b, k) -> new Vec3[] {k.add(20.0 - 4.0 * t, 13.0 - 2.5 * t, 16.0), k.add(0.0, 2.0, -1.0)});
+        film(steps, s, "film_griff", 112, Attack.GRAB, 6.5, 0.5, (t, b, k) -> new Vec3[] {turned(b, 66.0 - 24.0 * ease(t), 12.5, 2.2 + 1.4 * t), b.add(0.0, 3.0, 1.0)});
+        film(steps, s, "film_kampf", 260, Attack.STRIKE, 7.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 70.0 - 110.0 * ease(t), 13.5, 4.6), b.add(0.0, 2.6, 0.0)});
+        film(steps, s, "film_luft", 130, Attack.SUNBEAM, 15.0, 9.0, (t, b, k) -> new Vec3[] {turned(b, 58.0 - 34.0 * ease(t), 15.0, 0.5), b.add(0.0, 1.5, 3.0)});
+        steps.add(becomes(s, 2));
+        steps.add(Step.waitTicks(10));
+        film(steps, s, "film_wahr", 140, Attack.NONE, 15.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, 40.0 - 80.0 * ease(t), 15.0 - 3.0 * t, 4.2), b.add(0.0, 4.4, 0.0)});
+        film(steps, s, "film_weltenklinge", 136, Attack.WORLD_BLADE, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 56.0 - 20.0 * ease(t), 27.0, 9.0), b.add(0.0, 4.0, 4.0)});
+        steps.add(becomes(s, 3));
+        steps.add(Step.waitTicks(10));
+        film(steps, s, "film_allmacht", 140, Attack.NONE, 16.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, -36.0 + 76.0 * ease(t), 17.0 - 3.0 * t, 4.8), b.add(0.0, 5.0, 0.0)});
+        film(steps, s, "film_allmacht_speer", 104, Attack.SPEAR_WHIRL, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, -58.0 + 24.0 * ease(t), 17.0, 4.6), b.add(0.0, 3.4, 1.5)});
+        steps.add(Step.quit());
+    }
+
     /** Der Weg in die Schöpfung: das Heiligtum mit dem Altar, die Berührung, der Sog – bis der Hof geladen ist. */
     private static void enter(Deque<Step> steps, Court s) {
         steps.add(Step.hud(false));

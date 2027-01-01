@@ -227,7 +227,16 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         SUN_CLEAVE(84),
         // ---------------------------------------------------------------- Zustände
         STUNNED(80),
-        EXIT(64);
+        EXIT(64),
+        // ---------------------------------------------------------------- der neue Nahkampf (seit 2.0, siehe SchrolliMelee)
+        /** Speerwirbel mit Ansturm: Der Speer kreist vor ihm und um ihn, dann stürmt er quer über den Hof. */
+        SPEAR_WHIRL(100),
+        /** Flügelklingen: Die sechs Schwingen schlagen einzeln zu, zuletzt alle zugleich. */
+        WING_BLADES(104),
+        /** Trugbilder: Drei Schrollis greifen zugleich an, nur einer ist echt. */
+        MIRAGES(52),
+        /** Griff und Sturz: Er packt zu, reißt sein Opfer in die Luft und schmettert es hinab. */
+        GRAB(110);
 
         public final int duration;
 
@@ -248,12 +257,13 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
 
         public boolean isArt() {
             return this.ordinal() >= LANCES.ordinal() && this.ordinal() <= RECREATION.ordinal() || this.melee() && this != COUNTER
-                    || this.ordinal() >= LIGHT_CAGE.ordinal() && this.ordinal() <= SOLAR_JUDGMENT.ordinal();
+                    || this.ordinal() >= LIGHT_CAGE.ordinal() && this.ordinal() <= SOLAR_JUDGMENT.ordinal() || this == MIRAGES;
         }
 
         /** Eine Kunst am Boden, mit der Klinge (auch der Gegenschlag). */
         public boolean melee() {
-            return this.ordinal() >= STRIKE.ordinal() && this.ordinal() <= WORLD_BLADE.ordinal() || this == SUN_CLEAVE;
+            return this.ordinal() >= STRIKE.ordinal() && this.ordinal() <= WORLD_BLADE.ordinal() || this == SUN_CLEAVE || this == SPEAR_WHIRL || this == WING_BLADES
+                    || this == GRAB;
         }
 
         /** Aufstieg oder der Weg zum Allmächtigen: ein Wechsel der Gestalt (unverwundbar, schwebend). */
@@ -270,6 +280,8 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     public static final int FLAG_GLARE = 32;
     /** Am Boden: Beine und die Klinge aus Licht (seit 0.76). */
     public static final int FLAG_GROUND = 64;
+    /** So weit (Blöcke) reicht die Weltenklinge, wenn sie gewachsen ist. */
+    public static final double WORLD_BLADE_REACH = 22.0;
     /** Landung: hier setzt er auf. Himmelssturz: hier schlägt er ein; bis hierher steckt die Klinge im Boden. */
     public static final int DESCEND_LAND = 24;
     public static final int PLUNGE_IMPACT = 46;
@@ -323,9 +335,19 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     private int stanceArts;
     private int stanceBudget = 3;
     private int airArts;
-    private boolean saidHand;
-    private boolean saidWorldBlade;
+    private final Set<String> saidOnce = new HashSet<>();
     final List<UUID> minions = new ArrayList<>();
+    /** Seine Trugbilder (seit 2.0). */
+    final List<UUID> mirages = new ArrayList<>();
+    /** Was er gleich anschließt (Hiebfolgen: ohne Pause), wie lange er nicht ausgewichen ist, wie viele Künste seit Griff und Trugbildern vergingen. */
+    private @Nullable Attack follow;
+    private int evadeRest = 60;
+    private int sinceGrab = 99;
+    private int sinceMirage = 99;
+    /** Wie sehr sich sein Opfer schon losgerissen hat (ab {@link #GRIP_BREAKS} lässt er los). */
+    float gripForce;
+    private static final float GRIP_BREAKS = 60.0f;
+    private boolean letsGo;
 
     // ------------------------------------------------------------------ Zustand der laufenden Kunst (für SchrolliAttacks)
     Vec3 mark = Vec3.ZERO;
@@ -411,6 +433,16 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
 
     public boolean hasFlag(int flag) {
         return (this.entityData.get(DATA_FLAGS) & flag) != 0;
+    }
+
+    /** Alle Merker auf einmal (für das Bild). */
+    public int flags() {
+        return this.entityData.get(DATA_FLAGS);
+    }
+
+    /** Im Client: in welchem Tick seines Lebens die laufende Kunst begann (so unterscheidet das Bild zwei gleiche hintereinander). */
+    public int attackStart() {
+        return this.clientAttackStart;
     }
 
     void setFlag(int flag, boolean on) {
@@ -593,6 +625,17 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             }
             this.sinceTimestop = next == Attack.TIMESTOP ? 0 : this.sinceTimestop + 1;
             this.sinceGenesis = next == Attack.GENESIS ? 0 : this.sinceGenesis + 1;
+            this.sinceGrab = next == Attack.GRAB ? 0 : this.sinceGrab + 1;
+            this.sinceMirage = next == Attack.MIRAGES ? 0 : this.sinceMirage + 1;
+        }
+        if (previous == Attack.GRAB && next != Attack.GRAB) {
+            LivingEntity held = this.held();
+            if (held != null) {
+                this.loose(held);
+                if (this.level() instanceof ServerLevel level) {
+                    SchrolliMelee.freed(this, level, held);
+                }
+            }
         }
         // was die vorige Kunst zurückließ (Strahlen, Markierungen), endet mit ihr
         if (previous != next) {
@@ -690,10 +733,78 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         return effect.getEffect().is(net.minecraft.world.effect.MobEffects.GLOWING);
     }
 
+    /** Ist er es wirklich, oder nur ein Trugbild ({@link SchrolliMirage})? */
+    public boolean real() {
+        return true;
+    }
+
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         io.github.sirschrolli.kingdomsatwar.entity.boss.BossBars.seen(this.bossBar, this, player);
+    }
+
+    // ------------------------------------------------------------------ Griff und Sturz
+
+    /** Wen er gerade in der Hand hält. */
+    @Nullable LivingEntity held() {
+        return this.getFirstPassenger() instanceof LivingEntity e ? e : null;
+    }
+
+    /** Er packt {@code victim} mit der Linken. */
+    boolean seize(ServerLevel level, LivingEntity victim) {
+        victim.stopRiding();
+        if (!victim.startRiding(this, true, true)) {
+            return false;
+        }
+        this.gripForce = 0.0f;
+        if (victim instanceof ServerPlayer player) {
+            player.sendOverlayMessage(Component.translatable("entity.kingdomsatwar.schrolli.grabs", Component.keybind("key.sneak")).withColor(0xFFB040));
+        }
+        return true;
+    }
+
+    /** Er öffnet die Hand. */
+    void loose(LivingEntity victim) {
+        this.letsGo = true;
+        victim.stopRiding();
+        this.letsGo = false;
+        victim.fallDistance = 0.0;
+    }
+
+    /** Darf {@code passenger} absteigen? Nur wenn er selbst loslässt; wer die Schleichtaste hält, reißt sich nach und nach los. */
+    public boolean holdsOn(Entity passenger) {
+        if (this.letsGo || this.isRemoved() || !this.isAlive() || !passenger.isAlive() || this.attack != Attack.GRAB) {
+            return false;
+        }
+        this.gripForce += 2.0f;
+        return this.gripForce < GRIP_BREAKS;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
+        // in seiner Linken: Die Hand umschließt die Brust, die Beine hängen herab
+        Attack now = this.currentAttack();
+        float time = now != Attack.GRAB ? 44.0f : this.level().isClientSide() ? this.attackTime(0.0f) : this.attackTick;
+        Vec3 hand = CreatorBody.at("grab", true, time, "weapon_l", CreatorBody.PALM).scale(scale);
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.cos(yaw) * hand.x - Mth.sin(yaw) * hand.z, hand.y - passenger.getBbHeight() * 0.62 + 0.6, -Mth.sin(yaw) * hand.x + Mth.cos(yaw) * hand.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return passenger.position();
+    }
+
+    @Override
+    public boolean shouldRiderSit() {
+        return false;
+    }
+
+    /** Auch wer in seiner Hand steckt, darf nach ihm schlagen. */
+    @Override
+    public boolean canRiderInteract() {
+        return true;
     }
 
     @Override
@@ -763,6 +874,22 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             this.channelDamage += amount;
         }
         boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && source.getEntity() instanceof Player) {
+            if (this.attack == Attack.GRAB && this.held() != null) {
+                // das Opfer schlägt sich frei, oder die anderen treffen ihn hart genug
+                this.gripForce += source.getEntity() == this.held() ? Math.max(12.0f, amount) : amount * 0.6f;
+                if (this.gripForce >= GRIP_BREAKS) {
+                    this.endArt();
+                    this.cooldown = 26;
+                }
+            }
+            if (!this.mirages.isEmpty()) {
+                // der echte ist getroffen: Die Trugbilder verlöschen
+                this.dispel(level);
+                this.cooldown = Math.max(this.cooldown, 24);
+                this.follow = null;
+            }
+        }
         if (hurt && source.getEntity() instanceof LivingEntity attacker && attacker != this && this.canStrike(attacker)
                 && !(this.getTarget() instanceof Player) && attacker instanceof Player) {
             this.setTarget(attacker);
@@ -792,7 +919,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     }
 
     /** Ein Geschoss prallt an den Rädern ab und fliegt zurück. */
-    private void deflect(ServerLevel level, Projectile shot) {
+    void deflect(ServerLevel level, Projectile shot) {
         Vec3 v = shot.getDeltaMovement();
         shot.setDeltaMovement(v.scale(-0.8).add(0.0, 0.2, 0.0));
         // (ein Dreizack mit Treue verging sonst bei ihm, und der Spieler sah ihn nie wieder)
@@ -812,9 +939,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         if (this.level().isClientSide()) {
             this.wingO = this.wing;
             Attack a = this.currentAttack();
-            float rate = 0.06f + (float) Math.min(0.08, this.getDeltaMovement().length() * 0.08);
-            if (a == Attack.GALE || a == Attack.COMET || a == Attack.FEATHERS) {
-                rate += 0.08f;
+            float rate = 0.15f + (float) Math.min(0.16, this.getDeltaMovement().length() * 0.16);
+            if (a == Attack.GALE || a == Attack.COMET || a == Attack.FEATHERS || a == Attack.GRAB) {
+                rate += 0.10f;
             }
             if (this.deathTime > 0) {
                 rate *= Math.max(0.0f, 1.0f - this.deathTime / (float) DEATH_TICKS);
@@ -891,6 +1018,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             this.bossBar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0f, 1.0f));
         }
         this.minions.removeIf(id -> !(level.getEntity(id) instanceof SeraphlingEntity s) || !s.isAlive());
+        this.mirages.removeIf(id -> !(level.getEntity(id) instanceof SchrolliMirage m) || m.isRemoved());
         this.hitCooldown.replaceAll((id, t) -> t - 1);
         this.hitCooldown.values().removeIf(t -> t <= 0);
         switch (this.attack) {
@@ -921,6 +1049,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         LivingEntity target = this.findTarget(level);
         if (target != null) {
             this.setTarget(target);
+            this.evade(level, target);
         }
         if (this.attack == Attack.NONE) {
             if (target == null) {
@@ -937,6 +1066,19 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
                 // hoch über ihm fliegt)
                 this.stalk(target, 5.2 * this.getScale(), this.isTrueForm() ? 0.34 : 0.28);
                 boolean flying = target.getY() - this.getY() > 8.0;
+                if (this.follow != null) {
+                    // eine Folge: Der nächste Hieb kommt ohne Pause
+                    if (flying || this.forcedPending()) {
+                        this.follow = null;
+                    } else if (--this.cooldown <= 0) {
+                        Attack next = this.follow;
+                        this.follow = null;
+                        this.begin(next);
+                        return;
+                    } else {
+                        return;
+                    }
+                }
                 if (--this.cooldown <= 0 || flying && this.cooldown < 10 || Lessons.pounces(this, target)) {
                     this.begin(this.stanceArts >= this.stanceBudget || this.forcedPending() || flying ? Attack.RISE : this.chooseOnGround(target));
                 }
@@ -981,6 +1123,71 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             base = this.isAlmighty() ? 5 : this.isTrueForm() ? 8 : k > 0.7f ? 18 : 12;
         }
         this.cooldown = base + this.random.nextInt(done == Attack.DESCEND ? 6 : 12);
+        this.follow = done == Attack.MIRAGES ? Attack.DASH : this.grounded ? this.combo(done) : null;
+        if (this.follow != null) {
+            this.cooldown = 1 + this.random.nextInt(3);
+        }
+    }
+
+    /**
+     * Hiebfolgen (seit 2.0): Je weiter der Kampf ist, desto öfter schließt er sofort an – und zwar mit dem, was zum Abstand passt: Wer zurückweicht, dem stürmt er nach,
+     * wer dranbleibt, den fegt er weg.
+     */
+    private @Nullable Attack combo(Attack done) {
+        LivingEntity target = this.getTarget();
+        if (target == null || this.stanceArts >= this.stanceBudget + 1) {
+            return null;
+        }
+        float chance = (this.isAlmighty() ? 0.65f : this.isTrueForm() ? 0.48f : 0.26f) + (this.getHealth() < this.getMaxHealth() * 0.4f ? 0.12f : 0.0f);
+        if (!this.mirages.isEmpty()) {
+            chance = 0.85f;
+        }
+        if (this.random.nextFloat() > chance) {
+            return null;
+        }
+        boolean near = DivineFx.flat(this.position(), target.position()) < 8.0 * this.getScale();
+        boolean alone = this.mirages.isEmpty();
+        return switch (done) {
+            case STRIKE -> near ? alone && this.random.nextBoolean() ? Attack.WING_BLADES : Attack.WHIRL : Attack.DASH;
+            case SLASHES -> near ? Attack.STRIKE : alone && this.random.nextBoolean() ? Attack.SPEAR_WHIRL : Attack.DASH;
+            case DASH -> near ? Attack.STRIKE : Attack.SLASHES;
+            case WHIRL -> near ? Attack.STRIKE : Attack.SLASHES;
+            case COUNTER -> near ? Attack.STRIKE : Attack.DASH;
+            default -> null;
+        };
+    }
+
+    /**
+     * Er sieht Geschosse kommen (seit 2.0): Fliegt ein Pfeil auf ihn zu, weicht er mit einem Satz zur Seite aus – aber nicht jedes Mal, und nicht, während er zuschlägt.
+     */
+    private void evade(ServerLevel level, LivingEntity target) {
+        if (--this.evadeRest > 0 || this.attack != Attack.NONE) {
+            return;
+        }
+        Vec3 heart = this.position().add(0.0, this.getBbHeight() * 0.5, 0.0);
+        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, this.getBoundingBox().inflate(10.0), p -> p.getOwner() instanceof Player && !p.onGround())) {
+            Vec3 way = shot.getDeltaMovement();
+            Vec3 to = heart.subtract(shot.position());
+            if (way.lengthSqr() < 0.25 || way.normalize().dot(to.normalize()) < 0.9) {
+                continue;
+            }
+            Vec3 side = new Vec3(-way.z, 0.0, way.x).normalize().scale(this.random.nextBoolean() ? 1.0 : -1.0);
+            this.setDeltaMovement(this.getDeltaMovement().add(side.scale(this.grounded ? 1.5 : 1.15)));
+            this.evadeRest = this.isAlmighty() ? 50 : this.isTrueForm() ? 80 : 130;
+            this.sound(level, ModSounds.SCHROLLI_WINGS.get(), 2.5f, 1.4f);
+            level.sendParticles(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.DIVINE_FEATHER.get(), heart.x, heart.y, heart.z, 10, 1.6, 1.0, 1.6, 0.15);
+            return;
+        }
+    }
+
+    /** Seine Trugbilder verlöschen. */
+    void dispel(ServerLevel level) {
+        for (UUID id : List.copyOf(this.mirages)) {
+            if (level.getEntity(id) instanceof SchrolliMirage mirage) {
+                mirage.shatter(level, null);
+            }
+        }
+        this.mirages.clear();
     }
 
     /** Ohne Gegner: über der Mitte schweben und sich langsam erholen; draußen in der Welt geht er nach einer Minute. */
@@ -1103,6 +1310,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         if (k < 0.85f || truly) {
             add(pool, Attack.LIGHT_CAGE, 2);
         }
+        if ((k < 0.8f || truly) && this.sinceMirage > 7 && this.mirages.isEmpty() && Math.abs(target.getY() - this.ground(target.position()).y) < 4.0) {
+            add(pool, Attack.MIRAGES, 3);
+        }
         if (truly) {
             add(pool, Attack.BLACK_HOLE, 1);
         }
@@ -1146,12 +1356,26 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         double s = this.getScale();
         boolean truly = this.isTrueForm();
         List<Attack> pool = new ArrayList<>();
+        if (!this.mirages.isEmpty()) {
+            // solange er zu dritt ist, nur, was seine Trugbilder mitmachen
+            add(pool, Attack.STRIKE, distance < 10.0 * s ? 3 : 1);
+            add(pool, Attack.DASH, 2);
+            add(pool, Attack.SLASHES, 2);
+            add(pool, Attack.WHIRL, distance < 10.0 * s ? 2 : 0);
+            pool.removeIf(a -> this.recent.peekFirst() == a);
+            return Lessons.pick(this, pool);
+        }
         if (distance < 10.0 * s) {
             add(pool, Attack.STRIKE, 4);
             add(pool, Attack.WHIRL, 2);
             add(pool, Attack.GUARD, 2);
+            add(pool, Attack.WING_BLADES, 4);
         } else {
             add(pool, Attack.DASH, 3);
+        }
+        add(pool, Attack.SPEAR_WHIRL, 4);
+        if (distance < 16.0 * s && this.sinceGrab > 4 && !target.isPassenger() && target.getBbHeight() < 3.0f) {
+            add(pool, Attack.GRAB, 3);
         }
         add(pool, Attack.SLASHES, distance < 10.0 * s ? 2 : 3);
         add(pool, Attack.PLUNGE, 2);
@@ -1349,19 +1573,27 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         return this.position().add(this.right().scale(right * s)).add(0.0, up * s, 0.0).add(this.forward().scale(fwd * s));
     }
 
-    /** Der Stern seines Zepters. */
-    Vec3 scepterTip() {
-        return this.local(0.95, 5.0, 0.8);
+    private static final org.joml.Vector3f BROW = new org.joml.Vector3f(0.0f, -3.9f, -4.0f);
+
+    /** Wo eine Stelle an einem Knochen in diesem Augenblick seiner Bewegung wirklich ist (seit 2.0). */
+    private Vec3 body(String bone, org.joml.Vector3f point) {
+        Vec3 v = CreatorBody.at(CreatorBody.clip(this.attack, this.isTrueForm()), this.grounded, this.attackTick, bone, point);
+        return this.local(v.x, v.y, v.z);
     }
 
-    /** Die Weltkugel in seiner Linken. */
+    /** Die Spitze dessen, was er in der Rechten führt: des Speers, am Boden der Klinge. */
+    Vec3 scepterTip() {
+        return this.body("weapon_r", this.grounded && this.attack != Attack.SPEAR_WHIRL ? CreatorBody.BLADE_TIP : CreatorBody.SPEAR_TIP);
+    }
+
+    /** Die offene Linke (über ihr schwebt die Weltkugel). */
     Vec3 orbHand() {
-        return this.local(-1.0, 3.4, 1.2);
+        return this.body("weapon_l", CreatorBody.PALM);
     }
 
     /** Seine Augen. */
     Vec3 eyes() {
-        return this.local(0.0, 5.55, 0.5);
+        return this.body("head", BROW);
     }
 
     /** Der Boden unter einer Stelle (bis 48 Blöcke tief; sonst die Höhe der Mitte). */
@@ -1395,13 +1627,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         this.sound(level, ModSounds.SCHROLLI_VOICE.get(), 4.0f, this.isAlmighty() ? 0.7f : this.isTrueForm() ? 0.8f : 1.0f);
     }
 
-    /** Beim ersten Mal ein paar Worte (Landung, Weltenklinge). */
+    /** Beim ersten Mal ein paar Worte (Landung, Weltenklinge, Trugbilder). */
     void sayOnce(ServerLevel level, String line) {
-        if (line.equals("hand") && !this.saidHand) {
-            this.saidHand = true;
-            this.say(level, line);
-        } else if (line.equals("world_blade") && !this.saidWorldBlade) {
-            this.saidWorldBlade = true;
+        if (this.real() && this.saidOnce.add(line)) {
             this.say(level, line);
         }
     }
@@ -1769,6 +1997,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     }
 
     void discardMinions(ServerLevel level) {
+        this.dispel(level);
         for (UUID id : this.minions) {
             if (level.getEntity(id) instanceof SeraphlingEntity s) {
                 s.vanish(level);

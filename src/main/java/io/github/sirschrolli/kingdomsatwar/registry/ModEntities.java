@@ -792,6 +792,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity>> SCHROLLI =
             ENTITIES.registerEntityType("schrolli", io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity::new, MobCategory.MONSTER,
                     builder -> builder.sized(2.4f, 5.8f).eyeHeight(4.9f).fireImmune().notInPeaceful().clientTrackingRange(24).updateInterval(1));
+    /** Ein Trugbild Schrollis (seit 2.0): Es sieht aus wie er und zerspringt beim ersten Treffer. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage>> SCHROLLI_MIRAGE =
+            ENTITIES.registerEntityType("schrolli_mirage", io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliMirage::new, MobCategory.MONSTER,
+                    builder -> builder.sized(2.4f, 5.8f).eyeHeight(4.9f).fireImmune().noLootTable().noSave().notInPeaceful().clientTrackingRange(24).updateInterval(1));
     /** Seraphling: ein kleiner Lichtbote Schrollis. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.SeraphlingEntity>> SERAPHLING =
             ENTITIES.registerEntityType("seraphling", io.github.sirschrolli.kingdomsatwar.entity.creator.SeraphlingEntity::new, MobCategory.MONSTER,
@@ -1487,6 +1491,7 @@ public final class ModEntities {
         event.put(SHATTERED_KING.get(), ShatteredKingEntity.createAttributes().build());
         event.put(WORLD_EATER.get(), io.github.sirschrolli.kingdomsatwar.entity.abyss.WorldEaterEntity.createAttributes().build());
         event.put(SCHROLLI.get(), io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity.createAttributes().build());
+        event.put(SCHROLLI_MIRAGE.get(), io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity.createAttributes().build());
         event.put(SERAPHLING.get(), io.github.sirschrolli.kingdomsatwar.entity.creator.SeraphlingEntity.createAttributes().build());
         event.put(REEF_COLOSSUS.get(), io.github.sirschrolli.kingdomsatwar.entity.sea.ReefColossusEntity.createAttributes().build());
         event.put(KRAKEN.get(), io.github.sirschrolli.kingdomsatwar.entity.sea.KrakenEntity.createAttributes().build());

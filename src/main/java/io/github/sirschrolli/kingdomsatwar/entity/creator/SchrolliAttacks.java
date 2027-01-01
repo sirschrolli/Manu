@@ -88,6 +88,10 @@ final class SchrolliAttacks {
             case FLARE -> flare(boss, level, target, t);
             case SOLAR_JUDGMENT -> solarJudgment(boss, level, t);
             case SUN_CLEAVE -> sunCleave(boss, level, target, t);
+            case SPEAR_WHIRL -> SchrolliMelee.spearWhirl(boss, level, target, t);
+            case WING_BLADES -> SchrolliMelee.wingBlades(boss, level, target, t);
+            case MIRAGES -> SchrolliMelee.mirages(boss, level, target, t);
+            case GRAB -> SchrolliMelee.grab(boss, level, target, t);
             default -> {
             }
         }
@@ -1282,7 +1286,7 @@ final class SchrolliAttacks {
     }
 
     /** Nicht über den Rand des Hofs hinaus (die Säulen stehen auf 35). */
-    private static Vec3 inCourt(SchrolliEntity boss, Vec3 at) {
+    static Vec3 inCourt(SchrolliEntity boss, Vec3 at) {
         Vec3 c = boss.center();
         double limit = io.github.sirschrolli.kingdomsatwar.arena.BossArenaKind.isArena(boss.level()) ? 33.0 : 58.0;
         Vec3 off = at.subtract(c);
@@ -1332,19 +1336,17 @@ final class SchrolliAttacks {
             double a = yaw + Mth.lerp(k, from, to);
             double h = Mth.lerp(k, hFrom, hTo);
             Vec3 p = boss.position().add(DivineFx.dir(a).scale(radius * (0.85 + 0.15 * Math.sin(k * Math.PI)))).add(0.0, h, 0.0);
-            level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.01);
-            level.sendParticles(dust, p.x, p.y, p.z, 2, 0.18, 0.18, 0.18, 0.0);
-            if (truly && i % 2 == 0) {
-                level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.05);
-            }
-            if (i % 3 == 1) {
-                level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+            // (die Klinge zieht ihre Spur selbst, siehe SchrolliRenderer: Hier stieben nur noch Funken von ihr)
+            if (i % 2 == 0) {
+                level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.12, 0.12, 0.12, 0.05);
+            } else {
+                level.sendParticles(dust, p.x, p.y, p.z, 1, 0.2, 0.2, 0.2, 0.0);
             }
         }
     }
 
     /** Staub vom Boden unter {@code at} (ein Ring). */
-    private static void dust(SchrolliEntity boss, ServerLevel level, Vec3 at, double radius, int count) {
+    static void dust(SchrolliEntity boss, ServerLevel level, Vec3 at, double radius, int count) {
         BlockState floor = level.getBlockState(net.minecraft.core.BlockPos.containing(at.x, at.y - 0.5, at.z));
         if (floor.isAir()) {
             return;
@@ -1358,7 +1360,7 @@ final class SchrolliAttacks {
     }
 
     /** Wer gerade vor der Schneide einer gleitenden Lichtsichel steht (und nicht darüber springt) – jeden nur einmal. */
-    private static void crescentHits(SchrolliEntity boss, ServerLevel level, SpellFxEntity fx, Set<UUID> hit, float damage) {
+    static void crescentHits(SchrolliEntity boss, ServerLevel level, SpellFxEntity fx, Set<UUID> hit, float damage) {
         Vec3 f = fx.forward();
         Vec3 side = new Vec3(-f.z, 0.0, f.x);
         double half = fx.size() * 0.5;
@@ -1695,8 +1697,9 @@ final class SchrolliAttacks {
             return;
         }
         if (t < WHIRL_TO) {
-            boss.turnTo(boss.getYRot() + (boss.isTrueForm() ? 36.0f : 30.0f), 360.0f);
+            // (die drei Drehungen stehen in seiner Bewegung; sein Leib bleibt dem Ziel zugewandt)
             if (target != null) {
+                boss.face(target.position(), 6.0f);
                 double d = DivineFx.flat(boss.position(), target.position());
                 boss.walk(toward(boss, target.position()).scale(d > 3.0 ? 0.24 : 0.0));
             } else {
@@ -1923,11 +1926,13 @@ final class SchrolliAttacks {
         if (t == WORLD_SWEEP) {
             boss.sound(level, ModSounds.SCHROLLI_BEAM.get(), 3.0f, 0.7f);
             boss.struck.clear();
+            boss.sweep = boss.getYRot();
         }
         if (t < WORLD_SWEEP_END) {
-            boss.turnTo(boss.getYRot() + 20.0f, 360.0f);
+            // (die Drehung steht in seiner Bewegung, 19 Ticks nach rechts herum: Hier läuft nur die Richtung der Klinge mit)
+            boss.sweep += 360.0 / (WORLD_SWEEP_END - WORLD_SWEEP);
             boss.walk(Vec3.ZERO);
-            double yaw = boss.getYRot();
+            double yaw = boss.sweep;
             Vec3 fwd = DivineFx.dir(yaw);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(WORLD_REACH + 1.0, 4.0, WORLD_REACH + 1.0),
                     boss::canStrike)) {
