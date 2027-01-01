@@ -299,10 +299,10 @@ index e944f73f..32a5f645 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java
 new file mode 100644
-index 00000000..deeb486f
+index 00000000..1b85df8f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CrownShowcase.java
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,321 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -359,6 +359,11 @@ index 00000000..deeb486f
 +    }
 +
 +    /** Er sitzt auf dem Thron, drei Häuser haben ihm geschworen, und es geht los. */
++    /** Beim Bauen fallen Blumen und Samen herunter; im Film sollen sie nicht auf dem Teppich liegen. */
++    private static Step tidy() {
++        return Step.command("kill @e[type=item]");
++    }
++
 +    private static Step begin(int[] y) {
 +        return Step.server(level -> {
 +            for (String house : new String[] {"falkenstein", "goldbach", "schwanau"}) {
@@ -382,6 +387,7 @@ index 00000000..deeb486f
 +        steps.add(HonourShowcase.look(y, 0.5, 4.0, HALL - 2.0, 0.5, 4.0, HALL + 8.0));
 +        steps.add(Step.waitTicks(40));
 +        steps.add(Step.waitForChunks(900));
++        steps.add(tidy());
 +        steps.add(begin(y));
 +        steps.add((minecraft, t) -> t > 200 || CrownClient.scene() != null);
 +        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(new CrownScreen(CrownClient.scene()))));
@@ -401,6 +407,7 @@ index 00000000..deeb486f
 +        steps.add(HonourShowcase.look(y, 0.5, 5.6, HALL - 8.0, 0.5, 2.6, HALL + 8.0));
 +        steps.add(Step.waitTicks(30));
 +        steps.add(Step.waitForChunks(900));
++        steps.add(tidy());
 +        steps.add(begin(y));
 +        int[] times = {Rite.SPEAKS + 90, Rite.BRINGS + 60, Rite.RISES + 34, Rite.CROWNED + 30, Rite.STANDS + 30, Rite.ARCH + 30};
 +        for (int i = 0; i < times.length; i++) {
@@ -462,6 +469,7 @@ index 00000000..deeb486f
 +        }));
 +        steps.add(HonourShowcase.look(y, -2.0, 4.4, 17.0, 0.5, 2.0, 30.0));
 +        steps.add(Step.waitTicks(30));
++        steps.add(tidy());
 +        steps.add(begin(y));
 +        steps.add((minecraft, t) -> t > 1500 || Crownings.progress(lord().getUUID()) >= 10_000);
 +        steps.add(Step.once(minecraft -> WAY[0] = 0.0));
@@ -529,6 +537,7 @@ index 00000000..deeb486f
 +        steps.add(Step.command("time set 13900"));
 +        steps.add(HonourShowcase.look(y, 2.5, 2.1, 13.0, 0.0, 20.0, -46.0));
 +        steps.add(Step.waitTicks(60));
++        steps.add(tidy());
 +        steps.add(Step.server(level -> {
 +            lord().snapTo(HonourShowcase.OX + 0.5, y[0], HonourShowcase.OZ + 7.5, 180.0f, -20.0f);
 +            lord().setYHeadRot(180.0f);
@@ -2526,7 +2535,7 @@ index 00000000..5864ebbf
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
-index 8250106f..ac23695b 100644
+index 8250106f..dc1aab67 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 @@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
@@ -2538,8 +2547,29 @@ index 8250106f..ac23695b 100644
      private static final String CROOK = "wt_crook";
      private static final String TRUMPET = "wt_trumpet";
      private static final String DOLL = "wt_doll";
+@@ -268,6 +268,11 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
+         return habit;
+     }
+ 
++    /** Ob er im Stehen kleine Gesten macht (die Leibwache mit dem Schwert vor der Brust nicht). */
++    boolean idles(T mob) {
++        return true;
++    }
++
+     /** Kleine Gesten zwischendurch: wer allein ist, schaut sich um, kratzt sich, gähnt; wer Gesellschaft hat, redet; und wer einen Spieler kommen sieht, grüßt ihn. */
+     @Override
+     @Nullable String gesture(T mob, float partialTicks, float[] at) {
+@@ -300,7 +305,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
+             }
+             habit.told = null;
+         }
+-        boolean free = !this.armed(mob) && !mob.isWorking() && !mob.isRebel() && !mob.hasSurrendered() && mob.posture() == null && !mob.isPassenger() && !serves(mob)
++        boolean free = this.idles(mob) && !this.armed(mob) && !mob.isWorking() && !mob.isRebel() && !mob.hasSurrendered() && mob.posture() == null && !mob.isPassenger() && !serves(mob)
+                 && !TroopData.STAFF.contains(mob.trade());
+         double dx = mob.getX() - mob.xo;
+         double dz = mob.getZ() - mob.zo;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
-index fff9810f..8bd23a11 100644
+index fff9810f..0b553aba 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 @@ -3,6 +3,9 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
@@ -2606,7 +2636,7 @@ index fff9810f..8bd23a11 100644
          state.input.stanceTime = Float.NaN;
          double ticks = ticks(who, partialTicks);
          state.input.still = true;
-@@ -136,7 +170,37 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
+@@ -136,7 +170,43 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
      @Override
      @Nullable String weapon(RevellerEntity who) {
          String tool = who.tool();
@@ -2635,6 +2665,12 @@ index fff9810f..8bd23a11 100644
 +        return super.stance(who);
 +    }
 +
++    /** Wer Schwert, Banner oder Kissen trägt, winkt und streckt sich nicht. */
++    @Override
++    boolean idles(RevellerEntity who) {
++        return !carries(who) && !who.tool().equals(SWORD) && !who.tool().equals(BANNER);
++    }
++
 +    @Override
 +    @Nullable String gait(RevellerEntity who) {
 +        String loop = who.loop();
@@ -2645,7 +2681,7 @@ index fff9810f..8bd23a11 100644
      }
  
      @Override
-@@ -145,6 +209,8 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
+@@ -145,6 +215,8 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
          if (state instanceof State reveller) {
              reveller.juggles = -1.0f;
              reveller.wheel = 0.0f;
@@ -2654,7 +2690,7 @@ index fff9810f..8bd23a11 100644
          }
          super.extractRenderState(who, state, partialTicks);
      }
-@@ -160,6 +226,33 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
+@@ -160,6 +232,33 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
          }
      }
  
@@ -4377,10 +4413,10 @@ index 00000000..a6026348
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Hall.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Hall.java
 new file mode 100644
-index 00000000..11b00cd5
+index 00000000..1e68be86
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/crown/Hall.java
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,144 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.crown;
 +
 +import io.github.sirschrolli.kingdomsatwar.court.Court;
@@ -4466,12 +4502,17 @@ index 00000000..11b00cd5
 +            if (d <= 6) {
 +                floor = y;
 +            }
-+            if (d > 4 && level.canSeeSky(BlockPos.containing(ground).above(2))) {
++            if (d > 4 && open(level, BlockPos.containing(ground))) {
 +                length = d - 1.0;
 +                break;
 +            }
 +        }
 +        return new Hall(throne.immutable(), facing, length, floor);
++    }
++
++    /** Unter freiem Himmel: nach der Höhenkarte, nicht nach dem Licht (das ist in einem eben gebauten Saal noch nicht ausgerechnet). */
++    private static boolean open(ServerLevel level, BlockPos ground) {
++        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, ground.getX(), ground.getZ()) <= ground.getY() + 2;
 +    }
 +
 +    private static boolean door(ServerLevel level, BlockPos pos) {
@@ -7120,7 +7161,7 @@ index e6af5595..08fd8e3e 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
-index 8994ee1b..7c92dcfa 100644
+index 8994ee1b..c40f55a5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 @@ -41,7 +41,7 @@ public final class SessionState {
@@ -7132,6 +7173,14 @@ index 8994ee1b..7c92dcfa 100644
              "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
              "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD", "festival.fair.Fairs: FAIRS",
              "war.feud.RealmChart: JOBS",
+@@ -117,7 +117,6 @@ public final class SessionState {
+             "camp.Camp: CLAIMS",
+             "campfire.Campfires: CHECKED",
+             "economy.citizen.CatchUp: SEEN WAITING PACE",
+-            "economy.town.Coronation: RUNNING",
+             "economy.town.TownLife: ALARMS WARNED NEEDS",
+             "economy.town.Upkeep: STATES GONE",
+             "festival.Festivals: GREETED", "festival.fair.Markets: GREETED", "festival.fair.Oracle: TOLD",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/Tidings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/Tidings.java
 new file mode 100644
 index 00000000..cd9fb362
