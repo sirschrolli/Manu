@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "sworn": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.noble_oath.description"
+    },
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.noble_oath.title"
+    }
+  },
+  "requirements": [
+    [
+      "sworn"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "heard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.herald.description"
+    },
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.herald.title"
+    }
+  },
+  "requirements": [
+    [
+      "heard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

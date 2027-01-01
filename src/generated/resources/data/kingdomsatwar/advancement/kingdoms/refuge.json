@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/hot_meal",
+  "criteria": {
+    "taken_in": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.refuge.description"
+    },
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.refuge.title"
+    }
+  },
+  "requirements": [
+    [
+      "taken_in"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

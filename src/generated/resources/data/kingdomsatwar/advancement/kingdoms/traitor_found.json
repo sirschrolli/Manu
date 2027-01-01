@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/noble_oath",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.traitor_found.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.traitor_found.title"
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

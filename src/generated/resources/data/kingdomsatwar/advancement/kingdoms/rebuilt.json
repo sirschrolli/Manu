@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/refuge",
+  "criteria": {
+    "rebuilt": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.rebuilt.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:scaffolding"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.rebuilt.title"
+    }
+  },
+  "requirements": [
+    [
+      "rebuilt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

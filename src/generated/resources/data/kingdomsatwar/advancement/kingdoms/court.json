@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/hot_meal",
+  "criteria": {
+    "held": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.court.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:throne"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.court.title"
+    }
+  },
+  "requirements": [
+    [
+      "held"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

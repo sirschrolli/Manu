@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/noble_oath",
+  "criteria": {
+    "survived": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.survived_assassins.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.survived_assassins.title"
+    }
+  },
+  "requirements": [
+    [
+      "survived"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

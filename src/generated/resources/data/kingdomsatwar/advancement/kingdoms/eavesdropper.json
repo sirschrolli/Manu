@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/noble_oath",
+  "criteria": {
+    "heard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.eavesdropper.description"
+    },
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.eavesdropper.title"
+    }
+  },
+  "requirements": [
+    [
+      "heard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
