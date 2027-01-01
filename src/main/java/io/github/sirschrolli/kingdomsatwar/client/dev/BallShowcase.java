@@ -44,11 +44,15 @@ final class BallShowcase {
     }
 
     /** Im Festgewand: Krone und Wams statt der Rüstung (der Mantel kommt dazu, wenn er da ist). */
-    private static void dress(ServerPlayer lord) {
+    static void dress(ServerPlayer lord) {
         lord.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
         lord.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x24408F));
         lord.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x25232E));
         lord.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x4A2E1B));
+    }
+
+    static void mantle(ServerPlayer lord) {
+        WornAccessories.set(lord, WornAccessories.of(lord).with(AccessorySlot.CLOAK.first(), new ItemStack(Crowning.ROYAL_MANTLE.get())));
     }
 
     private static ItemStack dyed(Item item, int color) {
@@ -87,7 +91,7 @@ final class BallShowcase {
             Nobles.swear(lord(), "schwanau", null);
             Goodwill.set(level, Realm.byId("eisenmark"), lord().getUUID(), 30);
             Goodwill.set(level, Realm.byId("rabenstein"), lord().getUUID(), -25);
-            WornAccessories.set(lord(), WornAccessories.of(lord()).with(AccessorySlot.CLOAK.first(), new ItemStack(Crowning.ROYAL_MANTLE.get())));
+            mantle(lord());
             BlockPos throne = new BlockPos(HonourShowcase.OX, y[0] + 4, HonourShowcase.OZ + HALL + 8);
             lord().stopRiding();
             SeatEntity.sit(level, throne, ModBlocks.THRONE.get().seatHeight(), Direction.NORTH, lord());
@@ -199,7 +203,7 @@ final class BallShowcase {
             Balls.hurry(lord(), 8.0);
         }));
         IntConsumer moves = f -> server(BallShowcase::led);
-        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 1.75));
+        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 3.3));
         dance(steps, y, "film_mittanz", 300.64, 150, moves, t -> host(y, 3.5, 1.7));
         steps.add(leave());
     }

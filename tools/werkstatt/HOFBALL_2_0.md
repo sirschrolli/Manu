@@ -24,3 +24,8 @@ Darauf bauen später Geschenke und Geiseln, Handelssperren und die zerfallenden 
 - Der Tanz wird aus dem Schlag der Musik gerechnet (`festival/ball/BallDance`), auf dem Server und in jedem Spiel gleich, wie der Reigen (`festival/fair/Choreography`).
   Bahn: zwei Geraden (Länge S) und zwei Halbkreise (Radius R); innen der Herr, außen die Dame, er hält ihre Linke in seiner Rechten.
 - Ablauf: `festival/ball/Balls` (läuft gerade, Buch der Bälle), `BallNight` (ein Abend), `BallTalks` (Gespräche über `TalkPayload`), `BallTrouble` (Zwischenfälle).
+- Festschmuck: `festival/ball/BallDecor` – Kerzenleuchter und Rosengirlanden sind Wesen (`FairProp.CANDLES`, `ROSES`), das Licht sind unsichtbare Lichtblöcke; wo sie stehen, merkt sich das Buch der Bälle (`Balls.Book`), damit nach einem Absturz nichts zurückbleibt.
+- Beim Streit treten alle zurück und schauen zu (`BallNight.makeRoom`).
+- Film: `tools/werkstatt/filme/film31.py`; die Tanzszenen schließen in der Musik aneinander an (im Protokoll steht, bei welchem Achtel jede beginnt).
+
+**Geschickt am 2.1.2027, 0:35 (Vorschau 31).** Offen: seine Note.

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/ball",
+  "criteria": {
+    "danced": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_dance.description"
+    },
+    "icon": {
+      "id": "minecraft:rose_bush"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_dance.title"
+    }
+  },
+  "requirements": [
+    [
+      "danced"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

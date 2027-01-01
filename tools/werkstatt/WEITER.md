@@ -1,9 +1,9 @@
-# Stand 1.1.2027, 22:33 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 30 und der Trailer (geschickt)
+# Stand 2.1.2027, 0:36 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 31 und der Trailer (geschickt)
 
-**Woran gerade gearbeitet wird:** der **Hofball** (Java 2.0 Vorschau 31, seine Wahl „Gäste aus allen Reichen im Schloss“): Entwurf und Stand in `HOFBALL_2_0.md`; Kleider in `tools/entitygen/rulers/truppen_ball.py`, Bewegungen in `truppen_alltag.ball()`.
-- **Danach:** Diplomatie, Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+**Woran gerade gearbeitet wird:** **Geschenke, Gesandtschaften und Mündel** (Java 2.0 Vorschau 32, seine Wahl „Geschenke und Geiseln: Frieden sichern wie im Mittelalter“): Entwurf und Stand in `DIPLOMATIE_2_0.md`; Paket `embassy`, Truhe in `tools/kueche/gaben.py`, Bewegungen `truppen_alltag.gesandtschaft()`, Buch in `truppen_ball.geraet`. Spieltests `embassy_*` sind grün.
+- **Danach:** Handelssperren und zerfallende Reiche (`DIPLOMATIE_2_0.md`), Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
 
-**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 30 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 31 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 31 – Der Hofball** (2.1.2027, 0:35; Commit 4d023810, Push-Lauf 53213488251 grün; `kingdomsatwar-2.0.0-vorschau31.jar`, 284 MB; dazu „Java 2.0 Vorschau 31 Hofball.mp4“). Gäste aus allen Reichen im Thronsaal, Einzug, zwei Tänze, Mittanzen, Gespräche, Wohlwollen (`war/Goodwill`), Kelch und Streit, Festschmuck (`festival/ball/BallDecor`, Modelle `tools/kueche/festsaal.py`);
+  alles dazu in `HOFBALL_2_0.md`. Netzwerk-Fassung 51. Die erzeugten Dateien sind übernommen. **Offen: seine Note.**
+  **Lehren:** In einer Türöffnung findet die Suche nach dem Boden das Dach – wer geführt wird, schwebt dann; Vorführungen im Thronsaal mit `CourtShowcase.town(…, 1, …)` (Königshalle, die man heute baut) statt des schlichten ersten Entwurfs; zum Holen einer JAR müssen rund 850 MB frei sein (sonst bricht `java_holen.sh` mittendrin ab, und der Hilfszweig muss von Hand geleert werden).
 - **Java 2.0 Vorschau 30 – Das tiefe Urmeer** (1.1.2027, 22:27; Commit cf4e1e22, Push-Lauf 53200143062 grün; `kingdomsatwar-2.0.0-vorschau30.jar`, 283 MB; dazu „Java 2.0 Vorschau 30 Tiefes Urmeer.mp4“, 22:33). 600 Blöcke tief, neue Landschaften, Tiefenschlinger, Blitzaal, eigene Klänge; alles dazu in
   `URMEER_SCHROLLI_2_0.md` und `KLANG_2_0.md` (Teil 3). Das Urmeer wird beim ersten Start neu erschaffen (`urmeer/OldUrmeer`, alter Ordner unter `kingdomsatwar_alt`). Netzwerk-Fassung 50. Die erzeugten Dateien sind übernommen. **Offen: seine Note** (Tiefe und Fische, 1 bis 10).
   **Lehre:** Aufnahmen vom Urmeer brauchen `DATEN=1`, solange die erzeugten Dateien im Repo älter sind als der Code; die ersten Bilder jeder Szene einzeln ansehen (steckt die Kamera in einem Block, sieht es aus wie über Wasser).

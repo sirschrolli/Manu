@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/ball",
+  "criteria": {
+    "caught": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_poison.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:poisonous_potato"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_poison.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -47,7 +47,8 @@ def _passend(szenen):
     return out
 
 
-def baue(ziel, szenen, name, betten=(), musik=(), crf=25):
+def baue(ziel, szenen, name, betten=(), musik=(), crf=25, hell=1.0, hart=()):
+    """``hell``: so viel heller (Gammawert; auf dem Handy wirken Innenräume sonst dunkel); ``hart``: Nummern der Szenen, die ohne Blende an die vorige anschließen."""
     szenen = _passend(szenen)
     tmp = Path('/tmp/vs') / name; tmp.mkdir(exist_ok=True)
     langsam = lambda f: float(f.split('@')[1]) if '@' in f else 1.0
@@ -85,10 +86,10 @@ def baue(ziel, szenen, name, betten=(), musik=(), crf=25):
                 ein = ['-i', B + f]
         else:
             weich = ',minterpolate=fps=40:mi_mode=blend' if zeit > 1 else ''
-            bild = f"[0:v]trim=start_frame={a * 2}:end_frame={b * 2},setpts=N*{zeit}/40/TB{weich},fps=40,scale=1280:720,format=yuv420p[v];"
+            bild = f"[0:v]trim=start_frame={a * 2}:end_frame={b * 2},setpts=N*{zeit}/40/TB{weich},fps=40,scale=1280:720{f',eq=gamma={hell}:saturation={1 + (hell - 1) * .35:.3f}' if hell != 1.0 else ''},format=yuv420p[v];"
             ein = ['-i', B + f]
         fc = (bild + f"[1:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1,fade=t=out:st={ende}:d=0.4:alpha=1[t];"
-              f"[v][t]overlay=0:0{'' if i == 0 else ',fade=t=in:st=0:d=0.2'},fade=t=out:st={dauer - .3}:d=0.3[o]")
+              f"[v][t]overlay=0:0{'' if i == 0 or i in hart else ',fade=t=in:st=0:d=0.2'}{'' if i + 1 in hart else f',fade=t=out:st={dauer - .3}:d=0.3'}[o]")
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *ein, '-loop', '1', '-t', str(dauer), '-i', str(png), '-filter_complex', fc, '-map', '[o]', '-t', str(dauer), '-r', '40',
                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(crf), '-maxrate', '5600k', '-bufsize', '11200k', '-pix_fmt', 'yuv420p', str(aus)], check=True)
         teile.append(aus)

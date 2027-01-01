@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "hosted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:wine"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball.title"
+    }
+  },
+  "requirements": [
+    [
+      "hosted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
