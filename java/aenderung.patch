@@ -373,166 +373,6 @@ index 00000000..c70ee0fa
 +        }
 +    }
 +}
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-index 0ec03e3b..98421f30 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-@@ -52,19 +52,19 @@ import net.minecraft.world.phys.Vec3;
- 
- /** Orden, Ehrenmal und Triumphzug im Bild (seit 2.0, Teil 10). */
- final class HonourShowcase {
--    private static final int OX = 12_000;
--    private static final int OZ = 12_000;
-+    static final int OX = 12_000;
-+    static final int OZ = 12_000;
-     private static final int WIDE = 84;
-     /** Halbmesser des Platzes, um den der Zug zieht. */
-     private static final double RING = 13.5;
- 
-     private HonourShowcase() {}
- 
--    private static ServerPlayer player(ServerLevel level) {
-+    static ServerPlayer player(ServerLevel level) {
-         return level.getServer().getPlayerList().getPlayers().getFirst();
-     }
- 
--    private static void eye(int[] y, Vec3 eye, Vec3 target) {
-+    static void eye(int[] y, Vec3 eye, Vec3 target) {
-         LocalPlayer player = Minecraft.getInstance().player;
-         Vec3 d = target.subtract(eye);
-         float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
-@@ -75,24 +75,24 @@ final class HonourShowcase {
-         player.yHeadRot = player.yHeadRotO = yaw;
-     }
- 
--    private static Step look(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
-+    static Step look(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
-         return Step.once(minecraft -> eye(y, new Vec3(ex, ey, ez), new Vec3(tx, ty, tz)));
-     }
- 
--    private static void film(Deque<Step> steps, int[] y, String name, int ticks, IntConsumer before, DoubleFunction<Vec3[]> path) {
-+    static void film(Deque<Step> steps, int[] y, String name, int ticks, IntConsumer before, DoubleFunction<Vec3[]> path) {
-         steps.add(Step.record(name, ticks, before, f -> 2, t -> {
-             Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
-             eye(y, now[0], now[1]);
-         }));
-     }
- 
--    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
-+    static Vec3 mix(Vec3 a, Vec3 b, double t) {
-         double s = t * t * (3.0 - 2.0 * t);
-         return a.add(b.subtract(a).scale(s));
-     }
- 
-     /** Eine Wiese, auf der nichts von selbst erscheint. */
--    private static void land(Deque<Step> steps, int[] y, int time, boolean town) {
-+    static void land(Deque<Step> steps, int[] y, int time, boolean town) {
-         boolean[] ready = {false};
-         steps.add(Step.hud(false));
-         steps.add(Step.once(minecraft -> {
-@@ -161,7 +161,7 @@ final class HonourShowcase {
-         return man;
-     }
- 
--    private static void crown(ServerPlayer lord) {
-+    static void crown(ServerPlayer lord) {
-         lord.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
-         lord.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-         lord.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
-@@ -295,7 +295,7 @@ final class HonourShowcase {
-     }
- 
-     /** Ein Haus mit der Vorderseite zur Straße: {@code side} −1 links (Westen), 1 rechts; gibt zurück, wo das nächste beginnt. */
--    private static int lot(ServerLevel level, int y, Town town, BuildingType type, int side, int front, int z) {
-+    static int lot(ServerLevel level, int y, Town town, BuildingType type, int side, int front, int z) {
-         Rotation turn = side < 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90;
-         int[] b = extent(type, turn);
-         int x = side < 0 ? -front - b[1] : front - b[0];
-@@ -311,7 +311,7 @@ final class HonourShowcase {
-         return new int[] {Math.min(p.getX(), q.getX()), Math.max(p.getX(), q.getX()), Math.min(p.getZ(), q.getZ()), Math.max(p.getZ(), q.getZ())};
-     }
- 
--    private static void post(ServerLevel level, int y, double x, double z, boolean flag) {
-+    static void post(ServerLevel level, int y, double x, double z, boolean flag) {
-         BlockPos foot = BlockPos.containing(OX + x, y, OZ + z);
-         level.setBlock(foot, Blocks.COBBLESTONE_WALL.defaultBlockState(), Block.UPDATE_ALL);
-         for (int i = 1; i <= 2; i++) {
-@@ -328,7 +328,8 @@ final class HonourShowcase {
-         };
-     }
- 
--    static void triumph(Deque<Step> steps) {
-+    /** {@code all}: der ganze Zug; sonst nur die Feier am Banner. */
-+    static void triumph(Deque<Step> steps, boolean all) {
-         int[] y = new int[1];
-         ServerPlayer[] guest = {null};
-         double[] s = {0.0, 0.0};
-@@ -411,32 +412,36 @@ final class HonourShowcase {
-         }));
-         steps.add(ride(guest, y, s, 0.12, 110));
-         IntConsumer walk = f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.14));
--        // ---------------------------------------------------------------- die Straße herauf
--        film(steps, y, "film_triumph_strasse", 170, walk, t -> {
--            Vec3 lord = way(s[1]);
--            return new Vec3[] {lord.add(mix(new Vec3(-1.6, 2.3, -8.0), new Vec3(1.9, 2.9, -7.0), t)), lord.add(0.0, 1.7, 2.0)};
--        });
--        steps.add(Step.screenshot("triumph_strasse"));
--        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
--        // ---------------------------------------------------------------- vom Straßenrand aus
--        film(steps, y, "film_triumph_rand", 170, walk, t -> new Vec3[] {mix(new Vec3(-4.3, 3.0, 14.6), new Vec3(-3.9, 2.5, 15.2), t), mix(new Vec3(0.3, 1.5, 21.0), new Vec3(1.6, 1.2, 19.0), t)});
--        steps.add(Step.screenshot("triumph_rand"));
--        // ---------------------------------------------------------------- vom Banner aus rings um den Platz
--        film(steps, y, "film_triumph_platz", 210, walk, t -> {
--            Vec3 lord = way(Math.max(0.0, s[1] - 5.0));
--            double a = Math.atan2(lord.z, lord.x);
--            return new Vec3[] {new Vec3(-Math.cos(a) * 2.6, 4.6, -Math.sin(a) * 2.6), new Vec3(lord.x, 1.5, lord.z)};
--        });
--        steps.add(Step.screenshot("triumph_platz"));
--        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
-+        if (all) {
-+            // ---------------------------------------------------------------- die Straße herauf
-+            film(steps, y, "film_triumph_strasse", 170, walk, t -> {
-+                Vec3 lord = way(s[1]);
-+                return new Vec3[] {lord.add(mix(new Vec3(-1.6, 2.3, -8.0), new Vec3(1.9, 2.9, -7.0), t)), lord.add(0.0, 1.7, 2.0)};
-+            });
-+            steps.add(Step.screenshot("triumph_strasse"));
-+            steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
-+            // ---------------------------------------------------------------- vom Straßenrand aus
-+            film(steps, y, "film_triumph_rand", 170, walk, t -> new Vec3[] {mix(new Vec3(-4.3, 3.0, 14.6), new Vec3(-3.9, 2.5, 15.2), t), mix(new Vec3(0.3, 1.5, 21.0), new Vec3(1.6, 1.2, 19.0), t)});
-+            steps.add(Step.screenshot("triumph_rand"));
-+            // ---------------------------------------------------------------- vom Banner aus rings um den Platz
-+            film(steps, y, "film_triumph_platz", 210, walk, t -> {
-+                Vec3 lord = way(Math.max(0.0, s[1] - 5.0));
-+                double a = Math.atan2(lord.z, lord.x);
-+                return new Vec3[] {new Vec3(-Math.cos(a) * 2.6, 4.6, -Math.sin(a) * 2.6), new Vec3(lord.x, 1.5, lord.z)};
-+            });
-+            steps.add(Step.screenshot("triumph_platz"));
-+            steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
-+        }
-         // ---------------------------------------------------------------- am Banner, in der Dämmerung
--        steps.add(Step.command("time set 13100"));
-+        steps.add(Step.command("time set 12850"));
-         steps.add((minecraft, t) -> {
-             minecraft.getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.2));
--            return s[0] > 62.0 - RING + RING * Math.PI * 2.0 + 3.0 || t > 1200;
-+            return s[0] > 62.0 - RING + RING * Math.PI * 2.0 + 2.0 || t > 1400;
-         });
--        film(steps, y, "film_triumph_feier", 260, walk, t -> new Vec3[] {mix(new Vec3(-5.5, 1.9, -6.6), new Vec3(-3.6, 1.7, -8.4), t), mix(new Vec3(0.6, 2.2, 6.0), new Vec3(0.4, 8.5, 6.0), t)});
-+        film(steps, y, "film_triumph_feier", 110, walk, t -> new Vec3[] {mix(new Vec3(5.6, 2.1, -0.6), new Vec3(3.6, 1.9, -1.4), t), mix(new Vec3(-0.4, 1.9, 8.0), new Vec3(-0.2, 2.2, 7.0), t)});
-         steps.add(Step.screenshot("triumph_feier"));
-+        film(steps, y, "film_triumph_feuerwerk", 130, walk, t -> new Vec3[] {mix(new Vec3(-15.0, 3.2, -15.0), new Vec3(-17.0, 6.5, -18.0), t), mix(new Vec3(1.0, 7.5, 4.0), new Vec3(1.0, 11.0, 4.0), t)});
-+        steps.add(Step.screenshot("triumph_feuerwerk"));
-         steps.add(Step.server(level -> {
-             KingdomsAtWar.LOGGER.info("[Showcase] Zug am Ende: {}", Triumph.progress(guest[0].getUUID()));
-             ShowcaseGuest.leave(level, guest[0]);
-@@ -453,6 +458,7 @@ final class HonourShowcase {
-         mover.snapTo(OX + at.x, y, OZ + at.z, Mth.approachDegrees(mover.getYRot(), yaw, 10.0f), 0.0f);
-         mover.setYHeadRot(mover.getYRot());
-         mover.setYBodyRot(mover.getYRot());
-+        mover.setOnGround(true);
-         if (mover != lord) {
-             lord.setYRot(mover.getYRot());
-             lord.setYHeadRot(mover.getYRot());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
 new file mode 100644
 index 00000000..b5c09896
@@ -898,33 +738,18 @@ index 00000000..b5c09896
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 361be484..9d03ab36 100644
+index 89fcb085..9d03ab36 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -160,7 +160,10 @@ final class Showcase {
-                 case "burg_belagerung" -> LeaguerShowcase.siege(steps);
-                 case "burg_verwalten" -> HoldingShowcase.govern(steps);
+@@ -162,6 +162,8 @@ final class Showcase {
                  case "ehrenmal" -> HonourShowcase.honour(steps);
--                case "triumph" -> HonourShowcase.triumph(steps);
-+                case "triumph" -> HonourShowcase.triumph(steps, true);
-+                case "triumph_feier" -> HonourShowcase.triumph(steps, false);
+                 case "triumph" -> HonourShowcase.triumph(steps, true);
+                 case "triumph_feier" -> HonourShowcase.triumph(steps, false);
 +                case "dorf_ruine" -> RuinShowcase.village(steps);
 +                case "fluechtlinge" -> RuinShowcase.refugees(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
-index 1cd2e926..17001c4d 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
-@@ -43,6 +43,7 @@ final class ShowcaseGuest {
-         guest.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw, 0.0f, true);
-         guest.setYHeadRot(yaw);
-         guest.setYBodyRot(yaw);
-+        guest.setOnGround(true);                                                               // (das meldet sonst sein eigenes Spiel; ohne es hängt er in der Luft)
-         return guest;
-     }
- 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 index 2373fb86..685db2a5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
@@ -1155,29 +980,6 @@ index 00000000..8826e4b8
 +        text.add("ruin.kingdomsatwar.command.town", "You need a settlement for that.", "Dafür brauchst du eine Siedlung.");
 +    }
 +}
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
-index 6071d7d6..d6591330 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Coronation.java
-@@ -248,12 +248,17 @@ public final class Coronation {
- 
-     /** Eine Rakete im Kreis um {@code throne} ({@code t}: die wievielte, bestimmt Farbe und Ort). */
-     public static void launchFirework(ServerLevel level, BlockPos throne, int t) {
-+        launchFirework(level, throne, t, 2);
-+    }
-+
-+    /** Wie oben; {@code flight}: wie hoch sie steigt (1: knapp über die Dächer). */
-+    public static void launchFirework(ServerLevel level, BlockPos throne, int t, int flight) {
-         int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}, {0x8E44AD, 0xF2C23A}};
-         int[] pick = colors[(t / 12) % colors.length];
-         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
-         FireworkExplosion explosion = new FireworkExplosion(t % 24 == 0 ? FireworkExplosion.Shape.LARGE_BALL : FireworkExplosion.Shape.STAR,
-                 IntList.of(pick[0]), IntList.of(pick[1]), true, true);
--        rocket.set(DataComponents.FIREWORKS, new Fireworks(2, List.of(explosion)));
-+        rocket.set(DataComponents.FIREWORKS, new Fireworks(flight, List.of(explosion)));
-         double a = t * 0.9;
-         double x = throne.getX() + 0.5 + Mth.cos((float) a) * 8;
-         double z = throne.getZ() + 0.5 + Mth.sin((float) a) * 8;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownManager.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownManager.java
 index d2e0c4b2..aa5fb7ad 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/TownManager.java
@@ -1245,10 +1047,10 @@ index 8c03e899..5b7d73ac 100644
          CivilGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
 new file mode 100644
-index 00000000..77f9c23d
+index 00000000..2160a490
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,179 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
@@ -1388,6 +1190,7 @@ index 00000000..77f9c23d
 +        TownManager.buildInstantly(level, town, BuildingType.HOUSE, TownGameTests.originFor(helper, BuildingType.HOUSE, 36, 12), Rotation.NONE);
 +        int beds = town.freeBeds();
 +        helper.assertTrue(beds >= 3, "Nur " + beds + " Betten");
++        Refugees.edge = 21.0;
 +        helper.assertTrue(Refugees.force(level, town) && Refugees.first(level) == Refugees.Stage.ROAD, "Niemand kommt");
 +        int adults = people(helper, DisplacedEntity.Role.REFUGEE).size();
 +        int children = people(helper, DisplacedEntity.Role.CHILD).size();
@@ -1415,6 +1218,7 @@ index 00000000..77f9c23d
 +                helper.assertTrue(Refugees.first(level) == Refugees.Stage.ASKING && Reputation.points(lord) == before, "Ohne Essen verpflegt");
 +                lord.getInventory().add(new ItemStack(Items.BREAD, 20));
 +                Refugees.answerFirst(lord, Refugees.FEED);
++                Refugees.edge = 64.0;
 +                helper.assertTrue(Refugees.first(level) == Refugees.Stage.LEAVING && Reputation.points(lord) > before && lord.getInventory().countItem(Items.BREAD) < 20, "Nicht verpflegt: " + Refugees.first(level));
 +                Refugees.reset(level);
 +                level.getEntitiesOfClass(DisplacedEntity.class, new AABB(town.banner()).inflate(120.0), e -> true).forEach(DisplacedEntity::discard);
@@ -1789,21 +1593,6 @@ index aad6d30a..cbbd6193 100644
      /** Schuldet das Reich ihm einen Gefallen? {@code use}: Er löst ihn ein. */
      public static boolean favour(ServerLevel level, Realm realm, UUID player, boolean use) {
          Book book = book(level);
-diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-index ecb78fb4..483e50bc 100644
---- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-+++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-@@ -550,8 +550,8 @@ public final class Triumph {
-             level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 1.3f, 1.0f);
-             level.playSound(null, lord.blockPosition(), ModSounds.MYSTIK_APPLAUSE.get(), SoundSource.NEUTRAL, 0.9f, 1.0f);
-         }
--        if (t > 20 && t < FEAST - 40 && t % 12 == 0) {
--            Coronation.launchFirework(level, town.banner(), t);
-+        if (t > 20 && t < FEAST - 30 && t % 9 == 0) {
-+            Coronation.launchFirework(level, town.banner(), t, t % 36 == 0 ? 2 : 1);
-         }
-         if (t % 2 == 0) {
-             level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 5.0, lord.getZ(), 4, 4.0, 0.6, 4.0, 0.0);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java
 new file mode 100644
 index 00000000..87803bc2
@@ -2216,10 +2005,10 @@ index 00000000..87803bc2
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
 new file mode 100644
-index 00000000..06a21fa8
+index 00000000..2cfef6c6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
-@@ -0,0 +1,385 @@
+@@ -0,0 +1,395 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
@@ -2452,8 +2241,10 @@ index 00000000..06a21fa8
 +    private static final class Journey extends Goal {
 +        private final DisplacedEntity who;
 +        private int wait;
++        /** So oft kam er seitdem dem Ziel nicht näher als {@code best}. */
 +        private int stuck;
-+        private Vec3 last = Vec3.ZERO;
++        private double best;
++        private @Nullable Vec3 to;
 +
 +        Journey(DisplacedEntity who) {
 +            this.who = who;
@@ -2473,8 +2264,7 @@ index 00000000..06a21fa8
 +        @Override
 +        public void start() {
 +            this.wait = 0;
-+            this.stuck = 0;
-+            this.last = this.who.position();
++            this.to = null;
 +        }
 +
 +        @Override
@@ -2492,14 +2282,23 @@ index 00000000..06a21fa8
 +                return;
 +            }
 +            this.wait = 30 + this.who.random.nextInt(10);
-+            this.stuck = this.who.position().distanceToSqr(this.last) < 0.3 ? this.stuck + 1 : 0;
-+            this.last = this.who.position();
 +            Vec3 away = to.subtract(this.who.position());
 +            double far = Math.hypot(away.x, away.z);
++            if (!to.equals(this.to)) {
++                this.to = to;
++                this.best = Double.MAX_VALUE;
++                this.stuck = 0;
++            }
++            if (far < this.best - 0.8) {
++                this.best = far;
++                this.stuck = 0;
++            } else {
++                this.stuck++;
++            }
 +            Vec3 next = to;
-+            if (far > 20.0 || this.stuck > 1) {
++            if (far > 20.0 || this.stuck > 2) {
 +                double step = Math.min(16.0, far);
-+                double turn = this.stuck == 0 ? 0.0 : (this.who.random.nextDouble() - 0.5) * Math.min(2.6, 0.9 * this.stuck);
++                double turn = this.stuck < 2 ? 0.0 : (this.who.random.nextDouble() - 0.5) * Math.min(2.8, 0.7 * this.stuck);
 +                double a = Math.atan2(away.z, away.x) + turn;
 +                next = this.who.position().add(Math.cos(a) * step, 0.0, Math.sin(a) * step);
 +                next = new Vec3(next.x, this.who.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(next.x), Mth.floor(next.z)), next.z);
@@ -2508,7 +2307,7 @@ index 00000000..06a21fa8
 +            if (path != null) {
 +                this.who.getNavigation().moveTo(path, this.who.pace);
 +            }
-+            if (this.stuck > 9 && far < 90.0) {
++            if (this.stuck > 11 && far < 90.0) {
 +                // er kommt einfach nicht durch: dann eben ohne ihn zu quälen das letzte Stück
 +                this.who.teleportTo(to.x, to.y, to.z);
 +                this.stuck = 0;
@@ -2607,10 +2406,10 @@ index 00000000..06a21fa8
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
 new file mode 100644
-index 00000000..ed4de35e
+index 00000000..2300f250
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
-@@ -0,0 +1,767 @@
+@@ -0,0 +1,770 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
 +import com.mojang.serialization.Codec;
@@ -2984,13 +2783,16 @@ index 00000000..ed4de35e
 +        return false;
 +    }
 +
++    /** So weit (Blöcke) vom Banner tauchen sie höchstens auf (die Prüfungen nehmen weniger: Ihre Felder sind klein und ummauert). */
++    public static double edge = 64.0;
++
 +    /** Sie kommen am Rand der Siedlung an, von dort, wo ihr Dorf lag. */
 +    static void arrive(ServerLevel level, Group group, Town town) {
 +        double to = Math.atan2(group.origin.getZ() - town.banner().getZ(), group.origin.getX() - town.banner().getX());
 +        Vec3 start = null;
 +        search:
 +        for (double off : new double[] {0.0, 0.3, -0.3, 0.7, -0.7, 1.2, -1.2, 2.0, -2.0, 3.0}) {
-+            for (double r = Math.min(64.0, town.radius() + 6.0); r > 18.0; r -= 6.0) {
++            for (double r = Math.min(edge, town.radius() + 6.0); r > 15.0; r -= 6.0) {
 +                int x = Mth.floor(town.banner().getX() + Math.cos(to + off) * r);
 +                int z = Mth.floor(town.banner().getZ() + Math.sin(to + off) * r);
 +                if (!level.hasChunk(x >> 4, z >> 4)) {
