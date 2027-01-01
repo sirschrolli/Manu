@@ -12,7 +12,7 @@ index c732a65f..2b9dcf98 100644
                  case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                  case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-index e28d88ad..d40b5975 100644
+index e28d88ad..625174e5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 @@ -40,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
@@ -23,10 +23,19 @@ index e28d88ad..d40b5975 100644
  import net.minecraft.world.entity.Mob;
  import net.minecraft.world.entity.ai.attributes.Attributes;
  import net.minecraft.world.entity.decoration.Mannequin;
-@@ -295,6 +296,11 @@ final class TrailerShowcase {
+@@ -292,9 +293,19 @@ final class TrailerShowcase {
+ 
+     /** {@code parts}: so viele Bilder je Tick (für Zeitlupen). {@code path}: Auge und Ziel, von der Mitte aus; die Kamera steht schon vorher am Anfang der Fahrt. */
+     private static void film(Deque<Step> steps, String name, int fov, int ticks, int parts, IntConsumer before, DoubleFunction<Vec3[]> path) {
++        film(steps, name, fov, ticks, parts, 0, ticks, before, path);
++    }
++
++    /** Wie oben; gebraucht wird nur das Stück von Tick {@code from} bis {@code to}, davor und danach genügt ein Bild je Tick. */
++    private static void film(Deque<Step> steps, String name, int fov, int ticks, int parts, int from, int to, IntConsumer before, DoubleFunction<Vec3[]> path) {
          int pictures = Integer.getInteger("kingdomsatwar.teile", parts);
          steps.add(Step.once(minecraft -> minecraft.options.fov().set(fov)));
-         steps.add(Step.record("film_" + name, ticks, before, f -> pictures, t -> {
+-        steps.add(Step.record("film_" + name, ticks, before, f -> pictures, t -> {
++        steps.add(Step.record("film_" + name, ticks, before, f -> f >= from && f < to ? pictures : 1, t -> {
 +            for (Entity e : Minecraft.getInstance().level.entitiesForRendering()) {
 +                if (e instanceof LivingEntity living && living.deathTime <= 0) {
 +                    living.hurtTime = 0;                                                     // (kein rotes Aufleuchten bei jedem Treffer)
@@ -35,7 +44,7 @@ index e28d88ad..d40b5975 100644
              Vec3[] now = path.apply(Math.max(0.0, t));
              look(now[0], now[1]);
          }));
-@@ -424,14 +430,14 @@ final class TrailerShowcase {
+@@ -424,14 +435,14 @@ final class TrailerShowcase {
      static void scene(Deque<Step> steps, String which) {
          boolean storm = which.equals("trailer_burg");
          boolean cave = which.equals("trailer_hort");
@@ -52,7 +61,7 @@ index e28d88ad..d40b5975 100644
              minecraft.options.fov().set(50);
              ShowcaseRunner.hideHand = true;
          }));
-@@ -552,17 +558,19 @@ final class TrailerShowcase {
+@@ -552,17 +563,19 @@ final class TrailerShowcase {
                  }
              }
              for (int x = -12; x <= 12; x += 4) {
@@ -73,22 +82,22 @@ index e28d88ad..d40b5975 100644
 -                        bolt(level, f == 2 ? -34.0 : 30.0, BURG - 78.0);
 -                        bolt(level, f == 2 ? 21.0 : -58.0, BURG - 92.0);
 -                    });
-+            film(steps, "burg", 40, 60, 5, f -> {
++            film(steps, "burg", 40, 34, 6, f -> {
 +                if (f == 2 || f == 3 || f == 29) {
 +                    later(level -> bolt(level, f == 2 ? -25.0 : f == 3 ? 46.0 : 24.0, BURG - 40.0));
                  }
              }, t -> {
                  double u = t / 66.0;
-@@ -571,7 +579,7 @@ final class TrailerShowcase {
+@@ -571,7 +584,7 @@ final class TrailerShowcase {
          }
          if (Step.wanted("film_reihe")) {
              ready(steps, 40, -6.0, 1.9, -0.9, -3.6, 1.75, 2.2);
 -            film(steps, "reihe", 40, 50, 5, f -> {
-+            film(steps, "reihe", 40, 36, 7, f -> {
++            film(steps, "reihe", 40, 20, 9, f -> {
                  if (f == 1 || f == 24) {
                      later(level -> bolt(level, 26.0, 52.0));
                  }
-@@ -644,7 +652,7 @@ final class TrailerShowcase {
+@@ -644,7 +657,7 @@ final class TrailerShowcase {
          steps.add(Step.waitForChunks(2000));
          // die Lichter richten sich nach dem Kopf
          Vec3[] eye = {null};
@@ -97,7 +106,7 @@ index e28d88ad..d40b5975 100644
          steps.add(Step.once(minecraft -> {
              eye[0] = bone(who[0], "augen", 0.0, 0.0, 0.0).subtract(CX, ground, CZ);
              Vec3 out = outward(who[0], side);
-@@ -653,42 +661,33 @@ final class TrailerShowcase {
+@@ -653,42 +666,33 @@ final class TrailerShowcase {
              Vec3 key = eye[0].add(out.scale(4.5)).add(ahead.scale(3.0));
              Vec3 rim = eye[0].add(out.scale(-3.0)).add(ahead.scale(-1.0));
              later(level -> {
@@ -154,26 +163,26 @@ index e28d88ad..d40b5975 100644
              });
              steps.add(Step.once(minecraft -> DragonPoser.devLids = Float.NaN));
          }
-@@ -714,24 +713,24 @@ final class TrailerShowcase {
+@@ -714,24 +718,24 @@ final class TrailerShowcase {
              fires(level, 16, -34.0, 34.0, -40.0, -6.0, 0, 9L);
              who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(0.0, rise(0, -16), -16.0), 0.0f, false);
          }));
 -        ready(steps, 120, 1.4, 3.0, 9.0, 0.0, 4.6, -8.0);
-+        ready(steps, 120, 1.3, 2.5, 3.0, 0.0, 4.6, -8.0);
++        ready(steps, 120, 1.2, 2.8, 7.0, 0.0, 4.6, -8.0);
          if (Step.wanted("film_feuer")) {
 -            film(steps, "feuer", 50, 36, 6, f -> {
-+            film(steps, "feuer", 54, 30, 8, f -> {
++            film(steps, "feuer", 43, 30, 9, 6, 24, f -> {
                  if (f == 1) {
 -                    later(level -> who[0].startBreath(at(1.0, 3.3, 9.0).subtract(who[0].headPosition()).normalize()));
-+                    later(level -> who[0].startBreath(at(1.0, 3.0, 3.0).subtract(who[0].headPosition()).normalize()));
++                    later(level -> who[0].startBreath(at(1.0, 3.2, 7.0).subtract(who[0].headPosition()).normalize()));
                  }
 -            }, t -> new Vec3[] {at(1.4 - t * 0.01, 3.0, 9.0 - Math.min(t, 10.0) * 0.16), at(0.0, 4.5, -8.0)});
-+            }, t -> new Vec3[] {at(1.3 - t * 0.01, 2.5, 3.2 - Math.min(t, 10.0) * 0.10), at(0.0, 4.5, -8.0)});
++            }, t -> new Vec3[] {at(1.2 - t * 0.01, 2.8, 7.6 - Math.min(t, 10.0) * 0.14), at(0.0, 4.7, -8.0)});
              steps.add(Step.waitTicks(110));
          }
          if (Step.wanted("film_bruellen")) {
 -            film(steps, "bruellen", 46, 56, 5, f -> {
-+            film(steps, "bruellen", 48, 46, 6, f -> {
++            film(steps, "bruellen", 48, 46, 8, 7, 30, f -> {
                  if (f == 2) {
                      later(level -> who[0].roar());
                  }
@@ -186,7 +195,7 @@ index e28d88ad..d40b5975 100644
              });
          }
      }
-@@ -759,15 +758,16 @@ final class TrailerShowcase {
+@@ -759,15 +763,16 @@ final class TrailerShowcase {
                      }
                  }
              }));
@@ -202,7 +211,7 @@ index e28d88ad..d40b5975 100644
 +                steps.add(Step.server(TrailerShowcase::onward));
 +                steps.add(Step.waitTicks(7));
 +            }
-+            film(steps, "sturm", 50, 46, 6, f -> {
++            film(steps, "sturm", 50, 26, 10, 1, 24, f -> {
 +                if (f % 7 == 0) {
 +                    later(TrailerShowcase::onward);
                  }
@@ -211,21 +220,23 @@ index e28d88ad..d40b5975 100644
          }
          if (Step.wanted("film_prall")) {
              steps.add(Step.server(level -> {
-@@ -783,9 +783,10 @@ final class TrailerShowcase {
+@@ -782,10 +787,12 @@ final class TrailerShowcase {
+                     }
                  }
                  fight(level);
++                douse(level, 10.0, 0.0, 9.0);
              }));
 -            film(steps, "prall", 46, 70, 4, f -> { }, t -> {
 -                double u = t / 70.0;
 -                return new Vec3[] {at(10.5 - u * 2.5, 1.5 + u * 0.5, 2.0 - u * 2.0), at(-2.0, 1.7, 0.0)};
 +            steps.add(Step.waitTicks(4));
-+            film(steps, "prall", 46, 36, 7, f -> { }, t -> {
++            film(steps, "prall", 46, 36, 8, 9, 31, f -> { }, t -> {
 +                double u = t / 36.0;
 +                return new Vec3[] {at(10.6 - u * 1.2, 1.35 + u * 0.3, 1.2 - u * 1.2), at(-2.0, 1.9, 0.0)};
              });
          }
          for (int i = 0; i < 3; i++) {
-@@ -804,9 +805,9 @@ final class TrailerShowcase {
+@@ -804,9 +811,9 @@ final class TrailerShowcase {
              }));
              steps.add(Step.waitTicks(20));
              double[] angle = {62.0, 118.0, 84.0};
@@ -238,12 +249,12 @@ index e28d88ad..d40b5975 100644
              });
          }
          if (Step.wanted("film_herr")) {
-@@ -818,20 +819,20 @@ final class TrailerShowcase {
+@@ -818,20 +825,20 @@ final class TrailerShowcase {
                  lamp(level, 2.0, 3.0, 4.0, 11);
              }));
              steps.add(Step.waitTicks(30));
 -            film(steps, "herr", 36, 34, 6, f -> { }, t -> new Vec3[] {at(0.9, 1.35, 4.2 - t * 0.022), at(-0.1, 1.72, 0.0)});
-+            film(steps, "herr", 36, 34, 7, f -> { }, t -> new Vec3[] {at(0.75, 1.5, 3.9 - t * 0.028), at(-0.05, 1.86, 0.0)});
++            film(steps, "herr", 36, 16, 12, f -> { }, t -> new Vec3[] {at(0.75, 1.5, 3.9 - t * 0.028), at(-0.05, 1.86, 0.0)});
          }
          if (Step.wanted("film_landen")) {
              DragonEntity[] who = {null};
@@ -259,12 +270,12 @@ index e28d88ad..d40b5975 100644
              steps.add(Step.waitTicks(20));
 -            double[][] way = {{0, -3.0, 25.0, -30.0}, {8, -1.0, 11.0, -20.0}, {14, 0.0, 3.0, -14.0}, {18, 0.0, rise(0, -13), -13.0}, {80, 0.0, rise(0, -13), -13.0}};
 -            film(steps, "landen", 52, 64, 5, f -> later(level -> {
-+            double[][] way = {{0, -2.0, 24.0, -23.0}, {8, -0.6, 10.0, -13.5}, {13, 0.4, 3.0, -9.0}, {17, 0.5, rise(0, -8), -8.0}, {80, 0.5, rise(0, -8), -8.0}};
-+            film(steps, "landen", 66, 50, 6, f -> later(level -> {
++            double[][] way = {{0, -2.0, 24.0, -21.0}, {8, -0.4, 10.0, -11.5}, {13, 0.6, 3.0, -7.0}, {17, 0.7, rise(0, -6), -6.0}, {80, 0.7, rise(0, -6), -6.0}};
++            film(steps, "landen", 60, 42, 8, 9, 38, f -> later(level -> {
                  DragonEntity d = who[0];
                  fly(d, way, f, 20.0f);
                  if (f >= 12) {
-@@ -839,16 +840,24 @@ final class TrailerShowcase {
+@@ -839,16 +846,24 @@ final class TrailerShowcase {
                      d.setYBodyRot(0.0f);
                      d.setYHeadRot(0.0f);
                  }
@@ -275,14 +286,14 @@ index e28d88ad..d40b5975 100644
 -                if (f == 18) {
 -                    Blasts.rubble(level, at(0.0, 0.6, -11.0), new Vec3(4.0, 0.5, 4.0), 1.0f, Blocks.DIRT.defaultBlockState());
 +                if (f == 16) {
-+                    Blasts.rubble(level, at(0.5, 0.6, -6.0), new Vec3(4.5, 0.5, 4.5), 1.2f, Blocks.DIRT.defaultBlockState());
++                    Blasts.rubble(level, at(0.7, 0.6, -4.0), new Vec3(4.5, 0.5, 4.5), 1.2f, Blocks.DIRT.defaultBlockState());
                  }
 -                if (f == 27) {
 +                if (f == 20) {
                      d.roar();
                  }
 -            }), t -> new Vec3[] {at(2.1 - t * 0.008, 1.9, 8.4 - t * 0.02), at(-0.2, 3.6, -9.0)});
-+            }), t -> new Vec3[] {at(1.5 - t * 0.008, 1.15, 7.6 - t * 0.02), at(0.0, 4.6, -6.0)});
++            }), t -> new Vec3[] {at(1.5 - t * 0.008, 1.15, 7.6 - t * 0.02), at(0.0, 4.9, -5.0)});
 +        }
 +    }
 +
@@ -294,10 +305,20 @@ index e28d88ad..d40b5975 100644
          }
      }
  
-@@ -874,6 +883,18 @@ final class TrailerShowcase {
+@@ -874,6 +889,28 @@ final class TrailerShowcase {
          }
      }
  
++    /** Löscht das Feuer dicht vor der Kamera. */
++    private static void douse(ServerLevel level, double x, double z, double r) {
++        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(at(x - r, -3.0, z - r)), BlockPos.containing(at(x + r, 5.0, z + r)))) {
++            if (level.getBlockState(pos).is(Blocks.FIRE)) {
++                level.setBlock(pos, Blocks.AIR.defaultBlockState(), STILL);
++                level.setBlock(pos.below(), Blocks.COARSE_DIRT.defaultBlockState(), STILL);
++            }
++        }
++    }
++
 +    /** Kein hohes Gras vor der Kamera. */
 +    private static void mow(ServerLevel level, double x0, double x1, double z0, double z1) {
 +        for (int x = (int) x0; x <= x1; x++) {
@@ -313,7 +334,7 @@ index e28d88ad..d40b5975 100644
      private static void gunner(ServerLevel level, SiegeWeaponEntity cannon) {
          SoldierEntity soldier = ModEntities.SOLDIERS.get(SoldierType.ENGINEER).get().create(level, EntitySpawnReason.COMMAND);
          soldier.snapTo(cannon.getX(), cannon.getY(), cannon.getZ(), cannon.getYRot(), 0.0f);
-@@ -883,11 +904,19 @@ final class TrailerShowcase {
+@@ -883,11 +920,19 @@ final class TrailerShowcase {
      }
  
      private static void cannons(Deque<Step> steps) {
@@ -336,14 +357,14 @@ index e28d88ad..d40b5975 100644
              for (int i = 0; i < 6; i++) {
                  double x = 5.0 + i * 4.0;
                  double z = -38.0 + (i % 2) * 0.8;
-@@ -897,30 +926,36 @@ final class TrailerShowcase {
+@@ -897,30 +942,36 @@ final class TrailerShowcase {
              }
          }));
          if (Step.wanted("film_kanone")) {
 -            ready(steps, 100, 30.5, 1.5, -45.5, 14.0, 1.5, -37.0);
 -            film(steps, "kanone", 42, 44, 5, f -> later(level -> {
 +            ready(steps, 100, 27.6, 1.5, -41.4, 12.0, 2.4, -38.4);
-+            film(steps, "kanone", 44, 34, 7, f -> later(level -> {
++            film(steps, "kanone", 44, 34, 9, 13, 29, f -> later(level -> {
                  for (int i = 0; i < 6; i++) {
                      // die hinterste zuerst, dann läuft das Feuer auf die Kamera zu
 -                    int when = 8 + i * 3;
@@ -385,7 +406,7 @@ index e28d88ad..d40b5975 100644
              });
              steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Trailer: {} Blöcke der Burg anders", WallCollapse.damage(level, HERR))));
          }
-@@ -938,42 +973,43 @@ final class TrailerShowcase {
+@@ -938,42 +989,43 @@ final class TrailerShowcase {
          }));
          ready(steps, 100, 3.2, 1.4, 20.0, -2.0, 20.0, -20.0);
          if (Step.wanted("film_sturz")) {
@@ -402,7 +423,7 @@ index e28d88ad..d40b5975 100644
              steps.add(Step.waitTicks(20));
              Vec3[] aim = {null};
 -            film(steps, "sturz", 56, 42, 6, f -> later(level -> {
-+            film(steps, "sturz", 42, 36, 7, f -> later(level -> {
++            film(steps, "sturz", 42, 36, 9, 13, 36, f -> later(level -> {
                  fly(who[0], way, f, 12.0f);
 -                if (f == 9) {
 -                    who[0].startBreath(at(0.0, 0.0, 9.0).subtract(at(-6.0, 42.0, -32.0)).normalize());
@@ -429,7 +450,7 @@ index e28d88ad..d40b5975 100644
              }));
              steps.add(Step.waitTicks(20));
 -            film(steps, "knall", 50, 50, 6, f -> later(level -> {
-+            film(steps, "knall", 50, 44, 7, f -> later(level -> {
++            film(steps, "knall", 50, 44, 9, 12, 40, f -> later(level -> {
                  fly(who[0], way, f, 12.0f);
 -                int[][] kegs = {{17, 0, -13}, {18, -5, -15}, {19, 5, -14}, {22, -9, -9}, {23, 10, -10}};
 +                int[][] kegs = {{15, 0, -14}, {16, -6, -15}, {17, 6, -14}, {20, -11, -10}, {21, 12, -11}, {24, -7, -5}, {26, 9, -3}};
@@ -443,7 +464,25 @@ index e28d88ad..d40b5975 100644
          }
          if (Step.wanted("film_tiefflug")) {
              double[][] way = {{0, 13.0, 21.0, 74.0}, {14, 8.0, 12.0, 40.0}, {26, 3.0, 8.6, 14.0}, {40, -2.0, 8.2, -16.0}, {54, -8.0, 15.0, -44.0}, {70, -18.0, 34.0, -74.0}};
-@@ -1039,7 +1075,7 @@ final class TrailerShowcase {
+@@ -983,7 +1035,7 @@ final class TrailerShowcase {
+                 who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(13.0, 21.0, 74.0), 180.0f, true);
+             }));
+             steps.add(Step.waitTicks(20));
+-            film(steps, "tiefflug", 62, 64, 4, f -> later(level -> {
++            film(steps, "tiefflug", 62, 56, 7, 8, 46, f -> later(level -> {
+                 fly(who[0], way, f, 10.0f);
+                 if (f == 13) {
+                     who[0].startBreath(new Vec3(-0.12, -0.52, -0.84).normalize());
+@@ -1019,7 +1071,7 @@ final class TrailerShowcase {
+         ready(steps, 120, 27.0, 40.0, 3.0, 0.0, 46.0, 0.0);
+         Vec3[] aim = {null};
+         Vec3[] eye = {null};
+-        film(steps, "zwei", 54, 150, 3, f -> later(level -> {
++        film(steps, "zwei", 54, 100, 6, 13, 84, f -> later(level -> {
+             if (f == 0) {
+                 for (DragonEntity d : two) {
+                     d.setNoAi(false);
+@@ -1039,7 +1091,7 @@ final class TrailerShowcase {
              Vec3 now = spot(two[0]).add(spot(two[1])).scale(0.5).add(0.0, 2.0, 0.0);
              aim[0] = aim[0] == null ? now : aim[0].lerp(now, 0.20);
              double high = aim[0].y - ground;
@@ -452,7 +491,7 @@ index e28d88ad..d40b5975 100644
              eye[0] = eye[0] == null ? want : eye[0].lerp(want, 0.16);
              return new Vec3[] {eye[0], aim[0]};
          });
-@@ -1054,7 +1090,7 @@ final class TrailerShowcase {
+@@ -1054,7 +1106,7 @@ final class TrailerShowcase {
              ablaze(level, 60);
              fires(level, 14, -46.0, 46.0, -44.0, 30.0, 0, 9L);
          }));
@@ -461,7 +500,7 @@ index e28d88ad..d40b5975 100644
          for (int i = 0; i < 2; i++) {
              boolean carts = i == 1;
              if (!Step.wanted(carts ? "film_wagen" : "film_reiter")) {
-@@ -1062,8 +1098,10 @@ final class TrailerShowcase {
+@@ -1062,8 +1114,10 @@ final class TrailerShowcase {
              }
              steps.add(Step.server(level -> {
                  clear(level);
@@ -473,7 +512,7 @@ index e28d88ad..d40b5975 100644
                  }
                  if (carts) {
                      for (int k = 0; k < 3; k++) {
-@@ -1071,12 +1109,14 @@ final class TrailerShowcase {
+@@ -1071,12 +1125,14 @@ final class TrailerShowcase {
                      }
                  } else {
                      for (int k = 0; k < 9; k++) {
@@ -485,12 +524,12 @@ index e28d88ad..d40b5975 100644
              }));
 -            film(steps, carts ? "wagen" : "reiter", 48, 100, 3, f -> { }, t -> new Vec3[] {at(4.6, 1.1, 2.6), at(-0.4, 1.9, -16.0)});
 +            steps.add(Step.waitTicks(carts ? 34 : 14));
-+            film(steps, carts ? "wagen" : "reiter", 50, 64, 5, f -> { }, t -> carts ? new Vec3[] {at(3.3, 1.25, 7.0), at(-0.2, 2.0, -10.0)}
++            film(steps, carts ? "wagen" : "reiter", 50, 64, 8, carts ? 42 : 27, carts ? 62 : 45, f -> { }, t -> carts ? new Vec3[] {at(3.3, 1.25, 7.0), at(-0.2, 2.0, -10.0)}
 +                    : new Vec3[] {at(1.1, 0.95, 3.0), at(0.6, 2.1, -16.0)});
          }
      }
  
-@@ -1102,13 +1142,13 @@ final class TrailerShowcase {
+@@ -1102,15 +1158,15 @@ final class TrailerShowcase {
                      KingdomsAtWar.LOGGER.info("[Showcase] Trailer: Turm {} bei {}/{} hoch {}", towers.size(), top[0], top[2], top[1]);
                  }
              }
@@ -505,9 +544,12 @@ index e28d88ad..d40b5975 100644
 -        ready(steps, 260, 30.0, 30.0, -30.0, 0.0, 30.0, BURG);
 +        ready(steps, 260, 0.0, 34.0, -54.0, -29.0, 43.0, -67.0);
          if (Step.wanted("film_ende")) {
-             film(steps, "ende", 46, 72, 4, f -> later(level -> {
+-            film(steps, "ende", 46, 72, 4, f -> later(level -> {
++            film(steps, "ende", 46, 72, 5, f -> later(level -> {
                  if (f == 1 || f == 22 || f == 45) {
-@@ -1118,12 +1158,13 @@ final class TrailerShowcase {
+                     bolt(level, f == 22 ? 40.0 : -30.0, BURG - 80.0);
+                 }
+@@ -1118,12 +1174,13 @@ final class TrailerShowcase {
                      who[0].roar();
                  }
                  if (f == 40) {
