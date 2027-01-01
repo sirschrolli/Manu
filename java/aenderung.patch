@@ -1,3 +1,764 @@
+diff --git a/src/generated/resources/assets/kingdomsatwar/items/blue_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/items/blue_whale_spawn_egg.json
+new file mode 100644
+index 00000000..97cb8f2a
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/items/blue_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "kingdomsatwar:item/blue_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/items/humpback_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/items/humpback_whale_spawn_egg.json
+new file mode 100644
+index 00000000..51a324a6
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/items/humpback_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "kingdomsatwar:item/humpback_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/items/narwhal_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/items/narwhal_spawn_egg.json
+new file mode 100644
+index 00000000..808e7782
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/items/narwhal_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "kingdomsatwar:item/narwhal_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/items/orca_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/items/orca_spawn_egg.json
+new file mode 100644
+index 00000000..b49595a7
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/items/orca_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "kingdomsatwar:item/orca_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/items/sperm_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/items/sperm_whale_spawn_egg.json
+new file mode 100644
+index 00000000..93e49043
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/items/sperm_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "kingdomsatwar:item/sperm_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+index aac9b8e7..4ac6c4ce 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/de_de.json
+@@ -1923,6 +1923,7 @@
+   "advancements.kingdomsatwar.where.chest": "in Bauwerken, als Truhe getarnt",
+   "advancements.kingdomsatwar.where.clockwork": "im Dungeon „Uhrwerk“",
+   "advancements.kingdomsatwar.where.coast": "an den Küsten",
++  "advancements.kingdomsatwar.where.cold_sea": "in kalten Meeren",
+   "advancements.kingdomsatwar.where.compass": "dort, wohin der Drachenkompass zeigt",
+   "advancements.kingdomsatwar.where.coral": "an Korallenküsten und in Mangroven",
+   "advancements.kingdomsatwar.where.court": "an den Höfen der Reiche",
+@@ -1957,6 +1958,7 @@
+   "advancements.kingdomsatwar.where.hosts": "in den Heeren, die die Reiche in den Krieg schicken",
+   "advancements.kingdomsatwar.where.hot": "in Wüsten und Tafelbergen",
+   "advancements.kingdomsatwar.where.hunt": "in der Wilden Jagd",
++  "advancements.kingdomsatwar.where.ice_sea": "im Eismeer",
+   "advancements.kingdomsatwar.where.ice_vault": "im Dungeon „Eisgewölbe“",
+   "advancements.kingdomsatwar.where.infested": "im befallenen Gestein der Berge",
+   "advancements.kingdomsatwar.where.inn": "in Herbergen und unterwegs",
+@@ -4048,6 +4050,10 @@
+   "command.kingdomsatwar.war.none": "Gegen deine Siedlung ist kein Krieg geplant",
+   "command.kingdomsatwar.war.running": "Gegen deine Siedlung ist schon ein Krieg im Gang (/kaw krieg weiter bringt ihn voran)",
+   "command.kingdomsatwar.war.stopped": "Die geplanten Kriege sind abgesagt",
++  "command.kingdomsatwar.whale.here": "%s × %s, %s Blöcke entfernt",
++  "command.kingdomsatwar.whale.no_sea": "Das Meer ist hier nicht tief genug für Wale.",
++  "command.kingdomsatwar.whale.nobody": "Kein Wal in der Nähe kann das.",
++  "command.kingdomsatwar.whale.watch": "Schau hin: %s",
+   "command.kingdomsatwar.wildfire.none": "Kein Baum in der Nähe (Wälder bei Gebautem bleiben verschont)",
+   "command.kingdomsatwar.wildfire.storm": "Ein Hitzegewitter zieht auf – Blitze fahren in die Wälder",
+   "command.kingdomsatwar.wildfire.strike": "Der Blitz fährt in den Baum bei %s %s %s",
+@@ -4832,6 +4838,7 @@
+   "entity.kingdomsatwar.blaze.seele": "Seelengeist",
+   "entity.kingdomsatwar.bloodhound": "Bluthund",
+   "entity.kingdomsatwar.blow_dart": "Blaspfeil",
++  "entity.kingdomsatwar.blue_whale": "Blauwal",
+   "entity.kingdomsatwar.bogged": "Moorgebein",
+   "entity.kingdomsatwar.bone_caller": "Knochenrufer",
+   "entity.kingdomsatwar.bone_dragon": "Knochendrache",
+@@ -5036,6 +5043,7 @@
+   "entity.kingdomsatwar.horse.schecke": "Schecke",
+   "entity.kingdomsatwar.horse.schimmel": "Apfelschimmel",
+   "entity.kingdomsatwar.hour_warden": "Stundenwächter",
++  "entity.kingdomsatwar.humpback_whale": "Buckelwal",
+   "entity.kingdomsatwar.husk": "Mumie",
+   "entity.kingdomsatwar.husk.mumie": "Mumie",
+   "entity.kingdomsatwar.husk.wuestling": "Wüstenleiche",
+@@ -5113,6 +5121,7 @@
+   "entity.kingdomsatwar.mushroomling": "Pilzling",
+   "entity.kingdomsatwar.mycelium_mother": "Myzelmutter",
+   "entity.kingdomsatwar.mystik_image": "Spiegelbild MissMystiks",
++  "entity.kingdomsatwar.narwhal": "Narwal",
+   "entity.kingdomsatwar.nature_dragon": "Naturdrache",
+   "entity.kingdomsatwar.nature_dragon_boss": "Verdantis",
+   "entity.kingdomsatwar.nature_mage": "Sylvana",
+@@ -5122,6 +5131,7 @@
+   "entity.kingdomsatwar.night_wing": "Nachtschwinge",
+   "entity.kingdomsatwar.opal_shard": "Opalsplitter",
+   "entity.kingdomsatwar.orb_web": "Radnetz",
++  "entity.kingdomsatwar.orca": "Schwertwal",
+   "entity.kingdomsatwar.ore_glow": "Erzleuchten",
+   "entity.kingdomsatwar.owl": "Eule",
+   "entity.kingdomsatwar.panda": "Panda",
+@@ -5322,6 +5332,7 @@
+   "entity.kingdomsatwar.spearman": "Speerträger",
+   "entity.kingdomsatwar.spell_fx": "Zauberwirkung",
+   "entity.kingdomsatwar.spell_projectile": "Zaubergeschoss",
++  "entity.kingdomsatwar.sperm_whale": "Pottwal",
+   "entity.kingdomsatwar.spider": "Spinne",
+   "entity.kingdomsatwar.spider.bluete": "Krabbenspinne",
+   "entity.kingdomsatwar.spider.dschungel": "Springspinne",
+@@ -16820,6 +16831,7 @@
+   "item.kingdomsatwar.blossom_salad": "Blütensalat",
+   "item.kingdomsatwar.blow_dart": "Blaspfeil",
+   "item.kingdomsatwar.blowgun": "Blasrohr",
++  "item.kingdomsatwar.blue_whale_spawn_egg": "Blauwal-Spawn-Ei",
+   "item.kingdomsatwar.blueprint": "Bauplan",
+   "item.kingdomsatwar.blueprint.beds": "Betten: %s",
+   "item.kingdomsatwar.blueprint.castle.design": "Baustein: %s (%s von %s)",
+@@ -25615,6 +25627,7 @@
+   "item.kingdomsatwar.hour_warden_spawn_egg": "Stundenwächter-Spawn-Ei",
+   "item.kingdomsatwar.hourglass_amulet": "Stundenglas",
+   "item.kingdomsatwar.hover_belt": "Schwebegürtel",
++  "item.kingdomsatwar.humpback_whale_spawn_egg": "Buckelwal-Spawn-Ei",
+   "item.kingdomsatwar.hunter_bracelet": "Jägerreif",
+   "item.kingdomsatwar.husk_spawn_egg": "Mumien-Spawn-Ei",
+   "item.kingdomsatwar.ice_chunk": "Eisbrocken",
+@@ -25791,6 +25804,7 @@
+   "item.kingdomsatwar.mystic_deck.ace": "Ein Ass im Ärmel!",
+   "item.kingdomsatwar.mystic_top_hat": "Zylinder der Mystik",
+   "item.kingdomsatwar.mystic_top_hat.vanish": "Verschwindetrick!",
++  "item.kingdomsatwar.narwhal_spawn_egg": "Narwal-Spawn-Ei",
+   "item.kingdomsatwar.nature_dragon_bone": "Naturdrachen-Knochen",
+   "item.kingdomsatwar.nature_dragon_scale": "Naturdrachen-Schuppe",
+   "item.kingdomsatwar.nature_dragon_scale_boots": "Naturschuppen-Stiefel",
+@@ -25831,6 +25845,7 @@
+   "item.kingdomsatwar.onion_soup": "Zwiebelsuppe",
+   "item.kingdomsatwar.onion_tart": "Zwiebelkuchen",
+   "item.kingdomsatwar.orbit_belt": "Umlaufgürtel",
++  "item.kingdomsatwar.orca_spawn_egg": "Schwertwal-Spawn-Ei",
+   "item.kingdomsatwar.ore_seeker": "Erzspürer",
+   "item.kingdomsatwar.owl_spawn_egg": "Eulen-Spawn-Ei",
+   "item.kingdomsatwar.pancakes": "Pfannkuchen",
+@@ -26087,6 +26102,7 @@
+   "item.kingdomsatwar.spare_ribs": "Rippchen",
+   "item.kingdomsatwar.spark_imp_spawn_egg": "Funkenkobold-Spawn-Ei",
+   "item.kingdomsatwar.spearman_spawn_egg": "Speerträger-Spawn-Ei",
++  "item.kingdomsatwar.sperm_whale_spawn_egg": "Pottwal-Spawn-Ei",
+   "item.kingdomsatwar.spiced_wine": "Würzwein",
+   "item.kingdomsatwar.spider_bluete_spawn_egg": "Krabbenspinnen-Spawn-Ei",
+   "item.kingdomsatwar.spider_dschungel_spawn_egg": "Springspinnen-Spawn-Ei",
+@@ -30190,6 +30206,7 @@
+   "subtitles.kingdomsatwar.entity.mycelium_mother.death": "Myzelmutter stirbt",
+   "subtitles.kingdomsatwar.entity.mycelium_mother.hurt": "Myzelmutter nimmt Schaden",
+   "subtitles.kingdomsatwar.entity.mycelium_mother.step": "Myzelmutter schmatzt",
++  "subtitles.kingdomsatwar.entity.narwhal.call": "Narwal pfeift",
+   "subtitles.kingdomsatwar.entity.nature_dragon.ambient": "Naturdrache brummt",
+   "subtitles.kingdomsatwar.entity.nature_dragon.death": "Naturdrache stirbt",
+   "subtitles.kingdomsatwar.entity.nature_dragon.hurt": "Naturdrache nimmt Schaden",
+@@ -30219,6 +30236,8 @@
+   "subtitles.kingdomsatwar.entity.night_wing.hurt": "Nachtschwinge nimmt Schaden",
+   "subtitles.kingdomsatwar.entity.nyxar.breath": "Nyxar haucht Schatten",
+   "subtitles.kingdomsatwar.entity.nyxar.shriek": "Nyxar kreischt",
++  "subtitles.kingdomsatwar.entity.orca.bite": "Schwertwal beißt",
++  "subtitles.kingdomsatwar.entity.orca.call": "Schwertwal ruft",
+   "subtitles.kingdomsatwar.entity.owl.death": "Eule stirbt",
+   "subtitles.kingdomsatwar.entity.owl.flap": "Leise Flügelschläge",
+   "subtitles.kingdomsatwar.entity.owl.hoot": "Eule ruft",
+@@ -30630,6 +30649,16 @@
+   "subtitles.kingdomsatwar.entity.werewolf.hurt": "Werwolf wird verletzt",
+   "subtitles.kingdomsatwar.entity.werewolf.snarl": "Werwolf faucht",
+   "subtitles.kingdomsatwar.entity.werewolf.step": "Schritte",
++  "subtitles.kingdomsatwar.entity.whale.blow": "Wal bläst",
++  "subtitles.kingdomsatwar.entity.whale.clicks": "Pottwal klickt",
++  "subtitles.kingdomsatwar.entity.whale.crash": "Wal schlägt aufs Wasser",
++  "subtitles.kingdomsatwar.entity.whale.death": "Wal stirbt",
++  "subtitles.kingdomsatwar.entity.whale.deep_song": "Blauwal ruft in der Tiefe",
++  "subtitles.kingdomsatwar.entity.whale.hurt": "Wal wird verletzt",
++  "subtitles.kingdomsatwar.entity.whale.leap": "Wal springt",
++  "subtitles.kingdomsatwar.entity.whale.slap": "Flosse klatscht aufs Wasser",
++  "subtitles.kingdomsatwar.entity.whale.song": "Wal singt",
++  "subtitles.kingdomsatwar.entity.whale.tusk": "Stoßzähne kreuzen sich",
+   "subtitles.kingdomsatwar.entity.wild_boar.ambient": "Wildschwein grunzt",
+   "subtitles.kingdomsatwar.entity.wild_boar.angry": "Wildschwein schnaubt wütend",
+   "subtitles.kingdomsatwar.entity.wild_boar.death": "Wildschwein stirbt",
+diff --git a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+index 45f5f83b..c9fc6e23 100644
+--- a/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
++++ b/src/generated/resources/assets/kingdomsatwar/lang/en_us.json
+@@ -1923,6 +1923,7 @@
+   "advancements.kingdomsatwar.where.chest": "in structures, disguised as a chest",
+   "advancements.kingdomsatwar.where.clockwork": "in the dungeon “Clockwork”",
+   "advancements.kingdomsatwar.where.coast": "on the coasts",
++  "advancements.kingdomsatwar.where.cold_sea": "in cold seas",
+   "advancements.kingdomsatwar.where.compass": "where the dragon compass points",
+   "advancements.kingdomsatwar.where.coral": "on coral coasts and in mangroves",
+   "advancements.kingdomsatwar.where.court": "at the courts of the realms",
+@@ -1957,6 +1958,7 @@
+   "advancements.kingdomsatwar.where.hosts": "in the armies the realms send to war",
+   "advancements.kingdomsatwar.where.hot": "in deserts and badlands",
+   "advancements.kingdomsatwar.where.hunt": "in the Wild Hunt",
++  "advancements.kingdomsatwar.where.ice_sea": "in the frozen ocean",
+   "advancements.kingdomsatwar.where.ice_vault": "in the dungeon “Ice Vault”",
+   "advancements.kingdomsatwar.where.infested": "in the infested stone of the mountains",
+   "advancements.kingdomsatwar.where.inn": "in inns and on the roads",
+@@ -4048,6 +4050,10 @@
+   "command.kingdomsatwar.war.none": "No war is planned against your town",
+   "command.kingdomsatwar.war.running": "A war against your town is already under way (/kaw krieg weiter moves it on)",
+   "command.kingdomsatwar.war.stopped": "The planned wars have been called off",
++  "command.kingdomsatwar.whale.here": "%s × %s, %s blocks away",
++  "command.kingdomsatwar.whale.no_sea": "The sea here is not deep enough for whales.",
++  "command.kingdomsatwar.whale.nobody": "No whale nearby can do that.",
++  "command.kingdomsatwar.whale.watch": "Watch: %s",
+   "command.kingdomsatwar.wildfire.none": "No tree nearby (forests near buildings are spared)",
+   "command.kingdomsatwar.wildfire.storm": "A heat storm breaks out – lightning strikes the forests",
+   "command.kingdomsatwar.wildfire.strike": "Lightning strikes the tree at %s %s %s",
+@@ -4832,6 +4838,7 @@
+   "entity.kingdomsatwar.blaze.seele": "Soul Spirit",
+   "entity.kingdomsatwar.bloodhound": "Bloodhound",
+   "entity.kingdomsatwar.blow_dart": "Blow Dart",
++  "entity.kingdomsatwar.blue_whale": "Blue Whale",
+   "entity.kingdomsatwar.bogged": "Bogbones",
+   "entity.kingdomsatwar.bone_caller": "Bone Caller",
+   "entity.kingdomsatwar.bone_dragon": "Bone Dragon",
+@@ -5036,6 +5043,7 @@
+   "entity.kingdomsatwar.horse.schecke": "Pinto",
+   "entity.kingdomsatwar.horse.schimmel": "Dapple Grey",
+   "entity.kingdomsatwar.hour_warden": "Hour Warden",
++  "entity.kingdomsatwar.humpback_whale": "Humpback Whale",
+   "entity.kingdomsatwar.husk": "Mummy",
+   "entity.kingdomsatwar.husk.mumie": "Mummy",
+   "entity.kingdomsatwar.husk.wuestling": "Desert Corpse",
+@@ -5113,6 +5121,7 @@
+   "entity.kingdomsatwar.mushroomling": "Mushroomling",
+   "entity.kingdomsatwar.mycelium_mother": "Mycelium Mother",
+   "entity.kingdomsatwar.mystik_image": "Mirror Image of MissMystik",
++  "entity.kingdomsatwar.narwhal": "Narwhal",
+   "entity.kingdomsatwar.nature_dragon": "Nature Dragon",
+   "entity.kingdomsatwar.nature_dragon_boss": "Verdantis",
+   "entity.kingdomsatwar.nature_mage": "Sylvana",
+@@ -5122,6 +5131,7 @@
+   "entity.kingdomsatwar.night_wing": "Night Wing",
+   "entity.kingdomsatwar.opal_shard": "Opal Shard",
+   "entity.kingdomsatwar.orb_web": "Orb Web",
++  "entity.kingdomsatwar.orca": "Orca",
+   "entity.kingdomsatwar.ore_glow": "Ore Glow",
+   "entity.kingdomsatwar.owl": "Owl",
+   "entity.kingdomsatwar.panda": "Panda",
+@@ -5322,6 +5332,7 @@
+   "entity.kingdomsatwar.spearman": "Spearman",
+   "entity.kingdomsatwar.spell_fx": "Spell Effect",
+   "entity.kingdomsatwar.spell_projectile": "Spell Projectile",
++  "entity.kingdomsatwar.sperm_whale": "Sperm Whale",
+   "entity.kingdomsatwar.spider": "Spider",
+   "entity.kingdomsatwar.spider.bluete": "Crab Spider",
+   "entity.kingdomsatwar.spider.dschungel": "Jumping Spider",
+@@ -16820,6 +16831,7 @@
+   "item.kingdomsatwar.blossom_salad": "Blossom Salad",
+   "item.kingdomsatwar.blow_dart": "Blow Dart",
+   "item.kingdomsatwar.blowgun": "Blowgun",
++  "item.kingdomsatwar.blue_whale_spawn_egg": "Blue Whale Spawn Egg",
+   "item.kingdomsatwar.blueprint": "Blueprint",
+   "item.kingdomsatwar.blueprint.beds": "Beds: %s",
+   "item.kingdomsatwar.blueprint.castle.design": "Building block: %s (%s of %s)",
+@@ -25615,6 +25627,7 @@
+   "item.kingdomsatwar.hour_warden_spawn_egg": "Hour Warden Spawn Egg",
+   "item.kingdomsatwar.hourglass_amulet": "Hourglass Amulet",
+   "item.kingdomsatwar.hover_belt": "Hover Belt",
++  "item.kingdomsatwar.humpback_whale_spawn_egg": "Humpback Whale Spawn Egg",
+   "item.kingdomsatwar.hunter_bracelet": "Hunter's Bracelet",
+   "item.kingdomsatwar.husk_spawn_egg": "Mummy Spawn Egg",
+   "item.kingdomsatwar.ice_chunk": "Ice Chunk",
+@@ -25791,6 +25804,7 @@
+   "item.kingdomsatwar.mystic_deck.ace": "An ace up the sleeve!",
+   "item.kingdomsatwar.mystic_top_hat": "Mystic Top Hat",
+   "item.kingdomsatwar.mystic_top_hat.vanish": "Vanishing trick!",
++  "item.kingdomsatwar.narwhal_spawn_egg": "Narwhal Spawn Egg",
+   "item.kingdomsatwar.nature_dragon_bone": "Nature Dragon Bone",
+   "item.kingdomsatwar.nature_dragon_scale": "Nature Dragon Scale",
+   "item.kingdomsatwar.nature_dragon_scale_boots": "Nature Scale Boots",
+@@ -25831,6 +25845,7 @@
+   "item.kingdomsatwar.onion_soup": "Onion Soup",
+   "item.kingdomsatwar.onion_tart": "Onion Tart",
+   "item.kingdomsatwar.orbit_belt": "Orbit Belt",
++  "item.kingdomsatwar.orca_spawn_egg": "Orca Spawn Egg",
+   "item.kingdomsatwar.ore_seeker": "Ore Seeker",
+   "item.kingdomsatwar.owl_spawn_egg": "Owl Spawn Egg",
+   "item.kingdomsatwar.pancakes": "Pancakes",
+@@ -26087,6 +26102,7 @@
+   "item.kingdomsatwar.spare_ribs": "Honey Ribs",
+   "item.kingdomsatwar.spark_imp_spawn_egg": "Spark Imp Spawn Egg",
+   "item.kingdomsatwar.spearman_spawn_egg": "Spearman Spawn Egg",
++  "item.kingdomsatwar.sperm_whale_spawn_egg": "Sperm Whale Spawn Egg",
+   "item.kingdomsatwar.spiced_wine": "Spiced Wine",
+   "item.kingdomsatwar.spider_bluete_spawn_egg": "Crab Spider Spawn Egg",
+   "item.kingdomsatwar.spider_dschungel_spawn_egg": "Jumping Spider Spawn Egg",
+@@ -30190,6 +30206,7 @@
+   "subtitles.kingdomsatwar.entity.mycelium_mother.death": "Mycelium Mother dies",
+   "subtitles.kingdomsatwar.entity.mycelium_mother.hurt": "Mycelium Mother hurts",
+   "subtitles.kingdomsatwar.entity.mycelium_mother.step": "Mycelium Mother squelches",
++  "subtitles.kingdomsatwar.entity.narwhal.call": "Narwhal whistles",
+   "subtitles.kingdomsatwar.entity.nature_dragon.ambient": "Nature Dragon rumbles",
+   "subtitles.kingdomsatwar.entity.nature_dragon.death": "Nature Dragon dies",
+   "subtitles.kingdomsatwar.entity.nature_dragon.hurt": "Nature Dragon hurts",
+@@ -30219,6 +30236,8 @@
+   "subtitles.kingdomsatwar.entity.night_wing.hurt": "Night Wing hurts",
+   "subtitles.kingdomsatwar.entity.nyxar.breath": "Nyxar exhales shadow",
+   "subtitles.kingdomsatwar.entity.nyxar.shriek": "Nyxar shrieks",
++  "subtitles.kingdomsatwar.entity.orca.bite": "Orca bites",
++  "subtitles.kingdomsatwar.entity.orca.call": "Orca calls",
+   "subtitles.kingdomsatwar.entity.owl.death": "Owl dies",
+   "subtitles.kingdomsatwar.entity.owl.flap": "Soft wingbeats",
+   "subtitles.kingdomsatwar.entity.owl.hoot": "Owl hoots",
+@@ -30630,6 +30649,16 @@
+   "subtitles.kingdomsatwar.entity.werewolf.hurt": "Werewolf hurts",
+   "subtitles.kingdomsatwar.entity.werewolf.snarl": "Werewolf snarls",
+   "subtitles.kingdomsatwar.entity.werewolf.step": "Footsteps",
++  "subtitles.kingdomsatwar.entity.whale.blow": "Whale blows",
++  "subtitles.kingdomsatwar.entity.whale.clicks": "Sperm whale clicks",
++  "subtitles.kingdomsatwar.entity.whale.crash": "Whale crashes down",
++  "subtitles.kingdomsatwar.entity.whale.death": "Whale dies",
++  "subtitles.kingdomsatwar.entity.whale.deep_song": "Blue whale calls from the deep",
++  "subtitles.kingdomsatwar.entity.whale.hurt": "Whale hurts",
++  "subtitles.kingdomsatwar.entity.whale.leap": "Whale leaps",
++  "subtitles.kingdomsatwar.entity.whale.slap": "Water slaps",
++  "subtitles.kingdomsatwar.entity.whale.song": "Whale sings",
++  "subtitles.kingdomsatwar.entity.whale.tusk": "Tusks cross",
+   "subtitles.kingdomsatwar.entity.wild_boar.ambient": "Wild boar grunts",
+   "subtitles.kingdomsatwar.entity.wild_boar.angry": "Wild boar snorts angrily",
+   "subtitles.kingdomsatwar.entity.wild_boar.death": "Wild boar dies",
+diff --git a/src/generated/resources/assets/kingdomsatwar/models/item/blue_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/models/item/blue_whale_spawn_egg.json
+new file mode 100644
+index 00000000..f004d4b7
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/models/item/blue_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "kingdomsatwar:item/blue_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/models/item/humpback_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/models/item/humpback_whale_spawn_egg.json
+new file mode 100644
+index 00000000..61e50aad
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/models/item/humpback_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "kingdomsatwar:item/humpback_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/models/item/narwhal_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/models/item/narwhal_spawn_egg.json
+new file mode 100644
+index 00000000..89e0f7e8
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/models/item/narwhal_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "kingdomsatwar:item/narwhal_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/models/item/orca_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/models/item/orca_spawn_egg.json
+new file mode 100644
+index 00000000..6a8e2492
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/models/item/orca_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "kingdomsatwar:item/orca_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/assets/kingdomsatwar/models/item/sperm_whale_spawn_egg.json b/src/generated/resources/assets/kingdomsatwar/models/item/sperm_whale_spawn_egg.json
+new file mode 100644
+index 00000000..4a5a67b3
+--- /dev/null
++++ b/src/generated/resources/assets/kingdomsatwar/models/item/sperm_whale_spawn_egg.json
+@@ -0,0 +1,6 @@
++{
++  "parent": "minecraft:item/generated",
++  "textures": {
++    "layer0": "kingdomsatwar:item/sperm_whale_spawn_egg"
++  }
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_blue_whale.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_blue_whale.json
+new file mode 100644
+index 00000000..627230c5
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_blue_whale.json
+@@ -0,0 +1,36 @@
++{
++  "parent": "kingdomsatwar:bestiary/water",
++  "criteria": {
++    "done": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "announce_to_chat": false,
++    "description": {
++      "translate": "advancements.kingdomsatwar.seen.description",
++      "with": [
++        {
++          "translate": "advancements.kingdomsatwar.where.deep_sea"
++        }
++      ]
++    },
++    "icon": {
++      "id": "kingdomsatwar:blue_whale_spawn_egg"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.seen.title",
++      "with": [
++        {
++          "translate": "entity.kingdomsatwar.blue_whale"
++        }
++      ]
++    }
++  },
++  "requirements": [
++    [
++      "done"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_humpback_whale.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_humpback_whale.json
+new file mode 100644
+index 00000000..a65de62f
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_humpback_whale.json
+@@ -0,0 +1,36 @@
++{
++  "parent": "kingdomsatwar:bestiary/water",
++  "criteria": {
++    "done": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "announce_to_chat": false,
++    "description": {
++      "translate": "advancements.kingdomsatwar.seen.description",
++      "with": [
++        {
++          "translate": "advancements.kingdomsatwar.where.sea"
++        }
++      ]
++    },
++    "icon": {
++      "id": "kingdomsatwar:humpback_whale_spawn_egg"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.seen.title",
++      "with": [
++        {
++          "translate": "entity.kingdomsatwar.humpback_whale"
++        }
++      ]
++    }
++  },
++  "requirements": [
++    [
++      "done"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_narwhal.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_narwhal.json
+new file mode 100644
+index 00000000..a7f38125
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_narwhal.json
+@@ -0,0 +1,36 @@
++{
++  "parent": "kingdomsatwar:bestiary/water",
++  "criteria": {
++    "done": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "announce_to_chat": false,
++    "description": {
++      "translate": "advancements.kingdomsatwar.seen.description",
++      "with": [
++        {
++          "translate": "advancements.kingdomsatwar.where.ice_sea"
++        }
++      ]
++    },
++    "icon": {
++      "id": "kingdomsatwar:narwhal_spawn_egg"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.seen.title",
++      "with": [
++        {
++          "translate": "entity.kingdomsatwar.narwhal"
++        }
++      ]
++    }
++  },
++  "requirements": [
++    [
++      "done"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_orca.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_orca.json
+new file mode 100644
+index 00000000..a25bac53
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_orca.json
+@@ -0,0 +1,36 @@
++{
++  "parent": "kingdomsatwar:bestiary/water",
++  "criteria": {
++    "done": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "announce_to_chat": false,
++    "description": {
++      "translate": "advancements.kingdomsatwar.seen.description",
++      "with": [
++        {
++          "translate": "advancements.kingdomsatwar.where.cold_sea"
++        }
++      ]
++    },
++    "icon": {
++      "id": "kingdomsatwar:orca_spawn_egg"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.seen.title",
++      "with": [
++        {
++          "translate": "entity.kingdomsatwar.orca"
++        }
++      ]
++    }
++  },
++  "requirements": [
++    [
++      "done"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_sperm_whale.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_sperm_whale.json
+new file mode 100644
+index 00000000..9d91566f
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/seen_sperm_whale.json
+@@ -0,0 +1,36 @@
++{
++  "parent": "kingdomsatwar:bestiary/water",
++  "criteria": {
++    "done": {
++      "trigger": "minecraft:impossible"
++    }
++  },
++  "display": {
++    "announce_to_chat": false,
++    "description": {
++      "translate": "advancements.kingdomsatwar.seen.description",
++      "with": [
++        {
++          "translate": "advancements.kingdomsatwar.where.deep_sea"
++        }
++      ]
++    },
++    "icon": {
++      "id": "kingdomsatwar:sperm_whale_spawn_egg"
++    },
++    "title": {
++      "translate": "advancements.kingdomsatwar.seen.title",
++      "with": [
++        {
++          "translate": "entity.kingdomsatwar.sperm_whale"
++        }
++      ]
++    }
++  },
++  "requirements": [
++    [
++      "done"
++    ]
++  ],
++  "sends_telemetry_event": true
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/water.json b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/water.json
+index fb81b923..60eccedb 100644
+--- a/src/generated/resources/data/kingdomsatwar/advancement/bestiary/water.json
++++ b/src/generated/resources/data/kingdomsatwar/advancement/bestiary/water.json
+@@ -7,6 +7,9 @@
+     "seen_axolotl": {
+       "trigger": "minecraft:impossible"
+     },
++    "seen_blue_whale": {
++      "trigger": "minecraft:impossible"
++    },
+     "seen_cod": {
+       "trigger": "minecraft:impossible"
+     },
+@@ -25,15 +28,24 @@
+     "seen_glow_squid": {
+       "trigger": "minecraft:impossible"
+     },
++    "seen_humpback_whale": {
++      "trigger": "minecraft:impossible"
++    },
+     "seen_manta_ray": {
+       "trigger": "minecraft:impossible"
+     },
+     "seen_mermaid": {
+       "trigger": "minecraft:impossible"
+     },
++    "seen_narwhal": {
++      "trigger": "minecraft:impossible"
++    },
+     "seen_nautilus": {
+       "trigger": "minecraft:impossible"
+     },
++    "seen_orca": {
++      "trigger": "minecraft:impossible"
++    },
+     "seen_pufferfish": {
+       "trigger": "minecraft:impossible"
+     },
+@@ -43,6 +55,9 @@
+     "seen_shark": {
+       "trigger": "minecraft:impossible"
+     },
++    "seen_sperm_whale": {
++      "trigger": "minecraft:impossible"
++    },
+     "seen_squid": {
+       "trigger": "minecraft:impossible"
+     },
+@@ -106,6 +121,21 @@
+     [
+       "seen_manta_ray"
+     ],
++    [
++      "seen_humpback_whale"
++    ],
++    [
++      "seen_sperm_whale"
++    ],
++    [
++      "seen_blue_whale"
++    ],
++    [
++      "seen_orca"
++    ],
++    [
++      "seen_narwhal"
++    ],
+     [
+       "seen_glow_jellyfish"
+     ],
+diff --git a/src/generated/resources/data/kingdomsatwar/loot_table/entities/blue_whale.json b/src/generated/resources/data/kingdomsatwar/loot_table/entities/blue_whale.json
+new file mode 100644
+index 00000000..73ce7972
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/loot_table/entities/blue_whale.json
+@@ -0,0 +1,4 @@
++{
++  "type": "minecraft:entity",
++  "random_sequence": "kingdomsatwar:entities/blue_whale"
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/loot_table/entities/humpback_whale.json b/src/generated/resources/data/kingdomsatwar/loot_table/entities/humpback_whale.json
+new file mode 100644
+index 00000000..0bb8f0e9
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/loot_table/entities/humpback_whale.json
+@@ -0,0 +1,4 @@
++{
++  "type": "minecraft:entity",
++  "random_sequence": "kingdomsatwar:entities/humpback_whale"
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/loot_table/entities/narwhal.json b/src/generated/resources/data/kingdomsatwar/loot_table/entities/narwhal.json
+new file mode 100644
+index 00000000..f4fb0479
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/loot_table/entities/narwhal.json
+@@ -0,0 +1,4 @@
++{
++  "type": "minecraft:entity",
++  "random_sequence": "kingdomsatwar:entities/narwhal"
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/loot_table/entities/orca.json b/src/generated/resources/data/kingdomsatwar/loot_table/entities/orca.json
+new file mode 100644
+index 00000000..3c4053e1
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/loot_table/entities/orca.json
+@@ -0,0 +1,4 @@
++{
++  "type": "minecraft:entity",
++  "random_sequence": "kingdomsatwar:entities/orca"
++}
+\ No newline at end of file
+diff --git a/src/generated/resources/data/kingdomsatwar/loot_table/entities/sperm_whale.json b/src/generated/resources/data/kingdomsatwar/loot_table/entities/sperm_whale.json
+new file mode 100644
+index 00000000..a5bf6915
+--- /dev/null
++++ b/src/generated/resources/data/kingdomsatwar/loot_table/entities/sperm_whale.json
+@@ -0,0 +1,4 @@
++{
++  "type": "minecraft:entity",
++  "random_sequence": "kingdomsatwar:entities/sperm_whale"
++}
+\ No newline at end of file
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
 index b1168ab0..5ab1ce15 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
@@ -1165,7 +1926,7 @@ index 8305c6ca..212dc411 100644
                  .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HoldingGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HoldingGameTests.java
 new file mode 100644
-index 00000000..b64b8588
+index 00000000..a4b08bdf
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/HoldingGameTests.java
 @@ -0,0 +1,274 @@
@@ -1275,9 +2036,9 @@ index 00000000..b64b8588
 +        HoldingTestAccess.coffers(holding, 100);
 +        HoldingTestAccess.order(level, holding, player, Holdings.GUARDS, 6);
 +        helper.assertTrue(holding.guards() == 6 && holding.coffers() == 100 - 54 && Holdings.costs(holding) == costs + 6, "Sechs Mann: Kasse " + holding.coffers() + ", Kosten " + Holdings.costs(holding));
++        HoldingTestAccess.coffers(holding, 0);
 +        HoldingTestAccess.order(level, holding, player, Holdings.GUARDS, 40);
 +        helper.assertTrue(holding.guards() == 6, "Ohne Geld kamen " + holding.guards());
-+        HoldingTestAccess.coffers(holding, 0);
 +        HoldingTestAccess.order(level, holding, player, Holdings.TAX, ReignState.Tax.NONE.ordinal());
 +        HoldingTestAccess.days(level, holding, 1);
 +        helper.assertTrue(holding.guards() == 3 && holding.coffers() == 0, "Ohne Sold blieben " + holding.guards());
@@ -2328,10 +3089,10 @@ index 00000000..1e9a4151
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java
 new file mode 100644
-index 00000000..49b625ba
+index 00000000..355a3589
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Holdings.java
-@@ -0,0 +1,859 @@
+@@ -0,0 +1,867 @@
 +package io.github.sirschrolli.kingdomsatwar.war.holding;
 +
 +import com.mojang.serialization.Codec;
@@ -2899,6 +3660,14 @@ index 00000000..49b625ba
 +                save(level);
 +            }
 +        }
++    }
++
++    /** Der Platz eines Postens selbst, auch wenn dort ein Teppich liegt; ist er verbaut, der nächste freie. */
++    static BlockPos spot(ServerLevel level, BlockPos pos) {
++        boolean open = level.getBlockState(pos).getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y) < 0.2
++                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
++        BlockPos near = open ? null : free(level, pos);
++        return near == null ? pos : near;
 +    }
 +
 +    static @Nullable BlockPos free(ServerLevel level, BlockPos pos) {
@@ -3912,7 +4681,7 @@ index 00000000..55c68238
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java
 new file mode 100644
-index 00000000..d6614f92
+index 00000000..46cd60e8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/holding/Uprisings.java
 @@ -0,0 +1,442 @@
@@ -4175,7 +4944,7 @@ index 00000000..d6614f92
 +        // der Anführer
 +        if (holding.head == null || level.getEntity(holding.head) == null) {
 +            LivingEntity head = null;
-+            BlockPos at = throne == null ? null : Holdings.free(level, piece.world(new BlockPos(throne.x(), throne.y(), throne.z())));
++            BlockPos at = throne == null ? null : Holdings.spot(level, piece.world(new BlockPos(throne.x(), throne.y(), throne.z())));
 +            if (at != null && holding.led) {
 +                RealmLordEntity lord = Dynasty.servant(level, holding.realm, at, piece.center());
 +                if (lord != null) {
