@@ -1,3 +1,1209 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Gestures.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Gestures.java
+index 7fe1533b..fc13786a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Gestures.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/arms/Gestures.java
+@@ -17,6 +17,11 @@ public final class Gestures {
+     public static final int PARRY = 0;
+     public static final int BLOW = 1;
+     public static final int RECOIL = 2;
++    /** Der Himmelsspeer: Ansturm und Wurf; die Lichtklinge: Lichtsichel und Weltenklinge. */
++    public static final int DASH = 3;
++    public static final int HURL = 4;
++    public static final int SICKLE = 5;
++    public static final int WORLD_BLADE = 6;
+ 
+     /** Zeigt eine Bewegung an einer Figur (auf dem Bildschirm; die Spielseite trägt sich hier ein). */
+     public static @Nullable ObjIntConsumer<LivingEntity> screen;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/GestureClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/GestureClient.java
+index 5fda3cdd..95ba4c46 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/GestureClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/arms/GestureClient.java
+@@ -40,6 +40,10 @@ public final class GestureClient {
+         switch (gesture) {
+             case Gestures.PARRY -> HeroMoves.gesture(who, "rapier_parade");
+             case Gestures.BLOW -> HeroMoves.gesture(who, "rohr_los");
++            case Gestures.DASH -> HeroMoves.gesture(who, "himmel_stoss");
++            case Gestures.HURL -> HeroMoves.gesture(who, "wurf_los");
++            case Gestures.SICKLE -> HeroMoves.gesture(who, "licht_sichel");
++            case Gestures.WORLD_BLADE -> HeroMoves.gesture(who, "licht_welt");
+             case Gestures.RECOIL -> {
+                 HeroMoves.gesture(who, "buechse_los");
+                 if (who == Minecraft.getInstance().player) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
+index 2fa6fb0c..4cbf1b01 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
+@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+ import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
+ import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+@@ -39,7 +40,9 @@ import org.jspecify.annotations.Nullable;
+ final class LightCollector implements SubmitNodeCollector {
+     private static final int BRIGHT = 0xF000F0;
+     private static final Identifier PLAIN = KingdomsAtWar.id("textures/entity/creator/white.png");
+-    private static final Map<RenderType, RenderType> TYPES = new WeakHashMap<>();
++    private static final Map<RenderType, RenderType[]> TYPES = new WeakHashMap<>();
++    /** So dunkel ist der Leib unter dem Licht: Auf weißem Marmor sähe man bloßes Licht nicht. */
++    private static final int NIGHT = 0x2A3A78;
+     private final SubmitNodeCollector real;
+     private final int tint;
+ 
+@@ -48,8 +51,8 @@ final class LightCollector implements SubmitNodeCollector {
+         this.tint = tint;
+     }
+ 
+-    /** Dieselbe Textur wie {@code type}, aber als Licht; ist sie nicht zu lesen, ein blankes Weiß. */
+-    private static RenderType light(RenderType type) {
++    /** Dieselbe Textur wie {@code type}, aber einmal als Licht und einmal durchscheinend; ist sie nicht zu lesen, ein blankes Weiß. */
++    private static RenderType[] light(RenderType type) {
+         return TYPES.computeIfAbsent(type, t -> {
+             Identifier texture = PLAIN;
+             try {
+@@ -68,7 +71,7 @@ final class LightCollector implements SubmitNodeCollector {
+             } catch (ReflectiveOperationException | RuntimeException error) {
+                 KingdomsAtWar.LOGGER.debug("Abbild: Textur nicht lesbar", error);
+             }
+-            return GlowRenderTypes.glow(texture);
++            return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
+         });
+     }
+ 
+@@ -79,7 +82,10 @@ final class LightCollector implements SubmitNodeCollector {
+ 
+     @Override
+     public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int tint, @Nullable UvMapping uv, int outline) {
+-        this.real.order(1).submitModel(model, state, pose, light(type), BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
++        RenderType[] types = light(type);
++        int shown = (this.tint >>> 24) * 7 / 8;
++        this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
++        this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
+     }
+ 
+     @Override
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
+new file mode 100644
+index 00000000..fdfe08ca
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
+@@ -0,0 +1,335 @@
++package io.github.sirschrolli.kingdomsatwar.creator;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.arms.Gestures;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorShotEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.DivineFx;
++import io.github.sirschrolli.kingdomsatwar.item.ThrownGear;
++import io.github.sirschrolli.kingdomsatwar.item.armory.ArmoryCombat;
++import io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem;
++import io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem;
++import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.rules.WeaponPower;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvent;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.effect.MobEffectInstance;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntityReference;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.entity.projectile.Projectile;
++import net.minecraft.world.entity.projectile.ProjectileDeflection;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.ClipContext;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.BlockHitResult;
++import net.minecraft.world.phys.HitResult;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
++import net.neoforged.neoforge.event.tick.PlayerTickEvent;
++
++/** Die Künste der beiden Waffen Schrollis in der Hand eines Spielers (seit 2.0): Wirbel, Ansturm und Wurf des Himmelsspeers, Lichtsichel und Weltenklinge. */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class CreatorArts {
++    /** Ein laufender Ansturm: wo er beim letzten Mal war und wen er schon traf. */
++    private static final class Dash {
++        private final ItemStack weapon;
++        private final Set<UUID> hit = new HashSet<>();
++        private Vec3 last;
++        private int ticks;
++
++        private Dash(ItemStack weapon, Vec3 from) {
++            this.weapon = weapon;
++            this.last = from;
++        }
++    }
++
++    /** Eine erhobene Weltenklinge. */
++    private record Cut(ItemStack weapon, long since) {}
++
++    private static final Map<UUID, Dash> DASHES = new HashMap<>();
++    private static final Map<UUID, Cut> CUTS = new HashMap<>();
++    /** Je Spieler: wann er zuletzt voll traf und der wievielte Hieb in Folge es war. */
++    private static final Map<UUID, long[]> COMBO = new HashMap<>();
++
++    private CreatorArts() {}
++
++    // ------------------------------------------------------------------ Gemeinsames
++
++    /** Trifft mit der Kraft der Waffe (ihre Verzauberungen verstärken es). */
++    public static boolean hit(ServerLevel level, LivingEntity user, ItemStack weapon, LivingEntity victim, float damage) {
++        DamageSource source = level.damageSources().indirectMagic(user, user);
++        return victim.hurtServer(level, source, WeaponPower.ability(level, weapon, victim, source, damage));
++    }
++
++    public static List<LivingEntity> foes(ServerLevel level, LivingEntity user, AABB box) {
++        return level.getEntitiesOfClass(LivingEntity.class, box, e -> ArmoryCombat.isEnemy(user, e));
++    }
++
++    /** Stößt ein Wesen von {@code from} fort (wer fest steht, wankt weniger). */
++    public static void push(Vec3 from, LivingEntity who, double away, double up) {
++        Vec3 dir = who.position().subtract(from).multiply(1.0, 0.0, 1.0);
++        dir = dir.lengthSqr() < 1.0e-4 ? new Vec3(1.0, 0.0, 0.0) : dir.normalize();
++        double k = 1.0 - Mth.clamp(who.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
++        who.push(dir.x * away * k, up * k, dir.z * away * k);
++        who.needsSync = true;
++    }
++
++    /** Der Boden unter (oder dicht über) einer Stelle; gibt es keinen, die Stelle selbst. */
++    public static Vec3 floor(Level level, Vec3 at) {
++        BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 2.2, 0.0), at.add(0.0, -7.0, 0.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
++                net.minecraft.world.phys.shapes.CollisionContext.empty()));
++        return hit.getType() == HitResult.Type.MISS || hit.isInside() ? at : hit.getLocation();
++    }
++
++    private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
++        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, DivineFx.soft(pitch));
++    }
++
++    // ------------------------------------------------------------------ Himmelsspeer
++
++    /** Ein Tick des Wirbels ({@code turned}: seit wie vielen Ticks er kreist). Gibt zurück, wie viele Geschosse abprallten. */
++    public static int whirl(ServerLevel level, LivingEntity user, ItemStack stack, int turned) {
++        Vec3 at = user.position();
++        if (turned % 6 == 1) {
++            sound(level, at, ModSounds.STAFF_WHIRL.get(), 0.9f, turned % 12 == 1 ? 0.8f : 0.86f);
++        }
++        double a = turned * Math.PI * 2.0 / 6.0;
++        for (int i = 0; i < 2; i++) {
++            double b = a + i * Math.PI;
++            level.sendParticles(ModParticles.DIVINE_SPARK.get(), at.x + Math.cos(b) * 2.8, at.y + 2.15, at.z + Math.sin(b) * 2.8, 1, 0.05, 0.05, 0.05, 0.0);
++        }
++        if (turned % HeavenSpearItem.BEAT == 4) {
++            DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, floor(level, at).add(0.0, 0.1, 0.0), DivineFx.GOLD, 9, 0.7f).param(0.44f).spawn();
++            for (LivingEntity e : foes(level, user, user.getBoundingBox().inflate(HeavenSpearItem.WHIRL_RADIUS, 1.6, HeavenSpearItem.WHIRL_RADIUS))) {
++                if (DivineFx.flat(e.position(), at) <= HeavenSpearItem.WHIRL_RADIUS + e.getBbWidth() * 0.5 && hit(level, user, stack, e, HeavenSpearItem.WHIRL_DAMAGE)) {
++                    push(at, e, 0.55, 0.18);
++                }
++            }
++        }
++        // Geschosse von allen Seiten
++        int turnedAway = 0;
++        Vec3 middle = at.add(0.0, user.getBbHeight() * 0.5, 0.0);
++        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, user.getBoundingBox().inflate(3.6), Entity::isAlive)) {
++            Vec3 motion = shot.getDeltaMovement();
++            if (shot.getOwner() == user || motion.lengthSqr() < 0.02 || motion.dot(middle.subtract(shot.position())) <= 0.0) {
++                continue;
++            }
++            Entity owner = ThrownGear.isWeapon(shot) ? shot.getOwner() : user;
++            shot.deflect(ProjectileDeflection.REVERSE, user, EntityReference.of(owner), true, Math.max(0.9, motion.length()));
++            Vec3 p = shot.position();
++            DivineFx.sparks(level, p, 8, 0.15, 0.12);
++            level.playSound(null, p.x, p.y, p.z, ModSounds.STAFF_DEFLECT.get(), SoundSource.PLAYERS, 1.0f, 1.1f);
++            turnedAway++;
++        }
++        return turnedAway;
++    }
++
++    /** Der Ansturm: Auf beiden Seiten gerufen – der eigene Spieler fliegt sofort los, der Server trifft, was im Weg steht. */
++    public static void dash(Player player, ItemStack stack) {
++        Vec3 look = player.getLookAngle();
++        Vec3 way = new Vec3(look.x, Mth.clamp(look.y, -0.5, 0.5), look.z).normalize();
++        player.setDeltaMovement(way.scale(HeavenSpearItem.DASH_SPEED).add(0.0, player.onGround() ? 0.14 : 0.04, 0.0));
++        Gestures.show(player, Gestures.DASH);
++        if (player.level() instanceof ServerLevel level) {
++            DASHES.put(player.getUUID(), new Dash(stack, player.position()));
++            Vec3 at = player.position().add(0.0, 1.0, 0.0);
++            sound(level, at, ModSounds.SCHROLLI_DASH.get(), 1.0f, 1.1f);
++            DivineFx.flash(level, at, DivineFx.HOLY);
++            level.sendParticles(ModParticles.DIVINE_FEATHER.get(), at.x, at.y, at.z, 8, 0.5, 0.5, 0.5, 0.08);
++        }
++    }
++
++    /** Ein Tick des Ansturms ({@code false}: vorbei). */
++    static boolean tickDash(ServerLevel level, LivingEntity user, Dash dash) {
++        Vec3 now = user.position();
++        Vec3 from = dash.last.add(0.0, 0.9, 0.0);
++        Vec3 to = now.add(0.0, 0.9, 0.0);
++        if (from.distanceToSqr(to) < 25.0) {
++            Vec3 way = to.subtract(from);
++            for (LivingEntity e : foes(level, user, new AABB(from, to).inflate(2.4, 1.4, 2.4))) {
++                Vec3 middle = e.position().add(0.0, Math.min(e.getBbHeight() * 0.5, 1.2), 0.0);
++                if (DivineFx.distanceToSegment(middle, from, to) < 1.7 + e.getBbWidth() * 0.5 && dash.hit.add(e.getUUID())
++                        && hit(level, user, dash.weapon, e, HeavenSpearItem.DASH_DAMAGE)) {
++                    push(from.subtract(way), e, 1.0, 0.35);
++                    DivineFx.flash(level, middle, DivineFx.WHITE);
++                    DivineFx.sparks(level, middle, 14, 0.4, 0.25);
++                    sound(level, middle, ModSounds.SCHROLLI_SLASH.get(), 0.9f, 1.1f);
++                }
++            }
++            DivineFx.line(level, ModParticles.DIVINE_SPARK.get(), from, to, 0.35);
++            DivineFx.line(level, ParticleTypes.END_ROD, from, to, 0.8);
++        }
++        dash.last = now;
++        user.resetFallDistance();
++        return ++dash.ticks < HeavenSpearItem.DASH_TICKS;
++    }
++
++    /** Der Wurf: Er fliegt, wohin man schaut, zerbirst am ersten Feind oder an der Wand in Licht und kehrt zurück. */
++    public static void hurl(Player player, ItemStack stack) {
++        Gestures.show(player, Gestures.HURL);
++        stack.set(ModDataComponents.HURLED_UNTIL.get(), player.level().getGameTime() + HeavenSpearItem.AWAY);
++        player.getCooldowns().addCooldown(stack, 12);
++        if (player.level() instanceof ServerLevel level) {
++            Vec3 dir = player.getLookAngle();
++            Vec3 at = player.getEyePosition().add(dir.scale(0.8)).add(0.0, -0.1, 0.0);
++            CreatorShotEntity.spear(level, player, at, dir, stack);
++            sound(level, at, ModSounds.SCHROLLI_SPEAR.get(), 1.0f, 0.95f);
++        }
++    }
++
++    // ------------------------------------------------------------------ Lichtklinge
++
++    /** Zählt einen vollen Hieb mit der Lichtklinge; wahr beim dritten in Folge. */
++    public static boolean third(Player player) {
++        long now = player.level().getGameTime();
++        long[] combo = COMBO.computeIfAbsent(player.getUUID(), id -> new long[] {now, 0});
++        combo[1] = now - combo[0] <= LightBladeItem.COMBO_WINDOW ? combo[1] + 1 : 1;
++        combo[0] = now;
++        if (combo[1] < 3) {
++            return false;
++        }
++        combo[1] = 0;
++        return true;
++    }
++
++    /** Eine Lichtsichel in Blickrichtung ({@code drawn}: mit eigener Bewegung, sonst wirft der Hieb selbst sie). */
++    public static void sickle(Player player, ItemStack stack, boolean drawn) {
++        if (drawn) {
++            Gestures.show(player, Gestures.SICKLE);
++        }
++        if (player.level() instanceof ServerLevel level) {
++            Vec3 dir = player.getLookAngle();
++            Vec3 at = player.getEyePosition().add(dir.scale(0.9)).add(0.0, -0.45, 0.0);
++            CreatorShotEntity.sickle(level, player, at, dir, stack, drawn ? -8.0f : 24.0f);
++            sound(level, at, ModSounds.SCHROLLI_SWING.get(), 0.9f, 1.15f);
++        }
++    }
++
++    /** Hebt die Weltenklinge: Sie wächst, bis sie fällt (siehe {@link #tickCut}). */
++    public static void raiseWorldBlade(Player player, ItemStack stack) {
++        Gestures.show(player, Gestures.WORLD_BLADE);
++        long now = player.level().getGameTime();
++        stack.set(ModDataComponents.SWELLS_SINCE.get(), now);
++        if (player.level() instanceof ServerLevel level) {
++            CUTS.put(player.getUUID(), new Cut(stack, now));
++            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, LightBladeItem.WORLD_FALLS + 2, 2, false, false, false));
++            sound(level, player.position(), ModSounds.SCHROLLI_BLADE.get(), 1.0f, 0.8f);
++        }
++    }
++
++    /** Ein Tick der erhobenen Klinge ({@code false}: vorbei). */
++    static boolean tickCut(ServerLevel level, Player player, Cut cut) {
++        long t = level.getGameTime() - cut.since;
++        ItemStack held = player.getMainHandItem();
++        if (!held.is(CreatorBlocks.LIGHT_BLADE.get()) || !player.isAlive() || t < 0 || t >= LightBladeItem.WORLD_ENDS) {
++            cut.weapon.remove(ModDataComponents.SWELLS_SINCE.get());
++            held.remove(ModDataComponents.SWELLS_SINCE.get());
++            return false;
++        }
++        if (t < LightBladeItem.WORLD_FALLS && t % 2 == 0) {
++            DivineFx.gather(level, player.position().add(0.0, 3.0 + t * 0.35, 0.0), 2.4, 4);
++        }
++        if (t == LightBladeItem.WORLD_FALLS) {
++            worldCut(level, player, held);
++        } else if (t == LightBladeItem.WORLD_FALLS + 7) {
++            erupt(level, player, held);
++        }
++        return true;
++    }
++
++    /** Die Klinge fällt: alles in ihrer Bahn wird getroffen und fortgeschleudert, der Boden reißt auf. */
++    public static int worldCut(ServerLevel level, LivingEntity user, ItemStack weapon) {
++        Vec3 a = user.position();
++        Vec3 way = Vec3.directionFromRotation(0.0f, user.getYRot());
++        Vec3 b = a.add(way.scale(LightBladeItem.WORLD_LENGTH));
++        Vec3 side = new Vec3(-way.z, 0.0, way.x);
++        int struck = 0;
++        for (LivingEntity e : foes(level, user, new AABB(a, b).inflate(LightBladeItem.WORLD_WIDTH, 5.0, LightBladeItem.WORLD_WIDTH))) {
++            Vec3 rel = new Vec3(e.getX(), a.y, e.getZ());
++            if (DivineFx.distanceToSegment(rel, a, b) <= LightBladeItem.WORLD_WIDTH * 0.5 + e.getBbWidth() * 0.5 && hit(level, user, weapon, e, LightBladeItem.WORLD_DAMAGE)) {
++                double left = Math.signum(e.position().subtract(a).dot(side));
++                e.push(side.x * (left == 0.0 ? 1.0 : left) * 0.7, 0.5, side.z * (left == 0.0 ? 1.0 : left) * 0.7);
++                e.needsSync = true;
++                struck++;
++            }
++        }
++        DivineFx.fx(level, SpellFxEntity.Kind.FISSURE, floor(level, a.add(way.scale(1.4))).add(0.0, 0.05, 0.0), DivineFx.HOLY, 50, 1.3f).param(7.0f)
++                .end(floor(level, b)).spawn();
++        for (double d = 3.0; d <= LightBladeItem.WORLD_LENGTH; d += 3.5) {
++            DivineFx.sparks(level, floor(level, a.add(way.scale(d))).add(0.0, 0.4, 0.0), 12, 0.6, 0.25);
++        }
++        Vec3 tip = floor(level, a.add(way.scale(8.0))).add(0.0, 1.0, 0.0);
++        DivineFx.flash(level, tip, DivineFx.WHITE);
++        sound(level, tip, ModSounds.SCHROLLI_SLASH.get(), 1.4f, 0.8f);
++        sound(level, tip, ModSounds.SCHROLLI_IMPACT.get(), 1.4f, 0.8f);
++        return struck;
++    }
++
++    /** Ein Augenblick später bricht Licht aus dem Riss. */
++    private static void erupt(ServerLevel level, LivingEntity user, ItemStack weapon) {
++        Vec3 a = user.position();
++        Vec3 way = Vec3.directionFromRotation(0.0f, user.getYRot());
++        Set<UUID> hit = new HashSet<>();
++        for (double d = 2.6; d <= LightBladeItem.WORLD_LENGTH; d += 2.2) {
++            Vec3 p = floor(level, a.add(way.scale(d)));
++            DivineFx.fx(level, SpellFxEntity.Kind.PILLAR, p, DivineFx.HOLY, 14, 0.9f).param(5.5f).spawn();
++            for (LivingEntity e : foes(level, user, new AABB(p, p).inflate(1.5, 4.0, 1.5))) {
++                if (hit.add(e.getUUID())) {
++                    hit(level, user, weapon, e, LightBladeItem.WORLD_DAMAGE * 0.3f);
++                }
++            }
++        }
++        sound(level, a.add(way.scale(6.0)), ModSounds.SCHROLLI_PILLAR.get(), 1.0f, 1.1f);
++    }
++
++    // ------------------------------------------------------------------ Ablauf
++
++    @SubscribeEvent
++    static void onPlayerTick(PlayerTickEvent.Post event) {
++        if (event.getEntity() instanceof ServerPlayer player) {
++            tick(player);
++        }
++    }
++
++    /** Was gerade an diesem Spieler läuft (für Prüfungen auch von Hand gerufen). */
++    public static void tick(ServerPlayer player) {
++        ServerLevel level = player.level();
++        Dash dash = DASHES.get(player.getUUID());
++        if (dash != null && (!player.isAlive() || !tickDash(level, player, dash))) {
++            DASHES.remove(player.getUUID());
++        }
++        Cut cut = CUTS.get(player.getUUID());
++        if (cut != null && !tickCut(level, player, cut)) {
++            CUTS.remove(player.getUUID());
++        }
++    }
++
++    /** Durch den Wirbel kommt nur ein Teil eines Hiebs. */
++    @SubscribeEvent
++    static void onIncomingDamage(LivingIncomingDamageEvent event) {
++        if (event.getSource().getDirectEntity() != null && HeavenSpearItem.whirling(event.getEntity())) {
++            event.setAmount(event.getAmount() * HeavenSpearItem.GUARD);
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorShotEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorShotEntity.java
+new file mode 100644
+index 00000000..c1bd3c8e
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/CreatorShotEntity.java
+@@ -0,0 +1,393 @@
++package io.github.sirschrolli.kingdomsatwar.entity.creator;
++
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArts;
++import io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem;
++import io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem;
++import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import java.util.HashSet;
++import java.util.Set;
++import java.util.UUID;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.syncher.EntityDataAccessor;
++import net.minecraft.network.syncher.EntityDataSerializers;
++import net.minecraft.network.syncher.SynchedEntityData;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.Mth;
++import net.minecraft.world.effect.MobEffectInstance;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.entity.projectile.Projectile;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.ClipContext;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.BlockHitResult;
++import net.minecraft.world.phys.HitResult;
++import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Was ein Spieler mit der Beute Schrollis wirft (seit 2.0): den Himmelsspeer, der zurückkehrt, die Lichtsichel der Lichtklinge und die kleinen Welten der Weltkugel
++ * (Glut, Frost, Sturm, Erde), die ihr Ziel suchen.
++ */
++public class CreatorShotEntity extends Projectile {
++    public enum Kind {
++        SPEAR, SICKLE, EMBER, FROST, STORM, EARTH;
++
++        public boolean world() {
++            return this.ordinal() >= EMBER.ordinal();
++        }
++    }
++
++    public static final double SPEAR_SPEED = 3.0;
++    /** So viele Ticks fliegt er höchstens hinaus. */
++    public static final int SPEAR_OUT = 14;
++    public static final double SICKLE_SPEED = 1.55;
++    private static final int SICKLE_LIFE = 18;
++    public static final double WORLD_SPEED = 1.15;
++    public static final float[] WORLD_DAMAGE = {11.0f, 9.0f, 9.0f, 12.0f};
++    public static final int[] COLORS = {0xFF7A20, 0xA8E8FF, 0xFFF0A0, 0x9AE070};
++
++    private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(CreatorShotEntity.class, EntityDataSerializers.BYTE);
++    private static final EntityDataAccessor<Boolean> DATA_BACK = SynchedEntityData.defineId(CreatorShotEntity.class, EntityDataSerializers.BOOLEAN);
++    private static final EntityDataAccessor<Float> DATA_ROLL = SynchedEntityData.defineId(CreatorShotEntity.class, EntityDataSerializers.FLOAT);
++
++    private ItemStack weapon = ItemStack.EMPTY;
++    private final Set<UUID> hit = new HashSet<>();
++    private @Nullable UUID prey;
++    private int returning;
++
++    public CreatorShotEntity(EntityType<? extends CreatorShotEntity> type, Level level) {
++        super(type, level);
++        this.noPhysics = true;
++    }
++
++    private static CreatorShotEntity make(ServerLevel level, LivingEntity owner, Kind kind, Vec3 at, Vec3 dir, double speed, ItemStack weapon) {
++        CreatorShotEntity shot = new CreatorShotEntity(ModEntities.CREATOR_SHOT.get(), level);
++        shot.entityData.set(DATA_KIND, (byte) kind.ordinal());
++        shot.setOwner(owner);
++        shot.setPos(at.x, at.y, at.z);
++        shot.setNoGravity(true);
++        shot.weapon = weapon;
++        shot.steer(dir.normalize().scale(speed));
++        return shot;
++    }
++
++    /** Der geworfene Himmelsspeer. */
++    public static CreatorShotEntity spear(ServerLevel level, LivingEntity owner, Vec3 at, Vec3 dir, ItemStack weapon) {
++        CreatorShotEntity shot = make(level, owner, Kind.SPEAR, at, dir, SPEAR_SPEED, weapon);
++        level.addFreshEntity(shot);
++        return shot;
++    }
++
++    /** Eine Lichtsichel, {@code roll} Grad um ihre Flugrichtung geneigt. */
++    public static CreatorShotEntity sickle(ServerLevel level, LivingEntity owner, Vec3 at, Vec3 dir, ItemStack weapon, float roll) {
++        CreatorShotEntity shot = make(level, owner, Kind.SICKLE, at, dir, SICKLE_SPEED, weapon);
++        shot.entityData.set(DATA_ROLL, roll);
++        level.addFreshEntity(shot);
++        return shot;
++    }
++
++    /** Eine kleine Welt, die {@code target} sucht. */
++    public static CreatorShotEntity world(ServerLevel level, LivingEntity owner, Kind kind, Vec3 at, LivingEntity target) {
++        Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0).subtract(at);
++        CreatorShotEntity shot = make(level, owner, kind, at, to.add(0.0, to.length() * 0.18, 0.0), WORLD_SPEED, ItemStack.EMPTY);
++        shot.prey = target.getUUID();
++        level.addFreshEntity(shot);
++        return shot;
++    }
++
++    public Kind kind() {
++        return Kind.values()[Mth.clamp(this.entityData.get(DATA_KIND), 0, Kind.values().length - 1)];
++    }
++
++    /** Kehrt der Speer gerade zurück? */
++    public boolean back() {
++        return this.entityData.get(DATA_BACK);
++    }
++
++    public float roll() {
++        return this.entityData.get(DATA_ROLL);
++    }
++
++    private void steer(Vec3 motion) {
++        this.setDeltaMovement(motion);
++        double flat = motion.horizontalDistance();
++        this.setYRot((float) (Mth.atan2(motion.x, motion.z) * Mth.RAD_TO_DEG));
++        this.setXRot((float) (Mth.atan2(motion.y, flat) * Mth.RAD_TO_DEG));
++        if (this.tickCount == 0) {
++            this.yRotO = this.getYRot();
++            this.xRotO = this.getXRot();
++        }
++        this.needsSync = true;
++    }
++
++    @Override
++    public void tick() {
++        super.tick();
++        if (!(this.level() instanceof ServerLevel level)) {
++            this.trail();
++            return;
++        }
++        if (!(this.getOwner() instanceof LivingEntity owner) || !owner.isAlive() || owner.level() != level) {
++            this.end(level);
++            return;
++        }
++        switch (this.kind()) {
++            case SPEAR -> this.tickSpear(level, owner);
++            case SICKLE -> this.tickSickle(level, owner);
++            default -> this.tickWorld(level, owner);
++        }
++    }
++
++    /** Wo der Flug in diesem Tick endet: an der Wand oder in der Luft. */
++    private BlockHitResult way(ServerLevel level, Vec3 from, Vec3 motion) {
++        return level.clip(new ClipContext(from, from.add(motion), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
++    }
++
++    // ------------------------------------------------------------------ der Speer
++
++    private void tickSpear(ServerLevel level, LivingEntity owner) {
++        Vec3 from = this.position();
++        if (this.back()) {
++            this.returnHome(level, owner, from);
++            return;
++        }
++        Vec3 motion = this.getDeltaMovement();
++        BlockHitResult wall = this.way(level, from, motion);
++        boolean blocked = wall.getType() != HitResult.Type.MISS;
++        Vec3 to = blocked ? wall.getLocation() : from.add(motion);
++        LivingEntity first = null;
++        double near = Double.MAX_VALUE;
++        for (LivingEntity e : CreatorArts.foes(level, owner, new AABB(from, to).inflate(1.0))) {
++            AABB box = e.getBoundingBox().inflate(0.45);
++            if (!box.contains(from) && box.clip(from, to).isEmpty()) {
++                continue;
++            }
++            double d = e.distanceToSqr(from);
++            if (d < near) {
++                near = d;
++                first = e;
++            }
++        }
++        if (first != null) {
++            to = first.position().add(0.0, first.getBbHeight() * 0.5, 0.0);
++            this.hit.add(first.getUUID());
++            CreatorArts.hit(level, owner, this.weapon, first, HeavenSpearItem.THROW_DAMAGE);
++        }
++        this.setPos(to.x, to.y, to.z);
++        if (first != null || blocked) {
++            this.burst(level, owner, to.subtract(motion.normalize().scale(blocked && first == null ? 0.6 : 0.0)));
++        }
++        if (first != null || blocked || this.tickCount >= SPEAR_OUT) {
++            this.entityData.set(DATA_BACK, true);
++            this.returning = 0;
++            this.hit.clear();
++            level.playSound(null, to.x, to.y, to.z, ModSounds.SCHROLLI_SPEAR_FLY.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++        }
++    }
++
++    /** Wo er einschlägt, zerbirst er in Licht. */
++    private void burst(ServerLevel level, LivingEntity owner, Vec3 at) {
++        DivineFx.flash(level, at, DivineFx.WHITE);
++        DivineFx.sparks(level, at, 30, 0.5, 0.35);
++        DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, CreatorArts.floor(level, at).add(0.0, 0.1, 0.0), DivineFx.GOLD, 10, 0.5f).param(0.34f).spawn();
++        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 18, 0.4, 0.4, 0.4, 0.14);
++        level.playSound(null, at.x, at.y, at.z, ModSounds.SCHROLLI_BLAST.get(), SoundSource.PLAYERS, 1.0f, 1.1f);
++        for (LivingEntity e : CreatorArts.foes(level, owner, new AABB(at, at).inflate(HeavenSpearItem.BURST_RADIUS))) {
++            if (!this.hit.contains(e.getUUID()) && e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).distanceTo(at) <= HeavenSpearItem.BURST_RADIUS + e.getBbWidth() * 0.5
++                    && CreatorArts.hit(level, owner, this.weapon, e, HeavenSpearItem.BURST_DAMAGE)) {
++                CreatorArts.push(at, e, 0.7, 0.35);
++            }
++        }
++    }
++
++    private void returnHome(ServerLevel level, LivingEntity owner, Vec3 from) {
++        Vec3 hand = owner.position().add(0.0, owner.getBbHeight() * 0.62, 0.0);
++        Vec3 to = hand.subtract(from);
++        double far = to.length();
++        this.returning++;
++        double speed = Math.min(3.2, 0.9 + this.returning * 0.16);
++        if (far <= speed + 0.8 || this.returning > HeavenSpearItem.AWAY) {
++            level.playSound(null, hand.x, hand.y, hand.z, ModSounds.SCHROLLI_GUARD.get(), SoundSource.PLAYERS, 0.6f, 1.3f);
++            DivineFx.sparks(level, hand, 10, 0.3, 0.1);
++            this.end(level);
++            return;
++        }
++        Vec3 motion = to.scale(speed / far);
++        Vec3 next = from.add(motion);
++        for (LivingEntity e : CreatorArts.foes(level, owner, new AABB(from, next).inflate(1.0))) {
++            AABB box = e.getBoundingBox().inflate(0.5);
++            if ((box.contains(from) || box.clip(from, next).isPresent()) && this.hit.add(e.getUUID())) {
++                CreatorArts.hit(level, owner, this.weapon, e, HeavenSpearItem.BURST_DAMAGE);
++            }
++        }
++        this.setPos(next.x, next.y, next.z);
++        // (die Spitze bleibt dorthin gerichtet, wohin er geworfen wurde: Er kommt mit dem Schaft voran zurück)
++        this.setDeltaMovement(motion);
++        this.needsSync = true;
++    }
++
++    // ------------------------------------------------------------------ die Lichtsichel
++
++    private void tickSickle(ServerLevel level, LivingEntity owner) {
++        Vec3 from = this.position();
++        Vec3 motion = this.getDeltaMovement();
++        Vec3 f = motion.normalize();
++        Vec3 flat = new Vec3(-f.z, 0.0, f.x);
++        flat = flat.lengthSqr() < 1.0e-5 ? new Vec3(1.0, 0.0, 0.0) : flat.normalize();
++        Vec3 lift = flat.cross(f);
++        double r = Math.toRadians(this.roll());
++        Vec3 side = flat.scale(Math.cos(r)).add(lift.scale(Math.sin(r)));
++        Vec3 up = side.cross(f);
++        double half = LightBladeItem.SICKLE_WIDTH * 0.5 * Math.min(1.0, 0.55 + this.tickCount * 0.12);
++        for (LivingEntity e : CreatorArts.foes(level, owner, new AABB(from, from.add(motion)).inflate(half + 1.0))) {
++            Vec3 rel = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).subtract(from);
++            double along = rel.dot(f);
++            if (along < -1.0 || along > motion.length() + 0.6 + e.getBbWidth() * 0.5 || Math.abs(rel.dot(side)) > half + e.getBbWidth() * 0.5
++                    || Math.abs(rel.dot(up)) > 0.5 + e.getBbHeight() * 0.5 || !this.hit.add(e.getUUID())) {
++                continue;
++            }
++            if (CreatorArts.hit(level, owner, this.weapon, e, LightBladeItem.SICKLE_DAMAGE)) {
++                e.push(f.x * 0.45, 0.2, f.z * 0.45);
++                e.needsSync = true;
++            }
++            level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY(0.5), e.getZ(), 8, 0.3, 0.4, 0.3, 0.08);
++        }
++        BlockHitResult wall = this.way(level, from, motion);
++        if (wall.getType() != HitResult.Type.MISS || this.tickCount >= SICKLE_LIFE) {
++            Vec3 at = wall.getType() != HitResult.Type.MISS ? wall.getLocation() : from.add(motion);
++            DivineFx.sparks(level, at, 22, 0.9, 0.2);
++            if (wall.getType() != HitResult.Type.MISS) {
++                DivineFx.flash(level, at.subtract(f.scale(0.4)), DivineFx.HOLY);
++                level.playSound(null, at.x, at.y, at.z, ModSounds.SCHROLLI_SLASH.get(), SoundSource.PLAYERS, 0.7f, 1.2f);
++            }
++            this.discard();
++            return;
++        }
++        this.setPos(from.x + motion.x, from.y + motion.y, from.z + motion.z);
++    }
++
++    // ------------------------------------------------------------------ die kleinen Welten
++
++    private void tickWorld(ServerLevel level, LivingEntity owner) {
++        Vec3 from = this.position();
++        Entity target = this.prey != null ? level.getEntity(this.prey) : null;
++        Vec3 motion = this.getDeltaMovement();
++        if (target instanceof LivingEntity living && living.isAlive()) {
++            Vec3 to = living.position().add(0.0, living.getBbHeight() * 0.5, 0.0).subtract(from);
++            if (to.length() <= WORLD_SPEED + 0.5 + living.getBbWidth() * 0.5) {
++                this.shatter(level, owner, living);
++                return;
++            }
++            double turn = Math.min(1.0, 0.16 + this.tickCount * 0.05);
++            motion = motion.normalize().scale(1.0 - turn).add(to.normalize().scale(turn)).normalize().scale(WORLD_SPEED);
++            this.steer(motion);
++        }
++        BlockHitResult wall = this.way(level, from, motion);
++        if (wall.getType() != HitResult.Type.MISS || this.tickCount > 70) {
++            this.shatter(level, owner, null);
++            return;
++        }
++        this.setPos(from.x + motion.x, from.y + motion.y, from.z + motion.z);
++    }
++
++    /** Sie zerschellt: Glut verbrennt, Frost lähmt, Sturm springt über, Erde hebt von den Füßen. */
++    private void shatter(ServerLevel level, LivingEntity owner, @Nullable LivingEntity victim) {
++        Kind kind = this.kind();
++        int i = kind.ordinal() - Kind.EMBER.ordinal();
++        Vec3 at = victim != null ? victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0) : this.position();
++        DivineFx.flash(level, at, COLORS[i]);
++        level.sendParticles(switch (kind) {
++            case EMBER -> ParticleTypes.FLAME;
++            case FROST -> ParticleTypes.SNOWFLAKE;
++            case STORM -> ParticleTypes.ELECTRIC_SPARK;
++            default -> ParticleTypes.DUST_PLUME;
++        }, at.x, at.y, at.z, 18, 0.3, 0.4, 0.3, 0.1);
++        level.playSound(null, at.x, at.y, at.z, kind == Kind.STORM ? ModSounds.SCHROLLI_BOLT.get() : kind == Kind.FROST ? ModSounds.SCHROLLI_FROST.get()
++                : ModSounds.SCHROLLI_BLAST.get(), SoundSource.PLAYERS, 0.5f, 1.2f);
++        if (victim != null) {
++            CreatorArts.hit(level, owner, ItemStack.EMPTY, victim, WORLD_DAMAGE[i]);
++            switch (kind) {
++                case EMBER -> victim.igniteForSeconds(4.0f);
++                case FROST -> {
++                    victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2), owner);
++                    victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), 160));
++                }
++                case STORM -> {
++                    int jumps = 0;
++                    for (LivingEntity e : CreatorArts.foes(level, owner, new AABB(at, at).inflate(6.0))) {
++                        if (e != victim && jumps < 3) {
++                            Vec3 to = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
++                            DivineFx.fx(level, SpellFxEntity.Kind.ARC, at, COLORS[i], 7, 0.22f).end(to).spawn();
++                            CreatorArts.hit(level, owner, ItemStack.EMPTY, e, WORLD_DAMAGE[i] * 0.7f);
++                            jumps++;
++                        }
++                    }
++                }
++                default -> {
++                    victim.push(0.0, 0.62, 0.0);
++                    victim.needsSync = true;
++                }
++            }
++        }
++        this.discard();
++    }
++
++    // ------------------------------------------------------------------ Ende, Spur, Speichern
++
++    /** Zurück in der Hand (oder verloren): Der Speer ist wieder da. */
++    private void end(ServerLevel level) {
++        if (this.kind() == Kind.SPEAR) {
++            this.weapon.remove(ModDataComponents.HURLED_UNTIL.get());
++            if (this.getOwner() instanceof Player player) {
++                player.getInventory().forEach(stack -> {
++                    if (stack.getItem() instanceof HeavenSpearItem) {
++                        stack.remove(ModDataComponents.HURLED_UNTIL.get());
++                    }
++                });
++            }
++        }
++        this.discard();
++    }
++
++    private void trail() {
++        Vec3 at = this.position();
++        Vec3 v = this.getDeltaMovement();
++        var random = this.level().getRandom();
++        int count = this.kind() == Kind.SICKLE ? 3 : 2;
++        for (int i = 0; i < count; i++) {
++            double k = random.nextDouble();
++            double wide = this.kind() == Kind.SICKLE ? 2.0 : 0.15;
++            double x = at.x - v.x * k + (random.nextDouble() - 0.5) * wide;
++            double y = at.y - v.y * k + (random.nextDouble() - 0.5) * 0.3;
++            double z = at.z - v.z * k + (random.nextDouble() - 0.5) * wide;
++            this.level().addParticle(switch (this.kind()) {
++                case EMBER -> ParticleTypes.FLAME;
++                case FROST -> ParticleTypes.SNOWFLAKE;
++                case STORM -> ParticleTypes.ELECTRIC_SPARK;
++                default -> ModParticles.DIVINE_SPARK.get();
++            }, x, y, z, 0.0, 0.0, 0.0);
++        }
++    }
++
++    @Override
++    public boolean shouldRenderAtSqrDistance(double distance) {
++        return distance < 96.0 * 96.0;
++    }
++
++    @Override
++    protected void defineSynchedData(SynchedEntityData.Builder builder) {
++        builder.define(DATA_KIND, (byte) 0);
++        builder.define(DATA_BACK, false);
++        builder.define(DATA_ROLL, 0.0f);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/HeavenSpearItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/HeavenSpearItem.java
+new file mode 100644
+index 00000000..08ab1b5d
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/HeavenSpearItem.java
+@@ -0,0 +1,122 @@
++package io.github.sirschrolli.kingdomsatwar.item.creator;
++
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArts;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import io.github.sirschrolli.kingdomsatwar.rules.AbilityWeapon;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.ItemUseAnimation;
++import net.minecraft.world.level.Level;
++
++/**
++ * Der Himmelsspeer: Schrollis eigener Speer (Beute, seit 2.0), ein Blatt aus Kristall zwischen zwei goldenen Schwingen. Er hat seine eigenen Kampfbewegungen und drei
++ * Künste:
++ * <ul>
++ *     <li><b>Wirbel</b> (rechte Taste halten): Er kreist über dem Kopf – Geschosse von allen Seiten prallen ab, Hiebe treffen nur halb, wer in {@value #WHIRL_RADIUS}
++ *     Blöcken steht, wird getroffen und fortgestoßen;</li>
++ *     <li><b>Ansturm</b> (loslassen): Hinter der Spitze her schießt man nach vorn, durch alles hindurch ({@value #DASH_DAMAGE} Schaden);</li>
++ *     <li><b>Wurf</b> (schleichend): Er fliegt bis zu vierzig Blöcke weit, zerbirst in Licht und kehrt von selbst in die Hand zurück – auch auf dem Rückweg trifft er.</li>
++ * </ul>
++ */
++public class HeavenSpearItem extends Item implements AbilityWeapon {
++    public static final double MELEE_DAMAGE = 24.0;
++    public static final double WHIRL_RADIUS = 4.4;
++    public static final float WHIRL_DAMAGE = 12.0f;
++    /** Alle so viele Ticks trifft der Wirbel, so lange dauert er höchstens, und erst ab hier reißt einen das Loslassen nach vorn. */
++    public static final int BEAT = 10;
++    public static final int LONGEST = 80;
++    public static final int READY = 10;
++    /** So viel eines Hiebs kommt durch den Wirbel. */
++    public static final float GUARD = 0.5f;
++    public static final float DASH_DAMAGE = 28.0f;
++    public static final int DASH_TICKS = 9;
++    public static final double DASH_SPEED = 1.9;
++    public static final int DASH_COOLDOWN = 50;
++    public static final float THROW_DAMAGE = 30.0f;
++    public static final float BURST_DAMAGE = 16.0f;
++    public static final double BURST_RADIUS = 3.8;
++    /** So lange ist er beim Wurf höchstens fort. */
++    public static final int AWAY = 70;
++    private static final int USE_DURATION = 72000;
++
++    public HeavenSpearItem(Properties properties) {
++        super(properties);
++    }
++
++    /** Wirbelt er den Speer gerade? */
++    public static boolean whirling(LivingEntity entity) {
++        return entity.isUsingItem() && entity.getUseItem().getItem() instanceof HeavenSpearItem;
++    }
++
++    /** Ist er gerade geworfen und noch nicht zurück? */
++    public static boolean away(ItemStack stack, Level level) {
++        Long until = stack.get(ModDataComponents.HURLED_UNTIL.get());
++        return until != null && level.getGameTime() < until;
++    }
++
++    @Override
++    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
++        return slotChanged || !newStack.is(this);
++    }
++
++    @Override
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        ItemStack stack = player.getItemInHand(hand);
++        if (hand != InteractionHand.MAIN_HAND || away(stack, level)) {
++            return InteractionResult.PASS;
++        }
++        if (player.isShiftKeyDown()) {
++            CreatorArts.hurl(player, stack);
++            return InteractionResult.CONSUME;
++        }
++        player.startUsingItem(hand);
++        return InteractionResult.CONSUME;
++    }
++
++    @Override
++    public ItemUseAnimation getUseAnimation(ItemStack stack) {
++        return ItemUseAnimation.NONE;
++    }
++
++    @Override
++    public int getUseDuration(ItemStack stack, LivingEntity user) {
++        return USE_DURATION;
++    }
++
++    @Override
++    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
++        int turned = USE_DURATION - remaining;
++        if (!(level instanceof ServerLevel server)) {
++            return;
++        }
++        if (turned >= LONGEST) {
++            entity.stopUsingItem();
++            rest(stack, entity, DASH_COOLDOWN + 30);
++            return;
++        }
++        CreatorArts.whirl(server, entity, stack, turned);
++    }
++
++    @Override
++    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remaining) {
++        int turned = USE_DURATION - remaining;
++        if (turned >= READY && entity instanceof Player player) {
++            CreatorArts.dash(player, stack);
++            rest(stack, entity, DASH_COOLDOWN);
++        } else {
++            rest(stack, entity, 8);
++        }
++        return true;
++    }
++
++    private static void rest(ItemStack stack, LivingEntity entity, int ticks) {
++        if (entity instanceof Player player) {
++            player.getCooldowns().addCooldown(stack, ticks);
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/LightBladeItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/LightBladeItem.java
+new file mode 100644
+index 00000000..d89d8cfb
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/LightBladeItem.java
+@@ -0,0 +1,70 @@
++package io.github.sirschrolli.kingdomsatwar.item.creator;
++
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArts;
++import io.github.sirschrolli.kingdomsatwar.item.armory.ArmoryCombat;
++import io.github.sirschrolli.kingdomsatwar.rules.AbilityWeapon;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.Level;
++
++/**
++ * Die Lichtklinge: Schrollis Klinge (Beute, seit 2.0) – ein goldener Griff mit Schwingen, darüber nur Licht. Sie hat ihre eigenen Kampfbewegungen und drei Künste:
++ * <ul>
++ *     <li><b>Jeder dritte volle Hieb</b> in Folge wirft von selbst eine Lichtsichel;</li>
++ *     <li><b>Lichtsichel</b> (rechte Taste): Sie fliegt dorthin, wohin man schaut, und geht durch alle Gegner hindurch ({@value #SICKLE_DAMAGE} Schaden);</li>
++ *     <li><b>Weltenklinge</b> (schleichend): Hoch erhoben wächst sie auf {@value #WORLD_LENGTH} Blöcke, dann fährt sie herab und reißt die Erde auf
++ *     ({@value #WORLD_DAMAGE} Schaden für alles, was in ihrer Bahn steht).</li>
++ * </ul>
++ */
++public class LightBladeItem extends Item implements AbilityWeapon {
++    public static final double MELEE_DAMAGE = 20.0;
++    public static final float SICKLE_DAMAGE = 18.0f;
++    public static final float SICKLE_WIDTH = 5.6f;
++    public static final int SICKLE_COOLDOWN = 18;
++    public static final float WORLD_DAMAGE = 46.0f;
++    public static final double WORLD_LENGTH = 14.0;
++    public static final double WORLD_WIDTH = 2.6;
++    public static final int WORLD_COOLDOWN = 200;
++    /** Wann die Weltenklinge fällt (Ticks nach dem Heben) und wann sie wieder ihre alte Länge hat; beides steht auch in der Bewegung „licht_welt“. */
++    public static final int WORLD_FALLS = 14;
++    public static final int WORLD_ENDS = 26;
++    /** So schnell müssen drei Hiebe aufeinander folgen (Ticks zwischen zweien). */
++    public static final int COMBO_WINDOW = 45;
++
++    public LightBladeItem(Properties properties) {
++        super(properties);
++    }
++
++    @Override
++    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
++        return slotChanged || !newStack.is(this);
++    }
++
++    @Override
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        if (hand != InteractionHand.MAIN_HAND) {
++            return InteractionResult.PASS;
++        }
++        ItemStack stack = player.getItemInHand(hand);
++        if (player.isShiftKeyDown()) {
++            CreatorArts.raiseWorldBlade(player, stack);
++            player.getCooldowns().addCooldown(stack, WORLD_COOLDOWN);
++        } else {
++            CreatorArts.sickle(player, stack, true);
++            player.getCooldowns().addCooldown(stack, SICKLE_COOLDOWN);
++        }
++        return InteractionResult.CONSUME;
++    }
++
++    @Override
++    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
++        super.hurtEnemy(stack, target, attacker);
++        if (attacker instanceof Player player && !player.level().isClientSide() && ArmoryCombat.fullSwing(attacker) && CreatorArts.third(player)) {
++            CreatorArts.sickle(player, stack, false);
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/WorldOrbItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/WorldOrbItem.java
+new file mode 100644
+index 00000000..d5d781ef
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/WorldOrbItem.java
+@@ -0,0 +1,76 @@
++package io.github.sirschrolli.kingdomsatwar.item.creator;
++
++import io.github.sirschrolli.kingdomsatwar.entity.creator.WorldOrbEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.Level;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Die Weltkugel: die Welt, die über Schrollis linker Hand schwebte (Beute, seit 2.0). Rechte Taste ruft sie oder schickt sie fort; gerufen schwebt sie neben dem, der
++ * sie bei sich trägt, und kämpft mit ({@link WorldOrbEntity}). Schleichend wirft man sie: Sie wächst und rollt alles nieder.
++ */
++public class WorldOrbItem extends Item {
++    public static final int ROLL_COOLDOWN = 200;
++
++    public WorldOrbItem(Properties properties) {
++        super(properties);
++    }
++
++    public static boolean called(ItemStack stack) {
++        return stack.getItem() instanceof WorldOrbItem && Boolean.TRUE.equals(stack.get(ModDataComponents.CALLED.get()));
++    }
++
++    /** (Ob sie gerufen ist, sieht man an ihr selbst; der Gegenstand schimmert dann.) */
++    @Override
++    public boolean isFoil(ItemStack stack) {
++        return called(stack) || super.isFoil(stack);
++    }
++
++    @Override
++    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
++        return slotChanged || !newStack.is(this);
++    }
++
++    @Override
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        ItemStack stack = player.getItemInHand(hand);
++        if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer hero)) {
++            return InteractionResult.SUCCESS;
++        }
++        if (player.isShiftKeyDown()) {
++            stack.set(ModDataComponents.CALLED.get(), true);
++            WorldOrbEntity orb = WorldOrbEntity.of(server, hero);
++            if (orb != null && orb.roll(hero)) {
++                player.getCooldowns().addCooldown(stack, ROLL_COOLDOWN);
++            }
++            return InteractionResult.SUCCESS;
++        }
++        boolean now = !called(stack);
++        stack.set(ModDataComponents.CALLED.get(), now);
++        if (now) {
++            WorldOrbEntity.of(server, hero);
++        } else {
++            WorldOrbEntity.dismiss(server, hero);
++        }
++        server.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(), ModSounds.SCHROLLI_ORB.get(), SoundSource.PLAYERS, 0.6f, now ? 1.4f : 1.1f);
++        return InteractionResult.SUCCESS;
++    }
++
++    @Override
++    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
++        if (entity instanceof ServerPlayer player && called(stack) && (level.getGameTime() + player.getId()) % 10 == 0 && player.isAlive() && !player.isSpectator()) {
++            WorldOrbEntity.of(level, player);
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
+index a2b15749..abc078d8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
+@@ -121,6 +121,59 @@ public final class CreatorBlocks {
+                             .build())
+                     .component(DataComponents.LORE, ModItems.lore("creator_rings", 5))));
+ 
++    // ---------------------------------------------------------------- seit 2.0: Bei jedem Sieg fällt eines davon (siehe CreatorTrophies)
++
++    /** Der geflügelte Goldreif: Geschosse, die auf seinen Träger zufliegen, verlieren dicht vor ihm ihren Schwung (siehe CreatorArmour). */
++    public static final DeferredItem<Item> CREATOR_DIADEM = armour("creator_diadem", EquipmentSlot.HEAD, EquipmentSlotGroup.HEAD, 5.0);
++    /** Der Muskelpanzer: Steht es schlecht um seinen Träger, bricht Licht aus dem Sonnenstein. */
++    public static final DeferredItem<Item> CREATOR_CUIRASS = armour("creator_cuirass", EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, 11.0);
++    /** Der Kriegsrock: Jeder besiegte Gegner macht schneller und stärker. */
++    public static final DeferredItem<Item> CREATOR_KILT = armour("creator_kilt", EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, 9.0);
++    /** Die Stiefel mit Schwingen an den Fersen: ein zweiter Sprung in der Luft, kein Fallschaden. */
++    public static final DeferredItem<Item> CREATOR_GREAVES = armour("creator_greaves", EquipmentSlot.FEET, EquipmentSlotGroup.FEET, 5.0);
++
++    /** Sein eigener Speer: Wirbel und Ansturm (halten, loslassen), geworfen kehrt er zurück (siehe HeavenSpearItem). */
++    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem> HEAVEN_SPEAR = add(ModItems.ITEMS.registerItem(
++            "heaven_spear", io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem::new,
++            () -> arm("heaven_spear", io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem.MELEE_DAMAGE, -2.55, 1.75)));
++    /** Seine Klinge aus Licht: Jeder dritte Hieb wirft eine Lichtsichel, einmal entfesselt wird sie vierzehn Blöcke lang (siehe LightBladeItem). */
++    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem> LIGHT_BLADE = add(ModItems.ITEMS.registerItem(
++            "light_blade", io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem::new,
++            () -> arm("light_blade", io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem.MELEE_DAMAGE, -2.1, 1.0)));
++    /** Seine Weltkugel: schwebt neben dem, der sie ruft, und kämpft mit (siehe WorldOrbEntity). */
++    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.WorldOrbItem> WORLD_ORB = add(ModItems.ITEMS.registerItem(
++            "world_orb", io.github.sirschrolli.kingdomsatwar.item.creator.WorldOrbItem::new, () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
++                    .component(DataComponents.LORE, ModItems.lore("world_orb", 5))));
++
++    /** Was er seit 2.0 zurücklässt – bei jedem Sieg eines, das der Sieger noch nicht hat. */
++    public static List<DeferredItem<? extends Item>> spoils() {
++        return List.of(CREATOR_DIADEM, CREATOR_CUIRASS, CREATOR_KILT, CREATOR_GREAVES, HEAVEN_SPEAR, LIGHT_BLADE, WORLD_ORB);
++    }
++
++    private static DeferredItem<Item> armour(String name, EquipmentSlot slot, EquipmentSlotGroup group, double armor) {
++        return add(ModItems.ITEMS.registerSimpleItem(name, p -> p.rarity(Rarity.EPIC).fireResistant().stacksTo(1).enchantable(20)
++                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
++                .component(DataComponents.EQUIPPABLE, Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_GOLD).setAsset(ModEquipment.CREATOR_GEAR_ASSET)
++                        .setDamageOnHurt(false).build())
++                .attributes(gear(group, name, armor, 4.0).build())
++                .component(DataComponents.LORE, ModItems.lore(name, 4))));
++    }
++
++    private static Item.Properties arm(String name, double damage, double speed, double reach) {
++        return new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().enchantable(22)
++                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
++                .component(DataComponents.WEAPON, new Weapon(1, 0.0f))
++                .attributes(ItemAttributeModifiers.builder()
++                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1.0, AttributeModifier.Operation.ADD_VALUE),
++                                EquipmentSlotGroup.MAINHAND)
++                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed, AttributeModifier.Operation.ADD_VALUE),
++                                EquipmentSlotGroup.MAINHAND)
++                        .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(KingdomsAtWar.id(name + "_reach"), reach, AttributeModifier.Operation.ADD_VALUE),
++                                EquipmentSlotGroup.MAINHAND)
++                        .build())
++                .component(DataComponents.LORE, ModItems.lore(name, 5));
++    }
++
+     /** Rüstung und Härte eines Teils der Ausrüstung des Schöpfers. */
+     private static ItemAttributeModifiers.Builder gear(EquipmentSlotGroup slot, String name, double armor, double toughness) {
+         return ItemAttributeModifiers.builder()
+@@ -141,7 +194,7 @@ public final class CreatorBlocks {
+ 
+     /** Die Gegenstände mit flachem Bild (der Speer ist in der Hand ein 3D-Modell). */
+     public static List<DeferredItem<Item>> flatItems() {
+-        return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS);
++        return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS, CREATOR_DIADEM, CREATOR_CUIRASS, CREATOR_KILT, CREATOR_GREAVES);
+     }
+ 
+     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModDataComponents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModDataComponents.java
+index 548e680e..6dc12984 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModDataComponents.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModDataComponents.java
+@@ -107,5 +107,16 @@ public final class ModDataComponents {
+                     .persistent(com.mojang.serialization.Codec.STRING)
+                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
+ 
++    /** Lichtklinge (seit 2.0): seit wann sie zur Weltenklinge anwächst (Spielzeit). Nur für den Augenblick, wird nicht gespeichert. */
++    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SWELLS_SINCE =
++            COMPONENTS.registerComponentType("swells_since", builder -> builder.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
++    /** Himmelsspeer (seit 2.0): bis wann er spätestens zurück in der Hand ist (Spielzeit) – so lange ist sie leer. Wird nicht gespeichert. */
++    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> HURLED_UNTIL =
++            COMPONENTS.registerComponentType("hurled_until", builder -> builder.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
++    /** Weltkugel (seit 2.0): Sie ist gerufen und schwebt neben dem, der sie trägt. */
++    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CALLED =
++            COMPONENTS.registerComponentType("called", builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)
++                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
++
+     private ModDataComponents() {}
+ }
 diff --git a/src/main/resources/assets/kingdomsatwar/creator/himmelsspeer.mesh b/src/main/resources/assets/kingdomsatwar/creator/himmelsspeer.mesh
 new file mode 100644
 index 0000000000000000000000000000000000000000..e029d8a4ace9a50bb608143b13db28157b3684c8
