@@ -312,6 +312,38 @@ index 2eddf7bc..aa0856ac 100644
  
      /** Nur wer im Wasser ist, leitet den Strom weiter (andere Blitzaale kitzelt er). */
      private boolean reaches(LivingEntity e) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
+index 5ef9143b..68684a39 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
+@@ -19,6 +19,7 @@ import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerTerrain;
+ import io.github.sirschrolli.kingdomsatwar.urmeer.feature.BlackSmokerFeature;
+ import io.github.sirschrolli.kingdomsatwar.urmeer.feature.CrystalSpireFeature;
+ import io.github.sirschrolli.kingdomsatwar.urmeer.feature.LanternForestFeature;
++import io.github.sirschrolli.kingdomsatwar.urmeer.feature.SeaArchFeature;
+ import io.github.sirschrolli.kingdomsatwar.urmeer.feature.WhaleFallFeature;
+ import io.netty.channel.embedded.EmbeddedChannel;
+ import java.io.IOException;
+@@ -220,6 +221,19 @@ final class DeepSeaGameTests {
+         int crystal = count(helper, floor, s -> s.is(DeepBlocks.DEEP_CRYSTAL.get()));
+         int tufts = count(helper, floor, s -> s.is(DeepBlocks.DEEP_CRYSTAL_CLUSTER.get()));
+         helper.assertTrue(crystal > 90 && tufts > 0, "Kristallturm: " + crystal + " Blöcke, " + tufts + " Drusen");
++        // im Graben: Bögen und Nadeln aus Fels, auf ihren Simsen leuchtet es
++        int arches = 0;
++        int algae = 0;
++        for (long seed = 1L; seed <= 4L; seed++) {
++            floor = basin(helper, 29, SeaBlocks.TIDE_STONE.base().get().defaultBlockState());
++            BlockState band = io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.ABYSSAL_STONE.base().get().defaultBlockState();
++            helper.assertTrue(new SeaArchFeature(Blocks.SMOOTH_BASALT.defaultBlockState(), band).place(level, generator, RandomSource.create(seed), middle), "Kein Fels im Graben");
++            int mass = count(helper, floor, s -> s.is(Blocks.SMOOTH_BASALT) || s.is(band.getBlock()));
++            helper.assertTrue(mass > 60, "Der Fels ist winzig: " + mass);
++            arches += helper.getBlockState(new BlockPos(24, floor + 1, 24)).is(Blocks.WATER) ? 1 : 0;
++            algae += count(helper, floor, s -> s.is(SeaBlocks.GLOW_ALGAE.get()));
++        }
++        helper.assertTrue(arches >= 1 && arches <= 3 && algae > 10, "Felsen: " + arches + " Bögen von 4, " + algae + " Leuchtalgen");
+         // auf einem Bauwerk entsteht nichts
+         basin(helper, 29, Blocks.STONE_BRICKS.defaultBlockState());
+         helper.assertFalse(new BlackSmokerFeature().place(level, generator, RandomSource.create(9L), middle), "Ein Raucher mitten auf einem Bauwerk");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java
 index ea271d33..371ca579 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java
@@ -434,10 +466,10 @@ index e2c12c39..842cfe08 100644
                  MaterialRules.ifTrue(deepDown, abyssStone),
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/feature/SeaArchFeature.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/feature/SeaArchFeature.java
 new file mode 100644
-index 00000000..7604b8a9
+index 00000000..9236433e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/feature/SeaArchFeature.java
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,123 @@
 +package io.github.sirschrolli.kingdomsatwar.urmeer.feature;
 +
 +import com.mojang.serialization.MapCodec;
@@ -469,7 +501,8 @@ index 00000000..7604b8a9
 +    @Override
 +    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
 +        int floor = DeepKit.floor(level, origin.getX(), origin.getZ());
-+        if (!DeepKit.ground(level.getBlockState(new BlockPos(origin.getX(), floor - 1, origin.getZ()))) || generator.getSeaLevel() - floor < 40) {
++        if (!DeepKit.ground(level.getBlockState(new BlockPos(origin.getX(), floor - 1, origin.getZ())))
++                || !DeepKit.open(level.getBlockState(new BlockPos(origin.getX(), floor + 22, origin.getZ())))) {
 +            return false;
 +        }
 +        int reach = random.nextInt(5) < 3 ? this.arch(level, random, origin) : this.needles(level, random, origin);
