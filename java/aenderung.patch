@@ -185,7 +185,7 @@ index a9695d90..eed047f4 100644
          look(steps, sea, 14.0, 2.4, 6.0, 0.0, 1.0, 0.0);
          steps.add(Step.waitTicks(120));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
-index 9d0028ba..fd71f6b9 100644
+index 9d0028ba..aebb6e5e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 @@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.kitchen.ServePose;
@@ -240,6 +240,17 @@ index 9d0028ba..fd71f6b9 100644
          String told = mob.posture();
          if (told != null) {
              return told;
+@@ -172,8 +187,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
+         if (CROOK.equals(this.weapon(mob))) {
+             return "steht_stab";
+         }
+-        Habit habit = this.habit(mob);
+-        return habit.idle;
++        // mit Pinsel oder Laterne in der Hand verschränkt man nicht die Arme
++        return mob.getMainHandItem().isEmpty() ? this.habit(mob).idle : "steht";
+     }
+ 
+     @Override
 @@ -195,7 +210,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
  
      @Override
@@ -295,10 +306,10 @@ index 47e718a8..add33948 100644
  
      /** Lanze und Spieß ragen weit über ihn hinaus. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
-index ba4567b9..01d4f2cd 100644
+index ba4567b9..730f828a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
-@@ -298,6 +298,24 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+@@ -298,6 +298,29 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
          return this.getProfession().workItem();
      }
  
@@ -316,6 +327,11 @@ index ba4567b9..01d4f2cd 100644
 +    }
 +
 +    @Override
++    public @Nullable BlockPos claimed() {
++        return this.seating.seat();
++    }
++
++    @Override
 +    public void treat(ItemStack stack) {
 +        this.treat = stack;
 +    }
@@ -323,7 +339,7 @@ index ba4567b9..01d4f2cd 100644
      /** Heute noch nichts gegessen, weil das Lager leer war? Dann arbeitet und handelt der Bürger nicht. */
      public boolean isHungry() {
          return this.entityData.get(DATA_HUNGRY);
-@@ -694,7 +712,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
+@@ -694,7 +717,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
              }
              // Werkzeug in der Hand: bei der Arbeit das Werkzeug des Berufs, sonst leer (Händler immer leer); im Aufstand seine Waffe
              ItemStack want = this.isRebel() ? this.rebelWeapon() : this.isWorking() && this.rebelState() == 0 ? this.getProfession().workItem()
@@ -404,10 +420,10 @@ index cbfbe504..ce73239e 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Seating.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Seating.java
 new file mode 100644
-index 00000000..f48b1bde
+index 00000000..7f083061
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Seating.java
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,211 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.villager;
 +
 +import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
@@ -430,6 +446,7 @@ index 00000000..f48b1bde
 +import net.minecraft.world.level.Level;
 +import net.minecraft.world.level.block.state.BlockState;
 +import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import net.minecraft.world.phys.AABB;
 +import net.minecraft.world.phys.Vec3;
 +import org.jspecify.annotations.Nullable;
 +
@@ -470,6 +487,15 @@ index 00000000..f48b1bde
 +        return this.mob.getVehicle() instanceof SeatEntity;
 +    }
 +
++    public @Nullable BlockPos seat() {
++        return this.seat;
++    }
++
++    /** Ist schon ein anderer dorthin unterwegs? */
++    private boolean taken(Level level, BlockPos pos) {
++        return !level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(20.0, 6.0, 20.0), m -> m != this.mob && m instanceof Townsfolk folk && pos.equals(folk.claimed())).isEmpty();
++    }
++
 +    /** Ein Stuhl oder eine Bank, auf die sich jeder setzen darf. */
 +    private static boolean chair(BlockState state) {
 +        return state.getBlock() instanceof SeatBlock && !(state.getBlock() instanceof PrisonBunkBlock) && !state.is(ModBlocks.THRONE.get());
@@ -502,7 +528,7 @@ index 00000000..f48b1bde
 +        RandomSource random = this.mob.getRandom();
 +        for (int attempt = 0; attempt < 8 && !this.known.isEmpty(); attempt++) {
 +            BlockPos pos = this.known.get(random.nextInt(this.known.size()));
-+            BlockPos next = free(level, pos) && allowed.test(pos) ? this.step(level, pos) : null;
++            BlockPos next = free(level, pos) && allowed.test(pos) && !this.taken(level, pos) ? this.step(level, pos) : null;
 +            if (next != null) {
 +                this.seat = pos;
 +                this.beside = next;
@@ -610,10 +636,17 @@ index 00000000..f48b1bde
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Townsfolk.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Townsfolk.java
-index 0c5bea84..6ed41f4c 100644
+index 0c5bea84..5b496f33 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Townsfolk.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/Townsfolk.java
-@@ -37,6 +37,14 @@ public interface Townsfolk {
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.villager;
+ 
++import net.minecraft.core.BlockPos;
+ import net.minecraft.world.item.ItemStack;
+ import org.jspecify.annotations.Nullable;
+ 
+@@ -37,6 +38,19 @@ public interface Townsfolk {
          return false;
      }
  
@@ -625,14 +658,19 @@ index 0c5bea84..6ed41f4c 100644
 +        return true;
 +    }
 +
++    /** Der Stuhl, auf dem er sitzt oder zu dem er unterwegs ist ({@code null}: keiner) – den nimmt ihm niemand weg. */
++    default @Nullable BlockPos claimed() {
++        return null;
++    }
++
      /** Eine Haltung, die allem anderen vorgeht ({@code null}: keine); Bewegungen in tools/entitygen/rulers/truppen_alltag.py. */
      default @Nullable String posture() {
          return null;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
-index 7af8a2e6..eaac4977 100644
+index 7af8a2e6..e9fad310 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/villager/VillagerEntity.java
-@@ -301,6 +301,24 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
+@@ -301,6 +301,29 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
          return this.getProfession().workItem();
      }
  
@@ -650,6 +688,11 @@ index 7af8a2e6..eaac4977 100644
 +    }
 +
 +    @Override
++    public @Nullable BlockPos claimed() {
++        return this.seating.seat();
++    }
++
++    @Override
 +    public void treat(ItemStack stack) {
 +        this.treat = stack;
 +    }
@@ -657,7 +700,7 @@ index 7af8a2e6..eaac4977 100644
      @Override
      public boolean isWorking() {
          return this.entityData.get(DATA_WORKING);
-@@ -496,7 +514,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
+@@ -496,7 +519,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
          // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
          this.unstuck.tick(this, this.onJob);
          // bei der Arbeit das Werkzeug des Berufs in der Hand, sonst nichts
@@ -706,7 +749,7 @@ index 8c15be0b..94548856 100644
              }
          }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CivilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CivilGameTests.java
-index 43390f08..e233c8f3 100644
+index 43390f08..ee6dcf17 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CivilGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CivilGameTests.java
 @@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity;
@@ -756,7 +799,7 @@ index 43390f08..e233c8f3 100644
      }
  
      private static JsonObject file(String name) {
-@@ -137,6 +144,35 @@ final class CivilGameTests {
+@@ -137,6 +144,40 @@ final class CivilGameTests {
          return mob;
      }
  
@@ -764,10 +807,13 @@ index 43390f08..e233c8f3 100644
 +    private static void seat(GameTestHelper helper) {
 +        TownGameTests.clearArea(helper);
 +        ServerLevel level = helper.getLevel();
-+        BlockPos chair = new BlockPos(5, 2, 5);
++        int floor = TownGameTests.ground(helper);
++        BlockPos chair = new BlockPos(7, floor, 7);
 +        BlockPos at = helper.absolutePos(chair);
 +        BoundingBox area = BoundingBox.fromCorners(at.offset(-3, -1, -3), at.offset(3, 1, 3));
-+        VillagerEntity villager = person(helper, ModEntities.VILLAGER.get(), 2.5, 2.5);
++        VillagerEntity villager = person(helper, ModEntities.VILLAGER.get(), 4.5, 4.5);
++        Vec3 stand = helper.absoluteVec(new Vec3(4.5, floor, 4.5));
++        villager.snapTo(stand.x, stand.y, stand.z, 0.0f, 0.0f);
 +        villager.setNoAi(false);
 +        helper.setBlock(chair, ModBlocks.THRONE.get());
 +        helper.assertTrue(!villager.seating().choose(area, pos -> true), "Er will auf den Thron");
@@ -775,6 +821,8 @@ index 43390f08..e233c8f3 100644
 +        // (er hat sich eben erst umgesehen: mit einem anderen Ausschnitt sieht er neu nach)
 +        BoundingBox wider = BoundingBox.fromCorners(at.offset(-4, -1, -4), at.offset(3, 1, 3));
 +        helper.assertTrue(villager.seating().choose(wider, pos -> true) && villager.seated(), "Er findet den Stuhl nicht");
++        VillagerEntity late = person(helper, ModEntities.VILLAGER.get(), 9.5, 9.5);
++        helper.assertTrue(!late.seating().choose(area, pos -> true), "Zwei wollen auf denselben Stuhl");
 +        ModGameTests.await(helper, () -> {
 +            villager.seating().tick();
 +            return villager.seating().sits();
@@ -793,7 +841,7 @@ index 43390f08..e233c8f3 100644
          helper.assertTrue(mob instanceof Townsfolk, mob.getType() + " gehört nicht zu den Leuten");
          helper.assertTrue(((Townsfolk) mob).trade().equals(trade), mob.getType() + " ist " + ((Townsfolk) mob).trade() + " statt " + trade);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerEntity.java
-index f6410a7b..9adbd568 100644
+index f6410a7b..eb85e580 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerEntity.java
 @@ -192,6 +192,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
@@ -804,7 +852,7 @@ index f6410a7b..9adbd568 100644
          this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0f, 0.4f));
          this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.45, 0.004f) {
              @Override
-@@ -220,6 +221,26 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
+@@ -220,6 +221,31 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
          return this.kind().id();
      }
  
@@ -821,6 +869,11 @@ index f6410a7b..9adbd568 100644
 +    }
 +
 +    @Override
++    public @Nullable BlockPos claimed() {
++        return this.seating.seat();
++    }
++
++    @Override
 +    public void treat(ItemStack stack) {
 +        if (!this.isEmployed()) {
 +            this.setItemSlot(EquipmentSlot.MAINHAND, stack);
@@ -831,7 +884,7 @@ index f6410a7b..9adbd568 100644
      @Override
      public boolean isFeminine() {
          return this.getVariant() == VARIANTS - 1;
-@@ -876,6 +897,44 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
+@@ -876,6 +902,44 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
          }
      }
  
