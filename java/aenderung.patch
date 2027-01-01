@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 9af0614b..65f5be5a 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau23
++mod_version=2.0.0-vorschau24
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
 index 694d51d2..f04a010a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
@@ -10,6 +22,20 @@ index 694d51d2..f04a010a 100644
          io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
          io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
          io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/army/Recruitment.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/army/Recruitment.java
+index 592493b9..b3374654 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/army/Recruitment.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/army/Recruitment.java
+@@ -68,7 +68,8 @@ public final class Recruitment {
+      * geladen ist. Verliehene zählen weiter bei ihrem Herrn, geliehene nicht (seit 1.0 Beta 17).
+      */
+     public static int armySize(ServerLevel level, UUID owner) {
+-        return Math.max(0, ArmyRoster.of(level.getServer()).count(owner)
++        // (die Leute seiner Adelshäuser kommen obendrauf, seit 2.0)
++        return Math.max(0, ArmyRoster.of(level.getServer()).count(owner) - io.github.sirschrolli.kingdomsatwar.court.Nobles.men(level.getServer(), owner)
+                 + io.github.sirschrolli.kingdomsatwar.group.TroopLoans.balance(level.getServer(), owner));
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/SeatBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/SeatBlock.java
 index a29dc331..556cb36c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/SeatBlock.java
@@ -37,10 +63,10 @@ index 8e586e8f..69739c31 100644
          // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
 new file mode 100644
-index 00000000..82dea061
+index 00000000..d2d34927
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/CourtScreen.java
-@@ -0,0 +1,397 @@
+@@ -0,0 +1,410 @@
 +package io.github.sirschrolli.kingdomsatwar.client.army;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -50,6 +76,7 @@ index 00000000..82dea061
 +import io.github.sirschrolli.kingdomsatwar.client.town.WoodButton;
 +import io.github.sirschrolli.kingdomsatwar.court.Court;
 +import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
++import io.github.sirschrolli.kingdomsatwar.court.Nobles;
 +import io.github.sirschrolli.kingdomsatwar.court.Trials;
 +import io.github.sirschrolli.kingdomsatwar.network.CourtAnswerPayload;
 +import io.github.sirschrolli.kingdomsatwar.network.CourtViewPayload;
@@ -194,7 +221,7 @@ index 00000000..82dea061
 +        Choice(int x, int y, int option) {
 +            super(x, y, TEXT_W, CARD_H, CourtScreen.this.text("." + (option + 1)), b -> send(Court.CHOOSE, option), DEFAULT_NARRATION);
 +            this.option = option;
-+            this.price = Math.max(0, -Court.coins(CourtScreen.this.view.id(), option));
++            this.price = option == 0 && CourtScreen.this.view.price() > 0 ? CourtScreen.this.view.price() : Math.max(0, -Court.coins(CourtScreen.this.view.id(), option));
 +            if (this.price > CourtScreen.this.view.purse()) {
 +                this.active = false;
 +                this.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.court.poor")));
@@ -348,12 +375,18 @@ index 00000000..82dea061
 +    }
 +
 +    private Component trade() {
++        if (!this.view.house().isEmpty()) {
++            return Component.translatable("noble.kingdomsatwar.full", Nobles.house(this.view.house()).title());
++        }
 +        return Component.translatable("court.kingdomsatwar.trade." + this.view.trade() + (this.view.female() ? ".female" : ""));
 +    }
 +
 +    private void plea(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 +        int x = this.left + TEXT_X;
 +        this.portrait(g, this.left + 12, this.view.first(), this.view.name(), this.trade(), mouseX, mouseY);
++        if (!this.view.house().isEmpty() && this.minecraft.level != null) {
++            NobleScreen.crest(g, this.minecraft.level.registryAccess(), this.view.house(), this.left + 15, this.top + TOP + 118, 2.6f);
++        }
 +        int y = this.lines(g, this.text("").copy().withStyle(ChatFormatting.ITALIC), x, this.top + 37, TEXT_W, 7, ArmyWidgets.LABEL);
 +        if (!this.answered()) {
 +            return;
@@ -407,14 +440,20 @@ index 00000000..82dea061
 +    private void gains(GuiGraphicsExtractor g, int x, int y, int width, boolean middle) {
 +        MutableComponent mood = this.view.mood() == 0 ? null : Component.translatable("gui.kingdomsatwar.court.mood", signed(this.view.mood()));
 +        MutableComponent fame = this.view.fame() == 0 ? null : Component.translatable("gui.kingdomsatwar.court.fame", signed(this.view.fame()));
++        MutableComponent loyal = this.view.house().isEmpty() || this.view.loyalty() == 0 || this.view.price() > 0 ? null : Component.translatable("gui.kingdomsatwar.court.loyalty", signed(this.view.loyalty()));
 +        int coins = this.view.coins();
-+        int w = (coins == 0 ? 0 : 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12) + (mood == null ? 0 : this.font.width(mood) + 12) + (fame == null ? 0 : this.font.width(fame) + 12) - 12;
++        int w = (coins == 0 ? 0 : 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12) + (mood == null ? 0 : this.font.width(mood) + 12) + (fame == null ? 0 : this.font.width(fame) + 12)
++                + (loyal == null ? 0 : this.font.width(loyal) + 12) - 12;
 +        int at = middle ? x + (width - w) / 2 : x;
 +        if (coins != 0) {
 +            int ink = coins > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD;
 +            g.text(this.font, coins > 0 ? "+" : "–", at, y, ink, false);
 +            Parchment.price(g, this.font, at + 8, y, Math.abs(coins), ink);
 +            at += 8 + Parchment.priceWidth(this.font, Math.abs(coins)) + 12;
++        }
++        if (loyal != null) {
++            g.text(this.font, loyal, at, y, this.view.loyalty() > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD, false);
++            at += this.font.width(loyal) + 12;
 +        }
 +        if (mood != null) {
 +            g.text(this.font, mood, at, y, this.view.mood() > 0 ? ArmyWidgets.GOOD : ArmyWidgets.BAD, false);
@@ -439,20 +478,245 @@ index 00000000..82dea061
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
-index 2b433fbd..2f7c116e 100644
+index 2b433fbd..44ee6bcf 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
-@@ -25,6 +25,7 @@ public final class EnvoyClient {
+@@ -25,6 +25,8 @@ public final class EnvoyClient {
          event.register(io.github.sirschrolli.kingdomsatwar.network.FallenBookPayload.TYPE, (payload, context) -> FallenScreen.open(payload));
          event.register(io.github.sirschrolli.kingdomsatwar.network.RefugeeViewPayload.TYPE, (payload, context) -> RefugeeScreen.open(payload));
          event.register(io.github.sirschrolli.kingdomsatwar.network.RuinViewPayload.TYPE, (payload, context) -> RuinScreen.open(payload));
 +        event.register(io.github.sirschrolli.kingdomsatwar.network.CourtViewPayload.TYPE, (payload, context) -> CourtScreen.open(payload));
++        event.register(io.github.sirschrolli.kingdomsatwar.network.NobleViewPayload.TYPE, (payload, context) -> NobleScreen.open(payload));
          event.register(io.github.sirschrolli.kingdomsatwar.network.OpenTermsPayload.TYPE, (payload, context) -> TermsScreen.open(payload));
      }
  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/NobleScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/NobleScreen.java
+new file mode 100644
+index 00000000..5cf185e7
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/NobleScreen.java
+@@ -0,0 +1,218 @@
++package io.github.sirschrolli.kingdomsatwar.client.army;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
++import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
++import io.github.sirschrolli.kingdomsatwar.client.town.Parchment;
++import io.github.sirschrolli.kingdomsatwar.client.town.WoodButton;
++import io.github.sirschrolli.kingdomsatwar.court.Nobles;
++import io.github.sirschrolli.kingdomsatwar.court.Plots;
++import io.github.sirschrolli.kingdomsatwar.network.AccusePayload;
++import io.github.sirschrolli.kingdomsatwar.network.NobleViewPayload;
++import java.util.List;
++import net.minecraft.ChatFormatting;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.components.Tooltip;
++import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.core.HolderLookup;
++import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.FormattedCharSequence;
++import net.minecraft.util.Util;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
++
++/**
++ * Die Adelshäuser am eigenen Hof (seit 2.0): je Haus Wappen, Oberhaupt, was es schickt, wie treu es ist und wann es wieder etwas will. Schmiedet jemand Ränke, gibt es ein zweites Blatt mit den
++ * drei Verdächtigen, ihren Merkmalen und den Hinweisen; dort wird auch angeklagt (auf dem Thron, und erst nach einem zweiten Klick).
++ */
++public class NobleScreen extends Screen implements UiTheme.ParchmentStyle {
++    private static final int WIDTH = ArmyWidgets.WIDTH;
++    private static final int HEIGHT = ArmyWidgets.HEIGHT;
++    private static final int ROW_H = 48;
++    private static final int SUSPECT_W = (WIDTH - 24 - 8) / 3;
++
++    private final NobleViewPayload view;
++    private long openedAt;
++    private int left;
++    private int top;
++    private boolean plot;
++    /** Wen er gerade angeklagt hat, ohne es noch einmal zu bestätigen (−1: niemanden). */
++    private int sure = -1;
++
++    public NobleScreen(NobleViewPayload view, boolean plot) {
++        super(Component.translatable("gui.kingdomsatwar.nobles.title"));
++        this.view = view;
++        this.plot = plot && view.plot() != null;
++    }
++
++    /** Das Wappen eines Hauses als Banner, {@code size}-mal so groß wie ein Gegenstand. */
++    static void crest(GuiGraphicsExtractor g, HolderLookup.Provider registries, String house, int x, int y, float size) {
++        Parchment.item(g, Nobles.house(house).banner(registries), x, y, size);
++    }
++
++    static void open(NobleViewPayload view) {
++        Minecraft minecraft = Minecraft.getInstance();
++        NobleScreen next = new NobleScreen(view, minecraft.gui.screen() instanceof NobleScreen old ? old.plot : view.plot() != null);
++        if (minecraft.gui.screen() instanceof NobleScreen old) {
++            next.openedAt = old.openedAt;
++        }
++        minecraft.gui.setScreen(next);
++    }
++
++    @Override
++    protected void init() {
++        if (this.openedAt == 0L) {
++            this.openedAt = Util.getMillis();
++        }
++        this.left = (this.width - WIDTH) / 2;
++        this.top = (this.height - HEIGHT) / 2;
++        NobleViewPayload.Case open = this.view.plot();
++        if (open == null) {
++            return;
++        }
++        this.addRenderableWidget(new WoodButton(this.left + WIDTH / 2 - 70, this.top + 191, 140, 18, Component.translatable(this.plot ? "gui.kingdomsatwar.nobles.houses" : "gui.kingdomsatwar.nobles.plot"), b -> {
++            this.plot = !this.plot;
++            this.sure = -1;
++            this.rebuildWidgets();
++        }));
++        if (!this.plot) {
++            return;
++        }
++        for (int i = 0; i < open.suspects().size(); i++) {
++            int number = i;
++            boolean cleared = (open.wrong() >> i & 1) != 0;
++            WoodButton button = this.addRenderableWidget(new WoodButton(this.left + 12 + i * (SUSPECT_W + 4), this.top + 126, SUSPECT_W, 16,
++                    Component.translatable(cleared ? "gui.kingdomsatwar.nobles.innocent" : this.sure == i ? "gui.kingdomsatwar.nobles.sure" : "gui.kingdomsatwar.nobles.accuse"), b -> {
++                if (this.sure == number) {
++                    ClientPacketDistributor.sendToServer(new AccusePayload(number));
++                    this.sure = -1;
++                } else {
++                    this.sure = number;
++                    this.rebuildWidgets();
++                }
++            }));
++            button.active = !cleared;
++            button.setTooltip(Tooltip.create(Component.translatable("gui.kingdomsatwar.nobles.accuse.tip")));
++        }
++    }
++
++    @Override
++    public boolean keyPressed(KeyEvent event) {
++        if (this.minecraft.options.keyInventory.matches(event)) {
++            this.onClose();
++            return true;
++        }
++        return super.keyPressed(event);
++    }
++
++    @Override
++    public boolean isPauseScreen() {
++        return false;
++    }
++
++    @Override
++    public boolean isInGameUi() {
++        return true;
++    }
++
++    @Override
++    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        super.extractBackground(g, mouseX, mouseY, a);
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        ArmyWidgets.window(g, this.left, this.top);
++        UiMotion.end(g);
++    }
++
++    @Override
++    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
++        UiMotion.begin(g, this.openedAt, this.width / 2.0f, this.height / 2.0f);
++        try {
++            super.extractRenderState(g, mouseX, mouseY, a);
++            if (this.plot && this.view.plot() != null) {
++                ArmyWidgets.header(g, this.font, this.left, this.top, new ItemStack(Items.IRON_SWORD), Component.translatable("gui.kingdomsatwar.nobles.who").withStyle(ChatFormatting.BOLD), Component.empty(), null, true);
++                this.suspects(g, this.view.plot());
++            } else {
++                ArmyWidgets.header(g, this.font, this.left, this.top, new ItemStack(Items.GOLDEN_HELMET), this.title.copy().withStyle(ChatFormatting.BOLD),
++                        Component.translatable("gui.kingdomsatwar.nobles.count", this.view.rows().size(), this.view.room()), null, true);
++                this.houses(g);
++            }
++        } finally {
++            UiMotion.end(g);
++        }
++    }
++
++    private void houses(GuiGraphicsExtractor g) {
++        int x = this.left + 12;
++        int w = WIDTH - 24;
++        int y = this.top + 35;
++        for (NobleViewPayload.Row row : this.view.rows()) {
++            Nobles.House house = Nobles.house(row.house());
++            Parchment.card(g, x, y, w, ROW_H, false, row.next() == 0);
++            if (this.minecraft.level != null) {
++                Parchment.item(g, house.banner(this.minecraft.level.registryAccess()), x + 5, y + 7, 2.0f);
++            }
++            Parchment.fitted(g, this.font, Component.translatable("noble.kingdomsatwar.full", house.title()).withStyle(ChatFormatting.BOLD), x + 44, y + 5, 138, ArmyWidgets.LABEL);
++            Parchment.fitted(g, this.font, Component.translatable("noble.kingdomsatwar.head" + (row.female() ? ".female" : ""), row.head(), house.title()), x + 44, y + 15, 138, ArmyWidgets.MUTED);
++            int color = row.loyalty() >= 60 ? 0xFF6E9A3A : row.loyalty() >= Nobles.SULKY ? 0xFFD39A2C : 0xFFB2402C;
++            Parchment.bar(g, x + 44, y + 28, 90, 6, row.loyalty() / 100.0f, color);
++            g.text(this.font, String.valueOf(row.loyalty()), x + 139, y + 27, ArmyWidgets.LABEL, false);
++            Parchment.fitted(g, this.font, Component.translatable("gui.kingdomsatwar.nobles.loyal." + (row.loyalty() >= 80 ? 4 : row.loyalty() >= 60 ? 3 : row.loyalty() >= 45 ? 2 : row.loyalty() >= Nobles.SULKY ? 1 : 0)),
++                    x + 44, y + 37, 138, ArmyWidgets.MUTED);
++            int rx = x + 190;
++            int rw = w - 196;
++            Parchment.fitted(g, this.font, Component.translatable(row.men() == 1 ? "gui.kingdomsatwar.nobles.man" : "gui.kingdomsatwar.nobles.men", row.men()), rx, y + 5, rw, ArmyWidgets.LABEL);
++            Parchment.fitted(g, this.font, Component.translatable("noble.kingdomsatwar.gift." + house.gift().name().toLowerCase(java.util.Locale.ROOT)), rx, y + 15, rw, ArmyWidgets.MUTED);
++            Component wants = row.war() >= 0 ? Component.translatable("gui.kingdomsatwar.nobles.war", row.war()) : row.next() == 0 ? Component.translatable("gui.kingdomsatwar.nobles.now")
++                    : Component.translatable(row.next() == 1 ? "gui.kingdomsatwar.nobles.tomorrow" : "gui.kingdomsatwar.nobles.later", row.next());
++            List<FormattedCharSequence> lines = this.font.split(wants, rw);
++            for (int i = 0; i < Math.min(2, lines.size()); i++) {
++                g.text(this.font, lines.get(i), rx, y + 27 + i * 10, row.next() == 0 || row.war() >= 0 ? 0xFF8A5A08 : ArmyWidgets.MUTED, false);
++            }
++            y += ROW_H + 3;
++        }
++        if (this.view.rows().size() < Math.max(1, this.view.room())) {
++            List<FormattedCharSequence> lines = this.font.split(Component.translatable(this.view.room() == 0 ? "gui.kingdomsatwar.nobles.no_town" : "gui.kingdomsatwar.nobles.room"), w - 20);
++            Parchment.card(g, x, y, w, 12 + lines.size() * 10, false, false);
++            for (int i = 0; i < lines.size(); i++) {
++                g.text(this.font, lines.get(i), x + 10, y + 7 + i * 10, ArmyWidgets.MUTED, false);
++            }
++        }
++    }
++
++    private void suspects(GuiGraphicsExtractor g, NobleViewPayload.Case open) {
++        for (int i = 0; i < open.suspects().size(); i++) {
++            Plots.Suspect who = open.suspects().get(i);
++            int x = this.left + 12 + i * (SUSPECT_W + 4);
++            int y = this.top + 34;
++            boolean cleared = (open.wrong() >> i & 1) != 0;
++            Parchment.card(g, x, y, SUSPECT_W, 90, false, this.sure == i);
++            Identifier picture = KingdomsAtWar.id("textures/gui/portrait/" + who.look() + (who.female() ? "_f" : "_m") + ".png");
++            g.fill(x + 4, y + 4, x + 38, y + 38, 0xFF5A4126);
++            g.blit(RenderPipelines.GUI_TEXTURED, picture, x + 5, y + 5, 0.0f, 0.0f, 32, 32, 64, 64, 64, 64);
++            if (cleared) {
++                g.fill(x + 5, y + 5, x + 37, y + 37, 0x90E9D9B0);
++            }
++            Parchment.fitted(g, this.font, Component.literal(who.name()).withStyle(ChatFormatting.BOLD), x + 42, y + 7, SUSPECT_W - 46, ArmyWidgets.LABEL);
++            List<FormattedCharSequence> title = this.font.split(who.title(), SUSPECT_W - 46);
++            for (int k = 0; k < Math.min(2, title.size()); k++) {
++                g.text(this.font, title.get(k), x + 42, y + 18 + k * 10, ArmyWidgets.MUTED, false);
++            }
++            String[] marks = {"hand." + who.hand(), "scent." + who.scent(), "wax." + who.wax()};
++            for (int k = 0; k < marks.length; k++) {
++                Parchment.fitted(g, this.font, Component.translatable("plot.kingdomsatwar.mark." + marks[k]), x + 6, y + 46 + k * 13, SUSPECT_W - 12, cleared ? ArmyWidgets.MUTED : ArmyWidgets.LABEL);
++            }
++        }
++        int y = this.top + 147;
++        for (int k = 0; k < open.hints().size(); k++) {
++            boolean known = !open.hints().get(k).getString().isEmpty();
++            Component line = known ? open.hints().get(k) : Component.translatable("gui.kingdomsatwar.nobles.missing." + k);
++            g.text(this.font, known ? "•" : "?", this.left + 14, y + k * 13, known ? 0xFF7A3E08 : ArmyWidgets.MUTED, false);
++            Parchment.fitted(g, this.font, line, this.left + 24, y + k * 13, WIDTH - 38, known ? ArmyWidgets.LABEL : ArmyWidgets.MUTED);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 new file mode 100644
-index 00000000..7cdb6d62
+index 00000000..1e5760c8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 @@ -0,0 +1,271 @@
@@ -500,11 +764,11 @@ index 00000000..7cdb6d62
 +
 +    private CourtShowcase() {}
 +
-+    private static final ServerPlayer[] LORD = {null};
-+    private static final Town[] HOME = {null};
++    static final ServerPlayer[] LORD = {null};
++    static final Town[] HOME = {null};
 +
 +    /** Die Siedlung mit Banner, Thronsaal und ein paar Häusern; der Graf ist da. */
-+    private static void town(Deque<Step> steps, int[] y, boolean hall) {
++    static void town(Deque<Step> steps, int[] y, boolean hall) {
 +        HonourShowcase.land(steps, y, 2_600, true);
 +        steps.add(HonourShowcase.look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
 +        double[][] trees = {{-7, -19}, {8, -20}, {-20, -24}, {21, -25}, {-34, 2}, {35, 0}, {-30, 24}, {31, 26}, {-31, 44}, {32, 46}};
@@ -545,21 +809,21 @@ index 00000000..7cdb6d62
 +    }
 +
 +    /** Eine Stelle im Thronsaal (Maße des Bauplans). */
-+    private static Vec3 hall(double x, double y, double z) {
++    static Vec3 hall(double x, double y, double z) {
 +        return new Vec3(x + 0.5, y, HALL + z + 0.5);
 +    }
 +
-+    private static void film(Deque<Step> steps, int[] y, String name, int ticks, java.util.function.DoubleFunction<Vec3[]> path) {
++    static void film(Deque<Step> steps, int[] y, String name, int ticks, java.util.function.DoubleFunction<Vec3[]> path) {
 +        HonourShowcase.film(steps, y, name, ticks, f -> { }, path);
 +    }
 +
 +    /** Wo der Erste (oder Zweite) vor dem Thron gerade ist, in den Maßen der Vorführung. */
-+    private static Vec3 where(int[] y, int id, Vec3 last) {
++    static Vec3 where(int[] y, int id, Vec3 last) {
 +        Entity who = Minecraft.getInstance().level.getEntity(id);
 +        return who == null ? last : who.position().subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ);
 +    }
 +
-+    private static void sit(ServerLevel level, int y, String... cases) {
++    static void sit(ServerLevel level, int y, String... cases) {
 +        BlockPos throne = new BlockPos(HonourShowcase.OX, y + 4, HonourShowcase.OZ + HALL + 8);
 +        LORD[0].stopRiding();
 +        Court.renew(level.getServer(), LORD[0].getUUID(), cases);
@@ -567,15 +831,15 @@ index 00000000..7cdb6d62
 +        Court.onSit(LORD[0], throne, Direction.NORTH);
 +    }
 +
-+    private static Step stage(String stage, int most) {
++    static Step stage(String stage, int most) {
 +        return (minecraft, t) -> t > most || Court.stage(LORD[0].getUUID()).startsWith(stage);
 +    }
 +
-+    private static Step answer(int kind, int value) {
++    static Step answer(int kind, int value) {
 +        return Step.server(level -> Court.answer(LORD[0], kind, value));
 +    }
 +
-+    private static void window(Deque<Step> steps, String name, java.util.function.Supplier<CourtScreen> screen) {
++    static void window(Deque<Step> steps, String name, java.util.function.Supplier<CourtScreen> screen) {
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(Step.waitTicks(8));
 +        steps.add(Step.screen(minecraft -> screen.get()));
@@ -592,10 +856,10 @@ index 00000000..7cdb6d62
 +        CourtierEntity second = level.getEntity(who[1]) instanceof CourtierEntity one ? one : first;
 +        // (den Namen kennt nur der Server; auf dem Client steht er im Namensschild)
 +        return new CourtViewPayload(id, trial, who[0], who[1], first == null ? "?" : name(first), second == null ? "?" : name(second), first == null ? "peasant" : first.trade(),
-+                first != null && first.isFeminine(), List.of(), 90, waiting, epithet, false, asked, answer, right, coins, mood, fame);
++                first != null && first.isFeminine(), List.of(), 90, waiting, epithet, false, asked, answer, right, coins, mood, fame, "", 0, 0);
 +    }
 +
-+    private static String name(CourtierEntity who) {
++    static String name(CourtierEntity who) {
 +        return who.getCustomName() == null ? "?" : who.getCustomName().getString();
 +    }
 +
@@ -727,16 +991,256 @@ index 00000000..7cdb6d62
 +        }));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NobleShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NobleShowcase.java
+new file mode 100644
+index 00000000..1ecc16b8
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/NobleShowcase.java
+@@ -0,0 +1,232 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.army.CourtScreen;
++import io.github.sirschrolli.kingdomsatwar.client.army.NobleScreen;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.court.Court;
++import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
++import io.github.sirschrolli.kingdomsatwar.court.Nobles;
++import io.github.sirschrolli.kingdomsatwar.court.Plots;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.network.CourtViewPayload;
++import io.github.sirschrolli.kingdomsatwar.network.NobleViewPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import java.util.Deque;
++import java.util.List;
++import net.minecraft.client.Minecraft;
++import net.minecraft.core.BlockPos;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.Pose;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Adelshäuser und Verschwörung im Bild (seit 2.0). */
++final class NobleShowcase {
++    private NobleShowcase() {}
++
++    private static ServerPlayer lord() {
++        return CourtShowcase.LORD[0];
++    }
++
++    private static Vec3 hall(double x, double y, double z) {
++        return CourtShowcase.hall(x, y, z);
++    }
++
++    /** Was ein Adliger im Fenster sagt. */
++    private static CourtScreen says(int[] who, String id, String house, List<Component> names, int price, int answer, int coins, int mood, int loyalty) {
++        CourtierEntity one = Minecraft.getInstance().level.getEntity(who[0]) instanceof CourtierEntity found ? found : null;
++        return new CourtScreen(new CourtViewPayload(id, false, who[0], who[0], one == null ? "?" : CourtShowcase.name(one), "", Nobles.house(house).look(), one != null && one.isFeminine(), names, 168, 2,
++                "just", false, 0, answer, true, coins, mood, 0, house, price, loyalty));
++    }
++
++    private static Component house(String id) {
++        return Nobles.house(id).title();
++    }
++
++    static void houses(Deque<Step> steps) {
++        int[] y = new int[1];
++        int[] who = {0};
++        Vec3[] last = {hall(0.0, 1.0, -8.0)};
++        CourtShowcase.town(steps, y, true);
++        steps.add(HonourShowcase.look(y, 0.5, 5.0, 32.0, 0.5, 5.0, 48.0));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.server(level -> {
++            Nobles.reset(level.getServer(), lord().getUUID());
++            CourtShowcase.sit(level, y[0], "noble:noble_oath@falkenstein");
++        }));
++        steps.add((minecraft, t) -> t > 400 || Court.first(lord().getUUID()) != null);
++        steps.add(Step.once(minecraft -> {
++            CourtierEntity first = Court.first(lord().getUUID());
++            who[0] = first == null ? 0 : first.getId();
++        }));
++        steps.add((minecraft, t) -> {
++            Vec3 at = CourtShowcase.where(y, who[0], last[0]);
++            HonourShowcase.eye(y, hall(-1.7, 2.5, -1.5), hall(0.0, 2.0, -9.0));
++            return t > 900 || at.z > 30.0 && at.distanceTo(hall(0.0, 1.0, 0.0)) < 11.0;
++        });
++        CourtShowcase.film(steps, y, "film_adel_einzug", 140, t -> {
++            last[0] = last[0].add(CourtShowcase.where(y, who[0], last[0]).subtract(last[0]).scale(0.09));
++            return new Vec3[] {HonourShowcase.mix(hall(-1.7, 2.5, -1.5), hall(-1.9, 2.7, 1.2), t), last[0].add(0.0, 1.2 + 0.9 * t, 0.0)};
++        });
++        steps.add(CourtShowcase.stage("ASKS", 900));
++        steps.add(Step.waitTicks(16));
++        CourtShowcase.window(steps, "fenster_adel_eid", () -> says(who, "noble_oath", "falkenstein",
++                List.of(house("falkenstein"), Component.literal("4"), Component.translatable("noble.kingdomsatwar.gift.war")), 72, -1, 0, 0, 0));
++        steps.add(CourtShowcase.answer(Court.CHOOSE, 0));
++        steps.add(Step.waitTicks(10));
++        // seine Leute stellen sich neben den Teppich
++        steps.add(Step.server(level -> {
++            List<SoldierEntity> men = SoldierEntity.soldiersOf(lord(), 96.0);
++            KingdomsAtWar.LOGGER.info("[Showcase] Falkenstein bringt {} Leute", men.size());
++            for (int i = 0; i < men.size(); i++) {
++                SoldierEntity man = men.get(i);
++                Vec3 at = hall(i % 2 == 0 ? -1.9 : 1.9, 1.0, 2.2 - (i / 2) * 2.4).add(HonourShowcase.OX, y[0], HonourShowcase.OZ);
++                man.getNavigation().stop();
++                man.snapTo(at.x, at.y, at.z, i % 2 == 0 ? -90.0f : 90.0f, 0.0f);
++                man.setYBodyRot(man.getYRot());
++                man.setYHeadRot(man.getYRot());
++                man.setNoAi(true);
++            }
++        }));
++        steps.add(Step.waitTicks(24));
++        CourtShowcase.film(steps, y, "film_adel_eid", 120, t -> new Vec3[] {HonourShowcase.mix(hall(1.7, 3.3, 6.6), hall(0.9, 2.7, 6.2), t), hall(0.0, 1.5, 4.5)});
++        steps.add(Step.screenshot("adel_eid"));
++        CourtShowcase.film(steps, y, "film_adel_leute", 100, t -> new Vec3[] {HonourShowcase.mix(hall(0.0, 3.0, -5.6), hall(0.0, 2.7, -3.0), t), hall(0.0, 2.6, 5.0)});
++        steps.add(Step.screenshot("adel_leute"));
++        // drei Häuser
++        CourtShowcase.window(steps, "fenster_adel", () -> new NobleScreen(new NobleViewPayload(List.of(
++                new NobleViewPayload.Row("falkenstein", "Adelheid", true, 84, 4, 2, -1),
++                new NobleViewPayload.Row("goldbach", "Ottokar", false, 52, 3, 0, 4),
++                new NobleViewPayload.Row("nebelhain", "Irmgard", true, 21, 2, 1, -1)), 3, null), false));
++        // zwei, die sich nicht leiden können
++        steps.add(Step.server(level -> {
++            Court.reset(level.getServer(), lord().getUUID());
++            Nobles.swear(lord(), "goldbach", null);
++            CourtShowcase.sit(level, y[0], "noble:noble_crest@goldbach@falkenstein");
++        }));
++        steps.add(CourtShowcase.stage("ASKS", 1400));
++        steps.add(Step.once(minecraft -> {
++            CourtierEntity first = Court.first(lord().getUUID());
++            who[0] = first == null ? 0 : first.getId();
++        }));
++        steps.add(Step.waitTicks(10));
++        List<Component> names = List.of(house("goldbach"), house("falkenstein"));
++        CourtShowcase.window(steps, "fenster_adel_wappen", () -> says(who, "noble_crest", "goldbach", names, 0, -1, 0, 0, 0));
++        CourtShowcase.window(steps, "fenster_adel_wappen_antwort", () -> says(who, "noble_crest", "goldbach", names, 0, 1, 0, 2, 4));
++        steps.add(Step.server(level -> {
++            lord().level().getEntitiesOfClass(SoldierEntity.class, new AABB(lord().blockPosition()).inflate(96.0)).forEach(Entity::discard);
++            Court.reset(level.getServer(), lord().getUUID());
++            Nobles.reset(level.getServer(), lord().getUUID());
++            ShowcaseGuest.leave(level, lord());
++        }));
++    }
++
++    private static Vec3 rel(int[] y, Vec3 at) {
++        return at.subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ);
++    }
++
++    static void treason(Deque<Step> steps) {
++        int[] y = new int[1];
++        Vec3[] spot = {Vec3.ZERO, Vec3.ZERO};
++        List<Entity> found = new java.util.concurrent.CopyOnWriteArrayList<>();
++        CourtShowcase.town(steps, y, false);
++        steps.add(Step.command("time set 15600"));
++        steps.add(Step.server(level -> {
++            Nobles.reset(level.getServer(), lord().getUUID());
++            Nobles.swear(lord(), "nebelhain", null);
++            Nobles.swear(lord(), "goldbach", null);
++            Nobles.loyalty(level.getServer(), lord().getUUID(), "nebelhain", 20);
++            Plots.force(lord());
++            for (int tries = 0; tries < 12 && Plots.whisperers(lord().getUUID()).isEmpty(); tries++) {
++                Plots.forceWhisper(lord());
++            }
++            List<CourtierEntity> two = Plots.whisperers(lord().getUUID());
++            KingdomsAtWar.LOGGER.info("[Showcase] Es flüstern {}", two.size());
++            if (!two.isEmpty()) {
++                Vec3 at = two.getFirst().position().add(two.getLast().position()).scale(0.5);
++                // eine Laterne, damit man sie sieht, und der Graf schleicht sich an
++                level.setBlockAndUpdate(BlockPos.containing(at.add(1.0, 0.0, 2.0)), Blocks.OAK_FENCE.defaultBlockState());
++                level.setBlockAndUpdate(BlockPos.containing(at.add(1.0, 1.0, 2.0)), Blocks.LANTERN.defaultBlockState());
++                Vec3 behind = at.add(at.subtract(Vec3.atBottomCenterOf(CourtShowcase.HOME[0].banner())).multiply(1.0, 0.0, 1.0).normalize().scale(-6.6));
++                float yaw = (float) Math.toDegrees(Math.atan2(-(at.x - behind.x), at.z - behind.z));
++                lord().snapTo(behind.x, at.y, behind.z, yaw, 4.0f);
++                lord().setShiftKeyDown(true);
++                lord().setPose(Pose.CROUCHING);
++                spot[1] = rel(y, behind.add(0.0, at.y - behind.y, 0.0));
++                spot[0] = rel(y, at);
++            }
++        }));
++        steps.add((minecraft, t) -> {
++            HonourShowcase.eye(y, spot[0].add(4.0, 2.2, 4.0), spot[0].add(0.0, 1.0, 0.0));
++            return t > 30;
++        });
++        CourtShowcase.film(steps, y, "film_verrat_treffen", 110, t -> {
++            Vec3 way = spot[0].subtract(spot[1]).normalize();
++            Vec3 beside = new Vec3(-way.z, 0.0, way.x);
++            Vec3 from = spot[1].add(way.scale(-2.6)).add(beside.scale(1.5)).add(0.0, 2.1, 0.0);
++            Vec3 to = spot[1].add(way.scale(0.6)).add(beside.scale(1.9)).add(0.0, 1.8, 0.0);
++            return new Vec3[] {HonourShowcase.mix(from, to, t), spot[0].add(0.0, 1.1, 0.0)};
++        });
++        steps.add(Step.screenshot("verrat_treffen"));
++        steps.add(Step.waitTicks(10));
++        CourtShowcase.window(steps, "fenster_verrat", () -> new NobleScreen(new NobleViewPayload(List.of(), 2, new NobleViewPayload.Case(List.of(
++                new Plots.Suspect("Irmgard", true, "", "nebelhain", 0, 2, 1), new Plots.Suspect("Konrad", false, "cook", "", 0, 0, 1), new Plots.Suspect("Ottokar", false, "", "goldbach", 0, 2, 0)),
++                List.of(Component.translatable("plot.kingdomsatwar.hint.hand.0"), Component.translatable("plot.kingdomsatwar.hint.scent.2"), Component.empty()), 2)), true));
++        // der Anschlag
++        steps.add(Step.server(level -> {
++            Plots.reset(lord().getUUID());
++            Vec3 at = new Vec3(HonourShowcase.OX + 1.5, y[0], HonourShowcase.OZ + 12.5);
++            lord().setShiftKeyDown(false);
++            lord().setPose(Pose.STANDING);
++            lord().snapTo(at.x, at.y, at.z, 180.0f, 0.0f);
++            lord().setHealth(lord().getMaxHealth());
++            for (int i = 0; i < 4; i++) {
++                SoldierType type = i % 2 == 0 ? SoldierType.KNIGHT : SoldierType.SPEARMAN;
++                SoldierEntity man = ModEntities.SOLDIERS.get(type).get().create(level, EntitySpawnReason.EVENT);
++                man.snapTo(at.x + (i % 2 == 0 ? -3.0 : 3.0), at.y, at.z + (i < 2 ? -2.5 : 2.5), 180.0f, 0.0f);
++                man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.EVENT, null);
++                man.setHealth(man.getMaxHealth());
++                level.addFreshEntity(man);
++                man.hireBy(lord());
++            }
++            for (int[] post : new int[][] {{-4, 8}, {6, 10}, {-5, 16}, {6, 17}}) {
++                level.setBlockAndUpdate(new BlockPos(HonourShowcase.OX + post[0], y[0], HonourShowcase.OZ + post[1]), Blocks.OAK_FENCE.defaultBlockState());
++                level.setBlockAndUpdate(new BlockPos(HonourShowcase.OX + post[0], y[0] + 1, HonourShowcase.OZ + post[1]), Blocks.LANTERN.defaultBlockState());
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] Anschlag: {}", Plots.forceStrike(lord()));
++        }));
++        steps.add(Step.server(level -> {
++            List<RealmWarriorEntity> men = level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(lord().blockPosition()).inflate(64.0));
++            found.addAll(men);
++            KingdomsAtWar.LOGGER.info("[Showcase] {} Attentäter unterwegs", men.size());
++        }));
++        steps.add((minecraft, t) -> {
++            HonourShowcase.eye(y, new Vec3(1.5, 6.5, 24.0), new Vec3(1.5, 1.0, 12.0));
++            return t > 500 || found.stream().anyMatch(man -> man.distanceTo(lord()) < 15.0);
++        });
++        CourtShowcase.film(steps, y, "film_verrat_anschlag", 200, t -> {
++            Entity near = found.stream().filter(Entity::isAlive).min(java.util.Comparator.comparingDouble(man -> man.distanceToSqr(lord()))).orElse(lord());
++            Vec3 at = rel(y, near.position()).add(rel(y, lord().position())).scale(0.5);
++            spot[0] = t < 0.01 ? at : spot[0].add(at.subtract(spot[0]).scale(0.06));
++            double a = Math.toRadians(70.0 + 50.0 * t);
++            return new Vec3[] {spot[0].add(Math.cos(a) * 9.0, 4.4 - t, Math.sin(a) * 9.0), spot[0].add(0.0, 0.9, 0.0)};
++        });
++        steps.add(Step.screenshot("verrat_anschlag"));
++        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Alarm: {}, Leben {}", Plots.alarmed(lord().getUUID()), lord().getHealth())));
++        steps.add(Step.server(level -> {
++            level.getEntitiesOfClass(RealmWarriorEntity.class, new AABB(lord().blockPosition()).inflate(96.0)).forEach(Entity::discard);
++            level.getEntitiesOfClass(SoldierEntity.class, new AABB(lord().blockPosition()).inflate(96.0)).forEach(Entity::discard);
++            Plots.reset(lord().getUUID());
++            Nobles.reset(level.getServer(), lord().getUUID());
++            ShowcaseGuest.leave(level, lord());
++        }));
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 58f4c7b4..6ff6e297 100644
+index 58f4c7b4..22258a33 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -165,6 +165,8 @@ final class Showcase {
+@@ -165,6 +165,10 @@ final class Showcase {
                  case "triumph_feier" -> HonourShowcase.triumph(steps, false);
                  case "dorf_ruine" -> RuinShowcase.village(steps);
                  case "fluechtlinge" -> RuinShowcase.refugees(steps);
 +                case "hof_halten" -> CourtShowcase.court(steps);
 +                case "ausrufer" -> CourtShowcase.herald(steps);
++                case "adel" -> NobleShowcase.houses(steps);
++                case "verrat" -> NobleShowcase.treason(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
@@ -783,10 +1287,10 @@ index 6e3923f5..e186548b 100644
          double dx = mob.getX() - mob.xo;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java
 new file mode 100644
-index 00000000..f20b2836
+index 00000000..d76bdcfc
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java
-@@ -0,0 +1,1162 @@
+@@ -0,0 +1,1205 @@
 +package io.github.sirschrolli.kingdomsatwar.court;
 +
 +import com.mojang.serialization.Codec;
@@ -808,6 +1312,7 @@ index 00000000..f20b2836
 +import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
 +import io.github.sirschrolli.kingdomsatwar.registry.Courtiers;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 +import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
@@ -876,6 +1381,8 @@ index 00000000..f20b2836
 +    private static final int QUEUE = 3;
 +    private static final String PLEA = "plea:";
 +    private static final String TRIAL = "trial:";
++    /** Ein Adelshaus ({@code noble:noble_feast@falkenstein@goldbach}). */
++    private static final String NOBLE = "noble:";
 +
 +    /** Was der Spieler im Fenster tut. */
 +    public static final int CHOOSE = 0;
@@ -1031,12 +1538,21 @@ index 00000000..f20b2836
 +        int coins;
 +        int mood;
 +        int fame;
++        /** Vom Adel: wer da kommt, und um wie viel sich seine Treue geändert hat. */
++        final Nobles.@Nullable Guest guest;
++        int loyalty;
 +
-+        Party(String id, Pleas.@Nullable Plea plea, Trials.@Nullable Trial trial, List<Component> names) {
++        Party(String id, Pleas.@Nullable Plea plea, Trials.@Nullable Trial trial, List<Component> names, Nobles.@Nullable Guest guest) {
 +            this.id = id;
 +            this.plea = plea;
 +            this.trial = trial;
 +            this.names = names;
++            this.guest = guest;
++        }
++
++        /** Die Kennung ohne {@code noble:}. */
++        String noble() {
++            return this.id.substring(NOBLE.length());
 +        }
 +
 +        CourtierEntity first() {
@@ -1142,6 +1658,7 @@ index 00000000..f20b2836
 +            ledger.today.addAll(roll(new Pleas.Scene(player, TownLand.at(level, throne)), ledger));
 +            save(level.getServer());
 +        }
++        Nobles.tribute(player);
 +        if (ledger.today.isEmpty()) {
 +            player.sendOverlayMessage(Component.translatable("court.kingdomsatwar.nobody").withStyle(ChatFormatting.GRAY));
 +            return;
@@ -1153,7 +1670,13 @@ index 00000000..f20b2836
 +        Achievements.grant(player, "kingdoms/court");
 +    }
 +
-+    /** Wer heute kommt: zwei oder drei Bitten, und an jedem dritten Tag ein Streit. */
++    /** Ob er gerade auf einem Thron sitzt, auf dem er Hof halten darf. */
++    static boolean enthroned(ServerPlayer lord) {
++        ServerLevel level = lord.level();
++        return lord.getVehicle() instanceof SeatEntity seat && level.getBlockState(seat.blockPosition()).is(ModBlocks.THRONE.get()) && own(level, lord, seat.blockPosition());
++    }
++
++    /** Wer heute kommt: zwei oder drei Bitten, an jedem dritten Tag ein Streit – und wer vom Adel gerade etwas will. */
 +    private static List<String> roll(Pleas.Scene scene, Ledger ledger) {
 +        RandomSource random = scene.level().getRandom();
 +        List<String> out = new ArrayList<>();
@@ -1177,6 +1700,10 @@ index 00000000..f20b2836
 +            if (!trials.isEmpty()) {
 +                out.add(random.nextInt(out.size() + 1), trials.get(random.nextInt(trials.size())));
 +            }
++        }
++        String noble = Nobles.due(scene);
++        if (noble != null) {
++            out.add(Math.min(1, out.size()), NOBLE + noble);                                   // (lange lässt sich der Adel nicht warten)
 +        }
 +        return out;
 +    }
@@ -1360,13 +1887,14 @@ index 00000000..f20b2836
 +        session.next = 46 + level.getRandom().nextInt(30);
 +        RandomSource random = level.getRandom();
 +        List<Trials.Who> who = party.trial != null ? List.of(party.trial.accuser(), party.trial.accused())
++                : party.guest != null ? List.of(new Trials.Who(party.guest.trade(), party.guest.female()))
 +                : List.of(new Trials.Who(party.plea.trade, party.plea.female == null ? random.nextBoolean() : party.plea.female));
 +        for (int i = 0; i < who.size(); i++) {
 +            CourtierEntity one = Courtiers.COURTIER.get().create(level, EntitySpawnReason.EVENT);
 +            if (one == null) {
 +                return;
 +            }
-+            one.become(who.get(i).trade(), TownNames.citizen(random, who.get(i).female()), who.get(i).female(), session.lord);
++            one.become(who.get(i).trade(), party.guest != null ? party.guest.name() : TownNames.citizen(random, who.get(i).female()), who.get(i).female(), session.lord);
 +            Vec3 at = party.home;
 +            if (i > 0) {
 +                Vec3 beside = ground(level, at.add(0.9, 0.0, 0.4), 1);
@@ -1385,11 +1913,17 @@ index 00000000..f20b2836
 +    private static @Nullable Party party(Pleas.Scene scene, String id) {
 +        if (id.startsWith(TRIAL)) {
 +            Trials.Trial trial = Trials.of(id.substring(TRIAL.length()));
-+            return trial == null ? null : new Party(id, null, trial, List.of());
++            return trial == null ? null : new Party(id, null, trial, List.of(), null);
++        }
++        if (id.startsWith(NOBLE)) {
++            String of = id.substring(NOBLE.length());
++            Nobles.Guest guest = Nobles.guest(scene, of);
++            Pleas.Plea demand = Pleas.of(of.split("@")[0]);
++            return guest == null || demand == null ? null : new Party(id, demand, null, guest.names(), guest);
 +        }
 +        Pleas.Plea plea = Pleas.of(id.substring(PLEA.length()));
 +        List<Component> names = plea == null ? null : plea.names.apply(scene);
-+        return names == null ? null : new Party(id, plea, null, names);
++        return names == null ? null : new Party(id, plea, null, names, null);
 +    }
 +
 +    /** Woher der Nächste kommt: erst durch die Tür gegenüber, dann von irgendwo, zuletzt auch von ganz nah ({@code null}: dieser Versuch ging daneben). */
@@ -1592,7 +2126,8 @@ index 00000000..f20b2836
 +        int waiting = Math.max(0, ledger.today.size() - (party.stage == Stage.TOLD ? 0 : 1));
 +        ModNetwork.send(lord, new CourtViewPayload(party.trial != null ? party.trial.id() : party.plea.id, party.trial != null, first.getId(), last.getId(), first.personName(), last.personName(),
 +                first.trade(), first.isFeminine(), party.names, lord.hasInfiniteMaterials() ? Integer.MAX_VALUE : Coins.total(lord), waiting, ledger.name, queen(lord.level().getServer(), session.lord),
-+                party.asked, party.answer, party.right, party.coins, party.mood, party.fame));
++                party.asked, party.answer, party.right, party.coins, party.mood, party.fame, party.guest == null ? "" : party.noble().split("@")[1],
++                party.guest == null ? 0 : Nobles.price(party.noble(), 0), party.loyalty));
 +    }
 +
 +    /** Was der Spieler im Fenster angeklickt hat ({@link #CHOOSE} …). */
@@ -1625,8 +2160,10 @@ index 00000000..f20b2836
 +            return;
 +        }
 +        Pleas.Choice choice = party.plea.choices.get(option);
-+        if (choice.coins < 0 && !lord.hasInfiniteMaterials() && !Coins.pay(lord, -choice.coins)) {
-+            lord.sendOverlayMessage(Component.translatable("court.kingdomsatwar.poor", Coins.format(-choice.coins)).withStyle(ChatFormatting.RED));
++        int oath = party.guest == null ? 0 : Nobles.price(party.noble(), option);
++        int coins = oath > 0 ? -oath : choice.coins;
++        if (coins < 0 && !lord.hasInfiniteMaterials() && !Coins.pay(lord, -coins)) {
++            lord.sendOverlayMessage(Component.translatable("court.kingdomsatwar.poor", Coins.format(-coins)).withStyle(ChatFormatting.RED));
 +            return;
 +        }
 +        ServerLevel level = lord.level();
@@ -1634,7 +2171,9 @@ index 00000000..f20b2836
 +        if (choice.coins < 0) {
 +            ledger.spent -= choice.coins;
 +        }
-+        if (choice.mood <= -3) {
++        if (party.guest != null) {
++            party.loyalty = Nobles.answered(lord, party.noble(), option, party.first(), party.home);
++        } else if (choice.mood <= -3) {
 +            ledger.cold++;
 +        }
 +        if (choice.item != null) {
@@ -1657,7 +2196,7 @@ index 00000000..f20b2836
 +        if (party.plea.id.equals("cat") && option == 0) {
 +            Achievements.grant(lord, "kingdoms/cat_knight");
 +        }
-+        tell(lord, session, party, option, Math.max(0, choice.coins), choice.coins, choice.mood, choice.fame, true);
++        tell(lord, session, party, option, Math.max(0, coins), coins, choice.mood, choice.fame, true);
 +    }
 +
 +    private static void judge(ServerPlayer lord, Session session, Party party, int verdict) {
@@ -1704,7 +2243,9 @@ index 00000000..f20b2836
 +        party.right = right;
 +        party.stage(Stage.TOLD);
 +        ledger.today.remove(party.id);
-+        ledger.seen.add(party.id);
++        if (party.guest == null) {
++            ledger.seen.add(party.id);
++        }
 +        while (ledger.seen.size() > KEEP) {
 +            ledger.seen.removeFirst();
 +        }
@@ -1726,10 +2267,12 @@ index 00000000..f20b2836
 +        CourtierEntity glad = party.trial == null ? party.first() : party.trial.guilty() == (answer != Trials.ACQUIT) ? party.first() : party.people.getLast();
 +        for (CourtierEntity who : party.people) {
 +            who.asks(false);
-+            boolean happy = party.trial == null ? mood > 0 : who == party.people.getLast() ? answer >= Trials.MERCY : answer != Trials.ACQUIT;
++            boolean happy = party.guest != null ? party.loyalty > 0 : party.trial == null ? mood > 0 : who == party.people.getLast() ? answer >= Trials.MERCY : answer != Trials.ACQUIT;
 +            who.playSound(happy ? ModSounds.humanYes(who.isFeminine()) : ModSounds.humanNo(who.isFeminine()), 0.8f, who.getVoicePitch());
 +            level.sendParticles(happy ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SMOKE, who.getX(), who.getY() + who.getBbHeight() * 0.8, who.getZ(), happy ? 9 : 5, 0.35, 0.35, 0.35, 0.01);
-+            if (happy && mood >= 5 && who == glad) {
++            if (party.guest != null && oath(party) && answer == 0) {
++                who.kneel(true);                                                               // (der Eid: auf ein Knie)
++            } else if (happy && mood >= 5 && who == glad) {
 +                who.accuse(false);
 +                who.cheer(true);
 +            } else if (happy) {
@@ -1740,6 +2283,10 @@ index 00000000..f20b2836
 +            }
 +        }
 +        show(lord, session, party);
++    }
++
++    private static boolean oath(Party party) {
++        return party.noble().startsWith(Nobles.OATH);
 +    }
 +
 +    private static @Nullable Town town(ServerLevel level, Session session) {
@@ -1754,7 +2301,7 @@ index 00000000..f20b2836
 +        ReignState.of(server).save(server);
 +    }
 +
-+    private static void hand(ServerPlayer lord, ItemStack stack) {
++    static void hand(ServerPlayer lord, ItemStack stack) {
 +        if (!lord.getInventory().add(stack)) {
 +            lord.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 +        }
@@ -2006,7 +2553,7 @@ index 00000000..21698415
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
 new file mode 100644
-index 00000000..da277c91
+index 00000000..fd53246e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/CourtierEntity.java
 @@ -0,0 +1,316 @@
@@ -2249,7 +2796,7 @@ index 00000000..da277c91
 +        super.customServerAiStep(level);
 +        if (this.tickCount % 20 == 7) {
 +            // wer keinen Hof mehr hat (der Server ging aus, der Graf ist fort), geht seiner Wege
-+            this.lost = Court.knows(this) || Heralds.knows(this) ? 0 : this.lost + 20;
++            this.lost = Court.knows(this) || Heralds.knows(this) || Plots.knows(this) ? 0 : this.lost + 20;
 +            if (this.lost > 60) {
 +                vanish(level, this);
 +            }
@@ -2975,12 +3522,724 @@ index 00000000..4a5b3f83
 +        this.who.getNavigation().stop();
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/NobleCommand.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/NobleCommand.java
+new file mode 100644
+index 00000000..0e5a323d
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/NobleCommand.java
+@@ -0,0 +1,49 @@
++package io.github.sirschrolli.kingdomsatwar.court;
++
++import com.mojang.brigadier.arguments.IntegerArgumentType;
++import com.mojang.brigadier.arguments.StringArgumentType;
++import com.mojang.brigadier.builder.LiteralArgumentBuilder;
++import com.mojang.brigadier.suggestion.SuggestionProvider;
++import net.minecraft.ChatFormatting;
++import net.minecraft.commands.CommandSourceStack;
++import net.minecraft.commands.Commands;
++import net.minecraft.commands.SharedSuggestionProvider;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerPlayer;
++
++/** {@code /kaw adel}: das Blatt mit den Adelshäusern (und der Verschwörung); mit Cheats ein Haus schwören lassen, seine Treue setzen, eine Verschwörung, ein Treffen oder Attentäter rufen. */
++public final class NobleCommand {
++    private static final SuggestionProvider<CommandSourceStack> HOUSES = (context, builder) -> SharedSuggestionProvider.suggest(Nobles.HOUSES.stream().map(Nobles.House::id), builder);
++
++    private NobleCommand() {}
++
++    public static LiteralArgumentBuilder<CommandSourceStack> create() {
++        return Commands.literal("adel").executes(context -> {
++                    Nobles.show(context.getSource().getPlayerOrException());
++                    return 1;
++                })
++                .then(Commands.literal("schwur").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("haus", StringArgumentType.word()).suggests(HOUSES).executes(context -> {
++                    ServerPlayer player = context.getSource().getPlayerOrException();
++                    Nobles.swear(player, StringArgumentType.getString(context, "haus"), player.position());
++                    Nobles.show(player);
++                    return 1;
++                })))
++                .then(Commands.literal("treue").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("haus", StringArgumentType.word()).suggests(HOUSES)
++                        .then(Commands.argument("wert", IntegerArgumentType.integer(0, 100)).executes(context -> {
++                            ServerPlayer player = context.getSource().getPlayerOrException();
++                            Nobles.loyalty(context.getSource().getServer(), player.getUUID(), StringArgumentType.getString(context, "haus"), IntegerArgumentType.getInteger(context, "wert"));
++                            Nobles.show(player);
++                            return 1;
++                        }))))
++                .then(Commands.literal("verschwoerung").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> tell(context.getSource(), Plots.force(context.getSource().getPlayerOrException()))))
++                .then(Commands.literal("treffen").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> tell(context.getSource(), Plots.forceWhisper(context.getSource().getPlayerOrException()))))
++                .then(Commands.literal("attentat").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> tell(context.getSource(), Plots.forceStrike(context.getSource().getPlayerOrException()))));
++    }
++
++    private static int tell(CommandSourceStack source, boolean done) {
++        if (!done) {
++            source.sendFailure(Component.translatable("plot.kingdomsatwar.command.failed").withStyle(ChatFormatting.RED));
++        }
++        return done ? 1 : 0;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Nobles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Nobles.java
+new file mode 100644
+index 00000000..8b6a74ff
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Nobles.java
+@@ -0,0 +1,651 @@
++package io.github.sirschrolli.kingdomsatwar.court;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.economy.Coins;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
++import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.network.NobleViewPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
++import io.github.sirschrolli.kingdomsatwar.war.RealmNames;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import java.util.stream.Collectors;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.HolderLookup;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.core.component.DataComponents;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.item.DyeColor;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.entity.BannerPatternLayers;
++import net.minecraft.world.level.block.entity.BannerPatterns;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
++import net.neoforged.neoforge.event.tick.ServerTickEvent;
++
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Adelshäuser (seit 2.0): In der Audienz bieten sie dem Herrn einer Siedlung ihre Treue an. Wer ihren Eid annimmt, bekommt ihre Truppen und jeden Tag eine Abgabe – und hört fortan alle paar Tage,
++ * was ihnen nicht passt ({@link #DEMANDS}). Ihre Treue steigt und fällt mit den Antworten und den Siegen; ganz unten packen sie ihre Sachen, und vorher schmieden sie Ränke ({@link Plots}).
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class Nobles {
++    /** Was ein Haus jeden Tag schickt. */
++    public enum Gift {WAR, TRADE, HUNT, CRAFT, LORE}
++
++    /**
++     * Ein Adelshaus: sein Wappen (Zeichen in der Mitte, Feld, Rand), was es schickt, wie sein Oberhaupt aussieht, was sein Eid kostet und wen es mitbringt.
++     */
++    public record House(String id, String emblem, DyeColor field, DyeColor charge, DyeColor border, Gift gift, String look, int price, List<SoldierType> men) {
++        public MutableComponent title() {
++            return Component.translatable("noble.kingdomsatwar.house." + this.id);
++        }
++
++        /** Sein Wappen als Banner. */
++        public ItemStack banner(HolderLookup.Provider registries) {
++            var patterns = registries.lookupOrThrow(Registries.BANNER_PATTERN);
++            ItemStack stack = new ItemStack(Blocks.BANNER.pick(this.field).asItem());
++            stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder().addIfRegistered(patterns, RealmNames.charge(this.emblem), this.charge)
++                    .addIfRegistered(patterns, BannerPatterns.BORDER, this.border).build());
++            return stack;
++        }
++    }
++
++    public static final List<House> HOUSES = List.of(
++            new House("falkenstein", "eagle", DyeColor.BLUE, DyeColor.WHITE, DyeColor.YELLOW, Gift.WAR, "steward_knight", 72, List.of(SoldierType.KNIGHT, SoldierType.KNIGHT, SoldierType.SPEARMAN, SoldierType.SPEARMAN)),
++            new House("silberlinde", "moon", DyeColor.GREEN, DyeColor.WHITE, DyeColor.LIGHT_GRAY, Gift.TRADE, "steward_merchant", 54, List.of(SoldierType.CROSSBOWMAN, SoldierType.CROSSBOWMAN, SoldierType.SWORDSMAN)),
++            new House("wolfsgrund", "wolf", DyeColor.LIGHT_GRAY, DyeColor.BLACK, DyeColor.GRAY, Gift.HUNT, "steward_knight", 54, List.of(SoldierType.ARCHER, SoldierType.ARCHER, SoldierType.ARCHER, SoldierType.ARCHER)),
++            new House("hohenwart", "tower", DyeColor.RED, DyeColor.WHITE, DyeColor.BLACK, Gift.WAR, "steward_knight", 72, List.of(SoldierType.SHIELDBEARER, SoldierType.SHIELDBEARER, SoldierType.MAN_AT_ARMS)),
++            new House("sturmau", "stag", DyeColor.CYAN, DyeColor.YELLOW, DyeColor.WHITE, Gift.WAR, "steward_merchant", 81, List.of(SoldierType.LANCER, SoldierType.LANCER)),
++            new House("dornegg", "boar", DyeColor.ORANGE, DyeColor.BROWN, DyeColor.BROWN, Gift.HUNT, "steward_elder", 54, List.of(SoldierType.SPEARMAN, SoldierType.SPEARMAN, SoldierType.SPEARMAN, SoldierType.SPEARMAN)),
++            new House("eichenbruch", "bear", DyeColor.BROWN, DyeColor.LIME, DyeColor.GREEN, Gift.CRAFT, "steward_builder", 45, List.of(SoldierType.ENGINEER, SoldierType.ENGINEER, SoldierType.SPEARMAN)),
++            new House("nebelhain", "raven", DyeColor.PURPLE, DyeColor.BLACK, DyeColor.LIGHT_GRAY, Gift.LORE, "steward_elder", 45, List.of(SoldierType.FIELD_SURGEON, SoldierType.FIELD_SURGEON, SoldierType.ARCHER)),
++            new House("goldbach", "key", DyeColor.YELLOW, DyeColor.BLUE, DyeColor.BLUE, Gift.TRADE, "steward_merchant", 63, List.of(SoldierType.SWORDSMAN, SoldierType.SWORDSMAN, SoldierType.SWORDSMAN)),
++            new House("schwanau", "swan", DyeColor.LIGHT_BLUE, DyeColor.WHITE, DyeColor.BLUE, Gift.LORE, "steward_merchant", 54, List.of(SoldierType.FIELD_SURGEON, SoldierType.CROSSBOWMAN, SoldierType.CROSSBOWMAN)));
++
++    /** Was eine Antwort auf eine Forderung an der Treue ändert: beim Haus, das fragt, beim Haus, von dem die Rede ist, und bei allen anderen. */
++    record Turn(int own, int rival, int rest) {}
++
++    /** Eine Forderung; {@code rival}: Sie handelt von einem zweiten Haus. */
++    record Demand(String id, boolean rival, List<Turn> turns) {}
++
++    static final String OATH = "noble_oath";
++    static final List<Demand> DEMANDS = List.of(
++            new Demand("noble_feast", false, List.of(new Turn(14, 0, 2), new Turn(3, 0, 0), new Turn(-14, 0, 0))),
++            new Demand("noble_office", false, List.of(new Turn(16, 0, -7), new Turn(-6, 0, 2), new Turn(-13, 0, 1))),
++            new Demand("noble_crest", true, List.of(new Turn(12, -12, 0), new Turn(4, -4, 0), new Turn(-5, -2, 0))),
++            new Demand("noble_roof", false, List.of(new Turn(12, 0, 0), new Turn(2, 0, 0), new Turn(-11, 0, 0))),
++            new Demand("noble_seat", true, List.of(new Turn(10, -10, 0), new Turn(3, 1, 0), new Turn(-9, 0, 0))),
++            new Demand("noble_portrait", false, List.of(new Turn(9, 0, 0), new Turn(15, 0, -6), new Turn(-8, 0, 0))),
++            new Demand("noble_war", false, List.of(new Turn(5, 0, 0), new Turn(4, 0, 0), new Turn(-7, 0, 0))),
++            new Demand("noble_hunt", false, List.of(new Turn(9, 0, 0), new Turn(-6, 0, 0))),
++            new Demand("noble_tax", false, List.of(new Turn(12, 0, 4), new Turn(1, 0, 0), new Turn(-9, 0, -3))),
++            new Demand("noble_hat", true, List.of(new Turn(7, 2, 0), new Turn(-12, 6, 0), new Turn(3, -3, 0))));
++
++    static {
++        Pleas.noble(OATH).pays(0, 1).says(0);
++        Pleas.noble("noble_feast").pays(24, 2).pays(9, 1).says(0);
++        Pleas.noble("noble_office").says(-1).says(0).says(1);
++        Pleas.noble("noble_crest").says(0).says(2).says(0);
++        Pleas.noble("noble_roof").pays(36, 0).pays(12, 0).says(1);
++        Pleas.noble("noble_seat").says(0).says(0).says(1);
++        Pleas.noble("noble_portrait").says(-1).says(-2).says(1);
++        Pleas.noble("noble_war").says(0).pays(9, 0).also(Pleas.Special.DRILL).says(1).fame(1);
++        Pleas.noble("noble_hunt").says(1).gift(Items.COOKED_BEEF, 8).says(0);
++        Pleas.noble("noble_tax").says(-5).says(-1).says(4);
++        Pleas.noble("noble_hat").says(4).says(2).says(-5);
++    }
++
++    /** So viele Tage liegen zwischen zwei Forderungen eines Hauses. */
++    private static final int RESTS = 4;
++    /** So viele Abgaben sammeln sich höchstens an. */
++    private static final int HOARD = 4;
++    /** Ab dieser Treue schicken sie Ersatz für Gefallene; darunter wird geflüstert; ganz unten gehen sie. */
++    private static final int CONTENT = 45;
++    public static final int SULKY = 28;
++    private static final int GONE = 4;
++    private static final int START = 60;
++
++    private Nobles() {}
++
++    /** Lädt die Klasse (und damit ihre Forderungen). */
++    static void init() {}
++
++    // =====================================================================================
++    // Was bleibt
++    // =====================================================================================
++
++    /** Ein Haus, das seinen Eid geleistet hat. */
++    static final class Sworn {
++        static final Codec<Sworn> CODEC = RecordCodecBuilder.create(i -> i.group(
++                Codec.STRING.fieldOf("house").forGetter(s -> s.house),
++                Codec.STRING.optionalFieldOf("head", "?").forGetter(s -> s.head),
++                Codec.BOOL.optionalFieldOf("female", false).forGetter(s -> s.female),
++                Codec.INT.optionalFieldOf("loyalty", START).forGetter(s -> s.loyalty),
++                Codec.LONG.optionalFieldOf("since", 0L).forGetter(s -> s.since),
++                Codec.LONG.optionalFieldOf("next", 0L).forGetter(s -> s.next),
++                Codec.LONG.optionalFieldOf("tribute", 0L).forGetter(s -> s.tribute),
++                Codec.LONG.optionalFieldOf("war", -1L).forGetter(s -> s.war),
++                UUIDUtil.CODEC.listOf().optionalFieldOf("men", List.of()).forGetter(s -> List.copyOf(s.men)),
++                Codec.STRING.listOf().optionalFieldOf("asked", List.of()).forGetter(s -> List.copyOf(s.asked))
++        ).apply(i, Sworn::new));
++
++        final String house;
++        String head;
++        boolean female;
++        int loyalty;
++        long since;
++        /** Wann sie wieder etwas wollen, und bis zu welchem Tag die Abgaben abgeholt sind. */
++        long next;
++        long tribute;
++        /** Bis zu diesem Tag wollen sie einen Sieg sehen (−1: kein Versprechen). */
++        long war;
++        final List<UUID> men = new ArrayList<>();
++        final List<String> asked = new ArrayList<>();
++
++        Sworn(String house, String head, boolean female, int loyalty, long since, long next, long tribute, long war, List<UUID> men, List<String> asked) {
++            this.house = house;
++            this.head = head;
++            this.female = female;
++            this.loyalty = loyalty;
++            this.since = since;
++            this.next = next;
++            this.tribute = tribute;
++            this.war = war;
++            this.men.addAll(men);
++            this.asked.addAll(asked);
++        }
++
++        House info() {
++            return Nobles.house(this.house);
++        }
++
++        /** „Frau Adelheid von Falkenstein“. */
++        Component full() {
++            return Component.translatable("noble.kingdomsatwar.head" + (this.female ? ".female" : ""), this.head, this.info().title());
++        }
++    }
++
++    /** Die Häuser eines Spielers. */
++    static final class Peers {
++        static final Codec<Peers> CODEC = RecordCodecBuilder.create(i -> i.group(
++                Sworn.CODEC.listOf().optionalFieldOf("sworn", List.of()).forGetter(p -> List.copyOf(p.sworn)),
++                Codec.LONG.optionalFieldOf("offer", 0L).forGetter(p -> p.offer),
++                Codec.LONG.optionalFieldOf("day", Long.MIN_VALUE).forGetter(p -> p.day),
++                Codec.STRING.listOf().optionalFieldOf("refused", List.of()).forGetter(p -> List.copyOf(p.refused)),
++                UUIDUtil.CODEC.listOf().optionalFieldOf("gone", List.of()).forGetter(p -> List.copyOf(p.gone)),
++                Plots.Plot.CODEC.optionalFieldOf("plot").forGetter(p -> java.util.Optional.ofNullable(p.plot))
++        ).apply(i, Peers::new));
++
++        final List<Sworn> sworn = new ArrayList<>();
++        /** Ab diesem Tag fragt wieder ein neues Haus an. */
++        long offer;
++        long day = Long.MIN_VALUE;
++        final List<String> refused = new ArrayList<>();
++        /** Soldaten abgezogener Häuser, die gerade nicht geladen waren: Sie gehen, sobald man sie wieder sieht. */
++        final List<UUID> gone = new ArrayList<>();
++        Plots.@Nullable Plot plot;
++
++        Peers() {}
++
++        private Peers(List<Sworn> sworn, long offer, long day, List<String> refused, List<UUID> gone, java.util.Optional<Plots.Plot> plot) {
++            this.sworn.addAll(sworn);
++            this.offer = offer;
++            this.day = day;
++            this.refused.addAll(refused);
++            this.gone.addAll(gone);
++            this.plot = plot.orElse(null);
++        }
++
++        @Nullable Sworn of(String house) {
++            for (Sworn sworn : this.sworn) {
++                if (sworn.house.equals(house)) {
++                    return sworn;
++                }
++            }
++            return null;
++        }
++    }
++
++    /** An der Oberwelt. */
++    public static final class Book {
++        public static final Codec<Book> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Peers.CODEC).xmap(Book::new, b -> Map.copyOf(b.peers));
++        final Map<UUID, Peers> peers = new HashMap<>();
++
++        public Book() {}
++
++        private Book(Map<UUID, Peers> peers) {
++            this.peers.putAll(peers);
++        }
++    }
++
++    private static Book book(MinecraftServer server) {
++        return server.overworld().getData(ModAttachments.NOBLES);
++    }
++
++    static Peers peers(MinecraftServer server, UUID lord) {
++        return book(server).peers.computeIfAbsent(lord, id -> new Peers());
++    }
++
++    static @Nullable Peers known(MinecraftServer server, UUID lord) {
++        return book(server).peers.get(lord);
++    }
++
++    static void save(MinecraftServer server) {
++        server.overworld().setData(ModAttachments.NOBLES, book(server));
++    }
++
++    public static House house(String id) {
++        for (House house : HOUSES) {
++            if (house.id.equals(id)) {
++                return house;
++            }
++        }
++        return HOUSES.getFirst();
++    }
++
++    /** So viele Häuser passen an seinen Hof: Dorf eins, Stadt zwei, Großstadt drei. */
++    static int room(MinecraftServer server, UUID lord) {
++        Town town = Towns.of(server).ruledBy(lord);
++        return town == null ? 0 : Math.min(3, town.tier().ordinal() + 1);
++    }
++
++    // =====================================================================================
++    // In der Audienz
++    // =====================================================================================
++
++    /** Wer vom Adel heute etwas will, als Kennung für die Reihe ({@code noble_feast@falkenstein@goldbach}; {@code null}: niemand). */
++    static @Nullable String due(Pleas.Scene scene) {
++        MinecraftServer server = scene.level().getServer();
++        UUID lord = scene.lord().getUUID();
++        Peers peers = peers(server, lord);
++        long day = PlayerRealms.day(server);
++        RandomSource random = scene.level().getRandom();
++        Sworn next = null;
++        for (Sworn sworn : peers.sworn) {
++            if (day >= sworn.next && (next == null || sworn.next < next.next)) {
++                next = sworn;
++            }
++        }
++        if (next != null) {
++            String rival = null;
++            List<Sworn> others = new ArrayList<>(peers.sworn);
++            others.remove(next);
++            if (!others.isEmpty()) {
++                rival = others.get(random.nextInt(others.size())).house;
++            }
++            List<String> pool = new ArrayList<>();
++            for (Demand demand : DEMANDS) {
++                if (!next.asked.contains(demand.id) && (!demand.rival || rival != null)) {
++                    pool.add(demand.id);
++                }
++            }
++            if (pool.isEmpty()) {
++                next.asked.clear();
++                pool.add("noble_feast");
++            }
++            return pool.get(random.nextInt(pool.size())) + "@" + next.house + (rival == null ? "" : "@" + rival);
++        }
++        if (peers.sworn.size() < room(server, lord) && day >= peers.offer && Court.heard(server, lord) >= 3) {
++            Set<String> taken = peers.sworn.stream().map(s -> s.house).collect(Collectors.toSet());
++            List<House> free = new ArrayList<>(HOUSES);
++            free.removeIf(house -> taken.contains(house.id) || peers.refused.contains(house.id));
++            if (free.isEmpty()) {
++                peers.refused.clear();
++                return null;
++            }
++            return OATH + "@" + free.get(random.nextInt(free.size())).id;
++        }
++        return null;
++    }
++
++    /** Wer da kommt: Name und Aussehen des Oberhaupts ({@code null}: Dieses Haus gibt es an seinem Hof nicht mehr). */
++    record Guest(String trade, String name, boolean female, List<Component> names) {}
++
++    static @Nullable Guest guest(Pleas.Scene scene, String id) {
++        String[] part = id.split("@");
++        House house = house(part[1]);
++        if (part[0].equals(OATH)) {
++            // (derselbe Tag, dasselbe Gesicht: Der Name hängt am Haus und am Spieler)
++            RandomSource fixed = RandomSource.create(scene.lord().getUUID().getLeastSignificantBits() ^ house.id.hashCode());
++            boolean female = fixed.nextInt(5) < 2;
++            return new Guest(house.look, TownNames.citizen(fixed, female), female, List.of(house.title(), Component.literal(String.valueOf(house.men.size())), gift(house)));
++        }
++        Sworn sworn = peers(scene.level().getServer(), scene.lord().getUUID()).of(part[1]);
++        if (sworn == null) {
++            return null;
++        }
++        return new Guest(house.look, sworn.head, sworn.female, part.length > 2 ? List.of(house.title(), house(part[2]).title()) : List.of(house.title()));
++    }
++
++    static Component gift(House house) {
++        return Component.translatable("noble.kingdomsatwar.gift." + house.gift.name().toLowerCase(java.util.Locale.ROOT));
++    }
++
++    /** Was der Eid kostet, steht nicht bei den Bitten, sondern beim Haus. */
++    static int price(String id, int option) {
++        String[] part = id.split("@");
++        return part[0].equals(OATH) && option == 0 ? house(part[1]).price : 0;
++    }
++
++    /** Der Herr hat geantwortet; gibt zurück, um wie viel sich die Treue dieses Hauses ändert. */
++    static int answered(ServerPlayer lord, String id, int option, CourtierEntity who, Vec3 from) {
++        String[] part = id.split("@");
++        ServerLevel level = lord.level();
++        MinecraftServer server = level.getServer();
++        Peers peers = peers(server, lord.getUUID());
++        long day = PlayerRealms.day(server);
++        if (part[0].equals(OATH)) {
++            House house = house(part[1]);
++            if (option != 0) {
++                peers.refused.add(house.id);
++                peers.offer = day + 2;
++                save(server);
++                return 0;
++            }
++            Sworn sworn = new Sworn(house.id, who.personName(), who.isFeminine(), START, day, day + 3, day, -1L, List.of(), List.of());
++            peers.sworn.add(sworn);
++            peers.offer = day + 4;
++            for (SoldierType type : house.men) {
++                enlist(lord, sworn, type, from);
++            }
++            save(server);
++            Achievements.grant(lord, "kingdoms/noble_oath");
++            if (peers.sworn.size() >= 3) {
++                Achievements.grant(lord, "kingdoms/three_houses");
++            }
++            lord.sendSystemMessage(Component.translatable("noble.kingdomsatwar.sworn", house.title(), house.men.size(), gift(house)).withStyle(ChatFormatting.GREEN));
++            return START;
++        }
++        Sworn sworn = peers.of(part[1]);
++        Demand demand = DEMANDS.stream().filter(d -> d.id.equals(part[0])).findFirst().orElse(null);
++        if (sworn == null || demand == null || option >= demand.turns.size()) {
++            return 0;
++        }
++        Turn turn = demand.turns.get(option);
++        for (Sworn other : List.copyOf(peers.sworn)) {
++            int by = other == sworn ? turn.own : part.length > 2 && other.house.equals(part[2]) ? turn.rival : turn.rest;
++            other.loyalty = Mth.clamp(other.loyalty + by, 0, 100);
++        }
++        sworn.next = day + RESTS + level.getRandom().nextInt(3);
++        sworn.asked.add(demand.id);
++        if (demand.id.equals("noble_war") && option == 0) {
++            sworn.war = day + 6;
++        }
++        save(server);
++        return turn.own;
++    }
++
++    /** Ein Mann (oder eine Frau) des Hauses tritt in den Dienst des Spielers; er zählt nicht gegen die Grenze seines Heers. */
++    private static void enlist(ServerPlayer lord, Sworn sworn, SoldierType type, Vec3 at) {
++        ServerLevel level = lord.level();
++        SoldierEntity man = ModEntities.SOLDIERS.get(type).get().create(level, EntitySpawnReason.EVENT);
++        if (man == null) {
++            return;
++        }
++        RandomSource random = level.getRandom();
++        Vec3 spot = Court.ground(level, at.add(random.nextDouble() * 3.0 - 1.5, 0.0, random.nextDouble() * 3.0 - 1.5), 2);
++        Vec3 to = spot == null ? at : spot;
++        man.snapTo(to.x, to.y, to.z, random.nextFloat() * 360.0f, 0.0f);
++        man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.EVENT, null);
++        man.setRank(1);
++        man.setHealth(man.getMaxHealth());
++        man.setPersistenceRequired();
++        level.addFreshEntity(man);
++        man.hireBy(lord);
++        man.setRations(7);
++        man.setCustomName(Component.translatable("noble.kingdomsatwar.man", TownNames.citizen(random, false), sworn.info().title()));
++        level.sendParticles(ParticleTypes.POOF, to.x, to.y + 0.8, to.z, 6, 0.3, 0.5, 0.3, 0.02);
++        sworn.men.add(man.getUUID());
++    }
++
++    /** So viele Soldaten seines Heers gehören zu Adelshäusern. */
++    public static int men(MinecraftServer server, UUID lord) {
++        Peers peers = known(server, lord);
++        return peers == null ? 0 : peers.sworn.stream().mapToInt(s -> s.men.size()).sum();
++    }
++
++    // =====================================================================================
++    // Jeden Tag
++    // =====================================================================================
++
++    /** Die Abgaben der letzten Tage, wenn er sich auf den Thron setzt. */
++    static void tribute(ServerPlayer lord) {
++        MinecraftServer server = lord.level().getServer();
++        Peers peers = known(server, lord.getUUID());
++        if (peers == null || peers.sworn.isEmpty()) {
++            return;
++        }
++        long day = PlayerRealms.day(server);
++        int coins = 0;
++        List<ItemStack> goods = new ArrayList<>();
++        List<Component> from = new ArrayList<>();
++        for (Sworn sworn : peers.sworn) {
++            int days = (int) Mth.clamp(day - sworn.tribute, 0L, HOARD);
++            sworn.tribute = Math.max(sworn.tribute, day);
++            if (days <= 0 || sworn.loyalty < SULKY) {
++                continue;
++            }
++            from.add(sworn.info().title());
++            switch (sworn.info().gift) {
++                case TRADE -> coins += 14 * days;
++                case HUNT -> {
++                    goods.add(new ItemStack(Items.COOKED_BEEF, 4 * days));
++                    goods.add(new ItemStack(Items.LEATHER, days));
++                }
++                case CRAFT -> {
++                    goods.add(new ItemStack(Items.OAK_PLANKS, Math.min(64, 24 * days)));
++                    goods.add(new ItemStack(Items.STONE_BRICKS, 12 * days));
++                }
++                case LORE -> goods.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 2 * days));
++                case WAR -> SoldierEntity.soldiersOf(lord, 64.0).forEach(man -> man.gainCombatExperience(5.0f * days));
++            }
++        }
++        if (from.isEmpty()) {
++            return;
++        }
++        save(server);
++        if (coins > 0) {
++            Coins.give(lord, coins);
++        }
++        goods.forEach(stack -> Court.hand(lord, stack));
++        MutableComponent names = Component.empty();
++        for (int i = 0; i < from.size(); i++) {
++            names.append(i == 0 ? Component.empty() : Component.literal(", ")).append(from.get(i));
++        }
++        lord.sendSystemMessage(Component.translatable("noble.kingdomsatwar.tribute", names).withStyle(ChatFormatting.GOLD));
++    }
++
++    @SubscribeEvent
++    static void onServerTick(ServerTickEvent.Post event) {
++        MinecraftServer server = event.getServer();
++        if (server.getTickCount() % 100 != 63 || !server.tickRateManager().runsNormally()) {
++            return;
++        }
++        long day = PlayerRealms.day(server);
++        for (ServerPlayer lord : List.copyOf(server.getPlayerList().getPlayers())) {
++            Peers peers = known(server, lord.getUUID());
++            if (peers == null) {
++                continue;
++            }
++            if (peers.day != day) {
++                // (vergeht nur, solange er mitspielt: Wer eine Woche fort war, kommt nicht an einen leeren Hof zurück)
++                peers.day = day;
++                dawn(lord, peers, day);
++                save(server);
++            }
++            Plots.pass(lord, peers);
++        }
++    }
++
++    private static void dawn(ServerPlayer lord, Peers peers, long day) {
++        ServerLevel level = lord.level();
++        MinecraftServer server = level.getServer();
++        Town town = Towns.of(server).ruledBy(lord.getUUID());
++        for (Sworn sworn : List.copyOf(peers.sworn)) {
++            sworn.men.removeIf(id -> !io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.of(server).contains(lord.getUUID(), id));
++            if (sworn.war >= 0 && day > sworn.war) {
++                sworn.war = -1L;
++                sworn.loyalty = Math.max(0, sworn.loyalty - 12);
++                lord.sendSystemMessage(Component.translatable("noble.kingdomsatwar.no_war", sworn.info().title()).withStyle(ChatFormatting.YELLOW));
++            }
++            if (day > sworn.next + 3) {
++                sworn.loyalty = Math.max(0, sworn.loyalty - 3);                                // (er lässt sie warten)
++            }
++            if (sworn.loyalty <= GONE) {
++                leave(lord, peers, sworn);
++                continue;
++            }
++            // Ersatz für einen Gefallenen, wenn sie zufrieden sind und er zu Hause ist
++            if (sworn.loyalty >= CONTENT && town != null && level.dimension().equals(town.dimension()) && town.banner().distSqr(lord.blockPosition()) < 60.0 * 60.0) {
++                List<SoldierType> missing = new ArrayList<>(sworn.info().men);
++                for (UUID id : sworn.men) {
++                    if (level.getEntity(id) instanceof SoldierEntity man) {
++                        missing.remove(man.getSoldierType());
++                    }
++                }
++                if (sworn.men.size() < sworn.info().men.size() && !missing.isEmpty()) {
++                    enlist(lord, sworn, missing.getFirst(), Vec3.atBottomCenterOf(town.banner()));
++                    lord.sendSystemMessage(Component.translatable("noble.kingdomsatwar.replacement", sworn.info().title()).withStyle(ChatFormatting.GRAY));
++                }
++            }
++        }
++    }
++
++    /** Ein Haus kündigt ihm den Eid auf und nimmt seine Leute mit. */
++    static void leave(ServerPlayer lord, Peers peers, Sworn sworn) {
++        ServerLevel level = lord.level();
++        for (UUID id : sworn.men) {
++            if (level.getEntity(id) instanceof SoldierEntity man) {
++                depart(level, man);
++            } else {
++                peers.gone.add(id);
++            }
++        }
++        peers.sworn.remove(sworn);
++        peers.offer = Math.max(peers.offer, PlayerRealms.day(level.getServer()) + 3);
++        lord.sendSystemMessage(Component.translatable("noble.kingdomsatwar.leaves", sworn.info().title()).withStyle(ChatFormatting.RED));
++    }
++
++    private static void depart(ServerLevel level, SoldierEntity man) {
++        level.sendParticles(ParticleTypes.POOF, man.getX(), man.getY() + 0.8, man.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
++        io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), man.getUUID());
++        man.discard();
++    }
++
++    @SubscribeEvent
++    static void onJoin(EntityJoinLevelEvent event) {
++        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof SoldierEntity man && man.getOwnerId() != null) {
++            Peers peers = known(level.getServer(), man.getOwnerId());
++            if (peers != null && peers.gone.remove(man.getUUID())) {
++                save(level.getServer());
++                io.github.sirschrolli.kingdomsatwar.army.ArmyRoster.discharge(level.getServer(), man.getUUID());
++                event.setCanceled(true);
++            }
++        }
++    }
++
++    /** Ein Sieg (aus {@code Triumph}): Alle Häuser sind stolz, und wem ein Krieg versprochen war, der ist zufrieden. */
++    public static void victory(MinecraftServer server, UUID lord) {
++        Peers peers = known(server, lord);
++        if (peers == null) {
++            return;
++        }
++        for (Sworn sworn : peers.sworn) {
++            sworn.loyalty = Math.min(100, sworn.loyalty + (sworn.war >= 0 ? 16 : 5));
++            sworn.war = -1L;
++        }
++        save(server);
++    }
++
++    // =====================================================================================
++    // Das Fenster
++    // =====================================================================================
++
++    /** Schickt die Liste seiner Häuser ({@code /kaw adel}). */
++    public static void show(ServerPlayer lord) {
++        MinecraftServer server = lord.level().getServer();
++        Peers peers = peers(server, lord.getUUID());
++        long day = PlayerRealms.day(server);
++        List<NobleViewPayload.Row> rows = new ArrayList<>();
++        for (Sworn sworn : peers.sworn) {
++            rows.add(new NobleViewPayload.Row(sworn.house, sworn.head, sworn.female, sworn.loyalty, sworn.men.size(), (int) Math.max(0L, sworn.next - day), sworn.war >= 0 ? (int) Math.max(0L, sworn.war - day) : -1));
++        }
++        ModNetwork.send(lord, new NobleViewPayload(rows, room(server, lord.getUUID()), Plots.view(peers)));
++    }
++
++    // =====================================================================================
++    // Für Befehle, Prüfungen und Vorführungen
++    // =====================================================================================
++
++    public static void reset(MinecraftServer server, UUID lord) {
++        book(server).peers.remove(lord);
++        save(server);
++    }
++
++    /** Dieses Haus dient ihm sofort (ohne Truppen, wenn {@code from} fehlt). */
++    public static void swear(ServerPlayer lord, String id, @Nullable Vec3 from) {
++        MinecraftServer server = lord.level().getServer();
++        Peers peers = peers(server, lord.getUUID());
++        if (peers.of(id) != null) {
++            return;
++        }
++        RandomSource random = lord.level().getRandom();
++        boolean female = random.nextInt(5) < 2;
++        long day = PlayerRealms.day(server);
++        Sworn sworn = new Sworn(id, TownNames.citizen(random, female), female, START, day, day + 3, day, -1L, List.of(), List.of());
++        peers.sworn.add(sworn);
++        if (from != null) {
++            for (SoldierType type : house(id).men) {
++                enlist(lord, sworn, type, from);
++            }
++        }
++        save(server);
++    }
++
++    public static void loyalty(MinecraftServer server, UUID lord, String house, int loyalty) {
++        Sworn sworn = peers(server, lord).of(house);
++        if (sworn != null) {
++            sworn.loyalty = Mth.clamp(loyalty, 0, 100);
++            save(server);
++        }
++    }
++
++    public static int loyalty(MinecraftServer server, UUID lord, String house) {
++        Sworn sworn = peers(server, lord).of(house);
++        return sworn == null ? -1 : sworn.loyalty;
++    }
++
++    public static List<String> demands() {
++        List<String> out = new ArrayList<>(DEMANDS.stream().map(d -> d.id).toList());
++        out.add(OATH);
++        return out;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Pleas.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Pleas.java
 new file mode 100644
-index 00000000..65b1161b
+index 00000000..791959bd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Pleas.java
-@@ -0,0 +1,214 @@
+@@ -0,0 +1,227 @@
 +package io.github.sirschrolli.kingdomsatwar.court;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
@@ -3138,6 +4397,15 @@ index 00000000..65b1161b
 +
 +    static final List<Plea> ALL = new ArrayList<>();
 +
++    /** Forderungen der Adelshäuser (seit 2.0): Sie stehen nicht bei den gewöhnlichen Bitten, {@link Nobles} schickt sie. */
++    private static final List<Plea> NOBLE = new ArrayList<>();
++
++    static Plea noble(String id) {
++        Plea plea = new Plea(id, "steward_knight", null);
++        NOBLE.add(plea);
++        return plea;
++    }
++
 +    private static Plea plea(String id, String trade, @Nullable Boolean female) {
 +        Plea plea = new Plea(id, trade, female);
 +        ALL.add(plea);
@@ -3187,12 +4455,693 @@ index 00000000..65b1161b
 +    private Pleas() {}
 +
 +    static @Nullable Plea of(String id) {
-+        for (Plea plea : ALL) {
++        boolean noble = id.startsWith("noble_");
++        if (noble) {
++            Nobles.init();
++        }
++        for (Plea plea : noble ? NOBLE : ALL) {
 +            if (plea.id.equals(id)) {
 +                return plea;
 +            }
 +        }
 +        return null;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Plots.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Plots.java
+new file mode 100644
+index 00000000..9f509952
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Plots.java
+@@ -0,0 +1,671 @@
++package io.github.sirschrolli.kingdomsatwar.court;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.economy.Coins;
++import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
++import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.network.NobleViewPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.Courtiers;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
++import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.HashMap;
++import java.util.Iterator;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.minecraft.ChatFormatting;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.UUIDUtil;
++import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.ClickEvent;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.HoverEvent;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.sounds.SoundSource;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.effect.MobEffectInstance;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
++import net.neoforged.neoforge.event.tick.ServerTickEvent;
++
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Verschwörungen (seit 2.0): Jemand am Hof will den Herrn stürzen. Drei kommen in Frage, und jeder hat drei Merkmale (mit welcher Hand er schreibt, wonach er riecht, womit er siegelt). Drei
++ * Hinweise gibt es: einen Brief ohne Namen, einen Bürger, der etwas gesehen hat, und ein Treffen in der Nacht, das man belauschen kann. Angeklagt wird auf dem Thron. Wer zu lange wartet oder den
++ * Falschen beschuldigt, bekommt nachts Besuch – und wer seine Soldaten in der Nähe hat, wird rechtzeitig gewarnt.
++ */
++@EventBusSubscriber(modid = KingdomsAtWar.MODID)
++public final class Plots {
++    /** Die Hinweise: der Brief (Hand), der Zeuge (Geruch), das Treffen (Siegel). */
++    static final int LETTER = 1;
++    static final int WITNESS = 2;
++    static final int MEETING = 4;
++    static final int ALL = LETTER | WITNESS | MEETING;
++    /** So viele Tage hat er Zeit, ehe sie zuschlagen. */
++    private static final int PATIENCE = 3;
++    /** Frühestens so viele Tage nach einer Verschwörung beginnt die nächste. */
++    private static final int QUIET = 9;
++    private static final String[] OFFICES = {"steward", "cupbearer", "cook", "captain", "physician"};
++    private static final int BOUNTY = 45;
++    private static final double EARSHOT = 8.5;
++    private static final int LISTEN = 70;
++
++    /** Wer gerade nachts am Brunnen flüstert, und wer schon mit dem Dolch unterwegs ist (nicht gespeichert). */
++    private static final Map<UUID, Whisper> WHISPERS = new HashMap<>();
++    private static final Map<UUID, Strike> STRIKES = new HashMap<>();
++
++    private Plots() {}
++
++    /** Einer von dreien: ein Amt am Hof oder das Oberhaupt eines Hauses ({@code house} leer: keins). */
++    public record Suspect(String name, boolean female, String office, String house, int hand, int scent, int wax) {
++        static final Codec<Suspect> CODEC = RecordCodecBuilder.create(i -> i.group(
++                Codec.STRING.fieldOf("name").forGetter(Suspect::name), Codec.BOOL.optionalFieldOf("female", false).forGetter(Suspect::female),
++                Codec.STRING.optionalFieldOf("office", "").forGetter(Suspect::office), Codec.STRING.optionalFieldOf("house", "").forGetter(Suspect::house),
++                Codec.INT.fieldOf("hand").forGetter(Suspect::hand), Codec.INT.fieldOf("scent").forGetter(Suspect::scent), Codec.INT.fieldOf("wax").forGetter(Suspect::wax)
++        ).apply(i, Suspect::new));
++
++        /** Wie er aussieht (Bild und Figur). */
++        public String look() {
++            if (!this.house.isEmpty()) {
++                return Nobles.house(this.house).look();
++            }
++            return switch (this.office) {
++                case "steward" -> "scribe";
++                case "cupbearer" -> "innkeeper";
++                case "cook" -> "baker";
++                case "captain" -> "mercenary";
++                default -> "herbalist";
++            };
++        }
++
++        public Component title() {
++            return this.house.isEmpty() ? Component.translatable("plot.kingdomsatwar.office." + this.office + (this.female ? ".female" : ""))
++                    : Component.translatable("plot.kingdomsatwar.office.house", Nobles.house(this.house).title());
++        }
++    }
++
++    static final class Plot {
++        static final Codec<Plot> CODEC = RecordCodecBuilder.create(i -> i.group(
++                Suspect.CODEC.listOf().fieldOf("suspects").forGetter(p -> p.suspects),
++                Codec.INT.fieldOf("traitor").forGetter(p -> p.traitor),
++                Codec.INT.optionalFieldOf("clues", 0).forGetter(p -> p.clues),
++                Codec.LONG.fieldOf("strike").forGetter(p -> p.strike),
++                Codec.INT.optionalFieldOf("wrong", 0).forGetter(p -> p.wrong),
++                UUIDUtil.CODEC.optionalFieldOf("witness").forGetter(p -> java.util.Optional.ofNullable(p.witness)),
++                Codec.BOOL.optionalFieldOf("over", false).forGetter(p -> p.over),
++                Codec.LONG.optionalFieldOf("next", 0L).forGetter(p -> p.next)
++        ).apply(i, Plot::new));
++
++        final List<Suspect> suspects;
++        final int traitor;
++        int clues;
++        /** An diesem Tag (nachts) schlagen sie zu. */
++        long strike;
++        /** Wen er schon zu Unrecht beschuldigt hat (Bits). */
++        int wrong;
++        @Nullable UUID witness;
++        /** Aufgedeckt; ab {@code next} kann die nächste beginnen. */
++        boolean over;
++        long next;
++
++        Plot(List<Suspect> suspects, int traitor, int clues, long strike, int wrong, java.util.Optional<UUID> witness, boolean over, long next) {
++            this.suspects = List.copyOf(suspects);
++            this.traitor = traitor;
++            this.clues = clues;
++            this.strike = strike;
++            this.wrong = wrong;
++            this.witness = witness.orElse(null);
++            this.over = over;
++            this.next = next;
++        }
++
++        Suspect culprit() {
++            return this.suspects.get(this.traitor);
++        }
++    }
++
++    private static final class Whisper {
++        final List<CourtierEntity> people = new ArrayList<>();
++        int heard;
++        int age;
++        boolean told;
++    }
++
++    private static final class Strike {
++        final List<UUID> men = new ArrayList<>();
++        boolean alarm;
++        boolean woken;
++        int age;
++    }
++
++    static boolean knows(CourtierEntity who) {
++        for (Whisper whisper : WHISPERS.values()) {
++            if (whisper.people.contains(who)) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    // =====================================================================================
++    // Jemand fängt an zu flüstern
++    // =====================================================================================
++
++    /** Alle fünf Sekunden für jeden, der einen Hof hat. */
++    static void pass(ServerPlayer lord, Nobles.Peers peers) {
++        ServerLevel level = lord.level();
++        MinecraftServer server = level.getServer();
++        long day = PlayerRealms.day(server);
++        Town town = Towns.of(server).ruledBy(lord.getUUID());
++        if (town == null || !town.hasBanner() || lord.isSpectator() || !lord.isAlive()) {
++            return;
++        }
++        Plot plot = peers.plot;
++        boolean home = level.dimension().equals(town.dimension()) && town.banner().distSqr(lord.blockPosition()) < 64.0 * 64.0;
++        if (plot == null || plot.over) {
++            boolean sulky = peers.sworn.stream().anyMatch(s -> s.loyalty < Nobles.SULKY);
++            // (ohne unzufriedenes Haus nur selten, und erst wenn sein Hof schon ein paar Tage besteht)
++            if (home && day >= (plot == null ? 0L : plot.next) && Court.heard(server, lord.getUUID()) >= 10 && time(level) < 11_000L
++                    && level.getRandom().nextInt(sulky ? 24 : 420) == 0) {
++                begin(lord, peers, town);
++            }
++            return;
++        }
++        if (!home) {
++            return;
++        }
++        long time = time(level);
++        if ((plot.clues & WITNESS) == 0 && time < 12_500L) {
++            witness(level, lord, plot, town);
++        }
++        if (day >= plot.strike && time > 14_500L && time < 22_000L && !STRIKES.containsKey(lord.getUUID()) && !WHISPERS.containsKey(lord.getUUID()) && lord.gameMode.isSurvival()) {
++            strike(lord, plot);
++        } else if ((plot.clues & MEETING) == 0 && time > 13_200L && time < 18_500L && !WHISPERS.containsKey(lord.getUUID()) && !STRIKES.containsKey(lord.getUUID()) && !lord.isSleeping()
++                && level.getRandom().nextInt(6) == 0) {
++            whisper(lord, town);
++        }
++    }
++
++    private static long time(ServerLevel level) {
++        return Math.floorMod(level.getOverworldClockTime(), 24_000L);
++    }
++
++    static void begin(ServerPlayer lord, Nobles.Peers peers, Town town) {
++        ServerLevel level = lord.level();
++        MinecraftServer server = level.getServer();
++        RandomSource random = level.getRandom();
++        long day = PlayerRealms.day(server);
++        // die Merkmale: Der Verräter teilt jedes mit einem der anderen, eines mit beiden – ein Hinweis allein genügt nie
++        int[] a = {random.nextInt(3), random.nextInt(3), random.nextInt(3)};
++        int shared = random.nextInt(3);
++        int first = (shared + 1) % 3;
++        int[][] marks = {a.clone(), a.clone(), a.clone()};
++        marks[1][first] = (a[first] + 1 + random.nextInt(2)) % 3;
++        marks[2][(shared + 2) % 3] = (a[(shared + 2) % 3] + 1 + random.nextInt(2)) % 3;
++        List<Nobles.Sworn> houses = new ArrayList<>(peers.sworn);
++        houses.sort(Comparator.comparingInt(s -> s.loyalty));
++        List<String> offices = new ArrayList<>(List.of(OFFICES));
++        List<Suspect> out = new ArrayList<>();
++        for (int i = 0; i < 3; i++) {
++            // der Unzufriedenste steht zuerst: Er ist es (gibt es keinen, ist es irgendein Amt)
++            boolean noble = i < houses.size() && (i > 0 || houses.getFirst().loyalty < 50);
++            if (noble) {
++                Nobles.Sworn sworn = houses.get(i);
++                out.add(new Suspect(sworn.head, sworn.female, "", sworn.house, marks[i][0], marks[i][1], marks[i][2]));
++            } else {
++                boolean female = random.nextBoolean();
++                out.add(new Suspect(TownNames.citizen(random, female), female, offices.remove(random.nextInt(offices.size())), "", marks[i][0], marks[i][1], marks[i][2]));
++            }
++        }
++        Suspect traitor = out.getFirst();
++        java.util.Collections.shuffle(out, new java.util.Random(random.nextLong()));
++        peers.plot = new Plot(out, out.indexOf(traitor), LETTER, day + PATIENCE, 0, java.util.Optional.empty(), false, 0L);
++        Nobles.save(server);
++        lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.letter").withStyle(ChatFormatting.DARK_PURPLE).append(" ").append(read()));
++        level.playSound(null, lord.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1.0f, 0.7f);
++        KingdomsAtWar.LOGGER.info("Verschwörung am Hof von {} in {}", lord.getName().getString(), town.name());
++    }
++
++    private static MutableComponent read() {
++        return Component.translatable("plot.kingdomsatwar.read").withStyle(style -> style.withColor(ChatFormatting.GREEN).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand("/kaw adel"))
++                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("plot.kingdomsatwar.read.tip"))));
++    }
++
++    private static void clue(ServerPlayer lord, Plot plot, int clue, String how, Object... args) {
++        plot.clues |= clue;
++        Nobles.save(lord.level().getServer());
++        lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.clue." + how, args).withStyle(ChatFormatting.LIGHT_PURPLE));
++        lord.sendSystemMessage(Component.literal("» ").append(hint(plot, clue)).withStyle(ChatFormatting.WHITE).append(" ").append(read()));
++        lord.level().playSound(null, lord.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0f, 0.8f);
++        if (plot.clues == ALL) {
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.enough").withStyle(ChatFormatting.GOLD));
++        }
++    }
++
++    /** Was ein Hinweis verrät. */
++    static Component hint(Plot plot, int clue) {
++        Suspect who = plot.culprit();
++        return switch (clue) {
++            case LETTER -> Component.translatable("plot.kingdomsatwar.hint.hand." + who.hand);
++            case WITNESS -> Component.translatable("plot.kingdomsatwar.hint.scent." + who.scent);
++            default -> Component.translatable("plot.kingdomsatwar.hint.wax." + who.wax);
++        };
++    }
++
++    // =====================================================================================
++    // Der Zeuge
++    // =====================================================================================
++
++    /** Ein Bürger hat etwas gesehen: Über seinem Kopf blinkt es, aber nur für seinen Herrn. */
++    private static void witness(ServerLevel level, ServerPlayer lord, Plot plot, Town town) {
++        if (plot.witness != null && level.getEntity(plot.witness) instanceof CitizenEntity citizen && citizen.isAlive()) {
++            level.sendParticles(lord, ParticleTypes.GLOW, true, false, citizen.getX(), citizen.getY() + citizen.getBbHeight() + 0.45, citizen.getZ(), 7, 0.12, 0.10, 0.12, 0.0);
++            return;
++        }
++        List<CitizenEntity> awake = new ArrayList<>();
++        for (Town.Resident resident : town.residents()) {
++            if (level.getEntity(resident.entity()) instanceof CitizenEntity citizen && citizen.isAlive() && !citizen.isSleeping() && citizen.rebelState() == 0) {
++                awake.add(citizen);
++            }
++        }
++        if (!awake.isEmpty()) {
++            boolean first = plot.witness == null;
++            plot.witness = awake.get(level.getRandom().nextInt(awake.size())).getUUID();
++            Nobles.save(level.getServer());
++            if (first) {
++                lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.witness", town.name()).withStyle(ChatFormatting.LIGHT_PURPLE));
++            }
++        }
++    }
++
++    @SubscribeEvent
++    static void onInteract(PlayerInteractEvent.EntityInteract event) {
++        if (!(event.getEntity() instanceof ServerPlayer lord) || event.getHand() != InteractionHand.MAIN_HAND || !(event.getTarget() instanceof CitizenEntity citizen)) {
++            return;
++        }
++        Nobles.Peers peers = Nobles.known(lord.level().getServer(), lord.getUUID());
++        if (peers != null && peers.plot != null && !peers.plot.over && citizen.getUUID().equals(peers.plot.witness) && (peers.plot.clues & WITNESS) == 0) {
++            clue(lord, peers.plot, WITNESS, "witness", citizen.getDisplayName());
++            citizen.playSound(ModSounds.humanYes(citizen.isFeminine()), 0.8f, citizen.getVoicePitch());
++            event.setCancellationResult(InteractionResult.SUCCESS);
++            event.setCanceled(true);
++        }
++    }
++
++    // =====================================================================================
++    // Das Treffen in der Nacht
++    // =====================================================================================
++
++    /** Zwei mit Kapuze treffen sich am Rand der Siedlung; wer sich anschleicht, kann mithören. */
++    static boolean whisper(ServerPlayer lord, Town town) {
++        ServerLevel level = lord.level();
++        RandomSource random = level.getRandom();
++        for (int tries = 0; tries < 24; tries++) {
++            double a = random.nextDouble() * Math.PI * 2.0;
++            double r = 15.0 + random.nextDouble() * 14.0;
++            Vec3 at = Court.ground(level, Vec3.atBottomCenterOf(town.banner()).add(Math.cos(a) * r, 0.0, Math.sin(a) * r), 7);
++            if (at == null || at.distanceTo(lord.position()) < 13.0 || !level.canSeeSky(BlockPos.containing(at).above())) {
++                continue;
++            }
++            Vec3 beside = Court.ground(level, at.add(1.5, 0.0, 0.3), 1);
++            if (beside == null) {
++                continue;
++            }
++            Whisper whisper = new Whisper();
++            for (Vec3 spot : new Vec3[] {at, beside}) {
++                CourtierEntity who = Courtiers.COURTIER.get().create(level, EntitySpawnReason.EVENT);
++                if (who == null) {
++                    return false;
++                }
++                who.become("dungeon_trader", "?", random.nextBoolean(), lord.getUUID());
++                who.snapTo(spot.x, spot.y, spot.z, 0.0f, 0.0f);
++                level.addFreshEntity(who);
++                whisper.people.add(who);
++            }
++            WHISPERS.put(lord.getUUID(), whisper);
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.whisper", io.github.sirschrolli.kingdomsatwar.war.Reign.compass((int) (at.x - lord.getX()), (int) (at.z - lord.getZ())))
++                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
++            return true;
++        }
++        return false;
++    }
++
++    private static boolean whispers(ServerLevel level, ServerPlayer lord, Whisper whisper) {
++        whisper.age++;
++        CourtierEntity first = whisper.people.getFirst();
++        CourtierEntity second = whisper.people.getLast();
++        if (!first.isAlive() || !second.isAlive() || first.isRemoved() || second.isRemoved() || lord.level() != level || whisper.age > 4000 || time(level) < 12_800L) {
++            return false;
++        }
++        first.face(second.getEyePosition());
++        second.face(first.getEyePosition());
++        if (whisper.age % 70 == 20) {
++            CourtierEntity talks = whisper.age % 140 == 20 ? first : second;
++            talks.act(whisper.age % 280 < 140 ? "redet_b" : "nickt");
++            level.playSound(null, talks, ModSounds.humanNo(talks.isFeminine()), SoundSource.NEUTRAL, 0.22f, 0.7f);
++        }
++        double far = Math.min(lord.distanceTo(first), lord.distanceTo(second));
++        boolean quiet = lord.isCrouching() || lord.isInvisible() || lord.getDeltaMovement().horizontalDistanceSqr() < 1.0e-4;
++        if (far < 9.5 && !quiet || far < 2.6) {
++            // entdeckt: Sie laufen fort, und heute erfährt er nichts mehr
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.spotted").withStyle(ChatFormatting.RED));
++            for (CourtierEntity who : whisper.people) {
++                level.sendParticles(ParticleTypes.LARGE_SMOKE, who.getX(), who.getY() + 0.9, who.getZ(), 26, 0.35, 0.7, 0.35, 0.02);
++            }
++            level.playSound(null, first, SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.7f, 0.8f);
++            return false;
++        }
++        if (far < EARSHOT && level.clip(new net.minecraft.world.level.ClipContext(lord.getEyePosition(), first.getEyePosition(), net.minecraft.world.level.ClipContext.Block.COLLIDER,
++                net.minecraft.world.level.ClipContext.Fluid.NONE, lord)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
++            whisper.heard++;
++            if (whisper.heard % 10 == 1) {
++                lord.sendOverlayMessage(Component.translatable("plot.kingdomsatwar.listening", "▮".repeat(Math.min(7, whisper.heard / 10)) + "▯".repeat(Math.max(0, 7 - whisper.heard / 10)))
++                        .withStyle(ChatFormatting.LIGHT_PURPLE));
++            }
++            if (whisper.heard >= LISTEN) {
++                Nobles.Peers peers = Nobles.known(level.getServer(), lord.getUUID());
++                if (peers != null && peers.plot != null && !peers.plot.over) {
++                    clue(lord, peers.plot, MEETING, "meeting");
++                    Achievements.grant(lord, "kingdoms/eavesdropper");
++                }
++                return false;
++            }
++        }
++        return true;
++    }
++
++    // =====================================================================================
++    // Die Attentäter
++    // =====================================================================================
++
++    /** Zwei mit Dolchen schleichen heran. */
++    static void strike(ServerPlayer lord, Plot plot) {
++        ServerLevel level = lord.level();
++        RandomSource random = level.getRandom();
++        Realm realm = Court.foe(level);
++        Strike strike = new Strike();
++        for (int i = 0; i < 2; i++) {
++            Vec3 at = null;
++            for (int tries = 0; tries < 20 && at == null; tries++) {
++                double a = random.nextDouble() * Math.PI * 2.0;
++                double r = 22.0 + random.nextDouble() * 10.0;
++                at = Court.ground(level, lord.position().add(Math.cos(a) * r, 0.0, Math.sin(a) * r), 8);
++            }
++            RealmWarriorEntity man = at == null ? null : ModEntities.REALM_WARRIORS.get(WarriorRole.ASSASSIN).get().create(level, EntitySpawnReason.EVENT);
++            if (man == null) {
++                continue;
++            }
++            Realm colours = realm == null ? Realm.values()[random.nextInt(Realm.values().length)] : realm;
++            BlockPos pos = BlockPos.containing(at);
++            man.setRealm(colours);
++            man.snapTo(at.x, at.y, at.z, lord.getYRot(), 0.0f);
++            man.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
++            man.setRealm(colours);
++            man.setCustomName(Component.translatable("plot.kingdomsatwar.assassin"));
++            man.joinPatrol(pos, lord, level.getGameTime() + 3600L);
++            man.setPersistenceRequired();
++            level.addFreshEntity(man);
++            man.setTarget(lord);
++            strike.men.add(man.getUUID());
++        }
++        if (strike.men.isEmpty()) {
++            return;
++        }
++        STRIKES.put(lord.getUUID(), strike);
++        plot.strike = PlayerRealms.day(level.getServer()) + PATIENCE;
++        Nobles.save(level.getServer());
++        KingdomsAtWar.LOGGER.info("{} Attentäter sind unterwegs zu {}", strike.men.size(), lord.getName().getString());
++    }
++
++    /** {@code false}: Es ist vorbei. */
++    private static boolean strikes(ServerLevel level, ServerPlayer lord, Strike strike) {
++        strike.age++;
++        List<RealmWarriorEntity> alive = new ArrayList<>();
++        for (UUID id : strike.men) {
++            if (level.getEntity(id) instanceof RealmWarriorEntity man && man.isAlive()) {
++                alive.add(man);
++            }
++        }
++        if (alive.isEmpty() && strike.age > 20) {
++            Nobles.Peers peers = Nobles.known(level.getServer(), lord.getUUID());
++            if (lord.isAlive() && peers != null && peers.plot != null && !peers.plot.over) {
++                lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.survived").withStyle(ChatFormatting.GREEN));
++                Achievements.grant(lord, "kingdoms/survived_assassins");
++                int missing = ALL & ~peers.plot.clues;
++                if (missing != 0) {
++                    clue(lord, peers.plot, Integer.lowestOneBit(missing), "body");
++                }
++            }
++            return false;
++        }
++        if (!lord.isAlive() || lord.level() != level || strike.age > 3600) {
++            for (RealmWarriorEntity man : alive) {
++                level.sendParticles(ParticleTypes.LARGE_SMOKE, man.getX(), man.getY() + 0.9, man.getZ(), 26, 0.35, 0.7, 0.35, 0.02);
++                man.discard();
++            }
++            return false;
++        }
++        double near = alive.stream().mapToDouble(man -> man.distanceToSqr(lord)).min().orElse(1.0e9);
++        if (!strike.alarm && strike.age % 10 == 0) {
++            // eine Wache sieht sie kommen
++            for (RealmWarriorEntity man : alive) {
++                SoldierEntity guard = level.getEntitiesOfClass(SoldierEntity.class, man.getBoundingBox().inflate(15.0, 6.0, 15.0),
++                        s -> s.isAlive() && !s.isSleeping() && lord.getUUID().equals(s.getOwnerId()) && s.hasLineOfSight(man)).stream().findFirst().orElse(null);
++                if (guard != null) {
++                    strike.alarm = true;
++                    for (RealmWarriorEntity one : alive) {
++                        one.addEffect(new MobEffectInstance(MobEffects.GLOWING, 240, 0, false, false));
++                    }
++                    guard.setTarget(man);
++                    lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.alarm", guard.getDisplayName()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
++                    level.playSound(null, guard, SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 2.0f, 1.25f);
++                    wake(lord, strike, false);
++                    break;
++                }
++            }
++        }
++        if (!strike.woken && near < 5.5 * 5.5) {
++            wake(lord, strike, !strike.alarm);
++        }
++        return true;
++    }
++
++    private static void wake(ServerPlayer lord, Strike strike, boolean close) {
++        if (strike.woken) {
++            return;
++        }
++        strike.woken = true;
++        if (lord.isSleeping()) {
++            lord.stopSleepInBed(true, true);
++        }
++        if (close) {
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.shadow").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
++            lord.level().playSound(null, lord.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.NEUTRAL, 1.4f, 1.2f);
++        }
++    }
++
++    @SubscribeEvent
++    static void onServerTick(ServerTickEvent.Post event) {
++        MinecraftServer server = event.getServer();
++        if (WHISPERS.isEmpty() && STRIKES.isEmpty() || !server.tickRateManager().runsNormally()) {
++            return;
++        }
++        for (Iterator<Map.Entry<UUID, Whisper>> it = WHISPERS.entrySet().iterator(); it.hasNext(); ) {
++            var entry = it.next();
++            ServerPlayer lord = server.getPlayerList().getPlayer(entry.getKey());
++            if (lord == null || !whispers((ServerLevel) entry.getValue().people.getFirst().level(), lord, entry.getValue())) {
++                entry.getValue().people.forEach(CourtierEntity::discard);
++                it.remove();
++            }
++        }
++        for (Iterator<Map.Entry<UUID, Strike>> it = STRIKES.entrySet().iterator(); it.hasNext(); ) {
++            var entry = it.next();
++            ServerPlayer lord = server.getPlayerList().getPlayer(entry.getKey());
++            if (lord == null || !strikes(lord.level(), lord, entry.getValue())) {
++                it.remove();
++            }
++        }
++    }
++
++    // =====================================================================================
++    // Die Anklage
++    // =====================================================================================
++
++    /** Was das Fenster davon zeigt ({@code null}: Es gibt keine Verschwörung). */
++    static NobleViewPayload.@Nullable Case view(Nobles.Peers peers) {
++        Plot plot = peers.plot;
++        if (plot == null || plot.over) {
++            return null;
++        }
++        List<Component> hints = new ArrayList<>();
++        for (int clue : new int[] {LETTER, WITNESS, MEETING}) {
++            hints.add((plot.clues & clue) != 0 ? hint(plot, clue) : Component.empty());
++        }
++        return new NobleViewPayload.Case(plot.suspects, hints, plot.wrong);
++    }
++
++    /** Der Herr klagt jemanden an; das geht nur auf seinem Thron. */
++    public static void accuse(ServerPlayer lord, int number) {
++        ServerLevel level = lord.level();
++        MinecraftServer server = level.getServer();
++        Nobles.Peers peers = Nobles.known(server, lord.getUUID());
++        Plot plot = peers == null ? null : peers.plot;
++        if (plot == null || plot.over || number < 0 || number >= plot.suspects.size() || (plot.wrong >> number & 1) != 0) {
++            return;
++        }
++        if (!Court.enthroned(lord)) {
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.throne").withStyle(ChatFormatting.YELLOW));
++            return;
++        }
++        Suspect who = plot.suspects.get(number);
++        Town town = Towns.of(server).ruledBy(lord.getUUID());
++        Component name = Component.literal(who.name()).withStyle(ChatFormatting.WHITE);
++        if (number == plot.traitor) {
++            plot.over = true;
++            plot.next = PlayerRealms.day(server) + QUIET;
++            Nobles.Sworn sworn = who.house().isEmpty() ? null : peers.of(who.house());
++            if (sworn != null) {
++                // das Haus bekommt ein neues Oberhaupt, und das weiß, was es ihm schuldet
++                sworn.female = !sworn.female;
++                sworn.head = TownNames.citizen(level.getRandom(), sworn.female);
++                sworn.loyalty = 65;
++                lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.right.house", name, who.title(), sworn.full()).withStyle(ChatFormatting.GREEN));
++            } else {
++                lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.right", name, who.title()).withStyle(ChatFormatting.GREEN));
++            }
++            Coins.give(lord, BOUNTY);
++            Reputation.add(lord, 4);
++            if (town != null) {
++                Court.mood(server, town.id(), 8);
++            }
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.reward", Coins.format(BOUNTY)).withStyle(ChatFormatting.GRAY));
++            level.playSound(null, lord.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 0.8f, 1.0f);
++            Achievements.grant(lord, "kingdoms/traitor_found");
++        } else {
++            plot.wrong |= 1 << number;
++            plot.strike = PlayerRealms.day(server);
++            Nobles.Sworn sworn = who.house().isEmpty() ? null : peers.of(who.house());
++            if (sworn != null) {
++                sworn.loyalty = Math.max(0, sworn.loyalty - 22);
++            }
++            if (town != null) {
++                Court.mood(server, town.id(), -6);
++            }
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.wrong", name, who.title()).withStyle(ChatFormatting.RED));
++            lord.sendSystemMessage(Component.translatable("plot.kingdomsatwar.wrong.hint").withStyle(ChatFormatting.GRAY));
++            level.playSound(null, lord.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.8f, 0.6f);
++        }
++        Nobles.save(server);
++    }
++
++    // =====================================================================================
++    // Für Befehle, Prüfungen und Vorführungen
++    // =====================================================================================
++
++    /** Es beginnt sofort. */
++    public static boolean force(ServerPlayer lord) {
++        MinecraftServer server = lord.level().getServer();
++        Town town = Towns.of(server).ruledBy(lord.getUUID());
++        if (town == null) {
++            return false;
++        }
++        begin(lord, Nobles.peers(server, lord.getUUID()), town);
++        return true;
++    }
++
++    public static boolean forceWhisper(ServerPlayer lord) {
++        Town town = Towns.of(lord.level().getServer()).ruledBy(lord.getUUID());
++        return town != null && whisper(lord, town);
++    }
++
++    public static boolean forceStrike(ServerPlayer lord) {
++        Nobles.Peers peers = Nobles.known(lord.level().getServer(), lord.getUUID());
++        if (peers == null || peers.plot == null || peers.plot.over) {
++            return false;
++        }
++        strike(lord, peers.plot);
++        return true;
++    }
++
++    /** Wer es ist (−1: Es gibt keine Verschwörung), welche Hinweise er hat, ob sie vorbei ist. */
++    public static int traitor(MinecraftServer server, UUID lord) {
++        Nobles.Peers peers = Nobles.known(server, lord);
++        return peers == null || peers.plot == null || peers.plot.over ? -1 : peers.plot.traitor;
++    }
++
++    public static int clues(MinecraftServer server, UUID lord) {
++        Nobles.Peers peers = Nobles.known(server, lord);
++        return peers == null || peers.plot == null ? 0 : peers.plot.clues;
++    }
++
++    public static List<Suspect> suspects(MinecraftServer server, UUID lord) {
++        Nobles.Peers peers = Nobles.known(server, lord);
++        return peers == null || peers.plot == null ? List.of() : peers.plot.suspects;
++    }
++
++    public static List<CourtierEntity> whisperers(UUID lord) {
++        Whisper whisper = WHISPERS.get(lord);
++        return whisper == null ? List.of() : List.copyOf(whisper.people);
++    }
++
++    public static boolean struck(UUID lord) {
++        return STRIKES.containsKey(lord);
++    }
++
++    public static boolean alarmed(UUID lord) {
++        Strike strike = STRIKES.get(lord);
++        return strike != null && strike.alarm;
++    }
++
++    public static void reset(UUID lord) {
++        Whisper whisper = WHISPERS.remove(lord);
++        if (whisper != null) {
++            whisper.people.forEach(CourtierEntity::discard);
++        }
++        STRIKES.remove(lord);
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Trials.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Trials.java
@@ -3813,10 +5762,10 @@ index 00000000..289eb5a6
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index 052c0e46..e9c58b0a 100644
+index 052c0e46..da4a65e7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-@@ -664,6 +664,14 @@ final class ModAdvancements extends AdvancementSubProvider {
+@@ -664,6 +664,24 @@ final class ModAdvancements extends AdvancementSubProvider {
                  .text("A Roof over Their Heads", "Ein Dach über dem Kopf", "Take refugees into your settlement", "Nimm Flüchtlinge in deiner Siedlung auf");
          node("kingdoms/rebuilt", "kingdoms/refuge", vanilla(Items.SCAFFOLDING)).challenge().when("rebuilt", p -> granted())
                  .text("Out of the Ashes", "Aus der Asche", "Rebuild a village that was burnt down in the war", "Baue ein Dorf wieder auf, das im Krieg niedergebrannt wurde");
@@ -3828,6 +5777,16 @@ index 052c0e46..e9c58b0a 100644
 +                .text("Arise, Mousefoot", "Erhebe dich, Mausebein", "Knight a cat", "Schlag eine Katze zum Ritter");
 +        node("kingdoms/herald", "kingdoms/court", vanilla(Items.GOAT_HORN)).when("heard", p -> granted())
 +                .text("Hear Ye, Hear Ye!", "Hört, hört!", "Let a herald proclaim your deeds in three villages", "Lass einen Herold deine Taten in drei Dörfern ausrufen");
++        node("kingdoms/noble_oath", "kingdoms/court", vanilla(Items.PAPER)).when("sworn", p -> granted())
++                .text("Friends in High Places", "Freunde von Stand", "Accept the oath of a noble house", "Nimm den Eid eines Adelshauses an");
++        node("kingdoms/three_houses", "kingdoms/noble_oath", vanilla(Items.GOLDEN_HELMET)).challenge().when("three", p -> granted())
++                .text("Table of Three", "Ein Tisch für drei", "Have three noble houses at your court at the same time", "Hab drei Adelshäuser gleichzeitig an deinem Hof");
++        node("kingdoms/eavesdropper", "kingdoms/noble_oath", vanilla(Items.SPYGLASS)).when("heard", p -> granted())
++                .text("All Ears", "Ganz Ohr", "Overhear the conspirators at night", "Belausch nachts die Verschwörer");
++        node("kingdoms/survived_assassins", "kingdoms/noble_oath", vanilla(Items.IRON_SWORD)).when("survived", p -> granted())
++                .text("Sleepless in the Castle", "Schlaflos im Schloss", "Survive an attack by assassins", "Überleb einen Anschlag von Attentätern");
++        node("kingdoms/traitor_found", "kingdoms/noble_oath", vanilla(Items.WRITTEN_BOOK)).challenge().when("found", p -> granted())
++                .text("It Was the Gardener", "Der Gärtner war's nicht", "Expose the traitor at your court", "Entlarve den Verräter an deinem Hof");
          node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
                  .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
          node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
@@ -3844,17 +5803,238 @@ index 10e70e18..bda4a184 100644
          // Drachen-Bosse: viele Schuppen, Draconium und Edelsteine (das Ei erscheint gesondert auf dem Nest)
          this.add(ModEntities.PYRRHON.get(), LootTable.lootTable()
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-index d2c1068f..24c954a0 100644
+index d2c1068f..aa30976f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModLanguageProvider.java
-@@ -42,6 +42,7 @@ public class ModLanguageProvider extends LanguageProvider {
+@@ -42,6 +42,8 @@ public class ModLanguageProvider extends LanguageProvider {
          HoldingLang.register(this::text);
          HonourLang.register(this::text);
          RuinLang.register(this::text);
 +        CourtLang.register(this::text);
++        NobleLang.register(this::text);
          WhaleLang.register(this::text);
          CreeperLang.register(this::text);
          WildDragonLang.register(this::text);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NobleLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NobleLang.java
+new file mode 100644
+index 00000000..913b1e40
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NobleLang.java
+@@ -0,0 +1,214 @@
++package io.github.sirschrolli.kingdomsatwar.datagen;
++
++/** Texte zu Adelshäusern, Verschwörungen und Attentätern (seit 2.0). */
++final class NobleLang {
++    private NobleLang() {}
++
++    /** Eine Forderung und die Antworten: je vier Texte (Antwort und was daraus wird, englisch und deutsch). */
++    private static void demand(WarLang.Text text, String id, String english, String deutsch, String... choices) {
++        String plea = "court.kingdomsatwar.plea.noble_" + id;
++        text.add(plea, english, deutsch);
++        for (int i = 0; i + 3 < choices.length; i += 4) {
++            String key = plea + "." + (i / 4 + 1);
++            text.add(key, choices[i], choices[i + 1]);
++            text.add(key + ".then", choices[i + 2], choices[i + 3]);
++        }
++    }
++
++    static void register(WarLang.Text text) {
++        houses(text);
++        demands(text);
++        plots(text);
++        windows(text);
++    }
++
++    private static void houses(WarLang.Text text) {
++        String[][] houses = {{"falkenstein", "Falkenstein"}, {"silberlinde", "Silberlinde"}, {"wolfsgrund", "Wolfsgrund"}, {"hohenwart", "Hohenwart"}, {"sturmau", "Sturmau"}, {"dornegg", "Dornegg"},
++                {"eichenbruch", "Eichenbruch"}, {"nebelhain", "Nebelhain"}, {"goldbach", "Goldbach"}, {"schwanau", "Schwanau"}};
++        for (String[] house : houses) {
++            text.add("noble.kingdomsatwar.house." + house[0], house[1], house[1]);
++        }
++        text.add("noble.kingdomsatwar.full", "House %s", "Haus %s");
++        text.add("noble.kingdomsatwar.head", "Lord %1$s of %2$s", "Herr %1$s von %2$s");
++        text.add("noble.kingdomsatwar.head.female", "Lady %1$s of %2$s", "Frau %1$s von %2$s");
++        text.add("noble.kingdomsatwar.man", "%1$s of %2$s", "%1$s von %2$s");
++        text.add("noble.kingdomsatwar.gift.war", "Trains your army", "Übt mit deinem Heer");
++        text.add("noble.kingdomsatwar.gift.trade", "Sends money every day", "Schickt jeden Tag Geld");
++        text.add("noble.kingdomsatwar.gift.hunt", "Sends game every day", "Schickt jeden Tag Wild");
++        text.add("noble.kingdomsatwar.gift.craft", "Sends wood and stone", "Schickt Holz und Stein");
++        text.add("noble.kingdomsatwar.gift.lore", "Sends bottled experience", "Schickt Flaschen voll Erfahrung");
++        text.add("noble.kingdomsatwar.sworn", "House %1$s has sworn you loyalty. %2$s soldiers join your army. (%3$s)", "Haus %1$s hat dir Treue geschworen. %2$s Soldaten schließen sich deinem Heer an. (%3$s)");
++        text.add("noble.kingdomsatwar.tribute", "Your noble houses have sent something: %s.", "Deine Adelshäuser haben etwas geschickt: %s.");
++        text.add("noble.kingdomsatwar.replacement", "House %s sends you a new soldier for one who fell.", "Haus %s schickt dir einen neuen Soldaten für einen Gefallenen.");
++        text.add("noble.kingdomsatwar.leaves", "House %s renounces its oath and leaves with all its people!", "Haus %s kündigt dir den Eid und zieht mit all seinen Leuten ab!");
++        text.add("noble.kingdomsatwar.no_war", "House %s has waited for your war in vain.", "Haus %s hat vergeblich auf deinen Krieg gewartet.");
++        text.add("noble.kingdomsatwar.none", "No noble house serves you yet. Hold court, then someone will come.", "Noch dient dir kein Adelshaus. Halte Audienz, dann meldet sich jemand.");
++    }
++
++    private static void demands(WarLang.Text text) {
++        demand(text, "oath", "“House %1$s offers you its hand. We bring %2$s soldiers and our best intentions. The soldiers are more reliable.”",
++                "„Haus %1$s reicht Euch die Hand. Wir bringen %2$s Soldaten und die besten Absichten. Auf die Soldaten ist Verlass.“",
++                "I accept your oath.", "Ich nehme euren Eid an.",
++                "A knee on the cold floor, a hand on yours. From today on you have allies with their own opinions.", "Ein Knie auf dem kalten Boden, eine Hand in deiner. Ab heute hast du Verbündete mit eigener Meinung.",
++                "Not today.", "Heute nicht.",
++                "“As you wish”, and a glance at your curtains that says everything.", "„Wie Ihr wünscht“, und ein Blick auf deine Vorhänge, der alles sagt.");
++        demand(text, "feast", "“There is a wedding in our house. A feast in your hall would be the least you could do.”",
++                "„In unserem Haus wird geheiratet. Ein Fest in Eurer Halle wäre das Mindeste.“",
++                "A feast worthy of you.", "Ein Fest, das euch würdig ist.",
++                "They eat, they dance, and someone falls asleep in the soup. A complete success.", "Es wird gegessen und getanzt, und jemand schläft in der Suppe ein. Ein voller Erfolg.",
++                "A small one will do.", "Ein kleines muss reichen.",
++                "There is only one kind of cake. It gets mentioned several times.", "Es gibt nur eine Sorte Kuchen. Das wird mehrmals erwähnt.",
++                "Celebrate at home.", "Feiert doch zu Hause.",
++                "They do. You hear the music all the way to your window, and nobody has invited you.", "Das tun sie. Die Musik hört man bis an dein Fenster, und eingeladen hat dich niemand.");
++        demand(text, "office", "“Our youngest should become marshal. He can almost ride already.”",
++                "„Unser Jüngster soll Marschall werden. Er kann schon fast reiten.“",
++                "He shall have the office.", "Er bekommt das Amt.",
++                "He gets a hat with feathers. The other houses get very quiet.", "Er bekommt einen Hut mit Federn. Die anderen Häuser werden sehr still.",
++                "First he learns to ride.", "Erst lernt er reiten.",
++                "He practises diligently. The horse is patient.", "Er übt fleißig. Das Pferd hat Geduld.",
++                "Certainly not.", "Auf keinen Fall.",
++                "“That will have consequences”, mutters someone with a very large collar.", "„Das wird Folgen haben“, murmelt jemand mit einem sehr großen Kragen.");
++        demand(text, "crest", "“House %2$s has hung our coat of arms upside down. On purpose!”",
++                "„Haus %2$s hat unser Wappen verkehrt herum aufgehängt. Mit Absicht!“",
++                "They shall apologise.", "Sie sollen sich entschuldigen.",
++                "They apologise. So politely that it is an insult again.", "Sie entschuldigen sich. So höflich, dass es schon wieder eine Beleidigung ist.",
++                "Then hang theirs upside down too.", "Dann hängt ihres auch verkehrt herum.",
++                "Now both hang upside down. The people find it an improvement.", "Jetzt hängen beide verkehrt herum. Das Volk findet es schöner so.",
++                "You are behaving like children.", "Ihr benehmt euch wie Kinder.",
++                "The children in the hall look offended.", "Die Kinder im Saal schauen beleidigt.");
++        demand(text, "roof", "“Our castle roof leaks. Help us out, and we'll say no more about it.”",
++                "„Das Dach unserer Burg ist undicht. Helft uns aus, dann reden wir nicht mehr darüber.“",
++                "Have it repaired properly.", "Lasst es richtig reparieren.",
++                "The roof is tight. They invite you to come and look at it. Twice.", "Das Dach ist dicht. Sie laden dich ein, es dir anzusehen. Zweimal.",
++                "I'll pay a third.", "Ich zahle ein Drittel.",
++                "Now a third of the roof is tight.", "Jetzt ist ein Drittel vom Dach dicht.",
++                "Put buckets under it.", "Stellt Eimer darunter.",
++                "“We have run out of buckets.”", "„Die Eimer sind uns schon ausgegangen.“");
++        demand(text, "seat", "“At table we sit next to the kitchen! House %2$s sits next to you.”",
++                "„Bei Tisch sitzen wir neben der Küche! Haus %2$s sitzt neben Euch.“",
++                "From today you sit beside me.", "Ab heute sitzt ihr neben mir.",
++                "House %2$s now sits next to the kitchen and can smell what you will eat.", "Haus %2$s sitzt jetzt neben der Küche und riecht, was es bei dir gibt.",
++                "Move closer, there's room for all.", "Rückt zusammen, es ist Platz für alle.",
++                "It is cramped. But nobody is sitting next to the kitchen any more.", "Es ist eng. Aber neben der Küche sitzt niemand mehr.",
++                "It's warm by the kitchen.", "Neben der Küche ist es warm.",
++                "The cook feels flattered. He is the only one.", "Der Koch fühlt sich geschmeichelt. Er ist der Einzige.");
++        demand(text, "portrait", "“A portrait of our great-grandfather belongs in your hall. It is only four paces wide.”",
++                "„Ein Bild unseres Urgroßvaters gehört in Eure Halle. Es ist nur vier Schritte breit.“",
++                "Hang it up.", "Hängt es auf.",
++                "He squints. You get used to it.", "Er schielt. Man gewöhnt sich daran.",
++                "Above my throne!", "Direkt über meinen Thron!",
++                "Now he looks over your shoulder during every audience. The other houses are measuring their own paintings.", "Jetzt schaut er dir bei jeder Audienz über die Schulter. Die anderen Häuser messen schon ihre eigenen Bilder aus.",
++                "We still have room in the cellar.", "Im Keller ist noch Platz.",
++                "Great-grandfather is now guarding the turnips.", "Urgroßvater bewacht jetzt die Rüben.");
++        demand(text, "war", "“Our people are getting rusty. Lead them into battle, before they start knitting!”",
++                "„Unsere Leute rosten ein. Führt sie in eine Schlacht, ehe sie mit dem Stricken anfangen!“",
++                "Soon. You have my word.", "Bald. Ihr habt mein Wort.",
++                "They want to see a victory within six days. The swords are already being sharpened.", "Sechs Tage lang warten sie auf einen Sieg. Die Schwerter werden schon geschliffen.",
++                "Then they shall drill.", "Dann sollen sie üben.",
++                "They march in circles until the grass gives up. Your army learns a lot.", "Sie marschieren im Kreis, bis das Gras aufgibt. Dein Heer lernt viel dabei.",
++                "I don't wage war out of boredom.", "Ich führe keinen Krieg aus Langeweile.",
++                "In the evening you hear the clicking of knitting needles.", "Abends hört man Stricknadeln klappern.");
++        demand(text, "hunt", "“We are going hunting and would like you to come along. Last year only one of us fell into the pond.”",
++                "„Wir gehen auf die Jagd und hätten Euch gern dabei. Letztes Jahr ist nur einer von uns in den Teich gefallen.“",
++                "I'll come along.", "Ich komme mit.",
++                "You bring home plenty of meat. This year two fell into the pond.", "Ihr bringt reichlich Fleisch nach Hause. Dieses Jahr sind zwei in den Teich gefallen.",
++                "I have no time.", "Dafür habe ich keine Zeit.",
++                "“A pity”, and the dogs look disappointed too.", "„Schade“, und die Hunde schauen auch ganz enttäuscht.");
++        demand(text, "tax", "“We don't pay taxes. We are nobility, after all.”",
++                "„Steuern zahlen wir keine. Wir sind schließlich Adel.“",
++                "Agreed.", "Einverstanden.",
++                "Word spreads quickly. At the market people now ask how one becomes nobility.", "Das spricht sich herum. Auf dem Markt fragen die Leute jetzt, wie man Adel wird.",
++                "You pay half.", "Ihr zahlt die Hälfte.",
++                "They pay half. In very small coins.", "Sie zahlen die Hälfte. In sehr kleinen Münzen.",
++                "Everyone pays.", "Hier zahlen alle.",
++                "The people cheer. Someone with a fur collar doesn't.", "Das Volk jubelt. Jemand mit Pelzkragen nicht.");
++        demand(text, "hat", "“House %2$s laughed at my hat! I demand satisfaction!”",
++                "„Haus %2$s hat über meinen Hut gelacht! Ich verlange Genugtuung!“",
++                "A duel. With wooden swords.", "Ein Duell. Mit Holzschwertern.",
++                "After an hour both are out of breath and friends. The hat won.", "Nach einer Stunde sind beide außer Atem und befreundet. Gewonnen hat der Hut.",
++                "The hat is a bit ridiculous.", "Der Hut ist ein bisschen albern.",
++                "House %2$s laughs again. This time the whole hall joins in.", "Haus %2$s lacht wieder. Diesmal lacht der ganze Saal mit.",
++                "Laughing is forbidden from now on.", "Lachen ist ab sofort verboten.",
++                "It gets a very quiet week.", "Es wird eine sehr stille Woche.");
++    }
++
++    private static void plots(WarLang.Text text) {
++        text.add("plot.kingdomsatwar.letter", "✉ A letter without a name was slipped under your door: “Someone at your court wants to overthrow you.”", "✉ Unter deiner Tür liegt ein Brief ohne Namen: „Jemand an deinem Hof will dich stürzen.“");
++        text.add("plot.kingdomsatwar.read", "[Look into it]", "[Nachforschen]");
++        text.add("plot.kingdomsatwar.read.tip", "Or type /kaw adel", "Oder gib /kaw adel ein");
++        text.add("plot.kingdomsatwar.witness", "Someone in %s has seen something and wants to talk to you. Look for the glow above their head.", "Jemand in %s hat etwas gesehen und will mit dir reden. Achte auf das Leuchten über dem Kopf.");
++        text.add("plot.kingdomsatwar.whisper", "You hear voices in the dark, somewhere to the %s. Sneak up and listen.", "Du hörst Stimmen im Dunkeln, irgendwo im %s. Schleich dich an und hör zu.");
++        text.add("plot.kingdomsatwar.listening", "You are listening … %s", "Du lauschst … %s");
++        text.add("plot.kingdomsatwar.spotted", "They have noticed you and are gone. Perhaps they will meet again tomorrow night.", "Sie haben dich bemerkt und sind fort. Vielleicht treffen sie sich morgen Nacht wieder.");
++        text.add("plot.kingdomsatwar.clue.witness", "%s whispers something to you:", "%s flüstert dir etwas zu:");
++        text.add("plot.kingdomsatwar.clue.meeting", "You have heard enough:", "Du hast genug gehört:");
++        text.add("plot.kingdomsatwar.clue.body", "You find a note on one of the assassins:", "Bei einem der Attentäter findest du einen Zettel:");
++        text.add("plot.kingdomsatwar.enough", "That is enough to know who it is. Sit down on your throne and accuse the traitor.", "Das reicht, um zu wissen, wer es ist. Setz dich auf deinen Thron und klag den Verräter an.");
++        text.add("plot.kingdomsatwar.hint.hand.0", "The traitor writes with the left hand.", "Der Verräter schreibt mit der linken Hand.");
++        text.add("plot.kingdomsatwar.hint.hand.1", "The traitor writes with the right hand.", "Der Verräter schreibt mit der rechten Hand.");
++        text.add("plot.kingdomsatwar.hint.hand.2", "The traitor never takes off the gloves.", "Der Verräter zieht nie die Handschuhe aus.");
++        text.add("plot.kingdomsatwar.hint.scent.0", "The traitor smells of horses.", "Der Verräter riecht nach Pferd.");
++        text.add("plot.kingdomsatwar.hint.scent.1", "The traitor smells of ink.", "Der Verräter riecht nach Tinte.");
++        text.add("plot.kingdomsatwar.hint.scent.2", "The traitor smells of roses.", "Der Verräter riecht nach Rosen.");
++        text.add("plot.kingdomsatwar.hint.wax.0", "The traitor seals letters with red wax.", "Der Verräter siegelt mit rotem Wachs.");
++        text.add("plot.kingdomsatwar.hint.wax.1", "The traitor seals letters with blue wax.", "Der Verräter siegelt mit blauem Wachs.");
++        text.add("plot.kingdomsatwar.hint.wax.2", "The traitor seals letters with green wax.", "Der Verräter siegelt mit grünem Wachs.");
++        text.add("plot.kingdomsatwar.mark.hand.0", "Writes left-handed", "Schreibt mit links");
++        text.add("plot.kingdomsatwar.mark.hand.1", "Writes right-handed", "Schreibt mit rechts");
++        text.add("plot.kingdomsatwar.mark.hand.2", "Always wears gloves", "Trägt Handschuhe");
++        text.add("plot.kingdomsatwar.mark.scent.0", "Smells of horses", "Riecht nach Pferd");
++        text.add("plot.kingdomsatwar.mark.scent.1", "Smells of ink", "Riecht nach Tinte");
++        text.add("plot.kingdomsatwar.mark.scent.2", "Smells of roses", "Riecht nach Rosen");
++        text.add("plot.kingdomsatwar.mark.wax.0", "Seals with red wax", "Siegelt rot");
++        text.add("plot.kingdomsatwar.mark.wax.1", "Seals with blue wax", "Siegelt blau");
++        text.add("plot.kingdomsatwar.mark.wax.2", "Seals with green wax", "Siegelt grün");
++        String[][] offices = {{"steward", "Treasurer", "Kämmerer", "Kämmerin"}, {"cupbearer", "Cupbearer", "Mundschenk", "Mundschenkin"}, {"cook", "Court cook", "Hofkoch", "Hofköchin"},
++                {"captain", "Captain of the guard", "Hauptmann der Wache", "Hauptfrau der Wache"}, {"physician", "Court physician", "Leibarzt", "Leibärztin"}};
++        for (String[] office : offices) {
++            text.add("plot.kingdomsatwar.office." + office[0], office[1], office[2]);
++            text.add("plot.kingdomsatwar.office." + office[0] + ".female", office[1], office[3]);
++        }
++        text.add("plot.kingdomsatwar.office.house", "House %s", "Haus %s");
++        text.add("plot.kingdomsatwar.assassin", "Assassin", "Attentäter");
++        text.add("plot.kingdomsatwar.alarm", "%s raises the alarm: assassins!", "%s schlägt Alarm: Attentäter!");
++        text.add("plot.kingdomsatwar.shadow", "A shadow! Someone is right behind you!", "Ein Schatten! Jemand ist dicht hinter dir!");
++        text.add("plot.kingdomsatwar.survived", "The assassins are beaten.", "Die Attentäter sind besiegt.");
++        text.add("plot.kingdomsatwar.throne", "You can only accuse someone from your throne.", "Anklagen kannst du nur von deinem Thron aus.");
++        text.add("plot.kingdomsatwar.right", "%1$s (%2$s) turns pale and confesses everything. The traitor is found!", "%1$s (%2$s) wird blass und gesteht alles. Der Verräter ist gefunden!");
++        text.add("plot.kingdomsatwar.right.house", "%1$s (%2$s) turns pale and confesses everything. %3$s takes over and swears you loyalty anew.", "%1$s (%2$s) wird blass und gesteht alles. %3$s übernimmt und schwört dir neu die Treue.");
++        text.add("plot.kingdomsatwar.reward", "In the traitor's chest you find %s.", "In der Truhe des Verräters findest du %s.");
++        text.add("plot.kingdomsatwar.wrong", "%1$s (%2$s) was innocent! The whole hall falls silent.", "%1$s (%2$s) war unschuldig! Der ganze Saal wird still.");
++        text.add("plot.kingdomsatwar.command.failed", "That needs a settlement and, for a meeting or an attack, a plot (/kaw adel verschwoerung).", "Dafür brauchst du eine Siedlung und für Treffen oder Attentat eine Verschwörung (/kaw adel verschwoerung).");
++        text.add("plot.kingdomsatwar.wrong.hint", "The traitor is warned now. Don't be without soldiers tonight.", "Der Verräter ist jetzt gewarnt. Sei heute Nacht nicht ohne Soldaten.");
++    }
++
++    private static void windows(WarLang.Text text) {
++        text.add("gui.kingdomsatwar.court.loyalty", "Loyalty %s", "Treue %s");
++        text.add("gui.kingdomsatwar.nobles.title", "Your Noble Houses", "Deine Adelshäuser");
++        text.add("gui.kingdomsatwar.nobles.count", "%1$s of %2$s", "%1$s von %2$s");
++        text.add("gui.kingdomsatwar.nobles.room", "There is still room at your court. Sit on your throne in daylight, then a house will offer you its oath.",
++                "An deinem Hof ist noch Platz. Setz dich bei Tag auf deinen Thron, dann bietet dir bald ein Haus seinen Eid an.");
++        text.add("gui.kingdomsatwar.nobles.no_town", "Found a settlement first. Noble houses only serve someone who has land.", "Gründe erst eine Siedlung. Adelshäuser dienen nur jemandem, der Land hat.");
++        text.add("gui.kingdomsatwar.nobles.man", "%s soldier", "%s Soldat");
++        text.add("gui.kingdomsatwar.nobles.men", "%s soldiers", "%s Soldaten");
++        text.add("gui.kingdomsatwar.nobles.now", "Wants to see you!", "Will dich sprechen!");
++        text.add("gui.kingdomsatwar.nobles.tomorrow", "Back tomorrow", "Kommt morgen wieder");
++        text.add("gui.kingdomsatwar.nobles.later", "Back in %s days", "Kommt in %s Tagen wieder");
++        text.add("gui.kingdomsatwar.nobles.war", "Waits for a victory: %s days left", "Wartet auf einen Sieg: noch %s Tage");
++        text.add("gui.kingdomsatwar.nobles.loyal.0", "Whispers in corners", "Tuschelt in den Ecken");
++        text.add("gui.kingdomsatwar.nobles.loyal.1", "Is offended", "Ist beleidigt");
++        text.add("gui.kingdomsatwar.nobles.loyal.2", "Is waiting and seeing", "Wartet ab");
++        text.add("gui.kingdomsatwar.nobles.loyal.3", "Stands by you", "Steht zu dir");
++        text.add("gui.kingdomsatwar.nobles.loyal.4", "Would go through fire for you", "Ginge für dich durchs Feuer");
++        text.add("gui.kingdomsatwar.nobles.houses", "To the houses", "Zu den Häusern");
++        text.add("gui.kingdomsatwar.nobles.plot", "Who is the traitor?", "Wer ist der Verräter?");
++        text.add("gui.kingdomsatwar.nobles.who", "Who is the traitor?", "Wer ist der Verräter?");
++        text.add("gui.kingdomsatwar.nobles.accuse", "Accuse", "Anklagen");
++        text.add("gui.kingdomsatwar.nobles.sure", "Quite sure?", "Ganz sicher?");
++        text.add("gui.kingdomsatwar.nobles.innocent", "Was innocent", "War unschuldig");
++        text.add("gui.kingdomsatwar.nobles.accuse.tip", "Only from your throne. If you accuse the wrong one, the traitor strikes tonight.", "Nur auf deinem Thron. Triffst du den Falschen, schlägt der Verräter noch heute Nacht zu.");
++        text.add("gui.kingdomsatwar.nobles.missing.0", "The letter tells you something about the handwriting.", "Der Brief verrät etwas über die Handschrift.");
++        text.add("gui.kingdomsatwar.nobles.missing.1", "Someone in your settlement has seen something. Look for the glow.", "Jemand in deiner Siedlung hat etwas gesehen. Achte auf das Leuchten.");
++        text.add("gui.kingdomsatwar.nobles.missing.2", "At night they meet near your settlement. Sneak up on them.", "Nachts treffen sie sich bei deiner Siedlung. Schleich dich an.");
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
 index 5172b7a4..e07c92b0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
@@ -4022,23 +6202,24 @@ index eb5dfd3e..a244c968 100644
  
      @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
-index b1efa4df..83415a57 100644
+index b1efa4df..18aaf5d4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
-@@ -94,6 +94,7 @@ public final class ModGameEvents {
+@@ -94,6 +94,8 @@ public final class ModGameEvents {
                  .then(io.github.sirschrolli.kingdomsatwar.war.holding.HoldingCommand.command())
                  .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.triumph())
                  .then(io.github.sirschrolli.kingdomsatwar.war.honour.HonourCommand.medal())
 +                .then(io.github.sirschrolli.kingdomsatwar.court.CourtCommand.create())
++                .then(io.github.sirschrolli.kingdomsatwar.court.NobleCommand.create())
                  .then(io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhalePods.command())
                  .then(io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.command())
                  .then(io.github.sirschrolli.kingdomsatwar.group.Groups.command())
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java
 new file mode 100644
-index 00000000..de663b9e
+index 00000000..dfd5141f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,237 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import com.google.gson.JsonObject;
@@ -4205,7 +6386,9 @@ index 00000000..de663b9e
 +                throw new IllegalStateException(e);
 +            }
 +            List<String> wrong = new ArrayList<>();
-+            for (String id : Court.pleas()) {
++            List<String> ids = new ArrayList<>(Court.pleas());
++            ids.addAll(io.github.sirschrolli.kingdomsatwar.court.Nobles.demands());
++            for (String id : ids) {
 +                String key = "court.kingdomsatwar.plea." + id;
 +                check(texts, wrong, key, 175);
 +                for (int i = 1; i <= Court.options(id); i++) {
@@ -4275,25 +6458,234 @@ index 00000000..de663b9e
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-index 5b7d73ac..86f562fe 100644
+index 5b7d73ac..5c527327 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
-@@ -362,6 +362,7 @@ public final class ModGameTests {
+@@ -362,6 +362,8 @@ public final class ModGameTests {
          LeaguerGameTests.init();    // seit 2.0, Teil 10: Belagerungen
          HoldingGameTests.init();    // seit 2.0, Teil 10: eroberte Burgen verwalten
          HonourGameTests.init();     // seit 2.0, Teil 10: Orden und Ehrenmal
 +        CourtGameTests.init();      // seit 2.0: Audienz, Gericht und Herold
++        NobleGameTests.init();      // seit 2.0: Adelshäuser und Verschwörung
          RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
          OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
          RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
-@@ -663,6 +664,7 @@ public final class ModGameTests {
+@@ -663,6 +665,8 @@ public final class ModGameTests {
          HoldingGameTests.register(event);
          HonourGameTests.register(event);
          RuinGameTests.register(event);
 +        CourtGameTests.register(event);
++        NobleGameTests.register(event);
          OwnTroopGameTests.register(event);
          RogueGameTests.register(event);
          CivilGameTests.register(event);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NobleGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NobleGameTests.java
+new file mode 100644
+index 00000000..a816ec08
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/NobleGameTests.java
+@@ -0,0 +1,166 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import io.github.sirschrolli.kingdomsatwar.army.Recruitment;
++import io.github.sirschrolli.kingdomsatwar.block.SeatBlock;
++import io.github.sirschrolli.kingdomsatwar.court.Court;
++import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
++import io.github.sirschrolli.kingdomsatwar.court.Heralds;
++import io.github.sirschrolli.kingdomsatwar.court.Nobles;
++import io.github.sirschrolli.kingdomsatwar.court.Plots;
++import io.github.sirschrolli.kingdomsatwar.economy.Coins;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
++import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.function.Consumer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/** Adel und Verrat (seit 2.0): Ein Haus schwört Treue und bringt Truppen, seine Forderungen ändern die Treue, und der Verräter lässt sich aus den Hinweisen eindeutig erschließen. */
++final class NobleGameTests {
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OATH = test("noble_oath", NobleGameTests::oath);
++    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PLOT = test("noble_plot", NobleGameTests::plot);
++
++    private NobleGameTests() {}
++
++    private static DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test(String name, Consumer<GameTestHelper> run) {
++        return ModGameTests.TEST_FUNCTIONS.register(name, () -> run);
++    }
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event) {
++        TownGameTests.own(event, OATH, "noble_oath", 2600);
++        TownGameTests.own(event, PLOT, "noble_plot", 1200);
++    }
++
++    private static Town town(GameTestHelper helper, ServerPlayer lord, int residents) {
++        Town town = TownGameTests.found(helper, lord, new BlockPos(30, TownGameTests.ground(helper), 30));
++        for (int i = 0; i < residents; i++) {
++            TownManager.spawnCitizen(helper.getLevel(), town, i % 2 == 0 ? Profession.FARMER : Profession.BUILDER,
++                    helper.absoluteVec(new Vec3(12.5 + (i % 6) * 4, TownGameTests.ground(helper), 36.5 + (i / 6) * 3)), null, null);
++        }
++        return town;
++    }
++
++    private static void enthrone(GameTestHelper helper, ServerPlayer lord) {
++        ServerLevel level = helper.getLevel();
++        BlockPos throne = helper.absolutePos(new BlockPos(24, TownGameTests.ground(helper), 10));
++        level.setBlockAndUpdate(throne, ModBlocks.THRONE.get().defaultBlockState().setValue(SeatBlock.FACING, Direction.SOUTH));
++        lord.stopRiding();
++        SeatEntity.sit(level, throne, ModBlocks.THRONE.get().seatHeight(), Direction.SOUTH, lord);
++        Court.onSit(lord, throne, Direction.SOUTH);
++    }
++
++    private static void over(MinecraftServer server, ServerPlayer lord, Town town) {
++        for (SoldierEntity man : SoldierEntity.soldiersOf(lord, 64.0)) {
++            man.discard();
++        }
++        Court.reset(server, lord.getUUID());
++        Heralds.reset(server, lord.getUUID());
++        Plots.reset(lord.getUUID());
++        Nobles.reset(server, lord.getUUID());
++        TownManager.disband(server, town);
++        Fix11WesenGameTests.leave(lord);
++    }
++
++    private static void oath(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        MinecraftServer server = level.getServer();
++        ServerPlayer lord = Fix11WesenGameTests.player(helper, "Lehnsherr", helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 13.5)), 0.0f);
++        Town town = town(helper, lord, 9);
++        Nobles.reset(server, lord.getUUID());
++        Court.reset(server, lord.getUUID());
++        Coins.give(lord, 200);
++        int before = Recruitment.armySize(level, lord.getUUID());
++        Court.renew(server, lord.getUUID(), "noble:noble_oath@falkenstein");
++        enthrone(helper, lord);
++        ModGameTests.await(helper, () -> Court.stage(lord.getUUID()).startsWith("ASKS"), 1100, () -> "Der Adlige kommt nicht: " + Court.stage(lord.getUUID()), () -> {
++            int purse = Coins.total(lord);
++            Court.answer(lord, Court.CHOOSE, 0);
++            Nobles.House house = Nobles.house("falkenstein");
++            helper.assertTrue(Coins.total(lord) == purse - house.price(), "Der Eid kostet " + house.price() + ", bezahlt wurden " + (purse - Coins.total(lord)));
++            helper.assertTrue(Nobles.loyalty(server, lord.getUUID(), "falkenstein") == 60, "Ein neues Haus ist zu 60 treu, nicht zu " + Nobles.loyalty(server, lord.getUUID(), "falkenstein"));
++            helper.assertTrue(Nobles.men(server, lord.getUUID()) == house.men().size(), house.men().size() + " Soldaten sollten kommen, es sind " + Nobles.men(server, lord.getUUID()));
++            helper.assertTrue(Recruitment.armySize(level, lord.getUUID()) == before, "Die Leute des Hauses zählen gegen die Grenze des Heers");
++            Nobles.swear(lord, "goldbach", null);
++            Court.answer(lord, Court.NEXT, 0);
++            // das andere Haus beleidigen
++            Court.reset(server, lord.getUUID());
++            Court.renew(server, lord.getUUID(), "noble:noble_crest@falkenstein@goldbach");
++            enthrone(helper, lord);
++            ModGameTests.await(helper, () -> Court.stage(lord.getUUID()).startsWith("ASKS"), 1100, () -> "Die Forderung wird nicht gestellt: " + Court.stage(lord.getUUID()), () -> {
++                Court.answer(lord, Court.CHOOSE, 0);
++                helper.assertTrue(Nobles.loyalty(server, lord.getUUID(), "falkenstein") == 72 && Nobles.loyalty(server, lord.getUUID(), "goldbach") == 48,
++                        "Partei ergriffen, aber die Treue ist " + Nobles.loyalty(server, lord.getUUID(), "falkenstein") + " und " + Nobles.loyalty(server, lord.getUUID(), "goldbach"));
++                over(server, lord, town);
++                helper.succeed();
++            });
++        });
++    }
++
++    private static void plot(GameTestHelper helper) {
++        TownGameTests.clearArea(helper);
++        ServerLevel level = helper.getLevel();
++        MinecraftServer server = level.getServer();
++        ServerPlayer lord = Fix11WesenGameTests.player(helper, "Zielscheibe", helper.absoluteVec(new Vec3(24.5, TownGameTests.ground(helper), 13.5)), 0.0f);
++        Town town = town(helper, lord, 9);
++        Nobles.reset(server, lord.getUUID());
++        // fünfzigmal: immer drei verschiedene Leute, und die drei Hinweise passen zusammen auf genau einen
++        for (int round = 0; round < 50; round++) {
++            Nobles.reset(server, lord.getUUID());
++            Nobles.swear(lord, "nebelhain", null);
++            Nobles.loyalty(server, lord.getUUID(), "nebelhain", round % 2 == 0 ? 20 : 80);
++            helper.assertTrue(Plots.force(lord), "Die Verschwörung beginnt nicht");
++            List<Plots.Suspect> three = Plots.suspects(server, lord.getUUID());
++            int traitor = Plots.traitor(server, lord.getUUID());
++            helper.assertTrue(three.size() == 3 && traitor >= 0, "Es sind " + three.size() + " Verdächtige");
++            Plots.Suspect who = three.get(traitor);
++            int hits = 0;
++            int[] alone = new int[3];
++            Set<String> names = new HashSet<>();
++            for (Plots.Suspect one : three) {
++                names.add(one.office() + one.house());
++                hits += one.hand() == who.hand() && one.scent() == who.scent() && one.wax() == who.wax() ? 1 : 0;
++                alone[0] += one.hand() == who.hand() ? 1 : 0;
++                alone[1] += one.scent() == who.scent() ? 1 : 0;
++                alone[2] += one.wax() == who.wax() ? 1 : 0;
++            }
++            helper.assertTrue(names.size() == 3, "Zwei Verdächtige haben dasselbe Amt: " + names);
++            helper.assertTrue(hits == 1, "Die Hinweise passen auf " + hits + " Leute");
++            helper.assertTrue(alone[0] > 1 && alone[1] > 1 && alone[2] > 1, "Ein Hinweis allein verrät ihn schon");
++            helper.assertTrue(round % 2 != 0 || who.house().equals("nebelhain"), "Das unzufriedene Haus steckt nicht dahinter");
++        }
++        int traitor = Plots.traitor(server, lord.getUUID());
++        Plots.accuse(lord, traitor);
++        helper.assertTrue(Plots.traitor(server, lord.getUUID()) == traitor, "Angeklagt wird nur auf dem Thron");
++        // das Treffen belauschen
++        helper.assertTrue(Plots.forceWhisper(lord), "Niemand trifft sich");
++        CourtierEntity one = Plots.whisperers(lord.getUUID()).getFirst();
++        Vec3 near = one.position().add(0.0, 0.0, one.getZ() > lord.getZ() ? -6.0 : 6.0);
++        lord.teleportTo(level, near.x, near.y, near.z, Set.of(), 0.0f, 0.0f, true);
++        ModGameTests.await(helper, () -> Plots.clues(server, lord.getUUID()) == 5, 400, () -> "Er hört nichts: Hinweise " + Plots.clues(server, lord.getUUID()), () -> {
++            lord.teleportTo(level, helper.absoluteVec(new Vec3(24.5, 0, 0)).x, helper.absolutePos(new BlockPos(0, TownGameTests.ground(helper), 0)).getY(), helper.absoluteVec(new Vec3(0, 0, 13.5)).z, Set.of(), 0.0f, 0.0f, true);
++            enthrone(helper, lord);
++            int purse = Coins.total(lord);
++            Plots.accuse(lord, traitor);
++            helper.assertTrue(Plots.traitor(server, lord.getUUID()) < 0, "Der Verräter ist gefunden, aber es geht weiter");
++            helper.assertTrue(Coins.total(lord) > purse, "In der Truhe des Verräters war nichts");
++            over(server, lord, town);
++            helper.succeed();
++        });
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/AccusePayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/AccusePayload.java
+new file mode 100644
+index 00000000..0eec951d
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/AccusePayload.java
+@@ -0,0 +1,29 @@
++package io.github.sirschrolli.kingdomsatwar.network;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.court.Nobles;
++import io.github.sirschrolli.kingdomsatwar.court.Plots;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.ByteBufCodecs;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.minecraft.server.level.ServerPlayer;
++import net.neoforged.neoforge.network.handling.IPayloadContext;
++
++/** Spiel an Server (seit 2.0): Der Herr beschuldigt einen der drei Verdächtigen. */
++public record AccusePayload(int suspect) implements CustomPacketPayload {
++    public static final CustomPacketPayload.Type<AccusePayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("accuse"));
++    public static final StreamCodec<RegistryFriendlyByteBuf, AccusePayload> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, AccusePayload::suspect, AccusePayload::new);
++
++    @Override
++    public CustomPacketPayload.Type<AccusePayload> type() {
++        return TYPE;
++    }
++
++    static void handle(AccusePayload payload, IPayloadContext context) {
++        if (context.player() instanceof ServerPlayer player) {
++            Plots.accuse(player, payload.suspect());
++            Nobles.show(player);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/CourtAnswerPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/CourtAnswerPayload.java
 new file mode 100644
 index 00000000..6048b1f3
@@ -4330,10 +6722,10 @@ index 00000000..6048b1f3
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/CourtViewPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/CourtViewPayload.java
 new file mode 100644
-index 00000000..125b4650
+index 00000000..11cf10db
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/CourtViewPayload.java
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,68 @@
 +package io.github.sirschrolli.kingdomsatwar.network;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -4356,9 +6748,10 @@ index 00000000..125b4650
 + * @param epithet sein Beiname (leer: noch keiner), {@code queen} ob sie Königin heißt
 + * @param asked welche Zeugen schon gesprochen haben (Bits)
 + * @param answer seine Antwort oder sein Urteil (−1: noch keine); dann stehen auch {@code right}, {@code coins}, {@code mood} und {@code fame} fest
++ * @param house das Adelshaus, aus dem er kommt (leer: keins), {@code price} was sein Eid kostet, {@code loyalty} um wie viel sich seine Treue geändert hat
 + */
 +public record CourtViewPayload(String id, boolean trial, int first, int second, String name, String other, String trade, boolean female, List<Component> args, int purse, int waiting, String epithet,
-+        boolean queen, int asked, int answer, boolean right, int coins, int mood, int fame) implements CustomPacketPayload {
++        boolean queen, int asked, int answer, boolean right, int coins, int mood, int fame, String house, int price, int loyalty) implements CustomPacketPayload {
 +    public static final CustomPacketPayload.Type<CourtViewPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("court_view"));
 +    private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> ARGS = ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(8));
 +    public static final StreamCodec<RegistryFriendlyByteBuf, CourtViewPayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {
@@ -4371,9 +6764,10 @@ index 00000000..125b4650
 +        for (int number : new int[] {p.first, p.second, p.purse, p.waiting, p.asked}) {
 +            buffer.writeVarInt(Math.max(0, number));
 +        }
-+        for (int number : new int[] {p.answer, p.coins, p.mood, p.fame}) {
++        for (int number : new int[] {p.answer, p.coins, p.mood, p.fame, p.price, p.loyalty}) {
 +            buffer.writeInt(number);
 +        }
++        buffer.writeUtf(p.house);
 +        ARGS.encode(buffer, p.args);
 +    }, buffer -> {
 +        String id = buffer.readUtf();
@@ -4386,12 +6780,13 @@ index 00000000..125b4650
 +        for (int i = 0; i < a.length; i++) {
 +            a[i] = buffer.readVarInt();
 +        }
-+        int[] b = new int[4];
++        int[] b = new int[6];
 +        for (int i = 0; i < b.length; i++) {
 +            b[i] = buffer.readInt();
 +        }
++        String house = buffer.readUtf();
 +        return new CourtViewPayload(id, (flags & 1) != 0, a[0], a[1], name, other, trade, (flags & 2) != 0, ARGS.decode(buffer), a[2], a[3], epithet, (flags & 4) != 0, a[4], b[0], (flags & 8) != 0,
-+                b[1], b[2], b[3]);
++                b[1], b[2], b[3], house, b[4], b[5]);
 +    });
 +
 +    @Override
@@ -4400,7 +6795,7 @@ index 00000000..125b4650
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-index 2558cbc3..9654f489 100644
+index 2558cbc3..cf8f6917 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 @@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -4408,19 +6803,101 @@ index 2558cbc3..9654f489 100644
  public final class ModNetwork {
      /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
 -    private static final String PROTOCOL = "43";   // 2.0, Vorschau 22: Orden, Ehrenmal, Triumphzug
-+    private static final String PROTOCOL = "44";   // 2.0, Vorschau 22: Orden, Ehrenmal, Triumphzug
++    private static final String PROTOCOL = "45";   // 2.0, Vorschau 25: Adelshäuser, Verschwörung, Attentäter
  
      /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
      public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
-@@ -137,6 +137,8 @@ public final class ModNetwork {
+@@ -137,6 +137,10 @@ public final class ModNetwork {
          toServer(registrar, RefugeeAnswerPayload.TYPE, RefugeeAnswerPayload.STREAM_CODEC, RefugeeAnswerPayload::handle);
          toClient(registrar, RuinViewPayload.TYPE, RuinViewPayload.STREAM_CODEC);                         // Teil 10: ein geplündertes Dorf wieder aufbauen
          toServer(registrar, RuinOrderPayload.TYPE, RuinOrderPayload.STREAM_CODEC, RuinOrderPayload::handle);
 +        toClient(registrar, CourtViewPayload.TYPE, CourtViewPayload.STREAM_CODEC);                       // Audienz und Gericht
 +        toServer(registrar, CourtAnswerPayload.TYPE, CourtAnswerPayload.STREAM_CODEC, CourtAnswerPayload::handle);
++        toClient(registrar, NobleViewPayload.TYPE, NobleViewPayload.STREAM_CODEC);                       // Adelshäuser und Verschwörung
++        toServer(registrar, AccusePayload.TYPE, AccusePayload.STREAM_CODEC, AccusePayload::handle);
          toClient(registrar, OpenTermsPayload.TYPE, OpenTermsPayload.STREAM_CODEC);                       // Teil 10: ein Herold unter der weißen Fahne
          toServer(registrar, CaptainAnswerPayload.TYPE, CaptainAnswerPayload.STREAM_CODEC, CaptainAnswerPayload::handle);
          toServer(registrar, CaptainListRequestPayload.TYPE, CaptainListRequestPayload.STREAM_CODEC, CaptainListRequestPayload::handle);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/NobleViewPayload.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/NobleViewPayload.java
+new file mode 100644
+index 00000000..0df4afbb
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/NobleViewPayload.java
+@@ -0,0 +1,74 @@
++package io.github.sirschrolli.kingdomsatwar.network;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.court.Plots;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.chat.Component;
++import net.minecraft.network.chat.ComponentSerialization;
++import net.minecraft.network.codec.ByteBufCodecs;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++
++import org.jspecify.annotations.Nullable;
++
++/** Server an Spiel (seit 2.0): die Adelshäuser am Hof eines Spielers, für wie viele Platz ist, und – falls jemand Ränke schmiedet – die drei Verdächtigen und was man schon weiß. */
++public record NobleViewPayload(List<Row> rows, int room, @Nullable Case plot) implements CustomPacketPayload {
++    /** Ein Haus: Oberhaupt, Treue, Soldaten, Tage bis zur nächsten Forderung und bis zum versprochenen Krieg (−1: keiner versprochen). */
++    public record Row(String house, String head, boolean female, int loyalty, int men, int next, int war) {
++        static final StreamCodec<RegistryFriendlyByteBuf, Row> STREAM_CODEC = StreamCodec.of((buffer, r) -> {
++            buffer.writeUtf(r.house);
++            buffer.writeUtf(r.head);
++            buffer.writeBoolean(r.female);
++            buffer.writeVarInt(r.loyalty);
++            buffer.writeVarInt(r.men);
++            buffer.writeVarInt(r.next);
++            buffer.writeVarInt(r.war + 1);
++        }, buffer -> new Row(buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt() - 1));
++    }
++
++    /** Eine Verschwörung: die Verdächtigen, die drei Hinweise (leer: noch nicht gefunden) und wer schon zu Unrecht beschuldigt wurde (Bits). */
++    public record Case(List<Plots.Suspect> suspects, List<Component> hints, int wrong) {}
++
++    public static final CustomPacketPayload.Type<NobleViewPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("noble_view"));
++    private static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> ROWS = Row.STREAM_CODEC.apply(ByteBufCodecs.list(8));
++    private static final StreamCodec<RegistryFriendlyByteBuf, List<Component>> HINTS = ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(8));
++    public static final StreamCodec<RegistryFriendlyByteBuf, NobleViewPayload> STREAM_CODEC = StreamCodec.of((buffer, p) -> {
++        ROWS.encode(buffer, p.rows);
++        buffer.writeVarInt(p.room);
++        buffer.writeBoolean(p.plot != null);
++        if (p.plot != null) {
++            buffer.writeVarInt(p.plot.suspects.size());
++            for (Plots.Suspect who : p.plot.suspects) {
++                buffer.writeUtf(who.name());
++                buffer.writeBoolean(who.female());
++                buffer.writeUtf(who.office());
++                buffer.writeUtf(who.house());
++                buffer.writeVarInt(who.hand());
++                buffer.writeVarInt(who.scent());
++                buffer.writeVarInt(who.wax());
++            }
++            HINTS.encode(buffer, p.plot.hints);
++            buffer.writeVarInt(p.plot.wrong);
++        }
++    }, buffer -> {
++        List<Row> rows = ROWS.decode(buffer);
++        int room = buffer.readVarInt();
++        Case plot = null;
++        if (buffer.readBoolean()) {
++            List<Plots.Suspect> suspects = new ArrayList<>();
++            int count = Math.min(8, buffer.readVarInt());
++            for (int i = 0; i < count; i++) {
++                suspects.add(new Plots.Suspect(buffer.readUtf(), buffer.readBoolean(), buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt()));
++            }
++            plot = new Case(suspects, HINTS.decode(buffer), buffer.readVarInt());
++        }
++        return new NobleViewPayload(rows, room, plot);
++    });
++
++    @Override
++    public CustomPacketPayload.Type<NobleViewPayload> type() {
++        return TYPE;
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Courtiers.java
 new file mode 100644
 index 00000000..9a2a528a
@@ -4446,10 +6923,10 @@ index 00000000..9a2a528a
 +            "courtier", CourtierEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10).noSave());
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-index 8bcf7762..2bf2acc6 100644
+index 8bcf7762..2756a4ce 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
-@@ -140,6 +140,14 @@ public final class ModAttachments {
+@@ -140,6 +140,17 @@ public final class ModAttachments {
              () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book())
                      .serialize(io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book.CODEC.fieldOf("refugees")).build());
  
@@ -4457,6 +6934,9 @@ index 8bcf7762..2bf2acc6 100644
 +    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Court.Book>> COURT = ATTACHMENTS.register("court",
 +            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Court.Book())
 +                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Court.Book.CODEC.fieldOf("court")).build());
++    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Nobles.Book>> NOBLES = ATTACHMENTS.register("nobles",
++            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Nobles.Book())
++                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Nobles.Book.CODEC.fieldOf("nobles")).build());
 +    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Heralds.Book>> HERALDS = ATTACHMENTS.register("heralds",
 +            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Heralds.Book())
 +                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Heralds.Book.CODEC.fieldOf("heralds")).build());
@@ -4515,14 +6995,15 @@ index 7c1b23d0..4f6a3c0b 100644
          io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.victory(level.getServer(), player.getUUID(), realm.shortName());
          Moments.once(player, "castle_taken");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-index 483e50bc..a0a9f74a 100644
+index 483e50bc..cd368572 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/Triumph.java
-@@ -142,6 +142,7 @@ public final class Triumph {
+@@ -142,6 +142,8 @@ public final class Triumph {
          if (lord == null || Towns.of(server).ruledBy(lord) == null) {
              return;
          }
 +        io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(server, lord, "victory", foe);
++        io.github.sirschrolli.kingdomsatwar.court.Nobles.victory(server, lord);
          boolean fresh = !book(server).claims.containsKey(lord);
          book(server).claims.put(lord, new Claim(foe, PlayerRealms.day(server)));
          save(server);
@@ -4551,14 +7032,14 @@ index 0bfc0657..f22810c5 100644
                  continue;
              }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
-index 55b31c5f..5ce3bacd 100644
+index 55b31c5f..499114c1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/world/SessionState.java
 @@ -43,6 +43,7 @@ public final class SessionState {
              "war.holding.Uprisings: BARS",
              "war.honour.Triumph: RUNNING",
              "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
-+            "court.Court: SESSIONS", "court.Heralds: CRIES", "economy.town.Coronation: TOLD",
++            "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD",
              "war.feud.RealmChart: JOBS",
              // Tore, Kampfdimensionen, Fallen
              "abyss.AbyssGate: OPENINGS",
@@ -4567,7 +7048,7 @@ index 55b31c5f..5ce3bacd 100644
              "economy.town.VillagePlans#PLANS", "economy.town.VillagePlans#BY_KIND", "worldgen.village.VillageStamps#STAMPS",
              "fae.FaeFeatures#ENTRIES", "fishing.FishSpecies#ALL", "fishing.FishSpecies#BY_ID", "fishing.FishSpecies#BY_BIOME",
 -            "hero.HeroSkill#BY_TALENT", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
-+            "hero.HeroSkill#BY_TALENT", "court.Pleas#ALL", "court.Trials#ALL", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
++            "hero.HeroSkill#BY_TALENT", "court.Pleas#ALL", "court.Pleas#NOBLE", "court.Trials#ALL", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
              "shadow.ShadowFeatures#ENTRIES", "voidrealm.VoidFeatures#ENTRIES", "war.Realm#LESSER", "war.RealmNames#HEIRS",
              "world.ambience.AmbienceProfiles#PROFILES",
              "world.ambience.AmbienceProfiles#FALLBACKS", "world.music.BattleThemes#BOSSES", "world.music.BattleThemes#MINI_BOSSES",
