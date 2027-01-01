@@ -23,6 +23,19 @@ index ad7c9f19..c732a65f 100644
                  case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                  case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
                  case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index 14bcbf4b..e9b4d241 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -139,7 +139,7 @@ public final class ShowcaseRunner {
+     }
+ 
+     /** Zwischenbilder für Zeitlupen: So weit zwischen dem vorigen und diesem Tick wird gezeichnet (NaN: wie das Spiel es will). */
+-    private static float between = Float.NaN;
++    static float between = Float.NaN;
+     private static java.lang.reflect.@org.jspecify.annotations.Nullable Field residual;
+     private static java.lang.reflect.@org.jspecify.annotations.Nullable Field frozen;
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 new file mode 100644
 index 00000000..e28d88ad
@@ -1236,7 +1249,7 @@ index 41de588d..d1f57988 100644
      final java.util.List<QuakeDebris.Chunk> debris = new java.util.ArrayList<>();
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
-index c3b62236..e39ce99a 100644
+index c3b62236..a649bcf8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
 @@ -113,6 +113,10 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
@@ -1250,17 +1263,21 @@ index c3b62236..e39ce99a 100644
          if (state.kind == SpellFxEntity.Kind.QUAKE) {
              QuakeDebris.extract(entity, state, state.debris);
          }
-@@ -594,7 +598,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
-         float radius = s.size + s.param * s.age;
-         float appear = ease(s.age / 2.0f);
-         float fade = Mth.clamp((s.life - s.age) / 6.0f, 0.0f, 1.0f);
--        float intensity = appear * fade;
-+        float intensity = appear * fade * (s.around ? 0.22f : 1.0f);
-         if (intensity <= 0.01f || radius <= 0.05f) {
-             return;
-         }
+@@ -602,6 +606,12 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
+         int glow = scale(s.color, 0.75f * intensity);
+         int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), intensity);
+         float h = SpellFxEntity.SHOCKWAVE_HEIGHT;
++        if (s.around) {
++            // (mitten darin: nur ein Schein am Boden, keine Wand aus Licht vor den Augen)
++            int faint = scale(s.color, 0.16f * intensity);
++            collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> ringFloor(pose, buffer, radius - 0.5f, radius + 0.2f, 0.04f, faint));
++            return;
++        }
+         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
+             ringWall(pose, buffer, radius, 0.0f, h * 1.35f, glow);
+             ringWall(pose, buffer, radius, h * 0.15f, h * 0.85f, core);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
-index 08aeecf3..04e8b6e3 100644
+index 08aeecf3..7fc20c95 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
 @@ -30,6 +30,7 @@ import net.minecraft.world.InteractionHand;
@@ -1283,3 +1300,62 @@ index 08aeecf3..04e8b6e3 100644
          return foe;
      }
  
+@@ -98,6 +104,24 @@ final class CreatorSpoilGameTests {
+         return arrow;
+     }
+ 
++    /** Schreibt mit, wann das Leben von {@code foe} springt (Tick: Änderung); das erste Feld ist der tiefste Stand. */
++    private static List<String> course(GameTestHelper helper, LivingEntity foe, float[] lowest) {
++        List<String> out = new ArrayList<>();
++        float[] last = {foe.getHealth()};
++        lowest[0] = last[0];
++        int[] tick = {0};
++        helper.onEachTick(() -> {
++            tick[0]++;
++            float now = foe.getHealth();
++            if (now != last[0] && out.size() < 12) {
++                out.add(tick[0] + ": " + (now - last[0]));
++            }
++            last[0] = now;
++            lowest[0] = Math.min(lowest[0], now);
++        });
++        return out;
++    }
++
+     private static boolean hurt(LivingEntity foe) {
+         return foe.getHealth() < foe.getMaxHealth();
+     }
+@@ -203,6 +227,7 @@ final class CreatorSpoilGameTests {
+         LivingEntity first = foe(field, 0.0, 5.0);
+         LivingEntity second = foe(field, 0.8, 11.0);
+         LivingEntity beside = foe(field, 9.0, 8.0);
++        List<String> course = course(helper, first, new float[1]);
+         CreatorArts.sickle(player, stack, true);
+         helper.runAfterDelay(24, () -> {
+             if (!hurt(first) || !hurt(second)) {
+@@ -227,7 +252,7 @@ final class CreatorSpoilGameTests {
+             float a = first.getMaxHealth() - first.getHealth();
+             float b = second.getMaxHealth() - second.getHealth();
+             if (a < LightBladeItem.WORLD_DAMAGE * 0.7f || b < LightBladeItem.WORLD_DAMAGE * 0.7f) {
+-                problems.add("Weltenklinge: " + a + " und " + b + " Schaden");
++                problems.add("Weltenklinge: " + a + " und " + b + " Schaden " + course);
+             }
+             if (player.getMainHandItem().has(ModDataComponents.SWELLS_SINCE.get())) {
+                 problems.add("Die Klinge schrumpft nicht wieder");
+@@ -255,6 +280,7 @@ final class CreatorSpoilGameTests {
+         }
+         WorldOrbEntity orb = there.getFirst();
+         LivingEntity foe = foe(field, 0.0, 9.0);
++        List<String> course = course(helper, foe, new float[1]);
+         player.setLastHurtMob(foe);
+         Arrow arrow = arrow(field, foe, 4.6, 0.6);
+         helper.runAfterDelay(8, () -> {
+@@ -281,7 +307,7 @@ final class CreatorSpoilGameTests {
+         helper.runAfterDelay(70 + WorldOrbEntity.ROLL_TICKS + 60, () -> {
+             float struck = foe.getMaxHealth() - foe.getHealth();
+             if (struck < WorldOrbEntity.ROLL_DAMAGE * 0.7f) {
+-                problems.add("Überrollt: " + struck + " Schaden");
++                problems.add("Überrollt: " + struck + " Schaden " + course);
+             }
+             if (orb.isRemoved() || orb.mode() != WorldOrbEntity.FOLLOW) {
+                 problems.add("Sie kehrt nicht zurück");
