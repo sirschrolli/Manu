@@ -45,8 +45,17 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   fi
   # Hängt das Spiel (seit 30.12. gesucht), stehen nach 5,5 und 7 Minuten die Aufrufe der beiden wichtigen Fäden im Protokoll
   ( for W in ${WACHE:-330 420}; do sleep "$W"; for P in $(jps -q); do jstack "$P" 2>/dev/null | grep -aE -A34 '^"(Server thread|Render thread)"' | sed "s/^/WACHE $W: /"; done; done ) & WACHT=$!
+  # Beendet sich das Spiel nach der Vorführung nicht von selbst, steht nach 40 Sekunden im Protokoll, woran es hängt, und es wird abgebrochen (die Filme sind da schon fertig)
+  ( while sleep 3; do
+      grep -aq "Fertig, beende das Spiel" ../client.log 2>/dev/null || continue
+      sleep 40
+      for P in $(jps -l | grep -vi "gradle\|jps" | awk '{print $1}'); do
+        jstack "$P" 2>/dev/null | grep -aE -A28 '^"(Server thread|Render thread)"' | cut -c1-200 | sed "s/^/HAENGT: /"; kill -9 "$P"
+      done
+      break
+    done ) & ENDET=$!
   JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=$SZENEN" LIBGL_ALWAYS_SOFTWARE=1 timeout "${SEKUNDEN:-1500}" xvfb-run -a -s "-screen 0 ${FENSTER}x24" ./gradlew runClient --console=plain > ../client.log 2>&1
-  C=$?; echo "CLIENT $C"; kill "$WACHT" 2>/dev/null
+  C=$?; echo "CLIENT $C"; kill "$WACHT" "$ENDET" 2>/dev/null
   [ "$C" = 0 ] || tail -25 ../client.log | cut -c1-240 | sed 's/^/ENDE: /'
   grep -aE "\[Showcase\]" ../client.log | grep -av "Saving chunks" | cut -c1-220 | head -80
   grep -aoE "GELENK .*" ../client.log | cut -c1-1800 | head -4000

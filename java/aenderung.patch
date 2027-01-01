@@ -12,7 +12,7 @@ index c732a65f..2b9dcf98 100644
                  case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                  case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-index e28d88ad..049df5ec 100644
+index e28d88ad..1526ab38 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 @@ -40,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
@@ -422,3 +422,38 @@ index e28d88ad..049df5ec 100644
          }
      }
  
+@@ -1102,13 +1116,13 @@ final class TrailerShowcase {
+                     KingdomsAtWar.LOGGER.info("[Showcase] Trailer: Turm {} bei {}/{} hoch {}", towers.size(), top[0], top[2], top[1]);
+                 }
+             }
+-            System.arraycopy(towers.get(Integer.getInteger("kingdomsatwar.turm", 1) - 1), 0, perch, 0, 3);
++            System.arraycopy(towers.get(Integer.getInteger("kingdomsatwar.turm", 2) - 1), 0, perch, 0, 3);
+             ablaze(level, 190);
+             fires(level, 20, -46.0, 46.0, -50.0, 20.0, 0, 9L);
+-            who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(perch[0], perch[1] - 0.6, perch[2]), 20.0f, false);
++            who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(perch[0], perch[1] - 0.6, perch[2]), -52.0f, false);
+             melee(level, 20, 0.0, -34.0, 2.0, 15.0, 53L);
+         }));
+-        ready(steps, 260, 30.0, 30.0, -30.0, 0.0, 30.0, BURG);
++        ready(steps, 260, 0.0, 34.0, -54.0, -29.0, 43.0, -67.0);
+         if (Step.wanted("film_ende")) {
+             film(steps, "ende", 46, 72, 4, f -> later(level -> {
+                 if (f == 1 || f == 22 || f == 45) {
+@@ -1118,12 +1132,13 @@ final class TrailerShowcase {
+                     who[0].roar();
+                 }
+                 if (f == 40) {
+-                    who[0].startBreath(new Vec3(0.25, 0.45, 0.86).normalize());
++                    who[0].startBreath(new Vec3(0.72, 0.42, 0.55).normalize());
+                 }
+             }), t -> {
+-                double a = Math.toRadians(62.0 + t * 0.45);
+-                double far = 30.0 - t * 0.02;
+-                return new Vec3[] {at(perch[0] + Math.cos(a) * far, perch[1] - 6.0 + t * 0.05, perch[2] + Math.sin(a) * far), at(perch[0], perch[1] + 2.0, perch[2])};
++                // um den Turm herum: dahinter erst die Abendsonne, dann das brennende Feld
++                double a = Math.toRadians(20.0 + t * 0.55);
++                double far = 25.0 + t * 0.05;
++                return new Vec3[] {at(perch[0] + Math.cos(a) * far, perch[1] - 8.0 + t * 0.07, perch[2] + Math.sin(a) * far), at(perch[0], perch[1] + 2.6, perch[2])};
+             });
+         }
+         if (Step.wanted("film_ende2")) {
