@@ -317,17 +317,15 @@ index cf555e98..236c3b05 100644
                      context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.WhaleRenderer(context, kind));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
 new file mode 100644
-index 00000000..d0290b6e
+index 00000000..bb1d4bbd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
-@@ -0,0 +1,361 @@
+@@ -0,0 +1,359 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-+import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepFishEntity;
-+import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
-+import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.StormEelEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
 +import io.github.sirschrolli.kingdomsatwar.registry.DeepFish;
 +import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
@@ -1057,6 +1055,19 @@ index 00000000..f96afc2e
 +                BlockModelGenerators.plainModel(model("deep_crystal_cluster_2")).with(turn));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBiomeTagsProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBiomeTagsProvider.java
+index c9b8d954..c344c0b1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBiomeTagsProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBiomeTagsProvider.java
+@@ -683,7 +683,7 @@ public class ModBiomeTagsProvider extends TagsProvider<Biome> {
+         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DIVING_BELL)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN);
+         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.RESEARCH_DOME)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP);
+         this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.TIDE_PILLARS)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.REEF).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.CORAL_GARDEN);
+-        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DRIFT_RAFT)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.TRENCH).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.GLOW_DEPTHS);
++        this.tag(has.get(io.github.sirschrolli.kingdomsatwar.worldgen.site.SiteKind.DRIFT_RAFT)).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.DEEP).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.HIGH_SEA).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.KELP_FOREST).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.PEARL_GROUNDS).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.TRENCH).add(io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes.GLOW_DEPTHS);
+     }
+ 
+     private void overworldBiomes() {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
 index 05f63b09..3595fa01 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
@@ -2561,6 +2572,64 @@ index 00000000..2eddf7bc
 +        return DeepFish.STORM_EEL_DEATH.get();
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleKind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleKind.java
+index dfb406cd..1428c602 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleKind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleKind.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.entity.sea.whale;
+ 
+ import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
+ import net.minecraft.core.Holder;
+ import net.minecraft.tags.BiomeTags;
+ import net.minecraft.util.RandomSource;
+@@ -105,6 +106,15 @@ public enum WhaleKind {
+         if (water < this.depth) {
+             return 0;
+         }
++        if (biome.is(UrmeerBiomes.HIGH_SEA)) {
++            // in der Hochsee des Urmeers ziehen vor allem die Riesen
++            return switch (this) {
++                case BLUE -> 40;
++                case SPERM -> 40;
++                case HUMPBACK -> 15;
++                case ORCA, NARWHAL -> 0;
++            };
++        }
+         boolean frozen = biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN);
+         boolean cold = SeaCreatures.cold(biome);
+         boolean warm = SeaCreatures.warm(biome);
+@@ -119,7 +129,7 @@ public enum WhaleKind {
+ 
+     /** Wer hier auftauchen könnte; {@code water}: wie tief das Meer hier ist ({@code null}: niemand). */
+     public static @Nullable WhaleKind pick(Holder<Biome> biome, int water, RandomSource random) {
+-        if (!biome.is(BiomeTags.IS_OCEAN)) {
++        if (!biome.is(BiomeTags.IS_OCEAN) && !biome.is(UrmeerBiomes.HIGH_SEA)) {
+             return null;
+         }
+         int all = 0;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhalePods.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhalePods.java
+index 003f906a..f294edc1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhalePods.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhalePods.java
+@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+ import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
+ import io.github.sirschrolli.kingdomsatwar.registry.Whales;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Locale;
+@@ -44,7 +45,7 @@ public final class WhalePods {
+ 
+     @SubscribeEvent
+     static void onLevelTick(LevelTickEvent.Post event) {
+-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % EVERY != 71
++        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD && level.dimension() != UrmeerDimension.LEVEL || level.getGameTime() % EVERY != 71
+                 || !level.tickRateManager().runsNormally() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) {
+             return;
+         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/fishing/Habitat.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/fishing/Habitat.java
 index ad4d9e92..d743b704 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/fishing/Habitat.java
