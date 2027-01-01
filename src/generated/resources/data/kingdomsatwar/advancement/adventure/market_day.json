@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/village_festival",
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.market_day.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gingerbread_heart"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.market_day.title"
+    }
+  },
+  "requirements": [
+    [
+      "visit"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

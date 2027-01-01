@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/market_day",
+  "criteria": {
+    "bought": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_pet.description"
+    },
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_pet.title"
+    }
+  },
+  "requirements": [
+    [
+      "bought"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

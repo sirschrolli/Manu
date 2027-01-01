@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/market_day",
+  "criteria": {
+    "watched": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.puppet_play.description"
+    },
+    "icon": {
+      "id": "minecraft:armor_stand"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.puppet_play.title"
+    }
+  },
+  "requirements": [
+    [
+      "watched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
