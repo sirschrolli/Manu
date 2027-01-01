@@ -32,6 +32,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
     /** In seiner Hand ist nichts zu sehen, auch wenn er etwas hält. */
     private static final String EMPTY = "-";
     private static final String CROOK = "wt_crook";
+    private static final String TRUMPET = "wt_trumpet";
+    private static final String DOLL = "wt_doll";
     /** Lange Stiele trägt man im Gehen aufrecht wie einen Stab. */
     private static final Set<String> LONG = Set.of("wt_hoe", "wt_fork", "wt_broom", "wt_rod", "wt_pick", CROOK);
     private static final List<String> IDLE = List.of("steht", "wartet_huefte", "wartet_ruecken", "wartet_arme", "wartet_guertel");
@@ -114,6 +116,12 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         if (this.armed(mob)) {
             return "wp_sword";
         }
+        if (mob.trade().equals("crier")) {
+            return TRUMPET;
+        }
+        if (mob.trade().equals("child")) {
+            return mob.isFeminine() && (seed(mob) & 1) == 0 ? DOLL : EMPTY;                     // (manches Mädchen hat ihre Puppe gerettet)
+        }
         ItemStack held = mob.getMainHandItem();
         if (!held.isEmpty() && !mob.isWorking()) {
             // am Feierabend: der Krug und das Brot aus dem Kleiderschrank
@@ -146,6 +154,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         state.gear = TroopTextures.wardrobe(palette);
         state.badges = TroopTextures.homespun(palette);
         state.folk = mob.isVampire() ? TroopTextures.pale(TroopData.PEOPLE.get(look.people()).get(1)) : TroopTextures.folk(look.people());
+        state.child = TroopData.YOUNG.contains(mob.trade());
         if (state instanceof CivilRenderState civil) {
             civil.eyes = mob.isVampire() && !asleep ? TroopTextures.embers() : null;
         }

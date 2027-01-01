@@ -389,11 +389,16 @@ class Kette:
 
 def ruhig(name: str, base: Rig, ticks: float = 80, atem: float = 1.0, last: float = 1.0, waffe: float = 1.0) -> Clip:
     """Stehen: Er atmet, verlagert sein Gewicht, schaut ein wenig umher; Arme und Waffe folgen einen Hauch später."""
+    # wer einfach dasteht, hat die Beine gestreckt: Schon ein Siebtel Pixel tiefer knickten die Knie um fast zwanzig Grad ein, und mit Rüstung sah er von der Seite krumm aus (bis Vorschau 22)
+    ruht = name.endswith("steht")
+    if ruht:
+        base = base.but(hip=(base.hip[0], 0.01, base.hip[2]))
+
     def fn(a):
         s = State.of(base)
         br, spaet = math.sin(2 * a), math.sin(2 * a - 0.8)
         w = math.sin(a + 0.6) * last
-        plus(s, hip=(w * 0.55, 0.14 * abs(w) + 0.06 * br, 0), hipr=(0, w * 1.6, -w * 1.5), chest=(-1.5 * br * atem, -w * 2.6 + 0.8 * math.sin(a * 1 - 0.4), w * 2.0),
+        plus(s, hip=(w * 0.55, 0.0 if ruht else 0.14 * abs(w) + 0.06 * br, 0), hipr=(0, w * 1.6, -w * 1.5), chest=(-1.5 * br * atem, -w * 2.6 + 0.8 * math.sin(a * 1 - 0.4), w * 2.0),
              look=(0.9 * br, w * 3.0, 0), rh=(w * 0.32, -0.22 * spaet * atem, 0.35 * math.sin(a - 0.5)), lh=(w * 0.32, -0.22 * spaet * atem, -0.35 * math.sin(a - 0.5)))
         turn(s, "rq", (1, 0, 0.3), math.sin(2 * a - 1.2) * 2.2 * waffe)
         return s

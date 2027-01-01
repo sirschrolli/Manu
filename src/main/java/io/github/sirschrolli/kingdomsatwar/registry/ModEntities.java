@@ -1319,6 +1319,7 @@ public final class ModEntities {
                 .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 48.0).build());
         event.put(Envoys.STEWARD.get(), io.github.sirschrolli.kingdomsatwar.war.holding.StewardEntity.createAttributes().build());
         event.put(Envoys.INSURGENT.get(), io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity.createAttributes().build());
+        event.put(Uprooted.DISPLACED.get(), io.github.sirschrolli.kingdomsatwar.war.ruin.DisplacedEntity.createAttributes().build());
         event.put(Tourneys.TOURNEY_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.tourney.TourneyKnightEntity.createAttributes().build());
         event.put(CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.createAttributes().build());
         event.put(VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.createAttributes().build());

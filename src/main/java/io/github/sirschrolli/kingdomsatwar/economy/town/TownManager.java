@@ -376,15 +376,23 @@ public final class TownManager {
 
     /** Lässt einen neuen Bürger am Banner erscheinen und trägt ihn in die Siedlung ein (mit Bett und Werkstatt). */
     public static @Nullable CitizenEntity spawnCitizen(ServerLevel level, Town town, Profession profession) {
+        return spawnCitizen(level, town, profession, null, null, null);
+    }
+
+    /** Wie oben; wer schon jemand ist (ein Flüchtling), bleibt, wo er steht ({@code at}), und behält seinen Namen. */
+    public static @Nullable CitizenEntity spawnCitizen(ServerLevel level, Town town, Profession profession, @Nullable Vec3 at, @Nullable String known, @Nullable Boolean female) {
         CitizenEntity citizen = ModEntities.CITIZEN.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (citizen == null) {
             return null;
         }
-        Vec3 spot = spotNear(level, town.banner());
+        Vec3 spot = at != null ? at : spotNear(level, town.banner());
         citizen.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
         citizen.setProfession(profession);
         citizen.setVariant(level.getRandom().nextInt(profession.variants()));
-        String name = TownNames.citizen(level.getRandom(), citizen.isFeminine());
+        for (int variant = 0; female != null && citizen.isFeminine() != female && variant < profession.variants(); variant++) {
+            citizen.setVariant(variant);
+        }
+        String name = known != null ? known : TownNames.citizen(level.getRandom(), citizen.isFeminine());
         citizen.setCustomName(Component.literal(name));
         Town.Building work = freeWorkplace(town, profession);
         Town.Resident resident = new Town.Resident(citizen.getUUID(), profession, name, citizen.getVariant(), Optional.empty(),

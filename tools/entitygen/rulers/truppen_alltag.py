@@ -345,10 +345,33 @@ def fest() -> list[Clip]:
     return out
 
 
+def hof() -> list[Clip]:
+    """Vor dem Thron: sich verbeugen, mit gesenktem Kopf knien, als Angeklagter die Hände auf dem Rücken, und der Herold, der seine Trompete bläst."""
+    out = []
+    c = Clip("verneigt", S)
+    c.to(7, S.but(hip=(0.3, -0.1, 0.5), chest=(-5, 7, 0), look=(-4, -4, 0), lh=(8.8, 2.6, -6.4), lup=(0.4, -0.5, -0.77), lelb=(0.95, 0.4, 0.1)), "out")
+    tief = S.but(hip=(0, 2.3, 3.0), hipr=(20, 6, 0), belly=(15, 0, 0), chest=(18, 4, 0), look=(24, 0, 0), rh=(-1.2, 7.4, -8.4), rup=(0.80, -0.55, -0.24), redge=(0.2, 0.2, -0.96), relb=(-0.95, 0.3, 0.2),
+                 lh=(10.2, 11.2, -2.6), lup=(0.86, 0.30, -0.40), lelb=(0.7, -0.2, 0.7), fr=(-2.2, 4.6, 24, 0, 0), fl=(2.4, -2.2, 6, 0, 0))
+    c.to(10, tief).hold(9).to(12, S.but(look=(-2, 0, 0))).to(4, S)
+    out.append(c)
+    knie = S.but(hip=(0, 8.8, 0.6), hipr=(9, 0, 0), belly=(6, 0, 0), chest=(10, 0, 0), look=(26, 0, 0), rh=(-6.4, 13.6, -4.6), rup=(0.10, 0.30, -0.95), redge=(0, 0.95, 0.3), relb=(-0.95, 0.2, 0.3),
+                 lh=(3.0, 11.6, -7.6), lup=(-0.45, 0.10, -0.89), ledge=(0, 0.99, 0.1), lelb=(0.95, 0.2, 0.3), fr=(-2.8, 7.4, 8, 58, 0), fl=(3.0, -4.6, 6, 0, 0))
+    out.append(breathe("kniet_da", knie, 64, amp=0.9, weapon=0.1, weight=0.3))
+    arm = S.but(hip=(0, 0.3, 0.3), hipr=(3, 0, 0), belly=(4, 0, 0), chest=(6, 0, 0), look=(18, 6, 0), rh=(-1.8, 11.6, 4.9), rup=(0.86, 0.12, 0.49), redge=(0.1, 0.95, -0.3), relb=(-0.95, 0.1, 0.45),
+                lh=(1.8, 12.0, 5.2), lup=(-0.86, 0.12, 0.49), ledge=(-0.1, 0.95, -0.3), lelb=(0.95, 0.1, 0.45), fr=(-1.8, 0.2, 10, 0, 0), fl=(1.9, -0.2, 8, 0, 0))
+    out.append(breathe("angeklagt", arm, 70, amp=0.9, weapon=0.1, weight=0.9))
+    horn = S.but(hip=(0, -0.2, 0.3), hipr=(-3, 0, 0), belly=(-4, 0, 0), chest=(-9, 0, 0), look=(-12, 0, 0), rh=(-2.0, -5.4, -7.4), rup=(-0.02, -0.34, -0.94), redge=(0, 0.94, -0.34), relb=(-0.95, 0.45, 0.1),
+                 lh=(6.3, 10.6, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25))
+    c = Clip("blaest", S)
+    c.to(9, horn.but(look=(-4, 0, 0), chest=(-4, 0, 0))).mark("horn").hold(4, horn).hold(22, horn.but(chest=(-11, 0, 0), look=(-14, 0, 0))).to(11, S)
+    out.append(c)
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

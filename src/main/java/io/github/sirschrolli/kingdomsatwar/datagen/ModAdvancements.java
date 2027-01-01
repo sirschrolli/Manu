@@ -660,6 +660,10 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("The Chain Is Full", "Die Kette ist voll", "One of your soldiers wears all five medals", "Einer deiner Soldaten trägt alle fünf Orden");
         node("kingdoms/triumph", "kingdoms/medal", vanilla(Items.FIREWORK_ROCKET)).goal().when("celebrated", p -> granted())
                 .text("Three Cheers!", "Dreimal hoch!", "Lead a triumph through your settlement after a victory", "Führe nach einem Sieg einen Triumphzug durch deine Siedlung");
+        node("kingdoms/refuge", "kingdoms/hot_meal", vanilla(Items.BED.pick(net.minecraft.world.item.DyeColor.RED))).when("taken_in", p -> granted())
+                .text("A Roof over Their Heads", "Ein Dach über dem Kopf", "Take refugees into your settlement", "Nimm Flüchtlinge in deiner Siedlung auf");
+        node("kingdoms/rebuilt", "kingdoms/refuge", vanilla(Items.SCAFFOLDING)).challenge().when("rebuilt", p -> granted())
+                .text("Out of the Ashes", "Aus der Asche", "Rebuild a village that was burnt down in the war", "Baue ein Dorf wieder auf, das im Krieg niedergebrannt wurde");
         node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
                 .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()

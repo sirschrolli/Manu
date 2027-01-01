@@ -23,6 +23,8 @@ public final class EnvoyClient {
         event.register(io.github.sirschrolli.kingdomsatwar.network.LeaguerViewPayload.TYPE, (payload, context) -> LeaguerScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.HoldingViewPayload.TYPE, (payload, context) -> HoldingScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.FallenBookPayload.TYPE, (payload, context) -> FallenScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.RefugeeViewPayload.TYPE, (payload, context) -> RefugeeScreen.open(payload));
+        event.register(io.github.sirschrolli.kingdomsatwar.network.RuinViewPayload.TYPE, (payload, context) -> RuinScreen.open(payload));
         event.register(io.github.sirschrolli.kingdomsatwar.network.OpenTermsPayload.TYPE, (payload, context) -> TermsScreen.open(payload));
     }
 }

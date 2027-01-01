@@ -100,6 +100,12 @@ public final class RealmVillages {
         Realm owner = RealmMap.owner(level, village.center());
         RealmState state = RealmState.of(level);
         Component name = Component.literal(village.name().isEmpty() ? "?" : village.name());
+        // seit 2.0, Teil 10: Es wurde geplündert und wartet auf Hilfe
+        io.github.sirschrolli.kingdomsatwar.war.ruin.Ruin ruin = io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.at(level, village.center());
+        if (ruin != null && ruin.stage() == io.github.sirschrolli.kingdomsatwar.war.ruin.Ruin.Stage.BURNT) {
+            player.sendSystemMessage(Component.translatable("ruin.kingdomsatwar.enter", name).withStyle(ChatFormatting.RED), true);
+            return;
+        }
         Component message;
         // seit 3.0.1: ein Dorf im abgesteckten Land einer Siedlung gehört zu deren Land
         io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, village.center());
@@ -270,6 +276,15 @@ public final class RealmVillages {
         if (!(trader.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
             return 0;
         }
+        // seit 2.0, Teil 10: Ein Dorf, das er wieder aufgebaut hat, vergisst ihm das nie
+        int thanks = io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.thanks(level, trader.blockPosition(), player);
+        if (thanks > 0) {
+            return thanks + Math.max(0, owned(level, player, trader));
+        }
+        return owned(level, player, trader);
+    }
+
+    private static int owned(ServerLevel level, Player player, Entity trader) {
         io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, trader.blockPosition());
         if (land != null) {
             // im eigenen Land wie in einem eroberten Reich (seit 3.0.1); im Land eines anderen Spielers nichts

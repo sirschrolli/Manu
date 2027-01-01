@@ -421,7 +421,7 @@ final class HeroAnimator {
         this.gait = Mth.positiveModulo(this.gait + dt * this.speed / stride, 1.0f);
         this.crouch += ((state.isCrouching && this.ground == Ground.LAND ? 1.0f : 0.0f) - this.crouch) * this.follow(dt, fresh, 0.55f);
         // Sprung, Fall und Landung
-        boolean grounded = entity.onGround() || this.ground != Ground.LAND || fresh;
+        boolean grounded = entity.onGround() || this.ground != Ground.LAND || fresh || Math.abs(up) < 0.02f && stands(entity);
         if (!grounded) {
             if (this.airborne == 0.0f) {
                 this.top = entity.getY();
@@ -456,6 +456,21 @@ final class HeroAnimator {
 
     private float fall;
     private float hover;
+
+    /** Was er gerade tut, in Zahlen (für Vorführungen). */
+    public String debug() {
+        return this.style + " " + this.ground + String.format(java.util.Locale.ROOT, " geht %.2f duckt %.2f Luft %.2f schwebt %.2f wacht %.2f Schlag %s", this.moving, this.crouch, this.air, this.hover, this.guard,
+                this.swing);
+    }
+
+    /**
+     * Steht er auf etwas? Ob ein anderer Spieler am Boden ist, sagt der Server erst, wenn er sich bewegt: Wer schon dastand, als man ihn zum ersten Mal sah, hing sonst mit gebeugten Knien in der Luft
+     * (bis Vorschau 22).
+     */
+    private static boolean stands(LivingEntity entity) {
+        net.minecraft.world.phys.AABB box = entity.getBoundingBox();
+        return !entity.level().noCollision(entity, new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.07, box.minZ, box.maxX, box.minY, box.maxZ));
+    }
 
     // =====================================================================================
     // Klicks: Hiebe, Griffe, Abbauen

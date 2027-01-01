@@ -27,6 +27,8 @@ public class TroopRenderState extends LivingEntityRenderState {
     public boolean near = true;
     /** Sind seine Augen gerade zu (ein Lidschlag, der Schlaf, der Tod)? */
     public boolean shut;
+    /** Ein Kind: Sein Kopf ist im Vergleich größer. */
+    public boolean child;
     /** Ist die Armbrust gespannt? */
     public boolean loaded = true;
     /** Sitzt er im Sattel? */

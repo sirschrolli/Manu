@@ -16,7 +16,9 @@ from . import lords, truppen, truppen_alltag, truppen_farben as F, truppen_volk 
 from .truppen_export import PEOPLE
 
 BERUFE = ("builder", "farmer", "lumberjack", "miner", "smith", "innkeeper", "merchant", "cartographer", "glassblower", "dragon_keeper",
-          "steward_merchant", "steward_knight", "steward_elder", "steward_builder")
+          "steward_merchant", "steward_knight", "steward_elder", "steward_builder",
+          # wer vor Gericht als Zeuge auftritt (seit Vorschau 24)
+          "peasant", "baker", "butcher", "shepherd", "scribe", "mason", "herbalist", "fisher", "peddler", "mercenary", "child", "wanderer")
 SIZE = 64
 
 
@@ -26,7 +28,7 @@ def farben(c: dict) -> dict:
                 hide=lords.LEATHERS[c["hide"]], fur=lords.FURS[c["fur"]], cloth=F.CLOTHS[c["cloth"]], gem=lords.GEMS[c["gem"]])
 
 
-def run(resources: Path) -> None:
+def run(resources: Path, only=()) -> None:
     textures = resources / "assets/kingdomsatwar/textures"
     target = textures / "gui/portrait"
     target.mkdir(parents=True, exist_ok=True)
@@ -42,7 +44,7 @@ def run(resources: Path) -> None:
     top, full = set(data["coversTop"]) | set(V.COVERS_TOP), set(data["coversHair"]) | set(V.COVERS_HAIR)
     arms = np.full((40, 20), F.KEYS.index("field"))
     pose = {k: v for k, v in next(c for c in truppen_alltag.everyday() if c.name == "steht").poses()[0].items() if k != "_world"}
-    for role in BERUFE:
+    for role in only or BERUFE:
         for sex in "mf":
             rng = random.Random(f"{role}{sex}bild")
             outfit = V._outfit(V.ROLES[role][sex])
@@ -52,6 +54,8 @@ def run(resources: Path) -> None:
             face = rng.choice(V.FACES[sex])
             hair = rng.choice(["long", "tail", "curls"] if sex == "f" else ["short", "short", "curls", "tail"])
             beard = "" if sex == "f" else rng.choice(["full", "goat", "stache", "", "full"])
+            if role in V.YOUNG:
+                face, beard, hair = V.FACES["f"][0], "", "long" if sex == "f" else "curls"
             skin, tint, eye = PEOPLE[rng.randrange(len(PEOPLE))]
             tint = "grey" if role in V.OLD else tint
             closed, covered = any(w in full for w in wear), any(w in top for w in wear)

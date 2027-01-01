@@ -132,6 +132,14 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book())
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.honour.Triumph.Book.CODEC.fieldOf("triumphs")).build());
 
+    /** Die geplünderten Dörfer mit allem, was dort einmal stand, und wer vor dem Krieg flieht (seit 2.0, Teil 10, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.Book>> RUINS = ATTACHMENTS.register("ruins",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.Book.CODEC.fieldOf("ruins")).build());
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book>> REFUGEES = ATTACHMENTS.register("refugees",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book.CODEC.fieldOf("refugees")).build());
+
     /** Die eroberten Burgen der Spieler und wie sie verwaltet werden (seit 2.0, Teil 10, an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book>> HOLDINGS = ATTACHMENTS.register("holdings",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book::new)

@@ -520,6 +520,7 @@ public final class Feuds {
         Component text = Component.translatable("feud.kingdomsatwar.won." + (seen ? "seen" : "far"), feud.realm(winner).displayName(), feud.realm(-winner).shortName(),
                 feud.fallenA + feud.fallenB, Math.max(feud.winsA, feud.winsB) + " : " + Math.min(feud.winsA, feud.winsB)).withStyle(ChatFormatting.GOLD);
         tell(level, feud, text);
+        io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.plunder(level, feud.realm(-winner), feud.realm(winner));
         settleAccounts(level, feud, winner);
         if (Math.max(feud.winsA, feud.winsB) >= Feud.WINS) {
             conclude(level, feud, feud.winsA > feud.winsB ? 1 : -1);
@@ -788,6 +789,12 @@ public final class Feuds {
     /** Darf er auf dem Land dieses Reichs Grenzsteine setzen? */
     public static boolean granted(ServerLevel level, Realm realm, UUID player) {
         return book(level).lands.containsKey(player + "/" + realm.id());
+    }
+
+    /** Das Reich schuldet ihm einen Gefallen mehr (etwa weil er eines seiner Dörfer wieder aufgebaut hat). */
+    public static void owe(ServerLevel level, Realm realm, UUID player) {
+        book(level).favours.merge(player + "/" + realm.id(), 1, Integer::sum);
+        save(level);
     }
 
     /** Schuldet das Reich ihm einen Gefallen? {@code use}: Er löst ihn ein. */

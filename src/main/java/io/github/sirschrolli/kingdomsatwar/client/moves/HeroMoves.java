@@ -252,6 +252,12 @@ public final class HeroMoves {
         }
     }
 
+    /** Was ein Spieler gerade tut (für Vorführungen). */
+    public static String debug(LivingEntity entity) {
+        HeroAnimator animator = ANIMATORS.get(entity);
+        return animator == null ? "-" : animator.debug();
+    }
+
     static @Nullable HeroAnimator animator(LivingEntity entity) {
         return ANIMATORS.get(entity);
     }

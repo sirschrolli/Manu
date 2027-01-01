@@ -204,6 +204,36 @@ def gepaeck(k: Kit) -> None:
     for i, (x, z, r) in enumerate(((-1.0, -1.2, 12), (0.9, 1.0, -18), (0.2, -0.1, 50))):
         q = k.sub(b, f"b{i}", (x, 1.9, z), (0, r, 0))
         box(m, q, -0.95, 0.95, -0.9, 0.7, -1.9, 1.9, "brot")
+    k.piece("k_bundle")                                                                         # was sie retten konnten: ein verschnürtes Bündel, obenauf die Decke, seitlich der Topf
+    c = k.on("chest")
+    b = k.sub(c, "last", (0, -3.6, 2.5), (6, 0, 0))
+    s = k.sub(b, "sack", (0, 0.6, 3.1), (0, 0, 3))
+    octa(m, s, -4.2, 4.4, 3.5, "buendel")
+    octa(m, s, -5.1, 5.3, 2.5, "buendel")
+    for y in (-2.0, 1.9):
+        octa(m, s, y, y + 0.5, 3.7, "schnur")
+    box(m, s, -0.35, 0.35, -5.25, 5.45, -2.6, 3.72, "schnur")
+    for i, a in enumerate((38, -30, 8)):
+        box(m, k.sub(s, f"zipfel{i}", (0, -4.9, 0.4), (10 * (i - 1), 40 * i, a)), -0.75, 0.75, -2.3, 0.3, -0.25, 0.25, "buendel")
+    r = k.sub(b, "rolle", (0.3, -6.0, 2.4), (0, 0, 92))
+    octa(m, r, -4.9, 4.9, 1.55, "schal")
+    for y in (-3.1, 2.6):
+        octa(m, r, y, y + 0.5, 1.72, "strap_plain")
+    t = k.sub(b, "topf", (-3.9, 2.7, 3.4), (0, 0, 10))
+    octa(m, t, 0.0, 3.1, 1.75, "iron")
+    octa(m, t, -0.5, 0.1, 2.05, "iron")
+    box(m, k.small(t), -0.2, 0.2, -2.2, -0.4, -0.2, 0.2, "strap_plain")
+    for sx in (-1, 1):
+        sbox(m, c, sx, 2.1, 3.0, -7.35, -1.6, -3.0, -2.45, "strap_plain")
+        sbox(m, c, sx, 2.1, 3.0, -7.7, -7.2, -3.0, 3.1, "strap_plain")
+    k.piece("x_bandage")                                                                        # ein Verband um die Stirn, hinten geknotet
+    b = k.on("head", pivot=(0, -5.9, 0), rotation=(-4, 0, 7))
+    box(m, b, -3.95, 3.95, -0.85, 0.75, -3.98, 3.98, "leinen")
+    box(m, b, -4.02, 4.02, -0.1, 0.45, -4.05, 4.05, "ruesche")
+    q = k.sub(k.small(b), "knoten", (1.1, 0.0, 4.1), (12, 0, 20))
+    box(m, q, -0.7, 0.7, -0.6, 0.6, -0.25, 0.4, "leinen")
+    box(m, k.sub(q, "a", (0, 0.4, 0.1), (6, 0, 16)), -0.45, 0.45, 0, 2.9, -0.12, 0.12, "leinen")
+    box(m, k.sub(q, "b", (0, 0.4, 0.1), (10, 0, -22)), -0.45, 0.45, 0, 2.2, -0.12, 0.12, "leinen")
     k.piece("k_purse")
     b = k.on("hips", pivot=(-3.5, -0.4, -2.2), rotation=(0, 0, 6))
     box(m, b, -1.1, 1.1, 0.4, 2.9, -1.1, 0.7, "beutel")
@@ -278,6 +308,33 @@ def geraet(k: Kit) -> None:
     q = k.sub(b, "brot", (0, -0.6, -0.4), (78, 0, 0))
     box(m, q, -1.2, 1.2, -6.6, 5.2, -1.0, 1.0, "brot")
     box(m, q, -0.9, 0.9, -7.3, 5.9, -0.7, 0.7, "brot")
+    k.piece("wt_trumpet")                                                                       # die Trompete des Herolds mit dem Banner seines Herrn
+    b = k.on("weapon_r")
+    octa(m, b, -12.6, 4.6, 0.42, "ring", False)
+    octa(m, b, 4.2, 5.2, 0.85, "ring")
+    for y in (-9.4, -1.0):
+        octa(m, b, y, y + 0.7, 0.72, "ring")
+    octa(m, b, -14.2, -12.2, 1.0, "ring")
+    octa(m, b, -15.4, -13.9, 1.7, "ring")
+    octa(m, b, -16.0, -15.2, 2.3, "ring")
+    t = k.sub(b, "tuch", (0, -5.2, -0.5))
+    box(m, t, -0.14, 0.14, -4.2, 4.4, -7.2, 0.0, "kleid")
+    box(m, t, -0.18, 0.18, -4.3, 4.5, -7.9, -7.0, "schal")
+    box(m, t, -0.17, 0.17, -1.4, 1.6, -5.0, -2.2, "mieder")
+    k.piece("wt_doll")                                                                          # eine Stoffpuppe, an einem Arm gehalten
+    b = k.on("hand_r", pivot=(0.2, 1.2, -0.2), rotation=(0, 0, 6))
+    box(m, b, -0.5, 0.5, -0.5, 2.6, -0.45, 0.45, "leinen")
+    q = k.sub(b, "leib", (0.0, 2.3, 0.0), (0, 0, 24))
+    box(m, q, -1.3, 1.3, 0.0, 3.5, -0.75, 0.75, "mieder")
+    box(m, q, -1.8, 1.8, 2.9, 5.6, -1.0, 1.0, "kleid_saum")
+    box(m, k.sub(q, "arm", (-1.2, 0.7, 0), (0, 0, 28)), -0.45, 0.45, 0, 2.7, -0.4, 0.4, "leinen")
+    for x in (-0.8, 0.8):
+        box(m, q, x - 0.4, x + 0.4, 5.3, 7.2, -0.4, 0.4, "leinen")
+    h = k.sub(q, "kopf", (0.7, -0.2, 0), (0, 0, -12))
+    octa(m, h, -2.9, 0.0, 1.45, "leinen")
+    octa(m, h, -3.4, -2.2, 1.55, "stroh")
+    for sx in (-1, 1):
+        box(m, k.sub(h, "z" + ("r" if sx < 0 else "l"), (1.3 * sx, -2.2, 0), (0, 0, -18 * sx)), -0.35, 0.35, 0, 2.4, -0.35, 0.35, "stroh")
     k.piece("wt_rod")                                                                           # Angelrute
     b = k.on("weapon_r")
     octa(m, b, -9.0, 5.0, 0.46, "shaft", False)
@@ -315,7 +372,7 @@ def materials() -> dict:
     glut = lambda ctx: F.flame(ctx)  # noqa: E731
     out.update({
         "stroh": F.wicker, "stroh_rand": P.feathers("bone", None, 0.60, row=1.0, width=0.7), "band": P.cloth("field", 0.48, 0.06, 2.0), "tuch": R.punkte("charge", "linen", 0.50),
-        "leinen": P.cloth("linen", 0.66, 0.13, 1.7), "haubenband": P.cloth("field", 0.46, 0.06, 2.0), "kappe": P.cloth("field", 0.46, 0.14, 1.8), "kappe_rand": P.cloth("field", 0.36, 0.08, 1.8),
+        "buendel": P.cloth("cloth", 0.52, 0.20, 1.3, hem=hem("t", 0.5, "cloth", 0.36)), "leinen": P.cloth("linen", 0.66, 0.13, 1.7), "haubenband": P.cloth("field", 0.46, 0.06, 2.0), "kappe": P.cloth("field", 0.46, 0.14, 1.8), "kappe_rand": P.cloth("field", 0.36, 0.08, 1.8),
         "grubenleder": lea("hide", 0.42, stitch="tb"), "lehm": P.plate("clay", None, 0.44, rnd=0.2, worn=0.1), "wachs": P.cloth("linen", 0.80, 0.04, 2.0),
         "kittel": P.cloth("field", 0.46, 0.17, 1.8), "kittel_rand": P.cloth("field", 0.38, 0.10, 1.8), "kittel_saum": P.cloth("field", 0.44, 0.18, 1.8, hem=hem("b", 0.5, "charge", 0.5)),
         "ruesche": P.cloth("linen", 0.74, 0.24, 0.8), "mieder": P.cloth("charge", 0.42, 0.10, 1.6, hem=hem("tb", 0.5, "charge", 0.58)), "schnur": P.cloth("linen", 0.60, 0.05, 1.2),
@@ -434,6 +491,12 @@ ROLES = {
     "steward_knight": _rolle("samt", ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath k_hilt",), ("t_plate b_belt s_plate a_plate l_plate p_plate g_steel c_cape k_sheath k_hilt",)),
     "steward_elder": _rolle("hirte moos kraut", (f"{_ROBE} p_shawl k_keys", "- h_hood"), (f"{_ROBE} p_shawl k_keys", "h_wimple h_kerchief")),
     "steward_builder": _rolle("ocker holz moos", ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_felt", "x_specs -"), ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_kerchief", "x_specs -")),
+    # ---- der Herold, der die Taten seines Herrn verkündet (seit Vorschau 24)
+    "crier": _rolle("samt purpur", ("t_court a_court b_sash s_court l_cuffs n_hands h_beret+x_feathers".replace("+", " "),), ("t_court a_court b_sash s_court l_robe n_hands h_beret+x_feathers".replace("+", " "),)),
+    # ---- wer vor dem Krieg flieht (seit Vorschau 23)
+    "refugee": _rolle("erde stein hirte flachs", ("a_torn n_arms n_hands b_rope l_wraps k_bundle", "t_rags t_rags t_tunic+s_tunic", "x_bandage h_hood h_felt - h_hood", "p_shawl c_half -"),
+                      (f"t_bodice {ARM} b_cord {ROCK} k_bundle", "h_kerchief h_kerchief h_hood x_bandage", "p_shawl p_shawl c_half -")),
+    "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }
 #: womit und wie jeder arbeitet: das Gerät (ersetzt den Gegenstand in seiner Hand), die Haltung dabei, der Handgriff; ``None``: keines
@@ -463,6 +526,9 @@ LEUTE = {
     "herbalist": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_wimple k_bag k_basket", c=dict(field="green", charge="white", cloth="moss", leather="brown", hide="brown"), face="f1", hair="long", beard="", people=11),
     "fisher": dict(wear="t_waist a_rolled n_arms n_hands b_belt l_cuffs h_felt wt_rod k_fishes", c=dict(field="moss", charge="blue", leather="tan", hide="brown", cloth="ochre"), face="m6", hair="short", beard="stache", people=7),
     "shepherd": dict(wear="t_rags v_vest a_torn n_arms n_hands b_rope l_wraps h_straw wt_crook", c=dict(field="brown", charge="ochre", leather="tan", hide="brown", cloth="grey", fur="white"), face="m1", hair="wild", beard="full", people=8),
+    "refugee": dict(wear="t_rags a_torn n_arms n_hands b_rope l_wraps k_bundle x_bandage c_half", c=dict(field="brown", charge="moss", border="ochre", leather="brown", hide="brown", cloth="grey"), face="m6", hair="short", beard="full", people=6),
+    "refugee2": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe k_bundle h_kerchief p_shawl", c=dict(field="grey", charge="brown", leather="brown", hide="black", cloth="brown"), face="f1", hair="long", beard="", people=2),
+    "child": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe wt_doll", c=dict(field="moss", charge="red", border="ochre", leather="brown", hide="brown", cloth="brown"), face="f1", hair="tail", beard="", people=4),
     "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=0),
 }
 
@@ -475,6 +541,8 @@ def _outfit(d: tuple) -> dict:
 STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper", "steward_elder")
 #: wer immer graues Haar hat
 OLD = ("steward_elder",)
+#: wer noch keinen Bart und keine Falten hat
+YOUNG = ("child",)
 #: die freundlichen Gesichter aus dem Kleiderschrank (keine Augenklappe, keine Narben); öfter genannt: häufiger
 FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m2", "m1", "m8"], "f": ["f1", "f1", "f2"]}
 
@@ -490,7 +558,7 @@ def run(textures: Path, resources: Path) -> None:
         "civil": k.pieces, "fine": k.fine, "coversTop": list(COVERS_TOP), "coversHair": list(COVERS_HAIR), "coversFace": [], "palettes": PALETTES,
         "roles": {f"{r}_{s}": _outfit(d[s]) for r, d in ROLES.items() for s in "mf"}, "colors": {r: d["palettes"] for r, d in ROLES.items()},
         "work": {r: {"tool": t, "stance": h, "stroke": g} for r, (t, h, g) in WORK.items()},
-        "staff": list(STAFF), "old": list(OLD), "faces": FACES}, ensure_ascii=False, indent=1) + "\n")
+        "staff": list(STAFF), "old": list(OLD), "young": list(YOUNG), "faces": FACES}, ensure_ascii=False, indent=1) + "\n")
     pair = F.coded(m, materials(), F.shadows(k, [[p] for p in k.pieces], F.HELD))
     for part, img in zip("ab", pair):
         img.save(textures / "troop" / f"civil_{part}.png", optimize=True)

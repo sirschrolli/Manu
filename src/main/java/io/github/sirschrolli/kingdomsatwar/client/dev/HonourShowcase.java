@@ -25,6 +25,7 @@ import io.github.sirschrolli.kingdomsatwar.war.honour.Honours;
 import io.github.sirschrolli.kingdomsatwar.war.honour.MemorialTabletBlockEntity;
 import io.github.sirschrolli.kingdomsatwar.war.honour.Triumph;
 import java.util.Deque;
+import java.util.List;
 import java.util.function.DoubleFunction;
 import java.util.function.IntConsumer;
 import net.minecraft.client.Minecraft;
@@ -166,6 +167,56 @@ final class HonourShowcase {
         lord.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         lord.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
         lord.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+    }
+
+    /** Wie Spieler dastehen und gehen, ohne und mit Rüstung, von allen Seiten (zum Nachsehen). */
+    static void stance(Deque<Step> steps) {
+        int[] y = new int[1];
+        ServerPlayer[] men = new ServerPlayer[4];
+        land(steps, y, 5_000, false);
+        steps.add(look(y, 0.0, 2.0, 7.0, 0.0, 1.0, 0.0));
+        steps.add(Step.server(level -> {
+            for (int i = 0; i < men.length; i++) {
+                int number = i;
+                men[i] = ShowcaseGuest.join(level, List.of("SirSchrolli", "Queeni1i", "Killerbanny", "ArchitektP").get(i), new Vec3(OX - 3.0 + i * 2.0, y[0], OZ), 0.0f,
+                        i == 3 ? new ItemStack(Items.IRON_SWORD) : ItemStack.EMPTY, GameType.SURVIVAL, lord -> {
+                            if (number == 1) {
+                                crown(lord);
+                            } else if (number >= 2) {
+                                lord.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+                                lord.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+                                lord.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+                            }
+                        });
+            }
+        }));
+        steps.add(Step.waitTicks(50));
+        for (int i = 0; i < 6; i++) {
+            double a = Math.toRadians(90.0 + i * 60.0);
+            steps.add(look(y, Math.cos(a) * 6.2, 1.9, Math.sin(a) * 6.2, 0.0, 0.95, 0.0));
+            steps.add(Step.waitTicks(6));
+            steps.add(Step.screenshot("haltung_" + i));
+        }
+        steps.add(Step.once(minecraft -> {
+            for (var player : minecraft.level.players()) {
+                io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Showcase] {}: {} Boden {} duckt {} | {}", player.getName().getString(), player.getPose(), player.onGround(), player.isCrouching(),
+                        io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves.debug(player));
+            }
+        }));
+        // sie gehen auf und ab
+        film(steps, y, "film_haltung", 90, f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> {
+            for (ServerPlayer man : men) {
+                double z = man.getZ() + 0.06 * (f % 80 < 40 ? 1 : -1);
+                man.snapTo(man.getX(), y[0], z, f % 80 < 40 ? 0.0f : 180.0f, 0.0f);
+                man.setYBodyRot(man.getYRot());
+                man.setYHeadRot(man.getYRot());
+            }
+        }), t -> new Vec3[] {new Vec3(7.5 - 2.0 * t, 1.7, 4.0), new Vec3(0.0, 0.95, 0.5)});
+        steps.add(Step.server(level -> {
+            for (ServerPlayer man : men) {
+                ShowcaseGuest.leave(level, man);
+            }
+        }));
     }
 
     // =====================================================================================

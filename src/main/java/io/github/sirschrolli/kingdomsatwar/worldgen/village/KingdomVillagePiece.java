@@ -524,6 +524,11 @@ public class KingdomVillagePiece extends StructurePiece {
         b.finish();
     }
 
+    /** Die Grundfläche dieses Hauses, zwei Blöcke unter seinem Fußboden bis zum First ({@code null}: Platz, Weg, Mauer). */
+    public @Nullable BoundingBox house() {
+        return this.building == null ? null : footprint(this.origin, this.rotation, this.width(), this.depth(), this.origin.getY() - 2, this.origin.getY() + this.height());
+    }
+
     /**
      * Ein Bewohner, der in diesem Gebäude lebt (und arbeitet): erscheint bei (x, y, z), schläft im Bett bei {@code bed},
      * arbeitet bei {@code work} (beides in Gebäude-Koordinaten, {@code null}: keins). Gesetzt wird er nur in dem Chunk,
@@ -537,10 +542,8 @@ public class KingdomVillagePiece extends StructurePiece {
         // vor der Haustür: von dort aus findet jeder hinein (auch wenn der Weg ums Haus herum weit ist)
         BlockPos door = b.entrance != null ? b.world(b.entrance.getX(), b.entrance.getY(), b.entrance.getZ())
                 : this.building == null ? null : b.world(this.door(), 1, -1);
-        BoundingBox house = this.building == null ? null
-                : footprint(this.origin, this.rotation, this.width(), this.depth(), this.origin.getY() - 2, this.origin.getY() + this.height());
         VillageResidents.villager(b.level, pos, profession, bed == null ? null : b.world(bed.getX(), bed.getY(), bed.getZ()),
-                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, house, this.center, this.villageName, this.night(),
+                work == null ? null : b.world(work.getX(), work.getY(), work.getZ()), door, this.house(), this.center, this.villageName, this.night(),
                 b.random);
     }
 

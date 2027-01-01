@@ -90,6 +90,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.MESSENGER.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.STEWARD.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Envoys.INSURGENT.get(), LootTable.lootTable());
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.Uprooted.DISPLACED.get(), LootTable.lootTable());
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Trade.CARAVAN_LEADER.get(), LootTable.lootTable());   // ein Bild der Fahrt (2.3.1)
         // Drachen-Bosse: viele Schuppen, Draconium und Edelsteine (das Ei erscheint gesondert auf dem Nest)
         this.add(ModEntities.PYRRHON.get(), LootTable.lootTable()

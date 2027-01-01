@@ -146,7 +146,14 @@ public class TroopModel extends EntityModel<TroopRenderState> {
         if (pose != null && pose.length == motion.size()) {
             this.pose(motion, pose, state.animator);
         }
+        ModelPart head = state.child ? this.find.apply("head") : null;
+        if (head != null) {
+            head.xScale = head.yScale = head.zScale = CHILD_HEAD;
+        }
     }
+
+    /** So viel größer ist der Kopf eines Kindes, gemessen an seinem Körper. */
+    private static final float CHILD_HEAD = 1.26f;
 
     /** Welche Spannung des Bogens oder der Armbrust zu sehen ist, und das Horn an den Lippen. */
     private void stages(TroopRenderState state, RulerMotion.@Nullable Clip clip) {

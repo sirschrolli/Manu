@@ -263,6 +263,31 @@ public final class VillageLocator {
         return null;
     }
 
+    /** Alle Stücke des Dorfs mit dieser Mitte (leer: Dort steht keins, oder sein Anfang ist gerade nicht geladen). */
+    public static List<KingdomVillagePiece> pieces(ServerLevel level, BlockPos center) {
+        ChunkPos at = startChunk(center);
+        if (!level.hasChunk(at.x(), at.z())) {
+            return List.of();
+        }
+        var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        ChunkAccess chunk = level.getChunk(at.x(), at.z());
+        for (VillageStyle style : VillageStyle.values()) {
+            var holder = registry.get(ModStructures.village(style));
+            StructureStart start = holder.isEmpty() ? null : chunk.getStartForStructure(holder.get().value());
+            if (start == null || !start.isValid()) {
+                continue;
+            }
+            List<KingdomVillagePiece> out = new ArrayList<>();
+            for (var piece : start.getPieces()) {
+                if (piece instanceof KingdomVillagePiece one) {
+                    out.add(one);
+                }
+            }
+            return out;
+        }
+        return List.of();
+    }
+
     /** Der Startchunk eines Dorfs mit dieser Mitte (der Dorfplatz liegt in der Mitte seines Startchunks). */
     public static ChunkPos startChunk(BlockPos center) {
         return ChunkPos.containing(center);

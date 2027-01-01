@@ -152,11 +152,13 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         if (who.asleep) {
             undress(wear);
         }
-        List<String> faces = TroopData.CIVIL_FACES.get(sex);
-        String face = faces.get(random.nextInt(faces.size()));
+        boolean child = TroopData.YOUNG.contains(who.role);
+        List<String> faces = TroopData.CIVIL_FACES.get(child ? "f" : sex);                     // (das weiche Gesicht passt auch zu kleinen Jungen)
+        String face = child ? faces.getFirst() : faces.get(random.nextInt(faces.size()));
         List<String> folk = new ArrayList<>(List.of("face_" + face));
-        String hair = who.female ? List.of("long", "long", "tail", "curls").get(random.nextInt(4)) : List.of("short", "short", "short", "curls", "tail", "long", "bald").get(random.nextInt(7));
-        if (!who.female && random.nextInt(100) < 62) {
+        String hair = child ? (who.female ? List.of("tail", "tail", "long", "curls") : List.of("short", "curls", "short", "curls")).get(random.nextInt(4))
+                : who.female ? List.of("long", "long", "tail", "curls").get(random.nextInt(4)) : List.of("short", "short", "short", "curls", "tail", "long", "bald").get(random.nextInt(7));
+        if (!who.female && !child && random.nextInt(100) < 62) {
             folk.add("beard_" + TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size())));
         }
         int people = random.nextInt(TroopData.PEOPLE.size());

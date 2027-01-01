@@ -76,6 +76,12 @@
   "k_basket": [
    "k_basket_hand_l"
   ],
+  "k_bundle": [
+   "k_bundle_chest"
+  ],
+  "x_bandage": [
+   "x_bandage_head"
+  ],
   "k_purse": [
    "k_purse_hips"
   ],
@@ -108,6 +114,12 @@
   ],
   "wt_loaf": [
    "wt_loaf_weapon_r"
+  ],
+  "wt_trumpet": [
+   "wt_trumpet_weapon_r"
+  ],
+  "wt_doll": [
+   "wt_doll_hand_r"
   ],
   "wt_rod": [
    "wt_rod_weapon_r"
@@ -178,6 +190,8 @@
   "t_tunic_chest_f",
   "t_bodice_chest_f",
   "t_waist_chest_f",
+  "k_bundle_chest_last_topf_f",
+  "x_bandage_head_f",
   "wp_hatchet_weapon_r_f",
   "t_rags_chest_f",
   "v_vest_chest_f",
@@ -1839,6 +1853,129 @@
    ],
    "moves": "alltag"
   },
+  "crier_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "crier_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "refugee_m": {
+   "wear": [
+    "a_torn",
+    "n_arms",
+    "n_hands",
+    "b_rope",
+    "l_wraps",
+    "k_bundle"
+   ],
+   "pick": [
+    [
+     "t_rags",
+     "t_rags",
+     "t_tunic+s_tunic"
+    ],
+    [
+     "x_bandage",
+     "h_hood",
+     "h_felt",
+     "",
+     "h_hood"
+    ],
+    [
+     "p_shawl",
+     "c_half",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "refugee_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "k_bundle"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_kerchief",
+     "h_hood",
+     "x_bandage"
+    ],
+    [
+     "p_shawl",
+     "p_shawl",
+     "c_half",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "child_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_rope",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "l_wraps"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "child_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
   "drover_m": {
    "wear": [
     "t_waist",
@@ -2049,6 +2186,22 @@
    "holz",
    "moos"
   ],
+  "crier": [
+   "samt",
+   "purpur"
+  ],
+  "refugee": [
+   "erde",
+   "stein",
+   "hirte",
+   "flachs"
+  ],
+  "child": [
+   "ocker",
+   "moos",
+   "erde",
+   "see"
+  ],
   "drover": [
    "hirte",
    "ocker",
@@ -2181,6 +2334,9 @@
  ],
  "old": [
   "steward_elder"
+ ],
+ "young": [
+  "child"
  ],
  "faces": {
   "m": [

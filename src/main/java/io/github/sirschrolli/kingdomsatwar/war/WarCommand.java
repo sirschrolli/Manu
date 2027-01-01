@@ -35,6 +35,8 @@ public final class WarCommand {
                 .then(Commands.literal("angriff").executes(context -> start(context.getSource(), Stage.ASSAULT)))
                 .then(Commands.literal("reiche").executes(context -> feud(context.getSource())))
                 .then(Commands.literal("schlacht").executes(context -> battle(context.getSource())))
+                .then(Commands.literal("pluendern").executes(context -> plunder(context.getSource())))
+                .then(Commands.literal("fluechtlinge").executes(context -> refugees(context.getSource())))
                 .then(Commands.literal("ring").executes(context -> start(context.getSource(), Stage.SIEGE)))
                 .then(Commands.literal("belagern").executes(context -> besiege(context.getSource(), ""))
                         .then(Commands.literal("zug").executes(context -> besiege(context.getSource(), "zug")))
@@ -69,6 +71,23 @@ public final class WarCommand {
             return 0;
         }
         source.sendSuccess(() -> Component.translatable("command.kingdomsatwar.war." + (stage == Stage.COUNCIL ? "council" : stage == Stage.CAMP || stage == Stage.SIEGE ? "camp" : "assault")), true);
+        return 1;
+    }
+
+    /** Das nächste Dorf geht in Flammen auf, auch wenn man es schon kennt (seit Teil 10). */
+    private static int plunder(CommandSourceStack source) throws CommandSyntaxException {
+        io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.force(source.getServer().overworld(), source.getPlayerOrException().blockPosition());
+        source.sendSuccess(() -> Component.translatable("ruin.kingdomsatwar.command.raid"), false);
+        return 1;
+    }
+
+    /** Flüchtlinge kommen in die Siedlung des Spielers (seit Teil 10). */
+    private static int refugees(CommandSourceStack source) throws CommandSyntaxException {
+        Town town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(source.getServer()).ruledBy(source.getPlayerOrException().getUUID());
+        if (town == null || !io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.force(source.getServer().overworld(), town)) {
+            source.sendFailure(Component.translatable("ruin.kingdomsatwar.command.town"));
+            return 0;
+        }
         return 1;
     }
 

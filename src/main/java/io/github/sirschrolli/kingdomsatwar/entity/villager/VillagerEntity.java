@@ -391,6 +391,10 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
         this.house = area;
     }
 
+    public @Nullable BoundingBox house() {
+        return this.house;
+    }
+
     /** Ist der Bewohner gerade in seinem Haus (oder auf dessen Grundstück)? */
     public boolean atHome() {
         return this.house != null && this.house.isInside(this.blockPosition());

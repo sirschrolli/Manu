@@ -78,7 +78,7 @@ public final class ShowcaseRunner {
         }
         worldRequested = true;
         Minecraft minecraft = Minecraft.getInstance();
-        boolean flat = !(SCENES.contains("wale_meer") || SCENES.contains("wale_tiefe") || SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
+        boolean flat = !(SCENES.contains("dorf_ruine") || SCENES.contains("wale_meer") || SCENES.contains("wale_tiefe") || SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
                 || SCENES.contains("magefight") || SCENES.contains("biome") || SCENES.contains("villages") || SCENES.contains("worldsite")
                 || SCENES.contains("wonder_") || SCENES.contains("endbiome")
                 || SCENES.contains("castleworld") || SCENES.contains("conquest") || SCENES.contains("burgkampf") || SCENES.contains("thronsaal") || SCENES.contains("reiche") || SCENES.contains("reichswelt") || SCENES.contains("grenzen") || SCENES.contains("grenzland") || SCENES.contains("verhandeln") || SCENES.contains("mehrspieler") || SCENES.contains("herrschen") || SCENES.contains("turnier") || SCENES.contains("heerlager")
