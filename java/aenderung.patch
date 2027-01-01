@@ -205,10 +205,10 @@ index 00000000..fc40da30
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
 new file mode 100644
-index 00000000..f215739c
+index 00000000..27665fb7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-@@ -0,0 +1,402 @@
+@@ -0,0 +1,400 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -447,24 +447,23 @@ index 00000000..f215739c
 +        steps.add(Step.command("time set 9500"));
 +        int px = 34;
 +        steps.add(Step.server(level -> {
-+            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + px + 0.5, y[0], OZ + 2.1), 0.0f, new ItemStack(Honour.MEDAL.get(), 3), GameType.SURVIVAL);
-+            crown(guest[0]);
++            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + px + 0.5, y[0], OZ + 2.1), 0.0f, new ItemStack(Honour.MEDAL.get(), 3), GameType.SURVIVAL, HonourShowcase::crown);
 +            hero[0] = soldier(level, y[0], guest[0], SoldierType.KNIGHT, 1, 2, px + 0.5, 4.0, 180.0f);
 +            hero[0].earn(Deed.CROWN, "Graf Gernot");
 +            SoldierType[] types = {SoldierType.SWORDSMAN, SoldierType.ARCHER, SoldierType.SPEARMAN, SoldierType.SWORDSMAN, SoldierType.CROSSBOWMAN, SoldierType.SHIELDBEARER, SoldierType.MAN_AT_ARMS};
 +            for (int i = 0; i < types.length; i++) {
-+                double a = Math.toRadians(40.0 + 100.0 * i / (types.length - 1));
-+                soldier(level, y[0], guest[0], types[i], i, i % 3, px + 0.5 + Math.cos(a) * 6.0, 2.4 + Math.sin(a) * 5.4, 180.0f);
++                double a = Math.toRadians(-62.0 + 150.0 * i / (types.length - 1));
++                soldier(level, y[0], guest[0], types[i], i, i % 3, px + 0.5 + Math.cos(a) * 4.6, 3.2 + Math.sin(a) * 5.6, (float) Math.toDegrees(a) + 90.0f);
 +            }
 +        }));
-+        steps.add(look(y, px - 3.0, 2.0, 0.6, px + 0.5, 1.2, 4.0));
++        steps.add(look(y, px - 3.9, 1.9, 2.3, px + 0.5, 1.25, 3.2));
 +        steps.add(Step.waitTicks(50));
 +        steps.add(Step.screenshot("orden_verdient"));
 +        film(steps, y, "film_orden", 150, f -> {
 +            if (f == 14) {
 +                Minecraft.getInstance().getSingleplayerServer().execute(() -> Honours.decorate((ServerLevel) hero[0].level(), guest[0], hero[0], InteractionHand.MAIN_HAND));
 +            }
-+        }, t -> new Vec3[] {mix(new Vec3(px - 2.9, 2.0, 1.2), new Vec3(px - 1.7, 1.7, 1.9), t), mix(new Vec3(px + 0.4, 1.3, 3.6), new Vec3(px + 0.5, 1.35, 4.2), t)});
++        }, t -> new Vec3[] {mix(new Vec3(px - 3.9, 1.9, 2.2), new Vec3(px - 1.9, 1.7, 2.7), t), mix(new Vec3(px + 0.5, 1.2, 3.1), new Vec3(px + 0.5, 1.3, 3.9), t)});
 +        steps.add(Step.screenshot("orden_getragen"));
 +        // ---------------------------------------------------------------- fünf Orden an fünf Leuten
 +        steps.add(Step.server(level -> {
@@ -514,8 +513,7 @@ index 00000000..f215739c
 +        land(steps, y, 7200, true);
 +        steps.add(look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
 +        steps.add(Step.server(level -> {
-+            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX, y[0], OZ + 62.0), 180.0f, ItemStack.EMPTY, GameType.SURVIVAL);
-+            crown(guest[0]);
++            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX, y[0], OZ + 62.0), 180.0f, ItemStack.EMPTY, GameType.SURVIVAL, HonourShowcase::crown);
 +            BlockPos banner = new BlockPos(OX, y[0], OZ);
 +            BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
 +            level.setBlock(banner, lower, Block.UPDATE_ALL);
@@ -624,6 +622,28 @@ index 35567b2d..361be484 100644
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
+index 72b09c5e..1cd2e926 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseGuest.java
+@@ -25,11 +25,17 @@ final class ShowcaseGuest {
+ 
+     /** Lässt {@code name} mitspielen: an {@code pos}, mit Blick nach {@code yaw}, {@code hand} in der Hand. */
+     static ServerPlayer join(ServerLevel level, String name, Vec3 pos, float yaw, ItemStack hand, GameType mode) {
++        return join(level, name, pos, yaw, hand, mode, guest -> { });
++    }
++
++    /** Wie oben; {@code dress} zieht ihn vorher an (später angezogene Sachen sieht man nicht: Ohne Client merkt der Server nicht, dass sich etwas geändert hat). */
++    static ServerPlayer join(ServerLevel level, String name, Vec3 pos, float yaw, ItemStack hand, GameType mode, java.util.function.Consumer<ServerPlayer> dress) {
+         UUID id = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, name), false);
+         ServerPlayer guest = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+         guest.snapTo(pos.x, pos.y, pos.z, yaw, 0.0f);
+         guest.setItemInHand(InteractionHand.MAIN_HAND, hand);
++        dress.accept(guest);
+         Connection connection = new Connection(PacketFlow.SERVERBOUND);
+         new EmbeddedChannel(connection);
+         level.getServer().getPlayerList().placeNewPlayer(connection, guest, cookie);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/MemorialTabletRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/MemorialTabletRenderer.java
 new file mode 100644
 index 00000000..ca203c23
@@ -1101,13 +1121,13 @@ index 00000000..fa5126b2
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index cfc7d5d5..18538501 100644
+index cfc7d5d5..9ee68a74 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-@@ -595,6 +595,15 @@ final class ModAdvancements extends AdvancementSubProvider {
-                 .text("Order Restored", "Ruhe im Land", "Put down an uprising in one of your castles", "Schlage einen Aufstand in einer deiner Burgen nieder");
-         node("kingdoms/heard_them", "kingdoms/steward", vanilla(Items.BREAD)).when("yielded", p -> granted())
-                 .text("An Open Ear", "Ein offenes Ohr", "Give in to the people during an uprising", "Gib bei einem Aufstand den Leuten nach");
+@@ -653,6 +653,15 @@ final class ModAdvancements extends AdvancementSubProvider {
+                 .when("field_surgeon", p -> granted())
+                 .text("Patched Up", "Wieder zusammengeflickt", "Have a field surgeon bandage one of your wounded soldiers",
+                         "Lass einen Feldscher einen deiner Verwundeten verbinden");
 +        // seit 2.0, Teil 10: Orden und Ehrenmal
 +        node("kingdoms/medal", "kingdoms/field_surgeon", io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL).goal().when("awarded", p -> granted())
 +                .text("For Bravery", "Für Tapferkeit", "Award a medal to a soldier who has done a heroic deed", "Zeichne einen Soldaten nach einer Heldentat mit einem Orden aus");
@@ -1117,9 +1137,9 @@ index cfc7d5d5..18538501 100644
 +                .text("Three Cheers!", "Dreimal hoch!", "Lead a triumph through your settlement after a victory", "Führe nach einem Sieg einen Triumphzug durch deine Siedlung");
 +        node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
 +                .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
-         node("kingdoms/envoy", "kingdoms/realm_castle", () -> io.github.sirschrolli.kingdomsatwar.registry.Envoys.CHARTER.get())
-                 .when("treaty", p -> granted())
-                 .text("At the Negotiating Table", "Am Verhandlungstisch", "Make peace or a treaty with the envoy of a realm",
+         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
+                 .when("backpack", p -> p.has(Backpacks.BACKPACK.get())).when("large", p -> p.has(Backpacks.LARGE_BACKPACK.get()))
+                 .text("Packed and Ready", "Gepackt und bereit", "Get a backpack", "Besorge dir einen Rucksack");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
 index e89964d6..05f63b09 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
