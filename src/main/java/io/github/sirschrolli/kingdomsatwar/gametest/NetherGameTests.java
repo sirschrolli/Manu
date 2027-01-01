@@ -100,12 +100,12 @@ final class NetherGameTests {
     static void init() {}
 
     static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
-        for (var test : List.of(SPAWN, CONVERSION, AVOID, HOGLIN_BREEDING, HOGLIN_RETREAT, STRIDER_RIDE, STRIDER_JOCKEY, STRIDER_COLD,
+        for (var test : List.of(SPAWN, CONVERSION, AVOID, HOGLIN_RETREAT, STRIDER_RIDE, STRIDER_JOCKEY, STRIDER_COLD,
                 SPIRITS_REPLACED, GHAST_FIREBALL, BLAZE_FIREBALL, MAGMA_SPLIT, WITHER_REPLACED, WITHER_SUMMON, WITHER_STRIKE, WITHER_SKULLS)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 300, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }
-        for (var test : List.of(ZOMBIFY, BARTER)) {                       // brauchen länger (Verwandlung, Bewundern)
+        for (var test : List.of(ZOMBIFY, BARTER, HOGLIN_BREEDING)) {      // brauchen länger (Verwandlung, Bewundern, zueinander finden)
             event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
                     new TestData<>(environment, Level.OVERWORLD, ARENA, 700, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
         }

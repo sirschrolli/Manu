@@ -849,7 +849,8 @@ public final class WildDragon {
     String describe() {
         return this.mood + ", Griff bereit in " + this.gripReady + ", am Boden seit " + this.grounded + ", Ziel " + (this.dragon.getTarget() == null ? "keins"
                 : this.dragon.getTarget().getName().getString() + " in " + Math.round(this.dragon.distanceTo(this.dragon.getTarget()) * 10.0f) / 10.0f + " Blöcken")
-                + (this.dragon.isFlying() ? ", fliegt" : ", am Boden") + " bei " + this.dragon.blockPosition().toShortString();
+                + (this.dragon.isFlying() ? ", fliegt" : ", am Boden") + " bei " + this.dragon.blockPosition().toShortString() + (this.stubborn() ? ", lässt sich nicht ablenken" : "")
+                + (this.raid != null ? ", auf Raubzug" : "") + (this.dragon.isFeral() ? "" : ", nicht wild") + (this.dragon.isAsleep() ? ", schläft" : "");
     }
 
     /** (für Tests und Vorführungen) Er hebt gleich ab und greift zu. */

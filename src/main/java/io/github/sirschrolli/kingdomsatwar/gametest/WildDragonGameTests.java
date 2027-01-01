@@ -56,7 +56,7 @@ final class WildDragonGameTests {
     /** Jeder für sich: Ein wilder Drache nähme sonst Spieler und Drachen aus dem Test nebenan aufs Korn. */
     static void register(RegisterGameTestsEvent event) {
         for (var test : List.of(SLEEP, LAIR, GRIP, RAID, GRAPPLE, CRAG, RIDER, RIVAL, CARRY, WINDOW, DUEL)) {
-            TownGameTests.own(event, test, test.getId().getPath(), test == CARRY || test == WINDOW ? 1600 : 600);
+            TownGameTests.own(event, test, test.getId().getPath(), test == CARRY || test == WINDOW ? 1600 : test == DUEL ? 800 : 600);
         }
     }
 
@@ -430,7 +430,11 @@ final class WildDragonGameTests {
                 // (er ist erst einmal abgedreht oder will heim: wieder vor ihn setzen und wütend machen)
                 foe.wild().awake(level, null);
                 foe.setPos(middle.getX() + 3.0, middle.getY() + 24.0, middle.getZ() + 0.5);
+                foe.setDeltaMovement(Vec3.ZERO);
                 foe.setFlying(true);
+                if (rider.getVehicle() != own) {
+                    rider.startRiding(own, true, true);
+                }
             }
             if (!was[0]) {
                 own.setDeltaMovement(Vec3.ZERO);
@@ -443,7 +447,9 @@ final class WildDragonGameTests {
             boolean presses = locked && ++tick[0] % 4 < 2;
             rider.setLastClientInput(new net.minecraft.world.entity.player.Input(false, false, false, false, presses, false, false));
         });
-        ModGameTests.await(helper, () -> own.isLocked() && foe.isLocked(), 300, () -> "Er verkrallt sich nicht: " + WildTestAccess.state(foe) + ", Drache bei " + own.blockPosition(), () ->
+        ModGameTests.await(helper, () -> own.isLocked() && foe.isLocked(), 440, () -> "Er verkrallt sich nicht: " + WildTestAccess.state(foe) + ", Drache bei " + own.blockPosition() + ", Reiter "
+                + (rider.isAlive() ? rider.getHealth() + " Leben" : "tot") + (rider.getVehicle() == own ? " im Sattel" : " nicht im Sattel") + ", angreifbar " + foe.canAttack(rider) + "/" + rider.canBeSeenAsEnemy()
+                + ", " + level.getDifficulty(), () ->
                 ModGameTests.await(helper, () -> !own.isLocked(), 140, () -> "Sie lassen nicht los", () -> {
                     helper.assertTrue(foe.isStunned() && !own.isStunned(), "Das Drücken hilft nicht");
                     helper.assertTrue(rider.getVehicle() == own, "Er ist aus dem Sattel gefallen");

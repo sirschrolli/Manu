@@ -382,14 +382,14 @@ final class SoulShepherdGameTests {
         int[] wisps = {0};
         Vec3[] pen = {null};
         List<Step> steps = List.of(
-                new Step(18, () -> {
+                new Step(22, () -> {                                                             // (der Haken greift im 12. Tick, der Schlag danach erst im 24.)
                     place.accept(9.0);
                     shepherd.forceAttack(SoulShepherdEntity.Attack.HOOK);
                 }, () -> {
                     helper.assertTrue(knight.distanceTo(shepherd) < gap[0] - 2.0, "Der Haken zieht den Ritter nicht heran: " + knight.distanceTo(shepherd));
                     helper.assertTrue(knight.hasEffect(MobEffects.SLOWNESS), "Der Haken verlangsamt den Ritter nicht");
                 }),
-                new Step(30, () -> { }, () -> { }),
+                new Step(26, () -> { }, () -> { }),
                 new Step(22, () -> {
                     place.accept(3.0);
                     shepherd.forceAttack(SoulShepherdEntity.Attack.LANTERN);
