@@ -51,7 +51,7 @@ final class RogueShowcase {
                     rogue(level, stage, type, (type == Bounty.BANDIT_CAPTAIN.get() ? i : first + i * 4 + i % 3), x, 0.0, yaw - (float) x * 3.0f, true);
                 }
             }));
-            steps.add(RulerShowcase.at(stage, 0.0, 1.9, count * 0.62 + 1.5, 0.0, 1.0, 0.0));
+            steps.add(RulerShowcase.at(stage, 0.0, 1.9, count * 0.70 + 1.7, 0.0, 1.0, 0.0));
             steps.add(Step.waitTicks(side == 0 ? 70 : 24));
             steps.add(Step.screenshot("raeuber_" + name + "_" + side));
         }
@@ -153,7 +153,7 @@ final class RogueShowcase {
         Vec3[] middle = {new Vec3(0.0, 0.0, -5.0)};
         film(steps, stage, "film_raeuber_sturm", 240, t -> {
             Vec3 now = fray(middle, t);
-            return new Vec3[] {now.add(mix(new Vec3(-5.6, 2.1, -4.2), new Vec3(4.4, 2.0, -4.0), t)), now.add(0.0, 0.95, 0.0)};
+            return new Vec3[] {now.add(mix(new Vec3(-6.4, 2.3, 0.6), new Vec3(4.6, 2.1, -4.4), t)), now.add(0.0, 0.95, 0.0)};
         });
         steps.add(Step.screenshot("raeuber_kampf"));
         // die Hiebe für sich

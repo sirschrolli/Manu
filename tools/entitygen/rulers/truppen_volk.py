@@ -229,10 +229,10 @@ def geraet(k: Kit) -> None:
         box(m, q, -0.5, 0.5, -0.65, 0.65, *sorted((0.0, 3.2 * d)), "steel_part")
         q = k.sub(q, "2", (0, 0, 3.0 * d), (14 * d, 0, 0))
         box(m, q, -0.36, 0.36, -0.45, 0.45, *sorted((0.0, 2.9 * d)), "blade_edge")
-    b = stiel("wt_fork", -25.0, 12.0)                                                           # Heugabel
-    box(m, b, -2.9, 2.9, -25.9, -25.1, -0.35, 0.35, "iron")
+    b = stiel("wt_fork", -19.0, 13.0)                                                           # Heugabel
+    box(m, b, -2.9, 2.9, -19.9, -19.1, -0.35, 0.35, "iron")
     for x in (-2.6, 0.0, 2.6):
-        box(m, k.sub(b, f"z{int(x * 10) + 30}", (x, -25.6, 0), (7, 0, 0)), -0.26, 0.26, -7.0, 0.2, -0.26, 0.26, "steel_part")
+        box(m, k.sub(b, f"z{int(x * 10) + 30}", (x, -19.6, 0), (7, 0, 0)), -0.26, 0.26, -6.4, 0.2, -0.26, 0.26, "steel_part")
     b = stiel("wt_crook", -24.0, 13.0)                                                          # Hirtenstab
     prev = b
     for i in range(7):
@@ -306,7 +306,7 @@ def materials() -> dict:
         "kittel": P.cloth("field", 0.46, 0.17, 1.8), "kittel_rand": P.cloth("field", 0.38, 0.10, 1.8), "kittel_saum": P.cloth("field", 0.44, 0.18, 1.8, hem=hem("b", 0.5, "charge", 0.5)),
         "ruesche": P.cloth("linen", 0.74, 0.24, 0.8), "mieder": P.cloth("charge", 0.42, 0.10, 1.6, hem=hem("tb", 0.5, "charge", 0.58)), "schnur": P.cloth("linen", 0.60, 0.05, 1.2),
         "kleid": P.cloth("field", 0.46, 0.22, 1.5), "kleid_saum": P.cloth("field", 0.44, 0.24, 1.5, hem=hem("b", 1.0, "charge", 0.5)), "weste2": P.cloth("field", 0.42, 0.08, 2.0, hem=hem("lrb", 0.5, "field", 0.30)),
-        "schuerze": R.schmutz(P.cloth("linen", 0.70, 0.12, 1.9)), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
+        "schuerze": P.cloth("linen", 0.68, 0.13, 1.9), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
         "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
     })
@@ -333,18 +333,18 @@ def build() -> tuple[Model, Kit]:
 LEUTE = {
     "builder": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose h_felt wp_hammer k_tools", c=dict(field="ochre", charge="brown", leather="brown", hide="brown", cloth="brown"), face="m1", hair="short", beard="full", people=0),
     "cartographer": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_beret x_specs wt_quill k_plans k_purse", c=dict(field="moss", charge="ochre", cloth="moss", leather="tan", hide="brown"), face="m6", hair="short", beard="full", people=6),
-    "dragon_keeper": dict(wear="t_jerkin a_scale p_left b_wide s_strips l_hose g_glove wt_crook k_knives", c=dict(field="red", charge="orange", leather="brown", hide="black", cloth="brown"), face="m3", hair="tail", beard="full", people=3),
+    "dragon_keeper": dict(wear="t_jerkin a_scale p_left b_wide s_strips l_hose g_glove wt_crook k_knives", c=dict(field="red", charge="orange", leather="brown", hide="black", cloth="brown"), face="m6", hair="tail", beard="full", people=3),
     "farmer": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_straw wt_fork p_shawl", c=dict(field="moss", charge="brown", border="ochre", leather="brown", hide="brown", cloth="brown"), face="f1", hair="tail", beard="", people=1),
-    "glassblower": dict(wear="t_waist a_rolled n_arms g_glove b_belt t_apron s_apron l_hose wt_pipe", c=dict(field="blue", charge="orange", leather="tan", hide="tan", cloth="night"), face="m2", hair="curls", beard="stache", people=8),
-    "innkeeper": dict(wear="t_bodice a_puffy n_hands b_cord s_dress l_robe t_white k_towel k_keys wt_mug", c=dict(field="wine", charge="green", border="white", leather="brown", hide="brown", cloth="brown"), face="f2", hair="curls", beard="", people=4),
-    "lumberjack": dict(wear="t_waist v_vest a_rolled n_arms n_hands b_wide l_cuffs h_fur wp_hatchet", c=dict(field="red", charge="black", leather="brown", hide="brown", cloth="night", fur="bear"), face="m7", hair="short", beard="full", people=4),
+    "glassblower": dict(wear="t_waist a_rolled n_arms g_glove b_belt t_apron s_apron l_hose wt_pipe", c=dict(field="blue", charge="orange", leather="tan", hide="tan", cloth="night"), face="m8", hair="curls", beard="stache", people=8),
+    "innkeeper": dict(wear="t_bodice a_puffy n_hands b_cord s_dress l_robe t_white k_towel k_keys wt_mug", c=dict(field="wine", charge="green", border="white", leather="brown", hide="brown", cloth="brown"), face="f1", hair="curls", beard="", people=4),
+    "lumberjack": dict(wear="t_waist v_vest a_rolled n_arms n_hands b_wide l_cuffs h_fur wp_hatchet", c=dict(field="red", charge="black", leather="brown", hide="brown", cloth="night", fur="bear"), face="m1", hair="short", beard="full", people=4),
     "merchant": dict(wear="t_court a_court b_sash s_court l_cuffs n_hands h_beret x_feathers k_purse k_keys", c=dict(field="blue", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="m8", hair="curls", beard="goat", people=2),
-    "miner": dict(wear="t_tunic b_belt s_strips a_rolled n_arms g_glove l_wraps h_mine wt_pick k_pack", c=dict(field="grey", charge="brown", leather="brown", hide="black", cloth="brown"), face="m3", hair="short", beard="full", people=6),
-    "smith": dict(wear="n_chest n_arms t_apron s_apron b_wide g_glove l_cuffs wt_tongs", c=dict(field="night", charge="orange", leather="brown", hide="brown", cloth="night"), face="m7", hair="bald", beard="full", people=5),
-    "baker": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose t_white h_bake wt_loaf", c=dict(field="white", charge="ochre", leather="tan", hide="brown", cloth="grey"), face="m2", hair="short", beard="stache", people=10),
-    "butcher": dict(wear="t_waist a_rolled n_arms n_hands b_belt t_white l_hose wt_cleaver", c=dict(field="red", charge="white", leather="brown", hide="black", cloth="grey"), face="m1", hair="short", beard="goat", people=9),
+    "miner": dict(wear="t_tunic b_belt s_strips a_rolled n_arms g_glove l_wraps h_mine wt_pick k_pack", c=dict(field="grey", charge="brown", leather="brown", hide="black", cloth="brown"), face="m1", hair="short", beard="full", people=6),
+    "smith": dict(wear="n_chest n_arms t_apron s_apron b_wide g_glove l_cuffs wt_tongs", c=dict(field="night", charge="orange", leather="brown", hide="brown", cloth="night"), face="m6", hair="bald", beard="full", people=5),
+    "baker": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose t_white h_bake wt_loaf", c=dict(field="white", charge="ochre", leather="tan", hide="brown", cloth="grey"), face="m8", hair="short", beard="stache", people=10),
+    "butcher": dict(wear="t_waist a_rolled n_arms n_hands b_belt t_white l_hose wt_cleaver", c=dict(field="red", charge="white", leather="brown", hide="black", cloth="grey"), face="m6", hair="short", beard="goat", people=9),
     "herbalist": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_wimple k_bag k_basket", c=dict(field="green", charge="white", cloth="moss", leather="brown", hide="brown"), face="f1", hair="long", beard="", people=11),
     "fisher": dict(wear="t_waist a_rolled n_arms n_hands b_belt l_cuffs h_felt wt_rod k_fishes", c=dict(field="moss", charge="blue", leather="tan", hide="brown", cloth="ochre"), face="m6", hair="short", beard="stache", people=7),
     "shepherd": dict(wear="t_rags v_vest a_torn n_arms n_hands b_rope l_wraps h_straw wt_crook", c=dict(field="brown", charge="ochre", leather="tan", hide="brown", cloth="grey", fur="white"), face="m1", hair="wild", beard="full", people=8),
-    "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f2", hair="long", beard="", people=0),
+    "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=0),
 }
