@@ -716,7 +716,7 @@ index 00000000..5cf185e7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 new file mode 100644
-index 00000000..1e5760c8
+index 00000000..ffc35269
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 @@ -0,0 +1,271 @@
@@ -839,7 +839,7 @@ index 00000000..1e5760c8
 +        return Step.server(level -> Court.answer(LORD[0], kind, value));
 +    }
 +
-+    static void window(Deque<Step> steps, String name, java.util.function.Supplier<CourtScreen> screen) {
++    static void window(Deque<Step> steps, String name, java.util.function.Supplier<? extends net.minecraft.client.gui.screens.Screen> screen) {
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(Step.waitTicks(8));
 +        steps.add(Step.screen(minecraft -> screen.get()));
