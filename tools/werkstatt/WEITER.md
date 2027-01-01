@@ -1,6 +1,9 @@
-# Stand 1.1.2027, 0:52 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 18
+# Stand 1.1.2027, 3:50 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 19
 
-**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Schritt 1 (Hauptleute, Mut) und Schritt 2 (Kanonen, Fässer, Mauern) sind mit Vorschau 17 geschickt, Schritt 3 (Reiche gegen Reiche) mit Vorschau 18. **Jetzt: Schritt 4, Aushungern** (Paket `war/leaguer`, dazu `war/TownLeaguer`) → danach Burgen verwalten (erst fragen!) → der Rest.
+**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Schritt 1 (Hauptleute, Mut) und Schritt 2 (Kanonen, Fässer, Mauern) sind mit Vorschau 17 geschickt, Schritt 3 (Reiche gegen Reiche) mit Vorschau 18, Schritt 4 (Aushungern) mit Vorschau 19. **Als Nächstes: Burgen verwalten und der Rest von Teil 10 – erst fragen!** (Karte entworfen). Bis er antwortet: R4 „Meer: nur Wale“ (Kostprobe „Kostprobe Wale.jpg“ geschickt; `tools/wesen/wal.py`,
+`wal_clips.py`, Klassen in `entity/sea/whale`).
+
+**Zwei Kostproben liegen bei ihm (1.1., 3:50, noch ohne Antwort):** „Kostprobe Bürger in 3D.jpg“ (`tools/entitygen/rulers/truppen_volk.py`, 16 Leute; noch nicht im Spiel: Bürger, Dorfbewohner, Händler) und „Kostprobe Wale.jpg“.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -8,6 +11,10 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 19 – Aushungern, Soldaten und Räuber in 3D** (1.1.2027, 3:49; Commit da5200dd, PR-Lauf 53075104151, 1615 Spieltests grün; `kingdomsatwar-2.0.0-vorschau19.jar`, 251 MB; dazu „Java 2.0 Vorschau 19 Aushungern Soldaten und Räuber in 3D.mp4“).
+  Teil 10, Schritt 4: Burgen belagern (`war/leaguer`, `war/TownLeaguer`), Vorräte, Nachschubwagen, nächtliche Ausfälle, weiße Fahne mit drei Antworten, Belagerung der eigenen Siedlung. Dazu die eigenen Soldaten, Räuber und Piraten in 3D (neun feste Hauptleute), gezeichnete Steckbriefe,
+  Gefangene an der Kette, Bildnisse im Heerfenster, saubere Gesichter. Netzwerk-Fassung 39: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind aus dieser JAR übernommen. **Offen: sein Urteil** (gefragt: Aushungern, Soldaten und Räuber von 1 bis 10).
+  Zum Ausprobieren: `/kaw krieg belagern` (dann `zug|ausfall|hunger|fahne`), `/kaw krieg ring`. Seit 166153fc laufen die Spieltests durch `tools/spieltests.sh`: Was im großen Lauf umfällt, wird allein noch einmal geprüft.
 - **Java 2.0 Vorschau 18 – Reiche gegen Reiche** (1.1.2027, 0:51; Commit 4742d17d, PR-Lauf 53055441930, 1605 Spieltests grün; `kingdomsatwar-2.0.0-vorschau18.jar`, 250 MB; dazu „Java 2.0 Vorschau 18 Reiche gegen Reiche.mp4“).
   Teil 10, Schritt 3: Feldschlachten in Akten (Aufmarsch, Pfeilhagel, Sturm, Getümmel), Boten, Karte der Reiche, Vasallen, Landgeschenke, Schlachtfelder mit Fundstücken, Trümmern und Gräbern. Netzwerk-Fassung 38: Server und alle Spieler brauchen sie.
   Der erste Anlauf fiel an `loot_tables` um (Schlachtfeld-Blöcke haben absichtlich keine Beutetabelle, jetzt ausgenommen), der Push-Lauf danach an `feud_battle` (zu früh nachgesehen, Test wartet jetzt). Die erzeugten Dateien sind übernommen. **Offen: sein Urteil** (gefragt: die Schlacht von 1 bis 10).

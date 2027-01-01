@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "caught": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.supply_train.description"
+    },
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.supply_train.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

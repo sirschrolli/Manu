@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "days": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.held_out.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.held_out.title"
+    }
+  },
+  "requirements": [
+    [
+      "days"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
