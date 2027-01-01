@@ -315,6 +315,390 @@ index cf555e98..236c3b05 100644
          for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {
              event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Whales.type(kind),
                      context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.WhaleRenderer(context, kind));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+new file mode 100644
+index 00000000..d0290b6e
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+@@ -0,0 +1,361 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepFishEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.StormEelEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.DeepBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.DeepFish;
++import io.github.sirschrolli.kingdomsatwar.registry.SeaBlocks;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerTerrain;
++import java.util.Deque;
++import java.util.List;
++import java.util.Locale;
++import java.util.function.Predicate;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.tags.FluidTags;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.level.biome.Biome;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Das tiefe Urmeer im Bild (seit 2.0): jede Landschaft ganz unten, der Abbruch am Schelf, Tiefenschlinger und Blitzaal. */
++final class DeepSeaShowcase {
++    /** Ein Ort: sein Name, sein Biom, woran man ihn erkennt, wie weit und hoch die Kamera davon steht. */
++    private record Place(String name, ResourceKey<Biome> biome, Predicate<BlockState> mark, double far, double high) {}
++
++    private static final List<Place> PLACES = List.of(
++            new Place("schlot", UrmeerBiomes.VENT_FIELDS, s -> s.is(SeaBlocks.VENT_ROCK.get()) || s.is(SeaBlocks.HYDROTHERMAL_VENT.get()), 21.0, 9.0),
++            new Place("knochen", UrmeerBiomes.BONE_FIELDS, s -> s.is(Blocks.BONE_BLOCK), 20.0, 7.0),
++            new Place("laternen", UrmeerBiomes.LANTERN_GARDENS, s -> s.is(DeepBlocks.LANTERN_KELP_PLANT.get()), 17.0, 6.0),
++            new Place("kristall", UrmeerBiomes.CRYSTAL_CHASM, s -> s.is(DeepBlocks.DEEP_CRYSTAL.get()), 23.0, 9.0),
++            new Place("graben", UrmeerBiomes.TRENCH, s -> s.is(SeaBlocks.HYDROTHERMAL_VENT.get()) || s.is(SeaBlocks.GLOW_ALGAE.get()), 16.0, 6.0),
++            new Place("leuchttiefe", UrmeerBiomes.GLOW_DEPTHS, s -> s.is(SeaBlocks.GLOW_ALGAE.get()), 16.0, 6.0));
++
++    /** Was die Kamera gerade ansieht. */
++    private static final class Stage {
++        volatile boolean ready;
++        BlockPos spot = BlockPos.ZERO;
++        Vec3 look = Vec3.ZERO;
++        Vec3 eye = Vec3.ZERO;
++        DeepFishEntity fish;
++        LivingEntity prey;
++    }
++
++    private DeepSeaShowcase() {}
++
++    private static ServerLevel sea(ServerLevel any) {
++        return any.getServer().getLevel(UrmeerDimension.LEVEL);
++    }
++
++    private static void prepare(Deque<Step> steps, int distance) {
++        steps.add(Step.command("gamerule spawn_mobs false"));
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.hud(false));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.renderDistance().set(distance);
++            minecraft.options.fov().set(70);
++        }));
++    }
++
++    /** Sucht einen Ort, an dem dieses Biom den Grund bedeckt (mit Platz ringsum), und schickt den Spieler darüber. */
++    private static void locate(Deque<Step> steps, Stage stage, ResourceKey<Biome> key, int nr) {
++        steps.add(Step.server(any -> {
++            stage.ready = false;
++            ServerLevel level = sea(any);
++            var generator = level.getChunkSource().getGenerator();
++            var random = level.getChunkSource().randomState();
++            var resolver = generator.getBiomeSource().createUncachedResolver(random);
++            BlockPos at = null;
++            int skip = nr;
++            search:
++            for (int r = 0; r < 6000; r += 48) {
++                int count = Math.max(1, (int) (Mth.TWO_PI * r / 48));
++                for (int i = 0; i < count; i++) {
++                    double a = Mth.TWO_PI * i / count;
++                    int x = (int) (Math.cos(a) * r);
++                    int z = (int) (Math.sin(a) * r);
++                    int h = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
++                    if (h > -60 || !resolver.getNoiseBiome(x >> 2, h + 2 >> 2, z >> 2).is(key)) {
++                        continue;
++                    }
++                    boolean wide = true;
++                    for (int k = 0; k < 6 && wide; k++) {
++                        int dx = x + (int) (Math.cos(k * 1.047) * 36);
++                        int dz = z + (int) (Math.sin(k * 1.047) * 36);
++                        int g = generator.getBaseHeight(dx, dz, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
++                        wide = Math.abs(g - h) < 26 && resolver.getNoiseBiome(dx >> 2, g + 2 >> 2, dz >> 2).is(key);
++                    }
++                    if (wide && skip-- == 0) {
++                        at = new BlockPos(x, h, z);
++                        break search;
++                    }
++                }
++            }
++            stage.spot = at == null ? BlockPos.ZERO : at;
++            KingdomsAtWar.LOGGER.info("[Showcase] {} bei {}", key.identifier(), at);
++            stage.ready = true;
++        }));
++        steps.add(Step.until(() -> stage.ready, 9000));
++        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in kingdomsatwar:urmeer run tp @s %d %d %d",
++                stage.spot.getX(), stage.spot.getY() + 20, stage.spot.getZ()))));
++        steps.add(Step.until(() -> {
++            Minecraft minecraft = Minecraft.getInstance();
++            return minecraft.level != null && minecraft.player != null && minecraft.level.dimension() == UrmeerDimension.LEVEL
++                    && minecraft.player.distanceToSqr(stage.spot.getX(), stage.spot.getY() + 20, stage.spot.getZ()) < 9.0;
++        }, 2400));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(4000));
++        steps.add(Step.waitTicks(60));
++    }
++
++    private static boolean wet(ServerLevel level, BlockPos pos) {
++        return level.getFluidState(pos).is(FluidTags.WATER);
++    }
++
++    /** Wo in der Nähe am meisten davon steht – und von wo man es frei sieht. */
++    private static void frame(Deque<Step> steps, Stage stage, Place place) {
++        steps.add(Step.server(any -> {
++            stage.ready = false;
++            ServerLevel level = sea(any);
++            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
++            int best = 0;
++            Vec3 middle = Vec3.atCenterOf(stage.spot.above(4));
++            for (int cx = -5; cx <= 5; cx++) {
++                for (int cz = -5; cz <= 5; cz++) {
++                    int n = 0;
++                    double sx = 0.0;
++                    double sy = 0.0;
++                    double sz = 0.0;
++                    for (int dx = 0; dx < 16; dx += 1) {
++                        for (int dz = 0; dz < 16; dz += 1) {
++                            int x = stage.spot.getX() + cx * 12 + dx;
++                            int z = stage.spot.getZ() + cz * 12 + dz;
++                            int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) > 0 ? level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 24 : 0;
++                            for (int y = top; y > top - 52; y -= 2) {
++                                if (place.mark().test(level.getBlockState(at.set(x, y, z)))) {
++                                    n++;
++                                    sx += x;
++                                    sy += y;
++                                    sz += z;
++                                }
++                            }
++                        }
++                    }
++                    if (n > best) {
++                        best = n;
++                        middle = new Vec3(sx / n + 0.5, sy / n + 0.5, sz / n + 0.5);
++                    }
++                }
++            }
++            stage.look = middle;
++            double most = -1.0;
++            for (int i = 0; i < 24; i++) {
++                double a = Mth.TWO_PI * i / 24;
++                Vec3 eye = middle.add(Math.cos(a) * place.far(), place.high(), Math.sin(a) * place.far());
++                int free = 0;
++                for (int k = 0; k <= 24; k++) {
++                    Vec3 p = eye.lerp(middle, k / 28.0);
++                    free += wet(level, BlockPos.containing(p)) && level.getBlockState(BlockPos.containing(p)).getCollisionShape(level, BlockPos.containing(p)).isEmpty() ? 1 : k < 8 ? -6 : 0;
++                }
++                if (free > most) {
++                    most = free;
++                    stage.eye = eye;
++                }
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] {}: {} Blöcke, Mitte {}, Sicht {}", place.name(), best, BlockPos.containing(middle), most);
++            stage.ready = true;
++        }));
++        steps.add(Step.until(() -> stage.ready, 2400));
++    }
++
++    private static void eye(Vec3 eye, Vec3 target) {
++        LocalPlayer player = Minecraft.getInstance().player;
++        Vec3 d = target.subtract(eye);
++        float yaw = (float) (-Mth.atan2(d.x, d.z) * Mth.RAD_TO_DEG);
++        float pitch = (float) (-Mth.atan2(d.y, d.horizontalDistance()) * Mth.RAD_TO_DEG);
++        player.snapTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
++        player.setOldPosAndRot();
++        player.yHeadRot = player.yHeadRotO = yaw;
++    }
++
++    private static void stand(Deque<Step> steps, Stage stage) {
++        steps.add(Step.once(minecraft -> {
++            eye(stage.eye, stage.look);
++            LocalPlayer p = minecraft.player;
++            p.connection.sendCommand(String.format(Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()));
++        }));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.waitForChunks(3000));
++    }
++
++    /** Jede Landschaft ganz unten: erst so dunkel, wie sie ist, dann mit Nachtsicht (damit man die Gestalt beurteilen kann). {@code only}: nur dieser Ort. */
++    static void places(Deque<Step> steps, String only) {
++        prepare(steps, 9);
++        for (Place place : PLACES) {
++            if (!only.isEmpty() && !place.name().equals(only)) {
++                continue;
++            }
++            Stage stage = new Stage();
++            locate(steps, stage, place.biome(), 0);
++            frame(steps, stage, place);
++            steps.add(Step.command("effect clear @s"));
++            stand(steps, stage);
++            steps.add(Step.waitTicks(160));                                                  // (die Augen gewöhnen sich an die Tiefe)
++            steps.add(Step.screenshot("tiefsee_" + place.name()));
++            steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
++            steps.add(Step.waitTicks(30));
++            steps.add(Step.screenshot("tiefsee_" + place.name() + "_hell"));
++            steps.add(Step.command("effect clear @s"));
++            steps.add(Step.waitTicks(20));
++            steps.add(Step.record("film_" + place.name(), 90, f -> { }, f -> 2, t -> {
++                Vec3 d = stage.eye.subtract(stage.look);
++                double a = (t / 90.0 - 0.5) * 0.5;
++                Vec3 turned = new Vec3(d.x * Math.cos(a) - d.z * Math.sin(a), d.y * (1.0 - t / 300.0), d.x * Math.sin(a) + d.z * Math.cos(a));
++                eye(stage.look.add(turned.scale(1.0 - t / 420.0)), stage.look);
++            }));
++        }
++    }
++
++    private static <T extends Mob> T put(ServerLevel level, EntityType<T> type, Vec3 at, float yaw) {
++        T mob = type.create(level, EntitySpawnReason.COMMAND);
++        mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
++        mob.yBodyRot = mob.yHeadRot = yaw;
++        mob.setPersistenceRequired();
++        level.addFreshEntity(mob);
++        return mob;
++    }
++
++    private static Vec3 seen(Entity server, double t, Vec3 otherwise) {
++        Entity e = server == null ? null : Minecraft.getInstance().level.getEntity(server.getId());
++        return e == null ? otherwise : e.getPosition((float) (t - Math.floor(t))).add(0.0, e.getBbHeight() * 0.5, 0.0);
++    }
++
++    /** Ein Taucher vor dem Tiefenschlinger: Lauern, Warnung, Sprung, Festhalten – erst von der Seite, dann von vorn. */
++    static void gulper(Deque<Step> steps) {
++        prepare(steps, 7);
++        Stage stage = new Stage();
++        locate(steps, stage, UrmeerBiomes.LANTERN_GARDENS, 0);
++        frame(steps, stage, PLACES.get(2));
++        for (int view = 0; view < 2; view++) {
++            boolean front = view == 1;
++            steps.add(Step.server(any -> {
++                ServerLevel level = sea(any);
++                clear(level, stage);
++                Vec3 c = open(level, stage);
++                stage.look = c;
++                stage.fish = put(level, DeepFish.GULPER.get(), c.add(0.0, 0.0, -9.5), 0.0f);
++                stage.prey = diver(level, c.add(0.0, 0.3, 5.0));
++                stage.fish.hunt(stage.prey);
++            }));
++            steps.add(Step.waitTicks(4));
++            steps.add(Step.record(front ? "film_schlinger_vorn" : "film_schlinger", 150, f -> { }, f -> 2, t -> {
++                Vec3 fish = seen(stage.fish, t, stage.look);
++                if (front) {
++                    Vec3 prey = seen(stage.prey, t, stage.look);
++                    Vec3 d = prey.subtract(fish);
++                    d = d.lengthSqr() < 4.0 ? new Vec3(0.0, 0.0, 1.0) : d.normalize();
++                    eye(stage.look.add(d.x * 9.0 + 2.2, 1.6, 9.0), fish.add(0.0, 0.3, 0.0));
++                } else {
++                    eye(stage.look.add(12.5, 2.0, -1.0), stage.look.add(0.0, 0.2, -1.5).lerp(fish, 0.35));
++                }
++            }));
++        }
++    }
++
++    /** Der Blitzaal umkreist den Taucher, lädt sich auf und schlägt zu. */
++    static void eel(Deque<Step> steps) {
++        prepare(steps, 7);
++        Stage stage = new Stage();
++        locate(steps, stage, UrmeerBiomes.CRYSTAL_CHASM, 0);
++        frame(steps, stage, PLACES.get(3));
++        steps.add(Step.server(any -> {
++            ServerLevel level = sea(any);
++            clear(level, stage);
++            Vec3 c = open(level, stage);
++            stage.look = c;
++            stage.prey = diver(level, c);
++            stage.fish = put(level, DeepFish.STORM_EEL.get(), c.add(5.0, 0.0, -3.0), 60.0f);
++            stage.fish.hunt(stage.prey);
++        }));
++        steps.add(Step.waitTicks(4));
++        steps.add(Step.record("film_aal", 200, f -> { }, f -> 2, t -> {
++            Vec3 fish = seen(stage.fish, t, stage.look);
++            eye(stage.look.add(7.5, 2.0, 5.5), stage.look.lerp(fish, 0.3));
++        }));
++    }
++
++    private static LivingEntity diver(ServerLevel level, Vec3 at) {
++        LivingEntity diver = net.minecraft.world.entity.decoration.Mannequin.create(EntityTypes.MANNEQUIN, level);
++        diver.snapTo(at.x, at.y, at.z, 200.0f, 0.0f);
++        diver.setNoGravity(true);
++        var health = diver.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
++        if (health != null) {
++            health.setBaseValue(400.0);
++            diver.setHealth(400.0f);
++        }
++        level.addFreshEntity(diver);
++        return diver;
++    }
++
++    private static void clear(ServerLevel level, Stage stage) {
++        for (Entity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(stage.look, stage.look).inflate(64.0), e -> e instanceof Mob || e.getType() == EntityTypes.MANNEQUIN)) {
++            e.discard();
++        }
++    }
++
++    /** Ein Stück freies Wasser in der Nähe: so weit wie möglich nach allen Seiten offen. */
++    private static Vec3 open(ServerLevel level, Stage stage) {
++        Vec3 best = stage.look.add(0.0, 8.0, 0.0);
++        int most = -1;
++        for (int i = 0; i < 160; i++) {
++            double a = i * 2.39996;
++            double r = Math.sqrt(i) * 2.6;
++            int x = Mth.floor(stage.look.x + Math.cos(a) * r);
++            int z = Mth.floor(stage.look.z + Math.sin(a) * r);
++            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 5;
++            int free = 0;
++            for (BlockPos p : BlockPos.betweenClosed(x - 14, y - 2, z - 12, x + 14, y + 4, z + 10)) {
++                free += level.getBlockState(p).is(Blocks.WATER) ? 1 : 0;
++            }
++            if (free > most) {
++                most = free;
++                best = new Vec3(x + 0.5, y + 0.5, z + 0.5);
++            }
++        }
++        return best;
++    }
++
++    /** Senkrecht hinab: vom Rand des Schelfs in den Abgrund, zweihundert Ticks lang. */
++    static void dive(Deque<Step> steps) {
++        prepare(steps, 10);
++        Stage stage = new Stage();
++        locate(steps, stage, UrmeerBiomes.CRYSTAL_CHASM, 1);
++        steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
++        double top = UrmeerTerrain.SEA_LEVEL + 14.0;
++        steps.add(Step.record("film_hinab", 260, f -> { }, f -> 1, t -> {
++            double k = t / 260.0;
++            k = k * k * (3.0 - 2.0 * k);
++            double y = Mth.lerp(k, top, stage.spot.getY() + 12.0);
++            Vec3 at = new Vec3(stage.spot.getX() + 0.5, y, stage.spot.getZ() + 0.5);
++            double a = k * 2.2;
++            eye(at, at.add(Math.cos(a) * 10.0, -6.0 + 3.0 * k, Math.sin(a) * 10.0));
++        }));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 2b9dcf98..2e767d5b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -188,6 +188,12 @@ final class Showcase {
+                 case "eigene_tempo" -> OwnTroopShowcase.pace(steps);
+                 case "wale_meer" -> WhaleShowcase.surface(steps);
+                 case "wale_tiefe" -> WhaleShowcase.below(steps);
++                case "tiefsee" -> DeepSeaShowcase.places(steps, "");
++                case "tiefsee_schlot", "tiefsee_knochen", "tiefsee_laternen", "tiefsee_kristall", "tiefsee_graben", "tiefsee_leuchttiefe" ->
++                        DeepSeaShowcase.places(steps, scene.trim().substring(8));
++                case "tiefsee_schlinger" -> DeepSeaShowcase.gulper(steps);
++                case "tiefsee_aal" -> DeepSeaShowcase.eel(steps);
++                case "tiefsee_hinab" -> DeepSeaShowcase.dive(steps);
+                 case "alltag_reihe" -> CivilShowcase.line(steps);
+                 case "alltag_platz" -> CivilShowcase.square(steps);
+                 case "alltag_arbeit" -> CivilShowcase.work(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java
 new file mode 100644
 index 00000000..1810b473
@@ -893,10 +1277,10 @@ index 00000000..fa27c0c6
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/deep/DeepFishEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/deep/DeepFishEntity.java
 new file mode 100644
-index 00000000..b3ec2e1b
+index 00000000..6a4f7db0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/deep/DeepFishEntity.java
-@@ -0,0 +1,481 @@
+@@ -0,0 +1,486 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.sea.deep;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
@@ -1215,6 +1599,11 @@ index 00000000..b3ec2e1b
 +            }
 +        }
 +        this.setTarget(this.prey);
++    }
++
++    /** Hetzt ihn auf jemanden (für Vorführung und Prüfung; von selbst jagt er nur Spieler und wer ihn verletzt). */
++    public void hunt(LivingEntity prey) {
++        this.prey = prey;
 +    }
 +
 +    protected boolean sees(LivingEntity e) {
@@ -2202,10 +2591,10 @@ index ad4d9e92..d743b704 100644
          boolean cold = biome.is(Tags.Biomes.IS_COLD_OVERWORLD) || biome.is(Tags.Biomes.IS_SNOWY);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
 new file mode 100644
-index 00000000..e392af53
+index 00000000..9fb0865c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
-@@ -0,0 +1,418 @@
+@@ -0,0 +1,419 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2390,7 +2779,9 @@ index 00000000..e392af53
 +        }
 +        for (ResourceKey<Biome> key : List.of(UrmeerBiomes.TRENCH, UrmeerBiomes.GLOW_DEPTHS, UrmeerBiomes.KELP_FOREST, UrmeerBiomes.VENT_FIELDS, UrmeerBiomes.BONE_FIELDS,
 +                UrmeerBiomes.LANTERN_GARDENS, UrmeerBiomes.CRYSTAL_CHASM)) {
-+            var mobs = biomes.getOrThrow(key).value().getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap();
++            var mobs = biomes.getOrThrow(key).value().getModifiedEnvironmentAttributes()
++                    .applyModifier(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS, net.minecraft.world.level.biome.MobSpawnSettings.EMPTY)
++                    .getMobsToSpawn(net.minecraft.world.entity.MobCategory.MONSTER).unwrap();
 +            helper.assertTrue(mobs.stream().anyMatch(s -> s.value().type() == DeepFish.GULPER.get()) && mobs.stream().anyMatch(s -> s.value().type() == DeepFish.STORM_EEL.get()),
 +                    "Keine bösen Fische in " + key.identifier());
 +        }
@@ -2530,7 +2921,7 @@ index 00000000..e392af53
 +                }
 +                if (held[0] == 12) {
 +                    fish.hurtServer(level, level.damageSources().playerAttack(player), 60.0f);
-+                    fish.invulnerableTime = 0;
++                    fish.setInvulnerableTime(0);
 +                }
 +            } else if (held[0] > 12) {
 +                freed[0] = true;
@@ -2585,8 +2976,7 @@ index 00000000..e392af53
 +        cow.setNoAi(true);
 +        cow.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
 +        level.addFreshEntity(cow);
-+        // (ob sie im Wasser ist, merkt sie erst in ihrem ersten Tick)
-+        cow.updateFluidInteraction();
++        cow.tick();                                 // (ob sie im Wasser ist, merkt sie erst in ihrem ersten Tick)
 +        return cow;
 +    }
 +
