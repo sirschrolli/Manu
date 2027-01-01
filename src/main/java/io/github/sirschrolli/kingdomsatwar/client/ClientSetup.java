@@ -235,6 +235,9 @@ public final class ClientSetup {
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.MonsterArmorLayer<>(player, parts));
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer<>(player, armorParts));
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer<>(player, gear));
+                // die Rüstung Schrollis (seit 2.0)
+                player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorArmourLayer<>(player,
+                        skin == net.minecraft.world.entity.player.PlayerModelType.SLIM));
                 // der Rucksack auf dem Rücken (seit 2.0)
                 player.addLayer(new io.github.sirschrolli.kingdomsatwar.client.accessory.BackpackLayer(player, straps));
             }
@@ -244,6 +247,7 @@ public final class ClientSetup {
             stand.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.MonsterArmorLayer<>(stand, parts));
             stand.addLayer(new io.github.sirschrolli.kingdomsatwar.client.armor.ArmorPartsLayer<>(stand, armorParts));
             stand.addLayer(new io.github.sirschrolli.kingdomsatwar.client.creator.CreatorGearLayer<>(stand, gear));
+            stand.addLayer(new io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorArmourLayer<>(stand, false));
         }
     }
 
@@ -252,6 +256,8 @@ public final class ClientSetup {
         io.github.sirschrolli.kingdomsatwar.client.renderer.golem.GolemRenderers.registerSpecialRenderers(event);
         event.register(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("world_eater_trophy"),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.WorldEaterTrophyRenderer.ItemRenderer.Unbaked.MAP_CODEC);
+        event.register(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("creator_ware"),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorWareRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent

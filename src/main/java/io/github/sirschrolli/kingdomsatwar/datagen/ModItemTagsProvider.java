@@ -541,6 +541,23 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.MELEE_WEAPON_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
         add(ItemTags.SHARP_WEAPON_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
         add(Tags.Items.MELEE_WEAPON_TOOLS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
+        // die Beute der Vorschau 29: seine Rüstung, sein Speer und die Lichtklinge
+        // (wie die übrigen Stücke des Schöpfers verzauberbar, aber ohne Rüstungsbesatz: Er säße nicht auf ihrer eigenen Form)
+        add(ItemTags.HEAD_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM);
+        add(ItemTags.CHEST_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS);
+        add(ItemTags.LEG_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT);
+        add(ItemTags.FOOT_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
+        for (var all : List.of(ItemTags.ARMOR_ENCHANTABLE, ItemTags.EQUIPPABLE_ENCHANTABLE, Tags.Items.ARMORS)) {
+            add(all, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM,
+                    io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT,
+                    io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
+        }
+        for (var weapon : List.of(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.HEAVEN_SPEAR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.LIGHT_BLADE)) {
+            add(ItemTags.MELEE_WEAPON_ENCHANTABLE, weapon);
+            add(ItemTags.SHARP_WEAPON_ENCHANTABLE, weapon);
+            add(ItemTags.FIRE_ASPECT_ENCHANTABLE, weapon);
+            add(Tags.Items.MELEE_WEAPON_TOOLS, weapon);
+        }
         add(Tags.Items.ARMORS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_HALO,
                 io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_RINGS);
 

@@ -294,13 +294,14 @@ final class HeroAnimator {
         pose.take(MOTION, this.act);
         pose.busy = this.ground.busy();
         ItemStack weapon = entity.getMainHandItem();
-        boolean whirls = this.use == Use.HOLD && this.holds.equals("stab_wirbel");
-        pose.trail = weapon.getItem() instanceof DragonboneItem bone ? Dragonbone.glow(bone.type()) : HeroTrailLayer.STEEL;
+        boolean whirls = this.use == Use.HOLD && this.holds.endsWith("_wirbel");
+        pose.trail = weapon.getItem() instanceof DragonboneItem bone ? Dragonbone.glow(bone.type())
+                : this.style == HeroStyle.HEAVEN ? HeroTrailLayer.HEAVEN : this.style == HeroStyle.LIGHT ? HeroTrailLayer.LIGHT : HeroTrailLayer.STEEL;
         if (this.slashing()) {
             pose.ribbon = this.ribbon(left, HeldGrip.reach(weapon, left, this.style), null);
         } else if (whirls) {
-            pose.ribbon = this.wheel(clip("stab_wirbel"), left, HeldGrip.reach(weapon, left, this.style));
-            pose.counter = this.wheel(clip("stab_wirbel"), left, -HeldGrip.tail(weapon, left, this.style));
+            pose.ribbon = this.wheel(clip(this.holds), left, HeldGrip.reach(weapon, left, this.style));
+            pose.counter = this.wheel(clip(this.holds), left, -HeldGrip.tail(weapon, left, this.style));
         }
         if (viewed) {
             HeroPose own = new HeroPose(MOTION.size());
@@ -319,8 +320,8 @@ final class HeroAnimator {
             own.holding = pose.holding;
             own.trail = pose.trail;
             if (whirls) {
-                own.ribbon = this.wheel(clip("stab_wirbel_ich"), left, HeldGrip.reach(weapon, left, this.style));
-                own.counter = this.wheel(clip("stab_wirbel_ich"), left, -HeldGrip.tail(weapon, left, this.style));
+                own.ribbon = this.wheel(clip(this.holds + "_ich"), left, HeldGrip.reach(weapon, left, this.style));
+                own.counter = this.wheel(clip(this.holds + "_ich"), left, -HeldGrip.tail(weapon, left, this.style));
             } else if (pose.ribbon != null) {
                 own.ribbon = this.ribbon(left, HeldGrip.reach(weapon, left, this.style), own.limits);
             }
@@ -566,13 +567,20 @@ final class HeroAnimator {
         }
         this.dig = 0.0f;
         this.alert = this.time;
-        this.play(name, 1.0f, false, false);
-        this.at = 0.0f;
+        // (die Lichtsichel ist ein Hieb wie jeder andere, nur eben auf die rechte Taste)
+        boolean blow = name.equals("licht_sichel");
+        this.play(name, 1.0f, blow, false);
+        if (!blow) {
+            this.at = 0.0f;
+        }
     }
+
+    /** Bewegungen mit beiden Händen und eigener Sicht ({@code …_ich}), die kein gewöhnlicher Hieb sind. */
+    private static final java.util.Set<String> SHOWN = java.util.Set.of("rapier_parade", "rohr_los", "buechse_los", "himmel_stoss", "licht_welt");
 
     /** Läuft gerade so eine Bewegung? */
     private boolean shows() {
-        return this.clip != null && !this.swing && (this.clip.name.equals("rapier_parade") || this.clip.name.equals("rohr_los") || this.clip.name.equals("buechse_los"));
+        return this.clip != null && !this.swing && SHOWN.contains(this.clip.name);
     }
 
     /** Beginnt eine Bewegung – bei Hieben so weit vorn, dass die Klinge gut zwei Ticks nach dem Klick beim Gegner ist. */
@@ -889,6 +897,9 @@ final class HeroAnimator {
         boolean uses = entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.MAIN_HAND;
         if (this.style == HeroStyle.STAFF) {
             return uses && main.getItem() instanceof BattleStaffItem ? "stab_wirbel" : "";
+        }
+        if (this.style == HeroStyle.HEAVEN) {
+            return uses ? "himmel_wirbel" : "";
         }
         if (this.style == HeroStyle.BLOWPIPE) {
             return uses ? "rohr_zielt" : "";

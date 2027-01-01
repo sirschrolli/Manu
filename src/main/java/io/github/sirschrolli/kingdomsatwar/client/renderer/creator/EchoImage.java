@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Das Wesen hinter einem Abbild aus Licht (seit 2.0): Es lebt nur im Bild, gehört zu keiner Welt, und macht die eine Bewegung, mit der es zuschlägt. */
 final class EchoImage {
+    /** Eigene Nummern, damit niemand ein Abbild mit einem Wesen der Welt verwechselt. */
+    private static int number = -1_310_000_000;
     private @Nullable LivingEntity body;
     private @Nullable EntityRenderState state;
     private int ticks = -1;
@@ -39,6 +41,7 @@ final class EchoImage {
             Entity made = BuiltInRegistries.ENTITY_TYPE.getValue(id).create(minecraft.level, EntitySpawnReason.LOAD);
             if (made instanceof LivingEntity living) {
                 this.body = living;
+                living.setId(number--);                                   // (ohne Nummer wirft jedes Nachsehen in seinen Werten einen Fehler)
                 living.noPhysics = true;
                 living.setSilent(true);
                 if (living instanceof Mob mob) {
@@ -61,7 +64,7 @@ final class EchoImage {
     }
 
     private void fail(RuntimeException error) {
-        KingdomsAtWar.LOGGER.debug("Ein Abbild lässt sich nicht zeichnen", error);
+        KingdomsAtWar.LOGGER.warn("Ein Abbild lässt sich nicht zeichnen", error);
         this.broken = true;
         this.body = null;
         this.state = null;
@@ -139,7 +142,7 @@ final class EchoImage {
         PoseStack.Pose before = poses.last().copy();
         poses.pushPose();
         try {
-            renderer(this.body).submit(this.state, poses, new LightCollector(collector, tint), camera);
+            renderer(this.body).submit(this.state, poses, new LightCollector(collector, tint, this.body instanceof DragonBossEntity ? 1 : 4), camera);
         } catch (RuntimeException error) {
             this.fail(error);
             while (!poses.last().pose().equals(before.pose())) {

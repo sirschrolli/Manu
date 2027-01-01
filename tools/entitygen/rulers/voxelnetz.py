@@ -1,5 +1,5 @@
 """
-Große Dinge aus kleinen Würfeln für Schrollis Kampf (seit Vorschau 30): Eine Gestalt ist ein Gitter aus vollen und leeren Zellen mit Farbe und Leuchten je Zelle. Hier wird daraus ein
+Große Dinge aus kleinen Würfeln für Schrollis Kampf (seit Vorschau 29): Eine Gestalt ist ein Gitter aus vollen und leeren Zellen mit Farbe und Leuchten je Zelle. Hier wird daraus ein
 Netz aus möglichst großen Rechtecken mit einem gemeinsamen Bild – im selben Format wie Schrolli selbst (creator/<name>.mesh, gelesen von CreatorShape).
 """
 from __future__ import annotations

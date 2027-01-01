@@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.spell;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.sky.GlowRenderTypes;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.model.spell.SpellFxModels;
@@ -245,7 +246,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         }
         float len = (float) length;
         float width = s.size;
-        RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, -s.age * 0.18f);
+        RenderType type = GlowRenderTypes.swirl(BEAM, 0.0f, -s.age * 0.18f);
         int glow = scale(s.color, 0.8f * intensity);
         int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), intensity);
         float repeat = len / Math.max(0.5f, width * 5.0f);
@@ -256,7 +257,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> cross(pose, buffer, len, width * 0.8f, repeat, core));
         poseStack.popPose();
         // Schein an Stab und Ziel
-        RenderType halo = RenderTypes.energySwirl(HALO, 0.0f, 0.0f);
+        RenderType halo = GlowRenderTypes.swirl(HALO, 0.0f, 0.0f);
         for (int end = 0; end < 2; end++) {
             Vec3 at = end == 0 ? Vec3.ZERO : s.end;
             float size = width * (end == 0 ? 3.0f : 4.5f) * (1.0f + 0.15f * Mth.sin(s.age * 1.3f + end));
@@ -332,7 +333,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         }
         float height = s.param * rise * (0.7f + 0.3f * fade);
         float radius = s.size * (0.9f + 0.1f * Mth.sin(s.age * 0.9f)) * (0.6f + 0.4f * fade);
-        RenderType type = RenderTypes.energySwirl(PILLAR, 0.0f, s.age * 0.07f);
+        RenderType type = GlowRenderTypes.swirl(PILLAR, 0.0f, s.age * 0.07f);
         int outer = scale(s.color, 0.85f * intensity);
         int inner = scale(ARGB.srgbLerp(0.55f, s.color, 0xFFFFFF), intensity);
         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
@@ -340,7 +341,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             tube(pose, buffer, radius * 0.55f, height * 1.05f, inner);
         });
         // Schein am Fuß
-        RenderType halo = RenderTypes.energySwirl(HALO, 0.0f, 0.0f);
+        RenderType halo = GlowRenderTypes.swirl(HALO, 0.0f, 0.0f);
         int base = scale(s.color, 0.7f * intensity);
         poseStack.pushPose();
         poseStack.translate(0.0f, 0.05f, 0.0f);
@@ -428,7 +429,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         Vec3 side = new Vec3(-fwd.z, 0.0, fwd.x);
         float half = s.size * 0.5f * (0.75f + 0.25f * grow);
         float bulge = SpellFxEntity.CRESCENT_BULGE;
-        RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, -s.age * 0.3f);
+        RenderType type = GlowRenderTypes.swirl(BEAM, 0.0f, -s.age * 0.3f);
         int glow = scale(s.color, 0.7f * intensity);
         int core = scale(ARGB.srgbLerp(0.75f, s.color, 0xFFFFFF), intensity);
         int ghost = scale(s.color, 0.35f * intensity);
@@ -572,7 +573,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         if (intensity <= 0.01f || radius <= 0.05f) {
             return;
         }
-        RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, s.age * 0.08f);
+        RenderType type = GlowRenderTypes.swirl(BEAM, 0.0f, s.age * 0.08f);
         int glow = scale(s.color, 0.55f * intensity);
         int core = scale(ARGB.srgbLerp(0.55f, s.color, 0xFFFFFF), 0.75f * intensity);
         float trail = radius * 0.6f;
@@ -597,7 +598,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         if (intensity <= 0.01f || radius <= 0.05f) {
             return;
         }
-        RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, s.age * 0.12f);
+        RenderType type = GlowRenderTypes.swirl(BEAM, 0.0f, s.age * 0.12f);
         int glow = scale(s.color, 0.75f * intensity);
         int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), intensity);
         float h = SpellFxEntity.SHOCKWAVE_HEIGHT;

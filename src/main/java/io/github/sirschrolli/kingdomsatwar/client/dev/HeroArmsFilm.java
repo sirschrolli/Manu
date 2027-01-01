@@ -57,17 +57,17 @@ final class HeroArmsFilm {
     private HeroArmsFilm() {}
 
     /** Was der Server in jedem Bild tut. */
-    private interface Script {
+    interface Script {
         void at(ServerLevel level, int frame);
     }
 
     /** Die Spieler dieser Szene (auf dem Server). */
-    private static final class Play {
+    static final class Play {
         final Set set = new Set();
         final List<LivingEntity> cast = new ArrayList<>();
     }
 
-    private static void begin(Deque<Step> steps, Play play) {
+    static void begin(Deque<Step> steps, Play play) {
         HeroFilmShowcase.open(steps, play.set);
         steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
         // (freie Sicht: vorn am Weg nur kurzer Rasen)
@@ -85,7 +85,7 @@ final class HeroArmsFilm {
     }
 
     /** Die Mitte zwischen zweien (nach Osten), sanft verfolgt: Die Kamera verliert keinen von beiden. */
-    private static final class Follow {
+    static final class Follow {
         private double x = Double.NaN;
 
         double between(Play play, int a, int b, double fallback) {
@@ -95,7 +95,7 @@ final class HeroArmsFilm {
         }
     }
 
-    private static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
+    static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
         Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
         man.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(new GameProfile(new UUID(0L, skin), "Held" + skin)));
         man.snapTo(OX + x, play.set.stage.y, OZ + z, yaw, 0.0f);
@@ -113,7 +113,7 @@ final class HeroArmsFilm {
         return man;
     }
 
-    private static Mob zombie(ServerLevel level, Play play, int look, double x, double z, float yaw, float life) {
+    static Mob zombie(ServerLevel level, Play play, int look, double x, double z, float yaw, float life) {
         Revenant zombie = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
         zombie.setLook(Revenant.Look.values()[look % Revenant.Look.values().length]);
         zombie.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
@@ -125,12 +125,12 @@ final class HeroArmsFilm {
         return zombie;
     }
 
-    private static void swing(LivingEntity who) {
+    static void swing(LivingEntity who) {
         who.swing(InteractionHand.MAIN_HAND, who.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), true);
     }
 
     /** Ein Hieb, der sitzt. */
-    private static void hurt(ServerLevel level, LivingEntity victim, LivingEntity by, float damage, double push) {
+    static void hurt(ServerLevel level, LivingEntity victim, LivingEntity by, float damage, double push) {
         victim.setInvulnerableTime(0);
         victim.damageCooldownTime = 0;
         victim.hurtServer(level, level.damageSources().mobAttack(by), damage);
@@ -168,7 +168,7 @@ final class HeroArmsFilm {
         steps.add(Step.waitTicks(4));
     }
 
-    private static Vec3 lerp(Vec3 a, Vec3 b, double k) {
+    static Vec3 lerp(Vec3 a, Vec3 b, double k) {
         double t = Math.clamp(k, 0.0, 1.0);
         return a.lerp(b, t * t * (3.0 - 2.0 * t));
     }

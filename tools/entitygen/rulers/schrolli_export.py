@@ -108,9 +108,9 @@ def beweglich(m: Model) -> list[str]:
     return [b for b in m.bones if b in fest]
 
 
-def netz(m: Model, leuchtet: dict) -> tuple[bytes, dict]:
+def netz(m: Model, leuchtet: dict, knochen: list[str] | None = None) -> tuple[bytes, dict]:
     """Die Flächen je beweglichem Knochen: was fest daran sitzt, ist eingerechnet; was ganz in anderen Teilen steckt, fällt weg."""
-    knochen = beweglich(m)
+    knochen = knochen or beweglich(m)
     nr = {b: i for i, b in enumerate(knochen)}
     # zu jedem Knochen sein nächster beweglicher und die feste Lage darin
     halt: dict[str, tuple[int, np.ndarray, np.ndarray]] = {}

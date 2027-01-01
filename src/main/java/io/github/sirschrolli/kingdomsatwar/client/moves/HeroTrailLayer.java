@@ -12,6 +12,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 /** Die Spur, die eine schnelle Klinge in die Luft zeichnet (seit 2.0), wie bei den Herrschern der Reiche – nur zarter. */
 public final class HeroTrailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final int STEEL = 0xEEF4FF;
+    /** Der Himmelsspeer zieht Sternenlicht hinter sich her, die Lichtklinge Gold. */
+    static final int HEAVEN = 0xA8DCFF;
+    static final int LIGHT = 0xFFDC84;
 
     public HeroTrailLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);

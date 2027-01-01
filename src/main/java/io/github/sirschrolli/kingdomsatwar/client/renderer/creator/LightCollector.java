@@ -45,10 +45,13 @@ final class LightCollector implements SubmitNodeCollector {
     private static final int NIGHT = 0x2A3A78;
     private final SubmitNodeCollector real;
     private final int tint;
+    /** Wie oft das Licht aufgetragen wird: Dunkle Felle brauchen mehr davon als helle Schuppen. */
+    private final int coats;
 
-    LightCollector(SubmitNodeCollector real, int tint) {
+    LightCollector(SubmitNodeCollector real, int tint, int coats) {
         this.real = real;
         this.tint = tint;
+        this.coats = coats;
     }
 
     /** Dieselbe Textur wie {@code type}, aber einmal als Licht und einmal durchscheinend; ist sie nicht zu lesen, ein blankes Weiß. */
@@ -69,7 +72,7 @@ final class LightCollector implements SubmitNodeCollector {
                     }
                 }
             } catch (ReflectiveOperationException | RuntimeException error) {
-                KingdomsAtWar.LOGGER.debug("Abbild: Textur nicht lesbar", error);
+                KingdomsAtWar.LOGGER.warn("Abbild: Textur nicht lesbar", error);
             }
             return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
         });
@@ -85,7 +88,9 @@ final class LightCollector implements SubmitNodeCollector {
         RenderType[] types = light(type);
         int shown = (this.tint >>> 24) * 7 / 8;
         this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
-        this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
+        for (int i = 0; i < this.coats; i++) {
+            this.real.order(2 + i).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
+        }
     }
 
     @Override

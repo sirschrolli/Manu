@@ -43,5 +43,7 @@ public final class CreatorRenderers {
         event.registerEntityRenderer(ModEntities.CREATOR_WORK.get(), CreatorWorkRenderer::new);
         event.registerEntityRenderer(ModEntities.CREATOR_COLOSSUS.get(), CreatorColossusRenderer::new);
         event.registerEntityRenderer(ModEntities.CREATOR_VISTA.get(), CreatorVistaRenderer::new);
+        event.registerEntityRenderer(ModEntities.CREATOR_SHOT.get(), CreatorShotRenderer::new);
+        event.registerEntityRenderer(ModEntities.WORLD_ORB.get(), WorldOrbRenderer::new);
     }
 }

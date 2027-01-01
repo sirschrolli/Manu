@@ -303,7 +303,7 @@ final class StoryGameTests {
         Set<String> bosses = new LinkedHashSet<>(BattleThemes.bosses().keySet());
         bosses.addAll(BattleThemes.miniBosses().keySet());
         bosses.remove("anni2");     // dieselbe Anni, nur schlimmer
-        bosses.addAll(List.of("schrolli", "schrolli_true", "schrolli_almighty", "realm_lord", "ender_dragon", "wither"));
+        bosses.addAll(List.of("schrolli", "schrolli_true", "schrolli_almighty", "schrolli_eternal", "realm_lord", "ender_dragon", "wither"));
         Set<String> lines = new LinkedHashSet<>();
         bosses.forEach(boss -> lines.add("boss_" + boss));
         return lines;

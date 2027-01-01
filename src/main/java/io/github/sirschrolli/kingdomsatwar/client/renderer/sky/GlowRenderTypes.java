@@ -10,6 +10,7 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.neoforged.api.distmarker.Dist;
@@ -31,6 +32,12 @@ public final class GlowRenderTypes {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();
 
+    /** Wie die Strahlen und Wirbel der Zauber ({@code RenderTypes.energySwirl}), aber ohne in die Tiefe zu schreiben: Ein Strahl verdeckt nicht, was hinter ihm leuchtet. */
+    public static final RenderPipeline SWIRL = RenderPipelines.ENERGY_SWIRL.toBuilder()
+            .withLocation(KingdomsAtWar.id("pipeline/swirl"))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .build();
+
     private static final Function<Identifier, RenderType> TYPES = Util.memoize(texture -> RenderType.create(KingdomsAtWar.MODID + "_glow",
             RenderSetup.builder(GLOW).withTexture("Sampler0", texture).sortOnUpload().createRenderSetup()));
 
@@ -41,8 +48,15 @@ public final class GlowRenderTypes {
         return TYPES.apply(texture);
     }
 
+    /** Ein Strahl oder Wirbel, dessen Textur um {@code u}, {@code v} gewandert ist. */
+    public static RenderType swirl(Identifier texture, float u, float v) {
+        return RenderType.create(KingdomsAtWar.MODID + "_swirl", RenderSetup.builder(SWIRL).setOitPipelines(RenderPipelines.OIT_ENERGY_SWIRL).withTexture("Sampler0", texture)
+                .setTextureTransform(new TextureTransform.OffsetTextureTransform(u, v)).useLightmap().useOverlay().sortOnUpload().createRenderSetup());
+    }
+
     @SubscribeEvent
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(GLOW);
+        event.registerPipeline(SWIRL);
     }
 }

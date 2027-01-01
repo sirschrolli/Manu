@@ -29,7 +29,8 @@ final class OwnView {
         static final Limits TOOL = new Limits(14.0f, 0.30f, 0.74f, 36.0f, 42.0f);
 
         static Limits of(HeroStyle style, boolean digging) {
-            return digging || style == HeroStyle.TOOL ? TOOL : style == HeroStyle.POLE || style == HeroStyle.STAFF ? POLE : style.two ? HEAVY : PLAIN;
+            return digging || style == HeroStyle.TOOL ? TOOL
+                    : style == HeroStyle.POLE || style == HeroStyle.STAFF || style == HeroStyle.HEAVEN ? POLE : style.two ? HEAVY : PLAIN;
         }
 
         /** Mitten im Hieb ({@code k} = 1) darf die Klinge weit ausholen, auch einmal aus dem Bild heraus. */

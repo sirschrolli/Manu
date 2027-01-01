@@ -2617,6 +2617,8 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
                 level.addFreshEntity(item);
             }
         }
+        // jedem, der dabei war, ein Stück seiner Rüstung oder seiner Waffen, das er noch nicht hat
+        io.github.sirschrolli.kingdomsatwar.creator.CreatorTrophies.award(level, this.center(), spot, 160.0);
         net.minecraft.world.entity.ExperienceOrb.award(level, spot, XP_REWARD);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, spot.x, spot.y + 1.0, spot.z, 80, 1.0, 1.5, 1.0, 0.4);
         Component message = Component.translatable("message.kingdomsatwar.schrolli.defeated").withColor(0xFFD24A);

@@ -2742,6 +2742,58 @@ public class ModLanguageProvider extends LanguageProvider {
         }
     }
 
+    /** Was Schrolli seit Vorschau 29 zurücklässt: seine Rüstung, sein Speer, die Lichtklinge und die Weltkugel. */
+    private void creatorSpoils() {
+        text("message.kingdomsatwar.creator.spoil", "His spoils are yours: %s (%s of %s)", "Seine Beute gehört dir: %s (%s von %s)");
+        String whole = "All four pieces: every sixth full hit calls down a star";
+        String alle = "Alle vier Teile: Jeder sechste volle Hieb ruft einen Stern herab";
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM, "Winged Circlet of the Creator", "Flügelreif des Schöpfers");
+        lore("creator_diadem", "The golden circlet he wore (5 armour, 4 toughness)", "Der goldene Reif, den er trug (5 Rüstung, 4 Härte)");
+        text(ModItems.loreKey("creator_diadem", 2), "Time obeys you: projectiles flying at you lose almost all their speed",
+                "Die Zeit gehorcht dir: Geschosse, die auf dich zufliegen, verlieren fast allen Schwung");
+        text(ModItems.loreKey("creator_diadem", 3), whole, alle);
+        text(ModItems.loreKey("creator_diadem", 4), "It never breaks", "Er zerbricht nie");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS, "Muscle Cuirass of the Creator", "Muskelpanzer des Schöpfers");
+        lore("creator_cuirass", "Gold and marble, the sunstone at its heart (11 armour, 4 toughness)", "Gold und Marmor, im Herzen der Sonnenstein (11 Rüstung, 4 Härte)");
+        text(ModItems.loreKey("creator_cuirass", 2), "Below 30 % health light bursts from it: it hurls foes back and shields you (once a minute)",
+                "Unter 30 % Leben bricht Licht hervor: Es wirft Gegner zurück und schützt dich (einmal in der Minute)");
+        text(ModItems.loreKey("creator_cuirass", 3), whole, alle);
+        text(ModItems.loreKey("creator_cuirass", 4), "It never breaks", "Er zerbricht nie");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT, "War Skirt of the Creator", "Kriegsrock des Schöpfers");
+        lore("creator_kilt", "Strips of white and gold that dance with every step (9 armour, 4 toughness)",
+                "Streifen aus Weiß und Gold, die mit jedem Schritt schwingen (9 Rüstung, 4 Härte)");
+        text(ModItems.loreKey("creator_kilt", 2), "Every foe you defeat makes you faster and stronger for 8 seconds, up to three times over",
+                "Jeder besiegte Gegner macht dich 8 Sekunden lang schneller und stärker, bis zu dreifach");
+        text(ModItems.loreKey("creator_kilt", 3), whole, alle);
+        text(ModItems.loreKey("creator_kilt", 4), "It never breaks", "Er zerbricht nie");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES, "Winged Boots of the Creator", "Flügelstiefel des Schöpfers");
+        lore("creator_greaves", "Little wings beat at their heels (5 armour, 4 toughness)", "An ihren Fersen schlagen kleine Schwingen (5 Rüstung, 4 Härte)");
+        text(ModItems.loreKey("creator_greaves", 2), "Jump once more in mid-air – and never take fall damage", "Spring in der Luft noch einmal – und nie wieder Fallschaden");
+        text(ModItems.loreKey("creator_greaves", 3), whole, alle);
+        text(ModItems.loreKey("creator_greaves", 4), "They never break", "Sie zerbrechen nie");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.HEAVEN_SPEAR, "Spear of Heaven", "Himmelsspeer");
+        lore("heaven_spear", "The spear he fought with himself – heavy, long and unbreakable", "Der Speer, mit dem er selbst gekämpft hat – schwer, lang und unzerbrechlich");
+        text(ModItems.loreKey("heaven_spear", 2), "Hold right-click: whirl it – projectiles bounce off, foes around you are struck",
+                "Rechte Taste halten: Speerwirbel – Geschosse prallen ab, Gegner ringsum werden getroffen");
+        text(ModItems.loreKey("heaven_spear", 3), "Let go: dash right through your foes", "Loslassen: Ansturm, mitten durch die Gegner hindurch");
+        text(ModItems.loreKey("heaven_spear", 4), "Sneak + right-click: hurl it", "Schleichen + rechte Taste: werfen");
+        text(ModItems.loreKey("heaven_spear", 5), "However far it flies, it returns to your hand", "So weit er auch fliegt, er kehrt in deine Hand zurück");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.LIGHT_BLADE, "Blade of Light", "Lichtklinge");
+        lore("light_blade", "A golden hilt and a blade of pure light – fast and unbreakable", "Ein goldener Griff und eine Klinge aus reinem Licht – schnell und unzerbrechlich");
+        text(ModItems.loreKey("light_blade", 2), "Every third full hit sends out a sickle of light", "Jeder dritte volle Hieb schickt eine Lichtsichel aus");
+        text(ModItems.loreKey("light_blade", 3), "Right-click: a sickle of light at once", "Rechte Taste: gleich eine Lichtsichel");
+        text(ModItems.loreKey("light_blade", 4), "Sneak + right-click: the World Blade – it grows to fourteen blocks and crashes down",
+                "Schleichen + rechte Taste: die Weltenklinge – sie wächst auf vierzehn Blöcke und stürzt herab");
+        text(ModItems.loreKey("light_blade", 5), "Where it falls, light breaks from the ground", "Wo sie niedergeht, bricht Licht aus dem Boden");
+        item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.WORLD_ORB, "World Orb", "Weltkugel");
+        lore("world_orb", "A whole world, small enough for your hand", "Eine ganze Welt, klein genug für deine Hand");
+        text(ModItems.loreKey("world_orb", 2), "Right-click: it floats beside you and fights with you – again: it returns",
+                "Rechte Taste: Sie schwebt neben dir und kämpft mit dir – noch einmal: Sie kommt zurück");
+        text(ModItems.loreKey("world_orb", 3), "It hurls little worlds of ember, frost, storm and earth", "Sie schleudert kleine Welten aus Glut, Frost, Sturm und Erde");
+        text(ModItems.loreKey("world_orb", 4), "It throws itself into arrows meant for you", "Sie wirft sich in Pfeile, die dir gelten");
+        text(ModItems.loreKey("world_orb", 5), "Sneak + right-click: it grows huge and rolls over your foes", "Schleichen + rechte Taste: Sie wird riesig und überrollt deine Gegner");
+    }
+
     /** Schrolli der Schöpfer (0.75): der Boss, seine Zeilen, Altar, Funke, Zepter, Schwingen, Titel und Klänge. */
     private void creatorTexts() {
         creature(ModEntities.SCHROLLI, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.SCHROLLI_SPAWN_EGG, "Schrolli the Creator",
@@ -2752,6 +2804,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModEntities.CREATOR_WORK.get(), pick("Work of Light", "Werk aus Licht"));
         add(ModEntities.CREATOR_COLOSSUS.get(), pick("Colossus of Creation", "Koloss der Schöpfung"));
         add(ModEntities.CREATOR_VISTA.get(), pick("The World Serpent", "Die Weltenschlange"));
+        add(ModEntities.CREATOR_SHOT.get(), pick("Starlight", "Sternenlicht"));
+        add(ModEntities.WORLD_ORB.get(), pick("World Orb", "Weltkugel"));
         text("itemGroup.kingdomsatwar.creation", "Kingdoms at War: Creation", "Kingdoms at War: Die Schöpfung");
         text("boss.kingdomsatwar.schrolli", "Schrolli the Creator", "Schrolli der Schöpfer");
         text("boss.kingdomsatwar.schrolli.title", "Creator of All Worlds", "Schöpfer aller Welten");
@@ -2890,6 +2944,7 @@ public class ModLanguageProvider extends LanguageProvider {
         text(ModItems.loreKey("creator_scepter", 4), "Sneak + right-click: call a pillar of light where you look",
                 "Schleichen + Rechtsklick: eine Säule aus Licht herabrufen, wohin du siehst");
         text(ModItems.loreKey("creator_scepter", 5), "Wear halo, wings and rings: the Creator's image", "Mit Heiligenschein, Schwingen und Rädern: Ebenbild des Schöpfers");
+        this.creatorSpoils();
         item(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_WINGS, "Wings of the Creator", "Schwingen des Schöpfers");
         lore("creator_wings", "Feathered wings, white with golden tips – they glide like elytra", "Schwingen aus Federn, weiß mit goldenen Spitzen – gleiten wie Elytren");
         text(ModItems.loreKey("creator_wings", 2), "Protect like a chestplate: 10 armour, 4 toughness", "Schützen wie ein Harnisch: 10 Rüstung, 4 Härte");

@@ -121,6 +121,59 @@ public final class CreatorBlocks {
                             .build())
                     .component(DataComponents.LORE, ModItems.lore("creator_rings", 5))));
 
+    // ---------------------------------------------------------------- seit 2.0: Bei jedem Sieg fällt eines davon (siehe CreatorTrophies)
+
+    /** Der geflügelte Goldreif: Geschosse, die auf seinen Träger zufliegen, verlieren dicht vor ihm ihren Schwung (siehe CreatorArmour). */
+    public static final DeferredItem<Item> CREATOR_DIADEM = armour("creator_diadem", EquipmentSlot.HEAD, EquipmentSlotGroup.HEAD, 5.0);
+    /** Der Muskelpanzer: Steht es schlecht um seinen Träger, bricht Licht aus dem Sonnenstein. */
+    public static final DeferredItem<Item> CREATOR_CUIRASS = armour("creator_cuirass", EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, 11.0);
+    /** Der Kriegsrock: Jeder besiegte Gegner macht schneller und stärker. */
+    public static final DeferredItem<Item> CREATOR_KILT = armour("creator_kilt", EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, 9.0);
+    /** Die Stiefel mit Schwingen an den Fersen: ein zweiter Sprung in der Luft, kein Fallschaden. */
+    public static final DeferredItem<Item> CREATOR_GREAVES = armour("creator_greaves", EquipmentSlot.FEET, EquipmentSlotGroup.FEET, 5.0);
+
+    /** Sein eigener Speer: Wirbel und Ansturm (halten, loslassen), geworfen kehrt er zurück (siehe HeavenSpearItem). */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem> HEAVEN_SPEAR = add(ModItems.ITEMS.registerItem(
+            "heaven_spear", io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem::new,
+            () -> arm("heaven_spear", io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem.MELEE_DAMAGE, -2.55, 1.75)));
+    /** Seine Klinge aus Licht: Jeder dritte Hieb wirft eine Lichtsichel, einmal entfesselt wird sie vierzehn Blöcke lang (siehe LightBladeItem). */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem> LIGHT_BLADE = add(ModItems.ITEMS.registerItem(
+            "light_blade", io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem::new,
+            () -> arm("light_blade", io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem.MELEE_DAMAGE, -2.1, 1.0)));
+    /** Seine Weltkugel: schwebt neben dem, der sie ruft, und kämpft mit (siehe WorldOrbEntity). */
+    public static final DeferredItem<io.github.sirschrolli.kingdomsatwar.item.creator.WorldOrbItem> WORLD_ORB = add(ModItems.ITEMS.registerItem(
+            "world_orb", io.github.sirschrolli.kingdomsatwar.item.creator.WorldOrbItem::new, () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
+                    .component(DataComponents.LORE, ModItems.lore("world_orb", 5))));
+
+    /** Was er seit 2.0 zurücklässt – bei jedem Sieg eines, das der Sieger noch nicht hat. */
+    public static List<DeferredItem<? extends Item>> spoils() {
+        return List.of(CREATOR_DIADEM, CREATOR_CUIRASS, CREATOR_KILT, CREATOR_GREAVES, HEAVEN_SPEAR, LIGHT_BLADE, WORLD_ORB);
+    }
+
+    private static DeferredItem<Item> armour(String name, EquipmentSlot slot, EquipmentSlotGroup group, double armor) {
+        return add(ModItems.ITEMS.registerSimpleItem(name, p -> p.rarity(Rarity.EPIC).fireResistant().stacksTo(1).enchantable(20)
+                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_GOLD).setAsset(ModEquipment.CREATOR_GEAR_ASSET)
+                        .setDamageOnHurt(false).build())
+                .attributes(gear(group, name, armor, 4.0).build())
+                .component(DataComponents.LORE, ModItems.lore(name, 4))));
+    }
+
+    private static Item.Properties arm(String name, double damage, double speed, double reach) {
+        return new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().enchantable(22)
+                .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .component(DataComponents.WEAPON, new Weapon(1, 0.0f))
+                .attributes(ItemAttributeModifiers.builder()
+                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1.0, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND)
+                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND)
+                        .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(KingdomsAtWar.id(name + "_reach"), reach, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND)
+                        .build())
+                .component(DataComponents.LORE, ModItems.lore(name, 5));
+    }
+
     /** Rüstung und Härte eines Teils der Ausrüstung des Schöpfers. */
     private static ItemAttributeModifiers.Builder gear(EquipmentSlotGroup slot, String name, double armor, double toughness) {
         return ItemAttributeModifiers.builder()
@@ -139,7 +192,7 @@ public final class CreatorBlocks {
         return List.of(SCHROLLI_SPAWN_EGG, SERAPHLING_SPAWN_EGG);
     }
 
-    /** Die Gegenstände mit flachem Bild (der Speer ist in der Hand ein 3D-Modell). */
+    /** Die Gegenstände mit flachem Bild (der Speer und die Beute der Vorschau 29 sind in der Hand 3D-Modelle). */
     public static List<DeferredItem<Item>> flatItems() {
         return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS);
     }

@@ -1,5 +1,5 @@
 """
-Was Schrolli der Schöpfer im Kampf aus Licht und Welten formt (Vorschau 30): die Weltkugel, wenn sie riesig wird, und die Hände aus Licht. Ausgabe wie er selbst (creator/<name>.mesh).
+Was Schrolli der Schöpfer im Kampf aus Licht und Welten formt (Vorschau 29): die Weltkugel, wenn sie riesig wird, und die Hände aus Licht. Ausgabe wie er selbst (creator/<name>.mesh).
 
     python3 -B -m tools.entitygen.rulers.schoepfer_dinge [welt] [hand] [schau=AUS.jpg]
 """

@@ -40,6 +40,10 @@ public final class GestureClient {
         switch (gesture) {
             case Gestures.PARRY -> HeroMoves.gesture(who, "rapier_parade");
             case Gestures.BLOW -> HeroMoves.gesture(who, "rohr_los");
+            case Gestures.DASH -> HeroMoves.gesture(who, "himmel_stoss");
+            case Gestures.HURL -> HeroMoves.gesture(who, "wurf_los");
+            case Gestures.SICKLE -> HeroMoves.gesture(who, "licht_sichel");
+            case Gestures.WORLD_BLADE -> HeroMoves.gesture(who, "licht_welt");
             case Gestures.RECOIL -> {
                 HeroMoves.gesture(who, "buechse_los");
                 if (who == Minecraft.getInstance().player) {

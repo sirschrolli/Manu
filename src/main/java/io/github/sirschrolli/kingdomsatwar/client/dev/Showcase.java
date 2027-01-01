@@ -271,6 +271,7 @@ final class Showcase {
                 case "film16_bogen" -> HeroArmsFilm.bows(steps);
                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                 case "film16_finale" -> HeroArmsFilm.finale(steps);
+                case "creator_spoil_film" -> CreatorSpoilFilm.spoils(steps);
                 case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);

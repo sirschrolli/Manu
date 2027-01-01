@@ -801,6 +801,14 @@ public final class ModEntities {
             // (ohne noSave: Auf etwas, das sich nicht speichern lässt, setzt Minecraft niemanden – die Hände könnten nicht packen; siehe CreatorWorkEntity.shouldBeSaved)
             ENTITIES.registerEntityType("creator_work", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorWorkEntity::new, MobCategory.MISC,
                     builder -> builder.sized(1.0f, 1.0f).fireImmune().noLootTable().noSummon().clientTrackingRange(16).updateInterval(1));
+    /** Was Spieler mit seiner Beute werfen (seit 2.0): der Himmelsspeer, die Lichtsichel, die kleinen Welten der Weltkugel. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorShotEntity>> CREATOR_SHOT =
+            ENTITIES.registerEntityType("creator_shot", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorShotEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.5f, 0.5f).fireImmune().noLootTable().noSave().noSummon().clientTrackingRange(8).updateInterval(1));
+    /** Die Weltkugel an der Seite eines Spielers (seit 2.0). */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.WorldOrbEntity>> WORLD_ORB =
+            ENTITIES.registerEntityType("world_orb", io.github.sirschrolli.kingdomsatwar.entity.creator.WorldOrbEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.6f, 0.6f).fireImmune().noLootTable().noSave().noSummon().clientTrackingRange(8).updateInterval(1));
     /** Ein Koloss am Rand seines Hofs (seit 2.0): vierzig Blöcke hoch, aus Stein, bis er erwacht. */
     public static final DeferredHolder<EntityType<?>, EntityType<io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity>> CREATOR_COLOSSUS =
             ENTITIES.registerEntityType("creator_colossus", io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorColossusEntity::new, MobCategory.MISC,

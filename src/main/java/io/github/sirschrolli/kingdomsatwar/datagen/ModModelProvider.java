@@ -655,6 +655,7 @@ public class ModModelProvider extends ModelProvider {
         MystikModels.register(blocks, items);
         AnniModels.register(blocks, items);
         CreatorModels.register(blocks, items);
+        CreatorWareModels.register(items);     // die Beute Schrollis, gezeichnet von CreatorWareRenderer
         BossSpears.register(blocks, items);     // die Speere der großen Gegner (seit 1.0 Beta 17 neu gebaut)
         // --- Angeln: die Fische (ihre Bilder liegen unter item/fish), Filet und Köder ---
         for (var fish : io.github.sirschrolli.kingdomsatwar.registry.FishingItems.fishes()) {

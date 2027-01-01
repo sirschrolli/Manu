@@ -82,6 +82,7 @@ public final class SessionState {
             "item.abyss.TimewardenArmor: HISTORY",
             "item.armory.ArmoryMining: BREAKING",
             "item.creator.CreatorScepterItem: COMBO",
+            "creator.CreatorArts: DASHES CUTS COMBO",
             "item.glitch.BannhammerItem: TRAILS",
             "item.sky.MeteorGear: AMULET_READY",
             "item.voidrealm.StarwalkerArmor: AIRBORNE",

@@ -209,6 +209,8 @@ final class ArmouryTab {
         trophy(boss, "bannhammer", "anni_troll");
         trophy(boss, "master_die", "dungeon_master");
         trophy(boss, "creator_scepter", "schrolli");
+        trophy(boss, "heaven_spear", "schrolli");
+        trophy(boss, "light_blade", "schrolli");
         Group spoils = tab.group("dungeon_arms", icon("crypt_blade"), "Forged in the Deep", "In der Tiefe geschmiedet", "Find every weapon of the dungeons",
                 "Finde jede Waffe der Dungeons");
         finds(spoils, Where.DUNGEONS, "crypt_blade ember_hammer frost_spear tide_dagger tide_anchor khopesh venom_fang spore_club grave_sickle rime_bow");
@@ -253,6 +255,7 @@ final class ArmouryTab {
         suit(suits, "timewarden", four("timewarden"), "Warden of Time", "Wächter der Zeit");
         suit(suits, "listener", four("listener"), "All Ears", "Ganz Ohr");
         suit(suits, "dungeon_warden", four("dungeon_warden"), "Warden of the Dungeons", "Wächter der Dungeons");
+        suit(suits, "creator", "creator_diadem creator_cuirass creator_kilt creator_greaves", "Clad Like the Creator", "Gerüstet wie der Schöpfer");
 
         Group gear = tab.group("shields_and_wings", icon("dragon_shield"), "Shields and Wings", "Schilde und Schwingen",
                 "Own every shield, every pair of wings and every barding", "Besitze jeden Schild, jedes Paar Schwingen und jeden Rossharnisch");
@@ -264,6 +267,7 @@ final class ArmouryTab {
         trophy(gear, "creator_wings", "schrolli");
         trophy(gear, "creator_halo", "schrolli");
         trophy(gear, "creator_rings", "schrolli");
+        trophy(gear, "world_orb", "schrolli");
         trophy(gear, "mystic_top_hat", "miss_mystik");
     }
 

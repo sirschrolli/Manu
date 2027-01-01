@@ -17,6 +17,11 @@ public final class Gestures {
     public static final int PARRY = 0;
     public static final int BLOW = 1;
     public static final int RECOIL = 2;
+    /** Der Himmelsspeer: Ansturm und Wurf; die Lichtklinge: Lichtsichel und Weltenklinge. */
+    public static final int DASH = 3;
+    public static final int HURL = 4;
+    public static final int SICKLE = 5;
+    public static final int WORLD_BLADE = 6;
 
     /** Zeigt eine Bewegung an einer Figur (auf dem Bildschirm; die Spielseite trägt sich hier ein). */
     public static @Nullable ObjIntConsumer<LivingEntity> screen;

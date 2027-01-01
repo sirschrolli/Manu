@@ -107,5 +107,16 @@ public final class ModDataComponents {
                     .persistent(com.mojang.serialization.Codec.STRING)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
+    /** Lichtklinge (seit 2.0): seit wann sie zur Weltenklinge anwächst (Spielzeit). Nur für den Augenblick, wird nicht gespeichert. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SWELLS_SINCE =
+            COMPONENTS.registerComponentType("swells_since", builder -> builder.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
+    /** Himmelsspeer (seit 2.0): bis wann er spätestens zurück in der Hand ist (Spielzeit) – so lange ist sie leer. Wird nicht gespeichert. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> HURLED_UNTIL =
+            COMPONENTS.registerComponentType("hurled_until", builder -> builder.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
+    /** Weltkugel (seit 2.0): Sie ist gerufen und schwebt neben dem, der sie trägt. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CALLED =
+            COMPONENTS.registerComponentType("called", builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
+
     private ModDataComponents() {}
 }

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "49";   // 2.0, Vorschau 29: Schrolli der Schöpfer neu, seine Arenen, der Ewige
+    private static final String PROTOCOL = "49";   // 2.0, Vorschau 29: Schrolli der Schöpfer neu, seine Arenen, der Ewige, seine Beute
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -58,6 +58,7 @@ public final class ModNetwork {
         toServer(registrar, FaeFlapPayload.TYPE, FaeFlapPayload.STREAM_CODEC, FaeFlapPayload::handle);
         toServer(registrar, StarBoostPayload.TYPE, StarBoostPayload.STREAM_CODEC, StarBoostPayload::handle);
         toServer(registrar, CreatorBoostPayload.TYPE, CreatorBoostPayload.STREAM_CODEC, CreatorBoostPayload::handle);
+        toServer(registrar, CreatorLeapPayload.TYPE, CreatorLeapPayload.STREAM_CODEC, CreatorLeapPayload::handle);
         toServer(registrar, GlitchBlinkPayload.TYPE, GlitchBlinkPayload.STREAM_CODEC, GlitchBlinkPayload::handle);
         toServer(registrar, ProvisionPayload.TYPE, ProvisionPayload.STREAM_CODEC, ProvisionPayload::handle);
         toServer(registrar, CampaignPayload.TYPE, CampaignPayload.STREAM_CODEC, CampaignPayload::handle);

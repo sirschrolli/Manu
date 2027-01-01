@@ -39,6 +39,9 @@ public enum HeroStyle {
     GUN("buechse", true, 1),
     BLOWPIPE("rohr", false, 1),
     TOOL("werkzeug", false, 1),
+    /** Der Himmelsspeer und die Lichtklinge Schrollis (Vorschau 29). */
+    HEAVEN("himmel", true, 5),
+    LIGHT("licht", false, 5),
     ROD(null, false, 0, "angel_wirft");
 
     /** Der Anfang der Namen seiner Haltungen ({@code null}: keine eigenen). */
@@ -73,6 +76,12 @@ public enum HeroStyle {
     public static HeroStyle of(ItemStack stack) {
         if (stack.isEmpty()) {
             return FIST;
+        }
+        if (stack.getItem() instanceof io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem) {
+            return HEAVEN;
+        }
+        if (stack.getItem() instanceof io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem) {
+            return LIGHT;
         }
         for (Entry entry : Entry.ALL) {
             if (stack.is(entry.tag)) {

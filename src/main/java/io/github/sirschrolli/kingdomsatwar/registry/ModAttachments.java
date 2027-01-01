@@ -228,6 +228,10 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("points"))
                     .sync((holder, to) -> true, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).copyOnDeath().build());
 
+    /** Welche Stücke der Beute Schrollis ein Spieler schon bekam (seit 2.0, {@code CreatorTrophies}; ein Bit je Stück). Übersteht den Tod. */
+    public static final Supplier<AttachmentType<Integer>> CREATOR_SPOILS = ATTACHMENTS.register("creator_spoils",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("had")).copyOnDeath().build());
+
     /**
      * Was ein Gefallener bei sich hatte (seit 3.3.0, {@code DungeonWatch}): Fiel er in einem Dungeon, in dem noch andere waren, bekommt er
      * es am Wiederbelebungsschrein ganz zurück. Übersteht den Tod.

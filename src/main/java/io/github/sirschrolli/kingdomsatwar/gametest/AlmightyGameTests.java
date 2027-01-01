@@ -232,7 +232,8 @@ final class AlmightyGameTests {
             level.setChunkForced((int) chunk[0], (int) chunk[1], true);
         }
         List<String> problems = new ArrayList<>();
-        BlockPos shelter = floor.offset((int) Math.round(Math.cos(Math.toRadians(15.0)) * 44.0), 6, (int) Math.round(Math.sin(Math.toRadians(15.0)) * 44.0));
+        // (an der Außenhaut: Innen sind die Obelisken hohl)
+        BlockPos shelter = floor.offset((int) Math.round(Math.cos(Math.toRadians(15.0)) * 44.0) + 2, 6, (int) Math.round(Math.sin(Math.toRadians(15.0)) * 44.0));
         try {
             // Reste eines alten Hofs: Sie müssen verschwinden
             BlockPos relic = floor.offset(33, 9, 9);
@@ -292,7 +293,7 @@ final class AlmightyGameTests {
                 if (x * x + z * z > 60 * 60) {
                     continue;
                 }
-                if (!level.getBlockState(floor.offset(x, 0, z)).isCollisionShapeFullBlock(level, floor.offset(x, 0, z))) {
+                if (!level.getBlockState(floor.offset(x, 0, z)).isCollisionShapeFullBlock(level, floor.offset(x, 0, z)) && !inside(level, floor.offset(x, 0, z))) {
                     holes++;
                 }
                 double ring = Math.hypot(x, z);
@@ -304,6 +305,25 @@ final class AlmightyGameTests {
         if (holes > 0 || blocked > 0) {
             problems.add(name + ": " + holes + " Löcher im Boden, " + blocked + " Stellen verstellt");
         }
+    }
+
+    /** Mitten in einem Bauwerk (die Baupläne lassen weg, was niemand sehen und betreten kann)? */
+    private static boolean inside(ServerLevel level, BlockPos p) {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            boolean wall = false;
+            for (int i = 1; i <= 5 && !wall; i++) {
+                wall = solid(level, p.relative(side, i).above());
+            }
+            if (!wall) {
+                return false;
+            }
+        }
+        for (int i = 1; i <= 24; i++) {
+            if (solid(level, p.above(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void checkAltar(ServerLevel level, BlockPos altar, int stage, String name, List<String> problems) {

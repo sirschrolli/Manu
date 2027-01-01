@@ -180,6 +180,11 @@ public final class FirstPersonMoves {
         stack.rotate(turn);
         stack.translate((right ? arms.middle : -arms.middle) / 16.0f, -9.0f / 16.0f, 0.0f);
         collector.submitModelPart(arm, stack, RenderTypes.entityTranslucent(avatar.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, null);
+        LivingEntity self = Minecraft.getInstance().player;
+        if (self != null && self.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(
+                io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS.get())) {
+            io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorArmourLayer.sleeve(stack, collector, light, right, arms == slim);
+        }
         stack.popPose();
     }
 }
