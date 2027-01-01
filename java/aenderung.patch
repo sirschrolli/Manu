@@ -2556,7 +2556,7 @@ index 00000000..2322d700
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
 new file mode 100644
-index 00000000..591b8e03
+index 00000000..51f8185a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
 @@ -0,0 +1,405 @@
@@ -2920,7 +2920,7 @@ index 00000000..591b8e03
 +        }
 +    }
 +
-+    static boolean flees(Entity who) {
++    public static boolean flees(Entity who) {
 +        return FLEEING.stream().anyMatch(run -> run.convoy.people().contains(who));
 +    }
 +
@@ -4292,10 +4292,22 @@ index 00000000..28699243
 +            () -> AttachmentType.builder(EmbassyBook::new).serialize(EmbassyBook.CODEC.fieldOf("book")).build());
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
-index 51d32271..a9dcc5ed 100644
+index 51d32271..d3c79ce2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Diplomacy.java
-@@ -79,7 +79,7 @@ public final class Diplomacy {
+@@ -51,6 +51,11 @@ import org.jspecify.annotations.Nullable;
+  */
+ public final class Diplomacy {
+     public static final long DAY = 24000L;
++    /** So viel Wohlwollen kostet es, einem Reich den Krieg zu erklären, und so viel bringen Frieden, ein Handelsvertrag und ein Bündnis. */
++    private static final int WAR_ANGER = -35;
++    private static final int PEACE_JOY = 10;
++    private static final int TRADE_JOY = 6;
++    private static final int ALLIANCE_JOY = 12;
+     /** So lange nach einem Frieden gilt die Waffenruhe: Wer sie bricht, ist wortbrüchig. */
+     public static final long TRUCE = 3 * DAY;
+     /** So lange verhandelt ein Reich nicht mit dem, der es betrogen hat. */
+@@ -79,7 +84,7 @@ public final class Diplomacy {
  
      /** Was der Gesandte anbietet. */
      public enum Offer {
@@ -4304,7 +4316,7 @@ index 51d32271..a9dcc5ed 100644
  
          public String id() {
              return this.name().toLowerCase(Locale.ROOT);
-@@ -234,6 +234,11 @@ public final class Diplomacy {
+@@ -234,6 +239,11 @@ public final class Diplomacy {
       * Bündnis und Tribut sind nichtig; wer so kurz nach einem Frieden wieder Krieg führt, ist wortbrüchig.
       */
      public static void war(ServerLevel level, Realm realm, UUID player) {
@@ -4316,7 +4328,7 @@ index 51d32271..a9dcc5ed 100644
          RealmState state = RealmState.of(level);
          boolean before = state.atWar(realm, player);
          state.declareWar(realm, player);
-@@ -241,13 +246,19 @@ public final class Diplomacy {
+@@ -241,13 +251,20 @@ public final class Diplomacy {
              state.save(level);
              return;
          }
@@ -4324,6 +4336,7 @@ index 51d32271..a9dcc5ed 100644
 +        if (theirs) {
 +            io.github.sirschrolli.kingdomsatwar.embassy.Wards.recalled(level, realm, player);
 +        } else {
++            Goodwill.add(level, realm, player, WAR_ANGER);
 +            io.github.sirschrolli.kingdomsatwar.embassy.Wards.betrayed(level, realm, player);
 +        }
          // seit Teil 10: Ein Vasall und sein Herr stehen füreinander ein
@@ -4337,7 +4350,7 @@ index 51d32271..a9dcc5ed 100644
          }
          RealmState.Pact pact = state.pactIfPresent(realm, player);
          if (pact != null) {
-@@ -362,6 +373,10 @@ public final class Diplomacy {
+@@ -362,6 +379,10 @@ public final class Diplomacy {
              }
              int price = Goodwill.price(level, realm, id, Reign.peacePrice(level, realm, id));
              out.add(gate(Offer.PEACE, price, refusal != null ? refusal : afford(player, price), null));
@@ -4348,7 +4361,7 @@ index 51d32271..a9dcc5ed 100644
          } else {
              if (pact != null && pact.tributary()) {
                  int days = tributeDays(level, realm, id);
-@@ -369,9 +384,11 @@ public final class Diplomacy {
+@@ -369,9 +390,11 @@ public final class Diplomacy {
                          ? Component.translatable("diplomacy.kingdomsatwar.note.tribute_wait", hours(DAY - (now - pact.tributeFrom()) % DAY)) : null,
                          null));
              }
@@ -4361,7 +4374,7 @@ index 51d32271..a9dcc5ed 100644
              }
              if (standing == Standing.PEACE || standing == Standing.TRADE) {
                  int price = Goodwill.price(level, realm, id, alliancePrice(realm));
-@@ -379,7 +396,7 @@ public final class Diplomacy {
+@@ -379,7 +402,7 @@ public final class Diplomacy {
                  Component wait = Goodwill.warm(level, realm, id) ? null : standing == Standing.PEACE ? Component.translatable("diplomacy.kingdomsatwar.note.trade_first")
                          : now - pact.since() < ALLIANCE_AFTER
                          ? Component.translatable("diplomacy.kingdomsatwar.note.alliance_wait", days(ALLIANCE_AFTER - (now - pact.since()))) : null;
@@ -4370,7 +4383,7 @@ index 51d32271..a9dcc5ed 100644
              }
              boolean owed = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, false);
              if (standing == Standing.ALLIANCE || owed) {
-@@ -390,6 +407,13 @@ public final class Diplomacy {
+@@ -390,6 +413,13 @@ public final class Diplomacy {
                          Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(level, realm, id))));
              }
          }
@@ -4384,7 +4397,7 @@ index 51d32271..a9dcc5ed 100644
          // Gefangene: wer Ehrenworte des Reichs hat oder Leute in seiner Haft
          int paroles = paroles(player, realm).size();
          List<CompoundTag> captives = state.prisoners(realm, id);
-@@ -466,6 +490,30 @@ public final class Diplomacy {
+@@ -466,6 +496,30 @@ public final class Diplomacy {
          UUID id = player.getUUID();
          long now = level.getGameTime();
          switch (offer) {
@@ -4415,7 +4428,25 @@ index 51d32271..a9dcc5ed 100644
              case PEACE, SUBMIT -> {
                  if (offer == Offer.PEACE && !Coins.pay(player, option.price())) {
                      return Result.fail(Component.translatable("diplomacy.kingdomsatwar.note.poor", Coins.format(option.price())));
-@@ -565,11 +613,11 @@ public final class Diplomacy {
+@@ -479,6 +533,9 @@ public final class Diplomacy {
+                 }
+                 state.save(level);
+                 agreed(level, player, envoy);
++                if (offer == Offer.PEACE) {
++                    Goodwill.add(level, realm, id, PEACE_JOY);
++                }
+                 return Result.ok(Component.translatable(offer == Offer.SUBMIT ? "diplomacy.kingdomsatwar.done.submit" : "diplomacy.kingdomsatwar.done.peace",
+                         realm.shortName()));
+             }
+@@ -501,6 +558,7 @@ public final class Diplomacy {
+                 pact.setSince(now);
+                 state.save(level);
+                 agreed(level, player, envoy);
++                Goodwill.add(level, realm, id, offer == Offer.ALLIANCE ? ALLIANCE_JOY : TRADE_JOY);
+                 if (offer == Offer.ALLIANCE) {
+                     Achievements.grant(player, "kingdoms/alliance");
+                 }
+@@ -565,11 +623,11 @@ public final class Diplomacy {
  
      /** Die Antwort auf ein Angebot. */
      public record Result(boolean success, Component message) {
@@ -4429,6 +4460,41 @@ index 51d32271..a9dcc5ed 100644
              return new Result(false, message);
          }
      }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Goodwill.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Goodwill.java
+index 147c9add..e26fd04a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Goodwill.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/Goodwill.java
+@@ -92,6 +92,17 @@ public final class Goodwill {
+         return of(level, realm, player) >= Mood.WARM.from;
+     }
+ 
++    /** So viel billiger (oder teurer, dann negativ) ist es für ihn in den Dörfern dieses Reichs, in Prozent. */
++    public static int discount(ServerLevel level, Realm realm, UUID player) {
++        return switch (mood(level, realm, player)) {
++            case WARM -> 10;
++            case FRIENDLY -> 5;
++            case POLITE -> 0;
++            case COOL -> -6;
++            case ANGRY -> -15;
++        };
++    }
++
+     /** Was ein Vertrag ihn kostet, wenn er sonst {@code price} kostet. */
+     public static int price(ServerLevel level, Realm realm, UUID player, int price) {
+         double percent = Math.clamp(of(level, realm, player) * PER_POINT, -DEAREST, CHEAPEST);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
+index b5cc0e62..946200be 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
+@@ -308,6 +308,7 @@ public final class RealmVillages {
+             return -WAR_MARKUP;
+         }
+         // seit 3.0.2: mit Handelsvertrag oder Bündnis noch mehr
+-        return Math.round(owner.tradeDiscount() * 100.0f) + Diplomacy.discount(level, owner, player.getUUID());
++        // (und seit 2.0 je nachdem, wie gern man ihn dort hat)
++        return Math.round(owner.tradeDiscount() * 100.0f) + Diplomacy.discount(level, owner, player.getUUID()) + Goodwill.discount(level, owner, player.getUUID());
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
 index 80130e61..16821fe1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/WarPlans.java
