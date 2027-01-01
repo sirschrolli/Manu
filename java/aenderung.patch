@@ -456,10 +456,10 @@ index 98421f30..2f539a61 100644
      // =====================================================================================
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
 new file mode 100644
-index 00000000..79652cdf
+index 00000000..8452c8fd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
-@@ -0,0 +1,450 @@
+@@ -0,0 +1,452 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -594,6 +594,7 @@ index 00000000..79652cdf
 +        steps.add(Step.server(level -> {
 +            // ein Dorf auf offenem Land
 +            double bestVillage = -1.0;
++            VillageLocator.Found choice = null;                                                // (erst am Ende eintragen: Der andere Faden wartet nur darauf, dass hier etwas steht)
 +            for (int i = 0; i < 60 && bestVillage < 3.0; i++) {
 +                double a = i * 2.399963;
 +                double r = 400.0 + i * 110.0;
@@ -611,9 +612,10 @@ index 00000000..79652cdf
 +                double rank = open * 0.5 + (village.style() == io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER ? 0.6 : 0.0);
 +                if (rank > bestVillage) {
 +                    bestVillage = rank;
-+                    found[0] = village;
++                    choice = village;
 +                }
 +            }
++            found[0] = choice;
 +            KingdomsAtWar.LOGGER.info("[Showcase] Dorf: {} (offen {})", found[0], bestVillage);
 +        }));
 +        steps.add(Step.until(() -> found[0] != null, 6000));
