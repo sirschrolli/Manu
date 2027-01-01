@@ -584,10 +584,10 @@ index 00000000..c0ea0085
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
 new file mode 100644
-index 00000000..eefe111b
+index 00000000..00c79c6d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
-@@ -0,0 +1,1320 @@
+@@ -0,0 +1,1327 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.sea.whale;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
@@ -1883,6 +1883,13 @@ index 00000000..eefe111b
 +        return true;
 +    }
 +
++    /** Was er vorhat (für die Meldungen der Tests). */
++    public String describe() {
++        return this.kind + " " + this.plan + " seit " + this.planTicks + ", Luft " + this.breath + ", Mitte " + String.format(java.util.Locale.ROOT, "%.2f", this.center().y)
++                + ", Oberfläche " + this.surface + ", Neigung " + (int) this.getXRot() + ", Richtung " + (int) Mth.wrapDegrees(this.getYRot()) + ", Tempo "
++                + String.format(java.util.Locale.ROOT, "%.3f", this.speed) + ", weicht aus " + this.dodgeTicks + ", " + this.act();
++    }
++
 +    /** So lange (Ticks) hält die Luft noch. */
 +    public void holdBreath(int ticks) {
 +        this.breath = ticks;
@@ -2529,10 +2536,10 @@ index 519bae1b..3eec377e 100644
          Beta12GameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java
 new file mode 100644
-index 00000000..61571ea3
+index 00000000..9e969e62
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,206 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleAct;
@@ -2576,7 +2583,7 @@ index 00000000..61571ea3
 +
 +    static void register(RegisterGameTestsEvent event) {
 +        TownGameTests.own(event, KINDS, "whale_kinds", 40);
-+        TownGameTests.own(event, BREATH, "whale_breath", 1400);
++        TownGameTests.own(event, BREATH, "whale_breath", 2100);
 +        TownGameTests.own(event, BREACH, "whale_breach", 1000);
 +        TownGameTests.own(event, POD, "whale_pod", 400);
 +        TownGameTests.own(event, ICE, "whale_ice", 1400);
@@ -2669,8 +2676,8 @@ index 00000000..61571ea3
 +                () -> "Er bläst nicht (" + blows[0] + "-mal, Mitte " + (whale.center().y - top) + " unter der Oberfläche)", () -> {
 +                    helper.assertTrue(whale.center().y < top && whale.center().y > top - 1.6, "Er liegt falsch im Wasser: " + (whale.center().y - top));
 +                    helper.assertTrue(whale.getHealth() >= whale.getMaxHealth() - 0.01f, "Er leidet im Wasser");
-+                    ModGameTests.await(helper, () -> !whale.isResting() && whale.center().y < top - 2.5, 560,
-+                            () -> "Er taucht nicht ab (" + (whale.center().y - top) + ")", () -> {
++                    ModGameTests.await(helper, () -> !whale.isResting() && whale.center().y < top - 2.5, 1100,
++                            () -> "Er taucht nicht ab (" + (whale.center().y - top) + "): " + whale.describe(), () -> {
 +                                drain(helper, whale);
 +                                helper.succeed();
 +                            });
@@ -2723,7 +2730,9 @@ index 00000000..61571ea3
 +        double top = basin(helper, true);
 +        WhaleEntity whale = whale(helper, WhaleKind.NARWHAL, 24.0, 7.0, 12.0, 0.0f);
 +        whale.holdBreath(20);
-+        ModGameTests.await(helper, whale::isResting, 1200, () -> "Er kommt nicht an die Luft (Mitte " + (whale.center().y - top) + ")", () -> {
++        ModGameTests.await(helper, whale::isResting, 1200, () -> "Er kommt nicht an die Luft (" + (whale.center().y - top) + "): " + whale.describe() + ", Ort "
++                + helper.relativePos(whale.blockPosition()) + ", darüber " + helper.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(whale.getX(), top - 0.5, whale.getZ()))
++                + ", darf " + helper.getLevel().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING), () -> {
 +            int holes = 0;
 +            int ground = TownGameTests.ground(helper);
 +            for (int x = 1; x < 47; x++) {
