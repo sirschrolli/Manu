@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/great_coronation",
+  "criteria": {
+    "watched": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.night_of_fire.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.night_of_fire.title"
+    }
+  },
+  "requirements": [
+    [
+      "watched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

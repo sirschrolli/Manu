@@ -1,11 +1,11 @@
-# Stand 1.1.2027, 14:12 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 28 (wird gerade gebaut)
+# Stand 1.1.2027, 14:50 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 28 (geschickt)
 
-**Woran gerade gearbeitet wird:** seine neuen Wünsche vom 1.1.2027, 12:44 (`URMEER_SCHROLLI_2_0.md`: Ankündigungen raus, Schrolli der Schöpfer, Urmeer 600 Blöcke tief) und das Königreich (`KOENIGREICH_2_0.md`; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
-**Kostprobe „Schrolli der Schöpfer“ geschickt (1.1., 13:57):** neuer Engel mit weiß-goldener Rüstung und sechs 3D-Flügeln (Entwurf `tools/entitygen/rulers/schrolli.py`, Film `tools/werkstatt/schrolli/`). **Eingebaut wird er erst nach seinem Urteil.**
-**In Arbeit: das tiefe Urmeer (Vorschau 29)** – Entwurf in `URMEER_SCHROLLI_2_0.md`; die beiden Fische liegen schon in `tools/wesen/tiefsee.py`.
-**Fertig, wird gebaut: Vorschau 28 – keine Ankündigungen mehr und die Große Krönung** (Paket `festival/crown`: `Rite` die Feier im Saal auf den Takten der Musik, `Retinue` und `CanopyEntity` der Umzug unter dem Himmel, `SkyShowEntity`/`SkyPlan` das Feuerwerk, `Crownings` der Ablauf; Bilder `client/festival/CrownScreen`, `MantleLayer`, `client/renderer/festival/SkyShowRenderer`; Befehl `/kaw kroenung an|nacht`). **Danach** das Urmeer, Schrolli (nach seinem Urteil), dann Hofball, Diplomatie, Diebesgilde, Arena, Hängende Gärten.
+**Woran gerade gearbeitet wird:** Schrolli der Schöpfer kommt ins Spiel (Vorschau 29 und 30). Er hat am 1.1. um 14:32 **Kopf B** gewählt und um 14:33 und 14:36 gesagt, was der Kampf können soll (alles in `URMEER_SCHROLLI_2_0.md`).
+- **Schritt 1 (Vorschau 29):** neuer Körper mit eigenen Bewegungen für jede Kunst und der neue Nahkampf (Speerwirbel, Flügelklingen, Trugbilder, Griff und Sturz). Werkzeuge: `tools/entitygen/rulers/schrolli.py` (Modell), `schrolli_moves.py` (Bewegungen), `schrolli_export.py` (Ausgabe als `creator/schrolli.mesh` und `.moves`).
+- **Schritt 2 (Vorschau 30):** Hände aus Licht, Weltenwurf, Sturm der Elemente, Zeitumkehr, alte Bosse, kopierte Waffe, verschlungene Sonne, die gewaltigen Arenen, das Sternenwesen, der Loot (jeder Sieg ein Teil).
+- **Danach das tiefe Urmeer:** Entwurf in `URMEER_SCHROLLI_2_0.md`, Gelände, Pflanzen und die zwei bösen Fische sind vorbereitet. Dann Hofball, Diplomatie, Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
 
-**Noch kein Urteil von ihm** zu Vorschau 16 bis 27 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zu Vorschau 16 bis 28 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -13,6 +13,7 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 28 – Keine Ankündigungen mehr, Große Krönung** (1.1.2027, 14:48; Commit fdf842ad, Push-Lauf 53145093767 grün; `kingdomsatwar-2.0.0-vorschau28.jar`, 263 MB; dazu „Java 2.0 Vorschau 28 Grosse Kroenung.mp4“). `world/Tidings` (Server-Schalter „Bosse und Ereignisse ankündigen“, aus), Paket `festival/crown` (`Rite`, `Retinue`, `CanopyEntity`, `SkyShowEntity`, `SkyPlan`, `Crownings`), `/kaw kroenung an|nacht|aus`. Netzwerk-Fassung 48. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
 - **Java 2.0 Vorschau 27 – Jahrmarkt** (1.1.2027, 12:54; Commit 29fec418, Push-Lauf 53132487848 grün; `kingdomsatwar-2.0.0-vorschau27.jar`, 259 MB; dazu „Java 2.0 Vorschau 27 Jahrmarkt.mp4“). Paket `festival/fair` (`Market`, `Markets`, `Stalls`, `Pets`, `Oracle`, `PuppetPlay`, `KeeperEntity`). Netzwerk-Fassung 47. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
   **Lehre:** Zwei Dorf-Vorführungen in einem Lauf bauen das Dorf zweimal an dieselbe Stelle; dann hat das Pflaster Löcher (nur in der Vorführung).
 - **Java 2.0 Vorschau 25 – Adel und Verrat** (1.1.2027, 10:34; Commit dd04f7c6, beide Läufe grün; `kingdomsatwar-2.0.0-vorschau25.jar`, 255 MB; dazu „Java 2.0 Vorschau 25 Adel und Verrat.mp4“).
