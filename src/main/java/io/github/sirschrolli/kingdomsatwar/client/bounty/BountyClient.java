@@ -18,7 +18,7 @@ public final class BountyClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(Bounty.BANDIT_CAPTAIN.get(), BanditCaptainRenderer::new);
+        event.registerEntityRenderer(Bounty.BANDIT_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
     }
 
     @SubscribeEvent

@@ -407,6 +407,9 @@ final class WildDragonGameTests {
         BlockPos middle = spot(helper, 24, 24);
         BlockPos nest = spot(helper, 24, 8);
         ServerPlayer rider = player(helper, Vec3.atBottomCenterOf(middle));
+        // (er hält etwas aus: Ein toter Reiter ist für den Wilden kein Gegner mehr, dann verkrallt sich niemand)
+        rider.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        rider.setHealth(1000.0f);
         DragonEntity own = ModEntities.dragonType(DragonBreed.FIRE).create(level, EntitySpawnReason.COMMAND);
         own.applyStage(DragonStage.ADULT, false);
         own.setHealth(own.getMaxHealth());

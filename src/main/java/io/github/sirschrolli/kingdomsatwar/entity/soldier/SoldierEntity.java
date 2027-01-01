@@ -57,7 +57,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
@@ -108,7 +108,7 @@ import org.jspecify.annotations.Nullable;
  * Belagerungsknechte bessern Belagerungswaffen aus. Jeder Soldat hat einen Namen und ein eigenes Gesicht; seine Stimme
  * spricht die Sprache des jeweiligen Spielers.
  */
-public class SoldierEntity extends PathfinderMob implements OwnableEntity, RangedAttackMob, io.github.sirschrolli.kingdomsatwar.war.Courage.Brave {
+public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntity, RangedAttackMob, io.github.sirschrolli.kingdomsatwar.war.Courage.Brave {
     /** Sein Mut (Teil 10): Wer keinen mehr hat, läuft davon, bis er sich fängt. */
     private final io.github.sirschrolli.kingdomsatwar.war.Courage courage = new io.github.sirschrolli.kingdomsatwar.war.Courage(this);
     /** Ein Hauptmann mit Namen, der die Seiten gewechselt hat (Teil 10), behält seine Eigenart ({@code null}: ein gewöhnlicher Soldat). */
@@ -229,7 +229,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 // der Feldscher verbindet lieber, als dass er kämpft
                 this.goalSelector.addGoal(2, new BandageGoal());
             }
-            this.goalSelector.addGoal(3, new StrikeGoal(soldierType.mounted() ? 1.0 : 1.15));
+            this.goalSelector.addGoal(3, new StrikeGoal<>(this, soldierType.mounted() ? 1.0 : 1.15, true));
         }
         // seit 3.0.6: nachts im Zelt rasten
         this.goalSelector.addGoal(3, new RestGoal());
@@ -1832,23 +1832,27 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.level().broadcastEntityEvent(this, EVENT_CHEER);
     }
 
-    /** Zeigt allen diese Bewegung (Name wie in {@link SoldierMoves}). */
-    public void act(String name) {
-        int number = SoldierMoves.times(this).number(name);
-        if (number >= 0) {
-            this.entityData.set(DATA_ACT, ((this.entityData.get(DATA_ACT) >> 8) + 1 & 0xFFFF) << 8 | number + 1);
-        }
+    @Override
+    public String fencing() {
+        return SoldierMoves.kind(this);
     }
 
-    /** Nummer der zuletzt begonnenen Bewegung (−1: keine), ihr Zähler und seit wann sie läuft (Ticks). */
-    public int actNumber() {
-        return (this.entityData.get(DATA_ACT) & 0xFF) - 1;
+    @Override
+    public @Nullable String nextStrike(double distance) {
+        return SoldierMoves.strike(this, distance, this.random);
     }
 
-    public int actSequence() {
-        return this.entityData.get(DATA_ACT) >> 8;
+    @Override
+    public int actState() {
+        return this.entityData.get(DATA_ACT);
     }
 
+    @Override
+    public void actState(int state) {
+        this.entityData.set(DATA_ACT, state);
+    }
+
+    @Override
     public float actTime(float partialTick) {
         return this.tickCount - this.actStart + partialTick;
     }
@@ -2036,49 +2040,6 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 this.repath = 8;
                 SoldierEntity.this.getNavigation().moveTo(to.x, to.y, to.z, 1.35);
             }
-        }
-    }
-
-    /** Nahkampf (seit 2.0): Er holt sichtbar aus, und getroffen wird erst, wenn die Klinge ankommt. Wie oft er zuschlägt, bleibt gleich. */
-    private final class StrikeGoal extends MeleeAttackGoal {
-        /** So viele Ticks noch bis zum Treffer (0: Er holt gerade nicht aus). */
-        private int windup;
-
-        StrikeGoal(double speed) {
-            super(SoldierEntity.this, speed, true);
-        }
-
-        @Override
-        protected void checkAndPerformAttack(LivingEntity target) {
-            SoldierEntity self = SoldierEntity.this;
-            if (this.windup > 0) {
-                if (--this.windup == 0) {
-                    this.resetAttackCooldown();
-                    if (self.level() instanceof ServerLevel level && (self.isWithinMeleeAttackRange(target) || self.distanceToSqr(target) < 2.4 * 2.4 + target.getBbWidth())) {
-                        self.doHurtTarget(level, target);
-                    }
-                }
-                return;
-            }
-            if (!self.isWithinMeleeAttackRange(target) || !self.getSensing().hasLineOfSight(target)) {
-                return;
-            }
-            String name = SoldierMoves.strike(self, self.distanceTo(target), self.random);
-            if (name == null) {
-                super.checkAndPerformAttack(target);
-                return;
-            }
-            int hit = Math.max(1, Math.round(SoldierMoves.times(self).get(name).at("hit")[0]));
-            if (this.getTicksUntilNextAttack() <= hit) {
-                self.act(name);
-                this.windup = hit;
-            }
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
-            this.windup = 0;
         }
     }
 

@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.army;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.SoldierRenderer;
+
 import io.github.sirschrolli.kingdomsatwar.client.town.Parchment;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
@@ -68,12 +68,11 @@ final class ArmyWidgets {
         g.text(font, side, x0 + WIDTH - 12 - sideW, y0 + 14, feedback == null ? Parchment.RIBBON_TEXT : good ? RIBBON_GOOD : RIBBON_BAD, true);
     }
 
-    /** Gesicht aus der Textur (Kopf und Helm), 24 × 24 mit dunklem Rahmen. */
+    /** Kopf und Helm eines Soldaten dieser Art (seit 2.0 aus den räumlichen Modellen gezeichnet: tools/soldaten_bild.py), 24 × 24 mit dunklem Rahmen. */
     static void face(GuiGraphicsExtractor g, SoldierType type, int variant, int x, int y) {
-        Identifier skin = SoldierRenderer.texture(type, variant);
+        Identifier picture = KingdomsAtWar.id("textures/gui/soldier/" + type.id() + (type.isFeminine(variant) ? "_f" : "_m") + ".png");
         g.fill(x - 1, y - 1, x + 25, y + 25, 0xFF5A4126);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 8.0f, 8.0f, 24, 24, 8, 8, 128, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 40.0f, 8.0f, 24, 24, 8, 8, 128, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, picture, x, y, 0.0f, 0.0f, 24, 24, 72, 72, 72, 72);
     }
 
     /** Die Stufe in der Ecke des Gesichts (wie die Zahl an einem Stapel), ab Stufe 2. */

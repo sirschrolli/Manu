@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * gerechnet wird nebenher.
  */
 final class TroopTextures {
-    /** So viele Reiche zugleich. */
-    private static final int MAX = 12;
+    /** So viele Heere und Banden zugleich. */
+    private static final int MAX = 26;
 
     private static final class Entry {
         final CompletableFuture<NativeImage> work;
@@ -122,6 +122,29 @@ final class TroopTextures {
                 return compose(resources, "gear", ramps, arms);
             }, Util.backgroundExecutor()));
         }), "white flag");
+    }
+
+    /** Der Kleiderschrank, zusammengestohlen: Erdtöne statt Wappen, alles zerkratzt und schmutzig ({@code palette} aus troop/rogue.json; {@code null}: wird noch gerechnet). */
+    static @Nullable Identifier rogue(String palette) {
+        return texture(GEAR.computeIfAbsent("-" + palette + "-", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int[][] ramps = ramps(TroopData.PALETTES.get(palette));
+                int[][] plain = new int[LordTextures.CLOTH_W * LordTextures.CLOTH_H][];
+                java.util.Arrays.fill(plain, ramps[TroopData.KEYS.indexOf("field")]);
+                NativeImage image = compose(resources, "gear", ramps, plain);
+                scratch(resources, image);
+                return image;
+            }, Util.backgroundExecutor()));
+        }), "rogue " + palette);
+    }
+
+    /** Was nur Räuber und Piraten tragen: Kopftuch, Schlapphut, Ringelhemd, Entermesser … */
+    static @Nullable Identifier rags(String palette) {
+        return texture(GEAR.computeIfAbsent("-" + palette + "+", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "rogue", ramps(TroopData.PALETTES.get(palette)), new int[0][]), Util.backgroundExecutor()));
+        }), "rags " + palette);
     }
 
     private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};

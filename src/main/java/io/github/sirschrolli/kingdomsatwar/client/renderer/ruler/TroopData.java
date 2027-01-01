@@ -24,7 +24,10 @@ import java.util.Set;
 final class TroopData {
     record Face(boolean female, int old) {}
 
-    /** Eine Rolle: was sie immer trägt, woraus sie je Zeile eines wählt, und ihre Kampfart. */
+    /** Ein Hauptmann einer Räuberbande, Stück für Stück. */
+    record Chief(List<String> wear, String face, String hair, String beard, List<String> scars, int people, String palette) {}
+
+    /** Eine Rolle: was sie immer trägt, woraus sie je Zeile eines wählt (mit „+“ verbunden: was zusammengehört), und ihre Kampfart. */
     record Outfit(List<String> wear, List<List<String>> pick, String moves) {}
 
     /** Die Tonleitern in der Reihenfolge ihrer Nummern in den kodierten Texturen. */
@@ -61,6 +64,14 @@ final class TroopData {
     static final List<String> RANKS;
     /** Über diesen Wämsern liegt die Schärpe weiter außen. */
     static final Set<String> WIDE;
+    /** Was nur Räuber und Piraten tragen (viertes Modell, rogue.json), ihre Aufmachungen und Farben. */
+    static final Map<String, List<String>> ROGUE;
+    static final List<String> ROGUE_BONES;
+    static final List<String> ROGUE_FINE;
+    static final Map<String, Outfit> ROGUES;
+    static final Map<String, Map<String, String>> PALETTES;
+    /** Die Hauptleute der gesuchten Banden: je Gesicht einer, mit festem Aussehen (wie auf dem Steckbrief). */
+    static final List<Chief> CHIEFS;
 
     static {
         JsonObject data = file("troops");
@@ -87,9 +98,10 @@ final class TroopData {
         BEARD = strings(data.getAsJsonArray("beard"));
         ROLES = roles(data.getAsJsonObject("roles"));
         GUARDS = pieces(data.getAsJsonObject("guards"));
-        COVERS_TOP = Set.copyOf(strings(data.getAsJsonArray("coversTop")));
-        COVERS_HAIR = Set.copyOf(strings(data.getAsJsonArray("coversHair")));
-        COVERS_FACE = Set.copyOf(strings(data.getAsJsonArray("coversFace")));
+        JsonObject rogue = file("rogue");
+        COVERS_TOP = both(data, rogue, "coversTop");
+        COVERS_HAIR = both(data, rogue, "coversHair");
+        COVERS_FACE = both(data, rogue, "coversFace");
         CLOSED = Set.copyOf(strings(data.getAsJsonArray("closed")));
         GEAR_BONES = bones(GEAR, List.of());
         FOLK_BONES = bones(FOLK, HAIR);
@@ -100,6 +112,30 @@ final class TroopData {
         SOLDIERS = roles(own.getAsJsonObject("roles"));
         RANKS = strings(own.getAsJsonArray("ranks"));
         WIDE = Set.copyOf(strings(own.getAsJsonArray("wide")));
+        ROGUE = pieces(rogue.getAsJsonObject("rogue"));
+        ROGUE_BONES = bones(ROGUE, List.of());
+        ROGUE_FINE = strings(rogue.getAsJsonArray("fine"));
+        ROGUES = roles(rogue.getAsJsonObject("roles"));
+        Map<String, Map<String, String>> palettes = new HashMap<>();
+        rogue.getAsJsonObject("palettes").entrySet().forEach(e -> {
+            Map<String, String> palette = new HashMap<>();
+            e.getValue().getAsJsonObject().entrySet().forEach(c -> palette.put(c.getKey(), c.getValue().getAsString()));
+            palettes.put(e.getKey(), Map.copyOf(palette));
+        });
+        PALETTES = Map.copyOf(palettes);
+        List<Chief> chiefs = new ArrayList<>();
+        rogue.getAsJsonArray("captains").forEach(e -> {
+            JsonObject c = e.getAsJsonObject();
+            chiefs.add(new Chief(strings(c.getAsJsonArray("wear")), c.get("face").getAsString(), c.get("hair").getAsString(), c.get("beard").getAsString(), strings(c.getAsJsonArray("scars")),
+                    c.get("people").getAsInt(), c.get("palette").getAsString()));
+        });
+        CHIEFS = List.copyOf(chiefs);
+    }
+
+    private static Set<String> both(JsonObject first, JsonObject second, String key) {
+        List<String> all = new ArrayList<>(strings(first.getAsJsonArray(key)));
+        all.addAll(strings(second.getAsJsonArray(key)));
+        return Set.copyOf(all);
     }
 
     private TroopData() {}
@@ -166,6 +202,9 @@ final class TroopData {
         String choice = chosen.get(key);
         if (choice != null) {
             int[] ramp = RAMPS.get(KIND.get(key)).get(choice);
+            if (ramp == null) {
+                ramp = RAMPS.get("cloth").get(choice);                                         // Räuber tragen auch dort Erdtöne, wo Reiche ihre Farben haben
+            }
             if (ramp != null) {
                 return ramp;
             }

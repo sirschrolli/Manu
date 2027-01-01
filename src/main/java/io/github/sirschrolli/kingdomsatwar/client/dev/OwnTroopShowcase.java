@@ -149,6 +149,44 @@ final class OwnTroopShowcase {
         return middle[0];
     }
 
+    /** Wie viel Rechenzeit die eigenen Soldaten kosten: erst stehen sie nur da, dann kämpfen sie gegen ebenso viele Krieger eines Reichs. */
+    static void pace(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        List<SoldierType> army = List.of(SoldierType.SWORDSMAN, SoldierType.SPEARMAN, SoldierType.ARCHER, SoldierType.KNIGHT, SoldierType.MAN_AT_ARMS, SoldierType.CROSSBOWMAN,
+                SoldierType.SHIELDBEARER, SoldierType.SWORDSMAN, SoldierType.ARCHER, SoldierType.CAPTAIN);
+        List<WarriorRole> foes = List.of(WarriorRole.FOOTMAN, WarriorRole.HALBERDIER, WarriorRole.PIKEMAN, WarriorRole.KNIGHT, WarriorRole.ARCHER, WarriorRole.GREATSWORD);
+        steps.add(Step.command("difficulty normal"));
+        for (int size : new int[] {0, 30, 60}) {
+            for (boolean war : size == 0 ? new boolean[] {false} : new boolean[] {false, true}) {
+                steps.add(Step.server(level -> {
+                    RulerShowcase.clear(level, stage);
+                    if (war) {
+                        RealmState.of(level).declareWar(Realm.RABENSTEIN, player(level).getUUID());
+                    }
+                    for (int i = 0; i < size; i++) {
+                        double x = (i % 15 - 7.0) * 1.5;
+                        double z = 4.5 + i / 15 * 2.0;
+                        SoldierEntity man = soldier(level, stage, army.get(i % army.size()), i % 5, x, z, 180.0f, false);
+                        if (war) {
+                            RealmWarriorEntity foe = RealmTroopShowcase.troop(level, stage, foes.get(i % foes.size()), Realm.RABENSTEIN, x, -z, 0.0f, false);
+                            foe.setTarget(man);
+                            man.setTarget(foe);
+                        }
+                    }
+                }));
+                steps.add(RulerShowcase.at(stage, 15.0, 6.0, 12.0, 0.0, 1.0, 0.0));
+                steps.add(Step.waitTicks(50));
+                RealmTroopShowcase.measure(steps, size + " eigene Soldaten" + (war ? " gegen ebenso viele Krieger" : ""), 160);
+                steps.add(Step.screenshot("eigene_tempo_" + size + (war ? "_kampf" : "")));
+            }
+        }
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            RealmState.of(level).reset(Realm.RABENSTEIN);
+        }));
+    }
+
     /** Ein Gefecht gegen Krieger eines Reichs, davor der Gruß, danach der Jubel. */
     static void fight(Deque<Step> steps) {
         Stage stage = new Stage();

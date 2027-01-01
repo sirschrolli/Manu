@@ -1,7 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.bounty;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.BanditRenderer;
+
 import io.github.sirschrolli.kingdomsatwar.network.JailActionPayload;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.LordBars;
 import io.github.sirschrolli.kingdomsatwar.network.JailLedgerPayload;
@@ -121,9 +121,9 @@ public class JailLedgerScreen extends Screen {
     /** Ein Gefangener: Bild, Name, Tage; darunter, was es für ihn gibt. */
     private void prisoner(GuiGraphicsExtractor g, JailLedgerPayload.Prisoner prisoner, int x, int y) {
         Identifier skin = switch (prisoner.kind()) {
-            case JailLedgerPayload.CAPTAIN -> BanditCaptainRenderer.texture(prisoner.face());
-            case JailLedgerPayload.ARCHER -> BanditRenderer.texture(true, prisoner.face());
-            default -> BanditRenderer.texture(false, prisoner.face());
+            case JailLedgerPayload.CAPTAIN -> WantedArt.picture("captain", prisoner.face());
+            case JailLedgerPayload.ARCHER -> WantedArt.picture("archer", prisoner.face());
+            default -> WantedArt.picture("bandit", prisoner.face());
         };
         if (prisoner.kind() == JailLedgerPayload.LORD) {
             lord(g, RulerHead.byKey(prisoner.lord()), x + 3, y + 2);

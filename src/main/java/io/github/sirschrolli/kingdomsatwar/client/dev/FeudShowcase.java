@@ -170,6 +170,33 @@ final class FeudShowcase {
         Minecraft.getInstance().getSingleplayerServer().execute(() -> job.accept(Minecraft.getInstance().getSingleplayerServer().overworld()));
     }
 
+    /** Was eine Feldschlacht kostet: die leere Wiese, der Aufmarsch, das Getümmel, und danach das Schlachtfeld mit Krähen und Plünderern. */
+    static void pace(Deque<Step> steps) {
+        int[] y = new int[1];
+        Feud[] feud = {null};
+        meadow(steps, y, 4200);
+        steps.add(stand(y, 0.0, 9.0, 27.0, 0.0, 0.0, 0.0));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.waitForChunks(1200));
+        RealmTroopShowcase.measure(steps, "Leere Wiese", 120);
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.server(level -> feud[0] = Feuds.force(level, Realm.EISENMARK, Realm.RABENSTEIN, new BlockPos(OX, y[0], OZ), 0.0f)));
+        steps.add(Step.until(() -> feud[0] != null && feud[0].stage() == Feud.Stage.BATTLE, 600));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.until(() -> FeudTestAccess.act(feud[0]).equals("STAND"), 900));
+        RealmTroopShowcase.measure(steps, "Feldschlacht, Aufmarsch", 100);
+        steps.add(Step.server(level -> FeudTestAccess.hurry(level, feud[0])));
+        steps.add(Step.until(() -> FeudTestAccess.charged(feud[0]), 900));
+        steps.add(Step.waitTicks(60));
+        RealmTroopShowcase.measure(steps, "Feldschlacht, Getümmel", 160);
+        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Noch {} gegen {}", FeudTestAccess.men(level, feud[0], 1).size(), FeudTestAccess.men(level, feud[0], -1).size())));
+        steps.add(Step.screenshot("feld_tempo"));
+        steps.add(Step.server(level -> FeudTestAccess.rout(level, feud[0], -1, 3)));
+        steps.add(Step.waitTicks(200));
+        RealmTroopShowcase.measure(steps, "Nach der Schlacht", 160);
+        steps.add(Step.server(Feuds::reset));
+    }
+
     /** Zwei Heere ziehen auf, dann prallen sie aufeinander. */
     static void battle(Deque<Step> steps) {
         int[] y = new int[1];

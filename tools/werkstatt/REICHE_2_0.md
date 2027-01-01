@@ -79,6 +79,19 @@ Anlass: Neben den neuen Truppen sahen die eigenen Soldaten alt aus („Arbeite a
 - `entity/soldier/SoldierMoves`: welche Kampfart zu seiner Waffe gehört und welche Hiebe; `SoldierEntity.StrikeGoal`: Er holt sichtbar aus, getroffen wird beim Treffer der Bewegung (Takt wie zuvor 20 Ticks). Gefallene bleiben 44 Ticks liegen.
 - Neue Bewegung `gruesst` (Schwertgruß oder Faust aufs Herz) für neun Kampfarten. Bewegungen neu ausgeben ohne die Bilder: `truppen_export.run(…, draw=False)`, drei Minuten, solange `~/.cache/kingdomsatwar/truppen` da ist.
 - Vorschau ohne Spiel: `tools/werkstatt/filme/eigen_schau.py AUS.jpg [rang] [arten…]`; im Spiel: Szenen `eigene_reihe`, `eigene_kampf`.
+- Die Köpfe im Heerfenster: `python3 -m tools.soldaten_bild` → `textures/gui/soldier/<art>_<m|f>.png` (`ArmyWidgets.face`).
+
+## Räuber und Piraten in 3D (1.1.2027, für Vorschau 19)
+Die Banditen und Piraten standen noch mit flacher Haut neben den neuen Truppen. Sie tragen jetzt, was sie zusammengestohlen haben: Erdtöne, Flicken, Kopftuch, Halstuch, Fellmütze, Ringelhemd, Pumphosen.
+- **Viertes, kleines Modell** `tools/entitygen/rulers/truppen_raeuber.py` (Sekunden: `python3 -m tools.entitygen.rulers.truppen_raeuber`): Bartaxt, Entermesser, Hauer, Schlapphut, zerrissener Umhang, Beutesack, Schlüsselbund, Eisen; `PALETTES` (Farben), `ROLES` (wer was
+  trägt; „+“ verbindet, was zusammengehört), `CAPTAINS` (neun Hauptleute mit festem Aussehen). Ausgabe `troop/rogue.geo`, `rogue.json`, `rogue_a/b.png`.
+- **Neue Kampfart `raub`** (`truppen_moves.robber`): Hieb, Hacken, Stich, Kopfstoß, Messerwurf, Wühlen, Jubeln; dazu in `raub` und `bow` die Gefangenen (`_captive`: `ergibt`, `ergeben`, `gebunden`, `gefesselt`, `gefesselt_geht`, `sitzt`).
+- `entity/soldier/Fencer` (wer angesagte Hiebe führt) und `StrikeGoal` (gemeinsam für Soldaten und Räuber): Er führt zu Ende, was er angefangen hat (ohne das hört `MeleeAttackGoal(…, false)` mitten im Ausholen auf, denn wer danebensteht, hat keinen Weg mehr);
+  gegen Creeper holt er im Anlauf aus und nimmt den schnellsten Hieb, sonst springt er vor der Lunte zurück, ehe er trifft (`fix114_creeper_sword` fiel daran um).
+- `client/renderer/ruler/WardrobeRenderer` (gemeinsam), `OwnTroopRenderer`, `RogueRenderer`; `TroopLook.rogue`, `TroopTextures.rogue/rags`, `RulerAnimator.Input.stance`. Die alten `BanditRenderer`, `PirateRenderer`, `BanditCaptainRenderer`, `PirateModel` sind fort.
+- **Steckbrief und Kerkerbuch** zeigen Federzeichnungen derselben Gesichter: `python3 -m tools.steckbrief_bild [BOGEN.jpg]` → `textures/gui/wanted/*.png`. Der Hauptmann im Lager sieht genau so aus (`BanditCaptain.FACES` = 9; alte Banden mit Gesicht 0–2 bleiben gültig).
+- Tests `rogue_wardrobe`, `rogue_strike`, `rogue_throw`, `rogue_yield`; Szenen `raeuber_reihe`, `raeuber_kampf`, `raeuber_gefangen`, `steckbrief`, `kerker`. Vorschau ohne Spiel: `tools/werkstatt/filme/raeuber_schau.py`.
+- **Gemessen** (Szenen `eigene_tempo`, `feld_tempo`, Maschine ohne Grafikkarte): Server 1,7 ms je Tick ohne Heer, 2,9 ms bei 60 eigenen Soldaten, 11,9 ms bei 60 gegen 60, Feldschlacht 5,7 ms (Aufmarsch) und 8,2 ms (Getümmel), danach 4,3 ms (Grenze 50 ms).
 
 ## Bedrock: das Gegenstück (seit 29.12., vormittags; wird Bedrock-Addon 1.0.16)
 

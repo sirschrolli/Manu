@@ -12,8 +12,6 @@ public final class ModModelLayers {
     public static final ModelLayerLocation SOLDIER = new ModelLayerLocation(KingdomsAtWar.id("soldier"), "main");
     /** Rangabzeichen der Soldaten (Schärpe, Ärmelstreifen, Schulterstücke) knapp über der Rüstung. */
     public static final ModelLayerLocation SOLDIER_RANK = new ModelLayerLocation(KingdomsAtWar.id("soldier"), "rank");
-    /** Piraten (seit 3.1.3): wie die Soldaten, dazu der Dreispitz des Kapitäns. */
-    public static final ModelLayerLocation PIRATE = new ModelLayerLocation(KingdomsAtWar.id("pirate"), "main");
     /** Bürger der eigenen Siedlung. */
     public static final ModelLayerLocation CITIZEN = new ModelLayerLocation(KingdomsAtWar.id("citizen"), "main");
 
@@ -178,6 +176,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation TROOP_GEAR = new ModelLayerLocation(KingdomsAtWar.id("troop"), "gear");
     public static final ModelLayerLocation TROOP_FOLK = new ModelLayerLocation(KingdomsAtWar.id("troop"), "folk");
     public static final ModelLayerLocation TROOP_OWN = new ModelLayerLocation(KingdomsAtWar.id("troop"), "own");
+    public static final ModelLayerLocation TROOP_ROGUE = new ModelLayerLocation(KingdomsAtWar.id("troop"), "rogue");
 
     /** Ein Herrscher der Reiche (seit 2.0): harald, morwen, kasimir, ansgar. */
     public static ModelLayerLocation ruler(String look) {

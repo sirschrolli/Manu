@@ -444,8 +444,6 @@ final class RealmTroopShowcase {
         List<WarriorRole> army = List.of(WarriorRole.CAPTAIN, WarriorRole.BANNERMAN, WarriorRole.FOOTMAN, WarriorRole.PIKEMAN, WarriorRole.FOOTMAN, WarriorRole.HALBERDIER, WarriorRole.GREATSWORD,
                 WarriorRole.BERSERKER, WarriorRole.KNIGHT, WarriorRole.FOOTMAN, WarriorRole.ARCHER, WarriorRole.CROSSBOWMAN, WarriorRole.LONGBOWMAN, WarriorRole.PAVISIER, WarriorRole.FIREPOT,
                 WarriorRole.HEALER, WarriorRole.DRUMMER, WarriorRole.BATTLEMAGE, WarriorRole.LANCER, WarriorRole.HORSE_ARCHER);
-        Sampler[] sampler = new Sampler[1];
-        int[] frames = new int[2];
         for (int size : new int[] {0, 20, 40, 75}) {
             steps.add(Step.server(level -> {
                 RulerShowcase.clear(level, stage);
@@ -465,21 +463,30 @@ final class RealmTroopShowcase {
             }));
             steps.add(RulerShowcase.at(stage, 15.0, 6.0, 12.0, 0.0, 1.0, 0.0));
             steps.add(Step.waitTicks(50));
-            steps.add(Step.once(minecraft -> sampler[0] = Sampler.start("Schlacht " + size * 2, Thread.currentThread(), minecraft.getSingleplayerServer().getRunningThread())));
-            steps.add((minecraft, ticks) -> {
-                frames[0]++;
-                frames[1] += minecraft.getFps();
-                return ticks >= 160;
-            });
-            steps.add(Step.once(minecraft -> {
-                sampler[0].stop();
-                KingdomsAtWar.LOGGER.info("[Showcase] Schlacht mit {} Kriegern: im Mittel {} Bilder je Sekunde, ein Server-Tick {} ms", size * 2,
-                        frames[1] / Math.max(1, frames[0]), minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1_000_000);
-                frames[0] = frames[1] = 0;
-            }));
-            steps.add(Step.waitTicks(10));
+            measure(steps, "Schlacht mit " + size * 2 + " Kriegern", 160);
             steps.add(Step.screenshot("tempo_" + size * 2));
         }
+    }
+
+    /** Misst über so viele Ticks: Bilder je Sekunde und die Zeit je Server-Tick, dazu woran beide hängen. */
+    static void measure(Deque<Step> steps, String what, int span) {
+        Sampler[] sampler = new Sampler[1];
+        int[] frames = new int[2];
+        steps.add(Step.once(minecraft -> {
+            frames[0] = frames[1] = 0;
+            sampler[0] = Sampler.start(what, Thread.currentThread(), minecraft.getSingleplayerServer().getRunningThread());
+        }));
+        steps.add((minecraft, ticks) -> {
+            frames[0]++;
+            frames[1] += minecraft.getFps();
+            return ticks >= span;
+        });
+        steps.add(Step.once(minecraft -> {
+            sampler[0].stop();
+            KingdomsAtWar.LOGGER.info("[Showcase] {}: im Mittel {} Bilder je Sekunde, ein Server-Tick {} ms", what,
+                    frames[1] / Math.max(1, frames[0]), String.format(java.util.Locale.ROOT, "%.1f", minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1_000_000.0));
+        }));
+        steps.add(Step.waitTicks(10));
     }
 
     /** Damit zwei Heere derselben Vorführung wirklich gegeneinander kämpfen: Jeder sucht sich den nächsten Gegner. */

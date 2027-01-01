@@ -62,6 +62,9 @@ public class PirateEntity extends BanditEntity {
         LivingEntity before = this.getTarget();
         super.setTarget(target);
         if (enemy(this.getTarget()) && before == null && this.level() instanceof ServerLevel level) {
+            if (this.distanceToSqr(this.getTarget()) > 36.0) {
+                this.act("befehl");
+            }
             call(level, this, this.getTarget());
         }
     }

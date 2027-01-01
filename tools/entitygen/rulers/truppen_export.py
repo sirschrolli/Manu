@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from ..geometry import Model
-from . import export, lords, truppen, truppen_farben, truppen_moves
+from . import export, lords, truppen, truppen_farben, truppen_moves, truppen_raeuber
 from .cloth import Chain
 from .moves import RATE
 from .rig import DRIVEN, MOVED, PIVOTS, quat
@@ -27,7 +27,7 @@ TIPS = {
     "axes": (("weapon_r", (0, -9.0, -4.4), (0, -15.6, -4.6), True), ("weapon_l", (0, -9.0, -4.4), (0, -15.6, -4.6), True)), "bow": (("weapon_l", (0, 0, 0), (0, -14, 0), False),),
     "xbow": (("weapon_r", (0, 0, 0), (0, 8.4, 0), False),), "pot": (("weapon_l", (0, 0, 0), (0, -2, 0), False),), "heal": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "drum": (("weapon_r", (0, 0, 0), (0, -9, 0), False),),
     "banner": (("weapon_r", (0, -38, 0), (0, -43.4, 0), False),), "staff": (("weapon_r", (0, -18, 0), (0, -24.6, 0), False),), "knives": (("weapon_r", (0, -3.4, 0), (0, -12.4, 0), True), ("weapon_l", (0, -3.4, 0), (0, -12.4, 0), True)),
-    "reins": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "court": (("weapon_r", (0, 0, 0), (0, -4, 0), False),), "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
+    "reins": (("weapon_r", (0, 0, 0), (0, -5, 0), False),), "court": (("weapon_r", (0, 0, 0), (0, -4, 0), False),), "scout": (("weapon_r", (0, -4, 0), (0, -15.8, 0), True),), "raub": (("weapon_r", (0, -6, -2.6), (0, -17.6, -2.2), True),), "rider": (("weapon_r", (0, -40, 0), (0, -48, 0), False),), "riderbow": (("weapon_l", (0, 0, 0), (0, -10, 0), False),),
 }
 #: was weht (nur was eine Rolle trägt, wird gerechnet)
 CHAINS = (
@@ -61,6 +61,8 @@ def clips(kind: str) -> list:
 
 
 def roles_of(kind: str) -> list[str]:
+    if kind == "raub":
+        return list(truppen_raeuber.ROLES)
     return list(truppen.DRIVERS) if kind == "reins" else [r for r, d in truppen.ROLES.items() if d["moves"] == kind]
 
 
@@ -68,10 +70,12 @@ def probe(kind: str):
     """Prüft mit allem, was die Rollen dieser Kampfart tragen können."""
     from .durchdringung import Probe
     m, k = truppen.build_all()
+    if kind == "raub":
+        truppen_raeuber.hang(k, cloak=False)
     wear = {"n_neck", "face_m2"}
     for r in roles_of(kind):
-        d = truppen.ROLES[r]
-        wear |= set(d["wear"]) | {p for row in d["pick"] for p in row if p}
+        d = (truppen_raeuber if kind == "raub" else truppen).ROLES[r]
+        wear |= set(d["wear"]) | {p for row in d["pick"] for group in row for p in group.split("+") if p}
         if r == "guard":
             wear |= {p for x in truppen.GUARDS.values() for p in x}
     if kind == "reins":

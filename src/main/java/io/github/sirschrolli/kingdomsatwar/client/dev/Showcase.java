@@ -163,6 +163,11 @@ final class Showcase {
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
                 case "truppen_tempo" -> RealmTroopShowcase.pace(steps);
+                case "eigene_tempo" -> OwnTroopShowcase.pace(steps);
+                case "raeuber_reihe" -> RogueShowcase.line(steps);
+                case "raeuber_kampf" -> RogueShowcase.raid(steps);
+                case "raeuber_gefangen" -> RogueShowcase.captured(steps);
+                case "feld_tempo" -> FeudShowcase.pace(steps);
                 case "hunde" -> RealmTroopShowcase.hounds(steps);
                 case "wagen" -> RealmTroopShowcase.chariots(steps);
                 case "leute" -> RealmTroopShowcase.folk(steps);

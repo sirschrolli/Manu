@@ -30,7 +30,7 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.shadow.MoonStagRender
 import io.github.sirschrolli.kingdomsatwar.client.renderer.shadow.NightWingRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.shadow.ShadeStalkerRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.model.SoldierModel;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.BanditRenderer;
+
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.CaveTrollRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.DeerRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.GooseRenderer;
@@ -142,7 +142,6 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.SOLDIER_RANK,
                 () -> SoldierModel.createLayer(new net.minecraft.client.model.geom.builders.CubeDeformation(0.3f)));
         event.registerLayerDefinition(ModModelLayers.CITIZEN, io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel::createLayer);
-        event.registerLayerDefinition(ModModelLayers.PIRATE, io.github.sirschrolli.kingdomsatwar.client.model.PirateModel::createLayer);
         event.registerLayerDefinition(ModModelLayers.PYRRHON, PyrrhonGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.NYXAR, io.github.sirschrolli.kingdomsatwar.client.model.geom.NyxarGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.GLACIARA, io.github.sirschrolli.kingdomsatwar.client.model.geom.GlaciaraGeometry::createLayer);
@@ -199,6 +198,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.TROOP_GEAR, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::gear);
         event.registerLayerDefinition(ModModelLayers.TROOP_FOLK, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::folk);
         event.registerLayerDefinition(ModModelLayers.TROOP_OWN, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::own);
+        event.registerLayerDefinition(ModModelLayers.TROOP_ROGUE, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::rogue);
         event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
@@ -256,9 +256,9 @@ public final class ClientSetup {
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ModEntities.allDragons().forEach(type -> event.registerEntityRenderer(type.get(), DragonRenderer::new));
         ModEntities.SOLDIERS.values().forEach(type -> event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.OwnTroopRenderer::new));
-        event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
-        event.registerEntityRenderer(ModEntities.PIRATE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
-        event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
+        event.registerEntityRenderer(ModEntities.BANDIT.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
+        event.registerEntityRenderer(ModEntities.PIRATE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
+        event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
         ModEntities.REALM_WARRIORS.forEach((role, type) -> {
             if (role == io.github.sirschrolli.kingdomsatwar.war.WarriorRole.LORD) {
                 // seit 2.0: die Herrscher mit eigener Gestalt und eigenen Bewegungen
@@ -309,7 +309,7 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.spell.SpellProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer::new);
         event.registerEntityRenderer(ModEntities.VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.VillagerRenderer::new);
-        event.registerEntityRenderer(ModEntities.BANDIT_ARCHER.get(), BanditRenderer::new);
+        event.registerEntityRenderer(ModEntities.BANDIT_ARCHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
         // das Leuchten des Erzspürers (0.84): ein gewöhnliches Blockbild
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Armory.ORE_GLOW.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.OreGlowRenderer::new);

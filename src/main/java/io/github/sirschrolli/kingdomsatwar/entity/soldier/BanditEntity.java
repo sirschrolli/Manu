@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -52,10 +52,16 @@ import org.jspecify.annotations.Nullable;
  * Mit {@link io.github.sirschrolli.kingdomsatwar.registry.Jails#SHACKLES Fesseln} lässt er sich binden und an der Kette führen, in den
  * Kerker einer Siedlung (siehe {@link io.github.sirschrolli.kingdomsatwar.bounty.Jail}).
  */
-public class BanditEntity extends Monster implements RangedAttackMob {
+public class BanditEntity extends Monster implements Fencer, RangedAttackMob {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_CAPTIVE = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.BYTE);
+    /** Seit 2.0: welche Bewegung er zuletzt begann ({@link Fencer}). */
+    private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.INT);
+    /** Seit 2.0: Er schleppt Beute (dann hat er einen prallen Sack auf dem Rücken). */
+    private static final EntityDataAccessor<Boolean> DATA_LOADED = SynchedEntityData.defineId(BanditEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int VARIANTS = 3;
+    /** So lange (Ticks) fällt er und bleibt liegen, bevor er verschwindet. */
+    public static final int FALL_TICKS = 44;
 
     /** Frei (kämpft). */
     public static final int FREE = 0;
@@ -84,8 +90,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     /** Seit wann er im Kerker sitzt (Spielzeit) und wo das Pult des Kerkermeisters steht. */
     private long jailedAt;
     private @Nullable BlockPos ledger;
-    private float kneel;
-    private float kneelO;
+    private int actStart;
 
     public BanditEntity(EntityType<? extends BanditEntity> type, Level level, boolean archer) {
         super(type, level);
@@ -93,7 +98,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         if (archer) {
             this.goalSelector.addGoal(3, new RangedBowAttackGoal<>(this, 1.0, 25, 15.0f));
         } else {
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
+            this.goalSelector.addGoal(3, new StrikeGoal<>(this, 1.2, false));
             // seit 2.5.0: wer mit der Axt kämpft, wirft vorher ab und zu ein Messer
             this.goalSelector.addGoal(2, new io.github.sirschrolli.kingdomsatwar.knight.ThrowKnifeGoal(this));
         }
@@ -136,6 +141,71 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_CAPTIVE, (byte) FREE);
+        builder.define(DATA_ACT, 0);
+        builder.define(DATA_LOADED, false);
+    }
+
+    // =====================================================================================
+    // Bewegungen (seit 2.0): räumlich, aus dem Kleiderschrank der Truppen
+    // =====================================================================================
+
+    @Override
+    public String fencing() {
+        return RogueMoves.kind(this);
+    }
+
+    @Override
+    public @Nullable String nextStrike(double distance) {
+        return RogueMoves.strike(this, distance, this.random);
+    }
+
+    @Override
+    public int actState() {
+        return this.entityData.get(DATA_ACT);
+    }
+
+    @Override
+    public void actState(int state) {
+        this.entityData.set(DATA_ACT, state);
+    }
+
+    @Override
+    public float actTime(float partialTick) {
+        return this.tickCount - this.actStart + partialTick;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_ACT.equals(key)) {
+            this.actStart = this.tickCount;
+        }
+    }
+
+    /** Trägt er einen Beutesack? */
+    public boolean isLoaded() {
+        return this.entityData.get(DATA_LOADED);
+    }
+
+    /** Er fällt, bleibt liegen und verschwindet erst dann (wie die Krieger der Reiche). */
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.deathTime >= FALL_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
+    /** Haben sie einen Spieler erschlagen, lachen sie. */
+    @Override
+    public boolean killedEntity(ServerLevel level, LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        if (entity instanceof Player) {
+            for (BanditEntity mate : level.getEntitiesOfClass(BanditEntity.class, this.getBoundingBox().inflate(14.0), b -> b.isAlive() && !b.isCaptive())) {
+                mate.act("jubelt");
+            }
+        }
+        return super.killedEntity(level, entity, source);
     }
 
     public int getVariant() {
@@ -143,7 +213,12 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     }
 
     public void setVariant(int variant) {
-        this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(variant, 0, VARIANTS - 1));
+        this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(variant, 0, this.variants() - 1));
+    }
+
+    /** So viele verschiedene gibt es von seiner Art. */
+    protected int variants() {
+        return VARIANTS;
     }
 
     @Override
@@ -181,6 +256,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         input.read("Plunders", BlockPos.CODEC).ifPresent(this::plunder);
         this.sack.clear();
         input.read("Sack", ItemStack.CODEC.listOf()).ifPresent(this.sack::addAll);
+        this.entityData.set(DATA_LOADED, !this.sack.isEmpty());
         if (this.gang > 0 && this.hasHome()) {
             this.goalSelector.addGoal(5, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 1.0));
         }
@@ -281,6 +357,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
             this.yieldYaw = this.getYRot();
         }
         this.face(this.yieldYaw);
+        this.act("ergibt");
         level.playSound(null, this.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), this.getSoundSource(), 1.0f, 0.8f);
         this.onSurrender(level);
     }
@@ -292,6 +369,7 @@ public class BanditEntity extends Monster implements RangedAttackMob {
     public void bind(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         this.setCaptive(BOUND);
         this.surrenderTicks = 0;
+        this.act("gebunden");
         this.setLeashedTo(player, true);
         level.playSound(null, this.blockPosition(), SoundEvents.CHAIN_PLACE, this.getSoundSource(), 1.0f, 1.0f);
         player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("bounty.kingdomsatwar.bound", this.getDisplayName())
@@ -422,19 +500,6 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         }
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.kneelO = this.kneel;
-            this.kneel = Mth.approach(this.kneel, this.captive() == SURRENDERED ? 1.0f : 0.0f, 0.2f);
-        }
-    }
-
-    /** Für das Modell: wie weit er niedergekniet ist (0 steht, 1 kniet). */
-    public float kneel(float partialTicks) {
-        return Mth.lerp(partialTicks, this.kneelO, this.kneel);
-    }
 
     /** Wer einen Gefangenen erschlägt, verliert Ansehen. */
     @Override
@@ -526,10 +591,13 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         this.sack.forEach(stack -> this.spawnAtLocation(level, stack));
         this.sack.clear();
+        this.entityData.set(DATA_LOADED, false);
     }
 
     /** Von Fundstück zu Fundstück: hingehen, sich bücken, einsacken. */
     private final class PlunderGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        /** Ab hier durchwühlt er das Fundstück (bis 380). */
+        private static final int RUMMAGE = 332;
         private @Nullable BlockPos goal;
         private int work;
         private int again;
@@ -562,7 +630,6 @@ public class BanditEntity extends Monster implements RangedAttackMob {
         @Override
         public void stop() {
             BanditEntity.this.getNavigation().stop();
-            BanditEntity.this.setShiftKeyDown(false);
         }
 
         @Override
@@ -582,14 +649,14 @@ public class BanditEntity extends Monster implements RangedAttackMob {
                 return;
             }
             bandit.getNavigation().stop();
-            bandit.setShiftKeyDown(true);
-            this.work = Math.max(this.work, 330);
-            if (this.work % 14 == 0) {
-                bandit.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+            if (this.work < RUMMAGE) {
+                this.work = RUMMAGE;
+                bandit.act("wuehlt");
             }
             if (this.work >= 380 && bandit.level() instanceof ServerLevel level) {
                 net.minecraft.world.level.block.state.BlockState state = level.getBlockState(this.goal);
                 bandit.sack.addAll(io.github.sirschrolli.kingdomsatwar.war.feud.BattleRelicBlock.loot(state, bandit.getRandom()));
+                bandit.entityData.set(DATA_LOADED, !bandit.sack.isEmpty());
                 level.destroyBlock(this.goal, false, bandit);
                 bandit.playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.8f, 0.8f);
                 this.goal = null;

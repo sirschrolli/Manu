@@ -16,9 +16,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Wie ein einzelner Krieger aussieht (seit 2.0): Gesicht, Haar und Bart, Helm, Schultern, Umhang – gewürfelt aus seiner Nummer unter dem, was
  * seine Rolle trägt. Die Leibgarde trägt die Rüstung ihres Hauses. {@code gear} und {@code folk}: je wählbarem Knochen der beiden Modelle,
- * ob er zu sehen ist (Reihenfolge wie {@link TroopData#GEAR_BONES}, {@link TroopData#FOLK_BONES}).
+ * ob er zu sehen ist (Reihenfolge wie {@link TroopData#GEAR_BONES}, {@link TroopData#FOLK_BONES}); {@code extra} ebenso für das dritte Modell, das nur
+ * eigene Soldaten ({@link TroopData#OWN_BONES}) oder nur Räuber ({@link TroopData#ROGUE_BONES}) haben.
  */
-public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains, boolean[] own) {
+public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains, boolean[] extra) {
     /** So viele verschiedene Leute gibt es je Rolle. */
     static final int VARIETY = 96;
 
@@ -37,6 +38,11 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
 
     private static final Map<Soldier, TroopLook> SOLDIERS = new HashMap<>();
 
+    /** Ein Räuber: {@code irons} gefesselt, {@code loot} mit dem Beutesack auf dem Rücken; {@code weapon} wie bei den Soldaten. */
+    private record Rogue(String role, int number, String moves, @Nullable String weapon, boolean irons, boolean loot) {}
+
+    private static final Map<Rogue, TroopLook> ROGUES = new HashMap<>();
+
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
 
     /** Die Truppen der Reiche tragen nichts von dem, was nur die eigenen Soldaten haben. */
@@ -50,6 +56,88 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
      */
     public static TroopLook soldier(SoldierType type, int number, int rank, String moves, @Nullable String weapon, boolean shield, boolean female) {
         return SOLDIERS.computeIfAbsent(new Soldier(type, Math.floorMod(number, VARIETY), Math.clamp(rank, 0, TroopData.RANKS.size()), moves, weapon, shield, female), TroopLook::enlist);
+    }
+
+    /**
+     * Ein Räuber oder Pirat (seit 2.0): zusammengewürfelt aus dem, was seine Art trägt. Der Hauptmann einer gesuchten Bande ({@code bandit_captain}) hat je Nummer sein festes Aussehen
+     * ({@link TroopData#CHIEFS}), damit der Steckbrief stimmt.
+     */
+    public static TroopLook rogue(String role, int number, String moves, @Nullable String weapon, boolean irons, boolean loot) {
+        return ROGUES.computeIfAbsent(new Rogue(role, Math.floorMod(number, VARIETY), moves, weapon, irons, loot), TroopLook::outlaw);
+    }
+
+    private static TroopLook outlaw(Rogue who) {
+        Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L);
+        random.nextInt();
+        TroopData.Chief chief = who.role.equals("bandit_captain") ? TroopData.CHIEFS.get(who.number % TroopData.CHIEFS.size()) : null;
+        List<String> wear = new ArrayList<>();
+        if (chief != null) {
+            wear.addAll(chief.wear());
+        } else {
+            TroopData.Outfit outfit = TroopData.ROGUES.getOrDefault(who.role, TroopData.ROGUES.get("bandit"));
+            wear.addAll(outfit.wear());
+            for (List<String> row : outfit.pick()) {
+                for (String piece : row.get(random.nextInt(row.size())).split("\\+")) {
+                    if (!piece.isEmpty() && !wear.contains(piece)) {
+                        wear.add(piece);
+                    }
+                }
+            }
+        }
+        if (who.weapon != null) {
+            wear.removeIf(piece -> piece.startsWith("wp_"));
+            if (!who.weapon.isEmpty()) {
+                wear.add(who.weapon);
+            }
+        }
+        if (who.irons) {
+            // alles, womit er sich wehren könnte, ist ihm abgenommen
+            wear.removeAll(List.of("k_knives", "k_sheath", "k_quiver", "k_keys", "k_pack"));
+            wear.add("i_irons");
+        }
+        if (who.loot) {
+            wear.removeAll(List.of("k_pack", "k_quiver", "c_rag"));
+            wear.add("k_loot");
+        }
+        if (chief != null) {
+            List<String> folk = new ArrayList<>(List.of("face_" + chief.face(), "beard_" + chief.beard()));
+            folk.addAll(chief.scars());
+            return assemble(wear, who.moves, folk, chief.hair(), chief.people(), TroopData.ROGUE_BONES, TroopData.ROGUE);
+        }
+        boolean female = !who.role.equals("pirate_captain") && random.nextInt(5) == 0;
+        List<String> faces = TroopData.FACES.entrySet().stream().filter(e -> e.getValue().female() == female).map(Map.Entry::getKey).toList();
+        List<String> folk = new ArrayList<>(List.of("face_" + faces.get(random.nextInt(faces.size()))));
+        String hair = female ? random.nextInt(3) == 0 ? "curls" : random.nextBoolean() ? "tail" : "long" : List.of("short", "tail", "long", "wild", "bald", "curls").get(random.nextInt(6));
+        if (!female && random.nextInt(100) < 74) {
+            folk.add("beard_" + TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size())));
+        }
+        if (random.nextInt(100) < 45) {
+            folk.add(CaptainBadge.SCARS[random.nextInt(CaptainBadge.SCARS.length)]);
+        }
+        return assemble(wear, who.moves, folk, hair, random.nextInt(TroopData.PEOPLE.size()), TroopData.ROGUE_BONES, TroopData.ROGUE);
+    }
+
+    /** Setzt jemanden zusammen, dessen Gesicht, Bart und Narben ({@code face}) schon feststehen; was Helm, Hut oder Tuch verdecken, bleibt weg. */
+    private static TroopLook assemble(List<String> wear, String moves, List<String> face, String hair, int people, List<String> bones, Map<String, List<String>> extra) {
+        List<String> folk = new ArrayList<>(List.of("n_neck"));
+        for (String piece : wear) {
+            if (TroopData.FOLK.containsKey(piece)) {
+                folk.add(piece);
+            }
+        }
+        Set<String> without = new HashSet<>();
+        if (wear.stream().noneMatch(TroopData.CLOSED::contains)) {
+            boolean masked = wear.stream().anyMatch(TroopData.COVERS_FACE::contains);
+            face.stream().filter(piece -> !masked || !piece.startsWith("beard_")).forEach(folk::add);
+            if (wear.stream().noneMatch(TroopData.COVERS_HAIR::contains)) {
+                folk.add("hair_" + hair);
+                if (wear.stream().anyMatch(TroopData.COVERS_TOP::contains)) {
+                    without.add("hair_" + hair + "_top");
+                }
+            }
+        }
+        return new TroopLook(moves, flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of()), flags(TroopData.FOLK_BONES, TroopData.FOLK, folk, without), people,
+                chains(moves, wear, folk), flags(bones, extra, wear, Set.of()));
     }
 
     private static TroopLook enlist(Soldier who) {
@@ -277,7 +365,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         boolean[] out = new boolean[motion.chains.length];
         for (int i = 0; i < out.length; i++) {
             String bone = motion.chains[i].links()[0].bone();
-            out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("h_chaperon") && wear.contains("h_chaperon") || bone.startsWith("c_cape") && wear.contains("c_cape")
+            out[i] = bone.startsWith("flag") || bone.startsWith("pennon") || bone.startsWith("h_chaperon") && wear.contains("h_chaperon") || bone.startsWith("c_cape") && (wear.contains("c_cape") || wear.contains("c_rag"))
                     || bone.startsWith("c_half") && wear.contains("c_half") || bone.startsWith("long") && folk.contains("hair_long")
                     || bone.startsWith("tail") && folk.contains("hair_tail") || bone.startsWith("mane") && folk.contains("hair_wild")
                     || bone.startsWith("beard_long") && folk.contains("beard_long");

@@ -124,7 +124,7 @@ public final class Bounties {
             RandomSource random = RandomSource.create(seed ^ rx * 341873128712L ^ rz * 132897987541L ^ week * 9876543211L ^ i * 7919L);
             String first = BanditNames.first(random);
             int epithet = BanditNames.epithet(random);
-            int face = random.nextInt(BanditEntity.VARIANTS);
+            int face = random.nextInt(BanditCaptain.FACES);
             if (villages.isEmpty() && !camps.containsKey(key)) {
                 villages.addAll(VillageLocator.candidates(level, origin, MAX_CAMP + VILLAGE_DISTANCE + 200));
             }
@@ -306,7 +306,7 @@ public final class Bounties {
         }
         Gangs gangs = Gangs.of(level.getServer());
         int loot = Math.max(0, trip.revenue() - trip.payout());
-        Gang gang = new Gang(gangs.nextId(), BanditNames.first(random), BanditNames.epithet(random), random.nextInt(BanditEntity.VARIANTS), camp,
+        Gang gang = new Gang(gangs.nextId(), BanditNames.first(random), BanditNames.epithet(random), random.nextInt(BanditCaptain.FACES), camp,
                 reward(Math.sqrt(camp.distSqr(table))), loot, day, Gang.WAITING, Optional.empty(), Optional.empty(), Optional.of(table));
         gangs.prune(day - FORGET_DAYS);
         gangs.put(gang);
@@ -509,6 +509,6 @@ public final class Bounties {
     }
 
     static int clampFace(int face) {
-        return Mth.clamp(face, 0, BanditEntity.VARIANTS - 1);
+        return Mth.clamp(face, 0, BanditCaptain.FACES - 1);
     }
 }

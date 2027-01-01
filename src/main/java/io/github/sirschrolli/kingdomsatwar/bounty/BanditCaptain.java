@@ -28,6 +28,9 @@ import org.jspecify.annotations.Nullable;
  * besiegt, nimmt seinen <b>Siegelring</b> – den Beweis für das Kopfgeld. Kein Boss: Er zählt nicht zu den großen Gegnern.
  */
 public class BanditCaptain extends BanditEntity {
+    /** So viele Hauptleute mit eigenem Gesicht gibt es (bis 1.1.6 drei); so viele stehen in troop/rogue.json. */
+    public static final int FACES = 9;
+
     private boolean shouted;
 
     public BanditCaptain(EntityType<? extends BanditCaptain> type, Level level) {
@@ -44,6 +47,11 @@ public class BanditCaptain extends BanditEntity {
                 .add(Attributes.ARMOR_TOUGHNESS, 2.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
                 .add(Attributes.FOLLOW_RANGE, 32.0);
+    }
+
+    @Override
+    protected int variants() {
+        return FACES;
     }
 
     @Override
@@ -92,6 +100,7 @@ public class BanditCaptain extends BanditEntity {
         super.setTarget(target);
         if (!this.shouted && target instanceof Player && before == null && this.level() instanceof ServerLevel level) {
             this.shouted = true;
+            this.act("befehl");
             this.shout(level, "bounty.kingdomsatwar.shout.spotted." + this.random.nextInt(3));
             // seine Leute greifen mit an
             if (this.gang() > 0) {

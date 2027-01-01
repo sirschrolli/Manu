@@ -98,6 +98,8 @@ public final class RulerAnimator {
         public boolean eases;
         /** Statt des gewöhnlichen Gangs dieser (der Meuchler schleicht). */
         public @Nullable String gait;
+        /** Statt des gewöhnlichen Stehens dies (ein Gefangener kniet). */
+        public @Nullable String stance;
     }
 
     public RulerAnimator(RulerMotion motion) {
@@ -255,7 +257,7 @@ public final class RulerAnimator {
             }
         }
         String q = in.broken ? "2" : "";
-        RulerMotion.Clip idle = this.motion.clip("steht" + q, "steht");
+        RulerMotion.Clip idle = this.motion.clip(in.stance != null ? in.stance : "steht" + q, "steht");
         RulerMotion.Clip[] ways = {this.motion.clip(in.gait == null ? "geht" + q : in.gait, "geht"), this.motion.clip("weicht" + q, "weicht"),
                 this.motion.clip("links" + q, "links"), this.motion.clip("rechts" + q, "rechts")};
         RulerMotion.Clip run = in.gait != null ? null : in.eases ? this.motion.clip("rennt" + q, "rennt") : this.motion.clip("rennt" + q);

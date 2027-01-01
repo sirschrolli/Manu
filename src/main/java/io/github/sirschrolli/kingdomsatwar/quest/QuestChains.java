@@ -3,13 +3,13 @@ package io.github.sirschrolli.kingdomsatwar.quest;
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.accessory.Accessory;
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
+import io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain;
 import io.github.sirschrolli.kingdomsatwar.bounty.BanditNames;
 import io.github.sirschrolli.kingdomsatwar.bounty.Bounties;
 import io.github.sirschrolli.kingdomsatwar.bounty.Gang;
 import io.github.sirschrolli.kingdomsatwar.bounty.Gangs;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
-import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.quest.QuestChain.Chapter;
 import io.github.sirschrolli.kingdomsatwar.quest.QuestChain.Kind;
@@ -216,7 +216,7 @@ public final class QuestChains {
                 BlockPos camp = place(overworld, from, random, GANG_MIN, GANG_MAX);
                 Gangs gangs = Gangs.of(overworld.getServer());
                 String key = GANG_KEY + player.getStringUUID() + ":" + chain.id();
-                Gang made = new Gang(gangs.nextId(), BanditNames.first(random), BanditNames.epithet(random), random.nextInt(BanditEntity.VARIANTS),
+                Gang made = new Gang(gangs.nextId(), BanditNames.first(random), BanditNames.epithet(random), random.nextInt(BanditCaptain.FACES),
                         camp, 0, 0, Bounties.day(overworld), Gang.WAITING, Optional.empty(), Optional.of(key), Optional.empty());
                 gangs.put(made);
                 gangs.save(overworld.getServer());

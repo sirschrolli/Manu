@@ -1,17 +1,20 @@
 package io.github.sirschrolli.kingdomsatwar.client.bounty;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain;
 import io.github.sirschrolli.kingdomsatwar.economy.Coin;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Was auf einem Steckbrief gezeichnet ist (seit 2.3.2): das Bild des Hauptmanns (sein Gesicht aus der Haut, in Sepia), „Gesucht“ in
- * Rot, Münzbeträge mit kleinen Münzen und der Stempel, wenn die Sache erledigt ist.
+ * Was auf einem Steckbrief gezeichnet ist (seit 2.3.2): das Bild des Hauptmanns (seit 2.0 eine Federzeichnung, genau so wie er in der Welt aussieht:
+ * tools/steckbrief_bild.py), „Gesucht“ in Rot, Münzbeträge mit kleinen Münzen und der Stempel, wenn die Sache erledigt ist.
  */
 final class WantedArt {
     static final Identifier TEXTURE = KingdomsAtWar.id("textures/gui/wanted_board.png");
@@ -23,18 +26,22 @@ final class WantedArt {
 
     private WantedArt() {}
 
-    /** Das Bild des Hauptmanns: Gesicht und Hut aus seiner Haut, mit Tuscherahmen und einem Hauch Sepia. */
-    static void portrait(GuiGraphicsExtractor g, int face, int x, int y, int size) {
-        portrait(g, BanditCaptainRenderer.texture(face), x, y, size);
+    /** Die Zeichnung eines Hauptmanns ({@code captain}) oder eines gewöhnlichen Räubers ({@code bandit}, {@code archer}). */
+    static Identifier picture(String who, int face) {
+        int last = (who.equals("captain") ? BanditCaptain.FACES : BanditEntity.VARIANTS) - 1;
+        return KingdomsAtWar.id("textures/gui/wanted/" + who + "_" + Mth.clamp(face, 0, last) + ".png");
     }
 
-    /** Wie oben, aus einer beliebigen Haut der Banditen (seit 3.2.4 auch der gewöhnlichen, im Kerkerbuch). */
-    static void portrait(GuiGraphicsExtractor g, Identifier skin, int x, int y, int size) {
+    /** Das Bild des Hauptmanns, mit Tuscherahmen. */
+    static void portrait(GuiGraphicsExtractor g, int face, int x, int y, int size) {
+        portrait(g, picture("captain", face), x, y, size);
+    }
+
+    /** Wie oben, aus einer beliebigen Zeichnung (im Kerkerbuch auch die gewöhnlichen Räuber). */
+    static void portrait(GuiGraphicsExtractor g, Identifier picture, int x, int y, int size) {
         g.fill(x - 2, y - 2, x + size + 2, y + size + 2, INK);
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFFE2CFA0);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 8.0f, 8.0f, size, size, 8, 8, 128, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 40.0f, 8.0f, size, size, 8, 8, 128, 64);
-        g.fill(x, y, x + size, y + size, 0x2EB08850);
+        g.blit(RenderPipelines.GUI_TEXTURED, picture, x, y, 0.0f, 0.0f, size, size, 128, 128, 128, 128);
     }
 
     /** Ein Text, waagrecht zentriert (in {@code scale}-facher Größe). */

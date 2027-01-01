@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.knight;
 
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.Fencer;
 import io.github.sirschrolli.kingdomsatwar.registry.Knights;
 import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,8 @@ public class ThrowKnifeGoal extends Goal {
 
     private final Mob mob;
     private int cooldown;
+    /** Seit 2.0: So viele Ticks noch, bis ihm das Messer aus der Hand fliegt (0: Er wirft gerade nicht). */
+    private int windup;
 
     public ThrowKnifeGoal(Mob mob) {
         this.mob = mob;
@@ -46,7 +49,28 @@ public class ThrowKnifeGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return false;
+        return this.windup > 0 && this.mob.getTarget() != null && this.mob.getTarget().isAlive();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void stop() {
+        this.windup = 0;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity target = this.mob.getTarget();
+        if (target != null && this.windup > 0) {
+            this.mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
+            if (--this.windup == 0 && this.mob.level() instanceof ServerLevel level) {
+                throwAt(level, this.mob, target);
+            }
+        }
     }
 
     @Override
@@ -56,8 +80,14 @@ public class ThrowKnifeGoal extends Goal {
             return;
         }
         this.mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
-        throwAt(level, this.mob, target);
         this.cooldown = 90 + this.mob.getRandom().nextInt(80);
+        // wer es kann, holt sichtbar aus
+        if (this.mob instanceof Fencer fencer && fencer.fencingTimes().has("wurf")) {
+            fencer.act("wurf");
+            this.windup = Math.max(1, Math.round(fencer.fencingTimes().get("wurf").at("throw")[0]));
+            return;
+        }
+        throwAt(level, this.mob, target);
     }
 
     /** Wirft ein Messer nach {@code target} (etwas über die Mitte, mit ein wenig Vorhalt gegen das Fallen). */
@@ -71,7 +101,9 @@ public class ThrowKnifeGoal extends Goal {
         float inaccuracy = 10.0f - level.getDifficulty().getId() * 3.0f;
         knife.shoot(dx, dy + flat * 0.06, dz, 1.9f, Math.max(1.5f, inaccuracy));
         level.addFreshEntity(knife);
-        mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+        if (!(mob instanceof Fencer)) {
+            mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+        }
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.WITCH_THROW, SoundSource.HOSTILE, 0.8f,
                 0.9f + mob.getRandom().nextFloat() * 0.2f);
         return knife;

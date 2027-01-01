@@ -177,7 +177,7 @@ final class BountyGameTests {
             double d = Math.sqrt(dx * dx + dz * dz);
             helper.assertTrue(d >= 349.0 && d <= 1101.0, "Ein Lager " + (int) d + " Blöcke von der Mitte");
             helper.assertTrue(offer.reward() == Bounties.reward(Math.sqrt(offer.camp().distSqr(middle.atY(64)))), "Kopfgeld passt nicht zur Weite");
-            helper.assertTrue(!offer.first().isEmpty() && offer.epithet() >= 0 && offer.face() >= 0 && offer.face() < BanditEntity.VARIANTS,
+            helper.assertTrue(!offer.first().isEmpty() && offer.epithet() >= 0 && offer.face() >= 0 && offer.face() < io.github.sirschrolli.kingdomsatwar.bounty.BanditCaptain.FACES,
                     "Ein Steckbrief ohne Hauptmann");
         }
         Bounties.forgetCamps();

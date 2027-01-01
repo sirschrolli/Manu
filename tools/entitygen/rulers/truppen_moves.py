@@ -450,7 +450,7 @@ def bow() -> list[Clip]:
     out.append(c)
     down = dict(rh=(-8.6, 14.6, -6.0), rup=(0, 0, -1), redge=(0, 1, 0), lh=(9.0, 12.8, -5.4), lup=(0.2, -0.75, -0.62), ledge=(0.2, 0.6, -0.76))
     out.append(_salute(rest, "rechts"))
-    return out + body(S, weight=0.9, knee=down, lying=dict(rh=(-11.6, 22.0, -15.6), rup=(-0.62, 0.03, -0.78), redge=(0.78, 0, -0.62), lh=(12.0, 22.0, -14.4), lup=(0.55, 0.0, -0.83), ledge=(0, -1, 0)))
+    return out + _captive(S) + body(S, weight=0.9, knee=down, lying=dict(rh=(-11.6, 22.0, -15.6), rup=(-0.62, 0.03, -0.78), redge=(0.78, 0, -0.62), lh=(12.0, 22.0, -14.4), lup=(0.55, 0.0, -0.83), ledge=(0, -1, 0)))
 
 
 # =============================================================================================
@@ -917,12 +917,99 @@ def court() -> list[Clip]:
     return [c for c in out if c.name not in ("steht2", "geht2", "weicht2", "links2", "rechts2")] + [c for c in body(S, weight=0.8, knee=dict(rh=(-4.0, 12.6, -8.6), lh=(4.0, 12.6, -8.6))) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
-SETS = {"sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
+# =============================================================================================
+# Räuber und Piraten: kein Fechtbuch, nur böse Erfahrung
+# =============================================================================================
+
+def _captive(S: Rig) -> list[Clip]:
+    """Gefangen: Er wirft die Waffe fort und kniet mit erhobenen Händen; dann bindet man sie ihm auf den Rücken, er trottet an der Kette und hockt schließlich auf der Pritsche."""
+    hands = dict(rup=(-0.14, -0.98, -0.12), redge=(0.2, 0.1, -0.97), relb=(-0.95, 0.5, 0.1), lhold=0.0, lup=(0.14, -0.98, -0.12), ledge=(-0.2, 0.1, -0.97), lelb=(0.95, 0.5, 0.1))
+    down = Rig(hip=(0, 9.0, 1.2), hipr=(1, 0, 0), belly=(-1, 0, 0), chest=(0, 0, 0), look=(8, 0, 0), rh=(-8.4, 0.8, -2.2), lh=(8.4, 0.8, -2.2), fr=(-2.8, 7.2, 8, 58, 0), fl=(3.0, 6.6, 8, 58, 0), **hands)
+    back = dict(rh=(-2.5, 10.4, 4.9), rup=(0.84, 0.22, 0.50), redge=(0.1, 0.9, -0.4), relb=(-0.95, 0.05, 0.45), lhold=0.0, lh=(2.5, 10.4, 4.9), lup=(-0.84, 0.22, 0.50), ledge=(-0.1, 0.9, -0.4), lelb=(0.95, 0.05, 0.45))
+    bound = Rig(hip=(0, 0.6, 0.5), hipr=(4, 0, 0), belly=(4, 0, 0), chest=(9, 0, 0), look=(15, 0, 0), fr=(-1.9, 1.0, 12, 0, 0), fl=(1.9, -0.8, 10, 0, 0), **back)
+    out = []
+    c = Clip("ergibt", S)
+    c.to(5, S.but(hip=(0, 1.0, 1.6), hipr=(-4, 0, 0), belly=(-3, 0, 0), chest=(-6, 0, 0), look=(-4, 0, 0), rh=(-10.4, 4.4, -5.4), lh=(10.2, 4.0, -5.4), **hands), "out")
+    c.to(8, S.but(hip=(0, 4.6, 1.4), hipr=(4, 0, 0), chest=(2, 0, 0), look=(4, 0, 0), rh=(-9.2, -3.6, -2.8), lh=(9.2, -3.8, -2.8), fr=(-2.9, 5.6, 14, 30, 0), fl=(3.0, 1.0, 8, 0, 0), **hands))
+    c.to(7, down).hold(3)
+    out.append(c)
+    out.append(breathe("ergeben", down, 30, amp=1.7, weapon=0.35, weight=0.5))
+    c = Clip("gebunden", down)                                                               # die Hände werden ihm nach hinten gerissen, er muss aufstehen
+    c.to(7, down.but(chest=(10, 0, 0), look=(18, 0, 0), rh=(-7.4, 14.6, 3.2), lh=(7.4, 14.6, 3.2), rup=(0.3, 0.6, 0.74), lup=(-0.3, 0.6, 0.74), relb=(-0.8, 0, 0.6), lelb=(0.8, 0, 0.6)))
+    c.to(6, down.but(chest=(13, 0, 0), look=(20, 0, 0), **{**back, "rh": (-2.5, 19.0, 5.6), "lh": (2.5, 19.0, 5.6)})).hold(3)
+    c.to(8, bound.but(hip=(0.4, 4.6, 0.8), hipr=(12, 0, 0), fr=(-2.4, 5.0, 14, 32, 0), fl=(2.4, -2.6, 8, 0, 0), rh=(-2.5, 14.6, 5.4), lh=(2.5, 14.6, 5.4))).to(8, bound)
+    out.append(c)
+    out.append(breathe("gefesselt", bound, 58, amp=0.9, weapon=0.1, weight=0.9))
+    out.append(gait("gefesselt_geht", bound, 19, 17, width=1.8, lift=1.3, bob=0.8, sway=1.0, roll=3.2, twist=4, lean=2, plant=0.66, carry=0.1))
+    sit = bound.but(hip=(0, 8.4, 1.8), hipr=(-4, 0, 0), belly=(8, 0, 0), chest=(14, 0, 0), look=(20, 0, 0), rh=(-2.4, 18.6, 5.6), lh=(2.4, 18.6, 5.6), fr=(-2.4, -6.6, 10, 0, 0), fl=(2.5, -6.0, 8, 0, 0))
+    out.append(breathe("sitzt", sit, 66, amp=1.0, weapon=0.1, weight=0.3))
+    return out
+
+
+def robber() -> list[Clip]:
+    """Räuber: geduckt und breitbeinig, die Waffe tief an der Seite, die Linke vorn. In Ruhe liegt sie über der Schulter."""
+    S = Rig(hip=(0, 2.3, 0.5), hipr=(10, 22, 0), belly=(4, 6, 0), chest=(9, 11, 0), look=(1, 0, 0), rh=(-10.6, 6.2, -4.0), rup=(-0.34, -0.78, -0.52), redge=(0.2, 0.50, -0.84), relb=(-0.8, 0.3, 0.6),
+            lhold=0.0, lh=(7.4, 5.4, -8.8), lup=(0.30, -0.62, -0.72), ledge=(0, 0.76, -0.65), lelb=(0.85, 0.5, 0.2), fr=(-3.2, 4.0, 34, 0, 0), fl=(2.8, -3.4, 6, 0, 0))
+    rest = S.but(**{**REST, **FREE_L, "hipr": (1, 6, 0), "chest": (3, 5, 0)}, rh=(-7.0, 5.6, -5.4), rup=(-0.16, -0.60, 0.78), redge=(0.1, -0.79, -0.60), relb=(-0.85, 0.5, 0.2))
+    low = rest.but(rh=(-8.2, 11.4, -3.2), rup=(-0.12, 0.34, -0.93), redge=(0, -0.93, -0.34), relb=(-0.8, 0.3, 0.6))
+    out = walks(rest, rest, S, run=low.but(rh=(-8.8, 9.0, -2.6), rup=(-0.24, 0.1, -0.97), redge=(0, 0.99, 0.1)), width=2.2, quick=1.1)
+    RB = S.but(hip=(-0.5, 1.6, 1.3), hipr=(3, 42, 0), belly=(0, 14, 0), chest=(0, 26, -4), rh=(-11.6, -0.8, 1.6), rup=(-0.46, -0.66, 0.60), redge=(-0.5, -0.15, -0.85), relb=(-0.6, -0.1, 0.8), lh=(8.6, 6.4, -6.6))
+    LB = S.but(hip=(0.6, 2.4, -1.2), hipr=(10, -28, 0), belly=(4, -12, 0), chest=(9, -24, 4), lh=(10.4, 6.4, -0.6), lup=(0.4, -0.4, -0.82), relb=(-0.7, 0.5, 0.4), fr=(-2.8, 2.6, 14, 28, 0), fl=(2.6, -5.4, 6, 0, 0))
+    c = Clip("hieb", S)                                                                      # weit ausgeholt, quer durch, der Schwung dreht ihn fast um
+    c.to(6, RB).hold(1).through(4.5, CUT, LB, go=10).mark("hit", c.t - 2.0).hold(1.5).through(9, [LIFT, (1.0, P(S))], S, ease="io")
+    out.append(c)
+    over = S.but(hip=(0, -0.4, 0.8), hipr=(-5, 8, 0), belly=(-6, 0, 0), chest=(-13, 6, 0), look=(8, 0, 0), rh=(-7.4, -9.4, 0.2), rup=(-0.16, -0.60, 0.78), redge=(0, -0.79, -0.61), relb=(-0.9, -0.3, 0.2), lh=(8.6, 1.4, -8.4))
+    land = S.but(hip=(0, 4.4, -2.0), hipr=(17, -8, 0), belly=(7, 0, 0), chest=(13, -8, 0), look=(12, 0, 0), rh=(-5.2, 10.6, -12.2), rup=(0.05, 0.10, -0.99), redge=(0, 0.99, 0.10), relb=(-0.85, 0.3, 0.3), lh=(9.6, 8.8, -1.0),
+                 lup=(0.3, 0.1, -0.95), fr=(-3.0, 4.6, 22, 30, 0), fl=(3.0, -5.8, 6, 0, 0))
+    c = Clip("hackt", S)                                                                     # wie auf ein Scheit Holz
+    c.to(7, over).hold(1.5).through(4, [(0.5, dict(rh=(-6.6, -5.0, -11.0), rup=(-0.06, -0.90, -0.44), redge=(0, 0.44, -0.90))), (1.0, P(land))], land, go=8, step=(0.0, 0.7)).mark("hit", c.t - 1.2)
+    c.shake(4, 1.0).hold(2.5).to(10, S)
+    out.append(c)
+    c = Clip("stich", S)
+    c.to(5, S.but(hip=(-0.3, 1.8, 1.6), hipr=(3, 44, 0), chest=(1, 30, 0), rh=(-10.2, 5.4, 2.0), rup=(0.10, -0.10, -0.99), redge=(0, 0.99, -0.1), relb=(-0.6, 0.0, 0.8)))
+    c.to(3, S.but(hip=(0, 3.2, -3.6), hipr=(13, -16, 0), belly=(4, -4, 0), chest=(8, -16, 0), rh=(-4.4, 2.8, -13.8), rup=(0.06, -0.04, -0.99), redge=(0, 0.99, -0.04), relb=(-0.8, 0.2, 0.3), lh=(9.6, 6.8, 1.0), fr=(-2.8, 6.4, 26, 32, 0),
+                  fl=(2.8, -6.6, 4, 0, 0)), "strike", go=8, step=(0.0, 0.9)).mark("hit", c.t - 0.7).hold(1).to(8, S)
+    out.append(c)
+    c = Clip("kopfstoss", S)                                                                 # er packt zu und rammt ihm die Stirn ins Gesicht
+    c.to(5, S.but(hip=(0, 2.0, 1.4), hipr=(0, 6, 0), belly=(-6, 0, 0), chest=(-12, 2, 0), look=(-16, 0, 0), lh=(4.2, 2.6, -11.4), lup=(-0.3, -0.5, -0.8), rh=(-10.4, 9.0, -1.0), rup=(-0.3, 0.3, -0.9), redge=(0, -0.9, -0.3)))
+    c.to(2.6, S.but(hip=(0, 3.4, -4.6), hipr=(20, 0, 0), belly=(10, 0, 0), chest=(20, 0, 0), look=(22, 0, 0), lh=(5.0, 5.6, -7.0), lup=(-0.3, -0.4, -0.86), rh=(-10.8, 9.4, 0.6), rup=(-0.3, 0.3, -0.9), redge=(0, -0.9, -0.3),
+                    fr=(-3.0, 6.0, 24, 30, 0), fl=(2.8, -6.2, 6, 0, 0)), "strike", go=6).mark("hit", c.t - 0.5)
+    c.shake(4, 0.9).to(9, S)
+    out.append(c)
+    c = Clip("wurf", S)                                                                      # ein Messer aus dem Gürtel, mit der Linken über die Schulter
+    c.to(4, S.but(lh=(4.4, 9.8, -4.8), lup=(-0.4, 0.3, -0.86), look=(6, 0, 0), chest=(10, 4, 0)))
+    c.to(5, S.but(hip=(0.5, 1.4, 1.4), hipr=(2, -30, 0), belly=(-4, -10, 0), chest=(-7, -24, 4), look=(2, 0, 0), lh=(10.0, -6.6, 2.6), lup=(0.2, -0.62, 0.76), ledge=(0, -0.77, -0.63), lelb=(0.8, 0.0, 0.5), fr=(-3.0, 4.6, 30, 0, 0),
+                     fl=(2.8, -2.0, 4, 0, 0)))
+    c.to(3, S.but(hip=(0, 2.8, -2.2), hipr=(12, 30, 0), belly=(5, 8, 0), chest=(11, 24, 0), look=(2, 0, 0), lh=(4.0, 3.4, -13.6), lup=(0, -0.1, -0.99), ledge=(0, 0.99, -0.1), lelb=(0.8, 0.3, 0.3), rh=(-10.8, 7.6, 0.6), fl=(2.8, -5.6, 4, 0, 0)), "strike", go=5)
+    c.mark("throw", c.t - 1.4).hold(2).to(8, S)
+    out.append(c)
+    dig = Rig(hip=(0, 7.4, 0.6), hipr=(18, 0, 0), belly=(10, 0, 0), chest=(17, 0, 0), look=(24, 0, 0), rh=(-8.8, 15.0, -5.4), rup=(-0.4, 0.2, -0.9), redge=(0, -0.9, -0.2), relb=(-0.9, 0.2, 0.3), lhold=0.0, lh=(3.6, 18.4, -9.6),
+              lup=(-0.1, 0.5, -0.86), ledge=(0, 0.86, 0.5), lelb=(0.9, 0.2, 0.3), fr=(-2.6, 7.0, 10, 56, 0), fl=(2.8, -4.6, 6, 0, 0))
+    c = Clip("wuehlt", rest)                                                                 # er durchwühlt, was da liegt, hebt etwas hoch, beißt darauf, steckt es ein
+    c.to(9, dig)
+    for i in range(3):
+        c.to(3.2, dig.but(lh=(1.4, 18.8, -11.0), chest=(19, -4, 0))).to(3.2, dig.but(lh=(5.0, 18.0, -8.6), chest=(17, 3, 0)))
+    c.to(6, dig.but(hip=(0, 6.8, 0.8), chest=(6, 0, 0), look=(10, 0, 0), lh=(1.6, 3.6, -7.2), lup=(-0.3, -0.9, -0.3), ledge=(0, 0.3, -0.95))).hold(6).to(5, dig.but(chest=(12, 8, 0), lh=(5.6, 13.6, -2.6))).to(9, rest)
+    out.append(c)
+    c = Clip("jubelt", S)                                                                    # die Waffe in die Höhe, den Kopf im Nacken: Er lacht
+    up = S.but(hip=(0, 0.2, 0.6), hipr=(-4, 6, 0), belly=(-6, 0, 0), chest=(-11, 4, 0), look=(-14, 0, 0), rh=(-9.8, -6.8, -2.8), rup=(-0.16, -0.98, 0.0), redge=(0.2, 0, -1), relb=(-0.8, -0.3, 0.2), lh=(10.0, 9.4, -3.4),
+               lup=(0.7, 0.2, -0.7), fr=(-3.0, 1.0, 24, 0, 0), fl=(3.0, -1.0, 16, 0, 0))
+    c.to(6, up)
+    for _ in range(3):
+        c.to(3.4, up.but(rh=(-9.8, -4.6, -3.4), hip=(0, 0.8, 0.5), chest=(-7, 4, 0), look=(-9, 0, 0))).to(3.4, up)
+    c.to(8, S)
+    out.append(c)
+    out.append(_order(S, False, False))
+    return out + _captive(S) + body(S, weight=1.05, knee=dict(rh=(-8.6, 15.0, -7.6), rup=(-0.36, 0.24, -0.90), redge=(0, -0.96, -0.26), lhold=0.0, lh=(5.0, 12.4, -7.4), lup=(0.2, 0, -1)),
+                                    lying=dict(rh=(-12.2, 21.6, -15.6), rup=(-0.72, 0.0, -0.69), redge=(-0.69, 0, 0.72)))
+
+
+SETS = {"raub": robber, "sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
         "rider": rider, "riderbow": riderbow, "reins": reins, "court": court}
 #: Kampfarten im Sattel: Der Boden liegt tiefer
 MOUNTED = ("rider", "riderbow")
 #: so tief darf die Waffe in den Boden (Einheiten)
 GROUND = {
     "sword": {"faellt": 1.0}, "long": {"scheitelhau": 1.4, "unterhau": 0.8, "faellt": 1.0}, "great": {"scheitelhau": 1.6, "unterhau": 1.0, "stampfer": 1.0, "knieholz": 0.6}, "halberd": {"spalter": 2.0, "knieholz": 0.6},
-    "axes": {"sprung": 1.6}, "pike": {"stemmt": 1.6, "stemmt_an": 1.6}, "banner": {"pflanzt": 2.4}, "staff": {"schutz": 0.8, "blitz": 0.8}, "knives": {"sprungschnitt": 2.0}, "bow": {"schlaegt": 0.6},
+    "axes": {"sprung": 1.6}, "raub": {"hackt": 0.8, "wuehlt": 0.8, "faellt": 1.0, "faellt2": 1.0}, "pike": {"stemmt": 1.6, "stemmt_an": 1.6}, "banner": {"pflanzt": 2.4}, "staff": {"schutz": 0.8, "blitz": 0.8}, "knives": {"sprungschnitt": 2.0}, "bow": {"schlaegt": 0.6},
 }

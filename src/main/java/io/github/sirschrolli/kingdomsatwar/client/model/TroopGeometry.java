@@ -35,6 +35,11 @@ public final class TroopGeometry {
         return load("own");
     }
 
+    /** Was nur Räuber und Piraten tragen: Bartaxt, Entermesser, Kopftuch, Schlapphut, Ringelhemd, Beutesack, Eisen (tools/entitygen/rulers/truppen_raeuber.py). */
+    public static LayerDefinition rogue() {
+        return load("rogue");
+    }
+
     private static LayerDefinition load(String name) {
         String path = "/assets/kingdomsatwar/troop/" + name + ".geo";
         try (InputStream raw = TroopGeometry.class.getResourceAsStream(path)) {

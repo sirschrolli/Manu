@@ -55,7 +55,8 @@ jobs:
         run: ./gradlew build --stacktrace 2>&1 | tee ci-logs/build.log
 
       - name: GameTests im Minecraft-Server
-        run: ./gradlew runGameTestServer --stacktrace 2>&1 | tee ci-logs/gametest.log
+        # (was dabei umfällt, läuft noch einmal für sich allein)
+        run: bash tools/spieltests.sh
 
       - name: JAR hochladen
         uses: actions/upload-artifact@v7
