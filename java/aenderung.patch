@@ -2415,10 +2415,10 @@ index 6d25888e..4866f066 100644
          private @Nullable LivingEntity owner;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/StrikeGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/StrikeGoal.java
 new file mode 100644
-index 00000000..69540181
+index 00000000..7a2c0689
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/soldier/StrikeGoal.java
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,79 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.soldier;
 +
 +import net.minecraft.server.level.ServerLevel;
@@ -2478,6 +2478,13 @@ index 00000000..69540181
 +            self.act(name);
 +            this.windup = hit;
 +        }
++    }
++
++    /** Was er angefangen hat, führt er zu Ende: Wer schon neben seinem Gegner steht, hat keinen Weg mehr, und ohne Weg hörte das Ziel sonst mitten im Ausholen auf. */
++    @Override
++    public boolean canContinueToUse() {
++        LivingEntity target = this.fencer.getTarget();
++        return this.windup > 0 && target != null && target.isAlive() || super.canContinueToUse();
 +    }
 +
 +    /** So viele Ticks holt er zu diesem Hieb aus. */
