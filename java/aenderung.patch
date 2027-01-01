@@ -685,6 +685,22 @@ index 99e11725..ad7c9f19 100644
                  case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                  case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
                  case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
+index c009f084..18703f92 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/FirstPersonMoves.java
+@@ -180,6 +180,11 @@ public final class FirstPersonMoves {
+         stack.rotate(turn);
+         stack.translate((right ? arms.middle : -arms.middle) / 16.0f, -9.0f / 16.0f, 0.0f);
+         collector.submitModelPart(arm, stack, RenderTypes.entityTranslucent(avatar.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, null);
++        LivingEntity self = Minecraft.getInstance().player;
++        if (self != null && self.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(
++                io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS.get())) {
++            io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorArmourLayer.sleeve(stack, collector, light, right, arms == slim);
++        }
+         stack.popPose();
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 index 02aa0a87..78707dd5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
@@ -810,10 +826,10 @@ index aa7ab2ac..77ae975c 100644
          /** Mitten im Hieb ({@code k} = 1) darf die Klinge weit ausholen, auch einmal aus dem Bild heraus. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorArmourLayer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorArmourLayer.java
 new file mode 100644
-index 00000000..2e277fc8
+index 00000000..96787959
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorArmourLayer.java
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,262 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -959,6 +975,25 @@ index 00000000..2e277fc8
 +        if (head && chest && legs && feet) {
 +            this.halo(poses, collector, skull, t, light);
 +        }
++    }
++
++    private static final CreatorMesh OWN = new CreatorMesh();
++
++    /** Ärmel und Schiene am eigenen Arm, aus der eigenen Sicht ({@code poses} beginnt an der Schulter, wie beim Arm selbst). */
++    public static void sleeve(PoseStack poses, SubmitNodeCollector collector, int light, boolean right, boolean slim) {
++        CreatorShape shape = CreatorShape.of("ruestung");
++        Fitted now = new Fitted(shape);
++        String side = right ? "_r" : "_l";
++        Matrix4f lower = new Matrix4f().translate((right ? -1.0f : 1.0f) * (slim ? 0.5f : 1.0f) / 16.0f, 4.0f / 16.0f, 0.0f);
++        for (int b = 0; b < shape.bones.length; b++) {
++            String name = shape.bones[b].name();
++            now.shown[b] = name.equals("arm" + side) || name.equals("unterarm" + side);
++            if (now.shown[b]) {
++                now.hang(b, name.startsWith("arm") ? new Matrix4f() : lower);
++            }
++        }
++        collector.submitCustomGeometry(poses, SOLID, (pose, buffer) -> OWN.draw(now, false, pose, buffer, light, OverlayTexture.NO_OVERLAY, -1));
++        collector.order(1).submitCustomGeometry(poses, GLOW, (pose, buffer) -> OWN.draw(now, true, pose, buffer, BRIGHT, OverlayTexture.NO_OVERLAY, -1));
 +    }
 +
 +    private void limb(Fitted now, int b, boolean shown, Matrix4f at) {
@@ -2460,21 +2495,24 @@ index 00000000..49a55949
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModItemTagsProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModItemTagsProvider.java
-index 7207c4e9..64de51ad 100644
+index 7207c4e9..72026faa 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModItemTagsProvider.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModItemTagsProvider.java
-@@ -541,6 +541,20 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
+@@ -541,6 +541,23 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
          add(ItemTags.MELEE_WEAPON_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
          add(ItemTags.SHARP_WEAPON_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
          add(Tags.Items.MELEE_WEAPON_TOOLS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SCEPTER);
 +        // die Beute der Vorschau 30: seine Rüstung, sein Speer und die Lichtklinge
-+        add(ItemTags.HEAD_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM);
-+        add(ItemTags.CHEST_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS);
-+        add(ItemTags.LEG_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT);
-+        add(ItemTags.FOOT_ARMOR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
-+        add(Tags.Items.ARMORS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM,
-+                io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT,
-+                io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
++        // (wie die übrigen Stücke des Schöpfers verzauberbar, aber ohne Rüstungsbesatz: Er säße nicht auf ihrer eigenen Form)
++        add(ItemTags.HEAD_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM);
++        add(ItemTags.CHEST_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS);
++        add(ItemTags.LEG_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT);
++        add(ItemTags.FOOT_ARMOR_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
++        for (var all : List.of(ItemTags.ARMOR_ENCHANTABLE, ItemTags.EQUIPPABLE_ENCHANTABLE, Tags.Items.ARMORS)) {
++            add(all, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_DIADEM,
++                    io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_CUIRASS, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_KILT,
++                    io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_GREAVES);
++        }
 +        for (var weapon : List.of(io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.HEAVEN_SPEAR, io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.LIGHT_BLADE)) {
 +            add(ItemTags.MELEE_WEAPON_ENCHANTABLE, weapon);
 +            add(ItemTags.SHARP_WEAPON_ENCHANTABLE, weapon);
@@ -3427,10 +3465,10 @@ index 38a7480b..6d3399e7 100644
              problems.add(name + ": der Altar ist fort");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
 new file mode 100644
-index 00000000..66171c93
+index 00000000..5a080784
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
-@@ -0,0 +1,373 @@
+@@ -0,0 +1,378 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3596,7 +3634,12 @@ index 00000000..66171c93
 +        Arrow arrow = arrow(field, near, 2.2, 1.2);
 +        int turned = CreatorArts.whirl(level, player, stack, 4);
 +        if (!hurt(near)) {
-+            problems.add("Wirbel trifft nicht");
++            var source = level.damageSources().indirectMagic(player, player);
++            problems.add("Wirbel trifft nicht: Feind " + io.github.sirschrolli.kingdomsatwar.item.armory.ArmoryCombat.isEnemy(player, near) + ", verbündet " + player.isAlliedTo(near)
++                    + "/" + near.isAlliedTo(player) + ", gefunden " + CreatorArts.foes(level, player, player.getBoundingBox().inflate(6.0)).size() + "/"
++                    + level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(6.0)).size() + ", unverwundbar " + near.isInvulnerableTo(level, source)
++                    + ", getroffen " + near.hurtServer(level, source, 5.0f) + " -> " + near.getHealth() + ", Team " + player.getTeam() + "/" + near.getTeam() + ", Ort " + player.position()
++                    + "/" + near.position() + ", lebt " + near.isAlive());
 +        }
 +        if (turned != 1 || arrow.getDeltaMovement().z <= 0.0) {
 +            problems.add("Pfeil prallt nicht ab: " + turned + ", " + arrow.getDeltaMovement());
