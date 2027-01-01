@@ -13,6 +13,10 @@ public class TroopRenderState extends LivingEntityRenderState {
     /** Die Textur der Ausrüstung und die der Leute ({@code null}: wird gerade erst gerechnet). */
     public @Nullable Identifier gear;
     public @Nullable Identifier folk;
+    /** Die Rangzeichen und Waffen der eigenen Soldaten, und was so einer statt der Waffe seiner Art in der Hand hält. */
+    public @Nullable Identifier badges;
+    public final net.minecraft.client.renderer.item.ItemStackRenderState held = new net.minecraft.client.renderer.item.ItemStackRenderState();
+    public net.minecraft.world.item.ItemStack heldStack = net.minecraft.world.item.ItemStack.EMPTY;
     /** Die weiße Fahne eines Herolds ({@code null}: Er trägt keine). */
     public @Nullable Identifier flag;
     /** Nah genug für kleine Teile? */

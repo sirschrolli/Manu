@@ -117,6 +117,12 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNER =
             SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final EntityDataAccessor<Byte> DATA_MODE = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
+    /** Welche Bewegung er gerade macht (seit 2.0): unten ihre Nummer + 1 (0: keine), darüber ein Zähler, damit zwei gleiche hintereinander auffallen. */
+    private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.INT);
+    /** Läuft er gerade davon? (seit 2.0) */
+    private static final EntityDataAccessor<Boolean> DATA_FLEES = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BOOLEAN);
+    /** So lange (Ticks) liegt ein Gefallener noch da. */
+    public static final int FALL_TICKS = 44;
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_RANK = SynchedEntityData.defineId(SoldierEntity.class, EntityDataSerializers.BYTE);
     /** Söldner ohne Herrn: die Söldnertafel des Söldnerhauses, zu dem er gehört (auch der Client braucht sie für die Tafel). */
@@ -192,6 +198,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
     // nur im Spiel (Client): Startzeitpunkte der Gesten für die Animation
     private int saluteStart = -1000;
     private int cheerStart = -1000;
+    private int actStart = -1000;
 
     public SoldierEntity(EntityType<? extends SoldierEntity> type, Level level, SoldierType soldierType) {
         super(type, level);
@@ -222,7 +229,7 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 // der Feldscher verbindet lieber, als dass er kämpft
                 this.goalSelector.addGoal(2, new BandageGoal());
             }
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, soldierType.mounted() ? 1.0 : 1.15, true));
+            this.goalSelector.addGoal(3, new StrikeGoal(soldierType.mounted() ? 1.0 : 1.15));
         }
         // seit 3.0.6: nachts im Zelt rasten
         this.goalSelector.addGoal(3, new RestGoal());
@@ -263,6 +270,8 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         super.defineSynchedData(builder);
         builder.define(DATA_OWNER, Optional.empty());
         builder.define(DATA_MODE, (byte) MODE_FOLLOW);
+        builder.define(DATA_ACT, 0);
+        builder.define(DATA_FLEES, false);
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_RANK, (byte) 0);
         builder.define(DATA_HALL, Optional.empty());
@@ -1823,6 +1832,54 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         this.level().broadcastEntityEvent(this, EVENT_CHEER);
     }
 
+    /** Zeigt allen diese Bewegung (Name wie in {@link SoldierMoves}). */
+    public void act(String name) {
+        int number = SoldierMoves.times(this).number(name);
+        if (number >= 0) {
+            this.entityData.set(DATA_ACT, ((this.entityData.get(DATA_ACT) >> 8) + 1 & 0xFFFF) << 8 | number + 1);
+        }
+    }
+
+    /** Nummer der zuletzt begonnenen Bewegung (−1: keine), ihr Zähler und seit wann sie läuft (Ticks). */
+    public int actNumber() {
+        return (this.entityData.get(DATA_ACT) & 0xFF) - 1;
+    }
+
+    public int actSequence() {
+        return this.entityData.get(DATA_ACT) >> 8;
+    }
+
+    public float actTime(float partialTick) {
+        return this.tickCount - this.actStart + partialTick;
+    }
+
+    public boolean flees() {
+        return this.entityData.get(DATA_FLEES);
+    }
+
+    /** Ist es eine Soldatin? */
+    public boolean isFeminine() {
+        return this.soldierType.isFeminine(this.getVariant());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_ACT.equals(key)) {
+            this.actStart = this.tickCount;
+        }
+    }
+
+    /** Er fällt, bleibt liegen und verschwindet erst dann (wie die Krieger der Reiche). */
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.deathTime >= FALL_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
+        }
+    }
+
     @Override
     public void handleEntityEvent(byte id) {
         if (id == EVENT_SALUTE) {
@@ -1958,11 +2015,13 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
         public void start() {
             this.repath = 0;
             SoldierEntity.this.stopUsingItem();
+            SoldierEntity.this.entityData.set(DATA_FLEES, true);
         }
 
         @Override
         public void stop() {
             SoldierEntity.this.getNavigation().stop();
+            SoldierEntity.this.entityData.set(DATA_FLEES, false);
         }
 
         @Override
@@ -1977,6 +2036,49 @@ public class SoldierEntity extends PathfinderMob implements OwnableEntity, Range
                 this.repath = 8;
                 SoldierEntity.this.getNavigation().moveTo(to.x, to.y, to.z, 1.35);
             }
+        }
+    }
+
+    /** Nahkampf (seit 2.0): Er holt sichtbar aus, und getroffen wird erst, wenn die Klinge ankommt. Wie oft er zuschlägt, bleibt gleich. */
+    private final class StrikeGoal extends MeleeAttackGoal {
+        /** So viele Ticks noch bis zum Treffer (0: Er holt gerade nicht aus). */
+        private int windup;
+
+        StrikeGoal(double speed) {
+            super(SoldierEntity.this, speed, true);
+        }
+
+        @Override
+        protected void checkAndPerformAttack(LivingEntity target) {
+            SoldierEntity self = SoldierEntity.this;
+            if (this.windup > 0) {
+                if (--this.windup == 0) {
+                    this.resetAttackCooldown();
+                    if (self.level() instanceof ServerLevel level && (self.isWithinMeleeAttackRange(target) || self.distanceToSqr(target) < 2.4 * 2.4 + target.getBbWidth())) {
+                        self.doHurtTarget(level, target);
+                    }
+                }
+                return;
+            }
+            if (!self.isWithinMeleeAttackRange(target) || !self.getSensing().hasLineOfSight(target)) {
+                return;
+            }
+            String name = SoldierMoves.strike(self, self.distanceTo(target), self.random);
+            if (name == null) {
+                super.checkAndPerformAttack(target);
+                return;
+            }
+            int hit = Math.max(1, Math.round(SoldierMoves.times(self).get(name).at("hit")[0]));
+            if (this.getTicksUntilNextAttack() <= hit) {
+                self.act(name);
+                this.windup = hit;
+            }
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            this.windup = 0;
         }
     }
 

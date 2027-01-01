@@ -15,6 +15,14 @@ import org.joml.Quaternionf;
 public final class HeldItems {
     private HeldItems() {}
 
+    /** Legt eine Waffe in eine Faust, in deren Rahmen (−y zur Spitze, −z zur Schneide) {@code pose} schon steht (die eigenen Soldaten). */
+    public static void hold(ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose, SubmitNodeCollector collector, int light, int outline) {
+        pose.pushPose();
+        HeldGrip.of(stack, item, arm, HeroStyle.of(stack)).apply(pose);
+        item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, outline);
+        pose.popPose();
+    }
+
     public static boolean submit(Object model, ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose,
             SubmitNodeCollector collector, int light) {
         if (item.isEmpty() || arm != state.mainArm || !(model instanceof HumanoidModel<?> human)) {

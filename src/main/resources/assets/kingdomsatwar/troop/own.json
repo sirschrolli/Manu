@@ -1,0 +1,320 @@
+{
+ "own": {
+  "wp_spear": [
+   "wp_spear_weapon_r"
+  ],
+  "wp_mace": [
+   "wp_mace_weapon_r"
+  ],
+  "wp_hammer": [
+   "wp_hammer_weapon_r"
+  ],
+  "k_tools": [
+   "k_tools_hips"
+  ],
+  "k_plans": [
+   "k_plans_chest"
+  ],
+  "r_veteran": [
+   "r_veteran_chest"
+  ],
+  "r_veteran_w": [
+   "r_veteran_w_chest"
+  ],
+  "r_veteran_arm": [
+   "r_veteran_arm_arm_l"
+  ],
+  "r_elite": [
+   "r_elite_chest"
+  ],
+  "r_elite_w": [
+   "r_elite_w_chest"
+  ],
+  "r_elite_arm": [
+   "r_elite_arm_arm_l"
+  ],
+  "r_meister": [
+   "r_meister_chest"
+  ],
+  "r_meister_w": [
+   "r_meister_w_chest"
+  ],
+  "r_meister_arm": [
+   "r_meister_arm_arm_l"
+  ],
+  "r_legende": [
+   "r_legende_chest"
+  ],
+  "r_legende_w": [
+   "r_legende_w_chest"
+  ],
+  "r_legende_arm": [
+   "r_legende_arm_arm_l"
+  ],
+  "r_shoulders": [
+   "r_shoulders_shoulder_r",
+   "r_shoulders_shoulder_l"
+  ],
+  "r_laurel": [
+   "r_laurel_head"
+  ]
+ },
+ "fine": [
+  "wp_spear_weapon_r_f",
+  "k_tools_hips_f",
+  "r_veteran_arm_arm_l_f",
+  "r_elite_arm_arm_l_f",
+  "r_meister_arm_arm_l_f",
+  "r_legende_arm_arm_l_f"
+ ],
+ "ranks": [
+  "veteran",
+  "elite",
+  "meister",
+  "legende"
+ ],
+ "wide": [
+  "t_brig",
+  "t_plate",
+  "t_scale"
+ ],
+ "roles": {
+  "swordsman": {
+   "wear": [
+    "t_gamb",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "g_glove",
+    "wp_sword",
+    "k_sheath"
+   ],
+   "pick": [
+    [
+     "h_nasal",
+     "h_kettle",
+     "h_nasal",
+     "h_coif"
+    ],
+    [
+     "l_knee",
+     "l_hose"
+    ],
+    [
+     "p_cap",
+     "p_cloth"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "archer": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "n_hands",
+    "wp_bow",
+    "k_quiver"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     "h_coif",
+     ""
+    ],
+    [
+     "",
+     "x_feather"
+    ]
+   ],
+   "moves": "bow"
+  },
+  "knight": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_sword",
+    "wp_shield",
+    "k_sheath",
+    "c_half"
+   ],
+   "pick": [
+    [
+     "h_hound",
+     "h_sallet"
+    ],
+    [
+     "x_plume",
+     ""
+    ]
+   ],
+   "moves": "sword"
+  },
+  "captain": {
+   "wear": [
+    "t_plate",
+    "b_sash",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "h_captain",
+    "x_plume",
+    "c_cape",
+    "wp_longsword",
+    "e_chain",
+    "k_horn"
+   ],
+   "pick": [],
+   "moves": "long"
+  },
+  "spearman": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_coat",
+    "a_quilt",
+    "l_knee",
+    "g_glove",
+    "wp_spear"
+   ],
+   "pick": [
+    [
+     "h_kettle",
+     "h_morion",
+     "h_nasal"
+    ],
+    [
+     "p_cap",
+     "p_cloth"
+    ]
+   ],
+   "moves": "pike"
+  },
+  "crossbowman": {
+   "wear": [
+    "t_brig",
+    "b_belt",
+    "s_mail",
+    "a_mail",
+    "l_knee",
+    "g_glove",
+    "wp_crossbow",
+    "k_bolts"
+   ],
+   "pick": [
+    [
+     "h_kettle",
+     "h_morion",
+     "h_coif"
+    ]
+   ],
+   "moves": "xbow"
+  },
+  "shieldbearer": {
+   "wear": [
+    "t_brig",
+    "b_wide",
+    "s_mail",
+    "a_mail",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_sword",
+    "wp_shield",
+    "k_sheath"
+   ],
+   "pick": [
+    [
+     "h_sallet",
+     "h_nasal",
+     "h_sallet"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "man_at_arms": {
+   "wear": [
+    "t_plate",
+    "b_wide",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "wp_mace"
+   ],
+   "pick": [
+    [
+     "h_guard",
+     "h_hound"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "lancer": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_mail",
+    "a_plate",
+    "l_plate",
+    "p_plate",
+    "g_steel",
+    "h_sallet",
+    "x_plume",
+    "c_half",
+    "wp_lance"
+   ],
+   "pick": [],
+   "moves": "rider"
+  },
+  "engineer": {
+   "wear": [
+    "t_jerkin",
+    "t_apron",
+    "b_belt",
+    "s_apron",
+    "s_strips",
+    "a_shirt",
+    "l_hose",
+    "g_glove",
+    "wp_hammer",
+    "k_tools",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_coif",
+     "",
+     "h_coif"
+    ]
+   ],
+   "moves": "sword"
+  },
+  "field_surgeon": {
+   "wear": [
+    "t_robe",
+    "b_rope",
+    "s_robe",
+    "a_robe",
+    "l_robe",
+    "n_hands",
+    "h_coif",
+    "k_bag",
+    "wp_remedy"
+   ],
+   "pick": [],
+   "moves": "heal"
+  }
+ }
+}

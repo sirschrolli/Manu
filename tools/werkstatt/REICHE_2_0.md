@@ -71,6 +71,15 @@ jeder Richtung, Drohgesten, Siegerpose. Reihenfolge: neue Waffen → nichts stec
    **Ausprobieren ohne Macht:** `/kaw krieg rat|lager|angriff|weiter|stop` (`WarCommand`, nur mit Cheats). Bürger, Dorfbewohner und Reisende haben jetzt auch die 3D-Haut (`ReliefState`, `SkinReliefLayer.dress`; Vorführung `leute`).
 6. **Noch offen:** danach alles für Bedrock. Nur eine Kampfart neu rechnen (Minuten statt einer halben Stunde): `truppen_export.run(TEX, RES, only=("reins",))`; `times.json` schreibt nur der volle Lauf.
 
+## Die eigenen Soldaten in 3D (1.1.2027, für Vorschau 19)
+Anlass: Neben den neuen Truppen sahen die eigenen Soldaten alt aus („Arbeite auch mit 3D skins!“). Sie ziehen sich jetzt aus demselben Kleiderschrank an (Blau mit goldener Krone).
+- **Drittes, kleines Modell** `tools/entitygen/rulers/truppen_eigen.py` (rechnet in Sekunden: `python3 -m tools.entitygen.rulers.truppen_eigen`): Flügelspieß, Streitkolben, Hammer, Werkzeug, Pläne und die **Rangzeichen**
+  (Veteran: purpurne Schärpe, Armbinde; Elite: Goldsaum, Schulterstücke, Medaille; Meister: karmesinrot, zwei Orden; Legende: elfenbeinweiß, Stern, Lorbeerkranz, Umhang). Ausgabe `troop/own.geo`, `own.json` (auch wer was trägt), `own_a/b.png`.
+- `client/renderer/ruler/OwnTroopRenderer` (statt `SoldierRenderer`), `TroopLook.soldier`, `TroopTextures.army/own`; gibt man einem Soldaten eine andere Waffe, liegt genau die in seiner Faust (`client/moves/HeldItems.hold`).
+- `entity/soldier/SoldierMoves`: welche Kampfart zu seiner Waffe gehört und welche Hiebe; `SoldierEntity.StrikeGoal`: Er holt sichtbar aus, getroffen wird beim Treffer der Bewegung (Takt wie zuvor 20 Ticks). Gefallene bleiben 44 Ticks liegen.
+- Neue Bewegung `gruesst` (Schwertgruß oder Faust aufs Herz) für neun Kampfarten. Bewegungen neu ausgeben ohne die Bilder: `truppen_export.run(…, draw=False)`, drei Minuten, solange `~/.cache/kingdomsatwar/truppen` da ist.
+- Vorschau ohne Spiel: `tools/werkstatt/filme/eigen_schau.py AUS.jpg [rang] [arten…]`; im Spiel: Szenen `eigene_reihe`, `eigene_kampf`.
+
 ## Bedrock: das Gegenstück (seit 29.12., vormittags; wird Bedrock-Addon 1.0.16)
 
 **Fertig – das Aussehen** (`bedrock/tools/kaw/reichsleute.py`, `reichskleider.py`, `reiche.py`, Schritt 58): acht Gestalten der Herrscher, 22 Rollen, der Gesandte: Modelle, Farben, alle Bewegungen, Überblendung, Leuchtspuren der Klingen. Nur das Ressourcenpaket und

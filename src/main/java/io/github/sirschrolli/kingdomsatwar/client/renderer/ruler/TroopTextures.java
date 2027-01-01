@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -71,13 +72,47 @@ final class TroopTextures {
         return texture(entry, "gear " + name);
     }
 
+    /** Die Farben des eigenen Heers: Blau mit goldener Krone und goldenem Rand, heller Stahl (wie Schild und Banner, siehe {@code SoldierEntity.kingdomShield}). */
+    private static final DyeColor FIELD = DyeColor.BLUE;
+    private static final DyeColor CHARGE = DyeColor.YELLOW;
+
+    private static int[][] army(ResourceManager resources, boolean own) {
+        Map<String, String> choice = new HashMap<>();
+        put(choice, "gold", "bright", "brown", "brown", "white", "grey", "sapphire");
+        int[][] ramps = ramps(choice);
+        ramps[TroopData.KEYS.indexOf("field")] = LordTextures.fine(LordTraits.dyeRamp(FIELD));
+        ramps[TroopData.KEYS.indexOf("charge")] = LordTextures.fine(LordTraits.dyeRamp(CHARGE));
+        ramps[TroopData.KEYS.indexOf("border")] = LordTextures.fine(LordTraits.dyeRamp(CHARGE));
+        if (own) {
+            ramps[TroopData.KEYS.indexOf("cloth")] = LordTextures.fine(LordTraits.dyeRamp(DyeColor.PURPLE));   // (in diesem Modell ist „cloth“ die Schärpe der Veteranen)
+        }
+        return ramps;
+    }
+
+    /** Der Kleiderschrank in den Farben des eigenen Heers ({@code null}: wird noch gerechnet). */
+    static @Nullable Identifier army() {
+        return texture(GEAR.computeIfAbsent("-army-", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "gear", army(resources, false), LordTextures.arms(resources, FIELD,
+                    List.of(new Realm.Layer(io.github.sirschrolli.kingdomsatwar.war.RealmNames.charge("crown"), CHARGE)))), Util.backgroundExecutor()));
+        }), "own army");
+    }
+
+    /** Was nur die eigenen Soldaten tragen: Rangzeichen, Spieß, Streitkolben, Werkzeug. */
+    static @Nullable Identifier own() {
+        return texture(GEAR.computeIfAbsent("-own-", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "own", army(resources, true), new int[0][]), Util.backgroundExecutor()));
+        }), "own ranks");
+    }
+
     /** Dieselbe Ausrüstung, alles Tuch ohne Farben und Wappen: die weiße Fahne ({@code null}: wird noch gerechnet). */
     static @Nullable Identifier white() {
         return texture(GEAR.computeIfAbsent("-white-", id -> {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             Map<String, String> choice = choice(Realm.SILBERAU);
             return new Entry(CompletableFuture.supplyAsync(() -> {
-                int[] cloth = LordTextures.fine(LordTraits.dyeRamp(net.minecraft.world.item.DyeColor.WHITE));
+                int[] cloth = LordTextures.fine(LordTraits.dyeRamp(DyeColor.WHITE));
                 int[][] ramps = ramps(choice);
                 for (String key : List.of("field", "charge", "border")) {
                     ramps[TroopData.KEYS.indexOf(key)] = cloth;

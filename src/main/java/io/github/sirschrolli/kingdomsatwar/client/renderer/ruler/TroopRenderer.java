@@ -39,6 +39,10 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
     private static final float SEAT = 0.7f;
     /** So lange (Ticks) reißt der Lenker eines Streitwagens an den Zügeln, bevor er die Rosse antreibt. */
     private static final float PULLS = 9.0f;
+    /** (Auch für den, der die eigenen Soldaten zeichnet.) */
+    static final float SADDLE = SEAT;
+    static final double CLOSE = FINE;
+    static final double WINDY = SWAYS;
 
     /** Die beiden Modelle; alle Krieger teilen sie sich. */
     private record Models(TroopModel gear, TroopModel folk) {}
@@ -73,7 +77,7 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
 
     /** Die weiße Fahne eines Herolds: derselbe Kleiderschrank, von dem nur die Fahne zu sehen ist (sie hat ihre eigene Farbe). */
     static TroopModel flag(EntityRendererProvider.Context context) {
-        return new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true) {
+        return new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), TroopModel.Part.GEAR) {
             @Override
             protected TroopLook look(TroopRenderState state) {
                 return TroopLook.whiteFlag();
@@ -82,8 +86,8 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
     }
 
     private static Models models(EntityRendererProvider.Context context) {
-        return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), true),
-                new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), false)));
+        return MODELS.computeIfAbsent(context.getModelSet(), set -> new Models(new TroopModel(context.bakeLayer(ModModelLayers.TROOP_GEAR), TroopModel.Part.GEAR),
+                new TroopModel(context.bakeLayer(ModModelLayers.TROOP_FOLK), TroopModel.Part.FOLK)));
     }
 
     @Override

@@ -30,6 +30,11 @@ public final class TroopGeometry {
         return load("folk");
     }
 
+    /** Was nur die eigenen Soldaten tragen: Spieß, Streitkolben, Hammer, Werkzeug und die Rangzeichen (tools/entitygen/rulers/truppen_eigen.py). */
+    public static LayerDefinition own() {
+        return load("own");
+    }
+
     private static LayerDefinition load(String name) {
         String path = "/assets/kingdomsatwar/troop/" + name + ".geo";
         try (InputStream raw = TroopGeometry.class.getResourceAsStream(path)) {

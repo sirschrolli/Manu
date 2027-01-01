@@ -53,17 +53,17 @@ final class TroopData {
     /** Alle wählbaren Knochen beider Modelle in fester Reihenfolge: So genügt für jedes Aussehen eine Liste von Ja und Nein. */
     static final List<String> GEAR_BONES;
     static final List<String> FOLK_BONES;
+    /** Was nur die eigenen Soldaten tragen (drittes Modell, own.json), ihre Aufmachungen, und wie ihre Rangzeichen heißen. */
+    static final Map<String, List<String>> OWN;
+    static final List<String> OWN_BONES;
+    static final List<String> OWN_FINE;
+    static final Map<String, Outfit> SOLDIERS;
+    static final List<String> RANKS;
+    /** Über diesen Wämsern liegt die Schärpe weiter außen. */
+    static final Set<String> WIDE;
 
     static {
-        JsonObject data;
-        try (InputStream raw = TroopData.class.getResourceAsStream("/assets/kingdomsatwar/troop/troops.json")) {
-            if (raw == null) {
-                throw new IOException("fehlt: troop/troops.json");
-            }
-            data = JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
+        JsonObject data = file("troops");
         KEYS = strings(data.getAsJsonArray("keys"));
         Map<String, String> kind = new HashMap<>();
         data.getAsJsonObject("choices").entrySet().forEach(e -> kind.put(e.getKey(), e.getValue().getAsString()));
@@ -85,14 +85,7 @@ final class TroopData {
         FACES = faces;
         HAIR = strings(data.getAsJsonArray("hair"));
         BEARD = strings(data.getAsJsonArray("beard"));
-        Map<String, Outfit> roles = new HashMap<>();
-        data.getAsJsonObject("roles").entrySet().forEach(e -> {
-            JsonObject role = e.getValue().getAsJsonObject();
-            List<List<String>> pick = new ArrayList<>();
-            role.getAsJsonArray("pick").forEach(row -> pick.add(strings(row.getAsJsonArray())));
-            roles.put(e.getKey(), new Outfit(strings(role.getAsJsonArray("wear")), List.copyOf(pick), role.get("moves").getAsString()));
-        });
-        ROLES = Map.copyOf(roles);
+        ROLES = roles(data.getAsJsonObject("roles"));
         GUARDS = pieces(data.getAsJsonObject("guards"));
         COVERS_TOP = Set.copyOf(strings(data.getAsJsonArray("coversTop")));
         COVERS_HAIR = Set.copyOf(strings(data.getAsJsonArray("coversHair")));
@@ -100,9 +93,38 @@ final class TroopData {
         CLOSED = Set.copyOf(strings(data.getAsJsonArray("closed")));
         GEAR_BONES = bones(GEAR, List.of());
         FOLK_BONES = bones(FOLK, HAIR);
+        JsonObject own = file("own");
+        OWN = pieces(own.getAsJsonObject("own"));
+        OWN_BONES = bones(OWN, List.of());
+        OWN_FINE = strings(own.getAsJsonArray("fine"));
+        SOLDIERS = roles(own.getAsJsonObject("roles"));
+        RANKS = strings(own.getAsJsonArray("ranks"));
+        WIDE = Set.copyOf(strings(own.getAsJsonArray("wide")));
     }
 
     private TroopData() {}
+
+    private static JsonObject file(String name) {
+        try (InputStream raw = TroopData.class.getResourceAsStream("/assets/kingdomsatwar/troop/" + name + ".json")) {
+            if (raw == null) {
+                throw new IOException("fehlt: troop/" + name + ".json");
+            }
+            return JsonParser.parseReader(new InputStreamReader(raw, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
+    private static Map<String, Outfit> roles(JsonObject table) {
+        Map<String, Outfit> roles = new HashMap<>();
+        table.entrySet().forEach(e -> {
+            JsonObject role = e.getValue().getAsJsonObject();
+            List<List<String>> pick = new ArrayList<>();
+            role.getAsJsonArray("pick").forEach(row -> pick.add(strings(row.getAsJsonArray())));
+            roles.put(e.getKey(), new Outfit(strings(role.getAsJsonArray("wear")), List.copyOf(pick), role.get("moves").getAsString()));
+        });
+        return Map.copyOf(roles);
+    }
 
     /** Alle Knochen der Stücke; dazu beim Haar der obere Teil, der unter Mützen verschwindet. */
     private static List<String> bones(Map<String, List<String>> pieces, List<String> hair) {

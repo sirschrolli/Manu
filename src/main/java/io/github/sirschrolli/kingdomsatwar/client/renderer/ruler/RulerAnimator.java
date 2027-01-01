@@ -592,6 +592,17 @@ public final class RulerAnimator {
         return this.motion.trails.length;
     }
 
+    /** Stellt {@code stack} (im Rahmen des Modells) in einen Knochen: So liegt ein Gegenstand in seiner Faust. */
+    public void enter(String bone, com.mojang.blaze3d.vertex.PoseStack stack) {
+        int i = this.motion.bone(bone);
+        if (i < 0) {
+            return;
+        }
+        this.forward(this.pose);
+        stack.translate(this.place[i].x / 16.0f, this.place[i].y / 16.0f, this.place[i].z / 16.0f);
+        stack.rotate(this.turn[i]);
+    }
+
     /** Wo ein Knochen gerade ist (Blöcke, vom Fuß des Herrschers aus) – für Teilchen und Vorführungen. */
     public Vector3f where(int bone, Input in, float x, float y, float z) {
         Vector3d v = toSpace(in, stand(in), this.turn[bone].transform(new Vector3f(x, y, z)).add(this.place[bone]));

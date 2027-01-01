@@ -177,6 +177,7 @@ public final class ModModelLayers {
     /** Die Truppen der Reiche (seit 2.0): ihre Ausrüstung und die Leute darin. */
     public static final ModelLayerLocation TROOP_GEAR = new ModelLayerLocation(KingdomsAtWar.id("troop"), "gear");
     public static final ModelLayerLocation TROOP_FOLK = new ModelLayerLocation(KingdomsAtWar.id("troop"), "folk");
+    public static final ModelLayerLocation TROOP_OWN = new ModelLayerLocation(KingdomsAtWar.id("troop"), "own");
 
     /** Ein Herrscher der Reiche (seit 2.0): harald, morwen, kasimir, ansgar. */
     public static ModelLayerLocation ruler(String look) {

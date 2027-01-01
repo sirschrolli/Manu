@@ -38,7 +38,7 @@ import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.LindwormRend
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.WildBoarRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.creature.WillOWispRenderer;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.DragonRenderer;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.SoldierRenderer;
+
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.neoforged.api.distmarker.Dist;
@@ -198,6 +198,7 @@ public final class ClientSetup {
         // die vier großen Herrscher der Reiche (seit 2.0)
         event.registerLayerDefinition(ModModelLayers.TROOP_GEAR, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::gear);
         event.registerLayerDefinition(ModModelLayers.TROOP_FOLK, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::folk);
+        event.registerLayerDefinition(ModModelLayers.TROOP_OWN, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::own);
         event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
@@ -254,7 +255,7 @@ public final class ClientSetup {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ModEntities.allDragons().forEach(type -> event.registerEntityRenderer(type.get(), DragonRenderer::new));
-        ModEntities.SOLDIERS.values().forEach(type -> event.registerEntityRenderer(type.get(), SoldierRenderer::new));
+        ModEntities.SOLDIERS.values().forEach(type -> event.registerEntityRenderer(type.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.OwnTroopRenderer::new));
         event.registerEntityRenderer(ModEntities.BANDIT.get(), BanditRenderer::new);
         event.registerEntityRenderer(ModEntities.PIRATE.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
         event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);

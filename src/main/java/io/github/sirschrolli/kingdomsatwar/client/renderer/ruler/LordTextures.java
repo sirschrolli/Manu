@@ -128,9 +128,13 @@ public final class LordTextures {
 
     /** Das Wappen: je Feld des Tuchs (20 breit, 40 hoch) die Tonleiter seiner Farbe. */
     static int[][] arms(ResourceManager resources, Realm realm) {
+        return arms(resources, realm.field(), realm.layers());
+    }
+
+    static int[][] arms(ResourceManager resources, net.minecraft.world.item.DyeColor field, java.util.List<Realm.Layer> layers) {
         int[][] out = new int[CLOTH_W * CLOTH_H][];
-        java.util.Arrays.fill(out, fine(LordTraits.dyeRamp(realm.field())));
-        for (Realm.Layer layer : realm.layers()) {
+        java.util.Arrays.fill(out, fine(LordTraits.dyeRamp(field)));
+        for (Realm.Layer layer : layers) {
             Identifier pattern = layer.pattern().identifier();
             int[] ramp = fine(LordTraits.dyeRamp(layer.color()));
             try (NativeImage image = read(resources, pattern.withPath(path -> "textures/entity/banner/" + path + ".png"))) {

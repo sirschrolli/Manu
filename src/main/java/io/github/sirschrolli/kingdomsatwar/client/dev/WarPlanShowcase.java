@@ -89,6 +89,26 @@ final class WarPlanShowcase {
         steps.add(gate(war, 25.0, 25.0, 10.0));
         steps.add(Step.waitTicks(30));
         steps.add(Step.screenshot("ring_lager"));
+        // vom Banner der Siedlung aus über die Dächer zum ersten Posten
+        steps.add(Step.record("film_ring", 190, f -> { }, f -> 2, t -> {
+            Vec3 banner = Vec3.atBottomCenterOf(war[0].banner());
+            List<BlockPos> posts = war[0].posts();
+            Vec3 post = Vec3.atBottomCenterOf(posts.isEmpty() ? war[0].camp() : posts.getFirst());
+            Vec3 way = post.subtract(banner).multiply(1.0, 0.0, 1.0).normalize();
+            double s = Math.clamp(t / 190.0, 0.0, 1.0);
+            s = s * s * (3.0 - 2.0 * s);
+            Vec3 from = banner.add(way.scale(-15.0)).add(way.z * 4.0, 15.0, -way.x * 4.0);
+            Vec3 to = post.add(way.scale(-13.0)).add(way.z * 5.0, 4.2, -way.x * 5.0);
+            Vec3 eye = from.add(to.subtract(from).scale(s));
+            Vec3 look = banner.add(way.scale(20.0)).add(0.0, 2.0, 0.0).lerp(post.add(0.0, 1.0, 0.0), s);
+            var player = Minecraft.getInstance().player;
+            Vec3 d = look.subtract(eye);
+            float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
+            player.setDeltaMovement(Vec3.ZERO);
+            player.snapTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+            player.setOldPosAndRot();
+            player.yHeadRot = player.yHeadRotO = yaw;
+        }));
         // der Herold am zweiten Tag
         steps.add(Step.command("gamemode creative"));
         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d %d %d", OX + 3, g[0], OZ - 4))));
@@ -124,6 +144,16 @@ final class WarPlanShowcase {
                     for (int dy = -3; dy <= 30; dy++) {
                         level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? dirt : dy == -1 ? grass : air, Block.UPDATE_CLIENTS);
                     }
+                    int plant = level.getRandom().nextInt(100);
+                    if (plant < 17) {
+                        level.setBlock(new BlockPos(x, y, z), (plant < 15 ? Blocks.SHORT_GRASS : plant == 15 ? Blocks.OXEYE_DAISY : Blocks.DANDELION).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+            for (int x = -96; x < 96; x += 32) {
+                for (int z = -96; z < 96; z += 32) {
+                    level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
+                            "fillbiome " + (OX + x) + " " + (y - 8) + " " + (OZ + z) + " " + (OX + x + 31) + " " + (y + 23) + " " + (OZ + z + 31) + " minecraft:meadow");
                 }
             }
             g[0] = y;

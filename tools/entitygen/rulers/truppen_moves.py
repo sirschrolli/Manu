@@ -73,6 +73,21 @@ def _order(B: Rig, bar: bool = False, frei: bool = True) -> Clip:
     return c
 
 
+def _salute(rest: Rig, mit: str = "links", bar: bool = False, low: float = 0.0) -> Clip:
+    """Der Gruß der eigenen Soldaten: die Faust aufs Herz und ein knappes Nicken – oder mit dem Schwert („klinge“), aufrecht vor das Gesicht und zur Seite gesenkt."""
+    c = Clip("gruesst", rest, bar)
+    if mit == "klinge":
+        up = rest.but(hip=(0, -0.1, 0.1), chest=(-4, 2, 0), look=(-2, 0, 0), rh=(-3.4, 0.4, -8.2), rup=(0.05, -0.995, -0.06), redge=(0.2, 0, -0.98), relb=(-0.9, 0.5, 0.1))
+        low = rest.but(chest=(3, -4, 0), look=(8, 0, 0), rh=(-10.2, 9.2, -5.0), rup=(-0.52, 0.55, -0.65), redge=(0, -0.76, -0.65), relb=(-0.8, 0.4, 0.5))
+        c.to(6, up, "out").hold(9).to(6, low, "out").hold(5).to(7, rest)
+        return c
+    hand = dict(rh=(-0.9, 1.5, -6.0), rup=(0.96, -0.12, -0.24), redge=(0, 0.2, -0.98), relb=(-0.95, 0.35, 0.1)) if mit == "rechts" else dict(
+        lhold=0.0, lh=(0.9, 1.1 + low, -6.0), lup=(-0.96, -0.12, -0.24), ledge=(0, 0.2, -0.98), lelb=(0.95, 0.35, 0.1))
+    up = rest.but(chest=(rest.chest[0] - 5, 0, 0), look=(-3, 0, 0), **hand)
+    c.to(5, up, "snap").hold(9).to(4, up.but(look=(11, 0, 0), chest=(rest.chest[0] + 2, 0, 0))).hold(4).to(4, up).to(7, rest)
+    return c
+
+
 def _horn(B: Rig, **rechts) -> Clip:
     """Das Horn an den Lippen, die Waffe solange in der Rechten."""
     c = Clip("blaest", B)
@@ -137,6 +152,7 @@ def sword() -> list[Clip]:
         c.to(4, up.but(rh=(-9.6, -4.6, -3.2), hip=(0, 0.6, 0.2))).to(4, up)
     c.to(8, KS)
     out += [c, _order(KS, True, False)]
+    out.append(_salute(rest, "klinge", True))
     return out + body(KS, True, 1.0, droop=dict(rup=(-0.62, 0.14, -0.77), redge=(-0.78, 0, 0.62)), lying=dict(rh=(-12.2, 21.4, -15.6), rup=(-0.72, 0.0, -0.69), redge=(-0.69, 0, 0.72)),
                       knee=dict(rh=(-8.6, 15.0, -7.6), rup=(-0.36, 0.24, -0.90), redge=(0, -0.96, -0.26), lh=(9.6, 11.4, -5.4), ledge=(0.7, 0, -0.7), lup=(0, -1, 0)))
 
@@ -164,6 +180,7 @@ def longsword() -> list[Clip]:
         c.to(5, up.but(rh=(-6.4, -5.4, -5.0), hip=(0, 0.6, 0.2))).to(5, up)
     c.to(9, KT)
     out.append(c)
+    out.append(_salute(rest, "klinge"))
     return out + body(KT, weight=1.2, lying=TWO_LIE, knee=TWO_KNEE)
 
 
@@ -187,6 +204,7 @@ def greatsword() -> list[Clip]:
     up = S.but(hip=(0, -0.2, 0.2), hipr=(-4, 6, 0), belly=(-5, 0, 0), chest=(-10, 4, 0), look=(-14, 0, 0), rh=(-9.4, -7.4, -2.4), rup=(-0.14, -0.99, 0.0), redge=(0.2, 0, -1), lhold=0.0, lh=(10.6, -4.6, -3.0), lup=(0, -1, 0), lelb=(0.8, -0.2, 0.3))
     c.to(8, up).hold(6).to(5, up.but(rh=(-9.4, -5.0, -3.0), hip=(0, 0.8, 0.2))).to(5, up).hold(4).to(9, S)
     out += [c, _order(S), _horn(S, rh=(-7.4, 6.6, -6.0), rup=(-0.30, -0.80, 0.52), redge=(-0.2, -0.50, -0.84))]
+    out.append(_salute(rest))
     return out + body(S, weight=1.3, lying=TWO_LIE, knee=TWO_KNEE)
 
 
@@ -218,6 +236,7 @@ def halberd() -> list[Clip]:
         c.to(5, up.but(rh=(-9.4, -2.6, -4.6), hip=(0, 0.6, 0.2))).to(5, up)
     c.to(9, S)
     out += [c, _order(S), _horn(S, rh=(-9.0, 8.6, -5.4), rup=(-0.04, -1, 0.02), redge=(0.2, 0, -0.98))]
+    out.append(_salute(rest))
     return out + body(S, weight=1.1, lying=TWO_LIE, knee=TWO_KNEE)
 
 
@@ -261,6 +280,7 @@ def pike() -> list[Clip]:
         c.to(4, rest.but(rh=(-8.8, 3.6, -5.8), look=(-10, 0, 0), chest=(-4, 0, 0))).to(4, rest.but(look=(-6, 0, 0))).mark("land")
     c.to(5, rest)
     out.append(c)
+    out.append(_salute(rest))
     return out + body(S, weight=1.0, lying=dict(rh=(-13.0, 22.4, -12.0), rup=(-0.45, 0.02, -0.89), redge=(0.89, 0, -0.45)), knee=dict(rh=(-9.4, 14.6, -6.0), rup=(-0.02, -1, 0), redge=(0, 0, -1), lhold=0.0, lh=(5.0, 12.4, -7.4), lup=(0.2, 0, -1)),
                       droop=dict(rh=(-10.0, 12.0, -4.0), rup=(-0.30, -0.55, -0.78), redge=(0, 0.8, -0.6)))
 
@@ -429,6 +449,7 @@ def bow() -> list[Clip]:
     c.to(6, up).to(4, up.but(lh=(9.6, -3.6, -3.0))).to(4, up).to(4, up.but(lh=(9.6, -3.6, -3.0))).to(4, up).to(8, S)
     out.append(c)
     down = dict(rh=(-8.6, 14.6, -6.0), rup=(0, 0, -1), redge=(0, 1, 0), lh=(9.0, 12.8, -5.4), lup=(0.2, -0.75, -0.62), ledge=(0.2, 0.6, -0.76))
+    out.append(_salute(rest, "rechts"))
     return out + body(S, weight=0.9, knee=down, lying=dict(rh=(-11.6, 22.0, -15.6), rup=(-0.62, 0.03, -0.78), redge=(0.78, 0, -0.62), lh=(12.0, 22.0, -14.4), lup=(0.55, 0.0, -0.83), ledge=(0, -1, 0)))
 
 
@@ -482,6 +503,7 @@ def crossbow() -> list[Clip]:
     up = rest.but(look=(-12, 0, 0), chest=(-8, 0, 0), rh=(-9.4, -5.6, -3.0), rup=(-0.10, -0.99, 0.05), redge=(0, 0, -1), relb=(-0.8, -0.2, 0.3), **{k: v for k, v in FREE_L.items()})
     c.to(7, up).to(4, up.but(rh=(-9.4, -3.0, -3.6))).to(4, up).to(4, up.but(rh=(-9.4, -3.0, -3.6))).to(4, up).to(8, S)
     out.append(c)
+    out.append(_salute(rest))
     return out + body(S, weight=1.0, lying=TWO_LIE, knee=dict(rh=(-8.4, 14.0, -7.0), rup=(0.5, 0.2, -0.84), redge=(-0.1, -0.97, -0.2), lhold=0.0, lh=(5.0, 12.4, -7.4), lup=(0.2, 0, -1)))
 
 
@@ -549,6 +571,7 @@ def healer() -> list[Clip]:
     c.to(5, S.but(chest=(0, 16, 0), rh=(-9.0, 2.0, -3.0))).to(3, S.but(hip=(0, 1.2, -1.6), chest=(9, -12, 0), rh=(-3.0, 5.0, -12.6), rup=(0, 0.2, -0.98)), "strike", go=4).mark("hit", c.t - 0.6).hold(1).to(8, S)
     out.append(c)
     out.append(_cheer(S))
+    out.append(_salute(rest))
     return out + body(S, weight=0.9, knee=dict(rh=(-4.0, 12.6, -8.6), lh=(4.0, 12.6, -8.6)))
 
 
@@ -775,6 +798,7 @@ def rider() -> list[Clip]:
     c = Clip("jubelt", S)
     c.to(7, rest.but(chest=(-8, 0, 0), look=(-10, 0, 0), rh=(-9.4, -3.0 + DOWN, -3.0))).to(5, rest.but(rh=(-9.4, 0.0 + DOWN, -3.0))).to(5, rest.but(chest=(-8, 0, 0), rh=(-9.4, -3.0 + DOWN, -3.0))).to(9, S)
     out.append(c)
+    out.append(_salute(rest, low=DOWN))
     return out + _rider_body(S)
 
 

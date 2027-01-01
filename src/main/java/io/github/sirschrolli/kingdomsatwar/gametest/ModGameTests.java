@@ -360,6 +360,7 @@ public final class ModGameTests {
         CaptainGameTests.init();    // seit 2.0, Teil 10: Hauptleute mit Namen, Mut und Angst
         FeudGameTests.init();       // seit 2.0, Teil 10: Kriege der Reiche untereinander
         LeaguerGameTests.init();    // seit 2.0, Teil 10: Belagerungen
+        OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten in 3D
         CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
         Fix11WeltGameTests.init(); // seit 1.1: Tauwetter, lange Jahreszeiten, Spawner bei Licht, keine Boote im Urmeer
@@ -653,6 +654,7 @@ public final class ModGameTests {
         CaptainGameTests.register(event);
         FeudGameTests.register(event);
         LeaguerGameTests.register(event);
+        OwnTroopGameTests.register(event);
         CannonGameTests.register(event);
         DynastyGameTests.register(event);
         Beta12GameTests.register(event, environment);

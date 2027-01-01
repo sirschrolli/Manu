@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
 import io.github.sirschrolli.kingdomsatwar.war.captain.CaptainBadge;
@@ -17,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * seine Rolle trägt. Die Leibgarde trägt die Rüstung ihres Hauses. {@code gear} und {@code folk}: je wählbarem Knochen der beiden Modelle,
  * ob er zu sehen ist (Reihenfolge wie {@link TroopData#GEAR_BONES}, {@link TroopData#FOLK_BONES}).
  */
-public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains) {
+public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains, boolean[] own) {
     /** So viele verschiedene Leute gibt es je Rolle. */
     static final int VARIETY = 96;
 
@@ -29,7 +30,73 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
     private static final Set<String> HELMETS = Set.of("h_kettle", "h_nasal", "h_sallet", "h_morion", "h_hound", "h_captain", "h_marshal", "h_dragon", "h_tower", "h_raven", "h_sun", "h_swan",
             "h_guard");
 
+    private static final boolean[] NOTHING = new boolean[TroopData.OWN_BONES.size()];
+
+    /** {@code weapon}: welche Waffe des Kleiderschranks er hält ({@code null}: die seiner Art; leer: keine, er führt eine eigene). */
+    private record Soldier(SoldierType type, int number, int rank, String moves, @Nullable String weapon, boolean shield, boolean female) {}
+
+    private static final Map<Soldier, TroopLook> SOLDIERS = new HashMap<>();
+
     private static final Map<Key, TroopLook> KNOWN = new HashMap<>();
+
+    /** Die Truppen der Reiche tragen nichts von dem, was nur die eigenen Soldaten haben. */
+    private TroopLook(String moves, boolean[] gear, boolean[] folk, int people, boolean[] chains) {
+        this(moves, gear, folk, people, chains, NOTHING);
+    }
+
+    /**
+     * Ein eigener Soldat (seit 2.0): Kleidung und Waffe seiner Art, darüber die Zeichen seines Rangs – Schärpe und Armbinde, ab Elite Schulterstücke und Orden, eine Legende trägt Umhang und
+     * Lorbeerkranz (wie in tools/entitygen/rulers/truppen_eigen.py).
+     */
+    public static TroopLook soldier(SoldierType type, int number, int rank, String moves, @Nullable String weapon, boolean shield, boolean female) {
+        return SOLDIERS.computeIfAbsent(new Soldier(type, Math.floorMod(number, VARIETY), Math.clamp(rank, 0, TroopData.RANKS.size()), moves, weapon, shield, female), TroopLook::enlist);
+    }
+
+    private static TroopLook enlist(Soldier who) {
+        TroopData.Outfit outfit = TroopData.SOLDIERS.getOrDefault(who.type.id(), TroopData.SOLDIERS.get("swordsman"));
+        Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.type.id().hashCode() * 31L);
+        random.nextInt();
+        List<String> wear = new ArrayList<>(outfit.wear());
+        for (List<String> row : outfit.pick()) {
+            String piece = row.get(random.nextInt(row.size()));
+            if (!piece.isEmpty()) {
+                wear.add(piece);
+            }
+        }
+        if (who.weapon != null) {
+            wear.removeIf(piece -> piece.startsWith("wp_") && !piece.equals("wp_shield"));
+            if (!who.weapon.isEmpty()) {
+                wear.add(who.weapon);
+            }
+        }
+        wear.remove("wp_shield");
+        if (who.shield) {
+            wear.add("wp_shield");
+        }
+        if (who.rank > 0) {
+            String name = TroopData.RANKS.get(who.rank - 1);
+            wear.remove("e_chain");
+            wear.add("r_" + name + (wear.stream().anyMatch(TroopData.WIDE::contains) ? "_w" : ""));
+            wear.add("r_" + name + "_arm");
+            if (who.rank > 1) {
+                if (wear.remove("p_plate")) {
+                    wear.add("p_gold");
+                } else {
+                    wear.remove("p_cap");
+                    wear.remove("p_cloth");
+                    wear.add("r_shoulders");
+                }
+            }
+            if (who.rank > 3) {
+                wear.remove("c_half");
+                wear.add("r_laurel");
+                if (!wear.contains("c_cape")) {
+                    wear.add("c_cape");
+                }
+            }
+        }
+        return person(random, wear, who.moves, false, who.female, "");
+    }
 
     public static TroopLook of(WarriorRole role, Realm realm, int number) {
         return of(role, realm, number, 0);
@@ -137,15 +204,18 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             }
         }
         strip(wear, key.worn);
+        boolean chance = !berserker && random.nextInt(4) == 0;
+        return person(random, wear, moves, berserker, key.badge.isEmpty() ? chance : key.badge.charAt(1) == 'f', key.badge);
+    }
+
+    /** Wer steckt darin? Gesicht, Haar und Bart, soweit der Helm sie zeigt. */
+    private static TroopLook person(Random random, List<String> wear, String moves, boolean berserker, boolean female, String badge) {
         String helmet = null;
         for (String piece : wear) {
             if (piece.startsWith("h_")) {
                 helmet = piece;
             }
         }
-        // ---- wer steckt darin?
-        boolean chance = !berserker && random.nextInt(4) == 0;
-        boolean female = key.badge.isEmpty() ? chance : key.badge.charAt(1) == 'f';
         List<String> faces = TroopData.FACES.entrySet().stream().filter(e -> e.getValue().female() == female).map(Map.Entry::getKey).toList();
         String face = faces.get(random.nextInt(faces.size()));
         String hair = berserker ? random.nextInt(3) == 0 ? "bald" : "wild"
@@ -169,8 +239,8 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             if (beard != null && !covered(helmet, TroopData.COVERS_FACE)) {
                 folk.add("beard_" + beard);
             }
-            if (!key.badge.isEmpty()) {
-                int scars = Integer.parseInt(key.badge.substring(2));
+            if (!badge.isEmpty()) {
+                int scars = Integer.parseInt(badge.substring(2));
                 for (int i = 0; i < CaptainBadge.SCARS.length; i++) {
                     if ((scars & 1 << i) != 0) {
                         folk.add(CaptainBadge.SCARS[i]);
@@ -181,7 +251,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         boolean[] gearFlags = flags(TroopData.GEAR_BONES, TroopData.GEAR, wear, Set.of());
         boolean[] folkFlags = flags(TroopData.FOLK_BONES, TroopData.FOLK, folk, without);
         int people = random.nextInt(TroopData.PEOPLE.size());
-        return new TroopLook(moves, gearFlags, folkFlags, people, chains(moves, wear, folk));
+        return new TroopLook(moves, gearFlags, folkFlags, people, chains(moves, wear, folk), flags(TroopData.OWN_BONES, TroopData.OWN, wear, Set.of()));
     }
 
     private static boolean covered(@Nullable String helmet, Set<String> by) {

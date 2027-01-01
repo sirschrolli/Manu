@@ -155,6 +155,8 @@ final class Showcase {
                 case "feld_danach" -> FeudShowcase.after(steps);
                 case "feld_bote" -> FeudShowcase.messenger(steps);
                 case "feld_karte" -> FeudShowcase.chart(steps);
+                case "eigene_reihe" -> OwnTroopShowcase.line(steps);
+                case "eigene_kampf" -> OwnTroopShowcase.fight(steps);
                 case "burg_belagerung" -> LeaguerShowcase.siege(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);

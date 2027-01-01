@@ -18,7 +18,30 @@ import org.jspecify.annotations.Nullable;
  * Schnallen, Nieten und Pfeile im Köcher weg.
  */
 public class TroopModel extends EntityModel<TroopRenderState> {
-    private final boolean gear;
+    /** Welches der Modelle: der Kleiderschrank, die Leute – oder was nur die eigenen Soldaten tragen. */
+    public enum Part {
+        GEAR(TroopData.GEAR_BONES, TroopData.FINE, TroopData.SHOWN), FOLK(TroopData.FOLK_BONES, List.of(), List.of()), OWN(TroopData.OWN_BONES, TroopData.OWN_FINE, List.of());
+
+        private final List<String> bones;
+        private final List<String> fine;
+        private final List<String> shown;
+
+        Part(List<String> bones, List<String> fine, List<String> shown) {
+            this.bones = bones;
+            this.fine = fine;
+            this.shown = shown;
+        }
+
+        boolean[] worn(TroopLook look) {
+            return switch (this) {
+                case GEAR -> look.gear();
+                case FOLK -> look.folk();
+                case OWN -> look.own();
+            };
+        }
+    }
+
+    private final Part part;
     private final Function<String, @Nullable ModelPart> find;
     private final ModelPart[] options;
     private final ModelPart[] fine;
@@ -33,14 +56,14 @@ public class TroopModel extends EntityModel<TroopRenderState> {
     private final Quaternionf turn = new Quaternionf();
     private final Vector3f angles = new Vector3f();
 
-    public TroopModel(ModelPart root, boolean gear) {
+    public TroopModel(ModelPart root, Part part) {
         super(root, RenderTypes::entityCutout);
-        this.gear = gear;
+        this.part = part;
         this.find = root.createPartLookup();
-        List<String> bones = gear ? TroopData.GEAR_BONES : TroopData.FOLK_BONES;
+        List<String> bones = part.bones;
         this.options = this.parts(bones);
-        this.fine = gear ? this.parts(TroopData.FINE) : new ModelPart[0];
-        List<String> stages = gear ? TroopData.SHOWN : List.of();
+        this.fine = this.parts(part.fine);
+        List<String> stages = part.shown;
         this.shown = this.parts(stages);
         this.shownNames = stages.toArray(String[]::new);
         this.shownGroup = new String[this.shown.length];
@@ -51,7 +74,7 @@ public class TroopModel extends EntityModel<TroopRenderState> {
             this.shownGroup[i] = staged ? name.substring(0, name.length() - 1) : name;
             this.shownStage[i] = staged ? name.charAt(name.length() - 1) - '0' : -1;
         }
-        this.pavise = gear ? bones.indexOf("k_pavise_chest") : -1;
+        this.pavise = bones.indexOf("k_pavise_chest");
     }
 
     private ModelPart[] parts(List<String> bones) {
@@ -81,7 +104,7 @@ public class TroopModel extends EntityModel<TroopRenderState> {
         if (look == null || motion == null) {
             return;
         }
-        boolean[] wear = this.gear ? look.gear() : look.folk();
+        boolean[] wear = this.part.worn(look);
         for (int i = 0; i < this.options.length; i++) {
             this.options[i].visible = wear[i];
         }
