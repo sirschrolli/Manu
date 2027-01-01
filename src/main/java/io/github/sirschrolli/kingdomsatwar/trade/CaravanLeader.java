@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * den Tisch. Er wird nicht gespeichert: Wird sein Chunk entladen, ist er fort – die Fahrt selbst rechnet der Tisch. Er und seine
  * Lamas sind unverwundbar und lassen sich nicht anfassen ({@link TradeEvents}): Sie sind ein Bild der Fahrt, keine Beute.
  */
-public class CaravanLeader extends PathfinderMob {
+public class CaravanLeader extends PathfinderMob implements io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(CaravanLeader.class, EntityDataSerializers.BYTE);
     /** So viele Gesichter hat er (die Reisekleider des fahrenden Händlers). */
     public static final int VARIANTS = 3;
@@ -83,6 +83,16 @@ public class CaravanLeader extends PathfinderMob {
 
     public int getVariant() {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
+    }
+
+    @Override
+    public String trade() {
+        return "drover";
+    }
+
+    @Override
+    public boolean isFeminine() {
+        return this.getVariant() == VARIANTS - 1;
     }
 
     /** Ist er auf dem Heimweg (mit dem Erlös für einen Tisch)? */

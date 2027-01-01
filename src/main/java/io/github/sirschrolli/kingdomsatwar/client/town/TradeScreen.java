@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.item.ItemStack;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiTheme;
 import io.github.sirschrolli.kingdomsatwar.client.gui.UiMotion;
@@ -78,6 +79,10 @@ public class TradeScreen extends Screen implements UiTheme.ParchmentStyle {
     }
 
     /** Die Haut des Händlers (für sein Gesicht in der Kopfzeile). */
+    private @Nullable Entity trader() {
+        return this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.data.entity());
+    }
+
     private Identifier skin() {
         Identifier skin = Identifier.tryParse(this.data.skin());
         return skin != null ? skin : KingdomsAtWar.id("textures/entity/citizen/merchant_1.png");
@@ -212,16 +217,21 @@ public class TradeScreen extends Screen implements UiTheme.ParchmentStyle {
         int y0 = this.top;
         Component name = this.data.name();
         // Kopfzeile: Gesicht, Name, Beruf
-        Identifier skin = this.skin();
         g.fill(x0 + 10, y0 + 9, x0 + 28, y0 + 27, 0xFF0D1533);
-        var face = this.data.face();
-        int fs = face.drawSize();
-        int fx = x0 + 11 + (16 - fs) / 2;
-        int fy = y0 + 10 + (16 - fs) / 2;
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, fx, fy, face.u(), face.v(), fs, fs, face.size(), face.size(), face.texWidth(), face.texHeight());
-        if (face.hatU() >= 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, skin, fx, fy, face.hatU(), face.hatV(), fs, fs, face.size(), face.size(), face.texWidth(),
-                    face.texHeight());
+        if (this.trader() instanceof io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk folk && folk instanceof net.minecraft.world.entity.LivingEntity living) {
+            // seit 2.0: er selbst, wie er vor einem steht (nur der Kopf)
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0 + 11, y0 + 10, x0 + 27, y0 + 26, 21, 0.64f, mouseX, mouseY, living);
+        } else {
+            Identifier skin = this.skin();
+            var face = this.data.face();
+            int fs = face.drawSize();
+            int fx = x0 + 11 + (16 - fs) / 2;
+            int fy = y0 + 10 + (16 - fs) / 2;
+            g.blit(RenderPipelines.GUI_TEXTURED, skin, fx, fy, face.u(), face.v(), fs, fs, face.size(), face.size(), face.texWidth(), face.texHeight());
+            if (face.hatU() >= 0) {
+                g.blit(RenderPipelines.GUI_TEXTURED, skin, fx, fy, face.hatU(), face.hatV(), fs, fs, face.size(), face.size(), face.texWidth(),
+                        face.texHeight());
+            }
         }
         g.text(this.font, name.copy().withStyle(ChatFormatting.BOLD), x0 + 33, y0 + 14, TownScreen.GOLD_TEXT, true);
         Component job = Component.translatable(this.data.profession());

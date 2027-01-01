@@ -62,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Drei Gesichter: ein alter Haudegen mit Augenklappe und grauem Vollbart, ein hagerer Mann mit einer Narbe über dem Auge und eine
  * Händlerin.
  */
-public class DungeonTrader extends PathfinderMob implements CoinTrader {
+public class DungeonTrader extends PathfinderMob implements CoinTrader, Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(DungeonTrader.class, EntityDataSerializers.BYTE);
 
     /** Anzahl der Gesichter (das letzte ist eine Frau). */
@@ -126,6 +126,12 @@ public class DungeonTrader extends PathfinderMob implements CoinTrader {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
     }
 
+    @Override
+    public String trade() {
+        return "dungeon_trader";
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

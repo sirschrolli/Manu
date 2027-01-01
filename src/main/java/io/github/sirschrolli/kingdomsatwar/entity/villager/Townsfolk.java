@@ -1,0 +1,44 @@
+package io.github.sirschrolli.kingdomsatwar.entity.villager;
+
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Jemand aus dem Alltag – Bürger, Dorfbewohner, Händler, Pilger … (seit 2.0): was der Zeichner über ihn wissen muss, um ihm die Kleider seines Berufs anzuziehen und ihn
+ * seine Arbeit tun zu lassen ({@code client.renderer.ruler.CivilRenderer}). Wer was trägt und womit arbeitet, steht in {@code assets/kingdomsatwar/troop/civil.json}.
+ */
+public interface Townsfolk {
+    /** Seine Aufmachung, meist sein Beruf. */
+    String trade();
+
+    boolean isFeminine();
+
+    default boolean isWorking() {
+        return false;
+    }
+
+    /** Was er bei der Arbeit in der Hand hält: Statt dieses Gegenstands führt er das Gerät seines Berufs. */
+    default ItemStack tradeItem() {
+        return ItemStack.EMPTY;
+    }
+
+    /** Blass, mit glühenden Augen und dunklen Kleidern. */
+    default boolean isVampire() {
+        return false;
+    }
+
+    /** Im Aufruhr schüttelt er sein Werkzeug über dem Kopf und schlägt damit zu. */
+    default boolean isRebel() {
+        return false;
+    }
+
+    /** Besiegt: Er kniet mit erhobenen Händen. */
+    default boolean hasSurrendered() {
+        return false;
+    }
+
+    /** Eine Haltung, die allem anderen vorgeht ({@code null}: keine); Bewegungen in tools/entitygen/rulers/truppen_alltag.py. */
+    default @Nullable String posture() {
+        return null;
+    }
+}

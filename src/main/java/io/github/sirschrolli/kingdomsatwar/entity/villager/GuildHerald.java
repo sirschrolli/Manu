@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Drei Gesichter: ein Mann mit Schnurrbart, ein junger Bote und eine Heroldin.
  */
-public class GuildHerald extends PathfinderMob {
+public class GuildHerald extends PathfinderMob implements Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(GuildHerald.class, EntityDataSerializers.BYTE);
 
     /** Anzahl der Gesichter (das letzte ist eine Frau). */
@@ -96,6 +96,12 @@ public class GuildHerald extends PathfinderMob {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
     }
 
+    @Override
+    public String trade() {
+        return "herald";
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

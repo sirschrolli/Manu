@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Drei Gesichter: ein alter Priester mit grauem Bart, ein junger und eine Priesterin.
  */
-public class PriestEntity extends PathfinderMob {
+public class PriestEntity extends PathfinderMob implements io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     /** Anzahl der Gesichter (das letzte ist eine Frau). */
     public static final int VARIANTS = 3;
     /** So lange hält er die Hände erhoben, wenn er einen Fluch löst (Takte). */
@@ -99,6 +99,18 @@ public class PriestEntity extends PathfinderMob {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
     }
 
+    @Override
+    public String trade() {
+        return "priest";
+    }
+
+    /** Im Stehen faltet er die Hände; löst er einen Fluch, hebt er sie. */
+    @Override
+    public @Nullable String posture() {
+        return this.isBlessing() ? "segnet" : "betet";
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

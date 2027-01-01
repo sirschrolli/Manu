@@ -116,7 +116,7 @@ public final class DungeonRenderers {
         event.registerEntityRenderer(ModEntities.DUNGEON_MASTER.get(), DungeonMasterRenderer::new);
         event.registerEntityRenderer(ModEntities.MASTER_DIE.get(), MasterDieRenderer::new);
         // seit 3.2.9: der Dungeonhändler (Menschen-Modell der Bürger)
-        event.registerEntityRenderer(ModEntities.DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.DungeonTraderRenderer::new);
+        event.registerEntityRenderer(ModEntities.DUNGEON_TRADER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         // seit 3.2.11: die Gegner der Dungeons
         event.registerEntityRenderer(ModEntities.GRAVE_WARDEN.get(), context -> new DungeonMonsterRenderer<>(context,
                 new GraveWardenModel(context.bakeLayer(GRAVE_WARDEN)), 0.6f, "grave_warden"));

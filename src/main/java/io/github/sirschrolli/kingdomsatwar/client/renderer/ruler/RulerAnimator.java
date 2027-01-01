@@ -100,6 +100,10 @@ public final class RulerAnimator {
         public @Nullable String gait;
         /** Statt des gewöhnlichen Stehens dies (ein Gefangener kniet). */
         public @Nullable String stance;
+        /** So läuft er, wenn er es eilig hat ({@code null}: wie immer; gilt nicht, solange {@link #gait} einen eigenen Gang vorgibt). */
+        public @Nullable String run;
+        /** So lange (Ticks) geht eine Haltung in die nächste über. */
+        public float fade = FADE;
     }
 
     public RulerAnimator(RulerMotion motion) {
@@ -164,8 +168,11 @@ public final class RulerAnimator {
         this.locomotion(in, dt, fresh);
         System.arraycopy(this.base, 0, this.scratch, 0, this.scratch.length);
         RulerMotion.Clip clip = this.motion.clip(in.move);
-        boolean stance = in.eases && in.broken != this.wasBroken && clip == null && in.move == this.shown;
+        boolean posture = !java.util.Objects.equals(in.stance, this.wasStance) || !java.util.Objects.equals(in.gait, this.wasGait);
+        boolean stance = in.eases && (in.broken != this.wasBroken || posture) && clip == null && in.move == this.shown;
         this.wasBroken = in.broken;
+        this.wasStance = in.stance;
+        this.wasGait = in.gait;
         if (in.move != this.shown || in.moveStart != this.shownStart || stance) {
             if (this.shown != -2) {
                 System.arraycopy(this.pose, 0, this.frozen, 0, this.frozen.length);
@@ -187,7 +194,7 @@ public final class RulerAnimator {
         if (this.fade > 0.0f) {
             float k = this.fade * this.fade * (3.0f - 2.0f * this.fade);
             this.motion.mix(this.scratch, this.frozen, k);
-            this.fade = Math.max(0.0f, this.fade - dt / FADE);
+            this.fade = Math.max(0.0f, this.fade - dt / in.fade);
         }
         System.arraycopy(this.scratch, 0, this.pose, 0, this.pose.length);
         this.flinch(in.hurt);
@@ -204,6 +211,8 @@ public final class RulerAnimator {
     }
 
     private boolean wasBroken;
+    private @Nullable String wasStance;
+    private @Nullable String wasGait;
 
     private float @Nullable [] act;
 
@@ -260,7 +269,8 @@ public final class RulerAnimator {
         RulerMotion.Clip idle = this.motion.clip(in.stance != null ? in.stance : "steht" + q, "steht");
         RulerMotion.Clip[] ways = {this.motion.clip(in.gait == null ? "geht" + q : in.gait, "geht"), this.motion.clip("weicht" + q, "weicht"),
                 this.motion.clip("links" + q, "links"), this.motion.clip("rechts" + q, "rechts")};
-        RulerMotion.Clip run = in.gait != null ? null : in.eases ? this.motion.clip("rennt" + q, "rennt") : this.motion.clip("rennt" + q);
+        RulerMotion.Clip run = in.gait != null ? null : in.run != null ? this.motion.clip(in.run, "rennt")
+                : in.eases ? this.motion.clip("rennt" + q, "rennt") : this.motion.clip("rennt" + q);
         // ein Doppelschritt ist so lang wie der Weg, den er dabei zurücklegt
         float stride = 0.0f;
         float total = 0.0f;

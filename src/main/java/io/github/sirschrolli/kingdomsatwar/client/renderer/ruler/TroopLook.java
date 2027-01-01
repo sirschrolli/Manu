@@ -117,6 +117,58 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return assemble(wear, who.moves, folk, hair, random.nextInt(TroopData.PEOPLE.size()), TroopData.ROGUE_BONES, TroopData.ROGUE);
     }
 
+    /** Jemand aus dem Alltag: sein Beruf, wer er ist, und was er gerade in der Hand hat ({@code null}: nichts aus dem Kleiderschrank); {@code asleep}: Hut und Gepäck liegen neben dem Bett. */
+    private record Townsman(String role, boolean female, int number, @Nullable String tool, boolean asleep, String moves) {}
+
+    private static final Map<Townsman, TroopLook> TOWNSFOLK = new HashMap<>();
+
+    /**
+     * Bürger, Dorfbewohner, Händler, Pilger … (seit 2.0): die Kleider seines Berufs ({@code troop/civil.json}), zusammengewürfelt wie bei den Räubern, aber sauber, mit freundlichem Gesicht
+     * und ohne Narben. {@code tool}: das Gerät in seiner Hand.
+     */
+    public static TroopLook civil(String role, boolean female, int number, @Nullable String tool, boolean asleep, String moves) {
+        return TOWNSFOLK.computeIfAbsent(new Townsman(role, female, Math.floorMod(number, VARIETY), tool, asleep, moves), TroopLook::neighbour);
+    }
+
+    private static TroopLook neighbour(Townsman who) {
+        String sex = who.female ? "f" : "m";
+        TroopData.Outfit outfit = TroopData.CIVILS.getOrDefault(who.role + "_" + sex, TroopData.CIVILS.get("peasant_" + sex));
+        Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L);
+        random.nextInt();
+        List<String> wear = new ArrayList<>(outfit.wear());
+        for (List<String> row : outfit.pick()) {
+            for (String piece : row.get(random.nextInt(row.size())).split("\\+")) {
+                if (!piece.isEmpty() && !wear.contains(piece)) {
+                    wear.add(piece);
+                }
+            }
+        }
+        if (who.tool != null) {
+            wear.add(who.tool);
+            if (who.tool.equals("wp_sword")) {
+                wear.remove("k_hilt");                                                         // es steckt ja nicht mehr in der Scheide
+            }
+        }
+        if (who.asleep) {
+            wear.removeIf(piece -> piece.startsWith("h_") || piece.startsWith("x_") || piece.startsWith("wt_") || piece.startsWith("wp_") || piece.startsWith("k_") || piece.startsWith("p_"));
+        }
+        List<String> faces = TroopData.CIVIL_FACES.get(sex);
+        String face = faces.get(random.nextInt(faces.size()));
+        List<String> folk = new ArrayList<>(List.of("face_" + face));
+        String hair = who.female ? List.of("long", "long", "tail", "curls").get(random.nextInt(4)) : List.of("short", "short", "short", "curls", "tail", "long", "bald").get(random.nextInt(7));
+        if (!who.female && random.nextInt(100) < 62) {
+            folk.add("beard_" + TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size())));
+        }
+        int people = random.nextInt(TroopData.PEOPLE.size());
+        // wer schon Falten hat, ist oft grau
+        if (TroopData.FACES.get(face).old() > 0 && random.nextInt(100) < 55) {
+            for (int i = 0; i < TroopData.PEOPLE.size() && !TroopData.PEOPLE.get(people).get(1).equals("grey"); i++) {
+                people = (people + 1) % TroopData.PEOPLE.size();
+            }
+        }
+        return assemble(wear, who.moves, folk, hair, people, TroopData.CIVIL_BONES, TroopData.CIVIL);
+    }
+
     /** Setzt jemanden zusammen, dessen Gesicht, Bart und Narben ({@code face}) schon feststehen; was Helm, Hut oder Tuch verdecken, bleibt weg. */
     private static TroopLook assemble(List<String> wear, String moves, List<String> face, String hair, int people, List<String> bones, Map<String, List<String>> extra) {
         List<String> folk = new ArrayList<>(List.of("n_neck"));

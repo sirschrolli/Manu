@@ -21,7 +21,7 @@ public class TroopModel extends EntityModel<TroopRenderState> {
     /** Welches der Modelle: der Kleiderschrank, die Leute – oder was nur die eigenen Soldaten oder nur Räuber und Piraten tragen. */
     public enum Part {
         GEAR(TroopData.GEAR_BONES, TroopData.FINE, TroopData.SHOWN), FOLK(TroopData.FOLK_BONES, List.of(), List.of()), OWN(TroopData.OWN_BONES, TroopData.OWN_FINE, List.of()),
-        ROGUE(TroopData.ROGUE_BONES, TroopData.ROGUE_FINE, List.of());
+        ROGUE(TroopData.ROGUE_BONES, TroopData.ROGUE_FINE, List.of()), CIVIL(TroopData.CIVIL_BONES, TroopData.CIVIL_FINE, List.of());
 
         private final List<String> bones;
         private final List<String> fine;
@@ -37,7 +37,7 @@ public class TroopModel extends EntityModel<TroopRenderState> {
             return switch (this) {
                 case GEAR -> look.gear();
                 case FOLK -> look.folk();
-                case OWN, ROGUE -> look.extra();
+                case OWN, ROGUE, CIVIL -> look.extra();
             };
         }
     }

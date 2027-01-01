@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class TroopTextures {
     /** So viele Heere und Banden zugleich. */
-    private static final int MAX = 26;
+    private static final int MAX = 44;
 
     private static final class Entry {
         final CompletableFuture<NativeImage> work;
@@ -145,6 +145,88 @@ final class TroopTextures {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "rogue", ramps(TroopData.PALETTES.get(palette)), new int[0][]), Util.backgroundExecutor()));
         }), "rags " + palette);
+    }
+
+    /** Der Kleiderschrank in den Farben des Alltags ({@code palette} aus troop/civil.json), sauber und ohne Wappen. */
+    static @Nullable Identifier wardrobe(String palette) {
+        return texture(GEAR.computeIfAbsent("-" + palette + "-", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int[][] ramps = ramps(TroopData.PALETTES.get(palette));
+                int[][] plain = new int[LordTextures.CLOTH_W * LordTextures.CLOTH_H][];
+                java.util.Arrays.fill(plain, ramps[TroopData.KEYS.indexOf("field")]);
+                return compose(resources, "gear", ramps, plain);
+            }, Util.backgroundExecutor()));
+        }), "civil " + palette);
+    }
+
+    /** Was nur die Leute im Alltag tragen: Kittel, Mieder, Röcke, Strohhut … und ihr Werkzeug. */
+    static @Nullable Identifier homespun(String palette) {
+        return texture(GEAR.computeIfAbsent("-" + palette + "+", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "civil", ramps(TroopData.PALETTES.get(palette)), new int[0][]), Util.backgroundExecutor()));
+        }), "homespun " + palette);
+    }
+
+    private static final int UNDEAD = -1000;
+
+    /** Die Haut eines Vampirs: blass, mit roten Augen ({@code hair} aus den gewöhnlichen Haarfarben). */
+    static @Nullable Identifier pale(String hair) {
+        Entry entry = FOLK.computeIfAbsent(UNDEAD - hair.hashCode() % 500, id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int[][] ramps = ramps(Map.of("skin", "pale", "hair", hair, "eye", "brown"));
+                int[] skin = ramps[TroopData.KEYS.indexOf("skin")].clone();
+                for (int i = 0; i < skin.length; i++) {
+                    int c = skin[i];
+                    int grey = ((c >> 16 & 255) * 30 + (c >> 8 & 255) * 59 + (c & 255) * 11) / 100;
+                    skin[i] = mix(c >> 16 & 255, grey + 6) << 16 | mix(c >> 8 & 255, grey + 4) << 8 | Math.min(255, mix(c & 255, grey + 14));
+                }
+                ramps[TroopData.KEYS.indexOf("skin")] = skin;
+                ramps[TroopData.KEYS.indexOf("eye")] = ember(ramps[TroopData.KEYS.indexOf("eye")].length);
+                return compose(resources, "folk", ramps, new int[0][]);
+            }, Util.backgroundExecutor()));
+        });
+        return texture(entry, "pale " + hair);
+    }
+
+    private static int mix(int c, int grey) {
+        return Math.clamp((c * 3 + grey * 7) / 10, 0, 255);
+    }
+
+    private static int[] ember(int length) {
+        int[] out = new int[length];
+        for (int i = 0; i < length; i++) {
+            float k = i / (float) Math.max(1, length - 1);
+            out[i] = Math.round(70 + 185 * k) << 16 | Math.round(6 + 60 * k * k) << 8 | Math.round(8 + 30 * k * k);
+        }
+        return out;
+    }
+
+    /** Nur die Augen, rot, alles andere durchsichtig: So glühen sie auch in finsterer Nacht. */
+    static @Nullable Identifier embers() {
+        Entry entry = FOLK.computeIfAbsent(UNDEAD + 1, id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> {
+                int eye = TroopData.KEYS.indexOf("eye");
+                int[][] ramps = ramps(Map.of("skin", "pale", "hair", "black", "eye", "brown"));
+                ramps[eye] = ember(ramps[eye].length);
+                try (NativeImage whole = compose(resources, "folk", ramps, new int[0][]);
+                        NativeImage coded = LordTextures.read(resources, KingdomsAtWar.id("textures/entity/troop/folk_a.png"))) {
+                    NativeImage out = new NativeImage(whole.getWidth(), whole.getHeight(), true);
+                    for (int y = 0; y < out.getHeight(); y++) {
+                        for (int x = 0; x < out.getWidth(); x++) {
+                            int c = coded.getPixel(x, y);
+                            if (c >>> 24 != 0 && (c >> 16 & 255) == eye) {
+                                out.setPixel(x, y, whole.getPixel(x, y));
+                            }
+                        }
+                    }
+                    return out;
+                }
+            }, Util.backgroundExecutor()));
+        });
+        return texture(entry, "embers");
     }
 
     private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};

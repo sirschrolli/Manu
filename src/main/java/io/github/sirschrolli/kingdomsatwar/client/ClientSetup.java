@@ -199,6 +199,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.TROOP_FOLK, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::folk);
         event.registerLayerDefinition(ModModelLayers.TROOP_OWN, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::own);
         event.registerLayerDefinition(ModModelLayers.TROOP_ROGUE, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::rogue);
+        event.registerLayerDefinition(ModModelLayers.TROOP_CIVIL, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::civil);
         event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("kasimir"), io.github.sirschrolli.kingdomsatwar.client.model.geom.KasimirGeometry::createLayer);
@@ -290,13 +291,13 @@ public final class ClientSetup {
                 io.github.sirschrolli.kingdomsatwar.client.renderer.TourneyKnightRenderer::new);
         // seit 3.2.12: die Reisenden der Herbergen (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Inns.TRAVELER.get(),
-                io.github.sirschrolli.kingdomsatwar.client.renderer.TravelerRenderer::new);
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         // seit 3.7.9: der Wanderer am Lagerfeuer (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.ModEntities.WANDERER.get(),
-                io.github.sirschrolli.kingdomsatwar.client.renderer.WandererRenderer::new);
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         // seit 3.3.9: der Archäologe an seiner Grabung (Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Archaeology.ARCHAEOLOGIST.get(),
-                io.github.sirschrolli.kingdomsatwar.client.renderer.ArchaeologistRenderer::new);
+                io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         // seit 3.3.11: die Geister des Geisterdorfs (bleich und halb durchsichtig, Menschen-Modell der Bürger)
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Ghosts.VILLAGE_GHOST.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.GhostRenderer::new);
@@ -308,7 +309,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.spell.SpellProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer::new);
-        event.registerEntityRenderer(ModEntities.VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.VillagerRenderer::new);
+        event.registerEntityRenderer(ModEntities.VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
         event.registerEntityRenderer(ModEntities.BANDIT_ARCHER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RogueRenderer::new);
         // das Leuchten des Erzspürers (0.84): ein gewöhnliches Blockbild
         event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Armory.ORE_GLOW.get(),

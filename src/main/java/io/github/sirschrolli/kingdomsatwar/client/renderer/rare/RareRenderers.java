@@ -4,7 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.CloudJellyGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.PrimevalDiggerBabyGeometry;
 import io.github.sirschrolli.kingdomsatwar.client.model.geom.PrimevalDiggerGeometry;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.TravelingMerchantRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import net.minecraft.client.model.animal.ghast.HappyGhastModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -46,7 +46,7 @@ public final class RareRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SNIFFER.get(), PrimevalDiggerRenderer::new);
         event.registerEntityRenderer(ModEntities.HAPPY_GHAST.get(), CloudJellyRenderer::new);
-        event.registerEntityRenderer(ModEntities.WANDERING_TRADER.get(), TravelingMerchantRenderer::new);
-        event.registerEntityRenderer(ModEntities.GUILD_HERALD.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.GuildHeraldRenderer::new);
+        event.registerEntityRenderer(ModEntities.WANDERING_TRADER.get(), CivilRenderer::new);
+        event.registerEntityRenderer(ModEntities.GUILD_HERALD.get(), CivilRenderer::new);
     }
 }

@@ -1,0 +1,2026 @@
+{
+ "civil": {
+  "h_straw": [
+   "h_straw_head"
+  ],
+  "h_kerchief": [
+   "h_kerchief_head"
+  ],
+  "h_wimple": [
+   "h_wimple_head"
+  ],
+  "h_bake": [
+   "h_bake_head"
+  ],
+  "h_felt": [
+   "h_felt_head"
+  ],
+  "h_mine": [
+   "h_mine_head"
+  ],
+  "x_specs": [
+   "x_specs_head"
+  ],
+  "t_tunic": [
+   "t_tunic_chest",
+   "t_tunic_belly"
+  ],
+  "s_tunic": [
+   "s_tunic_skirt_f",
+   "s_tunic_skirt_b",
+   "s_tunic_tasset_r",
+   "s_tunic_tasset_l"
+  ],
+  "t_bodice": [
+   "t_bodice_chest",
+   "t_bodice_belly"
+  ],
+  "s_dress": [
+   "s_dress_skirt_f",
+   "s_dress_skirt_f2",
+   "s_dress_skirt_b",
+   "s_dress_skirt_b2",
+   "s_dress_tasset_r",
+   "s_dress_tasset_l"
+  ],
+  "b_cord": [
+   "b_cord_hips"
+  ],
+  "t_waist": [
+   "t_waist_chest",
+   "t_waist_belly"
+  ],
+  "t_white": [
+   "t_white_chest",
+   "t_white_belly",
+   "t_white_skirt_f",
+   "t_white_skirt_f2",
+   "t_white_hips"
+  ],
+  "a_rolled": [
+   "a_rolled_arm_r",
+   "a_rolled_arm_l"
+  ],
+  "a_puffy": [
+   "a_puffy_arm_r",
+   "a_puffy_forearm_r",
+   "a_puffy_arm_l",
+   "a_puffy_forearm_l"
+  ],
+  "p_shawl": [
+   "p_shawl_chest"
+  ],
+  "k_towel": [
+   "k_towel_shoulder_l"
+  ],
+  "k_basket": [
+   "k_basket_hand_l"
+  ],
+  "k_purse": [
+   "k_purse_hips"
+  ],
+  "k_fishes": [
+   "k_fishes_hips"
+  ],
+  "wt_hoe": [
+   "wt_hoe_weapon_r"
+  ],
+  "wt_pick": [
+   "wt_pick_weapon_r"
+  ],
+  "wt_fork": [
+   "wt_fork_weapon_r"
+  ],
+  "wt_crook": [
+   "wt_crook_weapon_r"
+  ],
+  "wt_broom": [
+   "wt_broom_weapon_r"
+  ],
+  "wt_cleaver": [
+   "wt_cleaver_weapon_r"
+  ],
+  "wt_tongs": [
+   "wt_tongs_weapon_r"
+  ],
+  "wt_mug": [
+   "wt_mug_weapon_r"
+  ],
+  "wt_loaf": [
+   "wt_loaf_weapon_r"
+  ],
+  "wt_rod": [
+   "wt_rod_weapon_r"
+  ],
+  "wt_trowel": [
+   "wt_trowel_weapon_r"
+  ],
+  "wt_quill": [
+   "wt_quill_weapon_r",
+   "wt_quill_weapon_l"
+  ],
+  "wt_pipe": [
+   "wt_pipe_weapon_r"
+  ],
+  "wp_hatchet": [
+   "wp_hatchet_weapon_r"
+  ],
+  "h_fur": [
+   "h_fur_head"
+  ],
+  "t_rags": [
+   "t_rags_chest",
+   "t_rags_belly",
+   "t_rags_hips"
+  ],
+  "v_vest": [
+   "v_vest_chest",
+   "v_vest_belly"
+  ],
+  "a_torn": [
+   "a_torn_arm_r",
+   "a_torn_forearm_r",
+   "a_torn_arm_l",
+   "a_torn_forearm_l"
+  ],
+  "l_wraps": [
+   "l_wraps_thigh_r",
+   "l_wraps_shin_r",
+   "l_wraps_foot_r",
+   "l_wraps_thigh_l",
+   "l_wraps_shin_l",
+   "l_wraps_foot_l"
+  ],
+  "l_cuffs": [
+   "l_cuffs_thigh_r",
+   "l_cuffs_shin_r",
+   "l_cuffs_foot_r",
+   "l_cuffs_thigh_l",
+   "l_cuffs_shin_l",
+   "l_cuffs_foot_l"
+  ],
+  "k_keys": [
+   "k_keys_hips"
+  ],
+  "wp_hammer": [
+   "wp_hammer_weapon_r"
+  ],
+  "k_tools": [
+   "k_tools_hips"
+  ],
+  "k_plans": [
+   "k_plans_chest"
+  ]
+ },
+ "fine": [
+  "h_kerchief_head_f",
+  "x_specs_head_f",
+  "t_tunic_chest_f",
+  "t_bodice_chest_f",
+  "t_waist_chest_f",
+  "wp_hatchet_weapon_r_f",
+  "t_rags_chest_f",
+  "v_vest_chest_f",
+  "l_wraps_shin_r_f",
+  "l_wraps_shin_l_f",
+  "l_wraps_thigh_l_f",
+  "l_cuffs_shin_r_f",
+  "l_cuffs_shin_l_f",
+  "k_keys_hips_f",
+  "k_tools_hips_f"
+ ],
+ "coversTop": [
+  "h_straw",
+  "h_bake",
+  "h_felt",
+  "h_mine"
+ ],
+ "coversHair": [
+  "h_kerchief",
+  "h_wimple",
+  "h_fur"
+ ],
+ "coversFace": [],
+ "palettes": {
+  "ocker": {
+   "field": "ochre",
+   "charge": "brown",
+   "border": "brown",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "moos": {
+   "field": "moss",
+   "charge": "ochre",
+   "border": "ochre",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "moss",
+   "gem": "topaz"
+  },
+  "glut": {
+   "field": "red",
+   "charge": "orange",
+   "border": "orange",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "flachs": {
+   "field": "moss",
+   "charge": "brown",
+   "border": "ochre",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "blau": {
+   "field": "blue",
+   "charge": "orange",
+   "border": "white",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "tan",
+   "fur": "bear",
+   "cloth": "night",
+   "gem": "topaz"
+  },
+  "wein": {
+   "field": "wine",
+   "charge": "green",
+   "border": "white",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "holz": {
+   "field": "red",
+   "charge": "black",
+   "border": "black",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "night",
+   "gem": "topaz"
+  },
+  "samt": {
+   "field": "blue",
+   "charge": "yellow",
+   "border": "yellow",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "night",
+   "gem": "sapphire"
+  },
+  "purpur": {
+   "field": "wine",
+   "charge": "yellow",
+   "border": "yellow",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "fox",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "stein": {
+   "field": "grey",
+   "charge": "brown",
+   "border": "brown",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "russ": {
+   "field": "night",
+   "charge": "orange",
+   "border": "orange",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "night",
+   "gem": "topaz"
+  },
+  "mehl": {
+   "field": "white",
+   "charge": "ochre",
+   "border": "ochre",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "blut": {
+   "field": "red",
+   "charge": "white",
+   "border": "white",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "kraut": {
+   "field": "green",
+   "charge": "white",
+   "border": "white",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "moss",
+   "gem": "topaz"
+  },
+  "see": {
+   "field": "moss",
+   "charge": "blue",
+   "border": "blue",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "ochre",
+   "gem": "topaz"
+  },
+  "hirte": {
+   "field": "brown",
+   "charge": "ochre",
+   "border": "ochre",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "magd": {
+   "field": "night",
+   "charge": "red",
+   "border": "grey",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "erde": {
+   "field": "brown",
+   "charge": "moss",
+   "border": "ochre",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "nacht": {
+   "field": "night",
+   "charge": "wine",
+   "border": "black",
+   "trim": "silver",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "blutnacht": {
+   "field": "black",
+   "charge": "red",
+   "border": "wine",
+   "trim": "silver",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "ruby"
+  }
+ },
+ "roles": {
+  "builder_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_belt",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_felt",
+     "h_beret",
+     ""
+    ],
+    [
+     "l_hose",
+     "l_hose",
+     "l_wraps"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "builder_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_belt",
+    "s_dress",
+    "l_robe",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_felt",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "farmer_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_rope",
+    "a_rolled",
+    "n_arms",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_straw",
+     "h_straw",
+     "h_felt"
+    ],
+    [
+     "l_wraps",
+     "l_wraps",
+     "l_hose"
+    ],
+    [
+     "p_shawl",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "farmer_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_straw",
+     "h_kerchief"
+    ],
+    [
+     "p_shawl",
+     "p_shawl",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "lumberjack_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_wide",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "h_fur",
+     "h_fur",
+     "h_felt",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "lumberjack_f": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_wide",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_fur",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "miner_m": {
+   "wear": [
+    "t_tunic",
+    "b_belt",
+    "s_strips",
+    "a_rolled",
+    "n_arms",
+    "g_glove",
+    "l_wraps",
+    "h_mine",
+    "k_pack"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "miner_f": {
+   "wear": [
+    "t_tunic",
+    "b_belt",
+    "s_strips",
+    "a_rolled",
+    "n_arms",
+    "g_glove",
+    "l_wraps",
+    "h_mine",
+    "k_pack"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "smith_m": {
+   "wear": [
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "n_chest",
+     "n_chest",
+     "t_waist+a_rolled"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "smith_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "innkeeper_m": {
+   "wear": [
+    "t_waist",
+    "a_puffy",
+    "n_hands",
+    "b_belt",
+    "t_white",
+    "k_towel",
+    "k_keys",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_beret"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "innkeeper_f": {
+   "wear": [
+    "t_bodice",
+    "a_puffy",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "t_white",
+    "k_towel",
+    "k_keys"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_wimple",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "merchant_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "k_purse",
+    "k_keys"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_beret+x_feather",
+     "h_chaperon"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "merchant_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_beret+x_feathers",
+     "h_beret+x_feather"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cartographer_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_plans",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_beret",
+     "h_beret",
+     "h_chaperon"
+    ],
+    [
+     "x_specs",
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cartographer_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_plans",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_beret",
+     "h_wimple",
+     ""
+    ],
+    [
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "glassblower_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "g_glove",
+    "b_belt",
+    "t_apron",
+    "s_apron",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "glassblower_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "g_glove",
+    "b_belt",
+    "t_apron",
+    "s_apron",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "dragon_keeper_m": {
+   "wear": [
+    "t_jerkin",
+    "a_scale",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_knives"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "dragon_keeper_f": {
+   "wear": [
+    "t_jerkin",
+    "a_scale",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_knives"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "peasant_m": {
+   "wear": [
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_rope",
+    "l_wraps"
+   ],
+   "pick": [
+    [
+     "t_tunic+s_tunic",
+     "t_rags"
+    ],
+    [
+     "h_felt",
+     "h_straw",
+     "",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "peasant_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_kerchief",
+     "h_wimple",
+     ""
+    ],
+    [
+     "p_shawl",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "fisher_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_belt",
+    "l_cuffs",
+    "k_fishes"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_felt",
+     "h_beret",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "fisher_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_belt",
+    "s_dress",
+    "l_robe",
+    "k_fishes"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "shepherd_m": {
+   "wear": [
+    "t_rags",
+    "v_vest",
+    "a_torn",
+    "n_arms",
+    "n_hands",
+    "b_rope",
+    "l_wraps"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_straw",
+     "h_felt",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "shepherd_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_rope",
+    "s_dress",
+    "l_robe"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "fletcher_m": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_belt",
+    "s_strips",
+    "l_hose",
+    "k_quiver",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_felt",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "fletcher_f": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_belt",
+    "s_strips",
+    "l_hose",
+    "k_quiver",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_felt",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "scribe_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag"
+   ],
+   "pick": [
+    [
+     "x_specs",
+     "x_specs",
+     ""
+    ],
+    [
+     "h_beret",
+     "h_chaperon",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "scribe_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag"
+   ],
+   "pick": [
+    [
+     "x_specs",
+     ""
+    ],
+    [
+     "h_wimple",
+     "h_beret"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "herbalist_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag",
+    "k_basket"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "herbalist_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag",
+    "k_basket"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_kerchief",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "armorer_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "armorer_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "weaponsmith_m": {
+   "wear": [
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "n_chest",
+     "t_waist+a_rolled"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "weaponsmith_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_wide",
+    "g_glove",
+    "l_cuffs"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "toolsmith_m": {
+   "wear": [
+    "t_tunic",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_belt",
+    "g_glove",
+    "l_hose",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_beret",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "toolsmith_f": {
+   "wear": [
+    "t_tunic",
+    "a_rolled",
+    "n_arms",
+    "t_apron",
+    "s_apron",
+    "b_belt",
+    "g_glove",
+    "l_hose",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "butcher_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_belt",
+    "t_white",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "",
+     "h_bake",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "butcher_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "t_white"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "tanner_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "t_apron",
+    "s_apron",
+    "b_belt",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "tanner_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "t_apron",
+    "s_apron",
+    "b_belt",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "mason_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_belt",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_beret",
+     ""
+    ],
+    [
+     "l_hose",
+     "l_wraps"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "mason_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_belt",
+    "s_dress",
+    "l_robe",
+    "k_tools"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_felt"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "baker_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_belt",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "l_hose",
+    "t_white",
+    "h_bake"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "baker_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "t_white"
+   ],
+   "pick": [
+    [
+     "h_bake",
+     "h_bake",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "peddler_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_cuffs",
+    "k_pack",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_chaperon",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "peddler_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe",
+    "k_pack",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_wimple"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "scholar_m": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_bag",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_felt"
+    ],
+    [
+     "x_specs",
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "scholar_f": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_bag",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_kerchief"
+    ],
+    [
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "pilgrim_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_pack"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "pilgrim_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_pack"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_wimple"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "herald_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "herald_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "priest_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_hood"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "priest_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands"
+   ],
+   "pick": [
+    [
+     "h_wimple"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "wanderer_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     "h_hood",
+     "h_straw"
+    ],
+    [
+     "",
+     "",
+     "c_half"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "wanderer_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag"
+   ],
+   "pick": [
+    [
+     "h_hood",
+     "h_hood",
+     "h_wimple"
+    ],
+    [
+     "",
+     "",
+     "c_half"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "dungeon_trader_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag",
+    "k_purse",
+    "k_knives",
+    "h_hood"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "dungeon_trader_f": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "k_bag",
+    "k_purse",
+    "k_knives",
+    "h_hood"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "mercenary_m": {
+   "wear": [
+    "t_jerkin",
+    "a_mail",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [
+    [
+     "h_kettle",
+     "h_coif",
+     "h_beret+x_feather",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "mercenary_f": {
+   "wear": [
+    "t_jerkin",
+    "a_mail",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [
+    [
+     "h_coif",
+     "",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "drover_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_wide",
+    "l_cuffs",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_felt",
+     "h_fur",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "drover_f": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_wide",
+    "l_cuffs",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_kerchief",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  }
+ },
+ "colors": {
+  "builder": [
+   "ocker",
+   "erde",
+   "stein"
+  ],
+  "farmer": [
+   "flachs",
+   "moos",
+   "ocker"
+  ],
+  "lumberjack": [
+   "holz",
+   "moos",
+   "russ"
+  ],
+  "miner": [
+   "stein",
+   "erde",
+   "russ"
+  ],
+  "smith": [
+   "russ",
+   "glut",
+   "stein"
+  ],
+  "innkeeper": [
+   "wein",
+   "blau",
+   "kraut"
+  ],
+  "merchant": [
+   "samt",
+   "purpur",
+   "kraut"
+  ],
+  "cartographer": [
+   "moos",
+   "wein",
+   "stein"
+  ],
+  "glassblower": [
+   "blau",
+   "russ",
+   "ocker"
+  ],
+  "dragon_keeper": [
+   "glut",
+   "nacht",
+   "moos"
+  ],
+  "peasant": [
+   "erde",
+   "hirte",
+   "flachs"
+  ],
+  "fisher": [
+   "see",
+   "blau",
+   "moos"
+  ],
+  "shepherd": [
+   "hirte",
+   "erde",
+   "moos"
+  ],
+  "fletcher": [
+   "moos",
+   "flachs",
+   "holz"
+  ],
+  "scribe": [
+   "nacht",
+   "wein",
+   "stein"
+  ],
+  "herbalist": [
+   "kraut",
+   "moos",
+   "flachs"
+  ],
+  "armorer": [
+   "russ",
+   "stein",
+   "blau"
+  ],
+  "weaponsmith": [
+   "glut",
+   "russ",
+   "holz"
+  ],
+  "toolsmith": [
+   "stein",
+   "ocker",
+   "russ"
+  ],
+  "butcher": [
+   "blut",
+   "wein",
+   "stein"
+  ],
+  "tanner": [
+   "erde",
+   "ocker",
+   "hirte"
+  ],
+  "mason": [
+   "stein",
+   "mehl",
+   "ocker"
+  ],
+  "baker": [
+   "mehl",
+   "blau",
+   "ocker"
+  ],
+  "peddler": [
+   "purpur",
+   "see",
+   "ocker"
+  ],
+  "scholar": [
+   "ocker",
+   "moos",
+   "hirte"
+  ],
+  "pilgrim": [
+   "erde",
+   "hirte",
+   "stein"
+  ],
+  "herald": [
+   "samt",
+   "purpur"
+  ],
+  "priest": [
+   "mehl",
+   "nacht"
+  ],
+  "wanderer": [
+   "erde",
+   "moos",
+   "hirte"
+  ],
+  "dungeon_trader": [
+   "nacht",
+   "purpur"
+  ],
+  "mercenary": [
+   "russ",
+   "glut",
+   "stein"
+  ],
+  "drover": [
+   "hirte",
+   "ocker",
+   "moos"
+  ]
+ },
+ "work": {
+  "builder": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "farmer": {
+   "tool": "wt_hoe",
+   "stance": "werkt_feld",
+   "stroke": "hackt"
+  },
+  "lumberjack": {
+   "tool": "wp_hatchet",
+   "stance": "werkt_axt",
+   "stroke": "faellt_holz"
+  },
+  "miner": {
+   "tool": "wt_pick",
+   "stance": "werkt_hacke",
+   "stroke": "pickt"
+  },
+  "smith": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "innkeeper": {
+   "tool": "wt_mug",
+   "stance": "werkt_krug",
+   "stroke": "schenkt"
+  },
+  "merchant": {
+   "tool": null,
+   "stance": null,
+   "stroke": "zaehlt"
+  },
+  "cartographer": {
+   "tool": "wt_quill",
+   "stance": "werkt_feder",
+   "stroke": "schreibt"
+  },
+  "glassblower": {
+   "tool": "wt_pipe",
+   "stance": "werkt_glas",
+   "stroke": "blaest_glas"
+  },
+  "dragon_keeper": {
+   "tool": "wt_crook",
+   "stance": "werkt_stab",
+   "stroke": "weist"
+  },
+  "peasant": {
+   "tool": "wt_broom",
+   "stance": "werkt_besen",
+   "stroke": "werkt_besen"
+  },
+  "fisher": {
+   "tool": "wt_rod",
+   "stance": "werkt_angel",
+   "stroke": "wirft_aus"
+  },
+  "shepherd": {
+   "tool": "wt_crook",
+   "stance": "werkt_stab",
+   "stroke": "weist"
+  },
+  "fletcher": {
+   "tool": null,
+   "stance": "werkt_hand",
+   "stroke": "werkelt"
+  },
+  "scribe": {
+   "tool": "wt_quill",
+   "stance": "werkt_feder",
+   "stroke": "schreibt"
+  },
+  "herbalist": {
+   "tool": null,
+   "stance": "werkt_hand",
+   "stroke": "werkelt"
+  },
+  "armorer": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "weaponsmith": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "toolsmith": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "butcher": {
+   "tool": "wt_cleaver",
+   "stance": "werkt_brett",
+   "stroke": "schneidet"
+  },
+  "tanner": {
+   "tool": null,
+   "stance": "werkt_hand",
+   "stroke": "werkelt"
+  },
+  "mason": {
+   "tool": "wp_hammer",
+   "stance": "werkt_hammer",
+   "stroke": "haemmert"
+  },
+  "baker": {
+   "tool": "-",
+   "stance": "werkt_brett",
+   "stroke": "knetet"
+  }
+ },
+ "staff": [
+  "shepherd",
+  "drover",
+  "pilgrim",
+  "dragon_keeper"
+ ],
+ "faces": {
+  "m": [
+   "m1",
+   "m8",
+   "m6",
+   "m1",
+   "m8",
+   "m6",
+   "m2"
+  ],
+  "f": [
+   "f1",
+   "f1",
+   "f2"
+  ]
+ }
+}

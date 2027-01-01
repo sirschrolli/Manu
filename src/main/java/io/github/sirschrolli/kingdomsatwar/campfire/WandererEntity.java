@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * sitzt am Feuer. Wer zu ihm kommt, dem erzählt er eine Sage ({@link Sagas}), jedem nur eine. Am Morgen löscht er das Feuer, räumt sein
  * Lager und zieht weiter. Gesichter wie die Reisenden: drei, das letzte eine Frau (Gugel, langer Reisemantel, Tasche mit Kartenrolle).
  */
-public class WandererEntity extends PathfinderMob {
+public class WandererEntity extends PathfinderMob implements io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(WandererEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_SITTING = SynchedEntityData.defineId(WandererEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -116,6 +116,18 @@ public class WandererEntity extends PathfinderMob {
         return this.entityData.get(DATA_VARIANT);
     }
 
+    @Override
+    public String trade() {
+        return "wanderer";
+    }
+
+    /** Am Feuer sitzt er auf dem Boden, die Knie angezogen. */
+    @Override
+    public @Nullable String posture() {
+        return this.isSitting() ? "sitzt_boden" : null;
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

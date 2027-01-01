@@ -32,7 +32,7 @@ public final class CurseClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(Cursed.PRIEST.get(), PriestRenderer::new);
+        event.registerEntityRenderer(Cursed.PRIEST.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
     }
 
     /** Für alle Gegenstände angemeldet (welche einen Fluch tragen können, ließe sich hier noch nicht fragen); ohne Fluch tut es nichts. */

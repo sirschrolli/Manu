@@ -84,7 +84,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Drei Gesichter je Art (das dritte ist eine Frau); Texturen aus tools/generate_travelers.py.
  */
-public class TravelerEntity extends PathfinderMob implements CoinTrader {
+public class TravelerEntity extends PathfinderMob implements CoinTrader, io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(TravelerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(TravelerEntity.class, EntityDataSerializers.BYTE);
 
@@ -215,6 +215,12 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
     }
 
+    @Override
+    public String trade() {
+        return this.kind().id();
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

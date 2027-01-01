@@ -1,10 +1,16 @@
 """
-Bürger, Dorfbewohner und Händler (Kostprobe für 2.0, noch nicht im Spiel): was die Leute im Alltag tragen – Kittel, Mieder und lange Röcke, Schürzen, Westen, Strohhut, Kopftuch, Haube,
-Bäckermütze, Grubenhelm, Brille – und womit sie arbeiten: Spitzhacke, Heugabel, Besen, Zange, Krug, Brot, Hirtenstab, Angel, Hackbeil, Kelle, Feder, Blasrohr der Glasbläser.
+Bürger, Dorfbewohner und Händler (seit 2.0): was die Leute im Alltag tragen – Kittel, Mieder und lange Röcke, Schürzen, Westen, Strohhut, Kopftuch, Haube, Bäckermütze, Grubenhelm,
+Brille – und womit sie arbeiten: Spitzhacke, Hacke, Heugabel, Besen, Zange, Krug, Brot, Hirtenstab, Angel, Hackbeil, Kelle, Feder und Blatt, Blasrohr der Glasbläser.
 
-Ein kleines Modell neben Kleiderschrank und Leuten, am selben Gerüst; was Räuber und eigene Soldaten haben (Weste, Rock eines Kapitäns, Hammer, Bartaxt, Pläne), wird mitbenutzt.
+Ein kleines Modell neben Kleiderschrank und Leuten, am selben Gerüst; was Räuber und eigene Soldaten haben (Weste, Pelzmütze, Hammer, Bartaxt, Pläne), wird mitbenutzt. Dazu, wer was trägt
+(:data:`ROLES`, je Beruf eine Aufmachung für Männer und eine für Frauen), die Farbkästen (:data:`PALETTES`) und die Handgriffe (:data:`WORK`, Bewegungen aus truppen_alltag).
+
+    PYTHONDONTWRITEBYTECODE=1 python3 -m tools.entitygen.rulers.truppen_volk          schreibt troop/civil.geo, civil.json und textures/entity/troop/civil_a/b.png
 """
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 from ..geometry import Model
 from . import paint as P
@@ -222,6 +228,11 @@ def geraet(k: Kit) -> None:
         octa(m, b, y0, y1, r, "shaft", False)
         return b
 
+    b = stiel("wt_hoe", -18.6, 13.0)                                                            # Feldhacke: das Blatt quer zum Stiel
+    octa(m, b, -19.4, -17.2, 0.75, "iron")
+    q = k.sub(b, "blatt", (0, -18.4, -0.4), (-14, 0, 0))
+    box(m, q, -0.45, 0.45, -0.4, 0.4, -1.9, 0.2, "iron")
+    box(m, q, -2.3, 2.3, -0.24, 0.24, -5.0, -1.7, "steel_part")
     b = stiel("wt_pick", -13.4, 5.0, 0.48)                                                      # Spitzhacke
     box(m, b, -0.8, 0.8, -14.6, -12.4, -1.1, 1.1, "iron")
     for d, s in ((-1, "v"), (1, "h")):
@@ -286,6 +297,9 @@ def geraet(k: Kit) -> None:
     b = k.on("weapon_r", rotation=(14, 0, 10))
     box(m, b, -0.12, 0.12, -2.0, 2.6, -0.12, 0.12, "tooth")
     box(m, b, -0.1, 0.1, -7.4, -1.6, -0.8, 0.8, "feder")
+    b = k.on("weapon_l")                                                                        # in der Linken das Brett mit dem Blatt darauf
+    box(m, b, -3.0, 3.0, -7.6, 1.0, 0.15, 0.55, "krug")
+    box(m, b, -2.6, 2.6, -7.2, 0.4, 0.5, 0.72, "papier")
     k.piece("wt_pipe")                                                                          # Glasmacherpfeife, vorn die glühende Blase
     b = k.on("weapon_r")
     octa(m, b, -15.0, 8.0, 0.36, "iron", False)
@@ -308,13 +322,20 @@ def materials() -> dict:
         "kleid": P.cloth("field", 0.46, 0.22, 1.5), "kleid_saum": P.cloth("field", 0.44, 0.24, 1.5, hem=hem("b", 1.0, "charge", 0.5)), "weste2": P.cloth("field", 0.42, 0.08, 2.0, hem=hem("lrb", 0.5, "field", 0.30)),
         "schuerze": P.cloth("linen", 0.68, 0.13, 1.9), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
-        "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
+        "papier": R.ringel("linen", "bone", 0.9, 0.74), "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
     })
     return out
 
 
-def build() -> tuple[Model, Kit]:
-    """Alles in einem Modell: die Kostprobe rechnet mit einer einzigen Textur."""
+#: was Räuber und eigene Soldaten haben und auch im Alltag vorkommt
+GEBORGT = ("a_torn", "h_fur", "k_keys", "l_cuffs", "l_wraps", "t_rags", "v_vest", "wp_hatchet", "k_plans", "k_tools", "wp_hammer")
+#: der Hut sitzt auf dem Haar; Tuch und Haube verdecken es
+COVERS_TOP = ("h_straw", "h_bake", "h_felt", "h_mine")
+COVERS_HAIR = ("h_kerchief", "h_wimple", "h_fur")
+
+
+def build(alles: bool = False) -> tuple[Model, Kit]:
+    """Das Modell der Alltagsleute; ``alles``: mit allem, was Räuber und Soldaten haben (Kostprobe)."""
     m = Model("volk", 512, 256)
     m.tex_res = 2
     skeleton(m)
@@ -323,11 +344,102 @@ def build() -> tuple[Model, Kit]:
     leib(k)
     gepaeck(k)
     geraet(k)
+    eigen = set(k.pieces)
     R.hang(k)
     truppen_eigen.waffen(k)
     truppen_eigen.werkzeug(k)
+    if not alles:
+        _nur(m, k, eigen | set(GEBORGT))
     return m, k
 
+
+def _nur(m: Model, k: Kit, behalten: set) -> None:
+    """Wirft alle anderen Stücke samt ihren Knochen wieder hinaus."""
+    def weg(b):
+        for c in list(b.children):
+            weg(c)
+        m.bones.pop(b.name, None)
+        k.fine[:] = [n for n in k.fine if n != b.name]
+    for name in [n for n in k.pieces if n not in behalten]:
+        for n in k.pieces.pop(name):
+            if n in m.bones:
+                b = m.bones[n]
+                b.parent.children.remove(b)
+                weg(b)
+
+
+def _farbe(field, charge, border=None, leather="brown", hide="brown", cloth="brown", fur="bear", trim="bronze", steel="dark", gem="topaz") -> dict:
+    return dict(field=field, charge=charge, border=border or charge, trim=trim, steel=steel, leather=leather, hide=hide, fur=fur, cloth=cloth, gem=gem)
+
+
+#: Farbkästen: wenige, dafür gut gemischt (jeder kostet das Spiel zwei Texturen)
+PALETTES = {
+    "ocker": _farbe("ochre", "brown"), "moos": _farbe("moss", "ochre", leather="tan", cloth="moss"), "glut": _farbe("red", "orange", hide="black"), "flachs": _farbe("moss", "brown", "ochre"),
+    "blau": _farbe("blue", "orange", "white", leather="tan", hide="tan", cloth="night"), "wein": _farbe("wine", "green", "white"), "holz": _farbe("red", "black", cloth="night"),
+    "samt": _farbe("blue", "yellow", leather="tan", cloth="night", fur="white", trim="gold", gem="sapphire"), "purpur": _farbe("wine", "yellow", leather="tan", cloth="night", fur="fox", trim="gold", gem="ruby"),
+    "stein": _farbe("grey", "brown", hide="black"), "russ": _farbe("night", "orange", cloth="night"), "mehl": _farbe("white", "ochre", leather="tan", cloth="grey"),
+    "blut": _farbe("red", "white", hide="black", cloth="grey"), "kraut": _farbe("green", "white", cloth="moss"), "see": _farbe("moss", "blue", leather="tan", cloth="ochre"),
+    "hirte": _farbe("brown", "ochre", leather="tan", cloth="grey", fur="white"), "magd": _farbe("night", "red", "grey"), "erde": _farbe("brown", "moss", "ochre", cloth="grey"),
+    "nacht": _farbe("night", "wine", "black", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
+    "blutnacht": _farbe("black", "red", "wine", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
+}
+
+ARM = "a_rolled n_arms n_hands"
+ROCK = "s_dress l_robe"
+
+
+def _rolle(farben: str, mann: tuple, frau: tuple) -> dict:
+    """``mann``/``frau``: was jeder trägt, dann Zeilen, aus denen er je eines wählt (ein Stück steht öfter da, wenn es häufiger ist; „+“ verbindet, „“ ist nichts)."""
+    return {"palettes": farben.split(), "m": mann, "f": frau}
+
+
+_ROBE = f"t_robe a_robe b_rope s_robe l_robe n_hands"
+ROLES = {
+    # ---- die Bürger der Siedlung
+    "builder": _rolle("ocker erde stein", (f"t_tunic s_tunic b_belt {ARM} k_tools", "h_felt h_felt h_beret -", "l_hose l_hose l_wraps"), (f"t_bodice {ARM} b_belt {ROCK} k_tools", "h_kerchief h_felt -")),
+    "farmer": _rolle("flachs moos ocker", (f"t_tunic s_tunic b_rope {ARM}", "h_straw h_straw h_straw h_felt", "l_wraps l_wraps l_hose", "p_shawl - -"), (f"t_bodice {ARM} b_cord {ROCK}", "h_straw h_straw h_kerchief", "p_shawl p_shawl -")),
+    "lumberjack": _rolle("holz moos russ", (f"t_waist v_vest {ARM} b_wide l_cuffs", "h_fur h_fur h_felt -"), (f"t_waist v_vest {ARM} b_wide l_cuffs", "h_kerchief h_fur -")),
+    "miner": _rolle("stein erde russ", ("t_tunic b_belt s_strips a_rolled n_arms g_glove l_wraps h_mine k_pack",), ("t_tunic b_belt s_strips a_rolled n_arms g_glove l_wraps h_mine k_pack",)),
+    "smith": _rolle("russ glut stein", ("n_arms t_apron s_apron b_wide g_glove l_cuffs", "n_chest n_chest t_waist+a_rolled"), ("t_waist a_rolled n_arms t_apron s_apron b_wide g_glove l_cuffs", "h_kerchief -")),
+    "innkeeper": _rolle("wein blau kraut", (f"t_waist a_puffy n_hands b_belt t_white k_towel k_keys l_hose", "- - h_beret"), (f"t_bodice a_puffy n_hands b_cord {ROCK} t_white k_towel k_keys", "- - h_wimple h_kerchief")),
+    "merchant": _rolle("samt purpur kraut", ("t_court a_court b_sash s_court l_cuffs n_hands k_purse k_keys", "h_beret+x_feathers h_beret+x_feather h_chaperon"), ("t_court a_court b_sash s_court l_robe n_hands k_purse", "h_wimple h_beret+x_feathers h_beret+x_feather")),
+    "cartographer": _rolle("moos wein stein", (f"{_ROBE} k_plans k_purse", "h_beret h_beret h_chaperon", "x_specs x_specs -"), (f"{_ROBE} k_plans k_purse", "h_beret h_wimple -", "x_specs -")),
+    "glassblower": _rolle("blau russ ocker", ("t_waist a_rolled n_arms g_glove b_belt t_apron s_apron l_hose", "- - h_felt"), ("t_waist a_rolled n_arms g_glove b_belt t_apron s_apron l_hose", "h_kerchief - -")),
+    "dragon_keeper": _rolle("glut nacht moos", ("t_jerkin a_scale p_left b_wide s_strips l_hose g_glove k_knives", "- - h_hood"), ("t_jerkin a_scale p_left b_wide s_strips l_hose g_glove k_knives",)),
+    # ---- die Dorfbewohner
+    "peasant": _rolle("erde hirte flachs", (f"{ARM} b_rope l_wraps", "t_tunic+s_tunic t_rags", "h_felt h_straw - h_hood"), (f"t_bodice {ARM} b_cord {ROCK}", "h_kerchief h_kerchief h_wimple -", "p_shawl - -")),
+    "fisher": _rolle("see blau moos", (f"t_waist {ARM} b_belt l_cuffs k_fishes", "h_felt h_felt h_beret h_straw"), (f"t_bodice {ARM} b_belt {ROCK} k_fishes", "h_kerchief h_straw")),
+    "shepherd": _rolle("hirte erde moos", ("t_rags v_vest a_torn n_arms n_hands b_rope l_wraps", "h_straw h_straw h_felt h_hood"), (f"t_bodice v_vest {ARM} b_rope {ROCK}", "h_straw h_kerchief")),
+    "fletcher": _rolle("moos flachs holz", ("t_jerkin a_shirt b_belt s_strips l_hose k_quiver n_hands", "h_beret+x_feather h_felt h_hood"), ("t_jerkin a_shirt b_belt s_strips l_hose k_quiver n_hands", "h_beret+x_feather h_felt -")),
+    "scribe": _rolle("nacht wein stein", (f"{_ROBE} k_bag", "x_specs x_specs -", "h_beret h_chaperon -"), (f"{_ROBE} k_bag", "x_specs -", "h_wimple h_beret")),
+    "herbalist": _rolle("kraut moos flachs", (f"{_ROBE} k_bag k_basket", "h_hood h_hood h_straw"), (f"{_ROBE} k_bag k_basket", "h_wimple h_kerchief h_hood")),
+    "armorer": _rolle("russ stein blau", ("t_waist a_rolled n_arms t_apron s_apron b_wide g_glove l_cuffs", "- - h_felt"), ("t_waist a_rolled n_arms t_apron s_apron b_wide g_glove l_cuffs", "h_kerchief -")),
+    "weaponsmith": _rolle("glut russ holz", ("n_arms t_apron s_apron b_wide g_glove l_cuffs", "n_chest t_waist+a_rolled"), ("t_waist a_rolled n_arms t_apron s_apron b_wide g_glove l_cuffs", "h_kerchief -")),
+    "toolsmith": _rolle("stein ocker russ", ("t_tunic a_rolled n_arms t_apron s_apron b_belt g_glove l_hose k_tools", "h_felt h_beret -"), ("t_tunic a_rolled n_arms t_apron s_apron b_belt g_glove l_hose k_tools", "h_kerchief h_felt")),
+    "butcher": _rolle("blut wein stein", (f"t_waist {ARM} b_belt t_white l_hose", "- h_bake h_felt"), (f"t_bodice {ARM} b_cord {ROCK} t_white", "h_kerchief -")),
+    "tanner": _rolle("erde ocker hirte", (f"t_waist {ARM} t_apron s_apron b_belt l_hose", "h_felt - -"), (f"t_waist {ARM} t_apron s_apron b_belt l_hose", "h_kerchief -")),
+    "mason": _rolle("stein mehl ocker", (f"t_tunic s_tunic b_belt {ARM} k_tools", "h_felt h_beret -", "l_hose l_wraps"), (f"t_bodice {ARM} b_belt {ROCK} k_tools", "h_kerchief h_felt")),
+    "baker": _rolle("mehl blau ocker", (f"t_tunic s_tunic b_belt {ARM} l_hose t_white h_bake",), (f"t_bodice {ARM} b_cord {ROCK} t_white", "h_bake h_bake h_kerchief")),
+    # ---- wer durchs Land zieht
+    "peddler": _rolle("purpur see ocker", ("t_waist v_vest a_puffy n_hands b_sash l_cuffs k_pack k_purse", "h_felt h_chaperon h_straw"), ("t_bodice v_vest a_puffy n_hands b_sash s_dress l_robe k_pack k_purse", "h_kerchief h_wimple")),
+    "scholar": _rolle("ocker moos hirte", ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_bag k_plans", "h_straw h_felt", "x_specs x_specs -"), ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_bag k_plans", "h_straw h_kerchief", "x_specs -")),
+    "pilgrim": _rolle("erde hirte stein", (f"{_ROBE} k_pack", "h_hood h_hood h_straw"), (f"{_ROBE} k_pack", "h_hood h_wimple")),
+    "herald": _rolle("samt purpur", ("t_court a_court b_sash s_court l_cuffs n_hands", "h_beret+x_feathers"), ("t_court a_court b_sash s_court l_robe n_hands", "h_beret+x_feathers")),
+    "priest": _rolle("mehl nacht", (f"{_ROBE}", "- - h_hood"), (f"{_ROBE}", "h_wimple")),
+    "wanderer": _rolle("erde moos hirte", (f"{_ROBE} k_bag", "h_hood h_hood h_hood h_straw", "- - c_half"), (f"{_ROBE} k_bag", "h_hood h_hood h_wimple", "- - c_half")),
+    "dungeon_trader": _rolle("nacht purpur", (f"{_ROBE} k_bag k_purse k_knives h_hood",), (f"{_ROBE} k_bag k_purse k_knives h_hood",)),
+    "mercenary": _rolle("russ glut stein", ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "h_kettle h_coif h_beret+x_feather -"), ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "h_coif - -")),
+    "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
+}
+#: womit und wie jeder arbeitet: das Gerät (ersetzt den Gegenstand in seiner Hand), die Haltung dabei, der Handgriff; ``None``: keines
+WORK = {
+    "builder": ("wp_hammer", "werkt_hammer", "haemmert"), "farmer": ("wt_hoe", "werkt_feld", "hackt"), "lumberjack": ("wp_hatchet", "werkt_axt", "faellt_holz"), "miner": ("wt_pick", "werkt_hacke", "pickt"),
+    "smith": ("wp_hammer", "werkt_hammer", "haemmert"), "innkeeper": ("wt_mug", "werkt_krug", "schenkt"), "merchant": (None, None, "zaehlt"), "cartographer": ("wt_quill", "werkt_feder", "schreibt"),
+    "glassblower": ("wt_pipe", "werkt_glas", "blaest_glas"), "dragon_keeper": ("wt_crook", "werkt_stab", "weist"), "peasant": ("wt_broom", "werkt_besen", "werkt_besen"), "fisher": ("wt_rod", "werkt_angel", "wirft_aus"),
+    "shepherd": ("wt_crook", "werkt_stab", "weist"), "fletcher": (None, "werkt_hand", "werkelt"), "scribe": ("wt_quill", "werkt_feder", "schreibt"), "herbalist": (None, "werkt_hand", "werkelt"),
+    "armorer": ("wp_hammer", "werkt_hammer", "haemmert"), "weaponsmith": ("wp_hammer", "werkt_hammer", "haemmert"), "toolsmith": ("wp_hammer", "werkt_hammer", "haemmert"), "butcher": ("wt_cleaver", "werkt_brett", "schneidet"),
+    "tanner": (None, "werkt_hand", "werkelt"), "mason": ("wp_hammer", "werkt_hammer", "haemmert"), "baker": ("-", "werkt_brett", "knetet"),
+}
 
 #: Beruf → Kleider, Farben, Gesicht (Kostprobe: je einer)
 LEUTE = {
@@ -348,3 +460,52 @@ LEUTE = {
     "shepherd": dict(wear="t_rags v_vest a_torn n_arms n_hands b_rope l_wraps h_straw wt_crook", c=dict(field="brown", charge="ochre", leather="tan", hide="brown", cloth="grey", fur="white"), face="m1", hair="wild", beard="full", people=8),
     "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=0),
 }
+
+
+def _outfit(d: tuple) -> dict:
+    return {"wear": d[0].split(), "pick": [["" if p == "-" else p for p in row.split()] for row in d[1:]], "moves": "alltag"}
+
+
+#: wer auch beim Gehen und Warten seinen Stab bei sich hat
+STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper")
+#: die freundlichen Gesichter aus dem Kleiderschrank (keine Augenklappe, keine Narben); öfter genannt: häufiger
+FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m6", "m2"], "f": ["f1", "f1", "f2"]}
+
+
+def run(textures: Path, resources: Path) -> None:
+    from .truppen_export import geometry
+    m, k = build()
+    m.pack()
+    m.resolve_coplanar()
+    target = resources / "assets/kingdomsatwar/troop"
+    (target / "civil.geo").write_bytes(geometry(m))
+    (target / "civil.json").write_text(json.dumps({
+        "civil": k.pieces, "fine": k.fine, "coversTop": list(COVERS_TOP), "coversHair": list(COVERS_HAIR), "coversFace": [], "palettes": PALETTES,
+        "roles": {f"{r}_{s}": _outfit(d[s]) for r, d in ROLES.items() for s in "mf"}, "colors": {r: d["palettes"] for r, d in ROLES.items()},
+        "work": {r: {"tool": t, "stance": h, "stroke": g} for r, (t, h, g) in WORK.items()},
+        "staff": list(STAFF), "faces": FACES}, ensure_ascii=False, indent=1) + "\n")
+    pair = F.coded(m, materials(), F.shadows(k, [[p] for p in k.pieces], F.HELD))
+    for part, img in zip("ab", pair):
+        img.save(textures / "troop" / f"civil_{part}.png", optimize=True)
+    print(f"Alltag: {len(m.all_cubes())} Quader, {len(k.pieces)} Stücke, {len(ROLES)} Berufe, {len(PALETTES)} Farbkästen")
+
+
+def pruefe() -> None:
+    """Gibt es jedes genannte Stück, jede Farbe, jede Bewegung?"""
+    from . import truppen, truppen_alltag
+    da = set(build()[1].pieces) | set(truppen.build()[1].pieces) | set(truppen.build_folk()[1].pieces)
+    clips = {c.name for c in truppen_alltag.everyday()}
+    for r, d in ROLES.items():
+        assert all(p in PALETTES for p in d["palettes"]), (r, d["palettes"])
+        for s in "mf":
+            for zeile in d[s]:
+                fehlt = [p for w in zeile.split() for p in w.split("+") if p != "-" and p not in da]
+                assert not fehlt, (r, s, fehlt)
+    for r, (t, h, g) in WORK.items():
+        assert (t in (None, "-") or t in da) and (h is None or h in clips) and g in clips, (r, t, h, g)
+
+
+if __name__ == "__main__":
+    pruefe()
+    root = Path(__file__).resolve().parents[3] / "src/main/resources"
+    run(root / "assets/kingdomsatwar/textures/entity", root)

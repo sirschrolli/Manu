@@ -40,6 +40,11 @@ public final class TroopGeometry {
         return load("rogue");
     }
 
+    /** Was Bürger, Dorfbewohner und Händler tragen: Kittel, Mieder, lange Röcke, Strohhut, Kopftuch, Schürzen, ihr Werkzeug (tools/entitygen/rulers/truppen_volk.py). */
+    public static LayerDefinition civil() {
+        return load("civil");
+    }
+
     private static LayerDefinition load(String name) {
         String path = "/assets/kingdomsatwar/troop/" + name + ".geo";
         try (InputStream raw = TroopGeometry.class.getResourceAsStream(path)) {

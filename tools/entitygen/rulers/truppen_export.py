@@ -22,6 +22,7 @@ from .rig import DRIVEN, MOVED, PIVOTS, quat
 
 #: Leuchtspuren (Knochen, Anfang, Spitze, Phasen) und zugleich, wie weit die Waffe reicht; die letzte Zahl: leuchtet sie?
 TIPS = {
+    "alltag": (("weapon_r", (0, -4, 0), (0, -15, 0), False),),
     "sword": (("weapon_r", (0, -5, 0), (0, -21.4, 0), True),), "long": (("weapon_r", (0, -5, 0), (0, -27.6, 0), True),), "great": (("weapon_r", (0, -12, 0), (0, -36.8, 0), True),),
     "halberd": (("weapon_r", (0, -17.0, -5.4), (0, -31.6, -1.0), True),), "pike": (("weapon_r", (0, -45, 0), (0, -51.2, 0), False),),
     "axes": (("weapon_r", (0, -9.0, -4.4), (0, -15.6, -4.6), True), ("weapon_l", (0, -9.0, -4.4), (0, -15.6, -4.6), True)), "bow": (("weapon_l", (0, 0, 0), (0, -14, 0), False),),
@@ -125,7 +126,7 @@ def _free_one(job: tuple) -> tuple:
 
 
 def free(all_moves: dict) -> None:
-    jobs = [(n, i) for n in all_moves for i in range(len(all_moves[n]))]
+    jobs = [(n, i) for n in all_moves if n != "alltag" for i in range(len(all_moves[n]))]      # (im Alltag fuchtelt niemand mit Klingen: da gibt es nichts freizustellen)
     with multiprocessing.get_context("fork").Pool(os.cpu_count()) as pool:
         for kind, index, file in pool.imap_unordered(_free_one, jobs, chunksize=1):
             c = all_moves[kind][index]
@@ -135,6 +136,8 @@ def free(all_moves: dict) -> None:
                 for k in ("rh", "rq", "lh", "lq"):
                     s[k] = data[k][f]
             c.cleared, c.rest = states, float(data["rest"])
+    for c in all_moves.get("alltag", ()):
+        c.cleared, c.rest = c.states(), 0.0
     for n, cs in all_moves.items():
         rest = sorted(((c.rest, c.name) for c in cs), reverse=True)
         print(f"{n}: frei in {sum(r <= 0.35 for r, _ in rest)} von {len(rest)}; Reste " + ", ".join(f"{b} {r:.2f}" for r, b in rest[:5] if r > 0.35))

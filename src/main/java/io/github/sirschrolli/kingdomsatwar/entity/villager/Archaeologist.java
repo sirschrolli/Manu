@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Drei Gesichter: ein Gelehrter mit grauem Schnurrbart und Brille, ein junger Grabungshelfer und eine Archäologin.
  */
-public class Archaeologist extends PathfinderMob implements CoinTrader {
+public class Archaeologist extends PathfinderMob implements CoinTrader, Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(Archaeologist.class, EntityDataSerializers.BYTE);
 
     /** Anzahl der Gesichter (das letzte ist eine Frau). */
@@ -122,6 +122,12 @@ public class Archaeologist extends PathfinderMob implements CoinTrader {
         return Mth.clamp(this.entityData.get(DATA_VARIANT), 0, VARIANTS - 1);
     }
 
+    @Override
+    public String trade() {
+        return "scholar";
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

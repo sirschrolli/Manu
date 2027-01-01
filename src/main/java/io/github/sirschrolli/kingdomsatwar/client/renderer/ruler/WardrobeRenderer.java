@@ -33,16 +33,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Zeichnet, wer aus dem Kleiderschrank der Truppen angezogen ist und selbst ficht ({@link Fencer}, seit 2.0): die eigenen Soldaten ({@link OwnTroopRenderer}), Räuber und Piraten
- * ({@link RogueRenderer}). Dazu gehört je ein drittes, kleines Modell mit dem, was nur sie tragen. Die Waffe ihrer Art gehört zum Modell; halten sie eine andere, liegt genau diese in der Faust.
+ * Zeichnet, wer aus dem Kleiderschrank der Truppen angezogen ist (seit 2.0): die eigenen Soldaten ({@link OwnTroopRenderer}), Räuber und Piraten ({@link RogueRenderer}), die Leute im
+ * Alltag ({@link CivilRenderer}). Dazu gehört je ein drittes, kleines Modell mit dem, was nur sie tragen. Die Waffe ihrer Art gehört zum Modell; halten sie eine andere, liegt genau diese
+ * in der Faust. Wer ficht ({@link Fencer}), zeigt die Hiebe, die der Server ansagt.
  */
-abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, TroopRenderState, TroopModel> {
+abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRenderState, TroopModel> {
     /** So lange (Ticks) braucht er zum Spannen der Armbrust, und so lange die Bewegung dafür. */
     private static final float CROSSBOW_TICKS = 25.0f;
     /** So lange (Ticks) fällt einer und bleibt liegen. */
     private static final float FALL_TICKS = SoldierEntity.FALL_TICKS;
 
-    private final TroopModel folk;
+    final TroopModel folk;
     private final TroopModel extra;
     private final Map<T, Track> tracks = new WeakHashMap<>();
 
@@ -101,6 +102,29 @@ abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, T
         return state.gear == null ? MissingTextureAtlasSprite.getLocation() : state.gear;
     }
 
+    /** Name seiner Bewegungen ({@code ruler/troop_<name>.moves}). */
+    String motions(T mob) {
+        return ((Fencer) mob).fencing();
+    }
+
+    /** Ein Handgriff, der zu sehen ist, sobald er die Hand schwingt, und wie viel vom Ausholen dabei schon vorbei ist (Ticks). */
+    record Stroke(String clip, float skip) {}
+
+    /** Wie er zuschlägt, wenn der Server nur sagt, dass er die Hand schwingt ({@code null}: gar nicht). */
+    @Nullable Stroke stroke(T mob, RulerMotion motion) {
+        for (String name : new String[] {"verbindet", "oberhau", "stoss", "hieb"}) {
+            if (motion.clip(name) != null) {
+                return new Stroke(name, name.equals("verbindet") ? 0.0f : 6.0f);
+            }
+        }
+        return null;
+    }
+
+    /** Folgt sein Kopf seinem Blick? */
+    boolean glances(T mob, @Nullable String stance) {
+        return stance == null;
+    }
+
     /** Welche Waffe des Kleiderschranks er hält: {@code null} die seiner Art, leer keine (dann liegt der Gegenstand selbst in seiner Hand). */
     abstract @Nullable String weapon(T mob);
 
@@ -134,7 +158,7 @@ abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, T
     @Override
     public void extractRenderState(T soldier, TroopRenderState state, float partialTicks) {
         super.extractRenderState(soldier, state, partialTicks);
-        String kind = soldier.fencing();
+        String kind = this.motions(soldier);
         String weapon = this.weapon(soldier);
         TroopLook look = this.dress(soldier, state, kind, weapon);
         RulerMotion motion = RulerMotion.of("troop_" + kind);
@@ -183,7 +207,7 @@ abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, T
         in.moveStart = soldier.deathTime > 0 ? -1 : track.count;
         in.moveTime = state.moveTime;
         in.hurt = soldier.hurtDuration <= 0 ? 0.0f : Mth.clamp((soldier.hurtTime - partialTicks) / soldier.hurtDuration, 0.0f, 1.0f);
-        in.looks = soldier.deathTime <= 0 && !asleep && !loops && in.stance == null;
+        in.looks = soldier.deathTime <= 0 && !asleep && !loops && this.glances(soldier, in.stance);
         in.chains = look.chains();
         in.simple = asleep || state.distanceToCameraSq > TroopRenderer.WINDY * TroopRenderer.WINDY;
         state.animator = track.animator;
@@ -236,11 +260,12 @@ abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, T
         float at = 0.0f;
         float[] share = new float[1];
         String gesture;
-        int act = soldier.actNumber();
+        Fencer fencer = soldier instanceof Fencer f ? f : null;
+        int act = fencer == null ? -1 : fencer.actNumber();
         RulerMotion.Clip told = act < 0 ? null : motion.clip(act);
-        if (told != null && soldier.actTime(partialTicks) < told.ticks) {
-            clip = told.name + "#" + soldier.actSequence();
-            at = soldier.actTime(partialTicks);
+        if (told != null && fencer.actTime(partialTicks) < told.ticks) {
+            clip = told.name + "#" + fencer.actSequence();
+            at = fencer.actTime(partialTicks);
         } else if (drawing && motion.clip("spannt") != null) {
             clip = "spannt";
             at = Math.min(used, 19.4f);
@@ -257,11 +282,10 @@ abstract class WardrobeRenderer<T extends Mob & Fencer> extends MobRenderer<T, T
             clip = gesture;
             at = share[0] * motion.clip(gesture).ticks;
         } else if (time - track.swung < 30.0f) {
-            String name = motion.clip("verbindet") != null ? "verbindet" : motion.clip("oberhau") != null ? "oberhau" : motion.clip("stoss") != null ? "stoss" : motion.clip("hieb") != null ? "hieb" : "";
-            float skip = name.equals("verbindet") ? 0.0f : 6.0f;
-            if (!name.isEmpty() && time - track.swung + skip < motion.clip(name).ticks) {
-                clip = name;
-                at = time - track.swung + skip;
+            Stroke stroke = this.stroke(soldier, motion);
+            if (stroke != null && motion.clip(stroke.clip()) != null && time - track.swung + stroke.skip() < motion.clip(stroke.clip()).ticks) {
+                clip = stroke.clip();
+                at = time - track.swung + stroke.skip();
             }
         }
         if (clip == null) {

@@ -27,7 +27,7 @@ public final class TradeClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Trade.MARKET_STALL_ENTITY.get(), MarketStallRenderer::new);
-        event.registerEntityRenderer(Trade.CARAVAN_LEADER.get(), CaravanLeaderRenderer::new);
+        event.registerEntityRenderer(Trade.CARAVAN_LEADER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.CivilRenderer::new);
     }
 
     @SubscribeEvent

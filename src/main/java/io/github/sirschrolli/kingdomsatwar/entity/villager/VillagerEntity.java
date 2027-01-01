@@ -67,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Mit Rechtsklick handelt man gegen Münzen (siehe {@link VillageTrades}); geduckt erzählt er, was man sich im Dorf
  * erzählt (siehe {@link VillageRumors}).
  */
-public class VillagerEntity extends PathfinderMob implements CoinTrader {
+public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_PROFESSION = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
     /** Gerade bei der Arbeit (für Werkzeug und Haltung). */
@@ -291,6 +291,17 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader {
         return this.getVariant() == this.getProfession().variants() - 1;
     }
 
+    @Override
+    public String trade() {
+        return this.getProfession().id();
+    }
+
+    @Override
+    public ItemStack tradeItem() {
+        return this.getProfession().workItem();
+    }
+
+    @Override
     public boolean isWorking() {
         return this.entityData.get(DATA_WORKING);
     }

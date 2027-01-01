@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Drei Gesichter: ein alter Mann mit grauem Vollbart, ein jüngerer mit Schnurrbart und eine rothaarige Händlerin.
  */
-public class TravelingMerchant extends WanderingTrader implements CoinTrader, ReplacesVanilla {
+public class TravelingMerchant extends WanderingTrader implements CoinTrader, ReplacesVanilla, Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(TravelingMerchant.class, EntityDataSerializers.BYTE);
 
     /** Anzahl der Gesichter (das letzte ist eine Frau). */
@@ -102,6 +102,12 @@ public class TravelingMerchant extends WanderingTrader implements CoinTrader, Re
         this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(variant, 0, VARIANTS - 1));
     }
 
+    @Override
+    public String trade() {
+        return "peddler";
+    }
+
+    @Override
     public boolean isFeminine() {
         return this.getVariant() == VARIANTS - 1;
     }

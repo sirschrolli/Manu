@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * seinem Beruf nach (bauen, ernten, Holz fällen, Erz hauen, handeln) und schläft nachts. Händler, Schmied, Wirt und
  * Kartograf handeln mit Spielern; die Handelsgrenze läuft in Echtzeit ab.
  */
-public class CitizenEntity extends PathfinderMob implements CoinTrader {
+public class CitizenEntity extends PathfinderMob implements CoinTrader, io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_PROFESSION = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     /** Gerade bei der Arbeit (für die Haltung im Bild). */
@@ -283,8 +283,19 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader {
         return this.getVariant() == this.getProfession().variants() - 1;
     }
 
+    @Override
     public boolean isWorking() {
         return this.entityData.get(DATA_WORKING);
+    }
+
+    @Override
+    public String trade() {
+        return this.getProfession().id();
+    }
+
+    @Override
+    public ItemStack tradeItem() {
+        return this.getProfession().workItem();
     }
 
     /** Heute noch nichts gegessen, weil das Lager leer war? Dann arbeitet und handelt der Bürger nicht. */

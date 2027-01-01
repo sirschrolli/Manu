@@ -4,7 +4,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.model.monster.UndeadCitizenModel;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderState;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.VillagerRenderer;
+import io.github.sirschrolli.kingdomsatwar.client.model.CitizenModel;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.monster.UndeadVillager;
 import io.github.sirschrolli.kingdomsatwar.entity.creature.zombie.Shambler;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
@@ -27,6 +27,25 @@ import net.minecraft.world.phys.AABB;
 public class UndeadVillagerRenderer extends HumanoidMobRenderer<UndeadVillager, CitizenRenderState, UndeadCitizenModel> {
     private static final Map<String, Identifier> TEXTURES = new HashMap<>();
     private static final Map<String, RenderType> GLOWS = new HashMap<>();
+
+    /** Was einer dieses Berufs zu Lebzeiten trug: Strohhut, Filzhut, Strickmütze, Bäckermütze, Gugel, Köcher, Umhängetasche, Schürze, Kutte. */
+    private static int parts(VillageProfession profession) {
+        return switch (profession) {
+            case PEASANT -> CitizenModel.HOOD;
+            case FARMER -> CitizenModel.BRIM | CitizenModel.CROWN;
+            case FISHER -> CitizenModel.CAP | CitizenModel.SATCHEL;
+            case SHEPHERD -> CitizenModel.BRIM | CitizenModel.CROWN | CitizenModel.SATCHEL;
+            case FLETCHER -> CitizenModel.CAP | CitizenModel.FEATHER | CitizenModel.QUIVER;
+            case SCRIBE -> CitizenModel.ROBE | CitizenModel.SATCHEL;
+            case CARTOGRAPHER -> CitizenModel.CAP | CitizenModel.QUIVER;
+            case HERBALIST -> CitizenModel.HOOD | CitizenModel.ROBE | CitizenModel.SATCHEL;
+            case ARMORER, WEAPONSMITH, TANNER, INNKEEPER -> CitizenModel.APRON;
+            case TOOLSMITH, BUTCHER -> CitizenModel.CAP | CitizenModel.APRON;
+            case MASON -> CitizenModel.CAP | CitizenModel.POUCH;
+            case BAKER -> CitizenModel.TALL_HAT | CitizenModel.APRON;
+            case MERCHANT -> CitizenModel.CAP | CitizenModel.FEATHER | CitizenModel.POUCH;
+        };
+    }
 
     public UndeadVillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new UndeadCitizenModel(context.bakeLayer(ModModelLayers.CITIZEN)),
@@ -57,7 +76,7 @@ public class UndeadVillagerRenderer extends HumanoidMobRenderer<UndeadVillager, 
         String key = key(profession, entity.getVariant());
         state.texture = TEXTURES.computeIfAbsent(key, k -> KingdomsAtWar.id("textures/entity/undead_villager/" + k + ".png"));
         state.glow = GLOWS.computeIfAbsent(key, k -> RenderTypes.eyes(KingdomsAtWar.id("textures/entity/undead_villager/" + k + "_glow.png")));
-        state.parts = VillagerRenderer.parts(profession);
+        state.parts = parts(profession);
         state.feminine = entity.isFeminine();
         state.working = false;
         state.hammer = false;

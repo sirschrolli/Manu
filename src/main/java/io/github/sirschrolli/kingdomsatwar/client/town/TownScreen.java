@@ -1,7 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.client.town;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
-import io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer;
 import io.github.sirschrolli.kingdomsatwar.economy.Coin;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
 import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
@@ -2788,12 +2787,11 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         g.pose().popMatrix();
     }
 
-    /** Das Gesicht eines Bürgers (Kopf und zweite Hautschicht aus seiner Textur). */
+    /** Das kleine Bild eines Bürgers (Kopf und Schultern in den Kleidern seines Berufs, tools/entitygen/rulers/truppen_bilder.py); die letzte Gesichtsvariante jedes Berufs ist eine Frau. */
     private void face(GuiGraphicsExtractor g, int x, int y, int size, Profession profession, int variant) {
-        Identifier skin = CitizenRenderer.texture(profession, Math.min(variant, profession.variants() - 1));
+        Identifier portrait = KingdomsAtWar.id("textures/gui/portrait/" + profession.id() + (variant >= profession.variants() - 1 ? "_f.png" : "_m.png"));
         g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF5A4126);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 8.0f, 8.0f, size, size, 8, 8, 128, 64);
-        g.blit(RenderPipelines.GUI_TEXTURED, skin, x, y, 40.0f, 8.0f, size, size, 8, 8, 128, 64);
+        g.blit(RenderPipelines.GUI_TEXTURED, portrait, x, y, 0.0f, 0.0f, size, size, 64, 64, 64, 64);
     }
 
     /** Ein leicht aufgehelltes Feld mit dünnem Rand. */

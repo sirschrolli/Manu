@@ -166,6 +166,11 @@ final class Showcase {
                 case "eigene_tempo" -> OwnTroopShowcase.pace(steps);
                 case "wale_meer" -> WhaleShowcase.surface(steps);
                 case "wale_tiefe" -> WhaleShowcase.below(steps);
+                case "alltag_reihe" -> CivilShowcase.line(steps);
+                case "alltag_platz" -> CivilShowcase.square(steps);
+                case "alltag_arbeit" -> CivilShowcase.work(steps);
+                case "alltag_besonders" -> CivilShowcase.special(steps);
+                case "alltag_tempo" -> CivilShowcase.pace(steps);
                 case "raeuber_reihe" -> RogueShowcase.line(steps);
                 case "raeuber_kampf" -> RogueShowcase.raid(steps);
                 case "raeuber_gefangen" -> RogueShowcase.captured(steps);
