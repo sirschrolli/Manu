@@ -2743,7 +2743,7 @@ index 00000000..9f18ac4e
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Markets.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Markets.java
 new file mode 100644
-index 00000000..81de378a
+index 00000000..3107db28
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Markets.java
 @@ -0,0 +1,274 @@
@@ -2965,7 +2965,7 @@ index 00000000..81de378a
 +
 +    /** Der Markt, zu dem es von hier aus nicht weit ist ({@code null}: keiner). */
 +    static @Nullable Market near(ServerLevel level, BlockPos pos, double reach) {
-+        return Fairs.market(level, pos.getCenter(), reach);
++        return Fairs.market(level, Vec3.atCenterOf(pos), reach);
 +    }
 +
 +    // =====================================================================================
