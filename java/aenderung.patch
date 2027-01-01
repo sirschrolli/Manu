@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 6375f0b7..491f28fc 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau18
++mod_version=2.0.0-vorschau19
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
 index fdffa833..f9e6afb5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
@@ -1398,10 +1410,10 @@ index 04ac8511..438f935a 100644
          Beta12GameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java
 new file mode 100644
-index 00000000..df57d429
+index 00000000..e301d495
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,144 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import com.google.gson.JsonObject;
@@ -1531,7 +1543,9 @@ index 00000000..df57d429
 +            helper.assertTrue(whole[0] >= foe.getMaxHealth(), "Er trifft, bevor er ausholt");
 +        });
 +        ModGameTests.await(helper, () -> foe.getHealth() < whole[0], 300, () -> "Er trifft nicht: " + foe.getHealth() + " von " + whole[0] + ", " + soldier.distanceTo(foe) + " entfernt, Ziel "
-+                + soldier.getTarget() + ", Bewegung " + soldier.actNumber(), () -> {
++                + soldier.getTarget() + ", Bewegung " + soldier.actNumber() + " zum " + soldier.actSequence() + ". Mal, flieht " + soldier.flees() + ", Schaden "
++                + soldier.getAttributeValue(Attributes.ATTACK_DAMAGE) + ", von Hand " + soldier.doHurtTarget(level, foe) + " " + foe.getHealth() + ", Ziele "
++                + soldier.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(g -> g.getGoal().getClass().getSimpleName()).toList(), () -> {
 +            float windup = SoldierMoves.times(soldier).moves().get(act[0]).at("hit")[0];
 +            long took = level.getGameTime() - began[0];
 +            helper.assertTrue(took >= windup - 2.0f, "Getroffen nach " + took + " Ticks, die Klinge kommt erst nach " + windup + " an");
