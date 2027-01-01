@@ -5211,7 +5211,7 @@ index 6c3b653f..1b8f0cf2 100644
          boss.steer(g.add(0.0, 16.0, 0.0), 0.06, 0.5);
          boss.turnTo(boss.getYRot() + 2.5f, 360.0f);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
-index f6a0469b..5d6a3d05 100644
+index f6a0469b..5620a67c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/SchrolliEntity.java
 @@ -108,7 +108,8 @@ import org.jspecify.annotations.Nullable;
@@ -5524,6 +5524,15 @@ index f6a0469b..5d6a3d05 100644
      public boolean holdsOn(Entity passenger) {
          if (this.letsGo || this.isRemoved() || !this.isAlive() || !passenger.isAlive() || this.attack != Attack.GRAB) {
              return false;
+@@ -898,7 +1079,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
+     }
+ 
+     /** Liegt {@code at} vor ihm (innerhalb von {@code halfAngle} Grad seiner Blickrichtung)? */
+-    boolean inFront(Vec3 at, double halfAngle) {
++    public boolean inFront(Vec3 at, double halfAngle) {
+         Vec3 to = at.subtract(this.position()).multiply(1.0, 0.0, 1.0);
+         if (to.lengthSqr() < 1.0e-4) {
+             return true;
 @@ -1021,6 +1202,15 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
          this.mirages.removeIf(id -> !(level.getEntity(id) instanceof SchrolliMirage m) || m.isRemoved());
          this.hitCooldown.replaceAll((id, t) -> t - 1);
