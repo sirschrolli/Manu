@@ -584,10 +584,10 @@ index 00000000..c0ea0085
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
 new file mode 100644
-index 00000000..0dabd61b
+index 00000000..eefe111b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
-@@ -0,0 +1,1313 @@
+@@ -0,0 +1,1320 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.sea.whale;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
@@ -656,6 +656,7 @@ index 00000000..0dabd61b
 +
 +    public final WhaleKind kind;
 +    private final WhalePart[] zones;
++    private float zoneScale = 1.0f;
 +
 +    // ---- Server
 +    private Plan plan = Plan.CRUISE;
@@ -825,6 +826,12 @@ index 00000000..0dabd61b
 +    }
 +
 +    private void placeZones() {
++        if (this.zoneScale != this.getScale()) {
++            this.zoneScale = this.getScale();
++            for (WhalePart zone : this.zones) {
++                zone.refreshDimensions();
++            }
++        }
 +        for (WhalePart zone : this.zones) {
 +            Vec3 p = this.point(zone.ahead, 0.0);
 +            zone.setOldPosAndRot();
@@ -1397,7 +1404,7 @@ index 00000000..0dabd61b
 +            double k = force * (1.0 - far / radius);
 +            Vec3 push = far < 0.01 ? Vec3.ZERO : d.scale(k / far);
 +            e.push(push.x, 0.10 + k * 0.35, push.z);
-+            e.hurtMarked = true;
++            e.needsSync = true;
 +        }
 +    }
 +
@@ -1581,7 +1588,7 @@ index 00000000..0dabd61b
 +                        if (this.danger != null && e.hurtServer(level, this.damageSources().mobAttack(this), 6.0f)) {
 +                            Vec3 d = e.position().subtract(tail).normalize();
 +                            e.push(d.x * 0.9, 0.35, d.z * 0.9);
-+                            e.hurtMarked = true;
++                            e.needsSync = true;
 +                        }
 +                    }
 +                }
@@ -1789,10 +1796,10 @@ index 00000000..0dabd61b
 +        }
 +    }
 +
-+    /** Erst weit draußen verschwindet er: Man soll ihm lange nachsehen können. */
++    /** Erst weit draußen verschwindet er: Man soll ihm lange nachsehen können (aber noch dort, wo die Welt tickt, sonst bliebe er für immer stehen). */
 +    @Override
 +    public boolean removeWhenFarAway(double distance) {
-+        return distance > 170.0 * 170.0;
++        return distance > 140.0 * 140.0;
 +    }
 +
 +    @Override
