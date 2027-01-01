@@ -1,5 +1,17 @@
+diff --git a/gradle.properties b/gradle.properties
+index aa92195c..b4567637 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau30
++mod_version=2.0.0-vorschau31
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
-index 683aceb1..f120d227 100644
+index 683aceb1..d93c019b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/BallShowcase.java
 @@ -1,6 +1,8 @@
@@ -11,57 +23,82 @@ index 683aceb1..f120d227 100644
  import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
  import io.github.sirschrolli.kingdomsatwar.court.Nobles;
  import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
-@@ -9,6 +11,7 @@ import io.github.sirschrolli.kingdomsatwar.festival.ball.BallProbe;
+@@ -9,7 +11,9 @@ import io.github.sirschrolli.kingdomsatwar.festival.ball.BallProbe;
  import io.github.sirschrolli.kingdomsatwar.festival.ball.Balls;
  import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
  import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.Crowning;
  import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
  import io.github.sirschrolli.kingdomsatwar.war.Goodwill;
  import io.github.sirschrolli.kingdomsatwar.war.Realm;
-@@ -21,6 +24,8 @@ import net.minecraft.core.BlockPos;
+ import java.util.Deque;
+@@ -19,8 +23,14 @@ import java.util.function.IntConsumer;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.core.BlockPos;
  import net.minecraft.core.Direction;
++import net.minecraft.core.component.DataComponents;
  import net.minecraft.network.chat.Component;
  import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.item.Item;
 +import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.DyedItemColor;
  import net.minecraft.world.phys.Vec3;
  
  /** Vorführungen zum Hofball: der Einzug, der Schreittanz, der Springtanz, mit einem Spieler, die Gäste von nahem, ein Gespräch und die beiden Zwischenfälle. */
-@@ -52,7 +57,7 @@ final class BallShowcase {
+@@ -33,6 +43,20 @@ final class BallShowcase {
+         return CourtShowcase.LORD[0];
+     }
+ 
++    /** Im Festgewand: Krone und Wams statt der Rüstung (der Mantel kommt dazu, wenn er da ist). */
++    private static void dress(ServerPlayer lord) {
++        lord.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
++        lord.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x24408F));
++        lord.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x25232E));
++        lord.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x4A2E1B));
++    }
++
++    private static ItemStack dyed(Item item, int color) {
++        ItemStack stack = new ItemStack(item);
++        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
++        return stack;
++    }
++
+     private static void server(Runnable run) {
+         Minecraft.getInstance().getSingleplayerServer().execute(run);
+     }
+@@ -52,7 +76,7 @@ final class BallShowcase {
  
      /** Abends im Thronsaal; der Gastgeber sitzt auf seinem Thron, und die Gäste kommen ({@code beat}: −2 mit Einzug, −1 sie sind schon da, sonst tanzen sie schon ab diesem Achtel). */
      private static void begin(Deque<Step> steps, int[] y, double beat) {
 -        CourtShowcase.town(steps, y, true);
-+        CourtShowcase.town(steps, y, true, 1);
++        CourtShowcase.town(steps, y, true, 1, BallShowcase::dress);
          steps.add(HonourShowcase.look(y, 0.5, 5.6, HALL - 6.0, 0.5, 3.0, HALL + 6.0));
          steps.add(Step.command("time set 13600"));
          steps.add(Step.waitTicks(50));
-@@ -63,6 +68,11 @@ final class BallShowcase {
+@@ -63,6 +87,7 @@ final class BallShowcase {
              Nobles.swear(lord(), "schwanau", null);
              Goodwill.set(level, Realm.byId("eisenmark"), lord().getUUID(), 30);
              Goodwill.set(level, Realm.byId("rabenstein"), lord().getUUID(), -25);
-+            // im Festgewand: Krone und Mantel statt der Rüstung
-+            for (EquipmentSlot slot : List.of(EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-+                lord().setItemSlot(slot, ItemStack.EMPTY);
-+            }
 +            WornAccessories.set(lord(), WornAccessories.of(lord()).with(AccessorySlot.CLOAK.first(), new ItemStack(Crowning.ROYAL_MANTLE.get())));
              BlockPos throne = new BlockPos(HonourShowcase.OX, y[0] + 4, HonourShowcase.OZ + HALL + 8);
              lord().stopRiding();
              SeatEntity.sit(level, throne, ModBlocks.THRONE.get().seatHeight(), Direction.NORTH, lord());
-@@ -91,9 +101,9 @@ final class BallShowcase {
+@@ -91,9 +116,9 @@ final class BallShowcase {
      static void entry(Deque<Step> steps) {
          int[] y = new int[1];
          begin(steps, y, -2.0);
 -        film(steps, y, "film_einzug", 300, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -5.2, 1.9, 2.5), at(y, -4.4, 1.5, 2.1), t), HonourShowcase.mix(at(y, 6.0, 0.0, 1.5), at(y, 2.0, 0.0, 1.2), t)});
-+        film(steps, y, "film_einzug", 330, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -6.0, 2.6, 4.4), at(y, -5.0, 1.9, 2.3), t), HonourShowcase.mix(at(y, 7.0, 0.0, 2.6), at(y, 0.0, 0.0, 1.2), t)});
++        film(steps, y, "film_einzug", 330, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -6.6, 1.1, 5.0), at(y, -5.2, 0.5, 2.5), t), HonourShowcase.mix(at(y, 7.0, 0.0, 2.4), at(y, 0.0, 0.0, 1.2), t)});
          steps.add(Step.screenshot("einzug_throngang"));
 -        film(steps, y, "film_verneigt", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -2.6, -3.4, 1.9), at(y, -3.8, -3.2, 1.8), t), at(y, -4.0, 0.0, 1.0)});
-+        film(steps, y, "film_verneigt", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -1.6, -3.9, 1.9), at(y, -3.4, -3.9, 1.8), t), at(y, -3.0, 0.0, 1.05)});
++        film(steps, y, "film_verneigt", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -5.9, -1.2, 2.2), at(y, -5.3, 1.0, 1.9), t), at(y, -2.4, 0.0, 1.05)});
          steps.add(Step.screenshot("einzug_verneigt"));
          steps.add(leave());
      }
-@@ -102,28 +112,48 @@ final class BallShowcase {
+@@ -102,28 +127,48 @@ final class BallShowcase {
      // Der Tanz
      // =====================================================================================
  
@@ -105,11 +142,11 @@ index 683aceb1..f120d227 100644
 +        IntConsumer none = f -> { };
 +        dance(steps, y, "film_schreiten", 32.0, 228, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.6, -2.6, 4.6), at(y, 6.4, 2.2, 3.2), t), at(y, -1.2, 0.0, 0.9)});
 +        dance(steps, y, "film_drehen", 64.0, 120, none, t -> new Vec3[] {HonourShowcase.mix(at(y, -6.6, 2.4, 4.0), at(y, -5.8, 0.9, 3.2), t), at(y, 0.8, 0.0, 0.7)});
-+        dance(steps, y, "film_verbeugen", 240.0, 116, none, t -> follow(y, 1, 3.0, 1.45));
-+        dance(steps, y, "film_springtanz", 256.0, 130, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.3, 0.9, 2.2), at(y, 5.5, -0.6, 1.8), t), at(y, 0.0, 0.0, 1.15)});
-+        dance(steps, y, "film_tausch", 285.76, 110, none, t -> follow(y, 2, 3.1, 1.5));
++        dance(steps, y, "film_verbeugen", 240.0, 116, none, t -> follow(y, 1, 3.5, 1.6));
++        dance(steps, y, "film_springtanz", 256.0, 130, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.9, 2.5, 3.5), at(y, 6.3, -1.9, 2.9), t), at(y, 0.2, 0.0, 1.0)});
++        dance(steps, y, "film_tausch", 285.76, 110, none, t -> follow(y, 2, 3.5, 1.6));
 +        dance(steps, y, "film_wirbel", 315.52, 110, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 1.9, 2.5, 6.6), at(y, -1.3, 2.3, 7.0), t), at(y, 0.0, 0.3, 0.4)});
-+        dance(steps, y, "film_schluss", 352.72, 236, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.0, 1.9, 2.2), at(y, 7.4, -1.4, 3.6), t), at(y, -0.6, 0.0, 1.0)});
++        dance(steps, y, "film_schluss", 352.72, 236, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.4, -2.4, 3.0), at(y, 7.6, 1.7, 4.2), t), at(y, -0.2, 0.0, 0.9)});
 +        steps.add(leave());
 +    }
 +
@@ -117,7 +154,7 @@ index 683aceb1..f120d227 100644
 +    static void hall(Deque<Step> steps) {
 +        int[] y = new int[1];
 +        begin(steps, y, -2.0);
-+        film(steps, y, "film_saal", 110, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.6, -2.4, 2.0), at(y, 3.0, -1.2, 2.9), t), HonourShowcase.mix(at(y, -4.0, 1.5, 2.6), at(y, -8.0, 0.0, 3.4), t)});
++        film(steps, y, "film_saal", 110, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.4, 0.9, 2.3), at(y, 2.6, -0.5, 2.9), t), HonourShowcase.mix(at(y, -4.0, -0.6, 2.4), at(y, -8.0, 0.0, 3.5), t)});
 +        steps.add(Step.screenshot("saal"));
 +        steps.add(HonourShowcase.look(y, 3.0, 3.0, HALL + 2.0, -4.6, 2.2, HALL - 1.0));
          steps.add(Step.waitTicks(4));
@@ -126,7 +163,20 @@ index 683aceb1..f120d227 100644
          steps.add(leave());
      }
  
-@@ -158,19 +188,8 @@ final class BallShowcase {
+@@ -138,11 +183,7 @@ final class BallShowcase {
+         if (floor == null || all.size() < pair * 2 + 2) {
+             return new Vec3[] {at(y, 5.0, 0.0, 2.0), at(y, 0.0, 0.0, 1.0)};
+         }
+-        Vec3 middle = all.get(pair * 2).position().add(all.get(pair * 2 + 1).position()).scale(0.5);
+-        Vec3 in = floor.center().subtract(middle).multiply(1.0, 0.0, 1.0);
+-        Vec3 side = new Vec3(in.z, 0.0, -in.x).normalize();
+-        Vec3 from = middle.add(in.normalize().scale(far * 0.8)).add(side.scale(-far * 0.62));
+-        return new Vec3[] {from.add(0.0, high, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ), middle.add(0.0, 1.05, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ)};
++        return follow(y, pair, all.get(pair * 2).position(), all.get(pair * 2 + 1).position(), far, high);
+     }
+ 
+     /** Der Gastgeber tanzt mit der Herzogin. */
+@@ -158,19 +199,8 @@ final class BallShowcase {
              Balls.hurry(lord(), 8.0);
          }));
          IntConsumer moves = f -> server(BallShowcase::led);
@@ -143,12 +193,33 @@ index 683aceb1..f120d227 100644
 -        });
 -        film(steps, y, "film_gastgeber_springt", 190, moves, t -> host(y, 3.1, 1.8));
 -        steps.add(Step.screenshot("tanz_gastgeber_springt"));
-+        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 2.9, 1.6));
-+        dance(steps, y, "film_mittanz", 300.64, 150, moves, t -> host(y, 3.1, 1.7));
++        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 1.75));
++        dance(steps, y, "film_mittanz", 300.64, 150, moves, t -> host(y, 3.5, 1.7));
          steps.add(leave());
      }
  
-@@ -261,6 +280,10 @@ final class BallShowcase {
+@@ -199,9 +229,9 @@ final class BallShowcase {
+     private static Vec3[] follow(int[] y, int pair, Vec3 one, Vec3 two, double far, double high) {
+         BallFloor floor = Balls.floor(lord().getUUID());
+         Vec3 middle = one.add(two).scale(0.5);
++        // (innen im Kreis ist Platz: Von dort aus schwenkt sie mit dem Paar mit; weiter außen ginge das nächste Paar mitten durch sie hindurch)
+         Vec3 in = floor.center().subtract(middle).multiply(1.0, 0.0, 1.0);
+-        Vec3 side = new Vec3(in.z, 0.0, -in.x).normalize();
+-        Vec3 from = middle.add(in.normalize().scale(far * 0.8)).add(side.scale(-far * 0.62));
++        Vec3 from = middle.add(in.normalize().scale(Math.min(far, in.length() + 0.35)));
+         return new Vec3[] {from.add(0.0, high, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ), middle.add(0.0, 1.05, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ)};
+     }
+ 
+@@ -214,7 +244,7 @@ final class BallShowcase {
+         int[] y = new int[1];
+         begin(steps, y, -1.0);
+         steps.add(Step.waitTicks(90));
+-        film(steps, y, "film_reden", 160, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.0, 0.6, 2.2), at(y, 3.4, -0.6, 1.9), t), HonourShowcase.mix(at(y, -2.0, 3.4, 1.2), at(y, -2.0, -3.4, 1.2), t)});
++        film(steps, y, "film_reden", 160, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 8.4, -2.0, 2.9), at(y, 6.6, 1.8, 2.3), t), HonourShowcase.mix(at(y, 0.0, 1.6, 1.0), at(y, 0.0, -1.2, 1.1), t)});
+         for (int i = 0; i < 8; i++) {
+             int number = i;
+             steps.add(Step.command("tick freeze"));
+@@ -261,6 +291,10 @@ final class BallShowcase {
              lord().snapTo(floor.center().x, floor.center().y, floor.center().z, 180.0f, 0.0f);
              lord().setYHeadRot(180.0f);
              lord().setYBodyRot(180.0f);
@@ -159,33 +230,46 @@ index 683aceb1..f120d227 100644
              Balls.trouble(lord(), "gift");
              BallProbe.hurryTrouble(lord());
          }));
-@@ -280,8 +303,8 @@ final class BallShowcase {
+@@ -280,11 +314,11 @@ final class BallShowcase {
              Balls.trouble(lord(), "streit");
              BallProbe.hurryTrouble(lord());
          }));
 -        steps.add(Step.waitTicks(24));
 -        film(steps, y, "film_streit", 190, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 3.4, 0.9, 1.9), at(y, 2.7, -0.7, 1.7), t), at(y, 0.0, 0.0, 1.2)});
 +        steps.add(Step.waitTicks(70));
-+        film(steps, y, "film_streit", 190, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 3.1, 1.1, 1.9), at(y, 2.5, -0.7, 1.7), t), at(y, 0.0, 0.0, 1.25)});
++        film(steps, y, "film_streit", 190, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.3, 0.8, 1.95), at(y, 2.25, -0.6, 1.75), t), at(y, 0.0, 0.0, 1.25)});
          steps.add(Step.screenshot("streit"));
          steps.add(Step.once(minecraft -> server(() -> Balls.answered(lord(), BallProbe.quarrellers(lord().getUUID()).getFirst(), 2))));
-         film(steps, y, "film_versoehnt", 90, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.7, -0.7, 1.7), at(y, 3.2, -1.2, 1.8), t), at(y, 0.0, 0.0, 1.2)});
+-        film(steps, y, "film_versoehnt", 90, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.7, -0.7, 1.7), at(y, 3.2, -1.2, 1.8), t), at(y, 0.0, 0.0, 1.2)});
++        film(steps, y, "film_versoehnt", 90, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.25, -0.6, 1.75), at(y, 2.3, -1.0, 1.85), t), at(y, 0.0, 0.0, 1.25)});
+         steps.add(leave());
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
-index b0a5812c..516c0a1d 100644
+index b0a5812c..8025b1e7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 @@ -47,6 +47,11 @@ final class CourtShowcase {
  
      /** Die Siedlung mit Banner, Thronsaal und ein paar Häusern; der Graf ist da. */
      static void town(Deque<Step> steps, int[] y, boolean hall) {
-+        town(steps, y, hall, 0);
++        town(steps, y, hall, 0, HonourShowcase::crown);
 +    }
 +
-+    /** Mit diesem Entwurf des Thronsaals (0: der schlichte aus den ersten Fassungen, 1: die Königshalle, die man heute baut). */
-+    static void town(Deque<Step> steps, int[] y, boolean hall, int design) {
++    /** Mit diesem Entwurf des Thronsaals (0: der schlichte aus den ersten Fassungen, 1: die Königshalle, die man heute baut); {@code dress}: was der Burgherr trägt. */
++    static void town(Deque<Step> steps, int[] y, boolean hall, int design, java.util.function.Consumer<ServerPlayer> dress) {
          HonourShowcase.land(steps, y, 2_600, true);
          steps.add(HonourShowcase.look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
          double[][] trees = {{-7, -19}, {8, -20}, {-20, -24}, {21, -25}, {-34, 2}, {35, 0}, {-30, 24}, {31, 26}, {-31, 44}, {32, 46}};
+@@ -59,7 +64,7 @@ final class CourtShowcase {
+             });
+         }
+         steps.add(Step.server(level -> {
+-            LORD[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(HonourShowcase.OX + 1.0, y[0], HonourShowcase.OZ + 6.5), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL, HonourShowcase::crown);
++            LORD[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(HonourShowcase.OX + 1.0, y[0], HonourShowcase.OZ + 6.5), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL, dress);
+             BlockPos banner = new BlockPos(HonourShowcase.OX, y[0], HonourShowcase.OZ);
+             BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
+             level.setBlock(banner, lower, Block.UPDATE_ALL);
 @@ -68,7 +73,7 @@ final class CourtShowcase {
              Town town = Towns.of(level.getServer()).byOwner(LORD[0].getUUID());
              HOME[0] = town;
@@ -527,10 +611,10 @@ index 00000000..fe3c4ac1
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallNight.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallNight.java
-index 5443113a..d6c3111e 100644
+index 5443113a..ea2d95b1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallNight.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/BallNight.java
-@@ -57,6 +57,8 @@ final class BallNight {
+@@ -57,9 +57,13 @@ final class BallNight {
      private static final int FIRST = 70;
      private static final int GAP = 104;
      private static final int BOW = 52;
@@ -539,7 +623,12 @@ index 5443113a..d6c3111e 100644
      /** So schnell (Blöcke je Tick) schreiten sie herein (die Bewegung läuft entsprechend schneller: {@code RevellerRenderer}), so weit vor dem Thron bleiben sie stehen. */
      static final double PACE = 0.0572;
      private static final double FRONT = 5.4;
-@@ -107,6 +109,7 @@ final class BallNight {
++    /** So viel höher oder tiefer als im Saal darf es vor der Tür sein. */
++    private static final double STEPS = 3.2;
+     /** Halb so weit gehen Herr und Dame auseinander, Hand in Hand. */
+     private static final double HAND = BallDance.Figure.PROMENADE.wide;
+     /** So lange wird zwischendurch geredet: vor dem ersten Tanz und danach (wer tanzen will, kann den Herold bitten). */
+@@ -107,6 +111,7 @@ final class BallNight {
          /** 0 wartet draußen, 1 schreitet herein, 2 verneigt sich, 3 hat seinen Platz. */
          int step;
          int t;
@@ -547,7 +636,7 @@ index 5443113a..d6c3111e 100644
  
          Couple(Guest lord, Guest lady, Component call, double depth) {
              this.lord = lord;
-@@ -124,6 +127,7 @@ final class BallNight {
+@@ -124,6 +129,7 @@ final class BallNight {
      final UUID town;
      final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
      final Ballroom room;
@@ -555,7 +644,7 @@ index 5443113a..d6c3111e 100644
      final List<Guest> guests = new ArrayList<>();
      final List<RevellerEntity> cupbearers = new ArrayList<>();
      final List<RevellerEntity> cast = new ArrayList<>();
-@@ -140,6 +144,9 @@ final class BallNight {
+@@ -140,6 +146,9 @@ final class BallNight {
      final Set<UUID> served = new HashSet<>();
      /** Wer schon welchen Platz hat. */
      private final Map<RevellerEntity, Vec3> spots = new HashMap<>();
@@ -565,16 +654,16 @@ index 5443113a..d6c3111e 100644
      Stage stage = Stage.ENTRY;
      int t;
      int dances;
-@@ -170,7 +177,7 @@ final class BallNight {
+@@ -170,7 +179,7 @@ final class BallNight {
                  boolean lady = i == 1;
                  boolean ruler = lady == invited.female;
                  String name = ruler ? invited.name : invited.consort;
 -                Vec3 at = hall.floor(level, hall.length() + 3.0 + number * 1.6, lady ? 0.7 : -0.7);
-+                Vec3 at = hall.floor(level, hall.length() + 3.0 + number * QUEUE, lady ? -HAND : HAND);
++                Vec3 at = this.way(level, hall.length() + 3.0 + number * QUEUE, lady ? -HAND : HAND);
                  RevellerEntity who = this.person(level, invited.realm != null && ruler ? "ball_ruler" : "ball_guest", lady, name, at, hall.toThrone());
                  if (who == null) {
                      throw new IllegalStateException("Kein Gast für den Ball");
-@@ -184,13 +191,13 @@ final class BallNight {
+@@ -184,13 +193,13 @@ final class BallNight {
              }
              Guest first = pair[invited.female ? 1 : 0];
              Guest second = pair[invited.female ? 0 : 1];
@@ -590,7 +679,7 @@ index 5443113a..d6c3111e 100644
          near.sort(Comparator.comparingDouble(hall::depth));
          for (int i = 0; i < 3; i++) {
              RevellerEntity who = this.person(level, "minstrel", i == 1, TownNames.citizen(random, i == 1), near.isEmpty() ? out : near.removeFirst(), hall.toDoor());
-@@ -211,6 +218,7 @@ final class BallNight {
+@@ -211,6 +220,7 @@ final class BallNight {
              }
          }
          hall.doors(level, true);
@@ -598,7 +687,13 @@ index 5443113a..d6c3111e 100644
      }
  
      private @Nullable RevellerEntity person(ServerLevel level, String trade, boolean female, String name, Vec3 at, float yaw) {
-@@ -337,13 +345,17 @@ final class BallNight {
+@@ -334,16 +344,23 @@ final class BallNight {
+         if (this.t == 24 && this.herald != null) {
+             this.herald.act("blaest");
+         }
++        if (this.t % 20 == 5) {
++            this.room.hall().doors(level, true);                                               // (wer durch ist, macht sonst hinter sich zu)
++        }
          boolean all = true;
          for (int i = 0; i < this.couples.size(); i++) {
              Couple couple = this.couples.get(i);
@@ -617,7 +712,28 @@ index 5443113a..d6c3111e 100644
                  if (this.herald != null) {
                      this.herald.act(List.of("redet_a", "redet_b", "redet_c").get(i % 3));
                      level.playSound(null, this.herald.blockPosition(), ModSounds.humanYes(false), SoundSource.NEUTRAL, 1.1f, this.herald.getVoicePitch());
-@@ -394,19 +406,60 @@ final class BallNight {
+@@ -380,12 +397,19 @@ final class BallNight {
+         for (boolean lady : new boolean[] {false, true}) {
+             RevellerEntity who = couple.of(lady).who;
+             // (vom Thron aus gesehen steht seine Rechte links)
+-            Vec3 at = hall.floor(level, couple.depth, lady ? -HAND : HAND);
++            Vec3 at = this.way(level, couple.depth, lady ? -HAND : HAND);
+             double y = Math.abs(at.y - who.getY()) < 0.05 ? at.y : Mth.lerp(0.3, who.getY(), at.y);
+             who.lead(new Vec3(at.x, y, at.z), hall.toThrone());
+         }
+     }
+ 
++    /** Eine Stelle auf dem Weg herein. (In der Tür ist für die Suche nach dem Boden kein Platz; sie fände das Dach, und dorthin schwebten sie.) */
++    private Vec3 way(ServerLevel level, double depth, double side) {
++        Hall hall = this.room.hall();
++        Vec3 at = hall.floor(level, depth, side);
++        return Math.abs(at.y - hall.floor()) > STEPS ? new Vec3(at.x, hall.floor(), at.z) : at;
++    }
++
+     private void release(Couple couple, String loop) {
+         for (boolean lady : new boolean[] {false, true}) {
+             couple.of(lady).who.loop(loop, 0L);
+@@ -394,19 +418,60 @@ final class BallNight {
  
      // ---------------------------------------------------------------- reden und trinken
  
@@ -682,7 +798,7 @@ index 5443113a..d6c3111e 100644
      private void mingle(ServerLevel level, @Nullable ServerPlayer host) {
          RandomSource random = level.getRandom();
          for (Guest guest : this.guests) {
-@@ -419,13 +472,20 @@ final class BallNight {
+@@ -419,13 +484,20 @@ final class BallNight {
                      who.tool("k_cup");
                      who.loop("haelt_kelch", level.getGameTime());
                  }
@@ -707,7 +823,7 @@ index 5443113a..d6c3111e 100644
                  }
              }
          }
-@@ -433,6 +493,7 @@ final class BallNight {
+@@ -433,6 +505,7 @@ final class BallNight {
          if (this.trouble != null) {
              if (!this.trouble.tick(level, host)) {
                  this.trouble = null;
@@ -715,7 +831,7 @@ index 5443113a..d6c3111e 100644
                  this.t = Math.min(this.t, PAUSE - 500);
              }
              return;                                                                            // (so lange tanzt niemand)
-@@ -473,7 +534,10 @@ final class BallNight {
+@@ -473,7 +546,10 @@ final class BallNight {
                      if (!guest.gone) {
                          Vec3 at = guest.who.position();
                          Vec3 way = who.position().subtract(at).multiply(1.0, 0.0, 1.0);
@@ -727,7 +843,7 @@ index 5443113a..d6c3111e 100644
                      }
                  }
              }
-@@ -499,6 +563,7 @@ final class BallNight {
+@@ -499,6 +575,7 @@ final class BallNight {
      private void summon(ServerLevel level) {
          this.stage(Stage.CALL);
          this.wanted = false;
@@ -735,7 +851,7 @@ index 5443113a..d6c3111e 100644
          this.say(level, Component.translatable("ball.kingdomsatwar.hint.dance").withStyle(ChatFormatting.GOLD));
          int pair = 0;
          for (Couple couple : this.couples) {
-@@ -517,7 +582,7 @@ final class BallNight {
+@@ -517,7 +594,7 @@ final class BallNight {
          }
          this.spots.clear();
          for (RevellerEntity who : this.cupbearers) {
@@ -744,7 +860,7 @@ index 5443113a..d6c3111e 100644
              who.tool("k_tray");
              who.loop("serviert", level.getGameTime());
          }
-@@ -586,7 +651,9 @@ final class BallNight {
+@@ -586,7 +663,9 @@ final class BallNight {
                  continue;
              }
              BallDance.Step step = guest.who.step(floor, level.getGameTime() - this.since);
@@ -755,7 +871,7 @@ index 5443113a..d6c3111e 100644
              for (double bow : BallDance.BOWS) {
                  if (this.lastBeat < bow && beat >= bow) {
                      guest.who.act(guest.lady ? "knickst" : "verneigt");
-@@ -720,7 +787,7 @@ final class BallNight {
+@@ -720,7 +799,7 @@ final class BallNight {
          player.setData(Fairground.REVEL, new Revel(Revel.Kind.BALL, this.since, floor.center(), 0.0f, slot, floor.code()));
          player.sendOverlayMessage(Component.translatable("ball.kingdomsatwar.dance.join").withStyle(ChatFormatting.GOLD));
          // der andere macht Platz, schaut zu und klatscht
@@ -764,11 +880,12 @@ index 5443113a..d6c3111e 100644
          other.who.led(false);
          other.who.loop("", 0L);
          other.who.send(free.isEmpty() ? other.who.position() : Collections.min(free, Comparator.comparingDouble(at -> at.distanceToSqr(other.who.position()))), 0.5);
-@@ -818,6 +885,7 @@ final class BallNight {
+@@ -818,6 +897,8 @@ final class BallNight {
              CrownTunePayload.stop(level, this.room.floor().center());
          }
          this.trouble = null;
 +        this.ring = null;
++        this.room.hall().doors(level, true);
          this.stage(Stage.LEAVES);
          RandomSource random = level.getRandom();
          for (RevellerEntity who : this.cast) {
@@ -1045,7 +1162,7 @@ index c2767e32..b7e51425 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/Balls.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/Balls.java
-index 0e58ac98..267a5cb9 100644
+index 0e58ac98..9daa7dee 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/Balls.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/ball/Balls.java
 @@ -12,16 +12,21 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
@@ -1139,15 +1256,16 @@ index 0e58ac98..267a5cb9 100644
                  RUNNING.remove(entry.getKey());
                  continue;
              }
-@@ -233,6 +265,7 @@ public final class Balls {
+@@ -233,6 +265,8 @@ public final class Balls {
                  night.bye();
              }
              if (!night.tick(level, server.getPlayerList().getPlayer(entry.getKey()))) {
 +                night.decor.away(server);
++                night.room.hall().doors(level, false);
                  RUNNING.remove(entry.getKey());
              }
          }
-@@ -263,6 +296,8 @@ public final class Balls {
+@@ -263,6 +297,8 @@ public final class Balls {
                  } else {
                      begin(host, town, room);
                  }
@@ -1156,7 +1274,7 @@ index 0e58ac98..267a5cb9 100644
              }
          }
      }
-@@ -281,7 +316,7 @@ public final class Balls {
+@@ -281,7 +317,7 @@ public final class Balls {
      }
  
      public static boolean knows(Entity who) {
@@ -1165,7 +1283,7 @@ index 0e58ac98..267a5cb9 100644
      }
  
      public static boolean running(UUID host) {
-@@ -314,6 +349,7 @@ public final class Balls {
+@@ -314,6 +350,7 @@ public final class Balls {
                  night.leave(level);
              }
              night.vanish();
@@ -1173,7 +1291,7 @@ index 0e58ac98..267a5cb9 100644
          }
          RUNNING.clear();
      }
-@@ -363,6 +399,16 @@ public final class Balls {
+@@ -363,6 +400,16 @@ public final class Balls {
          return night == null ? null : night.room.floor();
      }
  
@@ -1269,7 +1387,7 @@ index 589f74b8..9267c739 100644
  
      @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java
-index bdf5bc2c..87190674 100644
+index bdf5bc2c..36216f6f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/BallGameTests.java
 @@ -15,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.festival.ball.BallProbe;
@@ -1371,7 +1489,22 @@ index bdf5bc2c..87190674 100644
          ServerPlayer host = evening.host;
          UUID id = host.getUUID();
          int known = (int) RealmState.of(level.getServer().overworld()).known().stream().filter(Realm::great).count();
-@@ -260,7 +272,7 @@ final class BallGameTests {
+@@ -190,6 +202,14 @@ final class BallGameTests {
+             Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
+             helper.assertTrue(lady.position().subtract(lord.position()).dot(right) > 1.2, "Die Dame geht nicht zu seiner Rechten");
+         });
++        for (int t = 90; t < 900; t += 6) {
++            helper.runAfterDelay(t, () -> {
++                for (RevellerEntity who : Balls.stage(id).equals("ENTRY") ? BallProbe.guests(id) : List.<RevellerEntity>of()) {
++                    helper.assertTrue(who.getY() < evening.hall.floor() + 1.4, who.getDisplayName().getString() + " schwebt beim Einzug " + (who.getY() - evening.hall.floor()) + " über dem Boden, "
++                            + evening.hall.depth(who.position()) + " vor dem Thron");
++                }
++            });
++        }
+         ModGameTests.await(helper, () -> Balls.stage(id).equals("MINGLE"), 1700, () -> "Der Einzug hört nicht auf: " + Balls.stage(id), () -> {
+             helper.runAfterDelay(160, () -> {
+                 for (RevellerEntity who : BallProbe.guests(id)) {
+@@ -260,7 +280,7 @@ final class BallGameTests {
  
      private static void talks(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
@@ -1380,7 +1513,7 @@ index bdf5bc2c..87190674 100644
          ServerPlayer host = evening.host;
          UUID id = host.getUUID();
          Balls.hurry(host, -1.0);
-@@ -317,7 +329,7 @@ final class BallGameTests {
+@@ -317,7 +337,7 @@ final class BallGameTests {
  
      private static void cup(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
@@ -1389,7 +1522,7 @@ index bdf5bc2c..87190674 100644
          ServerPlayer host = evening.host;
          UUID id = host.getUUID();
          Balls.hurry(host, -1.0);
-@@ -346,7 +358,7 @@ final class BallGameTests {
+@@ -346,7 +366,7 @@ final class BallGameTests {
  
      private static void quarrel(GameTestHelper helper) {
          ServerLevel level = helper.getLevel();
