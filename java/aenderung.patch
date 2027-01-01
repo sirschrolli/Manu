@@ -30,10 +30,10 @@ index fdffa833..f9e6afb5 100644
          event.registerEntityRenderer(ModEntities.PIRATE_CAPTAIN.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.PirateRenderer::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/OwnTroopShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/OwnTroopShowcase.java
 new file mode 100644
-index 00000000..decf1b54
+index 00000000..7dc1c5ba
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/OwnTroopShowcase.java
-@@ -0,0 +1,192 @@
+@@ -0,0 +1,211 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -170,6 +170,21 @@ index 00000000..decf1b54
 +        return a.add(b.subtract(a).scale(s));
 +    }
 +
++    /** Die Mitte derer, die gerade fechten (von OX/OZ aus); die Kamera zieht ihr weich nach. */
++    private static Vec3 fray(Vec3[] middle) {
++        Vec3 sum = Vec3.ZERO;
++        int count = 0;
++        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
++            if (entity instanceof SoldierEntity man && man.isAlive() && man.getSoldierType() != SoldierType.ARCHER && man.getSoldierType() != SoldierType.CROSSBOWMAN) {
++                sum = sum.add(man.getX() - OX, 0.0, man.getZ() - OZ);
++                count++;
++            }
++        }
++        Vec3 now = count == 0 ? middle[0] == null ? Vec3.ZERO : middle[0] : sum.scale(1.0 / count);
++        middle[0] = middle[0] == null ? now : middle[0].add(now.subtract(middle[0]).scale(0.05));
++        return middle[0];
++    }
++
 +    /** Ein Gefecht gegen Krieger eines Reichs, davor der Gruß, danach der Jubel. */
 +    static void fight(Deque<Step> steps) {
 +        Stage stage = new Stage();
@@ -206,7 +221,11 @@ index 00000000..decf1b54
 +            }
 +        }));
 +        steps.add(Step.waitTicks(20));
-+        film(steps, stage, "film_eigene_kampf", 260, t -> new Vec3[] {mix(new Vec3(-9.0, 2.4, 0.5), new Vec3(-5.5, 2.2, -9.5), t), mix(new Vec3(0.0, 1.0, -4.5), new Vec3(0.5, 1.0, -4.0), t)});
++        Vec3[] middle = {null};
++        film(steps, stage, "film_eigene_kampf", 230, t -> {
++            Vec3 now = fray(middle);
++            return new Vec3[] {now.add(mix(new Vec3(-6.5, 2.0, 2.5), new Vec3(-3.4, 1.9, -5.2), t)), now.add(0.0, 1.0, 0.0)};
++        });
 +        steps.add(Step.screenshot("eigene_kampf"));
 +        steps.add(Step.server(level -> {
 +            int alive = 0;
@@ -239,6 +258,54 @@ index e0cd6bc6..a43c8367 100644
                  case "burg_belagerung" -> LeaguerShowcase.siege(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
+index 55e391cd..e29340d9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WarPlanShowcase.java
+@@ -89,6 +89,26 @@ final class WarPlanShowcase {
+         steps.add(gate(war, 25.0, 25.0, 10.0));
+         steps.add(Step.waitTicks(30));
+         steps.add(Step.screenshot("ring_lager"));
++        // vom Banner der Siedlung aus über die Dächer zum ersten Posten
++        steps.add(Step.record("film_ring", 190, f -> { }, f -> 2, t -> {
++            Vec3 banner = Vec3.atBottomCenterOf(war[0].banner());
++            List<BlockPos> posts = war[0].posts();
++            Vec3 post = Vec3.atBottomCenterOf(posts.isEmpty() ? war[0].camp() : posts.getFirst());
++            Vec3 way = post.subtract(banner).multiply(1.0, 0.0, 1.0).normalize();
++            double s = Math.clamp(t / 190.0, 0.0, 1.0);
++            s = s * s * (3.0 - 2.0 * s);
++            Vec3 from = banner.add(way.scale(-15.0)).add(way.z * 4.0, 15.0, -way.x * 4.0);
++            Vec3 to = post.add(way.scale(-13.0)).add(way.z * 5.0, 4.2, -way.x * 5.0);
++            Vec3 eye = from.add(to.subtract(from).scale(s));
++            Vec3 look = banner.add(way.scale(20.0)).add(0.0, 2.0, 0.0).lerp(post.add(0.0, 1.0, 0.0), s);
++            var player = Minecraft.getInstance().player;
++            Vec3 d = look.subtract(eye);
++            float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
++            player.setDeltaMovement(Vec3.ZERO);
++            player.snapTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
++            player.setOldPosAndRot();
++            player.yHeadRot = player.yHeadRotO = yaw;
++        }));
+         // der Herold am zweiten Tag
+         steps.add(Step.command("gamemode creative"));
+         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d %d %d", OX + 3, g[0], OZ - 4))));
+@@ -124,6 +144,16 @@ final class WarPlanShowcase {
+                     for (int dy = -3; dy <= 30; dy++) {
+                         level.setBlock(new BlockPos(x, y + dy, z), dy < -1 ? dirt : dy == -1 ? grass : air, Block.UPDATE_CLIENTS);
+                     }
++                    int plant = level.getRandom().nextInt(100);
++                    if (plant < 17) {
++                        level.setBlock(new BlockPos(x, y, z), (plant < 15 ? Blocks.SHORT_GRASS : plant == 15 ? Blocks.OXEYE_DAISY : Blocks.DANDELION).defaultBlockState(), Block.UPDATE_CLIENTS);
++                    }
++                }
++            }
++            for (int x = -96; x < 96; x += 32) {
++                for (int z = -96; z < 96; z += 32) {
++                    level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
++                            "fillbiome " + (OX + x) + " " + (y - 8) + " " + (OZ + z) + " " + (OX + x + 31) + " " + (y + 23) + " " + (OZ + z + 31) + " minecraft:meadow");
+                 }
+             }
+             g[0] = y;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java
 index d1db5e0d..641215ad 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/model/ModModelLayers.java
@@ -1331,10 +1398,10 @@ index 04ac8511..438f935a 100644
          Beta12GameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java
 new file mode 100644
-index 00000000..5969780c
+index 00000000..df57d429
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/OwnTroopGameTests.java
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,142 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import com.google.gson.JsonObject;
@@ -1456,12 +1523,15 @@ index 00000000..5969780c
 +        soldier.setTarget(foe);
 +        long[] began = {0L};
 +        int[] act = {0};
++        float[] whole = {0.0f};                                                              // (die Härte der Welt kann ihm mehr Leben geben)
 +        ModGameTests.await(helper, () -> soldier.actNumber() >= 0, 160, () -> "Er holt nicht aus", () -> {
 +            began[0] = level.getGameTime();
 +            act[0] = soldier.actNumber();
-+            helper.assertTrue(foe.getHealth() >= 400.0f, "Er trifft, bevor er ausholt");
++            whole[0] = foe.getHealth();
++            helper.assertTrue(whole[0] >= foe.getMaxHealth(), "Er trifft, bevor er ausholt");
 +        });
-+        ModGameTests.await(helper, () -> foe.getHealth() < 400.0f, 200, () -> "Er trifft nicht", () -> {
++        ModGameTests.await(helper, () -> foe.getHealth() < whole[0], 300, () -> "Er trifft nicht: " + foe.getHealth() + " von " + whole[0] + ", " + soldier.distanceTo(foe) + " entfernt, Ziel "
++                + soldier.getTarget() + ", Bewegung " + soldier.actNumber(), () -> {
 +            float windup = SoldierMoves.times(soldier).moves().get(act[0]).at("hit")[0];
 +            long took = level.getGameTime() - began[0];
 +            helper.assertTrue(took >= windup - 2.0f, "Getroffen nach " + took + " Ticks, die Klinge kommt erst nach " + windup + " an");
