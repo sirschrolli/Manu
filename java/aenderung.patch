@@ -164,10 +164,10 @@ index b901663d..00000000
 -}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java
 new file mode 100644
-index 00000000..d0f288bd
+index 00000000..f445378e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,336 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
@@ -185,6 +185,7 @@ index 00000000..d0f288bd
 +import io.github.sirschrolli.kingdomsatwar.registry.Inns;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 +import io.github.sirschrolli.kingdomsatwar.registry.Trade;
++import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
 +import java.util.ArrayList;
 +import java.util.Deque;
 +import java.util.List;
@@ -211,6 +212,7 @@ index 00000000..d0f288bd
 +    private static <T extends Mob> T person(ServerLevel level, Stage stage, EntityType<T> type, int number, double x, double z, float yaw, boolean still, Consumer<T> setup) {
 +        T mob = type.create(level, EntitySpawnReason.COMMAND);
 +        mob.setUUID(new UUID(0x4C455554L, number * 7919L + 13));
++        mob.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);                                        // (wer sich sein Zuhause merkt, soll dieses nehmen)
 +        setup.accept(mob);
 +        RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
 +        mob.setCustomNameVisible(false);
@@ -236,9 +238,23 @@ index 00000000..d0f288bd
 +        List<EntityType<? extends Mob>> types = List.of(ModEntities.WANDERING_TRADER.get(), Archaeology.ARCHAEOLOGIST.get(), Inns.TRAVELER.get(), Inns.TRAVELER.get(), Inns.TRAVELER.get(),
 +                ModEntities.GUILD_HERALD.get(), Cursed.PRIEST.get(), Trade.CARAVAN_LEADER.get(), ModEntities.DUNGEON_TRADER.get(), ModEntities.WANDERER.get());
 +        for (int i = 0; i < types.size(); i++) {
-+            int n = i;
 +            double x = (i - (types.size() - 1) / 2.0) * 1.5;
-+            traveller(level, stage, types.get(i), n, x, z, yaw - (float) x * 3.0f);
++            float turn = yaw - (float) x * 3.0f;
++            if (types.get(i) == Trade.CARAVAN_LEADER.get()) {
++                // er geht wieder, wenn er kein Ziel hat
++                Vec3 at = new Vec3(OX + x, stage.y, OZ + z);
++                CaravanLeader leader = CaravanLeader.spawn(level, at, at.add(600.0, 0.0, 0.0), null);
++                if (leader != null) {
++                    leader.pack().forEach(net.minecraft.world.entity.Entity::discard);
++                    leader.setNoAi(true);
++                    leader.addTag("kaw_showcase");
++                    leader.snapTo(at.x, at.y, at.z, turn, 0.0f);
++                    leader.setYBodyRot(turn);
++                    leader.setYHeadRot(turn);
++                }
++                continue;
++            }
++            traveller(level, stage, types.get(i), i, x, z, turn);
 +        }
 +    }
 +
@@ -259,6 +275,7 @@ index 00000000..d0f288bd
 +        Stage stage = new Stage();
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
 +        for (int sex = 0; sex < 2; sex++) {
 +            boolean woman = sex == 1;
 +            steps.add(Step.server(level -> {
@@ -325,6 +342,7 @@ index 00000000..d0f288bd
 +        Stage stage = new Stage();
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
 +        List<Mob> walkers = new ArrayList<>();
 +        steps.add(Step.server(level -> {
 +            RulerShowcase.clear(level, stage);
@@ -369,6 +387,7 @@ index 00000000..d0f288bd
 +        Stage stage = new Stage();
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
 +        List<Mob> hands = new ArrayList<>();
 +        for (int half = 0; half < 2; half++) {
 +            boolean village = half == 1;
@@ -408,11 +427,13 @@ index 00000000..d0f288bd
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
 +    }
 +
-+    /** Priester, Wanderer am Feuer, ein Händler, der trinkt, Aufruhr und Ergebung; zuletzt die Vampire in der Nacht. */
++    /** Priester, Wanderer am Feuer, Aufruhr; zuletzt die Vampire in der Nacht. */
 +    static void special(Deque<Step> steps) {
 +        Stage stage = new Stage();
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
++        steps.add(Step.command("time set 13300"));                                              // (am Tag packt der Wanderer zusammen)
 +        List<CitizenEntity> mob = new ArrayList<>();
 +        PriestEntity[] priest = new PriestEntity[1];
 +        steps.add(Step.server(level -> {
@@ -462,6 +483,7 @@ index 00000000..d0f288bd
 +        Stage stage = new Stage();
 +        RulerShowcase.prepare(steps, stage);
 +        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
 +        steps.add(RulerShowcase.at(stage, 0.0, 3.4, 13.0, 0.0, 0.8, -3.0));
 +        steps.add(Step.waitTicks(60));
 +        RealmTroopShowcase.measure(steps, "niemand", 160);
@@ -499,7 +521,7 @@ index 8e56b923..4fffe646 100644
                  case "raeuber_kampf" -> RogueShowcase.raid(steps);
                  case "raeuber_gefangen" -> RogueShowcase.captured(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
-index 930564f8..31900c89 100644
+index 930564f8..a9695d90 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
 @@ -143,7 +143,7 @@ final class WhaleShowcase {
@@ -507,7 +529,7 @@ index 930564f8..31900c89 100644
          Sea sea = new Sea();
          locate(steps, sea, Biomes.DEEP_OCEAN, 26);
 -        steps.add(Step.command("time set 12100"));
-+        steps.add(Step.command("time set 11150"));
++        steps.add(Step.command("time set 7200"));
          // der Buckelwal springt
          look(steps, sea, 14.0, 2.4, 6.0, 0.0, 1.0, 0.0);
          steps.add(Step.waitTicks(120));
@@ -590,7 +612,7 @@ index 7cba1d15..00000000
 -    }
 -}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
-index ce45eb6d..6998f64f 100644
+index ce45eb6d..22f483fd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/CitizenRenderer.java
 @@ -1,31 +1,25 @@
@@ -630,7 +652,13 @@ index ce45eb6d..6998f64f 100644
      /** Bis zu dieser Entfernung (Blöcke, zum Quadrat) zeigt ein wartender Baumeister, was ihm fehlt. */
      private static final double LACKING_RANGE_SQ = 32.0 * 32.0;
      /** … und bis zu dieser jeder andere, was ihm fehlt. */
-@@ -36,49 +30,14 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+@@ -33,57 +27,28 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+     /** Das Bild über dem Kopf leuchtet aus sich heraus (auch nachts zu lesen). */
+     private static final int FULL_BRIGHT = 0xF000F0;
+ 
++    /** Für Vorführungen: Niemand zeigt, was ihm fehlt. */
++    public static boolean quiet;
++
      private final net.minecraft.client.renderer.item.ItemModelResolver items;
  
      public CitizenRenderer(EntityRendererProvider.Context context) {
@@ -684,7 +712,16 @@ index ce45eb6d..6998f64f 100644
          // seit 1.0 Beta 13: wartet der Baumeister auf einen Baustoff, schwebt der über seinem Kopf, darunter „Fehlt: …“
          // – und seit 1.0 Beta 17 über jedem, dem etwas anderes fehlt (Essen, ein Bett, ein Arbeitsplatz, Platz im Lager, ein Baum)
          ItemStack lacking = citizen.lacking();
-@@ -95,7 +54,6 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+         io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle woe = citizen.woe();
+-        if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {
++        if (quiet) {
++            state.lacking.clear();
++            state.lackingText = null;
++        } else if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {
+             this.items.updateForNonLiving(state.lacking, lacking, ItemDisplayContext.GUI, citizen);
+             state.lackingText = Component.translatable("entity.kingdomsatwar.citizen.lacking",
+                     lackingName(lacking).copy().withStyle(ChatFormatting.YELLOW));
+@@ -95,7 +60,6 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
              state.lacking.clear();
              state.lackingText = null;
          }
@@ -692,7 +729,7 @@ index ce45eb6d..6998f64f 100644
      }
  
      /** Der Name des Fehlenden: bei den Bildern der Baustoffe der Baustoff („Holz“, nicht „Eichenstamm“), sonst der Block. */
-@@ -109,9 +67,9 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+@@ -109,9 +73,9 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
      }
  
      @Override
@@ -705,7 +742,7 @@ index ce45eb6d..6998f64f 100644
              return;
          }
          // über einem Namensschild (falls eins zu sehen ist) und dem Kopf: erst die Zeile (auf dunklem Grund, auch vor dem
-@@ -134,23 +92,4 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
+@@ -134,23 +98,4 @@ public class CitizenRenderer extends HumanoidMobRenderer<CitizenEntity, CitizenR
          state.lacking.submit(poseStack, collector, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
          poseStack.popPose();
      }
@@ -1683,10 +1720,10 @@ index 6b211a77..40e0556c 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
-index 5d0e13db..c3361483 100644
+index 5d0e13db..de010573 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopLook.java
-@@ -117,6 +117,58 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
+@@ -117,6 +117,57 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
          return assemble(wear, who.moves, folk, hair, random.nextInt(TroopData.PEOPLE.size()), TroopData.ROGUE_BONES, TroopData.ROGUE);
      }
  
@@ -1733,11 +1770,10 @@ index 5d0e13db..c3361483 100644
 +            folk.add("beard_" + TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size())));
 +        }
 +        int people = random.nextInt(TroopData.PEOPLE.size());
-+        // wer schon Falten hat, ist oft grau
-+        if (TroopData.FACES.get(face).old() > 0 && random.nextInt(100) < 55) {
-+            for (int i = 0; i < TroopData.PEOPLE.size() && !TroopData.PEOPLE.get(people).get(1).equals("grey"); i++) {
-+                people = (people + 1) % TroopData.PEOPLE.size();
-+            }
++        // grau ist oft, wer schon Falten hat, und nur selten, wer noch keine hat
++        boolean grey = random.nextInt(100) < (TroopData.FACES.get(face).old() > 0 ? 55 : 4);
++        for (int i = 0; i < TroopData.PEOPLE.size() && TroopData.PEOPLE.get(people).get(1).equals("grey") != grey; i++) {
++            people = (people + 1) % TroopData.PEOPLE.size();
 +        }
 +        return assemble(wear, who.moves, folk, hair, people, TroopData.CIVIL_BONES, TroopData.CIVIL);
 +    }
@@ -1768,10 +1804,10 @@ index 6586fa7e..d2c427b3 100644
          }
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
-index 941c5187..d03fcf7f 100644
+index 941c5187..bc596756 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/TroopTextures.java
-@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
+@@ -25,11 +25,13 @@ import org.jspecify.annotations.Nullable;
   */
  final class TroopTextures {
      /** So viele Heere und Banden zugleich. */
@@ -1780,7 +1816,13 @@ index 941c5187..d03fcf7f 100644
  
      private static final class Entry {
          final CompletableFuture<NativeImage> work;
-@@ -147,6 +147,88 @@ final class TroopTextures {
+         @Nullable Identifier texture;
++        /** Wann sie zuletzt zu sehen war (ms). */
++        long seen;
+ 
+         Entry(CompletableFuture<NativeImage> work) {
+             this.work = work;
+@@ -147,6 +149,88 @@ final class TroopTextures {
          }), "rags " + palette);
      }
  
@@ -1869,6 +1911,25 @@ index 941c5187..d03fcf7f 100644
      private static final int[][] WAYS = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
  
      /** Kratzer und Scharten im Stahl, Schmutz auf allem. */
+@@ -206,6 +290,7 @@ final class TroopTextures {
+     }
+ 
+     private static @Nullable Identifier texture(Entry entry, String name) {
++        entry.seen = Util.getMillis();
+         if (entry.texture == null && entry.work.isDone()) {
+             NativeImage image = entry.work.join();
+             entry.texture = KingdomsAtWar.id("dynamic/troop_" + counter++);
+@@ -219,8 +304,8 @@ final class TroopTextures {
+         Iterator<Map.Entry<String, Entry>> all = GEAR.entrySet().iterator();
+         while (GEAR.size() > MAX && all.hasNext()) {
+             Entry oldest = all.next().getValue();
+-            if (oldest.texture == null) {
+-                return;
++            if (oldest.texture == null || Util.getMillis() - oldest.seen < 20_000L) {
++                return;                                                                        // steht gerade vor einem: lieber ein paar mehr behalten, als sie in jedem Bild neu zu mischen
+             }
+             Minecraft.getInstance().getTextureManager().release(oldest.texture);
+             all.remove();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java
 index 186ba8d5..47e718a8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java
@@ -2145,7 +2206,7 @@ index 00000000..02d183fe
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java
 new file mode 100644
-index 00000000..fe063888
+index 00000000..6501e770
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java
 @@ -0,0 +1,216 @@
@@ -2220,13 +2281,13 @@ index 00000000..fe063888
 +        double high = s.height() * whale.getScale();
 +        double leanX = f.x * s.lean() + f.z * s.left();
 +        double leanZ = f.z * s.lean() - f.x * s.left();
-+        int puffs = count(whale, 30 + high * 13);
++        int puffs = count(whale, 34 + high * 15);
 +        for (int i = 0; i < puffs; i++) {
 +            double k = (i + random.nextDouble()) / puffs;                                       // 0 unten … 1 oben
 +            double up = high * (0.10 + 0.90 * k) * 0.104;
 +            double wide = 0.006 + 0.020 * k * Math.sqrt(high);
 +            mist(at.x + random.nextGaussian() * 0.07, at.y + 0.1, at.z + random.nextGaussian() * 0.07, leanX * up + random.nextGaussian() * wide, up, leanZ * up + random.nextGaussian() * wide,
-+                    0.16 + 0.05 * k * high, 0.34 + high * (0.075 + 0.075 * k), 30 + high * 3, random.nextInt(7));
++                    0.12 + 0.034 * k * high, 0.20 + high * (0.048 + 0.062 * k), (17 + high * 2.2) * (0.6 + 0.8 * k), random.nextInt(8));
 +        }
 +        int jets = count(whale, 10 + high * 3);
 +        for (int i = 0; i < jets; i++) {
@@ -2257,7 +2318,7 @@ index 00000000..fe063888
 +        double sea = surface(whale, at);
 +        Vec3 f = Vec3.directionFromRotation(0.0f, whale.getYRot());
 +        Vec3 s = new Vec3(-f.z, 0.0, f.x);
-+        double high = (0.9 + size * 0.34) * strength;
++        double high = (1.0 + size * 0.42) * strength;
 +        int fingers = count(whale, 9 + size * 2.6);
 +        for (int i = 0; i < fingers; i++) {
 +            double a = (i + random.nextDouble()) / fingers * Mth.TWO_PI;
@@ -2267,8 +2328,8 @@ index 00000000..fe063888
 +            double z = at.z + f.z * c * size * 0.34 + s.z * n * size * 0.17;
 +            double ox = f.x * c * 0.7 + s.x * n;
 +            double oz = f.z * c * 0.7 + s.z * n;
-+            double up = Math.sqrt(2.0 * FALL * high * (0.35 + 0.75 * random.nextDouble()));
-+            double out = up * (0.20 + 0.26 * random.nextDouble());
++            double up = Math.sqrt(2.0 * FALL * high * (0.28 + 0.95 * Math.pow(random.nextDouble(), 1.6)));
++            double out = up * (0.16 + 0.26 * random.nextDouble());
 +            int wait = random.nextInt(3);
 +            int balls = 5 + random.nextInt(3);
 +            for (int b = 0; b < balls; b++) {
@@ -2285,13 +2346,13 @@ index 00000000..fe063888
 +            spray(at.x + random.nextGaussian() * size * 0.05, sea, at.z + random.nextGaussian() * size * 0.05, random.nextGaussian() * 0.022, up, random.nextGaussian() * 0.022, big, big * 1.9,
 +                    Mth.clamp(2.05 * up / FALL, 14.0, 64.0), 8 + random.nextInt(6), sea);
 +        }
-+        int puffs = count(whale, 6 + size * 2.6 * strength);
++        int puffs = count(whale, 3 + size * 1.1 * strength);
 +        for (int i = 0; i < puffs; i++) {
 +            double a = random.nextDouble() * Mth.TWO_PI;
 +            double r = Math.sqrt(random.nextDouble());
 +            double x = at.x + (f.x * Math.cos(a) * 0.42 + s.x * Math.sin(a) * 0.26) * size * r;
 +            double z = at.z + (f.z * Math.cos(a) * 0.42 + s.z * Math.sin(a) * 0.26) * size * r;
-+            mist(x, sea + 0.3, z, Math.cos(a) * 0.05, 0.05 + 0.045 * high * random.nextDouble(), Math.sin(a) * 0.05, 0.22 + size * 0.035, 0.5 + size * 0.085, 46 + size * 2, 3 + random.nextInt(12));
++            mist(x, sea + 0.3, z, Math.cos(a) * 0.05, 0.05 + 0.030 * high * random.nextDouble(), Math.sin(a) * 0.05, 0.16 + size * 0.016, 0.34 + size * 0.036, 20 + size * 0.8, 4 + random.nextInt(10));
 +        }
 +        int patches = count(whale, 10 + size * 4.6);
 +        for (int i = 0; i < patches; i++) {
@@ -24542,6 +24603,641 @@ index 00000000..0ec186ab
 +    "clamp": true
 +  }
 +}
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_0.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_0.png
+index 6fc734b304ac2c517fbc968f091d4f57fdb31cd0..b11a1584b36e9de63cddbe687baccfd4a76f273f 100644
+GIT binary patch
+delta 295
+zcmV+?0oeY&1HuB3B!3A>L_t(|+GAiC1*2dTi~<V4|NsC0Bl919`SqVvGngo~{67-7
+z^Zp0P=CF|KTWp|X<tYZ5ga9#?Pd@vcWIaUtoEWh0@h1$ijCEK3Q!NSz0Y@2LID7w-
+z&qPND3$=4b=K8C&Nra?Wdhgx~>N#Nllg|uSUVdS?_UIi01AhYpgO;2SL$0wT!{e{N
+z8QON;!mD>zi3=kk^BIY8rCZOQ|4K>{4ATR(2?jOH_rzFEbQJ6=abcudwxUK!NNPf(
+zssr#PI8qWHNofF9$)G1XTow`=|3rs?91k1gh8u4fwB&@~79(4}tHg!z*_{U@TTXNc
+tz(B^jEB~?injln5N5Lo<1)~5N008R)yH<qgKV$#^002ovPDHLkV1oasf}j8Z
+
+delta 420
+zcmV;V0bBmU0=@%~B!7iTL_t(|+U=GhPQ*YMh2M}}QvnHL*HrWXs~}lXiR1_s9Dr1y
+z5MW6K3ej+YigjFJ<%lM%swN{ELRU1Qq9LgmOs5RXOxx*(tm#utGwJvKH~&9VGP``h
+zA$5cUYcwz#7!6GNF5JA_i$^ZMr&&e(>&L+cNY_DBgL&H;ntxRQFv!ScU$`VLrPS!@
+z^^-(FIJgHo;dS*|Ep3Zm-TCGQRMqI<aazKiPut9CP5kQ=$fgpOoAm(As;;UKr{&Mb
+z&riCxhXWu+O(;z0_W7oUQrpt56($FbVfcK@b&<9;;Vv{`Ia2n4EnO4SgNV5EDep4@
+zx=ICH6@O<F#(!xEnpMgwb?~Kaso>bswfPi8L5Mgl8zX%xS0zy}Mh0I-Q4o@Z<wSsW
+z@Py^RMom;-Fh;)K-}bwVHmemDj<4Ng08P|Fec-(=BUxvj#~04&pMzx=E@JP38(qhB
+z5(J(H09*w%0S`(**37*?!59GG*l`3LCUD~fWXWS?3LPE)2}c8?0a@RBx9U0iy(-xN
+O0000<MNUMnLSTaD&%hJ_
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_1.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_1.png
+index f0571e7952316717fd1eba38da7a4ae0e2081c35..89bfc0bfd9b20e0fbe1761e8dcd4dc6e5553f801 100644
+GIT binary patch
+delta 453
+zcmV;$0XqKX1K$IXB!8w!L_t(|+U=D;Pr^VL#-9>ROhgkW)QB;JiF7mWXb3J$41NL!
+z9h~Gd7zbQr;VbB%i;D!oS!JsXrnwMGpe&H^Cn0t?7kfEsp*`BfrN60to4cp)`@DBA
+z5D*aHf#&F&{+l@crJ@ZeALHNM5E2#SW7^n&(jBqy0C0WxCV!O3l3Q`RXSF|p90{}7
+z`QxW>B|{?Ob{y`k0RXD4AqdgYRvZ5N>_kNy&~&~`)A=&BTYLM_rot9DWzG}dSV1P4
+zfE)?q`Eq*Q@y(0(9&jSMx{Qnct*Ka{)<M15b6hKV@qZR(GZLZ$07|)(<k<pkY(VW#
+zSkuiC<%Izt7Ju7Z%z|ob2&Fs1(`$Wdll%Ai+4JId??M&;0N>eeGICRPp(Zpp;w{m}
+z2Chn9z8v+C=uHTKi4&sRmN=74_&*Emnr)WP^=1!lhms_cy;YnLo%MwEC(L*;D@(py
+zMDqp>FWy!gP>QFLZx&QrLw22>9PIuPB}7Llmy*nkw?5;0{*L3L=sG(E)*Ften3bio
+v2ZcJF`-Lqi)H+PqEVEV6$?t%G06TsF{O>6ZPJ$}^00000NkvXXu0mjf%U0QS
+
+delta 460
+zcmV;-0W<#J1LgyeB!8_*L_t(|+U=I1Zo@DXMX#%r6l~H!OA7h{L!DF*IJi#;*auVv
+zLj^0H3W}q^fr7B|p=n?W2nebMCj)D02MP+JNd+E>BP+F?H~}Sjq?YRV+;^Y-Y|?*t
+z!6l=E3r8!U6>xC@j_n7@W|5Dh{Ry+_s*wOvr4M9KuKF+9pML;=)D>bBU;-Be003sw
+z6%h_qb*F3(aLe-W>>KV5x;)t|xF5{x36N`DmVL}pV-kKa=a0`bYX^AK9WIwgw_c~|
+z;xS9Hr3d3&;gHG&#{_T(U0pV3w##!>^8w)P<IAoOsGyT!4*>FCF;)R(p*oiwgKcCo
+z>~VRKr@L!oDSw2hqC2J%X$7p8J|@9Dv$j{sV%2F7a7K6djo$4yq0U+zST2nWKT=Ap
+z?}C`61OOK`b_ZSKW>i_7!SVO=ZQlvkOCMW$Ag`aS^duDFTY3PayS(Msz73Nw#Mtvl
+z%u;0|k--u$A0H_ty6h|8h5#`3Jlu|Mco|s4kx~FK!bPp#14$SHo=4=CssdNZx|RcS
+z^xb;_;s9_p8d+uC=tTrTKF<UIY=G^fv=z__D8@hGqWbXTuL}GC0000<MNUMnLSTZM
+CyUi{D
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_10.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_10.png
+index f6657358e5250d7f9986cdc03bd7edd5b116c88d..69d1bd340622cb66c2d84acee0da9b321d2ab6e2 100644
+GIT binary patch
+delta 582
+zcmV-M0=fPA1KtFXBYy%VNkl<Zc-rk%&1w@-7(G{PDYPyUy3o=NQi7DRJ1un4MT8PJ
+zS=2821YN|1ZuA+%Mcp(D^9p7WyXeMHlOis}B)f4a5{7aoOcE#&k_kw&_*~s^C*E{!
+zYpNh~U|`_>obTs+=K>KT{0|@^y6V}R|AJJ;jY*JaYfYr~j(_N{m0L#1?b0Z@ymoCZ
+z0D!0Ozm2Vq+aKWdyRX;N0-4-#TFTb!<~|{vG_hax=*kt4FJz1{@n3HA0_5qWi4W3V
+z5!~UiJ(($R`vYVO7MVsI<wh@1+H}&yvj=wqdmX2R<>lMhSu^lx@fPrcNKQZo3(G!R
+zYX&kYzT9M~y?-O}>ZjO9t>f*J`=JRue)Dm7RyzQp;CzL{aa!=|r?7In>@r>;>qJF<
+zVE}RvR@=w(hYRd7W>jwUkciD-X?6-K9fgAX=OlkBvQbYE`&1~oUCI<J(iY*t$=UFK
+zYh@ngMh_*oONrPFjJatx&JRo@9uTFxCXcLE3r5?pwSO{?`j4N;S2%Lps|)~CS*ak%
+zN43Cotk>-ihQumC2`d((m#=Uw@=zb({&|4>bMeb>lOQgZHIj(k!>i)=KYtC4xoNgE
+zI|Zxl0{}Ks>sqg)F1eNyW@}B@yaUsS!{(h(a@89#uKZd7*t~<CH3L@LSE^XH;DeJh
+zZDQ>JazERv%&dBJcx<b!lrgqn^~mO(3j-Vnh6x~3ut?Z704yZ#YGofGLIeQ#1+T1-
+UFoV^;Q2+n{07*qoM6N<$f~8y-Hvj+t
+
+delta 481
+zcmV<70UrL|1o{JzBYy$GNkl<Zc-rlkA#cJ!6vzKZs6jx2SSKp(1E3&5H2Vbm2o)2P
+z3j#H<*#$98CMPCv`xZ+D0#&`7XclTJCdiVCo9Q*za(BHJ7LtWi^cC*+fA9U@<scW=
+zPdMf3;Kb`JpxfljoA<}!bC_h9-8~;HfY_KY2lHw?Ofmo<hkppE6`+Gl0*bxb2(j@%
+zE!=k<_^!j3FZcZBVRk$La?cH!TM7R2DF~Ac>v#tM7ze>|1XME(lWZ^MyG~t24y%BG
+z>L4O6vIl?>9a?+ADB$%YR>s%yt^@>t`DB3kWPqvH!_?~mfRza2L3DfNl}ao_a|nFb
+zF`1JCAg#^;(|`Qict#RS-WJPNE#PgyGCX3bXa#R1KsWy;xT;NZt8}B;)om*GRtD&L
+zUIj-i#fT1T{m`)~zYMBotb>c}*YU1+ZZZWVOfufkY$f=J4omN1wzU@^ekl4^jp?AO
+z6|qzcH;$pnxh8nbw(#iXUgqD7k)N+m`-3QADFMJMMp`P&rOH~)R00El5?*^D$w!Cl
+zfGSv@(js05x4IDt5hgR`paL$Q>)=+G(#>jxaS)J7Nuk=fPpR>J>r3hRkI7lUzZUQd
+X*6JF<2PwQZ00000NkvXXu0mjfuH@k)
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_11.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_11.png
+index 9cbb2deaf838dc47bc0e6f0fc09949716063b0c5..b7ee77915e49f7412cf369804a127bb21fedc214 100644
+GIT binary patch
+delta 582
+zcmV-M0=fP91KtFXBYy%VNkl<Zc-rk%Jx?1!6r7D5nm80R1QffVB<`R_3PMmPzk$LO
+zQ1K&DKw}qi;XjZxP^3cOi&7?bXDkW}MSIpcmXML`I|<ztFGcb$>*YT7;siyJr(3P|
+zz1^94v%m~9{0|@^`rWgSrfJHsy#U)s=k#C~&|kb;`-BH$K!0s+^~TscxdZ^59c~Go
+zol4W8zb1jz8{_>KiR<fcaJpab?N?iUeE8V;^9<NtfNHBBHV1%qZ8v<qbbYF}`sm0Z
+z>g5fjF_AN&+x7w!^K)U7jvR)~&knZ)5s}p!W3w<XiupOwut!u{%%gjIm+B9Zv?*Pm
+zPOol4Dp_ZCJb$mH>r?mk4lkcS4drPMTmZoS+S0FPLWoQwR%tr4eRNJ~BSspe>)%_)
+z)yTyejH%Wgo;H%U7Z@8gRf0;>p@a2hktGwDesu!s<qZ^`JT{kr3rp9hhCQMz)K{7g
+z#UZLz?2Q`sh}r`erN#V@Q5(33VuKmrKmvfbuU;hPf`2M$>=<qq<^{{pkwdH&7r?o%
+zjwBaeS$Q_mjQyiS_d+gBiv6`ESU*{?dSkqK_jzLfV0~GX%Jm6qSBnb(5N3tiTn(*M
+z6LP?C)2ITvX?gB#FTm;5%|viTO;aKRdncE%2jkdM!P4kV7+;|Fx+JFgsG?-ZlmmJ!
+ztL97kqCa(?B!yYdG!u4?FEYK{q`C10c8)I+i|Fa6>Tc?vsiA&aCLh=gGyF674hp8&
+UDXnR4$^ZZW07*qoM6N<$g0-9#U;qFB
+
+delta 480
+zcmV<60U!R}1o;DyBYy$FNkl<Zc-rk(EpGxr5PeI)AP@*Jh}8`WaRSv;HT?-E`U4tt
+zMQfXiYQhhw!1XUwA`mEav*OY~1p+~uAhx2rWN&Xj=2|Fe!YGzo_Pu#K^X6c!s|Or2
+zDmZeS2vn&XXD{~vAoY5(+yVd_+&mqYfDLSgyuKR%0DFEM9)C;$8QYL_>M|MK{z#Du
+zA^Soo`87ED?V7E~-ilC$z<s~zrRjbMm|&CTwg5iOHo1LzO}RF54TLgII`smXKk<QS
+zw#fmSpOa1<UETz>7FcK&s6!}SfPTA{Q%jMGwr4fgUiQIu=nnAgk-ao!v+=mR0xkp6
+zAV%9cfz2zKi+>fmyy;cKSp&mwQ<0&JDWSlF{!pd#zwZiS*;`~J09L97LU-@;1T%X(
+zTKx-rOkTqTv{b*zT7xV3%lSZ=sb>4ZT&$d#yS@uvfo&`?m$LyfvB2f|S?*aT7FY{G
+zE<&aYF$C_)EE9_YFaWHDz~}oL-3NMU>UF>_ZwA5bSXm3f05}PRW&tw+shL~AJK0^}
+z(OID8x+G?a2Isl8#_)kh3FzK6Ntg#WICmA+&TvA&<o5w(9L)911HevyOil#;6@f3|
+WHVB6*yU<(!0000<MNUMnLSTY(Guey)
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_12.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_12.png
+index 5c7ad94f08f73b4ff89a27b5ad1419bef7ae5a5c..7804142d5c29194f92b1c62f37af4783831b006f 100644
+GIT binary patch
+delta 604
+zcmV-i0;Bzd1oQ-uBYy%rNkl<Zc-rk&v1;2;6g@IdD8v*xH58n|ln$xKen2QCU9z;_
+zkil6x^&3KmbdiRd;vZ;-Btz(6QaO|krI9wpgdjwbjATQIL6*TN!|n8htUT#Sic1%t
+zP3XOM?>*<-`yQ~w5(@wkQQ5tfMFrnJI4zY#brDtf1{3@@27jFCEk1nt%}p?mG?g-y
+zvx61g!+!S)0MLE^N=mY$=$=rT!V>fb6FhzN0Oojxle7Mv;Ea{s_7CpAd&3SwQXQYR
+z4^Ans@$4X^!V)m5RmY#(Y>sF6dTs*%T=P$~Hn}byoXJ!etwV!bX|vUt`&J#FRL4&>
+zU0y@ZZAhyqD}MkHksX92Yc3`K$(qZRteR#tMstyQ5H}xVX7A_%mNiT@BsYPV^@mcK
+z?now`=bTCr1B!xYRhs65YT9%=zPyh5JPV5Mp>N*+02+;Tt}OMnm1w=Jx%BSE6Dc!+
+zjoPZzY<0+J?+Phohs6!%OrN2?wh|@x>CJNhK->?)Ie)+lZU-T?4h^m>jP^!j9p-q3
+z-e3|jsOTPEfBb$YH~>f@hxY~(7^46H@VWC1d00^$pV+tt0Am#3<gCy2hLklv_q$iH
+ztYP7KPDJEPZ()vSFh)V-5#Cv;m(fOTRl4sxLDU&S3Ccp&T<Y65!r-~z1EM(|?{PZ_
+zqc+>w+Et8Nv-Ep_h)B`BT$QViPsf+nkTsW@k88QcxiEpfqYM1({t`|?W;V+jVrOd;
+q0MLHh{3jA~k-WCk=EV|AB=HwC$-tOgzDrpE0000<MNUMnLSTX^8Xm&{
+
+delta 490
+zcmV<G0TurA1cL;SBYy$PNkl<Zc-rk(t#ZOZ5Z+^mK~z+biikWw6#@~7>?1_*03CD$
+z*iJ=th6g~z@d}j)L=>7ikzr^BB7$M2;wqZUY>xW_j$&BFZJ2!De!Jf$A>EfZxMj59
+z#&L53ZQDQQ^9cX|EWUo~-01b=Vgkfw1}bpI&zQur*pu0NdVjqZ<nsx`;F4hJG=X%Q
+zxF;aHsZf1Qq9VeE<B>Z8k?%1Rct7YIDRK&lmacjXh<~eslUmUobLIjaFs>f8!%Yix
+zHx#eo^NQ}=*>E@>X{GE3od&o>5u-&f+JtxzCBp~+z<P0f-VAUHM!sh?fVw>a0OTYE
+z(rE&b@3F}DYJU>vD1%ygatj)37b{>QqZmlmi(_U*fJ-j|+t|`%McF*G!9j??*ox2L
+zqjnxzuEBLt&@C}4uq^gcOX0i<R9r&5`YKPXZKwi}<z<_%pj!ySCw`sqoYfGjR;etn
+z0<WqiB6vxuS%Eyu0OFX)UP4TJUaS(IOG@FeS=;S_JY&n0&kj{D#VYYx1#YsTr~(lr
+zK2oTp6duA50DzU0)<jj{#;0L78c4k>05u4Tp#wKAqVL7$AIWIY7@)&u&2LQp<-4FF
+ga{n~D6SzwJ0=TsgMev4yO8@`>07*qoM6N<$f?8bQy8r+H
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_13.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_13.png
+index 13ed47159d2e1496929892621d851bb6c896399b..12ff180cd80d02ed8e02d005f080c38d350f3946 100644
+GIT binary patch
+delta 424
+zcmV;Z0ayNx1i}N5B!7uXL_t(|+U-`cP69y?oi)bFSlG)47+Qb880;<l0*bTuGqAyi
+z!Y`lz3M+z#Ar>Zw9U7`Db_r5Y9Y=E%&uYnrJC?h>J#2XG?as{3oA>634miL90KjRD
+zU~>1!Mgd~EBHy3UUJKx11XlzAfX;Zn-*&47xFSHM)<e=c0Do{rprz(GYXSYqf@IL9
+z$I16+)P1~RNoOD0-^SEvp?kT6?prSKFoH~wHVFXKhf`$c+7&@eUiINLmY9c;u?)2+
+zJ1_VbQ;}^pRmirOPHVKAwxqVFNvtN>jHjEIm<+Ek&X}niRvQD#8jsnatUp;$)8j-$
+z)VM3NTvp7(2!C0onlZ+j9;eIFIo)5CNZx~jO{!E$#tJB%p0H|TKp)-D)US}QmR*pJ
+zDV8g`eR`uxt+y`Z`RkWn-+zix(B`nIQ=eJ|wq0}AGO}x*8hOh7VO<5gOeu+Tb$ha+
+zl8fbvI^+2|`L>l^7_w~3!cZSh&4*C+@;vu*OV4yA^C2+Gt)kp0<R|3-+xP>bRCAJ7
+SYt$D20000<MNUMnLSTY#OV9}b
+
+delta 500
+zcmV<Q0So@Z1C9icB!AUOL_t(|+U-}dZo)7Sy^B(*VqjpPsLEh<&cwjL$k<QF&@W(S
+zplj7HKzu-lZ2b*}3{1?Gho~wG14C4a!Cm6$>iCQaL@b;XDY+QGd(ZC<1^dr$aLowd
+z%5n7qLZ3y8<qXCTcK`se+8(NWmKX5xzGzp0_2+8^PD1JHWq&?Zttqfr&TMIAS*J=x
+z@Ki-k@_;G78KbCkvLeAT_N(oox-@$VK8iZE-wu=HVhSkp-p1Ubin`<xC~iZ_UW0Gs
+z4gdi9<H>mim`t<0VA<R9kr<rc1unU5YerG0QYFg^70;(fyMir%Y{Z%^%L{9s9^WuY
+zaGj>jJwRExJb&O&PPw`waI|2f3CA28TSRb4a5HpA006|IXDuT18MRHAZ{!a3Ua{!4
+z`*)n>1v1RhD5y3c!ZU&CBU&aW(jvUtkZUcS=S)V=o3f8ZuTmtJKYnw-bK+qst?3!m
+zK#>@LS=e66W*#s$LQ9Tisq=d&;rIK?tpIf|^N#Hn4Q;-c61qbCE5>BbDo~D1n{k|G
+zD#1{L+hjM{0{|fRT~H1UWdd6y)=JdCDQg?Jvklj23jOf}J?w#|yyi0p?o>br9UOGy
+qt`Ieb_m5BBz}^MiKFw|gv>ksC8wgO%b%WRd0000<MNUMnLSTZEa_oKp
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_14.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_14.png
+index 2d5b8c1e4072bc4548c9e7c65414fb4d306f66fb..66d3d029059467a3e56cf15901c8239937aecc87 100644
+GIT binary patch
+delta 330
+zcmV-Q0k!^~1myydB!4VPL_t(|+GAiC1;YXS|Ns9#xq6wX;ef|qe>1rC?D<buUqAZt
+z3vS`Q$DimQ0vm3;fm^)l^dtKD8riq|9)J3uvF^%$d})JF=&+FD0688u#z|+M{hxH^
+z+5Z3y5e7LPHbz`(_dWjf-@SJ)?LuSHnP*f<bWG$XzAXo?k$<F*q=X8KJ8W4CTbw`o
+z@(XWT7zO{KfKaX>n5`%QG%YESOT_`H3+}xCL3VM>ge|^E&Er>Iej!^gh66I!UnMz@
+z=b1<`GB7YOOg{UZ;o75jREr*xLB_f(|1;KIK`B4bLxhr=lm2;^8s+_?FTei7FgAHc
+ze8D**NQaSH*+X>0jW-x+hA!>IM_+#Zr+ae^X7Qvm&j!YFx)i_EY6~zC3Px&FPIPOu
+cj)EZx01a#GTo2M7i2wiq07*qoM6N<$f=K6^$N&HU
+
+delta 516
+zcmV+f0{i{t0-gkrB!A^eL_t(|+U-}XZo@DXJ+?YhFi_AH82AH<1`4X7!hJ%)z;JOv
+z@w6|f`T+y^jKY9{qT<OQn!195fojr#2O3AWjvq-Mt2FIOmXd2L=bZaW!rJ#wxTJAh
+z*cw$2PG{r2``2uXm*?rx1XwHuHn2?sz)?ha47`7HRV;^T0DpQq8{=UzI&BK5^7P}|
+ztKJali6*ck!RkaLT7&^`4FEmSEd1vBb~rp=7g)-D#PnGR5b%<Ev$s?m06@DxIF5j=
+zG^8%yWBEGW9Iy*5b|zQP06@r&UZ-(Fu|cHs2bRElqFEyNcqbSo)t!v=Qf=5GN$L|I
+z`3)8ntpjqF5r5)3lo}pU?@i5Xwza{{UI{GJmfSOhqN-ismQwl*?IXeK%zoed#4M{O
+zm}yA>=*pHe65Ii<Yl0Ukp+-7luRZPgz-vyqN`9)`HX%FpzXv?v%%i$wUD+!3GPMd5
+zI3x-_@Jy{BWG5Jr1`ab8Qf#XX`FWKPF4czavC!P0Abm97#{a35KLU#+0sKRQg+l35
+zNPRZAa}H!`#XNl;17|i6Rc(A<?{DE6Sf_IcIb?N}Qs8STovLl{;8$_GKXB&IXEt~Y
+zINAm4bPizP1gS!#3V5^)cO-Vv@a6DV{)`NfKlyL?Pv8fa5Ex=a1Gi)V0000<MNUMn
+GLSTY9+3uqN
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_15.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_15.png
+index 35c8249e52846e52b9de4e7d853d90ad8a34bdb8..a5b5da93d92f631982a161d52b149f2e69f8efb1 100644
+GIT binary patch
+delta 184
+zcmV;p07w6Z1k(YKBYyyzNkl<Zc-muN7zLwXsDgcuKmCWXAAR}tf503<SIc3(o^<9J
+z+)}rmJp>(qtbP;>C?Gm29)0=spP0BE1*Cxg|Ns9d7zIN%yHHXXF;T+-ci#VCpqc~7
+z@y(T&Ul^#8YxX_<M3d}C*R=KM%dh_#>#qDKwk92UZ3n6a<1vsfC+On2M_+#Z|NsC0
+mf4W(SEBlSss-s{O5CQ;JI&jRbMs`&I0000<MNUMnLSTZH_gDS^
+
+delta 493
+zcmV<J0TTYx0fq#SBYy$SNkl<Zc-rlkt4;$!6o&uVtRO2YDw>9jm>@}2#fA_BspJt>
+zAkb(8n(zb-4}j=nAQ2U)YBFL&8bn1!gBwJ5nqh8xrfn#KlhmA@?)RT-W?Ap*0f)2<
+z2ezDYX#8~N_@?y=0Py@c-bnz9mB0tK1?(y!-$NFa7CNn0EPqu@wrljZUEkmSZWETg
+zU;y+F05Gho-2`kKy=lGk(e?s-kZHYg{3S1(|IFlKKTSx9)IO664`yJSvC{B?=wcwc
+z;G$1z$UL#(><lQqPi`*wkIW22chit>lS#UOk{8PC>{$9+&Z=Qmv5<(ADNq48rFRrL
+z0}WjHUeKhR8GlelZQM{PvKF<<fTQGv6LAdOH0EYW`4&`0T|mBwO?Yf1YdJ?~OJ;$t
+zCPnD;&*Z|p5A;;nBC^C~quSuM)p8Cl`oWCkDI2h*)?Rp<FZDjaQo&sGo##s_(*(@q
+zg4uOUiQ0T-!W{t(NTo*XgD<7T>E)T@1AwoOcYhN$i)O;PU{K5kb%gN3NtaT}jV6?8
+z4G-1aj6T={dUU9@4Mi9OM+JPoz5p0SK^-B2X|??!cytQZBGz|1-wQ)8Jvu%ifyra2
+jg;0$G{ZrqD{{p@Nx7s3y-0!5M00000NkvXXu0mjfW~1pK
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_16.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_16.png
+index 2702337ea13126f94d84e0e1e767a7ca544ba373..1bc5c97a1ff947f9df511b6eb2a4eeba311675f6 100644
+GIT binary patch
+delta 326
+zcmV-M0lEIm1K|RYB!4JLL_t(|+GAiC1*2dTjDn#G{{R2~|IwFU|LJZiE<jVq{3j8R
+z;ut1kEGNg&`yPM#PZbA{3$DEU!Z7K~GlGs_!6!*hyk@Sy%D}+Dz;N&03!>EHb$}cX
+z8{@vmpZ==|axmO^|AXPm%P$N88X^p`+^i_-_CNW|u<G<941fL4?mVE(0SpWb3{J9q
+zjBY)9;30ACkp#o^Ky3^kV*^qu3Jg~$bpQhc1H-No7e-jZQW4}J%5q`>3n^KVRKtmh
+z0+MpU<FCIN_CNVdd`_5=!br6cn0)p*!?j267#J8B7#wA^86JQAjZ-bLIe?@P$TN{*
+zL^il>*Db6T!#~sz6Z{Me3=E9qmU0~{PvK3lR1X1UfSl)_-FX1_EwR2H1*2dTi~?i;
+Y07y~FadARv<p2Nx07*qoM6N<$g6^=9=Kufz
+
+delta 433
+zcmV;i0Z#tm0?PxCB!7}gL_t(|+U-^?Z-YP>evYgL(`2HZKvXYNZBl_+CTHgm`vD80
+zs-oDgVw&^^AnN!FlL!Q=dO1OsGEq@MmLP6o+yy953jHuV2_X>fo{#rE?nv)>j%z}~
+zmC*`l1zcUgO_RZ%Z2$m^AIb3L{c;I-w!sqQ0Km-Ul)cXM^M45NY=b-I<d-QyCT1a`
+z1kAGyI6*}8w~uBC<ivasV?`E1s+2=I;Jh-NAOZlW{Z1;4i!Q?qImU_%b2(*a7r@;Y
+zp{x{A-ASDw5?9tef9LukTt6)Bhr(6xKTsAEmkBB&Phw5C#|f|&CNR?pAhWy)$BGQs
+z4@K7(5p!~%ZhwyN0c&BVCSB8Q%E@HZh1&1rro+E2Bd_!$a{Z9-<@7MP74EYg&xIC6
+z{o{Pr6JRY&3^k1;*Ysr6-Rp}axlcDx26w{wj#AQSH}qC303bc}DJE9fe#1hLC+|B-
+z$?x~qX|`h?qx*QDN+cUQcU(ryLFyjMhnkj3p{nDP2`T`9xFqaY*C#s>#U&x_p|lmy
+b3TT2qiecHy5>~+300000NkvXXu0mjf8XCsd
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_17.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_17.png
+index 3cb37945f232c260ec6cbba3c470b446da7bf24e..7b712d9c177e24b71e33e134a17c6078587a064f 100644
+GIT binary patch
+delta 431
+zcmV;g0Z{(y1IYuBB!7@eL_t(|+U=FUPQp+W#=jb55gk}mB8?$VjhlaFHAde+UjYZ5
+z9DD-fpbNf*1MWm&aWE0L%3ugFw*+Cq1TKjw!*TJFUM#fS;&y*Y)Aq~FIo~~}=N8at
+zG@6hw?vi+>Uy4qLqQ;$>WbvqkL`1oAgZ|Y(_3ImUi%Xi_;(sVQ9V*qkQe}vUycJW1
+zhG5(!#@)etHg8j|+>kVHd%{%32r{5*-s$xL0A?a?C>e;7To~}S?QApUn=3Z$X(`pa
+zxO-s$fLg5?xIQ*6klo^_u(qThZJF3znU}Pa`!{97BMt1O7YqP6xPFjYaaC)=-m!4H
+zu^c&hs1_8?_kX3{c@5pZe*Rf+nMnYUDmNTM`5*#-i{tIV?#11UpBAYC-l=eUeWd4R
+zLyh0m42W?QfxRaD`hQt?pPm86T@qtunMqVw8<v@zsLbQ~ANUQJiMS!Ap~BjDDm-I-
+zF){K36tgd`Fc_-;h{KylNy}uG21y&$52V&s19z`%ASj!+Y1|IOB#y-J;UqLaU8B(i
+Z@dF*J2j~v#{%ZgL002ovPDHLkV1gpd&D8(^
+
+delta 465
+zcmV;?0WSW@1M35jB!99=L_t(|+U=IDZ^A$r#-D38Q?VroHgTeQL9wKQAePDf2^ABQ
+z3u0;l?1Gq@Xpj?#I{u3V(PXG<a-tz%nhZfm5I57iT)&_nY?!`D)AriFzvq4Kqeq$#
+zZ#ZRWIC0bhY5|o6%q9cOCWF%7ld{t=gmSfQy4sQ6^ZVaBkbedbgFp6rg>s$cge5@n
+zhUsc2pV_0=+)ijYD~%tC=v<wv*W4bx=5j+TVe{TFsUC5oiUWn<3N+%zAs3Fa4rIYi
+zs>7uE-mcK9f(6|5HxjP42{+r8RZM_dRlH3F3((8$WojN(M4@Tu`Wpi1iH|<Me_&EQ
+z0#NT$sxP+=jDLqV(C^9QYQnVSX<&~9Xc-N7EP&6J#TO!z>I49H{S7=8003G>BQnUc
+zLcA}|rB=evFJA&xFaX)-@ygSHVfCc2fSKa}mPO(N=&4In2dWD9*%H*ame#KsEBP;Q
+z9JDQqD1FG$rHNS(t5#lzV6t7z%L$N9D8F#`?uKXexk{+^!Z661F=T-Y2}s*Vcr4&z
+zgvTr1F6QJAxRQYJ&_=U!PXKV$a$)zs?1<`3X)T}@aIE+Rd4=xdeE3g100000NkvXX
+Hu0mjfr}pBT
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_18.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_18.png
+index a4e8db1e7145a71e2876fa4a8e917e55ce44d241..1ae64915f5981db12b267928b228f45613802493 100644
+GIT binary patch
+delta 580
+zcmV-K0=xb21Kb3VBYy%TNkl<Zc-rk%zfaph7=4EbO9BHzYKn-3tO%iqt!1rJgu;@6
+ziNAm$40Pges5;OE76$%-GEfGlh&EA2er(1<$g+?Vg+xM$)HqU<3?D;l_Z<7krSXE~
+zxA^XSzVGvU@4gR+5Fx^A1QC&C_b80BCS*2Qc8`8me)|GCYkx!(_+AE+GMmoso;>qP
+zrw^mmh1Rg$`Im2(2t5HJA^>2FF@9Z1OtFLO8l9JQ0Kn(sJybR6`33+=)i%~rGi)ra
+z9RztGw|_yR{X|5CQ;k9iE&}g?Ac(xfgS|vOuX!pS8~G<n)wVkpNij5mQnihfD+?KA
+z7Q64>N(DW+vVYvUY1Z9wac`YTnXpuCLu=U3t)_c`^9)L2=lgA7GQ)xk6L9DnG?{KS
+zu~F8cs!43ED)_iC?F(+2b>y=dY%b5iXek~xM!tqYS?BgI$TaIn=avG4t7;OP%X0t#
+ztzmmukoJJg4GE&(H0wAnd~k~wFQG_+i7<OaKAS-*9)CkB9&=d;r5A`$>GWS*8%DoW
+zDXw(-IJ<lLYpSm2J{zqr22FZi){)O<pj%A<K+Sl7cC^h#X27z0ba?ZK?W12<d6R(A
+z>iQZE@9?cv#T`360s!XIi~q-fl9*!uwEfd~cq1L&JbGwO=az&uVC;7M>HWNqLjEsR
+zHR+L~xIMSdoEjo>|40c8`eNhj4}YyV)kvoDjg5orny(G>MQWvROo$NSHQ^a&$bm$s
+SjU9&o0000<MNUMnLSTaNWD!yT
+
+delta 471
+zcmV;|0Vw|51n>ipBYy$6Nkl<Zc-rk(A#=ho7=7uj1~D<QPE=IyrX~<Q#BOpw0fCrC
+zPk`O=3wo0i2poT5YFAN#n%+g^b}%u4=<N=X2^ua<lac@%6OADk!uQ_y-b)+E`Q0Oq
+zIXoPBGz1y~C;R+(HXQ;02Y__3A{omu9wmRHz-&6?0vrJ1z<=lMu*G|W{_hhgIxmfM
+zu@X~$FbgCgAv5B@H}20^4gg4=9(cxbVq=GA;jb)nZLxOPlIK=-)LFoHu}3BWU@HmF
+z*5kS%`L83xoe7u<Zrhu&9C6@Rtm+N=+}Q#h33)ADtSaC_ez7h>Sx3Ti?NkMp!MBC<
+zy4$rohR?4ISAWqNfR^@{$zc;~ao|@Jk;fbT(vl*k3rUe)t`=DnGbdjLRzVq^lh5?U
+z&VunMDHS$#U{Xi}?*1gqSWbirYUjdpHE?xAmz25@FcrJ+gcZ-#{fy2LMi-m;l2Uws
+zygR-NCX;ne;@ff_I-&Ncsd9_Y0-Wr8A1H#eDUjV<a!`|6qTACb5|R^L=lfnrh^&YV
+zF1}aOZY;Fx|AOM7!e!ZQIzAWy04TCiO1BI6-giP<nVV~QL*QQ%_yKX*`iv|Io|XUr
+N002ovPDHLkV1j-|)(HRr
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_19.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_19.png
+index 0f17004184283dbc0107e3cb1d30ed007a39d578..a1c1169bc0af07e156a495645258e32b2087b6a7 100644
+GIT binary patch
+delta 664
+zcmV;J0%!gC1Fr>;BYy&RNkl<Zc-rk&Jx|+E6g`H3A`zgeR5gv73|6KzTU)vY6ftFK
+zhw=w9l%bt6@C%|2Ok`+=4qclCBr;hDBE&$Oq?55|6uHPo`JgCBU?Y^MdL7#L<T#F<
+zFSeW|w)6b%x#!+<pMeP`m|zGHLddxGnsQp8Xf2{>t&V`I-halvdQHYb%8@|OGt2Fq
+zUUodIT-^Zxwu)62G+nCQj{*Sj;f0?w-me4}II*EYQkv{pE-#J0&UUhH6{{rj?lZZ!
+zUZDic^{4-tdtjI~j=?DbD;S9x)iSShBEi{7cW{0Kv7sUI*n{P#^8+Vhd_UxMBj}m!
+zis!Pco7m8h%YRGA0T82Mynp_rub>~leh1I{Aj@?CfW-THu6J2&007y7!Zr|+F)m)L
+z5>;;_FgMe+NxD>Hj-c<*U-PviftA1l2LP*^d!$-9gP2J$*-}CovRnuMKci2tpJ9Fb
+z#B$?}wIzhSZZ<cv1*Ja%6hbn_S<M1!y^Xacrj|L=cz-m^dWM!{peF3sDXQK^N+@>_
+zpv38vl$2)2^S%}62bHTk$Z{R=Xc)P?1fKV?CRX(}8`&d|;$9FN8sgC~yMOyK$gTr(
+zGYEOzOo7$SJ<EA8J<4(HUv$GYJ%tOsh4R^NJb1K-FW(gWy8VM!{(1bkxW(?#Ps^Ti
+zRDcjdjDM${)kvmxrSj8kC8Y^fZ$oTow!v+CV14@pN5U}+p2!?_t)aFw%AW-g4nD-r
+z>1D@hIWU3Dn+Ri_$Q*WMVfH_@UAFMgvb}0P78~xX*Tm>;AsOQcAtYU@A(xkIB_G*_
+yv>fIj2j@3KeUuDr!<10A%#e=o2__g6e*vOEs}XkF8j2_Y0000<MNUMnLSTZJqdoor
+
+delta 480
+zcmV<60U!Ra1^EMzBYy$FNkl<Zc-rk&EpNh56g_VNQ&|BM71aw0QPE5+$o+&TCXfpn
+zG3+uiO^_24b^L{?1yNCjUY>YaU;=??mLT2?CAW`$yp|ENg_|_}zUSO?&$}&a-9F-!
+zae))ZnZVyC5KTuIPlmPMXLVOWG#vqeO3r7?4FIsg{qyk^(0{>6sJn-OIx2wzaD*}j
+z0CYJw&et#n+e&N{9oJU<$q=E8+3VA|o&wQyq-dpny9vMDEKKG(R%*X(Np%9-%6}_V
+z9R-YyG+S<V?MXbKD^lc%i?XC;;JN{c{3%c5wW3j_(!8LR`|W0)BC5+di-Mq>KqzB)
+zj%B0*1)=Zg?SCMxWhM%+P{xYNnUip@-}<w2u|mhSF&8Uy4<u_hl<{txi&bV4{hAI=
+z_fjm(=YZ!}Oi$Et?LF}1T0%6BSmi<V@-C^1Q;C!0{cC5>_4GciIIH@?RS*RMz&WEc
+zfhs|PJ;&O$DGM+;UJJpheG7sBEx(r{;kcJ5GiM(7_gUvh^*Qi0dqaBZ^boqX$}^)b
+z^;!r3$ONx6h*E@Zt_s1+Ko26Y1!Vg7q7L{$zhqs`A;m&zQda^$h`{-`{7m5A5cmNZ
+W)DHQpBuX~`0000<MNUMnLSTZ6Y~f-6
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_2.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_2.png
+index 028f3b3ea90c260cb506dd3181d1b1239a020c26..30f4f178ebef00438927c83194d79a48f4a8fa8f 100644
+GIT binary patch
+delta 583
+zcmV-N0=WI`1K$LYBYy%WNkl<Zc-rk&Jx?1!5Pge+WC;<;t}KMFI9U`Ymn3x{k<(C7
+zB!9q#X=p+b<p-b?q)D19@&}**+MI|Zp%hUdov{$IEVLIH3S=bbETMBTY1q}?`s?-#
+z-M#8OI?ud)GjH~Q6e&_91Q8JrLaO;)(&Hw1W|9){dwn!-?|-m&!Xw4~ULWP1BYIE*
+zbPpbcGV!qD08nv{;cdNQ4@N+jRFDzBKa`i`JFh=|H&*hAN%6wmtb8tJGkEjN0s#E@
+z`%kLTZe9+}!x&>m3Je=2zt<lib9jD(y%UaB>ly%1cPmU+%kTA3-LI3;gsb2|NY(v1
+z@gN+Ci<mkeYJZNJ-=*@-5sey57DoYba<v6<@a4}H8oYy6>w4s1GLsgVSajRFkZl>~
+z3S$Do|0|30k@&{JnS2(70buQg0|3}uUWl&%4?=3*-r?i!ZyB@ge5})}#l`=|DKT+j
+z=)*IKNF3RX2&ky}T`FcXk^bt0#tq!mt9WH`9)-Eth=0tw<ik`;ya^|{!M5{otQ;D=
+zllWGhF}0VN_V;g}!?AMMTwY*~m5Zoh+j-Rd?!a=IionLf8MeI(S-hCd$dl_9bJt63
+zweXZ3p5IJd!LcqQacXh-6tfvr+~df*j+KK@!n==+@_r&4etY*)Dxpd(+5iBbPumo?
+zu#pW_B|!8o*Wewv>m`{-NUp}Fa)B5=RdV6;wbM5J^nO9_|D$|_ma1O~DN;NF{sV&K
+Vf_W-ZX6yg}002ovPDHLkV1l1E9Yz2E
+
+delta 467
+zcmV;^0WALC1ndKlBYy$2Nkl<Zc-rljAy30V7>3_lHd8SY#D+N0A22nNiUx(`CsZJi
+zqyjZDEJ2``{Qv}xzkr;WKvgd%ngtLQ6U!3Bhv`SI<+{5Tk|m^{S(`5RKJWW|cdZy)
+z+~JVb!GWs<XaNom&~^Re>+>yN5??IdKLJ3**AI;WgzX&2g@38)c@EJSq-zl;mqnK8
+z7652ApNMeSE5O;HIu4P;!94&V9QG(rivUnK?9psKq04Dp55N|?Nqk=g(yN5%G+A7K
+zp2zP3N#iJLz6(rHES{(gS7*`%k^l&&8PFH7i8oECGJ$2fMIb%nLV@&*zqZyTDnqK?
+z+yEZ$XTUT@Ab-7rgPYT%MovvBS!W=So&Z4XP~YEmb^(j$?uGL?P-D6a^Psn+B#w<z
+z?g?-kxX)FN%b-=@8>Pf<y{fkj6O{=*kaTAzv2vev_Zy{P61Tq#o}K_ejHWS`>6UB*
+zR-SSeH}&56ZOAo_A{zO}R$=L%lzT3!+}An@0f<CpKTJ~4#rnQqaJ^5sb^=_3@VxM%
+z;>qs&{`dWEy%K-^Ma1>7cq#OB97VcoxVZjR0_|6E3-Ip%z5vln3WmlwEFAy<002ov
+JPDHLkV1mF_+3o-U
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_20.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_20.png
+index 571b81920b359d2d409436a345e27ecab9c608fe..a89c233adf6efd5e4eef17f444b735452f941d5f 100644
+GIT binary patch
+delta 590
+zcmV-U0<ry?1m*;gBYy%dNkl<Zc-rk%F-sd^7=FH@QqT&Of~lAcheNq$(>h0yOc{zp
+z{R0`2K_>@)fjDHcOA!Bn9TEp|2q7nq)^3*|5{`0rq!C0RcL7O;x6}7=XYMZb5^D>2
+zwmZK2-shh8d7l>;VTAt?L`1{7>s6SKjCL3MmkoL`0`>cco_}|`-J!omU^P0;0Jv00
+z=g&haFcwz2ntlgOYl`R6_8R*q&6+8w^kP#`F<OHa*X<7Z!P$QzBClfnY-l3;mkp{I
+zEeayi51E2W$z0i&0P~a9Xm=5tnqUBsDX8@2Qw%HfZvwO7`0Cd6?&Pf2*PzU+Z|aTR
+z^RaGsC^|U~0Dn+S3jhS6uRnf?sgR@y03g2}XQ9S$H9F0>WKQPCSGR%`FS0WKQ55HJ
+zl6b7DVp<|Y0&~DivaO{#1_1HQApyY7#xfMs62+aFplMB)Vn(}*-O{z|jBg8`GK$$^
+zwdYbNdG7wbqYE_ZKcVK+Y-ma7{OeRgcA1XD=_Rk?p?`OQ6RCuZ&Bgb^8+`n9yF*(`
+zb4-#VkfaFw5^-!;#cTQ<<k*au3f=;4I=?Jn!-!&|-9<Woj#NSx<Csdw`267=0Ej&K
+z;}$%QT0bbJg>11ZR`JPM4Vu<OX?u;uXQvRI97p~B0YORVNg!LS;^6Q!aHA=vg>T<=
+zVMIxaU`J<TSr~HR?Q1Beg}tMT!A$07o@B1<%K3`X>RD3BTsd$L3<R&sD@N=23Wg;$
+c!U+BF8@qzFi_8h;KL7v#07*qoM6N<$g0USOssI20
+
+delta 513
+zcmV+c0{;Ex1eyepBYy$mNkl<Zc-rk(EpNg=7=Dg0gRJNf71g9_0?|wm)UuyYftXy-
+z6JVE#X|f+MQO93ER#a4>$%%#x1frrLLEOZ8&GoqU%GWSFNt1)*`h2|ay&S}Re#bS@
+zz?E?maCHIAQ#MD_F#sS~?HB+O#wor(CjXN_G#xVl3;=WQ?|%S*b*&Z~jE0vNF!_2b
+zd=6GS06-Y00KgtR?|dZ?$%e0=Ja(qp#s;GysZ$P8Hi$$b?hpX7xT_KX0CcSu!Z_86
+zXz0jAVwpTx?F!<$R!fxxJ4iqlIg{O$xfUTNAfl=#npH0^bFG3LznlaBa`Y+SQP&|?
+z!LbdLm7-CH_<s;^_bO2jp2xH$;2RY&Y8_YY5&I$X{qh9(u@OnaI4wLf=5$jka85V*
+z0{}7o(U)LOH$)^>k%$D2ZSZryM}E{O79$eX%f#aMax$ttvU}YqCIFaY8-<sNYsWS!
+z%fSgPyPdBSO6v(IbItMcXzkTqMJ}!rO38M)s3#!ueR`N~pU5NGvfDYisv%V|tDI|p
+zj8rh)J^-+%UZ+;{68WC{gKtFZVD{G=y$;inCzR%+S4Di%l`K1^tStV7(n`{!OQ0%;
+zs?OWxf?WJkx(;SA-9C|<tFH62+={cFxcxD?2{;MAnI$t(`vlLx00000NkvXXu0mjf
+DuBz+r
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_21.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_21.png
+index 8f5dadfcb0a7ff01f84a6b616ed16b25e4c2a6e3..d1a59e057fad5def396e566fee1d533502b1986e 100644
+GIT binary patch
+delta 521
+zcmV+k0`~or1fm3xB!B5iL_t(|+U-_7OT$nUJx^K@DuqsdKpezLx~aPqsf&|?zrZ0K
+zbn-WdLtWY>gMUDW)WJz=6i2OFT11LSBB=#Yh$)nIxGui%k|woibjpDY??K+Z=e~Q+
+zeL##DF=G4>nrV})>J(SvJCtfx^i?vPUSx-keHTbG?SWwX=YJ2LH4#x5Q~JV>65xRh
+zr$^$aY-U;5KVmXOL}sUt^}~zNDnLXemRH%#vYeD=JP|3Cgp^9Uto-aW)28xW3k~B9
+z08psZv8`OgYCeS~!2HtE+YTDW8~iK{r$<sM3A58j^Sz6O%mk!V5&%%XYvJsw0RY%o
+zUBvG4EE}~45`W?%C#6}wSPi_d)B9I92oJQgG=oB=?%B&uO+r@nfotNGVvMoKj7T$W
+z$``97t2*(-^TjG<<s%XskfT(y$WJiwn<P$d4FJI7<BPj@zPIKwynOz^LS_QZ_bv{O
+zZ(uc_pex%fGCvU6gn5Ik>YfVy8ALVsbuX(rMec}1<bMt$E?;r&4_K;Mfy3)pJ+QSh
+z2Src`N1;;p^aX%WX(qzh4U-EmvEFu|nKqf7zDJ^>1P!N0bCct2Bp=|1i`otYH=oA*
+z^Z;AGe+2nLpc97aJtw8vFa?Oxi*y=tcMRGO3L52@j-P2U{tchQD`QTUB`1Xd0000<
+LMNUMnLIPldA(HY=
+
+delta 505
+zcmV<V0S5k}1d{}iB!AjTL_t(|+U=LGj>13?#=j-SAS(b-(FdqPAS#jf2o?7PrxB+w
+z_XG_OaH5ZK5>bIdlNAl&P9P8s$%#F2yS?dlcWL<(43m(MZg+p*%r~6^8$P|^p3%dd
+z<00Vg0=#oKri(e^QC}>-eyVGEQ8EDdcu#Lz0R;zuc+{s$LVtd4Cm>zSK_RpPDke#C
+z9SbC^7AkWs7^wgQAf8`eTG`RFfz!oYNSOYCBYOq_QRrhD41^TYO@Jz~<}Kn;zvj28
+z^p+4VOH39B8^8e-#D-4mt()*v#(7aXyWds?@6th%7iFV*(_m1$Ckp+)wIpGyEW6$$
+z)Zke2eFdj$Yk$7C_Je0TRL{Z%RuGw~dKyHVe(($ju_*L~31SNccV$ni;I?3uWyYIr
+z2hi(zQ7X7F>|p><@ZISqj6$F3hp6(JgpktP1T&j8#wMiWlY-m8_4{bX@;htw7_Rx=
+z)ksFqb%6#r4xHC#x9dmgFrGE81>smIxal#}J*KP!=W;l1H|^)Z_wut+t&}T(2`&XT
+z&Y}A|PeLUE0FK)YCP~t;#^gBxGPU<Aqj;5NfMu?0aAt#E{4OZ?jsXxsIBs~}1%9>w
+vX$u2p)zG0OZwtTpZTK(b@yFyL;QaUnv&I*Ok9qj=00000NkvXXu0mjf%UJ8J
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_22.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_22.png
+index db3d71530ad9d41a1c35ac8c22d341bf4c723ca5..be7fb64c924c016dacaa1bb72c69390c1d980895 100644
+GIT binary patch
+delta 372
+zcmV-)0gL{j1djudB!5;(L_t(|+GAiC1*2dTi~=&jq%+U{kA}j4fqjoZ(LVSeefjmD
+z*m!>Q<=6j=byskz{r~^}e~Ntj=*urSCRP9c|NsAIth@5xt!K}Fic&lbJo@tMKeCTt
+z;<%#4t!K}Fos2pENeX&g;*Y-k`oHh-r~j}}L3R|mK4d``kbmQ0W5lL#!;Lo#TMk@<
+z^L-q&7y>jzFvS1=|Nnpglg|uJvV4qWIRF>PGm%0uumT$7*B-q?QJ1;?D#MXoCvb-D
+zh8u5C%wi!oU8o3hFtqKu#c=Q53kC)T28LZFE{qHe3=A`ZbQrNE#Qje`Go;KoMBS`P
+zO5&m@7f_OT32gx;dX}K16mAq54$H1I4FUARXv2*+@Ejq>!^YUL@)YfY5>^1g%Kv?j
+zKmB*>*+W)gL{>K3|Ku|RvJZ(ZbV!Z@n9tC~VHPSWNig861!)dwp0`KAhyVbK*8c*w
+So3oPu0000<MNUMnLSTaMg0)Kk
+
+delta 520
+zcmV+j0{8uo1EB<vB!B2hL_t(|+U=LEZUR9N$7e1T4e|sb&5288a|(f|YEVrdVFgcs
+zu0S_^0@4SlxW}lhK%mfM#f6Xx1cKnEqPt{nZ}vVYS1Q<qgw5T}@4xePbJ%@)fpe|^
+z&b%%Hu730I^zAvfpJh9Ef1Un~2VA&aqsh2^0Y120eWltHV1M9beucHrn@0A~*9REr
+z5Z^)65pD2$tcWBI0RSp<BJjWqC-lI@W#9w=G@6X5k$|fB9<%yNQ7r)sj!hxf{Y?{7
+z3IWv=f%cv%xMSBZz%fL1PVIvaq7J%wA%!CFxUvqMSUJ){Zw@6mh&t8|y5;GL2&5Wz
+zPi6P!#5l`#D1R8IBn~;;+ZVd`L-}1WPg4M;Ac;e-h_c4x!iAinI!TDGYP&aXCJ8Qy
+zHrKhgFw^T?hzkPdX?o~lJg$ymvO<hO9&h5;oqGz^6_k~j6=I-bSw?XWk~l;rELTYm
+z8~^~eT4U)vz>J`$?-Oge_S6MC9B%(_wXXLv>MI43dVc_b$A>$T5^kY4zGslb_p4>~
+z>v*1~++_vjo`i!a?uqs!c;!g;_4$$8?^nypVZ-NY34YW}XnRE&+`3%?o@6A;^cr0-
+zhfAkF=~Vm^nqi@{u{dMvW4Xx>yuP`ujB{(>1;+p{pJx9~z&9^$FJ0V`GS2`2002ov
+KPDHLkU;%<vx%ct_
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_23.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_23.png
+index b93ac149bcdfe730c67c3762978b966e25f0052f..402a07a204bb80f95b859f96b4106f99b5798a0b 100644
+GIT binary patch
+delta 275
+zcmV+u0qp*(1g!#)BYyz&Nkl<Zc-rliJqiLb5QQfqR${9NiiqW&!omZ13QuBXWhLSX
+zEIfcnJb;!~A|i>1Rzi#*v3M5#un6i3o2}-nk}%|DGH((hhG7_niHX)|0WTXX>maoO
+z04VEX7fJmJC}%T*h)AEWv^rj5Pf$b+l-gi%uoUF8ueEw9Cw~B7x;@cwrl{8p#J>kf
+zM-3d#6s^~L>aR9btW~I5E!;B@LP%{87FX8cd2?P-*5T=qMrZQ!M|kX2ygT0^5wTAM
+ztwCh*?tBM+th{?7JO_Y8OChy^)COT8ZwAGK_skOO2xT3-eLmmn>VvPJQG2}P?qa-i
+Z0~sZYWDAmQF$@3z002ovPDHLkV1oA2bu9n@
+
+delta 531
+zcmV+u0_^>*0;>d&BYy$%Nkl<Zc-rk(v2MaJ5PgoAI%Yr&3{l4_Q-=<js!XV#fGWO#
+zxdU_6FF^f(s^S|uF)}bPWsW>VC}POKfY{ujxyYEa0|A68aZ|A3d+**o&W>omyyKeT
+z;mUC%&}zDI{Q0)GHqSOlWP!zGa#;m9aEdVS@!0QQyanniEq^F0cY-If000a|LwtRV
+zYjX;24lokiK!xc6A`u3DweBL~9n)V|5IFfjBd%PY@Xi5#h-YjhyoQDoru<Efd-5Qf
+zXPX`Qbt9TF7!BP7%tQujVOGw(Um5VJdk03Py;iiiiptGSquKs`1a2c&k`Od4y}F)h
+z6016J035h*`G29sF+8Sv9Xt$tn;&*aWHMK*2TEB4*Y7f!BEUozR<m*BGMVoVz$oTh
+zK)oRV4X7f-CDtdONzMQV0Ia2Sdms#aN-6*duG&oI=mwn%oPd8`@2#p3ne8&QA4YZ3
+zQuLl5*gd`Pl&ze8Q}tE?RGCe_vTCJ!Bn*6&$O4(noqrQj2e-ChHJf5FnXrtx!v;WQ
+z&Ti0A`ntZCo=N`N`@m{8t)92b6zwRklsO~_P$!{-AAKSDBNXccM%hfZmJ-`#D$af-
+z(^WBnjg}pBT8gG$M(rq84%vk%_1UlGtJzevqZn%`O(F+_pF}`whrsRA>^~Fu1<*(>
+Vo*bUp@(cg~002ovPDHLkV1m+~^Bw>I
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_3.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_3.png
+index 797567f4b6c90f90596eaeefd67dc7becff1b54f..e770ff72409b09ef9a24983eec6d9a82e205e8a2 100644
+GIT binary patch
+delta 617
+zcmV-v0+#)a1c3#RBYy%&Nkl<Zc-rk&J!{)g6g|%*A&_)Pr^Ga-7}LScmb7C@z{pFM
+zbZGxT2W4<352ZgKbdVQ!Xa@g*W^gie60%)7Hp=Fh5Q+xbs2)NJwhP4_Zl^1r6e*H|
+zC=`4q`}z8QzH{yaW|-lB1rd=wnNrYi?f!`3`pMikfzDuz(|^lrsLd|<6MO&ZTWmjb
+zag4aq-136pv*R-x0AN`|Pw;ZB1-)7l|E%4zjoR#zq8XHGU`D$?qIQ4ee)lJ*HoLT;
+zHYoMV8Fka~B)}J~ZaV2!9Tr^C3{L`4Bk}tQv(JS62>|-P{$T&)0-wM10029W9(e5P
+zrW1KD*w34zuYd7b@ZtQ2``NOF*xfFovblE4uClp?igX_sLI@%I;sSyo?xNoM(tILa
+zD6A|30KWhHjl#+zPA{+B;9=AhQSI|%|KtJy@Nw^{=S<dv-R&ZJ_6;m+h<tt(M=v)-
+z><$nSbp~S`pV_X{e10{u19Ac~-oAeB3Rh4fu@uWsvwxt3UOmgXZ9mw`id3bT=chKi
+z^iFw#L;cEAaYKE9B=_as%ZOX(pZEIGyoa($6mc$&kTA96i^*Nl0l;*qXWzL0$rc`?
+zn|22{II}>;!B$oja}V9lB-w_EM!<B_t0fUeQ#rUjnMO)>CQjAmS_|b`%dL>l<;RFT
+z0!D6mL1G;0SGOK5i58Ng8Kh_i`N8M@-4J(4AqoHG70jDa(F_V&Mr@M`3*>or24l!?
+zJ-u2IjmeZ?IwT7ZKh;tdqM+csbo`s{F5RDDh9LX}qu1I`qQk;C00000NkvXXu0mjf
+DcvUgP
+
+delta 500
+zcmV<Q0So?t1&sudBYy$ZNkl<Zc-rk&A#cJ!7=1^;AXtI`M8)X^wIztE1-0xaRO|;V
+zXvDA!V!Gi6AnN!F$O=SNHTgtC08vpvND!S^kKD?&T!Dlv>6ehU+<krT^?P^svDVuc
+z?im%_IZ6U0fojnNZ#IIvIRF3#AKzCKU^>gtn~lV6EN%n|0DtTnBDn+-;5chskXQse
+z0ASOxeY+Cqf=dzGlOfD@jfuQuPVN_~TnnD42LPDu+Mhh}Y)^*q`{$t0Dk!2Hnsb#T
+zs#%E%`&>|2y-y+V{E(aDQy2qaTKj;zIpnHMgLio|6I`DAWLd@bfxMUb6rL@QJRbl8
+zTAwGd2zKZh^?%Hlh%s?ZkKbY$vPG~vF=EfCAHAWYHdX%<^_d=+j&1ae`thd&t}2Q6
+zPX>>O^bR9gjUb^i<~h}JL`2xHmU<@iDLn3IvLAE}nKoXcoM|7&p5wr$kogoURc0v{
+zM8s99J4>tAIt^Q9AFnTuvCbzBXbppRPL^Cmqy*R62W__Q96s-`E^o$J;Ig~ZPFK~v
+za6{rb4q#bKbw<d55fK`k%T8x`;DtIO&vDQ)`$`f5u)(=D@I@`z)}8<Q#_XqoW9eBN
+q{Gy&vB65uVYRSsByd>~%3H$(JW+NJ5InU?-0000<MNUMnLSTZFmgrId
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_4.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_4.png
+index 6f07beaa9a1d4eb468067a68018c16c452ffe6c2..eb1c5404255011cd0827aca53405f8e05d3c2195 100644
+GIT binary patch
+delta 571
+zcmV-B0>u6N1JeYMBYy%KNkl<Zc-rk&ziZn-6#iatvNX-mrNz{ugigU@(lMl=xJ#!F
+z`3pK|%G5uigS&Y0kbj^VOomLwwM)mwqc9nQC?_Kv2r1Yy6nS`^&gf*Fd^$Uj!4EV@
+z_jKR;@qO<OSlikxjhT5B`)t_$*d2_~2}a!Lg>!*)f{}4>C4buh&aVUj!1ssBcM-+>
+zsrhTQ<rY!QrfsR!+r09A>q?#Wc@S`BW)a2gwmi<Ngj}=TzhuJno4^0C=RBKbdR*Bd
+z>Emo~(J~2^7RjqS7~{*g-vEH>^EZkQ5m6Dzb_Zi5gU<{gm`owFKEDz(mVY?f!`qin
+zmB8GV$IXvbGJln=Oe8k|XM2m%WIA&XQF*ed_<6SxP7WM24HTpUHzr})I>CrV6f5s}
+zd(`S}uDWMzO~Pau<p4T4aFkZ%+4s-y$cTi@%)w+jV>S^{qZe{t+|PV`e~8`P7Yb;4
+z8tPhcaear={j#2fL^Rj`)BW<?w=6&r#hfQe-5S|UMSt%$!sX9C!ka%Rzka2VG+Dt1
+zu}&~zx8*5gSCUaq#UdlQWOEAo{!k%SFqz`w`VM_@Z^VbCTA(wx<#7@`kNHc@0$q7!
+zYjk>F3RpxjH+o@iZ)E^k>L_wU%DiC6C%u*i)CFjDTqnWhdomN<rlz+it5!66;lgqj
+zExEA_-!y;y0RXsM;3v<9TD{FCO4uj@ZX&Pa$_}OH#M&OU{Rd6{#EB7d5O)9o002ov
+JPDHLkV1iHD8A1R6
+
+delta 483
+zcmV<90UZ9*1pEV#BYy$INkl<Zc-rlkp>D%45QcwG9SPW^g03JS4^Xs80oBmp9-(k}
+zU}#{Y)1IK(0}Pby6$T3mih`>HR+SC}1XPs@GEzt0#dhMhQ%O#Wl(vq)|Nc8WuISyr
+z;goTP6Gtnc70~e+JpXzHfMUAZ0sv-mEk57J|0_U2O~1uqP=Da%5diiUB5eDB3#=Sa
+zF_Y_ZK3^dnUpNm9jyMd8_~Y3$#wx61$*>q+ouf(iDiX@@baQDO=PFfY6^vO1)77?|
+z%wfG#oF=kpybN`49Xz3|v5@Q0=<t2O7tWn>_P|W85r;wTBpf`5y0u~fKvL=!z$doF
+z!);iBDDke0YkzxSKAFHKDh`A4vSnz3CzR=l6-|0T=%7K=-K#A8J8r*qAK(+2;J&3(
+z@SI50I$$b8)6Uj~sC!8%aw6nJVzXQ{dl@B^iKg4JONeeehdcLyoeM%zDtLeFuClo}
+zjDOCF)N_8XV^xYI>I=Tkb%*pUC8Y?Xeg$sI-s?bOXk4-iJSW0M6qPksj@jVO^8k<D
+z@U8^w8FIL~-z*p6s7JD&>9-OhB&CIBF97_3+v<JrnNSlVxI0RW%kHBHaJkd|FK7kq
+Z6Tjk3Et=Xu7xVxC002ovPDHLkV1fvS<;4I1
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_5.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_5.png
+index 8d59b487d820a710c5e42101263b7825c79eb21f..7beb4466f6f5bd887a82e2facb78605276d59c5a 100644
+GIT binary patch
+delta 407
+zcmV;I0cif31hE5<B!75GL_t(|+U-`oPQp+aJ-6wov&1;vnb8+8F+6}z0gIE*KpdEG
+z@fCCc2d9RBv*K2aA*3<1sU<Nnp(P<Od@f#60qwn)D>1^E+N8bT-?`^}z!qC*qUjIG
+z#5tDkkJk@<RNEmHDh>Lr<o*Ww$%LxykT#QO^ojJl=@^+LY<~qYiZz$Sv*~eIS;5b*
+z?%{b60Kgq2$nWidh^U`TNT-{kn3cz(dJqvUC9|z^fOsy|JF~9H;^OfYw|7ta6$=RQ
+zY5GH&C#eqXtl<7=ir)Kprhc9mf%6=W4t4<m{%DF~&85qeJTsmEV~h!@<vjPL?WKAL
+z0F+0u5JUFEbblhE+O!WiXU7cdl4jK_Xxt6UP8ahoNJOOLf|gEj&x;mX-U?#4g9IxJ
+z%_=BV8cX+s|Ko~TMx;Z|Od)Cov9$D-o$j}Z-8{eH^l+akEuBBjRJB^;+*m8w#2uHt
+z=PG-oEfZWUCY<M_wZaGq(}ooGUZfAzb;ixa2mFUKHV~AJk6r)(002ovPDHLkV1i-^
+B$Eg4S
+
+delta 512
+zcmV+b0{{K71DXVoB!A&aL_t(|+U=JwZ^A$r#-Ah1AjpDXh>B(!HGv=~<URsfCMFjo
+zL2PzGERzi%08uwTHAN5zRP}PAS=dBF5M;^3O{~|v9Cz)tESc#ggtP&E&-1*00M@*G
+zz<-_!{`r&wN&!{d7kbk%00{N|GTgD*#49X-rHvtlcF#_d`+tj%Zz>@9tRg~;0#?uW
+zLU*6S6#)Q%j#Fd9+sETd;7!LO3#^`iN4V)Z03hPz0D#5M!c?k?A@&3+AG)Ku*Bn9n
+z=K5}EH3h=PF@*;_vX1;>FgSh;^TO4nsEBG2s0t7H8jjn_dY=e*#N_LZ2`s}Mmf?<(
+z21<nkfaA8%c7Gdxwul&kGT9RnC_!zvfsRw#6KK(td+xOY0v_Sz>Kvo_MqV=jf&$a}
+zL6-zcOVDJsC0O}BM)M7xdZ&p~9Xu{orej(v>3++3_7unj<aV<KnWlok#n<~=p)q7R
+z7LW-JwFKHRoK3ugg`tX|8&2oikOZUdQ}@8i_tEV3jd}A8fW;7D>TuP)3ePOT=i=4c
+zp$ZTAIyHK$-vg%ot$>mQww$Bxx}evl=yR=NT{&WRLIc}#Yy#*0F8D1+|DXXSm^!xs
+z=N3SFqS@^;>bUN@f;zW_=N6y}A#NE^{x2v66gxkmMkCbw13fMP0000<MNUMnLSTZb
+CQu5#c
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_6.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_6.png
+index 4a95a954308c89c917da296932387328d6877728..3c279f7165961b4215f332065d76c1ae2d55b56c 100644
+GIT binary patch
+delta 325
+zcmV-L0lNOC1mFUYB!4GKL_t(|+U=IDP6I&{g}>P}D1ty?sHh}71tF_>2*lR&3<R;N
+z3c(A2Xc4Gp)1skrO9-N3+cc1%+Er@~3eq%??M`P4B>U;PKXdQNoPmn}N|I)Bk;k(Q
+zJny~$&>Botjk?qoe2%)JtaW%c%KvpFsW+Z!Q*qxW@xw?qD}P*$^NJP+xVV0>YX0{5
+z-R{PV_+g~O;7YB*RFbr=Fl%|m`;$5GTMEG4{SyH3<*7LdGxaBPZXOd#YoOT~G8(<o
+zXzX!N-vyw1c5DFZ+grv)2iEvuq>UE*vq+Ll3oiU0Xm*BQVl2D4!UXNO(n-1IlQ&+c
+zcAcb|f_CgIVLop>bDEE}ZPmrgxUu~g9bJ-UD}Ov{c?XO!W^wFC`#WY8-~Z{cs#xX&
+XbC%HVpR7^d00000NkvXXu0mjf!|R|?
+
+delta 525
+zcmV+o0`mRf0;U9zB!BHmL_t(|+U=L2Zo@DXMX#fxf`Nc4Aiy6GG*D1jxKAkP7ZeW^
+zPy2#ua9|*xF*FSX6a`lXR#goI6hvhnSRB1Lw(GQ@npCqkwa<O`zSp{J^7MjRt_U|?
+zcL6sSFdFjV&D(S5bs=kfyl$=%z|KtpfhzM^A!`6&*NAWmXn(-Ux499}o>htp+dRKs
+zKnUC>005@x7=^4cO~>tn_b=%b7F`NAS1Br`p%e}P8IQ4Cukg571WiFu<+S=zRCI4|
+zzZR77xF;g=b$Nj86mAxwT*Xikk?-(xaJr;8xSlKDzL5pOO#2F1D@X1v+?Ks5+U8ai
+zXgM>%^stmCNPl_ab4ZzP=@@!rxLmKCU9KC+a3^@=sbfbWaN6(s5tO3pK=h`J$32T}
+z4N3Rftk-d!_B(q7`U``?Lg22PZMh$XIR9g$0R+x;mNvL!9BJhW0Hg3revVl)C2R<s
+zRIaG~P6z0L8IN6dGuoUq<BZ4F+)cPsz&6h@naw*QJbyylXf((MZ>(p*7m}av&t}FK
+z&dIP<=y{)+)d$^(q&Ohui8E&teiQ=I((yKUkbplY=16(stxh-C1Lx+bF&8}ePN+qA
+zx*Ha_7d-e<s(WHGo5P&t2F?JeA@ISsVk(3#A}Sbsv4Buf_kTwJM!+v?fI}4Ypft$<
+P0000<MFvhpu0mjfZ4C3U
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_7.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_7.png
+index 948e6faddcd90977061cd1950bf9e0fc94274253..d466b21957755f091a1514883e963127bec8bee9 100644
+GIT binary patch
+delta 146
+zcmV;D0B!%D1g!y(BYyyNNkl<Zc-muN7zLwX6pVsVFw(%IFTeh~_3ZgiwgLbD|NlSf
+z%(MU0au5@#mhXS^nPJO;Yl9>B{{R2~pXL_gli&CF)BlWhS7_%5WZz;-JQO7+N*pr^
+zM!_f;1#~GHX;H*dvlgYUVS_$i2TfCISOz-)O3_oTd0g#^01E&B07*qoM6N<$f>`!M
+As{jB1
+
+delta 518
+zcmV+h0{Q)|0iOhrBYy$rNkl<Zc-rlkp>D%45QfiFQNch#H4u;oC>kgzEZidm><NYk
+zhNnG2wFemRV*~~i1O-nAqA3ap2&l$9uv~Oa&W@9AYC$bka+Aj2f4}d}saig~!a2tc
+zoOxUYoL#`o_lLXpXPO$C?DK>Ac-x&MK)I@bL3{8<004lZ?|)Oohyny~4=xFqBBCdt
+zft#TR8+f}8P1eD@z0c<vR*-7#m4svAkYNQGRxOYVq4_FYz~jr4TY$xSC)`&wjr%Ba
+zI$*{oQHB+N){GS~>qfT@=E@PRvA`k60`}p8TW_dTB@xTb7Rn^<^#NtE*cCbCSWI?t
+zc7o;Y2*Nw>WPf!E$gqM{xNt)G{dF)uf=B>qaL0}Wq*?<+Q48sUd1=`yLJC3>RwK%N
+zfP-iuc1;bGqa?`KqPL!gd~qRiWsBU``Wg|wzdmIFu7&pbf%kv<jD|a_fbxJl;Iccz
+zir2ZxvFPPcj)mddN6}l$Fx48Cn{6-ahuoqlEsmJRdVl5hMpP!Tbul`81h^WoUX5x*
+zWfDUWM$SF%cEK7Ea=GLbx8D1mFx9$OI<}JPCRmN=gnPH*-|g61?{n~N7}7N>bkbQ+
+zCUKjXQnU?N(Kh_cVMK{Z$0>nW)K0tq<TRATi~(N%8C{%!ABPw;?)ZBLT>t<807*qo
+IM6N<$g7p{m&j0`b
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_8.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_8.png
+index 7d914c9d19d4c8e9127b00771da03a940aa0bef8..07be8493b45ae92c4451c48fd91470de457f94af 100644
+GIT binary patch
+delta 339
+zcmV-Z0j&Pd1MUKlB!4wYL_t(|+GAiC1*2dTi~=&je<bke%dh|Bn!`k{<;eUEH{PJg
+zk>Vg0YJ|qMNAEBkMY9k<x9IWL-wa`<at!DplCkc}f2xH5A>TR5@S-^A+M{<2T5>|P
+zO9RM2mYWrW4+{}uLV=(I$VuTUf*eGvWh6$?qc6Yyqx+N)*nj`zGsBgaUl<q|7#Q+Q
+zq!?+M3y>{cb@~yC*u8r%C{KiU-v2;}Yit(Lv>-x`)5l+b6K(mudoLKC-FZO0g6Q$r
+z-wY`;4#D|KN)ilOazYH(9=#(w1c-8g91k1gzQ>>bcdR@G7u!|h!np78r~j~$5S#BA
+z7#J9?%t&FRN=!KbOVKdP85kHCoMibJue|)iaPQs=xP{1Um^!LN0lut+EyWXKIaPs9
+l#+?5QqhJ(_f>A&Q005DQoByODNmc*=002ovPDHLkV1m%=ok{=z
+
+delta 437
+zcmV;m0ZRVv0?z}GB!8AkL_t(|+U-^$Zo@DXeU2Iuut@_+fk6&XG*DnzxFZzw08{Wl
+zOQ(V1Y6lqaH3ABXf-8flYDhpqRVly&jiWSklekG!k}pNF9n0_i=l^UI`|T5t3<D32
+zp1{Ki40I-MR*Q?iA0_bKzq?T&1sC~`Ii^_td^93J>ez6zT7QUZ|NJP)*1AOvLsxcH
+zFvmoyhPcNTXe~OMd)>JpCx5;zIw6n;m$43y0D#x&v^^V2Am*6=fY;#>V`{;VlC%z<
+z&vU3HMy^MGzn0AjFvlbSL=hMO#?;D)scL67uO?Ay!<_do6e$7C6p|zXl#(!X9Z&|Y
+zQmCpZjVAstW`C|K%rUh}i*nG0{}r;!?B$pMK<;uIs=!;h4gDw~%rQlk_lw{Gk1=vz
+zvax{22>D*0z<B}dYH<}oRUyF-oRgbuIGcNwb&v-S`5x3AUi1%~<Fwn7o3G;{iEG(P
+znW;O>+Ew7SPQrl4r09sUJ(XDlAgA57od*d3*ldznQ!WBLxvtC-Hk-(C06-mZEdu?s
+fyeH5TxL5oE$&%eprsne{00000NkvXXu0mjfwQk0>
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_9.png b/src/main/resources/assets/kingdomsatwar/textures/particle/boss_water_9.png
+index 2e59e20a8e0c26088f6a4a080ecc2fc0f387d826..163c6689e7bd22a35a73a84ad1367d31c067d6f4 100644
+GIT binary patch
+delta 512
+zcmV+b0{{Kq1DXVoB!A&aL_t(|+U-`qYr;SneJL#n#X%=4HiJ01R=Z1!e}er7I<!Mw
+z+M&?h$*C^=8yu`dmx^e2aZ5!c1WAHFKq_bi(cwDXk(fkdR46oWIxctjzVF@pz6;>N
+z!+!_2%Vt6dVFz)XtFw-GB?bUxwsf7u(XQkGkgIf%&R2<kjepg;y#%m|LbDG^8lWe3
+z4FT5GDeg)FIcNZdW*;s22LSN;k};@LY{-c7!QDMzXEbHDWaI#liul?1{{0&O4Bz*n
+zfIgU9rNibwAFoV?jPpTcl00N>L0p$1B~)fhl-naiMv^ozk*`9TEs?8qAV~vMp02sA
+zub{3@5exWGZhw#P@zrAU(P#+IH<t$4?ffB014N@CcM8;$35f-K5XW=Fd@SI@`RU1a
+z9nVdpswop9YYQT43tHNSu@lJJg4~q^qVE%quRs`TEMsaeaXe>=(Cg8ABhCjMx!+L$
+z*+iJDDH9gCIG#foY9>GEVMR_2>*_JmmtLXSXXMn?G<iT_sI4WptAdSvfJ$FirzUdR
+zfKm}Z9xl$1N%E%s>ngx;BdV)Y6dUr!byjQE$?vEYubRwCO4@Mji0$Ne6hJl+<^Uj_
+zuM+y=S*c@{X;17zc)R5e_D4ivRpU;`J$Uf&C-4g@fln7>VlUDF0000<MNUMnLSTZi
+CHt**E
+
+delta 452
+zcmV;#0XzPh1l|LXB!8tzL_t(|+U=JwZo@Db#h;^<1Z+}4O9FC$qD~4Z9NZBCc7Up2
+zs9>d2LD4|e1C;j)g9VXR6g+*vn$m$tD~Ki)cx0~fr%voDU8SiXiX+Fr=V!k-VV(PD
+zoU<&Pxh?|EF5pVH<9ay(08zNjUf#a2m<FeHKmi8;;W@T=cz+t5PCx~GUyrvpV!fP*
+zU_L&H14{U6vn%yAb;Ht_y;fz!h(Afef!Xh?@B7UNI0RX3cBT8W9r6?a&~w|`F0i_@
+zAefI24i@qho@4LZgKjG)DC8*?(||Ry1lhqup61|#ZmR^BrL!R`9at|X;@G_*m&0>x
+zHX6>%9WY6N3V*H>P3xHa8^CMFvYN=h3hp^JLY^X`L>W!XB;%_172y#jrDr+C`lsP&
+zID_iFUKCNBwS;G9f7EeY%z4H7mLNU1or80Vu_ZG89$+C)Yd2yMp0!$DZ;9CV$Gcey
+z7SjL`B}@g3D9OP&#l~>0S8?C>D_u}+u3yV5;aURZ={?3N7F8es;@WkyYh4T179guL
+uxWkqRIs-TUQ3?Q`tJlka!9~FT6YvATto#Yb`4Ub50000<MNUMnLSTXt;nB$e
+
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_drop_0.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_drop_0.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..89ebb91c6008efd6e9ff3fdb36690c59fed4a2e5
@@ -25458,36 +26154,36 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_0.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_0.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..12901178638d03ac5e23061673766a3eddb02c2c
+index 0000000000000000000000000000000000000000..f2feac24a188c965a3ee3a7ce5d9589ebe4ee839
 GIT binary patch
 literal 428
 zcmV;d0aN~oP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004VNkl<Zc-rlj
-zF>iw~5QU#Bgk>zG46VdKhp?nm(k)Ww{Nm1?I#jCEp>!%sSTbaah%6VS3ta#iL%<5q
-zEZhXP(EIMr_Y8S{{lGQj23L*=;OYQYpN}`|W%>N_{`G$Vxp1bh{hWRQfV_QvkJp0D
-zdYS3sT4Ya;55rfWDeE?f)nZP<C>{o&OFS=q4FUk^-GWQRWqJYt1im-k6r9Pr6c;ib
-zX9~K6)kuUK1fWuWhuReoRhTncJ`0)Ra1`S?p+jvr)COl1oKf7(+!77|T+Xms%=-hJ
-zE4k@7_HKciRU2FrsL4Sb<TBC^p!(i5ik3+W^eQwRKpkSxF>EuNrYOW+&LCvk>WG#>
-zc?oAUYZGtEHW%+-fiQ|&$4M1&IjgNFLXshzkf<Z2XO;+wd+)Zkmk8NuMn(W(6eIAx
-z3WQ>_Wajds*XkZIaYEy}V7uER@I9jY`{5{xEJ@&dMp<8c8Etp_Ui;H;`2;WlG{qma
-W*TEfrJJq590000<MNUMnLSTYPEV~B)
+zF>iw~5QU#Bgk>zG46VeF4#|>ENw-Ly^NTxo>QJdthtjDmVabpwBC=eRE_4Cp7-Fmd
+zW#J}cgx+^|zGuku>j#F68w?yHz~BH*n~yi^Wx0NN|N1|GTsYJBeonstK;AyT`)k2w
+zz07oREwZP_hwdv-m$eCEwV07Gin{@563<ItfdD{Sx8NFanVtXu^J&oE6kN!<6c;k>
+zX9}8x)kuWw1mLXv9(B(^RAJ6&xfU|T;VAlZLXW!es0+?0IHS0m_$3?w_?%(2n6(GE
+zRC3#KY~2DiD-&EDsLes_<TBC^p!(c2ijGYS^eWUHKpmpfF*KP?T@>OzXAm+qI-+Ay
+zUcwp8OyYIf=Hl%u5Js_aoKz8?v&w!VB<aEli8@w#W{Hrv4{j?!iI9zEWCajLadDbS
+z0ioC|nfScuwQ9k{#tE(Og6(dP`824M^l%hKmLz{~Wx-cnM%&%K)%)?cd;}N)>f#Tr
+W*TEeqeg`-J0000<MNUMnLSTaI$iKS)
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_1.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_1.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..c9a394ac5961accd994af09682b97e819724ed6f
+index 0000000000000000000000000000000000000000..a59f751fc1b650be244e7e5413b08e4805e06c5f
 GIT binary patch
-literal 409
-zcmV;K0cQS*P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004CNkl<Zc-rk&
-zJx{|h5Pe2fqtuGjk%0x4c7kq5o%zN51O_Gsy3wUwI&?xsksG;-S#p*!aqQTQvgDRn
-zwW9ZN_bz3xZyy-4ZZL3-1O_KCiFxVe`H_x_4rh4*0QUa*)vp6JxH7>3V3th*K&@9x
-zwO%dzAz*;}N<A&^uh)VQ;JO7i3AWkp(;SEd2LP0!x=IT=gNsV`mjajCuE0q#^nsK0
-zr&6R5F!FB4?T-@#&htz^MI}-29N#}>Jb|;kXh0Vc`%J`Y5()r|CP2zuBup1(*|c>&
-zqEfKg?w#Pi;S`lbDJneN-Nq9LU8(l;_ZGt@l`c?Y3AN6_q>Hl9yO0eSJOfSao757h
-z3109#y#>C0HZ7fk=bDsn8F{}2h6~K4`cw+c3$7Jgq*(G08n!a~<3tKcwe>qo+JscQ
-z!%^qivQz`i3;yrk2i_@$yTj3Rq3wSBTRsvP33RGoK@-w=k0XP-00000NkvXXu0mjf
-DIW)BB
+literal 418
+zcmV;T0bTxyP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004LNkl<Zc-rlj
+zy>7xV6oro~L=>z@j2*hP3rsCrCFVYHAE8614rMC~EDTH)Rpdm@;x4guWn!GziL&G_
+zv54S1=l&V?{_%w|;|?RoBw%y_vyd;ny*}%s(uYD;3;;gAe}>IK4ObKn0E=X<0I2O|
+zt+t!>FaikN7wTp8*k1|SfD2hQiD0|^F)jmvZ~#Cq%3ey)87@jW+!VOnb_GX`p%1Q8
+zf5}Ch05b1%+^#aA;XF;uQ<M@JPx1SghYKiVWq>Xr_E`(7MJNC)Sb%os5<#=DNai>D
+zBWMbC`=b-?Yfe#0<f6pW!+p4bwky@{{=UbM5tqsZvY})N-Ry%|7iaYkDWA(W8?bc`
+zG;PHuw;D>}8BgO&;HziT(#d#gMERDH_b#xqz?xiNa)D*Wjblp`i(bW6O&PtQv_tLM
+z`kX~=LLG<G*~~L>r6^#T@vBn!;GHg`!|CiCPsjV|Z}}u(63{CC0nWJBbow~iG5`Po
+M07*qoM6N<$g5!R=-v9sr
 
 literal 0
 HcmV?d00001
@@ -25513,101 +26209,101 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_11.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_11.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..62bf36c9def8f17d229ea10fd8e9f25493dfd295
+index 0000000000000000000000000000000000000000..bb69cc6698d9f6dbd39f6b86092f8cfa621e0832
 GIT binary patch
-literal 512
-zcmV+b0{{JqP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005UNkl<Zc-rk(
-zJ#WG=5Isi~R$?JBbjXke7CJ#Uq|W@}{)7&lIy75ZU|~S2gg};KIg7i*k&|3vC!u2D
-zB&5W4?%lon@Il@`zTln`z@6n`z}*da@;$iStRPc4M08TFWh#fy?;qH1R^{67g+sbK
-zcpE@mRZu9`_BXZnhGZ%SAr<j4ByfOh1WfyQ#zLys%lU8vY+6T%9>ahhf|#is004wk
-z006LF&h<^IAX9nchwWq16^fvbSHAnkdmlCfpZG^~QkI`lE~G-ew!v9Q%jZQB_hLY|
-zd1))HdurZUNGs>KkT7MTUn6>Zed(ka12te>#&IEa(L?%m!aBt^2qp+{zgCPSP$M6(
-za$_Ow1ix_MmjmhUP*G%_?L@R$G4aL>H*qh(NuSGz2&uFIurDB2{3AN4uw#taA5Z>O
-zknRq^g(OBP)_^dN>)@lV<Nfgj@$<}?Xc&;a=1Rhw4<s0PTLL=EP)J1pKs)NYOgOWL
-zWIq|ifEg(4_Uo!~tn|)TK71tOLXs&9bz599dhNCIm6K63;r@7nMG`m0Fbjm7uN-Dm
-z)-a~a^Ik(~QNv`B#C7lLXZ~+09s~0DWAZSdOa1^bIy^~goP@yu0000<MNUMnLSTXt
-CmFF4&
+literal 515
+zcmV+e0{s1nP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005XNkl<Zc-rk(
+zJ8!};5I!SBWUNRG9Wt<#g-*~7sWZR0KcPdX4rMC~EDT7M5Xf>YXK|M}a?JTbpkm>q
+zNWpgQ`|jz3ynlSbJ*5YCmIr~m6X>TNTrOr%stShLpjj(b1)twPuw2ZVwcjI$)q0yu
+zfW)exR<6x?YfJmSDOE*;R7pg75peAQY3m_@Pc@?%%%{)Y3D|D+fn2#C^?>e@RHdo_
+z06<6u0HEj7XMK|@C{=a#VEdSaLeaa#s?`13`tE(ejsGwkH05WM3#m}6ZE!}j=6y0Q
+zF7kl(S!pYEEj7Ox&06QUkUD2Htr5Mwz64#2ff}$7IWA<kPUyPW2Eil%jP{OxOo1yV
+z7o2hfMzf&RM=sKGV71=16q$EB5pA!Scw@v(+-q=hNeGCLN*e(C0*b|dm<?LqF(fv-
+zeR>tF)?4605~CDrK$yiY_*K{OX19mpX%tN~49H&dW&ghoBpA3a0i$Ioq$1{Ojg?u>
+zXtRf8Kk4KFGf>#=H`ZJ*@WY9BAIZ3oBxh9n;)=P~UJHRI5!meZFc}xb8OyW<LJlVm
+zqnw?QiGe2%rF9LH$+&36)CTa?`OT){Yd{`<OdbS6@&~~3K}RyWdU^l=002ovPDHLk
+FV1lbU=H&nY
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_12.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_12.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b7caf2db93ec2f2a2518248af5158b845e5e5a0
+index 0000000000000000000000000000000000000000..38ffaaac0d14fc5cca506c94ef7bcf7cadbee334
 GIT binary patch
-literal 516
-zcmV+f0{i`mP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005YNkl<Zc-rk(
-zJx{|h5PhzySV>f=3lalMS;|D&keK<!`~(Ij2D;IOE(}antH_C*#Vm1janBz#NL^~F
-zL+`A6@9y569P#q{j&q&~&U`Ke&Q4$&yYT#Y?{k@2w<u&L02phmbt?ei?c;NN1v+p;
-z0q7}Y2G`fw@bqvujsOAgGj_-bUuEo_)p9Ya0_GH7t=qx>7>UVW`c8w_x(yM8YII+*
-z5Q(V|$o7%}j%Gc23@Lc%)VgKCRilq=w>Q^m6=1}NLS{V>4PNHb3vPWJnNf?V%;g}s
-z{c(O*v|JUYF@?J&b~ECt;NGiLlP*FkKn~mmbZss{0&ck7F-Z}Z4SF@7p^({;NUc8r
-z4glC!DqaEAXaT^`K9{-lj%BLY_LUO5Llq~m-fXd2E=0FT2H>HVa9SvH3Dsy+ssRV?
-zZNYl89R%g(-OZS*0JSCW0m5GRc0LUp1GYNg`XAf_zMjT<9rGs>SZ}t2MdJ%xsix1;
-z&75ZM(?IM+)VIM3Dl}%E(Gw>>$?QY`Fuu*^>n*kWvQK&wIvEMNt}V#!P>K1h1OVd@
-z5+U#;0$<-h03hrbbpW<CJ%GLU@2_Hq2v?2EhslM&sPhXAVLz>K5rE790000<MNUMn
-GLSTZAB<4>5
+literal 511
+zcmV<b0RaAqP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005TNkl<Zc-rk(
+zJ!=Co43$DSb9V%?6gqTCmvm~n6*~79_a}7d)S=m$rCB<33JJzB&f+fCp>zBdE|4XL
+zz#$pECp}3x`1bw@mpmi5@VOGWIDv8Q!t3*6%w_lH0F9^+0Iaj&-W&h`;N$Cicm*7|
+zWdQtOBP#HG*4g0Y>0uZF2Hph^5W!Go=wmUT4XS`m*ke9$5)_jdouWJG>%Nmjls4qI
+zDH7ut5NR0zP7*uI7;^B`*_%TUTxoM;yT7|Ft3aUnpb=FE#DllBh=P+ZL}t(;YHQI8
+zPQQ@9qzdC)_xmOGGm3%nds1l|8QEh3ya7YtKA>;&2}-3;m%wi>3VJi0KqIQ7CMACc
+z+-{}HS3qfl0ARV!Z7rf>S=ww{sc^HCc>>GT8W!^zx<%3hPe~H$g|-%;v;nC!gutT`
+zELZDZ(9pd58HXysZN+<lvB%h|<$-g+)CVE`lY1bhX-?~$znH*sweBsNSYWAim!+RM
+z&py@zxff9<12t4`#yuOxN?$~PCISE~14p;nlG<{6Ec>E2q05LWfxI#Vve`+TPFjE2
+zU=F;9z|Zd=jS+g8^#I&GJo~HICvyE`awTx?^ACYTLae~u5_SLp002ovPDHLkV1k;j
+B<M;po
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_13.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_13.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a612a91192b8c00293a9362373f7ecd4ec5267b
+index 0000000000000000000000000000000000000000..ba3bcf813c20ab775a0a75c3712c9b7bf930f3fd
 GIT binary patch
-literal 543
-zcmV+)0^t3LP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005zNkl<Zc-rk(
-zv2MaJ5PgRbQHUZjGO)lxr_!xb=YDZNp+lz*Wh)CT3`mtwkY%i}xJw*e9LIKGs48(w
-z634lB@BHrU(A)bb{?Z2cW4i}1?EAs%^J9JgQwXd#yT&*li!t(vkb^l)pUVrz$*AEE
-z0M6wF0Pykkef<(JaNQNW1>TywTF!6QfM(Z*^NJ;f075|wJnUP{&*epXGSWH67sMdI
-z+-A%{(2*4YfK;Wvx(c`>&pYj#XXa#S0;x(`E$7ba7{(~y07+FMOOw{UZBms0fC{{~
-z27;-xo$_Z6&P_<=)IzWk@if~`UF^EDVuJ7n@bdKF)j}+wJx@rbyGnK#D?rzpOI5bU
-z9pLdA=n{+p87HGg>*a!s0WXB~2e97kYF0KwN87F6#i+dyQb#R;kc#pw)m+U6+-fvI
-zE%3k!A?bJ$;WFIr4-it3VP=3MnvPeDlRS%W#oPTM+Ob(CUvH?ipnL6xK0$_pbAY1|
-zlKP&AD72v%=XsX;s(`LK57-+=sKfD+W6xyD&n3W^R!r9RN>+EP>wA)CQFY(zL}X=w
-zY_^4v283*2zUE!*qc)@UW{1UW>S9I!^zkI90-?ohTC?_n_CA(x_Xlw2j2ZPQ-<$pm
-hu5o_<HTxF<`~v(TaXW8cc>DkW002ovPDHLkV1gzx1ib(N
+literal 540
+zcmV+%0^|LOP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005wNkl<Zc-rk(
+zJ#WG=5WR~KQHUZjGO)lxr_!xb=l<gUgbtlLl&vhVFd$VzL6)(?;x2J?IsBC{AS7;b
+zoXfp?_Peu#AD`cFOH1I!_DEpR^@I1<=Vts@3RtbTt$8{ZW9Snh1+&?yI_pt7Y{jeR
+z0RZ6Z=ePeB5OD4CVc-|GT+FW4fOaKOvqXn~bP|b&JrAZ&)mdBSk#7t4@g<Q2m~+N_
+z+ybLMQdPQl70^JAcRJ)}63nv{rK(`Lm|3f15TkqpBvl1@mR^jxNmT&=K%S*$C9umD
+z1eeYL*q$jkH6fK%3&BQ2mzf9UiP(I265a&fUY@*Khy~<+HelxpxP)cfbE&F}c?Y;t
+z2T6z_1s|ouR`;WVjA331=}%y_-Zrc_LtEQ5?`pMswPXXgZh?>ri#*d*%?6w`nxGbF
+zVx^F9IEru?ZgzVRQlVjHfFqiYSB&E#k8j1B-99?7*(P6aAVQ2k4Sj+PC1(MLQb_E2
+zBf`*uVuBZW=BfhheIFnP2QrbNEfHFB^)u26un91x6(d`X=2=LkDZseMqw2oXjffqe
+z$k~=c8W3c_NWop~qYk6hdJFUE#KsJ1@WWByd^%}Z`#?Ki%Qw3{(BLj+q4K@zzo1X>
+e$FJF4B=8Tz%y2#~^t4C-0000<MNUMnLSTZ0E%dkm
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_14.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_14.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..9b7e9389bf964503c58634582060bfb7bfe292e3
+index 0000000000000000000000000000000000000000..86bdb66bff765c655038b20eebb3056840270187
 GIT binary patch
-literal 538
-zcmV+#0_FXQP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005uNkl<Zc-rk(
-zJx{|h5WTCaScw&>14tcMV1cQyRbuWh<|i;PF~9~(Svq7us3=OKbTLa@9hW=Dp{gpR
-zTC&t!FMjVneZhyvXE^2>!I9UAz_?FgF`tR@O|#wo&P>vgKfSy~5kM^oHDE@<5pd)r
-zs=9&K_m9JcATtS)M<?mrUSAF;K&*FUYau`_H2WqY2X&if>$Ff3B5sHmMp|sCMSg2m
-zw)&KytLi3-#5j;(5Fm#wU`XEq0NB(ZClmC*Vm^b+B)_)LXmU`;LjO$lY-;E`aCI>a
-zd*J@=MrCSKBZ6@ds`u9<bVIY+rluFTtZLB<V+~va4#hH{=gO+a=vJ&*?A^^}T+T^)
-z%l%rHl}<ncA#%)2;v|x>o{8}QR(0cee9tHOE<7CE6P8Fw)_;AMdJ?u52hziR8S-Yt
-z0X-3)kTx|iJ)1yoQ^;)!0MG#!tH6`+2Xf%PYEVMs2DRe8l9Jr5HKspZM#bkk8k}{=
-zj!s$Com}X>3zn;57q`CV;`Ia&q%vN9F(VlYO{z11DAq-R2j>A{ltQh<Jb-t%^q*7#
-zy+bK=u>gz!;93CWnNF?Nz<UWSSA}?m5&-l7liZ@@>JWI;SWZcV0G6xbFy96H9De#V
-c`xgX$0HA7Gsbm2@i2wiq07*qoM6N<$f*9TGJOBUy
+literal 545
+zcmV++0^a?JP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005#Nkl<Zc-rk(
+zJx{|x47IB&r^_i)h9Y%ffd!_*R*AX4n4iGF!~h#CW$BOsp`s{_(&bp<%DwtN3RD$R
+zBb}7Gmft)3*>}PFhbK7ZGk_yMCj!Hm!)!Vc?W=CRdCyh0V}E>pO(K9k5&D1~5|)9Z
+zOQLBzczJt2TnTcOA^T}1pPQ?T{Rud`w^DFc0%U8eG=CvN4s7=go|1(@Kwy^MX>psB
+zja9d%Y}uyml1K~#0*l&vK%c(_05DpiOD33s*>nQA%51JOphb%A1JMq*bU`4@4~$m8
+z!7tCp;SAi}UVE7utwb;vg!}zegf^uVF1Z+R-LzsBhCXl!I8@7!AAu){(6{5J?a*ko
+zQ+Fyu0NnB^xvU#M0XLXy?<e2RJV?z<N(RtXx6umD%ECL0h_FP$P5rWN;Pb2Yi?Ba9
+zkO!wWTy<*#M+uOKkRXj#Fdmgq7!8Hd002ASViynz3dp8l@X(Q3kdd@|jpA5KN$GZN
+zsk#tHarLo;@u*A!kC4Go3wjC67uBY2vEf2~4iLIFxBXJCWSDYP`*xTD9=s34u2K>}
+z-L#wK{wH-n^is-GEC3?_*d72~rSo0;z@r4_i%L8~82}PMSs0X39Rg3fmU9vzfcc_2
+j%y+?Wf}cLk{sn<=(J@vbkk&Tt00000NkvXXu0mjfsV?w8
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_15.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_15.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e02c23d23be8a5ebac11edef407df60d8c33246
+index 0000000000000000000000000000000000000000..f16f41ef820ffc83b96cb0c26cc09fdb9a480450
 GIT binary patch
-literal 586
-zcmV-Q0=4~#P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80006JNkl<Zc-rk(
-zJ#WG=5IrMA6s$;$3@mhksjyXI?l107=+LP{*~$`@44Epb$cdcAU1IC%+}UX=%F>e}
-z@?qb*d-v`_#MARD+|nj+W4n0()1Pj5e7FYyfLgck^7ek+04x|~^JE5x{TAlQtoN+e
-zEdaov04HO>huUtl9v8q6@LIRQ>;V8|nnZ(`3;;LRWMUG^0D&8P-&@1pQ;m)WG3Dqb
-z%+$ISp>^H0>A(dpg=#eHHfuPZ&T$QNwWX*xM0UnI>@$PG0RSr1gc-o~#{#Q$>zv3m
-zF(^AKAeS`&;I-ohk)^qFh_e<9XjG863|s()s<CQx4<rKWvbXg6WpEle?6*+s)`Y<E
-zZ>1WxJyoOK!PTB+fN3Xz>x#wYv*MM-RH_k!1`#*6k@(2TM`awcOQm=QC<hprV#j7r
-z?e(em!FzMSrwf6bP9IKKTnETBap###MJ7|oWa`#^d{%q_c~QC`tdm-|IP>6p0c$~~
-zNw4;cOvc{@c~M$NoOldHx37UAdSFK}GrdUaDe?K&RtuB{rh#5I{xCu3#yYn3wdWnU
-z;Dk6RfaB>5yUm&`LFZ7QK8L`%Zyn$ZF!+~@bL^{{*e8axUo?QcDA~XefVfmjTq-5F
-ztSvZ|ee`V@s~>j0$fV%1<-nr><V6X0t7UMUTIU>Nzy2_>j_+1W68O))jK*g8|8W|#
-YFSgKnJ|9il1^@s607*qoM6N<$f&m5<FaQ7m
+literal 579
+zcmV-J0=)f+P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80006CNkl<Zc-rk(
+zJ#WG=5Iv)aC`6GM8Cd87Q(>#b++W<E(4kX@vXvz)88TH=mJ>OPyTsPXxw8WmWvQh|
+zAs_eNy?b{i;^p-n?ztv#=XG}i$)ztmKRp5fK%+Z&`}n*q0SiX0SvrONZUeJ)I=I*9
+z4gg>j!O1n?W7l@Qx{kmY@J4sR>;VAsERB+w+#>T!l$eAv003hTeBFD7y{1|nC6RFQ
+z63aBY6QSq&-=+r_xD=|@uwAd<a6H95K-Cs0;%8^P!`?F(8~{M7Hmm@y|16yvoS6-R
+z12Tl%bJX>V2a%Q82JAsa2sCC$T!v%}IL@*MaU{loV)^|tI1lW18)$S#x*nNIpn4h(
+zOtsn_T<uu}n06XuYrTL}p=xfVYQ?BQ#LaDNKCV0bj6>@z6|Vpl00Z~x2<-ll+kNSM
+z@WCAL<?6u&Q5wN@K%S-UyvQ?A<QWus=AQfdmOO#7svQX%q|u#0<{b1t*M@nP4r)Iy
+z^7vj*R<#Y}2e8r`N^ai+WBkC5Vm!w~8w>?Zy>Gohc_4`ZQ7X6+NY%Rf+H;>wXa=wZ
+z4#yL_ef9wb>T{q-QXSwMF!+~@WA3}!S4paNRQp8<lvT|VLjd9|6`ZAFv$o(=_R-BK
+zRzDnkUgUzymIIFxD61MCmW$vxwZS>Xe*Ix$13xSmB=Dbo8C{#<|Ho-;{Qy)LdOyZE
+RL<Rr=002ovPDHLkV1nVI0a^e6
 
 literal 0
 HcmV?d00001
@@ -25650,136 +26346,136 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_18.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_18.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..945d5b4687d6895f76dbefb23be5180d48488cf0
+index 0000000000000000000000000000000000000000..0a9299890a77accf43fbc4c6d51cee5d9305cf8b
 GIT binary patch
-literal 475
-zcmV<10VMv3P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004^Nkl<Zc-rlk
-zy>G%W5XGM>gk>yt29~mviLxOv^A~sS)S*(P4y99BU}0cFAj?>0aTgq2BRjEafQ6GH
-z<wMEu-MzcSVJ~l=xMe)x#&H+WI`_ueWK`_Getcg~zzOWi=MMJB-oJh>Ye5K3!cE6R
-zcj+Fe1w21JHg7>q<{^=+u?oy4BbNg2@OJZKNIN|xI=l@jIHu#FOSPhv>-oVRld_e9
-zyXklc08AT;`C^q<fmrrc@Pj=T``Xwd2`PBAA{TuVdJ#lSngy9%|0nYpP-zpKj#kdR
-zdl0pu3a+%tZ$j_AZ?-ZZ1g*(DZw%?fQ%W1V=D}Sl0029sS#lGGGOTK-IyeAq_bSZ-
-zZ7ihV(T7)EqvfXXEDPp~6|}L%R)*6Cq+)2K!lP55v|(K-T#7wX@Iq)A>?^WUI#0lI
-zy}_X0V{{y2S%t=~D@D2cS@ySJx!wQ(8}xfL0~e`S^tdYfq*w8By}@>`yr4=rh3%B~
-z$1FAh*=xf2V#NmiUa%4#PDE6K&t8=J{y2dg^*9CC$g-T+!GQap(Otm*;up?C@)h00
-RLPP)n002ovPDHLkV1m33+2{ZO
+literal 474
+zcmV<00VV#4P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004@Nkl<Zc-rlk
+zy>G%W5XGM>L}V;>29~mviLxOv^A~sS)S*(P4y99BU}0cFAj?>0aTgq&(%3n-P!>*#
+zln*7pclYiRM?Af}<C<}YE5}Vh>$f+~CZlry`R()n1f0OWdhXzk;`QU}vKG|AN%-k_
+z=r7#^jey68`}14SkU0%;_6p1<BhP_%iZ)jyUjXfNPIQVklq~#oJoH>ETDhJd+%aUE
+zjFS)m5XL&p7puGq#IjGp5AIm*8|%s>lq{kZx#*iPh#+Ek7G!k&kIZ90ZLF`Gl2*>V
+z2N1O(1=q&rH(~HTG+Px=2W`kaZw%?fIi-zV3*fGj0Dzq~g58958KxSl2@U|;z2;e9
+ztb>w8^x>&%wA>V)Wx;&0g0ZgLs&LwXR16I+JURv1SkYC|bL>&FD1}zRp&~nN@&qi`
+z8w~nALB}zcRo&Qim8^EZ$o>{A*Bby3gMN=@;3E}_9;dQry^5FX4Yqq71SR1Vw$mmY
+zi`WEYuL<Xil^FDUwUr2PA|eU?^`bQN#|h-A#~k2UmgU3_0o?wKZUX)m-wCVp6pEpa
+QY5)KL07*qoM6N<$g5~_$761SM
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_19.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_19.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..3bd6b823b212221e46f0cba4e663ebccaca34fce
+index 0000000000000000000000000000000000000000..8105494d8455bc6793a3c83bedef286de4ff8679
 GIT binary patch
-literal 482
-zcmV<80UiE{P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800050Nkl<Zc-rlk
-zy>7xV6oro?RLixjqD~AfWT6vuL+Z>E_YpdD>QFXVU}0dYs3H@E#a&|L1pkEu(SbV!
-zDam*5Ip>muynlS*mX+Yfb#I_|$wl+o1OSx&eJG9qKt8{h*H>UZn<x_w0FU$m0My&-
-z%XJ$lC-;?_jz`^FV1QM`=?Vbptbw}Ufg+t+&;(xQ0Gv@Yu_1|&vr=W^edjCAsG5#P
-zQH}JP22M{JlLgKw%FS@D=vDuSWL^ZfBk3S`G1fSn=rx7dEU3ec$t%a1%)<(}rq>V?
-zb|{WscqVfzG)e)Rq%tqS8Fk8S!t0gE9Q#a$6*v?})iQ8ra%=d{Z+2M*e3OOXf-?ZX
-zK9eNc0xfYHun7l%zTj2`63b1A3(gs>YyoF93hoQySp$pJ#yfdEfVv66*$HZc+XCpc
-zV6obebU0A1iF`@79lPM(5U#g7k`4!_8wk!+Xw7_ZoBzQrSZ{Y`h=|}!`M~uuCMT_5
-zO4r*R(&2!(o)H?>7rX*?O@7g{px%VVTN0AI^=o-)3ju)VC(#Jj*>{1iHsJfG*}rMv
-Y4+Nq30*m~P5dZ)H07*qoM6N<$g8cv3pa1{>
+literal 490
+zcmV<G0Tup<P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800058Nkl<Zc-rlk
+zJ8!};6orow!ZMas)QN$mS=xzqL+Z>g?oa5@sYBVy0t*9EMP->NEbbB`WBkYq(SbV!
+z2>#AJ_c#yo_Wp@$Ru5OMn}B|kKh0-T`=j0$2LK=+U*DH^U_P5_0NVa;NCyC*UtgXs
+zE5Pa8SNi$!q5Bb7VADAXoJu-(poF`&>n`9)0T$eAxBc6Y4m1F8Mp0)BDF@ErW#VJ!
+zYa^nHkbd33m5E0c;ha&FJ0rM7FM1(Td2u`rxzTGddv8@3jaNj!F2pwi7jAcM9c!s_
+zl5`+6djqjy`{EFVOO->ayjci+ma4n}XEbQH4R=eb96PDf87LRmZ31V2F8t?LHp@V)
+zvlLu#1_0PeMXHX#++JIOZ8!jo1ot}7^DIh2aL(w-F5rw-g2#e*CSb8#M>}@|XhaCk
+zj!+-m7r<Z!7RxosCSx7yD3)~JaR?p_;cBxb*<^fNKyap0+bjn6%|E#dR-3IIA|g1`
+zF|b=!=cM&R>1wk@HW`!9HNwC~f}emxoj1A{xFS5WB`M2WKbDtcApmfHCu+eudoM86
+g27G%p`!@pq0H2lm|9XP^t^fc407*qoM6N<$g3<BOL;wH)
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_2.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_2.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..124cd4b75ba70e1dec22cbe7bf35569e832fe358
+index 0000000000000000000000000000000000000000..545cf25983d1f3a4fd3a826746864372b4b75359
 GIT binary patch
-literal 434
-zcmV;j0ZsmiP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004bNkl<Zc-rlk
-zJ#T|B5QfhY!U78^V}>lrl1xpuN}2nM`x82J>QJ__ge60!ipp{jS=<FjhifnxNK}cF
-z7(jyOy^r?*^7{4xkBk{SI3@v}>y0nZPnGjaafSEKuloon;Syg9sZS33tpotlMaawn
-zE_HYr>Y6<4w{o{x4O;<I)=j|zDtDU|iIcRSfVSXEaUIPCPH>SIt?u>u+DM0&U;qH%
-zA|KWTwlZV*AU4#!9#X%l+?C)Whm4Ei_drPfKh<CXHMsyH7Le~B?mmPHV#+$C{_W7k
-z;Q_Yo1FuWgwwW*qwGHBEFC#P;aufkL+q&r=%7z3%W!?1aA~1ZtT)^>kb`zlWm8g<7
-zdA?2Nty*A!$hvG56vHDH^lL$!q+qiV2I_Ei-n5XqE}~ltFf8K&<`Ju8jNwho$SNRC
-zQdln+MiDqW1=oe)A$G37@pP_;$hg2F$UI^SEVYtbS8?kWC=sTIBM2GwqqNS;(~rp{
-c;9m>)1r@c|J@e-kNdN!<07*qoM6N<$f)v)ikN^Mx
+literal 443
+zcmV;s0Yv_ZP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004kNkl<Zc-rlk
+zF>k^!5QWbuij`QA7#Ub#fvK=nV(u^QPw3F8L$j5IEDTH)m1Ux^xJw*e948KrDXJ7p
+z42c8Zd*^!xkk_{lc;uSEgV!h^aDC&;^Hc5mQe5Hv^XqQ}lyHe|k(h?C+pYlsZW1za
+zfJ+UoFS*;U<z}_;TLFXX%Dn>Pn=GPovs#dJpA8ex0dDlby;5L<%S&->JR|a=m+)X{
+zjCAKE7ytmc$o;0kR%Q(M5<@-fF%69(Okgf@ICJ5D4#YHURD(sd@f?dNBrGD|Kis_u
+z6~yE^reXEc#o-3E&4b_;*S4N83AHt1pBNICbfCVFK1MO=a^KedzGFxbRO(<|1coo?
+zGdLViZUWk}-<A13&U+m}8^q*RK`}gG(Xb;(_Ziq?gn>F-U3U#6*Y5(tMP7CHnG2XE
+ztmYWQyM~cfK)TOhIiI!eD|ZTxt5EKd!6`T#Pc;!*Ny#)}3M{pK>nQGh1WJVI!x4ns
+l^+#!2md8IPqkw-c;1`r&)IR}+D|r9_002ovPDHLkV1lKL!y5nq
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_20.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_20.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..a21b15be9ea2038fa68834fd92b2a21d8b29021f
+index 0000000000000000000000000000000000000000..99ed87ba202e9458d034f1245bf72af07ec3b95d
 GIT binary patch
-literal 514
-zcmV+d0{#7oP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005WNkl<Zc-rlk
-zJ#T|B5QfiDg$1ZmhYk!`k|j(HTP5cH;{JpVojR1QEMduzDI&5Q%URsTMh^G`5)wM}
-zq)5&e&+B{d4ujr5zF^9j!Nf7SfQL)}`1bnJtdINzpWi?C5uk%*hzJLeXDLv|QBhX6
-zvp~Xy?fW>yV!c{SUISuO3k)eop7-NrKudZ1<&5P#xn6+H?;}4MMMXGJbpXlp6XaPs
-zeho;t%lk$!WgPM>^$M8{g{hr7elGw(#32@xaS`D_<XH-~?wHxqAK^gsg`0vh-r0yr
-z#LY*s64KiOL)$rRIr3BI^EQ++E&u=sWtWX&9pEX%4xCU1k8!AX6tW6XySG6o;}C~<
-z5Ztu3THxB9&r26vMNKI3)_^u>MuE%p0|3DOK-@JTQ!IR7mmnLwR~Hmz)m&VMsEaE9
-z;}Cahfly|J+x)l90pv@$cK>gL=)k^kV;dG_1<QGY+I8TnejRM9{F>1Iqj<C3b^2Ae
-z#<bRfZ960!4LXptMXXngW}@kWd?{9NQwI#X7ZhdHNpBlo6MB|vAAInsc(dK1<vbC#
-zU8=h21HSlJE=4HF*?iw02)fIIiL8&S52XLkhJQl9FAn}G3p9Tg)&Kwi07*qoM6N<$
-Ef=!L-TmS$7
+literal 510
+zcmV<a0RjGrP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005SNkl<Zc-rlk
+zv2KGf5QfhvDxxS-hYk!`k|j(HTcyl>;yyx$P94ftmat^VRHZ`3GK;&|mScQiQYcc@
+zlOj1N;ro5}-(kq}%NxuY0n8k;3s_wH$EU{!y{>r!ukRnfBftd95VzqC?6VXo<0LQ2
+z=}O>$0{{@Uh@(*Kw(HqFAVw_#vTHO8qjrIW3*+Mzn^p320S5dcy)|!aF+v$p`T&yq
+zJJ@IG_#UWvW7k?>wWo~3K1+Lr1fDP*YNyEWb-Cgw1j;z57R9<Fz|!vmVQ^Pa#)T}I
+zzUC4!`6#B04=aJucEYDDHE&wiEvQi6E6T1L#U=pr2DamhGFZluz-Gn5wR;Rg8HYFu
+z2f>ZCa1E`%$N4_B?1HN}SCsU6z-XsY;LAAD>(8&My99QMF>se44DQthc~PqVy@05j
+zDsgcXw!BbLhQeLt=$ZqhFXhJbUkfpTzHnz7=0ypcRYGhZbh+OITh2EP=s$`N$5X3a
+zR8}bC&b0}&%OT-p(1FAjvD>b-KTJV=DOPY-2Ml@^<VD#^uMIy}^di-L@WH3z!|_Bm
+zt3>n+7~uoH`dBVSI87yiWbzji>5u<+!@nWm8|r2!3@DzEkpKVy07*qoM6N<$f|cjz
+AssI20
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_21.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_21.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..57a895fb0317a99b041b2310d95142357b7b268d
+index 0000000000000000000000000000000000000000..3744d41be4b733886b296543a1b9e27f711c2f78
 GIT binary patch
-literal 531
-zcmV+u0_^>XP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005nNkl<Zc-rlk
-zF>iw~5QU#n6hsheRCQorDN8%0-6D0)FYZt1(5XYmPMI=fs3KC=AXwZ5M~*oghX}FM
-zk_Tkr@7>)y%Vw`{ADD6kn0QPsU^e8Z&3bkAy$I*{{`tlG=hwIy*sNC_H~^G&0|0n=
-zew@ApPY?Iw2%sV#-2+3Rd6r_k+h3P~7B1V_skb>6;e6CKlmKK|HyuIdh@%kc-O}5T
-zvmPh_uoh0O>6u}aA>$|n0Bei7GQiq-mSRV$B~>ytY#9kW%qIubS&FKb03fQ`*`k3j
-z+%;^*)c;pP@+@_GpsX7*QU%f1Y+yZVE-HT$Zq_S(Q%OM_(RSe4KFlU2pf)e-<}`aY
-zcdjcS7uCs}1s84)*o-z5u74L?$itDl1yE663s2%mZ*8xGNZO+A6XSqmnZz(NFf%t-
-zCzt8uB#usNzHZmyRQ)>w`dWrM_iY(b@V-6IJh0vEN%K(A>mn3TL4Dz*2e!LC@+@Wg
-zDaJ)b3UHavgcn?N>Tfk+dzoMWaC?*BaO6nhNctL&f>Ryfbt_h?xu}>a!T_-rB$r9t
-z0aMXmbS<Y!qxZJva8_`k-zBW@i{Ayh2wPfP7#r<jqWdGyQmeT}eHj^I{vW4TjX!9y
-VEV9Wjo{0be002ovPDHLkV1gV0>!<(#
+literal 524
+zcmV+n0`vWeP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005gNkl<Zc-rlk
+zKTpFj5XGOXs#O|AREQx%7qY-q*eWsi6Y~)mm>3wDI(6uPsutr!$zqncx;kga{S#&3
+zqzqA#`@Oq+wqo)6_JKZQfS#jw0mE}XS}x{C_mlAm-#@>2|NQE<1Ixv{0SAD*tN;Kn
+z&yW3&;OXJM8v$J9oqOP1Xf{i+T5m4vKn>TfdD}4=k2+t5Ixj2T_EH>;k={*%4cWE~
+z1%V%ga4+U%B{)OI(HH=nOEkCxrp2CCd%NT6$RNOc`h+=abE%@#0HBJ}yF>@qaK6i!
+zG>njJmij%Amlds4+Ys6X7noG7r7A?Q373m`BWc^c2i^#&3jYX9^1Q4LS7>tXc@5MQ
+zypziB0j~WQ!09OTPAa|KOTPfF>I>mW;>g}t!Zsof+$P2Y$25sycVK8IuXip@K~fb+
+z;^?reabh@wQ8+jMh5#-}+rIDWh=I4|Jo3P5y=i>ls-B84Km!ehvmRKjH^^qGpsPTt
+zf)(I1pAFwh)tJB2g!Rva0D#+@1lzqt5=T1JcpRKt0YQJoMzvIhutiuPVN5nnVqJrU
+zo#*V|a&9!VD(Y|w_Q6j+7f=y4Bm{Pqg9-IVHcOr6>hxq}iTOXAUKD=`-Y2t}&kltE
+O0000<MNUMnLSTZgF!1OA
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_22.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_22.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..a26ff103ceac6f0674fe0702299d53c00e16a7c5
+index 0000000000000000000000000000000000000000..e07f4af2edb001cdf148df6b3d0d080e1ecd888b
 GIT binary patch
-literal 531
-zcmV+u0_^>XP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005nNkl<Zc-qZZ
-zJ8!};5I#p0QLv(-szU~rvXqIkAu;od`x82J>QJ__z)%K;3I$nC<Sg!jBjcPO2~cXu
-zlASpI9=?lh^7{4xw=5CdxZHL9a50<I?Lt)W{`vJc1ax4%%%@`jfYwB!OMv&|Ufq6q
-ze!30;8~D{@pbPM5n8A9xJKuq8sSYB5ffu5JLR8K;ph*lVO@d<~Y6BixXc7ZW;vf=e
-z3>2a|iR>e|G=`B7f+{_EDPXzUbjt#rjMkP~4RQr@B*N_10Toz3?qSax<5cCPsFmx*
-zBoX3(S79M4%!#_MlVH4b$AGc^(p+El&J~oVYTL60fyHccGBF0?%LWrjDNbn;o`$x3
-zx2f=f+xjOC%%|hlwg!Mp6Fg^}wAu@Nz#+<&{olJE*dJKfX2eS&yAZO00{{$CYA3);
-z0W^u76K0QtVAVcijUZgEHo!}vYD2vl#TZ%JH!gCKg(Wd3!T{B#qsHhYG4Pym_kUo$
-z-N9&>wc5{Je>nu4cy~i}k{Jy%VlbATH6})1n&4&tI<r7OQtb~6+sO#FwmIW4NNKGW
-zv%S-?{HW0Bf)1v)G3BjK#Yaa77Nj}joxodPOcaTS`xJfe1H0JOtP9Y;y`0{hz%S^1
-VBBAIntPcPH002ovPDHLkV1gKX@3Q~^
+literal 536
+zcmV+z0_XjSP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005sNkl<Zc-qZZ
+zJ#WG=5Isj#qtuFusty@g%2FoEhQ!P-?oa5@sYBVy0z(-XDg?5e$XVPaMi*l{wt>=<
+zQ0#={y?cJ=5Ayo<0oRNKt{gY9FU}^TL%S3;ynlZE4FL>{V>%uJ00a|B&H;Xx-X7X7
+z&rg>jU<1Fn2V#H+{Q{Qj&FKnUDr+wSCh$_!P>R~=1Dd6f)6CloNeH-a&@2U-rCubA
+z9w<fKay9~&&6W5PROQJl0rSNwt_m75Qfo^@$V(NIB8f?UoINICx^D|!iPqINPx#IQ
+zu1sYkzqBcXNibfyJ)n<20%*Bi8*>w&#9q;rFcO$eMy(H*qL!i6paZFlbDH^=p{?F+
+zS#*Kh`Yi>f<DoOVNN}n3$&T@`wV(^wCvzqL_vS}#_l$TE;FXXuglymd0KJ^TcF)WT
+z@Jay9Qs)PY$DViAUBr$|IA5%QSK{!~LwB)>tnD2axx|NMPBSB*T6ENZFi8`*ZonfC
+zEY}+t^b0@>jtns%0wVw*4dA46HB>v9LBD_<<HU112F5F5>#NLl13Ie!Z>hF>rY|DI
+zHe@@-p_fyq>`~kDCL^Z`7!0>fnFsHR8%2l>I0iiUV4_Go+~>yUU0`QBn#BP9+r#PA
+a3H$=Ck|m$HYQzEn0000<MNUMnLSTYcFY2lQ
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_23.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_23.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..f4a007e2c26b20439cd45c49d8b06095bd9ee690
+index 0000000000000000000000000000000000000000..a5743df80c3364451ae8b99d353ed41469d06034
 GIT binary patch
-literal 515
-zcmV+e0{s1nP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005XNkl<Zc-qaE
-zv2MaJ5QfhvA_|sO)QN!w7MKcKCFVYHAE8614rMD#STba)s3H@EC0%OkaO|@ULG+{u
-zM<n_FJO5|P?Dg#f?imBPb0n9%^z!_4c7JS6008j*`E^?XCfJP4dKoREmnj&fLp@$C
-zX15XG%N|FJh@>wlj!M?oSHK28HYaU3Dg@826L3l9$_G44wIO@;KuG2)l!y>7BrcfB
-z$OL1@hX`CPW?GP~MF+mN8l^)gG&VNtWv42G(D^rnwCJ*itQ+h28V@+3sQjcbC1gIG
-z*gfEIZmR%}d2RuKVW^ogwJs#M^r3z35D^47?-P%U+ZYuT9FGr`jPro38-0bsabO@G
-z2MM4)Og&S{S{rgKcq@3O&H4RP`8OjM*eA$lIJ`Gt_*n%kA8yqL)rFVYSh)HRw_v9N
-zRCa=A8m@lT^R6~C;iLz)yL}Mc+;n)Bg5X(a3%0?%o6&Z+$0cGRZD>@DQEhyvBr`qG
-zF=1YmFrQ9Tsazsh$oyBbX0FncU62>$8Eh=Lby1?qYnyj7`{0ErFG`#Z!(HK9bSQY#
-zx!`YVm=9{Zcfq3%CV5f9<AWfdp<uln&0+!n{&0GC0l!W;9?_G~Rxkhn002ovPDHLk
-FV1l7--zNY7
+literal 524
+zcmV+n0`vWeP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005gNkl<Zc-qaE
+zJ#WG=5QfhvA_|sO)QN!w7MKcKCFcI({)7&lI+U$l!jd6VMHQJSEbbCp7ssCvL{Exp
+ztH#gW`MtADUf(|8o;HFzTXM;dUY?&i^HXyM0D$+;uiHAHgLT_&*U?T4as-oftj3$w
+z;x-QWqQ@5FL^2c<TgB_^Ghl+BnzIs|%NWhBbKsK5r4DG8DnSmafsn|hNhd<Ikl0`{
+zA{~qsAL8I<wNMV3N_6Bat4TVxLSt>WUH7sw3O#?#5z&5D<8@;k51|1J7KZc-pHs{E
+z%&Y;Ma!<`!1PW2KAOQd*q%R~m^_DspAy8Yob+|rHE-AB+bJt;be5`n!26)}5FBFaq
+z1MxV>0oTT^H5IRArHCn`g3(M>&d+b<zl_>VMXW<6!Qs0B!#f!;Y%Ju4^22R57B2sX
+zOR$##S9FYK3NHW3^|mt8;Z6<gzYjrh{nDXX3XEpGE7%10UPk-x15ObM=mEg%2CpNI
+z9zl*3?`fbX!n`P9IiJZ?5lb`DLBtek#cN_qy|W7PqU_A4j2feKrPp-sdi24KC@;!R
+zG`K2!O~(a~dKa`uLwr!v+y;++nB+wXj}Oeb#swSXX%-9k_m9)NJMag!&>Yn;@Whq?
+O0000<MNUMnLSTYACF*(r
 
 literal 0
 HcmV?d00001
@@ -25803,148 +26499,148 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_25.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_25.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..bc6c40bcc8379ec946ef314da84446db3e8cfdd9
+index 0000000000000000000000000000000000000000..7378128bf69ac17f22688829a6b7f6c6cbf305f9
 GIT binary patch
-literal 402
-zcmV;D0d4+?P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800045Nkl<Zc-rk&
-zJ#WG=6nw4_ma!tSRAOK$OFOmQDs}EJ?oa5z)B!eFVClewT1B??vbYOI`FKtYHp-G)
-zA}5aTeD9tU_WAV<ec}#!#vou2(7S-qC6hnio&f+rV*$(6#(VD)u+VehL}cAqV*wLB
-zuFTO`fHKI|+kM&+)X6DmEC2vN3T|(a0ZWllPzGT!pWQZu6FzR(?;r(F+XXIUZMN4P
-z$fU3-yTG=QQzCL@(zKy(_Y|qGBvB=xi0b#0!3Mb$9Nu4_?91aroPe%fDT7__bczUe
-zKx0uEJM#N!c2$OgL+I;yDLCnno9_g61#$!t@QI^Jb5#kJs|~qW8$tP5NIQl&z?4Bt
-z5lO+%S0DLruHsI@)0d5v7j}y~LS?XxoJD6~z1_oNK4Y~Von6VKXjtyZkAHcZ5bk~s
-wmGLx_ZfBMt4kC~0f|4LM{FDv?1_3en2bM;|PC|ms$N&HU07*qoM6N<$f{56!g8%>k
+literal 406
+zcmV;H0crk;P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800049Nkl<Zc-rk&
+zu};G<5Iv)+mTN`og4Cf4U0?z>Bxb&tPhjZ8&~EM0E(}Zv6xr5!F-u(~={a$0S6T9w
+z$d2Rp?(Ur(_Wtn+ec}ds#vou2(7S-qIg8(39svMAqlM*a6P!B-EcP5Y5IH~AXko&~
+zwKW<oD1&Uh-RCVqlbnJ^3jhF8aCZ$4IEsvdG6;+L?7AkL@bO9dJ*41yyTF^Q>77s}
+zltCz@a5=lcwbh&wQ7V(C4Fl1GM(e1uWIu?g=$doN;0d`D9A2Lv+|&JCnt-mTl)<iV
+zIz>chK%=dVJ^AglxX44%CJgnw6r9YEU+)EW8FB;(2#KRgb5RMFs|~qX8$tD5OgqM8
+zfGLBHB9ek1pCR(!Ql*`QhntO6H};!*LS?XxoF#i;z1_oNK4XoDj#(+BI7zuD|M@HP
+zm~i*?T^mme=_7LlaTIw{7gPkX;iq&EFbGJ&KXK2*P70b!{r~^~07*qoM6N<$f>4#R
+Ag#Z8m
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_26.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_26.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff9813479e1f7aea6e7c50073c6870529f069e3e
+index 0000000000000000000000000000000000000000..f04d2cb22c8d42643ac0ccabf11b58d68b289ba8
 GIT binary patch
-literal 427
-zcmV;c0aX5pP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004UNkl<Zc-rlj
-zF;BxV5QU$kDwbne$^cS_E_8tj*pQg{#ry;YCI-5-3tbqPP*LPW$#N_)GRAJw)K!F(
-zTbf8#-gobvPi2o!FBr2Dj9e4I1TZ?ltna~xyKD1EW!(S(%XkU^1OR2-FaUUdUB`Ez
-z6(=KR36nXK@st42{p}T<B7)A3wyppGZZ0q40a(_1#e7xhDjtAOEaRz(!COiSiU!bT
-z>lO>a>8d^`hS{O^yUv8-=o>>aWcbRuA-7`_jT9VG@c4Vc*R2uv&BOdGCnW`2ZMLV`
-zgm&kll7ds$EF^t94rT4yZM)Gz($Uv2Bz~T&Klc01E*JASGhlZn1>d`nOhjF`A?Xle
-zL*QKTU7?2otTx+U!)AZn{dJ%F?t#t-3SBXGkP2NvN#TWX#dn3q=T|Wt;O+eb09ZRn
-z<g-*s;qAIT$D%AE17hBDC4Ybd!T`YbbwBtP7@*~1&O!s$C44l1<;wK0cmnv}0N<q|
-V$-9k~&&U7(002ovPDHLkV1kYwzls0=
+literal 440
+zcmV;p0Z0CcP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004hNkl<Zc-rk&
+zJx{|h5PcU_wOlJw2aq~+p$kmFhQ!P-<|i;PG0=@JbYWmZMNt~1%dz;73D-JJjVh$v
+zlt_->$Gtm+?jN3T%*t@&>Iw7&j!t0E_Tb&kr9ASw-T(lN%n$$=0M_+}0O0ZYCA|Y4
+zoCPcZW;ru5Lk7UN*BAU3Er?#~T>$`Gou8#65LmB*X;qX}Isyt9jm%K`uU76XCnMl{
+zs}*TZlvTY~8wUH@-*jeMJKDA(>kvK;K}E4lhqDIGn)G`>Q!C(F9wsMa&Yh+CVwrps
+zQd9Z1a@KGx3t3ymvi%g0W@wuZ@xf#0*DN)2aXQX_*{_9iHl3u&K%k7BH9HqlS=9u9
+zW7CjDfJm7JihT2Jy@0QZvKxW<Vi|^w{pB2nFbre(+;$H{TTql01rD%Wo;$0OXo9bb
+z5+9#McLJ|(?*KqPNUT|!JFBYp=P1b{5+d?G&fO136kq_LUFthefe@NaC$ueKG2nv<
+i1g`Xd#XW)lP2dYVCDFSqzg+A90000<MNUMnLSTX`sk`L>
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_27.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_27.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..42063ba5863cb422e562623d874e87d33a2cecd1
+index 0000000000000000000000000000000000000000..31835052ac348e9ce31a767a74cd55ad8c4aef64
 GIT binary patch
-literal 448
-zcmV;x0YCnUP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004pNkl<Zc-rk&
-zJ&VFX5Pfq5Lkx0om4%HqTB)62?JvHcaD~+s+G%q(S6n4ZSi{=PH5=LNCA;}pkb^7)
-zHv5rz^WMxO^#1XQXO0&<d2|3e0IdORR&%VEv&Q$SN*iuga{yp{?I!Q&hdr2U0BE~A
-zcxQlJ2UKtX;Kg+84}i+PELdZ}br|59!TlDY8L%JrNIlkjRb>cj(oY&NDxzAX5&)2h
-z)C&V#^zKuJpzej6ytB@PNG0MZeC%uU+&M2sl=Znux2lbtFT_!Z^>W6I0odG4r1DSj
-zGHDjmF}G&mChu9%kwJ5AZn99NBZ7)8NJb%MK*-_~BvQ$$BTDNbXi~ZA!({6UB@ww?
-zu~dTX?x5?;rWeFf$hI0$ci80zE(S=Xl9kRZQt8a7$cQe9Xa-<^JYg{%KeWt(yRs_S
-zr^ZIKKb|ld4Re`i84cpd8T^t6oUchcC;a;U0RVb?9pr4;#)L*Yd9z|Ylk+v9$!G`w
-qT%s}AGH=y}CNte{c?aNM1Na3bbi?nuo}fwq0000<MNUMnLSTaBWXUrC
+literal 441
+zcmV;q0Y?6bP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004iNkl<Zc-rk&
+zyKcfj5S)!HpRk1@rJ|sLhE$LaDK%f5Pe?(P0y=1*Ns$VHEZef1O>>UcC!gPu8*gQw
+zZf|DicE_fV&o2xaPZ&5x0waOW1a{js-rrtZ=Tn_A+-=tYz;Z20Qh3URxdwpthg0tg
+zaMcD44gkDaE&3y%tIw$>z*-Y-q5wAp@3#p}Ku@{wluMp+sVuMVH8>6Bw-U=Dj1vGr
+z5XQYIz(wx@oVs3t(=@@XJd6|g6ZQA5pXpzWr~sUe-pCQDV^CHCmSoDR&h9z`FCfU;
+z6S%ViQIb-Wq-4kp03_u%Rj4x&P7}$^kl+P5BqoAwec`m}Tq(besJW-{73>eE(nI`-
+zVw>g4JnaY6b_^+u6V_lP4(2L#q!HbNuw4%v&sS_#3)17pMpf3R>w>j<;CQ}bIiHav
+zkX1DGCzas$AjItvbaTSX_YVNj%kwlh=OvZ0kezz7Vp+-U5zulz%fP6hFQ}~YPGe{)
+j)8)f7{+5pf1}E?fys^CV=^|x%00000NkvXXu0mjf*g?gH
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_28.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_28.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..caa086e85cdab0bfc0a0504720d92c92285aa302
+index 0000000000000000000000000000000000000000..4af3ff3eb62f0546783df0b0fe93b1b1b54832dd
 GIT binary patch
-literal 496
-zcmV<M0T2F(P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005ENkl<Zc-rk(
-zv2MaJ5PcURq7X$zRR;!^varF((vdIjCv@o4q20;?3j-4ZS&ro_?h;2QV~o?LV#!Gn
-z5Se@L?%q8Dy}o_mo{`|r(G%zi3}O$iSBvI-sVlsHeqY>^O5<y@Yej%!)^NRA82-7`
-z6#!tA4&l2mm8MuCNt?<oY2P^uUWe&Y13VekKy(ig60g#2|GyC^b!FRYM(Ggt;$3js
-z4**!spZ~rEuJ}ANCwJabX#jwb%EXK+X(2v@D(2vw_&}*E-<(aUD{?{eECqn(wT(!l
-zjmTFuuh^31=d2Dwo{&VYUn4xJH0%`u&$ASHmKp#iB*;Nz<-`-)>V;I8JdK08U_zzV
-zYk13aIJj>;rP5SyM7O_&KD9Hy@SUOAbkdH1WiOTX?zx?BEWwkI?Ff8rc07@B5}TOr
-z2&sbYzbQf?6%~1ATwq_)JWDUYdG*J$Xis3fKVUYU5CBu;nF&>M&4RDBK6(u;2_Y3u
-zLK<haf*x`bl3tc`gdTdLoN&88Tv+V5$T<mefSd2$dg2=3mr;|V$A<y{a6AjlrV|Ry
-myHf%-I2h|x|G%Io5FI}tHw>YW;<j1<0000<MNUMnLSTY=Iolxs
+literal 488
+zcmV<E0T=#>P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F800056Nkl<Zc-rk(
+zv2MaJ5PgRbQHY|ViXlUmvUH;(Kfo9F6FPM2P`0wb!oXBfS&ro_?h;4FaU4fYVaZ7r
+zB(nV8y?b|7==JRb_lybd93z2|z%+E@cC)Vk7qZ0r=U3w$7ZSVuu@?afX~XSit<2{_
+zmH>cxG=u9s7m`AWO!{OFfQ;n?uR;y!0cC*OK({ra2|kZzbQ1!FEU#*=SC=X;&rg5v
+z0?T~LtbJQ4xR3w<#)WcuC76I^KA+(l;32@B1PWO;+6;gyWJxw?5=Q`_f9YQaQI$2d
+zWL%Rq)zLoi&4fun`(3%73t2B8coIjoGCo62`(~~W<wAmSfo!>;sx-s5p-Xl%vgP8+
+zFScilju`efH05{A3)h}ip7kTZh14}yE^u86tL><b;Dzyi1a|vl;~?u<S*x*!ap9G}
+z(}au*N|RXGz^+4+IMQm7UH1#)`2J!22^>ymtn!Qis5FVa*|Zt1P5R(A)Fc=exG-*B
+z&8qAA*5GZ~2T#Jo>D-v{i!>qog3{m>umV6n@Lr?1g%mwLq;;07JR@Jd2PL4x1T&Nx
+ezY9hJ!SM^g*9tmQ?ivjM0000<MNUMnLSTZ9#@-G9
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_29.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_29.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..dc41963c933a00a7caf2e3ecdff2b0c87f97418b
+index 0000000000000000000000000000000000000000..7bafcb6321fa525dab5c0b884b62080595f36251
 GIT binary patch
-literal 471
-zcmV;|0Vw{7P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004=Nkl<Zc-rk(
-zu};G<5PesnTCNqT14tcMV1WtPkeK;mK7oOWfo^o63j-4ZMXr@D$6{AkCr(To=#rB%
-z_?q~=d-r@v>EZDihl~*p90P%Yz){Xk_qSI7z+t_r)&M{gHI8!tKu<5P{V5QGi{Qi~
-ze0_1&YYP|vB`)ksqLski&1Eeoq;8GUy8cZl!6#~r4i)+_p$FxO8j}ajQl&6@KLRc0
-zYi)&f6#!5lE#TC;3;fRp(W+Y4z&$9et6;PuqZN!+D2ztVNf_lyEZ5dmn+pJ0SK(w@
-zpvfa$ByttlocmC*45L*b$ubx6Z6ro*=if_Cvih)TIO_uZ|6WD`bap)5%Ev8`YMr0X
-z@(G9ssp+?dHjr0=n!tapz<jX`8?ZE7$ELK)SZ<qyWL?Ela!J7FI0lYM2Jo-a{>}sQ
-z#S+r_a^uoE7V5Ak$|>-jP3TF;Nyr|&R%vKi0G8mX>a$)(^Tl$@!HLbNFuGQ;y!Z3F
-z-2Id6?fs)>vT0$$(4mMFN8pqK&nA!{MG0l7tLk0|2xW%<1p|S-;s?6L0e+N3+)V%g
-N002ovPDHLkV1g6C)=mHb
+literal 466
+zcmV;@0WJQCP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004*Nkl<Zc-rk(
+zu}*|Q5S_gk2oMqqO|G!fMyu2A66^b7Kf%JvLON-rv9K~4vTT-SZ5T2vyD)dh<r*g0
+zz;4LCw{PAIAf8{|;GD67Gsi+;A#lNYXt&(}02rLtx&Z(XaTws5sCCobzrKIWr@(Hz
+zfjA5R00bF5LiYW`-OaoyXirRo5^)8a#3+HM$9oPLXH-(nrhsvQleC=Hge|Cv!$7p4
+zgLDuBc57)89Y?@+J~tIoX)#v{3?~&X@RK#7S~ml5sdRTuqOcoj5&@?YR$PhcTq@lS
+zoL^-rxI8jNf~!DR_XtWOi9%tML?xz3tj6lUm0Z{x(^|(lw?FKwfYVe6y1vYM>vjsL
+zTDRA0J^`1^cK$v6fVIaYfxIYt2D44KZ;bVXu}&xu5GAJss29f6L-5~9?&pELD7~`d
+zrc!Bx0|1N<{9qGO5^X0ml~f33d?&A@>Vf-C&w3f<McH$(V>1B&kS5XK#Pr#pzv}Q$
+zvd^#YK}lw5VmzcwyC$Z<*#tbKghv?`@X-W_GRuF#Lg1+Q2fOhCe5PQ?2><{907*qo
+IM6N<$f+rfyCIA2c
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_3.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_3.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..f837955d683b03873a6e5333af86a1da69b67d88
+index 0000000000000000000000000000000000000000..c1d383a8559ab5a7dd81ee36f65964cacb8ddef3
 GIT binary patch
-literal 442
-zcmV;r0Y(0aP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004jNkl<Zc-rk(
-zyKaLp6g`d*2oP%3sY91^2~)#XiMe0gPw3F8L%X$0x@5={B|?DALMKPY@#FG{(t#s+
-zuw^*szJa~Iec+l{;L4Z<ctaj~d42+bRytw;Q1J%upWm1DfQGz-JWG*h>16~M$eFTl
-z0knCRwv&axWwk`y!FsjC*U#@b0Tl9zH#Sjha0q%>es-s<IRN1C;ePrmuvspM0iY=B
-zaXC=&22tQsT-_m-aVW~+0;0foX0nM`Sie6O(}X}+FFYdlaTsXt$6;U;M^3_uH>VW^
-zekUAaFQ4hKUM<IYAPRh@%W_*j^eM#!fqW2z`(2elZN<z+B$f%bUO+CxiZ@JcyE;-s
-zA25c&8`5lgl289ZQr4WQH7^rV$(<gc)G>wF)(x#5u#HmHYC)33;b~El*z04V35TM@
-zZ4x7i!?XLNW&r?fwmWSZDKBOKTAfD#FxxyJ%>r43N-SQ!KNjrnCh0uq8brN@(Pq1I
-kHYW<<{9`f;_;&*S01y?`{)sOm&Hw-a07*qoM6N<$g7bF3I{*Lx
+literal 453
+zcmV;$0XqJPP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004uNkl<Zc-rlk
+zyH3L}6o!9SRiY${KuioQWoagw4Jk8E%p))`F~C-qvUKQFwX&SZS<Dh6H}Nf(sti4n
+zhgeR&<Nw@R^7{6HOWF(<wyOj4Auqi=KLLPf9*Nv9d5!na^?4O&!8=yu8HzkRj{`1v
+zV*-FE@=Qz?0#9(~%xby7*Z0pj2O7B5N?w~B6l#w24uNuW;gY<)$tn&2czn2@z6x45
+z*Mb3nvT9rol)Oe923DXBtlELH;SR)MAY&-{g5~Y^M><Ui<n5&*@;Qk@?fE1Mjm~)|
+zVaaQ`NE`+y;gHYjp3YXw#V7@c31G{IKBYKw<iOwxk@CALp-(F&CXievv-JY+GHfI#
+zYRlC@4Sm2EhWU_Y1AwrKi?K~;@DGv(L{yjx^o2VW@Tp@Tu&o<f6|jv`$||7(B_vIv
+zzvW6`uN?4^^FSGH(*$V}b<U5P1pu(w?zCmp`Y-{YRRjRB%>%DlpgPe8%a8Aml-%8<
+vC-1oiQLkaN+3uW;$p?7-V{&!i-#PFL=IYq|u6fk%00000NkvXXu0mjf*38O!
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_30.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_30.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..dff2ee90d951606758f43d381dbbc07bcfc8aba3
+index 0000000000000000000000000000000000000000..9c62b78e15e60535d4a326c53d25d86900670851
 GIT binary patch
-literal 527
-zcmV+q0`UEbP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005jNkl<Zc-rlk
-z!A`<J5QhIHgr?N05e*(lh+MoFJ^BJZv5(-vlLtvS$OS^eK@uTq-EP`Ty)eyox7}`O
-z4KZO7LRp&m{{3fmDD3g+1^bK^_8bQRdl%5Qz477x761@NF`i%FGHdF3m0)G3K!yNF
-z2nGOMrvm^?UOPWN!eX_?csl=+5-{nN5k>Lw{exk@hr8>m`T~^QL*A((Bo)C$gvDx&
-zfQ$M9B$)PjYrk5a#B-gb(IyO|IECdv$q5bWdv1LPx=ts_OD?++MzQ8pBXfZ2zuk3G
-z1XqKLhyg&r1xAC*-2`mmiA`VR!E5(`Tz3<giwFSVxek-A(|1~{JqN-lW-3@t&P4>z
-zb#QU&YvRi0LCbRZXo)ETF5tNix=u%PiQF)WXqk>*UWZdsg41y`-DeU}Bp}J#y_($j
-zTn$v@R?%c^+t^-|)D~X(6i`!DNz~{d8c*k1r{^`E?e0xKOzmA%Q{$=S$P-NP&wy7u
-z1w{`O0T&3k&|tg3OC1<b=QPjLu}sN)&t)=%Tv6>d!L3R#TfPGTJ3H|+>%)EzliAW(
-zXM%6Og8GkSo39}An#`8C84Xep!RVU4Gr_GMO3Q+rDFZcn3RGtf|BU{%fM2}*8QyZ;
-RmnQ%K002ovPDHLkV1htd?yLX+
+literal 504
+zcmV<U0SEqxP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005MNkl<Zc-rlk
+zKTE?v7{;F~r6D~+OGR`jh+SMnN56od*pJ}g<j_I~yQE77CsD#BT$Z@xEtgB~a>-Td
+z&=&&D5#HbP{!PkWUf*#_8{x!u7I1O_W7h|tpB?}JnJn<O{-~Yl=Y5QIO@RujtjuHq
+z0GI|70AM75Oym-q-Tu!?z?92qk9W8J0$QT4MOuj{tLqRw0Hh-K7ofpv_f`6#XM%@8
+zdDJG%WO0Bg(6+MFz!4AqGcXM%rS4eIMkb54viR=-s(%%AX@b*a5M1qn)$)2+2`YH$
+z(idvf1o!R%weB`B0eKkIe(Pu6dmxhq)4{59kxTF}z~ww@i0j%1Bge(la7>np96Ss#
+z4JM5&Q8sKMMz-<GWWh{M2~Oi?d(I}pB*3~%$a%!W2FR2x(`FpIq}}Ay72bOasHujI
+zmiHps?DmaLZ)-f)=xr~i@etM2czQY71QYx_75%2b^g)q|9I40~up#iy3~Y9Lb)T1t
+zGe%h;h<;CIgFBTVPCfwui&<2gjGL<qY~#dQXM%tIr2ajiJK4qw?pI4}<KzIEN4ycS
+u4es<&+GUGb<ODkE6!eMk{Lkp$3-|?|@CQFx?J~3g0000<MNUMnLSTZ;s_Q%e
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_31.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_31.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..ad64c1dc6f2adfcefbd8c1b1ffdfc5abcd137aa8
+index 0000000000000000000000000000000000000000..1a799b185205a8f0aa8652019ac3cd86c66e97be
 GIT binary patch
-literal 493
-zcmV<J0TTX+P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005BNkl<Zc-rlk
-zKTpCy7{;G#NH1-z5`zhYi!L%D8woR?*pJ}A<bWG4xG*pnqt?=t<y`ubm-Ftp(k3|g
-zCM4}~cfaTTcL(C(@d>B204KJ80VfyG@tHIo59v{D$}Iqh*?hsrQH=utX7fdR5#SI2
-zB9@^5peCb%vaOkn2JHyY;M`MDeT<eDCGPKT+OGi~=2(VSH~?gM(Odur@@JPNk!-gJ
-z32gJ2&*`0?;qB`i0FWk8vj|MbL&P#vu?&rHg7U}^ob2|xf1H4-_^8U254_bHu;qJG
-zZuh<;nC-nu4JaQ$1Wh8jgHsXmv8HV(Oi;c#iMZ;fzZM@l4}v<quY)PqNhA@=(3&2X
-zh`<Hjlv|<qIPdc;FLv#wr%9h{6A{!2y>4j|IS(Elg)A?OB7(YbzG>Z4&(xX+Pr_qb
-ztIoR4F^jXjK)=`ZhLh(XS?-sD=a<)mxz{^`pf-5z%ZOLF?}je8$$O`O<!Y^8CdyWz
-z1mc2C@b}NGUJ))=>)ox!JW#eS(WAq?Ho?7rlvYCapxrdt1L^PFY;bP@Hc^)ssWZne
-jaAN_!fd79+e_p^3{tX239QYM~00000NkvXXu0mjfVbkTJ
+literal 478
+zcmV<40U`d0P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004{Nkl<Zc-rlk
+zyH3L}6oyZtDpq1eL<pn~EU?h2bgR_4Ps}4QbYdu5S<2F(144jtqjWJ#9Gw_nn@C~k
+zks>)4`}@z$ZllMiXBg6A7}(AN1{W~$`Di(xHsg#W@c#V+tM#V!{7@a6@oK&4F9H~X
+zKw>eQ2-BR!Y|@Va6^;Z%^`$jlR`76t+kXw<FlQt&!T|snFS`rCKs>e?O-a8+D8VL=
+zP2zHzc8kDrK81`VA|r_wE}^!_+}(^%6HphQta1?o@1+JzULC4q>z#y|?z_~0@DU`T
+zG$jpO79oDtwGAU36fZ7CTo?JD$*%ptB_L8mu6o6I2{a{;k;IrDn~2!fT59NNN?Lu+
+zc-gd@>synE*b?^0m7AQV){O^8f$>r+BKSDQi-zucy4D<p08bSf+=i~njF&LJD!k#+
+z^H0Y8Qt<Nn=FGj?84_xO2Ombb!hILC!FAqS1#EYF^)L~p&X6E1SO@?3VqrzN-R+xG
+ztzJaf+Ea}V_F4z`{!v;BX@QHJwm|AVHWS=ifJxNlMQ+Wp4cu9PFW~&o=-&(Y1&$*C
+U@Z_AMCjbBd07*qoM6N<$g5p)#IRF3v
 
 literal 0
 HcmV?d00001
@@ -25969,213 +26665,213 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_33.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_33.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..2b2b2679f9c6b0e121b54d0ef2582accbe964f16
+index 0000000000000000000000000000000000000000..5e81a225f8ae9c3cf8b956f79f2c36bdcf55578a
 GIT binary patch
-literal 448
-zcmV;x0YCnUP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004pNkl<Zc-rk&
-zv2MaJ5PgRbQHZ)Tu)qRSVXMU4FYYIFVCq0NvNTJFPAJH7EN5{Sj84HZHjTuRlcFS!
-zo%h~7-zD_%`Gsf32v3fIz(8OiFuph8{q40qWG-g{fLb@$ACCPKxBwf^S_1&nWP;sx
-z4XHHcMcI!9KJZ#MsC9EQo~4P|tQNgxpcC8`(`0g8x7)5UO(v*yLm}3T0z5|y87^YC
-zU7OyjfCEaUz0djeJzK`E7ul2ss0^8BY{dj;z_rn&($^zP6DP@bX6*fDwJ^a1TpNeK
-zI2K$;1tC?Z70xP<N|Ub#bfr8?6X*C#mO@AsZo#FYkY#TdbM<Yt9Gt7S=Ss-9PM8-Z
-zHmd~zFkQeLtZe~TTnUNOS;UuNUX%y{=UL+5m5^3BJ^V3>DNPQ{g1Xd)5+DG^RhF)(
-zgd_m)fkt)0{o#1G#CW<-XAuk@Yykk0N*muM^ZER50(ntlIiKD12Ie)zsD2~^`2P9D
-qaz3MWJwFN@O~8^E{)z_zea9d5XAGv=_#-X=0000<MNUMnLSTZ}OTpj(
+literal 452
+zcmV;#0XzPQP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004tNkl<Zc-rk&
+zF^_^U7=52H5+t`fxacC&>2`_p{o?xxH#prOn=G<8I2lY+nzHm3F<-FMf+Q|{2?3h6
+z@4fH!YfC@Be|Tq%@a7l@3<L%O<7XYdzdq|t=JqB4D0GS4{?I>x8?bSVH2^RTCfIIb
+zNTn%BvwkeFsJ=&`OBA|%Xph3ctXGTvEvSRrVj4{DS=nx4OoIsuU6PMABZqp^g$%c7
+zyNONLDljfUskD<2|9)o6*fvp>QV*3r{Y+Ic-WjkhG^zCciNe52vYwghf4y25ZvwW3
+z!zXSFE~J8xs?iE-6-cGYwFsM19)*Fm{UZt?r1H1mwxLkPz8cKc*VS@xuD*KbLblrn
+zk~G75wIBed37CV`E#QiCA#u5i_J>iDX7B;$S>oWikd<<JX(#k8O%BY0n$-IeAOOZz
+zmbS=+Bmi)Mwz?1O_J^k>#?yVd3UBZ>hY?Aojcbv)e14fgl4e-WXAgS=^P1YI?sOa<
+uPiHLWGpg5fSKv<ff#c~s+=>SRy~jWEO$?^N^#6na0000<MNUMnLSTY@z0Xbn
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_34.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_34.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..7265470f41dd5215435f20342bef1c05726af266
+index 0000000000000000000000000000000000000000..5a771906607e37e40ed45983dc0810c351629ab3
 GIT binary patch
-literal 462
-zcmV;<0WtoGP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004%Nkl<Zc-rlj
-zv2MaJ6h-eth$uvnvh)L(U~1SZG53r62^~6hXtrh{3j-4ZSx%HJ?h;4F*v1AbmRO2V
-z1o+&0-+NBz<MSKOToXKbjRHmiqkyUF%lEfe01&R<)NKa<^!4-mH~~Ijx#rOfb=!%2
-zxuBw~9-08@B6_!&N3#nN0K{g!A^-?UV`_1aYq6U|)NLo^9=@e<HKEZx0Pv<gySMZO
-z0Em3K2o@kzc-?kRm`R|%pG(9vV57mk-UrwI!+3MwIl!BCxB%cKORc3biFKtgF~G>O
-z2>>98qfof9r>p{svbu1r!)<+`iqqq_mBCnoqO6GVh8S-kFS)rseipa)A4J>T9{F-X
-z07Mc;16X(Nie7bnWSoMZ1t!=1fpZ4a<CXVE#*w87j*R1QV&PLD0jg`)$jNd^xbjIi
-zJq?Sp!e+hlie8C&0NPx83y@=(#E~$;wHhN!696C|u=hcvkEIPR8!ZIxl|T<803uD|
-zi-wc%!->(qy^?KrdjKHawXFB8aPI_E5#w9&DB#iS56@L83>|JpSO5S307*qoM6N<$
-Eg7m!3r~m)}
+literal 464
+zcmV;>0WbcEP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80004(Nkl<Zc-rlj
+zF>iuE7>1uSMuLRIr9Z$)r|Q<kxxctSp+lz*Wh;v;4o*fx4stBlg)?}-32NiQCBzWP
+z_q^}>eRm)}KEHY98u8>c2p9wm0>-XC-``#VwCkBn6#(Mv=l5{}O7K-Uz|@<NsY0(7
+za}mYKV-o;GRYd8QsW+*K0Q6?P6aanF7(3iMV{a0XsY06?U0c(62#tFHnX8L?$Fq91
+znBOHpXR2_*ngrT4Tq4E|g`9&Yb5)yzYXVc5-`4_}tMdi$G7DQ<(<IiF!l(fzT8aP=
+z_+DSQb4%9*L~&AcY{T2;qAJdgzpV|8Er{Yoq%s$&%rTcKZg0O9xAz}J+ufekVlDt3
+z_}&?8J9kB2b$v{w=zS74xh@Z!3z!|Rxj&|oSr~9kC5Kbme-{`))wOHOnRXd?<yYMF
+zE{NiU&3f4>`byMiV4LecFC%2GMBsb632yb6Sr`C_F5u1wk-aV3;AYVJz&j;S!UUkh
+zz^@IQfget(__t58?QRbsY}cmWx57IoP!%zJ6%PU)z5W1DL?{h{{0&(E0000<MNUMn
+GLSTZhNXp{?
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_35.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_35.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..5bd40e85e336112bd72f4a8d436b9b851badbb1b
+index 0000000000000000000000000000000000000000..3674f4d29561a7452f87f46ddd212da7db76f544
 GIT binary patch
-literal 499
-zcmV<P0Sx|$P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005HNkl<Zc-rk(
-zv2MaJ6g)>2R){JwbYSR07nllLCFXu{KcNFt2fDQjT^N{9kmXp;;x2Jy%rmip3aR2r
-zQ4%Hg-MxE$aoF4Y2d)_zt{gW4Hv(5DaF_D(>&r6$pwcz^yoXBHSS-K(hCl;msAqlN
-zYtQr91OV8nM6zQ_{it+}O4rmQGaZl2MKa)lvrrcNYyiM~HZjeZXlt?<<yJj)O%O2v
-z%zQR6jXmeD0v}K+9kL?Xn(Ua$O4o)0k0EKJ$T_CtQG5+lx+WRBz(vmYym!H+(kOE7
-zk85k=Bnv{|{;Ke^WABAj2wAa5V6psyRC;eBe^OUD1!mP#R#8?^jfep-)C5J&V~ej1
-zAr*NYwBYmm2LPCm3ifc7#i$PvDTRz{#g>HiEe6~zK-c@T`aqHMw&?5;0=Hm3c%zz?
-zLbB~nq<szjCDrA#uh^!%6cQA8CjlW9D{^kA!V5JdtJvO$fTIYk)*B2T20?IFaVaDQ
-z_XPm3F3_Y6iB!7ti|CMG7vGXKE8@U&U%gFxiu&j+nUIRif-SP`P9!T&BCuL-0DwI`
-p4iB11s^YUYr45nWf5HDE@C#R|8zJ--+BN_H002ovPDHLkV1k2H+Qa|=
+literal 497
+zcmV<N0S^9&P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005FNkl<Zc-rk(
+zv2MaJ6g)>2R){JwbYSR07nllLCFXu{KcNFt2fD#R7X~I2WI2|zxQmS(^9&9YAyrti
+zk|>ey?%jLO4*U50!YxOJ8;?7IJAs=McxdzS``ar3pwczEyn{;Dn9Ud0A>hCOnDAYf
+zclOumWCQ^0Tq4;C@W!ZgjY`+lD>EJr%%4Pn0B2Mb!e{`%bTTsb`($gf6y;7mbx#m6
+z0L*kUGS;5Us~`lFO2@2dZB2GerJW`OPa)|>k#mfPgY+D*fGn&4AGpYQ!+RfGDvcuN
+zAz^>bBnwOmcvux-blkI$3Nb4h1ZMLEq|%Lr!bN@M6qr*_Sw&evH6jMUPzw|}Pffo4
+z5K@u%Q47A8KLEglRB+Q*mZCmJq!co(6+05nw-j(c0e$bisJ8C|Mb7t0=VlDtfra2s
+zbtxpaJJD`83`^>i&!NW_oW;OT5)e|cBIkxmyjVjjg=~a72Ao7-wceor)Qf`qic2BU
+zdn{NAXsZK>RQl*{=$9{*<ri;8wjvHZ57noJ{H!CHkcy0g1K#cgyXu*6wcY>#dwK33
+nG?TW9FFKT3BKQA-|3%;z87dwg^z$-M00000NkvXXu0mjf!-3Rc
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_36.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_36.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..831988b25b7a354433f73f46026516774075588a
+index 0000000000000000000000000000000000000000..0aabc4001c9d143ae0b9cb9f0486466fa46c29ce
 GIT binary patch
-literal 507
-zcmV<X0R;YuP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005PNkl<Zc-rk(
-zv2MaJ5It9jD6t~3RAOK$OPN}>O3eM@enN*%9h$9K$il!>rLv4=7I(>6#`t0fkdP`)
-zLJ2YPd-vY?Y}niTCtNe`;L33$a3gSa0;9gc*Ow>%kpTeM={*$LnBo1$*Y{-!c)-RV
-zFS7B$^VM<zQfXGz&G{AtvbM3)d)VoHaE#}fd47C2PXPj)0f3=^J2k9YtK|aUNwOxj
-z2$`=$Buqyps!EhVC%g4qDh*QUBNC@tGx8@XvN1WCRQl9nH@=FL0>;f2rS!q?C#Ch?
-zFHD~#exJ{#gDf!aGV{SH*(q?GGi1fcdx3@4z2j#T-2DxPkczb8Kmn?e2&wGEeZ3%7
-zFAfp96IOM@I=`$ECC`(<BH5?cz<RTVlIN`CIg~sPP8`Y<@A2w@GXP+%kSuvKLQuEU
-z^%b3v3QC?Ifww}kNy(uVa@cMtl?I+?wm0-;j$ppr2#VLAUy<GktGclueT5hBn6*Np
-z+*a}sc=SAg8xfT~0ZxJq-V0n6a1Wr`aj3v9btGf4HSKymB>NN#psE{~&!%LD?7-Pj
-x;6dks^=5l;CTNAUpL4*I6rf1l{ulfk0)GQTGPr9{e7yhw002ovPDHLkV1moo>$?B|
+literal 502
+zcmV<S0SW$zP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005KNkl<Zc-rk(
+zJ#WG=5Phx?QLrqrRAOK$OPN}>O3eMm{Rtg9b!fI`AqxXjmC7<vSlorPjAO^<Lqe)J
+zDI!3)_wK#RU0`qTpSWh+;mUC%a3gSa0)xIUUtgZwk2C;m+Z{&PkkR?a*Y{-!cz_RL
+zlnsdt1AygX4%M_M%IbUz`oOpC4%>F;Dxv{so@e^`@!>oLBH+454MS+Tn1hr_vF4;E
+zbX4$#-jj){a+d;T1FEKlYT6Eo5UH3o12@Si8~T!I0zWZK!^RZQDd6{GVZ8S#WCy*U
+zO()3~Xy@pFhhz_dQ(m7H1Lp^fKm&e8!R>1(q-ugz94HVPBvLgdv1b-|!`Cksk?<re
+z%8Kp%GD--ZCxJz(PrnUU>kS0Yncz7D&%KF#mC`xATHp)-tEFPe%ZNbjN!QnOQZ*1f
+z?||1*v9aK&r8;gKs-^|cGcz0dDkm^kZmO8Te|}~9BrM9xfb=z<$75DY)sfo=9(^9z
+zd#6LyJK(0;5ZKYXz*d2FKxiC?Jif#>WU+hN_WGFWQ!GGHR+vpE!3o*dU>AERU9C5;
+sM`$e-9Si_F6+B6S5Q*FWf`3Ec4_GZUv?(UW)Bpeg07*qoM6N<$f=$Za5C8xG
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_37.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_37.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..0708d4a2014771d29ce4dd738c475492ecaa43fa
+index 0000000000000000000000000000000000000000..0bb47089ff96e9bb62acaca66e4fab938f5e62f7
 GIT binary patch
-literal 529
-zcmV+s0`C2ZP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005lNkl<Zc-rk(
-zv2MaJ6g*dm$XHQP)q#Np7MKcKCFXu{KcPdX4rMC~EDQ_?0miYM#a&`6IK~M{D;Ay<
-zk(h*g@9y4<A@3hwxMe)x#&J*Jo<QrGo8Mkv004<f@%jDpCkc>CZD_zeq4UpoqBge2
-zQ|*LWRe=+gq7${xk_Uk8@dN;vj0Tu5R?R#RsM;oRDHx6PY&!m54>(L{mz6}NdNv)C
-z{QYIpSO!Ab=PK7iDkLiPNs{-7J!aFfuGNMH#09S-&tx>vl@joPR+gnKCZj<k57_D%
-zjV$#(U?CM4jSA~rNNqaD%RmNTv^%@@f&0RhNJw?IHthE<OE6!oAfzJMLl!vy1CHZ^
-z;J%0%)vgqk+mO+ylGcX)d_r7E?|C7C`C^4(zek*Li{5iL2pXzB10?2r&qbJl<$41E
-zB-A=(;LaMUH3@xA4gql?5i@Gn@>K7+KsRRCbAjD~R~tlbWv=^u8s|PqRyi@0yVRF5
-zz=b4?M!Ia+IHn@z+68ngFJ&O}LXaI7+^u$Z;P$BXHWX5wu@G{5Naxyn!fZGdCYr}&
-zB&2hr{Qwt|#Ej}P@Q}`p5?HP`-r>{~_^MHChSSqyT==dD_|;poreODfM!xt3|I<~4
-Tk5`>T00000NkvXXu0mjf78dSU
+literal 530
+zcmV+t0`2{YP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005mNkl<Zc-rk(
+zJ#WG=6ugJ3MyVAQRUH^uV1cQyRbuWh?oa5@sYBVyQWgd#1hO2<S==R#jN{lLY1M@%
+zMe;|YyLa#WF!cKNf&YvF{yDA$t^{r_dHLn}2>_6*0`H$+ze0eTj-dhbgf`zAG5|Ug
+zx@ilXs{(h)Eo^W*7PAS~n{7W21hR&eE&29Xnqak@|E&isB{TraRiQ0akgEc#<@}6b
+ztTdGZA@-)u0JM-w=c<4U?s%knR?E5WbPP)n8yrHaHYDNkhi*l{2imqQu~^I|{X8I~
+z(#C8?dLOWm3M@@(>s(0fGw`5EUTdy>;0+{eb9-$%9yOO>z1f-%44^K@)yuBqL*Ty1
+zSgPGpv@QWllUB7h^4o;Cklt~Pz<RUAbUY%f-2wnckHeTh8uv;-GUFo`VFkW-djO!&
+z(TRaOYt*R|`kWjB;zA;0X|-lcedGeejN!-y4kzBO5xJSU?)TN$$jybMGIKJLyV6G$
+z;6f5h6CG<dj;YAZT|hVUr~;)Ig6g>7ZnlRLubxi7hC-?{6#{OjP@Oy939aT-19wdp
+zs&lXV02h)nmg)dF#p>LP!1r!%Hz#tl?h1TSD>lvP;XbSF^#Q;5O4b+b`p?K0KRP8+
+UwQ#@3B>(^b07*qoM6N<$f>*xsW&i*H
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_38.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_38.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..f5c189daed0243817087012d8df3155bfa392f76
+index 0000000000000000000000000000000000000000..94053f79e4b76e3737147322363ca79411a06ae0
 GIT binary patch
-literal 517
-zcmV+g0{Z=lP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005ZNkl<Zc-rk(
-zJ#WG=5Iv)a$XJ#bIxuu;mol|%m6-dB`x82MVPq)_15-t187nOA;<GNsUx|=dILRUy
-z+wa}G=h(2%uWz_zOyI_GCvYdw)DHZ3fA!C&?hLbb3a9Q2+H|nl?ygIKf*~M{Sv&20
-zu2;*^M4B8h1;ngx>VZ%R`d#oA)~h9~SIcn<q_U5Zph~!B>waTc5{y!5CN+SVsWx4&
-zkAl0f;e5ecczby&6QFV;Kq$E*VF{3p%(rBWZz&Q@uEqgyGTYp|tC$d_M@i8GF_q}p
-zFrFV5bp*8O{6Z=4*p|exg0~mzC~W`$F8t6Wm|NPXw1LIL+`kV>DkZ|YwOCYv)K*d2
-zfD}AcYv!6COS7l_0KlZ+ENjBec6U)HDY#!Wl@)>^(Fn<28L}Su*&jd(&ZOWa@TByS
-z?0p=SE}KyB*0)-41Pc0C476$&Q0Z#HvDQi(76U&j4ZnY?OklI!WnG<+m^tvM+%fR%
-zg@igfH-;K5CUp$7ihwg?k3^`76uf7$xfI!K$6U#nJ6K8zz)@+KOECz%coyVdPE>xB
-zekgd=r8InXruOtu;A#Rt`$O*}3yn4wc<{9xiQNAgT|52(M_*RD{dXi>00000NkvXX
-Hu0mjf@%-vf
+literal 520
+zcmV+j0{8uiP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005cNkl<Zc-rlk
+zF>k^!5QU#ngk`Kq3>_G{v`d*<wo1(X#r+ALyD+kpg@LJ}ii{N&cj2OoV>?cS#KK94
+z5Sjbl-8~Z{KEJ+k%b4KCaTjnGP~<NBcz<oKPxToyImM|y!`K>|?e4k)IE;WiW^&qk
+zU$2&<g%l|;2U68H^?=_A{#h%D^=gUrYB{b0vFbx2cqjNZ3F0F9Ml;C)QetE4*1Zed
+zu~#Rwl6ZT0>KDM<NdUj)Tts9%4uCVZcAhX76H%mQ909vNZ(QAkylSmvGxt!JVjTj2
+z=f_2!0AuSWQ4Aj1lC)MU*~wEG3jiHI6ba>ye|hmRr{4n+(Cku`v(X6>(&>P=Rhl_h
+z#-h~9H<}-U*7E9k4giAkL`}Ha?mBZSwQ7=v1OgBj*CPZVaeNF(5B%&8D76x$Rx!9g
+zcb77)4?R|<--KF8XeC7kyaV#?i4Zhv7Yx~&1it`9WvmFnkCnmiU)3*Qv)v^{L|QET
+zmiNJv2NLe+)EW*CwK@dN5^ynNON8H*Qma<Q^HL|P9djfTA(#96o1pVj4}$kT3u4dl
+z%GeHkXyw_5QgU-B_{@ibvjzO@53MJeZ?v)C!N+nEa{p&^?f3^oYgo9&*630I0000<
+KMNUMnLSTa9i|G>p
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_39.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_39.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..a252508c273db033b8ad9b6527719b44e4332568
+index 0000000000000000000000000000000000000000..fee86d53cec3824088fc2e245a3afee7e955167d
 GIT binary patch
-literal 549
-zcmV+=0^0qFP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005(Nkl<Zc-rk(
-zJ#WG=6g)?W$XJmWT8V+BEM;ohDlzvL_a}5<>Hr&A$il!-RkW#z!s0G5dNKY;!hlrq
-zq{zZae0T5so&$S(|G+gP!j<Dj;6|Y5yE&gtu~@G0`tnqpKa@ud;yw=L5da{I600=p
-zM1YxPXo68dTU<&a3W1wIzIc9o=uW@~?jk{d3m!x881vb*6_H*W<+3ONpyofdM$c&?
-zIu^^dKLf7xhURVHZLNu10Oo>Py&gTG$OQmO@YqQrGC`Ycwos-BNkvB+32!5^slFd3
-zY7qC8qdb)@L$W9t0OYc;6EI(rMd<<u09IW9fX|;_{oDy$@Yt3O>wbs;V3lSkP?yJg
-z(Ka?wD{SgR7N}enDwl;4JXQeIp*$)dAO$gmF#617JUTxMR%uqdp<{G6wC(cRq8cm_
-zyq13boT+}FOZ#E8+3u)MjDWeyEmW4Q(`iUlcuAPxl~U%iMXUe%&YK;_O~DBWvjOjO
-ziD4pYsrM4Fl~YsIF2D6i)jJ8S(#+X91&<+%(%MvP3QfRPUqn9jiQrms&2ydV5OA;$
-zRLzM2V6Fz$)aQ#bPysV@Q&Qz2pF0zv%_$N5EZwH>ZGanpmh0wZ+uc-g7x2cLaI@WE
-nG9I1z+ZD7^73fU-yMIQ1RkL#e8^h(s00000NkvXXu0mjf^q%(D
+literal 528
+zcmV+r0`L8aP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005kNkl<Zc-rk(
+zJ#WG=5PgnNqtuGT&`Jzl%2KA5trBy8aeqPwrVeBy3t1SLDyqm>VR4rjImYMMVL+-l
+z2_YQF`#PTk`~3RGH7miD>qg*4VC1{Fn9s0Wt?}{x+F3s|N8G1(I5bB9fRGJ}vKmBy
+z+1t<tGXY(7DT$;H+y?U1+spHC0zPnxg!!3gDR`D*F`q>d8O10UvH^fj{$@0KO%u_z
+zT&?{MQ1<q%yTD_kNhkpOhFZOT_mpa1op>k`i47XkY<*6(B$Z9ZMZ!CXT&f?(`N?{p
+zQ?9jINH+odM?y9vxR0!mjnbA=glrcQ04U1p1WIMBZ|aFjQOYUxeG#ZyNL34|c$O*v
+zs;@sx5K2fbB&JW3^Ru8RtIh=g41k(Ej474O0%JMPlxe^Io~?dg3-@8P+3sRSstVYa
+zY|v?Fs9>&aDVtlRjEY68|M{)Mj^mIm8Unnp1;#n=SnnmEZ{9Xvlxiw({cfr!2^3{T
+z_5sgQ2-%oG%+*}FY`~}|BD)7n^*PU+inY~!z`b)o4<`VO8c?A*U*f=tguVT0Az5h7
+zg9(_!Dd(B9+fBtWz`>8@dN{ed+f+ORJa`UlwmVFpCTIB$1&t<PI`QxR8T|o#uW$jr
+Sb?O`d0000<MNUMnLSTYYfbHf0
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_4.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_4.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..8fdf1ed1131f39660b5f0292df0b2ab09526056a
+index 0000000000000000000000000000000000000000..1898aa46611c85cc439988e8491ed4481e11bde6
 GIT binary patch
-literal 498
-zcmV<O0S*3%P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005GNkl<Zc-rlk
-zF>k^!5QU$kiYP>pSSm5Fz(S{{TcytZ#r+8#I&~;pSzuvcLPb#$C5yYn=xlPfYoIKg
-z6omvQ-}Bx18N}QBC$1S0t{hhva2NXE>+_>_T{SH}zP>LnpaV+)g5Dp-1H3#v9Ik!E
-zM1gR6?hPvD<P4B>v(Tz(>7@jKd_EP6<@&S?_`nS?9VheoG+cn$Xbe!zzE@yT)@SJf
-zTk5r0mvy6^&(Q;tsk0Uo=nMA|;Dp;?MOovgD8ouX>MztfS3n9)lh_K_?TfGsR84z;
-z0uWuTaX-qA#t!2Fo1xicjMZivRs!|XVLYH>TpplBmL^B8=~aR*&7u!nHLZ5IVm2B7
-zy$2S{H8}Xc?1nvFe&_?+Do{<S?srDSmLc-#0rFXpqjw3?RYF~mvt*|cg{=QR3+602
-z@^Ln<LFvmWz~%qmO-Oy69^A}KAv8EgbZ$mmCQKLwWNCsdO`LFN4=k2z<nt*vD@g&P
-zEY+X}TyU1`Y(iT-&6$~F)%Ujjz$sw0*=kNkpaOv0?F#__qbvmgX^0ZRn~^EPwAAj!
-o!Wbhi`m@}&tKI&Z-2{ZjF9X&Yf(~sn3jhEB07*qoM6N<$f->~oW&i*H
+literal 492
+zcmV<I0Tcd-P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005ANkl<Zc-rk(
+zJ#WG=5WPbcQHUb3RAOL(g-)egrOy4u{Rtg9btqd|$il#cKvsyt;w~{dpM17!KrEbO
+zL9p?A_w^3&<MSJCX+5~H-JHNf>KET%pRMOZdxWo_-|G|Lz{UnyAKqS`PS3GqdI{jV
+zTVA7N&W-@_ngVM8K$-%!2lLqk7t89r2ngVk@#yIJY?4lZ<r}4Qo%c?Hs&1~@hMI*Q
+z>ZY|`FHr+p$g{Oi0b{{q382f<7%){guv2wf3V8kpS^oq`L5n=|0&MpxEdq!32nLjf
+z|8ZD4MM#R!bUcF9dXts{bLk-KTV$kjE-Q;%`#MNWfeAAKwnT@nkWI&<|JT4`SvkFq
+z0ldgCa%uUYJt7wz-UX&8&F7sEiD~G?)Bt;r<}z0c(k>w?h>|1+bs(kx9TKcn-C$A?
+zdiIclQNWP?M;9U0b-E-^IT31-A_j+%6bTMS0m>qWvdDwr!5UaBE11tF!I17$4a2gq
+zKp8knk{m2TA2|1npEdiwc@QM9T5l{R<DlEULI8kaSpWcNwvWlfh?C%w+Fgw73|{qT
+ixo@i7|C-$iq}m^k)D?&5Qn7~s0000<MNUMnLSTYs1l-sF
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_5.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_5.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..11bbd96d36f6ae8b9022701b3a43e78b6b4b1aed
+index 0000000000000000000000000000000000000000..cd03e0660bc356f5118b2fb42aa026c2821e3207
 GIT binary patch
-literal 493
-zcmV<J0TTX+P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005BNkl<Zc-rlk
-zu};G<5QfiH6)UkKbwOfaDNC6s8xk{5%p))`F~9~(Svqt=pvZ}w#Von%YCBikrRq{k
-z8REG9{=55gPQ}ynE1Ysn;KbwP0;V}Xdc42&=33JO0Km)J$8iOO-~a%XETA<#Jlx%E
-z=VHW6GT=7!3^PE-axp(V10-S!wg4bvL@yU}c>ny$6EK!;SA-M2n<4REC5VaG>dx#;
-zG`h1{0yw8rAeq~NyF!vn(3&19S$Ob}hyf-r{ju=W*U(F)1F}x)0RZ5q(Rr^Sjh^09
-zs4As*;iy#^<sGgBwvvVC@{3u`dV`8krG#3Q@crB5y#=l5w_d1ZAtF8DmG1iLGF^b~
-zj0lw?1y0IklLe?!vhY2?=pK@E7`3JsZbV~HoNsiO-wA1|oybKDoQfUu!89Uj&LftI
-z{5W4kx-$^y_w4;3)Fx#BA*z(Dx$v-wjW{|3c!qO*ojd7BCuCbP>w!jh+l{ygar0TN
-zJTQ4Kk_D{R8{oQF2<{3+_*gsMYr@rf6NKV5Y%T^rcxyO#bR)t{xOE)BRH(pp95kyF
-jhB9%;y7OPNvj7}_vD+K6uG-I%00000NkvXXu0mjf$;06M
+literal 501
+zcmV<R0Sf+!P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005JNkl<Zc-rk(
+zu};G<5PhzyTCNqT3lalMS;|D&keK;mK7oOW0XA65(xDRqMNZ@_X6Z#&*KuOEs7ozb
+zO6}C|-Me?^Ry;kw;*?{A6OWS<80UQH@&0yit+EXO;N|V(e+h)Z0bnX8sBD9WyPI}x
+z2$@j^xC`x(0(>kN^TQQj5xbmpEf;gVe}3gD;K?o6v+Ij~`;I$y6?BrIHB;Li;L_AC
+zi$Kij9FVV>+6JGqJW$yNQ#tX$U5JFKtzZhdq2Q@yxF;n8as<w#2LSw(CeH&rdj6S5
+zr<LT>X(ijeLaUH(l2YKNaw3@g0)V@i6;W?+5?V<VTH*V*%&UURHmw(E`k);pxRbi;
+ztIKo(WGp`wDd3(*(g<iJqu@P&e(w-Rxr{2?2tT5(lB0F1hHMXTFZdm?51fxKAB+b?
+z9rK7A5V?z`Ao&-OsV$FCgk<iJ-6bhNAX>?2Unj7hT&Gt7-Qh#PLxXj~XiJWIpfq)R
+zP)t@jd{*c^V74!k39Qx|#JX4r+$T!lUG2Engsb%?2ugE%xBwtHxVL}Ubxcb5dE5eX
+rqJrLwfo65WkP?Tycm8X3CP3p4TErl%PYlR-00000NkvXXu0mjfv?Srf
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_6.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_6.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..d0c208c50bd3b9de8ce135e10eb29d393eb72504
+index 0000000000000000000000000000000000000000..96cae9a57e334c32b0c5be4ee223508e0f111bd3
 GIT binary patch
-literal 543
-zcmV+)0^t3LP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005zNkl<Zc-rk(
-zu};G<5It8_q9g<&6r>F8Ko>eeH>A#dF`vM|!~h#CAOu5^plTI4k+YZuR~P5(#3faQ
-z#7R-(>XLW&?%mm8*Ee^tPaD9VZMf}&SC{9tbs;Lay?@+&06MU;(Dz_In{L)!gBkPz
-zPT71mg^RP(ei%T&5&#(GQ;2FeBGka0EDHQq76uNKvo6{5Qjqt~0boH9CModr@Id#G
-zIWMJ+1*a~+V4?5T^uS92uOD9k08-C9=jHDL&;%yYe-Z##8`aP63-<s*-)r0#qLKs{
-z*%`L1TLYl_9kUPxzEu~z6p*C}@KV6r;*&Xx5Q7z>s;y6w7((BxU3!bE0HeT%ah7f;
-zLQQbJ4W3R6;5n{?>x|gu#E)K>O%K*VM1WiC$xERRpN;=yl=Ze9;~;QXNL+utTUI%D
-zXFySHqMho0jRmRbPvU61&B!FSE^}V5J=G1)B_L`nZNRIXZ?dPvIJ5!bfn&?qrt&0?
-z)TETFoHHi|+GwVLRmO1?U>|7`p)r7mr<X>}Oqr^eCvgPhEH(Ns*SVVpx@;&ITxCt^
-zz;u`ywr!)P0isdLaLW-sjLN=K7vLbMIxg2aQ@@i@*6=X_JGCJ`P#hn{#+TX-9=&~<
-hwPp0@z778a_y+QhBAPhAk^2Au002ovPDHLkV1n~a^)Ubd
+literal 544
+zcmV+*0^j|KP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005!Nkl<Zc-rk(
+zv1-FG5WNc~#xbU*q~IYLnx&cAY=zAI;(kJhP955<UDBZ$GL(>DWFs%?VwsB~$&%|3
+z3Kf`GLGruz?%m18$EO!K=NQ15N6>ZS!~N~Syx<i)zrLS702Nq{Q8<L<V&2SMgBkPz
+zt{cn69PVze`%%CJxZu@kOh~~;;n3^haTK<yFz_{68+%rA?Y(yZ)KDFz7XTn~RtlR6
+zUR6NAM4b*aFc)-R&dT2fpkrD8CjbBysfD_Bwchv#Kn*AF3tkDAytc7!4M10RRE0PS
+zZFvV)a>&Lhu#&^q<{Q0DNWltT9n7!N1V-VIUP2m94KR*Em}cW{CZwPw9Vme`zCe=)
+zycM8*Tx~w8BDPWc1#Nz?HX<FkVW0$5OxomsHpzNBj!|JL^N%$DtmFslb~*D`Kr%MT
+zt~4A00D_eqYjD{K0RSLP;%<kLNp?#=XevU@y{;O(Q=rMQurwju<*Z?^Gh<)_q7BE^
+z0c|d)((8N>c(8Q>mW-1)0_uSp9GwGr`}jP{nTe@nmL@Swv$1jgcAxtx;Buf)@S63}
+zUK9J)09Nabv4JT0L@Kvt4eHoCRRIk`XQJ&sNBKLOWJhaEz+PoYUnnjw65~T{FCM*p
+inzb?dbKi#l0sH_CvL>;LqeZp=0000<MNUMnLSTZEoAG7<
 
 literal 0
 HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_7.png b/src/main/resources/assets/kingdomsatwar/textures/particle/sea_mist_7.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..a7dec78ef387770706a67ec13783dc51044dfb4d
+index 0000000000000000000000000000000000000000..d97403fbaf176711ca1fd700626858b68346b3dd
 GIT binary patch
-literal 524
-zcmV+n0`vWeP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005gNkl<Zc-rlk
-zF>k^!5QU!+A_`GdRCQoz2fDyi*eWsi7xyQ0=+vQXWr2l(sY+#;C@k)RqmyGFb^xJD
-zwG;_CCf~c~yNe@U-#&27(ZQ8Rx6Pkko}U_XyJ`;rc>nymtN<4r0QyM}yK0a5Y*NpK
-zi0PaI?i*B0YX?H1W(({w9gnbBuG=|qD*U7>h_%}cRaTAPkN3mNl_8Cu!Vg2Y&VgOE
-zM?dKW+w6#31AtVe1|Uu<Lk{kUx)FIHRh$F%{+k+SfDO1*WexxSk#Pbz`?ECBMwGFZ
-z+}C7XEtV6|Ic7bD_mf_I5ui8GvNS=SrI?OK?UIm!kK~0(G~o~=qWgfc&WhIQ%8_cQ
-z;l5tr6yR%}2e9y51};J(XSZNJn>ZtnC`Cc%OhrT`A+_2ES7ilNR@zQRAKbMKowiLV
-zqyce}2PGjBHJ9ZYfDVC2orpM59+)nq5`#QLo~2$ly1pvlng<6iq{1N2000leI}Je4
-zwtSXDsRh>b;U;3Tmfjb^0v5|Pdyt?xP)Mb1I2CEcx!wtE6|6Q}mRv|>-gd&+E>-D-
-z`x;Z!7P$7%M77#%#lbOctrO9&W0woJH@O#XtrfV$hY1(OpZ+%d7w`*lgD&7&;I_d4
-O0000<MNUMnLSTZ9Ugr1!
+literal 514
+zcmV+d0{#7oP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80005WNkl<Zc-rk(
+zyKcfT6g`emtR#wBRUH`Gfi5r=wo1(X;(kJhP90z?3oHyw6;))Su((ScS;oGx6A-G@
+zD@6j!a31$zhrPXj;+hfR$}#Bjqt}<`leI&21OR+2zAj6^1`Yrzk8!Aun9nB7nh%-i
+z9N@0d$#izW7gVLdjOloU<!aN-fxh6qx**hU6{4(8K0iGSFV}{;dL6uX7aXc1QXYHT
+zY*8)&pb#YhuwHFQfjd-7{mZ@(VGfx2S3T}&v#uQbLg4$S2qQq*pCudsWXfYkIg};5
+zAxja6+N{_AJmoP`9?P1X)E;YO2}hnKn2tx?ickk`sS8OI8VjBS%DP%H>52(rbVIZ5
+zngvz@uF+WoGs~lcGauz-3g)wkRe3-wGJQ>TL{JgxR=dDOSwWQ5Nin*>ZE1+Q4k4cb
+zL@D<wLP9lF<<b{C=te}5vVchdY+nf6<{9!VaS|H1x_}xUl*I}ZfP5U@0|3*<@>wpW
+zE?@wSVr{Q-!#b>-1eU7}d68%X*Gbmk)-!?Zg7tRS3S6IdthOD6C{1v3BnPFymP4g#
+zz1^|eF=^~$!N;-9g}a;F32y9VxWtPIrQ%P&8~zjc1=XV~;>J^azyJUM07*qoM6N<$
+Ef|)|!djJ3c
 
 literal 0
 HcmV?d00001
@@ -27130,10 +27826,10 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/troop/civil.json b/src/main/resources/assets/kingdomsatwar/troop/civil.json
 new file mode 100644
-index 00000000..bb02c2bf
+index 00000000..58da271d
 --- /dev/null
 +++ b/src/main/resources/assets/kingdomsatwar/troop/civil.json
-@@ -0,0 +1,2026 @@
+@@ -0,0 +1,2027 @@
 +{
 + "civil": {
 +  "h_straw": [
@@ -29150,8 +29846,9 @@ index 00000000..bb02c2bf
 +   "m6",
 +   "m1",
 +   "m8",
-+   "m6",
-+   "m2"
++   "m2",
++   "m1",
++   "m8"
 +  ],
 +  "f": [
 +   "f1",
