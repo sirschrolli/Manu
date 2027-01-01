@@ -161,6 +161,8 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
         this.goalSelector.addGoal(4, new VillagerGoals.Shelter(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
         this.goalSelector.addGoal(4, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.55));
+        // seit 2.0: am Markttag zu den Buden auf dem Platz
+        this.goalSelector.addGoal(4, new io.github.sirschrolli.kingdomsatwar.festival.fair.BrowseGoal<>(this, 0.55));
         this.goalSelector.addGoal(5, new VillagerGoals.Work(this));
         this.goalSelector.addGoal(6, new VillagerGoals.Gather(this));
         this.goalSelector.addGoal(7, new OpenDoorGoal(this, true));

@@ -45,6 +45,7 @@ public class ModLanguageProvider extends LanguageProvider {
         CourtLang.register(this::text);
         NobleLang.register(this::text);
         FairLang.register(this::text);
+        MarketLang.register(this::text);
         WhaleLang.register(this::text);
         CreeperLang.register(this::text);
         WildDragonLang.register(this::text);

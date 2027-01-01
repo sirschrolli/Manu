@@ -1484,6 +1484,17 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Ding!", "Ding!", "Win a game at a village fair", "Gewinn ein Spiel auf einem Dorffest");
         node("adventure/fair_champion", "adventure/fair_won", vanilla(Items.PUMPKIN_PIE)).challenge().when("all", p -> granted())
                 .text("King of the Fair", "Festkönig", "Win all four games on the same festival", "Gewinn auf demselben Fest alle vier Spiele");
+        // der Jahrmarkt (seit 2.0)
+        node("adventure/market_day", "adventure/village_festival", io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART).when("visit", p -> granted())
+                .text("Market Day", "Auf zum Jahrmarkt", "Visit a market fair", "Besuch einen Jahrmarkt");
+        node("adventure/fair_coin", "adventure/market_day", vanilla(Items.TORCH)).when("coin", p -> granted())
+                .text("For the Art", "Für die Kunst", "Toss a coin to a juggler at the market fair", "Steck einem Gaukler auf dem Jahrmarkt eine Münze zu");
+        node("adventure/puppet_play", "adventure/market_day", vanilla(Items.ARMOR_STAND)).when("watched", p -> granted())
+                .text("Behind You!", "Hinter dir!", "Watch the puppet play from beginning to end", "Sieh dir das Puppenspiel von Anfang bis Ende an");
+        node("adventure/oracle", "adventure/market_day", vanilla(Items.AMETHYST_CLUSTER)).when("asked", p -> granted())
+                .text("I Knew You Would Ask", "Ich wusste, dass du fragst", "Have the fortune teller at the fair look into her crystal", "Lass die Wahrsagerin auf dem Jahrmarkt in ihre Kugel schauen");
+        node("adventure/fair_pet", "adventure/market_day", vanilla(Items.LEAD)).when("bought", p -> granted())
+                .text("Love at First Sight", "Liebe auf den ersten Blick", "Take an animal home from the market fair", "Nimm vom Jahrmarkt ein Tier mit nach Hause");
         // Küche und Taverne
         node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
                 .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))

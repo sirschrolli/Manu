@@ -457,6 +457,12 @@ def tanz() -> list[Clip]:
         weg = lambda k, sx: (sx * (1.0 - 1.4 * k), 3.4 - 6.0 * k, -2.2 + 4.6 * k - 1.6 * math.sin(math.pi * k))
         return dict(rh=weg(r, -1), lh=weg(l, 1), look=(4 * math.cos(2 * a), 5 * math.sin(a), 3 * math.sin(a)), chest=(1.5 * math.cos(2 * a), 5 * math.sin(a), 0), hip=(0, 0.2 * math.cos(2 * a), 0))
     out.append(kreis("wettisst", tisch, 10, stopft, amp=0.2))
+    # das Rad: Arme und Beine weit von sich gestreckt wie ein Stern – über die Hände dreht ihn dann das Spiel
+    stern = S.but(hip=(0, 0.2, 0), hipr=(0, 0, 0), chest=(-3, 0, 0), look=(-5, 0, 0), rh=(-12.2, -16.4, -0.6), rup=(-0.55, -0.83, -0.05), redge=(0.0, 0.1, -0.99), relb=(-0.7, -0.5, 0.4),
+                  lh=(12.2, -16.4, -0.6), lup=(0.55, -0.83, -0.05), ledge=(0.0, 0.1, -0.99), lelb=(0.7, -0.5, 0.4), fr=(-7.4, 0.0, 34, 0, 1.0), fl=(7.4, 0.0, 34, 0, 1.0))
+    c = Clip("rad", stern, loop=True)
+    c.to(6, stern.but(chest=(-5, 0, 0), look=(-9, 0, 0))).to(6, stern)
+    out.append(c)
     # im Sack: beide Beine zusammen, in die Knie, und hopp
     sack = S.but(hip=(0, 0.6, 0.2), hipr=(4, 0, 0), chest=(5, 0, 0), look=(-5, 0, 0), rh=(-5.6, 7.6, -4.6), rup=(0.18, -0.90, -0.40), redge=(0.95, 0.2, 0.0), relb=(-0.9, -0.2, 0.5),
                  lh=(5.6, 7.6, -4.6), lup=(-0.18, -0.90, -0.40), ledge=(-0.95, 0.2, 0.0), lelb=(0.9, -0.2, 0.5), fr=(-1.3, 0.0, 2, 0, 0), fl=(1.3, 0.0, 2, 0, 0))

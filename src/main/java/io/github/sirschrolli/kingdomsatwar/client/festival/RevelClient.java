@@ -130,9 +130,11 @@ public final class RevelClient {
         }
         if (minecraft.level.getGameTime() % 10 == 0) {
             var dancers = minecraft.level.getEntitiesOfClass(RevellerEntity.class, player.getBoundingBox().inflate(44.0, 20.0, 44.0), who -> who.loop().equals(RevellerEntity.DANCE) && who.ring() != null);
-            music = !dancers.isEmpty();
-            ring = music ? dancers.getFirst().ring() : null;
-            since = music ? dancers.getFirst().since() : 0L;
+            boolean dance = !dancers.isEmpty();
+            ring = dance ? dancers.getFirst().ring() : null;
+            since = dance ? dancers.getFirst().since() : 0L;
+            // (auch auf dem Jahrmarkt spielt jemand)
+            music = dance || !minecraft.level.getEntitiesOfClass(RevellerEntity.class, player.getBoundingBox().inflate(30.0, 16.0, 30.0), who -> who.loop().startsWith("spielt_")).isEmpty();
         }
     }
 

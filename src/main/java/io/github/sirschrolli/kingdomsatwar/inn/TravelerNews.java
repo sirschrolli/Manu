@@ -68,6 +68,11 @@ public final class TravelerNews {
     // Der Pilger
     // =====================================================================================
 
+    /** Alle Orte, an denen etwas auf einen wartet (für die Wahrsagerin auf dem Jahrmarkt). */
+    public static List<String> sites() {
+        return pilgrimSites();
+    }
+
     /** Alle Orte, von denen ein Pilger erzählen kann (dazu die Wunder der Welt). */
     static List<String> pilgrimSites() {
         List<String> ids = new ArrayList<>(PILGRIM_SITES);

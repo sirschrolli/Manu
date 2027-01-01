@@ -431,7 +431,20 @@ def puppe(ritter: bool):
     return [Gruppe(sz)]
 
 
-TEILE = {"stall_sweets": zucker, "stall_spices": gewuerze, "stall_arms": waffen, "stall_animals": tiere, "stall_cloth": tuch, "stall_maps": karten, "tent_fortune": wahrsagerin, "stage": theater,
+def lampe():
+    """Eine Laterne aus Eisen und gelbem Glas; am Abend hängt an jeder Bude eine (oben ist der Haken bei y = 13)."""
+    sz = Szene()
+    sz(walze((8, 1.0, 8), 2.7, 0.7, 0.2), EISEN)
+    sz(kasten((8, 4.6, 8), (1.9, 3.0, 1.9), 0.3), stoff("#ffcf5a", dunkel=0.66, hell=1.0, eigen=1.0, korn=0.1, zelle=1.0))
+    for a in (-1, 1):
+        for b in (-1, 1):
+            sz(kasten((8 + a * 2.1, 4.6, 8 + b * 2.1), (0.4, 3.2, 0.4)), EISEN, wichtig=1)
+    sz(drehkoerper((8, 7.8, 8), [(0, 0), (3.0, 0), (2.6, 0.9), (1.0, 2.0), (0, 2.2)], 0.1), EISEN)
+    sz(kapsel((8, 9.8, 8), (8, 12.6, 8), 0.45), EISEN)
+    return [Gruppe(sz)]
+
+
+TEILE = {"lamp": lampe, "stall_sweets": zucker, "stall_spices": gewuerze, "stall_arms": waffen, "stall_animals": tiere, "stall_cloth": tuch, "stall_maps": karten, "tent_fortune": wahrsagerin, "stage": theater,
          "roof_sweets": lambda: dach(ROT, WEISS), "roof_spices": lambda: dach(ORANGE, GELB), "roof_arms": lambda: dach(BLAU, WEISS), "roof_animals": lambda: dach(GRUEN, CREME),
          "roof_cloth": lambda: dach(LILA, GELB), "roof_maps": lambda: dach(TURKIS, CREME), "roof_fortune": zeltdach, "roof_stage": theaterdach,
          "puppet_knight": lambda: puppe(True), "puppet_dragon": lambda: puppe(False)}

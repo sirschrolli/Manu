@@ -108,6 +108,7 @@ public final class ModGameEvents {
                 .then(seasonCommand())
                 .then(meteorCommand())
                 .then(festivalCommand())
+                .then(marketCommand())
                 .then(fishingContestCommand())
                 .then(campfireCommand()));
     }
@@ -225,6 +226,28 @@ public final class ModGameEvents {
                 return 1;
             }));
         }
+        return node;
+    }
+
+    /** {@code /kaw jahrmarkt}: ob heute einer ist oder wann der nächste kommt; mit Cheats {@code an|aus} sofort (wenn nötig wird es dafür Morgen) oder nicht mehr (seit 2.0). */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> marketCommand() {
+        var node = Commands.literal("jahrmarkt").executes(context -> {
+            var level = context.getSource().getServer().overworld();
+            long until = io.github.sirschrolli.kingdomsatwar.festival.fair.Markets.daysUntil(io.github.sirschrolli.kingdomsatwar.season.Seasons.day(level) + 1) + 1;
+            context.getSource().sendSuccess(() -> io.github.sirschrolli.kingdomsatwar.festival.fair.Markets.active(level) ? Component.translatable("command.kingdomsatwar.market.today")
+                    : until == 1 ? Component.translatable("command.kingdomsatwar.market.tomorrow") : Component.translatable("command.kingdomsatwar.market.next", until), false);
+            return 1;
+        });
+        node.then(Commands.literal("an").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.festival.fair.Markets.call(context.getSource().getServer().overworld());
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.market.on"), true);
+            return 1;
+        }));
+        node.then(Commands.literal("aus").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
+            io.github.sirschrolli.kingdomsatwar.festival.fair.Markets.force(context.getSource().getServer().overworld(), false);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.market.off"), true);
+            return 1;
+        }));
         return node;
     }
 

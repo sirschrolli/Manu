@@ -170,6 +170,8 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
+        // seit 2.0: am Markttag zu den Buden am Banner
+        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.festival.fair.BrowseGoal<>(this, 0.6));
         this.goalSelector.addGoal(4, new CitizenGoals.Work(this));
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(5, new io.github.sirschrolli.kingdomsatwar.entity.FenceGates.OpenGoal(this));

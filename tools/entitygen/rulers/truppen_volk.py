@@ -16,9 +16,13 @@ from ..geometry import Model
 from . import paint as P
 from . import truppen_eigen, truppen_farben as F, truppen_raeuber as R
 from .parts import box, mirror, sbox
-from .rig import skeleton
+from .rig import SHIN, skeleton
 from .truppen import Kit
 from .waffen import octa, wrap
+
+
+#: so viele Punkte höher steht, wer auf Stelzen geht (dieselbe Zahl in RevellerRenderer.STILTS)
+STELZEN = 19.0
 
 
 def koepfe(k: Kit) -> None:
@@ -218,6 +222,24 @@ def leib(k: Kit) -> None:
         box(m, q, -1.5, 1.5, 0, 5.0, -0.25 - 0.06 * (sx > 0), 0.2, "schal")
     q = k.sub(b, "hinten", (0, -5.4, 2.9), (4, 0, 45))
     box(m, q, -2.9, 2.9, -2.9, 2.9, -0.2, 0.25, "schal")
+
+
+def beine(k: Kit) -> None:
+    """Die Stelzen eines Gauklers: lange, gestreifte Hosenbeine bis fast auf den Boden, unten schaut das Holz heraus (:data:`STELZEN` Punkte höher als auf eigenen Füßen)."""
+    m = k.m
+    k.piece("l_stilt")
+
+    def stelze(s, sx):
+        t, q = k.on(f"thigh_{s}"), k.on(f"shin_{s}")
+        a, b = ("streif_a", "streif_b") if sx < 0 else ("streif_b", "streif_a")
+        m.cube(t, (-2, -0.6, -2), (4, 7, 4), a, inflate=0.12)
+        m.cube(q, (-2, -0.6, -2), (4, 7, 4), a, inflate=0.2)
+        box(m, q, -2.25, 2.25, 6.3, 13.6, -2.25, 2.25, a)
+        box(m, q, -2.5, 2.5, 13.4, 20.6, -2.5, 2.5, b)
+        box(m, q, -2.7, 2.7, 19.9, 20.9, -2.7, 2.7, "ruesche")
+        box(m, q, -0.95, 0.95, 20.4, SHIN + 1.5 + STELZEN - 0.9, -0.95, 0.95, "krug")
+        box(m, q, -1.35, 1.35, SHIN + 1.5 + STELZEN - 1.1, SHIN + 1.5 + STELZEN, -1.6, 1.35, "boot")
+    mirror(stelze)
 
 
 def gepaeck(k: Kit) -> None:
@@ -470,6 +492,7 @@ def materials() -> dict:
         "bluete_b": P.cloth("blau", 0.54, 0.12, 1.0), "sack": P.cloth("jute", 0.50, 0.24, 1.1), "sack_rand": P.cloth("jute", 0.58, 0.20, 1.0, hem=hem("b", 0.5, "jute", 0.34)),
         "schuerze": P.cloth("linen", 0.68, 0.13, 1.9), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
+        "streif_a": F.stripes("field", "charge", 1.15, 0.50), "streif_b": F.stripes("charge", "field", 1.15, 0.48),
         "papier": R.ringel("linen", "bone", 0.9, 0.74), "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
     })
     return out
@@ -490,6 +513,7 @@ def build(alles: bool = False) -> tuple[Model, Kit]:
     k = Kit(m)
     koepfe(k)
     leib(k)
+    beine(k)
     gepaeck(k)
     geraet(k)
     eigen = set(k.pieces)
@@ -528,6 +552,8 @@ PALETTES = {
     "stein": _farbe("grey", "brown", hide="black"), "russ": _farbe("night", "orange", cloth="night"), "mehl": _farbe("white", "ochre", leather="tan", cloth="grey"),
     "blut": _farbe("red", "white", hide="black", cloth="grey"), "kraut": _farbe("green", "white", cloth="moss"), "see": _farbe("moss", "blue", leather="tan", cloth="ochre"),
     "hirte": _farbe("brown", "ochre", leather="tan", cloth="grey", fur="white"), "magd": _farbe("night", "red", "grey"), "erde": _farbe("brown", "moss", "ochre", cloth="grey"),
+    "zucker": _farbe("white", "red", leather="tan", cloth="wine"), "zimt": _farbe("orange", "wine", leather="tan", cloth="ochre", trim="gold"),
+    "weissage": _farbe("night", "wine", "yellow", leather="black", hide="black", cloth="night", trim="gold", gem="ruby"),
     "gaukler": _farbe("red", "yellow", leather="tan", cloth="night"), "papagei": _farbe("green", "orange", leather="tan", cloth="wine"),
     "nacht": _farbe("night", "wine", "black", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
     "blutnacht": _farbe("black", "red", "wine", leather="black", hide="black", cloth="night", fur="black", trim="silver", gem="ruby"),
@@ -595,6 +621,17 @@ ROLES = {
                        (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK}", "h_beret+x_feathers h_beret+x_feather")),
     "juggler": _rolle("gaukler papagei", ("t_waist a_puffy n_hands b_sash l_hose h_jester",), ("t_waist a_puffy n_hands b_sash l_hose h_jester",)),
     "fire_eater": _rolle("papagei gaukler", (f"t_waist v_vest {ARM} b_sash l_cuffs h_chaperon",), (f"t_waist v_vest {ARM} b_sash l_cuffs h_chaperon",)),
+    # ---- die Händler und Gaukler vom Jahrmarkt (seit Vorschau 27)
+    "confectioner": _rolle("zucker blut", (f"t_tunic s_tunic b_belt {ARM} l_hose t_white h_bake",), (f"t_bodice a_puffy n_hands b_cord {ROCK} t_white", "h_bake h_kerchief h_wreath")),
+    "spice_dealer": _rolle("zimt glut", ("t_court a_court b_sash s_court l_cuffs n_hands k_bag k_purse h_chaperon",), ("t_court a_court b_sash s_court l_robe n_hands k_bag k_purse", "h_chaperon h_wimple")),
+    "arms_dealer": _rolle("russ stein samt", ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "- - h_coif"), ("t_jerkin a_mail p_left b_wide s_strips l_hose g_glove k_sheath k_hilt", "- - h_coif")),
+    "animal_dealer": _rolle("moos hirte kraut", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_straw h_felt h_straw"), (f"t_bodice v_vest {ARM} b_rope {ROCK} k_basket", "h_straw h_kerchief")),
+    "cloth_dealer": _rolle("purpur samt", ("t_court a_court b_sash s_court l_cuffs n_hands k_purse p_shawl", "h_beret+x_feathers h_chaperon"), ("t_bodice a_puffy n_hands b_sash s_dress l_robe k_purse p_shawl", "h_wimple h_beret+x_feather")),
+    "map_dealer": _rolle("see moos wein", ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_bag k_plans", "h_beret+x_feather h_felt", "x_specs x_specs -"), ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_bag k_plans", "h_beret+x_feather h_kerchief", "x_specs -")),
+    "fortune_teller": _rolle("weissage", (f"{_ROBE} p_shawl e_chain h_hood",), ("t_bodice a_puffy n_hands b_sash s_dress l_robe p_shawl e_chain h_kerchief k_purse",)),
+    "puppeteer": _rolle("gaukler papagei", ("t_waist v_vest a_puffy n_hands b_sash l_cuffs k_purse", "h_beret+x_feathers h_chaperon"), (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK} k_purse", "h_beret+x_feathers h_beret+x_feather")),
+    "stilt_walker": _rolle("gaukler papagei", ("t_court a_puffy b_sash s_court n_hands l_stilt h_beret x_feathers",), ("t_court a_puffy b_sash s_court n_hands l_stilt h_beret x_feathers",)),
+    "acrobat": _rolle("papagei gaukler", ("t_waist a_rolled n_arms n_hands b_sash l_hose", "- - h_wreath"), ("t_waist a_rolled n_arms n_hands b_sash l_hose", "- h_wreath")),
     "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }

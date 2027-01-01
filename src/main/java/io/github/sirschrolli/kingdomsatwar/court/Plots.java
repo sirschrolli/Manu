@@ -660,6 +660,23 @@ public final class Plots {
         return true;
     }
 
+    /** Die Wahrsagerin auf dem Jahrmarkt verrät einen Hinweis, der ihm noch fehlt ({@code null}: Niemand tuschelt, oder er weiß schon alles). */
+    public static @Nullable Component reveal(ServerPlayer lord) {
+        Nobles.Peers peers = Nobles.known(lord.level().getServer(), lord.getUUID());
+        int missing = peers == null || peers.plot == null || peers.plot.over ? 0 : ALL & ~peers.plot.clues;
+        if (missing == 0) {
+            return null;
+        }
+        int clue = Integer.lowestOneBit(missing);
+        clue(lord, peers.plot, clue, "oracle");
+        return hint(peers.plot, clue);
+    }
+
+    /** Will ihn gerade jemand stürzen? */
+    public static boolean running(ServerPlayer lord) {
+        return traitor(lord.level().getServer(), lord.getUUID()) >= 0;
+    }
+
     /** Wer es ist (−1: Es gibt keine Verschwörung), welche Hinweise er hat, ob sie vorbei ist. */
     public static int traitor(MinecraftServer server, UUID lord) {
         Nobles.Peers peers = Nobles.known(server, lord);

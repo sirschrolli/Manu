@@ -4,7 +4,6 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.court.Court;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
-import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 import io.github.sirschrolli.kingdomsatwar.festival.FestivalEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -15,15 +14,12 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,41 +30,28 @@ import org.jspecify.annotations.Nullable;
  * Was auf einem Festplatz los ist (seit 2.0): ein Tanzboden mit Reigen und Spielleuten, vier Spiele, ein Jongleur und ein Feuerspeier. Was davon Platz findet, entscheidet das Dorf selbst
  * ({@link Ground}); gebaut wird nichts, alles gehört zum {@link FestivalEntity Festplatz} und verschwindet mit ihm. Nicht gespeichert: Wird das Dorf neu geladen, kommen alle wieder.
  */
-public final class Fair {
-    /** So nah muss jemand sein, damit sich etwas rührt. */
-    private static final double NEAR = 72.0;
+public final class Fair extends Gathering {
     private static final int PRIZE = 9;
 
-    final FestivalEntity square;
     final List<Game> games = new ArrayList<>();
     final List<RevellerEntity> artists = new ArrayList<>();
     @Nullable Ring ring;
     /** Das Podest der Spielleute. */
     private @Nullable FairPropEntity podium;
-    private boolean laid;
-    private boolean awake;
     /** Was jeder heute schon gewonnen hat (Bits je Spiel). */
     private final Map<UUID, Integer> won = new HashMap<>();
 
     Fair(FestivalEntity square) {
-        this.square = square;
+        super(square);
     }
 
     // =====================================================================================
     // Aufbauen
     // =====================================================================================
 
-    private void lay(ServerLevel level) {
-        this.laid = true;
+    @Override
+    void lay(ServerLevel level, List<AABB> taken) {
         BlockPos center = BlockPos.containing(this.square.position()).below();
-        List<AABB> taken = new ArrayList<>();
-        // (die geschmückten Masten stehen nur im Bild, aber auch in einem Bild tanzt man nicht durch sie hindurch)
-        for (int i = 0; i < this.square.count(); i++) {
-            if (this.square.pole(i)) {
-                Vec3 pole = this.square.position().add(this.square.poleBase(i));
-                taken.add(new AABB(pole, pole).inflate(0.35, 2.0, 0.35));
-            }
-        }
         RandomSource random = level.getRandom();
         Vec3 floor = Ground.disc(level, center, 3.5, 24.0, taken);
         if (floor != null) {
@@ -76,7 +59,7 @@ public final class Fair {
             double r = this.ring.radius;
             taken.add(new AABB(floor, floor).inflate(r + 2.6, 2.0, r + 2.6));
             for (int i = 0; i < Ring.DANCERS; i++) {
-                RevellerEntity who = this.guest(level, "reveller", i % 2 == 0, this.around(level, floor, r + 1.4 + random.nextDouble() * 2.0), random.nextFloat() * 360.0f);
+                RevellerEntity who = guest(level, "reveller", i % 2 == 0, this.around(level, floor, r + 1.4 + random.nextDouble() * 2.0), random.nextFloat() * 360.0f);
                 if (who != null) {
                     who.ring(floor, this.ring.dancers.size(), Ring.DANCERS);
                     this.ring.dancers.add(who);
@@ -101,7 +84,7 @@ public final class Fair {
                 double b = a + (i - 1) * 0.36;
                 Vec3 at = stand != null ? Game.at(stand, (i - 1) * 1.15, i == 1 ? 0.25 : -0.05).add(0.0, FairProp.PODIUM.boxHeight, 0.0)
                         : Court.ground(level, floor.add(Math.cos(b) * (r + 1.9), 0.0, Math.sin(b) * (r + 1.9)), 2);
-                RevellerEntity who = at == null ? null : this.guest(level, "minstrel", i == 2, at, Game.yaw(floor.subtract(at)));
+                RevellerEntity who = at == null ? null : guest(level, "minstrel", i == 2, at, Game.yaw(floor.subtract(at)));
                 if (who != null) {
                     who.led(true);
                     who.lead(at, Game.yaw(floor.subtract(at)));
@@ -124,7 +107,7 @@ public final class Fair {
                 break;
             }
             taken.add(plot.box(4.0, 4.0));
-            RevellerEntity who = this.guest(level, i == 0 ? "juggler" : "fire_eater", false, plot.at(), plot.turn() * 90.0f);
+            RevellerEntity who = guest(level, i == 0 ? "juggler" : "fire_eater", false, plot.at(), plot.turn() * 90.0f);
             if (who != null) {
                 who.led(true);
                 who.lead(plot.at(), plot.turn() * 90.0f);
@@ -168,7 +151,7 @@ public final class Fair {
         int extra = kind == FairProp.SACKS || kind == FairProp.PIES ? 3 : 0;
         for (int i = 0; i < extra; i++) {
             Vec3 spot = kind == FairProp.SACKS ? game.at((i - 1) * 1.7, SackRace.START - 2.1) : game.at((i - 1) * 1.5, -1.3);
-            RevellerEntity who = this.guest(level, "reveller", level.getRandom().nextBoolean(), spot, Game.yaw(Revel.ahead(plot.turn())));
+            RevellerEntity who = guest(level, "reveller", level.getRandom().nextBoolean(), spot, Game.yaw(Revel.ahead(plot.turn())));
             if (who != null) {
                 game.people.add(who);
             }
@@ -176,37 +159,12 @@ public final class Fair {
         return game;
     }
 
-    private @Nullable RevellerEntity guest(ServerLevel level, String trade, boolean female, Vec3 at, float yaw) {
-        RevellerEntity who = Fairground.REVELLER.get().create(level, EntitySpawnReason.EVENT);
-        if (who == null) {
-            return null;
-        }
-        who.become(trade, TownNames.citizen(level.getRandom(), female), female, null);
-        who.snapTo(at.x, at.y, at.z, yaw, 0.0f);
-        who.setYBodyRot(yaw);
-        who.setYHeadRot(yaw);
-        level.addFreshEntity(who);
-        return who;
-    }
-
     // =====================================================================================
     // Jeden Tick
     // =====================================================================================
 
-    void tick(ServerLevel level) {
-        if (level.getGameTime() % 20 == 3 || !this.laid) {
-            this.awake = level.getNearestPlayer(this.square.getX(), this.square.getY(), this.square.getZ(), NEAR, false) != null;
-        }
-        if (!this.awake) {
-            return;
-        }
-        if (this.laid && level.getGameTime() % 100 == 57 && this.gone()) {
-            this.over(level);                                                                  // (ein Stück des Dorfs war nicht geladen: alle noch einmal)
-            this.laid = false;
-        }
-        if (!this.laid) {
-            this.lay(level);
-        }
+    @Override
+    void live(ServerLevel level) {
         if (this.ring != null) {
             this.ring.tick(level);
         }
@@ -215,43 +173,22 @@ public final class Fair {
         }
         for (RevellerEntity who : this.artists) {
             if (who.trade().equals("fire_eater")) {
-                this.fire(level, who);
+                fire(level, who, (level.getGameTime() + who.getId() * 31L) % 190L, false);
             }
         }
     }
 
-    private boolean gone() {
+    @Override
+    boolean gone() {
         boolean ring = this.ring != null && (this.ring.dancers.stream().anyMatch(Entity::isRemoved) || this.ring.minstrels.stream().anyMatch(Entity::isRemoved));
         return ring || this.artists.stream().anyMatch(Entity::isRemoved) || this.games.stream().anyMatch(game -> game.prop.isRemoved() || game.people.stream().anyMatch(Entity::isRemoved));
-    }
-
-    /** Alle paar Sekunden holt er Luft und speit eine Flamme. */
-    private void fire(ServerLevel level, RevellerEntity who) {
-        long t = (level.getGameTime() + who.getId() * 31L) % 190L;
-        if (t == 0) {
-            who.act("speit_feuer");
-        } else if (t == 14) {
-            level.playSound(null, who, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.8f, 1.1f);
-        }
-        if (t >= 13 && t < 28) {
-            Vec3 ahead = Vec3.directionFromRotation(0.0f, who.getYRot());
-            Vec3 mouth = who.position().add(0.0, 1.62, 0.0).add(ahead.scale(1.0));
-            RandomSource random = level.getRandom();
-            for (int i = 0; i < 5; i++) {
-                double speed = 0.16 + random.nextDouble() * 0.16;
-                level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 0, ahead.x + (random.nextDouble() - 0.5) * 0.34, 0.30 + (random.nextDouble() - 0.5) * 0.3,
-                        ahead.z + (random.nextDouble() - 0.5) * 0.34, speed);
-            }
-            if (t % 4 == 0) {
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, mouth.x + ahead.x * 1.8, mouth.y + 0.6, mouth.z + ahead.z * 1.8, 2, 0.2, 0.1, 0.2, 0.01);
-            }
-        }
     }
 
     // =====================================================================================
     // Wer mitmacht
     // =====================================================================================
 
+    @Override
     boolean has(Entity entity) {
         if (entity instanceof FairPropEntity) {
             return entity == this.podium || this.games.stream().anyMatch(game -> game.prop == entity);
@@ -261,6 +198,7 @@ public final class Fair {
     }
 
     /** Ein Spieler spricht einen Festgast an. */
+    @Override
     boolean talk(ServerLevel level, ServerPlayer player, RevellerEntity who) {
         if (this.ring != null && (this.ring.dancers.contains(who) || this.ring.minstrels.contains(who))) {
             return this.ring.join(level, player);
@@ -279,6 +217,22 @@ public final class Fair {
             return true;
         }
         return false;
+    }
+
+    @Override
+    void click(ServerLevel level, ServerPlayer player, FairPropEntity prop) {
+        Game game = this.of(prop);
+        if (game != null) {
+            game.click(level, player);
+        }
+    }
+
+    @Override
+    void hit(ServerLevel level, ServerPlayer player, FairPropEntity prop) {
+        Game game = this.of(prop);
+        if (game != null) {
+            game.hit(level, player);
+        }
     }
 
     @Nullable Game of(FairPropEntity prop) {
@@ -330,6 +284,7 @@ public final class Fair {
     // Abbauen
     // =====================================================================================
 
+    @Override
     void over(ServerLevel level) {
         if (this.ring != null) {
             this.ring.over(level);

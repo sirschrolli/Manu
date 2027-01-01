@@ -57,7 +57,7 @@ public final class Tarot {
     }
 
     /** Die Wahrsagerin wurde angesprochen: die Karten auslegen – oder sagen, warum nicht. */
-    public static void open(ServerPlayer player, FortuneTellerEntity teller) {
+    public static <T extends net.minecraft.world.entity.LivingEntity & Teller> void open(ServerPlayer player, T teller) {
         if (drewToday(player)) {
             player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.tarot.again", teller.title()).withStyle(ChatFormatting.LIGHT_PURPLE));
             teller.refuse(player);
@@ -76,7 +76,7 @@ public final class Tarot {
      * Der Spieler hat die Karte an Platz {@code slot} (0–2) gewählt: bezahlen, ziehen, wirken lassen, das Andenken geben. Gibt die
      * gezogene Karte zurück (null, wenn nichts geschah).
      */
-    public static TarotCard draw(ServerPlayer player, FortuneTellerEntity teller, int slot) {
+    public static <T extends net.minecraft.world.entity.LivingEntity & Teller> TarotCard draw(ServerPlayer player, T teller, int slot) {
         if (!teller.isAlive() || teller.distanceTo(player) > REACH || slot < 0 || slot > 2 || drewToday(player)
                 || !Coins.pay(player, PRICE)) {
             return null;

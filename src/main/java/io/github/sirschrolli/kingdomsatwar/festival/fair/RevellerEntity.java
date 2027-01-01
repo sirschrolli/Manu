@@ -32,6 +32,9 @@ public class RevellerEntity extends CourtierEntity {
     private static final EntityDataAccessor<BlockPos> DATA_RING = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_SLOT = SynchedEntityData.defineId(RevellerEntity.class, EntityDataSerializers.INT);
     public static final String DANCE = "tanz";
+    /** Der Akrobat: Arme und Beine von sich gestreckt, {@link #WHEEL_TICKS} Ticks lang dreht er sich über die Hände (wohin, sagt {@link #slot()}: 1 nach rechts, 2 nach links). */
+    public static final String WHEEL = "rad";
+    public static final int WHEEL_TICKS = 26;
     /** Was er spielt, wenn die Musik beginnt (nur auf dem Server). */
     String part = "";
 
@@ -78,6 +81,18 @@ public class RevellerEntity extends CourtierEntity {
     void ring(Vec3 center, int slot, int count) {
         this.entityData.set(DATA_RING, BlockPos.containing(center));
         this.entityData.set(DATA_SLOT, slot | count << 8);
+    }
+
+    /** Steht in {@link #slot()} bei einem Spielmann auf dem Jahrmarkt: Die Drehleier spielt schneller als die Musik zum Reigen. */
+    public static final int LIVELY = 3;
+
+    void lively() {
+        this.entityData.set(DATA_SLOT, LIVELY);
+    }
+
+    /** In welche Richtung sein Rad rollt (1 nach rechts, −1 nach links). */
+    void spin(int way) {
+        this.entityData.set(DATA_SLOT, way > 0 ? 1 : 2);
     }
 
     public String tool() {

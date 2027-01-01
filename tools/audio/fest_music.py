@@ -5,6 +5,7 @@ Blockflöte, Fidel, Schalmei, Sackpfeife, Laute, Gambe, Rahmentrommel und Schell
 
 * ``music/fest_tanz`` – der Reigen auf dem Dorffest: D-dorisch im Sechsachteltakt, Runde um Runde kommen mehr Spielleute dazu.
 * ``music/hofball`` – der Ball im Schloss: erst ein Schreittanz in G-dorisch, ruhig und im Vierertakt, dann derselbe Gedanke als Springtanz im Dreiertakt.
+* ``fair/market`` – ein Leiermann und eine Flöte auf dem Jahrmarkt: D-mixolydisch im schnellen Zweier, darunter der Bordun und die Schnarre.
 
 Aufruf (aus dem Projektordner):
     python3 tools/audio/fest_music.py --sf2 /usr/share/sounds/sf2/FluidR3_GM.sf2 [--only fest_tanz] [--out ORDNER] [--wav ORDNER] [--keine-json]
@@ -242,8 +243,82 @@ def hofball() -> tuple[Satz, dict]:
     return st, dict(floete=-9.0, floete2=-12.5, fidel=-12.0, gambe=-13.5, laute=-12.0, trommel=-13.0, schlag=-22.0)
 
 
+# =====================================================================================
+# Der Jahrmarkt
+# =====================================================================================
+
+def jahrmarkt() -> tuple[Satz, dict]:
+    """Ein Leiermann und eine Flöte: D-mixolydisch im schnellen Zweier, der Bordun brummt von Anfang bis Ende, und die Schnarre schlägt den Takt dazu."""
+    st = Satz(236.0, 7331)
+    st.spur("leier", FIDEL, 70)
+    st.spur("leier2", SCHALMEI, 74)
+    st.spur("bordun", SACKPFEIFE, 66)
+    st.spur("schnarre", FIDEL, 62)
+    st.spur("floete", FLOETE, 46)
+    st.spur("laute", LAUTE, 88)
+    st.spur("trommel", TROMMEL, 64)
+    fis = {"F": 1}
+    teile = {
+        "A": ("D F A2 | B A F2 | G F E C | D E F2 | D F A2 | B c d2 | c A G E | D3 z", "D G C D D G C D"),
+        "B": ("d2 c A | B c d2 | c A G F | E3 z | d2 c A | B c d2 | c B A G | F2 D2", "D G C Am D G C D"),
+        "C": ("A2 A F | G2 G E | F2 F D | E2 C2 | A2 A F | G2 G E | F D E C | D3 z", "D G D C D G D D"),
+    }
+    zweite = {
+        "A": "F A d2 | d c A2 | B A G E | F G A2 | F A d2 | d e f2 | e c B G | F3 z",
+        "B": "f2 e c | d e f2 | e c B A | G3 z | f2 e c | d e f2 | e d c B | A2 F2",
+        "C": "c2 c A | B2 B G | A2 A F | G2 E2 | c2 c A | B2 B G | A F G E | F3 z",
+    }
+
+    def runde(teil: str, floete: int, kraft: int, hoch: int = 0) -> None:
+        for t, d, p in noten(teile[teil][0], 4, fis):
+            v = 84 + kraft + (8 if t % 4 < 0.01 else 3 if t % 2 < 0.01 else 0)
+            st.sc.note("leier", st.t + t, d * 1.02, p + 12 * hoch, v)
+            st.sc.note("leier2", st.t + t, d * 0.98, p + 12 * hoch - 12, v - 22)
+        if floete:
+            for i, (t, d, p) in enumerate(noten(zweite[teil] if floete == 2 else teile[teil][0], 4, fis)):
+                at = st.t + t
+                if d >= 2 and i % 3 == 0:                                                     # ein Triller, wie es Flötenspieler auf dem Markt tun
+                    for k in range(3):
+                        st.sc.note("floete", at + k * 0.22, 0.2, p + 12 + (2 if k % 2 == 0 else 0), 78 + kraft)
+                    at, d = at + 0.66, d - 0.66
+                st.sc.note("floete", at, d * 0.86, p + 12, 82 + kraft)
+        for i, ak in enumerate(teile[teil][1].split()):
+            b = st.t + i * 4
+            st.schlag("laute", ak, i * 4, 1.4, 70 + kraft)
+            st.schlag("laute", ak, i * 4 + 2, 1.0, 60 + kraft, auf=True)
+            # die Schnarre: eins, und-zwei-und
+            for t, v in ((0, 74), (1.5, 50), (2, 66), (3, 52), (3.5, 46)):
+                st.sc.note("schnarre", b + t, 0.16, 50, v + kraft)
+            for t, p, v in ((0, 45, 82), (2, 50, 66), (3, 52, 50)) if i % 4 != 3 else ((0, 45, 82), (1, 52, 52), (2, 50, 68), (2.5, 52, 48), (3, 52, 60)):
+                st.sc.note("trommel", b + t, 0.8, p, v + kraft)
+        st.t += 32
+
+    lang = 4 + 32 * 9 + 6
+    for p, v in ((38, 50), (50, 66), (57, 56)):                                              # der Bordun, in langen Zügen wie das Rad sich dreht
+        for k in range(0, lang, 16):
+            st.sc.note("bordun", k, min(16.6, lang - k), p, v + (4 if k // 16 % 2 else 0))
+    for t, v in ((0, 60), (1.5, 48), (2, 62), (3, 50), (3.5, 52)):
+        st.sc.note("schnarre", t, 0.16, 50, v)
+    st.t = 4
+    runde("A", 0, -6)
+    runde("A", 1, -2)
+    runde("B", 0, 0)
+    runde("B", 1, 2)
+    runde("C", 2, 0)
+    runde("C", 2, 4)
+    runde("A", 2, 4)
+    runde("B", 2, 6)
+    runde("A", 1, 8)
+    st.schlag("laute", "D", 0, 4, 90)
+    for spur, p, v in (("leier", 62, 92), ("leier2", 50, 72), ("floete", 86, 84)):
+        st.sc.note(spur, st.t, 3.6, p, v)
+    st.sc.note("trommel", st.t, 2, 45, 96)
+    st.sc.length_beats = max(st.sc.length_beats, st.t + 6)
+    return st, dict(leier=-10.5, leier2=-17.0, bordun=-20.0, schnarre=-21.0, floete=-12.0, laute=-15.5, trommel=-14.5)
+
+
 #: einkanalig (im Spiel kommt die Musik von dort, wo die Spielleute stehen)
-STUECKE = {"dance": ("Der Reigen", fest_tanz, 1.1, -18.0), "ball": ("Der Ball", hofball, 2.3, -19.0)}
+STUECKE = {"dance": ("Der Reigen", fest_tanz, 1.1, -18.0), "ball": ("Der Ball", hofball, 2.3, -19.0), "market": ("Der Jahrmarkt", jahrmarkt, 0.8, -18.5)}
 OUT = wm.OUT.parent / "fair"
 
 

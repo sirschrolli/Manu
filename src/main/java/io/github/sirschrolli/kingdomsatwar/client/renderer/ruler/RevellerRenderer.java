@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.festival.FairParts;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Choreography;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.KeeperEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -33,7 +35,16 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         public final ItemStackRenderState[] balls = new ItemStackRenderState[BALLS.length];
         /** Zeit in der Bewegung des Jongleurs (negativ: er jongliert nicht). */
         public float juggles = -1.0f;
+        /** Um wie viel Grad der Akrobat gerade über die Hände gerollt ist (0: Er steht). */
+        public float wheel;
     }
+
+    /** Um so viel schneller spielen die Spielleute auf dem Jahrmarkt (118 statt 104 Schläge in der Minute). */
+    private static final double LIVELY = 118.0 / 104.0;
+    /** So viele Punkte höher steht, wer auf Stelzen geht (dieselbe Zahl in tools/entitygen/rulers/truppen_volk.py). */
+    private static final float STILTS = 19.0f;
+    /** Die Mitte eines Menschen, der Arme und Beine von sich streckt (Blöcke über dem Boden): Um sie rollt er. */
+    private static final float NAVEL = 1.03f;
 
     private final ItemModelResolver items;
     private static Vector3f @Nullable [] rightHand;
@@ -66,6 +77,15 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
     @Override
     void adjust(RevellerEntity who, TroopRenderState state, float partialTicks) {
         super.adjust(who, state, partialTicks);
+        if (who.trade().equals("stilt_walker")) {
+            state.y += STILTS / 16.0 * state.scale;
+        } else if (who instanceof KeeperEntity) {
+            // (an seiner Bude brennt am Abend eine Laterne)
+            long hour = Math.floorMod(who.level().getOverworldClockTime(), 24000L);
+            if (hour > 11600L && hour < 23000L) {
+                state.lightCoords = LightCoordsUtil.pack(Math.max(12, LightCoordsUtil.block(state.lightCoords)), LightCoordsUtil.sky(state.lightCoords));
+            }
+        }
         String loop = who.loop();
         if (loop.isEmpty()) {
             return;
@@ -94,10 +114,16 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         } else if (loop.startsWith("spielt_") || loop.equals("jongliert")) {
             RulerMotion.Clip clip = RulerMotion.of("troop_alltag").clip(loop);
             if (clip != null) {
-                state.input.stanceTime = (float) Mth.positiveModulo(ticks, clip.ticks);
+                state.input.stanceTime = (float) Mth.positiveModulo(who.slot() == RevellerEntity.LIVELY ? ticks * LIVELY : ticks, clip.ticks);
             }
         }
         if (state instanceof State reveller) {
+            if (loop.equals(RevellerEntity.WHEEL)) {
+                float u = Mth.clamp((float) ticks / RevellerEntity.WHEEL_TICKS, 0.0f, 1.0f);
+                reveller.wheel = (who.slot() == 2 ? 360.0f : -360.0f) * u;
+                state.input.stanceTime = 0.0f;
+                state.input.fade = 2.5f;
+            }
             reveller.juggles = loop.equals("jongliert") ? (float) Mth.positiveModulo(ticks, LOOP * 3.0) : -1.0f;
             if (reveller.juggles >= 0.0f) {
                 for (int i = 0; i < BALLS.length; i++) {
@@ -118,8 +144,20 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         state.input.still = false;
         if (state instanceof State reveller) {
             reveller.juggles = -1.0f;
+            reveller.wheel = 0.0f;
         }
         super.extractRenderState(who, state, partialTicks);
+    }
+
+    /** Das Rad: Der ganze Mensch rollt um seine Mitte zur Seite. */
+    @Override
+    protected void setupRotations(TroopRenderState state, PoseStack stack, float bodyRot, float entityScale) {
+        super.setupRotations(state, stack, bodyRot, entityScale);
+        if (state instanceof State reveller && reveller.wheel != 0.0f) {
+            stack.translate(0.0f, NAVEL, 0.0f);
+            stack.rotate(Axis.ZP.rotationDegrees(reveller.wheel));
+            stack.translate(0.0f, -NAVEL, 0.0f);
+        }
     }
 
     /** Wo eine Hand nach so vielen Ticks der Schleife ist. */

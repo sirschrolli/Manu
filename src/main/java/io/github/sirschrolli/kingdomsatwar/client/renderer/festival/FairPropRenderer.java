@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.festival.Festival;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.FairProp;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.FairPropEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.PieContest;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.PuppetPlay;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.SackRace;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Striker;
 import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
@@ -25,13 +26,16 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Die Spiele auf dem Dorffest (seit 2.0): der Lukas mit Klotz, Glühwürmchen und Glocke, die Festtafel mit ihren Kuchen, Start und Ziel vom Sackhüpfen, Pflock und Gestell vom Hufeisenwerfen.
@@ -59,7 +63,20 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
         public float ago;
         public final Map<String, ItemStackRenderState> parts = new HashMap<>();
         public final FestivalRenderer.State garland = new FestivalRenderer.State();
+        /** Auf dem Jahrmarkt: Ist es so dunkel, dass die Laternen brennen? */
+        public boolean dusk;
+        /** Wo die beiden Puppen gerade sind ({@code null}: unten, hinter den Brettern). */
+        public PuppetPlay.@Nullable Pose knight;
+        public PuppetPlay.@Nullable Pose dragon;
     }
+
+    /** Die Modelle der Buden sind etwas kleiner gebaut, als sie im Spiel stehen (sonst passten sie nicht in den Rahmen eines Modells). */
+    private static final float STALL = 1.12f;
+    private static final float TENT = 1.32f;
+    private static final float THEATRE = 1.25f;
+    /** Der Boden der Puppenbühne und die halbe Höhe einer Puppe (Punkte). */
+    private static final float BOARDS = 17.2f;
+    private static final float PUPPET = 7.0f;
 
     private final ItemModelResolver items;
 
@@ -73,6 +90,8 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
     static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Fairground.PROP.get(), FairPropRenderer::new);
         event.registerEntityRenderer(Fairground.REVELLER.get(), RevellerRenderer::new);
+        event.registerEntityRenderer(Fairground.KEEPER.get(), RevellerRenderer::new);
+        event.registerEntityRenderer(Fairground.MARKET.get(), FestivalRenderer::new);
         event.registerEntityRenderer(Fairground.THROWN_HORSESHOE.get(), HorseshoeRenderer::new);
     }
 
@@ -81,10 +100,15 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
         return new State();
     }
 
-    /** Das meiste steht weit neben der Mitte. */
+    /** Bei den Spielen steht das meiste weit neben der Mitte; eine Bude, die man nicht sieht, wird nicht gezeichnet. */
     @Override
     protected boolean affectedByCulling(FairPropEntity entity) {
-        return false;
+        return entity.kind().market();
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(FairPropEntity entity, float partialTicks) {
+        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(0.8, 1.2, 0.8);
     }
 
     @Override
@@ -98,6 +122,9 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
             case SACKS -> new String[] {"sacks", "post", "chalk"};
             case HORSESHOES -> new String[] {"rack", "stake", "chalk"};
             case PODIUM -> new String[] {"podium"};
+            case FORTUNE -> new String[] {"tent_fortune", "roof_fortune", "lamp"};
+            case STAGE -> new String[] {"stage", "roof_stage", "puppet_knight", "puppet_dragon", "lamp"};
+            case SWEETS, SPICES, ARMS, ANIMALS, CLOTH, MAPS -> new String[] {"stall_" + kind.id(), "roof_" + kind.id(), "lamp"};
             case PIES -> {
                 java.util.Set<String> names = new java.util.LinkedHashSet<>(java.util.List.of("table", "plate", "pie_0"));
                 for (int i = 0; i < PieContest.PLATES; i++) {
@@ -123,9 +150,28 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
         }
         state.garland.festival = Festival.of(Seasons.of(Seasons.day(entity.level())));
         state.garland.time = entity.tickCount + partialTicks;
+        state.dusk = false;
+        state.knight = null;
+        state.dragon = null;
+        if (state.kind.market()) {
+            long hour = Math.floorMod(entity.level().getOverworldClockTime(), 24000L);
+            state.dusk = hour > 11600L && hour < 23000L;
+            if (state.dusk) {
+                // (die Laterne scheint auf die eigene Bude)
+                state.lightCoords = LightCoordsUtil.pack(Math.max(12, LightCoordsUtil.block(state.lightCoords)), LightCoordsUtil.sky(state.lightCoords));
+            }
+            if (state.kind == FairProp.STAGE && state.ago < PuppetPlay.LENGTH) {
+                state.knight = PuppetPlay.knight(state.ago);
+                state.dragon = PuppetPlay.dragon(state.ago);
+            }
+        }
     }
 
     private static void put(State state, String name, PoseStack stack, SubmitNodeCollector collector, float x, float y, float z, float yaw, float scale) {
+        put(state, name, stack, collector, x, y, z, yaw, scale, state.lightCoords);
+    }
+
+    private static void put(State state, String name, PoseStack stack, SubmitNodeCollector collector, float x, float y, float z, float yaw, float scale, int light) {
         ItemStackRenderState part = state.parts.get(name);
         if (part == null || part.isEmpty()) {
             return;
@@ -139,7 +185,7 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
             stack.scale(scale, scale, scale);
         }
         stack.translate(0.0f, 0.5f, 0.0f);
-        part.submit(stack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        part.submit(stack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         stack.popPose();
     }
 
@@ -154,6 +200,18 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
             case SACKS -> sacks(state, poseStack, collector);
             case HORSESHOES -> horseshoes(state, poseStack, collector);
             case PODIUM -> halves(state, "podium", poseStack, collector);
+            case FORTUNE -> {
+                put(state, "tent_fortune", poseStack, collector, 0.0f, 0.0f, 0.0f, 0.0f, TENT);
+                put(state, "roof_fortune", poseStack, collector, 0.0f, 2.0f * TENT, 0.0f, 0.0f, TENT);
+                lamp(state, poseStack, collector, 0.55f, 1.75f, -1.35f);
+            }
+            case STAGE -> stage(state, poseStack, collector);
+            case SWEETS, SPICES, ARMS, ANIMALS, CLOTH, MAPS -> {
+                put(state, "stall_" + state.kind.id(), poseStack, collector, 0.0f, 0.0f, 0.0f, 0.0f, STALL);
+                put(state, "roof_" + state.kind.id(), poseStack, collector, 0.0f, 2.0f * STALL, 0.0f, 0.0f, STALL);
+                lamp(state, poseStack, collector, 0.95f, 1.52f, -1.02f);
+                lamp(state, poseStack, collector, -0.95f, 1.52f, -1.02f);
+            }
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
@@ -187,6 +245,39 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
             ColorGlow.halo(pose.pose(), buffer, center, right, up, 0.16f, ARGB.color(Math.round(230 * bright), color), 10);
             ColorGlow.halo(pose.pose(), buffer, center, right, up, 0.07f, ARGB.color(255, 0xFFFFF0), 8);
         });
+    }
+
+    /** Eine Laterne; am Abend leuchtet sie. */
+    private static void lamp(State state, PoseStack stack, SubmitNodeCollector collector, float x, float y, float z) {
+        put(state, "lamp", stack, collector, x, y, z, 0.0f, 0.72f, state.dusk ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords);
+    }
+
+    /** Das Puppentheater: Die Puppen kommen hinter den Brettern hervor, hüpfen, hauen sich und verbeugen sich ({@link PuppetPlay}). */
+    private static void stage(State state, PoseStack stack, SubmitNodeCollector collector) {
+        put(state, "stage", stack, collector, 0.0f, 0.0f, 0.0f, 0.0f, THEATRE);
+        put(state, "roof_stage", stack, collector, 0.0f, 2.0f * THEATRE, 0.0f, 0.0f, THEATRE);
+        puppet(state, "puppet_knight", state.knight, stack, collector, -6.0f);
+        puppet(state, "puppet_dragon", state.dragon, stack, collector, -2.8f);
+        if (state.dusk) {
+            lamp(state, stack, collector, 1.2f, 1.9f, -0.75f);
+            lamp(state, stack, collector, -1.2f, 1.9f, -0.75f);
+        }
+    }
+
+    private static void puppet(State state, String name, PuppetPlay.@Nullable Pose pose, PoseStack stack, SubmitNodeCollector collector, float z) {
+        ItemStackRenderState part = state.parts.get(name);
+        if (pose == null || part == null || part.isEmpty() || pose.y() < -12.0f) {
+            return;
+        }
+        float p = THEATRE / 16.0f;
+        stack.pushPose();
+        stack.translate(pose.x() * p, (BOARDS + pose.y()) * p, z * p);
+        stack.rotate(Axis.ZP.rotationDegrees(-pose.tilt()));
+        stack.rotate(Axis.YP.rotationDegrees(-68.0f * pose.turn()));
+        stack.translate(0.0f, PUPPET * p, 0.0f);
+        stack.scale(THEATRE, THEATRE, THEATRE);
+        part.submit(stack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        stack.popPose();
     }
 
     /** Was breiter ist als drei Blöcke, besteht aus zwei gleichen Hälften (die Naht liegt im Modell bei x = −5). */

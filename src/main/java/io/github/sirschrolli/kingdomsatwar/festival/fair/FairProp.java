@@ -13,10 +13,23 @@ public enum FairProp {
     /** Wettessen an der Festtafel. */
     PIES("pies", 7, 5, 4.6f, 1.25f, 1.2f),
     /** Kein Spiel: das Podest, auf dem die Spielleute stehen. */
-    PODIUM("podium", 4, 3, 3.7f, 0.44f, 1.8f);
+    PODIUM("podium", 4, 3, 3.7f, 0.44f, 1.8f),
+    /** Die Buden auf dem Jahrmarkt: hinter der Theke steht, wer verkauft; anklicken kann man die ganze Bude. */
+    SWEETS("sweets", 4, 5, 2.7f, 2.9f, 1.85f),
+    SPICES("spices", 4, 5, 2.7f, 2.9f, 1.85f),
+    ARMS("arms", 4, 5, 2.7f, 2.9f, 1.85f),
+    ANIMALS("animals", 4, 5, 2.7f, 2.9f, 1.85f),
+    CLOTH("cloth", 4, 5, 2.7f, 2.9f, 1.85f),
+    MAPS("maps", 4, 5, 2.7f, 2.9f, 1.85f),
+    /** Das Zelt der Wahrsagerin. */
+    FORTUNE("fortune", 4, 6, 2.6f, 4.0f, 2.6f),
+    /** Das Puppentheater: Gespielt wird seit {@link FairPropEntity#since()} ({@link PuppetPlay}). */
+    STAGE("stage", 5, 7, 2.2f, 3.4f, 1.25f);
 
     /** Die vier Spiele, in der Reihenfolge, in der sie ihren Platz suchen. */
     public static final java.util.List<FairProp> GAMES = java.util.List.of(PIES, STRIKER, SACKS, HORSESHOES);
+    /** Was auf dem Jahrmarkt aufgebaut wird, in der Reihenfolge, in der es seinen Platz sucht. */
+    public static final java.util.List<FairProp> STALLS = java.util.List.of(SWEETS, STAGE, ARMS, ANIMALS, FORTUNE, CLOTH, SPICES, MAPS);
 
     private final String id;
     public final int width;
@@ -36,6 +49,16 @@ public enum FairProp {
 
     public String id() {
         return this.id;
+    }
+
+    /** Eine Bude, hinter deren Theke jemand verkauft? */
+    public boolean stall() {
+        return this.ordinal() >= SWEETS.ordinal() && this.ordinal() <= MAPS.ordinal();
+    }
+
+    /** Gehört es zum Jahrmarkt? */
+    public boolean market() {
+        return this.ordinal() >= SWEETS.ordinal();
     }
 
     public static FairProp of(int ordinal) {

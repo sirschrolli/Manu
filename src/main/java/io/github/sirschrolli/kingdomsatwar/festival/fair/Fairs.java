@@ -18,10 +18,10 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import org.jspecify.annotations.Nullable;
 
-/** Die Feste, die gerade laufen (seit 2.0): zu jedem Festplatz Tanz, Spiele und Gaukler ({@link Fair}). */
+/** Die Feste und Märkte, die gerade laufen (seit 2.0): zu jedem Festplatz Tanz, Spiele und Gaukler ({@link Fair}), zu jedem Marktplatz Buden und Händler ({@link Market}). */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class Fairs {
-    private static final Map<UUID, Fair> FAIRS = new HashMap<>();
+    private static final Map<UUID, Gathering> FAIRS = new HashMap<>();
 
     private Fairs() {}
 
@@ -33,13 +33,13 @@ public final class Fairs {
         if (!testing && level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) {
             return;
         }
-        Fair fair = FAIRS.get(square.getUUID());
+        Gathering fair = FAIRS.get(square.getUUID());
         if (fair != null && fair.square != square) {
             fair.over(level);                                                                  // (das Dorf war inzwischen nicht geladen)
             fair = null;
         }
         if (fair == null) {
-            fair = new Fair(square);
+            fair = square instanceof MarketEntity ? new Market(square) : new Fair(square);
             FAIRS.put(square.getUUID(), fair);
         }
         fair.tick(level);
@@ -63,8 +63,8 @@ public final class Fairs {
         return of(entity) != null;
     }
 
-    private static @Nullable Fair of(Entity entity) {
-        for (Fair fair : FAIRS.values()) {
+    private static @Nullable Gathering of(Entity entity) {
+        for (Gathering fair : FAIRS.values()) {
             if (fair.has(entity)) {
                 return fair;
             }
@@ -73,31 +73,44 @@ public final class Fairs {
     }
 
     static boolean talk(ServerPlayer player, RevellerEntity who) {
-        Fair fair = of(who);
+        Gathering fair = of(who);
         return fair != null && !player.isSpectator() && fair.talk(player.level(), player, who);
     }
 
     static void click(ServerPlayer player, FairPropEntity prop) {
-        Fair fair = of(prop);
-        Game game = fair == null ? null : fair.of(prop);
-        if (game != null && !player.isSpectator()) {
-            game.click(player.level(), player);
+        Gathering fair = of(prop);
+        if (fair != null && !player.isSpectator()) {
+            fair.click(player.level(), player, prop);
         }
     }
 
     static void hit(ServerPlayer player, FairPropEntity prop) {
-        Fair fair = of(prop);
-        Game game = fair == null ? null : fair.of(prop);
-        if (game != null && !player.isSpectator()) {
-            game.hit(player.level(), player);
+        Gathering fair = of(prop);
+        if (fair != null && !player.isSpectator()) {
+            fair.hit(player.level(), player, prop);
         }
     }
 
+    /** Der nächste Jahrmarkt im Umkreis ({@code null}: keiner). */
+    static @Nullable Market market(ServerLevel level, Vec3 near, double reach) {
+        Market best = null;
+        double far = reach * reach;
+        for (Gathering gathering : FAIRS.values()) {
+            if (gathering instanceof Market market && market.square.level() == level && !market.square.isRemoved() && market.square.distanceToSqr(near) < far) {
+                best = market;
+                far = market.square.distanceToSqr(near);
+            }
+        }
+        return best;
+    }
+
     private static @Nullable Horseshoes match(UUID player) {
-        for (Fair fair : FAIRS.values()) {
-            for (Game game : fair.games) {
-                if (game instanceof Horseshoes match && match.plays(player)) {
-                    return match;
+        for (Gathering gathering : FAIRS.values()) {
+            if (gathering instanceof Fair fair) {
+                for (Game game : fair.games) {
+                    if (game instanceof Horseshoes match && match.plays(player)) {
+                        return match;
+                    }
                 }
             }
         }
@@ -142,7 +155,8 @@ public final class Fairs {
     // =====================================================================================
 
     public static @Nullable Fair at(ServerLevel level, Vec3 near) {
-        return FAIRS.values().stream().filter(fair -> fair.square.level() == level).min(java.util.Comparator.comparingDouble(fair -> fair.square.distanceToSqr(near))).orElse(null);
+        return FAIRS.values().stream().filter(fair -> fair instanceof Fair && fair.square.level() == level).map(Fair.class::cast)
+                .min(java.util.Comparator.comparingDouble(fair -> fair.square.distanceToSqr(near))).orElse(null);
     }
 
     public static List<String> games(Fair fair) {

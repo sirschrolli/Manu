@@ -111,12 +111,17 @@ public class FestivalEntity extends Entity {
      * stehen (fester Boden, darüber Luft bis über die Mastspitze), und Ketten, die frei hängen.
      */
     public static FestivalEntity place(ServerLevel level, BlockPos center, Festival festival, String villageName) {
-        FestivalEntity square = new FestivalEntity(Sky.FESTIVAL.get(), level);
-        square.snapTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5, 0.0f, 0.0f);
-        square.entityData.set(DATA_FESTIVAL, (byte) festival.ordinal());
-        square.day = Festivals.day(level);
-        square.villageName = villageName == null ? "" : villageName;
-        square.ring(level, center);
+        return settle(new FestivalEntity(Sky.FESTIVAL.get(), level), level, center, festival, villageName);
+    }
+
+    /** Schmückt den Platz für {@code square} (auch der Jahrmarkt hat Masten und Wimpel, {@link io.github.sirschrolli.kingdomsatwar.festival.fair.MarketEntity}). */
+    protected static <T extends FestivalEntity> T settle(T square, ServerLevel level, BlockPos center, Festival festival, String villageName) {
+        FestivalEntity plain = square;
+        plain.snapTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5, 0.0f, 0.0f);
+        plain.entityData.set(DATA_FESTIVAL, (byte) festival.ordinal());
+        plain.day = Festivals.day(level);
+        plain.villageName = villageName == null ? "" : villageName;
+        plain.ring(level, center);
         level.addFreshEntity(square);
         return square;
     }
@@ -248,16 +253,25 @@ public class FestivalEntity extends Entity {
         }
         // Tanz, Spiele und Gaukler (seit 2.0)
         io.github.sirschrolli.kingdomsatwar.festival.fair.Fairs.tick(level, this);
-        if (Festivals.time(level) >= Festivals.FIREWORKS && --this.nextRocket <= 0) {
+        if (this.rockets() && Festivals.time(level) >= Festivals.FIREWORKS && --this.nextRocket <= 0) {
             this.nextRocket = 70 + this.random.nextInt(150);
             this.firework(level, 1 + this.random.nextInt(2));
         }
     }
 
-
     /** Ist das Fest vorbei (oder schon ein anderer Tag)? */
     public boolean over(ServerLevel level) {
-        return Festivals.active(level) != this.festival() || Festivals.day(level) != this.day;
+        return Festivals.active(level) != this.festival() || !this.stillToday(level);
+    }
+
+    /** Ist noch derselbe Tag wie beim Aufbauen? */
+    protected boolean stillToday(ServerLevel level) {
+        return Festivals.day(level) == this.day;
+    }
+
+    /** Steigt nach Einbruch der Nacht Feuerwerk auf? */
+    protected boolean rockets() {
+        return true;
     }
 
     /** Ein Feuerwerk steigt auf ({@code flight}: wie hoch, 1 bis 3): an einem Mast oder in der Mitte, in den Farben des Fests. */

@@ -27,8 +27,16 @@ Gewählt: Erntefest „Mit Spielen, Essen und Tanz“ (gilt für alle vier Dorff
 - Spiele: Hau den Lukas (`Striker`, Glühwürmchen), Sackhüpfen (`SackRace`, Takt beim Springen), Hufeisenwerfen (`Horseshoes`, `HorseshoeItem`, `HorseshoeEntity`), Wettessen (`PieContest`). Der erste Sieg je Spiel und Festtag bringt einen Preis (Lebkuchenherz, Blumenkranz, Hufeisen) und neun Bronze. Keine Rangliste (abgelehnt).
 - Zum Ausprobieren: `/kaw fest an` (oder `/kaw fest maifest|sonnwendfest|erntedankfest|lichterfest`), dann zu einem Dorf oder zum eigenen Banner.
 
-## 4. Danach
-- Feste: Jahrmarkt „Buden, Gaukler und besondere Händler“, Hofball „Gäste aus allen Reichen im Schloss“, Große Krönung „Mit Umzug, Musik und Feuerwerk“.
+## 4. Jahrmarkt (Vorschau 27)
+Gewählt: „Buden, Gaukler und besondere Händler“. Am Tag nach Vollmond von 7 bis 20 Uhr, in den Dörfern und rund um das eigene Banner; am Abend davor wird er angesagt.
+
+- `festival/fair/Market` gehört zu einem Marktplatz (`MarketEntity`), `Markets` kennt den Kalender, `Gathering` ist die gemeinsame Grundlage mit dem Dorffest. Sechs Buden (`Stalls`: Zuckerbäcker, Gewürze, Waffen mit einem Meisterstück, Tiere, Tuch, Karten), das Zelt der Wahrsagerin (`Oracle`: Karten, ferne Orte, die nächsten Tage, wer einem Böses will) und das Puppentheater (`PuppetPlay`).
+- Die Händler (`KeeperEntity`) rufen, reden und verkaufen über das gewohnte Handelsfenster; gezähmte Tiere kommen aus `Pets`. Gespräche laufen über `network/TalkPayload` und `client/army/TalkScreen` (auch für spätere Gespräche gedacht).
+- Gaukler: Jongleur, Akrobat (Rad), Feuerspeier, Stelzenläufer; eine Münze in den Hut, und sie zeigen etwas. Spielleute mit Drehleier (`fair.market`).
+- Zum Ausprobieren: `/kaw jahrmarkt an`. Vorführungen `marktbuden`, `marktgaukler`, `marktzelt`, Spieltests `market_*`.
+
+## 5. Danach
+- Feste: Große Krönung „Mit Umzug, Musik und Feuerwerk“ (Vorschau 28, in Arbeit), Hofball „Gäste aus allen Reichen im Schloss“.
 - Diplomatie: Handelssperren „Druck machen ohne Krieg“, Geschenke und Geiseln „Frieden sichern wie im Mittelalter“, Reiche zerfallen „Alte Reiche gehen unter, neue entstehen“.
 - Gefahren: Diebesgilde „Bestehlen oder heimlich für dich arbeiten“.
 - Wunder: Große Arena „Kämpfe und Turniere vor Zuschauern“, Hängende Gärten „Terrassen voller Blumen und Wasser“.

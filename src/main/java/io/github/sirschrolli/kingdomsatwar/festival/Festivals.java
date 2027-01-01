@@ -185,7 +185,8 @@ public final class Festivals {
             if (player.isSpectator()) {
                 continue;
             }
-            List<FestivalEntity> near = level.getEntitiesOfClass(FestivalEntity.class, player.getBoundingBox().inflate(NEAR, 12.0, NEAR));
+            List<FestivalEntity> near = level.getEntitiesOfClass(FestivalEntity.class, player.getBoundingBox().inflate(NEAR, 12.0, NEAR),
+                    square -> !(square instanceof io.github.sirschrolli.kingdomsatwar.festival.fair.MarketEntity));
             if (!near.isEmpty()) {
                 celebrate(player, near.getFirst(), day);
             }

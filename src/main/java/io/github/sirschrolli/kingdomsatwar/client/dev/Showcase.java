@@ -172,6 +172,9 @@ final class Showcase {
                 case "festtanz" -> FairShowcase.dance(steps);
                 case "festspiele" -> FairShowcase.games(steps);
                 case "festhufeisen" -> FairShowcase.horseshoes(steps);
+                case "marktbuden" -> MarketShowcase.stalls(steps);
+                case "marktgaukler" -> MarketShowcase.artists(steps);
+                case "marktzelt" -> MarketShowcase.tent(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);

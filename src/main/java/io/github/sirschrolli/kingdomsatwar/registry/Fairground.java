@@ -4,6 +4,8 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.FairPropEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.HorseshoeEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.HorseshoeItem;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.KeeperEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.MarketEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
 import java.util.List;
@@ -42,6 +44,12 @@ public final class Fairground {
     /** Die Spiele auf dem Platz: gezeichnet vom Spiel, an den Blöcken des Dorfs ändert sich nichts. */
     public static final DeferredHolder<EntityType<?>, EntityType<FairPropEntity>> PROP = ModEntities.ENTITIES.registerEntityType(
             "fair_prop", FairPropEntity::new, MobCategory.MISC, builder -> builder.sized(1.0f, 1.0f).noLootTable().clientTrackingRange(10).updateInterval(20).fireImmune().noSave());
+    /** Der Platz am Markttag (wie der Festplatz gespeichert: So stehen die Buden nach dem Laden wieder da). */
+    public static final DeferredHolder<EntityType<?>, EntityType<MarketEntity>> MARKET = ModEntities.ENTITIES.registerEntityType(
+            "market", MarketEntity::new, MobCategory.MISC, builder -> builder.sized(0.5f, 0.5f).noLootTable().clientTrackingRange(10).updateInterval(100).fireImmune());
+    /** Die Händler auf dem Jahrmarkt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<KeeperEntity>> KEEPER = ModEntities.ENTITIES.registerEntityType(
+            "market_keeper", KeeperEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).clientTrackingRange(10).updateInterval(1).noSave());
     public static final DeferredHolder<EntityType<?>, EntityType<HorseshoeEntity>> THROWN_HORSESHOE = ModEntities.ENTITIES.registerEntityType(
             "horseshoe", HorseshoeEntity::new, MobCategory.MISC, builder -> builder.sized(0.3f, 0.12f).noLootTable().clientTrackingRange(6).updateInterval(1).noSave());
 
@@ -53,6 +61,9 @@ public final class Fairground {
     public static final DeferredHolder<SoundEvent, SoundEvent> DANCE_MUSIC = ModSounds.SOUNDS.register("fair.dance", SoundEvent::createVariableRangeEvent);
     /** Die Musik zum Hofball. */
     public static final DeferredHolder<SoundEvent, SoundEvent> BALL_MUSIC = ModSounds.SOUNDS.register("fair.ball", SoundEvent::createVariableRangeEvent);
+
+    /** Die Drehleier auf dem Jahrmarkt. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MARKET_MUSIC = ModSounds.SOUNDS.register("fair.market", SoundEvent::createVariableRangeEvent);
 
     /** Hufeisen: der Preis beim Hufeisenwerfen, selbst zum Werfen. */
     public static final DeferredItem<HorseshoeItem> HORSESHOE = ModItems.ITEMS.registerItem("horseshoe", HorseshoeItem::new,

@@ -76,6 +76,12 @@
   "p_shawl": [
    "p_shawl_chest"
   ],
+  "l_stilt": [
+   "l_stilt_thigh_r",
+   "l_stilt_shin_r",
+   "l_stilt_thigh_l",
+   "l_stilt_shin_l"
+  ],
   "k_towel": [
    "k_towel_shoulder_l"
   ],
@@ -455,6 +461,42 @@
    "fur": "bear",
    "cloth": "grey",
    "gem": "topaz"
+  },
+  "zucker": {
+   "field": "white",
+   "charge": "red",
+   "border": "red",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "wine",
+   "gem": "topaz"
+  },
+  "zimt": {
+   "field": "orange",
+   "charge": "wine",
+   "border": "wine",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "ochre",
+   "gem": "topaz"
+  },
+  "weissage": {
+   "field": "night",
+   "charge": "wine",
+   "border": "yellow",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "night",
+   "gem": "ruby"
   },
   "gaukler": {
    "field": "red",
@@ -2117,6 +2159,372 @@
    "pick": [],
    "moves": "alltag"
   },
+  "confectioner_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_belt",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "l_hose",
+    "t_white",
+    "h_bake"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "confectioner_f": {
+   "wear": [
+    "t_bodice",
+    "a_puffy",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "t_white"
+   ],
+   "pick": [
+    [
+     "h_bake",
+     "h_kerchief",
+     "h_wreath"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "spice_dealer_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "k_bag",
+    "k_purse",
+    "h_chaperon"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "spice_dealer_f": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_robe",
+    "n_hands",
+    "k_bag",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_chaperon",
+     "h_wimple"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "arms_dealer_m": {
+   "wear": [
+    "t_jerkin",
+    "a_mail",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_coif"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "arms_dealer_f": {
+   "wear": [
+    "t_jerkin",
+    "a_mail",
+    "p_left",
+    "b_wide",
+    "s_strips",
+    "l_hose",
+    "g_glove",
+    "k_sheath",
+    "k_hilt"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_coif"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "animal_dealer_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_wide",
+    "l_cuffs",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_felt",
+     "h_straw"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "animal_dealer_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_rope",
+    "s_dress",
+    "l_robe",
+    "k_basket"
+   ],
+   "pick": [
+    [
+     "h_straw",
+     "h_kerchief"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cloth_dealer_m": {
+   "wear": [
+    "t_court",
+    "a_court",
+    "b_sash",
+    "s_court",
+    "l_cuffs",
+    "n_hands",
+    "k_purse",
+    "p_shawl"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_chaperon"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "cloth_dealer_f": {
+   "wear": [
+    "t_bodice",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe",
+    "k_purse",
+    "p_shawl"
+   ],
+   "pick": [
+    [
+     "h_wimple",
+     "h_beret+x_feather"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "map_dealer_m": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_bag",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_felt"
+    ],
+    [
+     "x_specs",
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "map_dealer_f": {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "k_bag",
+    "k_plans"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feather",
+     "h_kerchief"
+    ],
+    [
+     "x_specs",
+     ""
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "fortune_teller_m": {
+   "wear": [
+    "t_robe",
+    "a_robe",
+    "b_rope",
+    "s_robe",
+    "l_robe",
+    "n_hands",
+    "p_shawl",
+    "e_chain",
+    "h_hood"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "fortune_teller_f": {
+   "wear": [
+    "t_bodice",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe",
+    "p_shawl",
+    "e_chain",
+    "h_kerchief",
+    "k_purse"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "puppeteer_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "l_cuffs",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_chaperon"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "puppeteer_f": {
+   "wear": [
+    "t_bodice",
+    "v_vest",
+    "a_puffy",
+    "n_hands",
+    "b_sash",
+    "s_dress",
+    "l_robe",
+    "k_purse"
+   ],
+   "pick": [
+    [
+     "h_beret+x_feathers",
+     "h_beret+x_feather"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "stilt_walker_m": {
+   "wear": [
+    "t_court",
+    "a_puffy",
+    "b_sash",
+    "s_court",
+    "n_hands",
+    "l_stilt",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "stilt_walker_f": {
+   "wear": [
+    "t_court",
+    "a_puffy",
+    "b_sash",
+    "s_court",
+    "n_hands",
+    "l_stilt",
+    "h_beret",
+    "x_feathers"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "acrobat_m": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_sash",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "",
+     "",
+     "h_wreath"
+    ]
+   ],
+   "moves": "alltag"
+  },
+  "acrobat_f": {
+   "wear": [
+    "t_waist",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_sash",
+    "l_hose"
+   ],
+   "pick": [
+    [
+     "",
+     "h_wreath"
+    ]
+   ],
+   "moves": "alltag"
+  },
   "child_m": {
    "wear": [
     "t_tunic",
@@ -2392,6 +2800,48 @@
    "papagei"
   ],
   "fire_eater": [
+   "papagei",
+   "gaukler"
+  ],
+  "confectioner": [
+   "zucker",
+   "blut"
+  ],
+  "spice_dealer": [
+   "zimt",
+   "glut"
+  ],
+  "arms_dealer": [
+   "russ",
+   "stein",
+   "samt"
+  ],
+  "animal_dealer": [
+   "moos",
+   "hirte",
+   "kraut"
+  ],
+  "cloth_dealer": [
+   "purpur",
+   "samt"
+  ],
+  "map_dealer": [
+   "see",
+   "moos",
+   "wein"
+  ],
+  "fortune_teller": [
+   "weissage"
+  ],
+  "puppeteer": [
+   "gaukler",
+   "papagei"
+  ],
+  "stilt_walker": [
+   "gaukler",
+   "papagei"
+  ],
+  "acrobat": [
    "papagei",
    "gaukler"
   ],

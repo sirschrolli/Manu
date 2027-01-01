@@ -168,6 +168,8 @@
 "adv":[]},
 "wettisst":{"t":10.0,"loop":true,"stride":0.0,"marks":{},
 "adv":[]},
+"rad":{"t":12.0,"loop":true,"stride":0.0,"marks":{},
+"adv":[]},
 "huepft_im_sack":{"t":16.0,"loop":true,"stride":0.0,"marks":{},
 "adv":[]},
 "spielt_floete":{"t":46.154,"loop":true,"stride":0.0,"marks":{},

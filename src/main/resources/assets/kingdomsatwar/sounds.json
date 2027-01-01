@@ -22973,6 +22973,15 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.fair.dance"
   },
+  "fair.market": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:fair/market",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.fair.market"
+  },
   "hero.pat": {
     "subtitle": "subtitles.kingdomsatwar.hero.pat",
     "sounds": [

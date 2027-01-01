@@ -419,7 +419,7 @@ public final class Trading {
                 return Result.NOTHING;
             }
             goods = ItemStack.EMPTY;
-        } else if (fishSale != null) {
+        } else if (fishSale != null || offer.special().startsWith(io.github.sirschrolli.kingdomsatwar.festival.fair.Pets.OFFER)) {
             goods = ItemStack.EMPTY;
         } else if (!offer.special().isEmpty()) {
             goods = special(player, citizen, offer.special());
@@ -439,6 +439,10 @@ public final class Trading {
         Coins.pay(player, offer.giveCoins());
         if (hired != null) {
             hired.hire(player);
+        }
+        if (offer.special().startsWith(io.github.sirschrolli.kingdomsatwar.festival.fair.Pets.OFFER)) {
+            // seit 2.0: auf dem Jahrmarkt ein zahmes Tier – es springt aus der Bude und gehört ihm
+            io.github.sirschrolli.kingdomsatwar.festival.fair.Pets.hand(player.level(), player, citizen, offer.special());
         }
         if (offer.special().equals(io.github.sirschrolli.kingdomsatwar.inn.TravelerEntity.RUMOR_MAP)) {
             // seit 3.2.12: die erste Karte mit dem roten X

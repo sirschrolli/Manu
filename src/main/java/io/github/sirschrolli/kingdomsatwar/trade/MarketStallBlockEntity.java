@@ -206,7 +206,8 @@ public class MarketStallBlockEntity extends BlockEntity implements WorldlyContai
         if (this.status != OPEN) {
             return;
         }
-        this.nextSale -= 20;
+        // (steht nebenan der Jahrmarkt, kommen zweieinhalbmal so viele Kunden – seit 2.0)
+        this.nextSale -= io.github.sirschrolli.kingdomsatwar.festival.fair.Markets.busy(level, this.worldPosition) ? 50 : 20;
         if (this.nextSale > 0) {
             return;
         }

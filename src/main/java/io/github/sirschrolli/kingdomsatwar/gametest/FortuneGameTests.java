@@ -221,7 +221,8 @@ final class FortuneGameTests {
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
                 ChunkPos.containing(o), o);
         BoundingBox area = FortuneTent.area(piece);
-        helper.runAfterDelay(30, () -> {
+        // (auf einem frisch gestarteten Server dauert es, bis ein so fernes Stück Land seine Wesen kennt)
+        ModGameTests.await(helper, () -> !level.getEntitiesOfClass(FortuneTellerEntity.class, AABB.of(area).inflate(4.0), Entity::isAlive).isEmpty(), 160, () -> "Wahrsagerzelt: niemand da", () -> {
             List<String> problems = new ArrayList<>();
             BlockPos home = FortuneTent.local(piece, FortuneTent.TELLER.getX(), FortuneTent.TELLER.getY(), FortuneTent.TELLER.getZ());
             List<FortuneTellerEntity> tellers = level.getEntitiesOfClass(FortuneTellerEntity.class, AABB.of(area).inflate(4.0), Entity::isAlive);

@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * Lesung hält sie die gezogene Karte eine Weile hoch.
  * <p>Drei Gestalten ({@link #LOOKS}): Madame Zora, Madame Morgana und Mutter Sibylla.
  */
-public class FortuneTellerEntity extends PathfinderMob {
+public class FortuneTellerEntity extends PathfinderMob implements Teller {
     /** Ihre Gestalten (Texturen und Namen). */
     public static final String[] LOOKS = {"zora", "morgana", "sibylla"};
     /** So lange hält sie die gezogene Karte hoch (Takte). */
@@ -108,6 +108,7 @@ public class FortuneTellerEntity extends PathfinderMob {
     }
 
     /** „Madame Zora“, „Madame Morgana“, „Mutter Sibylla“. */
+    @Override
     public MutableComponent title() {
         return Component.translatable("entity.kingdomsatwar.fortune_teller." + LOOKS[this.look()]);
     }
@@ -152,18 +153,21 @@ public class FortuneTellerEntity extends PathfinderMob {
     }
 
     /** Wer heute schon gezogen hat oder nicht zahlen kann: ein Kopfschütteln. */
+    @Override
     public void refuse(Player player) {
         this.getLookControl().setLookAt(player);
         this.playSound(ModSounds.humanNo(true), 0.7f, this.getVoicePitch());
     }
 
     /** Sie legt die Karten aus. */
+    @Override
     public void greet(Player player) {
         this.getLookControl().setLookAt(player);
         this.playSound(ModSounds.humanYes(true), 0.7f, this.getVoicePitch());
     }
 
     /** Die Karte ist gezogen: sie hält sie eine Weile hoch und schaut den Spieler an. */
+    @Override
     public void reading(Player player, TarotCard card) {
         this.client = player;
         this.readingTicks = READING_TICKS;

@@ -10,7 +10,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -49,7 +53,16 @@ public class FairPropEntity extends Entity {
         this.entityData.set(DATA_KIND, (byte) kind.ordinal());
         this.entityData.set(DATA_TURN, (byte) Math.floorMod(turn, 4));
         this.setCustomName(kind == FairProp.PODIUM ? null : Component.translatable("fair.kingdomsatwar." + kind.id()));
+        this.refreshDimensions();
         this.setBoundingBox(this.makeBoundingBox());
+    }
+
+    /** Der Name einer Bude steht über ihrem Dach, nicht mitten im Gesicht des Händlers. */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        EntityDimensions plain = super.getDimensions(pose);
+        return this.entityData == null || !this.kind().market() ? plain
+                : plain.withAttachments(EntityAttachments.builder().attach(EntityAttachment.NAME_TAG, 0.0f, 3.1f, 0.0f));
     }
 
     public FairProp kind() {
@@ -82,6 +95,7 @@ public class FairPropEntity extends Entity {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (key.equals(DATA_KIND) || key.equals(DATA_TURN)) {
+            this.refreshDimensions();
             this.setBoundingBox(this.makeBoundingBox());
         }
     }
@@ -108,10 +122,11 @@ public class FairPropEntity extends Entity {
         return true;
     }
 
-    /** Durch Tisch und Turm geht man nicht hindurch. */
+    /** Durch Tisch und Turm geht man nicht hindurch – durch eine Bude auch nicht; nur die Leute aus dem Dorf, die von ihr nichts wissen, sollen sich nicht daran festlaufen. */
     @Override
     public boolean canBeCollidedWith(@org.jspecify.annotations.Nullable Entity other) {
-        return this.kind() == FairProp.STRIKER || this.kind() == FairProp.PIES || this.kind() == FairProp.PODIUM;
+        FairProp kind = this.kind();
+        return kind.market() ? other instanceof Player : kind == FairProp.STRIKER || kind == FairProp.PIES || kind == FairProp.PODIUM;
     }
 
     @Override
