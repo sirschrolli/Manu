@@ -429,7 +429,7 @@ index c5d00260..c30fdf1a 100644
          static void fight(ServerLevel level, Stage stage, RealmWarriorEntity[] first) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RogueShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RogueShowcase.java
 new file mode 100644
-index 00000000..6f0a76bb
+index 00000000..9f4727e3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RogueShowcase.java
 @@ -0,0 +1,200 @@
@@ -467,7 +467,7 @@ index 00000000..6f0a76bb
 +        BanditEntity rogue = type.create(level, EntitySpawnReason.COMMAND);
 +        rogue.setUUID(new UUID(0x52415542L, number * 7919L + 13));
 +        rogue.finalizeSpawn(level, level.getCurrentDifficultyAt(rogue.blockPosition()), EntitySpawnReason.COMMAND, null);
-+        rogue.setVariant(number);
++        rogue.setVariant(rogue instanceof BanditCaptain ? number : number % BanditEntity.VARIANTS);
 +        if (!rogue.isArcher() && rogue.getClass() == BanditEntity.class) {
 +            rogue.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(number % 3 == 2 ? Items.STONE_SWORD : Items.IRON_AXE));
 +        }
@@ -486,7 +486,7 @@ index 00000000..6f0a76bb
 +                    rogue(level, stage, type, (type == Bounty.BANDIT_CAPTAIN.get() ? i : first + i * 4 + i % 3), x, 0.0, yaw - (float) x * 3.0f, true);
 +                }
 +            }));
-+            steps.add(RulerShowcase.at(stage, 0.0, 2.2, count * 0.92 + 1.2, 0.0, 1.05, 0.0));
++            steps.add(RulerShowcase.at(stage, 0.0, 1.9, count * 0.62 + 1.5, 0.0, 1.0, 0.0));
 +            steps.add(Step.waitTicks(side == 0 ? 70 : 24));
 +            steps.add(Step.screenshot("raeuber_" + name + "_" + side));
 +        }
@@ -580,7 +580,7 @@ index 00000000..6f0a76bb
 +                gang[i].setAggressive(true);
 +            }
 +        }));
-+        steps.add(RulerShowcase.at(stage, 0.0, 2.2, 7.6, 0.0, 1.0, 0.0));
++        steps.add(RulerShowcase.at(stage, 0.0, 1.9, 5.6, 0.0, 1.0, 0.0));
 +        steps.add(Step.waitTicks(40));
 +        steps.add(Step.record("film_raeuber_hiebe", 110, f -> {
 +            if (f % 72 == 4) {
@@ -590,7 +590,7 @@ index 00000000..6f0a76bb
 +                    }
 +                });
 +            }
-+        }, f -> 2, t -> eye(stage, new Vec3(0.0, 2.2, 7.6), new Vec3(0.0, 1.0, 0.0))));
++        }, f -> 2, t -> eye(stage, new Vec3(-0.6 + t * 0.011, 1.9, 5.6), new Vec3(0.0, 1.0, 0.0))));
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
 +    }
 +
@@ -616,7 +616,7 @@ index 00000000..6f0a76bb
 +        steps.add(RulerShowcase.at(stage, 0.6, 1.8, 5.0, 0.3, 1.0, 0.0));
 +        steps.add(Step.waitTicks(70));
 +        steps.add(Step.waitForChunks(800));
-+        steps.add(Step.record("film_ergibt", 200, f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> {
++        steps.add(Step.record("film_ergibt", 260, f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> {
 +            ServerLevel level = Minecraft.getInstance().getSingleplayerServer().overworld();
 +            if (f == 12) {
 +                men[0].surrender(level, null);
@@ -625,10 +625,10 @@ index 00000000..6f0a76bb
 +            } else if (f == 120) {
 +                men[0].bind(level, level.getServer().getPlayerList().getPlayers().getFirst());
 +                men[0].setLeashedTo(guard[0], true);
-+            } else if (f > 190 && f % 20 == 0) {
-+                guard[0].getNavigation().moveTo(OX - 12.0, stage.y, OZ + 5.0, 0.8);
++            } else if (f > 156 && f % 10 == 0) {
++                guard[0].getNavigation().moveTo(OX - 13.0, stage.y, OZ + 2.0, 0.75);
 +            }
-+        }), f -> 2, t -> eye(stage, mix(new Vec3(2.0, 1.7, 5.2), new Vec3(-3.0, 1.9, 7.4), t / 200.0), mix(new Vec3(0.4, 0.9, 0.0), new Vec3(-2.8, 0.9, 1.2), t / 200.0))));
++        }), f -> 2, t -> eye(stage, mix(new Vec3(1.8, 1.7, 4.2), new Vec3(-4.6, 1.8, 6.2), t / 260.0), mix(new Vec3(0.4, 0.9, 0.0), new Vec3(-4.4, 0.9, 1.2), t / 260.0))));
 +        steps.add(Step.screenshot("raeuber_gefangen"));
 +        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
 +    }
@@ -2741,6 +2741,20 @@ index 00000000..134edcea
 +        });
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+index 49bcff8a..76e14778 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WildDragonGameTests.java
+@@ -407,6 +407,9 @@ final class WildDragonGameTests {
+         BlockPos middle = spot(helper, 24, 24);
+         BlockPos nest = spot(helper, 24, 8);
+         ServerPlayer rider = player(helper, Vec3.atBottomCenterOf(middle));
++        // (er hält etwas aus: Ein toter Reiter ist für den Wilden kein Gegner mehr, dann verkrallt sich niemand)
++        rider.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0);
++        rider.setHealth(1000.0f);
+         DragonEntity own = ModEntities.dragonType(DragonBreed.FIRE).create(level, EntitySpawnReason.COMMAND);
+         own.applyStage(DragonStage.ADULT, false);
+         own.setHealth(own.getMaxHealth());
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/knight/ThrowKnifeGoal.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/knight/ThrowKnifeGoal.java
 index 6d415a9d..4bdb011d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/knight/ThrowKnifeGoal.java
