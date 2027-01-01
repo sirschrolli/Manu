@@ -62,6 +62,11 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STONE_DUST = simple("stone_dust");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_FLASH = simple("blast_flash");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLAST_EMBER = simple("blast_ember");
+    /** Was ein Wal aufwirft (tools/gischt_partikel.py): Gischt, Nebel, Schaum auf den Wellen, Tropfen. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_SPRAY = simple("sea_spray");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_MIST = simple("sea_mist");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_FOAM = simple("sea_foam");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_DROP = simple("sea_drop");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));

@@ -15,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.registry.Cursed;
 import io.github.sirschrolli.kingdomsatwar.registry.Inns;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.Trade;
+import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -41,6 +42,7 @@ final class CivilShowcase {
     private static <T extends Mob> T person(ServerLevel level, Stage stage, EntityType<T> type, int number, double x, double z, float yaw, boolean still, Consumer<T> setup) {
         T mob = type.create(level, EntitySpawnReason.COMMAND);
         mob.setUUID(new UUID(0x4C455554L, number * 7919L + 13));
+        mob.snapTo(OX + x, stage.y, OZ + z, yaw, 0.0f);                                        // (wer sich sein Zuhause merkt, soll dieses nehmen)
         setup.accept(mob);
         RulerShowcase.place(level, mob, new Vec3(OX + x, stage.y, OZ + z), yaw, still);
         mob.setCustomNameVisible(false);
@@ -66,9 +68,23 @@ final class CivilShowcase {
         List<EntityType<? extends Mob>> types = List.of(ModEntities.WANDERING_TRADER.get(), Archaeology.ARCHAEOLOGIST.get(), Inns.TRAVELER.get(), Inns.TRAVELER.get(), Inns.TRAVELER.get(),
                 ModEntities.GUILD_HERALD.get(), Cursed.PRIEST.get(), Trade.CARAVAN_LEADER.get(), ModEntities.DUNGEON_TRADER.get(), ModEntities.WANDERER.get());
         for (int i = 0; i < types.size(); i++) {
-            int n = i;
             double x = (i - (types.size() - 1) / 2.0) * 1.5;
-            traveller(level, stage, types.get(i), n, x, z, yaw - (float) x * 3.0f);
+            float turn = yaw - (float) x * 3.0f;
+            if (types.get(i) == Trade.CARAVAN_LEADER.get()) {
+                // er geht wieder, wenn er kein Ziel hat
+                Vec3 at = new Vec3(OX + x, stage.y, OZ + z);
+                CaravanLeader leader = CaravanLeader.spawn(level, at, at.add(600.0, 0.0, 0.0), null);
+                if (leader != null) {
+                    leader.pack().forEach(net.minecraft.world.entity.Entity::discard);
+                    leader.setNoAi(true);
+                    leader.addTag("kaw_showcase");
+                    leader.snapTo(at.x, at.y, at.z, turn, 0.0f);
+                    leader.setYBodyRot(turn);
+                    leader.setYHeadRot(turn);
+                }
+                continue;
+            }
+            traveller(level, stage, types.get(i), i, x, z, turn);
         }
     }
 
@@ -89,6 +105,7 @@ final class CivilShowcase {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
         for (int sex = 0; sex < 2; sex++) {
             boolean woman = sex == 1;
             steps.add(Step.server(level -> {
@@ -155,6 +172,7 @@ final class CivilShowcase {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
         List<Mob> walkers = new ArrayList<>();
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, stage);
@@ -199,6 +217,7 @@ final class CivilShowcase {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
         List<Mob> hands = new ArrayList<>();
         for (int half = 0; half < 2; half++) {
             boolean village = half == 1;
@@ -238,11 +257,13 @@ final class CivilShowcase {
         steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
     }
 
-    /** Priester, Wanderer am Feuer, ein Händler, der trinkt, Aufruhr und Ergebung; zuletzt die Vampire in der Nacht. */
+    /** Priester, Wanderer am Feuer, Aufruhr; zuletzt die Vampire in der Nacht. */
     static void special(Deque<Step> steps) {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
+        steps.add(Step.command("time set 13300"));                                              // (am Tag packt der Wanderer zusammen)
         List<CitizenEntity> mob = new ArrayList<>();
         PriestEntity[] priest = new PriestEntity[1];
         steps.add(Step.server(level -> {
@@ -292,6 +313,7 @@ final class CivilShowcase {
         Stage stage = new Stage();
         RulerShowcase.prepare(steps, stage);
         steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
         steps.add(RulerShowcase.at(stage, 0.0, 3.4, 13.0, 0.0, 0.8, -3.0));
         steps.add(Step.waitTicks(60));
         RealmTroopShowcase.measure(steps, "niemand", 160);

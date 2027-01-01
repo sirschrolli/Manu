@@ -160,11 +160,10 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             folk.add("beard_" + TroopData.BEARD.get(random.nextInt(TroopData.BEARD.size())));
         }
         int people = random.nextInt(TroopData.PEOPLE.size());
-        // wer schon Falten hat, ist oft grau
-        if (TroopData.FACES.get(face).old() > 0 && random.nextInt(100) < 55) {
-            for (int i = 0; i < TroopData.PEOPLE.size() && !TroopData.PEOPLE.get(people).get(1).equals("grey"); i++) {
-                people = (people + 1) % TroopData.PEOPLE.size();
-            }
+        // grau ist oft, wer schon Falten hat, und nur selten, wer noch keine hat
+        boolean grey = random.nextInt(100) < (TroopData.FACES.get(face).old() > 0 ? 55 : 4);
+        for (int i = 0; i < TroopData.PEOPLE.size() && TroopData.PEOPLE.get(people).get(1).equals("grey") != grey; i++) {
+            people = (people + 1) % TroopData.PEOPLE.size();
         }
         return assemble(wear, who.moves, folk, hair, people, TroopData.CIVIL_BONES, TroopData.CIVIL);
     }

@@ -27,6 +27,9 @@ public class CitizenRenderer extends CivilRenderer<CitizenEntity> {
     /** Das Bild über dem Kopf leuchtet aus sich heraus (auch nachts zu lesen). */
     private static final int FULL_BRIGHT = 0xF000F0;
 
+    /** Für Vorführungen: Niemand zeigt, was ihm fehlt. */
+    public static boolean quiet;
+
     private final net.minecraft.client.renderer.item.ItemModelResolver items;
 
     public CitizenRenderer(EntityRendererProvider.Context context) {
@@ -42,7 +45,10 @@ public class CitizenRenderer extends CivilRenderer<CitizenEntity> {
         // – und seit 1.0 Beta 17 über jedem, dem etwas anderes fehlt (Essen, ein Bett, ein Arbeitsplatz, Platz im Lager, ein Baum)
         ItemStack lacking = citizen.lacking();
         io.github.sirschrolli.kingdomsatwar.economy.citizen.Idle woe = citizen.woe();
-        if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {
+        if (quiet) {
+            state.lacking.clear();
+            state.lackingText = null;
+        } else if (!lacking.isEmpty() && !state.isInvisible && state.distanceToCameraSq < LACKING_RANGE_SQ) {
             this.items.updateForNonLiving(state.lacking, lacking, ItemDisplayContext.GUI, citizen);
             state.lackingText = Component.translatable("entity.kingdomsatwar.citizen.lacking",
                     lackingName(lacking).copy().withStyle(ChatFormatting.YELLOW));

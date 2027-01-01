@@ -64,6 +64,9 @@ public class WhaleEntity extends WaterAnimal {
     /** Unten die Bewegung, darüber ein Zähler (damit dieselbe zweimal hintereinander neu beginnt). */
     private static final EntityDataAccessor<Integer> DATA_ACT = SynchedEntityData.defineId(WhaleEntity.class, EntityDataSerializers.INT);
 
+    /** Gischt und Schaum (nur auf dem Bildschirm; trägt der Client ein). */
+    public static WhaleShow show = WhaleShow.NONE;
+
     public final WhaleKind kind;
     private final WhalePart[] zones;
     private float zoneScale = 1.0f;
@@ -287,6 +290,7 @@ public class WhaleEntity extends WaterAnimal {
         this.placeZones();
         if (this.level().isClientSide()) {
             this.follow();
+            show.follow(this);
         }
     }
 
@@ -1155,11 +1159,11 @@ public class WhaleEntity extends WaterAnimal {
     @Override
     public void handleEntityEvent(byte id) {
         switch (id) {
-            case EVENT_BLOW -> WhaleFoam.blow(this);
-            case EVENT_CRASH -> WhaleFoam.crash(this, this.center(), this.kind.length * this.getScale());
-            case EVENT_SLAP -> WhaleFoam.crash(this, this.point(-this.kind.length * 0.46, 0.0), this.kind.length * this.getScale() * 0.34);
-            case EVENT_WAVE -> WhaleFoam.crash(this, this.point(this.kind.length * 0.16, 0.0).add(0.0, 0.4, 0.0), this.kind.length * this.getScale() * 0.30);
-            case EVENT_LEAP -> WhaleFoam.leap(this);
+            case EVENT_BLOW -> show.blow(this);
+            case EVENT_CRASH -> show.crash(this, this.center(), this.kind.length * this.getScale());
+            case EVENT_SLAP -> show.crash(this, this.point(-this.kind.length * 0.46, 0.0), this.kind.length * this.getScale() * 0.34);
+            case EVENT_WAVE -> show.crash(this, this.point(this.kind.length * 0.16, 0.0).add(0.0, 0.4, 0.0), this.kind.length * this.getScale() * 0.30);
+            case EVENT_LEAP -> show.leap(this);
             default -> super.handleEntityEvent(id);
         }
     }

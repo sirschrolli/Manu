@@ -143,7 +143,7 @@ final class WhaleShowcase {
     static void surface(Deque<Step> steps) {
         Sea sea = new Sea();
         locate(steps, sea, Biomes.DEEP_OCEAN, 26);
-        steps.add(Step.command("time set 12100"));
+        steps.add(Step.command("time set 7200"));
         // der Buckelwal springt
         look(steps, sea, 14.0, 2.4, 6.0, 0.0, 1.0, 0.0);
         steps.add(Step.waitTicks(120));

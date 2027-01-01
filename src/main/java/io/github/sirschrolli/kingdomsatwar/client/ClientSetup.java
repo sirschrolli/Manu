@@ -47,6 +47,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import io.github.sirschrolli.kingdomsatwar.client.boss.BossParticle;
+import io.github.sirschrolli.kingdomsatwar.client.sea.SeaParticle;
 import io.github.sirschrolli.kingdomsatwar.client.siege.BlastParticle;
 import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
 
@@ -519,6 +520,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.BorderStoneRenderer::new);
         event.registerEntityRenderer(ModEntities.MANTA_RAY.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.MantaRayRenderer::new);
+        io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleEntity.show = new io.github.sirschrolli.kingdomsatwar.client.sea.WhaleSpray();
         for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {
             event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Whales.type(kind),
                     context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.WhaleRenderer(context, kind));
@@ -577,6 +579,10 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.STONE_DUST.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.DUST));
         event.registerSpriteSet(ModParticles.BLAST_FLASH.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.FLASH));
         event.registerSpriteSet(ModParticles.BLAST_EMBER.get(), sprites -> new BlastParticle.Provider(sprites, BlastParticle.Kind.EMBER));
+        event.registerSpriteSet(ModParticles.SEA_SPRAY.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.SPRAY));
+        event.registerSpriteSet(ModParticles.SEA_MIST.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.MIST));
+        event.registerSpriteSet(ModParticles.SEA_FOAM.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.FOAM));
+        event.registerSpriteSet(ModParticles.SEA_DROP.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.DROP));
         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);

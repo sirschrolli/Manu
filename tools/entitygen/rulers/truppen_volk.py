@@ -469,7 +469,7 @@ def _outfit(d: tuple) -> dict:
 #: wer auch beim Gehen und Warten seinen Stab bei sich hat
 STAFF = ("shepherd", "drover", "pilgrim", "dragon_keeper")
 #: die freundlichen Gesichter aus dem Kleiderschrank (keine Augenklappe, keine Narben); öfter genannt: häufiger
-FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m6", "m2"], "f": ["f1", "f1", "f2"]}
+FACES = {"m": ["m1", "m8", "m6", "m1", "m8", "m2", "m1", "m8"], "f": ["f1", "f1", "f2"]}
 
 
 def run(textures: Path, resources: Path) -> None:

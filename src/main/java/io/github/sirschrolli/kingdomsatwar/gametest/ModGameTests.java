@@ -362,6 +362,7 @@ public final class ModGameTests {
         LeaguerGameTests.init();    // seit 2.0, Teil 10: Belagerungen
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
+        CivilGameTests.init();      // seit 2.0: Bürger, Dorfbewohner und Reisende in 3D
         WhaleGameTests.init();      // seit 2.0: die Wale
         CannonGameTests.init();     // seit 2.0, Teil 10: Kanone, Pulverfass, einstürzende Mauern
         DynastyGameTests.init(); // seit 2.0: das Urteil über besiegte Herrscher
@@ -658,6 +659,7 @@ public final class ModGameTests {
         LeaguerGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
+        CivilGameTests.register(event);
         WhaleGameTests.register(event);
         CannonGameTests.register(event);
         DynastyGameTests.register(event);

@@ -30,6 +30,8 @@ final class TroopTextures {
     private static final class Entry {
         final CompletableFuture<NativeImage> work;
         @Nullable Identifier texture;
+        /** Wann sie zuletzt zu sehen war (ms). */
+        long seen;
 
         Entry(CompletableFuture<NativeImage> work) {
             this.work = work;
@@ -288,6 +290,7 @@ final class TroopTextures {
     }
 
     private static @Nullable Identifier texture(Entry entry, String name) {
+        entry.seen = Util.getMillis();
         if (entry.texture == null && entry.work.isDone()) {
             NativeImage image = entry.work.join();
             entry.texture = KingdomsAtWar.id("dynamic/troop_" + counter++);
@@ -301,8 +304,8 @@ final class TroopTextures {
         Iterator<Map.Entry<String, Entry>> all = GEAR.entrySet().iterator();
         while (GEAR.size() > MAX && all.hasNext()) {
             Entry oldest = all.next().getValue();
-            if (oldest.texture == null) {
-                return;
+            if (oldest.texture == null || Util.getMillis() - oldest.seen < 20_000L) {
+                return;                                                                        // steht gerade vor einem: lieber ein paar mehr behalten, als sie in jedem Bild neu zu mischen
             }
             Minecraft.getInstance().getTextureManager().release(oldest.texture);
             all.remove();
