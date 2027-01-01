@@ -63,7 +63,7 @@ index e0f6a754..5ae76eb4 100644
          event.registerEntityRenderer(ModEntities.SHARK.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.SharkRenderer::new);
          event.registerEntityRenderer(ModEntities.ANGLERFISH.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.AnglerfishRenderer::new);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastAnimator.java
-index adf243f6..5a3bb559 100644
+index adf243f6..c5ac448b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastAnimator.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/beast/BeastAnimator.java
 @@ -30,6 +30,8 @@ public final class BeastAnimator {
@@ -75,6 +75,15 @@ index adf243f6..5a3bb559 100644
          /** Die angesagte Bewegung und wie lange sie schon läuft (Ticks). */
          public @Nullable String act;
          public float since;
+@@ -200,7 +202,7 @@ public final class BeastAnimator {
+             }
+         }
+         BeastShape.Clip walk = this.shape.clip("gang");
+-        BeastShape.Clip run = this.shape.clip("lauf", "gang");
++        BeastShape.Clip run = walk == null ? null : this.shape.clip("lauf", "gang");
+         if (walk != null && this.moving > 0.002f) {
+             float stride = Math.max(0.05f, Mth.lerp(this.running, walk.stride, run.stride));
+             // (wer weiß, wo seine Füße im Schritt gerade sind, gibt den Takt selbst vor)
 @@ -210,7 +212,7 @@ public final class BeastAnimator {
          }
          BeastShape.Clip swim = this.shape.clip("schwimmen");
@@ -109,6 +118,19 @@ index 3c05e9cc..8e56b923 100644
                  case "raeuber_reihe" -> RogueShowcase.line(steps);
                  case "raeuber_kampf" -> RogueShowcase.raid(steps);
                  case "raeuber_gefangen" -> RogueShowcase.captured(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+index b83a9ba4..e31086e3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/ShowcaseRunner.java
+@@ -78,7 +78,7 @@ public final class ShowcaseRunner {
+         }
+         worldRequested = true;
+         Minecraft minecraft = Minecraft.getInstance();
+-        boolean flat = !(SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
++        boolean flat = !(SCENES.contains("wale_meer") || SCENES.contains("wale_tiefe") || SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
+                 || SCENES.contains("magefight") || SCENES.contains("biome") || SCENES.contains("villages") || SCENES.contains("worldsite")
+                 || SCENES.contains("wonder_") || SCENES.contains("endbiome")
+                 || SCENES.contains("castleworld") || SCENES.contains("conquest") || SCENES.contains("burgkampf") || SCENES.contains("thronsaal") || SCENES.contains("reiche") || SCENES.contains("reichswelt") || SCENES.contains("grenzen") || SCENES.contains("grenzland") || SCENES.contains("verhandeln") || SCENES.contains("mehrspieler") || SCENES.contains("herrschen") || SCENES.contains("turnier") || SCENES.contains("heerlager")
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
 new file mode 100644
 index 00000000..930564f8
@@ -584,10 +606,10 @@ index 00000000..c0ea0085
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
 new file mode 100644
-index 00000000..00c79c6d
+index 00000000..d732dd23
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/sea/whale/WhaleEntity.java
-@@ -0,0 +1,1327 @@
+@@ -0,0 +1,1355 @@
 +package io.github.sirschrolli.kingdomsatwar.entity.sea.whale;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.SeaCreatures;
@@ -642,7 +664,7 @@ index 00000000..00c79c6d
 + */
 +public class WhaleEntity extends WaterAnimal {
 +    /** Was er sich gerade vorgenommen hat. */
-+    private enum Plan { CRUISE, RISE, SURFACE, DIVE, RUN_UP, AIR, SING, SPY, HUNT, FLEE, FENCE }
++    private enum Plan { CRUISE, RISE, SURFACE, DIVE, RUN_UP, AIR, SING, SPY, HUNT, FLEE, FENCE, HOLE }
 +
 +    /** Im Sprung fällt er langsamer als ein Stein: So wirkt er so schwer, wie er ist. */
 +    public static final double AIR_GRAVITY = 0.03;
@@ -685,6 +707,8 @@ index 00000000..00c79c6d
 +    private int dodgeTicks;
 +    private int dry;
 +    private @Nullable Vec3 danger;
++    /** Das Atemloch im Eis (seine Mitte an der Oberfläche). */
++    private @Nullable Vec3 hole;
 +    private @Nullable LivingEntity prey;
 +    private @Nullable WhaleEntity leader;
 +    private @Nullable WhaleEntity mate;
@@ -923,6 +947,7 @@ index 00000000..00c79c6d
 +            case HUNT -> this.hunt(level);
 +            case FLEE -> this.flee(level);
 +            case FENCE -> this.fence(level);
++            case HOLE -> this.breathe(level);
 +            case AIR -> { }
 +        }
 +    }
@@ -1169,21 +1194,48 @@ index 00000000..00c79c6d
 +            this.breath = 60;
 +            return;
 +        }
-+        if (this.center().y > p.getY() - 2.4) {
-+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-2, 0, -2), p.offset(2, 0, 2))) {
-+                if (q.distSqr(p) < 6.0 && level.getBlockState(q).is(Blocks.ICE)) {
-+                    level.levelEvent(2001, q, Block.getId(level.getBlockState(q)));
-+                    level.setBlock(q, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
-+                }
++        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 0, 1))) {
++            if (level.getBlockState(q).is(Blocks.ICE)) {
++                level.levelEvent(2001, q, Block.getId(level.getBlockState(q)));
++                level.setBlock(q, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 +            }
-+            this.surface = this.findSurface(level);
-+            this.startRise(level);
-+        } else {
-+            // geradewegs hinauf zum Eis
-+            this.goal = new Vec3(p.getX() + 0.5, p.getY() - 1.0, p.getZ() + 0.5);
-+            this.goalTicks = 200;
-+            this.steer(this.getYRot(), -46.0f, this.kind.cruise, 1.6f);
 +        }
++        this.hole = new Vec3(p.getX() + 0.5, p.getY() + 0.89, p.getZ() + 0.5);
++        this.plan(Plan.HOLE);
++        this.blowsLeft = this.kind.blows + this.random.nextInt(2);
++        this.blowWait = 20;
++        this.act(WhaleAct.SPY);
++    }
++
++    /** Im Atemloch steht er aufrecht, der Stoßzahn ragt aus dem Eis; hat er genug Luft, sinkt er wieder hinab. */
++    private void breathe(ServerLevel level) {
++        Vec3 gap = this.hole;
++        boolean done = this.blowsLeft <= 0 && this.blowWait <= 0;
++        if (gap == null || this.planTicks > 1200 || done && this.blowWait < -44) {
++            this.hole = null;
++            this.speed = 0.0;
++            this.act(WhaleAct.NONE);
++            this.startDive();
++            return;
++        }
++        Vec3 c = this.center();
++        double want = gap.y - this.kind.length * this.getScale() * (done ? 0.9 : 0.16);
++        Vec3 d = new Vec3(gap.x - c.x, want - c.y, gap.z - c.z);
++        this.steer(this.getYRot() + 5.0f, done ? -12.0f : -84.0f, 0.0, 2.4f);
++        this.setDeltaMovement(Mth.clamp(d.x * 0.06, -0.07, 0.07), Mth.clamp(d.y * 0.06, -0.08, 0.08), Mth.clamp(d.z * 0.06, -0.07, 0.07));
++        if (done) {
++            this.blowWait--;
++        } else if (d.lengthSqr() < 0.6 && --this.blowWait <= 0 && this.blowsLeft > 0) {
++            this.blowsLeft--;
++            this.blowWait = this.blowsLeft > 0 ? 56 + this.random.nextInt(40) : 40;
++            this.blow(level);
++        }
++    }
++
++    private void blow(ServerLevel level) {
++        level.broadcastEntityEvent(this, EVENT_BLOW);
++        this.sound(WhaleSounds.BLOW.get(), this.kind == WhaleKind.BLUE ? 4.0f : this.kind == WhaleKind.NARWHAL ? 1.6f : 3.0f,
++                (this.kind == WhaleKind.BLUE ? 0.8f : this.kind.length < 8.0f ? 1.3f : 1.0f) * (this.isCalf() ? 1.4f : 1.0f));
 +    }
 +
 +    // =====================================================================================
@@ -1233,9 +1285,7 @@ index 00000000..00c79c6d
 +            this.blowsLeft--;
 +            this.blowWait = this.blowsLeft > 0 ? 62 + this.random.nextInt(46) : 50;
 +            this.act(WhaleAct.BLOW);
-+            level.broadcastEntityEvent(this, EVENT_BLOW);
-+            this.sound(WhaleSounds.BLOW.get(), this.kind == WhaleKind.BLUE ? 4.0f : this.kind == WhaleKind.NARWHAL ? 1.6f : 3.0f,
-+                    (this.kind == WhaleKind.BLUE ? 0.8f : this.kind.length < 8.0f ? 1.3f : 1.0f) * (this.isCalf() ? 1.4f : 1.0f));
++            this.blow(level);
 +            return;
 +        }
 +        if (this.showsLeft > 0) {
@@ -1902,7 +1952,7 @@ index 00000000..00c79c6d
 +
 +    /** Ruht er an der Oberfläche? */
 +    public boolean isResting() {
-+        return this.plan == Plan.SURFACE;
++        return this.plan == Plan.SURFACE || this.plan == Plan.HOLE;
 +    }
 +
 +    /** Wen er gerade jagt (oder gegen wen er sich wehrt). */
@@ -2536,10 +2586,10 @@ index 519bae1b..3eec377e 100644
          Beta12GameTests.register(event, environment);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java
 new file mode 100644
-index 00000000..9e969e62
+index 00000000..bbc66f99
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WhaleGameTests.java
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,208 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleAct;
@@ -2586,7 +2636,7 @@ index 00000000..9e969e62
 +        TownGameTests.own(event, BREATH, "whale_breath", 2100);
 +        TownGameTests.own(event, BREACH, "whale_breach", 1000);
 +        TownGameTests.own(event, POD, "whale_pod", 400);
-+        TownGameTests.own(event, ICE, "whale_ice", 1400);
++        TownGameTests.own(event, ICE, "whale_ice", 1700);
 +    }
 +
 +    /** Ein tiefes Becken in der Testfläche; gibt die Höhe der Oberfläche (über dem obersten Wasserblock) zurück. */
@@ -2730,7 +2780,7 @@ index 00000000..9e969e62
 +        double top = basin(helper, true);
 +        WhaleEntity whale = whale(helper, WhaleKind.NARWHAL, 24.0, 7.0, 12.0, 0.0f);
 +        whale.holdBreath(20);
-+        ModGameTests.await(helper, whale::isResting, 1200, () -> "Er kommt nicht an die Luft (" + (whale.center().y - top) + "): " + whale.describe() + ", Ort "
++        ModGameTests.await(helper, () -> whale.isResting() && whale.getXRot() < -70.0f && whale.center().y > top - 1.6, 600, () -> "Er kommt nicht an die Luft (" + (whale.center().y - top) + "): " + whale.describe() + ", Ort "
 +                + helper.relativePos(whale.blockPosition()) + ", darüber " + helper.getLevel().getBlockState(net.minecraft.core.BlockPos.containing(whale.getX(), top - 0.5, whale.getZ()))
 +                + ", darf " + helper.getLevel().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING), () -> {
 +            int holes = 0;
@@ -2740,9 +2790,11 @@ index 00000000..9e969e62
 +                    holes += helper.getBlockState(new BlockPos(x, ground - 1, z)).is(Blocks.WATER) ? 1 : 0;
 +                }
 +            }
-+            helper.assertTrue(holes >= 5 && holes < 200, "Atemloch aus " + holes + " Blöcken");
-+            drain(helper, whale);
-+            helper.succeed();
++            helper.assertTrue(holes == 9, "Atemloch aus " + holes + " Blöcken");
++            ModGameTests.await(helper, () -> !whale.isResting() && whale.center().y < top - 2.5, 900, () -> "Er taucht nicht wieder ab: " + whale.describe(), () -> {
++                drain(helper, whale);
++                helper.succeed();
++            });
 +        });
 +    }
 +}
