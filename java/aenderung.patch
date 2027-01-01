@@ -11,7 +11,7 @@ index 2bbdc2f1..a0a460b3 100644
          io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
          io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
-index e3d51ddd..1f574e8d 100644
+index e3d51ddd..e1d89347 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
 @@ -85,8 +85,9 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
@@ -25,25 +25,23 @@ index e3d51ddd..1f574e8d 100644
              if (line.price() > 0) {
                  button.price(line.price());
              }
-@@ -250,8 +251,15 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -250,8 +251,13 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
              }
          }
          if (offers.size() > VISIBLE) {
 -            String more = (this.scroll > 0 ? "▲ " : "") + (this.scroll + VISIBLE < offers.size() ? "▼" : "");
 -            g.text(this.font, more, x0 + WIDTH - 12 - this.font.width(more), y0 + ROWS_Y + VISIBLE * ROW_H - 2, ArmyWidgets.MUTED, false);
-+            // (mit dem Mausrad geht es weiter; wie viel noch kommt, steht auf der Linie)
++            // (mit dem Mausrad geht es weiter; wie viel noch kommt, steht links unter dem Wappen)
 +            int below = offers.size() - VISIBLE - this.scroll;
 +            Component more = Component.literal(this.scroll > 0 ? "▲ " : "").append(below > 0 ? Component.translatable("gui.kingdomsatwar.envoy.more", below) : Component.empty());
 +            int mw = this.font.width(more);
 +            if (mw > 0) {
-+                int my = y0 + BAR_Y - 9;
-+                g.fill(x0 + WIDTH / 2 - mw / 2 - 4, my - 1, x0 + WIDTH / 2 + mw / 2 + 4, my + 9, 0xFFEAD9B0);
-+                g.text(this.font, more, x0 + WIDTH / 2 - mw / 2, my, ArmyWidgets.LABEL, false);
++                g.text(this.font, more, x0 + PORTRAIT_X + 34 - mw / 2, y0 + BAR_Y - 15, ArmyWidgets.LABEL, false);
 +            }
          }
  
          // unten: die eigene Börse und die Ehrenworte dieses Reichs
-@@ -298,6 +306,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -298,6 +304,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
              case "alliance" -> Items.SHIELD;
              case "aid" -> Items.IRON_SWORD;
              case "exchange", "ransom" -> Envoys.PAROLE.get();
@@ -2103,13 +2101,13 @@ index 00000000..1cb39889
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/GiftChestEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/GiftChestEntity.java
 new file mode 100644
-index 00000000..97317b4e
+index 00000000..bf5fac4c
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/GiftChestEntity.java
 @@ -0,0 +1,179 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
-+import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.core.particles.DustParticleOptions;
 +import net.minecraft.network.syncher.EntityDataAccessor;
 +import net.minecraft.network.syncher.EntityDataSerializers;
 +import net.minecraft.network.syncher.SynchedEntityData;
@@ -2239,7 +2237,7 @@ index 00000000..97317b4e
 +        } else if (this.open() && this.random.nextInt(3) == 0) {
 +            Vec3 along = Vec3.directionFromRotation(0.0f, this.getYRot());
 +            Vec3 at = this.position().add(along.scale((this.random.nextDouble() - 0.5) * 1.1)).add((this.random.nextDouble() - 0.5) * 0.5, 0.75 + this.random.nextDouble() * 0.5, (this.random.nextDouble() - 0.5) * 0.5);
-+            this.level().addParticle(ParticleTypes.WAX_ON, at.x, at.y, at.z, 0.0, 0.6, 0.0);
++            this.level().addParticle(new DustParticleOptions(this.random.nextInt(3) == 0 ? 0xFFF3C4 : 0xFFC94A, 0.55f + this.random.nextFloat() * 0.35f), at.x, at.y, at.z, 0.0, 0.12, 0.0);
 +        }
 +    }
 +
@@ -4048,10 +4046,10 @@ index f432521d..19967c5e 100644
          helper.assertValueEqual(before - Coins.total(player), peace.price(), "Sühnegeld");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
 new file mode 100644
-index 00000000..306a96e6
+index 00000000..bb750dea
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,366 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.Coins;
@@ -4335,6 +4333,8 @@ index 00000000..306a96e6
 +            envoy.setRealm(Realm.SILBERAU);
 +            Diplomacy.Result joins = Diplomacy.act(level, home.host, envoy, Diplomacy.Offer.EMBARGO_JOIN);
 +            helper.assertTrue(joins.success(), "Silberau macht nicht mit: " + joins.message().getString());
++            // (sonst käme von dort zuerst eine ganz gewöhnliche Gesandtschaft)
++            Goodwill.set(level, Realm.SILBERAU, home.id(), 5);
 +            Embargoes.age(server, home.id(), REALM, 1);
 +            ModGameTests.await(helper, () -> Embargoes.pressure(server, home.id(), REALM) > alone, 220, () -> "Es drückt nicht weiter", () -> {
 +                helper.assertTrue(Embargoes.pressure(server, home.id(), REALM) - alone > alone, "Zu zweit drückt es nicht mehr: " + alone + " " + Embargoes.pressure(server, home.id(), REALM));
