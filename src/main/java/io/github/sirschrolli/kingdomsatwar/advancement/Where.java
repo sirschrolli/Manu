@@ -32,6 +32,8 @@ public enum Where {
     SEA("in the sea", "im Meer"),
     WARM_SEA("in warm seas", "in warmen Meeren"),
     DEEP_SEA("in the deep sea", "in der Tiefsee"),
+    COLD_SEA("in cold seas", "in kalten Meeren"),
+    ICE_SEA("in the frozen ocean", "im Eismeer"),
     SHELLS("in the shells on the seabed", "in den Muscheln am Meeresgrund"),
     GUARDED("in coral palaces and sunken temples", "in Korallenpalästen und versunkenen Tempeln"),
     CAVES("in caves", "in Höhlen"),

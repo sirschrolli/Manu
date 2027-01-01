@@ -113,6 +113,11 @@ final class BestiaryTab {
         seen(water, "nautilus", Where.SEA, "nautilus_shell");
         seen(water, "giant_turtle", Where.WARM_SEA, "turtle_scute");
         seen(water, "manta_ray", Where.WARM_SEA, "cod");
+        seen(water, "humpback_whale", Where.SEA, "nautilus_shell");
+        seen(water, "sperm_whale", Where.DEEP_SEA, "ink_sac");
+        seen(water, "blue_whale", Where.DEEP_SEA, "heart_of_the_sea");
+        seen(water, "orca", Where.COLD_SEA, "salmon");
+        seen(water, "narwhal", Where.ICE_SEA, "blue_ice");
         seen(water, "glow_jellyfish", Where.SEA, "glow_jelly");
         seen(water, "giant_crab", Where.COAST, "crab_claw");
         seen(water, "shark", Where.WARM_SEA, "shark_tooth");

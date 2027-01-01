@@ -30,6 +30,8 @@ public final class BeastAnimator {
         /** Ab hier (Blöcke je Tick, bei gewöhnlicher Größe) rennt es. */
         public float runAt = 0.16f;
         public boolean swims;
+        /** Der wievielte Schwimmzug es gerade ist (mit Bruchteil), wenn es ihn selbst zählt (Wale); kleiner 0: nach der Zeit. */
+        public float beat = -1.0f;
         /** Die angesagte Bewegung und wie lange sie schon läuft (Ticks). */
         public @Nullable String act;
         public float since;
@@ -200,7 +202,7 @@ public final class BeastAnimator {
             }
         }
         BeastShape.Clip walk = this.shape.clip("gang");
-        BeastShape.Clip run = this.shape.clip("lauf", "gang");
+        BeastShape.Clip run = walk == null ? null : this.shape.clip("lauf", "gang");
         if (walk != null && this.moving > 0.002f) {
             float stride = Math.max(0.05f, Mth.lerp(this.running, walk.stride, run.stride));
             // (wer weiß, wo seine Füße im Schritt gerade sind, gibt den Takt selbst vor)
@@ -210,7 +212,7 @@ public final class BeastAnimator {
         }
         BeastShape.Clip swim = this.shape.clip("schwimmen");
         if (swim != null && this.swimming > 0.01f) {
-            swim.sample(in.time * (0.7f + 0.9f * this.moving), this.act);
+            swim.sample(in.beat >= 0.0f ? in.beat * swim.ticks : in.time * (0.7f + 0.9f * this.moving), this.act);
             BeastShape.mix(this.base, this.act, this.swimming);
         }
     }

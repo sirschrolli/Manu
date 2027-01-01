@@ -15274,6 +15274,17 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.mycelium_mother.step"
   },
+  "entity.narwhal.call": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.ambient_water",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.narwhal.call"
+  },
   "entity.nature_dragon.ambient": {
     "sounds": [
       {
@@ -15746,6 +15757,28 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.nyxar.shriek"
+  },
+  "entity.orca.bite": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.attack",
+        "type": "event",
+        "pitch": 0.66,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.orca.bite"
+  },
+  "entity.orca.call": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.ambient_water",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.orca.call"
   },
   "entity.owl.death": {
     "sounds": [
@@ -22071,6 +22104,171 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.werewolf.step"
+  },
+  "entity.whale.blow": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/blow1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/blow2"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/blow3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.blow"
+  },
+  "entity.whale.clicks": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/clicks1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/clicks2"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/clicks3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.clicks"
+  },
+  "entity.whale.crash": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/crash1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/crash2"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/crash3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.crash"
+  },
+  "entity.whale.death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.death"
+  },
+  "entity.whale.deep_song": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far1",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far2",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far3",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far4",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far5",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far6",
+        "pitch": 0.72
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_far7",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.deep_song"
+  },
+  "entity.whale.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.hurt",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.hurt"
+  },
+  "entity.whale.leap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/leap1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/leap2"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.leap"
+  },
+  "entity.whale.slap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/slap1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/slap2"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/slap3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.slap"
+  },
+  "entity.whale.song": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song1"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song2"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song3"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song4"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song5"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song6"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song7"
+      },
+      {
+        "name": "kingdomsatwar:ambient/spot/whale_song8"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.song"
+  },
+  "entity.whale.tusk": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/whale/tusk1"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/tusk2"
+      },
+      {
+        "name": "kingdomsatwar:entity/whale/tusk3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.whale.tusk"
   },
   "entity.wild_boar.ambient": {
     "sounds": [

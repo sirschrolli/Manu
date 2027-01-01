@@ -473,6 +473,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.STAR_RAY.get(), LootTable.lootTable()
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.STARDUST.get(), 1, 3))
                 .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.VoidBlocks.VOID_BLOOM.get(), 0, 1)));
+        // die Wale lassen nichts fallen: Niemand soll sie jagen
+        for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {
+            this.add(io.github.sirschrolli.kingdomsatwar.registry.Whales.type(kind), LootTable.lootTable());
+        }
         // Wesen des Meeres
         this.add(ModEntities.MANTA_RAY.get(), LootTable.lootTable()
                 .withPool(drop(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS, 0, 2)));

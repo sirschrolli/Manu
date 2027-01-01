@@ -37,6 +37,7 @@ public final class BeastView {
         in.swell = 0.0f;
         in.burst = -1.0f;
         in.swims = false;
+        in.beat = -1.0f;
         in.stares = false;
         in.shine = 1.0f;
         in.gone = 0L;

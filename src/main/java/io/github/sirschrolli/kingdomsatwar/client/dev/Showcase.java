@@ -164,6 +164,8 @@ final class Showcase {
                 case "truppen_schlacht" -> RealmTroopShowcase.battle(steps);
                 case "truppen_tempo" -> RealmTroopShowcase.pace(steps);
                 case "eigene_tempo" -> OwnTroopShowcase.pace(steps);
+                case "wale_meer" -> WhaleShowcase.surface(steps);
+                case "wale_tiefe" -> WhaleShowcase.below(steps);
                 case "raeuber_reihe" -> RogueShowcase.line(steps);
                 case "raeuber_kampf" -> RogueShowcase.raid(steps);
                 case "raeuber_gefangen" -> RogueShowcase.captured(steps);

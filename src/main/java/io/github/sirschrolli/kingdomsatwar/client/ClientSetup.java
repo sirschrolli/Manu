@@ -518,6 +518,10 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Borders.BORDER_STONE_ENTITY.get(),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.BorderStoneRenderer::new);
         event.registerEntityRenderer(ModEntities.MANTA_RAY.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.MantaRayRenderer::new);
+        for (var kind : io.github.sirschrolli.kingdomsatwar.entity.sea.whale.WhaleKind.values()) {
+            event.registerEntityRenderer(io.github.sirschrolli.kingdomsatwar.registry.Whales.type(kind),
+                    context -> new io.github.sirschrolli.kingdomsatwar.client.renderer.sea.WhaleRenderer(context, kind));
+        }
         event.registerEntityRenderer(ModEntities.GLOW_JELLYFISH.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.GlowJellyfishRenderer::new);
         event.registerEntityRenderer(ModEntities.SHARK.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.SharkRenderer::new);
         event.registerEntityRenderer(ModEntities.ANGLERFISH.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.sea.AnglerfishRenderer::new);

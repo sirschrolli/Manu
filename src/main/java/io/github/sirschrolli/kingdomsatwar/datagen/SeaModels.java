@@ -143,6 +143,9 @@ final class SeaModels {
         for (var egg : SeaBlocks.spawnEggs()) {
             ModModelProvider.flat(items, egg.get());
         }
+        for (var egg : io.github.sirschrolli.kingdomsatwar.registry.Whales.eggs().values()) {
+            ModModelProvider.flat(items, egg.get());
+        }
         seafloor(blocks);
         atoll(blocks);
         seaWoods(blocks);

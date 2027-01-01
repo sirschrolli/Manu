@@ -97,6 +97,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities.init();  // seit 2.0: was die Kriecher werfen und zurücklassen
         io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities.init();   // seit 2.0: Netze, Fangbälle, die Brut der Wolfsspinne
         io.github.sirschrolli.kingdomsatwar.registry.HeroArms.init();         // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
+        io.github.sirschrolli.kingdomsatwar.registry.Whales.init();           // seit 2.0: die Wale
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Warfields.init();       // seit 2.0, Teil 10: was von Feldschlachten bleibt
@@ -177,6 +178,7 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Foes::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.CreeperEntities::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Whales::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Cursed::registerAttributes);
         modBus.addListener(this::commonSetup);
