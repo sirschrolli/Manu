@@ -403,10 +403,10 @@ index 22258a33..466396c6 100644
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java
 new file mode 100644
-index 00000000..fefde1c2
+index 00000000..43b08324
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java
-@@ -0,0 +1,368 @@
+@@ -0,0 +1,384 @@
 +package io.github.sirschrolli.kingdomsatwar.client.festival;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -483,6 +483,9 @@ index 00000000..fefde1c2
 +    private static float hop = -1.0f;
 +    private static int hopped = 1000;
 +    private static boolean music;
++    /** Wo gerade getanzt wird, und seit wann ({@code null}: nirgends). */
++    private static @Nullable Vec3 ring;
++    private static long since;
 +
 +    private RevelClient() {}
 +
@@ -518,6 +521,7 @@ index 00000000..fefde1c2
 +            own = null;
 +            view = null;
 +            music = false;
++            ring = null;
 +            return;
 +        }
 +        Revel revel = Revel.of(player);
@@ -532,8 +536,20 @@ index 00000000..fefde1c2
 +            player.input = new Led(minecraft.options);
 +        }
 +        if (minecraft.level.getGameTime() % 10 == 0) {
-+            music = !minecraft.level.getEntitiesOfClass(RevellerEntity.class, player.getBoundingBox().inflate(44.0, 20.0, 44.0), who -> who.loop().equals(RevellerEntity.DANCE)).isEmpty();
++            var dancers = minecraft.level.getEntitiesOfClass(RevellerEntity.class, player.getBoundingBox().inflate(44.0, 20.0, 44.0), who -> who.loop().equals(RevellerEntity.DANCE) && who.ring() != null);
++            music = !dancers.isEmpty();
++            ring = music ? dancers.getFirst().ring() : null;
++            since = music ? dancers.getFirst().since() : 0L;
 +        }
++    }
++
++    /** Schaut dieser hier beim Tanzen zu und klatscht im Takt? Dann, wie weit er im Klatschen ist (0 bis 1, zwei Schläge), sonst −1. */
++    public static float claps(net.minecraft.world.entity.Entity who, float partialTicks) {
++        Vec3 center = ring;
++        if (center == null || (who.getUUID().hashCode() & 3) == 0 || who.position().distanceToSqr(center) > 81.0) {
++            return -1.0f;
++        }
++        return (float) Mth.positiveModulo(Choreography.beat(who.level().getGameTime() - 1 + partialTicks - since) / 2.0, 1.0);
 +    }
 +
 +    private static void begin(Minecraft minecraft, LocalPlayer player, Revel revel) {
@@ -1266,12 +1282,44 @@ index 00000000..0cb03673
 +        super.submit(state, poseStack, collector, camera);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
+index e186548b..8250106f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
+@@ -1,6 +1,7 @@
+ package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
++import io.github.sirschrolli.kingdomsatwar.client.festival.RevelClient;
+ import io.github.sirschrolli.kingdomsatwar.client.kitchen.ServePose;
+ import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
+ import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
+@@ -198,7 +199,18 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
+             return "steht_stab";
+         }
+         // mit Pinsel oder Laterne in der Hand verschränkt man nicht die Arme
+-        return mob.getMainHandItem().isEmpty() ? this.habit(mob).idle : "steht";
++        if (!mob.getMainHandItem().isEmpty()) {
++            return "steht";
++        }
++        // beim Dorffest: Er schaut dem Reigen zu und klatscht im Takt
++        return !mob.isWorking() && RevelClient.claps(mob, 1.0f) >= 0.0f ? "klatscht" : this.habit(mob).idle;
++    }
++
++    @Override
++    void adjust(T mob, TroopRenderState state, float partialTicks) {
++        float claps = RevelClient.claps(mob, partialTicks);
++        RulerMotion.Clip clip = claps < 0.0f ? null : RulerMotion.of("troop_alltag").clip("klatscht");
++        state.input.stanceTime = clip == null || !"klatscht".equals(this.stance(mob)) ? Float.NaN : claps * clip.ticks;
+     }
+ 
+     @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 new file mode 100644
-index 00000000..991f459a
+index 00000000..3b483e60
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,165 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -1339,11 +1387,12 @@ index 00000000..991f459a
 +
 +    @Override
 +    void adjust(RevellerEntity who, TroopRenderState state, float partialTicks) {
-+        state.input.stanceTime = Float.NaN;
++        super.adjust(who, state, partialTicks);
 +        String loop = who.loop();
 +        if (loop.isEmpty()) {
 +            return;
 +        }
++        state.input.stanceTime = Float.NaN;
 +        double ticks = ticks(who, partialTicks);
 +        state.input.still = true;
 +        state.input.fade = 4.0f;
@@ -1986,10 +2035,10 @@ index 00000000..c930f18d
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Fair.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Fair.java
 new file mode 100644
-index 00000000..45ddd934
+index 00000000..5748753b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Fair.java
-@@ -0,0 +1,317 @@
+@@ -0,0 +1,325 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.fair;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -1999,6 +2048,7 @@ index 00000000..45ddd934
 +import io.github.sirschrolli.kingdomsatwar.economy.town.TownNames;
 +import io.github.sirschrolli.kingdomsatwar.festival.FestivalEntity;
 +import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
++import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
 +import java.util.ArrayList;
 +import java.util.HashMap;
 +import java.util.List;
@@ -2051,6 +2101,13 @@ index 00000000..45ddd934
 +        this.laid = true;
 +        BlockPos center = BlockPos.containing(this.square.position()).below();
 +        List<AABB> taken = new ArrayList<>();
++        // (die geschmückten Masten stehen nur im Bild, aber auch in einem Bild tanzt man nicht durch sie hindurch)
++        for (int i = 0; i < this.square.count(); i++) {
++            if (this.square.pole(i)) {
++                Vec3 pole = this.square.position().add(this.square.poleBase(i));
++                taken.add(new AABB(pole, pole).inflate(0.35, 2.0, 0.35));
++            }
++        }
 +        RandomSource random = level.getRandom();
 +        Vec3 floor = Ground.disc(level, center, 3.3, 24.0, taken);
 +        if (floor != null) {
@@ -2260,7 +2317,7 @@ index 00000000..45ddd934
 +                }
 +            }
 +        }
-+        level.playSound(null, this.square.getX(), this.square.getY(), this.square.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.0f, 1.0f);
++        level.playSound(null, this.square.getX(), this.square.getY(), this.square.getZ(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 0.9f, 1.05f);
 +    }
 +
 +    /** Gewonnen: Beim ersten Mal an diesem Festtag gibt es einen Preis, danach nur noch Beifall. */
@@ -3875,13 +3932,14 @@ index 00000000..97622fa7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Ring.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Ring.java
 new file mode 100644
-index 00000000..f1165568
+index 00000000..dcab949f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/Ring.java
-@@ -0,0 +1,316 @@
+@@ -0,0 +1,339 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.fair;
 +
 +import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
++import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
 +import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
 +import java.util.ArrayList;
 +import java.util.HashSet;
@@ -3900,7 +3958,9 @@ index 00000000..f1165568
 +import net.minecraft.world.effect.MobEffectInstance;
 +import net.minecraft.world.effect.MobEffects;
 +import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.Mob;
 +import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.phys.AABB;
 +import net.minecraft.world.phys.Vec3;
 +
 +import org.jspecify.annotations.Nullable;
@@ -3919,6 +3979,8 @@ index 00000000..f1165568
 +    private static final int ENOUGH = 90;
 +    /** So nah muss jemand sein, damit sie aufspielen (die Musik trägt gut doppelt so weit: Wer sie hört, hört sie von Anfang an). */
 +    private static final double NEAR = 24.0;
++    /** So weit weg schaut man noch zu. */
++    public static final double WATCH = 9.0;
 +
 +    enum Phase {REST, CALL, DANCE}
 +
@@ -4050,9 +4112,27 @@ index 00000000..f1165568
 +                who.lead(Choreography.spot(this.center, this.radius, i, DANCERS, beat), Choreography.yaw(this.center, this.radius, i, DANCERS, beat));
 +            }
 +        }
++        if (level.getGameTime() % 10 == 3) {
++            this.aside(level);
++        }
 +        if (level.getGameTime() % 12 == 5 && !this.minstrels.isEmpty()) {
 +            RevellerEntity who = this.minstrels.get(level.getRandom().nextInt(this.minstrels.size()));
 +            level.sendParticles(ParticleTypes.NOTE, who.getX(), who.getY() + 2.1, who.getZ(), 0, level.getRandom().nextInt(25) / 24.0, 0.0, 0.0, 1.0);
++        }
++    }
++
++    /** Die Leute aus dem Dorf machen Platz und schauen zu (und klatschen: {@code client.renderer.ruler.CivilRenderer}). */
++    private void aside(ServerLevel level) {
++        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(this.center, this.center).inflate(WATCH, 3.0, WATCH), who -> who instanceof Townsfolk && !(who instanceof RevellerEntity) && who.isAlive()
++                && !who.isSleeping() && !who.isPassenger())) {
++            Vec3 from = mob.position().subtract(this.center).multiply(1.0, 0.0, 1.0);
++            double far = from.length();
++            if (far < this.radius + 0.9) {
++                Vec3 out = this.center.add((far < 0.1 ? new Vec3(1.0, 0.0, 0.0) : from.scale(1.0 / far)).scale(this.radius + 2.6));
++                mob.getNavigation().moveTo(out.x, out.y, out.z, 0.65);
++            } else if (mob.getNavigation().isDone()) {
++                mob.getLookControl().setLookAt(this.center.x, this.center.y + 1.3, this.center.z, 20.0f, 20.0f);
++            }
 +        }
 +    }
 +
