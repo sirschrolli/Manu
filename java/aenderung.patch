@@ -10,3 +10,501 @@ index 8de120b6..aa486a83 100644
                  for (int i = 0; i < 4; i++) {
                      HeroArmsFilm.zombie(level, play, i, 3.4 + i * 2.2, Z + (i % 2 == 0 ? 0.3 : -0.7), 90.0f, 900.0f);
                  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index ad7c9f19..c732a65f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -272,6 +272,8 @@ final class Showcase {
+                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
+                 case "film16_finale" -> HeroArmsFilm.finale(steps);
+                 case "creator_spoil_film" -> CreatorSpoilFilm.spoils(steps);
++                case "trailer_licht", "trailer_burg", "trailer_heer", "trailer_hort", "trailer_feuer", "trailer_angriff", "trailer_kanone", "trailer_luft", "trailer_reiter",
++                        "trailer_ende" -> TrailerShowcase.scene(steps, scene.trim());
+                 case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
+                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
+                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
+new file mode 100644
+index 00000000..5cdbf5e3
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
+@@ -0,0 +1,418 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.dragon.DragonBreed;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonStage;
++import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
++import io.github.sirschrolli.kingdomsatwar.siege.WallCollapse;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.WarriorRole;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.Deque;
++import java.util.List;
++import java.util.function.Consumer;
++import java.util.function.DoubleFunction;
++import java.util.function.IntConsumer;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.entity.LightningBolt;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.Rotation;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.block.state.properties.BlockStateProperties;
++import net.minecraft.world.level.levelgen.Heightmap;
++import net.minecraft.world.level.levelgen.structure.BoundingBox;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/**
++ * Die Kulisse für den Trailer (Wunsch vom 1.1.2027): ein Tal zwischen verschneiten Bergen, im Norden eine dunkle Burg, davor das Schlachtfeld. Darin spielen die
++ * Aufnahmen: Heere, Kanonen, Reiter und Drachen. Alle Orte sind von der Mitte des Schlachtfelds aus gerechnet (Osten +x, Süden +z), Höhen vom Boden aus.
++ */
++final class TrailerShowcase {
++    private static final int CX = 4000;
++    private static final int CZ = 4000;
++    /** Die Burg: ihre Mitte, das Tor zeigt nach Süden. */
++    private static final int BURG = -98;
++    private static final int WEST = -176;
++    private static final int OST = 176;
++    private static final int NORD = -262;
++    private static final int SUED = 128;
++    private static final Realm HERR = Realm.EISENMARK;
++    private static final Realm FEIND = Realm.DORNFELS;
++    private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
++
++    private static int ground;
++
++    private TrailerShowcase() {}
++
++    // =====================================================================================
++    // Das Tal
++    // =====================================================================================
++
++    private static double hash(int x, int z, int seed) {
++        long h = x * 374761393L + z * 668265263L + seed * 2147483647L;
++        h = (h ^ h >>> 13) * 1274126177L;
++        return ((h ^ h >>> 16) & 0xFFFFFF) / (double) 0x1000000;
++    }
++
++    private static double noise(double x, double z, int seed) {
++        int ix = (int) Math.floor(x);
++        int iz = (int) Math.floor(z);
++        double u = x - ix;
++        double v = z - iz;
++        u = u * u * (3.0 - 2.0 * u);
++        v = v * v * (3.0 - 2.0 * v);
++        return Mth.lerp(v, Mth.lerp(u, hash(ix, iz, seed), hash(ix + 1, iz, seed)), Mth.lerp(u, hash(ix, iz + 1, seed), hash(ix + 1, iz + 1, seed)));
++    }
++
++    /** Wie hoch der Boden an dieser Stelle über der Ebene liegt. */
++    private static int rise(int x, int z) {
++        if (Math.abs(x) < 50 && Math.abs(z - BURG) < 50) {
++            return 0;
++        }
++        double u = Math.max(0.0, Math.abs(x) - 70.0 - 9.0 * Math.sin(z / 23.0 + 1.0) - 5.0 * Math.sin(z / 9.0 + Math.signum(x)));
++        double v = Math.max(0.0, -z - 156.0 + 9.0 * Math.sin(x / 21.0));
++        double w = Math.max(0.0, z - 66.0 + 8.0 * Math.sin(x / 17.0)) * 0.5;
++        double far = Math.sqrt(u * u + v * v + w * w);
++        double k = Math.min(1.0, far / 88.0);
++        double ridge = 1.0 - Math.abs(2.0 * noise(x / 43.0, z / 43.0, 3) - 1.0);
++        double peak = k * k * (3.0 - 2.0 * k) * (34.0 + 62.0 * ridge * ridge + 14.0 * noise(x / 13.0, z / 13.0, 5)) + Math.min(far, 14.0) * 0.16;
++        peak *= 1.0 - 0.72 * Math.clamp((z - 30.0) / 70.0, 0.0, 1.0);
++        double flat = Math.clamp((Math.hypot(x, z) - 30.0) / 30.0, 0.35, 1.0);
++        return (int) Math.round((1.5 * noise(x / 13.0, z / 13.0, 1) + 0.7 * noise(x / 5.0, z / 5.0, 2)) * flat + peak);
++    }
++
++    private static BlockState top(int x, int z, int h, int steep, double spot) {
++        double field = Math.hypot(x * 0.8, z);
++        boolean road = Math.abs(x - 3.0 * Math.sin(z / 11.0)) < 2.2 && z > BURG + 44 && z < 40;
++        if (h > 58 || h > 40 && steep < 4 && spot > 0.25) {
++            return Blocks.SNOW_BLOCK.defaultBlockState();
++        }
++        if (steep > 2) {
++            return (spot < 0.35 ? Blocks.ANDESITE : spot < 0.5 ? Blocks.TUFF : spot < 0.58 ? Blocks.COBBLED_DEEPSLATE : Blocks.STONE).defaultBlockState();
++        }
++        if (road) {
++            return (spot < 0.6 ? Blocks.DIRT_PATH : spot < 0.8 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
++        }
++        double torn = noise(x / 6.0, z / 6.0, 8) + (field < 34.0 ? 0.16 : field < 52.0 ? 0.0 : -0.3);
++        if (torn > 0.62) {
++            return (spot < 0.5 ? Blocks.COARSE_DIRT : spot < 0.8 ? Blocks.PACKED_MUD : Blocks.ROOTED_DIRT).defaultBlockState();
++        }
++        return (spot > 0.94 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
++    }
++
++    private static void spruce(ServerLevel level, BlockPos at, int high) {
++        BlockState leaves = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
++        for (int i = high; i >= 2; i--) {
++            int r = i == high ? 0 : Math.min(3, 1 + (high - i) % 2 + (high - i) / 4);
++            for (int x = -r; x <= r; x++) {
++                for (int z = -r; z <= r; z++) {
++                    if (x * x + z * z <= r * r + 1 && level.getBlockState(at.offset(x, i, z)).isAir()) {
++                        level.setBlock(at.offset(x, i, z), leaves, STILL);
++                    }
++                }
++            }
++        }
++        for (int i = 0; i < high; i++) {
++            level.setBlock(at.above(i), Blocks.SPRUCE_LOG.defaultBlockState(), STILL);
++        }
++        level.setBlock(at.above(high + 1), leaves, STILL);
++    }
++
++    private static void build(ServerLevel level, boolean castle) {
++        long started = System.currentTimeMillis();
++        for (int cx = (CX + WEST) >> 4; cx <= (CX + OST) >> 4; cx++) {
++            for (int cz = (CZ + NORD) >> 4; cz <= (CZ + SUED) >> 4; cz++) {
++                level.getChunk(cx, cz);
++            }
++        }
++        ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CX, CZ);
++        int wide = OST - WEST + 3;
++        int deep = SUED - NORD + 3;
++        int[][] h = new int[wide][deep];
++        for (int i = 0; i < wide; i++) {
++            for (int k = 0; k < deep; k++) {
++                h[i][k] = rise(WEST - 1 + i, NORD - 1 + k);
++            }
++        }
++        RandomSource random = RandomSource.create(11L);
++        List<BlockPos> trees = new ArrayList<>();
++        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
++        for (int i = 1; i < wide - 1; i++) {
++            for (int k = 1; k < deep - 1; k++) {
++                int x = WEST - 1 + i;
++                int z = NORD - 1 + k;
++                int high = h[i][k];
++                int least = Math.min(Math.min(h[i - 1][k], h[i + 1][k]), Math.min(h[i][k - 1], h[i][k + 1]));
++                int steep = Math.max(Math.abs(h[i + 1][k] - h[i - 1][k]), Math.abs(h[i][k + 1] - h[i][k - 1]));
++                double spot = hash(x, z, 21);
++                BlockState top = top(x, z, high, steep, spot);
++                for (int dy = Math.min(least, high) - 3; dy <= high; dy++) {
++                    BlockState state = dy == high ? top : dy > high - 3 && steep < 3 ? Blocks.DIRT.defaultBlockState() : spot < 0.3 ? Blocks.ANDESITE.defaultBlockState()
++                            : Blocks.STONE.defaultBlockState();
++                    level.setBlock(p.set(CX + x, ground - 1 + dy, CZ + z), state, STILL);
++                }
++                BlockPos up = new BlockPos(CX + x, ground + high, CZ + z);
++                boolean free = Math.abs(x) < 64 && z > -40 && z < 60 || Math.abs(x) < 56 && Math.abs(z - BURG) < 56;
++                if (!free && steep < 4 && high < 44 && random.nextInt(high < 3 ? 60 : 24) == 0) {
++                    trees.add(up);
++                } else if (top.is(Blocks.GRASS_BLOCK) && !(Math.abs(x) < 48 && Math.abs(z - BURG) < 48)) {
++                    int plant = random.nextInt(100);
++                    if (plant < 16) {
++                        level.setBlock(up, (plant < 12 ? Blocks.SHORT_GRASS : Blocks.FERN).defaultBlockState(), STILL);
++                    }
++                }
++            }
++        }
++        for (BlockPos at : trees) {
++            spruce(level, at, 7 + random.nextInt(7));
++        }
++        var source = level.getServer().createCommandSourceStack().withSuppressedOutput();
++        for (int x = WEST; x < OST; x += 32) {
++            for (int z = NORD; z < SUED; z += 32) {
++                level.getServer().getCommands().performPrefixedCommand(source, "fillbiome " + (CX + x) + " " + (ground - 8) + " " + (CZ + z) + " " + (CX + x + 31) + " "
++                        + (ground + 23) + " " + (CZ + z + 31) + " minecraft:taiga");
++            }
++        }
++        if (castle) {
++            BlockPos center = new BlockPos(CX, ground - 1, CZ + BURG);
++            RealmCastlePiece piece = new RealmCastlePiece(HERR, center, Rotation.NONE, 77L + HERR.ordinal());
++            BoundingBox box = piece.getBoundingBox();
++            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
++                for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
++                    BoundingBox part = new BoundingBox(cx << 4, level.getMinY(), cz << 4, (cx << 4) + 15, level.getMaxY(), (cz << 4) + 15);
++                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(1), part, new ChunkPos(cx, cz), center);
++                }
++            }
++            WallCollapse.devCastle(HERR, new BoundingBox(CX - 46, ground - 12, CZ + BURG - 46, CX + 46, ground + 60, CZ + BURG + 46));
++        }
++        KingdomsAtWar.LOGGER.info("[Showcase] Trailer: Tal auf {} in {} ms, {} Bäume", ground, System.currentTimeMillis() - started, trees.size());
++    }
++
++    // =====================================================================================
++    // Hilfen
++    // =====================================================================================
++
++    private static void later(Consumer<ServerLevel> job) {
++        var server = Minecraft.getInstance().getSingleplayerServer();
++        server.execute(() -> job.accept(server.overworld()));
++    }
++
++    private static Vec3 at(double x, double y, double z) {
++        return new Vec3(CX + x, ground + y, CZ + z);
++    }
++
++    /** Die Kamera steht für dieses eine Bild genau hier. */
++    private static void look(Vec3 eye, Vec3 target) {
++        LocalPlayer player = Minecraft.getInstance().player;
++        Vec3 d = target.subtract(eye);
++        float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
++        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
++        player.setDeltaMovement(Vec3.ZERO);
++        player.snapTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
++        player.setOldPosAndRot();
++        player.yHeadRot = player.yHeadRotO = yaw;
++    }
++
++    private static Step stand(double ex, double ey, double ez, double tx, double ty, double tz) {
++        return Step.once(minecraft -> {
++            look(at(ex, ey, ez), at(tx, ty, tz));
++            LocalPlayer player = minecraft.player;
++            player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", player.getX(), player.getY(), player.getZ(), player.getYRot(),
++                    player.getXRot()));
++        });
++    }
++
++    /** Eine Fahrt durch mehrere Punkte: je Zeile Tick, dann beliebig viele Werte; weich, ohne Ecken. */
++    private static double[] ride(double tick, double[][] keys) {
++        int i = 0;
++        while (i < keys.length - 2 && tick > keys[i + 1][0]) {
++            i++;
++        }
++        double[] p0 = keys[Math.max(0, i - 1)];
++        double[] p1 = keys[i];
++        double[] p2 = keys[i + 1];
++        double[] p3 = keys[Math.min(keys.length - 1, i + 2)];
++        double span = p2[0] - p1[0];
++        double t = Math.clamp((tick - p1[0]) / span, 0.0, 1.0);
++        double[] out = new double[p1.length - 1];
++        for (int k = 0; k < out.length; k++) {
++            double m1 = i == 0 ? (p2[k + 1] - p1[k + 1]) / span : (p2[k + 1] - p0[k + 1]) / (p2[0] - p0[0]);
++            double m2 = i == keys.length - 2 ? (p2[k + 1] - p1[k + 1]) / span : (p3[k + 1] - p1[k + 1]) / (p3[0] - p1[0]);
++            double tt = t * t;
++            double ttt = tt * t;
++            out[k] = (2 * ttt - 3 * tt + 1) * p1[k + 1] + (ttt - 2 * tt + t) * m1 * span + (-2 * ttt + 3 * tt) * p2[k + 1] + (ttt - tt) * m2 * span;
++        }
++        return out;
++    }
++
++    /** {@code parts}: so viele Bilder je Tick (für Zeitlupen). {@code path}: Auge und Ziel, von der Mitte aus. */
++    private static void film(Deque<Step> steps, String name, int ticks, int parts, IntConsumer before, DoubleFunction<Vec3[]> path) {
++        if (!Step.wanted("film_" + name)) {
++            return;
++        }
++        steps.add(Step.record("film_" + name, ticks, before, f -> parts, t -> {
++            Vec3[] now = path.apply(Math.max(0.0, t));
++            look(now[0], now[1]);
++        }));
++    }
++
++    private static Vec3[] view(double[] v) {
++        return new Vec3[] {at(v[0], v[1], v[2]), at(v[3], v[4], v[5])};
++    }
++
++    private static RealmWarriorEntity man(ServerLevel level, WarriorRole role, Realm realm, double x, double z, float yaw) {
++        RealmWarriorEntity man = ModEntities.REALM_WARRIORS.get(role).get().create(level, EntitySpawnReason.COMMAND);
++        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(CX + x), (int) Math.floor(CZ + z));
++        man.setRealm(realm);
++        man.snapTo(CX + x, y, CZ + z, yaw, 0.0f);
++        man.finalizeSpawn(level, level.getCurrentDifficultyAt(man.blockPosition()), EntitySpawnReason.EVENT, null);
++        man.setRealm(realm);
++        place(level, man, new Vec3(CX + x, y, CZ + z), yaw);
++        if (man.getVehicle() instanceof Mob horse) {
++            horse.snapTo(CX + x, y, CZ + z, yaw, 0.0f);
++            horse.setYBodyRot(yaw);
++            horse.setYHeadRot(yaw);
++        }
++        return man;
++    }
++
++    private static void place(ServerLevel level, Mob mob, Vec3 at, float yaw) {
++        mob.setPersistenceRequired();
++        mob.snapTo(at.x, at.y, at.z, yaw, 0.0f);
++        mob.setYBodyRot(yaw);
++        mob.setYHeadRot(yaw);
++        level.addFreshEntity(mob);
++    }
++
++    private static AABB field() {
++        return new AABB(CX + WEST, ground - 10, CZ - 60, CX + OST, ground + 120, CZ + SUED);
++    }
++
++    private static void fight(ServerLevel level) {
++        List<RealmWarriorEntity> all = level.getEntitiesOfClass(RealmWarriorEntity.class, field());
++        for (RealmWarriorEntity man : all) {
++            all.stream().filter(other -> other.realm() != man.realm()).min(Comparator.comparingDouble(man::distanceToSqr)).ifPresent(man::setTarget);
++        }
++    }
++
++    private static void clear(ServerLevel level) {
++        for (Entity e : level.getEntitiesOfClass(Entity.class, field(), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
++            e.discard();
++        }
++    }
++
++    private static void bolt(ServerLevel level, double x, double z) {
++        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
++        bolt.setVisualOnly(true);
++        bolt.snapTo(CX + x, ground + rise((int) x, (int) z), CZ + z, 0.0f, 0.0f);
++        level.addFreshEntity(bolt);
++    }
++
++    private static DragonEntity dragon(ServerLevel level, DragonBreed breed, DragonStage age, Vec3 at, float yaw, boolean flies) {
++        DragonEntity d = ModEntities.dragonType(breed).create(level, EntitySpawnReason.COMMAND);
++        d.applyStage(age, false);
++        d.setHealth(d.getMaxHealth());
++        d.removeAllGoals(goal -> true);
++        place(level, d, at, yaw);
++        d.setFlying(flies);
++        d.setNoAi(true);
++        return d;
++    }
++
++    /** Setzt den Drachen für diesen Tick auf seinen Weg ({@code way}: Tick, x, y, z). */
++    private static void fly(DragonEntity d, double[][] way, double t, float turn) {
++        double[] now = ride(t, way);
++        double[] next = ride(t + 1.0, way);
++        double[] last = ride(t - 1.0, way);
++        float yaw = (float) (-Math.atan2(next[0] - last[0], next[2] - last[2]) * Mth.RAD_TO_DEG);
++        float turned = Mth.approachDegrees(d.getYRot(), yaw, turn);
++        d.setYRot(turned);
++        d.setYBodyRot(turned);
++        d.setYHeadRot(turned);
++        d.setPos(CX + now[0], ground + now[1], CZ + now[2]);
++        for (Entity e : d.getPassengers()) {
++            e.setYRot(turned);
++            e.setYHeadRot(turned);
++            e.setYBodyRot(turned);
++            d.positionRider(e);
++        }
++    }
++
++    // =====================================================================================
++    // Der Ablauf
++    // =====================================================================================
++
++    /** {@code trailer_…}: Jede Szene baut dasselbe Tal und darin ihr eigenes Spiel. */
++    static void scene(Deque<Step> steps, String which) {
++        String time = System.getProperty("kingdomsatwar.zeit", "13000");
++        String weather = System.getProperty("kingdomsatwar.wetter", "clear");
++        boolean[] ready = {false};
++        steps.add(Step.hud(false));
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.renderDistance().set(16);
++            minecraft.options.gamma().set(0.5);
++            minecraft.options.fov().set(50);
++            ShowcaseRunner.hideHand = true;
++        }));
++        for (String command : new String[] {"gamerule spawn_monsters false", "gamerule spawn_wardens false", "difficulty normal", "gamerule advance_time false",
++                "gamerule advance_weather false", "weather " + weather, "time set " + time, "gamemode spectator", "tp @s " + CX + " 130 " + CZ}) {
++            steps.add(Step.command(command));
++        }
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.server(level -> {
++            build(level, true);
++            ready[0] = true;
++        }));
++        steps.add(Step.until(() -> ready[0], 9000));
++        steps.add(Step.waitTicks(30));
++        switch (which) {
++            case "trailer_licht" -> light(steps);
++            default -> { }
++        }
++    }
++
++    /** Welches Licht passt? Dieselben drei Blicke zu verschiedenen Zeiten und bei jedem Wetter. */
++    private static void light(Deque<Step> steps) {
++        steps.add(Step.server(level -> {
++            dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(16.0, 17.0, -18.0), -140.0f, true);
++            for (int i = 0; i < 14; i++) {
++                man(level, i % 5 == 2 ? WarriorRole.BANNERMAN : i % 2 == 0 ? WarriorRole.FOOTMAN : WarriorRole.PIKEMAN, HERR, (i - 6.5) * 1.5, 6.0, 0.0f).setNoAi(true);
++            }
++        }));
++        double[][] views = {{10.0, 3.0, 34.0, 0.0, 20.0, BURG}, {-7.0, 1.9, 11.5, 2.0, 1.6, 4.0}, {70.0, 42.0, 40.0, 0.0, 12.0, -70.0}};
++        String[] lights = {"12300 clear", "12700 clear", "13000 clear", "13400 clear", "12700 rain", "12700 thunder", "13200 thunder", "18000 clear", "18000 thunder"};
++        steps.add(stand(views[0][0], views[0][1], views[0][2], views[0][3], views[0][4], views[0][5]));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(4000));
++        for (String light : lights) {
++            String[] part = light.split(" ");
++            steps.add(Step.command("time set " + part[0]));
++            steps.add(Step.command("weather " + part[1]));
++            steps.add(Step.waitTicks(130));
++            for (int i = 0; i < views.length; i++) {
++                double[] v = views[i];
++                steps.add(stand(v[0], v[1], v[2], v[3], v[4], v[5]));
++                steps.add(Step.waitTicks(30));
++                steps.add(Step.waitForChunks(1500));
++                steps.add(Step.screenshot("licht_" + part[0] + "_" + part[1] + "_" + i));
++            }
++        }
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderState.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderState.java
+index 41de588d..d1f57988 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderState.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderState.java
+@@ -27,6 +27,8 @@ public class SpellFxRenderState extends EntityRenderState {
+     public float yaw;
+     /** Fester Zufall je Wirkung (Neigung der Felsspitze, Form des Blitzes). */
+     public int seed;
++    /** Steht, wer durch die eigenen Augen schaut, mitten darin? Dann leuchtet ein Ring nur schwach, sonst sähe man nichts anderes mehr (seit 2.0). */
++    public boolean around;
+     /** Die Brocken einer Erdwelle, die gerade in der Luft sind (seit 2.0). */
+     final java.util.List<QuakeDebris.Chunk> debris = new java.util.ArrayList<>();
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
+index c3b62236..e39ce99a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
+@@ -113,6 +113,10 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
+         state.end = entity.endOffset();
+         state.yaw = entity.getYRot();
+         state.seed = entity.getId();
++        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
++        Entity eyes = minecraft.getCameraEntity();
++        state.around = state.kind == SpellFxEntity.Kind.SHOCKWAVE && eyes != null && minecraft.options.getCameraType().isFirstPerson()
++                && Math.hypot(eyes.getX() - entity.getX(), eyes.getZ() - entity.getZ()) < 1.2 && Math.abs(eyes.getY() - entity.getY()) < 2.5;
+         if (state.kind == SpellFxEntity.Kind.QUAKE) {
+             QuakeDebris.extract(entity, state, state.debris);
+         }
+@@ -594,7 +598,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
+         float radius = s.size + s.param * s.age;
+         float appear = ease(s.age / 2.0f);
+         float fade = Mth.clamp((s.life - s.age) / 6.0f, 0.0f, 1.0f);
+-        float intensity = appear * fade;
++        float intensity = appear * fade * (s.around ? 0.22f : 1.0f);
+         if (intensity <= 0.01f || radius <= 0.05f) {
+             return;
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
+index 08aeecf3..04e8b6e3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
+@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.effect.MobEffects;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.ai.attributes.Attributes;
+ import net.minecraft.world.entity.item.ItemEntity;
+ import net.minecraft.world.entity.projectile.arrow.Arrow;
+ import net.minecraft.world.item.Item;
+@@ -86,6 +87,11 @@ final class CreatorSpoilGameTests {
+     private static LivingEntity foe(SchrolliGameTests.Field field, double aside, double ahead) {
+         LivingEntity foe = SchrolliGameTests.dummy(field.level(), field.origin().offset((int) Math.floor(aside), 0, (int) Math.floor(ahead)));
+         foe.snapTo(field.origin().getX() + 0.5 + aside, field.origin().getY(), field.origin().getZ() + 0.5 + ahead, 180.0f, 0.0f);
++        // (ohne seine Rüstung: Geprüft wird der volle Schaden)
++        for (EquipmentSlot slot : EquipmentSlot.values()) {
++            foe.setItemSlot(slot, ItemStack.EMPTY);
++        }
++        foe.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
+         return foe;
+     }
+ 
