@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java
-index f445378e..fa7b6c71 100644
+index f445378e..669c498b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CivilShowcase.java
 @@ -13,6 +13,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
@@ -10,7 +10,77 @@ index f445378e..fa7b6c71 100644
  import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
  import io.github.sirschrolli.kingdomsatwar.registry.Trade;
  import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
-@@ -308,6 +309,71 @@ final class CivilShowcase {
+@@ -167,6 +168,39 @@ final class CivilShowcase {
+         }));
+     }
+ 
++    /** Für den Film: die Kamera geht an ihnen entlang – erst die Bürger, dann das Dorf, dann wer durchs Land zieht. */
++    static void parade(Deque<Step> steps) {
++        Stage stage = new Stage();
++        RulerShowcase.prepare(steps, stage);
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
++        for (int part = 0; part < 3; part++) {
++            int which = part;
++            int count = part == 0 ? Profession.values().length : part == 1 ? VillageProfession.values().length : 10;
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, stage);
++                if (which == 2) {
++                    travellers(level, stage, 0.0, -12.0f);
++                    return;
++                }
++                for (int i = 0; i < count; i++) {
++                    double x = (i - (count - 1) / 2.0) * 1.5;
++                    if (which == 0) {
++                        citizen(level, stage, Profession.values()[i], i % 2 == 1, 200 + i, x, 0.0, -12.0f, true);
++                    } else {
++                        villager(level, stage, VillageProfession.values()[i], i % 2 == 0, 240 + i, x, 0.0, -12.0f, true);
++                    }
++                }
++            }));
++            double reach = (count - 1) * 0.75;
++            steps.add(RulerShowcase.at(stage, -reach + 1.5, 1.7, 3.9, -reach + 2.2, 1.05, 0.0));
++            steps.add(Step.waitTicks(70));
++            film(steps, stage, "film_alltag_reihe" + (part + 1), part == 1 ? 170 : 110, f -> { },
++                    t -> new Vec3[] {new Vec3(-reach + 1.5 + (2.0 * reach - 3.0) * t, 1.65, 3.7), new Vec3(-reach + 2.0 + (2.0 * reach - 3.0) * t, 1.08, 0.0)});
++        }
++        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
++    }
++
+     /** Auf dem Platz: Sie stehen zu zweit und zu dritt beisammen und reden, einer wartet allein, zwei gehen vorbei, und einer rennt, weil ihm jemand wehgetan hat. */
+     static void square(Deque<Step> steps) {
+         Stage stage = new Stage();
+@@ -292,6 +326,29 @@ final class CivilShowcase {
+             }
+         }, t -> new Vec3[] {mix(new Vec3(-5.0, 1.7, 4.6), new Vec3(5.0, 1.7, 4.8), t), mix(new Vec3(-4.0, 0.95, 0.0), new Vec3(4.6, 1.05, 0.0), t)});
+         steps.add(Step.screenshot("alltag_besonders"));
++        // in der Nacht: im Bett (ohne Hut und Gepäck)
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            level.removeBlock(BlockPos.containing(OX - 2.6, stage.y, OZ + 1.2), false);
++            for (int i = 0; i < 3; i++) {
++                BlockPos foot = BlockPos.containing(OX - 2.0 + i * 2, stage.y, OZ + 1.0);
++                var bed = (i == 0 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED) : i == 1 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.GREEN) : Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLUE)).defaultBlockState()
++                        .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
++                level.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 18);
++                level.setBlock(foot.north(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 18);
++                Mob sleeper = i == 1 ? citizen(level, stage, Profession.FARMER, true, 81, -2.0 + i * 2, 2.5, 0.0f, true) : villager(level, stage, i == 0 ? VillageProfession.SHEPHERD : VillageProfession.SCRIBE, false, 80 + i, -2.0 + i * 2, 2.5, 0.0f, true);
++                sleeper.startSleeping(foot.north());
++            }
++        }));
++        steps.add(RulerShowcase.at(stage, 2.4, 2.4, 4.0, 0.2, 0.4, 0.3));
++        steps.add(Step.waitTicks(30));
++        steps.add(Step.screenshot("alltag_schlaf"));
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, stage);
++            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(OX - 4.0, stage.y, OZ - 1.0), BlockPos.containing(OX + 4.0, stage.y, OZ + 2.0))) {
++                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
++            }
++        }));
+         steps.add(Step.command("time set 18000"));
+         steps.add(Step.server(level -> {
+             RulerShowcase.clear(level, stage);
+@@ -308,6 +365,71 @@ final class CivilShowcase {
          steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
      }
  
@@ -83,17 +153,37 @@ index f445378e..fa7b6c71 100644
      static void pace(Deque<Step> steps) {
          Stage stage = new Stage();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 4fffe646..e8dba56b 100644
+index 4fffe646..cbbb0fa8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -171,6 +171,7 @@ final class Showcase {
+@@ -171,6 +171,8 @@ final class Showcase {
                  case "alltag_arbeit" -> CivilShowcase.work(steps);
                  case "alltag_besonders" -> CivilShowcase.special(steps);
                  case "alltag_tempo" -> CivilShowcase.pace(steps);
 +                case "alltag_taverne" -> CivilShowcase.tavern(steps);
++                case "alltag_film" -> CivilShowcase.parade(steps);
                  case "raeuber_reihe" -> RogueShowcase.line(steps);
                  case "raeuber_kampf" -> RogueShowcase.raid(steps);
                  case "raeuber_gefangen" -> RogueShowcase.captured(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
+index a9695d90..eed047f4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/WhaleShowcase.java
+@@ -139,11 +139,11 @@ final class WhaleShowcase {
+         }));
+     }
+ 
+-    /** Über Wasser, im Abendlicht. */
++    /** Über Wasser, am Nachmittag. */
+     static void surface(Deque<Step> steps) {
+         Sea sea = new Sea();
+-        locate(steps, sea, Biomes.DEEP_OCEAN, 26);
+-        steps.add(Step.command("time set 7200"));
++        locate(steps, sea, Biomes.DEEP_LUKEWARM_OCEAN, 26);
++        steps.add(Step.command("time set 8200"));
+         // der Buckelwal springt
+         look(steps, sea, 14.0, 2.4, 6.0, 0.0, 1.0, 0.0);
+         steps.add(Step.waitTicks(120));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
 index 9d0028ba..fd71f6b9 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
@@ -170,7 +260,7 @@ index 9d0028ba..fd71f6b9 100644
          String clip = mob.isRebel() ? "hieb" : work != null && mob.isWorking() ? work.stroke() : "redet_b";
          RulerMotion.Clip move = motion.clip(clip);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java
-index 47e718a8..cfef1659 100644
+index 47e718a8..add33948 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/WardrobeRenderer.java
 @@ -281,7 +281,7 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
@@ -182,6 +272,28 @@ index 47e718a8..cfef1659 100644
              Stroke stroke = this.stroke(soldier, motion);
              if (stroke != null && motion.clip(stroke.clip()) != null && time - track.swung + stroke.skip() < motion.clip(stroke.clip()).ticks) {
                  clip = stroke.clip();
+@@ -319,10 +319,19 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
+         poseStack.popPose();
+     }
+ 
+-    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
++    /** Liegt der, der gerade gezeichnet wird, im Bett? */
++    private boolean lying;
++
++    @Override
++    protected void setupRotations(TroopRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
++        this.lying = state.hasPose(Pose.SLEEPING);
++        super.setupRotations(state, poseStack, bodyRot, entityScale);
++    }
++
++    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. Nur wer schläft, liegt. */
+     @Override
+     protected float getFlipDegrees() {
+-        return 0.0f;
++        return this.lying ? 90.0f : 0.0f;
+     }
+ 
+     /** Lanze und Spieß ragen weit über ihn hinaus. */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
 index ba4567b9..01d4f2cd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenEntity.java
