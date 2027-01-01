@@ -306,6 +306,18 @@ final class TrailerShowcase {
                     living.hurtTime = 0;                                                     // (kein rotes Aufleuchten bei jedem Treffer)
                 }
             }
+            if (Boolean.getBoolean("kingdomsatwar.messen") && t < 30.0) {
+                Entity one = null;
+                for (Entity e : Minecraft.getInstance().level.entitiesForRendering()) {
+                    if (e instanceof DragonEntity || e instanceof RealmWarriorEntity) {
+                        one = e;
+                        break;
+                    }
+                }
+                KingdomsAtWar.LOGGER.info("[Showcase] Teil {}: zwischen {}, Uhr {} / {}, Ort {} → {}, Bilder {}", String.format(java.util.Locale.ROOT, "%.3f", t), ShowcaseRunner.between,
+                        Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true),
+                        one == null ? "?" : one.xo + "/" + one.zo, one == null ? "?" : one.getX() + "/" + one.getZ(), one == null ? 0 : one.tickCount);
+            }
             Vec3[] now = path.apply(Math.max(0.0, t));
             look(now[0], now[1]);
         }));
@@ -388,6 +400,13 @@ final class TrailerShowcase {
         for (Entity e : level.getEntitiesOfClass(Entity.class, field(), e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
             e.discard();
         }
+    }
+
+    private static void bolt(ServerLevel level, double x, double y, double z) {
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+        bolt.setVisualOnly(true);
+        bolt.snapTo(CX + x, ground + y, CZ + z, 0.0f, 0.0f);
+        level.addFreshEntity(bolt);
     }
 
     private static void bolt(ServerLevel level, double x, double z) {
@@ -566,20 +585,26 @@ final class TrailerShowcase {
                 lamp(level, x, 4.0, -2.0, 9);
             }
             // (Fackelschein an der Burg, damit man sie im Regen sieht)
-            for (int x = -36; x <= 36; x += 5) {
+            for (int x = -25; x <= 25; x += 5) {
                 lamp(level, x, 5.0 + Math.abs(x) % 3, BURG + 41.0, 11);
                 lamp(level, x, 19.0, BURG + 38.0, 9);
             }
         }));
         if (Step.wanted("film_burg")) {
-            ready(steps, 60, -3.4, 3.7, 16.5, -1.0, 15.0, BURG);
-            film(steps, "burg", 40, 34, 6, f -> {
-                if (f == 2 || f == 3 || f == 29) {
-                    later(level -> bolt(level, f == 2 ? -25.0 : f == 3 ? 46.0 : 24.0, BURG - 40.0));
+            steps.add(Step.once(minecraft -> {
+                // (keine Nebelschwaden dicht vor der Kamera)
+                minecraft.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
+                io.github.sirschrolli.kingdomsatwar.config.ModClientConfig.BIOME_AMBIENCE.set(false);
+            }));
+            ready(steps, 60, -3.4, 2.45, 16.0, 0.0, 27.0, BURG);
+            film(steps, "burg", 47, 34, 6, f -> {
+                if (f == 1 || f == 3 || f == 27) {
+                    // dicht vor der Burg: einer links, einer rechts, der dritte mitten auf den Turm
+                    later(level -> bolt(level, f == 1 ? -18.0 : f == 3 ? 27.0 : 12.0, 0.0, f == 1 ? -52.0 : f == 3 ? -56.0 : -48.0));
                 }
             }, t -> {
                 double u = t / 66.0;
-                return new Vec3[] {at(-3.4 + u * 1.2, 3.6 + u * 0.5, 16.5 - u * 4.6), at(-1.0, 15.5, BURG)};
+                return new Vec3[] {at(-3.4 + u * 1.2, 2.45 + u * 0.3, 16.0 - u * 4.6), at(0.0, 27.0, BURG)};
             });
         }
         if (Step.wanted("film_reihe")) {
@@ -957,7 +982,7 @@ final class TrailerShowcase {
         if (Step.wanted("film_mauer")) {
             // die Ostmauer, dahinter die Abendsonne: drei Kugeln auf einmal, dazu fliegt das Pulver in die Luft
             ready(steps, 100, 46.5, 2.6, BURG + 10.0, 31.0, 6.0, BURG - 1.0);
-            film(steps, "mauer", 56, 60, 5, f -> later(level -> {
+            film(steps, "mauer", 56, 40, 9, 10, 30, f -> later(level -> {
                 for (int i = 0; i < 3; i++) {
                     for (int salvo = 0; salvo < 2; salvo++) {
                         int when = salvo == 0 ? 4 : 22 + i * 2;
@@ -967,7 +992,7 @@ final class TrailerShowcase {
                     }
                 }
                 if (f == 11 || f == 14 || f == 29) {
-                    Blasts.powder(level, at(31.5, f == 14 ? 7.0 : 3.5, BURG + (f == 14 ? 3.0 : f == 29 ? -4.0 : 0.0)), f == 11 ? 1.8f : 1.2f);
+                    Blasts.powder(level, at(34.5, f == 14 ? 7.0 : 3.5, BURG + (f == 14 ? 3.0 : f == 29 ? -4.0 : 0.0)), f == 11 ? 1.9f : 1.3f);
                 }
             }), t -> {
                 double u = t / 60.0;
@@ -1169,9 +1194,10 @@ final class TrailerShowcase {
             who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(perch[0], perch[1], perch[2]), -62.0f, false);
             melee(level, 20, 0.0, -34.0, 2.0, 15.0, 53L);
         }));
-        ready(steps, 260, 80.0, 48.0, -30.0, 8.0, 30.0, -85.0);
+        ready(steps, 200, 78.5, 45.0, -43.5, 10.0, 28.0, -71.5);
+        ready(steps, 100, 44.0, 32.5, -60.5, 30.5, 38.6, -67.5);
         if (Step.wanted("film_ende")) {
-            film(steps, "ende", 46, 72, 5, f -> later(level -> {
+            film(steps, "ende", 46, 70, 6, f -> later(level -> {
                 double[][] bolts = {{2, -66.0, -100.0}, {18, -24.0, -172.0}, {19, -84.0, -52.0}, {41, -58.0, -128.0}, {58, -74.0, -84.0}};
                 for (double[] b : bolts) {
                     if (f == b[0]) {
@@ -1188,11 +1214,11 @@ final class TrailerShowcase {
                     who[0].roar();
                 }
                 if (f == 38) {
-                    who[0].startBreath(new Vec3(0.66, 0.50, 0.50).normalize());
+                    who[0].startBreath(new Vec3(0.10, 0.60, 0.78).normalize());
                 }
             }), t -> {
                 // erst dicht vor dem Drachen, dahinter der Abendhimmel; dann weicht die Kamera zurück und zeigt die brennende Burg und das Schlachtfeld
-                double[] v = ride(t, new double[][] {{0, 13.5, -1.5, 7.0, 0.0, 4.6, 0.0}, {16, 16.0, -0.5, 9.0, 0.0, 4.4, 0.0}, {38, 31.0, 5.0, 21.0, -6.0, 1.0, -4.0}, {72, 52.0, 14.0, 39.0, -18.0, -7.0, -12.0}});
+                double[] v = ride(t, new double[][] {{0, 13.5, -1.5, 7.0, 0.0, 4.6, 0.0}, {16, 15.5, -0.8, 8.0, 0.0, 4.4, 0.0}, {38, 28.0, 4.0, 15.0, -6.0, 1.6, -1.5}, {72, 48.0, 11.0, 24.0, -20.0, -5.0, -4.0}});
                 return new Vec3[] {at(perch[0] + v[0], perch[1] + v[1], perch[2] + v[2]), at(perch[0] + v[3], perch[1] + v[4], perch[2] + v[5])};
             });
         }
