@@ -16,10 +16,16 @@
     "item_glut_spear": {
       "trigger": "minecraft:impossible"
     },
+    "item_heaven_spear": {
+      "trigger": "minecraft:impossible"
+    },
     "item_keeper_maul": {
       "trigger": "minecraft:impossible"
     },
     "item_labrys": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_light_blade": {
       "trigger": "minecraft:impossible"
     },
     "item_master_die": {
@@ -141,6 +147,12 @@
     ],
     [
       "item_creator_scepter"
+    ],
+    [
+      "item_heaven_spear"
+    ],
+    [
+      "item_light_blade"
     ]
   ],
   "sends_telemetry_event": true

@@ -13,6 +13,9 @@
     "suit_copper": {
       "trigger": "minecraft:impossible"
     },
+    "suit_creator": {
+      "trigger": "minecraft:impossible"
+    },
     "suit_diamond": {
       "trigger": "minecraft:impossible"
     },
@@ -183,6 +186,9 @@
     ],
     [
       "suit_dungeon_warden"
+    ],
+    [
+      "suit_creator"
     ]
   ],
   "sends_telemetry_event": true

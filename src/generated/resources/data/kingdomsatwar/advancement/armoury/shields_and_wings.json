@@ -61,6 +61,9 @@
     "item_tower_shield": {
       "trigger": "minecraft:impossible"
     },
+    "item_world_orb": {
+      "trigger": "minecraft:impossible"
+    },
     "item_wyvernit_glider": {
       "trigger": "minecraft:impossible"
     }
@@ -138,6 +141,9 @@
     ],
     [
       "item_creator_rings"
+    ],
+    [
+      "item_world_orb"
     ],
     [
       "item_mystic_top_hat"

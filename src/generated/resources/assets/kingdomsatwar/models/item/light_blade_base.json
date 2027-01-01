@@ -1,0 +1,117 @@
+{
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        -25,
+        180,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "translation": [
+        1.1,
+        1.5,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -25,
+        180,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "translation": [
+        1.1,
+        1.5,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        -45
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ],
+      "translation": [
+        5.2608237,
+        -5.2608237,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ],
+      "translation": [
+        -5.2608237,
+        -1.2608237,
+        0
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        180,
+        -45
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ],
+      "translation": [
+        5.2608237,
+        -5.2608237,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -10,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -10,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        1
+      ]
+    }
+  },
+  "gui_light": "front",
+  "textures": {
+    "particle": "kingdomsatwar:item/light_blade"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.18,
+  "ambient_light": 0.3,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
       "mood": {
@@ -36,7 +36,7 @@
     "minecraft:gameplay/nether_portal_spawns_piglin": false,
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:gameplay/sky_light_level": 15.0,
-    "minecraft:visual/ambient_light_color": "#5a4a86",
+    "minecraft:visual/ambient_light_color": "#b8acc0",
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
@@ -54,8 +54,8 @@
     "minecraft:visual/cloud_color": "#e8fff6f0",
     "minecraft:visual/cloud_height": 88.0,
     "minecraft:visual/fog_color": "#f0be86",
-    "minecraft:visual/fog_end_distance": 460.0,
-    "minecraft:visual/fog_start_distance": 90.0,
+    "minecraft:visual/fog_end_distance": 780.0,
+    "minecraft:visual/fog_start_distance": 170.0,
     "minecraft:visual/moon_angle": 180.0,
     "minecraft:visual/moon_phase": "new_moon",
     "minecraft:visual/sky_color": "#2a1c64",
@@ -69,7 +69,7 @@
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
   "has_fixed_time": true,
-  "has_skylight": true,
+  "has_skylight": false,
   "height": 384,
   "infiniburn": "#minecraft:infiniburn_overworld",
   "logical_height": 384,
