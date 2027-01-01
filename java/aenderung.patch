@@ -1,0 +1,13 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+index 705e15f0..1202f4c1 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+@@ -489,7 +489,7 @@ final class DeepSeaShowcase {
+         }));
+         steps.add(Step.until(() -> stage.ready, 2400));
+         steps.add(Step.record("film_hinab", ticks, f -> { }, f -> 2, t -> {
+-            double[] p = path[Math.min(path.length - 1, (int) Math.round(t * 2.0))];
++            double[] p = path[Math.clamp((int) Math.round(t * 2.0), 0, path.length - 1)];
+             eye(new Vec3(p[0], p[1], p[2]), new Vec3(p[3], p[4], p[5]));
+         }));
+     }
