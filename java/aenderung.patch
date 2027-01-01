@@ -193,7 +193,7 @@ index 00000000..bb559f6e
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RuinScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RuinScreen.java
 new file mode 100644
-index 00000000..c70ee0fa
+index 00000000..42feac7a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/RuinScreen.java
 @@ -0,0 +1,188 @@
@@ -348,7 +348,7 @@ index 00000000..c70ee0fa
 +            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PICTURE, x, y, 0.0f, 9.0f, RefugeeScreen.PIC_W, 48, RefugeeScreen.PIC_W, RefugeeScreen.PIC_H);
 +            Realm foe = Realm.byId(this.view.foe());
 +            Parchment.fitted(g, this.font, Component.translatable(this.view.days() == 0 ? "gui.kingdomsatwar.ruin.today" : this.view.days() == 1 ? "gui.kingdomsatwar.ruin.yesterday" : "gui.kingdomsatwar.ruin.days",
-+                    foe == null ? Component.literal("?") : foe.displayName(), this.view.days()), x, this.top + 87, RefugeeScreen.PIC_W, ArmyWidgets.LABEL);
++                    foe == null ? Component.literal("?") : foe.shortName(), this.view.days()), x, this.top + 87, RefugeeScreen.PIC_W, ArmyWidgets.LABEL);
 +            int next = this.next();
 +            for (int i = 0; i < Math.min(5, this.view.houses().size()); i++) {
 +                this.row(g, this.view.houses().get(i), x, this.top + 99 + i * 17, i == next);
@@ -387,10 +387,10 @@ index 00000000..c70ee0fa
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
 new file mode 100644
-index 00000000..a9133eb2
+index 00000000..79652cdf
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/RuinShowcase.java
-@@ -0,0 +1,389 @@
+@@ -0,0 +1,450 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -463,6 +463,44 @@ index 00000000..a9133eb2
 +        return middle.add(Math.cos(a) * far, high, Math.sin(a) * far);
 +    }
 +
++    /** Fällt alle Bäume in einer Reihe von Chunks rund um das Dorf (nicht das Holz der Häuser). */
++    private static void clear(ServerLevel level, BlockPos center, int row) {
++        List<net.minecraft.world.level.levelgen.structure.BoundingBox> houses = new ArrayList<>();
++        VillageLocator.pieces(level, center).forEach(piece -> houses.add(piece.getBoundingBox()));
++        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
++        int z0 = ((center.getZ() >> 4) + row) << 4;
++        for (int x = center.getX() - 112; x < center.getX() + 112; x++) {
++            for (int z = z0; z < z0 + 16; z++) {
++                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
++                for (int y = top; y > top - 34; y--) {
++                    BlockState state = level.getBlockState(at.set(x, y, z));
++                    boolean wood = state.is(net.minecraft.tags.BlockTags.LOGS);
++                    if (!wood && !state.is(net.minecraft.tags.BlockTags.LEAVES) && !state.is(Blocks.VINE)) {
++                        continue;
++                    }
++                    if (wood && houses.stream().anyMatch(box -> box.isInside(at))) {
++                        continue;
++                    }
++                    level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
++                }
++            }
++        }
++    }
++
++    /** Eine Stelle rund um {@code target}, von der aus man es frei sieht, möglichst nahe an {@code degrees}. */
++    private static Vec3 view(Vec3 target, double degrees, double far, double high) {
++        var level = Minecraft.getInstance().level;
++        for (int i = 0; i < 24; i++) {
++            Vec3 from = around(target, degrees + (i % 2 == 0 ? 1 : -1) * 15.0 * ((i + 1) / 2), far, high);
++            var hit = level.clip(new net.minecraft.world.level.ClipContext(from, target, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE,
++                    Minecraft.getInstance().player));
++            if (level.getBlockState(BlockPos.containing(from)).isAir() && (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().distanceTo(target) < 0.8)) {
++                return from;
++            }
++        }
++        return around(target, degrees, far, high);
++    }
++
 +    // =====================================================================================
 +    // Das Dorf
 +    // =====================================================================================
@@ -470,7 +508,7 @@ index 00000000..a9133eb2
 +    static void village(Deque<Step> steps) {
 +        VillageLocator.Found[] found = {null};
 +        Ruin[] ruin = {null};
-+        Vec3[] middle = {Vec3.ZERO, Vec3.ZERO, Vec3.ZERO};                                     // das Dorf, das erste Haus, der Älteste
++        Vec3[] middle = {Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO};                          // das Dorf, das erste Haus, der Älteste, die Kamera
 +        double[] best = {0.0};
 +        steps.add(Step.hud(false));
 +        steps.add(Step.once(minecraft -> {
@@ -485,17 +523,29 @@ index 00000000..a9133eb2
 +            steps.add(Step.command(command));
 +        }
 +        steps.add(Step.server(level -> {
-+            for (BlockPos from : new BlockPos[] {new BlockPos(0, 64, 0), new BlockPos(3000, 64, 0), new BlockPos(0, 64, 3000), new BlockPos(-3000, 64, 0)}) {
-+                VillageLocator.Found village = VillageLocator.nearest(level, from, null, 8);
-+                if (village != null && !village.night() && village.style() == io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER) {
-+                    found[0] = village;
-+                    break;
++            // ein Dorf auf offenem Land
++            double bestVillage = -1.0;
++            for (int i = 0; i < 60 && bestVillage < 3.0; i++) {
++                double a = i * 2.399963;
++                double r = 400.0 + i * 110.0;
++                VillageLocator.Found village = VillageLocator.nearest(level, BlockPos.containing(Math.cos(a) * r, 64.0, Math.sin(a) * r), null, 2);
++                if (village == null || village.night()) {
++                    continue;
 +                }
-+                if (village != null && !village.night() && found[0] == null) {
++                BlockPos c = village.center();
++                int open = 0;
++                for (int[] d : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
++                    var biome = level.getUncachedNoiseBiome(c.getX() + d[0] >> 2, c.getY() >> 2, c.getZ() + d[1] >> 2);
++                    open += biome.is(net.minecraft.world.level.biome.Biomes.PLAINS) || biome.is(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS)
++                            || biome.is(net.minecraft.world.level.biome.Biomes.MEADOW) ? 1 : 0;
++                }
++                double rank = open * 0.5 + (village.style() == io.github.sirschrolli.kingdomsatwar.worldgen.village.VillageStyle.TIMBER ? 0.6 : 0.0);
++                if (rank > bestVillage) {
++                    bestVillage = rank;
 +                    found[0] = village;
 +                }
 +            }
-+            KingdomsAtWar.LOGGER.info("[Showcase] Dorf: {}", found[0]);
++            KingdomsAtWar.LOGGER.info("[Showcase] Dorf: {} (offen {})", found[0], bestVillage);
 +        }));
 +        steps.add(Step.until(() -> found[0] != null, 6000));
 +        steps.add((minecraft, t) -> {
@@ -518,6 +568,12 @@ index 00000000..a9133eb2
 +            return t > 80;
 +        });
 +        steps.add(Step.waitForChunks(3000));
++        // Bäume vor der Kamera fort
++        for (int part = 0; part < 15; part++) {
++            int row = part - 7;
++            steps.add(Step.server(level -> clear(level, found[0].center(), row)));
++        }
++        steps.add(Step.waitTicks(30));
 +        film(steps, "film_dorf_vorher", 60, f -> { }, t -> new Vec3[] {around(middle[0], 60.0 + 14.0 * t, 52.0, 30.0), middle[0]});
 +        steps.add(Step.server(level -> {
 +            Realm owner = RealmMap.owner(level, found[0].center());
@@ -553,7 +609,10 @@ index 00000000..a9133eb2
 +        for (int i = 0; i < 3; i++) {
 +            int turn = i;
 +            steps.add((minecraft, t) -> {
-+                eye(around(middle[1], 120.0 * turn + 150.0, 12.0, 5.5), middle[1].add(0.0, 0.5, 0.0));
++                if (t == 1) {
++                    middle[3] = view(middle[1].add(0.0, 3.0, 0.0), 120.0 * turn + 150.0, 12.0, 4.5);
++                }
++                eye(t < 1 ? around(middle[1], 120.0 * turn + 150.0, 12.0, 7.5) : middle[3], middle[1].add(0.0, 0.5, 0.0));
 +                return t > 12;
 +            });
 +            steps.add(Step.screenshot("haus_ruine_" + i));
@@ -561,8 +620,10 @@ index 00000000..a9133eb2
 +        steps.add((minecraft, t) -> {
 +            for (var entity : minecraft.level.entitiesForRendering()) {
 +                if (entity instanceof DisplacedEntity who && who.role() == DisplacedEntity.Role.ELDER) {
-+                    float yaw = (float) Math.toRadians(who.getYHeadRot() + 90.0f);
-+                    eye(who.position().add(Math.cos(yaw + 0.35) * 3.0, 1.75, Math.sin(yaw + 0.35) * 3.0), who.position().add(0.0, 1.25, 0.0));
++                    if (t == 1) {
++                        middle[2] = view(who.position().add(0.0, 1.3, 0.0), who.getYHeadRot() + 105.0, 3.1, 0.5);
++                    }
++                    eye(middle[2], who.position().add(0.0, 1.25, 0.0));
 +                }
 +            }
 +            return t > 30;
@@ -1848,10 +1909,10 @@ index aad6d30a..cbbd6193 100644
          Book book = book(level);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java
 new file mode 100644
-index 00000000..87803bc2
+index 00000000..5d7d3adc
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Arson.java
-@@ -0,0 +1,404 @@
+@@ -0,0 +1,432 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -2064,6 +2125,10 @@ index 00000000..87803bc2
 +                    if (land(state)) {
 +                        continue;
 +                    }
++                    if (over >= 3 && !wooden(state) && this.tile(x, y, z)) {
++                        this.now[cell] = Blocks.AIR.defaultBlockState();                       // ein Ziegeldach stürzt ein, auch wo die Balken darunter noch stehen
++                        continue;
++                    }
 +                    if (over > stands) {
 +                        // nur einzelne Balken stehen noch
 +                        boolean beam = state.is(BlockTags.LOGS) && over < stands + 3.0 && this.random.nextInt(100) < 38;
@@ -2076,6 +2141,30 @@ index 00000000..87803bc2
 +                }
 +            }
 +        }
++    }
++
++    /** Ein Stück Ziegel- oder Steindach: eine Treppe oder Stufe, oder ein ganzer Block, über dem nichts mehr kommt und der an eine grenzt. */
++    private boolean tile(int x, int y, int z) {
++        BlockState state = this.old[this.at(x, y, z)];
++        if (state.getBlock() instanceof StairBlock || state.getBlock() instanceof SlabBlock) {
++            return true;
++        }
++        if (!solid(state) || y + 1 < this.h && solid(this.old[this.at(x, y + 1, z)])) {
++            return false;
++        }
++        for (Direction side : Direction.Plane.HORIZONTAL) {
++            for (int dy = -1; dy <= 1; dy++) {
++                int nx = x + side.getStepX();
++                int nz = z + side.getStepZ();
++                if (nx >= 0 && nz >= 0 && nx < this.w && nz < this.d && y + dy >= 1 && y + dy < this.h) {
++                    BlockState beside = this.old[this.at(nx, y + dy, nz)];
++                    if (!wooden(beside) && (beside.getBlock() instanceof StairBlock || beside.getBlock() instanceof SlabBlock)) {
++                        return true;
++                    }
++                }
++            }
++        }
++        return false;
 +    }
 +
 +    /** Was keinen Halt mehr hat, fällt: Senkrecht trägt alles, zur Seite nur {@value #SPAN} Blöcke weit. */
@@ -3739,7 +3828,7 @@ index 00000000..b9e21f72
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java
 new file mode 100644
-index 00000000..0bb07d4a
+index 00000000..0e2dee2e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/RuinTestAccess.java
 @@ -0,0 +1,105 @@
@@ -3830,7 +3919,7 @@ index 00000000..0bb07d4a
 +    }
 +
 +    /** Zwei Kinder an dieser Stelle, {@code apart} Blöcke auseinander. */
-+    public static List<DisplacedEntity> kids(ServerLevel level, Vec3 at, double apart) {
++    public static List<DisplacedEntity> kids(ServerLevel level, net.minecraft.world.phys.Vec3 at, double apart) {
 +        List<DisplacedEntity> out = new ArrayList<>();
 +        for (int i = 0; i < 2; i++) {
 +            DisplacedEntity kid = Ruins.person(level, DisplacedEntity.Role.CHILD, i == 0 ? "Liesl" : "Jost", i == 0, null, at.add(i * apart, 0.0, 0.0));
