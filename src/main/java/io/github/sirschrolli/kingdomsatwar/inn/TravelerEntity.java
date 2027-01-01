@@ -234,6 +234,11 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
     }
 
     @Override
+    public @Nullable BlockPos claimed() {
+        return this.seating.seat();
+    }
+
+    @Override
     public void treat(ItemStack stack) {
         if (!this.isEmployed()) {
             this.setItemSlot(EquipmentSlot.MAINHAND, stack);

@@ -187,8 +187,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         if (CROOK.equals(this.weapon(mob))) {
             return "steht_stab";
         }
-        Habit habit = this.habit(mob);
-        return habit.idle;
+        // mit Pinsel oder Laterne in der Hand verschränkt man nicht die Arme
+        return mob.getMainHandItem().isEmpty() ? this.habit(mob).idle : "steht";
     }
 
     @Override

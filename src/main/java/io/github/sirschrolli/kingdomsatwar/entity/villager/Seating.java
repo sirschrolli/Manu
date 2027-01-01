@@ -20,6 +20,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -60,6 +61,15 @@ public final class Seating {
         return this.mob.getVehicle() instanceof SeatEntity;
     }
 
+    public @Nullable BlockPos seat() {
+        return this.seat;
+    }
+
+    /** Ist schon ein anderer dorthin unterwegs? */
+    private boolean taken(Level level, BlockPos pos) {
+        return !level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(20.0, 6.0, 20.0), m -> m != this.mob && m instanceof Townsfolk folk && pos.equals(folk.claimed())).isEmpty();
+    }
+
     /** Ein Stuhl oder eine Bank, auf die sich jeder setzen darf. */
     private static boolean chair(BlockState state) {
         return state.getBlock() instanceof SeatBlock && !(state.getBlock() instanceof PrisonBunkBlock) && !state.is(ModBlocks.THRONE.get());
@@ -92,7 +102,7 @@ public final class Seating {
         RandomSource random = this.mob.getRandom();
         for (int attempt = 0; attempt < 8 && !this.known.isEmpty(); attempt++) {
             BlockPos pos = this.known.get(random.nextInt(this.known.size()));
-            BlockPos next = free(level, pos) && allowed.test(pos) ? this.step(level, pos) : null;
+            BlockPos next = free(level, pos) && allowed.test(pos) && !this.taken(level, pos) ? this.step(level, pos) : null;
             if (next != null) {
                 this.seat = pos;
                 this.beside = next;

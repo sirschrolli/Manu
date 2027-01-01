@@ -312,6 +312,11 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
     }
 
     @Override
+    public @Nullable BlockPos claimed() {
+        return this.seating.seat();
+    }
+
+    @Override
     public void treat(ItemStack stack) {
         this.treat = stack;
     }

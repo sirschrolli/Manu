@@ -315,6 +315,11 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
     }
 
     @Override
+    public @Nullable BlockPos claimed() {
+        return this.seating.seat();
+    }
+
+    @Override
     public void treat(ItemStack stack) {
         this.treat = stack;
     }

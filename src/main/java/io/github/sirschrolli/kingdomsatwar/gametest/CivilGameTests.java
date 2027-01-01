@@ -148,10 +148,13 @@ final class CivilGameTests {
     private static void seat(GameTestHelper helper) {
         TownGameTests.clearArea(helper);
         ServerLevel level = helper.getLevel();
-        BlockPos chair = new BlockPos(5, 2, 5);
+        int floor = TownGameTests.ground(helper);
+        BlockPos chair = new BlockPos(7, floor, 7);
         BlockPos at = helper.absolutePos(chair);
         BoundingBox area = BoundingBox.fromCorners(at.offset(-3, -1, -3), at.offset(3, 1, 3));
-        VillagerEntity villager = person(helper, ModEntities.VILLAGER.get(), 2.5, 2.5);
+        VillagerEntity villager = person(helper, ModEntities.VILLAGER.get(), 4.5, 4.5);
+        Vec3 stand = helper.absoluteVec(new Vec3(4.5, floor, 4.5));
+        villager.snapTo(stand.x, stand.y, stand.z, 0.0f, 0.0f);
         villager.setNoAi(false);
         helper.setBlock(chair, ModBlocks.THRONE.get());
         helper.assertTrue(!villager.seating().choose(area, pos -> true), "Er will auf den Thron");
@@ -159,6 +162,8 @@ final class CivilGameTests {
         // (er hat sich eben erst umgesehen: mit einem anderen Ausschnitt sieht er neu nach)
         BoundingBox wider = BoundingBox.fromCorners(at.offset(-4, -1, -4), at.offset(3, 1, 3));
         helper.assertTrue(villager.seating().choose(wider, pos -> true) && villager.seated(), "Er findet den Stuhl nicht");
+        VillagerEntity late = person(helper, ModEntities.VILLAGER.get(), 9.5, 9.5);
+        helper.assertTrue(!late.seating().choose(area, pos -> true), "Zwei wollen auf denselben Stuhl");
         ModGameTests.await(helper, () -> {
             villager.seating().tick();
             return villager.seating().sits();

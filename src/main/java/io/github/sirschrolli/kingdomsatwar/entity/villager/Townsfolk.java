@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.entity.villager;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -43,6 +44,11 @@ public interface Townsfolk {
     /** Sitzt er auf einem Stuhl, weil er will? Sonst steht er wieder auf (nach dem Laden der Welt weiß er nicht mehr, warum er dort saß). */
     default boolean seated() {
         return true;
+    }
+
+    /** Der Stuhl, auf dem er sitzt oder zu dem er unterwegs ist ({@code null}: keiner) – den nimmt ihm niemand weg. */
+    default @Nullable BlockPos claimed() {
+        return null;
     }
 
     /** Eine Haltung, die allem anderen vorgeht ({@code null}: keine); Bewegungen in tools/entitygen/rulers/truppen_alltag.py. */
