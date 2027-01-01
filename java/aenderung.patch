@@ -1,8 +1,337 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
+index 236c3b05..140e195d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/ClientSetup.java
+@@ -599,6 +599,7 @@ public final class ClientSetup {
+         event.registerSpriteSet(ModParticles.SEA_MIST.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.MIST));
+         event.registerSpriteSet(ModParticles.SEA_FOAM.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.FOAM));
+         event.registerSpriteSet(ModParticles.SEA_DROP.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.DROP));
++        event.registerSpriteSet(ModParticles.MARINE_SNOW.get(), io.github.sirschrolli.kingdomsatwar.client.sea.MarineSnow.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
+         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+index bb1d4bbd..3c99ca9b 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/DeepSeaShowcase.java
+@@ -262,14 +262,16 @@ final class DeepSeaShowcase {
+                 stage.prey = diver(level, c.add(0.0, 0.3, 5.0));
+                 stage.fish.hunt(stage.prey);
+             }));
++            if (view == 0) {
++                // (erst dorthin, damit der Blick von Anfang an stimmt und sich das Auge an die Tiefe gewöhnt)
++                steps.add(Step.once(minecraft -> eye(stage.look.add(12.5, 2.0, -1.0), stage.look)));
++            }
+             steps.add(Step.waitTicks(4));
+             steps.add(Step.record(front ? "film_schlinger_vorn" : "film_schlinger", 150, f -> { }, f -> 2, t -> {
+                 Vec3 fish = seen(stage.fish, t, stage.look);
+                 if (front) {
+-                    Vec3 prey = seen(stage.prey, t, stage.look);
+-                    Vec3 d = prey.subtract(fish);
+-                    d = d.lengthSqr() < 4.0 ? new Vec3(0.0, 0.0, 1.0) : d.normalize();
+-                    eye(stage.look.add(d.x * 9.0 + 2.2, 1.6, 9.0), fish.add(0.0, 0.3, 0.0));
++                    // aus den Augen des Tauchers
++                    eye(stage.look.add(0.35, 1.1, 4.2), stage.look.add(0.0, 0.4, -9.0).lerp(fish, 0.85));
+                 } else {
+                     eye(stage.look.add(12.5, 2.0, -1.0), stage.look.add(0.0, 0.2, -1.5).lerp(fish, 0.35));
+                 }
+@@ -318,18 +320,21 @@ final class DeepSeaShowcase {
+         }
+     }
+ 
+-    /** Ein Stück freies Wasser in der Nähe: so weit wie möglich nach allen Seiten offen. */
++    /** Ein Stück freies Wasser in der Nähe: Die Bahn vom Fisch zum Taucher muss ganz frei sein, der Platz der Kamera daneben möglichst auch. */
+     private static Vec3 open(ServerLevel level, Stage stage) {
+         Vec3 best = stage.look.add(0.0, 8.0, 0.0);
+         int most = -1;
+-        for (int i = 0; i < 160; i++) {
++        for (int i = 0; i < 700; i++) {
+             double a = i * 2.39996;
+-            double r = Math.sqrt(i) * 2.6;
++            double r = Math.sqrt(i) * 2.4;
+             int x = Mth.floor(stage.look.x + Math.cos(a) * r);
+             int z = Mth.floor(stage.look.z + Math.sin(a) * r);
+-            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 5;
++            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 6;
+             int free = 0;
+-            for (BlockPos p : BlockPos.betweenClosed(x - 14, y - 2, z - 12, x + 14, y + 4, z + 10)) {
++            for (BlockPos p : BlockPos.betweenClosed(x - 3, y - 2, z - 16, x + 3, y + 4, z + 8)) {
++                free += level.getBlockState(p).is(Blocks.WATER) ? 6 : 0;
++            }
++            for (BlockPos p : BlockPos.betweenClosed(x + 4, y - 1, z - 8, x + 14, y + 4, z + 7)) {
+                 free += level.getBlockState(p).is(Blocks.WATER) ? 1 : 0;
+             }
+             if (free > most) {
+@@ -337,6 +342,7 @@ final class DeepSeaShowcase {
+                 best = new Vec3(x + 0.5, y + 0.5, z + 0.5);
+             }
+         }
++        KingdomsAtWar.LOGGER.info("[Showcase] freies Wasser bei {}: {} von {}", BlockPos.containing(best), most, 7 * 7 * 25 * 6 + 11 * 6 * 16);
+         return best;
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/DivineShotRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/DivineShotRenderer.java
+index 5eb6c17a..9df7bdf9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/DivineShotRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/DivineShotRenderer.java
+@@ -32,7 +32,7 @@ public class DivineShotRenderer extends EntityRenderer<DivineShotEntity, DivineS
+     private static final RenderType FEATHER_GLOW = RenderTypes.eyes(shot("divine_feather_glow"));
+     private static final RenderType HALO = RenderTypes.entityTranslucent(shot("divine_halo"));
+     private static final RenderType HALO_GLOW = RenderTypes.eyes(shot("divine_halo_glow"));
+-    static final RenderType GLOW_DISC = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/glow_disc.png"));
++    public static final RenderType GLOW_DISC = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/glow_disc.png"));
+     static final RenderType STAR4 = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/star4.png"));
+     private static final RenderType[] PLANETS = new RenderType[DivineShotEntity.PLANET_NAMES.length];
+     private static final RenderType[] PLANETS_GLOW = new RenderType[DivineShotEntity.PLANET_NAMES.length];
+@@ -206,7 +206,7 @@ public class DivineShotRenderer extends EntityRenderer<DivineShotEntity, DivineS
+         poseStack.popPose();
+     }
+ 
+-    static void billboard(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, RenderType type, float size, int color,
++    public static void billboard(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, RenderType type, float size, int color,
+             float spin) {
+         poseStack.pushPose();
+         poseStack.rotate(camera.orientation);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepArcs.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepArcs.java
+new file mode 100644
+index 00000000..5e72fd26
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepArcs.java
+@@ -0,0 +1,99 @@
++package io.github.sirschrolli.kingdomsatwar.client.renderer.sea;
++
++import com.mojang.blaze3d.vertex.PoseStack;
++import com.mojang.blaze3d.vertex.VertexConsumer;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.phys.Vec3;
++import org.joml.Vector3f;
++
++/**
++ * Der Strom des Blitzaals (seit 2.0): Solange er lädt, kriechen kleine Lichtbogen über seinen Leib, immer mehr; beim Schlag springt ein ganzes Geäst aus ihm heraus –
++ * und dicke Bogen dorthin, wo jemand im Wasser ist. Alle zwei Ticks sehen sie anders aus.
++ */
++final class DeepArcs {
++    /** So lange (Ticks) steht das Geäst nach dem Schlag im Wasser. */
++    static final float LASTS = 11.0f;
++
++    private DeepArcs() {}
++
++    static void draw(DeepFishRenderer.State state, Vec3 eye, PoseStack.Pose pose, VertexConsumer buffer) {
++        RandomSource random = RandomSource.create(state.seed * 7919L + (long) Math.floor(state.ageInTicks * 0.5f));
++        Vector3f from = new Vector3f(eye.toVector3f());
++        Vector3f[] spine = state.spine;
++        int last = spine.length - 1;
++        if (state.zap >= 0.0f) {
++            float fade = Math.max(0.0f, 1.0f - state.zap / LASTS);
++            fade *= 0.75f + 0.25f * random.nextFloat();
++            for (Vector3f victim : state.struck) {
++                for (int i = 0; i < 3; i++) {
++                    bolt(pose, buffer, from, spine[random.nextInt(last + 1)], new Vector3f(victim).add(spread(random, 0.3f)), random, 0.34f, 0.055f, fade);
++                }
++            }
++            int count = Math.round(7.0f + 11.0f * fade);
++            for (int i = 0; i < count; i++) {
++                Vector3f a = spine[random.nextInt(last + 1)];
++                Vector3f b = spread(random, 1.0f).normalize().mul(2.2f + 3.4f * random.nextFloat()).add(a);
++                bolt(pose, buffer, from, a, b, random, 0.42f, 0.040f, fade * 0.9f);
++                if (random.nextInt(5) < 3) {
++                    Vector3f knee = new Vector3f(a).lerp(b, 0.45f + 0.25f * random.nextFloat());
++                    bolt(pose, buffer, from, knee, spread(random, 1.0f).normalize().mul(0.9f + 1.5f * random.nextFloat()).add(knee), random, 0.24f, 0.024f, fade * 0.7f);
++                }
++            }
++            return;
++        }
++        int count = Math.round(1.0f + state.charge * 9.0f);
++        for (int i = 0; i < count; i++) {
++            int k = random.nextInt(last);
++            Vector3f a = new Vector3f(spine[k]).add(spread(random, 0.34f));
++            Vector3f b = new Vector3f(spine[Math.min(last, k + 1 + random.nextInt(2))]).add(spread(random, 0.34f + 0.5f * state.charge));
++            bolt(pose, buffer, from, a, b, random, 0.20f, 0.016f + 0.014f * state.charge, 0.45f + 0.55f * state.charge);
++        }
++    }
++
++    private static Vector3f spread(RandomSource random, float wide) {
++        return new Vector3f((random.nextFloat() * 2.0f - 1.0f) * wide, (random.nextFloat() * 2.0f - 1.0f) * wide, (random.nextFloat() * 2.0f - 1.0f) * wide + 1.0e-4f);
++    }
++
++    /** Ein gezackter Bogen: außen ein blauer Schein, innen fast weiß, zur Spitze hin dünner. */
++    private static void bolt(PoseStack.Pose pose, VertexConsumer buffer, Vector3f eye, Vector3f a, Vector3f b, RandomSource random, float jag, float width, float alpha) {
++        Vector3f d = new Vector3f(b).sub(a);
++        float length = d.length();
++        if (length < 0.05f || alpha <= 0.02f) {
++            return;
++        }
++        d.div(length);
++        Vector3f u = (Math.abs(d.y) < 0.9f ? new Vector3f(0.0f, 1.0f, 0.0f) : new Vector3f(1.0f, 0.0f, 0.0f)).cross(d).normalize();
++        Vector3f v = new Vector3f(d).cross(u);
++        int pieces = Mth.clamp(Math.round(length / 0.36f), 3, 18);
++        Vector3f before = new Vector3f(a);
++        float thick = width;
++        for (int i = 1; i <= pieces; i++) {
++            float t = i / (float) pieces;
++            Vector3f at = new Vector3f(a).lerp(b, t);
++            if (i < pieces) {
++                float off = jag * Mth.sin(Mth.PI * Math.min(1.0f, t * 1.15f));
++                at.add(new Vector3f(u).mul((random.nextFloat() * 2.0f - 1.0f) * off)).add(new Vector3f(v).mul((random.nextFloat() * 2.0f - 1.0f) * off));
++            }
++            float thin = width * (1.0f - 0.7f * t);
++            ribbon(pose, buffer, eye, before, at, thick * 3.6f, thin * 3.6f, 60, 150, 255, alpha * 0.34f);
++            ribbon(pose, buffer, eye, before, at, thick, thin, 226, 248, 255, alpha);
++            before = at;
++            thick = thin;
++        }
++    }
++
++    /** Ein Band von a nach b, das sich dem Auge zuwendet. */
++    private static void ribbon(PoseStack.Pose pose, VertexConsumer buffer, Vector3f eye, Vector3f a, Vector3f b, float wa, float wb, int red, int green, int blue, float alpha) {
++        Vector3f side = new Vector3f(b).sub(a).cross(new Vector3f(eye).sub(a));
++        if (side.lengthSquared() < 1.0e-9f) {
++            return;
++        }
++        side.normalize();
++        int opaque = Mth.clamp(Math.round(alpha * 255.0f), 0, 255);
++        buffer.addVertex(pose, a.x - side.x * wa, a.y - side.y * wa, a.z - side.z * wa).setColor(red, green, blue, opaque);
++        buffer.addVertex(pose, a.x + side.x * wa, a.y + side.y * wa, a.z + side.z * wa).setColor(red, green, blue, opaque);
++        buffer.addVertex(pose, b.x + side.x * wb, b.y + side.y * wb, b.z + side.z * wb).setColor(red, green, blue, opaque);
++        buffer.addVertex(pose, b.x - side.x * wb, b.y - side.y * wb, b.z - side.z * wb).setColor(red, green, blue, opaque);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java
+index 1810b473..c7256d2e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/sea/DeepFishRenderer.java
+@@ -7,10 +7,23 @@ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastPose;
+ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastRenderer;
+ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastShape;
+ import io.github.sirschrolli.kingdomsatwar.client.beast.BeastState;
++import io.github.sirschrolli.kingdomsatwar.client.renderer.creator.DivineShotRenderer;
+ import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
+ import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepFishEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.StormEelEntity;
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.util.ARGB;
++import net.minecraft.util.Mth;
++import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++import org.joml.Vector3f;
+ 
+ /** Tiefenschlinger und Blitzaal (seit 2.0): Der Leib neigt sich um seine Mitte, der Schwanz schlägt zur Seite und legt sich in der Kurve herum. */
+ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T, DeepFishRenderer.State> {
+@@ -20,8 +33,20 @@ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T,
+         public float roll;
+         /** So hoch liegt die Mitte über den Füßen (Blöcke). */
+         public float middle;
++        /** Der Köder des Schlingers: wo er gerade schwingt (Blöcke vom Ort des Fischs aus) und wie hell er leuchtet. */
++        public final Vector3f lure = new Vector3f();
++        public float lureGlow;
++        /** Der Blitzaal: Punkte entlang seines Leibs, wie weit er geladen ist, wie lange der Schlag her ist (−1: keiner) und wen er trifft. */
++        public Vector3f[] spine = NONE;
++        public float charge;
++        public float zap = -1.0f;
++        public int seed;
++        public final List<Vector3f> struck = new ArrayList<>();
+     }
+ 
++    private static final Vector3f[] NONE = {};
++    private static final String[] SPINE = {"leib", "glied1", "glied2", "glied3", "glied4", "glied5"};
++
+     private final BeastShape shape;
+ 
+     public DeepFishRenderer(EntityRendererProvider.Context context, String shape, float shadow) {
+@@ -60,6 +85,80 @@ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T,
+         in.stares = true;
+     }
+ 
++    @Override
++    public void extractRenderState(T fish, State state, float partialTicks) {
++        super.extractRenderState(fish, state, partialTicks);
++        state.seed = fish.getId();
++        DeepAct act = fish.act();
++        float since = fish.actTime(partialTicks);
++        boolean well = !fish.isDeadOrDying();
++        if (fish instanceof GulperEntity) {
++            // im Dunkeln sieht man nur ihn: ein kleines warmes Licht, das langsam schwingt (wie die Laternen ringsum). Geht es aus, wird es ernst
++            float breath = 0.78f + 0.22f * Mth.sin(state.ageInTicks * 0.055f);
++            state.lureGlow = !well ? 0.0f : switch (act) {
++                case LURK -> breath;
++                case HUNT -> 0.35f * breath;
++                case NONE, LET_GO, BITE -> 0.6f * breath;
++                case WARN -> Math.max(0.0f, 0.8f - since * 0.2f);
++                default -> 0.0f;
++            };
++            if (state.lureGlow > 0.01f) {
++                this.place(state, this.animator(fish), "faden2", 0.0f, 13.4f, 0.0f, state.lure);
++            }
++        } else if (well && (act == DeepAct.CHARGE || act == DeepAct.DISCHARGE)) {
++            state.charge = act == DeepAct.CHARGE ? Mth.clamp((since - 3.0f) / (DeepAct.CHARGE.ticks - 5.0f), 0.0f, 1.0f) : 0.0f;
++            state.zap = act == DeepAct.DISCHARGE && since >= DeepAct.SHOCK && since < DeepAct.SHOCK + DeepArcs.LASTS ? since - DeepAct.SHOCK : -1.0f;
++            state.spine = new Vector3f[SPINE.length];
++            for (int i = 0; i < SPINE.length; i++) {
++                this.place(state, this.animator(fish), SPINE[i], 0.0f, 0.0f, 0.0f, state.spine[i] = new Vector3f());
++            }
++            if (state.zap >= 0.0f) {
++                Vec3 at = fish.getPosition(partialTicks);
++                for (LivingEntity victim : fish.level().getEntitiesOfClass(LivingEntity.class, fish.getBoundingBox().inflate(StormEelEntity.SHOCK_RANGE),
++                        e -> e != fish && e.isInWater() && !(e instanceof DeepFishEntity))) {
++                    if (state.struck.size() < 4) {
++                        state.struck.add(victim.getPosition(partialTicks).add(0.0, victim.getBbHeight() * 0.5, 0.0).subtract(at).toVector3f());
++                    }
++                }
++            }
++        }
++    }
++
++    /** Ein Punkt an einem Knochen, in Blöcken vom Ort des Fischs aus und so gedreht, wie er gerade im Wasser liegt (siehe {@link #setupRotations}). */
++    private void place(State state, BeastAnimator animator, String bone, float x, float y, float z, Vector3f out) {
++        animator.point(bone, x, y, z, out);
++        out.set(-out.x, out.y, -out.z).mul(state.size);
++        out.rotateZ(state.roll * Mth.DEG_TO_RAD).rotateX(-state.pitch * Mth.DEG_TO_RAD);
++        out.y += state.middle / Math.max(0.05f, state.scale);
++        out.rotateY((180.0f - state.bodyRot) * Mth.DEG_TO_RAD).mul(state.scale);
++    }
++
++    @Override
++    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
++        super.submit(state, poses, collector, camera);
++        if (state.isInvisible) {
++            return;
++        }
++        if (state.lureGlow > 0.01f) {
++            poses.pushPose();
++            poses.translate(state.lure.x, state.lure.y, state.lure.z);
++            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 2.6f * state.scale, ARGB.color(Math.round(120 * state.lureGlow), 0xFFB050), 0.0f);
++            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 0.8f * state.scale, ARGB.color(Math.round(235 * state.lureGlow), 0xFFEBC0), 0.0f);
++            poses.popPose();
++        }
++        if (state.spine.length > 0 && (state.charge > 0.0f || state.zap >= 0.0f)) {
++            Vec3 eye = camera.pos.subtract(state.x, state.y, state.z);
++            Vector3f middle = state.spine[2];
++            float shine = state.zap >= 0.0f ? 1.0f - state.zap / DeepArcs.LASTS : 0.35f * state.charge;
++            poses.pushPose();
++            poses.translate(middle.x, middle.y, middle.z);
++            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, state.zap >= 0.0f ? 8.0f + state.zap * 0.9f : 3.0f + 2.0f * state.charge,
++                    ARGB.color(Math.round(170 * shine), 0x4FA8FF), 0.0f);
++            poses.popPose();
++            collector.order(1).submitCustomGeometry(poses, RenderTypes.lightning(), (pose, buffer) -> DeepArcs.draw(state, eye, pose, buffer));
++        }
++    }
++
+     /** Erst die Richtung (wie jedes Wesen), dann Neigung und Lage um die Mitte des Leibs; die Gestalt ist um ihre eigene Mitte gebaut. */
+     @Override
+     protected void setupRotations(State state, PoseStack poses, float bodyRot, float entityScale) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
-index 52285b50..a03aca24 100644
+index 52285b50..e7712307 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/DeepSeaClient.java
-@@ -1,13 +1,19 @@
+@@ -1,32 +1,72 @@
  package io.github.sirschrolli.kingdomsatwar.client.sea;
  
  import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -10,7 +339,13 @@ index 52285b50..a03aca24 100644
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.DeepAct;
 +import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.GulperEntity;
  import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.Paralysis;
++import io.github.sirschrolli.kingdomsatwar.entity.sea.deep.StormEelEntity;
  import io.github.sirschrolli.kingdomsatwar.registry.ModEffects;
++import io.github.sirschrolli.kingdomsatwar.sky.DeepLight;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerTerrain;
++import net.minecraft.client.Camera;
  import net.minecraft.client.DeltaTracker;
  import net.minecraft.client.Minecraft;
  import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,12 +356,26 @@ index 52285b50..a03aca24 100644
 +import net.minecraft.sounds.SoundSource;
  import net.minecraft.util.ARGB;
  import net.minecraft.util.Mth;
++import net.minecraft.world.attribute.EnvironmentAttributes;
  import net.minecraft.world.effect.MobEffectInstance;
-@@ -21,12 +27,18 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.level.material.FogType;
++import net.minecraft.world.phys.AABB;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
+ import net.neoforged.neoforge.client.event.ClientTickEvent;
+ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
++import net.neoforged.neoforge.client.event.ViewportEvent;
+ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import org.joml.Vector3f;
  
  /**
-  * Was man selbst vom tiefen Urmeer spürt (seit 2.0): Trifft einen der Strom des Blitzaals, zuckt es kurz hell am Rand des Bildes, die Arme werden schwer, und der
+- * Was man selbst vom tiefen Urmeer spürt (seit 2.0): Trifft einen der Strom des Blitzaals, zuckt es kurz hell am Rand des Bildes, die Arme werden schwer, und der
 - * Blick folgt der Maus nur noch mühsam – bis die Lähmung nachlässt.
++ * Was man selbst vom tiefen Urmeer spürt (seit 2.0): Es wird dunkel, je tiefer man kommt – Minecraft gewöhnt das Auge sonst nach einer halben Minute an jedes Wasser,
++ * bis auch der schwärzeste Grund hell leuchtet; hier bleibt nur ein Schimmer in der Farbe der Landschaft. Trifft einen der Strom des Blitzaals, zuckt es kurz hell am Rand des Bildes, die Arme werden schwer, und der
 + * Blick folgt der Maus nur noch mühsam – bis die Lähmung nachlässt. Lauert ein Tiefenschlinger in der Nähe, hört man das eigene Herz schlagen.
   */
  @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
@@ -39,23 +388,106 @@ index 52285b50..a03aca24 100644
 +    private static final int PANIC = 14;
 +    private static int beat;
 +
++    /** Hier oben (Höhe) ist es noch so hell wie in jedem Meer; in der Dämmerzone und ganz unten bleibt so viel davon. */
++    private static final double BRIGHT = UrmeerTerrain.SEA_LEVEL - 26.0;
++    private static final float DUSK = 0.66f;
++    /** So hell leuchtet das Wasser ganz unten noch (sofort, und wenn sich das Auge daran gewöhnt hat), und mit Nachtsicht. */
++    private static final float NIGHT = 0.11f;
++    private static final float USED = 0.10f;
++    private static final float SEEING = 0.42f;
++    /** Wie tief man ist (0 wie in jedem Meer, 1 ganz unten) und wie hell gerade ein Blitzaal zuckt. */
++    private static float deep;
++    private static float deepO;
++    private static float flash;
++    private static float flashO;
++    /** Die Farbe des Wassers ringsum, auf volle Stärke gebracht. */
++    private static final Vector3f HUE = new Vector3f(0.2f, 0.6f, 1.0f);
++
      private DeepSeaClient() {}
  
      /** Wie gelähmt man gerade ist (1 frisch getroffen, 0 gar nicht). */
-@@ -39,9 +51,36 @@ public final class DeepSeaClient {
+@@ -39,9 +79,104 @@ public final class DeepSeaClient {
      @SubscribeEvent
      static void onClientTick(ClientTickEvent.Post event) {
          LocalPlayer player = Minecraft.getInstance().player;
 -        if (player != null && player.hasEffect(ModEffects.PARALYZED) && !player.isPassenger() && !player.getAbilities().flying) {
 +        if (player == null) {
++            deep = deepO = flash = flashO = 0.0f;
 +            return;
 +        }
++        light(Minecraft.getInstance(), player);
 +        if (player.hasEffect(ModEffects.PARALYZED) && !player.isPassenger() && !player.getAbilities().flying) {
              player.setDeltaMovement(player.getDeltaMovement().multiply(Paralysis.DRAG, player.isInWater() ? Paralysis.DRAG : 1.0, Paralysis.DRAG));
          }
 +        if (!Minecraft.getInstance().isPaused() && beat-- <= 0) {
 +            heart(player);
 +        }
++    }
++
++    // =====================================================================================
++    // Licht und Dunkel
++    // =====================================================================================
++
++    /** Wie dunkel es in dieser Höhe ist. */
++    private static float darkness(double y) {
++        if (y >= BRIGHT) {
++            return 0.0f;
++        }
++        return y >= UrmeerBiomes.TWILIGHT ? (float) Mth.inverseLerp(y, BRIGHT, UrmeerBiomes.TWILIGHT) * DUSK
++                : DUSK + (1.0f - DUSK) * (float) Math.min(1.0, Mth.inverseLerp(y, UrmeerBiomes.TWILIGHT, UrmeerBiomes.MIDNIGHT));
++    }
++
++    private static void light(Minecraft minecraft, LocalPlayer player) {
++        deepO = deep;
++        flashO = flash;
++        Camera camera = minecraft.gameRenderer.mainCamera();
++        boolean under = player.level().dimension() == UrmeerDimension.LEVEL && camera.getFluidInCamera() == FogType.WATER;
++        float want = under ? darkness(camera.position().y) : 0.0f;
++        // (nach einem Sprung durch die Welt sofort, sonst weich)
++        deep = !under || Math.abs(want - deep) > 0.4f ? want : deep + (want - deep) * 0.15f;
++        flash *= 0.74f;
++        if (!under) {
++            DeepLight.show(0.0f, 0.0f, 0.0f, 0.0f);
++            return;
++        }
++        for (StormEelEntity eel : player.level().getEntitiesOfClass(StormEelEntity.class, new AABB(camera.position(), camera.position()).inflate(40.0))) {
++            float near = 1.0f - (float) Math.min(1.0, eel.position().distanceTo(camera.position()) / 42.0);
++            if (eel.act() == DeepAct.DISCHARGE && eel.actTime(1.0f) < 5.0f) {
++                flash = Math.max(flash, near * (eel.getRandom().nextInt(4) == 0 ? 0.55f : 1.0f));
++            } else if (eel.act() == DeepAct.CHARGE && eel.getRandom().nextInt(5) == 0) {
++                flash = Math.max(flash, near * 0.16f);
++            }
++        }
++        var fog = camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_COLOR, 1.0f);
++        float most = Math.max(0.004f, Math.max(fog.x(), Math.max(fog.y(), fog.z())));
++        HUE.lerp(new Vector3f(fog.x() / most, fog.y() / most, fog.z() / most), 0.12f);
++        // ganz unten bleibt ein Rest: ein wenig Grau, ein wenig von der Farbe des Wassers; der Blitz ist fast weiß
++        DeepLight.show(Math.max(deep, flash), Mth.lerp(flash, 0.035f + 0.075f * HUE.x, 0.55f), Mth.lerp(flash, 0.035f + 0.075f * HUE.y, 0.72f),
++                Mth.lerp(flash, 0.035f + 0.075f * HUE.z, 0.80f));
++    }
++
++    /** Die Farbe der Ferne unter Wasser: Der Ton bleibt, nur leuchtet er mit der Tiefe immer schwächer. */
++    @SubscribeEvent
++    static void onFogColor(ViewportEvent.ComputeFogColor event) {
++        float partial = (float) event.getPartialTick();
++        float k = Mth.lerp(partial, deepO, deep);
++        LocalPlayer player = Minecraft.getInstance().player;
++        if (k <= 0.001f || player == null || event.getCamera().getFluidInCamera() != FogType.WATER) {
++            return;
++        }
++        float most = Math.max(event.getRed(), Math.max(event.getGreen(), event.getBlue()));
++        if (most < 0.004f) {
++            return;
++        }
++        float used = NIGHT + USED * Math.min(1.0f, most);                                // (das Auge gewöhnt sich: Minecraft macht „most“ mit der Zeit größer)
++        if (player.hasEffect(MobEffects.NIGHT_VISION) || player.hasEffect(MobEffects.CONDUIT_POWER)) {
++            used = SEEING;
++        }
++        float factor = Mth.lerp(k, most, Math.min(used, most * 1.6f)) / most;
++        float zap = Mth.lerp(partial, flashO, flash) * 0.55f;
++        event.setRed(Mth.lerp(zap, event.getRed() * factor, 0.50f));
++        event.setGreen(Mth.lerp(zap, event.getGreen() * factor, 0.82f));
++        event.setBlue(Mth.lerp(zap, event.getBlue() * factor, 0.95f));
 +    }
 +
 +    /** Das eigene Herz: Es schlägt umso schneller, je näher der Schlinger ist, der einen belauert. So spürt man ihn, bevor man ihn sieht. */
@@ -80,6 +512,97 @@ index 52285b50..a03aca24 100644
      }
  
      @SubscribeEvent
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/MarineSnow.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/MarineSnow.java
+new file mode 100644
+index 00000000..901b4ea6
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/MarineSnow.java
+@@ -0,0 +1,85 @@
++package io.github.sirschrolli.kingdomsatwar.client.sea;
++
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.client.particle.Particle;
++import net.minecraft.client.particle.ParticleProvider;
++import net.minecraft.client.particle.SingleQuadParticle;
++import net.minecraft.client.particle.SpriteSet;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.particles.SimpleParticleType;
++import net.minecraft.tags.FluidTags;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++
++/**
++ * Meeresschnee (seit 2.0): In der Tiefe des Urmeers rieselt es unaufhörlich aus der Höhe herab, was oben gelebt hat. Die Flocken sinken langsam, wiegen sich in der
++ * Strömung und sind so blass, dass man sie gerade noch sieht – auch dort, wohin kein Licht reicht (Bilder: {@code tools/tiefsee_flocken.py}).
++ */
++public class MarineSnow extends SingleQuadParticle {
++    private final float spin;
++    private final float peak;
++    private final float sway;
++
++    protected MarineSnow(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
++        super(level, x, y, z, 0, 0, 0, sprites.get(level.getRandom()));
++        this.hasPhysics = false;
++        this.friction = 0.98f;
++        this.gravity = 0.0f;
++        this.lifetime = 160 + this.random.nextInt(140);
++        this.quadSize = 0.022f + this.random.nextFloat() * this.random.nextFloat() * 0.062f;
++        this.xd = (this.random.nextFloat() - 0.5f) * 0.012f;
++        this.yd = -0.008f - this.random.nextFloat() * 0.014f;
++        this.zd = (this.random.nextFloat() - 0.5f) * 0.012f;
++        this.roll = this.random.nextFloat() * Mth.TWO_PI;
++        this.oRoll = this.roll;
++        this.spin = (this.random.nextFloat() - 0.5f) * 0.03f;
++        this.peak = 0.35f + this.random.nextFloat() * 0.45f;
++        this.sway = this.random.nextFloat() * Mth.TWO_PI;
++        this.alpha = 0.0f;
++    }
++
++    @Override
++    public void tick() {
++        double sink = this.yd;
++        super.tick();
++        if (this.removed) {
++            return;
++        }
++        this.yd = sink;
++        this.xd += Mth.sin(this.sway + this.age * 0.035f) * 0.00035;
++        this.zd += Mth.cos(this.sway * 1.7f + this.age * 0.029f) * 0.00035;
++        this.oRoll = this.roll;
++        this.roll += this.spin;
++        float t = (float) this.age / this.lifetime;
++        this.alpha = this.peak * Math.min(1.0f, t / 0.16f) * Math.min(1.0f, (1.0f - t) / 0.25f);
++        if (this.age % 8 == 0 && !this.level.getFluidState(BlockPos.containing(this.x, this.y, this.z)).is(FluidTags.WATER)) {
++            this.remove();
++        }
++    }
++
++    /** Ein wenig heller als das Wasser ringsum (sonst wären sie im Dunkeln schwarze Punkte). */
++    @Override
++    public int getLightCoords(float partial) {
++        int light = super.getLightCoords(partial);
++        int block = light & 0xFFFF;
++        return light & 0xFFFF0000 | Math.max(block, 7 << 4);
++    }
++
++    @Override
++    protected SingleQuadParticle.Layer getLayer() {
++        return SingleQuadParticle.Layer.TRANSLUCENT;
++    }
++
++    public static class Provider implements ParticleProvider<SimpleParticleType> {
++        private final SpriteSet sprites;
++
++        public Provider(SpriteSet sprites) {
++            this.sprites = sprites;
++        }
++
++        @Override
++        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
++            return new MarineSnow(level, x, y, z, this.sprites);
++        }
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java
 index 81bbf37e..753cde85 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java
@@ -167,7 +690,7 @@ index 4b1ee3ef..0162e8d0 100644
      }
  
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
-index 1f76a376..2c2fe484 100644
+index 1f76a376..5ef9143b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DeepSeaGameTests.java
 @@ -279,6 +279,7 @@ final class DeepSeaGameTests {
@@ -196,6 +719,15 @@ index 1f76a376..2c2fe484 100644
              }
              player.doTick();                        // (seine Verbindung tickt ihn sonst nicht)
              player.setAirSupply(player.getMaxAirSupply());
+@@ -324,7 +332,7 @@ final class DeepSeaGameTests {
+                     fish.hurtServer(level, level.damageSources().playerAttack(player), 60.0f);
+                     fish.setInvulnerableTime(0);
+                 }
+-            } else if (held[0] > 12) {
++            } else if (held[0] >= 12) {
+                 freed[0] = true;
+                 helper.assertTrue(held[0] < GulperEntity.HOLD_TICKS - 20, "Ein harter Treffer befreit nicht (" + held[0] + " Ticks)");
+                 player.discard();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java
 index 7e64401f..dfd8c4f3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FishingGameTests.java
@@ -212,6 +744,76 @@ index 7e64401f..dfd8c4f3 100644
              } else if (biome.getNamespace().equals(KingdomsAtWar.MODID)) {
                  int expected = arenas.contains(biome.getPath()) ? 0 : biome.getPath().startsWith("urmeer_") ? 518 : 51;
                  helper.assertTrue(local.size() == expected || biome.getPath().startsWith("urmeer_") && local.size() == expected + 1,
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/EnvironmentAttributeSystemMixin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/EnvironmentAttributeSystemMixin.java
+index c7a8ec57..fbffcbe2 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/EnvironmentAttributeSystemMixin.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/mixin/EnvironmentAttributeSystemMixin.java
+@@ -20,5 +20,6 @@ public abstract class EnvironmentAttributeSystemMixin {
+     private static void kingdomsatwar$eclipse(EnvironmentAttributeSystem.Builder builder, Level level, CallbackInfo ci) {
+         Eclipse.addLayers(builder, level);
+         StageSky.addLayers(builder, level);
++        io.github.sirschrolli.kingdomsatwar.sky.DeepLight.addLayers(builder, level);
+     }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
+index f82519e5..0e386c87 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModParticles.java
+@@ -67,6 +67,8 @@ public final class ModParticles {
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_MIST = simple("sea_mist");
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_FOAM = simple("sea_foam");
+     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_DROP = simple("sea_drop");
++    /** Meeresschnee (tools/tiefsee_flocken.py): Flocken, die in der Tiefe des Urmeers herabrieseln. */
++    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MARINE_SNOW = simple("marine_snow");
+ 
+     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
+         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/sky/DeepLight.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/sky/DeepLight.java
+new file mode 100644
+index 00000000..271bea87
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/sky/DeepLight.java
+@@ -0,0 +1,40 @@
++package io.github.sirschrolli.kingdomsatwar.sky;
++
++import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
++import net.minecraft.world.attribute.EnvironmentAttributeSystem;
++import net.minecraft.world.attribute.EnvironmentAttributes;
++import net.minecraft.world.level.Level;
++import org.joml.Vector3f;
++
++/**
++ * Das Restlicht im tiefen Urmeer (seit 2.0, nur im Spiel). Hinab zu den Gründen reicht kein Tag mehr; damit man dort trotzdem ahnt, wo Fels und Fische sind, und nicht
++ * nur schwarze Scheiben sieht, schimmert alles ganz schwach in der Farbe des Wassers. Zuckt ein Blitzaal, liegt für einen Augenblick die ganze Gegend offen da. Wie
++ * stark und in welcher Farbe, rechnet {@code client/sea/DeepSeaClient} jeden Tick aus.
++ */
++public final class DeepLight {
++    private static volatile float amount;
++    private static volatile float red;
++    private static volatile float green;
++    private static volatile float blue;
++
++    private DeepLight() {}
++
++    /** Ab jetzt dieses Licht; {@code strength} 0..1 mischt es mit dem der Welt. */
++    public static void show(float strength, float r, float g, float b) {
++        red = r;
++        green = g;
++        blue = b;
++        amount = Math.clamp(strength, 0.0f, 1.0f);
++    }
++
++    /** Hängt die Schicht an die Umgebungswerte des Urmeers an (aufgerufen in {@code EnvironmentAttributeSystemMixin}). */
++    public static void addLayers(EnvironmentAttributeSystem.Builder builder, Level level) {
++        if (!level.isClientSide() || level.dimension() != UrmeerDimension.LEVEL) {
++            return;
++        }
++        builder.addTimeBasedLayer(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, (result, cacheTickId) -> {
++            float k = amount;
++            return k <= 0.0f ? result : new Vector3f(result).lerp(new Vector3f(red, green, blue), k);
++        });
++    }
++}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java
 index 00d8b449..ca565d2e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/story/Moments.java
@@ -243,6 +845,68 @@ index 00d8b449..ca565d2e 100644
          Town town = Towns.of(player.level().getServer()).ruledBy(player.getUUID());
          String tier = town == null ? null : byTier(town.tier());
          if (tier != null) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java
+index cfec4efe..ea271d33 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/urmeer/UrmeerBiomes.java
+@@ -185,7 +185,7 @@ public final class UrmeerBiomes {
+                         own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
+                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 10, 1, 3)
+                         .add(ModEntities.GLOW_JELLYFISH.get(), 10, 3, 6).add(ModEntities.SHARK.get(), 1, 1, 1)
+-                        .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
++                        .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
+         context.register(ISLES, biome(0x4E96CE, 0xA6D2DE, 0x2A8CC0, 0x10405E, features(placed, carvers,
+                         own("storm_coast/sea_stacks"), own("storm_coast/boulders"), own("coral_coast/nacre_rocks"),
+                         own("coral_coast/palms"), own("storm_coast/windswept_trees"),
+@@ -219,7 +219,7 @@ public final class UrmeerBiomes {
+         context.register(GLOW_DEPTHS, biome(0x2A5898, 0x4A7AA8, 0x10406A, 0x020C1A, features(placed, carvers,
+                         tree("abysswood"), own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
+                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 14, 1, 3)
+-                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
++                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
+         // seit 2.0: das offene Wasser über der Tiefe und die vier Landschaften ganz unten
+         context.register(HIGH_SEA, biome(0x4488C4, 0x94C4D6, 0x1A6AA8, 0x082848, features(placed, carvers, AquaticPlacements.SEAGRASS_DEEP, AquaticPlacements.KELP_COLD),
+                 spawns().add(ModEntities.SHARK.get(), 3, 1, 2).add(ModEntities.MANTA_RAY.get(), 4, 1, 2).add(ModEntities.DOLPHIN.get(), 2, 2, 4)
+@@ -227,16 +227,16 @@ public final class UrmeerBiomes {
+                         .add(ModEntities.SALMON.get(), 6, 2, 5).build()));
+         context.register(VENT_FIELDS, biome(0x3A4A68, 0x5A5A68, 0x5A3E3A, 0x1A0A08, features(placed, carvers,
+                         UrmeerFeatures.BLACK_SMOKERS.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.WORM_BEDS.placed(), own("standard/ocean/vent_fields")),
+-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), new AmbientParticle(ParticleTypes.ASH, 0.05f)));
++                deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), snow(0.0025f), new AmbientParticle(ParticleTypes.ASH, 0.03f)));
+         context.register(BONE_FIELDS, biome(0x3A4A68, 0x6A7480, 0x56707E, 0x0B141C, features(placed, carvers,
+                         UrmeerFeatures.WHALE_FALLS.placed(), UrmeerFeatures.BONE_CORALS.placed(), UrmeerFeatures.SPARSE_LANTERNS.placed()),
+-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.05f)));
++                deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), snow(0.0065f)));
+         context.register(LANTERN_GARDENS, biome(0x2A5878, 0x3A7A78, 0x1E7A70, 0x04211F, features(placed, carvers,
+                         UrmeerFeatures.LANTERN_FORESTS.placed(), UrmeerFeatures.LANTERN_MEADOWS.placed(), own("standard/ocean/glow_fields")),
+-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), new AmbientParticle(ParticleTypes.GLOW, 0.0025f)));
++                deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), snow(0.003f), new AmbientParticle(ParticleTypes.GLOW, 0.0016f)));
+         context.register(CRYSTAL_CHASM, biome(0x3A4488, 0x5A58A0, 0x4636A0, 0x0C0726, features(placed, carvers,
+                         UrmeerFeatures.CRYSTAL_SPIRES.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.CRYSTAL_BEDS.placed()),
+-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 5).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.02f)));
++                deep().add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 5).build(), snow(0.0035f)));
+     }
+ 
+     @SafeVarargs
+@@ -280,12 +280,17 @@ public final class UrmeerBiomes {
+                 .add(DeepFish.STORM_EEL.get(), 6, 1, 2);
+     }
+ 
++    /** Meeresschnee: Was oben lebte, rieselt unaufhörlich in die Tiefe. */
++    private static AmbientParticle snow(float much) {
++        return new AmbientParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.MARINE_SNOW.get(), much);
++    }
++
+     private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns) {
+         return biome(sky, fog, water, waterFog, generation, spawns, new AmbientParticle(ParticleTypes.UNDERWATER, 0.004f));
+     }
+ 
+     /** Ein Biom des Urmeers: Himmel, Dunst, Wasser und Wassernebel; was darin schwebt (ganz unten rieselt es aus der Höhe herab wie Schnee). */
+-    private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns, AmbientParticle adrift) {
++    private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns, AmbientParticle... adrift) {
+         return new Biome.BiomeBuilder()
+                 .hasPrecipitation(true)
+                 .temperature(0.6f)
 diff --git a/src/main/resources/assets/kingdomsatwar/beast/schlinger.beast b/src/main/resources/assets/kingdomsatwar/beast/schlinger.beast
 index 7a236f125cd61326b42a01df11e085177cc8c14c..b8795d153969de86be92c03d9bb955dd9b9574fc 100644
 GIT binary patch
@@ -251,4 +915,92 @@ ncmcbxi=(fFvtbLPTNXPv14~h9M(TF|EXJKG+dZ-vIW_|Tv;_*#
 
 delta 33
 pcmeBc;k>YmqhSl9TNWo516xjFX=+j4cHb<<ohsXpZD#c70|3rg42A#z
+
+diff --git a/src/main/resources/assets/kingdomsatwar/particles/marine_snow.json b/src/main/resources/assets/kingdomsatwar/particles/marine_snow.json
+new file mode 100644
+index 00000000..f300bdf4
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/particles/marine_snow.json
+@@ -0,0 +1,10 @@
++{
++  "textures": [
++    "kingdomsatwar:marine_snow_0",
++    "kingdomsatwar:marine_snow_1",
++    "kingdomsatwar:marine_snow_2",
++    "kingdomsatwar:marine_snow_3",
++    "kingdomsatwar:marine_snow_4",
++    "kingdomsatwar:marine_snow_5"
++  ]
++}
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_0.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_0.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5513d274bf08542a74e889c3cee4dfbba9531378
+GIT binary patch
+literal 104
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4^gUf1Ln`8u6Bfu@l)n$X
+zy|a3K*;=cDlgu~6)FhstTP$ubDIxLBz`&qp(frK^7#Pk3@+DNi_gl=sz`)??>gTe~
+HDWM4fhMgbv
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_1.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1b1ee36f4164bd8b5090b7f8a4700796e21b5f9
+GIT binary patch
+literal 117
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4Y&=~YLn`8u6BcMils=gB
+zcop;XrU|^MPR~}H@T^#M!t=>GtAdp*YUi5PJUF*lJY7;kBF@;rAZE#`%O98-Y!C58
+VGhDO@XJBAp@O1TaS?83{1OTkTCK&(#
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_2.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dda0a36fadddd30da406f9352c67218a9cd18ef
+GIT binary patch
+literal 194
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4Iz3$+Ln`8u6BI<(SQTid
+zUTyTQGN{!#!M4V#V5N_%-=Ud}jR$)h8x?s}j<W<8yt}vhrdE-VUr`d1!pZXn!3Wep
+zx+XO?I!5~W9Qb%~HUIASHdP-D&N#jo^59E58p_7jHk*fsM~R1rr~i=5mstsF#)l+U
+t^TiY;B_sr-CM4{TdA6XuC*wRL!{bY;B^sfL)eH;_44$rjF6*2UngFq_L_Gii
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_3.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_3.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..792d4b060f0d50d279106e6ee716b18c5f9249e9
+GIT binary patch
+literal 148
+zcmV;F0Biq=P)<h;3K|Lk000e1NJLTq000O8000OG1^@s6#1FoU00016Nkl<ZcwS>*
+zpek5(;8Mo9d#|RfI&dif!{Aj1F6F=Z^6TlFFTehuyZ5RQrho~?P?3|+XJBBEdi3hU
+z#ygK*+=Yp=z!-NPy;#e@z`%3o(TiPS4tk5I=XL;<BqeiAv9@3U0000<MNUMnLSTY#
+C96as-
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_4.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_4.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b85bafeb8ad3ef663e62a931383c73df30471561
+GIT binary patch
+literal 93
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4R6JcALn`8u6Bfu<e13Y}
+vH)osSA(o4x9UnHVd|WE0CmhHS*u}6eo?kkn<j^7p1_lOCS3j3^P6<r_HBcKy
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_5.png b/src/main/resources/assets/kingdomsatwar/textures/particle/marine_snow_5.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4e6fa50e2509d4b599af1b183d3da9bc09b9c3b
+GIT binary patch
+literal 87
+zcmeAS@N?(olHy`uVBq!ia0y~yVBi2@4mJh`h9ms@x)~T4<UCy*Ln`8u6BbBSe13Y}
+px2dgBWTAG-k!9T)mshYeOh3SP?w0RQQ3eJE22WQ%mvv4FO#qkd8RY-~
+
+literal 0
+HcmV?d00001
 
