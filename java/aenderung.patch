@@ -386,10 +386,18 @@ index 00000000..42feac7a
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-index 98421f30..e8e77423 100644
+index 98421f30..2f539a61 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
-@@ -168,6 +168,56 @@ final class HonourShowcase {
+@@ -25,6 +25,7 @@ import io.github.sirschrolli.kingdomsatwar.war.honour.Honours;
+ import io.github.sirschrolli.kingdomsatwar.war.honour.MemorialTabletBlockEntity;
+ import io.github.sirschrolli.kingdomsatwar.war.honour.Triumph;
+ import java.util.Deque;
++import java.util.List;
+ import java.util.function.DoubleFunction;
+ import java.util.function.IntConsumer;
+ import net.minecraft.client.Minecraft;
+@@ -168,6 +169,56 @@ final class HonourShowcase {
          lord.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
      }
  
