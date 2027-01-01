@@ -52,9 +52,15 @@ public class FairPropEntity extends Entity {
     void become(FairProp kind, int turn) {
         this.entityData.set(DATA_KIND, (byte) kind.ordinal());
         this.entityData.set(DATA_TURN, (byte) Math.floorMod(turn, 4));
-        this.setCustomName(kind == FairProp.PODIUM ? null : Component.translatable("fair.kingdomsatwar." + kind.id()));
+        this.setCustomName(kind == FairProp.PODIUM || kind.ball() ? null : Component.translatable("fair.kingdomsatwar." + kind.id()));
         this.refreshDimensions();
         this.setBoundingBox(this.makeBoundingBox());
+    }
+
+    /** Ein Stück vom Schmuck des Ballsaals. */
+    public void stand(FairProp kind, int turn, int value) {
+        this.become(kind, turn);
+        this.show(value, -1L);
     }
 
     /** Der Name einer Bude steht über ihrem Dach, nicht mitten im Gesicht des Händlers. */
@@ -112,21 +118,21 @@ public class FairPropEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level() instanceof ServerLevel && this.tickCount % 40 == 21 && !Fairs.knows(this)) {
+        if (this.level() instanceof ServerLevel && this.tickCount % 40 == 21 && !(this.kind().ball() ? io.github.sirschrolli.kingdomsatwar.festival.ball.Balls.knows(this) : Fairs.knows(this))) {
             this.discard();                                                                    // (das Fest ist vorbei)
         }
     }
 
     @Override
     public boolean isPickable() {
-        return true;
+        return !this.kind().ball();
     }
 
     /** Durch Tisch und Turm geht man nicht hindurch – durch eine Bude auch nicht; nur die Leute aus dem Dorf, die von ihr nichts wissen, sollen sich nicht daran festlaufen. */
     @Override
     public boolean canBeCollidedWith(@org.jspecify.annotations.Nullable Entity other) {
         FairProp kind = this.kind();
-        return kind.market() ? other instanceof Player : kind == FairProp.STRIKER || kind == FairProp.PIES || kind == FairProp.PODIUM;
+        return kind.market() || kind == FairProp.CANDLES ? other instanceof Player : kind == FairProp.STRIKER || kind == FairProp.PIES || kind == FairProp.PODIUM;
     }
 
     @Override

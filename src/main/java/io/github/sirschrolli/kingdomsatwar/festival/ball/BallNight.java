@@ -57,9 +57,13 @@ final class BallNight {
     private static final int FIRST = 70;
     private static final int GAP = 104;
     private static final int BOW = 52;
+    /** So weit stehen sie draußen hintereinander an. */
+    private static final double QUEUE = 1.6;
     /** So schnell (Blöcke je Tick) schreiten sie herein (die Bewegung läuft entsprechend schneller: {@code RevellerRenderer}), so weit vor dem Thron bleiben sie stehen. */
     static final double PACE = 0.0572;
     private static final double FRONT = 5.4;
+    /** So viel höher oder tiefer als im Saal darf es vor der Tür sein. */
+    private static final double STEPS = 3.2;
     /** Halb so weit gehen Herr und Dame auseinander, Hand in Hand. */
     private static final double HAND = BallDance.Figure.PROMENADE.wide;
     /** So lange wird zwischendurch geredet: vor dem ersten Tanz und danach (wer tanzen will, kann den Herold bitten). */
@@ -107,6 +111,7 @@ final class BallNight {
         /** 0 wartet draußen, 1 schreitet herein, 2 verneigt sich, 3 hat seinen Platz. */
         int step;
         int t;
+        boolean called;
 
         Couple(Guest lord, Guest lady, Component call, double depth) {
             this.lord = lord;
@@ -124,6 +129,7 @@ final class BallNight {
     final UUID town;
     final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
     final Ballroom room;
+    final BallDecor decor;
     final List<Guest> guests = new ArrayList<>();
     final List<RevellerEntity> cupbearers = new ArrayList<>();
     final List<RevellerEntity> cast = new ArrayList<>();
@@ -140,6 +146,9 @@ final class BallNight {
     final Set<UUID> served = new HashSet<>();
     /** Wer schon welchen Platz hat. */
     private final Map<RevellerEntity, Vec3> spots = new HashMap<>();
+    /** Hier ist gerade Platz gemacht worden (um zwei, die sich streiten, stehen alle im Kreis), und so weit. */
+    private @Nullable Vec3 ring;
+    private double wide;
     Stage stage = Stage.ENTRY;
     int t;
     int dances;
@@ -170,7 +179,7 @@ final class BallNight {
                 boolean lady = i == 1;
                 boolean ruler = lady == invited.female;
                 String name = ruler ? invited.name : invited.consort;
-                Vec3 at = hall.floor(level, hall.length() + 3.0 + number * 1.6, lady ? 0.7 : -0.7);
+                Vec3 at = this.way(level, hall.length() + 3.0 + number * QUEUE, lady ? -HAND : HAND);
                 RevellerEntity who = this.person(level, invited.realm != null && ruler ? "ball_ruler" : "ball_guest", lady, name, at, hall.toThrone());
                 if (who == null) {
                     throw new IllegalStateException("Kein Gast für den Ball");
@@ -184,13 +193,13 @@ final class BallNight {
             }
             Guest first = pair[invited.female ? 1 : 0];
             Guest second = pair[invited.female ? 0 : 1];
-            this.couples.add(new Couple(pair[0], pair[1], Component.translatable("ball.kingdomsatwar.call", first.who.getDisplayName(), second.who.getDisplayName()), hall.length() + 2.4));
+            this.couples.add(new Couple(pair[0], pair[1], Component.translatable("ball.kingdomsatwar.call", first.who.getDisplayName(), second.who.getDisplayName()), hall.length() + 3.0 + number * QUEUE));
             if (invited.realm != null) {
                 this.before.put(invited.realm, Goodwill.of(level, invited.realm, this.host));
             }
         }
         // die Spielleute: an der Wand, dem Thron am nächsten; die Mundschenke und der Herold
-        List<Vec3> near = new ArrayList<>(room.places());
+        List<Vec3> near = new ArrayList<>(room.aside());
         near.sort(Comparator.comparingDouble(hall::depth));
         for (int i = 0; i < 3; i++) {
             RevellerEntity who = this.person(level, "minstrel", i == 1, TownNames.citizen(random, i == 1), near.isEmpty() ? out : near.removeFirst(), hall.toDoor());
@@ -211,6 +220,7 @@ final class BallNight {
             }
         }
         hall.doors(level, true);
+        this.decor = new BallDecor(level, room);
     }
 
     private @Nullable RevellerEntity person(ServerLevel level, String trade, boolean female, String name, Vec3 at, float yaw) {
@@ -334,16 +344,23 @@ final class BallNight {
         if (this.t == 24 && this.herald != null) {
             this.herald.act("blaest");
         }
+        if (this.t % 20 == 5) {
+            this.room.hall().doors(level, true);                                               // (wer durch ist, macht sonst hinter sich zu)
+        }
         boolean all = true;
         for (int i = 0; i < this.couples.size(); i++) {
             Couple couple = this.couples.get(i);
-            if (couple.step == 0 && this.t >= FIRST + i * GAP) {
+            // (wer weiter hinten ansteht, geht früher los: In der Tür ist der Abstand dann bei allen gleich)
+            if (couple.step == 0 && this.t >= FIRST + i * (GAP - QUEUE / PACE)) {
                 couple.step = 1;
                 for (boolean lady : new boolean[] {false, true}) {
                     RevellerEntity who = couple.of(lady).who;
                     who.led(true);
                     who.loop(lady ? RevellerEntity.ESCORTED : RevellerEntity.ESCORT, level.getGameTime());
                 }
+            }
+            if (couple.step == 1 && !couple.called && couple.depth < this.room.hall().length() + 0.6) {
+                couple.called = true;
                 if (this.herald != null) {
                     this.herald.act(List.of("redet_a", "redet_b", "redet_c").get(i % 3));
                     level.playSound(null, this.herald.blockPosition(), ModSounds.humanYes(false), SoundSource.NEUTRAL, 1.1f, this.herald.getVoicePitch());
@@ -380,10 +397,17 @@ final class BallNight {
         for (boolean lady : new boolean[] {false, true}) {
             RevellerEntity who = couple.of(lady).who;
             // (vom Thron aus gesehen steht seine Rechte links)
-            Vec3 at = hall.floor(level, couple.depth, lady ? -HAND : HAND);
+            Vec3 at = this.way(level, couple.depth, lady ? -HAND : HAND);
             double y = Math.abs(at.y - who.getY()) < 0.05 ? at.y : Mth.lerp(0.3, who.getY(), at.y);
             who.lead(new Vec3(at.x, y, at.z), hall.toThrone());
         }
+    }
+
+    /** Eine Stelle auf dem Weg herein. (In der Tür ist für die Suche nach dem Boden kein Platz; sie fände das Dach, und dorthin schwebten sie.) */
+    private Vec3 way(ServerLevel level, double depth, double side) {
+        Hall hall = this.room.hall();
+        Vec3 at = hall.floor(level, depth, side);
+        return Math.abs(at.y - hall.floor()) > STEPS ? new Vec3(at.x, hall.floor(), at.z) : at;
     }
 
     private void release(Couple couple, String loop) {
@@ -394,17 +418,58 @@ final class BallNight {
 
     // ---------------------------------------------------------------- reden und trinken
 
-    /** Sucht ihm einen freien Platz neben der Tanzfläche. */
+    /** Sucht ihm einen freien Platz im Saal. */
     void settle(ServerLevel level, RevellerEntity who) {
+        this.settle(level, who, this.room.places());
+    }
+
+    private void settle(ServerLevel level, RevellerEntity who, List<Vec3> places) {
         who.led(false);
         who.loop("", 0L);
-        List<Vec3> free = new ArrayList<>(this.room.places());
+        List<Vec3> free = new ArrayList<>(places);
+        if (this.stage == Stage.ENTRY) {
+            // (auf dem Gang kommen noch die anderen herein)
+            List<Vec3> clear = free.stream().filter(at -> Math.abs(this.room.hall().side(at)) > 1.8).toList();
+            if (clear.size() > 4) {
+                free = new ArrayList<>(clear);
+            }
+        }
         this.spots.remove(who);
-        free.removeIf(at -> this.spots.values().stream().anyMatch(taken -> taken.distanceToSqr(at) < 0.9));
-        Vec3 to = free.isEmpty() ? this.room.hall().floor(level, FRONT, 0.0) : free.get(level.getRandom().nextInt(Math.min(free.size(), 14)));
+        // (auch nicht dort, wo die Spielleute stehen)
+        free.removeIf(at -> this.spots.values().stream().anyMatch(taken -> taken.distanceToSqr(at) < 0.9) || this.minstrels.stream().anyMatch(other -> other != who && other.distanceToSqr(at) < 1.2)
+                || this.herald != null && this.herald != who && this.herald.distanceToSqr(at) < 1.2);
+        if (this.ring != null) {
+            List<Vec3> clear = free.stream().filter(at -> !this.inside(at)).sorted(Comparator.comparingDouble(at -> at.distanceTo(this.ring))).toList();
+            if (!clear.isEmpty()) {
+                // (ganz vorn sieht man am besten)
+                free = new ArrayList<>(clear.subList(0, Math.min(6, clear.size())));
+            }
+        }
+        Vec3 to = free.isEmpty() ? this.room.hall().floor(level, FRONT, 0.0) : free.get(level.getRandom().nextInt(free.size()));
         this.spots.put(who, to);
         who.tool("");
         who.send(to, 0.46);
+    }
+
+    private boolean inside(Vec3 at) {
+        return this.ring != null && at.distanceTo(this.ring) < this.wide;
+    }
+
+    /** Alle machen Platz und schauen zu; in diesem Kreis steht nur noch, wer dazugehört ({@code null}: Es geht weiter wie zuvor). */
+    void makeRoom(ServerLevel level, @Nullable Vec3 center, double wide) {
+        this.ring = center;
+        this.wide = wide;
+        for (Guest guest : this.guests) {
+            if (!guest.gone && this.inside(guest.who.position()) && (this.trouble == null || !this.trouble.busy(guest.who))) {
+                this.settle(level, guest.who);
+            }
+        }
+        for (RevellerEntity who : this.cupbearers) {
+            if (!who.isRemoved() && this.inside(who.position()) && (this.trouble == null || !this.trouble.busy(who))) {
+                Vec3 away = who.position().subtract(center).multiply(1.0, 0.0, 1.0);
+                who.send(center.add((away.lengthSqr() < 0.01 ? this.room.floor().beside() : away.normalize()).scale(wide + 0.3)), 0.44);
+            }
+        }
     }
 
     private void mingle(ServerLevel level, @Nullable ServerPlayer host) {
@@ -419,13 +484,20 @@ final class BallNight {
                     who.tool("k_cup");
                     who.loop("haelt_kelch", level.getGameTime());
                 }
-                if (random.nextInt(240) == 0) {
-                    who.act(who.tool().isEmpty() ? List.of("redet_a", "redet_b", "lacht", "nickt").get(random.nextInt(4)) : random.nextInt(3) == 0 ? "redet_a" : "stoesst_an");
+                if (random.nextInt(240) == 0 && this.ring == null) {
+                    boolean toast = !who.tool().isEmpty() && random.nextInt(3) > 0;
+                    who.act(toast ? "stoesst_an" : List.of("redet_a", "redet_b", "lacht", "nickt").get(random.nextInt(who.tool().isEmpty() ? 4 : 1)));
+                    if (toast) {
+                        level.playSound(null, who.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.45f, 1.9f);
+                    } else {
+                        // (leise Stimmen, mal hier, mal da)
+                        level.playSound(null, who.blockPosition(), ModSounds.humanYes(guest.lady), SoundSource.NEUTRAL, 0.32f, who.getVoicePitch());
+                    }
                 }
-                if (random.nextInt(520) == 0) {
+                if (random.nextInt(520) == 0 && this.ring == null) {
                     this.settle(level, who);
                 } else if (who.tickCount % 10 == 0) {
-                    who.face(this.company(who));
+                    who.face(this.ring != null ? this.ring.add(0.0, 1.5, 0.0) : this.company(who));
                 }
             }
         }
@@ -433,6 +505,7 @@ final class BallNight {
         if (this.trouble != null) {
             if (!this.trouble.tick(level, host)) {
                 this.trouble = null;
+                this.makeRoom(level, null, 0.0);
                 this.t = Math.min(this.t, PAUSE - 500);
             }
             return;                                                                            // (so lange tanzt niemand)
@@ -473,7 +546,10 @@ final class BallNight {
                     if (!guest.gone) {
                         Vec3 at = guest.who.position();
                         Vec3 way = who.position().subtract(at).multiply(1.0, 0.0, 1.0);
-                        who.send(at.add(way.normalize().scale(1.25)), 0.44);
+                        Vec3 to = at.add(way.normalize().scale(1.25));
+                        if (!this.inside(to)) {
+                            who.send(to, 0.44);
+                        }
                     }
                 }
             }
@@ -499,6 +575,7 @@ final class BallNight {
     private void summon(ServerLevel level) {
         this.stage(Stage.CALL);
         this.wanted = false;
+        this.ring = null;
         this.say(level, Component.translatable("ball.kingdomsatwar.hint.dance").withStyle(ChatFormatting.GOLD));
         int pair = 0;
         for (Couple couple : this.couples) {
@@ -517,7 +594,7 @@ final class BallNight {
         }
         this.spots.clear();
         for (RevellerEntity who : this.cupbearers) {
-            this.settle(level, who);
+            this.settle(level, who, this.room.aside());
             who.tool("k_tray");
             who.loop("serviert", level.getGameTime());
         }
@@ -586,7 +663,9 @@ final class BallNight {
                 continue;
             }
             BallDance.Step step = guest.who.step(floor, level.getGameTime() - this.since);
-            guest.who.lead(step.at(), step.yaw());
+            // (wer noch nicht ganz auf seinem Platz war, holt das in den ersten Takten auf)
+            Vec3 way = step.at().subtract(guest.who.position());
+            guest.who.lead(way.lengthSqr() > 0.09 ? guest.who.position().add(way.scale(0.3 / way.length())) : step.at(), step.yaw());
             for (double bow : BallDance.BOWS) {
                 if (this.lastBeat < bow && beat >= bow) {
                     guest.who.act(guest.lady ? "knickst" : "verneigt");
@@ -720,7 +799,7 @@ final class BallNight {
         player.setData(Fairground.REVEL, new Revel(Revel.Kind.BALL, this.since, floor.center(), 0.0f, slot, floor.code()));
         player.sendOverlayMessage(Component.translatable("ball.kingdomsatwar.dance.join").withStyle(ChatFormatting.GOLD));
         // der andere macht Platz, schaut zu und klatscht
-        List<Vec3> free = this.room.places();
+        List<Vec3> free = this.room.aside();
         other.who.led(false);
         other.who.loop("", 0L);
         other.who.send(free.isEmpty() ? other.who.position() : Collections.min(free, Comparator.comparingDouble(at -> at.distanceToSqr(other.who.position()))), 0.5);
@@ -818,6 +897,8 @@ final class BallNight {
             CrownTunePayload.stop(level, this.room.floor().center());
         }
         this.trouble = null;
+        this.ring = null;
+        this.room.hall().doors(level, true);
         this.stage(Stage.LEAVES);
         RandomSource random = level.getRandom();
         for (RevellerEntity who : this.cast) {

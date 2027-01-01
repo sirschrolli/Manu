@@ -77,6 +77,15 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
     /** Der Boden der Puppenbühne und die halbe Höhe einer Puppe (Punkte). */
     private static final float BOARDS = 17.2f;
     private static final float PUPPET = 7.0f;
+    /** Der Kerzenleuchter im Ballsaal: wo seine Flammen brennen (Punkte: wie weit außen, wie hoch außen und in der Mitte – siehe tools/kueche/festsaal.py), und wie viel größer er im Spiel steht. */
+    private static final float ARM = 6.3f;
+    private static final float OUTER = 24.6f;
+    private static final float INNER = 28.6f;
+    private static final float CANDLES = 1.05f;
+    private static final int FLAMES = 6;
+    /** Die Rosengirlande: So viele Punkte ist ihr Modell von Ende zu Ende lang, so hoch liegen die Enden; weiter weg als so wird sie nicht gezeichnet. */
+    private static final float SWAG = 80.0f;
+    private static final float ENDS = 15.0f;
 
     private final ItemModelResolver items;
 
@@ -103,7 +112,7 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
     /** Bei den Spielen steht das meiste weit neben der Mitte; eine Bude, die man nicht sieht, wird nicht gezeichnet. */
     @Override
     protected boolean affectedByCulling(FairPropEntity entity) {
-        return entity.kind().market();
+        return entity.kind().market() || entity.kind().ball();
     }
 
     @Override
@@ -124,6 +133,8 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
             case PODIUM -> new String[] {"podium"};
             case FORTUNE -> new String[] {"tent_fortune", "roof_fortune", "lamp"};
             case STAGE -> new String[] {"stage", "roof_stage", "puppet_knight", "puppet_dragon", "lamp"};
+            case CANDLES -> new String[] {"candles", "flame"};
+            case ROSES -> new String[] {"roses", "roses_left"};
             case SWEETS, SPICES, ARMS, ANIMALS, CLOTH, MAPS -> new String[] {"stall_" + kind.id(), "roof_" + kind.id(), "lamp"};
             case PIES -> {
                 java.util.Set<String> names = new java.util.LinkedHashSet<>(java.util.List.of("table", "plate", "pie_0"));
@@ -206,6 +217,8 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
                 lamp(state, poseStack, collector, 0.55f, 1.75f, -1.35f);
             }
             case STAGE -> stage(state, poseStack, collector);
+            case CANDLES -> candles(state, poseStack, collector, camera, turn);
+            case ROSES -> roses(state, poseStack, collector);
             case SWEETS, SPICES, ARMS, ANIMALS, CLOTH, MAPS -> {
                 put(state, "stall_" + state.kind.id(), poseStack, collector, 0.0f, 0.0f, 0.0f, 0.0f, STALL);
                 put(state, "roof_" + state.kind.id(), poseStack, collector, 0.0f, 2.0f * STALL, 0.0f, 0.0f, STALL);
@@ -277,6 +290,42 @@ public class FairPropRenderer extends EntityRenderer<FairPropEntity, FairPropRen
         stack.translate(0.0f, PUPPET * p, 0.0f);
         stack.scale(THEATRE, THEATRE, THEATRE);
         part.submit(stack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        stack.popPose();
+    }
+
+    /** Der Kerzenleuchter: Jede Flamme flackert für sich, und um sie ist ein warmer Schein. */
+    private static void candles(State state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera, float turn) {
+        put(state, "candles", stack, collector, 0.0f, 0.0f, 0.0f, 0.0f, CANDLES);
+        Vector3f[] tips = new Vector3f[FLAMES];
+        float[] big = new float[FLAMES];
+        float clock = (float) (state.clock % 24000.0);
+        for (int i = 0; i < FLAMES; i++) {
+            float own = (float) (i * 2.1 + state.x * 3.7 + state.z * 1.9);
+            float a = Mth.TWO_PI * i / (FLAMES - 1) - Mth.HALF_PI;
+            float arm = i == FLAMES - 1 ? 0.0f : ARM;
+            tips[i] = new Vector3f(Mth.cos(a) * arm, i == FLAMES - 1 ? INNER : OUTER, Mth.sin(a) * arm).mul(CANDLES / 16.0f);
+            big[i] = 1.0f + 0.10f * Mth.sin(clock * 0.71f + own) + 0.07f * Mth.sin(clock * 1.63f + own * 2.3f);
+            put(state, "flame", stack, collector, tips[i].x, tips[i].y, tips[i].z, 0.0f, CANDLES * 0.82f * big[i], LightCoordsUtil.FULL_BRIGHT);
+        }
+        Vector3f right = new Vector3f(1.0f, 0.0f, 0.0f).rotate(camera.orientation).rotateY(-turn * Mth.DEG_TO_RAD);
+        Vector3f up = new Vector3f(0.0f, 1.0f, 0.0f).rotate(camera.orientation).rotateY(-turn * Mth.DEG_TO_RAD);
+        collector.submitCustomGeometry(stack, ColorGlow.GLOW, (pose, buffer) -> {
+            for (int i = 0; i < FLAMES; i++) {
+                Vector3f center = tips[i].add(0.0f, 0.12f, 0.0f, new Vector3f());
+                ColorGlow.halo(pose.pose(), buffer, center, right, up, 0.42f * big[i], ARGB.color(34, 0xFFA040), 12);
+                ColorGlow.halo(pose.pose(), buffer, center, right, up, 0.17f * big[i], ARGB.color(74, 0xFFC060), 10);
+            }
+        });
+    }
+
+    /** Die Rosengirlande von Säule zu Säule: zwei Hälften, in der Mitte hängt sie am tiefsten (die Naht liegt im Modell bei x = −12, bei der linken bei x = 28). */
+    private static void roses(State state, PoseStack stack, SubmitNodeCollector collector) {
+        float size = state.value / SWAG;
+        float sway = Mth.sin((float) (state.clock % 24000.0) * 0.05f + (float) state.x) * 1.2f;
+        stack.pushPose();
+        stack.rotate(Axis.XP.rotationDegrees(sway));
+        put(state, "roses", stack, collector, 20.0f / 16.0f * size, -ENDS / 16.0f * size, 0.0f, 0.0f, size);
+        put(state, "roses_left", stack, collector, -20.0f / 16.0f * size, -ENDS / 16.0f * size, 0.0f, 0.0f, size);
         stack.popPose();
     }
 

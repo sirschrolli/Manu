@@ -179,6 +179,7 @@ final class Showcase {
                 case "kroenungsgaeste" -> CrownShowcase.guests(steps);
                 case "kroenungszug" -> CrownShowcase.parade(steps);
                 case "ball_einzug" -> BallShowcase.entry(steps);
+                case "ball_saal" -> BallShowcase.hall(steps);
                 case "ball_tanz" -> BallShowcase.dance(steps);
                 case "ball_gastgeber" -> BallShowcase.host(steps);
                 case "ball_gaeste" -> BallShowcase.talk(steps);

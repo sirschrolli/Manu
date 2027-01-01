@@ -12,16 +12,21 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.crown.Crownings;
 import io.github.sirschrolli.kingdomsatwar.festival.crown.Hall;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.FairProp;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.FairPropEntity;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.war.PlayerRealms;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -72,15 +77,36 @@ public final class Balls {
         private static final Entry NONE = new Entry(-1000L, -1L, BlockPos.ZERO, 0);
     }
 
-    /** An der Oberwelt: wer wann zum Ball geladen hat. */
+    /** An der Oberwelt: wer wann zum Ball geladen hat, und wo gerade das Licht eines Festes in der Luft steht. */
     public static final class Book {
-        public static final Codec<Book> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Entry.CODEC).xmap(Book::new, b -> Map.copyOf(b.entries));
+        public static final Codec<Book> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Entry.CODEC).optionalFieldOf("hosts", Map.of()).forGetter(b -> Map.copyOf(b.entries)),
+                GlobalPos.CODEC.listOf().optionalFieldOf("lights", List.of()).forGetter(b -> List.copyOf(b.lights))
+        ).apply(i, Book::new));
         private final Map<UUID, Entry> entries = new HashMap<>();
+        private final Set<GlobalPos> lights = new LinkedHashSet<>();
 
         public Book() {}
 
-        private Book(Map<UUID, Entry> entries) {
+        private Book(Map<UUID, Entry> entries, List<GlobalPos> lights) {
             this.entries.putAll(entries);
+            this.lights.addAll(lights);
+        }
+    }
+
+    /** Merkt sich die Lichter eines Festes (oder vergisst sie, weil sie aus sind). */
+    static void lights(MinecraftServer server, List<GlobalPos> lights, boolean on) {
+        Book book = server.overworld().getData(Fairground.BALLS);
+        if (on ? book.lights.addAll(lights) : lights.stream().filter(book.lights::remove).count() > 0) {
+            server.overworld().setData(Fairground.BALLS, book);
+        }
+    }
+
+    /** Lichter, zu denen kein Ball mehr gehört (das Spiel ging mittendrin aus): Sobald dort jemand ist, gehen sie aus. */
+    private static void sweep(MinecraftServer server) {
+        Book book = server.overworld().getData(Fairground.BALLS);
+        if (!book.lights.isEmpty()) {
+            lights(server, book.lights.stream().filter(light -> RUNNING.values().stream().noneMatch(night -> night.decor.lights().contains(light)) && BallDecor.dark(server, light)).toList(), false);
         }
     }
 
@@ -193,8 +219,12 @@ public final class Balls {
         return null;
     }
 
-    private static void begin(ServerPlayer host, Town town, Ballroom room) {
+    private static void begin(ServerPlayer host, Town town, Ballroom wide) {
         Court.rest(host);
+        // (kommen weniger Paare, als Platz hätten, tanzen sie auf einer kleineren Bahn)
+        int pairs = BallNight.invited(host.level(), host.getUUID(), wide.floor().pairs()).size();
+        Ballroom fitted = pairs < wide.floor().pairs() ? Ballroom.measure(host.level(), wide.hall(), pairs) : wide;
+        Ballroom room = fitted == null ? wide : fitted;
         RUNNING.put(host.getUUID(), new BallNight(host.level(), host, town, room));
         host.sendSystemMessage(Component.translatable("ball.kingdomsatwar.begins").withStyle(ChatFormatting.GOLD));
         Achievements.grant(host, "kingdoms/ball");
@@ -220,12 +250,14 @@ public final class Balls {
         }
         if (server.getTickCount() % 40 == 29) {
             dusk(server);
+            sweep(server);
         }
         for (Map.Entry<UUID, BallNight> entry : List.copyOf(RUNNING.entrySet())) {
             BallNight night = entry.getValue();
             ServerLevel level = server.getLevel(night.dimension);
             if (level == null || Towns.of(server).byId(night.town) == null) {
                 night.vanish();
+                night.decor.away(server);
                 RUNNING.remove(entry.getKey());
                 continue;
             }
@@ -233,6 +265,8 @@ public final class Balls {
                 night.bye();
             }
             if (!night.tick(level, server.getPlayerList().getPlayer(entry.getKey()))) {
+                night.decor.away(server);
+                night.room.hall().doors(level, false);
                 RUNNING.remove(entry.getKey());
             }
         }
@@ -263,6 +297,8 @@ public final class Balls {
                 } else {
                     begin(host, town, room);
                 }
+            } else if (hour >= DUSK && hour < DUSK + 40L && !RUNNING.containsKey(host.getUUID())) {
+                host.sendSystemMessage(Component.translatable("ball.kingdomsatwar.waiting").withStyle(ChatFormatting.GOLD));
             }
         }
     }
@@ -281,7 +317,7 @@ public final class Balls {
     }
 
     public static boolean knows(Entity who) {
-        return of(who) != null;
+        return who instanceof FairPropEntity thing ? RUNNING.values().stream().anyMatch(night -> night.decor.has(thing)) : of(who) != null;
     }
 
     public static boolean running(UUID host) {
@@ -314,6 +350,7 @@ public final class Balls {
                 night.leave(level);
             }
             night.vanish();
+            night.decor.away(server);
         }
         RUNNING.clear();
     }
@@ -361,6 +398,16 @@ public final class Balls {
     public static @Nullable BallFloor floor(UUID host) {
         BallNight night = RUNNING.get(host);
         return night == null ? null : night.room.floor();
+    }
+
+    /** Wie viele Leuchter (oder Girlanden) gerade im Saal sind, und wie viele Lichter in der Luft. */
+    public static int decor(UUID host, FairProp kind) {
+        BallNight night = RUNNING.get(host);
+        return night == null ? 0 : night.decor.count(kind);
+    }
+
+    public static List<GlobalPos> lit(MinecraftServer server) {
+        return List.copyOf(server.overworld().getData(Fairground.BALLS).lights);
     }
 
     /** Wie weit der Abend ist (leer: keiner). */

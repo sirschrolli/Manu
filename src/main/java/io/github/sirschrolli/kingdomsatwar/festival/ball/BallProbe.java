@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Was Prüfungen und Vorführungen vom laufenden Ball wissen wollen. */
@@ -49,6 +50,12 @@ public final class BallProbe {
         }
     }
 
+    /** Beim wievielten Achtel der Tanz gerade ist (−1: Es wird nicht getanzt). */
+    public static double beat(ServerPlayer host) {
+        BallNight night = Balls.night(host.getUUID());
+        return night == null || night.stage != BallNight.Stage.DANCE ? -1.0 : night.beat(host.level());
+    }
+
     public static void bye(UUID host) {
         BallNight night = Balls.night(host);
         if (night != null) {
@@ -75,6 +82,14 @@ public final class BallProbe {
     public static boolean calm(UUID host) {
         BallNight night = Balls.night(host);
         return night == null || night.trouble == null;
+    }
+
+    /** Für Vorführungen: Hier stehen nur die, um die es geht. */
+    public static void clear(ServerPlayer host, Vec3 center, double wide) {
+        BallNight night = Balls.night(host.getUUID());
+        if (night != null) {
+            night.makeRoom(host.level(), center, wide);
+        }
     }
 
     /** Alle Beteiligten stehen gleich da, wo es losgeht. */

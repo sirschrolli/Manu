@@ -47,6 +47,11 @@ final class CourtShowcase {
 
     /** Die Siedlung mit Banner, Thronsaal und ein paar Häusern; der Graf ist da. */
     static void town(Deque<Step> steps, int[] y, boolean hall) {
+        town(steps, y, hall, 0, HonourShowcase::crown);
+    }
+
+    /** Mit diesem Entwurf des Thronsaals (0: der schlichte aus den ersten Fassungen, 1: die Königshalle, die man heute baut); {@code dress}: was der Burgherr trägt. */
+    static void town(Deque<Step> steps, int[] y, boolean hall, int design, java.util.function.Consumer<ServerPlayer> dress) {
         HonourShowcase.land(steps, y, 2_600, true);
         steps.add(HonourShowcase.look(y, 0.0, 26.0, 52.0, 0.0, 0.0, 0.0));
         double[][] trees = {{-7, -19}, {8, -20}, {-20, -24}, {21, -25}, {-34, 2}, {35, 0}, {-30, 24}, {31, 26}, {-31, 44}, {32, 46}};
@@ -59,7 +64,7 @@ final class CourtShowcase {
             });
         }
         steps.add(Step.server(level -> {
-            LORD[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(HonourShowcase.OX + 1.0, y[0], HonourShowcase.OZ + 6.5), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL, HonourShowcase::crown);
+            LORD[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(HonourShowcase.OX + 1.0, y[0], HonourShowcase.OZ + 6.5), 0.0f, ItemStack.EMPTY, GameType.SURVIVAL, dress);
             BlockPos banner = new BlockPos(HonourShowcase.OX, y[0], HonourShowcase.OZ);
             BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
             level.setBlock(banner, lower, Block.UPDATE_ALL);
@@ -68,7 +73,7 @@ final class CourtShowcase {
             Town town = Towns.of(level.getServer()).byOwner(LORD[0].getUUID());
             HOME[0] = town;
             if (hall) {
-                TownManager.buildInstantly(level, town, BuildingType.THRONE_HALL, new BlockPos(HonourShowcase.OX, y[0], HonourShowcase.OZ + HALL), Rotation.NONE);
+                TownManager.buildInstantly(level, town, BuildingType.THRONE_HALL, design, new BlockPos(HonourShowcase.OX, y[0], HonourShowcase.OZ + HALL), Rotation.NONE);
             }
             HonourShowcase.lot(level, y[0], town, BuildingType.TOWNHOUSE, -1, 20, 2);
             HonourShowcase.lot(level, y[0], town, BuildingType.HOUSE, -1, 20, -10);

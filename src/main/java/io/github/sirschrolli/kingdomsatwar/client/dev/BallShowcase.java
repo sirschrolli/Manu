@@ -1,6 +1,8 @@
 package io.github.sirschrolli.kingdomsatwar.client.dev;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
+import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
 import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.court.Nobles;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
@@ -9,7 +11,9 @@ import io.github.sirschrolli.kingdomsatwar.festival.ball.BallProbe;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.Balls;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
+import io.github.sirschrolli.kingdomsatwar.registry.Crowning;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.war.Goodwill;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import java.util.Deque;
@@ -19,8 +23,14 @@ import java.util.function.IntConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.phys.Vec3;
 
 /** Vorführungen zum Hofball: der Einzug, der Schreittanz, der Springtanz, mit einem Spieler, die Gäste von nahem, ein Gespräch und die beiden Zwischenfälle. */
@@ -31,6 +41,20 @@ final class BallShowcase {
 
     private static ServerPlayer lord() {
         return CourtShowcase.LORD[0];
+    }
+
+    /** Im Festgewand: Krone und Wams statt der Rüstung (der Mantel kommt dazu, wenn er da ist). */
+    private static void dress(ServerPlayer lord) {
+        lord.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
+        lord.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, 0x24408F));
+        lord.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, 0x25232E));
+        lord.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, 0x4A2E1B));
+    }
+
+    private static ItemStack dyed(Item item, int color) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
+        return stack;
     }
 
     private static void server(Runnable run) {
@@ -52,7 +76,7 @@ final class BallShowcase {
 
     /** Abends im Thronsaal; der Gastgeber sitzt auf seinem Thron, und die Gäste kommen ({@code beat}: −2 mit Einzug, −1 sie sind schon da, sonst tanzen sie schon ab diesem Achtel). */
     private static void begin(Deque<Step> steps, int[] y, double beat) {
-        CourtShowcase.town(steps, y, true);
+        CourtShowcase.town(steps, y, true, 1, BallShowcase::dress);
         steps.add(HonourShowcase.look(y, 0.5, 5.6, HALL - 6.0, 0.5, 3.0, HALL + 6.0));
         steps.add(Step.command("time set 13600"));
         steps.add(Step.waitTicks(50));
@@ -63,6 +87,7 @@ final class BallShowcase {
             Nobles.swear(lord(), "schwanau", null);
             Goodwill.set(level, Realm.byId("eisenmark"), lord().getUUID(), 30);
             Goodwill.set(level, Realm.byId("rabenstein"), lord().getUUID(), -25);
+            WornAccessories.set(lord(), WornAccessories.of(lord()).with(AccessorySlot.CLOAK.first(), new ItemStack(Crowning.ROYAL_MANTLE.get())));
             BlockPos throne = new BlockPos(HonourShowcase.OX, y[0] + 4, HonourShowcase.OZ + HALL + 8);
             lord().stopRiding();
             SeatEntity.sit(level, throne, ModBlocks.THRONE.get().seatHeight(), Direction.NORTH, lord());
@@ -91,9 +116,9 @@ final class BallShowcase {
     static void entry(Deque<Step> steps) {
         int[] y = new int[1];
         begin(steps, y, -2.0);
-        film(steps, y, "film_einzug", 300, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -5.2, 1.9, 2.5), at(y, -4.4, 1.5, 2.1), t), HonourShowcase.mix(at(y, 6.0, 0.0, 1.5), at(y, 2.0, 0.0, 1.2), t)});
+        film(steps, y, "film_einzug", 330, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -6.6, 1.1, 5.0), at(y, -5.2, 0.5, 2.5), t), HonourShowcase.mix(at(y, 7.0, 0.0, 2.4), at(y, 0.0, 0.0, 1.2), t)});
         steps.add(Step.screenshot("einzug_throngang"));
-        film(steps, y, "film_verneigt", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -2.6, -3.4, 1.9), at(y, -3.8, -3.2, 1.8), t), at(y, -4.0, 0.0, 1.0)});
+        film(steps, y, "film_verneigt", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, -5.9, -1.2, 2.2), at(y, -5.3, 1.0, 1.9), t), at(y, -2.4, 0.0, 1.05)});
         steps.add(Step.screenshot("einzug_verneigt"));
         steps.add(leave());
     }
@@ -102,28 +127,48 @@ final class BallShowcase {
     // Der Tanz
     // =====================================================================================
 
+    /** Der Tanz springt zu diesem Achtel, und von dort an wird gefilmt (im Protokoll steht, wo genau: So passt im Film die Musik dazu). */
+    private static void dance(Deque<Step> steps, int[] y, String name, double beat, int ticks, IntConsumer every, DoubleFunction<Vec3[]> path) {
+        steps.add(Step.once(minecraft -> server(() -> BallProbe.skip(lord(), beat - 0.6))));
+        steps.add((minecraft, t) -> {
+            server(BallShowcase::led);
+            return t > 2;
+        });
+        film(steps, y, name, ticks, f -> {
+            if (f == 0) {
+                server(() -> KingdomsAtWar.LOGGER.info("[Showcase] {} beginnt bei Achtel {}", name, BallProbe.beat(lord())));
+            }
+            every.accept(f);
+        }, path);
+        steps.add(Step.screenshot(name.replace("film_", "tanz_")));
+    }
+
     static void dance(Deque<Step> steps) {
         int[] y = new int[1];
         begin(steps, y, 6.0);
-        steps.add(at2(y, 7.0, -3.6, 4.2, -1.0, 0.0, 0.8));
+        steps.add(at2(y, 7.6, -2.4, 4.6, -2.0, 0.0, 0.6));
         steps.add(Step.waitTicks(20));
         steps.add(Step.screenshot("tanz_weit"));
-        film(steps, y, "film_schreiten", 200, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.0, -3.6, 4.2), at(y, 6.0, 3.4, 3.4), t), at(y, -0.5, 0.0, 0.9)});
-        film(steps, y, "film_nahe", 130, f -> { }, t -> follow(y, 0, 2.6, 1.5));
-        steps.add(Step.screenshot("tanz_paar"));
-        steps.add(Step.once(minecraft -> server(() -> BallProbe.skip(lord(), 66.0))));
+        IntConsumer none = f -> { };
+        dance(steps, y, "film_schreiten", 32.0, 228, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.6, -2.6, 4.6), at(y, 6.4, 2.2, 3.2), t), at(y, -1.2, 0.0, 0.9)});
+        dance(steps, y, "film_drehen", 64.0, 120, none, t -> new Vec3[] {HonourShowcase.mix(at(y, -6.6, 2.4, 4.0), at(y, -5.8, 0.9, 3.2), t), at(y, 0.8, 0.0, 0.7)});
+        dance(steps, y, "film_verbeugen", 240.0, 116, none, t -> follow(y, 1, 3.5, 1.6));
+        dance(steps, y, "film_springtanz", 256.0, 130, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.9, 2.5, 3.5), at(y, 6.3, -1.9, 2.9), t), at(y, 0.2, 0.0, 1.0)});
+        dance(steps, y, "film_tausch", 285.76, 110, none, t -> follow(y, 2, 3.5, 1.6));
+        dance(steps, y, "film_wirbel", 315.52, 110, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 1.9, 2.5, 6.6), at(y, -1.3, 2.3, 7.0), t), at(y, 0.0, 0.3, 0.4)});
+        dance(steps, y, "film_schluss", 352.72, 236, none, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.4, -2.4, 3.0), at(y, 7.6, 1.7, 4.2), t), at(y, -0.2, 0.0, 0.9)});
+        steps.add(leave());
+    }
+
+    /** Der festlich geschmückte Saal, ehe die Gäste da sind: vom Tor hinauf zum Thron. */
+    static void hall(Deque<Step> steps) {
+        int[] y = new int[1];
+        begin(steps, y, -2.0);
+        film(steps, y, "film_saal", 110, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 7.4, 0.9, 2.3), at(y, 2.6, -0.5, 2.9), t), HonourShowcase.mix(at(y, -4.0, -0.6, 2.4), at(y, -8.0, 0.0, 3.5), t)});
+        steps.add(Step.screenshot("saal"));
+        steps.add(HonourShowcase.look(y, 3.0, 3.0, HALL + 2.0, -4.6, 2.2, HALL - 1.0));
         steps.add(Step.waitTicks(4));
-        film(steps, y, "film_drehen", 150, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 5.6, 3.2, 2.9), at(y, 5.0, 2.2, 2.4), t), at(y, 0.4, 0.0, 0.9)});
-        steps.add(Step.screenshot("tanz_drehen"));
-        steps.add(Step.once(minecraft -> server(() -> BallProbe.skip(lord(), 241.0))));
-        steps.add(Step.waitTicks(4));
-        film(steps, y, "film_springtanz", 260, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.4, -3.3, 3.2), at(y, 5.2, 0.4, 2.2), t), at(y, 0.0, 0.0, 1.0)});
-        steps.add(Step.screenshot("tanz_sprung"));
-        film(steps, y, "film_tausch", 200, f -> { }, t -> follow(y, 1, 3.1, 1.6));
-        steps.add(Step.screenshot("tanz_tausch"));
-        steps.add(Step.once(minecraft -> server(() -> BallProbe.skip(lord(), 364.0))));
-        steps.add(Step.waitTicks(4));
-        film(steps, y, "film_schluss", 160, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.2, 3.3, 2.7), at(y, 5.0, 1.0, 2.1), t), at(y, 0.0, 0.0, 1.0)});
+        steps.add(Step.screenshot("saal_leuchter"));
         steps.add(leave());
     }
 
@@ -138,11 +183,7 @@ final class BallShowcase {
         if (floor == null || all.size() < pair * 2 + 2) {
             return new Vec3[] {at(y, 5.0, 0.0, 2.0), at(y, 0.0, 0.0, 1.0)};
         }
-        Vec3 middle = all.get(pair * 2).position().add(all.get(pair * 2 + 1).position()).scale(0.5);
-        Vec3 in = floor.center().subtract(middle).multiply(1.0, 0.0, 1.0);
-        Vec3 side = new Vec3(in.z, 0.0, -in.x).normalize();
-        Vec3 from = middle.add(in.normalize().scale(far * 0.8)).add(side.scale(-far * 0.62));
-        return new Vec3[] {from.add(0.0, high, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ), middle.add(0.0, 1.05, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ)};
+        return follow(y, pair, all.get(pair * 2).position(), all.get(pair * 2 + 1).position(), far, high);
     }
 
     /** Der Gastgeber tanzt mit der Herzogin. */
@@ -158,19 +199,8 @@ final class BallShowcase {
             Balls.hurry(lord(), 8.0);
         }));
         IntConsumer moves = f -> server(BallShowcase::led);
-        steps.add((minecraft, t) -> {
-            server(BallShowcase::led);
-            return t > 30;
-        });
-        film(steps, y, "film_gastgeber", 180, moves, t -> host(y, 2.9, 1.7));
-        steps.add(Step.screenshot("tanz_gastgeber"));
-        steps.add(Step.once(minecraft -> server(() -> BallProbe.skip(lord(), 256.0))));
-        steps.add((minecraft, t) -> {
-            server(BallShowcase::led);
-            return t > 6;
-        });
-        film(steps, y, "film_gastgeber_springt", 190, moves, t -> host(y, 3.1, 1.8));
-        steps.add(Step.screenshot("tanz_gastgeber_springt"));
+        dance(steps, y, "film_gastgeber", 96.0, 180, moves, t -> host(y, 3.5, 1.75));
+        dance(steps, y, "film_mittanz", 300.64, 150, moves, t -> host(y, 3.5, 1.7));
         steps.add(leave());
     }
 
@@ -199,9 +229,9 @@ final class BallShowcase {
     private static Vec3[] follow(int[] y, int pair, Vec3 one, Vec3 two, double far, double high) {
         BallFloor floor = Balls.floor(lord().getUUID());
         Vec3 middle = one.add(two).scale(0.5);
+        // (innen im Kreis ist Platz: Von dort aus schwenkt sie mit dem Paar mit; weiter außen ginge das nächste Paar mitten durch sie hindurch)
         Vec3 in = floor.center().subtract(middle).multiply(1.0, 0.0, 1.0);
-        Vec3 side = new Vec3(in.z, 0.0, -in.x).normalize();
-        Vec3 from = middle.add(in.normalize().scale(far * 0.8)).add(side.scale(-far * 0.62));
+        Vec3 from = middle.add(in.normalize().scale(Math.min(far, in.length() + 0.35)));
         return new Vec3[] {from.add(0.0, high, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ), middle.add(0.0, 1.05, 0.0).subtract(HonourShowcase.OX, y[0], HonourShowcase.OZ)};
     }
 
@@ -214,7 +244,7 @@ final class BallShowcase {
         int[] y = new int[1];
         begin(steps, y, -1.0);
         steps.add(Step.waitTicks(90));
-        film(steps, y, "film_reden", 160, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 6.0, 0.6, 2.2), at(y, 3.4, -0.6, 1.9), t), HonourShowcase.mix(at(y, -2.0, 3.4, 1.2), at(y, -2.0, -3.4, 1.2), t)});
+        film(steps, y, "film_reden", 160, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 8.4, -2.0, 2.9), at(y, 6.6, 1.8, 2.3), t), HonourShowcase.mix(at(y, 0.0, 1.6, 1.0), at(y, 0.0, -1.2, 1.1), t)});
         for (int i = 0; i < 8; i++) {
             int number = i;
             steps.add(Step.command("tick freeze"));
@@ -261,6 +291,10 @@ final class BallShowcase {
             lord().snapTo(floor.center().x, floor.center().y, floor.center().z, 180.0f, 0.0f);
             lord().setYHeadRot(180.0f);
             lord().setYBodyRot(180.0f);
+            BallProbe.clear(lord(), floor.center(), 3.6);
+        }));
+        steps.add(Step.waitTicks(70));
+        steps.add(Step.server(level -> {
             Balls.trouble(lord(), "gift");
             BallProbe.hurryTrouble(lord());
         }));
@@ -280,11 +314,11 @@ final class BallShowcase {
             Balls.trouble(lord(), "streit");
             BallProbe.hurryTrouble(lord());
         }));
-        steps.add(Step.waitTicks(24));
-        film(steps, y, "film_streit", 190, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 3.4, 0.9, 1.9), at(y, 2.7, -0.7, 1.7), t), at(y, 0.0, 0.0, 1.2)});
+        steps.add(Step.waitTicks(70));
+        film(steps, y, "film_streit", 190, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.3, 0.8, 1.95), at(y, 2.25, -0.6, 1.75), t), at(y, 0.0, 0.0, 1.25)});
         steps.add(Step.screenshot("streit"));
         steps.add(Step.once(minecraft -> server(() -> Balls.answered(lord(), BallProbe.quarrellers(lord().getUUID()).getFirst(), 2))));
-        film(steps, y, "film_versoehnt", 90, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.7, -0.7, 1.7), at(y, 3.2, -1.2, 1.8), t), at(y, 0.0, 0.0, 1.2)});
+        film(steps, y, "film_versoehnt", 90, f -> { }, t -> new Vec3[] {HonourShowcase.mix(at(y, 2.25, -0.6, 1.75), at(y, 2.3, -1.0, 1.85), t), at(y, 0.0, 0.0, 1.25)});
         steps.add(leave());
     }
 }

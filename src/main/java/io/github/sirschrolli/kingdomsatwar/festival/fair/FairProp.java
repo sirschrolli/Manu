@@ -24,7 +24,10 @@ public enum FairProp {
     /** Das Zelt der Wahrsagerin. */
     FORTUNE("fortune", 4, 6, 2.6f, 4.0f, 2.6f),
     /** Das Puppentheater: Gespielt wird seit {@link FairPropEntity#since()} ({@link PuppetPlay}). */
-    STAGE("stage", 5, 7, 2.2f, 3.4f, 1.25f);
+    STAGE("stage", 5, 7, 2.2f, 3.4f, 1.25f),
+    /** Der Schmuck des Thronsaals beim Hofball: ein hoher Kerzenleuchter, und eine Rosengirlande von Säule zu Säule (ihr Wert: wie lang sie ist, in Sechzehnteln). */
+    CANDLES("candles", 1, 1, 0.55f, 1.8f, 0.55f),
+    ROSES("roses", 4, 1, 4.0f, 0.3f, 0.3f);
 
     /** Die vier Spiele, in der Reihenfolge, in der sie ihren Platz suchen. */
     public static final java.util.List<FairProp> GAMES = java.util.List.of(PIES, STRIKER, SACKS, HORSESHOES);
@@ -58,7 +61,12 @@ public enum FairProp {
 
     /** Gehört es zum Jahrmarkt? */
     public boolean market() {
-        return this.ordinal() >= SWEETS.ordinal();
+        return this.ordinal() >= SWEETS.ordinal() && !this.ball();
+    }
+
+    /** Gehört es zum Hofball? */
+    public boolean ball() {
+        return this == CANDLES || this == ROSES;
     }
 
     public static FairProp of(int ordinal) {

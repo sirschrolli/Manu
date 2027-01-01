@@ -41,6 +41,8 @@ final class BallTrouble {
     static final String POISON = "gift";
     static final String HARMLESS = "wein";
     static final String QUARREL = "streit";
+    /** So weit treten alle zurück, wenn zwei sich streiten. */
+    private static final double RING = 2.8;
     /** So lange hält der Mundschenk ihm den Kelch hin, so lange zanken die beiden. */
     private static final int OFFERS = 640;
     private static final int SHOUTS = 860;
@@ -102,6 +104,8 @@ final class BallTrouble {
                 guest.who.loop("", 0L);
                 guest.who.send(guest == out.first ? center.add(side) : center.subtract(side), 0.56);
             }
+            night.trouble = out;                                                               // (die beiden gehören dazu, alle anderen treten zurück)
+            night.makeRoom(level, center, RING);
             return out;
         }
         BallTrouble out = new BallTrouble(night, Kind.POISON);

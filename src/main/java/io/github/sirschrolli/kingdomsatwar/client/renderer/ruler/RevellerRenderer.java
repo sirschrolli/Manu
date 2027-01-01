@@ -143,8 +143,10 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
                 RulerMotion.Clip clip = RulerMotion.of("troop_alltag").clip(step.clip());
                 state.input.stanceTime = clip == null || step.phase() < 0.0 ? Float.NaN : (float) (step.phase() * clip.ticks);
                 state.input.fade = 5.0f;
-                state.x = step.at().x;
-                state.z = step.at().z;
+                if (Math.hypot(step.at().x - state.x, step.at().z - state.z) < 0.7) {
+                    state.x = step.at().x;
+                    state.z = step.at().z;
+                }
                 state.bodyRot = step.yaw();
                 state.yRot = 0.0f;
                 state.xRot = 0.0f;

@@ -31,6 +31,11 @@ public final class BallDance {
         Figure(double wide) {
             this.wide = wide;
         }
+
+        /** Dasselbe auf dieser Tanzfläche: In einem schmalen Saal, wo die Paare dicht aneinander vorbeigehen, stehen sich die beiden etwas näher. */
+        double wide(double radius) {
+            return this == HONOUR || this == LEAP || this == CROSS ? Math.min(this.wide, radius - 0.42) : this.wide;
+        }
     }
 
     /** Bis zu welchem Achtel welche Figur geht. */
@@ -132,13 +137,13 @@ public final class BallDance {
         double around = turned(now, t, lasts);
         double a = Mth.atan2(spot.out().z, spot.out().x) + (lady ? 0.0 : Math.PI) + around;
         double k = smooth(t / BLEND);
-        double wide = Mth.lerp(k, before.wide, now.wide);
+        double wide = Mth.lerp(k, before.wide(floor.radius()), now.wide(floor.radius()));
         float yaw = looks(now, a, spot.out());
         if (k < 1.0) {
             float old = looks(before, a, spot.out());
             // (wer ganz kehrtmacht, dreht sich immer gleich herum)
             float turn = Mth.wrapDegrees(yaw - old);
-            yaw = old + (float) k * (turn < -170.0f ? turn + 360.0f : turn);
+            yaw = old + (float) k * (turn < -135.0f ? turn + 360.0f : turn);
         }
         String who = lady ? "_f" : "_m";
         String clip;

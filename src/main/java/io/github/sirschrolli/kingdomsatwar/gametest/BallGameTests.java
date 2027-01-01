@@ -15,6 +15,7 @@ import io.github.sirschrolli.kingdomsatwar.festival.ball.BallProbe;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.Ballroom;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.Balls;
 import io.github.sirschrolli.kingdomsatwar.festival.crown.Hall;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.FairProp;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
 import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
@@ -27,11 +28,13 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -68,7 +71,7 @@ final class BallGameTests {
     // =====================================================================================
 
     private static void steps(GameTestHelper helper) {
-        for (double[] size : new double[][] {{1.5, 2.25, 6}, {4.0, 2.25, 6}, {6.0, 2.75, 6}, {3.0, 1.75, 4}, {0.0, 2.5, 5}, {2.0, 1.75, 3}}) {
+        for (double[] size : new double[][] {{9.5, 1.25, 6}, {5.0, 1.25, 4}, {4.0, 2.25, 6}, {6.0, 2.75, 6}, {3.0, 1.75, 4}, {0.0, 2.5, 5}, {2.0, 1.75, 3}}) {
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
                 BallFloor floor = new BallFloor(new Vec3(100.5, 64.0, -40.5), ahead, size[0], size[1], (int) size[2]);
                 BallFloor copy = BallFloor.of(floor.center(), floor.code());
@@ -112,7 +115,7 @@ final class BallGameTests {
                         helper.assertTrue(near > 0.6, "Bei Achtel " + beat + " stoßen " + k + " und " + m + " zusammen: " + near + " (" + floor + ")");
                     }
                 }
-                if (BallDance.figure(beat) == BallDance.Figure.LEAP && beat % 29.76 > 6.0) {
+                if (BallDance.figure(beat) == BallDance.Figure.LEAP && (beat - 256.0) % 29.76 > 8.0) {
                     Vec3 to = now[2 * i + 1].at().subtract(now[2 * i].at()).normalize();
                     helper.assertTrue(to.dot(Vec3.directionFromRotation(0.0f, now[2 * i].yaw())) > 0.95, "Beim Springtanz schaut er sie nicht an");
                 }
@@ -126,7 +129,8 @@ final class BallGameTests {
 
     private record Evening(ServerPlayer host, Town town, Hall hall) {}
 
-    private static Evening open(GameTestHelper helper, boolean invite) {
+    /** Ein Ball in diesem Thronsaal (0: der schlichte aus den ersten Fassungen, 1: die Königshalle). */
+    private static Evening open(GameTestHelper helper, int design) {
         TownGameTests.clearArea(helper);
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
@@ -139,8 +143,8 @@ final class BallGameTests {
         }
         Town town = TownGameTests.found(helper, host, new BlockPos(24, ground, 6));
         BlockPos origin = TownGameTests.originFor(helper, BuildingType.THRONE_HALL, 24, 33);
-        TownManager.buildInstantly(level, town, BuildingType.THRONE_HALL, origin, Rotation.NONE);
-        BlockPos throne = Blueprint.world(origin, Rotation.NONE, BuildingType.THRONE_HALL.blueprint().marks().getFirst());
+        TownManager.buildInstantly(level, town, BuildingType.THRONE_HALL, design, origin, Rotation.NONE);
+        BlockPos throne = Blueprint.world(origin, Rotation.NONE, BuildingType.THRONE_HALL.blueprint(design).marks().getFirst());
         helper.assertTrue(level.getBlockState(throne).is(ModBlocks.THRONE.get()), "Der Thron steht nicht an seinem Platz");
         Direction facing = level.getBlockState(throne).getValue(SeatBlock.FACING);
         helper.assertTrue(SeatEntity.sit(level, throne, ((SeatBlock) ModBlocks.THRONE.get()).seatHeight(), facing, host), "Er kann sich nicht auf den Thron setzen");
@@ -156,24 +160,32 @@ final class BallGameTests {
         KingdomsAtWar.LOGGER.info("[Hofball] Saal {} lang:{}", hall.length(), map);
         Ballroom room = Ballroom.measure(level, hall, 6);
         helper.assertTrue(room != null, "Im Thronsaal kann niemand tanzen" + map);
-        helper.assertTrue(room.places().size() >= 8, "Neben der Tanzfläche ist kaum Platz: " + room.places().size() + map);
-        if (invite) {
-            Component why = Balls.invite(host, true);
-            helper.assertTrue(why == null, "Der Ball beginnt nicht: " + (why == null ? "" : why.getString()));
+        helper.assertTrue(room.places().size() >= 16, "Im Saal ist kaum Platz zum Herumstehen: " + room.places().size() + map);
+        helper.assertTrue(room.aside().size() >= 6, "Neben der Tanzfläche ist kaum Platz: " + room.aside().size() + map);
+        Component why = Balls.invite(host, true);
+        helper.assertTrue(why == null, "Der Ball beginnt nicht: " + (why == null ? "" : why.getString()));
+        // der Festschmuck: Leuchter auf beiden Seiten, Girlanden von Säule zu Säule, und es ist hell
+        helper.assertTrue(room.candles().size() >= 6 && Balls.decor(host.getUUID(), FairProp.CANDLES) >= 6, "Es stehen nur " + room.candles().size() + " Leuchter im Saal" + map);
+        helper.assertTrue(Balls.decor(host.getUUID(), FairProp.ROSES) >= 6, "Es hängen nur " + Balls.decor(host.getUUID(), FairProp.ROSES) + " Girlanden");
+        helper.assertTrue(Balls.lit(server).size() >= 9, "Im Saal ist es nicht hell: " + Balls.lit(server).size());
+        for (Vec3 candle : room.candles()) {
+            helper.assertTrue(room.places().stream().noneMatch(at -> at.distanceTo(candle) < 0.85), "Ein Gast stünde im Leuchter");
         }
         return new Evening(host, town, hall);
     }
 
     private static void over(GameTestHelper helper, Evening evening) {
         MinecraftServer server = helper.getLevel().getServer();
+        List<GlobalPos> lights = Balls.lit(server);
         Balls.reset(server);
+        helper.assertTrue(Balls.lit(server).isEmpty() && lights.stream().noneMatch(light -> helper.getLevel().getBlockState(light.pos()).is(Blocks.LIGHT)), "Nach dem Ball brennt noch Licht");
         TownManager.disband(server, evening.town);
         TownGameTests.leave(helper, evening.host);
     }
 
     private static void evening(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Evening evening = open(helper, true);
+        Evening evening = open(helper, 1);
         ServerPlayer host = evening.host;
         UUID id = host.getUUID();
         int known = (int) RealmState.of(level.getServer().overworld()).known().stream().filter(Realm::great).count();
@@ -190,6 +202,14 @@ final class BallGameTests {
             Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
             helper.assertTrue(lady.position().subtract(lord.position()).dot(right) > 1.2, "Die Dame geht nicht zu seiner Rechten");
         });
+        for (int t = 90; t < 900; t += 6) {
+            helper.runAfterDelay(t, () -> {
+                for (RevellerEntity who : Balls.stage(id).equals("ENTRY") ? BallProbe.guests(id) : List.<RevellerEntity>of()) {
+                    helper.assertTrue(who.getY() < evening.hall.floor() + 1.4, who.getDisplayName().getString() + " schwebt beim Einzug " + (who.getY() - evening.hall.floor()) + " über dem Boden, "
+                            + evening.hall.depth(who.position()) + " vor dem Thron");
+                }
+            });
+        }
         ModGameTests.await(helper, () -> Balls.stage(id).equals("MINGLE"), 1700, () -> "Der Einzug hört nicht auf: " + Balls.stage(id), () -> {
             helper.runAfterDelay(160, () -> {
                 for (RevellerEntity who : BallProbe.guests(id)) {
@@ -260,7 +280,7 @@ final class BallGameTests {
 
     private static void talks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Evening evening = open(helper, true);
+        Evening evening = open(helper, 0);
         ServerPlayer host = evening.host;
         UUID id = host.getUUID();
         Balls.hurry(host, -1.0);
@@ -317,7 +337,7 @@ final class BallGameTests {
 
     private static void cup(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Evening evening = open(helper, true);
+        Evening evening = open(helper, 1);
         ServerPlayer host = evening.host;
         UUID id = host.getUUID();
         Balls.hurry(host, -1.0);
@@ -346,7 +366,7 @@ final class BallGameTests {
 
     private static void quarrel(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Evening evening = open(helper, true);
+        Evening evening = open(helper, 0);
         ServerPlayer host = evening.host;
         UUID id = host.getUUID();
         Balls.hurry(host, -1.0);

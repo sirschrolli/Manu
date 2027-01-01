@@ -42,6 +42,7 @@ final class BallLang {
         ball(text, "tonight", "The messengers ride out, and the tables are laid for %s. Be in your throne room at sunset.",
                 "Die Boten reiten los, und für %s wird aufgetischt. Sei bei Sonnenuntergang in deinem Thronsaal.");
         ball(text, "begins", "The ball begins! Receive your guests from the throne or in the hall.", "Der Ball beginnt! Empfang deine Gäste auf dem Thron oder im Saal.");
+        ball(text, "waiting", "The sun is setting, and your guests are waiting at the door of your throne room!", "Die Sonne geht unter, und deine Gäste warten vor der Tür deines Thronsaals!");
         ball(text, "missed", "Your guests stood before a locked door. The cooks say the food was excellent.", "Deine Gäste standen vor verschlossener Tür. Das Essen war ausgezeichnet, sagen die Köche.");
 
         // ---- Der Abend

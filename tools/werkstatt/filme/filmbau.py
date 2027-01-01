@@ -100,8 +100,9 @@ def baue(ziel, szenen, name, betten=(), musik=(), crf=25):
             from filmton import lade, R
             l = len(lade(klang)) / R
             spur.setze(z, klang, laut, dauer=min(l, bis(ende) - z + .3)); z += l
-    for stueck, laut, ab, von, ende in musik:
-        spur.musik(stueck, marken[von], min(gesamt, bis(ende) + .6), laut, ab=ab, ein=1.2, aus=2.0)
+    for stueck, laut, ab, von, ende, *blende in musik:                                       # (dahinter auf Wunsch, wie lange sie ein- und ausgeblendet wird)
+        ein, aus = blende or (1.2, 2.0)
+        spur.musik(stueck, marken[von], min(gesamt, bis(ende) + aus * .3), laut, ab=ab, ein=ein, aus=aus)
     print('Ton', spur.schreibe(tmp / 'ton.wav'))
     (tmp / 'liste.txt').write_text(''.join(f"file '{p}'\n" for p in teile))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(tmp / 'liste.txt'), '-i', str(tmp / 'ton.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
