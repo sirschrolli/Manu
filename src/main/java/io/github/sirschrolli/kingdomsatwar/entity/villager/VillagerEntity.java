@@ -67,12 +67,15 @@ import org.jspecify.annotations.Nullable;
  * <p>Mit Rechtsklick handelt man gegen Münzen (siehe {@link VillageTrades}); geduckt erzählt er, was man sich im Dorf
  * erzählt (siehe {@link VillageRumors}).
  */
-public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfolk {
+public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfolk, io.github.sirschrolli.kingdomsatwar.court.ListenGoal.Listener {
     private static final EntityDataAccessor<Byte> DATA_PROFESSION = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
     /** Gerade bei der Arbeit (für Werkzeug und Haltung). */
     private static final EntityDataAccessor<Boolean> DATA_WORKING = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BOOLEAN);
     /** Ein Vampir aus einem Vampirdorf (seit 2.1): lebt nachts, schläft am Tag im Sarg, handelt nur mit Vampiren. */
+    /** Der Herold ruft etwas aus: 1 bis 3, wie er jubelt (0: gar nicht). */
+    private static final EntityDataAccessor<Byte> DATA_FESTIVE = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BYTE);
+    private static final java.util.List<String> FESTIVE = java.util.List.of("jubelt", "klatscht", "winkt_hoch");
     private static final EntityDataAccessor<Boolean> DATA_VAMPIRE = SynchedEntityData.defineId(VillagerEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** Wie weit sich ein Bewohner von der Dorfmitte entfernt, bevor er umkehrt. */
@@ -153,6 +156,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, target -> !this.isVampire() && Vampirism.shunned(target), 12.0f,
                 0.8, 1.3, EntitySelector.NO_CREATIVE_OR_SPECTATOR));
         this.goalSelector.addGoal(2, new VillagerGoals.Sleep(this));
+        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.court.ListenGoal<>(this, 0.72));
         this.goalSelector.addGoal(3, new VillagerGoals.Serve(this));
         this.goalSelector.addGoal(4, new VillagerGoals.Shelter(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
@@ -173,12 +177,34 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
     // =====================================================================================
 
     @Override
+    public void festive(int kind) {
+        this.entityData.set(DATA_FESTIVE, (byte) Math.clamp(kind, 0, FESTIVE.size()));
+    }
+
+    @Override
+    public int festive() {
+        return this.entityData.get(DATA_FESTIVE);
+    }
+
+    @Override
+    public boolean listens() {
+        return this.isAlive() && !this.isSleeping() && !this.isVampire() && this.getTarget() == null;
+    }
+
+    @Override
+    public @Nullable String posture() {
+        int kind = this.festive();
+        return kind == 0 ? null : FESTIVE.get(kind - 1);
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_PROFESSION, (byte) 0);
         builder.define(DATA_VARIANT, (byte) 0);
         builder.define(DATA_WORKING, false);
         builder.define(DATA_VAMPIRE, false);
+        builder.define(DATA_FESTIVE, (byte) 0);
     }
 
     @Override

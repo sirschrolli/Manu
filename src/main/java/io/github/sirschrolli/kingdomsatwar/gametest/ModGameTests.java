@@ -362,6 +362,7 @@ public final class ModGameTests {
         LeaguerGameTests.init();    // seit 2.0, Teil 10: Belagerungen
         HoldingGameTests.init();    // seit 2.0, Teil 10: eroberte Burgen verwalten
         HonourGameTests.init();     // seit 2.0, Teil 10: Orden und Ehrenmal
+        CourtGameTests.init();      // seit 2.0: Audienz, Gericht und Herold
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
@@ -663,6 +664,7 @@ public final class ModGameTests {
         HoldingGameTests.register(event);
         HonourGameTests.register(event);
         RuinGameTests.register(event);
+        CourtGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

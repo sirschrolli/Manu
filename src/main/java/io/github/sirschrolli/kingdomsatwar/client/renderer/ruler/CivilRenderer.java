@@ -65,6 +65,9 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         private float next;
         private float hurt = -1000.0f;
         private float greeted = -2400.0f;
+        /** Die letzte Geste, die der Server verlangt hat ({@link Townsfolk#act()}), und welche davon gerade läuft. */
+        private int act = Integer.MIN_VALUE;
+        private @Nullable String told;
 
         Habit(int seed, float time) {
             this.random = new Random(seed * 0x9E3779B97F4A7C15L);
@@ -264,6 +267,26 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         if (mob.isUsingItem()) {
             at[0] = Math.min(0.99f, (mob.getTicksUsingItem() + partialTicks) / 32.0f);          // er trinkt seinen Trank
             return mob.isPassenger() ? "trinkt_sitzend" : "trinkt";
+        }
+        // eine Geste, die der Server verlangt (sich verbeugen, ins Horn blasen), geht allen anderen vor
+        int act = mob.act();
+        if (act != habit.act) {
+            boolean first = habit.act == Integer.MIN_VALUE;
+            habit.act = act;
+            if (!first && (act & 15) > 0 && (act & 15) < Townsfolk.ACTS.size()) {
+                habit.gesture = null;
+                habit.told = Townsfolk.ACTS.get(act & 15);
+                habit.from = time;
+            }
+        }
+        if (habit.told != null) {
+            float ticks = TroopTimes.of("alltag").get(habit.told).ticks();
+            if (time >= habit.from && time < habit.from + ticks) {
+                at[0] = (time - habit.from) / ticks;
+                habit.next = Math.max(habit.next, time + 30.0f);
+                return habit.told;
+            }
+            habit.told = null;
         }
         boolean free = !this.armed(mob) && !mob.isWorking() && !mob.isRebel() && !mob.hasSurrendered() && mob.posture() == null && !mob.isPassenger() && !serves(mob)
                 && !TroopData.STAFF.contains(mob.trade());

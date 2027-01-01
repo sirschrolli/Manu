@@ -140,6 +140,14 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book())
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.ruin.Refugees.Book.CODEC.fieldOf("refugees")).build());
 
+    /** Die Hofbücher der Spieler (Audienz und Gericht) und wovon die Herolde erzählen (seit 2.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Court.Book>> COURT = ATTACHMENTS.register("court",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Court.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Court.Book.CODEC.fieldOf("court")).build());
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.court.Heralds.Book>> HERALDS = ATTACHMENTS.register("heralds",
+            () -> AttachmentType.builder(() -> new io.github.sirschrolli.kingdomsatwar.court.Heralds.Book())
+                    .serialize(io.github.sirschrolli.kingdomsatwar.court.Heralds.Book.CODEC.fieldOf("heralds")).build());
+
     /** Die eroberten Burgen der Spieler und wie sie verwaltet werden (seit 2.0, Teil 10, an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book>> HOLDINGS = ATTACHMENTS.register("holdings",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.holding.Holdings.Book::new)

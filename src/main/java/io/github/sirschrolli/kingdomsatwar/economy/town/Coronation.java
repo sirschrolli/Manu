@@ -51,6 +51,8 @@ public final class Coronation {
     /** Dauer der Zeremonie in Ticks. */
     public static final int DURATION = 220;
     private static final Map<UUID, Ceremony> RUNNING = new HashMap<>();
+    /** Wem schon gesagt wurde, was ihm zur Krönung noch fehlt (seit es die Audienz gibt, sitzt man jeden Tag auf dem Thron). */
+    private static final java.util.Set<UUID> TOLD = new java.util.HashSet<>();
 
     private record Ceremony(UUID town, BlockPos throne, int[] ticks) {}
 
@@ -99,6 +101,9 @@ public final class Coronation {
         }
         int bits = requirements(player, town);
         if ((bits & ALL) != ALL) {
+            if (!TOLD.add(player.getUUID())) {
+                return;
+            }
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.crown.missing").withStyle(ChatFormatting.GOLD));
             for (int bit : new int[] {TownView.CROWN_SEAL, TownView.CROWN_CITY, TownView.CROWN_REPUTATION, TownView.CROWN_HALL,
                     TownView.CROWN_CROWN}) {
@@ -113,6 +118,11 @@ public final class Coronation {
             RUNNING.put(player.getUUID(), new Ceremony(town.id(), throne.immutable(), new int[] {0}));
             player.sendSystemMessage(Component.translatable("message.kingdomsatwar.crown.begins").withStyle(ChatFormatting.GOLD));
         }
+    }
+
+    /** Wird dieser Spieler gerade gekrönt? */
+    public static boolean running(UUID player) {
+        return RUNNING.containsKey(player);
     }
 
     /** Der Thron im Thronsaal der eigenen Stadt? */
@@ -205,6 +215,7 @@ public final class Coronation {
         Towns.of(server).save(server);
         Reputation.add(player, Reputation.NYXAR);
         io.github.sirschrolli.kingdomsatwar.story.Story.onCrowned(player);
+        io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(server, player.getUUID(), "crown", Component.literal(town.name()));
         Component headline = Component.translatable(town.queen() ? "message.kingdomsatwar.crown.title_queen" : "message.kingdomsatwar.crown.title")
                 .withStyle(ChatFormatting.GOLD);
         Component sub = Component.translatable("message.kingdomsatwar.crown.subtitle", player.getDisplayName(), Component.literal(town.name()));

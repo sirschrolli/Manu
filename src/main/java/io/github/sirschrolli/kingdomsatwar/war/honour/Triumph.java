@@ -142,6 +142,7 @@ public final class Triumph {
         if (lord == null || Towns.of(server).ruledBy(lord) == null) {
             return;
         }
+        io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(server, lord, "victory", foe);
         boolean fresh = !book(server).claims.containsKey(lord);
         book(server).claims.put(lord, new Claim(foe, PlayerRealms.day(server)));
         save(server);

@@ -697,6 +697,7 @@ public final class Ruins {
             if (realm != null) {
                 io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.owe(level, realm, helper.getKey());
             }
+            io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(level.getServer(), helper.getKey(), "rebuilt", Component.literal(ruin.name));
             if (player == null) {
                 continue;
             }

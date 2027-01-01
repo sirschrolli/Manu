@@ -536,6 +536,7 @@ public final class Refugees {
         who.asks(false);
         stage(level, group, Stage.GUESTS);
         Reputation.add(player, 4 + 2 * group.people.size());
+        io.github.sirschrolli.kingdomsatwar.court.Heralds.tell(level.getServer(), player.getUUID(), "refuge", Component.literal(group.village));
         Achievements.grant(player, "kingdoms/refuge");
         level.playSound(null, who.blockPosition(), ModSounds.humanYes(who.isFeminine()), SoundSource.NEUTRAL, 1.0f, who.getVoicePitch());
         for (Person person : group.people) {

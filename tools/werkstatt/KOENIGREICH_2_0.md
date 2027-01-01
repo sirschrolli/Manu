@@ -8,7 +8,7 @@ Gewählt: Audienz im Thronsaal „Leute bringen Bitten, du entscheidest“ · Ge
 
 - Paket `court`: `Court` (wer heute kommt, die Reihe vor dem Thron, Antworten und Urteile, Hofbuch je Spieler, Beinamen), `Pleas` (27 Bitten, nur Zahlen), `Trials` (10 Streitfälle mit je drei Zeugen),
   `Heralds` (Taten, Ausruf in der Siedlung und in Dörfern), `ListenGoal` (Bürger und Dorfbewohner laufen zusammen), `CourtierEntity` (alle Gäste und der Herold), `CourtCommand`.
-- Fenster `client/army/CourtScreen`, Texte `datagen/CourtLang` (Länge prüft der Spieltest `court_texts`), Vorführungen `hof_halten` und `herold` (`CourtShowcase`).
+- Fenster `client/army/CourtScreen`, Texte `datagen/CourtLang` (Länge prüft der Spieltest `court_texts`), Vorführungen `hof_halten` und `ausrufer` (`CourtShowcase`).
 - Los geht es auf jedem Thron im eigenen Land (oder in einer eroberten Burg), bei Tag. Jeden Tag neue Leute. Manche Antwort zeigt sich erst am nächsten Tag (`Promise`).
 - Zum Ausprobieren: `/kaw hof neu`, `/kaw hof bitte <id>`, `/kaw hof streit <id>`, `/kaw hof herold`.
 

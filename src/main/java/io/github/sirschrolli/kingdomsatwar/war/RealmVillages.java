@@ -125,6 +125,10 @@ public final class RealmVillages {
                     owner.displayName().copy().withStyle(style -> style.withColor(owner.color())));
         }
         player.sendSystemMessage(message, true);
+        // seit 2.0: Der Herold erzählt hier von seinen Taten (nicht bei Leuten, mit denen er im Krieg liegt)
+        if (!state.atWar(owner, player.getUUID())) {
+            io.github.sirschrolli.kingdomsatwar.court.Heralds.enter(level, player, village);
+        }
     }
 
     // =====================================================================================
@@ -281,7 +285,9 @@ public final class RealmVillages {
         if (thanks > 0) {
             return thanks + Math.max(0, owned(level, player, trader));
         }
-        return owned(level, player, trader);
+        int own = owned(level, player, trader);
+        // und wo man eben erst von seinen Taten gehört hat, gibt es auch einen kleinen Nachlass (seit 2.0)
+        return own < 0 ? own : own + io.github.sirschrolli.kingdomsatwar.court.Heralds.discount(level, trader.blockPosition(), player);
     }
 
     private static int owned(ServerLevel level, Player player, Entity trader) {

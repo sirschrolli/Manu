@@ -43,6 +43,7 @@ public final class SessionState {
             "war.holding.Uprisings: BARS",
             "war.honour.Triumph: RUNNING",
             "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
+            "court.Court: SESSIONS", "court.Heralds: CRIES", "economy.town.Coronation: TOLD",
             "war.feud.RealmChart: JOBS",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
@@ -163,7 +164,7 @@ public final class SessionState {
             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus
             "economy.town.VillagePlans#PLANS", "economy.town.VillagePlans#BY_KIND", "worldgen.village.VillageStamps#STAMPS",
             "fae.FaeFeatures#ENTRIES", "fishing.FishSpecies#ALL", "fishing.FishSpecies#BY_ID", "fishing.FishSpecies#BY_BIOME",
-            "hero.HeroSkill#BY_TALENT", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
+            "hero.HeroSkill#BY_TALENT", "court.Pleas#ALL", "court.Trials#ALL", "kitchen.Dishes#BY_ID", "kitchen.Dishes#ALL", "kitchen.Served#ALL", "kitchen.FishGroup#SAMPLES", "network.ModNetwork#REGISTERED",
             "shadow.ShadowFeatures#ENTRIES", "voidrealm.VoidFeatures#ENTRIES", "war.Realm#LESSER", "war.RealmNames#HEIRS",
             "world.ambience.AmbienceProfiles#PROFILES",
             "world.ambience.AmbienceProfiles#FALLBACKS", "world.music.BattleThemes#BOSSES", "world.music.BattleThemes#MINI_BOSSES",

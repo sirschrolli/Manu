@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * seinem Beruf nach (bauen, ernten, Holz fällen, Erz hauen, handeln) und schläft nachts. Händler, Schmied, Wirt und
  * Kartograf handeln mit Spielern; die Handelsgrenze läuft in Echtzeit ab.
  */
-public class CitizenEntity extends PathfinderMob implements CoinTrader, io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
+public class CitizenEntity extends PathfinderMob implements CoinTrader, io.github.sirschrolli.kingdomsatwar.court.ListenGoal.Listener, io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk {
     private static final EntityDataAccessor<Byte> DATA_PROFESSION = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_VARIANT = SynchedEntityData.defineId(CitizenEntity.class, EntityDataSerializers.BYTE);
     /** Gerade bei der Arbeit (für die Haltung im Bild). */
@@ -166,6 +166,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         this.goalSelector.addGoal(2, new CitizenGoals.Hide(this));
         // seit 2.0, Teil 10: am Straßenrand, wenn der Herr im Triumph einzieht
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.war.honour.SpectateGoal(this));
+        this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.court.ListenGoal<>(this, 0.95));
         this.goalSelector.addGoal(3, new CitizenGoals.Serve(this));
         // seit 2.3: zum Marktstand eines Spielers, wenn der ihn als Kunden ruft
         this.goalSelector.addGoal(3, new io.github.sirschrolli.kingdomsatwar.trade.MarketVisitGoal(this, 0.6));
@@ -291,10 +292,17 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         return this.getVariant() == this.getProfession().variants() - 1;
     }
 
+    @Override
+    public boolean listens() {
+        return !this.isSleeping() && this.isAlive() && this.rebelState() == 0 && this.getTarget() == null;
+    }
+
+    @Override
     public void festive(int kind) {
         this.entityData.set(DATA_FESTIVE, (byte) Mth.clamp(kind, 0, CHEERS));
     }
 
+    @Override
     public int festive() {
         return this.entityData.get(DATA_FESTIVE);
     }

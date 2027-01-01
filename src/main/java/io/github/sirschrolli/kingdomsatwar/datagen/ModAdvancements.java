@@ -664,6 +664,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("A Roof over Their Heads", "Ein Dach über dem Kopf", "Take refugees into your settlement", "Nimm Flüchtlinge in deiner Siedlung auf");
         node("kingdoms/rebuilt", "kingdoms/refuge", vanilla(Items.SCAFFOLDING)).challenge().when("rebuilt", p -> granted())
                 .text("Out of the Ashes", "Aus der Asche", "Rebuild a village that was burnt down in the war", "Baue ein Dorf wieder auf, das im Krieg niedergebrannt wurde");
+        node("kingdoms/court", "kingdoms/hot_meal", () -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.THRONE.get()).when("held", p -> granted())
+                .text("The Audience Is Open", "Die Audienz ist eröffnet", "Sit down on your own throne in daylight and hear your people", "Setz dich bei Tag auf deinen eigenen Thron und hör deine Leute an");
+        node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
+                .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
+        node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())
+                .text("Arise, Mousefoot", "Erhebe dich, Mausebein", "Knight a cat", "Schlag eine Katze zum Ritter");
+        node("kingdoms/herald", "kingdoms/court", vanilla(Items.GOAT_HORN)).when("heard", p -> granted())
+                .text("Hear Ye, Hear Ye!", "Hört, hört!", "Let a herald proclaim your deeds in three villages", "Lass einen Herold deine Taten in drei Dörfern ausrufen");
         node("kingdoms/never_forgotten", "kingdoms/medal", vanilla(Items.POPPY)).when("flowers", p -> granted())
                 .text("Never Forgotten", "Unvergessen", "Lay flowers for your fallen at the memorial", "Leg am Ehrenmal Blumen für deine Gefallenen nieder");
         node("kingdoms/backpack", "kingdoms/root", Backpacks.BACKPACK).any()
