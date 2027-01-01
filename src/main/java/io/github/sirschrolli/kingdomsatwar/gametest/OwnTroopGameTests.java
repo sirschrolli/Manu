@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
@@ -119,21 +120,24 @@ final class OwnTroopGameTests {
         soldier.setTarget(foe);
         long[] began = {0L};
         int[] act = {0};
-        float[] whole = {0.0f};                                                              // (die Härte der Welt kann ihm mehr Leben geben)
-        ModGameTests.await(helper, () -> soldier.actNumber() >= 0, 160, () -> "Er holt nicht aus", () -> {
+        // (aus der Mumie von Minecraft macht die Mod beim Erscheinen ihre eigene: Gemeint ist die, auf die er es wirklich abgesehen hat)
+        LivingEntity[] marked = {null};
+        float[] whole = {0.0f};
+        ModGameTests.await(helper, () -> soldier.actNumber() >= 0 && soldier.getTarget() != null, 160, () -> "Er holt nicht aus", () -> {
             began[0] = level.getGameTime();
             act[0] = soldier.actNumber();
-            whole[0] = foe.getHealth();
-            helper.assertTrue(whole[0] >= foe.getMaxHealth(), "Er trifft, bevor er ausholt");
+            marked[0] = soldier.getTarget();
+            whole[0] = marked[0].getHealth();
+            helper.assertTrue(whole[0] >= marked[0].getMaxHealth(), "Er trifft, bevor er ausholt");
         });
-        ModGameTests.await(helper, () -> foe.getHealth() < whole[0], 300, () -> "Er trifft nicht: " + foe.getHealth() + " von " + whole[0] + ", " + soldier.distanceTo(foe) + " entfernt, Ziel "
-                + soldier.getTarget() + ", Bewegung " + soldier.actNumber(), () -> {
+        ModGameTests.await(helper, () -> marked[0] != null && marked[0].getHealth() < whole[0], 300, () -> "Er trifft nicht: Ziel " + soldier.getTarget() + ", Bewegung " + soldier.actNumber()
+                + " zum " + soldier.actSequence() + ". Mal", () -> {
             float windup = SoldierMoves.times(soldier).moves().get(act[0]).at("hit")[0];
             long took = level.getGameTime() - began[0];
             helper.assertTrue(took >= windup - 2.0f, "Getroffen nach " + took + " Ticks, die Klinge kommt erst nach " + windup + " an");
             soldier.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SPEAR));
             helper.assertTrue(SoldierMoves.kind(soldier).equals("pike") && !SoldierMoves.standard(soldier), "Mit dem Speer kämpft er wie mit dem Schwert");
-            foe.discard();
+            marked[0].discard();
             soldier.discard();
             Fix11WesenGameTests.leave(player);
             helper.succeed();
