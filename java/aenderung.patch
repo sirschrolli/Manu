@@ -80,6 +80,32 @@ index 52285b50..a03aca24 100644
      }
  
      @SubscribeEvent
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java
+index 81bbf37e..753cde85 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModEntityTypeTagsProvider.java
+@@ -26,6 +26,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
+         this.tag(ModTags.EntityTypes.MERFOLK_THREATS)
+                 .add(ModEntities.SHARK.key())
+                 .add(ModEntities.ANGLERFISH.key())
++                .add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER.key())
++                .add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL.key())
+                 .add(net.minecraft.world.entity.EntityTypes.DROWNED.builtInRegistryHolder().key())
+                 .add(net.minecraft.world.entity.EntityTypes.GUARDIAN.builtInRegistryHolder().key())
+                 .add(net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN.builtInRegistryHolder().key())
+@@ -33,6 +35,12 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
+                 .add(ModEntities.DROWNED.key())
+                 .add(ModEntities.GUARDIAN.key())
+                 .add(ModEntities.ELDER_GUARDIAN.key());
++        // die bösen Fische der Tiefsee (seit 2.0): Der Dreizack mit Harpune trifft sie härter, sie ertrinken nicht und springen in kein Boot
++        for (var fish : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER, io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL)) {
++            this.tag(EntityTypeTags.AQUATIC).add(fish.key());
++            this.tag(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(fish.key());
++            this.tag(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS).add(fish.key());
++        }
+         // Werwesen: Mondsilber trifft sie besonders hart
+         this.tag(ModTags.EntityTypes.WEREBEASTS).add(ModEntities.WEREWOLF.key());
+         // ohne Blut (3.7.5): Widerhaken lassen sie nicht bluten – Golems, Schleime, Glutgeister, Windgeister, Knorze, Schreinlinge,
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java
 index 240d656f..a37de08e 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/NarrationTexts.java
@@ -199,3 +225,12 @@ index 00d8b449..ca565d2e 100644
          Town town = Towns.of(player.level().getServer()).ruledBy(player.getUUID());
          String tier = town == null ? null : byTier(town.tier());
          if (tier != null) {
+diff --git a/src/main/resources/assets/kingdomsatwar/beast/schlinger.beast b/src/main/resources/assets/kingdomsatwar/beast/schlinger.beast
+index 7a236f125cd61326b42a01df11e085177cc8c14c..b8795d153969de86be92c03d9bb955dd9b9574fc 100644
+GIT binary patch
+delta 31
+ncmcbxi=(fFvtbLPTNXPv14~h9M(TF|EXJKG+dZ-vIW_|Tv;_*#
+
+delta 33
+pcmeBc;k>YmqhSl9TNWo516xjFX=+j4cHb<<ohsXpZD#c70|3rg42A#z
+
