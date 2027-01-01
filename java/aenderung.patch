@@ -167,7 +167,7 @@ index 00000000..b62b6931
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java
 new file mode 100644
-index 00000000..146fc578
+index 00000000..8b01a0fb
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java
 @@ -0,0 +1,426 @@
@@ -323,7 +323,8 @@ index 00000000..146fc578
 +                LivingEntity hero = play.cast.getFirst();
 +                if (f == 8) {
 +                    Gestures.show(hero, Gestures.DASH);
-+                    DivineFx.flash(level, hero.position().add(0.0, 1.0, 0.0), DivineFx.HOLY);
++                    Vec3 at = hero.position().add(0.0, 1.0, 0.0);
++                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, at.x, at.y, at.z, 16, 0.3, 0.5, 0.3, 0.12);
 +                }
 +                if (f >= 8 && f < 8 + HeavenSpearItem.DASH_TICKS) {
 +                    Vec3 from = hero.position().add(0.0, 0.9, 0.0);
@@ -335,8 +336,7 @@ index 00000000..146fc578
 +                        LivingEntity foe = play.cast.get(i);
 +                        if (foe.isAlive() && foe.getX() < to.x + 0.9) {
 +                            HeroArmsFilm.hurt(level, foe, hero, HeavenSpearItem.DASH_DAMAGE, 0.55);
-+                            DivineFx.flash(level, foe.position().add(0.0, 1.0, 0.0), DivineFx.WHITE);
-+                            DivineFx.sparks(level, foe.position().add(0.0, 1.0, 0.0), 14, 0.4, 0.25);
++                            DivineFx.sparks(level, foe.position().add(0.0, 1.0, 0.0), 16, 0.4, 0.25);
 +                        }
 +                    }
 +                }
@@ -467,20 +467,20 @@ index 00000000..146fc578
 +            steps.add(Step.server(level -> {
 +                List<DeferredItem<? extends Item>> all = CreatorBlocks.spoils();
 +                for (int i = 0; i < all.size(); i++) {
-+                    double a = Math.toRadians((i - 3) * 21.0);
-+                    Vec3 at = new Vec3(OX + Math.sin(a) * 6.4, play.set.stage.y, OZ + 3.6 - Math.cos(a) * 6.4);
-+                    ItemEntity drop = new ItemEntity(level, at.x, at.y + 1.1, at.z, new ItemStack(all.get(i).get()));
++                    Vec3 at = new Vec3(OX + (i - 3) * 1.9, play.set.stage.y, OZ - 0.6 - 0.35 * Math.abs(i - 3));
++                    ItemEntity drop = new ItemEntity(level, at.x, at.y + 0.55, at.z, new ItemStack(all.get(i).get()));
 +                    drop.setNoGravity(true);
 +                    drop.setDeltaMovement(Vec3.ZERO);
 +                    drop.setNeverPickUp();
 +                    level.addFreshEntity(drop);
-+                    DivineFx.fx(level, SpellFxEntity.Kind.PILLAR, at, DivineFx.HOLY, 260, 0.55f).param(26.0f).spawn();
++                    DivineFx.fx(level, SpellFxEntity.Kind.CIRCLE, at.add(0.0, 0.08, 0.0), DivineFx.GOLD, 300, 0.9f).spawn();
++                    DivineFx.fx(level, SpellFxEntity.Kind.BEAM, at.add(0.0, 2.3, 0.0), DivineFx.HOLY, 300, 0.12f).end(at.add(0.0, 40.0, 0.0)).spawn();
 +                }
 +            }));
-+            shot(steps, play, "sieben", 130, (level, f) -> { }, t -> {
-+                double k = Math.clamp(t / 130.0, 0.0, 1.0);
-+                play.set.eye = new Vec3(-4.6 + 9.2 * k, 1.9, 3.2 - 1.2 * Math.sin(k * Math.PI));
-+                play.set.aim = new Vec3(-4.6 + 9.2 * k * 1.02, 1.35, -2.6);
++            shot(steps, play, "sieben", 150, (level, f) -> { }, t -> {
++                double k = Math.clamp(t / 150.0, 0.0, 1.0);
++                play.set.eye = new Vec3(-6.0 + 12.0 * k, 1.35, 1.9 - 0.4 * Math.sin(k * Math.PI));
++                play.set.aim = new Vec3(-5.7 + 11.4 * k, 0.95, -0.9);
 +            });
 +        }
 +        if (wanted("klinge_ich") || wanted("speer_ich")) {
@@ -1296,10 +1296,10 @@ index 00000000..8d04285f
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorWareRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorWareRenderer.java
 new file mode 100644
-index 00000000..cdd8a304
+index 00000000..d8df0b2d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/CreatorWareRenderer.java
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,210 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.creator;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -1309,6 +1309,8 @@ index 00000000..cdd8a304
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 +import io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem;
 +import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import java.util.List;
++import java.util.Locale;
 +import java.util.function.Consumer;
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -1337,7 +1339,25 @@ index 00000000..cdd8a304
 +    private static final float LIGHT_ROOT = -4.3f;
 +    private static final float LIGHT_LENGTH = 24.0f;
 +
++    /** Die Teile der Rüstung: welche Knochen des gemeinsamen Netzes dazugehören und wie hoch ihre Mitte liegt (Modelleinheiten). */
++    private enum Piece {
++        HEAD(-9.0f, "kopf"), CHEST(9.0f, "brust", "arm_", "unterarm_"), LEGS(13.5f, "becken"), FEET(20.5f, "schiene_", "fuss_");
++
++        private final float middle;
++        private final List<String> roots;
++
++        Piece(float middle, String... roots) {
++            this.middle = middle;
++            this.roots = List.of(roots);
++        }
++
++        private boolean has(String bone) {
++            return this.roots.stream().anyMatch(bone::startsWith);
++        }
++    }
++
 +    private final String what;
++    private final @Nullable Piece piece;
 +    private final CreatorShape shape;
 +    private final CreatorStance body;
 +    /** Die Klinge aus Licht für sich: Sie wächst mit dem, der sie hebt. */
@@ -1346,8 +1366,10 @@ index 00000000..cdd8a304
 +    private final RenderType solid;
 +    private final RenderType glow;
 +
-+    CreatorWareRenderer(String what) {
++    /** {@code piece}: welches Teil der Rüstung (head, chest, legs, feet) – leer bei allem anderen. */
++    CreatorWareRenderer(String what, String piece) {
 +        this.what = what;
++        this.piece = piece.isEmpty() ? null : Piece.valueOf(piece.toUpperCase(Locale.ROOT));
 +        this.shape = CreatorShape.of(what);
 +        this.body = new CreatorStance(this.shape);
 +        this.light = this.shape.bone("licht") >= 0 ? new CreatorStance(this.shape) : null;
@@ -1381,14 +1403,21 @@ index 00000000..cdd8a304
 +            return;
 +        }
 +        float t = now % 24000L + partial;
-+        pose(this.what, this.body, t, this.light == null);
++        if (this.piece == null) {
++            pose(this.what, this.body, t, this.light == null);
++        } else {
++            still(this.body, this.piece);
++        }
 +        poses.pushPose();
 +        poses.translate(0.5f, 0.5f, 0.5f);
 +        poses.rotate(new Quaternionf().rotationX(Mth.PI));                                // (im Netz zeigt y nach unten)
++        if (this.piece != null) {
++            poses.translate(0.0f, -this.piece.middle / 16.0f, 0.0f);
++        }
 +        this.draw(this.body, poses, collector, light, overlay, 1.0f);
 +        if (this.light != null) {
 +            float k = ware != null && ware.since >= 0L ? grown(now - ware.since + partial) : 0.0f;
-+            this.light.pose((bone, name, turn, place) -> name.equals("licht") ? 1.0f : 1.0f);
++            this.light.pose(null);
 +            for (int b = 0; b < this.shape.bones.length; b++) {
 +                this.light.shown[b] = this.shape.bones[b].name().equals("licht");
 +            }
@@ -1406,6 +1435,11 @@ index 00000000..cdd8a304
 +        collector.submitCustomGeometry(poses, this.solid, (pose, buffer) -> this.mesh.draw(stance, false, pose, buffer, light, overlay, -1));
 +        collector.order(1).submitCustomGeometry(poses, this.glow, (pose, buffer) -> this.mesh.draw(stance, true, pose, buffer, BRIGHT, OverlayTexture.NO_OVERLAY,
 +                ARGB.color(Math.round(255.0f * shine), 0xFFFFFF)));
++    }
++
++    /** Nur dieses Teil der Rüstung, in Ruhe. */
++    private static void still(CreatorStance stance, Piece piece) {
++        stance.pose((bone, name, turn, place) -> stance.shape.bones[bone].parent() >= 0 || piece.has(name) ? 1.0f : 0.0f);
 +    }
 +
 +    /** Was sich an einem Stück von selbst bewegt. */
@@ -1433,7 +1467,12 @@ index 00000000..cdd8a304
 +    @Override
 +    public void getExtents(Consumer<Vector3fc> output) {
 +        CreatorStance still = new CreatorStance(this.shape);
-+        still.pose(null);
++        if (this.piece == null) {
++            still.pose(null);
++        } else {
++            still(still, this.piece);
++        }
++        float middle = this.piece == null ? 0.0f : this.piece.middle;
 +        float[] q = this.shape.quads;
 +        for (int b = 0; b < this.shape.bones.length; b++) {
 +            CreatorShape.Bone bone = this.shape.bones[b];
@@ -1448,16 +1487,17 @@ index 00000000..cdd8a304
 +                    float z = q[o + 2] + (corner == 0 ? 0.0f : q[o + 5] + q[o + 8]);
 +                    Vector3f p = still.where(b, x, y, z);
 +                    if (p != null) {
-+                        output.accept(new Vector3f(0.5f + p.x / 16.0f, 0.5f - p.y / 16.0f, 0.5f - p.z / 16.0f));
++                        output.accept(new Vector3f(0.5f + p.x / 16.0f, 0.5f - (p.y - middle) / 16.0f, 0.5f - p.z / 16.0f));
 +                    }
 +                }
 +            }
 +        }
 +    }
 +
-+    /** {@code what}: der Name des Netzes (himmelsspeer, lichtklinge, weltkugel). */
-+    public record Unbaked(String what) implements SpecialModelRenderer.Unbaked<Ware> {
-+        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.STRING.fieldOf("what").forGetter(Unbaked::what)).apply(i, Unbaked::new));
++    /** {@code what}: der Name des Netzes (himmelsspeer, lichtklinge, weltkugel, ruestung); {@code piece}: welches Teil der Rüstung (head, chest, legs, feet), sonst leer. */
++    public record Unbaked(String what, String piece) implements SpecialModelRenderer.Unbaked<Ware> {
++        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.STRING.fieldOf("what").forGetter(Unbaked::what),
++                Codec.STRING.optionalFieldOf("piece", "").forGetter(Unbaked::piece)).apply(i, Unbaked::new));
 +
 +        @Override
 +        public MapCodec<Unbaked> type() {
@@ -1466,12 +1506,12 @@ index 00000000..cdd8a304
 +
 +        @Override
 +        public CreatorWareRenderer bake(SpecialModelRenderer.BakingContext context) {
-+            return new CreatorWareRenderer(this.what);
++            return new CreatorWareRenderer(this.what, this.piece);
 +        }
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
-index db10a3fb..161dafb3 100644
+index db10a3fb..e213f8d6 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
 @@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
@@ -1500,11 +1540,35 @@ index db10a3fb..161dafb3 100644
          this.broken = true;
          this.body = null;
          this.state = null;
+@@ -139,7 +142,7 @@ final class EchoImage {
+         PoseStack.Pose before = poses.last().copy();
+         poses.pushPose();
+         try {
+-            renderer(this.body).submit(this.state, poses, new LightCollector(collector, tint), camera);
++            renderer(this.body).submit(this.state, poses, new LightCollector(collector, tint, this.body instanceof DragonBossEntity ? 1 : 4), camera);
+         } catch (RuntimeException error) {
+             this.fail(error);
+             while (!poses.last().pose().equals(before.pose())) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
-index 4cbf1b01..3873a055 100644
+index 4cbf1b01..43791b56 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
-@@ -69,7 +69,7 @@ final class LightCollector implements SubmitNodeCollector {
+@@ -45,10 +45,13 @@ final class LightCollector implements SubmitNodeCollector {
+     private static final int NIGHT = 0x2A3A78;
+     private final SubmitNodeCollector real;
+     private final int tint;
++    /** Wie oft das Licht aufgetragen wird: Dunkle Felle brauchen mehr davon als helle Schuppen. */
++    private final int coats;
+ 
+-    LightCollector(SubmitNodeCollector real, int tint) {
++    LightCollector(SubmitNodeCollector real, int tint, int coats) {
+         this.real = real;
+         this.tint = tint;
++        this.coats = coats;
+     }
+ 
+     /** Dieselbe Textur wie {@code type}, aber einmal als Licht und einmal durchscheinend; ist sie nicht zu lesen, ein blankes Weiß. */
+@@ -69,7 +72,7 @@ final class LightCollector implements SubmitNodeCollector {
                      }
                  }
              } catch (ReflectiveOperationException | RuntimeException error) {
@@ -1513,6 +1577,17 @@ index 4cbf1b01..3873a055 100644
              }
              return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
          });
+@@ -85,7 +88,9 @@ final class LightCollector implements SubmitNodeCollector {
+         RenderType[] types = light(type);
+         int shown = (this.tint >>> 24) * 7 / 8;
+         this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
+-        this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
++        for (int i = 0; i < this.coats; i++) {
++            this.real.order(2 + i).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
++        }
+     }
+ 
+     @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java
 new file mode 100644
 index 00000000..60799be5
@@ -1669,7 +1744,7 @@ index 9fc8341a..f08ec06b 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
-index 9a6a24f5..1b846553 100644
+index 9a6a24f5..c3b62236 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/spell/SpellFxRenderer.java
 @@ -3,6 +3,7 @@ package io.github.sirschrolli.kingdomsatwar.client.renderer.spell;
@@ -1725,33 +1800,6 @@ index 9a6a24f5..1b846553 100644
          int glow = scale(s.color, 0.7f * intensity);
          int core = scale(ARGB.srgbLerp(0.75f, s.color, 0xFFFFFF), intensity);
          int ghost = scale(s.color, 0.35f * intensity);
-@@ -506,7 +507,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
-         float coreSize = s.size * 0.32f * grow * (0.35f + 0.65f * collapse) * pulse;
-         float tilt = 24.0f + 6.0f * Mth.sin(s.seed * 0.7f);
-         // weicher Schein
--        RenderType halo = RenderTypes.energySwirl(GLOW, 0.0f, 0.0f);
-+        RenderType halo = GlowRenderTypes.swirl(GLOW, 0.0f, 0.0f);
-         int haloColor = scale(s.color, 0.22f * k);
-         poseStack.pushPose();
-         poseStack.rotate(camera.orientation);
-@@ -514,7 +515,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
-         collector.submitCustomGeometry(poseStack, halo, (pose, buffer) -> billboard(pose, buffer, haloColor));
-         poseStack.popPose();
-         // der Wirbel, zum Betrachter gedreht: ein dunkler Sog (sichtbar auch vor hellem Grund), darüber leuchtende Arme
--        RenderType disk = RenderTypes.energySwirl(DISK, 0.0f, 0.0f);
-+        RenderType disk = GlowRenderTypes.swirl(DISK, 0.0f, 0.0f);
-         int smoke = ARGB.color(Math.round(205 * k), 0x1C0B33);
-         int swirl = scale(ARGB.srgbLerp(0.12f, s.color, 0xFFFFFF), k);
-         float swirlSize = radius * 1.5f;
-@@ -552,7 +553,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
-         poseStack.scale(2 * coreSize, 2 * coreSize, 2 * coreSize);
-         collector.submitCustomGeometry(poseStack, CORE_TYPE, (pose, buffer) -> billboardTwoSided(pose, buffer, dark));
-         poseStack.popPose();
--        RenderType lens = RenderTypes.energySwirl(LENS, 0.0f, 0.0f);
-+        RenderType lens = GlowRenderTypes.swirl(LENS, 0.0f, 0.0f);
-         int ring = scale(ARGB.srgbLerp(0.6f, s.color, 0xFFFFFF), k * (0.85f + 0.15f * Mth.sin(s.age * 1.1f)));
-         float lensSize = coreSize * 2.0f * 1.32f;
-         poseStack.scale(lensSize, lensSize, lensSize);
 @@ -572,7 +573,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
          if (intensity <= 0.01f || radius <= 0.05f) {
              return;
@@ -1770,15 +1818,6 @@ index 9a6a24f5..1b846553 100644
          int glow = scale(s.color, 0.75f * intensity);
          int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), intensity);
          float h = SpellFxEntity.SHOCKWAVE_HEIGHT;
-@@ -640,7 +641,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
-         if ((s.color & 0xFFFFFF) == 0) {
-             return;                                             // ein bloßer Erdriss (seit 2.0): kein Licht darin
-         }
--        RenderType type = RenderTypes.energySwirl(BEAM, 0.0f, -s.age * 0.1f);
-+        RenderType type = GlowRenderTypes.swirl(BEAM, 0.0f, -s.age * 0.1f);
-         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
-             flatStrip(pose, buffer, points, segments, width * 0.95f, 0.004f, glow, false);
-             flatStrip(pose, buffer, points, segments, width * 0.35f, 0.008f, core, false);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArmour.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArmour.java
 new file mode 100644
 index 00000000..ae5eaca7
@@ -2006,7 +2045,7 @@ index 00000000..ae5eaca7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
 new file mode 100644
-index 00000000..5da2a90f
+index 00000000..6a7dd549
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
 @@ -0,0 +1,335 @@
@@ -2132,7 +2171,8 @@ index 00000000..5da2a90f
 +            level.sendParticles(ModParticles.DIVINE_SPARK.get(), at.x + Math.cos(b) * 2.8, at.y + 2.15, at.z + Math.sin(b) * 2.8, 1, 0.05, 0.05, 0.05, 0.0);
 +        }
 +        if (turned % HeavenSpearItem.BEAT == 4) {
-+            DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, floor(level, at).add(0.0, 0.1, 0.0), DivineFx.GOLD, 9, 0.7f).param(0.44f).spawn();
++            // (der Ring beginnt erst ein Stück vor ihm: Aus der eigenen Sicht stünde man sonst mitten im Licht)
++            DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, floor(level, at).add(0.0, 0.1, 0.0), DivineFx.GOLD, 9, 2.5f).param(0.26f).spawn();
 +            for (LivingEntity e : foes(level, user, user.getBoundingBox().inflate(HeavenSpearItem.WHIRL_RADIUS, 1.6, HeavenSpearItem.WHIRL_RADIUS))) {
 +                if (DivineFx.flat(e.position(), at) <= HeavenSpearItem.WHIRL_RADIUS + e.getBbWidth() * 0.5 && hit(level, user, stack, e, HeavenSpearItem.WHIRL_DAMAGE)) {
 +                    push(at, e, 0.55, 0.18);
@@ -2167,7 +2207,7 @@ index 00000000..5da2a90f
 +            DASHES.put(player.getUUID(), new Dash(stack, player.position()));
 +            Vec3 at = player.position().add(0.0, 1.0, 0.0);
 +            sound(level, at, ModSounds.SCHROLLI_DASH.get(), 1.0f, 1.1f);
-+            DivineFx.flash(level, at, DivineFx.HOLY);
++            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 16, 0.3, 0.5, 0.3, 0.12);
 +            level.sendParticles(ModParticles.DIVINE_FEATHER.get(), at.x, at.y, at.z, 8, 0.5, 0.5, 0.5, 0.08);
 +        }
 +    }
@@ -2184,8 +2224,7 @@ index 00000000..5da2a90f
 +                if (DivineFx.distanceToSegment(middle, from, to) < 1.7 + e.getBbWidth() * 0.5 && dash.hit.add(e.getUUID())
 +                        && hit(level, user, dash.weapon, e, HeavenSpearItem.DASH_DAMAGE)) {
 +                    push(from.subtract(way), e, 1.0, 0.35);
-+                    DivineFx.flash(level, middle, DivineFx.WHITE);
-+                    DivineFx.sparks(level, middle, 14, 0.4, 0.25);
++                    DivineFx.sparks(level, middle, 16, 0.4, 0.25);
 +                    sound(level, middle, ModSounds.SCHROLLI_SLASH.get(), 0.9f, 1.1f);
 +                }
 +            }
@@ -2347,10 +2386,10 @@ index 00000000..5da2a90f
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorTrophies.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorTrophies.java
 new file mode 100644
-index 00000000..745c73ba
+index 00000000..51bcac41
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorTrophies.java
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,70 @@
 +package io.github.sirschrolli.kingdomsatwar.creator;
 +
 +import io.github.sirschrolli.kingdomsatwar.entity.creator.DivineFx;
@@ -2412,7 +2451,9 @@ index 00000000..745c73ba
 +            drop.setGlowingTag(true);
 +            level.addFreshEntity(drop);
 +            fallen.add(drop);
-+            DivineFx.fx(level, SpellFxEntity.Kind.PILLAR, at, DivineFx.HOLY, 80, 0.8f).param(30.0f).spawn();
++            // (ein Kreis am Boden und darüber ein schmaler Strahl bis in den Himmel: Eine ganze Säule aus Licht verschluckte das Stück)
++            DivineFx.fx(level, SpellFxEntity.Kind.CIRCLE, at.add(0.0, -0.12, 0.0), DivineFx.GOLD, 160, 1.5f).spawn();
++            DivineFx.fx(level, SpellFxEntity.Kind.BEAM, at.add(0.0, 2.4, 0.0), DivineFx.HOLY, 160, 0.14f).end(at.add(0.0, 40.0, 0.0)).spawn();
 +            DivineFx.sound(level, at, ModSounds.SCHROLLI_HEAL.get(), 1.5f, 1.0f);
 +            player.sendSystemMessage(Component.translatable("message.kingdomsatwar.creator.spoil", stack.getHoverName(), count(player), CreatorBlocks.spoils().size()).withColor(0xFFE89A));
 +        }
@@ -2421,10 +2462,10 @@ index 00000000..745c73ba
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreatorWareModels.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreatorWareModels.java
 new file mode 100644
-index 00000000..49a55949
+index 00000000..6fcce5cd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/CreatorWareModels.java
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,86 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2447,7 +2488,7 @@ index 00000000..49a55949
 +import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 +
 +/**
-+ * Himmelsspeer, Lichtklinge und Weltkugel (seit 2.0): im Inventar das Bild, sonst das Netz, das {@link CreatorWareRenderer} zeichnet. Seine Mitte ist die Faust, die
++ * Himmelsspeer, Lichtklinge, Weltkugel und die Rüstung des Schöpfers (seit 2.0): im Inventar das Bild, sonst das Netz, das {@link CreatorWareRenderer} zeichnet. Seine Mitte ist die Faust, die
 + * Spitze zeigt nach oben; hier steht nur, wie es in Hand, Rahmen und am Boden liegt.
 + */
 +final class CreatorWareModels {
@@ -2457,6 +2498,23 @@ index 00000000..49a55949
 +        weapon(items, CreatorBlocks.HEAVEN_SPEAR.get(), "heaven_spear", "himmelsspeer", 5.2f, 0.40f);
 +        weapon(items, CreatorBlocks.LIGHT_BLADE.get(), "light_blade", "lichtklinge", 12.0f, 0.62f);
 +        orb(items);
++        armour(items, CreatorBlocks.CREATOR_DIADEM.get(), "creator_diadem", "head", 0.62f);
++        armour(items, CreatorBlocks.CREATOR_CUIRASS.get(), "creator_cuirass", "chest", 0.50f);
++        armour(items, CreatorBlocks.CREATOR_KILT.get(), "creator_kilt", "legs", 0.80f);
++        armour(items, CreatorBlocks.CREATOR_GREAVES.get(), "creator_greaves", "feet", 0.90f);
++    }
++
++    /** Ein Teil der Rüstung: am Boden, im Rahmen und in der Hand so, wie es am Leib sitzt ({@code size}: sein Maßstab im Rahmen). */
++    private static void armour(ItemModelGenerators items, Item item, String name, String piece, float size) {
++        ExtendedModelTemplateBuilder b = ExtendedModelTemplateBuilder.builder().requiredTextureSlot(TextureSlot.PARTICLE).guiLight(UnbakedModel.GuiLight.FRONT)
++                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, t -> t.rotation(90, 0, 0).translation(0, 5, 2).scale(size * 0.62f))
++                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, t -> t.rotation(90, 0, 0).translation(0, 5, 2).scale(size * 0.62f))
++                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, t -> t.rotation(8, 24, 0).translation(-1, 4.5f, 0).scale(size * 0.72f))
++                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, t -> t.rotation(8, 24, 0).translation(-1, 4.5f, 0).scale(size * 0.72f))
++                .transform(ItemDisplayContext.GROUND, t -> t.translation(0, 4, 0).scale(size * 0.80f))
++                .transform(ItemDisplayContext.FIXED, t -> t.scale(size))
++                .transform(ItemDisplayContext.ON_SHELF, t -> t.scale(size));
++        finish(items, item, name, new CreatorWareRenderer.Unbaked("ruestung", piece), b, false);
 +    }
 +
 +    /** {@code middle}: So weit über der Faust liegt seine Mitte (Modelleinheiten); {@code lying}: sein Maßstab im Rahmen und am Boden. */
@@ -2470,7 +2528,7 @@ index 00000000..49a55949
 +                .transform(ItemDisplayContext.GROUND, t -> t.rotation(0, 0, -45).translation(-off, 4 - off, 0).scale(lying))
 +                .transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, -45).translation(off, -off, 0).scale(lying))
 +                .transform(ItemDisplayContext.ON_SHELF, t -> t.rotation(0, 180, -45).translation(off, -off, 0).scale(lying));
-+        finish(items, item, name, mesh, b, true);
++        finish(items, item, name, new CreatorWareRenderer.Unbaked(mesh, ""), b, true);
 +    }
 +
 +    private static void orb(ItemModelGenerators items) {
@@ -2483,14 +2541,14 @@ index 00000000..49a55949
 +                .transform(ItemDisplayContext.FIXED, t -> t.rotation(0, 180, 0).scale(0.42f))
 +                .transform(ItemDisplayContext.ON_SHELF, t -> t.rotation(0, 180, 0).scale(0.46f))
 +                .transform(ItemDisplayContext.HEAD, t -> t.translation(0, 14, 0).scale(0.8f));
-+        finish(items, CreatorBlocks.WORLD_ORB.get(), "world_orb", "weltkugel", b, false);
++        finish(items, CreatorBlocks.WORLD_ORB.get(), "world_orb", new CreatorWareRenderer.Unbaked("weltkugel", ""), b, false);
 +    }
 +
-+    private static void finish(ItemModelGenerators items, Item item, String name, String mesh, ExtendedModelTemplateBuilder builder, boolean swaps) {
++    private static void finish(ItemModelGenerators items, Item item, String name, CreatorWareRenderer.Unbaked picture, ExtendedModelTemplateBuilder builder, boolean swaps) {
 +        TextureMapping textures = new TextureMapping().put(TextureSlot.PARTICLE, new Material(KingdomsAtWar.id("item/" + name)));
 +        Identifier base = builder.build().create(ModelLocationUtils.getModelLocation(item, "_base"), textures, items.modelOutput);
 +        var flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
-+        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), ItemModelUtils.specialModel(base, new CreatorWareRenderer.Unbaked(mesh)),
++        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), ItemModelUtils.specialModel(base, picture),
 +                ItemModelUtils.when(List.of(ItemDisplayContext.GUI), flat)), new ClientItem.Properties(swaps, false, 1.0f));
 +    }
 +}
@@ -3465,10 +3523,10 @@ index 38a7480b..6d3399e7 100644
              problems.add(name + ": der Altar ist fort");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
 new file mode 100644
-index 00000000..5a080784
+index 00000000..08aeecf3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,361 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3499,12 +3557,8 @@ index 00000000..5a080784
 +import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.effect.MobEffects;
-+import net.minecraft.world.entity.EntitySpawnReason;
-+import net.minecraft.world.entity.EntityTypes;
 +import net.minecraft.world.entity.EquipmentSlot;
 +import net.minecraft.world.entity.LivingEntity;
-+import net.minecraft.world.entity.Mob;
-+import net.minecraft.world.entity.ai.attributes.Attributes;
 +import net.minecraft.world.entity.item.ItemEntity;
 +import net.minecraft.world.entity.projectile.arrow.Arrow;
 +import net.minecraft.world.item.Item;
@@ -3557,18 +3611,10 @@ index 00000000..5a080784
 +        return player;
 +    }
 +
-+    /** Ein Wüstenzombie ohne eigenen Willen mit viel Leben, {@code ahead} Blöcke vor der Mitte. */
++    /** Ein Ritter ohne eigenen Willen mit viel Leben, {@code ahead} Blöcke vor der Mitte. (Ein Zombie von Minecraft würde beim Erscheinen gegen den eigenen getauscht.) */
 +    private static LivingEntity foe(SchrolliGameTests.Field field, double aside, double ahead) {
-+        Mob foe = EntityTypes.HUSK.create(field.level(), EntitySpawnReason.EVENT);
-+        if (foe == null) {
-+            throw new IllegalStateException("kein Gegner");
-+        }
++        LivingEntity foe = SchrolliGameTests.dummy(field.level(), field.origin().offset((int) Math.floor(aside), 0, (int) Math.floor(ahead)));
 +        foe.snapTo(field.origin().getX() + 0.5 + aside, field.origin().getY(), field.origin().getZ() + 0.5 + ahead, 180.0f, 0.0f);
-+        foe.setNoAi(true);
-+        foe.setPersistenceRequired();
-+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
-+        foe.setHealth(1000.0f);
-+        field.level().addFreshEntity(foe);
 +        return foe;
 +    }
 +
@@ -3634,12 +3680,7 @@ index 00000000..5a080784
 +        Arrow arrow = arrow(field, near, 2.2, 1.2);
 +        int turned = CreatorArts.whirl(level, player, stack, 4);
 +        if (!hurt(near)) {
-+            var source = level.damageSources().indirectMagic(player, player);
-+            problems.add("Wirbel trifft nicht: Feind " + io.github.sirschrolli.kingdomsatwar.item.armory.ArmoryCombat.isEnemy(player, near) + ", verbündet " + player.isAlliedTo(near)
-+                    + "/" + near.isAlliedTo(player) + ", gefunden " + CreatorArts.foes(level, player, player.getBoundingBox().inflate(6.0)).size() + "/"
-+                    + level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(6.0)).size() + ", unverwundbar " + near.isInvulnerableTo(level, source)
-+                    + ", getroffen " + near.hurtServer(level, source, 5.0f) + " -> " + near.getHealth() + ", Team " + player.getTeam() + "/" + near.getTeam() + ", Ort " + player.position()
-+                    + "/" + near.position() + ", lebt " + near.isAlive());
++            problems.add("Wirbel trifft nicht");
 +        }
 +        if (turned != 1 || arrow.getDeltaMovement().z <= 0.0) {
 +            problems.add("Pfeil prallt nicht ab: " + turned + ", " + arrow.getDeltaMovement());
@@ -4221,7 +4262,7 @@ index 49329019..6799fa09 100644
          toServer(registrar, ProvisionPayload.TYPE, ProvisionPayload.STREAM_CODEC, ProvisionPayload::handle);
          toServer(registrar, CampaignPayload.TYPE, CampaignPayload.STREAM_CODEC, CampaignPayload::handle);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
-index a2b15749..abc078d8 100644
+index a2b15749..ce226b3f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/CreatorBlocks.java
 @@ -121,6 +121,59 @@ public final class CreatorBlocks {
@@ -4284,15 +4325,15 @@ index a2b15749..abc078d8 100644
      /** Rüstung und Härte eines Teils der Ausrüstung des Schöpfers. */
      private static ItemAttributeModifiers.Builder gear(EquipmentSlotGroup slot, String name, double armor, double toughness) {
          return ItemAttributeModifiers.builder()
-@@ -141,7 +194,7 @@ public final class CreatorBlocks {
- 
-     /** Die Gegenstände mit flachem Bild (der Speer ist in der Hand ein 3D-Modell). */
-     public static List<DeferredItem<Item>> flatItems() {
--        return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS);
-+        return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS, CREATOR_DIADEM, CREATOR_CUIRASS, CREATOR_KILT, CREATOR_GREAVES);
+@@ -139,7 +192,7 @@ public final class CreatorBlocks {
+         return List.of(SCHROLLI_SPAWN_EGG, SERAPHLING_SPAWN_EGG);
      }
  
-     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<EntityType<? extends Mob>> type) {
+-    /** Die Gegenstände mit flachem Bild (der Speer ist in der Hand ein 3D-Modell). */
++    /** Die Gegenstände mit flachem Bild (der Speer und die Beute der Vorschau 30 sind in der Hand 3D-Modelle). */
+     public static List<DeferredItem<Item>> flatItems() {
+         return List.of(CREATOR_SPARK, CREATOR_WINGS, CREATOR_HALO, CREATOR_RINGS);
+     }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
 index 2756a4ce..2219c8ec 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/ModAttachments.java
