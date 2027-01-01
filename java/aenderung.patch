@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 51b7423c..5cd82aa6 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau27
++mod_version=2.0.0-vorschau28
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
 index 9e331c0e..95c5e450 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/KingdomsAtWar.java
@@ -2901,10 +2913,22 @@ index 91ea0b1b..31d313e1 100644
                  .comment("So viele Chunks freies Land liegen mindestens zwischen den Rändern zweier Bauwerke (1 Chunk = 16 Blöcke). 0: Bauwerke nehmen",
                          "keine Rücksicht aufeinander, wie in Minecraft. Gilt für Gegenden, die noch niemand betreten hat.")
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java
-index f76eb2bd..d124cacf 100644
+index f76eb2bd..6c24d521 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/court/Court.java
-@@ -791,6 +791,20 @@ public final class Court {
+@@ -691,8 +691,9 @@ public final class Court {
+     }
+ 
+     private static boolean stands(ServerLevel level, BlockPos p) {
+-        return free(level, p) && free(level, p.above()) && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
+-                && level.getBlockState(p.below()).getCollisionShape(level, p.below()).max(Direction.Axis.Y) <= 1.0 && level.getFluidState(p).isEmpty();
++        var below = level.getBlockState(p.below()).getCollisionShape(level, p.below());
++        // (ein Teppich trägt niemanden: Wer darauf steht, steht in seinem Block – bis Vorschau 27 maß der Thronsaal sich dort einen Block zu hoch)
++        return free(level, p) && free(level, p.above()) && !below.isEmpty() && below.max(Direction.Axis.Y) > 0.26 && below.max(Direction.Axis.Y) <= 1.0 && level.getFluidState(p).isEmpty();
+     }
+ 
+     /** Leer oder nur ein Teppich. */
+@@ -791,6 +792,20 @@ public final class Court {
          session.closed = true;
      }
  
