@@ -150,9 +150,9 @@ public class DeepFishRenderer<T extends DeepFishEntity> extends BeastRenderer<T,
             // (ein Stück zum Auge hin, das Bild bleibt gleich groß: sonst verdeckt die Laterne selbst die Mitte ihres Lichts)
             poses.last().pose().scaleLocal(Math.max(0.3f, 1.0f - 0.55f * state.scale / (float) Math.max(1.0, Math.sqrt(state.distanceToCameraSq))));
             float glow = state.lureGlow;
-            DivineShotRenderer.billboard(poses, collector, camera, HALO, 4.4f * state.scale, ARGB.color(Math.round(70 * glow), 0xFF9A3C), 0.0f);
-            DivineShotRenderer.billboard(poses, collector, camera, HALO, 1.7f * state.scale, ARGB.color(Math.round(170 * glow), 0xFFB858), 0.0f);
-            DivineShotRenderer.billboard(poses, collector, camera, HALO, 0.75f * state.scale, ARGB.color(Math.round(255 * glow), 0xFFF2D0), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 6.0f * state.scale, ARGB.color(Math.round(84 * glow), 0xFF9A3C), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 2.4f * state.scale, ARGB.color(Math.round(190 * glow), 0xFFB858), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, HALO, 1.0f * state.scale, ARGB.color(Math.round(255 * glow), 0xFFF2D0), 0.0f);
             poses.popPose();
         }
         if (state.spine.length > 0 && (state.charge > 0.0f || state.zap >= 0.0f)) {

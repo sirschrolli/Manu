@@ -151,6 +151,14 @@ def zahnreihe(k, punkte, richtung, lang, r, wer, rng, krumm=0.25):
         k(vereint(kapsel((x, y - richtung * 0.8, z), m, r, r * 0.72), kapsel(m, e, r * 0.72, r * 0.16)), wer, wichtig=5)
 
 
+def hauer(k, x, y, z, richtung, lang, r, wer, vor, rng):
+    """Eine einzelne Nadel vorn an der Schnauze: erst nach vorn gebogen ({vor}), dann wieder zurück, spitz auslaufend."""
+    schief = rng.uniform(-0.9, 0.9)
+    m = (x + schief * 0.4, y + richtung * lang * 0.5, z + vor * lang * 0.16)
+    e = (x + schief, y + richtung * lang, z + vor * lang * 0.06)
+    k(vereint(kapsel((x, y - richtung * 0.8, z), m, r, r * 0.70), kapsel(m, e, r * 0.70, 0.12)), wer, wichtig=5)
+
+
 @art("schlinger", "Tiefenschlinger")
 def schlinger() -> Wesen:
     rng = random.Random(11)
@@ -162,7 +170,8 @@ def schlinger() -> Wesen:
     licht = stoff("#59f0d8", dunkel=0.55, hell=1.0, eigen=1.0)
     licht2 = stoff("#9a7bff", dunkel=0.5, hell=1.0, eigen=1.0)
     lampe = stoff("#ffd98a", dunkel=0.6, hell=1.0, eigen=1.0)
-    auge = stoff("#c6ffb0", dunkel=0.5, hell=1.0, eigen=0.9)
+    auge = stoff("#b9e88c", dunkel=0.6, hell=0.95, eigen=0.8)
+    iris = stoff("#2f5a3a", dunkel=0.4, hell=0.9, eigen=0.35)
     L = 150.0
     hell = (lambda p, n: (p[..., 1] + (rauschen(p, 8.0, 5) - 0.5) * 5.0 < -6.5) & (n[..., 1] < 0.2), bauch)
     f = Fisch("schlinger", L,
@@ -186,9 +195,12 @@ def schlinger() -> Wesen:
     for v, _ in SEITEN:                                                                         # Brauenwülste und trübe Augen
         x = f.seite(0.90, 6.4)
         leib(weich(1.2, kapsel((v * (x - 1.6), 8.6, z(0.845)), (v * (x - 2.4), 7.6, z(0.945)), 2.2, 1.5), ei((v * (x - 1.0), 8.2, z(0.89)), (2.4, 1.8, 4.2))), haut.mit(hell=-0.25), wichtig=1.2)
-        leib(ei((v * (x - 0.4), 5.4, z(0.905)), (1.5, 1.9, 2.1)), haut.mit(hell=-0.7), wichtig=1.5)
-        leib(kugel((v * (x + 0.35), 5.4, z(0.908)), 1.35), auge, wichtig=5)
-        leib(kugel((v * (x + 1.35), 5.3, z(0.914)), 0.55), stoff("#0c1410", dunkel=0.0, hell=0.4), wichtig=7)
+        # (die Augen sitzen weit vorn: auch wer genau vor dem Maul schwebt, sieht zwei trübe Lichter unter schweren Brauen; eine Pupille haben sie nicht, sie sind blind)
+        xa = f.seite(0.938, 5.0)
+        leib(ei((v * (xa - 0.7), 5.0, z(0.935)), (2.5, 2.6, 3.0)), haut.mit(hell=-0.8), wichtig=1.5)
+        leib(ei((v * (xa + 0.10), 4.8, z(0.945)), (1.7, 1.55, 2.4)), iris, wichtig=5)
+        leib(ei((v * (xa + 0.45), 4.55, z(0.945) + 0.7), (1.6, 0.95, 2.1)), auge, wichtig=7)
+        leib(weich(0.8, kapsel((v * (xa + 0.7), 7.0, z(0.900)), (v * (xa - 2.6), 6.0, z(0.995)), 1.35, 1.1)), haut.mit(hell=-0.2), wichtig=1.6)
     for v, _ in SEITEN:                                                                         # Kiemen: drei schräge Schlitze
         for i in range(3):
             u = 0.675 - 0.020 * i
@@ -222,6 +234,19 @@ def schlinger() -> Wesen:
             ulang.append((4.4, 5.2, 8.6, 6.0, 10.2, 7.4, 12.6)[i] * rng.uniform(0.92, 1.08))
     zahnreihe(leib, oben_, -1, olang, 0.92, glas, rng)
     zahnreihe(kf, unten_, 1, ulang, 0.98, glas, rng)
+    # … und quer über die Schnauze Nadeln, jede anders lang und schief (von vorn sähe man sonst nur ein schwarzes Loch)
+    for x, l in ((-5.3, 6.4), (-2.5, 11.8), (1.4, 7.8), (4.6, 10.2)):
+        zz = z(1.0) - 0.05 * x * x + 0.3
+        hauer(leib, x, float(lippe(np.array([0.0, 0.0, zz]))) + 0.8, zz, -1, l, 0.74, glas, 0.6, rng)
+    for x, l in ((-6.6, 10.4), (-3.9, 6.8), (-0.6, 12.6), (3.2, 7.6), (6.2, 11.4)):
+        zz = z(k0) + (z(1.0) - z(k0)) * 1.13 - 0.05 * x * x - 0.2
+        hauer(kf, x, float(lippe(np.array([0.0, 0.0, min(zz, z(1.0))]))) - 0.8, zz, 1, l, 0.78, glas, 1.0, rng)
+    # der Lichterkranz vorn: am Kinn eine Reihe, über der Oberlippe drei – gehen sie an, schaut man schon hinein
+    for x in (-7.2, -4.4, -1.5, 1.5, 4.4, 7.2):
+        zz = z(k0) + (z(1.0) - z(k0)) * 1.13 - 0.06 * x * x + 0.2
+        kf(kugel((x, -5.2 + 0.05 * x * x, zz), 1.0), licht, wichtig=5)
+    for x in (-3.6, 0.0, 3.6):
+        leib(kugel((x, 3.4 - 0.05 * x * x, z(1.0) - 0.06 * x * x + 0.3), 0.8), licht2, wichtig=5)
     # der Köder: ein Faden am Kinn mit einem warmen Licht
     f1 = w.k("faden1", "kiefer", (0, -14.0, z(0.965)), schwingt=(3.0, 1.3, 0.35))
     f1.raum_hinweis = ((-4, -32, z(0.93)), (4, -10, z(1.06)))
