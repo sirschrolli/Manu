@@ -1,3 +1,15 @@
+diff --git a/gradle.properties b/gradle.properties
+index 8e0f3b85..51b7423c 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -20,6 +20,6 @@ neo_version=26.3.0.98
+ mod_id=kingdomsatwar
+ mod_name=Kingdoms at War
+ mod_license=All Rights Reserved
+-mod_version=2.0.0-vorschau26
++mod_version=2.0.0-vorschau27
+ mod_group_id=io.github.sirschrolli.kingdomsatwar
+ mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
 index 44ee6bcf..db072393 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyClient.java
@@ -212,10 +224,10 @@ index 00000000..31918bfc
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java
 new file mode 100644
-index 00000000..46a3e6a5
+index 00000000..6c3ce4aa
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MarketShowcase.java
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,322 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -409,6 +421,55 @@ index 00000000..46a3e6a5
 +        return Markets.artists(MARKET[0]).stream().filter(who -> who.trade().equals(trade)).findFirst().orElse(null);
 +    }
 +
++    /**
++     * Von wo man einen Gaukler am besten sieht: am liebsten von vorn, aber so, dass keine Bude dazwischensteht.
++     *
++     * @param at   wo er steht, {@code front}: wohin er schaut
++     * @param away so weit weg, {@code up}: so hoch
++     */
++    private static Vec3 view(Vec3 at, Vec3 front, double away, double up) {
++        Vec3 best = at.add(front.scale(away)).add(0.0, up, 0.0);
++        double most = -1.0;
++        for (int i = 0; i < 16; i++) {
++            double turn = (i % 2 == 0 ? 1 : -1) * Math.toRadians(11.0) * ((i + 1) / 2);
++            Vec3 dir = new Vec3(front.x * Math.cos(turn) - front.z * Math.sin(turn), 0.0, front.x * Math.sin(turn) + front.z * Math.cos(turn));
++            double free = 9.0;
++            for (double d = 1.2; d <= away + 0.8; d += 0.4) {
++                Vec3 p = at.add(dir.scale(d));
++                for (Vec3 stall : SPOT) {
++                    if (stall != null) {
++                        free = Math.min(free, stall.subtract(p).horizontalDistance());
++                    }
++                }
++            }
++            double score = Math.min(free, 2.2) - Math.abs(turn) * 0.35;
++            if (score > most) {
++                most = score;
++                best = at.add(dir.scale(away)).add(0.0, up, 0.0);
++            }
++        }
++        return best;
++    }
++
++    /** Das Zelt der Wahrsagerin, von vorn hinein, und dann setzt sich jemand davor. */
++    static void tent(Deque<Step> steps) {
++        int[] y = new int[1];
++        square(steps, y, 5000);
++        steps.add(Step.server(level -> {
++            clear(level, y);
++            put(GUEST[0], y, new Vec3(18.0, 0.0, 18.0), Vec3.ZERO);
++            put(GUEST[1], y, near(FairProp.FORTUNE, 0.95, 0.0, 1.9), near(FairProp.FORTUNE, 0.0, 0.0, 0.0));
++        }));
++        steps.add((minecraft, t) -> {
++            HonourShowcase.eye(y, near(FairProp.FORTUNE, -0.9, 2.0, 4.6), near(FairProp.FORTUNE, 0.0, 1.35, 0.0));
++            return t > 14;
++        });
++        CourtShowcase.film(steps, y, "film_markt_zelt", 90, t -> new Vec3[] {HonourShowcase.mix(near(FairProp.FORTUNE, -0.9, 2.0, 4.6), near(FairProp.FORTUNE, -0.1, 1.55, 2.3), t),
++                HonourShowcase.mix(near(FairProp.FORTUNE, 0.0, 1.35, 0.0), near(FairProp.FORTUNE, 0.0, 1.3, -0.4), t)});
++        steps.add(Step.screenshot("markt_zelt"));
++        end(steps);
++    }
++
 +    /** Ein Stück aus dem Puppenspiel. */
 +    private static void puppets(Deque<Step> steps, int[] y, String name, int from, int ticks, double side, double close) {
 +        steps.add(Step.server(level -> Markets.play(level, MARKET[0], from - 14)));
@@ -423,7 +484,10 @@ index 00000000..46a3e6a5
 +    static void artists(Deque<Step> steps) {
 +        int[] y = new int[1];
 +        square(steps, y, 5000);
-+        steps.add(Step.server(level -> level.getEntitiesOfClass(CitizenEntity.class, new AABB(GUEST[0].blockPosition()).inflate(64.0)).forEach(net.minecraft.world.entity.Entity::discard)));
++        steps.add(Step.server(level -> {
++            clear(level, y);
++            put(GUEST[0], y, new Vec3(18.0, 0.0, 18.0), Vec3.ZERO);
++        }));
 +        puppets(steps, y, "film_markt_puppen", 140, 200, 1.8, 3.1);
 +        puppets(steps, y, "film_markt_puppen2", 340, 140, -1.2, 2.5);
 +        puppets(steps, y, "film_markt_puppen3", 560, 200, 1.5, 3.4);
@@ -437,7 +501,8 @@ index 00000000..46a3e6a5
 +                now[0] = now[0].equals(Vec3.ZERO) ? at : now[0].lerp(at, 0.25);
 +                now[1] = now[1].lerp(ahead, 0.05).normalize();
 +            }
-+            return new Vec3[] {now[0].add(now[1].scale(5.4)).add(-now[1].z * 1.6, 2.1, now[1].x * 1.6), now[0].add(0.0, 1.75, 0.0)};
++            // (hoch genug, um über die Dächer der Buden zu sehen)
++            return new Vec3[] {now[0].add(now[1].scale(4.6)).add(-now[1].z * 1.9, 4.3, now[1].x * 1.9), now[0].add(0.0, 1.9, 0.0)};
 +        };
 +        steps.add((minecraft, t) -> {
 +            Vec3[] eye = follow.apply(0.0);
@@ -460,22 +525,24 @@ index 00000000..46a3e6a5
 +                        at[0] = at[0].add(-at[1].z * 0.65, 0.0, at[1].x * 0.65);
 +                    }
 +                    Coins.give(GUEST[1], 20);
++                    put(GUEST[1], y, view(at[0], at[1], 5.6, 0.0), at[0]);                       // (hinter der Kamera)
 +                }
++                clear(level, y);
 +            }));
-+            steps.add(Step.server(level -> clear(level, y)));
 +            steps.add((minecraft, t) -> {
-+                HonourShowcase.eye(y, at[0].add(at[1].scale(4.6)).add(-at[1].z * 1.4, 1.8, at[1].x * 1.4), at[0].add(0.0, 1.2, 0.0));
++                HonourShowcase.eye(y, view(at[0], at[1], 3.9, 1.75), at[0].add(0.0, 1.15, 0.0));
 +                return t > 16;
 +            });
 +            HonourShowcase.film(steps, y, "film_markt_" + trade, trade.equals("acrobat") ? 120 : 90, f -> {
 +                if (f == 8) {
 +                    server(level -> Markets.talk(GUEST[1], artist(trade)));
 +                }
-+            }, t -> new Vec3[] {HonourShowcase.mix(at[0].add(at[1].scale(4.6)).add(-at[1].z * 1.4, 1.8, at[1].x * 1.4), at[0].add(at[1].scale(4.2)).add(at[1].z * 1.0, 1.6, -at[1].x * 1.0), t), at[0].add(0.0, 1.2, 0.0)});
++            }, t -> new Vec3[] {HonourShowcase.mix(view(at[0], at[1], 3.9, 1.75), view(at[0], at[1], 3.3, 1.55), t), at[0].add(0.0, 1.15, 0.0)});
 +            steps.add(Step.screenshot("markt_" + trade));
 +        }
 +        // am Abend brennen die Laternen
 +        steps.add(Step.command("time set 12900"));
++        steps.add(Step.server(level -> put(GUEST[0], y, new Vec3(3.0, 0.0, 9.0), Vec3.ZERO)));
 +        steps.add(HonourShowcase.look(y, 16.0, 6.0, 15.0, 0.0, 1.0, 0.0));
 +        steps.add(Step.waitTicks(40));
 +        CourtShowcase.film(steps, y, "film_markt_abend", 130, t -> new Vec3[] {HonourShowcase.mix(new Vec3(15.0, 6.5, 15.0), new Vec3(6.0, 3.6, 13.0), t), new Vec3(0.0, 1.4, 0.0)});
@@ -484,15 +551,16 @@ index 00000000..46a3e6a5
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 6998d75c..53ea78ca 100644
+index 6998d75c..41a5bff3 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -172,6 +172,8 @@ final class Showcase {
+@@ -172,6 +172,9 @@ final class Showcase {
                  case "festtanz" -> FairShowcase.dance(steps);
                  case "festspiele" -> FairShowcase.games(steps);
                  case "festhufeisen" -> FairShowcase.horseshoes(steps);
 +                case "marktbuden" -> MarketShowcase.stalls(steps);
 +                case "marktgaukler" -> MarketShowcase.artists(steps);
++                case "marktzelt" -> MarketShowcase.tent(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
@@ -3818,6 +3886,20 @@ index 00000000..2c777be5
 +    /** Die Karte ist gezogen. */
 +    void reading(Player player, TarotCard card);
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FortuneGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FortuneGameTests.java
+index 703e15ba..a73d17c4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FortuneGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FortuneGameTests.java
+@@ -221,7 +221,8 @@ final class FortuneGameTests {
+         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(7), all,
+                 ChunkPos.containing(o), o);
+         BoundingBox area = FortuneTent.area(piece);
+-        helper.runAfterDelay(30, () -> {
++        // (auf einem frisch gestarteten Server dauert es, bis ein so fernes Stück Land seine Wesen kennt)
++        ModGameTests.await(helper, () -> !level.getEntitiesOfClass(FortuneTellerEntity.class, AABB.of(area).inflate(4.0), Entity::isAlive).isEmpty(), 160, () -> "Wahrsagerzelt: niemand da", () -> {
+             List<String> problems = new ArrayList<>();
+             BlockPos home = FortuneTent.local(piece, FortuneTent.TELLER.getX(), FortuneTent.TELLER.getY(), FortuneTent.TELLER.getZ());
+             List<FortuneTellerEntity> tellers = level.getEntitiesOfClass(FortuneTellerEntity.class, AABB.of(area).inflate(4.0), Entity::isAlive);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MarketGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MarketGameTests.java
 new file mode 100644
 index 00000000..fd38a9f2
@@ -4147,7 +4229,7 @@ index 57e1f275..32a77d8f 100644
      }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
-index bbc2923d..7583c91e 100644
+index bbc2923d..e73e110b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/network/ModNetwork.java
 @@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -4155,7 +4237,7 @@ index bbc2923d..7583c91e 100644
  public final class ModNetwork {
      /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
 -    private static final String PROTOCOL = "46";   // 2.0, Vorschau 26: Dorffest mit Tanz und Spielen
-+    private static final String PROTOCOL = "47";   // 2.0, Vorschau 26: Dorffest mit Tanz und Spielen
++    private static final String PROTOCOL = "47";   // 2.0, Vorschau 27: Jahrmarkt
  
      /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
      public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
