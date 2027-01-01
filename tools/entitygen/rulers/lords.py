@@ -589,7 +589,8 @@ def _moustache(m: Model, b: str, droop: float, ln: float = 2.6, thick: float = 0
 
 
 def _jaw(m: Model, b: str, low: float):
-    mirror(lambda s, sx: (sbox(m, b, sx, 2.5, 3.65, -3.6, low, -3.4, -1.0, "beard"), sbox(m, b, sx, 2.95, 3.6, -4.6, -3.2, -2.4, -0.9, "beard")))
+    # (ein Haar vor der Wange: Auf derselben Ebene wie das Gesicht flimmerte der Backenbart)
+    mirror(lambda s, sx: (sbox(m, b, sx, 2.5, 3.65, -3.6, low, -3.47, -1.0, "beard"), sbox(m, b, sx, 2.95, 3.6, -4.6, -3.2, -2.4, -0.9, "beard")))
     box(m, b, -2.7, 2.7, -1.35, low, -3.95, -2.4, "beard")
     box(m, b, -1.1, 1.1, -1.7, -0.9, -3.8, -3.2, "beard")
 

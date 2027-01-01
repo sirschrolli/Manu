@@ -1,0 +1,350 @@
+"""
+Bürger, Dorfbewohner und Händler (Kostprobe für 2.0, noch nicht im Spiel): was die Leute im Alltag tragen – Kittel, Mieder und lange Röcke, Schürzen, Westen, Strohhut, Kopftuch, Haube,
+Bäckermütze, Grubenhelm, Brille – und womit sie arbeiten: Spitzhacke, Heugabel, Besen, Zange, Krug, Brot, Hirtenstab, Angel, Hackbeil, Kelle, Feder, Blasrohr der Glasbläser.
+
+Ein kleines Modell neben Kleiderschrank und Leuten, am selben Gerüst; was Räuber und eigene Soldaten haben (Weste, Rock eines Kapitäns, Hammer, Bartaxt, Pläne), wird mitbenutzt.
+"""
+from __future__ import annotations
+
+from ..geometry import Model
+from . import paint as P
+from . import truppen_eigen, truppen_farben as F, truppen_raeuber as R
+from .parts import box, mirror, sbox
+from .rig import skeleton
+from .truppen import Kit
+from .waffen import octa, wrap
+
+
+def koepfe(k: Kit) -> None:
+    m = k.m
+    k.piece("h_straw")                                                                          # Strohhut mit Band, die Krempe leicht gewellt
+    b = k.on("head", pivot=(0, -6.7, 0), rotation=(-5, 0, 2))
+    octa(m, b, -3.0, 0.0, 4.5, "stroh")
+    octa(m, b, -3.7, -2.9, 3.7, "stroh")
+    for a, r, t in ((0, 7.2, 0.0), (45, 7.0, -0.1)):
+        q = k.sub(b, f"k{a}", (0, 0, 0), (0, a, 0))
+        box(m, q, -r, r, -0.34 + t, 0.06 + t, -3.1, 3.1, "stroh_rand")
+        box(m, q, -3.1, 3.1, -0.36 + t, 0.04 + t, -r, r, "stroh_rand")
+    octa(m, b, -1.15, -0.3, 4.7, "band")
+
+    k.piece("h_kerchief")                                                                       # Kopftuch einer Bäuerin, unter dem Kinn geknotet
+    b = k.on("head", rotation=(-4, 0, 0))
+    box(m, b, -3.74, 3.74, -8.0, -5.5, -3.3, 3.8, "tuch")
+    box(m, b, -2.9, 2.9, -8.5, -7.9, -2.3, 3.0, "tuch")
+    mirror(lambda s, sx: (sbox(m, b, sx, 3.15, 3.95, -6.3, -0.9, -2.9, 3.6, "tuch"), sbox(m, b, sx, 1.5, 3.7, -1.3, -0.3, -3.1, -1.6, "tuch")))
+    box(m, b, -3.8, 3.8, -6.3, 0.4, 2.7, 4.1, "tuch")
+    q = k.sub(b, "zipfel", (0, 0.1, 3.7), (-14, 0, 45))
+    box(m, q, -2.1, 2.1, -2.1, 2.1, -0.2, 0.25, "tuch")
+    q = k.sub(k.small(b), "knoten", (0, -0.2, -3.0), (-10, 0, 0))
+    box(m, q, -0.8, 0.8, -0.5, 0.6, -0.5, 0.4, "tuch")
+    for sx in (-1, 1):
+        box(m, k.sub(q, "r" if sx < 0 else "l", (0.3 * sx, 0.4, 0), (0, 0, -24 * sx)), -0.45, 0.45, 0, 1.8, -0.15, 0.15, "tuch")
+
+    k.piece("h_wimple")                                                                         # Gebende: weißes Leinen um Kopf und Kinn
+    b = k.on("head")
+    box(m, b, -3.72, 3.72, -7.9, -5.7, -3.72, 3.8, "leinen")
+    box(m, b, -3.0, 3.0, -8.4, -7.8, -2.8, 3.1, "leinen")
+    mirror(lambda s, sx: sbox(m, b, sx, 3.0, 3.85, -5.9, 0.3, -2.6, 3.7, "leinen"))
+    box(m, b, -3.8, 3.8, -5.9, 1.4, 2.7, 4.0, "leinen")
+    box(m, b, -3.3, 3.3, -0.9, 0.9, -3.3, -1.0, "leinen")
+    box(m, b, -3.9, 3.9, -6.9, -5.9, -3.95, 3.95, "haubenband")
+
+    k.piece("h_bake")                                                                           # die weiche Mütze des Bäckers
+    b = k.on("head", pivot=(0, -7.0, 0), rotation=(-6, 0, 7))
+    box(m, b, -3.8, 3.8, -0.6, 0.9, -3.8, 3.8, "leinen")
+    octa(m, b, -2.3, -0.5, 4.9, "leinen")
+    octa(m, b, -3.1, -2.1, 3.9, "leinen")
+    octa(m, k.sub(b, "bausch", (-2.6, -1.0, 0.8), (0, 0, -18)), -1.3, 0.8, 2.9, "leinen")
+
+    k.piece("h_felt")                                                                           # Filzkappe, der Zipfel fällt nach vorn
+    b = k.on("head", pivot=(0, -6.9, 0), rotation=(-5, 0, 0))
+    box(m, b, -3.85, 3.85, -0.5, 0.9, -3.85, 3.85, "kappe_rand")
+    box(m, b, -3.5, 3.5, -2.3, -0.3, -3.5, 3.6, "kappe")
+    q = k.sub(b, "zipfel", (0, -2.0, 0.4), (30, 0, 8))
+    box(m, q, -2.5, 2.5, -2.3, 0.6, -2.6, 2.2, "kappe")
+    q = k.sub(q, "2", (0, -2.0, -0.6), (42, 0, 0))
+    box(m, q, -1.4, 1.4, -2.0, 0.6, -1.5, 1.3, "kappe")
+
+    k.piece("h_mine")                                                                           # der lederne Grubenhelm mit einer Kerze in Lehm
+    b = k.on("head", rotation=(-3, 0, 0))
+    box(m, b, -3.9, 3.9, -7.4, -5.6, -3.95, 3.95, "grubenleder")
+    box(m, b, -3.5, 3.5, -8.7, -7.2, -3.5, 3.5, "grubenleder")
+    box(m, b, -0.5, 0.5, -9.0, -5.9, -3.9, 3.9, "iron")
+    box(m, b, -4.4, 4.4, -6.0, -5.5, -5.0, 4.4, "grubenleder")
+    q = k.sub(b, "kerze", (0, -7.0, -4.3))
+    box(m, q, -0.9, 0.9, -0.3, 0.8, -0.7, 0.7, "lehm")
+    octa(m, q, -2.5, -0.2, 0.46, "wachs", False)
+    box(m, q, -0.28, 0.28, -3.6, -2.5, -0.28, 0.28, "flame")
+
+    k.piece("x_specs")                                                                          # eine Brille aus Draht, auf die Nase geklemmt
+    b = k.small(k.on("head", pivot=(0, -3.6, -3.72)))
+    for sx in (-1, 1):
+        for x0, x1, y0, y1 in ((0.55, 2.75, -1.15, -0.85), (0.55, 2.75, 0.85, 1.15), (0.45, 0.75, -0.9, 0.9), (2.55, 2.85, -0.9, 0.9)):
+            sbox(m, b, sx, x0, x1, y0, y1, -0.16, 0.06, "ring")
+    box(m, b, -0.5, 0.5, -0.35, -0.05, -0.3, 0.0, "ring")
+
+
+def leib(k: Kit) -> None:
+    m = k.m
+    k.piece("t_tunic")                                                                          # Kittel bis zum Knie, am Hals geschnürt
+    b = k.on("chest")
+    box(m, b, -4.05, 4.05, -7.0, 0.15, -2.35, 2.35, "kittel")
+    box(m, b, -2.6, 2.6, -7.7, -6.7, -2.1, 2.2, "kittel_rand")
+    box(m, b, -0.55, 0.55, -6.6, -3.6, -2.5, -2.3, "leinen")
+    f = k.small(b)
+    for i in range(2):
+        box(m, k.sub(f, f"l{i}", (0, -5.6 + 1.3 * i, -2.55), (0, 0, 24 if i else -24)), -0.8, 0.8, -0.13, 0.13, -0.08, 0.08, "strap_plain")
+    b = k.on("belly")
+    box(m, b, -3.8, 3.8, -4.9, 0.6, -2.28, 2.28, "kittel")
+    k.piece("s_tunic")
+    for part in ("skirt_f", "skirt_b"):
+        box(m, k.on(part), -3.35, 3.35, -0.4, 4.9, -0.36, 0.36, "kittel_saum")
+    mirror(lambda s, sx: box(m, k.on(f"tasset_{s}"), -0.4, 0.4, -0.6, 4.6, -2.85, 2.85, "kittel_saum"))
+
+    k.piece("t_bodice")                                                                         # Bluse und geschnürtes Mieder
+    b = k.on("chest")
+    box(m, b, -3.85, 3.85, -6.9, 0.1, -2.2, 2.2, "leinen")
+    box(m, b, -3.2, 3.2, -5.3, -2.7, -2.85, -2.1, "leinen")
+    box(m, b, -3.0, 3.0, -7.3, -6.5, -2.0, 2.1, "ruesche")
+    box(m, b, -3.95, 3.95, -3.4, 0.3, -2.5, 2.45, "mieder")
+    box(m, b, -3.35, 3.35, -3.6, -0.9, -2.95, -2.4, "mieder")
+    mirror(lambda s, sx: sbox(m, b, sx, 2.1, 3.0, -7.2, -3.2, -2.4, 2.35, "mieder"))
+    f = k.small(b)
+    for i in range(3):
+        box(m, k.sub(f, f"l{i}", (0, -2.9 + 1.1 * i, -3.02), (0, 0, 26 if i % 2 else -26)), -0.9, 0.9, -0.13, 0.13, -0.08, 0.1, "schnur")
+    b = k.on("belly")
+    box(m, b, -3.35, 3.35, -4.9, 0.6, -2.15, 2.15, "mieder")
+    k.piece("s_dress")                                                                          # langer, weiter Rock
+    for part in ("skirt_f", "skirt_b"):
+        box(m, k.on(part), -3.7, 3.7, -0.6, 5.4, -0.42, 0.42, "kleid")
+        box(m, k.on(part + "2"), -4.1, 4.1, -0.2, 6.2, -0.45, 0.45, "kleid_saum")
+    for s, sx in (("r", -1), ("l", 1)):
+        b = k.on(f"tasset_{s}")
+        box(m, b, -0.42, 0.42, -0.7, 5.9, -3.1, 3.1, "kleid")
+        box(m, k.sub(b, "2", (0.1 * sx, 5.6, 0), (0, 0, -3 * sx)), -0.45, 0.45, 0, 5.4, -3.5, 3.5, "kleid_saum")
+    k.piece("b_cord")
+    b = k.on("hips")
+    box(m, b, -4.0, 4.0, -1.4, 1.7, -2.5, 2.5, "kleid")
+    box(m, b, -4.15, 4.15, -1.7, -0.8, -2.75, 2.75, "schnur")
+
+    k.piece("t_waist")                                                                          # Hemd, darüber eine Weste mit Knöpfen
+    b = k.on("chest")
+    box(m, b, -3.95, 3.95, -7.0, 0.1, -2.25, 2.25, "leinen")
+    box(m, b, -2.5, 2.5, -7.9, -6.7, -2.1, 2.1, "leinen")
+    box(m, b, -4.2, 4.2, -7.0, 0.4, 1.7, 2.6, "weste2")
+    mirror(lambda s, sx: sbox(m, b, sx, 0.75, 4.25, -6.9, 0.4, -2.62, 2.5, "weste2"))
+    f = k.small(b)
+    for i in range(4):
+        box(m, f, 0.95, 1.45, -5.2 + 1.4 * i, -4.7 + 1.4 * i, -2.8, -2.55, "ring")
+    b = k.on("belly")
+    box(m, b, -3.72, 3.72, -4.9, 0.6, -2.2, 2.2, "leinen")
+    box(m, b, -4.0, 4.0, -4.9, 0.9, 1.6, 2.5, "weste2")
+    mirror(lambda s, sx: sbox(m, b, sx, 0.9, 4.05, -4.9, 0.9, -2.5, 2.4, "weste2"))
+
+    k.piece("t_white")                                                                          # eine weiße Schürze mit Latz
+    b = k.on("chest")
+    box(m, b, -2.9, 2.9, -5.2, 0.5, -3.02, -2.5, "schuerze")
+    mirror(lambda s, sx: (sbox(m, b, sx, 1.9, 2.6, -7.3, -5.0, -2.9, -2.35, "schuerze"), sbox(m, b, sx, 1.9, 2.6, -7.4, -6.9, -2.9, 2.6, "schuerze")))
+    b = k.on("belly")
+    box(m, b, -3.2, 3.2, -4.9, 0.8, -2.85, -2.3, "schuerze")
+    box(m, k.on("skirt_f"), -3.1, 3.1, -0.5, 5.4, -0.62, -0.1, "schuerze")
+    box(m, k.on("skirt_f2"), -3.0, 3.0, 0, 3.2, -0.64, -0.12, "schuerze_saum")
+    b = k.on("hips")
+    box(m, b, -4.25, 4.25, -1.5, -0.8, -2.95, 2.95, "schuerze")
+
+    def both(name, fn):
+        k.piece(name)
+        mirror(fn)
+
+    def rolled(s, sx):                                                                          # aufgekrempelte Ärmel
+        a = k.on(f"arm_{s}")
+        m.cube(a, (-2, -1.6, -2), (4, 6.0, 4), "aermel", inflate=0.20)
+        box(m, a, -2.5, 2.5, 3.3, 4.7, -2.5, 2.5, "aermel")
+    both("a_rolled", rolled)
+
+    def puffy(s, sx):                                                                           # bauschige Ärmel bis zum Handgelenk
+        a = k.on(f"arm_{s}")
+        m.cube(a, (-2, -1.6, -2), (4, 7, 4), "aermel", inflate=0.30)
+        box(m, a, -2.6, 2.6, -1.2, 2.2, -2.6, 2.6, "aermel")
+        f = k.on(f"forearm_{s}")
+        m.cube(f, (-2, -0.6, -2), (4, 5, 4), "aermel", inflate=0.10)
+        box(m, f, -2.2, 2.2, 4.1, 4.9, -2.2, 2.2, "ruesche")
+    both("a_puffy", puffy)
+
+    k.piece("p_shawl")                                                                          # Schultertuch, vorn gekreuzt, hinten ein Zipfel
+    b = k.on("chest")
+    box(m, b, -4.4, 4.4, -7.7, -5.9, -2.8, 2.9, "schal")
+    for sx in (-1, 1):
+        q = k.sub(b, "r" if sx < 0 else "l", (2.6 * sx, -6.6, -2.75), (0, 0, 34 * sx))
+        box(m, q, -1.5, 1.5, 0, 5.0, -0.25 - 0.06 * (sx > 0), 0.2, "schal")
+    q = k.sub(b, "hinten", (0, -5.4, 2.9), (4, 0, 45))
+    box(m, q, -2.9, 2.9, -2.9, 2.9, -0.2, 0.25, "schal")
+
+
+def gepaeck(k: Kit) -> None:
+    m = k.m
+    k.piece("k_towel")                                                                          # das Handtuch des Wirts über der Schulter
+    b = k.on("shoulder_l", rotation=(0, 0, 6))
+    box(m, b, -1.2, 1.3, -2.1, -1.5, -2.9, 2.9, "handtuch")
+    box(m, b, -1.2, 1.3, -1.7, 3.4, -3.1, -2.6, "handtuch")
+    box(m, b, -1.2, 1.3, -1.7, 2.4, 2.6, 3.1, "handtuch")
+    k.piece("k_basket")                                                                         # ein Korb am linken Arm, darin Brote
+    b = k.on("hand_l", pivot=(0.6, 1.6, 0), rotation=(0, 0, 0))
+    box(m, b, -2.6, 2.6, 2.4, 5.6, -3.4, 3.4, "wicker")
+    box(m, b, -2.8, 2.8, 1.9, 2.7, -3.6, 3.6, "strap_plain")
+    for z in (-3.1, 2.7):
+        box(m, b, -0.35, 0.35, -0.6, 2.2, z, z + 0.4, "strap_plain")
+    box(m, b, -0.36, 0.36, -1.0, -0.5, -3.1, 3.1, "strap_plain")
+    for i, (x, z, r) in enumerate(((-1.0, -1.2, 12), (0.9, 1.0, -18), (0.2, -0.1, 50))):
+        q = k.sub(b, f"b{i}", (x, 1.9, z), (0, r, 0))
+        box(m, q, -0.95, 0.95, -0.9, 0.7, -1.9, 1.9, "brot")
+    k.piece("k_purse")
+    b = k.on("hips", pivot=(-3.5, -0.4, -2.2), rotation=(0, 0, 6))
+    box(m, b, -1.1, 1.1, 0.4, 2.9, -1.1, 0.7, "beutel")
+    box(m, b, -0.7, 0.7, -0.4, 0.6, -0.7, 0.3, "beutel")
+    box(m, b, -0.85, 0.85, 0.2, 0.55, -0.85, 0.45, "ring")
+    k.piece("k_fishes")                                                                         # zwei Fische an der Schnur
+    b = k.on("hips", pivot=(4.3, 0.0, -0.4), rotation=(0, 10, -4))
+    for i, (z, r) in enumerate(((-0.6, 8), (0.9, -6))):
+        q = k.sub(b, f"f{i}", (0, 0, z), (r, 0, 0))
+        box(m, q, -0.1, 0.1, -0.6, 1.0, -0.1, 0.1, "schnur")
+        box(m, q, -0.45, 0.45, 0.8, 4.6, -0.95, 0.95, "fisch")
+        box(m, q, -0.2, 0.2, 4.4, 5.8, -1.2, 1.2, "fisch")
+
+
+def geraet(k: Kit) -> None:
+    """Womit sie arbeiten (in der rechten Hand; −y oben, −z vorn)."""
+    m = k.m
+
+    def stiel(name: str, y0: float, y1: float, r: float = 0.42):
+        k.piece(name)
+        b = k.on("weapon_r")
+        octa(m, b, y0, y1, r, "shaft", False)
+        return b
+
+    b = stiel("wt_pick", -13.4, 5.0, 0.48)                                                      # Spitzhacke
+    box(m, b, -0.8, 0.8, -14.6, -12.4, -1.1, 1.1, "iron")
+    for d, s in ((-1, "v"), (1, "h")):
+        q = k.sub(b, s, (0, -13.5, 0.9 * d), (16 * d, 0, 0))
+        box(m, q, -0.5, 0.5, -0.65, 0.65, *sorted((0.0, 3.2 * d)), "steel_part")
+        q = k.sub(q, "2", (0, 0, 3.0 * d), (14 * d, 0, 0))
+        box(m, q, -0.36, 0.36, -0.45, 0.45, *sorted((0.0, 2.9 * d)), "blade_edge")
+    b = stiel("wt_fork", -25.0, 12.0)                                                           # Heugabel
+    box(m, b, -2.9, 2.9, -25.9, -25.1, -0.35, 0.35, "iron")
+    for x in (-2.6, 0.0, 2.6):
+        box(m, k.sub(b, f"z{int(x * 10) + 30}", (x, -25.6, 0), (7, 0, 0)), -0.26, 0.26, -7.0, 0.2, -0.26, 0.26, "steel_part")
+    b = stiel("wt_crook", -24.0, 13.0)                                                          # Hirtenstab
+    prev = b
+    for i in range(7):
+        q = f"{b}_c{i}"
+        m.bone(q, prev, pivot=(0, -23.8, 0) if i == 0 else (0, -1.75, 0), rotation=(0 if i == 0 else 34, 0, 0))
+        octa(m, q, -1.9, 0.1, 0.44, "shaft", False)
+        prev = q
+    b = stiel("wt_broom", -18.0, 14.0)                                                          # Reisigbesen
+    octa(m, b, 12.0, 15.0, 0.95, "strap_plain")
+    for i in range(6):
+        q = k.sub(b, f"r{i}", (0, 14.2, 0), (0, 60 * i, 0))
+        box(m, k.sub(q, "a", (0, 0, 0.4), (-13, 0, 0)), -0.75, 0.75, 0, 7.4 - 0.5 * (i % 2), -0.35, 0.45, "stroh")
+    b = stiel("wt_cleaver", -2.2, 2.9, 0.62)                                                    # Hackbeil
+    box(m, b, -0.24, 0.24, -9.6, -2.4, -3.6, 0.9, "blade")
+    box(m, b, -0.12, 0.12, -9.6, -2.4, -4.1, -3.5, "blade_edge")
+    k.piece("wt_tongs")                                                                         # Zange mit glühendem Eisen
+    b = k.on("weapon_r")
+    for sx in (-1, 1):
+        q = k.sub(b, "r" if sx < 0 else "l", (0.5 * sx, 0, 0), (0, 0, -3 * sx))
+        box(m, q, -0.25, 0.25, -10.0, 3.4, -0.3, 0.3, "iron")
+        box(m, k.sub(q, "m", (0, -9.8, 0), (0, 0, 16 * sx)), -0.28, 0.28, -3.0, 0.2, -0.4, 0.4, "iron")
+    box(m, b, -0.85, 0.85, -8.9, -7.9, -0.5, 0.5, "steel_part")
+    box(m, b, -0.9, 0.9, -16.0, -11.6, -0.9, 0.9, "glut")
+    k.piece("wt_mug")                                                                           # Holzkrug, oben Schaum
+    b = k.on("weapon_r")
+    octa(m, b, -4.2, 1.4, 2.0, "krug")
+    for y in (-3.6, 0.2):
+        octa(m, b, y, y + 0.6, 2.15, "iron")
+    octa(m, b, -5.0, -3.9, 1.85, "schaum")
+    k.piece("wt_loaf")
+    b = k.on("weapon_r")
+    q = k.sub(b, "brot", (0, -0.6, -0.4), (78, 0, 0))
+    box(m, q, -1.2, 1.2, -6.6, 5.2, -1.0, 1.0, "brot")
+    box(m, q, -0.9, 0.9, -7.3, 5.9, -0.7, 0.7, "brot")
+    k.piece("wt_rod")                                                                           # Angelrute
+    b = k.on("weapon_r")
+    octa(m, b, -9.0, 5.0, 0.46, "shaft", False)
+    prev = k.sub(b, "a", (0, -8.9, 0), (4, 0, 0))
+    octa(m, prev, -9.0, 0.1, 0.32, "shaft", False)
+    prev = k.sub(prev, "b", (0, -8.9, 0), (7, 0, 0))
+    octa(m, prev, -8.6, 0.1, 0.2, "shaft", False)
+    box(m, k.sub(prev, "s", (0, -8.5, 0), (-168, 0, 0)), -0.05, 0.05, -19.0, 0, -0.05, 0.05, "schnur")
+    k.piece("wt_trowel")
+    b = k.on("weapon_r")
+    wrap(m, b, -1.8, 2.4, 0.55, "grip", "grip_core", 0.7)
+    octa(m, b, -3.6, -1.6, 0.28, "iron", False)
+    q = k.sub(b, "blatt", (0, -3.5, 0.4), (-16, 0, 0))
+    box(m, q, -1.5, 1.5, -3.2, 0.0, -0.16, 0.16, "blade")
+    box(m, q, -0.9, 0.9, -4.8, -3.1, -0.15, 0.15, "blade")
+    k.piece("wt_quill")
+    b = k.on("weapon_r", rotation=(14, 0, 10))
+    box(m, b, -0.12, 0.12, -2.0, 2.6, -0.12, 0.12, "tooth")
+    box(m, b, -0.1, 0.1, -7.4, -1.6, -0.8, 0.8, "feder")
+    k.piece("wt_pipe")                                                                          # Glasmacherpfeife, vorn die glühende Blase
+    b = k.on("weapon_r")
+    octa(m, b, -15.0, 8.0, 0.36, "iron", False)
+    octa(m, b, 2.0, 7.0, 0.6, "shaft", False)
+    octa(m, b, -19.6, -14.6, 2.1, "glut")
+    octa(m, b, -20.4, -14.0, 1.4, "glut")
+
+
+def materials() -> dict:
+    out = {**truppen_eigen.materials(), **R.materials()}
+    lea = P.leather
+    hem = lambda sides, w, key, v: ((sides, w, key, v),)  # noqa: E731
+    glut = lambda ctx: F.flame(ctx)  # noqa: E731
+    out.update({
+        "stroh": F.wicker, "stroh_rand": P.feathers("bone", None, 0.60, row=1.0, width=0.7), "band": P.cloth("field", 0.48, 0.06, 2.0), "tuch": R.punkte("charge", "linen", 0.50),
+        "leinen": P.cloth("linen", 0.66, 0.13, 1.7), "haubenband": P.cloth("field", 0.46, 0.06, 2.0), "kappe": P.cloth("field", 0.46, 0.14, 1.8), "kappe_rand": P.cloth("field", 0.36, 0.08, 1.8),
+        "grubenleder": lea("hide", 0.42, stitch="tb"), "lehm": P.plate("clay", None, 0.44, rnd=0.2, worn=0.1), "wachs": P.cloth("linen", 0.80, 0.04, 2.0),
+        "kittel": P.cloth("field", 0.46, 0.17, 1.8), "kittel_rand": P.cloth("field", 0.38, 0.10, 1.8), "kittel_saum": P.cloth("field", 0.44, 0.18, 1.8, hem=hem("b", 0.5, "charge", 0.5)),
+        "ruesche": P.cloth("linen", 0.74, 0.24, 0.8), "mieder": P.cloth("charge", 0.42, 0.10, 1.6, hem=hem("tb", 0.5, "charge", 0.58)), "schnur": P.cloth("linen", 0.60, 0.05, 1.2),
+        "kleid": P.cloth("field", 0.46, 0.22, 1.5), "kleid_saum": P.cloth("field", 0.44, 0.24, 1.5, hem=hem("b", 1.0, "charge", 0.5)), "weste2": P.cloth("field", 0.42, 0.08, 2.0, hem=hem("lrb", 0.5, "field", 0.30)),
+        "schuerze": R.schmutz(P.cloth("linen", 0.70, 0.12, 1.9)), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
+        "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
+        "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
+    })
+    return out
+
+
+def build() -> tuple[Model, Kit]:
+    """Alles in einem Modell: die Kostprobe rechnet mit einer einzigen Textur."""
+    m = Model("volk", 512, 256)
+    m.tex_res = 2
+    skeleton(m)
+    k = Kit(m)
+    koepfe(k)
+    leib(k)
+    gepaeck(k)
+    geraet(k)
+    R.hang(k)
+    truppen_eigen.waffen(k)
+    truppen_eigen.werkzeug(k)
+    return m, k
+
+
+#: Beruf → Kleider, Farben, Gesicht (Kostprobe: je einer)
+LEUTE = {
+    "builder": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose h_felt wp_hammer k_tools", c=dict(field="ochre", charge="brown", leather="brown", hide="brown", cloth="brown"), face="m1", hair="short", beard="full", people=0),
+    "cartographer": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_beret x_specs wt_quill k_plans k_purse", c=dict(field="moss", charge="ochre", cloth="moss", leather="tan", hide="brown"), face="m6", hair="short", beard="full", people=6),
+    "dragon_keeper": dict(wear="t_jerkin a_scale p_left b_wide s_strips l_hose g_glove wt_crook k_knives", c=dict(field="red", charge="orange", leather="brown", hide="black", cloth="brown"), face="m3", hair="tail", beard="full", people=3),
+    "farmer": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_straw wt_fork p_shawl", c=dict(field="moss", charge="brown", border="ochre", leather="brown", hide="brown", cloth="brown"), face="f1", hair="tail", beard="", people=1),
+    "glassblower": dict(wear="t_waist a_rolled n_arms g_glove b_belt t_apron s_apron l_hose wt_pipe", c=dict(field="blue", charge="orange", leather="tan", hide="tan", cloth="night"), face="m2", hair="curls", beard="stache", people=8),
+    "innkeeper": dict(wear="t_bodice a_puffy n_hands b_cord s_dress l_robe t_white k_towel k_keys wt_mug", c=dict(field="wine", charge="green", border="white", leather="brown", hide="brown", cloth="brown"), face="f2", hair="curls", beard="", people=4),
+    "lumberjack": dict(wear="t_waist v_vest a_rolled n_arms n_hands b_wide l_cuffs h_fur wp_hatchet", c=dict(field="red", charge="black", leather="brown", hide="brown", cloth="night", fur="bear"), face="m7", hair="short", beard="full", people=4),
+    "merchant": dict(wear="t_court a_court b_sash s_court l_cuffs n_hands h_beret x_feathers k_purse k_keys", c=dict(field="blue", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="m8", hair="curls", beard="goat", people=2),
+    "miner": dict(wear="t_tunic b_belt s_strips a_rolled n_arms g_glove l_wraps h_mine wt_pick k_pack", c=dict(field="grey", charge="brown", leather="brown", hide="black", cloth="brown"), face="m3", hair="short", beard="full", people=6),
+    "smith": dict(wear="n_chest n_arms t_apron s_apron b_wide g_glove l_cuffs wt_tongs", c=dict(field="night", charge="orange", leather="brown", hide="brown", cloth="night"), face="m7", hair="bald", beard="full", people=5),
+    "baker": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose t_white h_bake wt_loaf", c=dict(field="white", charge="ochre", leather="tan", hide="brown", cloth="grey"), face="m2", hair="short", beard="stache", people=10),
+    "butcher": dict(wear="t_waist a_rolled n_arms n_hands b_belt t_white l_hose wt_cleaver", c=dict(field="red", charge="white", leather="brown", hide="black", cloth="grey"), face="m1", hair="short", beard="goat", people=9),
+    "herbalist": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_wimple k_bag k_basket", c=dict(field="green", charge="white", cloth="moss", leather="brown", hide="brown"), face="f1", hair="long", beard="", people=11),
+    "fisher": dict(wear="t_waist a_rolled n_arms n_hands b_belt l_cuffs h_felt wt_rod k_fishes", c=dict(field="moss", charge="blue", leather="tan", hide="brown", cloth="ochre"), face="m6", hair="short", beard="stache", people=7),
+    "shepherd": dict(wear="t_rags v_vest a_torn n_arms n_hands b_rope l_wraps h_straw wt_crook", c=dict(field="brown", charge="ochre", leather="tan", hide="brown", cloth="grey", fur="white"), face="m1", hair="wild", beard="full", people=8),
+    "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f2", hair="long", beard="", people=0),
+}

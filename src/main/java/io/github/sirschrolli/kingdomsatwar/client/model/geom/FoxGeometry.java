@@ -358,9 +358,9 @@ public final class FoxGeometry {
                 .texOffs(311, 92).addBox(-0.1F, -0.51F, -0.515F, 1F, 1F, 1F, new CubeDeformation(0F, -0.29F, -0.265F)),
                 PartPose.offsetAndRotation(1.4F, 0F, 0F, 0F, 0F, -0.9076F));
         PartDefinition p_beard_full = p_head.addOrReplaceChild("beard_full", CubeListBuilder.create()
-                .texOffs(427, 41).addBox(-4.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(427, 41).addBox(-4.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(490, 74).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(438, 41).addBox(2.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(438, 41).addBox(2.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(497, 74).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(67, 74).addBox(-3F, -1.425F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.075F, -0.225F))
                 .texOffs(476, 88).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F))

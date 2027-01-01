@@ -564,6 +564,20 @@ def gear_pair(m: Model, k) -> tuple[Image.Image, Image.Image]:
 
 
 def folk_pair(m: Model, k) -> tuple[Image.Image, Image.Image]:
-    base = ["n_neck", "n_hands", "n_arms", "n_chest", "scar_cheek", "scar_brow", "scar_nose", "scar_burn", "scar_eye"]
-    sets = [base + [f"face_{f}", f"hair_{truppen.HAIR[i % len(truppen.HAIR)]}", f"beard_{truppen.BEARD[i % len(truppen.BEARD)]}"] for i, f in enumerate(truppen.FACES)]
-    return coded(m, folk_materials(), shadows(k, sets, {}))
+    """Die Gesichter ohne Bart und Narben gerechnet: Sonst läge deren Schatten auch auf jedem, der keinen Bart trägt (bis Vorschau 18 sahen sie um Mund und Nase schmutzig aus)."""
+    base = ["n_neck", "n_hands", "n_arms", "n_chest"]
+    scars = ["scar_cheek", "scar_brow", "scar_nose", "scar_burn", "scar_eye"]
+    plain = [base + [f"face_{f}", f"hair_{truppen.HAIR[i % len(truppen.HAIR)]}"] for i, f in enumerate(truppen.FACES)]
+    extra = [base + scars + [f"face_{f}", f"beard_{truppen.BEARD[i % len(truppen.BEARD)]}"] for i, f in enumerate(truppen.FACES)]
+    ao, more = shadows(k, plain, {}), shadows(k, extra, {})
+    own = {b for p, bones in k.pieces.items() if p.startswith(("beard_", "scar_")) for b in bones}
+    for cube in m.all_cubes():
+        b = cube.bone
+        while b is not None and b.name not in own:
+            b = b.parent
+        if b is not None:
+            r = m.tex_res
+            for u, v, w, h in face_rects(cube).values():
+                s = np.s_[v * r:(v + h) * r, u * r:(u + w) * r]
+                ao[s] = more[s]
+    return coded(m, folk_materials(), ao)

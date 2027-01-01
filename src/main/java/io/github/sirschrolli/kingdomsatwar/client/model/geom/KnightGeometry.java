@@ -323,9 +323,9 @@ public final class KnightGeometry {
                 .texOffs(29, 96).addBox(-0.5F, 2.375F, -0.5F, 1F, 3F, 1F, new CubeDeformation(-0.276F, -0.375F, -0.248F)),
                 PartPose.offsetAndRotation(3.45F, -3.6F, -2.6F, -0.0698F, 0F, -0.0524F));
         PartDefinition p_beard_full = p_head.addOrReplaceChild("beard_full", CubeListBuilder.create()
-                .texOffs(145, 61).addBox(-4.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(145, 61).addBox(-4.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(468, 91).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(156, 61).addBox(2.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(156, 61).addBox(2.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(475, 91).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(25, 91).addBox(-3F, -1.425F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.075F, -0.225F))
                 .texOffs(9, 109).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F))
@@ -340,9 +340,9 @@ public final class KnightGeometry {
                 .texOffs(349, 109).addBox(1.606F, -0.4F, -0.6F, 1F, 1F, 1F, new CubeDeformation(-0.006F, -0.225F, -0.15F)),
                 PartPose.offsetAndRotation(0.2F, -2.35F, -3.55F, 0F, 0F, 0.3491F));
         PartDefinition p_beard_long = p_head.addOrReplaceChild("beard_long", CubeListBuilder.create()
-                .texOffs(336, 70).addBox(-4.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(336, 70).addBox(-4.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(482, 91).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(347, 70).addBox(2.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(347, 70).addBox(2.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(489, 91).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(42, 91).addBox(-3F, -1.475F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.125F, -0.225F))
                 .texOffs(36, 109).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F)),

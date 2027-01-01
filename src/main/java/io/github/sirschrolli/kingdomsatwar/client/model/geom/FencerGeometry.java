@@ -373,9 +373,9 @@ public final class FencerGeometry {
                 .texOffs(208, 87).addBox(-0.1F, -0.51F, -0.515F, 1F, 1F, 1F, new CubeDeformation(0F, -0.29F, -0.265F)),
                 PartPose.offsetAndRotation(1.4F, 0F, 0F, 0F, 0F, -0.9076F));
         PartDefinition p_beard_full = p_head.addOrReplaceChild("beard_full", CubeListBuilder.create()
-                .texOffs(302, 39).addBox(-4.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(302, 39).addBox(-4.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(430, 69).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(313, 39).addBox(2.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(313, 39).addBox(2.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(437, 69).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(400, 63).addBox(-3F, -1.425F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.075F, -0.225F))
                 .texOffs(345, 83).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F))

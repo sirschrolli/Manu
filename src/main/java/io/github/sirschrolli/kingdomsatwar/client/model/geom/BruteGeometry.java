@@ -323,9 +323,9 @@ public final class BruteGeometry {
                 .texOffs(430, 120).addBox(2.15F, -8.1F, -3.95F, 2F, 2F, 1F, new CubeDeformation(-0.25F, -0.36F, -0.11F)),
                 PartPose.offset(0F, 0F, 0F));
         PartDefinition p_beard_full = p_head.addOrReplaceChild("beard_full", CubeListBuilder.create()
-                .texOffs(85, 75).addBox(-4.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(85, 75).addBox(-4.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(470, 110).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(96, 75).addBox(2.075F, -4.05F, -3.7F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.3F))
+                .texOffs(96, 75).addBox(2.075F, -4.05F, -3.735F, 2F, 5F, 3F, new CubeDeformation(-0.425F, -0.41F, -0.265F))
                 .texOffs(477, 110).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(392, 99).addBox(-3F, -1.425F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.075F, -0.225F))
                 .texOffs(400, 128).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F))
@@ -340,9 +340,9 @@ public final class BruteGeometry {
                 .texOffs(385, 132).addBox(1.606F, -0.4F, -0.6F, 1F, 1F, 1F, new CubeDeformation(-0.006F, -0.225F, -0.15F)),
                 PartPose.offsetAndRotation(0.2F, -2.35F, -3.55F, 0F, 0F, 0.3491F));
         PartDefinition p_beard_long = p_head.addOrReplaceChild("beard_long", CubeListBuilder.create()
-                .texOffs(96, 84).addBox(-4.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(96, 84).addBox(-4.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(484, 110).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(107, 84).addBox(2.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(107, 84).addBox(2.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(491, 110).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(409, 99).addBox(-3F, -1.475F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.125F, -0.225F))
                 .texOffs(427, 128).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F)),
@@ -365,9 +365,9 @@ public final class BruteGeometry {
                 .texOffs(437, 120).addBox(-1F, 1.65F, -0.55F, 2F, 2F, 1F, new CubeDeformation(-0.45F, -0.45F, -0.1F)),
                 PartPose.offsetAndRotation(0F, 3.4F, 0F, 0.0524F, 0F, 0F));
         PartDefinition p_beard_fork = p_head.addOrReplaceChild("beard_fork", CubeListBuilder.create()
-                .texOffs(118, 84).addBox(-4.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(118, 84).addBox(-4.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(498, 110).addBox(-3.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
-                .texOffs(129, 84).addBox(2.075F, -3.6F, -3.7F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.3F))
+                .texOffs(129, 84).addBox(2.075F, -3.6F, -3.735F, 2F, 4F, 3F, new CubeDeformation(-0.425F, 0.04F, -0.265F))
                 .texOffs(505, 110).addBox(2.775F, -4.9F, -2.65F, 1F, 2F, 2F, new CubeDeformation(-0.175F, -0.3F, -0.25F))
                 .texOffs(426, 99).addBox(-3F, -1.475F, -4.175F, 6F, 2F, 2F, new CubeDeformation(-0.3F, -0.125F, -0.225F))
                 .texOffs(454, 128).addBox(-1.5F, -1.8F, -4F, 3F, 1F, 1F, new CubeDeformation(-0.4F, -0.1F, -0.2F)),
