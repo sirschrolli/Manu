@@ -5,6 +5,7 @@ import io.github.sirschrolli.kingdomsatwar.client.kitchen.ServePose;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
+import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -46,6 +47,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
     private static final double GREET = 5.0;
     /** So lange (Ticks) rennt er noch kopflos, nachdem ihm jemand wehgetan hat. */
     private static final float SCARED = 160.0f;
+    /** So hoch über seinen Füßen sitzt er (Blöcke): in tools/entitygen/rulers/truppen_alltag.py die Haltung „sitzt_da“. */
+    private static final float SEAT = 0.27f;
 
     private final Map<T, Habit> habits = new WeakHashMap<>();
 
@@ -112,6 +115,15 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
             return "wp_sword";
         }
         ItemStack held = mob.getMainHandItem();
+        if (!held.isEmpty() && !mob.isWorking()) {
+            // am Feierabend: der Krug und das Brot aus dem Kleiderschrank
+            if (held.is(ModItems.ALE.get())) {
+                return "wt_mug";
+            }
+            if (held.is(Items.BREAD)) {
+                return "wt_loaf";
+            }
+        }
         TroopData.Work work = TroopData.WORK.get(mob.trade());
         boolean own = work != null && !held.isEmpty() && ItemStack.isSameItem(held, mob.tradeItem());
         if (work != null && work.tool() != null && (own || held.isEmpty() && mob.isWorking())) {
@@ -141,13 +153,16 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
     }
 
     private static boolean serves(Mob mob) {
-        return ServePose.of(mob.getMainHandItem()) != null;
+        return mob.getMainHandItem().is(Items.BREAD) || ServePose.of(mob.getMainHandItem()) != null;
     }
 
     @Override
     @Nullable String stance(T mob) {
         if (this.armed(mob)) {
             return null;
+        }
+        if (mob.hasPose(Pose.SLEEPING)) {
+            return "steht";                                                                    // (die Arme an der Seite, nicht verschränkt)
         }
         String told = mob.posture();
         if (told != null) {
@@ -195,13 +210,16 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
 
     @Override
     float seat(T mob) {
-        return mob.isPassenger() ? super.seat(mob) : 0.0f;
+        return mob.getVehicle() == null ? 0.0f : (float) mob.getVehicleAttachmentPoint(mob.getVehicle()).y - SEAT;
     }
 
     @Override
     @Nullable Stroke stroke(T mob, RulerMotion motion) {
         if (this.armed(mob)) {
             return super.stroke(mob, motion);
+        }
+        if (!mob.isWorking() && !mob.isRebel() && serves(mob)) {
+            return new Stroke((mob.getMainHandItem().is(Items.BREAD) ? "isst" : "trinkt") + (mob.isPassenger() ? "_sitzend" : ""), 0.0f);
         }
         TroopData.Work work = mob.isRebel() ? null : TroopData.WORK.get(mob.trade());
         String clip = mob.isRebel() ? "hieb" : work != null && mob.isWorking() ? work.stroke() : "redet_b";

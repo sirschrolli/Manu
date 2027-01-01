@@ -723,11 +723,25 @@ public final class VillagerGoals {
             this.repath[0] = 0;
             this.linger = 0;
             this.v.setWorking(false);
+            this.sitDown();
+        }
+
+        @Override
+        public void stop() {
+            this.v.seating().rise();
+        }
+
+        /** Seit 2.0: Steht beim Platz ein Stuhl oder eine Bank, setzt sich mancher lieber. */
+        private void sitDown() {
+            BlockPos center = this.v.getVillageCenter();
+            if (center != null && !festive(this.v) && this.v.getRandom().nextInt(2) == 0) {
+                this.v.seating().choose(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(center.offset(-16, -2, -16), center.offset(16, 5, 16)), pos -> true);
+            }
         }
 
         @Override
         public void tick() {
-            if (this.spot == null) {
+            if (this.spot == null || this.v.seating().tick()) {
                 return;
             }
             if (walk(this.v, Vec3.atBottomCenterOf(this.spot), 0.55, 1.5, this.repath)) {
@@ -740,6 +754,7 @@ public final class VillagerGoals {
                     if (next != null) {
                         this.spot = next;
                     }
+                    this.sitDown();
                 }
             }
         }

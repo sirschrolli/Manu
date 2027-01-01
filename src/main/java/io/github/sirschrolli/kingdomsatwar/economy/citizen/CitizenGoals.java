@@ -494,11 +494,36 @@ final class CitizenGoals {
             this.linger = 0;
             this.repath = 0;
             this.citizen.setWorking(false);
+            this.sitDown();
+        }
+
+        /** Seit 2.0: Mancher setzt sich lieber – in der Taverne oder auf eine Bank im Freien (nicht in fremden Stuben). */
+        private void sitDown() {
+            Town town = this.citizen.town();
+            if (town == null || !town.hasBanner() || this.citizen.getRandom().nextInt(5) < 2) {
+                return;
+            }
+            net.minecraft.world.level.Level level = this.citizen.level();
+            boolean rain = this.raining();
+            net.minecraft.world.level.levelgen.structure.BoundingBox tavern = null;
+            for (Town.Building b : town.buildings()) {
+                if (b.type() == io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.TAVERN) {
+                    tavern = b.bounds();
+                }
+            }
+            if (tavern != null && (rain || this.citizen.getRandom().nextInt(3) > 0) && this.citizen.seating().choose(tavern, pos -> true)) {
+                return;
+            }
+            if (!rain) {
+                BlockPos banner = town.banner();
+                this.citizen.seating().choose(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(banner.offset(-14, -3, -14), banner.offset(14, 4, 14)),
+                        pos -> level.canSeeSky(pos.above()));
+            }
         }
 
         @Override
         public void tick() {
-            if (this.spot == null) {
+            if (this.spot == null || this.citizen.seating().tick()) {
                 return;
             }
             Vec3 at = Vec3.atBottomCenterOf(this.spot);
@@ -518,11 +543,13 @@ final class CitizenGoals {
                 if (next != null) {
                     this.spot = next;
                 }
+                this.sitDown();
             }
         }
 
         @Override
         public void stop() {
+            this.citizen.seating().rise();
             this.spot = null;
             this.citizen.getNavigation().stop();
         }

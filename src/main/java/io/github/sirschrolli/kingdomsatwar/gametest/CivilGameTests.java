@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.campfire.WandererEntity;
 import io.github.sirschrolli.kingdomsatwar.curse.PriestEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
+import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RulerTimes;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk;
@@ -16,6 +17,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Archaeology;
 import io.github.sirschrolli.kingdomsatwar.registry.Cursed;
 import io.github.sirschrolli.kingdomsatwar.registry.Inns;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.Trade;
 import java.io.IOException;
@@ -28,11 +30,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -41,6 +45,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 final class CivilGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WARDROBE = test("civil_wardrobe", CivilGameTests::wardrobe);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PEOPLE = test("civil_people", CivilGameTests::people);
+
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAT = test("civil_seat", CivilGameTests::seat);
 
     private CivilGameTests() {}
 
@@ -53,6 +59,7 @@ final class CivilGameTests {
     static void register(RegisterGameTestsEvent event) {
         TownGameTests.own(event, WARDROBE, "civil_wardrobe", 40);
         TownGameTests.own(event, PEOPLE, "civil_people", 60);
+        TownGameTests.own(event, SEAT, "civil_seat", 900);
     }
 
     private static JsonObject file(String name) {
@@ -135,6 +142,35 @@ final class CivilGameTests {
         mob.setNoAi(true);
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    /** Am Feierabend setzt er sich auf einen freien Stuhl und steht wieder auf; auf den Thron setzt er sich nie, und wer ohne Grund sitzt (nach dem Laden der Welt), steht auf. */
+    private static void seat(GameTestHelper helper) {
+        TownGameTests.clearArea(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos chair = new BlockPos(5, 2, 5);
+        BlockPos at = helper.absolutePos(chair);
+        BoundingBox area = BoundingBox.fromCorners(at.offset(-3, -1, -3), at.offset(3, 1, 3));
+        VillagerEntity villager = person(helper, ModEntities.VILLAGER.get(), 2.5, 2.5);
+        villager.setNoAi(false);
+        helper.setBlock(chair, ModBlocks.THRONE.get());
+        helper.assertTrue(!villager.seating().choose(area, pos -> true), "Er will auf den Thron");
+        helper.setBlock(chair, ModBlocks.OAK_CHAIR.get());
+        // (er hat sich eben erst umgesehen: mit einem anderen Ausschnitt sieht er neu nach)
+        BoundingBox wider = BoundingBox.fromCorners(at.offset(-4, -1, -4), at.offset(3, 1, 3));
+        helper.assertTrue(villager.seating().choose(wider, pos -> true) && villager.seated(), "Er findet den Stuhl nicht");
+        ModGameTests.await(helper, () -> {
+            villager.seating().tick();
+            return villager.seating().sits();
+        }, 400, () -> "Er setzt sich nicht (steht bei " + villager.position() + ")", () -> {
+            helper.assertTrue(villager.getVehicle() instanceof SeatEntity && SeatEntity.isOccupied(level, at), "Er sitzt nicht auf dem Stuhl");
+            villager.seating().rise();
+            helper.assertTrue(!villager.isPassenger() && !villager.seated(), "Er steht nicht auf");
+            ModGameTests.await(helper, () -> !SeatEntity.isOccupied(level, at), 60, () -> "Der Stuhl bleibt besetzt", () -> {
+                helper.assertTrue(SeatEntity.sit(level, at, 0.5625, Direction.NORTH, villager) && villager.isPassenger(), "Man kann ihn nicht hinsetzen");
+                ModGameTests.await(helper, () -> !villager.isPassenger(), 80, () -> "Ohne Grund bleibt er sitzen", helper::succeed);
+            });
+        });
     }
 
     private static void is(GameTestHelper helper, Mob mob, String trade) {

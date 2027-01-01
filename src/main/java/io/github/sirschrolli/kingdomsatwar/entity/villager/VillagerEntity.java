@@ -301,6 +301,24 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
         return this.getProfession().workItem();
     }
 
+    /** Ein Platz zum Sitzen am Feierabend, und was er dabei isst oder trinkt. */
+    private final Seating seating = new Seating(this);
+    private ItemStack treat = ItemStack.EMPTY;
+
+    public Seating seating() {
+        return this.seating;
+    }
+
+    @Override
+    public boolean seated() {
+        return this.seating.busy();
+    }
+
+    @Override
+    public void treat(ItemStack stack) {
+        this.treat = stack;
+    }
+
     @Override
     public boolean isWorking() {
         return this.entityData.get(DATA_WORKING);
@@ -496,7 +514,7 @@ public class VillagerEntity extends PathfinderMob implements CoinTrader, Townsfo
         // seit 1.0 Beta 13: nicht an Kanten hängen bleiben
         this.unstuck.tick(this, this.onJob);
         // bei der Arbeit das Werkzeug des Berufs in der Hand, sonst nichts
-        ItemStack want = this.isWorking() ? this.getProfession().workItem() : ItemStack.EMPTY;
+        ItemStack want = this.isWorking() ? this.getProfession().workItem() : this.treat;
         if (!ItemStack.isSameItem(this.getMainHandItem(), want)) {
             this.setItemSlot(EquipmentSlot.MAINHAND, want.copy());
         }

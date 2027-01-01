@@ -13,6 +13,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Archaeology;
 import io.github.sirschrolli.kingdomsatwar.registry.Cursed;
 import io.github.sirschrolli.kingdomsatwar.registry.Inns;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.Trade;
 import io.github.sirschrolli.kingdomsatwar.trade.CaravanLeader;
@@ -167,6 +168,39 @@ final class CivilShowcase {
         }));
     }
 
+    /** Für den Film: die Kamera geht an ihnen entlang – erst die Bürger, dann das Dorf, dann wer durchs Land zieht. */
+    static void parade(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
+        for (int part = 0; part < 3; part++) {
+            int which = part;
+            int count = part == 0 ? Profession.values().length : part == 1 ? VillageProfession.values().length : 10;
+            steps.add(Step.server(level -> {
+                RulerShowcase.clear(level, stage);
+                if (which == 2) {
+                    travellers(level, stage, 0.0, -12.0f);
+                    return;
+                }
+                for (int i = 0; i < count; i++) {
+                    double x = (i - (count - 1) / 2.0) * 1.5;
+                    if (which == 0) {
+                        citizen(level, stage, Profession.values()[i], i % 2 == 1, 200 + i, x, 0.0, -12.0f, true);
+                    } else {
+                        villager(level, stage, VillageProfession.values()[i], i % 2 == 0, 240 + i, x, 0.0, -12.0f, true);
+                    }
+                }
+            }));
+            double reach = (count - 1) * 0.75;
+            steps.add(RulerShowcase.at(stage, -reach + 1.5, 1.7, 3.9, -reach + 2.2, 1.05, 0.0));
+            steps.add(Step.waitTicks(70));
+            film(steps, stage, "film_alltag_reihe" + (part + 1), part == 1 ? 170 : 110, f -> { },
+                    t -> new Vec3[] {new Vec3(-reach + 1.5 + (2.0 * reach - 3.0) * t, 1.65, 3.7), new Vec3(-reach + 2.0 + (2.0 * reach - 3.0) * t, 1.08, 0.0)});
+        }
+        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
+    }
+
     /** Auf dem Platz: Sie stehen zu zweit und zu dritt beisammen und reden, einer wartet allein, zwei gehen vorbei, und einer rennt, weil ihm jemand wehgetan hat. */
     static void square(Deque<Step> steps) {
         Stage stage = new Stage();
@@ -292,6 +326,29 @@ final class CivilShowcase {
             }
         }, t -> new Vec3[] {mix(new Vec3(-5.0, 1.7, 4.6), new Vec3(5.0, 1.7, 4.8), t), mix(new Vec3(-4.0, 0.95, 0.0), new Vec3(4.6, 1.05, 0.0), t)});
         steps.add(Step.screenshot("alltag_besonders"));
+        // in der Nacht: im Bett (ohne Hut und Gepäck)
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            level.removeBlock(BlockPos.containing(OX - 2.6, stage.y, OZ + 1.2), false);
+            for (int i = 0; i < 3; i++) {
+                BlockPos foot = BlockPos.containing(OX - 2.0 + i * 2, stage.y, OZ + 1.0);
+                var bed = (i == 0 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED) : i == 1 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.GREEN) : Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLUE)).defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
+                level.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 18);
+                level.setBlock(foot.north(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 18);
+                Mob sleeper = i == 1 ? citizen(level, stage, Profession.FARMER, true, 81, -2.0 + i * 2, 2.5, 0.0f, true) : villager(level, stage, i == 0 ? VillageProfession.SHEPHERD : VillageProfession.SCRIBE, false, 80 + i, -2.0 + i * 2, 2.5, 0.0f, true);
+                sleeper.startSleeping(foot.north());
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, 2.4, 2.4, 4.0, 0.2, 0.4, 0.3));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("alltag_schlaf"));
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(OX - 4.0, stage.y, OZ - 1.0), BlockPos.containing(OX + 4.0, stage.y, OZ + 2.0))) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
+            }
+        }));
         steps.add(Step.command("time set 18000"));
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, stage);
@@ -306,6 +363,71 @@ final class CivilShowcase {
         steps.add(Step.screenshot("alltag_vampire"));
         steps.add(Step.command("time set 2200"));
         steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
+    }
+
+    /** Feierabend: ein Tisch in der Schankstube, Stühle und eine Bank; sie setzen sich, trinken und essen. */
+    static void tavern(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
+        List<Mob> guests = new ArrayList<>();
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            BlockPos middle = BlockPos.containing(OX, stage.y, OZ);
+            for (int i = -1; i <= 1; i++) {
+                level.setBlockAndUpdate(middle.offset(i, 0, 0), ModBlocks.OAK_TABLE.get().defaultBlockState());
+                level.setBlockAndUpdate(middle.offset(i, 0, -1), ModBlocks.OAK_CHAIR.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            }
+            level.setBlockAndUpdate(middle.offset(2, 0, 0), ModBlocks.OAK_CHAIR.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, net.minecraft.core.Direction.WEST));
+            level.setBlockAndUpdate(middle.offset(-2, 0, 0), ModBlocks.OAK_CHAIR.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, net.minecraft.core.Direction.EAST));
+            level.setBlockAndUpdate(middle.offset(4, 0, -1), ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            level.setBlockAndUpdate(middle.offset(5, 0, -1), ModBlocks.OAK_BENCH.get().defaultBlockState().setValue(io.github.sirschrolli.kingdomsatwar.block.SeatBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            guests.clear();
+            guests.add(villager(level, stage, VillageProfession.FISHER, false, 71, -6.0, -3.0, 0.0f, false));
+            guests.add(villager(level, stage, VillageProfession.MASON, false, 72, 0.5, -5.0, 0.0f, false));
+            guests.add(citizen(level, stage, Profession.LUMBERJACK, true, 73, 3.0, -4.0, 0.0f, false));
+            guests.add(citizen(level, stage, Profession.MERCHANT, false, 74, 7.0, -3.0, 0.0f, false));
+            guests.add(villager(level, stage, VillageProfession.PEASANT, true, 75, -3.0, -5.0, 0.0f, false));
+            guests.add(villager(level, stage, VillageProfession.SCRIBE, false, 76, 5.0, -5.0, 0.0f, false));
+            guests.add(citizen(level, stage, Profession.INNKEEPER, true, 77, -3.6, 1.6, -60.0f, true));
+            for (Mob guest : guests) {
+                guest.goalSelector.removeAllGoals(goal -> true);
+                guest.targetSelector.removeAllGoals(goal -> true);
+            }
+            net.minecraft.world.level.levelgen.structure.BoundingBox room = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(middle.offset(-6, -1, -6), middle.offset(8, 1, 6));
+            for (int i = 0; i < 6; i++) {
+                if (guests.get(i) instanceof VillagerEntity one) {
+                    one.seating().choose(room, pos -> true);
+                } else if (guests.get(i) instanceof CitizenEntity one) {
+                    one.seating().choose(room, pos -> true);
+                }
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, 1.0, 2.1, 6.2, 0.8, 0.8, -0.6));
+        steps.add(Step.waitTicks(20));
+        film(steps, stage, "film_alltag_taverne", 320, f -> {
+            if (f % 2 == 0) {
+                for (Mob guest : guests) {
+                    if (guest instanceof VillagerEntity one) {
+                        one.seating().tick();
+                    } else if (guest instanceof CitizenEntity one) {
+                        one.seating().tick();
+                    }
+                }
+            }
+        }, t -> new Vec3[] {mix(new Vec3(4.8, 2.2, 5.6), new Vec3(-2.6, 1.7, 3.9), t), mix(new Vec3(1.2, 0.9, -0.8), new Vec3(0.2, 0.85, -0.6), t)});
+        steps.add(Step.screenshot("alltag_taverne"));
+        steps.add(RulerShowcase.at(stage, 3.4, 1.5, 2.0, 0.4, 0.8, -0.8));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("alltag_taverne_nah"));
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            BlockPos middle = BlockPos.containing(OX, stage.y, OZ);
+            for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-3, 0, -2), middle.offset(6, 0, 1))) {
+                level.removeBlock(pos, false);
+            }
+        }));
     }
 
     /** Vierzig Leute auf einmal: Kostet das viel? */

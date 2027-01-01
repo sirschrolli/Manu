@@ -192,6 +192,7 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
         this.goalSelector.addGoal(4, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(5, new LeaveGoal());
         this.goalSelector.addGoal(5, new InnGoal());
+        this.goalSelector.addGoal(6, new SitGoal());
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0f, 0.4f));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.45, 0.004f) {
             @Override
@@ -218,6 +219,26 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
     @Override
     public String trade() {
         return this.kind().id();
+    }
+
+    /** Ein Platz in der Schankstube. */
+    private final io.github.sirschrolli.kingdomsatwar.entity.villager.Seating seating = new io.github.sirschrolli.kingdomsatwar.entity.villager.Seating(this);
+
+    public io.github.sirschrolli.kingdomsatwar.entity.villager.Seating seating() {
+        return this.seating;
+    }
+
+    @Override
+    public boolean seated() {
+        return this.seating.busy();
+    }
+
+    @Override
+    public void treat(ItemStack stack) {
+        if (!this.isEmployed()) {
+            this.setItemSlot(EquipmentSlot.MAINHAND, stack);
+            this.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
+        }
     }
 
     @Override
@@ -873,6 +894,44 @@ public class TravelerEntity extends PathfinderMob implements CoinTrader, io.gith
         @Override
         public void stop() {
             TravelerEntity.this.getNavigation().stop();
+        }
+    }
+
+    /** Seit 2.0: Ist in der Schankstube ein Stuhl frei, setzt er sich eine Weile, trinkt und isst. */
+    final class SitGoal extends Goal {
+        SitGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean idle() {
+            TravelerEntity t = TravelerEntity.this;
+            return t.register != null && !t.leaving && !t.isEmployed() && !t.isSleeping() && t.customer == null;
+        }
+
+        @Override
+        public boolean canUse() {
+            TravelerEntity t = TravelerEntity.this;
+            BlockPos register = t.register;
+            if (!this.idle() || register == null || t.getRandom().nextInt(160) != 0) {
+                return false;
+            }
+            return t.seating.choose(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(register.offset(-HOME_RADIUS, -1, -HOME_RADIUS), register.offset(HOME_RADIUS, 2, HOME_RADIUS)),
+                    pos -> !t.level().canSeeSky(pos.above()));
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.idle() && TravelerEntity.this.seating.busy();
+        }
+
+        @Override
+        public void tick() {
+            TravelerEntity.this.seating.tick();
+        }
+
+        @Override
+        public void stop() {
+            TravelerEntity.this.seating.rise();
         }
     }
 

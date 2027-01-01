@@ -37,6 +37,14 @@ public interface Townsfolk {
         return false;
     }
 
+    /** Was er sich am Feierabend zum Essen oder Trinken in die Hand nimmt (leer: nichts mehr; {@link Seating}). */
+    default void treat(ItemStack stack) {}
+
+    /** Sitzt er auf einem Stuhl, weil er will? Sonst steht er wieder auf (nach dem Laden der Welt weiß er nicht mehr, warum er dort saß). */
+    default boolean seated() {
+        return true;
+    }
+
     /** Eine Haltung, die allem anderen vorgeht ({@code null}: keine); Bewegungen in tools/entitygen/rulers/truppen_alltag.py. */
     default @Nullable String posture() {
         return null;

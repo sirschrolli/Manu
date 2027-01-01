@@ -281,7 +281,7 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
         } else if (!asleep && (gesture = this.gesture(soldier, partialTicks, share)) != null && motion.clip(gesture) != null) {
             clip = gesture;
             at = share[0] * motion.clip(gesture).ticks;
-        } else if (time - track.swung < 30.0f) {
+        } else if (time - track.swung < 60.0f) {
             Stroke stroke = this.stroke(soldier, motion);
             if (stroke != null && motion.clip(stroke.clip()) != null && time - track.swung + stroke.skip() < motion.clip(stroke.clip()).ticks) {
                 clip = stroke.clip();
@@ -319,10 +319,19 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
         poseStack.popPose();
     }
 
-    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. */
+    /** Liegt der, der gerade gezeichnet wird, im Bett? */
+    private boolean lying;
+
+    @Override
+    protected void setupRotations(TroopRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
+        this.lying = state.hasPose(Pose.SLEEPING);
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+    }
+
+    /** Er kippt im Tod nicht zur Seite: Er fällt, wie es seine Bewegung sagt. Nur wer schläft, liegt. */
     @Override
     protected float getFlipDegrees() {
-        return 0.0f;
+        return this.lying ? 90.0f : 0.0f;
     }
 
     /** Lanze und Spieß ragen weit über ihn hinaus. */

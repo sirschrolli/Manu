@@ -298,6 +298,24 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
         return this.getProfession().workItem();
     }
 
+    /** Ein Platz zum Sitzen am Feierabend, und was er dabei isst oder trinkt. */
+    private final io.github.sirschrolli.kingdomsatwar.entity.villager.Seating seating = new io.github.sirschrolli.kingdomsatwar.entity.villager.Seating(this);
+    private ItemStack treat = ItemStack.EMPTY;
+
+    public io.github.sirschrolli.kingdomsatwar.entity.villager.Seating seating() {
+        return this.seating;
+    }
+
+    @Override
+    public boolean seated() {
+        return this.seating.busy();
+    }
+
+    @Override
+    public void treat(ItemStack stack) {
+        this.treat = stack;
+    }
+
     /** Heute noch nichts gegessen, weil das Lager leer war? Dann arbeitet und handelt der Bürger nicht. */
     public boolean isHungry() {
         return this.entityData.get(DATA_HUNGRY);
@@ -694,7 +712,7 @@ public class CitizenEntity extends PathfinderMob implements CoinTrader, io.githu
             }
             // Werkzeug in der Hand: bei der Arbeit das Werkzeug des Berufs, sonst leer (Händler immer leer); im Aufstand seine Waffe
             ItemStack want = this.isRebel() ? this.rebelWeapon() : this.isWorking() && this.rebelState() == 0 ? this.getProfession().workItem()
-                    : ItemStack.EMPTY;
+                    : this.rebelState() == 0 ? this.treat : ItemStack.EMPTY;
             if (!ItemStack.isSameItem(this.getMainHandItem(), want)) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, want.copy());
             }

@@ -171,6 +171,8 @@ final class Showcase {
                 case "alltag_arbeit" -> CivilShowcase.work(steps);
                 case "alltag_besonders" -> CivilShowcase.special(steps);
                 case "alltag_tempo" -> CivilShowcase.pace(steps);
+                case "alltag_taverne" -> CivilShowcase.tavern(steps);
+                case "alltag_film" -> CivilShowcase.parade(steps);
                 case "raeuber_reihe" -> RogueShowcase.line(steps);
                 case "raeuber_kampf" -> RogueShowcase.raid(steps);
                 case "raeuber_gefangen" -> RogueShowcase.captured(steps);

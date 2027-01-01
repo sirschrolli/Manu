@@ -75,6 +75,9 @@ public class SeatEntity extends Entity {
             if (seatGone || (!this.isVehicle() && this.tickCount > 2)) {
                 this.ejectPassengers();
                 this.discard();
+            } else if (this.tickCount % 20 == 10 && this.getFirstPassenger() instanceof io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk folk && !folk.seated()) {
+                folk.treat(net.minecraft.world.item.ItemStack.EMPTY);
+                this.ejectPassengers();
             }
         }
     }
