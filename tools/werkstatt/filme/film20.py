@@ -6,7 +6,7 @@ from ansehen import SCHRIFT
 from filmton import *
 from PIL import Image, ImageDraw, ImageFont
 B = '/home/claude/werk/bilder_java/'
-Q = dict(meer='cz1', tief='cx6', leu='cz2', dorf='cy5', stadt='cy3')
+Q = dict(meer='cz1', tief='cx6', leu='cz2', dorf='cy5', stadt='cy3', nacht='da1')
 for a in sys.argv[2:]:
     k, v = a.split('='); Q[k] = v
 WA = 'entity/whale/'; SP = 'ambient/spot/'
@@ -56,9 +56,11 @@ S = [(Q['meer'] + '/film_wal_sprung.mp4', 56, 146, 'Wale', 'Fünf Arten ziehen d
      (Q['leu'] + '/film_alltag_reihe1.mp4', 4, 106, 'Die Leute in 3D', 'Bürger: jeder Beruf mit eigenen Kleidern, jeder mit eigenem Gesicht', nichts),
      (Q['leu'] + '/film_alltag_reihe2.mp4', 4, 166, 'Das Dorf', '17 Berufe, Männer und Frauen', nichts),
      (Q['leu'] + '/film_alltag_reihe3.mp4', 4, 106, 'Händler, Pilger, Priester', 'Auch wer durchs Land zieht, ist neu', nichts),
+     (Q['nacht'] + '/film_alltag_blinzeln.mp4', 10, 82, 'Sie blinzeln', 'Auch deine Soldaten und die Krieger der Reiche', nichts),
      (Q['leu'] + '/film_alltag_platz.mp4', 30, 150, 'Sie leben', 'Sie reden mit den Händen, recken sich und grüßen dich', nichts),
      (Q['leu'] + '/film_alltag_arbeit.mp4', 0, 170, 'Jeder mit seinem Handgriff', 'Hämmern, hacken, Holz fällen, Glas blasen', arbeit),
      (Q['leu'] + '/film_alltag_taverne.mp4', 60, 200, 'Feierabend', 'Sie setzen sich auf Stühle und Bänke, trinken Ale und essen Brot', nichts),
+     (Q['nacht'] + '/alltag_schlaf.jpg', 0, 70, 'Nacht', 'Sie schlafen in ihren Betten, ohne Hut und Waffen', None),
      (Q['leu'] + '/film_alltag_besonders.mp4', 120, 236, 'Aufruhr', 'Bei schlechter Stimmung greifen sie zum Werkzeug', nichts),
      (Q['leu'] + '/alltag_vampire.jpg', 0, 62, 'Im Vampirdorf', 'Nachts glühen ihre Augen', None),
      (Q['stadt'] + '/life_happy_village.jpg', 0, 62, '', '', None)]
