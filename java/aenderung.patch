@@ -1,8 +1,44 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-index b1ceb491..cf9482b9 100644
+index b1ceb491..6986f628 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-@@ -957,7 +957,7 @@ final class TrailerShowcase {
+@@ -390,6 +390,13 @@ final class TrailerShowcase {
+         }
+     }
+ 
++    private static void bolt(ServerLevel level, double x, double y, double z) {
++        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
++        bolt.setVisualOnly(true);
++        bolt.snapTo(CX + x, ground + y, CZ + z, 0.0f, 0.0f);
++        level.addFreshEntity(bolt);
++    }
++
+     private static void bolt(ServerLevel level, double x, double z) {
+         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+         bolt.setVisualOnly(true);
+@@ -566,16 +573,18 @@ final class TrailerShowcase {
+                 lamp(level, x, 4.0, -2.0, 9);
+             }
+             // (Fackelschein an der Burg, damit man sie im Regen sieht)
+-            for (int x = -36; x <= 36; x += 5) {
++            for (int x = -25; x <= 25; x += 5) {
+                 lamp(level, x, 5.0 + Math.abs(x) % 3, BURG + 41.0, 11);
+                 lamp(level, x, 19.0, BURG + 38.0, 9);
+             }
+         }));
+         if (Step.wanted("film_burg")) {
++            steps.add(Step.once(minecraft -> minecraft.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL)));       // (keine Nebelschwaden vor der Burg)
+             ready(steps, 60, -3.4, 3.7, 16.5, -1.0, 15.0, BURG);
+             film(steps, "burg", 40, 34, 6, f -> {
+-                if (f == 2 || f == 3 || f == 29) {
+-                    later(level -> bolt(level, f == 2 ? -25.0 : f == 3 ? 46.0 : 24.0, BURG - 40.0));
++                if (f == 1 || f == 3 || f == 27) {
++                    // in die Türme der Burg
++                    later(level -> bolt(level, f == 1 ? -29.5 : f == 3 ? -12.0 : 30.5, f == 3 ? 24.0 : 40.0, f == 3 ? BURG - 20.0 : BURG + 30.5));
+                 }
+             }, t -> {
+                 double u = t / 66.0;
+@@ -957,7 +966,7 @@ final class TrailerShowcase {
          if (Step.wanted("film_mauer")) {
              // die Ostmauer, dahinter die Abendsonne: drei Kugeln auf einmal, dazu fliegt das Pulver in die Luft
              ready(steps, 100, 46.5, 2.6, BURG + 10.0, 31.0, 6.0, BURG - 1.0);
@@ -11,7 +47,7 @@ index b1ceb491..cf9482b9 100644
                  for (int i = 0; i < 3; i++) {
                      for (int salvo = 0; salvo < 2; salvo++) {
                          int when = salvo == 0 ? 4 : 22 + i * 2;
-@@ -967,7 +967,7 @@ final class TrailerShowcase {
+@@ -967,7 +976,7 @@ final class TrailerShowcase {
                      }
                  }
                  if (f == 11 || f == 14 || f == 29) {
@@ -20,7 +56,7 @@ index b1ceb491..cf9482b9 100644
                  }
              }), t -> {
                  double u = t / 60.0;
-@@ -1169,9 +1169,10 @@ final class TrailerShowcase {
+@@ -1169,9 +1178,10 @@ final class TrailerShowcase {
              who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(perch[0], perch[1], perch[2]), -62.0f, false);
              melee(level, 20, 0.0, -34.0, 2.0, 15.0, 53L);
          }));
@@ -33,7 +69,7 @@ index b1ceb491..cf9482b9 100644
                  double[][] bolts = {{2, -66.0, -100.0}, {18, -24.0, -172.0}, {19, -84.0, -52.0}, {41, -58.0, -128.0}, {58, -74.0, -84.0}};
                  for (double[] b : bolts) {
                      if (f == b[0]) {
-@@ -1188,11 +1189,11 @@ final class TrailerShowcase {
+@@ -1188,11 +1198,11 @@ final class TrailerShowcase {
                      who[0].roar();
                  }
                  if (f == 38) {
