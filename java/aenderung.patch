@@ -1,8 +1,27 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-index b1ceb491..6a4b2479 100644
+index b1ceb491..8a3e6b53 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TrailerShowcase.java
-@@ -390,6 +390,13 @@ final class TrailerShowcase {
+@@ -306,6 +306,18 @@ final class TrailerShowcase {
+                     living.hurtTime = 0;                                                     // (kein rotes Aufleuchten bei jedem Treffer)
+                 }
+             }
++            if (Boolean.getBoolean("kingdomsatwar.messen") && t < 30.0) {
++                Entity one = null;
++                for (Entity e : Minecraft.getInstance().level.entitiesForRendering()) {
++                    if (e instanceof DragonEntity || e instanceof RealmWarriorEntity) {
++                        one = e;
++                        break;
++                    }
++                }
++                KingdomsAtWar.LOGGER.info("[Showcase] Teil {}: zwischen {}, Uhr {} / {}, Ort {} → {}, Bilder {}", String.format(java.util.Locale.ROOT, "%.3f", t), ShowcaseRunner.between,
++                        Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true),
++                        one == null ? "?" : one.xo + "/" + one.zo, one == null ? "?" : one.getX() + "/" + one.getZ(), one == null ? 0 : one.tickCount);
++            }
+             Vec3[] now = path.apply(Math.max(0.0, t));
+             look(now[0], now[1]);
+         }));
+@@ -390,6 +402,13 @@ final class TrailerShowcase {
          }
      }
  
@@ -16,7 +35,7 @@ index b1ceb491..6a4b2479 100644
      private static void bolt(ServerLevel level, double x, double z) {
          LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
          bolt.setVisualOnly(true);
-@@ -566,20 +573,26 @@ final class TrailerShowcase {
+@@ -566,20 +585,26 @@ final class TrailerShowcase {
                  lamp(level, x, 4.0, -2.0, 9);
              }
              // (Fackelschein an der Burg, damit man sie im Regen sieht)
@@ -49,7 +68,7 @@ index b1ceb491..6a4b2479 100644
              });
          }
          if (Step.wanted("film_reihe")) {
-@@ -957,7 +970,7 @@ final class TrailerShowcase {
+@@ -957,7 +982,7 @@ final class TrailerShowcase {
          if (Step.wanted("film_mauer")) {
              // die Ostmauer, dahinter die Abendsonne: drei Kugeln auf einmal, dazu fliegt das Pulver in die Luft
              ready(steps, 100, 46.5, 2.6, BURG + 10.0, 31.0, 6.0, BURG - 1.0);
@@ -58,7 +77,7 @@ index b1ceb491..6a4b2479 100644
                  for (int i = 0; i < 3; i++) {
                      for (int salvo = 0; salvo < 2; salvo++) {
                          int when = salvo == 0 ? 4 : 22 + i * 2;
-@@ -967,7 +980,7 @@ final class TrailerShowcase {
+@@ -967,7 +992,7 @@ final class TrailerShowcase {
                      }
                  }
                  if (f == 11 || f == 14 || f == 29) {
@@ -67,7 +86,7 @@ index b1ceb491..6a4b2479 100644
                  }
              }), t -> {
                  double u = t / 60.0;
-@@ -1169,9 +1182,10 @@ final class TrailerShowcase {
+@@ -1169,9 +1194,10 @@ final class TrailerShowcase {
              who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(perch[0], perch[1], perch[2]), -62.0f, false);
              melee(level, 20, 0.0, -34.0, 2.0, 15.0, 53L);
          }));
@@ -80,7 +99,7 @@ index b1ceb491..6a4b2479 100644
                  double[][] bolts = {{2, -66.0, -100.0}, {18, -24.0, -172.0}, {19, -84.0, -52.0}, {41, -58.0, -128.0}, {58, -74.0, -84.0}};
                  for (double[] b : bolts) {
                      if (f == b[0]) {
-@@ -1188,11 +1202,11 @@ final class TrailerShowcase {
+@@ -1188,11 +1214,11 @@ final class TrailerShowcase {
                      who[0].roar();
                  }
                  if (f == 38) {
