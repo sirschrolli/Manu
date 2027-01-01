@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/steward",
+  "criteria": {
+    "yielded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.heard_them.description"
+    },
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.heard_them.title"
+    }
+  },
+  "requirements": [
+    [
+      "yielded"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,9 +1,9 @@
-# Stand 1.1.2027, 3:50 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 19
+# Stand 1.1.2027, 7:20 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 21
 
-**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand). Schritt 1 (Hauptleute, Mut) und Schritt 2 (Kanonen, Fässer, Mauern) sind mit Vorschau 17 geschickt, Schritt 3 (Reiche gegen Reiche) mit Vorschau 18, Schritt 4 (Aushungern) mit Vorschau 19. **Als Nächstes: Burgen verwalten und der Rest von Teil 10 – erst fragen!** (Karte entworfen). Bis er antwortet: R4 „Meer: nur Wale“ (Kostprobe „Kostprobe Wale.jpg“ geschickt; `tools/wesen/wal.py`,
-`wal_clips.py`, Klassen in `entity/sea/whale`).
+**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`). Geschickt: Hauptleute und Kanonen (Vorschau 17), Reiche gegen Reiche (18), Aushungern (19), Burgen verwalten (21).
+**In Arbeit: Vorschau 22 „Ehre und Feier“** (`war/honour`): Orden für tapfere Soldaten, Ehrenmal mit den Namen der Gefallenen, Triumphzug durch die Siedlung. **Danach Vorschau 23:** Flüchtlinge und Wiederaufbau; dann Fragerunde 5, das Königreich (zuerst Hof halten: Audienz, Gericht, Herold).
 
-**Zwei Kostproben liegen bei ihm (1.1., 3:50, noch ohne Antwort):** „Kostprobe Bürger in 3D.jpg“ (`tools/entitygen/rulers/truppen_volk.py`, 16 Leute; noch nicht im Spiel: Bürger, Dorfbewohner, Händler) und „Kostprobe Wale.jpg“.
+**Noch kein Urteil von ihm** zu Vorschau 16 bis 21 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,12 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 21 – Eroberte Burgen verwalten** (1.1.2027, 7:18; Commit da29d048, Push-Lauf 53097719988 grün; `kingdomsatwar-2.0.0-vorschau21.jar`, 254 MB; dazu „Java 2.0 Vorschau 21 Burgen verwalten.mp4“).
+  Paket `war/holding`: Statthalter (Kaufmann, Ritter, Dorfältester, Baumeister oder der begnadigte alte Herrscher, der verraten kann), Steuern, Schatztruhe, Burgmannen auf den Mauern, Fest, Brot, Mauern, Stimmung, Aufstand mit Bauern und Anführer am Thron. Fenster: Klick auf das eigene Banner
+  hinter dem Thron, auf den Statthalter, auf die Burg in der Karte oder `/kaw burg`. Zum Ausprobieren `/kaw burg nehmen|tag|aufstand|verrat`. Netzwerk-Fassung 41: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
+  Der erste Anlauf fiel nur an `session_state` um (die neue Sammlung `Uprisings.BARS` war nicht angemeldet). **Lehre:** Jede neue statische Sammlung gleich in `world/SessionState` eintragen.
+- **Java 2.0 Vorschau 20 – Wale und Leute in 3D** (1.1.2027, 6:14; `kingdomsatwar-2.0.0-vorschau20.jar`; dazu „Java 2.0 Vorschau 20 Wale und Leute in 3D.mp4“). Wale (`entity/sea/whale`, `tools/wesen/wal.py`), alle Bürger, Dorfbewohner, Händler und Gesandten in 3D
+  (`tools/entitygen/rulers/truppen_volk.py`), sitzen, schlafen, blinzeln. Netzwerk-Fassung 40. Ich habe ihm geschrieben, dass die alten Leute zurückkommen, wenn sie ihm besser gefallen. **Offen: sein Urteil.**
 - **Java 2.0 Vorschau 19 – Aushungern, Soldaten und Räuber in 3D** (1.1.2027, 3:49; Commit da5200dd, PR-Lauf 53075104151, 1615 Spieltests grün; `kingdomsatwar-2.0.0-vorschau19.jar`, 251 MB; dazu „Java 2.0 Vorschau 19 Aushungern Soldaten und Räuber in 3D.mp4“).
   Teil 10, Schritt 4: Burgen belagern (`war/leaguer`, `war/TownLeaguer`), Vorräte, Nachschubwagen, nächtliche Ausfälle, weiße Fahne mit drei Antworten, Belagerung der eigenen Siedlung. Dazu die eigenen Soldaten, Räuber und Piraten in 3D (neun feste Hauptleute), gezeichnete Steckbriefe,
   Gefangene an der Kette, Bildnisse im Heerfenster, saubere Gesichter. Netzwerk-Fassung 39: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind aus dieser JAR übernommen. **Offen: sein Urteil** (gefragt: Aushungern, Soldaten und Räuber von 1 bis 10).

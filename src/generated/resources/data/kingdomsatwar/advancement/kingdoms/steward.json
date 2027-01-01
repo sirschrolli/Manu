@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_lord",
+  "criteria": {
+    "appointed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.steward.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.steward.title"
+    }
+  },
+  "requirements": [
+    [
+      "appointed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
