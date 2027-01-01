@@ -168,6 +168,9 @@ public final class DragonPoser {
     private final Quaternionf[] turns;
     public final float[] places;
 
+    /** Nur für Vorführungen: So weit stehen die Lider offen (0 bis 1), egal was die Bewegung sagt. */
+    public static float devLids = Float.NaN;
+
     public DragonPoser(BeastShape shape, int seed) {
         this.shape = shape;
         this.seed = seed;
@@ -580,6 +583,9 @@ public final class DragonPoser {
             this.split(in, b);
         }
         this.blink(in, b);
+        if (!Float.isNaN(devLids) && this.shape.bone("augen") >= 0) {
+            b[this.shape.bone("augen") * STEP + 8] = devLids;
+        }
         if (this.mane >= 0 && in.mount > 0.0f) {
             b[this.mane * STEP + 8] *= Mth.lerp(smooth(in.mount), 1.0f, 0.1f);
         }

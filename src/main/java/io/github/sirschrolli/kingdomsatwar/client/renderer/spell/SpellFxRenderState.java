@@ -27,6 +27,8 @@ public class SpellFxRenderState extends EntityRenderState {
     public float yaw;
     /** Fester Zufall je Wirkung (Neigung der Felsspitze, Form des Blitzes). */
     public int seed;
+    /** Steht, wer durch die eigenen Augen schaut, mitten darin? Dann leuchtet ein Ring nur schwach, sonst sähe man nichts anderes mehr (seit 2.0). */
+    public boolean around;
     /** Die Brocken einer Erdwelle, die gerade in der Luft sind (seit 2.0). */
     final java.util.List<QuakeDebris.Chunk> debris = new java.util.ArrayList<>();
 }

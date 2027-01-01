@@ -370,6 +370,7 @@ final class CreatorSpoilFilm {
             }
             steps.add(Step.server(level -> {
                 level.players().getFirst().setItemSlot(EquipmentSlot.MAINHAND, item(weapon));
+                level.players().getFirst().setItemSlot(EquipmentSlot.CHEST, item("creator_cuirass"));
                 for (int i = 0; i < 4; i++) {
                     HeroArmsFilm.zombie(level, play, i, 3.4 + i * 2.2, Z + (i % 2 == 0 ? 0.3 : -0.7), 90.0f, 900.0f);
                 }

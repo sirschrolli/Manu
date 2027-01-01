@@ -272,6 +272,8 @@ final class Showcase {
                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
                 case "film16_finale" -> HeroArmsFilm.finale(steps);
                 case "creator_spoil_film" -> CreatorSpoilFilm.spoils(steps);
+                case "trailer_licht", "trailer_burg", "trailer_heer", "trailer_hort", "trailer_feuer", "trailer_angriff", "trailer_kanone", "trailer_luft", "trailer_reiter",
+                        "trailer_ende" -> TrailerShowcase.scene(steps, scene.trim());
                 case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);

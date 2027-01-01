@@ -4,6 +4,7 @@
 #   Protokoll: bds/NAME.java.log, Bilder: bilder_java/NAME/*.jpg. Dauer: 4 Minuten ohne Bilder, etwa 10 mit.
 #   SICHT=10 (Sichtweite), BREITE=960 (der Bilder), SEKUNDEN=1500 (höchstens so lange läuft das Spiel)
 #   TESTS='kingdomsatwar:realm_troop_*' (nur diese Spieltests, etwa fünf Minuten; mehrere durch Leerzeichen getrennt), DATEN=1 (vorher die Datengenerierung)
+#   FENSTER=1920x1080 (Größe des Spielfensters, sonst 1280x720), BILDRATE=120 (so schnell darf das Spiel zeichnen)
 #   PATCH=DATEI (diese Änderung statt der des Arbeitsordners nehmen, etwa für eine Gegenprobe ohne die Verbesserung)
 #   EIGEN='-Dkingdomsatwar.kopfprobe=true' (Eigenschaften für den Testserver, etwa die Probe aller Monster mit und ohne Kopf: TESTS='kingdomsatwar:mind_survey')
 #   TON=1: Das Spiel spielt in eine Datei; was die Vorführung mit „[TON] NAME von/bis“ meldet, liegt danach als bilder_java/NAME/….opus hier (TONRATE=96)
@@ -15,7 +16,7 @@ exec 9> "$S/locks/bds.lock"; flock 9
 git -C "$M" fetch -q origin phase-1-grundprojekt
 if [ -n "${PATCH:-}" ]; then cp "$PATCH" "$NEU/aenderung.patch"
 else git -C "$M" add -N src gradle.properties build.gradle; git -C "$M" diff --binary origin/phase-1-grundprojekt -- src gradle.properties build.gradle > "$NEU/aenderung.patch"; fi
-printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\nEIGEN=%q\nTON=%q\nTONRATE=%q\nBEFEHL=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" "${EIGEN:-}" "${TON:-}" "${TONRATE:-96}" "${BEFEHL:-}" > "$NEU/auftrag.env"
+printf 'NAME=%q\nSIGNATUREN=%q\nSZENEN=%q\nSICHT=%q\nBREITE=%q\nSEKUNDEN=%q\nTESTS=%q\nDATEN=%q\nGUETE=%q\nEIGEN=%q\nTON=%q\nTONRATE=%q\nBEFEHL=%q\nFENSTER=%q\nBILDRATE=%q\n' "$NAME" "$SIGNATUREN" "$SZENEN" "${SICHT:-10}" "${BREITE:-960}" "${SEKUNDEN:-1500}" "${TESTS:-}" "${DATEN:-}" "${GUETE:-26}" "${EIGEN:-}" "${TON:-}" "${TONRATE:-96}" "${BEFEHL:-}" "${FENSTER:-1280x720}" "${BILDRATE:-30}" > "$NEU/auftrag.env"
 mv "$NEU/aenderung.patch" "$C/java/aenderung.patch"; mv "$NEU/auftrag.env" "$C/java/auftrag.env"; rmdir "$NEU"
 cd "$C" || exit 2
 git add java .github/workflows/java.yml && git commit -q --allow-empty -m "Java-Probe $NAME $(date +%H:%M:%S)

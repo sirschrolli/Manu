@@ -12,7 +12,7 @@ S = [('sl17/film_hof.mp4', 6, 134, 'Der Hof der Schöpfung', 'Gut 260 Blöcke br
      (f'{K}/film_haende.mp4', 10, 120, 'Hände aus Licht', 'Sie schlagen, fegen und greifen', None),
      (f'{K}/film_welt.mp4', 34, 130, 'Weltenwurf', 'Er schleudert eine ganze Welt', None),
      (f'{K}/film_elemente.mp4', 16, 164, 'Sturm der Elemente', 'Flut, Blitz, Feuer und Eis', None),
-     ('sl19/film_echos.mp4', 40, 132, 'Alte Bosse', 'Als Bilder aus Licht kehren sie zurück', None),
+     ('sl21/film_echos.mp4', 40, 132, 'Alte Bosse', 'Als Bilder aus Licht kehren sie zurück', None),
      (f'{K}/film_kopie.mp4', 4, 100, 'Deine Waffe, riesig', 'Er kämpft mit dem, was du in der Hand hältst', None),
      (f'{A}/film_koloss_hof.mp4', 24, 108, 'Die Kolosse erwachen', 'Und schlagen mit zu', None),
      (f'{A}/film_firmament.mp4', 0, 104, 'Das Firmament', 'Zweite Gestalt, zweite Arena', None),

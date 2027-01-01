@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
@@ -86,6 +87,11 @@ final class CreatorSpoilGameTests {
     private static LivingEntity foe(SchrolliGameTests.Field field, double aside, double ahead) {
         LivingEntity foe = SchrolliGameTests.dummy(field.level(), field.origin().offset((int) Math.floor(aside), 0, (int) Math.floor(ahead)));
         foe.snapTo(field.origin().getX() + 0.5 + aside, field.origin().getY(), field.origin().getZ() + 0.5 + ahead, 180.0f, 0.0f);
+        // (ohne seine Rüstung: Geprüft wird der volle Schaden)
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            foe.setItemSlot(slot, ItemStack.EMPTY);
+        }
+        foe.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
         return foe;
     }
 
@@ -96,6 +102,17 @@ final class CreatorSpoilGameTests {
         arrow.setDeltaMovement(0.0, 0.0, -speed);
         field.level().addFreshEntity(arrow);
         return arrow;
+    }
+
+    /** So viel kommt bei {@code foe} an, wenn ihn {@code damage} ohne Umweg trifft (ein Ritter steckt Magie gut weg): das Maß für die Fähigkeiten der Waffen. */
+    private static float full(ServerPlayer player, LivingEntity foe, float damage) {
+        float before = foe.getHealth();
+        foe.damageCooldownTime = 0;
+        CreatorArts.hit(player.level(), player, ItemStack.EMPTY, foe, damage);
+        float taken = before - foe.getHealth();
+        foe.setHealth(before);
+        foe.damageCooldownTime = 0;
+        return taken;
     }
 
     private static boolean hurt(LivingEntity foe) {
@@ -226,8 +243,9 @@ final class CreatorSpoilGameTests {
         helper.runAfterDelay(24 + LightBladeItem.WORLD_ENDS + 4, () -> {
             float a = first.getMaxHealth() - first.getHealth();
             float b = second.getMaxHealth() - second.getHealth();
-            if (a < LightBladeItem.WORLD_DAMAGE * 0.7f || b < LightBladeItem.WORLD_DAMAGE * 0.7f) {
-                problems.add("Weltenklinge: " + a + " und " + b + " Schaden");
+            float full = full(player, beside, LightBladeItem.WORLD_DAMAGE);
+            if (full <= 0.0f || a < full * 0.9f || b < full * 0.9f) {
+                problems.add("Weltenklinge: " + a + " und " + b + " statt " + full + " Schaden");
             }
             if (player.getMainHandItem().has(ModDataComponents.SWELLS_SINCE.get())) {
                 problems.add("Die Klinge schrumpft nicht wieder");
@@ -255,6 +273,7 @@ final class CreatorSpoilGameTests {
         }
         WorldOrbEntity orb = there.getFirst();
         LivingEntity foe = foe(field, 0.0, 9.0);
+
         player.setLastHurtMob(foe);
         Arrow arrow = arrow(field, foe, 4.6, 0.6);
         helper.runAfterDelay(8, () -> {
@@ -280,8 +299,9 @@ final class CreatorSpoilGameTests {
         });
         helper.runAfterDelay(70 + WorldOrbEntity.ROLL_TICKS + 60, () -> {
             float struck = foe.getMaxHealth() - foe.getHealth();
-            if (struck < WorldOrbEntity.ROLL_DAMAGE * 0.7f) {
-                problems.add("Überrollt: " + struck + " Schaden");
+            float full = full(player, foe, WorldOrbEntity.ROLL_DAMAGE);
+            if (full <= 0.0f || struck < full * 0.9f) {
+                problems.add("Überrollt: " + struck + " statt " + full + " Schaden");
             }
             if (orb.isRemoved() || orb.mode() != WorldOrbEntity.FOLLOW) {
                 problems.add("Sie kehrt nicht zurück");

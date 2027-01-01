@@ -113,6 +113,10 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         state.end = entity.endOffset();
         state.yaw = entity.getYRot();
         state.seed = entity.getId();
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        Entity eyes = minecraft.getCameraEntity();
+        state.around = state.kind == SpellFxEntity.Kind.SHOCKWAVE && eyes != null && minecraft.options.getCameraType().isFirstPerson()
+                && Math.hypot(eyes.getX() - entity.getX(), eyes.getZ() - entity.getZ()) < 1.2 && Math.abs(eyes.getY() - entity.getY()) < 2.5;
         if (state.kind == SpellFxEntity.Kind.QUAKE) {
             QuakeDebris.extract(entity, state, state.debris);
         }
@@ -602,6 +606,12 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
         int glow = scale(s.color, 0.75f * intensity);
         int core = scale(ARGB.srgbLerp(0.65f, s.color, 0xFFFFFF), intensity);
         float h = SpellFxEntity.SHOCKWAVE_HEIGHT;
+        if (s.around) {
+            // (mitten darin: nur ein Schein am Boden, keine Wand aus Licht vor den Augen)
+            int faint = scale(s.color, 0.16f * intensity);
+            collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> ringFloor(pose, buffer, radius - 0.5f, radius + 0.2f, 0.04f, faint));
+            return;
+        }
         collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
             ringWall(pose, buffer, radius, 0.0f, h * 1.35f, glow);
             ringWall(pose, buffer, radius, h * 0.15f, h * 0.85f, core);

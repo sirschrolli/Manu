@@ -139,7 +139,7 @@ public final class ShowcaseRunner {
     }
 
     /** Zwischenbilder für Zeitlupen: So weit zwischen dem vorigen und diesem Tick wird gezeichnet (NaN: wie das Spiel es will). */
-    private static float between = Float.NaN;
+    static float between = Float.NaN;
     private static java.lang.reflect.@org.jspecify.annotations.Nullable Field residual;
     private static java.lang.reflect.@org.jspecify.annotations.Nullable Field frozen;
 
