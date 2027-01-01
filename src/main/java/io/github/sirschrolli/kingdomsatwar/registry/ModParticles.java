@@ -67,6 +67,8 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_MIST = simple("sea_mist");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_FOAM = simple("sea_foam");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SEA_DROP = simple("sea_drop");
+    /** Meeresschnee (tools/tiefsee_flocken.py): Flocken, die in der Tiefe des Urmeers herabrieseln. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MARINE_SNOW = simple("marine_snow");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
         return PARTICLE_TYPES.register(name, () -> new SimpleParticleType(true));

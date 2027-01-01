@@ -185,7 +185,7 @@ public final class UrmeerBiomes {
                         own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 10, 1, 3)
                         .add(ModEntities.GLOW_JELLYFISH.get(), 10, 3, 6).add(ModEntities.SHARK.get(), 1, 1, 1)
-                        .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
+                        .add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
         context.register(ISLES, biome(0x4E96CE, 0xA6D2DE, 0x2A8CC0, 0x10405E, features(placed, carvers,
                         own("storm_coast/sea_stacks"), own("storm_coast/boulders"), own("coral_coast/nacre_rocks"),
                         own("coral_coast/palms"), own("storm_coast/windswept_trees"),
@@ -219,7 +219,7 @@ public final class UrmeerBiomes {
         context.register(GLOW_DEPTHS, biome(0x2A5898, 0x4A7AA8, 0x10406A, 0x020C1A, features(placed, carvers,
                         tree("abysswood"), own("standard/ocean/glow_fields"), own("standard/ocean/vent_fields"), AquaticPlacements.SEAGRASS_DEEP_COLD),
                 spawns().add(ModEntities.ANGLERFISH.get(), 8, 1, 2).add(ModEntities.GLOW_SQUID.get(), 14, 1, 3)
-                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build()));
+                        .add(ModEntities.GLOW_JELLYFISH.get(), 14, 3, 6).add(DeepFish.GULPER.get(), 5, 1, 1).add(DeepFish.STORM_EEL.get(), 6, 1, 2).build(), snow(0.0045f)));
         // seit 2.0: das offene Wasser über der Tiefe und die vier Landschaften ganz unten
         context.register(HIGH_SEA, biome(0x4488C4, 0x94C4D6, 0x1A6AA8, 0x082848, features(placed, carvers, AquaticPlacements.SEAGRASS_DEEP, AquaticPlacements.KELP_COLD),
                 spawns().add(ModEntities.SHARK.get(), 3, 1, 2).add(ModEntities.MANTA_RAY.get(), 4, 1, 2).add(ModEntities.DOLPHIN.get(), 2, 2, 4)
@@ -227,16 +227,16 @@ public final class UrmeerBiomes {
                         .add(ModEntities.SALMON.get(), 6, 2, 5).build()));
         context.register(VENT_FIELDS, biome(0x3A4A68, 0x5A5A68, 0x5A3E3A, 0x1A0A08, features(placed, carvers,
                         UrmeerFeatures.BLACK_SMOKERS.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.WORM_BEDS.placed(), own("standard/ocean/vent_fields")),
-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), new AmbientParticle(ParticleTypes.ASH, 0.05f)));
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 4, 2, 4).build(), snow(0.0025f), new AmbientParticle(ParticleTypes.ASH, 0.03f)));
         context.register(BONE_FIELDS, biome(0x3A4A68, 0x6A7480, 0x56707E, 0x0B141C, features(placed, carvers,
                         UrmeerFeatures.WHALE_FALLS.placed(), UrmeerFeatures.BONE_CORALS.placed(), UrmeerFeatures.SPARSE_LANTERNS.placed()),
-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.05f)));
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 8, 3, 6).build(), snow(0.0065f)));
         context.register(LANTERN_GARDENS, biome(0x2A5878, 0x3A7A78, 0x1E7A70, 0x04211F, features(placed, carvers,
                         UrmeerFeatures.LANTERN_FORESTS.placed(), UrmeerFeatures.LANTERN_MEADOWS.placed(), own("standard/ocean/glow_fields")),
-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), new AmbientParticle(ParticleTypes.GLOW, 0.0025f)));
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 18, 3, 6).build(), snow(0.003f), new AmbientParticle(ParticleTypes.GLOW, 0.0016f)));
         context.register(CRYSTAL_CHASM, biome(0x3A4488, 0x5A58A0, 0x4636A0, 0x0C0726, features(placed, carvers,
                         UrmeerFeatures.CRYSTAL_SPIRES.placed(), UrmeerFeatures.WALL_CRYSTALS.placed(), UrmeerFeatures.CRYSTAL_BEDS.placed()),
-                deep().add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 5).build(), new AmbientParticle(ParticleTypes.WHITE_ASH, 0.02f)));
+                deep().add(ModEntities.GLOW_JELLYFISH.get(), 6, 2, 5).build(), snow(0.0035f)));
     }
 
     @SafeVarargs
@@ -280,12 +280,17 @@ public final class UrmeerBiomes {
                 .add(DeepFish.STORM_EEL.get(), 6, 1, 2);
     }
 
+    /** Meeresschnee: Was oben lebte, rieselt unaufhörlich in die Tiefe. */
+    private static AmbientParticle snow(float much) {
+        return new AmbientParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.MARINE_SNOW.get(), much);
+    }
+
     private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns) {
         return biome(sky, fog, water, waterFog, generation, spawns, new AmbientParticle(ParticleTypes.UNDERWATER, 0.004f));
     }
 
     /** Ein Biom des Urmeers: Himmel, Dunst, Wasser und Wassernebel; was darin schwebt (ganz unten rieselt es aus der Höhe herab wie Schnee). */
-    private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns, AmbientParticle adrift) {
+    private static Biome biome(int sky, int fog, int water, int waterFog, BiomeGenerationSettings generation, MobSpawnSettings spawns, AmbientParticle... adrift) {
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(true)
                 .temperature(0.6f)

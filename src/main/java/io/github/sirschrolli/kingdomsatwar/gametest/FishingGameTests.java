@@ -196,8 +196,9 @@ final class FishingGameTests {
             known.add(biome.toString());
             List<FishSpecies> local = FishSpecies.ofBiome(biome.toString());
             if (!FishSpecies.waters(biome.toString()).equals(biome.toString())) {
-                // die Biome des Endes von 2.0: die Arten des Teils des Endes, in dem sie liegen
-                helper.assertTrue(local.size() == 31 || local.size() == 33, "Arten im Biom " + biome + ": " + local.size());
+                // die Biome des Endes von 2.0: die Arten des Teils des Endes, in dem sie liegen; das tiefe Urmeer: die des Grabens und der Leuchtenden Tiefe
+                helper.assertTrue(biome.getPath().startsWith("urmeer_") ? local.size() == 518 || local.size() == 519 : local.size() == 31 || local.size() == 33,
+                        "Arten im Biom " + biome + ": " + local.size());
             } else if (biome.getNamespace().equals(KingdomsAtWar.MODID)) {
                 int expected = arenas.contains(biome.getPath()) ? 0 : biome.getPath().startsWith("urmeer_") ? 518 : 51;
                 helper.assertTrue(local.size() == expected || biome.getPath().startsWith("urmeer_") && local.size() == expected + 1,

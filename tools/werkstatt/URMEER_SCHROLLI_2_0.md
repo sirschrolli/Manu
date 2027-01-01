@@ -54,3 +54,14 @@ Seine Nachricht, wörtlich: „Ich möchte übrigens das dass Urmeer noch deutli
 - **Fische** (`tools/wesen/tiefsee.py`): Tiefenschlinger (neun Blöcke, lauert dunkel; leuchtet als Warnung auf, schnappt, hält fest und zerrt) und Blitzaal (vier Blöcke, ringelt sich und lädt gut eine Sekunde sichtbar auf, dann Stromstoß im Umkreis, kurze Lähmung).
 - **Angeln:** An der Oberfläche der Hochsee liegt jetzt ein anderes Biom als früher über den Gräben; die Fische von Tiefseegraben und Leuchtender Tiefe müssen dort weiter beißen.
 - **Altes Urmeer:** `urmeer/OldUrmeer` legt den alten Ordner beim ersten Start beiseite (`kingdomsatwar_alt/`).
+
+## Der tiefe Ozean: was gebaut ist (1.1.2027, ab 20:15)
+
+- **Gestein und Pflanzen** (`registry/DeepBlocks`, Modelle und Texturen aus `tools/wesen/tiefsee_pflanzen.py`, `tools/tiefsee_gestein.py`): Druckstein (roh, Ziegel, gemeißelt) mit Erzen, Knochensand, Laternenschlick, Tiefenkristall mit Drusen, Knochenkoralle, Glutglocke, Spiralfarn, Riesenröhrenwürmer (fahren ein, wenn man sie streift), Laternentang (wächst, alle vier Glieder eine Laterne).
+- **Landschaftsbauten** (`urmeer/feature`): schwarze Raucher mit Blasensäulen bis an die Oberfläche, Walgerippe, Laternenhaine, Kristalltürme, Kristalle in den Wänden, Beete.
+- **Fische** (`entity/sea/deep`, `registry/DeepFish`): **Tiefenschlinger** (130 Leben) lauert → schleicht → leuchtet 26 Ticks lang auf → schnappt (Reichweite 8,5) → hält bis zu 90 Ticks fest und zerrt in die Tiefe; 16 Schaden oder etwas Geduld befreien. **Blitzaal** (44 Leben) kreist, lädt 28 Ticks, schlägt im Umkreis von 5,5 Blöcken (acht Schaden) und lähmt ein bis zwei Sekunden (`Paralysis`: träge Arme, schwere Maus, blauer Rand).
+- **Herzschlag:** `client/sea/DeepSeaClient` – lauert ein Schlinger in der Nähe, hört man das eigene Herz, je näher, desto schneller (Schalter „Unheimliche Klänge“).
+- **Wale:** In der Hochsee des Urmeers ziehen Blauwale, Pottwale und ab und zu Buckelwale (`WhaleKind.fits`, `WhalePods`).
+- **Erzähler:** eine Zeile beim ersten Mal unter −250 (`Moments`, `urmeer_abyss`).
+- **Prüfungen:** `DeepSeaGameTests` (`deep_sea_terrain|landmarks|plants|gulper|eel|old_worlds`). **Vorführung:** Szenen `tiefsee` (alle Landschaften, erst dunkel, dann mit Nachtsicht), `tiefsee_schlinger`, `tiefsee_aal`, `tiefsee_hinab`.
+- **Ideen zum Fragen:** Druck, der ohne Ausrüstung schadet; eigene Beute der beiden Fische; Sogschlünde, die einen schnell nach unten bringen; etwas Großes, das ganz unten wohnt (Boss?).

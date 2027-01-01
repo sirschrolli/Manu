@@ -173,6 +173,9 @@ final class NarrationTexts {
         out.text("story.kingdomsatwar.narration.world_urmeer",
                 "The Primordial Sea. Older than any land. What swims down here has never seen a king.",
                 "Das Urmeer. Älter als jedes Land. Was hier unten schwimmt, hat noch nie einen König gesehen.");
+        out.text("story.kingdomsatwar.narration.urmeer_abyss",
+                "No one has ever been down here. The light turned back long ago … and something heard you coming.",
+                "So tief war noch niemand. Das Licht ist längst umgekehrt … und irgendetwas hat dich kommen hören.");
         out.text("story.kingdomsatwar.narration.world_mirror",
                 "The Mirror Realm. Everything is as you know it. Only that here, someone is looking back.",
                 "Das Spiegelreich. Alles ist, wie du es kennst. Nur dass hier jemand zurückblickt.");

@@ -482,9 +482,15 @@ public final class FishSpecies implements StringRepresentable {
     /** Die Arten, die nur in diesem Biom leben. */
     /**
      * Die Biome des Endes von 2.0 teilen die Leere mit dem Teil des Endes, in dem sie liegen: Wer dort angelt, fängt die
-     * Arten des Hochlands, des Mittellands oder des Karglands.
+     * Arten des Hochlands, des Mittellands oder des Karglands. Ebenso das tiefe Urmeer: In der Hochsee beißt, was darunter im Graben oder in der Leuchtenden
+     * Tiefe lebt ({@link Fishing#spot} sieht nach), und deren Arten ziehen bis ganz hinab.
      */
     private static final Map<String, String> SHARED = Map.of(
+            "kingdomsatwar:urmeer_high_sea", "kingdomsatwar:urmeer_trench",
+            "kingdomsatwar:urmeer_vent_fields", "kingdomsatwar:urmeer_trench",
+            "kingdomsatwar:urmeer_bone_fields", "kingdomsatwar:urmeer_trench",
+            "kingdomsatwar:urmeer_lantern_gardens", "kingdomsatwar:urmeer_glow_depths",
+            "kingdomsatwar:urmeer_crystal_chasm", "kingdomsatwar:urmeer_glow_depths",
             "kingdomsatwar:ender_forest", "minecraft:end_highlands",
             "kingdomsatwar:chorus_thicket", "minecraft:end_highlands",
             "kingdomsatwar:pearl_grove", "minecraft:end_midlands",

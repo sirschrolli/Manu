@@ -32,7 +32,7 @@ public class DivineShotRenderer extends EntityRenderer<DivineShotEntity, DivineS
     private static final RenderType FEATHER_GLOW = RenderTypes.eyes(shot("divine_feather_glow"));
     private static final RenderType HALO = RenderTypes.entityTranslucent(shot("divine_halo"));
     private static final RenderType HALO_GLOW = RenderTypes.eyes(shot("divine_halo_glow"));
-    static final RenderType GLOW_DISC = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/glow_disc.png"));
+    public static final RenderType GLOW_DISC = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/glow_disc.png"));
     static final RenderType STAR4 = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/schrolli/star4.png"));
     private static final RenderType[] PLANETS = new RenderType[DivineShotEntity.PLANET_NAMES.length];
     private static final RenderType[] PLANETS_GLOW = new RenderType[DivineShotEntity.PLANET_NAMES.length];
@@ -206,7 +206,7 @@ public class DivineShotRenderer extends EntityRenderer<DivineShotEntity, DivineS
         poseStack.popPose();
     }
 
-    static void billboard(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, RenderType type, float size, int color,
+    public static void billboard(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, RenderType type, float size, int color,
             float spin) {
         poseStack.pushPose();
         poseStack.rotate(camera.orientation);

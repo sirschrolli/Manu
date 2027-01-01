@@ -279,6 +279,7 @@ final class DeepSeaGameTests {
     private static ServerPlayer diver(GameTestHelper helper, String name, double x, double y, double z) {
         ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new EmbeddedChannel[1], 0);
         player.connection.markClientLoaded();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);                                // (sonst ist er unverwundbar, und niemand jagt ihn)
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 4000));
         Vec3 at = helper.absoluteVec(new Vec3(x, y, z));
         player.teleportTo(at.x, at.y, at.z);
@@ -298,9 +299,16 @@ final class DeepSeaGameTests {
         int[] held = {0};
         float[] hurt = {0.0f};
         boolean[] freed = {false};
+        StringBuilder story = new StringBuilder();
+        DeepAct[] last = {null};
         helper.onEachTick(() -> {
+            if (fish.act() != last[0]) {
+                last[0] = fish.act();
+                story.append(String.format(java.util.Locale.ROOT, " %d:%s(%.1f weit, %.0f Leben%s)", helper.getTick(), last[0], fish.mouth().distanceTo(player.position()),
+                        player.getHealth(), player.getVehicle() == fish ? ", im Maul" : ""));
+            }
             if (!freed[0] && !player.isAlive()) {
-                helper.fail("Der Schlinger hat den Taucher auf einen Streich gefressen");
+                helper.fail("Der Schlinger hat den Taucher auf einen Streich gefressen;" + story);
             }
             player.doTick();                        // (seine Verbindung tickt ihn sonst nicht)
             player.setAirSupply(player.getMaxAirSupply());
@@ -324,7 +332,7 @@ final class DeepSeaGameTests {
                     fish.hurtServer(level, level.damageSources().playerAttack(player), 60.0f);
                     fish.setInvulnerableTime(0);
                 }
-            } else if (held[0] > 12) {
+            } else if (held[0] >= 12) {
                 freed[0] = true;
                 helper.assertTrue(held[0] < GulperEntity.HOLD_TICKS - 20, "Ein harter Treffer befreit nicht (" + held[0] + " Ticks)");
                 player.discard();

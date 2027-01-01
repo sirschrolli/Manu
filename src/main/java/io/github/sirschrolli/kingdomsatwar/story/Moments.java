@@ -9,6 +9,7 @@ import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
 import io.github.sirschrolli.kingdomsatwar.mirror.MirrorRealm;
 import io.github.sirschrolli.kingdomsatwar.network.ChapterCardPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
 import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerDimension;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,7 @@ public final class Moments {
     /** Alle Augenblicke (für den Spieltest: Zu jedem gibt es einen Text und eine Aufnahme). */
     public static final List<String> ALL = List.of("circle_early", "gate_dragons", "gate_void", "gate_creator", "first_shard", "town_founded",
             "town_village", "town_market", "town_city", "castle_taken", "raid", "world_nether", "world_end", "world_fae", "world_urmeer",
-            "world_mirror", "blood_moon", "eclipse", "wild_hunt", "eruption", "dungeon", "first_death", "hatched", "first_flight", "vampire",
+            "urmeer_abyss", "world_mirror", "blood_moon", "eclipse", "wild_hunt", "eruption", "dungeon", "first_death", "hatched", "first_flight", "vampire",
             "hero_100", "hero_500", "hero_1000");
 
     private static final Map<ResourceKey<Level>, String> WORLDS = Map.of(Level.NETHER, "world_nether", Level.END, "world_end",
@@ -123,6 +124,9 @@ public final class Moments {
         String world = WORLDS.get(player.level().dimension());
         if (world != null) {
             once(player, world);
+        }
+        if (player.level().dimension() == UrmeerDimension.LEVEL && player.getY() < UrmeerBiomes.MIDNIGHT) {
+            once(player, "urmeer_abyss");
         }
         Town town = Towns.of(player.level().getServer()).ruledBy(player.getUUID());
         String tier = town == null ? null : byTier(town.tier());

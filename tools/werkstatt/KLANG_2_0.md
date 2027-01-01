@@ -153,3 +153,13 @@ Lauschprobe `klangweltruhe_…` (ruft nichts, eine Minute je Welt).
 - Der Feenchor richtet sich nach der Nacht der Oberwelt, weil im Feenreich immer Dämmerung ist.
 
 **Stellschrauben:** Raten der Ereignisse in `Realm.happenings`, Lautstärken `LOUD` in `Happenings`, `Diving`, `CaveAmbience`, Teppiche in `AmbienceProfiles` (`everywhere`), Arena-Pegel `ARENA` in `BiomeAmbience`, Dumpfheit unter Wasser in `SpatialSound.filter`.
+
+## Teil 3: die Tiefe des Urmeers (1.1.2027, Vorschau 30)
+
+Seine Wahl (Karte vom 1.1., 12:48): Knarren und Grollen vom Druck, ferne Rufe riesiger Tiere, Flüstern und Herzschlag, heiße Quellen und Blasen. Tabelle `tools/audio/tiefsee_tabelle.py`, gebaut mit `tiefsee_klang.py`:
+
+- **Teppiche** (`ambient/loop`): `deep_pressure` (überall ab der Dämmerzone), `vent_field`, `bone_water`, `lantern_water`, `crystal_water` – je Landschaft einer.
+- **Einzelrufe** (`ambient/spot`): `deep_groan`, `deep_crack` (Fels und Druck), `leviathan_call` und `leviathan_answer` (zwei Riesen rufen sich über den Horizont zu), `deep_whisper`, `deep_heart`, `vent_burst`, `vent_bubbles`, `bone_knock`, `lantern_chime`, `crystal_song`.
+- **Die Fische:** je Art Ruf, Warnung oder Aufladen, Schnappen oder Schlag, Treffer und Tod (`entity/gulper`, `entity/storm_eel`), alle mit Ort im Raum.
+- **Das eigene Herz:** Lauert ein Tiefenschlinger in der Nähe (30 Blöcke), schlägt `deep_heart` ohne Ort im Raum, alle 36 bis 14 Ticks, je näher, desto schneller (`client/sea/DeepSeaClient`, Schalter „Unheimliche Klänge“).
+- Gewässer: `Waters.TWILIGHT|VENTS|BONES|LANTERNS|CRYSTALS`; Lautheit mit `klangmass.py --check` geprüft, selbst angehört hat es niemand.

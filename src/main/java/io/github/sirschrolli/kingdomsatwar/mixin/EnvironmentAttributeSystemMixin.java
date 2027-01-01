@@ -20,5 +20,6 @@ public abstract class EnvironmentAttributeSystemMixin {
     private static void kingdomsatwar$eclipse(EnvironmentAttributeSystem.Builder builder, Level level, CallbackInfo ci) {
         Eclipse.addLayers(builder, level);
         StageSky.addLayers(builder, level);
+        io.github.sirschrolli.kingdomsatwar.sky.DeepLight.addLayers(builder, level);
     }
 }

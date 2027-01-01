@@ -599,6 +599,7 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.SEA_MIST.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.MIST));
         event.registerSpriteSet(ModParticles.SEA_FOAM.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.FOAM));
         event.registerSpriteSet(ModParticles.SEA_DROP.get(), sprites -> new SeaParticle.Provider(sprites, SeaParticle.Kind.DROP));
+        event.registerSpriteSet(ModParticles.MARINE_SNOW.get(), io.github.sirschrolli.kingdomsatwar.client.sea.MarineSnow.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_WONDER.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_ALERT.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SIGN_LEARNED.get(), io.github.sirschrolli.kingdomsatwar.client.mind.SignParticle.Provider::new);

@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.network.FishingEndPayload;
 import io.github.sirschrolli.kingdomsatwar.network.FishingStartPayload;
 import io.github.sirschrolli.kingdomsatwar.network.HookVoidPayload;
 import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
+import io.github.sirschrolli.kingdomsatwar.urmeer.UrmeerBiomes;
 import io.github.sirschrolli.kingdomsatwar.network.OpenFishBookPayload;
 import io.github.sirschrolli.kingdomsatwar.registry.ModAttachments;
 import java.util.ArrayList;
@@ -242,7 +243,11 @@ public final class Fishing {
 
     /** Der Angelplatz an dieser Stelle: Lebensräume, Biom und worin der Schwimmer treibt. */
     public static FishSpecies.Spot spot(net.minecraft.world.level.Level level, BlockPos pos, Medium medium) {
-        String biome = level.getBiome(pos).unwrapKey().map(key -> key.identifier().toString()).orElse("");
+        var here = level.getBiome(pos);
+        if (here.is(UrmeerBiomes.HIGH_SEA)) {
+            here = level.getBiome(pos.atY((UrmeerBiomes.TWILIGHT + UrmeerBiomes.MIDNIGHT) / 2));     // in der Hochsee beißt, was darunter lebt
+        }
+        String biome = here.unwrapKey().map(key -> key.identifier().toString()).orElse("");
         return new FishSpecies.Spot(Habitat.at(level, pos, medium), biome, medium);
     }
 

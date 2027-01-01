@@ -262,14 +262,16 @@ final class DeepSeaShowcase {
                 stage.prey = diver(level, c.add(0.0, 0.3, 5.0));
                 stage.fish.hunt(stage.prey);
             }));
+            if (view == 0) {
+                // (erst dorthin, damit der Blick von Anfang an stimmt und sich das Auge an die Tiefe gewöhnt)
+                steps.add(Step.once(minecraft -> eye(stage.look.add(12.5, 2.0, -1.0), stage.look)));
+            }
             steps.add(Step.waitTicks(4));
             steps.add(Step.record(front ? "film_schlinger_vorn" : "film_schlinger", 150, f -> { }, f -> 2, t -> {
                 Vec3 fish = seen(stage.fish, t, stage.look);
                 if (front) {
-                    Vec3 prey = seen(stage.prey, t, stage.look);
-                    Vec3 d = prey.subtract(fish);
-                    d = d.lengthSqr() < 4.0 ? new Vec3(0.0, 0.0, 1.0) : d.normalize();
-                    eye(stage.look.add(d.x * 9.0 + 2.2, 1.6, 9.0), fish.add(0.0, 0.3, 0.0));
+                    // aus den Augen des Tauchers
+                    eye(stage.look.add(0.35, 1.1, 4.2), stage.look.add(0.0, 0.4, -9.0).lerp(fish, 0.85));
                 } else {
                     eye(stage.look.add(12.5, 2.0, -1.0), stage.look.add(0.0, 0.2, -1.5).lerp(fish, 0.35));
                 }
@@ -318,18 +320,21 @@ final class DeepSeaShowcase {
         }
     }
 
-    /** Ein Stück freies Wasser in der Nähe: so weit wie möglich nach allen Seiten offen. */
+    /** Ein Stück freies Wasser in der Nähe: Die Bahn vom Fisch zum Taucher muss ganz frei sein, der Platz der Kamera daneben möglichst auch. */
     private static Vec3 open(ServerLevel level, Stage stage) {
         Vec3 best = stage.look.add(0.0, 8.0, 0.0);
         int most = -1;
-        for (int i = 0; i < 160; i++) {
+        for (int i = 0; i < 700; i++) {
             double a = i * 2.39996;
-            double r = Math.sqrt(i) * 2.6;
+            double r = Math.sqrt(i) * 2.4;
             int x = Mth.floor(stage.look.x + Math.cos(a) * r);
             int z = Mth.floor(stage.look.z + Math.sin(a) * r);
-            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 5;
+            int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) + 6;
             int free = 0;
-            for (BlockPos p : BlockPos.betweenClosed(x - 14, y - 2, z - 12, x + 14, y + 4, z + 10)) {
+            for (BlockPos p : BlockPos.betweenClosed(x - 3, y - 2, z - 16, x + 3, y + 4, z + 8)) {
+                free += level.getBlockState(p).is(Blocks.WATER) ? 6 : 0;
+            }
+            for (BlockPos p : BlockPos.betweenClosed(x + 4, y - 1, z - 8, x + 14, y + 4, z + 7)) {
                 free += level.getBlockState(p).is(Blocks.WATER) ? 1 : 0;
             }
             if (free > most) {
@@ -337,6 +342,7 @@ final class DeepSeaShowcase {
                 best = new Vec3(x + 0.5, y + 0.5, z + 0.5);
             }
         }
+        KingdomsAtWar.LOGGER.info("[Showcase] freies Wasser bei {}: {} von {}", BlockPos.containing(best), most, 7 * 7 * 25 * 6 + 11 * 6 * 16);
         return best;
     }
 

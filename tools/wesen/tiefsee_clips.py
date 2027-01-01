@@ -122,7 +122,7 @@ def schlinger() -> list[Clip]:
         brust(h, 28 * a, 12 * a)
         h.glut = max(0.0, kf(t, (0, 1.0), (40, 0.3), (70, 0.0))) * (0.55 + 0.45 * (1 if math.sin(t * 1.9) + math.sin(t * 0.7) > 0 else 0))
 
-    return [Clip("lauern", 120, True, lauern), Clip("schwimmen", 60, True, schwimmen), Clip("jagen", 26, True, jagen), Clip("warnen", 26, False, warnen),
+    return [Clip("ruhe", 120, True, lauern), Clip("lauern", 120, True, lauern), Clip("schwimmen", 60, True, schwimmen), Clip("jagen", 26, True, jagen), Clip("warnen", 26, False, warnen),
             Clip("schnappen", 20, False, schnappen, marken={"treffer": 7}), Clip("halten", 18, True, halten), Clip("loslassen", 16, False, loslassen),
             Clip("biss", 16, False, biss, marken={"treffer": 9}), Clip("treffer", 12, False, treffer), Clip("tod", 100, False, tod)]
 

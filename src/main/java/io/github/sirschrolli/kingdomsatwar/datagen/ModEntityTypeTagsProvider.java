@@ -26,6 +26,8 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(ModTags.EntityTypes.MERFOLK_THREATS)
                 .add(ModEntities.SHARK.key())
                 .add(ModEntities.ANGLERFISH.key())
+                .add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER.key())
+                .add(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL.key())
                 .add(net.minecraft.world.entity.EntityTypes.DROWNED.builtInRegistryHolder().key())
                 .add(net.minecraft.world.entity.EntityTypes.GUARDIAN.builtInRegistryHolder().key())
                 .add(net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN.builtInRegistryHolder().key())
@@ -33,6 +35,12 @@ public class ModEntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
                 .add(ModEntities.DROWNED.key())
                 .add(ModEntities.GUARDIAN.key())
                 .add(ModEntities.ELDER_GUARDIAN.key());
+        // die bösen Fische der Tiefsee (seit 2.0): Der Dreizack mit Harpune trifft sie härter, sie ertrinken nicht und springen in kein Boot
+        for (var fish : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.DeepFish.GULPER, io.github.sirschrolli.kingdomsatwar.registry.DeepFish.STORM_EEL)) {
+            this.tag(EntityTypeTags.AQUATIC).add(fish.key());
+            this.tag(EntityTypeTags.CAN_BREATHE_UNDER_WATER).add(fish.key());
+            this.tag(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS).add(fish.key());
+        }
         // Werwesen: Mondsilber trifft sie besonders hart
         this.tag(ModTags.EntityTypes.WEREBEASTS).add(ModEntities.WEREWOLF.key());
         // ohne Blut (3.7.5): Widerhaken lassen sie nicht bluten – Golems, Schleime, Glutgeister, Windgeister, Knorze, Schreinlinge,
