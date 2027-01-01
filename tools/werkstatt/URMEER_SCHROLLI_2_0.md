@@ -19,6 +19,20 @@ Seine Nachricht, wörtlich: „Ich möchte übrigens das dass Urmeer noch deutli
 
 - **1.1.2027, 14:15: „Schrolli ist männlich“.** Der erste Entwurf (schlank, langes Haar, feines Gesicht) wirkte wie eine Frau. Neu (14:27 geschickt): breite Schultern, Muskelpanzer, bloße Arme, Kriegsrock, Umhang, kantiges Männergesicht; vier Köpfe zur Wahl: **A** kurz und glatt rasiert, **B** kurz mit kurzem Bart, **C** dunkles Haar mit vollem Bart, **D** weißes Haar mit langem Bart (`tools/entitygen/rulers/schrolli.py`, `build(kopf)`; Ansicht `tools/werkstatt/schrolli/maenner.py`). **Offen: welcher Kopf, und die Note.** Solange er nichts sagt: B.
 
+- **14:32: „B passt“** (kurzes Haar, kurzer Bart). Damit darf er eingebaut werden.
+- **14:33: „Er soll aber auch viele neue Attacken haben und die arenen sollen auch monströs und besser sein zudem soll er neuen loot droppen“.** Karte um 14:36, seine Antworten:
+
+| Frage | Antwort |
+|---|---|
+| Neue Nahkampf-Attacken | **Speerwirbel mit Ansturm, Flügelklingen, Trugbilder** (drei Schrollis, nur einer echt), **Griff und Sturz** (packt, fliegt hoch, schmettert) – alle vier |
+| Neue große Attacken | **Hände aus Licht, Weltenwurf** (die Weltkugel wird riesig und rollt), **Sturm der Elemente** (Flut, Feuer, Eis, Blitz), **Zeitumkehr** (fünf Sekunden zurück) – alle vier |
+| Besondere Tricks | **Alte Bosse rufen** (Abbilder aus Licht), **Deine Waffe kopieren, Die Sonne verschlingen** (dunkel, nur Augen und Waffen sichtbar). Nicht gewählt: zum Riesen wachsen |
+| Was macht die Arenen monströs? | **Viel größer** (gut doppelt so breit), **Lebende Kolosse** (Riesenstatuen am Rand erwachen und schlagen mit), **Alles zerbricht** (Teile stürzen in die Tiefe), **Ungeheuer im Hintergrund** (Weltenschlange, riesige Augen) – alle vier |
+| Stil | **Himmel, Sterne, Sonne** – wie bisher, nur gewaltig, lebendig und viel schöner |
+| Vierte Gestalt? | **Ja, als Sternenwesen** (nur noch Licht, Flügel und Augen, mitten im All; eigene Arena) |
+| Neuer Loot | **Seine Rüstung** (Muskelpanzer, Flügelreif, Kriegsrock, Stiefel in 3D), **Speer und Lichtklinge** (eigene Kampfbewegungen und Fähigkeiten), **Die Weltkugel** (schwebt neben dir und hilft im Kampf). Nicht gewählt: geflügeltes Ross |
+| Wie oft? | **Jeder Sieg ein Teil** |
+
 ## Reihenfolge
 
 1. Vorschau 27 Jahrmarkt ausliefern (war schon fertig).
