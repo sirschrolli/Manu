@@ -165,6 +165,526 @@ index 00000000..b62b6931
 +        ClientPacketDistributor.sendToServer(CreatorLeapPayload.INSTANCE);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java
+new file mode 100644
+index 00000000..8bdf95c5
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CreatorSpoilFilm.java
+@@ -0,0 +1,426 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import static io.github.sirschrolli.kingdomsatwar.client.dev.HeroMovesShowcase.item;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.RulerShowcase.OZ;
++
++import io.github.sirschrolli.kingdomsatwar.arms.Gestures;
++import io.github.sirschrolli.kingdomsatwar.client.dev.HeroArmsFilm.Play;
++import io.github.sirschrolli.kingdomsatwar.client.dev.HeroArmsFilm.Script;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.client.moves.HeroMoves;
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArts;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorShotEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.DivineFx;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.WorldOrbEntity;
++import io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem;
++import io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem;
++import io.github.sirschrolli.kingdomsatwar.magic.fx.SpellFxEntity;
++import io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import java.util.Deque;
++import java.util.List;
++import java.util.function.DoubleConsumer;
++import net.minecraft.client.CameraType;
++import net.minecraft.client.Minecraft;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
++import net.minecraft.world.entity.projectile.arrow.Arrow;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.registries.DeferredItem;
++
++/** Der Film zur Beute Schrollis (Vorschau 30): seine Rüstung von allen Seiten, der Himmelsspeer, die Lichtklinge, die Weltkugel – und alle sieben Stücke im Licht. */
++final class CreatorSpoilFilm {
++    private CreatorSpoilFilm() {}
++
++    private static final String[] SUIT = {"creator_cuirass", "creator_kilt", "creator_greaves", "creator_diadem"};
++    private static final double Z = 0.4;
++
++    /** Wie HeroArmsFilm.shot, aber mit zwei Bildern je Tick (wie alle Aufnahmen Schrollis). */
++    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, DoubleConsumer camera) {
++        steps.add(Step.once(minecraft -> {
++            camera.accept(0);
++            view(play);
++        }));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.record("film_" + name, frames, f -> {
++            Minecraft minecraft = Minecraft.getInstance();
++            var server = minecraft.getSingleplayerServer();
++            server.execute(() -> script.at(server.overworld(), f));
++            HeroFilmShowcase.quiet(minecraft);
++        }, f -> 2, t -> {
++            camera.accept(t);
++            view(play);
++        }));
++        steps.add(Step.server(level -> {
++            RulerShowcase.clear(level, play.set.stage);
++            play.cast.clear();
++        }));
++        steps.add(Step.waitTicks(4));
++    }
++
++    private static void view(Play play) {
++        RulerShowcase.look(Minecraft.getInstance(), HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));
++    }
++
++    private static boolean wanted(String name) {
++        return Step.wanted("film_" + name);
++    }
++
++    private static void cast(Deque<Step> steps, Play play, double x, float yaw, String weapon) {
++        steps.add(Step.server(level -> HeroArmsFilm.hero(level, play, 15, x, Z, yaw, weapon.isEmpty() ? ItemStack.EMPTY : item(weapon), SUIT).setPermanentlyInvulnerable(true)));
++    }
++
++    static void spoils(Deque<Step> steps) {
++        Play play = new Play();
++        HeroArmsFilm.begin(steps, play);
++        if (wanted("ruestung_rund")) {
++            cast(steps, play, 0.0, 0.0f, "heaven_spear");
++            shot(steps, play, "ruestung_rund", 150, (level, f) -> { }, t -> {
++                double a = Math.toRadians(20.0 + t * 2.3);
++                double r = 3.3 - 0.5 * Math.sin(Math.min(1.0, t / 150.0) * Math.PI);
++                play.set.eye = new Vec3(Math.sin(a) * r, 1.75, Z + Math.cos(a) * r);
++                play.set.aim = new Vec3(0.0, 1.12, Z);
++            });
++        }
++        if (wanted("ruestung_lauf")) {
++            cast(steps, play, -9.0, -90.0f, "light_blade");
++            shot(steps, play, "ruestung_lauf", 92, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                hero.setSprinting(f > 44);
++                hero.setDeltaMovement(f > 44 ? 0.20 : 0.118, hero.getDeltaMovement().y, 0.0);
++            }, t -> {
++                double x = play.cast.isEmpty() ? -9.0 : play.cast.getFirst().getX() - OX;
++                follow = Double.isNaN(follow) || t <= 0 ? x : follow + (x - follow) * 0.12;
++                play.set.eye = new Vec3(follow + 2.9 - t * 0.030, 1.5, Z + 3.0);
++                play.set.aim = new Vec3(follow + 0.1, 1.05, Z);
++            });
++        }
++        if (wanted("speer_hiebe")) {
++            cast(steps, play, 0.0, -90.0f, "heaven_spear");
++            steps.add(Step.server(level -> {
++                HeroArmsFilm.zombie(level, play, 1, 2.9, Z, 90.0f, 400.0f);
++                HeroArmsFilm.zombie(level, play, 3, 3.5, Z - 1.3, 80.0f, 400.0f);
++            }));
++            shot(steps, play, "speer_hiebe", 104, (level, f) -> blows(level, play, f, new int[] {4, 23, 42, 61, 80}, 2.9), t -> side(play, 1.3, 4.4, t, 104));
++        }
++        if (wanted("speer_wirbel")) {
++            cast(steps, play, 0.0, -90.0f, "heaven_spear");
++            steps.add(Step.server(level -> {
++                HeroArmsFilm.zombie(level, play, 1, 3.4, Z, 90.0f, 400.0f);
++                HeroArmsFilm.zombie(level, play, 3, 2.6, Z - 2.6, 60.0f, 400.0f);
++                HeroArmsFilm.zombie(level, play, 5, -3.0, Z - 1.4, -90.0f, 400.0f);
++            }));
++            shot(steps, play, "speer_wirbel", 74, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                if (f == 3) {
++                    hero.startUsingItem(InteractionHand.MAIN_HAND);
++                }
++                if (f >= 12 && f < 60 && f % 7 == 5) {
++                    double y = play.set.stage.y;
++                    Arrow arrow = new Arrow(level, OX + 8.5, y + 1.9, OZ + Z + (f % 3 - 1) * 1.4, new ItemStack(Items.ARROW), null);
++                    arrow.setDeltaMovement(hero.getEyePosition().add(0.4, -0.2, 0.0).subtract(arrow.position()).normalize().scale(1.3).add(0.0, 0.1, 0.0));
++                    arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
++                    level.addFreshEntity(arrow);
++                }
++                // (die Gegner drängen immer wieder heran)
++                for (int i = 1; i < play.cast.size(); i++) {
++                    press(hero, play.cast.get(i), 2.4, 0.10);
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-0.6, 2.7, 5.2), new Vec3(2.6, 1.9, 4.8), t / 74.0);
++                play.set.aim = new Vec3(0.5, 1.25, Z);
++            });
++        }
++        if (wanted("speer_ansturm")) {
++            cast(steps, play, -7.0, -90.0f, "heaven_spear");
++            steps.add(Step.server(level -> {
++                for (int i = 0; i < 5; i++) {
++                    HeroArmsFilm.zombie(level, play, i, -2.4 + i * 2.1, Z + (i % 2 == 0 ? 0.5 : -0.6), 90.0f, 28.0f);
++                }
++            }));
++            shot(steps, play, "speer_ansturm", 56, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                if (f == 8) {
++                    Gestures.show(hero, Gestures.DASH);
++                    DivineFx.flash(level, hero.position().add(0.0, 1.0, 0.0), DivineFx.HOLY);
++                }
++                if (f >= 8 && f < 8 + HeavenSpearItem.DASH_TICKS) {
++                    Vec3 from = hero.position().add(0.0, 0.9, 0.0);
++                    hero.setPos(hero.getX() + 1.45, hero.getY(), hero.getZ());
++                    hero.setDeltaMovement(0.5, 0.05, 0.0);
++                    Vec3 to = hero.position().add(0.0, 0.9, 0.0);
++                    DivineFx.line(level, net.minecraft.core.particles.ParticleTypes.END_ROD, from, to, 0.5);
++                    for (int i = 1; i < play.cast.size(); i++) {
++                        LivingEntity foe = play.cast.get(i);
++                        if (foe.isAlive() && foe.getX() < to.x + 0.9) {
++                            HeroArmsFilm.hurt(level, foe, hero, HeavenSpearItem.DASH_DAMAGE, 0.55);
++                            DivineFx.flash(level, foe.position().add(0.0, 1.0, 0.0), DivineFx.WHITE);
++                            DivineFx.sparks(level, foe.position().add(0.0, 1.0, 0.0), 14, 0.4, 0.25);
++                        }
++                    }
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-4.6, 1.5, 4.6), new Vec3(3.8, 1.6, 4.9), (t - 6) / 16.0);
++                play.set.aim = HeroArmsFilm.lerp(new Vec3(-5.4, 1.1, Z), new Vec3(3.2, 1.0, Z), (t - 6) / 15.0);
++            });
++        }
++        if (wanted("speer_wurf")) {
++            cast(steps, play, -6.0, -90.0f, "heaven_spear");
++            steps.add(Step.server(level -> {
++                HeroArmsFilm.zombie(level, play, 1, 9.0, Z, 90.0f, 28.0f);
++                HeroArmsFilm.zombie(level, play, 2, 10.2, Z - 1.5, 90.0f, 28.0f);
++                HeroArmsFilm.zombie(level, play, 4, 9.8, Z + 1.6, 90.0f, 28.0f);
++            }));
++            shot(steps, play, "speer_wurf", 76, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                if (f == 8) {
++                    Gestures.show(hero, Gestures.HURL);
++                }
++                if (f == 10) {
++                    ItemStack stack = hero.getMainHandItem();
++                    ItemStack gone = stack.copy();
++                    gone.set(ModDataComponents.HURLED_UNTIL.get(), level.getGameTime() + HeavenSpearItem.AWAY);
++                    hero.setItemSlot(EquipmentSlot.MAINHAND, gone);
++                    Vec3 at = hero.getEyePosition().add(0.8, -0.1, 0.0);
++                    CreatorShotEntity.spear(level, hero, at, new Vec3(1.0, 0.0, 0.0), gone);
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-7.9, 1.9, 3.2), new Vec3(-6.4, 2.3, 3.9), t / 60.0);
++                play.set.aim = HeroArmsFilm.lerp(new Vec3(-3.6, 1.3, Z), new Vec3(0.4, 1.2, Z), t / 30.0);
++            });
++        }
++        if (wanted("klinge_hiebe")) {
++            cast(steps, play, 0.0, -90.0f, "light_blade");
++            steps.add(Step.server(level -> {
++                HeroArmsFilm.zombie(level, play, 1, 2.3, Z, 90.0f, 400.0f);
++                HeroArmsFilm.zombie(level, play, 3, 6.6, Z + 0.5, 90.0f, 16.0f);
++                HeroArmsFilm.zombie(level, play, 5, 8.4, Z - 0.8, 90.0f, 16.0f);
++            }));
++            shot(steps, play, "klinge_hiebe", 92, (level, f) -> {
++                blows(level, play, f, new int[] {4, 17, 30, 43, 56, 69}, 2.3);
++                if (f == 33 || f == 72) {
++                    LivingEntity hero = play.cast.getFirst();
++                    CreatorShotEntity.sickle(level, hero, hero.getEyePosition().add(0.9, -0.45, 0.0), new Vec3(1.0, 0.0, 0.0), hero.getMainHandItem(), f == 33 ? 24.0f : -16.0f);
++                }
++            }, t -> side(play, 1.9, 4.5, t, 92));
++        }
++        if (wanted("klinge_welt")) {
++            cast(steps, play, -5.0, -90.0f, "light_blade");
++            steps.add(Step.server(level -> {
++                for (int i = 0; i < 6; i++) {
++                    HeroArmsFilm.zombie(level, play, i, -1.6 + i * 1.9, Z + (i % 2 == 0 ? 0.45 : -0.5), 90.0f, 44.0f);
++                }
++            }));
++            shot(steps, play, "klinge_welt", 66, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                int t = f - 8;
++                if (t == 0) {
++                    ItemStack raised = hero.getMainHandItem().copy();
++                    raised.set(ModDataComponents.SWELLS_SINCE.get(), level.getGameTime());
++                    hero.setItemSlot(EquipmentSlot.MAINHAND, raised);
++                    Gestures.show(hero, Gestures.WORLD_BLADE);
++                }
++                if (t > 0 && t < LightBladeItem.WORLD_FALLS && t % 2 == 0) {
++                    DivineFx.gather(level, hero.position().add(0.0, 3.0 + t * 0.35, 0.0), 2.4, 4);
++                }
++                if (t == LightBladeItem.WORLD_FALLS) {
++                    hero.setYRot(-90.0f);
++                    CreatorArts.worldCut(level, hero, hero.getMainHandItem());
++                }
++                if (t == LightBladeItem.WORLD_FALLS + 7) {
++                    CreatorArts.erupt(level, hero, hero.getMainHandItem());
++                }
++                if (t == LightBladeItem.WORLD_ENDS) {
++                    ItemStack calm = hero.getMainHandItem().copy();
++                    calm.remove(ModDataComponents.SWELLS_SINCE.get());
++                    hero.setItemSlot(EquipmentSlot.MAINHAND, calm);
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-5.6, 2.2, 8.2), new Vec3(1.2, 2.5, 8.9), t / 46.0);
++                play.set.aim = HeroArmsFilm.lerp(new Vec3(-3.0, 3.4, Z), new Vec3(1.6, 1.3, Z), (t - 12) / 14.0);
++            });
++        }
++        if (wanted("kugel")) {
++            cast(steps, play, -3.0, -90.0f, "heaven_spear");
++            steps.add(Step.server(level -> {
++                WorldOrbEntity.of(level, play.cast.getFirst());
++                HeroArmsFilm.zombie(level, play, 1, 6.5, Z, 90.0f, 30.0f);
++                HeroArmsFilm.zombie(level, play, 2, 7.6, Z - 1.6, 90.0f, 30.0f);
++            }));
++            shot(steps, play, "kugel", 150, (level, f) -> {
++                LivingEntity hero = play.cast.getFirst();
++                for (int i = 1; i < play.cast.size(); i++) {
++                    LivingEntity foe = play.cast.get(i);
++                    if (foe.isAlive()) {
++                        hero.setLastHurtMob(foe);
++                        press(hero, foe, 4.6, 0.05);
++                        break;
++                    }
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-4.9, 2.3, -2.6), new Vec3(-4.6, 2.1, 3.4), (t - 30) / 110.0);
++                play.set.aim = HeroArmsFilm.lerp(new Vec3(-2.4, 1.6, Z), new Vec3(0.2, 1.3, Z), t / 60.0);
++            });
++        }
++        if (wanted("kugel_rollt")) {
++            cast(steps, play, -9.0, -90.0f, "light_blade");
++            steps.add(Step.server(level -> {
++                WorldOrbEntity.of(level, play.cast.getFirst());
++                for (int i = 0; i < 7; i++) {
++                    HeroArmsFilm.zombie(level, play, i, -1.0 + (i % 4) * 2.3, Z + (i * 5 % 7 - 3) * 0.42, 90.0f, 24.0f);
++                }
++            }));
++            shot(steps, play, "kugel_rollt", 96, (level, f) -> {
++                if (f == 12) {
++                    WorldOrbEntity orb = WorldOrbEntity.of(level, play.cast.getFirst());
++                    if (orb != null) {
++                        orb.roll(play.cast.getFirst());
++                    }
++                }
++            }, t -> {
++                play.set.eye = HeroArmsFilm.lerp(new Vec3(-8.4, 2.2, 5.6), new Vec3(2.0, 2.4, 7.2), (t - 8) / 44.0);
++                play.set.aim = HeroArmsFilm.lerp(new Vec3(-7.6, 1.3, Z), new Vec3(3.4, 0.9, Z), (t - 8) / 40.0);
++            });
++        }
++        if (wanted("sieben")) {
++            steps.add(Step.server(level -> {
++                List<DeferredItem<? extends Item>> all = CreatorBlocks.spoils();
++                for (int i = 0; i < all.size(); i++) {
++                    double a = Math.toRadians((i - 3) * 21.0);
++                    Vec3 at = new Vec3(OX + Math.sin(a) * 6.4, play.set.stage.y, OZ + 3.6 - Math.cos(a) * 6.4);
++                    ItemEntity drop = new ItemEntity(level, at.x, at.y + 1.1, at.z, new ItemStack(all.get(i).get()));
++                    drop.setNoGravity(true);
++                    drop.setDeltaMovement(Vec3.ZERO);
++                    drop.setNeverPickUp();
++                    level.addFreshEntity(drop);
++                    DivineFx.fx(level, SpellFxEntity.Kind.PILLAR, at, DivineFx.HOLY, 260, 0.55f).param(26.0f).spawn();
++                }
++            }));
++            shot(steps, play, "sieben", 130, (level, f) -> { }, t -> {
++                double k = Math.clamp(t / 130.0, 0.0, 1.0);
++                play.set.eye = new Vec3(-4.6 + 9.2 * k, 1.9, 3.2 - 1.2 * Math.sin(k * Math.PI));
++                play.set.aim = new Vec3(-4.6 + 9.2 * k * 1.02, 1.35, -2.6);
++            });
++        }
++        if (wanted("klinge_ich") || wanted("speer_ich")) {
++            own(steps, play);
++        }
++    }
++
++    private static double follow = Double.NaN;
++
++    private static void side(Play play, double x, double far, double t, int frames) {
++        play.set.eye = HeroArmsFilm.lerp(new Vec3(x - 1.9, 1.75, Z + far - 0.3), new Vec3(x + 0.9, 1.6, Z + far), t / frames);
++        play.set.aim = new Vec3(x, 1.15, Z);
++    }
++
++    /** Hieb auf Hieb: {@code starts} sind die Klicks; gut zwei Ticks später sitzt er. */
++    private static void blows(ServerLevel level, Play play, int f, int[] starts, double gap) {
++        LivingEntity hero = play.cast.getFirst();
++        for (int start : starts) {
++            if (f == start) {
++                HeroArmsFilm.swing(hero);
++            }
++            if (f == start + 3) {
++                for (int i = 1; i < play.cast.size(); i++) {
++                    LivingEntity foe = play.cast.get(i);
++                    if (foe.isAlive() && foe.distanceToSqr(hero) < 16.0) {
++                        HeroArmsFilm.hurt(level, foe, hero, 4.0f, 0.18);
++                        DivineFx.sparks(level, foe.position().add(0.0, 1.2, 0.0), 8, 0.2, 0.18);
++                    }
++                }
++            }
++        }
++        if (play.cast.size() > 1) {
++            press(hero, play.cast.get(1), gap, 0.08);
++        }
++    }
++
++    /** Geht auf ihn zu, bis er {@code gap} Blöcke vor ihm steht. */
++    private static void press(LivingEntity hero, LivingEntity foe, double gap, double speed) {
++        Vec3 way = hero.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0);
++        if (foe.isAlive() && foe.hurtTime == 0 && way.length() > gap) {
++            foe.setDeltaMovement(way.normalize().scale(speed).add(0.0, foe.getDeltaMovement().y, 0.0));
++        }
++    }
++
++    /** Aus der eigenen Sicht: Speer und Klinge ruhend, im Hieb, im Wirbel, die Weltenklinge. */
++    private static void own(Deque<Step> steps, Play play) {
++        steps.add(Step.once(minecraft -> {
++            ShowcaseRunner.hideHand = false;
++            minecraft.options.fov().set(70);
++            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
++            HeroMoves.devClock = 100.0f;
++        }));
++        steps.add(Step.command("gamemode creative"));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(260));
++        for (String weapon : new String[] {"heaven_spear", "light_blade"}) {
++            String name = weapon.equals("heaven_spear") ? "speer_ich" : "klinge_ich";
++            if (!wanted(name)) {
++                continue;
++            }
++            steps.add(Step.server(level -> {
++                level.players().getFirst().setItemSlot(EquipmentSlot.MAINHAND, item(weapon));
++                for (int i = 0; i < 4; i++) {
++                    HeroArmsFilm.zombie(level, play, i, 3.4 + i * 2.2, Z + (i % 2 == 0 ? 0.3 : -0.7), 90.0f, 900.0f);
++                }
++            }));
++            steps.add(RulerShowcase.at(play.set.stage, 0.0, 1.62, Z, 4.0, 1.35, Z));
++            steps.add(Step.waitTicks(24));
++            steps.add(Step.record("film_" + name, 130, f -> {
++                Minecraft minecraft = Minecraft.getInstance();
++                HeroFilmShowcase.quiet(minecraft);
++                boolean blade = name.equals("klinge_ich");
++                if (f == 10 || f == 28 || f == 46) {
++                    minecraft.player.swing(InteractionHand.MAIN_HAND);
++                }
++                if (blade) {
++                    if (f == 68) {
++                        CreatorArts.sickle(minecraft.player, minecraft.player.getMainHandItem(), true);
++                    }
++                    if (f == 92) {
++                        CreatorArts.raiseWorldBlade(minecraft.player, minecraft.player.getMainHandItem());
++                    }
++                    if (f == 92 + LightBladeItem.WORLD_ENDS) {
++                        minecraft.player.getMainHandItem().remove(ModDataComponents.SWELLS_SINCE.get());
++                    }
++                } else {
++                    minecraft.options.keyUse.setDown(f >= 66 && f < 100);
++                }
++                var server = minecraft.getSingleplayerServer();
++                server.execute(() -> {
++                    ServerLevel level = server.overworld();
++                    var player = level.players().getFirst();
++                    if (blade && f == 68) {
++                        CreatorArts.sickle(player, player.getMainHandItem(), false);
++                    }
++                    if (blade && f == 92 + LightBladeItem.WORLD_FALLS) {
++                        CreatorArts.worldCut(level, player, player.getMainHandItem());
++                    }
++                    if (blade && f == 92 + LightBladeItem.WORLD_FALLS + 7) {
++                        CreatorArts.erupt(level, player, player.getMainHandItem());
++                    }
++                    if (f == 13 || f == 31 || f == 49) {
++                        HeroArmsFilm.hurt(level, play.cast.getFirst(), player, 4.0f, 0.1);
++                    }
++                });
++            }, f -> 2, t -> HeroMoves.devClock = 101.0f + (float) t));
++            steps.add(Step.once(minecraft -> minecraft.options.keyUse.setDown(false)));
++            steps.add(Step.server(level -> {
++                RulerShowcase.clear(level, play.set.stage);
++                play.cast.clear();
++            }));
++            steps.add(Step.waitTicks(10));
++        }
++        steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+index 2a95b685..7226e467 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HeroArmsFilm.java
+@@ -57,17 +57,17 @@ final class HeroArmsFilm {
+     private HeroArmsFilm() {}
+ 
+     /** Was der Server in jedem Bild tut. */
+-    private interface Script {
++    interface Script {
+         void at(ServerLevel level, int frame);
+     }
+ 
+     /** Die Spieler dieser Szene (auf dem Server). */
+-    private static final class Play {
++    static final class Play {
+         final Set set = new Set();
+         final List<LivingEntity> cast = new ArrayList<>();
+     }
+ 
+-    private static void begin(Deque<Step> steps, Play play) {
++    static void begin(Deque<Step> steps, Play play) {
+         HeroFilmShowcase.open(steps, play.set);
+         steps.add(Step.once(minecraft -> HeroMoves.devClock = Float.NaN));
+         // (freie Sicht: vorn am Weg nur kurzer Rasen)
+@@ -85,7 +85,7 @@ final class HeroArmsFilm {
+     }
+ 
+     /** Die Mitte zwischen zweien (nach Osten), sanft verfolgt: Die Kamera verliert keinen von beiden. */
+-    private static final class Follow {
++    static final class Follow {
+         private double x = Double.NaN;
+ 
+         double between(Play play, int a, int b, double fallback) {
+@@ -95,7 +95,7 @@ final class HeroArmsFilm {
+         }
+     }
+ 
+-    private static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
++    static Mannequin hero(ServerLevel level, Play play, int skin, double x, double z, float yaw, ItemStack weapon, String... armor) {
+         Mannequin man = Mannequin.create(EntityTypes.MANNEQUIN, level);
+         man.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(new GameProfile(new UUID(0L, skin), "Held" + skin)));
+         man.snapTo(OX + x, play.set.stage.y, OZ + z, yaw, 0.0f);
+@@ -113,7 +113,7 @@ final class HeroArmsFilm {
+         return man;
+     }
+ 
+-    private static Mob zombie(ServerLevel level, Play play, int look, double x, double z, float yaw, float life) {
++    static Mob zombie(ServerLevel level, Play play, int look, double x, double z, float yaw, float life) {
+         Revenant zombie = ModEntities.ZOMBIE.get().create(level, EntitySpawnReason.COMMAND);
+         zombie.setLook(Revenant.Look.values()[look % Revenant.Look.values().length]);
+         zombie.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+@@ -125,12 +125,12 @@ final class HeroArmsFilm {
+         return zombie;
+     }
+ 
+-    private static void swing(LivingEntity who) {
++    static void swing(LivingEntity who) {
+         who.swing(InteractionHand.MAIN_HAND, who.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), true);
+     }
+ 
+     /** Ein Hieb, der sitzt. */
+-    private static void hurt(ServerLevel level, LivingEntity victim, LivingEntity by, float damage, double push) {
++    static void hurt(ServerLevel level, LivingEntity victim, LivingEntity by, float damage, double push) {
+         victim.setInvulnerableTime(0);
+         victim.damageCooldownTime = 0;
+         victim.hurtServer(level, level.damageSources().mobAttack(by), damage);
+@@ -168,7 +168,7 @@ final class HeroArmsFilm {
+         steps.add(Step.waitTicks(4));
+     }
+ 
+-    private static Vec3 lerp(Vec3 a, Vec3 b, double k) {
++    static Vec3 lerp(Vec3 a, Vec3 b, double k) {
+         double t = Math.clamp(k, 0.0, 1.0);
+         return a.lerp(b, t * t * (3.0 - 2.0 * t));
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 99e11725..ad7c9f19 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -271,6 +271,7 @@ final class Showcase {
+                 case "film16_bogen" -> HeroArmsFilm.bows(steps);
+                 case "film16_bruch" -> HeroArmsFilm.breaking(steps);
+                 case "film16_finale" -> HeroArmsFilm.finale(steps);
++                case "creator_spoil_film" -> CreatorSpoilFilm.spoils(steps);
+                 case "schau_1" -> MoveChecksShowcase.combos(steps, 0);
+                 case "schau_2" -> MoveChecksShowcase.combos(steps, 1);
+                 case "schau_3" -> MoveChecksShowcase.combos(steps, 2);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
 index 02aa0a87..78707dd5 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/moves/HeroAnimator.java
@@ -916,7 +1436,7 @@ index 00000000..cdd8a304
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
-index db10a3fb..a7b19634 100644
+index db10a3fb..a8ecb685 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/EchoImage.java
 @@ -61,7 +61,7 @@ final class EchoImage {
@@ -928,25 +1448,8 @@ index db10a3fb..a7b19634 100644
          this.broken = true;
          this.body = null;
          this.state = null;
-@@ -132,7 +132,16 @@ final class EchoImage {
-         return (EntityRenderer<LivingEntity, EntityRenderState>) (EntityRenderer<?, ?>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body);
-     }
- 
-+    private int told;
-+
-     void draw(PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera, int tint) {
-+        if (this.told++ % 20 == 0) {
-+            var m = poses.last().pose();
-+            KingdomsAtWar.LOGGER.info("ABBILD zeichnen: kaputt={} leib={} zustand={} unsichtbar={} tint={} ort={} {} {} groesse={} alter={} renderer={}", this.broken, this.body,
-+                    this.state == null ? null : this.state.getClass().getSimpleName(), this.state != null && this.state.isInvisible, Integer.toHexString(tint), m.m30(), m.m31(), m.m32(),
-+                    this.state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState l ? l.scale : -1.0f, this.state == null ? -1.0f : this.state.ageInTicks,
-+                    this.body == null ? null : renderer(this.body).getClass().getSimpleName());
-+        }
-         if (this.broken || this.body == null || this.state == null) {
-             return;
-         }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
-index 4cbf1b01..d419aa00 100644
+index 4cbf1b01..3873a055 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/LightCollector.java
 @@ -69,7 +69,7 @@ final class LightCollector implements SubmitNodeCollector {
@@ -958,21 +1461,6 @@ index 4cbf1b01..d419aa00 100644
              }
              return new RenderType[] {GlowRenderTypes.glow(texture), RenderTypes.entityTranslucent(texture)};
          });
-@@ -80,9 +80,14 @@ final class LightCollector implements SubmitNodeCollector {
-         return this;
-     }
- 
-+    private static int told;
-+
-     @Override
-     public <S> void submitModel(Model<? super S> model, S state, PoseStack pose, RenderType type, int light, int overlay, int tint, @Nullable UvMapping uv, int outline) {
-         RenderType[] types = light(type);
-+        if (told++ % 60 == 0) {
-+            KingdomsAtWar.LOGGER.info("ABBILD Modell {} Art {} -> {} {} licht {}", model.getClass().getSimpleName(), type, types[0], types[1], Integer.toHexString(this.tint));
-+        }
-         int shown = (this.tint >>> 24) * 7 / 8;
-         this.real.order(1).submitModel(model, state, pose, types[1], BRIGHT, OverlayTexture.NO_OVERLAY, shown << 24 | NIGHT, uv, 0);
-         this.real.order(2).submitModel(model, state, pose, types[0], BRIGHT, OverlayTexture.NO_OVERLAY, this.tint, uv, 0);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/creator/WorldOrbRenderer.java
 new file mode 100644
 index 00000000..60799be5
@@ -1466,7 +1954,7 @@ index 00000000..ae5eaca7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
 new file mode 100644
-index 00000000..fdfe08ca
+index 00000000..5da2a90f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/creator/CreatorArts.java
 @@ -0,0 +1,335 @@
@@ -1759,7 +2247,7 @@ index 00000000..fdfe08ca
 +    }
 +
 +    /** Ein Augenblick später bricht Licht aus dem Riss. */
-+    private static void erupt(ServerLevel level, LivingEntity user, ItemStack weapon) {
++    public static void erupt(ServerLevel level, LivingEntity user, ItemStack weapon) {
 +        Vec3 a = user.position();
 +        Vec3 way = Vec3.directionFromRotation(0.0f, user.getYRot());
 +        Set<UUID> hit = new HashSet<>();
@@ -2485,7 +2973,7 @@ index fd7eb9a6..53fe77e1 100644
          Component message = Component.translatable("message.kingdomsatwar.schrolli.defeated").withColor(0xFFD24A);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/WorldOrbEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/WorldOrbEntity.java
 new file mode 100644
-index 00000000..48fe38ad
+index 00000000..d3c685bc
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/creator/WorldOrbEntity.java
 @@ -0,0 +1,382 @@
@@ -2584,12 +3072,12 @@ index 00000000..48fe38ad
 +
 +    // ------------------------------------------------------------------ rufen und fortschicken
 +
-+    private static List<WorldOrbEntity> around(ServerLevel level, ServerPlayer player) {
++    private static List<WorldOrbEntity> around(ServerLevel level, LivingEntity player) {
 +        return level.getEntitiesOfClass(WorldOrbEntity.class, player.getBoundingBox().inflate(64.0), o -> player.getUUID().equals(o.owner) && !o.isRemoved());
 +    }
 +
 +    /** Die Kugel dieses Spielers; ist noch keine da, kommt sie. */
-+    public static @Nullable WorldOrbEntity of(ServerLevel level, ServerPlayer player) {
++    public static @Nullable WorldOrbEntity of(ServerLevel level, LivingEntity player) {
 +        List<WorldOrbEntity> there = around(level, player);
 +        if (!there.isEmpty()) {
 +            return there.getFirst();
@@ -2604,7 +3092,7 @@ index 00000000..48fe38ad
 +        return orb;
 +    }
 +
-+    public static void dismiss(ServerLevel level, ServerPlayer player) {
++    public static void dismiss(ServerLevel level, LivingEntity player) {
 +        around(level, player).forEach(WorldOrbEntity::vanish);
 +    }
 +
@@ -2639,7 +3127,7 @@ index 00000000..48fe38ad
 +
 +    public @Nullable LivingEntity owner() {
 +        if (this.level() instanceof ServerLevel level) {
-+            return this.owner == null ? null : (LivingEntity) level.getPlayerByUUID(this.owner);
++            return this.owner != null && level.getEntity(this.owner) instanceof LivingEntity living ? living : null;
 +        }
 +        return this.level().getEntity(this.entityData.get(DATA_OWNER)) instanceof LivingEntity living ? living : null;
 +    }
@@ -2654,11 +3142,11 @@ index 00000000..48fe38ad
 +            this.picture(hero);
 +            return;
 +        }
-+        if (!(hero instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator() || player.level() != level) {
++        if (hero == null || !hero.isAlive() || hero.isSpectator() || hero.level() != level) {
 +            this.vanish();
 +            return;
 +        }
-+        if (this.tickCount % 5 == 0) {
++        if (this.tickCount % 5 == 0 && hero instanceof ServerPlayer player) {
 +            boolean carried = false;
 +            for (ItemStack stack : player.getInventory()) {
 +                carried |= WorldOrbItem.called(stack);
@@ -2669,18 +3157,18 @@ index 00000000..48fe38ad
 +                return;
 +            }
 +        }
-+        if (this.entityData.get(DATA_OWNER) != player.getId()) {
-+            this.entityData.set(DATA_OWNER, player.getId());
++        if (this.entityData.get(DATA_OWNER) != hero.getId()) {
++            this.entityData.set(DATA_OWNER, hero.getId());
 +        }
 +        this.since++;
 +        switch (this.mode()) {
-+            case ROLL -> this.tickRoll(level, player);
-+            case BACK -> this.tickBack(level, player);
-+            default -> this.tickFollow(level, player);
++            case ROLL -> this.tickRoll(level, hero);
++            case BACK -> this.tickBack(level, hero);
++            default -> this.tickFollow(level, hero);
 +        }
 +    }
 +
-+    private void tickFollow(ServerLevel level, ServerPlayer player) {
++    private void tickFollow(ServerLevel level, LivingEntity player) {
 +        Vec3 to = rest(player, this.tickCount);
 +        this.setPos(to.x, to.y, to.z);
 +        if (--this.guardAt <= 0 && this.guard(level, player)) {
@@ -2698,7 +3186,7 @@ index 00000000..48fe38ad
 +    }
 +
 +    /** Wirft {@code foe} die nächste kleine Welt entgegen. */
-+    public CreatorShotEntity shoot(ServerLevel level, ServerPlayer player, LivingEntity foe) {
++    public CreatorShotEntity shoot(ServerLevel level, LivingEntity player, LivingEntity foe) {
 +        CreatorShotEntity.Kind kind = this.next();
 +        this.entityData.set(DATA_NEXT, (byte) ((this.entityData.get(DATA_NEXT) + 1) % 4));
 +        Vec3 at = this.position().add(0.0, 0.1, 0.0);
@@ -2707,7 +3195,7 @@ index 00000000..48fe38ad
 +    }
 +
 +    /** Gegen wen er gerade kämpft: wen er zuletzt traf, sonst wer ihn zuletzt traf. */
-+    public static @Nullable LivingEntity foe(ServerPlayer player) {
++    public static @Nullable LivingEntity foe(LivingEntity player) {
 +        LivingEntity hit = player.getLastHurtMob();
 +        if (hit != null && player.tickCount - player.getLastHurtMobTimestamp() < 200 && fits(player, hit)) {
 +            return hit;
@@ -2716,7 +3204,7 @@ index 00000000..48fe38ad
 +        return by != null && player.tickCount - player.getLastHurtByMobTimestamp() < 160 && fits(player, by) ? by : null;
 +    }
 +
-+    private static boolean fits(ServerPlayer player, LivingEntity foe) {
++    private static boolean fits(LivingEntity player, LivingEntity foe) {
 +        return foe.level() == player.level() && foe.distanceToSqr(player) < REACH * REACH && ArmoryCombat.isEnemy(player, foe);
 +    }
 +
@@ -2726,7 +3214,7 @@ index 00000000..48fe38ad
 +    }
 +
 +    /** Fängt das nächste Geschoss ab, das auf ihn zufliegt. */
-+    private boolean guard(ServerLevel level, ServerPlayer player) {
++    private boolean guard(ServerLevel level, LivingEntity player) {
 +        Vec3 middle = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
 +        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(5.5), Entity::isAlive)) {
 +            Vec3 motion = shot.getDeltaMovement();
@@ -2751,7 +3239,7 @@ index 00000000..48fe38ad
 +    // ------------------------------------------------------------------ der Wurf
 +
 +    /** Wirft sie in Blickrichtung ({@code false}: Sie ist noch unterwegs). */
-+    public boolean roll(ServerPlayer player) {
++    public boolean roll(LivingEntity player) {
 +        if (this.mode() != FOLLOW || !(this.level() instanceof ServerLevel level)) {
 +            return false;
 +        }
@@ -2769,7 +3257,7 @@ index 00000000..48fe38ad
 +        return HUGE * 0.5 * Mth.clamp((since + 1) / 7.0, 0.25, 1.0);
 +    }
 +
-+    private void tickRoll(ServerLevel level, ServerPlayer player) {
++    private void tickRoll(ServerLevel level, LivingEntity player) {
 +        double r = radius(this.since);
 +        Vec3 from = this.position();
 +        Vec3 next = from.add(this.way.scale(0.95));
@@ -2804,7 +3292,7 @@ index 00000000..48fe38ad
 +        }
 +    }
 +
-+    private void tickBack(ServerLevel level, ServerPlayer player) {
++    private void tickBack(ServerLevel level, LivingEntity player) {
 +        Vec3 to = rest(player, this.tickCount);
 +        Vec3 d = to.subtract(this.position());
 +        double speed = 0.7 + this.since * 0.06;
@@ -2871,6 +3359,467 @@ index 00000000..48fe38ad
 +    @Override
 +    protected void addAdditionalSaveData(ValueOutput output) {}
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AlmightyGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AlmightyGameTests.java
+index 38a7480b..6d3399e7 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AlmightyGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AlmightyGameTests.java
+@@ -232,7 +232,8 @@ final class AlmightyGameTests {
+             level.setChunkForced((int) chunk[0], (int) chunk[1], true);
+         }
+         List<String> problems = new ArrayList<>();
+-        BlockPos shelter = floor.offset((int) Math.round(Math.cos(Math.toRadians(15.0)) * 44.0), 6, (int) Math.round(Math.sin(Math.toRadians(15.0)) * 44.0));
++        // (an der Außenhaut: Innen sind die Obelisken hohl)
++        BlockPos shelter = floor.offset((int) Math.round(Math.cos(Math.toRadians(15.0)) * 44.0) + 2, 6, (int) Math.round(Math.sin(Math.toRadians(15.0)) * 44.0));
+         try {
+             // Reste eines alten Hofs: Sie müssen verschwinden
+             BlockPos relic = floor.offset(33, 9, 9);
+@@ -292,7 +293,7 @@ final class AlmightyGameTests {
+                 if (x * x + z * z > 60 * 60) {
+                     continue;
+                 }
+-                if (!level.getBlockState(floor.offset(x, 0, z)).isCollisionShapeFullBlock(level, floor.offset(x, 0, z))) {
++                if (!level.getBlockState(floor.offset(x, 0, z)).isCollisionShapeFullBlock(level, floor.offset(x, 0, z)) && !inside(level, floor.offset(x, 0, z))) {
+                     holes++;
+                 }
+                 double ring = Math.hypot(x, z);
+@@ -306,6 +307,25 @@ final class AlmightyGameTests {
+         }
+     }
+ 
++    /** Mitten in einem Bauwerk (die Baupläne lassen weg, was niemand sehen und betreten kann)? */
++    private static boolean inside(ServerLevel level, BlockPos p) {
++        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
++            boolean wall = false;
++            for (int i = 1; i <= 5 && !wall; i++) {
++                wall = solid(level, p.relative(side, i).above());
++            }
++            if (!wall) {
++                return false;
++            }
++        }
++        for (int i = 1; i <= 24; i++) {
++            if (solid(level, p.above(i))) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private static void checkAltar(ServerLevel level, BlockPos altar, int stage, String name, List<String> problems) {
+         if (!level.getBlockState(altar).is(CreatorBlocks.CREATOR_ALTAR.get())) {
+             problems.add(name + ": der Altar ist fort");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
+new file mode 100644
+index 00000000..66171c93
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CreatorSpoilGameTests.java
+@@ -0,0 +1,373 @@
++package io.github.sirschrolli.kingdomsatwar.gametest;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArmour;
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorArts;
++import io.github.sirschrolli.kingdomsatwar.creator.CreatorTrophies;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorShotEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.DivineShotEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.creator.WorldOrbEntity;
++import io.github.sirschrolli.kingdomsatwar.item.creator.HeavenSpearItem;
++import io.github.sirschrolli.kingdomsatwar.item.creator.LightBladeItem;
++import io.github.sirschrolli.kingdomsatwar.item.creator.WorldOrbItem;
++import io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks;
++import io.github.sirschrolli.kingdomsatwar.registry.ModDataComponents;
++import io.netty.channel.embedded.EmbeddedChannel;
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import java.util.function.Consumer;
++import net.minecraft.core.Holder;
++import net.minecraft.gametest.framework.FunctionGameTestInstance;
++import net.minecraft.gametest.framework.GameTestHelper;
++import net.minecraft.gametest.framework.TestData;
++import net.minecraft.gametest.framework.TestEnvironmentDefinition;
++import net.minecraft.resources.Identifier;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.effect.MobEffects;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.EntityTypes;
++import net.minecraft.world.entity.EquipmentSlot;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.ai.attributes.Attributes;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.entity.projectile.arrow.Arrow;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.block.Rotation;
++import net.minecraft.world.phys.Vec3;
++import net.neoforged.neoforge.event.RegisterGameTestsEvent;
++import net.neoforged.neoforge.registries.DeferredHolder;
++
++/** Die Beute Schrollis (seit 2.0): Jeder Sieg bringt ein neues Stück; Speer, Lichtklinge, Weltkugel und Rüstung tun, was auf ihnen steht. */
++final class CreatorSpoilGameTests {
++    private static final Identifier ARENA = KingdomsAtWar.id("test_arena");
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPOILS =
++            ModGameTests.TEST_FUNCTIONS.register("creator_spoils", () -> CreatorSpoilGameTests::spoils);
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SPEAR =
++            ModGameTests.TEST_FUNCTIONS.register("creator_heaven_spear", () -> CreatorSpoilGameTests::spear);
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BLADE =
++            ModGameTests.TEST_FUNCTIONS.register("creator_light_blade", () -> CreatorSpoilGameTests::blade);
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORB =
++            ModGameTests.TEST_FUNCTIONS.register("creator_world_orb", () -> CreatorSpoilGameTests::orb);
++    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ARMOUR =
++            ModGameTests.TEST_FUNCTIONS.register("creator_armour", () -> CreatorSpoilGameTests::armour);
++
++    private CreatorSpoilGameTests() {}
++
++    static void init() {}
++
++    static void register(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment) {
++        for (var test : List.of(SPOILS, SPEAR, BLADE, ORB, ARMOUR)) {
++            event.registerTest(test.getId(), new FunctionGameTestInstance(test.key(),
++                    new TestData<>(environment, Level.OVERWORLD, ARENA, 600, 0, true, Rotation.NONE, false, 1, 1, true, 0)));
++        }
++    }
++
++    // ------------------------------------------------------------------ Hilfen
++
++    /** Ein verwundbarer Spieler in der Mitte des Felds, Blick nach Süden (+z). */
++    private static ServerPlayer hero(GameTestHelper helper, SchrolliGameTests.Field field, String name) {
++        ServerPlayer player = MageGameTests.survivalPlayer(helper, name, new EmbeddedChannel[1], 0);
++        player.connection.markClientLoaded();
++        player.getAbilities().invulnerable = false;
++        player.getAbilities().instabuild = false;
++        player.teleportTo(field.level(), field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 0.5, Set.of(), 0.0f, 0.0f, true);
++        field.level().getChunkSource().move(player);
++        player.setYRot(0.0f);
++        player.setXRot(0.0f);
++        player.setOnGround(true);
++        return player;
++    }
++
++    /** Ein Wüstenzombie ohne eigenen Willen mit viel Leben, {@code ahead} Blöcke vor der Mitte. */
++    private static LivingEntity foe(SchrolliGameTests.Field field, double aside, double ahead) {
++        Mob foe = EntityTypes.HUSK.create(field.level(), EntitySpawnReason.EVENT);
++        if (foe == null) {
++            throw new IllegalStateException("kein Gegner");
++        }
++        foe.snapTo(field.origin().getX() + 0.5 + aside, field.origin().getY(), field.origin().getZ() + 0.5 + ahead, 180.0f, 0.0f);
++        foe.setNoAi(true);
++        foe.setPersistenceRequired();
++        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
++        foe.setHealth(1000.0f);
++        field.level().addFreshEntity(foe);
++        return foe;
++    }
++
++    /** Ein Pfeil, den {@code archer} auf die Mitte des Felds schießt, {@code ahead} Blöcke vor ihr. */
++    private static Arrow arrow(SchrolliGameTests.Field field, LivingEntity archer, double ahead, double speed) {
++        Arrow arrow = new Arrow(field.level(), archer, new ItemStack(Items.ARROW), null);
++        arrow.setPos(field.origin().getX() + 0.5, field.origin().getY() + 1.1, field.origin().getZ() + 0.5 + ahead);
++        arrow.setDeltaMovement(0.0, 0.0, -speed);
++        field.level().addFreshEntity(arrow);
++        return arrow;
++    }
++
++    private static boolean hurt(LivingEntity foe) {
++        return foe.getHealth() < foe.getMaxHealth();
++    }
++
++    private static void finish(GameTestHelper helper, SchrolliGameTests.Field field, ServerPlayer player, String what, List<String> problems) {
++        field.level().getServer().getPlayerList().remove(player);
++        field.close();
++        helper.assertTrue(problems.isEmpty(), what + ": " + problems);
++        helper.succeed();
++    }
++
++    // ------------------------------------------------------------------ Jeder Sieg ein Teil
++
++    private static void spoils(GameTestHelper helper) {
++        SchrolliGameTests.Field field = SchrolliGameTests.field(helper, 36, 8);
++        ServerPlayer player = hero(helper, field, "test-creator-spoils");
++        List<String> problems = new ArrayList<>();
++        Set<Item> got = new HashSet<>();
++        int all = CreatorBlocks.spoils().size();
++        for (int i = 1; i <= all + 1; i++) {
++            List<ItemEntity> fallen = CreatorTrophies.award(field.level(), player.position(), player.position(), 12.0);
++            if (fallen.size() != 1) {
++                problems.add("Sieg " + i + ": " + fallen.size() + " Stücke");
++                break;
++            }
++            got.add(fallen.getFirst().getItem().getItem());
++            fallen.getFirst().discard();
++            if (got.size() != Math.min(i, all) || CreatorTrophies.count(player) != Math.min(i, all)) {
++                problems.add("nach Sieg " + i + ": " + got.size() + " verschiedene, gezählt " + CreatorTrophies.count(player));
++            }
++        }
++        CreatorBlocks.spoils().forEach(item -> {
++            if (!got.contains(item.get())) {
++                problems.add(item.getId() + " fiel nie");
++            }
++        });
++        finish(helper, field, player, "Beute", problems);
++    }
++
++    // ------------------------------------------------------------------ Himmelsspeer
++
++    private static void spear(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        SchrolliGameTests.Field field = SchrolliGameTests.field(helper, 37, 26);
++        ServerPlayer player = hero(helper, field, "test-heaven-spear");
++        ItemStack stack = new ItemStack(CreatorBlocks.HEAVEN_SPEAR.get());
++        player.setItemSlot(EquipmentSlot.MAINHAND, stack);
++        List<String> problems = new ArrayList<>();
++        // der Wirbel: trifft ringsum, Geschosse prallen ab
++        LivingEntity near = foe(field, 0.0, 3.0);
++        Arrow arrow = arrow(field, near, 2.2, 1.2);
++        int turned = CreatorArts.whirl(level, player, stack, 4);
++        if (!hurt(near)) {
++            problems.add("Wirbel trifft nicht");
++        }
++        if (turned != 1 || arrow.getDeltaMovement().z <= 0.0) {
++            problems.add("Pfeil prallt nicht ab: " + turned + ", " + arrow.getDeltaMovement());
++        }
++        arrow.discard();
++        near.discard();
++        // der Ansturm: wer im Weg steht, wird einmal getroffen
++        LivingEntity way = foe(field, 0.4, 6.0);
++        CreatorArts.dash(player, stack);
++        for (int i = 0; i < HeavenSpearItem.DASH_TICKS; i++) {
++            player.setPos(player.getX(), player.getY(), player.getZ() + 1.4);
++            CreatorArts.tick(player);
++        }
++        if (!hurt(way) || way.getHealth() < way.getMaxHealth() - HeavenSpearItem.DASH_DAMAGE * 1.5f) {
++            problems.add("Ansturm: " + (way.getMaxHealth() - way.getHealth()) + " Schaden");
++        }
++        way.discard();
++        player.setPos(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 0.5);
++        // der Wurf: trifft in der Ferne und kehrt zurück
++        LivingEntity far = foe(field, 0.0, 17.0);
++        CreatorArts.hurl(player, stack);
++        if (!HeavenSpearItem.away(stack, level)) {
++            problems.add("geworfen, aber noch in der Hand");
++        }
++        helper.runAfterDelay(64, () -> {
++            if (!hurt(far)) {
++                problems.add("Wurf trifft nicht");
++            }
++            if (HeavenSpearItem.away(player.getMainHandItem(), level) || !level.getEntitiesOfClass(CreatorShotEntity.class, field.area()).isEmpty()) {
++                problems.add("Speer kehrt nicht zurück");
++            }
++            finish(helper, field, player, "Himmelsspeer", problems);
++        });
++    }
++
++    // ------------------------------------------------------------------ Lichtklinge
++
++    private static void blade(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        SchrolliGameTests.Field field = SchrolliGameTests.field(helper, 38, 26);
++        ServerPlayer player = hero(helper, field, "test-light-blade");
++        ItemStack stack = new ItemStack(CreatorBlocks.LIGHT_BLADE.get());
++        player.setItemSlot(EquipmentSlot.MAINHAND, stack);
++        List<String> problems = new ArrayList<>();
++        if (CreatorArts.third(player) || CreatorArts.third(player) || !CreatorArts.third(player) || CreatorArts.third(player)) {
++            problems.add("Nicht jeder dritte Hieb wirft eine Sichel");
++        }
++        // die Sichel geht durch alle hindurch
++        LivingEntity first = foe(field, 0.0, 5.0);
++        LivingEntity second = foe(field, 0.8, 11.0);
++        LivingEntity beside = foe(field, 9.0, 8.0);
++        CreatorArts.sickle(player, stack, true);
++        helper.runAfterDelay(24, () -> {
++            if (!hurt(first) || !hurt(second)) {
++                problems.add("Sichel: " + first.getHealth() + ", " + second.getHealth());
++            }
++            if (hurt(beside)) {
++                problems.add("Sichel trifft, wer weit daneben steht");
++            }
++            first.setHealth(first.getMaxHealth());
++            second.setHealth(second.getMaxHealth());
++            first.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 4.5, 180.0f, 0.0f);
++            second.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 13.0, 180.0f, 0.0f);
++            CreatorArts.raiseWorldBlade(player, player.getMainHandItem());
++            if (!player.getMainHandItem().has(ModDataComponents.SWELLS_SINCE.get())) {
++                problems.add("Die Klinge wächst nicht");
++            }
++        });
++        for (int t = 25; t <= 24 + LightBladeItem.WORLD_ENDS + 2; t++) {
++            helper.runAfterDelay(t, () -> CreatorArts.tick(player));
++        }
++        helper.runAfterDelay(24 + LightBladeItem.WORLD_ENDS + 4, () -> {
++            float a = first.getMaxHealth() - first.getHealth();
++            float b = second.getMaxHealth() - second.getHealth();
++            if (a < LightBladeItem.WORLD_DAMAGE * 0.7f || b < LightBladeItem.WORLD_DAMAGE * 0.7f) {
++                problems.add("Weltenklinge: " + a + " und " + b + " Schaden");
++            }
++            if (player.getMainHandItem().has(ModDataComponents.SWELLS_SINCE.get())) {
++                problems.add("Die Klinge schrumpft nicht wieder");
++            }
++            finish(helper, field, player, "Lichtklinge", problems);
++        });
++    }
++
++    // ------------------------------------------------------------------ Weltkugel
++
++    private static void orb(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        SchrolliGameTests.Field field = SchrolliGameTests.field(helper, 39, 26);
++        ServerPlayer player = hero(helper, field, "test-world-orb");
++        ItemStack stack = new ItemStack(CreatorBlocks.WORLD_ORB.get());
++        player.setItemSlot(EquipmentSlot.MAINHAND, stack);
++        List<String> problems = new ArrayList<>();
++        stack.use(level, player, InteractionHand.MAIN_HAND);
++        ItemStack held = player.getMainHandItem();
++        List<WorldOrbEntity> there = level.getEntitiesOfClass(WorldOrbEntity.class, field.area());
++        if (!WorldOrbItem.called(held) || there.size() != 1) {
++            problems.add("gerufen: " + WorldOrbItem.called(held) + ", " + there.size() + " Kugeln");
++            finish(helper, field, player, "Weltkugel", problems);
++            return;
++        }
++        WorldOrbEntity orb = there.getFirst();
++        LivingEntity foe = foe(field, 0.0, 9.0);
++        player.setLastHurtMob(foe);
++        Arrow arrow = arrow(field, foe, 4.6, 0.6);
++        helper.runAfterDelay(8, () -> {
++            if (arrow.isAlive() && arrow.getDeltaMovement().z < 0.0) {
++                problems.add("Sie fängt den Pfeil nicht ab");
++            }
++            arrow.discard();
++        });
++        helper.runAfterDelay(70, () -> {
++            if (!hurt(foe)) {
++                problems.add("Sie wirft keine Welten");
++            }
++            foe.setHealth(foe.getMaxHealth());
++            foe.snapTo(field.origin().getX() + 0.5, field.origin().getY(), field.origin().getZ() + 10.0, 180.0f, 0.0f);
++            player.setLastHurtMob(null);
++            level.getEntitiesOfClass(CreatorShotEntity.class, field.area()).forEach(CreatorShotEntity::discard);
++            player.setShiftKeyDown(true);
++            player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
++            player.setShiftKeyDown(false);
++            if (orb.mode() != WorldOrbEntity.ROLL || !player.getCooldowns().isOnCooldown(player.getMainHandItem())) {
++                problems.add("Sie rollt nicht los");
++            }
++        });
++        helper.runAfterDelay(70 + WorldOrbEntity.ROLL_TICKS + 60, () -> {
++            float struck = foe.getMaxHealth() - foe.getHealth();
++            if (struck < WorldOrbEntity.ROLL_DAMAGE * 0.7f) {
++                problems.add("Überrollt: " + struck + " Schaden");
++            }
++            if (orb.isRemoved() || orb.mode() != WorldOrbEntity.FOLLOW) {
++                problems.add("Sie kehrt nicht zurück");
++            }
++            player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
++            if (WorldOrbItem.called(player.getMainHandItem()) || !orb.isRemoved()) {
++                problems.add("Sie lässt sich nicht fortschicken");
++            }
++            finish(helper, field, player, "Weltkugel", problems);
++        });
++    }
++
++    // ------------------------------------------------------------------ Rüstung
++
++    private static void armour(GameTestHelper helper) {
++        ServerLevel level = helper.getLevel();
++        SchrolliGameTests.Field field = SchrolliGameTests.field(helper, 40, 14);
++        ServerPlayer player = hero(helper, field, "test-creator-armour");
++        List<String> problems = new ArrayList<>();
++        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(CreatorBlocks.CREATOR_DIADEM.get()));
++        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(CreatorBlocks.CREATOR_CUIRASS.get()));
++        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(CreatorBlocks.CREATOR_KILT.get()));
++        if (CreatorArmour.whole(player)) {
++            problems.add("Drei Teile gelten als alle vier");
++        }
++        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(CreatorBlocks.CREATOR_GREAVES.get()));
++        if (!CreatorArmour.whole(player)) {
++            problems.add("Alle vier Teile gelten nicht");
++        }
++        LivingEntity foe = foe(field, 0.0, 3.0);
++        // der Flügelreif: der Pfeil verliert seinen Schwung, aber nur einmal
++        Arrow arrow = arrow(field, foe, 2.4, 1.5);
++        int slowed = CreatorArmour.slow(level, player);
++        if (slowed != 1 || arrow.getDeltaMovement().length() > 0.6 || CreatorArmour.slow(level, player) != 0) {
++            problems.add("Zeit: " + slowed + ", " + arrow.getDeltaMovement().length());
++        }
++        arrow.discard();
++        // der Muskelpanzer: Licht bricht hervor, aber erst nach der Pause wieder
++        boolean nova = CreatorArmour.nova(level, player);
++        if (!nova || !hurt(foe) || !player.hasEffect(MobEffects.ABSORPTION) || CreatorArmour.nova(level, player)) {
++            problems.add("Sonnenstein: " + nova + ", Gegner " + foe.getHealth());
++        }
++        // der Kriegsrock: bis zu dreifach
++        int[] stages = {CreatorArmour.rush(player), CreatorArmour.rush(player), CreatorArmour.rush(player), CreatorArmour.rush(player)};
++        if (stages[0] != 1 || stages[1] != 2 || stages[2] != 3 || stages[3] != 3) {
++            problems.add("Siegesrausch: " + java.util.Arrays.toString(stages));
++        }
++        // die Stiefel: kein Fallschaden, und springen kann nur noch einmal, wer in der Luft ist
++        player.removeAllEffects();
++        player.setHealth(player.getMaxHealth());
++        player.damageCooldownTime = 0;
++        player.hurtServer(level, level.damageSources().fall(), 12.0f);
++        if (player.getHealth() < player.getMaxHealth()) {
++            problems.add("Fallschaden trotz der Stiefel");
++        }
++        player.setOnGround(true);
++        boolean ground = CreatorArmour.leapt(player);
++        player.setOnGround(false);
++        if (ground || !CreatorArmour.leapt(player) || CreatorArmour.leap(player).y < 0.5) {
++            problems.add("Zweiter Sprung: am Boden " + ground);
++        }
++        // alle vier: jeder sechste volle Hieb ruft einen Stern
++        for (int i = 0; i < CreatorArmour.STAR_EVERY; i++) {
++            if (!level.getEntitiesOfClass(DivineShotEntity.class, field.area()).isEmpty()) {
++                problems.add("Ein Stern schon nach " + i + " Hieben");
++                break;
++            }
++            foe.damageCooldownTime = 0;
++            foe.hurtServer(level, level.damageSources().playerAttack(player), 2.0f);
++        }
++        if (level.getEntitiesOfClass(DivineShotEntity.class, field.area()).isEmpty()) {
++            problems.add("Kein Stern nach " + CreatorArmour.STAR_EVERY + " Hieben");
++        }
++        level.getEntitiesOfClass(DivineShotEntity.class, field.area()).forEach(DivineShotEntity::discard);
++        finish(helper, field, player, "Rüstung", problems);
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+index e161abc0..74ae7461 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/ModGameTests.java
+@@ -263,6 +263,7 @@ public final class ModGameTests {
+         SchrolliGameTests.init();     // Schrolli der Schöpfer, Wahre Gestalt, Altar, Zepter, Schwingen, Gottbezwinger
+         CreatorWonderGameTests.init(); // seine großen Künste und Tricks (seit 2.0)
+         CreatorStarGameTests.init(); // das Sternenwesen, seine vierte Gestalt (seit 2.0)
++        CreatorSpoilGameTests.init(); // seine Beute: Rüstung, Speer, Lichtklinge, Weltkugel (seit 2.0)
+         AlmightyGameTests.init();     // seit 0.78: der Allmächtige, die drei Bühnen, die Ausrüstung, das bewahrte Hab und Gut
+         UmbrerGameTests.init();   // und die der Umbrer
+         EconomyGameTests.init();  // und die der Wirtschaft
+@@ -525,6 +526,7 @@ public final class ModGameTests {
+         SchrolliGameTests.register(event, environment);
+         CreatorWonderGameTests.register(event, environment);
+         CreatorStarGameTests.register(event, environment);
++        CreatorSpoilGameTests.register(event, environment);
+         AlmightyGameTests.register(event, environment);
+         UmbrerGameTests.register(event, environment);
+         EconomyGameTests.register(event, environment);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/StoryGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/StoryGameTests.java
+index fc6fb8da..fa28214e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/StoryGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/StoryGameTests.java
+@@ -303,7 +303,7 @@ final class StoryGameTests {
+         Set<String> bosses = new LinkedHashSet<>(BattleThemes.bosses().keySet());
+         bosses.addAll(BattleThemes.miniBosses().keySet());
+         bosses.remove("anni2");     // dieselbe Anni, nur schlimmer
+-        bosses.addAll(List.of("schrolli", "schrolli_true", "schrolli_almighty", "realm_lord", "ender_dragon", "wither"));
++        bosses.addAll(List.of("schrolli", "schrolli_true", "schrolli_almighty", "schrolli_eternal", "realm_lord", "ender_dragon", "wither"));
+         Set<String> lines = new LinkedHashSet<>();
+         bosses.forEach(boss -> lines.add("boss_" + boss));
+         return lines;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/HeavenSpearItem.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/item/creator/HeavenSpearItem.java
 new file mode 100644
 index 00000000..08ab1b5d
