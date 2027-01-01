@@ -1,8 +1,11 @@
 """
-Schrolli der Schöpfer (neu gestaltet für 2.0): ein schlanker, hoher Engel. Elfenbeinweißer Schmelz mit feinem Gold, darunter ein Gewand aus tiefem
-Nachtblau, in das mit Goldfaden Sterne und ihre Bahnen gestickt sind. Langes weißes Haar, ein geflügelter Goldreif, dahinter der Strahlenkranz, den er
+Schrolli der Schöpfer (neu gestaltet für 2.0): ein mächtiger Engel, und ein Mann („Schrolli ist männlich“, 1.1.2027). Breite Schultern, bloße, starke
+Arme, ein Muskelpanzer aus elfenbeinweißem Schmelz mit Gold, darunter ein Kriegsrock aus Lederstreifen mit goldenen Spitzen und ein Umhang aus tiefem
+Nachtblau, in das mit Goldfaden Sterne und ihre Bahnen gestickt sind. Kantiges Gesicht, geflügelter Goldreif, dahinter der Strahlenkranz, den er
 auch als Klinge wirft. Sechs Schwingen aus einzelnen Federn: Jede hat Schulter, Ellbogen und Handgelenk, und ihre Federn fächern auf oder legen sich
 aneinander.
+
+Köpfe (``build(kopf)``): a kurzes Haar, glatt rasiert · b kurzes Haar, kurzer Vollbart · c schulterlanges Haar, voller Bart · d langes weißes Haar, langer Bart.
 
 Waffen: der Speer des Schöpfers (ein Blatt aus Kristall zwischen zwei goldenen Schwingen), die Klinge aus Licht, über der Linken die Weltkugel.
 In der Wahren Gestalt kreisen zwei Räder voller Augen um ihn, beim Allmächtigen drei, und über dem Reif brennt eine Krone aus Flammen.
@@ -22,20 +25,20 @@ from .paint import stops, tone
 from .parts import box, mirror, sbox
 
 # =============================================================================================
-# Wuchs: länger und schlanker als die Herrscher (gut 42 Einheiten bis zum Scheitel statt 32)
+# Wuchs: größer als die Herrscher (gut 42 Einheiten bis zum Scheitel statt 32) und breiter in den Schultern
 # =============================================================================================
-HIP_Y, HIP_X, THIGH, SHIN, ANKLE = 5.4, 1.8, 9.0, 8.4, 1.6
+HIP_Y, HIP_X, THIGH, SHIN, ANKLE = 5.4, 2.15, 9.0, 8.4, 1.6
 UPPER, FORE, PALM = 7.0, 6.6, 1.35
-SHOULDER = (4.75, -6.5, 0.0)
+SHOULDER = (6.15, -6.2, 0.0)
 PIVOTS = {
     "hips": (None, (0.0, HIP_Y, 0.0)), "belly": ("hips", (0.0, -1.0, 0.0)), "chest": ("belly", (0.0, -5.4, 0.0)), "neck": ("chest", (0.0, -7.5, 0.1)), "head": ("neck", (0.0, -1.75, -0.2)),
-    "arm_r": ("chest", (-4.75, -6.5, 0.0)), "forearm_r": ("arm_r", (0.0, UPPER, 0.0)), "hand_r": ("forearm_r", (0.0, FORE, 0.0)), "weapon_r": ("hand_r", (0.0, PALM, 0.0)),
-    "arm_l": ("chest", (4.75, -6.5, 0.0)), "forearm_l": ("arm_l", (0.0, UPPER, 0.0)), "hand_l": ("forearm_l", (0.0, FORE, 0.0)), "weapon_l": ("hand_l", (0.0, PALM, 0.0)),
+    "arm_r": ("chest", (-6.15, -6.2, 0.0)), "forearm_r": ("arm_r", (0.0, UPPER, 0.0)), "hand_r": ("forearm_r", (0.0, FORE, 0.0)), "weapon_r": ("hand_r", (0.0, PALM, 0.0)),
+    "arm_l": ("chest", (6.15, -6.2, 0.0)), "forearm_l": ("arm_l", (0.0, UPPER, 0.0)), "hand_l": ("forearm_l", (0.0, FORE, 0.0)), "weapon_l": ("hand_l", (0.0, PALM, 0.0)),
     "thigh_r": ("hips", (-HIP_X, 0.0, 0.0)), "shin_r": ("thigh_r", (0.0, THIGH, 0.0)), "foot_r": ("shin_r", (0.0, SHIN, 0.0)),
     "thigh_l": ("hips", (HIP_X, 0.0, 0.0)), "shin_l": ("thigh_l", (0.0, THIGH, 0.0)), "foot_l": ("shin_l", (0.0, SHIN, 0.0)),
-    "shoulder_r": ("chest", (-4.75, -6.5, 0.0)), "shoulder_l": ("chest", (4.75, -6.5, 0.0)),
-    "skirt_f": ("hips", (0.0, 0.5, -2.5)), "skirt_f2": ("skirt_f", (0.0, 7.4, 0.0)), "skirt_b": ("hips", (0.0, 0.5, 2.3)), "skirt_b2": ("skirt_b", (0.0, 7.4, 0.0)),
-    "tasset_r": ("hips", (-3.3, 0.7, 0.0)), "tasset_l": ("hips", (3.3, 0.7, 0.0)),
+    "shoulder_r": ("chest", (-6.15, -6.2, 0.0)), "shoulder_l": ("chest", (6.15, -6.2, 0.0)),
+    "skirt_f": ("hips", (0.0, 0.5, -2.75)), "skirt_f2": ("skirt_f", (0.0, 5.6, 0.0)), "skirt_b": ("hips", (0.0, 0.5, 2.5)), "skirt_b2": ("skirt_b", (0.0, 3.6, 0.0)),
+    "tasset_r": ("hips", (-3.7, 0.7, 0.0)), "tasset_l": ("hips", (3.7, 0.7, 0.0)),
 }
 
 
@@ -245,8 +248,8 @@ def hand(m: Model, s: str, sx: int):
     """Die Faust um einen Schaft (der längs z durch sie geht): Handfläche, vier gepanzerte Finger, Daumen."""
     h = f"fist_{s}"
     m.bone(h, f"hand_{s}")
-    box(m, h, -1.0, 1.0, -0.2, 1.3, -1.25, 1.25, "glove")
-    sbox(m, h, sx, 0.55, 1.20, -0.1, 1.9, -1.28, 1.28, "gauntlet")
+    box(m, h, -1.15, 1.15, -0.2, 1.35, -1.40, 1.40, "glove")
+    sbox(m, h, sx, 0.55, 1.38, -0.15, 1.9, -1.45, 1.45, "gauntlet")
     for i in range(4):
         z = -1.24 + 0.62 * i
         box(m, h, -1.05, 1.15 if sx > 0 else 1.05, 1.15, 2.15, z + 0.03, z + 0.59, "gauntlet")
@@ -272,247 +275,297 @@ def palm(m: Model, s: str, sx: int):
     box(m, t, -0.30, 0.30, 0, 1.7, -0.30, 0.30, "gauntlet")
 
 
-def build() -> Model:
-    m = Model("schrolli", 512, 512)
-    m.tex_res = 3
-    skeleton(m)
+#: Länge und Farbe von Haar und Bart je Kopf
+KOEPFE = ("a", "b", "c", "d")
 
-    # ================================================================== Gewand
-    box(m, "chest", -3.5, 3.5, -7.3, 0.3, -1.85, 1.85, "robe")
-    box(m, "belly", -2.65, 2.65, -5.6, 0.4, -1.65, 1.65, "robe")
-    box(m, "hips", -3.0, 3.0, -1.2, 2.4, -1.85, 1.85, "robe")
-    box(m, "neck", -1.05, 1.05, -2.3, 1.0, -1.05, 1.05, "skin")
 
-    # ================================================================== Brustharnisch
+def torso(m: Model):
+    """Brust, Bauch und Rücken: ein Muskelpanzer. Die Brustmuskeln sind breit und flach und enden in einer klaren Kante, darunter sechs Bauchmuskeln."""
+    box(m, "chest", -4.7, 4.7, -7.3, 0.3, -2.1, 2.1, "robe")
+    box(m, "belly", -3.35, 3.35, -5.6, 0.4, -1.85, 1.85, "robe")
+    box(m, "hips", -3.45, 3.45, -1.2, 2.4, -2.0, 2.0, "robe")
+    box(m, "neck", -1.85, 1.85, -2.7, 1.2, -1.60, 1.65, "skin")
     b = "plate_chest"
     m.bone(b, "chest")
-    box(m, b, -4.0, 4.0, -6.9, -4.4, -2.15, 2.25, "ivory")
-    box(m, b, -3.75, 3.75, -4.5, -2.2, -2.2, 2.2, "ivory")
-    box(m, b, -3.3, 3.3, -2.3, 0.1, -2.05, 2.0, "ivory")
+    box(m, b, -5.15, 5.15, -6.7, -3.4, -2.40, 2.55, "ivory")
+    box(m, b, -4.80, 4.80, -3.5, -1.5, -2.30, 2.45, "ivory")
+    box(m, b, -4.25, 4.25, -1.6, 0.25, -2.15, 2.30, "ivory")
     for s, sx in (("r", -1), ("l", 1)):
-        # zwei gewölbte Brustplatten, am unteren Rand fein eingefasst
+        # der Nackenmuskel, vom Hals schräg zur Schulter
+        n = f"trap_{s}"
+        m.bone(n, "chest", pivot=(1.0 * sx, -8.9, 0.25), rotation=(0, 0, 27 * sx))
+        sbox(m, n, sx, 0.0, 4.4, 0.0, 1.8, -1.45, 1.55, "skin")
+        # Brustmuskel
         p = f"pec_{s}"
-        m.bone(p, b, pivot=(0.10 * sx, -4.0, -2.15), rotation=(-4, 17 * sx, 7 * sx))
-        sbox(m, p, sx, 0.0, 3.85, -2.5, 1.0, -0.62, 0.9, "ivory_fine")
-        sbox(m, p, sx, 0.15, 3.55, 0.95, 1.75, -0.50, 0.8, "ivory_fine")
-        sbox(m, p, sx, 0.4, 3.1, 1.65, 2.15, -0.38, 0.7, "gold")
-        sbox(m, p, sx, 0.7, 3.9, -2.62, -2.22, -0.80, 0.0, "gold")
+        m.bone(p, b, pivot=(0.10 * sx, -4.6, -2.40), rotation=(-5, 6 * sx, 0))
+        sbox(m, p, sx, 0.0, 4.85, -1.75, 0.75, -0.80, 0.9, "ivory_fine")
+        sbox(m, p, sx, 0.20, 4.55, 0.70, 1.40, -0.68, 0.8, "ivory_fine")
+        sbox(m, p, sx, 0.55, 3.9, 1.32, 1.72, -0.48, 0.7, "gold")
+        sbox(m, p, sx, 0.9, 5.05, -2.05, -1.65, -0.92, 0.3, "gold")
+        # die obersten Bauchmuskeln und der Sägemuskel an den Rippen
+        sbox(m, b, sx, 0.13, 2.05, -2.55, -0.10, -2.78, -2.0, "ivory_fine")
+        for i in range(2):
+            n = f"rib_{s}{i}"
+            m.bone(n, b, pivot=(2.3 * sx, -2.5 + 1.3 * i, 0), rotation=(0, 0, -22 * sx))
+            sbox(m, n, sx, 0.0, 2.15 - 0.2 * i, 0.0, 1.02, -2.58, 2.0, "lame")
+            sbox(m, n, sx, 0.0, 2.20 - 0.2 * i, 0.94, 1.12, -2.66, 2.0, "gold")
         # Strahlen des Sonnensteins
-        for i, (r, ln) in enumerate(((22, 2.0), (52, 2.9), (86, 3.3), (118, 2.5), (150, 1.8))):
+        for i, (r, ln) in enumerate(((20, 1.5), (52, 2.3), (86, 2.7), (118, 2.0), (150, 1.4))):
             n = f"beam_{s}{i}"
-            m.bone(n, b, pivot=(0, -4.3, -2.95), rotation=(0, 0, r * sx))
+            m.bone(n, b, pivot=(0, -4.6, -3.25), rotation=(0, 0, r * sx))
             box(m, n, -0.15, 0.15, -1.1 - ln, -0.9, -0.16, 0.25, "gold")
+        # Rückenmuskeln
+        box(m, b, *sorted((0.5 * sx, 3.9 * sx)), -6.5, -2.6, 2.3, 3.0, "ivory_back")
+        box(m, b, *sorted((0.5 * sx, 3.2 * sx)), -2.7, 0.0, 2.1, 2.75, "ivory_back")
     for i in range(4):
         n = f"mount{i}"
-        m.bone(n, b, pivot=(0, -4.3, -3.0), rotation=(0, 0, i * 45))
-        box(m, n, -0.52, 0.52, -1.28, 1.28, -0.22, 0.6, "gold")
+        m.bone(n, b, pivot=(0, -4.6, -3.3), rotation=(0, 0, i * 45))
+        box(m, n, -0.56, 0.56, -1.36, 1.36, -0.22, 0.7, "gold")
     for i in range(2):
         n = f"sunstone{i}"
-        m.bone(n, b, pivot=(0, -4.3, -3.2), rotation=(0, 0, i * 45))
-        box(m, n, -0.70, 0.70, -0.70, 0.70, -0.26 - 0.06 * i, 0.3, "sunstone")
-    # Rücken: ein Schild aus Schmelz mit goldenem Grat, daran die Fassungen der Schwingen
-    box(m, b, -2.6, 2.6, -6.6, -0.5, 2.0, 2.75, "ivory_back")
-    box(m, b, -0.34, 0.34, -6.9, 0.2, 2.5, 3.05, "gold")
+        m.bone(n, b, pivot=(0, -4.6, -3.5), rotation=(0, 0, i * 45))
+        box(m, n, -0.76, 0.76, -0.76, 0.76, -0.26 - 0.06 * i, 0.3, "sunstone")
+    box(m, b, -0.34, 0.34, -6.9, 0.2, 2.6, 3.25, "gold")
     for k, (x, y, z) in ROOTS.items():
         for sx in (-1, 1):
-            box(m, b, sx * x - 0.95, sx * x + 0.95, y - 0.85, y + 0.85, z - 0.4, z + 0.55, "gold")
+            box(m, b, sx * x - 0.95, sx * x + 0.95, y - 0.85, y + 0.85, z - 0.2, z + 0.85, "gold")
+    # ein schmaler Halsring, der Hals bleibt frei
     b = "gorget"
     m.bone(b, "chest")
-    box(m, b, -2.5, 2.5, -7.9, -6.7, -2.0, 2.05, "ivory_fine")
-    box(m, b, -1.9, 1.9, -8.5, -7.7, -1.65, 1.75, "gold")
-    box(m, b, -1.6, 1.6, -9.0, -8.4, -1.45, 1.6, "ivory_fine")
-    box(m, b, -0.45, 0.45, -8.3, -7.2, -2.3, -1.6, "stone")
-
-    # ================================================================== Mieder aus schmalen Schienen
+    box(m, b, -3.0, 3.0, -7.25, -6.55, -2.45, 2.3, "gold")
+    box(m, b, -0.5, 0.5, -7.6, -6.5, -2.75, -2.2, "stone")
+    # Bauch: sechs Muskeln, an den Flanken schräge Schienen
     b = "plate_belly"
     m.bone(b, "belly")
-    box(m, b, -2.80, 2.80, -5.5, 0.1, -1.80, 1.90, "ivory")
+    box(m, b, -3.55, 3.55, -5.5, 0.1, -2.00, 2.10, "ivory")
     for s, sx in (("r", -1), ("l", 1)):
-        for i, w in enumerate((3.55, 3.40, 3.15, 3.0, 2.95, 3.0, 3.1)):
+        for y0, y1, w, t in ((-5.45, -3.80, 1.95, 2.62), (-3.62, -2.02, 1.88, 2.66), (-1.84, -0.20, 1.72, 2.58)):
+            sbox(m, b, sx, 0.13, w, y0, y1, -t, -1.9, "ivory_fine")
+        for i in range(4):
             n = f"lame_{s}{i}"
-            m.bone(n, b, pivot=(0, -6.85 + 0.98 * i, 0), rotation=(0, 0, -13 * sx))
-            sbox(m, n, sx, -0.1, w, 0.0, 0.92, -2.16 - 0.04 * i, 1.94, "lame")
-            sbox(m, n, sx, -0.1, w + 0.05, 0.86, 1.02, -2.26 - 0.04 * i, 2.0, "gold")
-    box(m, b, -0.24, 0.24, -6.4, 0.3, -2.72, -1.9, "gold")
+            m.bone(n, b, pivot=(1.95 * sx, -5.3 + 1.32 * i, 0), rotation=(0, 0, -26 * sx))
+            sbox(m, n, sx, 0.0, 1.95, 0.0, 1.02, -2.34, 2.14, "lame")
+            sbox(m, n, sx, 0.0, 2.0, 0.94, 1.12, -2.42, 2.2, "gold")
 
-    # ================================================================== Gürtel, Schurz, Gewand
-    box(m, "hips", -3.30, 3.30, -1.5, 0.3, -2.15, 2.15, "belt")
+
+def kilt(m: Model):
+    """Gürtel, Kriegsrock aus Streifen mit goldenen Spitzen, schmaler Schurz, Umhang."""
+    box(m, "hips", -3.80, 3.80, -1.5, 0.45, -2.45, 2.45, "belt")
     for i in range(4):
         n = f"buckle{i}"
-        m.bone(n, "hips", pivot=(0, -0.5, -2.3), rotation=(0, 0, i * 45))
-        box(m, n, -0.45, 0.45, -1.15, 1.15, -0.25, 0.4, "gold")
-    box(m, "hips", -0.55, 0.55, -1.05, 0.05, -2.8, -2.4, "stone")
-    box(m, "skirt_f", -1.45, 1.45, -0.3, 7.5, -0.24, 0.16, "tabard")
-    box(m, "skirt_f2", -1.55, 1.55, -0.1, 8.2, -0.23, 0.15, "tabard_low")
+        m.bone(n, "hips", pivot=(0, -0.5, -2.6), rotation=(0, 0, i * 45))
+        box(m, n, -0.52, 0.52, -1.35, 1.35, -0.25, 0.4, "gold")
+    box(m, "hips", -0.60, 0.60, -1.1, 0.1, -3.12, -2.7, "sunstone")
+    for s, z, turn in (("f", -2.85, -17), ("b", 2.85, 13)):
+        for i in range(7):
+            x = -3.15 + 1.05 * i
+            n = f"strap_{s}{i}"
+            m.bone(n, "hips", pivot=(x, 0.35, z), rotation=(turn, 0, -2.6 * (i - 3)))
+            ln = 5.4 - 0.25 * abs(i - 3)
+            box(m, n, -0.47, 0.47, 0, ln, -0.16, 0.16, "strap")
+            box(m, n, -0.52, 0.52, ln - 0.95, ln + 0.15, -0.22, 0.22, "gold")
+            box(m, n, -0.20, 0.20, 1.2, 1.6, -0.27, 0.27, "gold")
+            box(m, n, -0.20, 0.20, 2.7, 3.1, -0.27, 0.27, "gold")
+    box(m, "skirt_f", -1.30, 1.30, -0.3, 5.7, -0.24, 0.16, "tabard")
+    box(m, "skirt_f2", -1.30, 1.30, -0.1, 4.6, -0.23, 0.15, "tabard_low")
     for i in range(5):
-        box(m, "skirt_f2", -1.36 + 0.63 * i, -1.16 + 0.63 * i, 8.1, 9.0 + (0.5 if i == 2 else 0.2 if i in (1, 3) else 0.0), -0.16, 0.08, "gold")
-    box(m, "skirt_b", -2.7, 2.7, -0.3, 7.5, -0.14, 0.26, "robe_back")
-    box(m, "skirt_b2", -3.2, 3.2, -0.1, 7.5, -0.16, 0.24, "robe_back")
-    m.bone("train1", "skirt_b2", pivot=(0, 7.3, 0), rotation=(4, 0, 0))
-    box(m, "train1", -3.7, 3.7, -0.1, 6.0, -0.18, 0.22, "robe_back")
-    m.bone("train2", "train1", pivot=(0, 5.9, 0), rotation=(6, 0, 0))
-    box(m, "train2", -4.2, 4.2, -0.1, 5.4, -0.20, 0.20, "robe_hem")
+        box(m, "skirt_f2", -1.22 + 0.56 * i, -1.02 + 0.56 * i, 4.5, 5.3 + (0.4 if i == 2 else 0.15 if i in (1, 3) else 0.0), -0.16, 0.08, "gold")
+    box(m, "skirt_b", -3.0, 3.0, -0.3, 3.7, -0.10, 0.12, "robe_back")
+    box(m, "skirt_b2", -3.1, 3.1, -0.1, 2.2, -0.11, 0.11, "robe_back")
     for s, sx in (("r", -1), ("l", 1)):
-        parent, at, turn = "chest", (3.6 * sx, -6.7, 1.9), (3, 10 * sx, -7 * sx)
-        for i, w in enumerate((1.7, 2.1, 2.5, 2.9)):
+        parent, at, turn = "chest", (3.9 * sx, -6.6, 2.5), (3, 9 * sx, -6 * sx)
+        for i, w in enumerate((2.2, 2.6, 3.0, 3.4)):
             n = f"cloak_{s}{i + 1}"
             m.bone(n, parent, pivot=at, rotation=turn)
             box(m, n, -w, w, -0.1, 7.5, -0.16 - 0.01 * i, 0.16 + 0.01 * i, "cloak_hem" if i == 3 else "cloak")
             parent, at, turn = n, (0, 7.3, 0), (2, 0, 0)
-        # drei Federn aus Schmelz über der Hüfte
+        # Hüftschutz: breite Platten aus Schmelz
         t = f"tasset_{s}"
-        for i, (zz, ln, tilt) in enumerate(((-1.35, 5.6, 13), (1.45, 5.2, -13), (0.05, 7.4, 0))):
+        for i, (zz, ln, tilt) in enumerate(((-1.45, 5.0, 10), (1.55, 4.7, -10), (0.05, 6.4, 0))):
             n = f"{t}_{i}"
-            m.bone(n, t, pivot=((0.15 + (0.16 if i == 2 else 0.0)) * sx, -1.3, zz), rotation=(tilt, 0, -5 * sx))
-            for lo, hi, k in ((0, 0.62, 1.0), (0.61, 0.82, 0.78), (0.81, 0.94, 0.52), (0.93, 1.0, 0.26)):
-                sbox(m, n, sx, -0.16, 0.34, ln * lo, ln * hi, -1.25 * k, 1.25 * k, "ivory_leaf")
-            sbox(m, n, sx, 0.20, 0.48, 0.1, ln * 0.9, -0.12, 0.12, "gold")
-        # das Gewand an den Seiten: zwei lange Bahnen, vorn offen
-        m.bone(f"robe_{s}", "hips", pivot=(2.9 * sx, 0.6, 0.5), rotation=(2, 0, -6 * sx))
-        box(m, f"robe_{s}", -0.24, 0.24, 0, 7.6, -2.5, 2.1, "robe_side")
-        m.bone(f"robe_{s}2", f"robe_{s}", pivot=(0, 7.4, 0))
-        box(m, f"robe_{s}2", -0.25, 0.25, 0, 8.6, -2.9, 2.5, "robe_hem")
-        m.bone(f"robe_f{s}", "hips", pivot=(2.3 * sx, 0.6, -2.0), rotation=(-2, 24 * sx, -3 * sx))
-        box(m, f"robe_f{s}", -1.2, 1.2, 0, 7.6, -0.18, 0.18, "robe_side")
-        m.bone(f"robe_f{s}2", f"robe_f{s}", pivot=(0, 7.4, 0))
-        box(m, f"robe_f{s}2", -1.45, 1.45, 0, 8.2, -0.19, 0.19, "robe_hem")
+            m.bone(n, t, pivot=((0.15 + (0.16 if i == 2 else 0.0)) * sx, -1.3, zz), rotation=(tilt, 0, -7 * sx))
+            for lo, hi, k in ((0, 0.66, 1.0), (0.65, 0.86, 0.84), (0.85, 1.0, 0.55)):
+                sbox(m, n, sx, -0.20, 0.42, ln * lo, ln * hi, -1.45 * k, 1.45 * k, "ivory_fine" if lo == 0 else "ivory_leaf")
+            sbox(m, n, sx, 0.24, 0.58, 0.1, ln * 0.94, -0.14, 0.14, "gold")
 
-    # ================================================================== Arme
+
+def limbs(m: Model):
     for s, sx in (("r", -1), ("l", 1)):
         a, f, q = f"arm_{s}", f"forearm_{s}", f"shoulder_{s}"
-        box(m, a, -1.45, 1.45, -1.2, 7.0, -1.45, 1.45, "sleeve")
-        box(m, a, -1.55, 1.55, 3.2, 5.9, -1.6, 1.6, "ivory_fine")
-        for y in (2.9, 5.75):
-            box(m, a, -1.70, 1.70, y, y + 0.38, -1.75, 1.75, "gold")
-        # Schulter: vier Lagen wie Federn eines kleinen Flügels, dazu drei schlanke Schwungfedern aus Schmelz mit goldener Kante
-        for i, (x0, x1, y0, y1, zz) in enumerate(((-1.5, 2.1, -2.5, -0.7, 2.15), (-0.9, 2.6, -1.1, 0.7, 2.25), (-0.2, 2.8, 0.3, 2.0, 2.1), (0.5, 2.7, 1.6, 3.1, 1.75))):
+        # der bloße Oberarm: Bizeps vorn, Trizeps hinten, darüber ein goldener Reif
+        box(m, a, -1.75, 1.75, -1.3, 7.0, -1.75, 1.75, "skin")
+        box(m, a, -1.45, 1.45, 1.6, 5.1, -2.25, -1.6, "skin")
+        box(m, a, -1.10, 1.10, 2.1, 4.6, -2.50, -2.1, "skin")
+        box(m, a, -1.45, 1.45, 1.1, 4.7, 1.6, 2.20, "skin")
+        sbox(m, a, sx, 1.6, 2.05, 0.9, 4.2, -1.3, 1.3, "skin")
+        box(m, a, -1.98, 1.98, 5.35, 6.15, -2.0, 2.0, "gold")
+        sbox(m, a, sx, 1.7, 2.3, 5.3, 6.2, -0.5, 0.5, "stone")
+        # Schulter: vier mächtige Lagen, dazu drei kurze Schwungfedern aus Schmelz
+        for i, (x0, x1, y0, y1, zz) in enumerate(((-2.3, 2.5, -3.1, -1.0, 2.75), (-1.6, 3.2, -1.4, 0.6, 2.95), (-0.5, 3.5, 0.2, 1.9, 2.75), (0.5, 3.4, 1.5, 3.0, 2.3))):
             sbox(m, q, sx, x0, x1, y0, y1, -zz, zz, "ivory_fine")
-            sbox(m, q, sx, x0 + 0.1, x1 + 0.10, y1 - 0.16, y1 + 0.10, -zz - 0.08, zz + 0.08, "gold")
-        sbox(m, q, sx, -1.7, 0.9, -2.95, -2.35, -1.4, 1.4, "gold")
-        box(m, q, sx * 0.9 - 0.55, sx * 0.9 + 0.55, -2.0, -0.9, -2.55, -2.0, "stone")
-        for i, (ln, tilt, yaw, zz) in enumerate(((8.6, 58, 8, 0.4), (7.0, 46, 26, 1.0), (5.4, 34, 44, 1.5))):
+            sbox(m, q, sx, x0 + 0.1, x1 + 0.12, y1 - 0.18, y1 + 0.12, -zz - 0.10, zz + 0.10, "gold")
+        sbox(m, q, sx, -2.5, 1.3, -3.65, -2.95, -1.8, 1.8, "gold")
+        box(m, q, sx * 1.1 - 0.7, sx * 1.1 + 0.7, -2.5, -1.1, -3.2, -2.6, "stone")
+        for i, (ln, tilt, yaw, zz) in enumerate(((6.6, 52, 8, 0.5), (5.4, 40, 26, 1.2), (4.2, 28, 44, 1.8))):
             n = f"blade_{s}{i}"
-            m.bone(n, q, pivot=(1.3 * sx, -2.4, zz), rotation=(-yaw, 0, tilt * sx))
-            for lo, hi, k in ((0, 0.16, 0.7), (0.15, 0.60, 1.0), (0.59, 0.80, 0.78), (0.79, 0.93, 0.50), (0.92, 1.0, 0.22)):
-                box(m, n, -0.16, 0.16, -ln * hi, 0.3 if lo == 0 else -ln * lo, -0.95 * k, 0.95 * k, "ivory_leaf")
-            box(m, n, -0.24, 0.24, -ln * 0.88, 0.2, -0.12, 0.12, "gold")
-        # Ellbogen und Unterarm
-        box(m, f, -1.40, 1.40, -0.5, 6.2, -1.40, 1.40, "sleeve")
-        box(m, f, -1.50, 1.50, -1.0, 0.9, -1.35, 1.75, "gold")
-        box(m, f, -0.50, 0.50, -0.6, 0.4, 1.6, 2.15, "stone")
-        box(m, f, -1.58, 1.58, 1.2, 4.0, -1.58, 1.58, "ivory_fine")
-        box(m, f, -1.72, 1.72, 3.9, 5.9, -1.72, 1.72, "ivory_fine")
-        for y in (1.05, 3.85, 5.75):
-            box(m, f, -1.80, 1.80, y, y + 0.34, -1.80, 1.80, "gold")
-        for i, (ln, y) in enumerate(((5.0, 1.6), (4.0, 2.8), (3.0, 4.0))):
+            m.bone(n, q, pivot=(1.7 * sx, -2.9, zz), rotation=(-yaw, 0, tilt * sx))
+            for lo, hi, k in ((0, 0.16, 0.8), (0.15, 0.62, 1.0), (0.61, 0.84, 0.78), (0.83, 1.0, 0.42)):
+                box(m, n, -0.20, 0.20, -ln * hi, 0.3 if lo == 0 else -ln * lo, -1.15 * k, 1.15 * k, "ivory_leaf")
+            box(m, n, -0.28, 0.28, -ln * 0.90, 0.2, -0.14, 0.14, "gold")
+        # Ellbogen, Unterarm mit schwerer Schiene
+        box(m, f, -1.62, 1.62, -0.6, 6.2, -1.62, 1.62, "skin")
+        box(m, f, -1.95, 1.95, 1.3, 3.8, -1.95, 1.95, "ivory_fine")
+        box(m, f, -1.85, 1.85, 3.7, 6.0, -1.85, 1.85, "ivory_fine")
+        for y in (1.05, 3.55, 5.8):
+            box(m, f, -2.10, 2.10, y, y + 0.42, -2.10, 2.10, "gold")
+        sbox(m, f, sx, 1.8, 2.25, 1.9, 3.3, -0.55, 0.55, "stone")
+        for i, (ln, y) in enumerate(((4.0, 1.9), (3.1, 3.1))):
             n = f"fin_{s}{i}"
-            m.bone(n, f, pivot=(1.45 * sx, y, 0.7), rotation=(28, 0, 26 * sx))
-            box(m, n, -0.14, 0.14, -ln * 0.72, 0.3, -0.52, 0.52, "ivory_leaf")
-            box(m, n, -0.11, 0.11, -ln, -ln * 0.70, -0.30, 0.30, "gold")
-        # die Ärmel laufen in einer langen Bahn aus
-        m.bone(f"sleeve_{s}", f, pivot=(0, 4.6, 1.5), rotation=(6, 0, 0))
-        box(m, f"sleeve_{s}", -0.18, 0.18, 0, 6.0, -1.3, 1.5, "robe_side")
-        m.bone(f"sleeve_{s}2", f"sleeve_{s}", pivot=(0, 5.9, 0))
-        box(m, f"sleeve_{s}2", -0.19, 0.19, 0, 5.4, -1.0, 1.8, "robe_hem")
+            m.bone(n, f, pivot=(1.75 * sx, y, 1.0), rotation=(28, 0, 26 * sx))
+            box(m, n, -0.18, 0.18, -ln * 0.74, 0.3, -0.62, 0.62, "ivory_leaf")
+            box(m, n, -0.14, 0.14, -ln, -ln * 0.72, -0.34, 0.34, "gold")
         hand(m, s, sx)
     palm(m, "l", 1)
-
-    # ================================================================== Beine
     for s, sx in (("r", -1), ("l", 1)):
         t, n, f = f"thigh_{s}", f"shin_{s}", f"foot_{s}"
-        box(m, t, -1.60, 1.60, -0.6, 9.0, -1.60, 1.60, "hose")
-        box(m, t, -1.72, 1.72, 2.6, 7.2, -1.85, 1.2, "ivory_fine")
-        box(m, t, -1.85, 1.85, 6.9, 7.4, -2.0, 1.4, "gold")
-        box(m, t, -0.16, 0.16, 2.8, 7.0, -2.05, -1.7, "gold")
-        box(m, n, -1.42, 1.42, -0.5, 8.4, -1.42, 1.42, "hose")
-        box(m, n, -1.25, 1.25, -1.5, 0.9, -2.30, -1.1, "gold")
-        box(m, n, -0.45, 0.45, -0.9, 0.2, -2.70, -2.2, "stone")
-        box(m, n, -1.60, 1.60, 1.0, 4.6, -1.80, 1.65, "ivory_fine")
-        box(m, n, -1.48, 1.48, 4.5, 7.6, -1.65, 1.5, "ivory_fine")
-        box(m, n, -0.20, 0.20, 0.8, 7.7, -2.05, -1.5, "gold")
-        for y in (0.8, 7.3):
-            box(m, n, -1.72, 1.72, y, y + 0.36, -1.92, 1.72, "gold")
+        box(m, t, -2.00, 2.00, -0.6, 9.0, -2.00, 2.00, "skin")
+        box(m, t, -1.60, 1.60, 1.6, 6.6, -2.45, -1.9, "skin")
+        box(m, t, -2.15, 2.15, 6.1, 6.7, -2.25, 2.1, "gold")
+        box(m, n, -1.70, 1.70, -0.5, 8.4, -1.70, 1.75, "skin")
+        box(m, n, -1.60, 1.60, -1.7, 1.0, -2.65, -1.3, "gold")
+        box(m, n, -0.60, 0.60, -1.1, 0.3, -3.05, -2.5, "stone")
+        box(m, n, -1.95, 1.95, 1.0, 4.8, -2.20, 2.15, "ivory_fine")
+        box(m, n, -1.80, 1.80, 4.7, 7.6, -2.00, 1.9, "ivory_fine")
+        box(m, n, -0.26, 0.26, 0.8, 7.7, -2.50, -1.9, "gold")
+        for y in (0.8, 7.2):
+            box(m, n, -2.08, 2.08, y, y + 0.46, -2.34, 2.28, "gold")
         for i in range(3):
             q = f"heel_{s}{i}"
-            m.bone(q, f, pivot=(1.35 * sx, -0.4, 0.8), rotation=(38 + 22 * i, 0, 20 * sx))
+            m.bone(q, f, pivot=(1.6 * sx, -0.4, 0.9), rotation=(38 + 22 * i, 0, 20 * sx))
             ln = 4.6 - 1.0 * i
-            box(m, q, -0.13, 0.13, -ln * 0.74, 0.3, -0.46, 0.46, "ivory_leaf")
-            box(m, q, -0.10, 0.10, -ln, -ln * 0.72, -0.26, 0.26, "gold")
-        box(m, f, -1.40, 1.40, -0.8, 1.6, -1.6, 1.6, "ivory_fine")
-        box(m, f, -1.25, 1.25, 0.2, 1.6, -3.3, -1.5, "ivory_fine")
-        box(m, f, -0.85, 0.85, 0.7, 1.58, -4.6, -3.2, "gold")
-        box(m, f, -0.42, 0.42, 1.0, 1.56, -5.5, -4.5, "gold")
+            box(m, q, -0.15, 0.15, -ln * 0.74, 0.3, -0.54, 0.54, "ivory_leaf")
+            box(m, q, -0.12, 0.12, -ln, -ln * 0.72, -0.30, 0.30, "gold")
+        box(m, f, -1.75, 1.75, -0.9, 1.6, -1.95, 1.95, "ivory_fine")
+        box(m, f, -1.65, 1.65, 0.1, 1.6, -3.7, -1.8, "ivory_fine")
+        box(m, f, -1.40, 1.40, 0.6, 1.58, -4.9, -3.6, "gold")
 
-    # ================================================================== Kopf
-    box(m, "head", -3.10, 3.10, -7.4, -1.75, -3.25, 3.1, "face")
-    box(m, "head", -2.72, 2.72, -1.85, -1.0, -3.25, 2.4, "face")
-    box(m, "head", -2.20, 2.20, -1.1, -0.45, -3.25, 1.4, "face")
-    box(m, "head", -1.45, 1.45, -0.55, 0.0, -3.25, 0.6, "face")
+
+def kopf_(m: Model, art: str):
+    """Ein Männerkopf: breiter Kiefer, kantiges Kinn, schwere Brauen; Haar und Bart je nach ``art``."""
+    box(m, "head", -3.10, 3.10, -7.4, -1.9, -3.25, 3.1, "face")
+    box(m, "head", -2.98, 2.98, -2.0, -0.7, -3.27, 2.4, "face")
+    box(m, "head", -2.40, 2.40, -0.8, 0.0, -3.30, 1.5, "face")
+    box(m, "head", -1.30, 1.30, -0.95, 0.15, -3.62, -2.0, "face")
     m.bone("nose", "head")
-    box(m, "nose", -0.24, 0.24, -4.15, -2.95, -3.42, -3.1, "face")
-    box(m, "nose", -0.38, 0.38, -3.05, -2.62, -3.54, -3.1, "face")
+    box(m, "nose", -0.42, 0.42, -4.75, -3.0, -3.62, -3.1, "face")
+    box(m, "nose", -0.68, 0.68, -3.15, -2.52, -3.86, -3.1, "face")
     m.bone("lashes", "head")
     for s, sx in (("r", -1), ("l", 1)):
-        m.bone(f"brow_{s}", "head", pivot=(1.55 * sx, -5.05, -3.25), rotation=(0, 0, -5 * sx))
-        box(m, f"brow_{s}", -1.05, 1.05, -0.12, 0.12, -0.12, 0.2, "brow")
-        sbox(m, "lashes", sx, 0.66, 2.36, -4.56, -4.36, -3.36, -3.2, "lash")
-        # Haar: in der Mitte gescheitelt; fünf Strähnen je Seite, jede mit einem Knick, fallen zur Seite
-        sbox(m, "head", sx, 2.75, 3.70, -7.5, -0.8, -1.5, 2.9, "hair")
-        for i, (a1, a2, l1, l2, zz) in enumerate(((72, 46, 1.5, 1.8, -3.36), (60, 32, 1.7, 2.4, -3.50), (46, 19, 1.8, 3.2, -3.64), (30, 9, 2.0, 4.2, -3.50), (15, 2, 2.2, 5.4, -3.10))):
-            n = f"fringe_{s}{i}"
-            m.bone(n, "head", pivot=((0.10 + 0.55 * i) * sx, -7.85 + 0.12 * i, zz), rotation=(-3, 0, -a1 * sx))
-            box(m, n, -0.50, 0.50, -0.25, l1 + 0.1, -0.07, 0.30, "hair")
-            m.bone(n + "b", n, pivot=(0, l1, 0), rotation=(3, 0, (a1 - a2) * sx))
-            box(m, n + "b", -0.48, 0.48, -0.1, l2 * 0.74, -0.07, 0.28, "hair")
-            box(m, n + "b", -0.30, 0.30, l2 * 0.72, l2, -0.06, 0.22, "hair")
-        m.bone(f"lock_{s}", "head", pivot=(3.20 * sx, -1.9, -1.9), rotation=(3, 0, -4 * sx))
-        box(m, f"lock_{s}", -0.58, 0.58, -0.4, 4.6, -0.62, 0.72, "hair")
-        m.bone(f"lock_{s}2", f"lock_{s}", pivot=(0, 4.4, 0))
-        box(m, f"lock_{s}2", -0.48, 0.48, 0, 4.2, -0.52, 0.60, "hair")
-        box(m, f"lock_{s}2", -0.60, 0.60, 3.1, 3.6, -0.64, 0.72, "gold")
-        m.bone(f"lock_{s}3", f"lock_{s}2", pivot=(0, 4.1, 0))
-        box(m, f"lock_{s}3", -0.36, 0.36, 0, 2.4, -0.40, 0.46, "hair")
-        box(m, f"lock_{s}3", -0.20, 0.20, 2.3, 3.4, -0.24, 0.30, "hair")
-    box(m, "head", -3.2, 3.2, -8.1, -7.2, -3.0, 3.2, "hair")
-    box(m, "head", -2.4, 2.4, -8.5, -8.0, -2.3, 2.6, "hair")
-    box(m, "head", -1.4, 1.4, -8.75, -8.4, -1.5, 2.0, "hair")
-    box(m, "head", -3.35, 3.35, -7.7, -0.7, 2.5, 3.75, "hair")
-    # das lange Haar: eine breite Mitte, zwei schmale Seiten; jedes Glied ein wenig schmaler
-    for name, x, w0, w1, count, ln in (("hair", 0.0, 2.3, 1.5, 5, 4.6), ("hairr", -2.55, 1.05, 0.55, 4, 4.4), ("hairl", 2.55, 1.05, 0.55, 4, 4.4)):
-        parent, at = "head", (x, -1.4, 3.1)
-        for i in range(count):
-            n = f"{name}{i + 1}"
-            m.bone(n, parent, pivot=at, rotation=((6, 0, 0) if i == 0 else (0, 0, 0)))
-            w = w0 + (w1 - w0) * i / (count - 1)
-            box(m, n, -w, w, 0, ln + 0.1, -0.62 + 0.04 * i, 0.72 - 0.04 * i, "hair")
-            if name == "hair":
-                box(m, n, -w * 0.55, w * 0.55, 0, ln + 0.12, 0.5 - 0.04 * i, 1.10 - 0.06 * i, "hair")
-            if i == count - 1:
-                box(m, n, -w * 0.62, w * 0.62, ln, ln + 1.5, -0.4, 0.5, "hair")
-                box(m, n, -w * 0.30, w * 0.30, ln + 1.4, ln + 2.6, -0.25, 0.35, "hair")
-            parent, at = n, (0, ln, 0)
-    # der geflügelte Reif
-    b = "circlet"
-    m.bone(b, "head", pivot=(0, -6.0, 0), rotation=(-3, 0, 0))
-    box(m, b, -3.45, 3.45, -0.24, 0.24, -4.05, -3.5, "gold")
-    box(m, b, -3.95, 3.95, -0.24, 0.24, 2.9, 4.0, "gold")
+        # schwere Brauen, zur Nase hin tiefer
+        m.bone(f"brow_{s}", "head", pivot=(1.62 * sx, -5.02, -3.25), rotation=(0, 0, -9 * sx))
+        box(m, f"brow_{s}", -1.22, 1.22, -0.26, 0.20, -0.36, 0.25, "brow")
+        sbox(m, "lashes", sx, 0.66, 2.50, -4.72, -4.46, -3.34, -3.1, "lash")
+        # Ohren
+        sbox(m, "head", sx, 3.0, 3.52, -4.9, -3.0, -0.7, 0.6, "skin")
+    lang = art in "cd"
+    # oben: dichtes Haar, aus der Stirn nach hinten gekämmt
+    box(m, "head", -3.24, 3.24, -8.0, -7.0, -3.1, 3.3, "hair")
+    box(m, "head", -2.7, 2.7, -8.6, -7.9, -2.5, 2.9, "hair")
+    box(m, "head", -1.8, 1.8, -9.0, -8.5, -1.9, 2.2, "hair")
+    box(m, "head", -3.3, 3.3, -7.6, -2.6 if lang else -3.0, 2.6, 3.55, "hair")
+    # drei Reihen Strähnen: vorn steigen sie aus dem Reif auf und legen sich nach hinten, in der Mitte am höchsten
+    for reihe, (z0, y0, zahl, weit, hoch, lang_, kipp) in enumerate(((-3.0, -7.0, 7, 2.85, 2.35, 2.9, -14), (-1.3, -7.9, 6, 2.55, 1.9, 3.0, -26), (0.5, -8.1, 5, 2.1, 1.5, 3.1, -40))):
+        for i in range(zahl):
+            u = 2.0 * i / (zahl - 1) - 1.0
+            h_ = hoch * (1.0 - 0.52 * u * u) + (0.18 if i % 2 else 0.0)
+            n = f"fringe{reihe}{i}"
+            m.bone(n, "head", pivot=(weit * u, y0, z0 + 0.25 * u * u), rotation=(kipp - 5 * (i % 2), 0, 11 * u))
+            box(m, n, -0.54, 0.54, -h_, 0.3, -0.30, 0.42, "hair")
+            m.bone(n + "b", n, pivot=(0, -h_ + 0.12, 0.02), rotation=(-58 + 0.5 * kipp, 0, -4 * u))
+            box(m, n + "b", -0.52, 0.52, -lang_ * 0.72, 0.15, -0.28, 0.38, "hair")
+            box(m, n + "b", -0.36, 0.36, -lang_, -lang_ * 0.70, -0.20, 0.28, "hair")
     for s, sx in (("r", -1), ("l", 1)):
-        sbox(m, b, sx, 3.4, 3.98, -0.24, 0.24, -3.9, 3.6, "gold")
-        for i, (ln, tilt, out) in enumerate(((11.0, 62, 15), (9.6, 50, 17), (8.0, 38, 19), (6.2, 25, 21), (4.4, 10, 23))):
+        sbox(m, "head", sx, 2.9, 3.36, -7.5, -4.7, -2.9, 3.1, "hair")
+        sbox(m, "head", sx, 2.9, 3.34, -4.8, -3.2, 0.6, 3.1, "hair")
+        if art != "a":
+            sbox(m, "head", sx, 2.9, 3.30, -4.8, -1.6, -2.7, -0.7, "hair")                     # Koteletten, laufen in den Bart
+        else:
+            sbox(m, "head", sx, 2.9, 3.28, -4.8, -3.7, -2.2, -0.7, "hair")
+    if lang:
+        # schulterlang, hinter den Ohren, im Nacken schwer
+        ends = (3, 3.5, 2) if art == "c" else (4, 4.4, 3)
+        for name, x, w0, w1, count, ln in (("hair", 0.0, 2.5, 2.0, ends[0], ends[1]), ("hairr", -2.8, 1.0, 0.7, ends[2], ends[1]), ("hairl", 2.8, 1.0, 0.7, ends[2], ends[1])):
+            parent, at = "head", (x, -2.9, 2.9)
+            for i in range(count):
+                n = f"{name}{i + 1}"
+                m.bone(n, parent, pivot=at, rotation=((7, 0, 0) if i == 0 else (0, 0, 0)))
+                w = w0 + (w1 - w0) * i / max(1, count - 1)
+                box(m, n, -w, w, 0, ln + 0.1, -0.70 + 0.04 * i, 0.80 - 0.04 * i, "hair")
+                if i == count - 1:
+                    box(m, n, -w * 0.62, w * 0.62, ln, ln + 1.1, -0.4, 0.5, "hair")
+                parent, at = n, (0, ln, 0)
+    if art != "a":
+        # der Bart: Wangen, Oberlippe, Kinn; der Mund bleibt frei
+        dick = {"b": 0.0, "c": 0.18, "d": 0.24}[art]
+        for s, sx in (("r", -1), ("l", 1)):
+            sbox(m, "head", sx, 2.45, 3.16 + dick, -2.3, 0.02, -3.46 - dick, -0.2, "beard")
+            sbox(m, "head", sx, 1.55, 2.6, -1.75, 0.22 + dick, -3.52 - dick, -2.2, "beard")
+            m.bone(f"schnauz_{s}", "head", pivot=(0.15 * sx, -2.36, -3.4), rotation=(0, 0, 15 * sx))
+            sbox(m, f"schnauz_{s}", sx, -0.1, 1.95, -0.24, 0.34 + dick, -0.34 - dick, 0.3, "beard")
+        box(m, "head", -1.7, 1.7, -1.05, 0.55 + dick * 2, -3.86 - dick, -1.6, "beard")
+        box(m, "head", -2.5, 2.5, -0.25, 0.60 + dick * 2, -3.3, 0.6, "beard")
+    if art in "cd":
+        # er fällt auf die Brust und liegt über dem Harnisch: eine breite Mitte, seitlich je eine Strähne; jedes Glied schmaler
+        parent, at = "head", (0, 0.35, -3.35)
+        glieder = ((2.0, 2.2), (1.55, 2.0)) if art == "c" else ((2.2, 2.6), (1.95, 2.6), (1.6, 2.5), (1.1, 2.3))
+        for i, (w, ln) in enumerate(glieder):
+            n = f"bart{i + 1}"
+            m.bone(n, parent, pivot=at, rotation=((-15, 0, 0) if i == 0 else (7, 0, 0)))
+            box(m, n, -w, w, -0.35, ln + 0.1, -0.70 + 0.06 * i, 0.85 - 0.08 * i, "beard")
+            box(m, n, -w * 0.52, w * 0.52, -0.2, ln + 0.12, -1.02 + 0.08 * i, -0.5, "beard")
+            for sx in (-1, 1):
+                q = f"{n}{'l' if sx > 0 else 'r'}"
+                m.bone(q, n, pivot=(w * 0.80 * sx, 0.1, -0.25), rotation=(0, 0, -7 * sx))
+                box(m, q, -0.42, 0.42, -0.2, ln * (1.10 - 0.06 * i), -0.60, 0.5, "beard")
+            if i == len(glieder) - 1:
+                box(m, n, -w * 0.62, w * 0.62, ln, ln + 1.0, -0.60, 0.45, "beard")
+                box(m, n, -w * 0.28, w * 0.28, ln + 0.9, ln + 1.7, -0.45, 0.30, "beard")
+            parent, at = n, (0, ln, 0)
+        if art == "d":
+            box(m, "bart3", -1.95, 1.95, 1.5, 2.15, -1.05, 0.85, "gold")
+    # der geflügelte Reif: breit wie ein Helmreif, je Seite drei kräftige Schwungfedern
+    b = "circlet"
+    m.bone(b, "head", pivot=(0, -6.35, 0), rotation=(-3, 0, 0))
+    box(m, b, -3.60, 3.60, -0.42, 0.42, -3.95, -3.3, "gold")
+    box(m, b, -3.75, 3.75, -0.42, 0.42, 3.0, 3.95, "gold")
+    for s, sx in (("r", -1), ("l", 1)):
+        sbox(m, b, sx, 3.3, 3.92, -0.42, 0.42, -3.8, 3.7, "gold")
+        for i, (ln, tilt, out) in enumerate(((8.4, 66, 12), (7.0, 52, 15), (5.4, 38, 18))):
             n = f"headwing_{s}{i}"
-            m.bone(n, b, pivot=(3.85 * sx, 0.3 - 0.12 * i, -1.5 + 0.40 * i), rotation=(-tilt, 0, out * sx))
-            for lo, hi, k in ((0, 0.16, 0.7), (0.15, 0.62, 1.0), (0.61, 0.82, 0.78), (0.81, 0.94, 0.50), (0.93, 1.0, 0.24)):
-                box(m, n, -0.14 + 0.01 * i, 0.14 - 0.01 * i, -ln * hi, 0.35 if lo == 0 else -ln * lo, -0.80 * k, 0.80 * k, "ivory_leaf")
-            box(m, n, -0.20, 0.20, -ln * 0.86, 0.3, -0.10, 0.10, "gold")
-        box(m, b, sx * 3.95 - 0.40, sx * 3.95 + 0.40, -0.75, 0.75, -2.1, -0.6, "gold")
-        box(m, b, sx * 3.95 - 0.55, sx * 3.95 + 0.55, -0.45, 0.45, -1.8, -0.9, "stone")
-    box(m, b, -0.60, 0.60, -0.80, 0.60, -4.30, -3.7, "gold")
-    box(m, b, -0.36, 0.36, -0.54, 0.34, -4.52, -4.1, "sunstone")
-    for i, (x, ln, tilt) in enumerate(((0.0, 3.4, 0), (-0.45, 2.3, -26), (0.45, 2.3, 26), (-0.8, 1.5, -52), (0.8, 1.5, 52))):
+            m.bone(n, b, pivot=(3.85 * sx, 0.3 - 0.12 * i, -0.9 + 0.5 * i), rotation=(-tilt, 0, out * sx))
+            for lo, hi, k in ((0, 0.16, 0.7), (0.15, 0.62, 1.0), (0.61, 0.82, 0.78), (0.81, 1.0, 0.42)):
+                box(m, n, -0.18 + 0.01 * i, 0.18 - 0.01 * i, -ln * hi, 0.35 if lo == 0 else -ln * lo, -0.95 * k, 0.95 * k, "ivory_leaf")
+            box(m, n, -0.24, 0.24, -ln * 0.86, 0.3, -0.12, 0.12, "gold")
+        box(m, b, sx * 3.95 - 0.50, sx * 3.95 + 0.50, -0.95, 0.95, -1.9, -0.1, "gold")
+        box(m, b, sx * 3.95 - 0.65, sx * 3.95 + 0.65, -0.55, 0.55, -1.5, -0.5, "stone")
+    box(m, b, -0.85, 0.85, -1.0, 0.80, -4.25, -3.6, "gold")
+    box(m, b, -0.50, 0.50, -0.70, 0.50, -4.50, -4.0, "sunstone")
+    for i, (x, ln, tilt) in enumerate(((0.0, 2.6, 0), (-0.55, 1.8, -28), (0.55, 1.8, 28))):
         n = f"crest{i}"
-        m.bone(n, b, pivot=(x, -0.55, -4.0), rotation=(-8, 0, tilt))
-        box(m, n, -0.19, 0.19, -ln * 0.66, 0.2, -0.13, 0.16, "gold")
-        box(m, n, -0.10, 0.10, -ln, -ln * 0.64, -0.10, 0.13, "gold")
+        m.bone(n, b, pivot=(x, -0.75, -3.9), rotation=(-8, 0, tilt))
+        box(m, n, -0.26, 0.26, -ln * 0.66, 0.2, -0.16, 0.18, "gold")
+        box(m, n, -0.14, 0.14, -ln, -ln * 0.64, -0.12, 0.14, "gold")
+
+
+def build(kopf: str = "b") -> Model:
+    m = Model("schrolli", 512, 512)
+    m.tex_res = 3
+    m.kopf = kopf
+    skeleton(m)
+    torso(m)
+    kilt(m)
+    limbs(m)
+    kopf_(m, kopf)
 
     # ================================================================== der Strahlenkranz: ein doppelter Ring, dazwischen Kugeln, außen Strahlen (die sich drehen)
     b = "halo"
@@ -590,7 +643,7 @@ CREATOR = {
     "feather": stops("#b9b6c4", "#d6d3dc", "#ebe8ec", "#f8f6f4", "#ffffff"),
     "tip": stops("#c08a28", "#e6b548", "#fbd978", "#ffefb8", "#fff8de"),
     "hair": stops("#a8742e", "#cf9c48", "#ecc470", "#fbe2a0", "#fff6da"),
-    "skin": stops("#a8806c", "#cca48c", "#e8c4ac", "#f8dcc8", "#ffeede", "#fffaf2"),
+    "skin": stops("#6e4430", "#9a664a", "#c48c68", "#e0ae88", "#f2cca8", "#ffe8d0"),
     "eye": stops("#8a5408", "#d8961c", "#ffd35a", "#fff2b8", "#ffffff"),
     "stone": stops("#0a2a6a", "#1a58b4", "#3d92e6", "#8fd0ff", "#e8faff"),
     "sun": stops("#b04a06", "#ee8a12", "#ffbe38", "#ffe784", "#fffde6"),
@@ -624,6 +677,13 @@ ALMIGHTY = CREATOR | {
     "sun": stops("#e85008", "#ff9020", "#ffc850", "#fff0a8", "#ffffff"),
 }
 PALETTES = {"schrolli": CREATOR, "schrolli_true": TRUE, "schrolli_almighty": ALMIGHTY}
+#: Haarfarben der vier Köpfe (erste Gestalt)
+HAAR = {
+    "a": stops("#7a4c18", "#a8722a", "#d2a04a", "#f0cc7c", "#ffeab4"),
+    "b": stops("#6a3e14", "#965f22", "#c48e3c", "#e8be68", "#ffe6a8"),
+    "c": stops("#4a2c14", "#6e4420", "#986430", "#c08c4c", "#e4bc80"),
+    "d": stops("#8a8a98", "#b6b6c2", "#dcdce4", "#f4f4f8", "#ffffff"),
+}
 
 
 # =============================================================================================
@@ -635,56 +695,56 @@ def _lit(c, k: float):
     return (c[0], c[1], c[2], max(0, min(255, round(255 * k))))
 
 
-#: eine Hälfte des Gesichts, von außen zur Mitte (10 Punkte), ein Drittel Einheit je Punkt, oben beginnend bei y = −7,4
+#: eine Hälfte des Gesichts, von außen zur Mitte (10 Punkte), ein Drittel Einheit je Punkt, oben beginnend bei y = −7,4. s/S Haut, d Schatten, D tiefer Schatten,
+#: k Lidrand, w/i/p Auge, m Mundspalt, M Unterlippe, h Glanz
 FACE = (
-    "ssssssssss", "ssssSSSSSS", "ssSSSSSSSS", "sSSSSSSSSS", "sSSSSSSSSS", "sSSSSSSSSS", "sSSSSSSSSS", "sSSSSSSSSS",
-    "sSSddddddS",
-    "sSkkkkkkSS",
-    "sSkwipiwdS",
-    "sSSwiiiwSS",
-    "sSSSllllSS",
-    "sSSSSSSSSd",
-    "sSSSSSSSdd",
-    "srrSSSSSdd",
-    "srrrSSSSSd",
-    "ssrSSSSSSS",
-    "sssSSSSSmm",
-    "ssssSSSmMM",
-    "ssssSSSSSd",
-    "sssssSSSSS",
+    "ssssssssss", "ssssSSSSSS", "ssSSSSSSSS", "sSSSSSSSSS", "sSSSSShhhh", "sSSSSSSSSS", "sSSdddddSS",
+    "sSdDDDDDDd",
+    "sdDDDDDDDd",
+    "sSDkkkkkDd",
+    "sSdwipiwDd",
+    "sSSdkkkdDS",
+    "sSShhSSddS",
+    "ssShhhSSdd",
+    "sssShhhSdd",
+    "sdssShhSSd",
+    "sddssSSdSS",
+    "sdddssSSdd",
+    "ssdddsdmmm",
+    "sssdddSSMM",
+    "ssssddSSdd",
+    "sssssSSShh",
+    "sssssSSShh",
     "ssssssSSSS",
-    "sssssssSSS",
+    "sssssssSSd",
 )
 
 
 def _face(ctx: Ctx):
     x, y, z = ctx.local
     pal = ctx.pal
-    j = P.grain(ctx, 3) * 0.025
+    j = P.grain(ctx, 3) * 0.03
     p = P.Pos(ctx)
     if ctx.face != "front":
-        return tone(pal["skin"], 0.58 + P.curve(p, ctx.face, 0.08) + j)
+        return tone(pal["skin"], 0.50 + P.curve(p, ctx.face, 0.10) + j)
     col = min(9, max(0, int((3.2 - abs(x)) / 0.32)))
     c = FACE[min(len(FACE) - 1, max(0, int((y + 7.4) / 0.33)))][col]
+    if ctx.cube.bone.name == "nose":
+        c = "h" if abs(x) < 0.25 else "S"
     bright = ctx.params["variant"] != "schrolli"
     if c == "k":
-        return mix(tone(pal["gold"], 0.12), tone(pal["skin"], 0.3), 0.25)
+        return mix(tone(pal["gold"], 0.08), tone(pal["skin"], 0.12), 0.45)
     if c in "wip":
         v = {"w": 0.80, "i": 0.52, "p": 0.16}[c]
         q = tone(pal["eye"], 1.0 if bright else v)
         ctx.glow = _lit(q, 1.0 if bright or c == "i" else 0.55)
         return q
-    if c == "l":
-        return mix(tone(pal["gold"], 0.45), tone(pal["skin"], 0.55), 0.55)
     if c in "mM":
-        q = mix(tone(pal["skin"], 0.60), (214, 122, 108, 255), 0.55 if c == "m" else 0.30)
-        ctx.glow = _lit(q, 0.15)
+        q = mix(tone(pal["skin"], 0.16 if c == "m" else 0.44), (128, 62, 48, 255), 0.35 if c == "m" else 0.22)
         return q
-    if c == "r":
-        return mix(tone(pal["skin"], 0.74), (244, 160, 140, 255), 0.28)
-    v = {"s": 0.70, "S": 0.84, "d": 0.66}[c] - 0.05 * max(0.0, (abs(x) - 2.0)) + j
+    v = {"s": 0.56, "S": 0.68, "h": 0.80, "d": 0.47, "D": 0.34}[c] - 0.05 * max(0.0, (abs(x) - 2.0)) + j
     q = tone(pal["skin"], v)
-    ctx.glow = _lit(q, 0.22)
+    ctx.glow = _lit(q, 0.14)
     return q
 
 
@@ -952,17 +1012,24 @@ def _gold(base: float = 0.62):
     return paint
 
 
-def _hair(base: float):
+def _hair(base: float, rillen: float = 0.24):
     under = P.hair("hair", base, shine=0.22, wave=1.1)
 
     def paint(ctx: Ctx):
         col = under(ctx)
         y = ctx.world[1]
         var = ctx.params["variant"]
+        if rillen and ctx.face in P.SIDES:
+            a = ctx.local[0] if ctx.face in ("front", "back") else ctx.local[2]
+            s = a * 1.55 + 0.35 * math.sin(ctx.local[1] * 0.9 + a) + hash01(int(abs(ctx.cube.origin[0]) * 7), int(abs(ctx.cube.origin[2]) * 5), 3)
+            f_ = s - math.floor(s)
+            if f_ < 0.20:
+                col = mix(col, tone(ctx.pal["hair"], 0.04), rillen * 2.2)
+            elif f_ < 0.42:
+                col = mix(col, tone(ctx.pal["hair"], 0.92), rillen)
         k = max(0.0, min(1.0, (y + 6.0) / 14.0))
         if var == "schrolli":
-            col = mix(col, tone(ctx.pal["tip"], 0.86), k * 0.35)
-            ctx.glow = _lit(col, 0.16)
+            ctx.glow = _lit(col, 0.10)
         else:
             col = mix(col, tone(ctx.pal["tip"], 0.35 if var == "schrolli_almighty" else 0.5), k * 0.75)
             ctx.glow = _lit(col, 0.55)
@@ -972,7 +1039,7 @@ def _hair(base: float):
 
 def materials(variant: str) -> dict:
     return {
-        "skin": P.skin(base=0.78), "face": _face, "hair": _hair(0.70), "brow": P.hair("hair", 0.40), "lash": P.hair("hair", 0.18),
+        "skin": P.skin(base=0.78), "face": _face, "hair": _hair(0.62), "beard": _hair(0.50), "brow": P.hair("hair", 0.26), "lash": P.hair("hair", 0.06), "strap": P.leather("night", 0.62, stitch="lr"),
         "robe": _robe(0.38), "robe_back": _robe(0.42), "robe_side": _robe(0.44), "robe_hem": _robe(0.46, hem=0.99), "cloak": _robe(0.34, side=0.5), "cloak_hem": _robe(0.38, hem=1.2, side=0.5), "sleeve": _robe(0.48), "hose": P.cloth("night", 0.40, 0.1, 1.5),
         "tabard": _tabard(False), "tabard_low": _tabard(True),
         "ivory": _enamel(0.0, 0.70), "ivory_fine": _enamel(0.0, 0.78, inlay=1 / 3), "ivory_back": _enamel(0.33, 0.70, filigree=True), "ivory_leaf": _enamel(0.0, 0.80), "lame": _enamel(0.0, 0.70),

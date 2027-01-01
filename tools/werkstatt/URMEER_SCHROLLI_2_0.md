@@ -15,6 +15,10 @@ Seine Nachricht, wörtlich: „Ich möchte übrigens das dass Urmeer noch deutli
 | Was soll an seinen Attacken besser werden? | **Echte Kampfanimationen, viel schönere Effekte, die Arena verändert sich, klüger und schwerer** (alle vier) |
 | Was darf trotz „keine Ankündigungen“ bleiben? | **Alarm bei Angriff auf die eigene Siedlung** und **Bossname, wenn der Kampf beginnt**. Nicht gewählt: Zeichen in der Welt statt Text |
 
+## Schrolli: seine Urteile
+
+- **1.1.2027, 14:15: „Schrolli ist männlich“.** Der erste Entwurf (schlank, langes Haar, feines Gesicht) wirkte wie eine Frau. Neu (14:27 geschickt): breite Schultern, Muskelpanzer, bloße Arme, Kriegsrock, Umhang, kantiges Männergesicht; vier Köpfe zur Wahl: **A** kurz und glatt rasiert, **B** kurz mit kurzem Bart, **C** dunkles Haar mit vollem Bart, **D** weißes Haar mit langem Bart (`tools/entitygen/rulers/schrolli.py`, `build(kopf)`; Ansicht `tools/werkstatt/schrolli/maenner.py`). **Offen: welcher Kopf, und die Note.** Solange er nichts sagt: B.
+
 ## Reihenfolge
 
 1. Vorschau 27 Jahrmarkt ausliefern (war schon fertig).
@@ -27,3 +31,12 @@ Seine Nachricht, wörtlich: „Ich möchte übrigens das dass Urmeer noch deutli
 - **Urmeer neu erschaffen:** Beim ersten Start mit der neuen Fassung wird der Ordner der Dimension einmal beiseitegelegt (nicht gelöscht: in den Weltordner unter `kingdomsatwar_alt/`), danach entsteht sie neu. Wer sich gerade dort aufhält, muss sicher herauskommen. Alles andere in der Welt bleibt unberührt.
 - Jeder Gegner hat genau einen Spezialangriff; keine neuen Einträge in `c:bosses`; Bewegungen und Aussehen wie bei den 3D-Wesen.
 - Ankündigungen: weder Chatzeile noch großer Titel, weder Boten noch Bote-Briefe für Bosse, Feste, Jahrmärkte, Angelwettbewerbe, Blutmond, Finsternis, Sternschnuppen, Turniere, Vulkane und dergleichen. Wer es wissen will, fragt `/kaw …` oder schaut in den Kalender.
+
+## Der tiefe Ozean: Entwurf (1.1.2027, 14:30)
+
+- **Gelände** (`urmeer/UrmeerTerrain`): Welt von −528 bis 256. Schelf um Höhe 56 (knapp die Hälfte der Fläche, alle alten Biome und Bauwerke), Steilhang zur Tiefsee-Ebene (−149), zweiter zum Abgrund (−364), Gräben bis −509 (605 Blöcke unter dem Meeresspiegel), Unterwasserberge, Felsnadeln, Grotten in den Wänden. Vorgerechnet mit `tools/werkstatt/urmeer/` (Karte und Schnitte).
+- **Achtung Lava:** Minecraft füllt unter −54 jedes Meer mit Lava (fest eingebaut in `NoiseBasedChunkGenerator.createFluidPicker`); `mixin/NoiseBasedChunkGeneratorMixin` macht daraus im Urmeer Wasser.
+- **Biome übereinander:** Jenseits des Schelfs bis −70 die Hochsee, darunter Tiefseegraben und Leuchtende Tiefe, unter −250 vier neue: Schlotfelder, Knochengründe, Laternengärten, Kristallklüfte.
+- **Fische** (`tools/wesen/tiefsee.py`): Tiefenschlinger (neun Blöcke, lauert dunkel; leuchtet als Warnung auf, schnappt, hält fest und zerrt) und Blitzaal (vier Blöcke, ringelt sich und lädt gut eine Sekunde sichtbar auf, dann Stromstoß im Umkreis, kurze Lähmung).
+- **Angeln:** An der Oberfläche der Hochsee liegt jetzt ein anderes Biom als früher über den Gräben; die Fische von Tiefseegraben und Leuchtender Tiefe müssen dort weiter beißen.
+- **Altes Urmeer:** `urmeer/OldUrmeer` legt den alten Ordner beim ersten Start beiseite (`kingdomsatwar_alt/`).
