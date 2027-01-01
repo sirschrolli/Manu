@@ -2274,10 +2274,10 @@ index 00000000..816f121c
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MemorialTabletBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MemorialTabletBlock.java
 new file mode 100644
-index 00000000..cecfe8ff
+index 00000000..22f0a86b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/honour/MemorialTabletBlock.java
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,109 @@
 +package io.github.sirschrolli.kingdomsatwar.war.honour;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.Honour;
@@ -2285,11 +2285,12 @@ index 00000000..cecfe8ff
 +import net.minecraft.core.Direction;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
-+import net.minecraft.tags.ItemTags;
++import net.minecraft.tags.BlockTags;
 +import net.minecraft.world.InteractionHand;
 +import net.minecraft.world.InteractionResult;
 +import net.minecraft.world.entity.LivingEntity;
 +import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.BlockItem;
 +import net.minecraft.world.item.ItemStack;
 +import net.minecraft.world.item.context.BlockPlaceContext;
 +import net.minecraft.world.level.Level;
@@ -2369,7 +2370,7 @@ index 00000000..cecfe8ff
 +
 +    @Override
 +    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-+        if (!stack.is(ItemTags.FLOWERS)) {
++        if (!(stack.getItem() instanceof BlockItem item) || !item.getBlock().defaultBlockState().is(BlockTags.FLOWERS)) {
 +            return InteractionResult.TRY_WITH_EMPTY_HAND;
 +        }
 +        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof MemorialTabletBlockEntity tablet) {
