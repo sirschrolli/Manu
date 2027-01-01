@@ -1018,6 +1018,7 @@ final class TrailerShowcase {
             double[][] way = {{0, -78.0, 46.0, -14.0}, {10, -52.0, 30.0, -9.0}, {19, -28.0, 14.0, -4.0}, {26, -10.0, 6.0, -1.0}, {32, 6.0, 5.6, 1.0}, {42, 34.0, 15.0, 4.0}};
             steps.add(Step.server(level -> {
                 clear(level);
+                douse(level, 12.0, 3.4, 7.0);
                 melee(level, 16, -4.0, 0.0, 4.0, 15.0, 50L);
                 who[0] = dragon(level, DragonBreed.FIRE, DragonStage.ELDER, at(-78.0, 46.0, -14.0), -80.0f, true);
             }));
