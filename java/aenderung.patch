@@ -12,10 +12,10 @@ index f04a010a..9e331c0e 100644
          io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java
 new file mode 100644
-index 00000000..7587306d
+index 00000000..9a330dac
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FairShowcase.java
-@@ -0,0 +1,372 @@
+@@ -0,0 +1,380 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -154,11 +154,11 @@ index 00000000..7587306d
 +        steps.add(Step.waitTicks(20));
 +        CourtShowcase.film(steps, y, "film_fest_platz", 150, t -> new Vec3[] {HonourShowcase.mix(new Vec3(23.0, 14.0, 30.0), new Vec3(13.0, 8.0, 21.0), t), new Vec3(0.0, 1.0, 2.0)});
 +        steps.add(Step.screenshot("fest_platz"));
-+        dance(steps, y, "film_fest_reigen", 5.0, 250, t -> new Vec3[] {around(60.0 + 50.0 * t, 7.4 - 0.8 * t, 3.4 - 0.8 * t), FLOOR[0].add(0.0, 0.9, 0.0)});
++        dance(steps, y, "film_fest_reigen", 5.0, 250, t -> new Vec3[] {around(60.0 + 50.0 * t, 6.6 - 0.9 * t, 5.0 - 1.3 * t), FLOOR[0].add(0.0, 0.7, 0.0)});
 +        steps.add(Step.screenshot("fest_reigen"));
-+        dance(steps, y, "film_fest_mitte", 39.0, 150, t -> new Vec3[] {around(150.0 - 24.0 * t, 5.6, 4.4), FLOOR[0].add(0.0, 1.0, 0.0)});
++        dance(steps, y, "film_fest_mitte", 39.0, 150, t -> new Vec3[] {around(150.0 - 24.0 * t, 5.0, 5.0), FLOOR[0].add(0.0, 0.9, 0.0)});
 +        steps.add(Step.screenshot("fest_mitte"));
-+        dance(steps, y, "film_fest_springt", 71.0, 130, t -> new Vec3[] {around(-40.0 + 26.0 * t, 5.4, 1.7), FLOOR[0].add(0.0, 1.0, 0.0)});
++        dance(steps, y, "film_fest_springt", 71.0, 130, t -> new Vec3[] {around(-40.0 + 26.0 * t, 5.2, 3.6), FLOOR[0].add(0.0, 0.9, 0.0)});
 +        steps.add(Step.screenshot("fest_springt"));
 +        Vec3[] band = {Vec3.ZERO, Vec3.ZERO};
 +        steps.add(Step.server(level -> {
@@ -172,7 +172,7 @@ index 00000000..7587306d
 +            band[0] = middle;
 +        }));
 +        steps.add(Step.waitTicks(4));
-+        dance(steps, y, "film_fest_spielleute", 24.0, 120, t -> new Vec3[] {band[0].add(band[1].scale(3.3 - 0.4 * t)).add(-band[1].z * (1.4 - 1.6 * t), 1.9, band[1].x * (1.4 - 1.6 * t)), band[0].add(0.0, 1.15, 0.0)});
++        dance(steps, y, "film_fest_spielleute", 24.0, 120, t -> new Vec3[] {band[0].add(band[1].scale(3.6 - 0.5 * t)).add(-band[1].z * (1.2 - 2.0 * t), 2.9, band[1].x * (1.2 - 2.0 * t)), band[0].add(0.0, 1.05, 0.0)});
 +        steps.add(Step.screenshot("fest_spielleute"));
 +        own(steps, y);
 +        end(steps);
@@ -230,6 +230,9 @@ index 00000000..7587306d
 +        square(steps, y, 7000);
 +        // ---------------------------------------------------------------- der Lukas
 +        steps.add(Step.server(level -> {
++            // (für die Kamera: Sonst steht immer jemand im Bild)
++            List<io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity> folk = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.class, new AABB(GUEST[0].blockPosition()).inflate(64.0));
++            folk.forEach(net.minecraft.world.entity.Entity::discard);
 +            put(GUEST[0], y, near(FairProp.STRIKER, 0.0, 0.0, 1.7), near(FairProp.STRIKER, 0.0, 0.0, 0.0));
 +            GUEST[0].setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
 +            put(GUEST[1], y, near(FairProp.STRIKER, -2.6, 0.0, 1.9), near(FairProp.STRIKER, 0.0, 0.0, 0.3));
@@ -352,6 +355,7 @@ index 00000000..7587306d
 +        int[] ground = {0};
 +        steps.add(Step.command("gamemode survival"));
 +        steps.add(Step.server(level -> {
++            put(GUEST[0], y, near(FairProp.SACKS, 5.0, 0.0, 9.0), near(FairProp.SACKS, 0.0, 0.0, 6.0));
 +            ServerPlayer self = HonourShowcase.player(level);
 +            Vec3 at = near(FairProp.SACKS, 0.0, 0.1, 0.8).add(HonourShowcase.OX, y[0], HonourShowcase.OZ);
 +            self.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), 0.0f, 10.0f, true);
@@ -376,6 +380,10 @@ index 00000000..7587306d
 +            clock[0] += runs ? 1 : 0;
 +            ground[0] = minecraft.player.onGround() && runs ? ground[0] + 1 : 0;
 +            minecraft.options.keyJump.setDown(ground[0] == 7 || ground[0] == 8);
++            if (clock[0] % 20 == 1 && clock[0] < 400) {
++                KingdomsAtWar.LOGGER.info("[Showcase] Sack: {} Ticks, {} Blöcke, am Boden {}, Server {}", clock[0], io.github.sirschrolli.kingdomsatwar.client.festival.RevelClient.way(), minecraft.player.onGround(),
++                        minecraft.getSingleplayerServer().getPlayerList().getPlayer(minecraft.player.getUUID()).position().distanceTo(revel.center()));
++            }
 +            if (clock[0] == 47) {
 +                net.minecraft.client.Screenshot.grab(minecraft.gameDirectory, "fest_ich_huepfe.png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> { });
 +            }
@@ -403,10 +411,10 @@ index 22258a33..466396c6 100644
                  case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java
 new file mode 100644
-index 00000000..43b08324
+index 00000000..c326dc0a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/festival/RevelClient.java
-@@ -0,0 +1,384 @@
+@@ -0,0 +1,396 @@
 +package io.github.sirschrolli.kingdomsatwar.client.festival;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -482,6 +490,8 @@ index 00000000..43b08324
 +    private static int landed;
 +    private static float hop = -1.0f;
 +    private static int hopped = 1000;
++    private static double way;
++    private static double speed;
 +    private static boolean music;
 +    /** Wo gerade getanzt wird, und seit wann ({@code null}: nirgends). */
 +    private static @Nullable Vec3 ring;
@@ -557,6 +567,8 @@ index 00000000..43b08324
 +        air = false;
 +        landed = 0;
 +        hop = -1.0f;
++        way = 0.0;
++        speed = 0.0;
 +        if (revel.is(Revel.Kind.NONE)) {
 +            if (player.input instanceof Led) {
 +                player.input = own != null ? own : new KeyboardInput(minecraft.options);
@@ -608,14 +620,12 @@ index 00000000..43b08324
 +        }
 +    }
 +
++    /** Nach vorn rechnet das Fest (die Bahn ist eben und frei), nach oben und unten Minecraft: So schiebt ihn auch niemand aus der Bahn, der im Weg steht. */
 +    private static void hop(LocalPlayer player, Revel revel) {
-+        Vec3 ahead = revel.ahead();
-+        double along = player.position().subtract(revel.center()).dot(ahead);
 +        if (player.level().getGameTime() < revel.since()) {
-+            along = 0.0;
++            way = 0.0;
++            speed = 0.0;
 +        }
-+        Vec3 on = revel.center().add(ahead.scale(Math.max(-0.2, along)));
-+        player.setPos(on.x, player.getY(), on.z);
 +        if (player.onGround()) {
 +            if (air) {
 +                air = false;
@@ -624,10 +634,20 @@ index 00000000..43b08324
 +            } else {
 +                landed++;
 +            }
-+            player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
++            speed = 0.0;
 +        } else {
 +            air = true;
++            way += speed;
++            speed *= 0.91;
 +        }
++        Vec3 on = revel.center().add(revel.ahead().scale(way));
++        player.setPos(on.x, player.getY(), on.z);
++        player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
++    }
++
++    /** Wie weit er auf seiner Bahn ist (Blöcke). */
++    public static double way() {
++        return way;
 +    }
 +
 +    /** Der Zeiger, so viele Ticks nach der Landung (−1 bis 1); in der Mitte springt man am weitesten. */
@@ -648,8 +668,8 @@ index 00000000..43b08324
 +        float power = power(landed);
 +        hop = power;
 +        hopped = 0;
-+        Vec3 v = Revel.of(player).ahead().scale((SHORT + MORE * power) / CARRY);
-+        player.setDeltaMovement(v.x, player.getDeltaMovement().y * 0.9, v.z);
++        speed = (SHORT + MORE * power) / CARRY;
++        player.setDeltaMovement(0.0, player.getDeltaMovement().y * 0.9, 0.0);
 +        player.playSound(SoundEvents.WOOL_STEP, 0.8f, 0.8f + 0.5f * power);
 +    }
 +
@@ -753,7 +773,7 @@ index 00000000..43b08324
 +    private static void bar(GuiGraphicsExtractor g, float marker, boolean zones, boolean faded, float since) {
 +        int w = 122;
 +        int x = (g.guiWidth() - w) / 2;
-+        int y = g.guiHeight() - 74;
++        int y = g.guiHeight() - 92;
 +        g.fill(x - 3, y - 3, x + w + 3, y + 10, 0xFF1D140C);
 +        g.fill(x - 2, y - 2, x + w + 2, y + 9, 0xFFB98A3E);
 +        g.fill(x - 1, y - 1, x + w + 1, y + 8, 0xFF3A2716);
@@ -1323,10 +1343,10 @@ index e186548b..8250106f 100644
      @Override
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 new file mode 100644
-index 00000000..3b483e60
+index 00000000..d89ac175
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,166 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -1355,7 +1375,7 @@ index 00000000..3b483e60
 +    private static final float THROW = 3.0f;
 +    private static final float FLIGHT = 14.0f;
 +    /** So hoch fliegt er (Punkte). */
-+    private static final float HIGH = 15.0f;
++    private static final float HIGH = 23.0f;
 +    private static final int STEPS = 32;
 +
 +    public static class State extends CivilRenderState {
@@ -1480,13 +1500,14 @@ index 00000000..3b483e60
 +                float q = u / FLIGHT;
 +                at = hand(from, thrown).lerp(hand(to, thrown + FLIGHT), q);
 +                at.y -= 4.0f * HIGH * q * (1.0f - q);
++                at.z -= 4.0f * q * (1.0f - q);                                                 // (vor dem Gesicht vorbei)
 +            } else {
 +                at = hand(to, state.juggles);
 +            }
 +            stack.pushPose();
-+            stack.translate(at.x / 16.0f, (at.y - 1.6f) / 16.0f, at.z / 16.0f);
++            stack.translate(at.x / 16.0f, (at.y - 2.1f) / 16.0f, at.z / 16.0f);
 +            stack.rotate(Axis.XP.rotationDegrees(u * 26.0f));
-+            stack.scale(0.72f, 0.72f, 0.72f);
++            stack.scale(0.95f, 0.95f, 0.95f);
 +            state.balls[k].submit(stack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 +            stack.popPose();
 +        }
@@ -4335,10 +4356,10 @@ index 00000000..a0d40b1b
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/SackRace.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/SackRace.java
 new file mode 100644
-index 00000000..85b0819d
+index 00000000..501b7faf
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/festival/fair/SackRace.java
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,304 @@
 +package io.github.sirschrolli.kingdomsatwar.festival.fair;
 +
 +import io.github.sirschrolli.kingdomsatwar.registry.Fairground;
@@ -4459,6 +4480,9 @@ index 00000000..85b0819d
 +            case COUNT -> this.count(level);
 +            case RUN -> this.run(level);
 +        }
++        if (this.phase != Phase.OPEN && level.getGameTime() % 15 == 2) {
++            this.clear(level);
++        }
 +    }
 +
 +    private void tell(ServerLevel level, Component text) {
@@ -4511,6 +4535,19 @@ index 00000000..85b0819d
 +        if (this.timer <= 0) {
 +            this.phase = Phase.RUN;
 +            this.timer = 0;
++        }
++    }
++
++    /** Wer auf der Bahn herumsteht, geht zur Seite. */
++    private void clear(ServerLevel level) {
++        Vec3 ahead = Revel.ahead(this.plot.turn());
++        net.minecraft.world.phys.AABB lanes = this.plot.box(FairProp.SACKS.width + 0.6, FairProp.SACKS.depth);
++        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, lanes, who -> who instanceof io.github.sirschrolli.kingdomsatwar.entity.villager.Townsfolk
++                && !(who instanceof RevellerEntity) && who.isAlive() && !who.isPassenger())) {
++            Vec3 from = mob.position().subtract(this.plot.at());
++            double side = -ahead.z * from.x + ahead.x * from.z;
++            Vec3 out = mob.position().add(new Vec3(-ahead.z, 0.0, ahead.x).scale(Math.copySign(FairProp.SACKS.width / 2.0 + 1.6 - Math.abs(side), side)));
++            mob.getNavigation().moveTo(out.x, out.y, out.z, 0.75);
 +        }
 +    }
 +
