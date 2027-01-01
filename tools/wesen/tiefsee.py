@@ -241,10 +241,10 @@ def schlinger() -> Wesen:
     for x, l in ((-6.6, 10.4), (-3.9, 6.8), (-0.6, 12.6), (3.2, 7.6), (6.2, 11.4)):
         zz = z(k0) + (z(1.0) - z(k0)) * 1.13 - 0.05 * x * x - 0.2
         hauer(kf, x, float(lippe(np.array([0.0, 0.0, min(zz, z(1.0))]))) - 0.8, zz, 1, l, 0.78, glas, 1.0, rng)
-    # der Lichterkranz vorn: am Kinn eine Reihe, über der Oberlippe drei – gehen sie an, schaut man schon hinein
-    for x in (-7.2, -4.4, -1.5, 1.5, 4.4, 7.2):
-        zz = z(k0) + (z(1.0) - z(k0)) * 1.13 - 0.06 * x * x + 0.2
-        kf(kugel((x, -5.2 + 0.05 * x * x, zz), 1.0), licht, wichtig=5)
+    # die Lichter vorn: am Kinn links und rechts je drei, nach außen hin tiefer (eine durchgehende Reihe sähe aus wie ein Lächeln), über der Oberlippe drei
+    for x in (-7.4, -5.2, -3.0, 3.0, 5.2, 7.4):
+        zz = z(k0) + (z(1.0) - z(k0)) * 1.13 - 0.06 * x * x + 0.1
+        kf(kugel((x, -3.6 - 0.095 * x * x, zz), 0.85), licht, wichtig=5)
     for x in (-3.6, 0.0, 3.6):
         leib(kugel((x, 3.4 - 0.05 * x * x, z(1.0) - 0.06 * x * x + 0.3), 0.8), licht2, wichtig=5)
     # der Köder: ein Faden am Kinn mit einem warmen Licht

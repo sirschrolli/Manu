@@ -29,7 +29,7 @@ public record BlackSmokerFeature() implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         int floor = DeepKit.floor(level, origin.getX(), origin.getZ());
-        if (!DeepKit.ground(level.getBlockState(new BlockPos(origin.getX(), floor - 1, origin.getZ())))) {
+        if (!DeepKit.ground(level.getBlockState(new BlockPos(origin.getX(), floor - 1, origin.getZ()))) || !DeepKit.firm(level, origin, floor)) {
             return false;
         }
         this.bed(level, random, origin, 9 + random.nextInt(3));

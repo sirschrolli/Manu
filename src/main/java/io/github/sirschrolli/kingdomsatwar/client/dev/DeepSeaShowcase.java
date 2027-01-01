@@ -420,20 +420,77 @@ final class DeepSeaShowcase {
         return best;
     }
 
-    /** Senkrecht hinab: vom Rand des Schelfs in den Abgrund, zweihundert Ticks lang. */
+    /** Über den Rand des Schelfs und an der Wand entlang hinab in die Tiefe. */
     static void dive(Deque<Step> steps) {
-        prepare(steps, 10);
+        prepare(steps, 11);
         Stage stage = new Stage();
-        locate(steps, stage, UrmeerBiomes.CRYSTAL_CHASM, 1);
+        double[] way = new double[2];
+        int ticks = 200;
+        double[][] path = new double[ticks * 2 + 2][];
+        steps.add(Step.server(any -> {
+            stage.ready = false;
+            ServerLevel level = sea(any);
+            var generator = level.getChunkSource().getGenerator();
+            var random = level.getChunkSource().randomState();
+            search:
+            for (int r = 64; r < 4000; r += 40) {
+                int count = (int) (Mth.TWO_PI * r / 40);
+                for (int i = 0; i < count; i++) {
+                    int x = (int) (Math.cos(Mth.TWO_PI * i / count) * r);
+                    int z = (int) (Math.sin(Mth.TWO_PI * i / count) * r);
+                    int top = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                    if (top < 30 || top > 70) {
+                        continue;
+                    }
+                    for (int k = 0; k < 8; k++) {
+                        double a = k * Math.PI / 4.0;
+                        int mid = generator.getBaseHeight(x + (int) (Math.cos(a) * 30), z + (int) (Math.sin(a) * 30), Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                        if (mid < -50 && generator.getBaseHeight(x + (int) (Math.cos(a) * 62), z + (int) (Math.sin(a) * 62), Heightmap.Types.OCEAN_FLOOR_WG, level, random) < -130) {
+                            stage.spot = new BlockPos(x, top, z);
+                            way[0] = Math.cos(a);
+                            way[1] = Math.sin(a);
+                            break search;
+                        }
+                    }
+                }
+            }
+            KingdomsAtWar.LOGGER.info("[Showcase] Kante bei {}, hinab nach {} {}", stage.spot, way[0], way[1]);
+            stage.ready = true;
+        }));
+        steps.add(Step.until(() -> stage.ready, 9000));
         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
-        double top = UrmeerTerrain.SEA_LEVEL + 14.0;
-        steps.add(Step.record("film_hinab", 260, f -> { }, f -> 1, t -> {
-            double k = t / 260.0;
-            k = k * k * (3.0 - 2.0 * k);
-            double y = Mth.lerp(k, top, stage.spot.getY() + 12.0);
-            Vec3 at = new Vec3(stage.spot.getX() + 0.5, y, stage.spot.getZ() + 0.5);
-            double a = k * 2.2;
-            eye(at, at.add(Math.cos(a) * 10.0, -6.0 + 3.0 * k, Math.sin(a) * 10.0));
+        steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in kingdomsatwar:urmeer run tp @s %.1f %d %.1f",
+                stage.spot.getX() + way[0] * 24.0, 20, stage.spot.getZ() + way[1] * 24.0))));
+        steps.add(Step.waitTicks(80));
+        steps.add(Step.waitForChunks(5000));
+        steps.add(Step.waitTicks(80));
+        steps.add(Step.server(any -> {
+            stage.ready = false;
+            ServerLevel level = sea(any);
+            for (int i = 0; i < path.length; i++) {
+                double k = i / (double) (path.length - 1);
+                k = k * k * (3.0 - 2.0 * k);
+                double out = -14.0 + 62.0 * k;
+                double side = 16.0 - 30.0 * k;
+                double x = stage.spot.getX() + way[0] * out - way[1] * side;
+                double z = stage.spot.getZ() + way[1] * out + way[0] * side;
+                double y = Math.max(Mth.lerp(Math.pow(k, 1.15), UrmeerTerrain.SEA_LEVEL - 9.0, -128.0), level.getHeight(Heightmap.Types.OCEAN_FLOOR, Mth.floor(x), Mth.floor(z)) + 7.0);
+                double to = 10.0 + 26.0 * k;
+                double across = -12.0 + 6.0 * k;
+                path[i] = new double[] {x, y, z, stage.spot.getX() + way[0] * to - way[1] * across, y - 13.0 + 7.0 * k, stage.spot.getZ() + way[1] * to + way[0] * across};
+            }
+            // (wo der Grund springt, darf die Kamera nicht springen)
+            for (int pass = 0; pass < 24; pass++) {
+                for (int i = 1; i < path.length - 1; i++) {
+                    path[i][1] = Math.max(path[i][1], (path[i - 1][1] + path[i + 1][1]) * 0.5);
+                }
+            }
+            stage.ready = true;
+        }));
+        steps.add(Step.until(() -> stage.ready, 2400));
+        steps.add(Step.record("film_hinab", ticks, f -> { }, f -> 2, t -> {
+            double[] p = path[Math.min(path.length - 1, (int) Math.round(t * 2.0))];
+            eye(new Vec3(p[0], p[1], p[2]), new Vec3(p[3], p[4], p[5]));
         }));
     }
 }

@@ -36,6 +36,16 @@ final class DeepKit {
         return level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
     }
 
+    /** Steht hier etwas Großes sicher? Ringsum (sechs Blöcke weit) muss der Grund ähnlich hoch liegen: nicht auf der Spitze einer Nadel, nicht am Rand einer Kante. */
+    static boolean firm(WorldGenLevel level, BlockPos origin, int floor) {
+        int good = 0;
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4.0;
+            good += Math.abs(floor(level, origin.getX() + (int) Math.round(Math.cos(a) * 6.0), origin.getZ() + (int) Math.round(Math.sin(a) * 6.0)) - floor) <= 5 ? 1 : 0;
+        }
+        return good >= 6;
+    }
+
     /** Setzt den Block, wenn dort Wasser ist. */
     static boolean fill(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (open(level.getBlockState(pos))) {
