@@ -43,6 +43,9 @@
     "build_market": {
       "trigger": "minecraft:impossible"
     },
+    "build_memorial": {
+      "trigger": "minecraft:impossible"
+    },
     "build_mine": {
       "trigger": "minecraft:impossible"
     },
@@ -138,6 +141,9 @@
     ],
     [
       "build_dragon_roost"
+    ],
+    [
+      "build_memorial"
     ],
     [
       "build_hedge_garden"

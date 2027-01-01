@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:copper_block",
+    "C": "minecraft:copper_ingot",
+    "H": "minecraft:iron_helmet",
+    "S": "minecraft:iron_sword"
+  },
+  "pattern": [
+    "CHC",
+    "CSC",
+    "CBC"
+  ],
+  "result": {
+    "id": "kingdomsatwar:guardian_statue"
+  }
+}

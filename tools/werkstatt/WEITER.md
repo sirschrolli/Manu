@@ -1,9 +1,9 @@
-# Stand 1.1.2027, 7:20 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 21
+# Stand 1.1.2027, 8:35 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 22
 
 **Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`). Geschickt: Hauptleute und Kanonen (Vorschau 17), Reiche gegen Reiche (18), Aushungern (19), Burgen verwalten (21).
-**In Arbeit: Vorschau 22 „Ehre und Feier“** (`war/honour`): Orden für tapfere Soldaten, Ehrenmal mit den Namen der Gefallenen, Triumphzug durch die Siedlung. **Danach Vorschau 23:** Flüchtlinge und Wiederaufbau; dann Fragerunde 5, das Königreich (zuerst Hof halten: Audienz, Gericht, Herold).
+**In Arbeit: Vorschau 23 „Flüchtlinge und Wiederaufbau“** (`war/ruin`: Ruin, Arson, Ruins, Refugees, DisplacedEntity; Fenster `client/army/RefugeeScreen`, `RuinScreen`; Texte `datagen/RuinLang`; Vorführung `RuinShowcase`, Szenen `dorf_ruine` in der echten Welt und `fluechtlinge`). **Danach Vorschau 24 „Hof halten“** (`court`: Audienz auf dem eigenen Thron, Gericht mit Zeugen, Beinamen, Herold), dann weiter aus Fragerunde 5 (`WAHL_2_0.md`): Adelsfamilien, Gefahren, Feste.
 
-**Noch kein Urteil von ihm** zu Vorschau 16 bis 21 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zu Vorschau 16 bis 22 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 22 – Orden, Ehrenmal und Triumphzug** (1.1.2027, 8:33; Commit b4d3bbe8, PR-Lauf 53104998410 grün; `kingdomsatwar-2.0.0-vorschau22.jar`, 254 MB; dazu „Java 2.0 Vorschau 22 Orden und Triumphzug.mp4“).
+  Paket `war/honour`: fünf Heldentaten und Orden, Buch der Gefallenen, Gebäude Ehrenmal (Wächter aus Bronze, Namenstafeln, Feuerschalen), Triumphzug (`/kaw triumph`, zum Ausprobieren `/kaw triumph sieg`, `/kaw orden krone|schild|baer|schwerter|turm`). Netzwerk-Fassung 42. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
+  **Lehre:** Ob ein Mitspieler am Boden steht, erfährt der Client erst, wenn der sich bewegt; wer schon dastand, hing mit gebeugten Knien in der Luft (behoben mit Vorschau 23, `HeroAnimator.stands`).
 - **Java 2.0 Vorschau 21 – Eroberte Burgen verwalten** (1.1.2027, 7:18; Commit da29d048, Push-Lauf 53097719988 grün; `kingdomsatwar-2.0.0-vorschau21.jar`, 254 MB; dazu „Java 2.0 Vorschau 21 Burgen verwalten.mp4“).
   Paket `war/holding`: Statthalter (Kaufmann, Ritter, Dorfältester, Baumeister oder der begnadigte alte Herrscher, der verraten kann), Steuern, Schatztruhe, Burgmannen auf den Mauern, Fest, Brot, Mauern, Stimmung, Aufstand mit Bauern und Anführer am Thron. Fenster: Klick auf das eigene Banner
   hinter dem Thron, auf den Statthalter, auf die Burg in der Karte oder `/kaw burg`. Zum Ausprobieren `/kaw burg nehmen|tag|aufstand|verrat`. Netzwerk-Fassung 41: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**

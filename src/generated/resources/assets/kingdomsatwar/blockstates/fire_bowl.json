@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/fire_bowl"
+      },
+      "when": {
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/fire_bowl_cold"
+      },
+      "when": {
+        "lit": "false"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "N": "minecraft:gold_nugget",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    " W ",
+    "NGN",
+    " N "
+  ],
+  "result": {
+    "id": "kingdomsatwar:medal_of_honour"
+  }
+}

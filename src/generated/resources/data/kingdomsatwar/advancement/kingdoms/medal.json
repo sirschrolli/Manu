@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/field_surgeon",
+  "criteria": {
+    "awarded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.medal.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:medal_of_honour"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.medal.title"
+    }
+  },
+  "requirements": [
+    [
+      "awarded"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
