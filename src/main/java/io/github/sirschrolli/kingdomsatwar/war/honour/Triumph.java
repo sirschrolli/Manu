@@ -550,8 +550,8 @@ public final class Triumph {
             level.playSound(null, lord.blockPosition(), ModSounds.VENTOR_CROWD.get(), SoundSource.NEUTRAL, 1.3f, 1.0f);
             level.playSound(null, lord.blockPosition(), ModSounds.MYSTIK_APPLAUSE.get(), SoundSource.NEUTRAL, 0.9f, 1.0f);
         }
-        if (t > 20 && t < FEAST - 40 && t % 12 == 0) {
-            Coronation.launchFirework(level, town.banner(), t);
+        if (t > 20 && t < FEAST - 30 && t % 9 == 0) {
+            Coronation.launchFirework(level, town.banner(), t, t % 36 == 0 ? 2 : 1);
         }
         if (t % 2 == 0) {
             level.sendParticles(ParticleTypes.CHERRY_LEAVES, lord.getX(), lord.getY() + 5.0, lord.getZ(), 4, 4.0, 0.6, 4.0, 0.0);

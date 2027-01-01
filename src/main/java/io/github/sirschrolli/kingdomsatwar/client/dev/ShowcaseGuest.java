@@ -43,6 +43,7 @@ final class ShowcaseGuest {
         guest.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw, 0.0f, true);
         guest.setYHeadRot(yaw);
         guest.setYBodyRot(yaw);
+        guest.setOnGround(true);                                                               // (das meldet sonst sein eigenes Spiel; ohne es hängt er in der Luft)
         return guest;
     }
 

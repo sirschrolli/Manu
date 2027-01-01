@@ -52,19 +52,19 @@ import net.minecraft.world.phys.Vec3;
 
 /** Orden, Ehrenmal und Triumphzug im Bild (seit 2.0, Teil 10). */
 final class HonourShowcase {
-    private static final int OX = 12_000;
-    private static final int OZ = 12_000;
+    static final int OX = 12_000;
+    static final int OZ = 12_000;
     private static final int WIDE = 84;
     /** Halbmesser des Platzes, um den der Zug zieht. */
     private static final double RING = 13.5;
 
     private HonourShowcase() {}
 
-    private static ServerPlayer player(ServerLevel level) {
+    static ServerPlayer player(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().getFirst();
     }
 
-    private static void eye(int[] y, Vec3 eye, Vec3 target) {
+    static void eye(int[] y, Vec3 eye, Vec3 target) {
         LocalPlayer player = Minecraft.getInstance().player;
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
@@ -75,24 +75,24 @@ final class HonourShowcase {
         player.yHeadRot = player.yHeadRotO = yaw;
     }
 
-    private static Step look(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
+    static Step look(int[] y, double ex, double ey, double ez, double tx, double ty, double tz) {
         return Step.once(minecraft -> eye(y, new Vec3(ex, ey, ez), new Vec3(tx, ty, tz)));
     }
 
-    private static void film(Deque<Step> steps, int[] y, String name, int ticks, IntConsumer before, DoubleFunction<Vec3[]> path) {
+    static void film(Deque<Step> steps, int[] y, String name, int ticks, IntConsumer before, DoubleFunction<Vec3[]> path) {
         steps.add(Step.record(name, ticks, before, f -> 2, t -> {
             Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
             eye(y, now[0], now[1]);
         }));
     }
 
-    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
+    static Vec3 mix(Vec3 a, Vec3 b, double t) {
         double s = t * t * (3.0 - 2.0 * t);
         return a.add(b.subtract(a).scale(s));
     }
 
     /** Eine Wiese, auf der nichts von selbst erscheint. */
-    private static void land(Deque<Step> steps, int[] y, int time, boolean town) {
+    static void land(Deque<Step> steps, int[] y, int time, boolean town) {
         boolean[] ready = {false};
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
@@ -161,7 +161,7 @@ final class HonourShowcase {
         return man;
     }
 
-    private static void crown(ServerPlayer lord) {
+    static void crown(ServerPlayer lord) {
         lord.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.GEMSTONE_CROWN.get()));
         lord.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         lord.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
@@ -295,7 +295,7 @@ final class HonourShowcase {
     }
 
     /** Ein Haus mit der Vorderseite zur Straße: {@code side} −1 links (Westen), 1 rechts; gibt zurück, wo das nächste beginnt. */
-    private static int lot(ServerLevel level, int y, Town town, BuildingType type, int side, int front, int z) {
+    static int lot(ServerLevel level, int y, Town town, BuildingType type, int side, int front, int z) {
         Rotation turn = side < 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90;
         int[] b = extent(type, turn);
         int x = side < 0 ? -front - b[1] : front - b[0];
@@ -311,7 +311,7 @@ final class HonourShowcase {
         return new int[] {Math.min(p.getX(), q.getX()), Math.max(p.getX(), q.getX()), Math.min(p.getZ(), q.getZ()), Math.max(p.getZ(), q.getZ())};
     }
 
-    private static void post(ServerLevel level, int y, double x, double z, boolean flag) {
+    static void post(ServerLevel level, int y, double x, double z, boolean flag) {
         BlockPos foot = BlockPos.containing(OX + x, y, OZ + z);
         level.setBlock(foot, Blocks.COBBLESTONE_WALL.defaultBlockState(), Block.UPDATE_ALL);
         for (int i = 1; i <= 2; i++) {
@@ -328,7 +328,8 @@ final class HonourShowcase {
         };
     }
 
-    static void triumph(Deque<Step> steps) {
+    /** {@code all}: der ganze Zug; sonst nur die Feier am Banner. */
+    static void triumph(Deque<Step> steps, boolean all) {
         int[] y = new int[1];
         ServerPlayer[] guest = {null};
         double[] s = {0.0, 0.0};
@@ -411,32 +412,36 @@ final class HonourShowcase {
         }));
         steps.add(ride(guest, y, s, 0.12, 110));
         IntConsumer walk = f -> Minecraft.getInstance().getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.14));
-        // ---------------------------------------------------------------- die Straße herauf
-        film(steps, y, "film_triumph_strasse", 170, walk, t -> {
-            Vec3 lord = way(s[1]);
-            return new Vec3[] {lord.add(mix(new Vec3(-1.6, 2.3, -8.0), new Vec3(1.9, 2.9, -7.0), t)), lord.add(0.0, 1.7, 2.0)};
-        });
-        steps.add(Step.screenshot("triumph_strasse"));
-        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
-        // ---------------------------------------------------------------- vom Straßenrand aus
-        film(steps, y, "film_triumph_rand", 170, walk, t -> new Vec3[] {mix(new Vec3(-4.3, 3.0, 14.6), new Vec3(-3.9, 2.5, 15.2), t), mix(new Vec3(0.3, 1.5, 21.0), new Vec3(1.6, 1.2, 19.0), t)});
-        steps.add(Step.screenshot("triumph_rand"));
-        // ---------------------------------------------------------------- vom Banner aus rings um den Platz
-        film(steps, y, "film_triumph_platz", 210, walk, t -> {
-            Vec3 lord = way(Math.max(0.0, s[1] - 5.0));
-            double a = Math.atan2(lord.z, lord.x);
-            return new Vec3[] {new Vec3(-Math.cos(a) * 2.6, 4.6, -Math.sin(a) * 2.6), new Vec3(lord.x, 1.5, lord.z)};
-        });
-        steps.add(Step.screenshot("triumph_platz"));
-        steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
+        if (all) {
+            // ---------------------------------------------------------------- die Straße herauf
+            film(steps, y, "film_triumph_strasse", 170, walk, t -> {
+                Vec3 lord = way(s[1]);
+                return new Vec3[] {lord.add(mix(new Vec3(-1.6, 2.3, -8.0), new Vec3(1.9, 2.9, -7.0), t)), lord.add(0.0, 1.7, 2.0)};
+            });
+            steps.add(Step.screenshot("triumph_strasse"));
+            steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
+            // ---------------------------------------------------------------- vom Straßenrand aus
+            film(steps, y, "film_triumph_rand", 170, walk, t -> new Vec3[] {mix(new Vec3(-4.3, 3.0, 14.6), new Vec3(-3.9, 2.5, 15.2), t), mix(new Vec3(0.3, 1.5, 21.0), new Vec3(1.6, 1.2, 19.0), t)});
+            steps.add(Step.screenshot("triumph_rand"));
+            // ---------------------------------------------------------------- vom Banner aus rings um den Platz
+            film(steps, y, "film_triumph_platz", 210, walk, t -> {
+                Vec3 lord = way(Math.max(0.0, s[1] - 5.0));
+                double a = Math.atan2(lord.z, lord.x);
+                return new Vec3[] {new Vec3(-Math.cos(a) * 2.6, 4.6, -Math.sin(a) * 2.6), new Vec3(lord.x, 1.5, lord.z)};
+            });
+            steps.add(Step.screenshot("triumph_platz"));
+            steps.add(Step.server(level -> KingdomsAtWar.LOGGER.info("[Showcase] Zug: {} Blöcke, {} Zuschauer", Math.round(Triumph.progress(guest[0].getUUID())), Triumph.watchers(guest[0].getUUID()))));
+        }
         // ---------------------------------------------------------------- am Banner, in der Dämmerung
-        steps.add(Step.command("time set 13100"));
+        steps.add(Step.command("time set 12850"));
         steps.add((minecraft, t) -> {
             minecraft.getSingleplayerServer().execute(() -> walk(guest[0], y[0], s, 0.2));
-            return s[0] > 62.0 - RING + RING * Math.PI * 2.0 + 3.0 || t > 1200;
+            return s[0] > 62.0 - RING + RING * Math.PI * 2.0 + 2.0 || t > 1400;
         });
-        film(steps, y, "film_triumph_feier", 260, walk, t -> new Vec3[] {mix(new Vec3(-5.5, 1.9, -6.6), new Vec3(-3.6, 1.7, -8.4), t), mix(new Vec3(0.6, 2.2, 6.0), new Vec3(0.4, 8.5, 6.0), t)});
+        film(steps, y, "film_triumph_feier", 110, walk, t -> new Vec3[] {mix(new Vec3(5.6, 2.1, -0.6), new Vec3(3.6, 1.9, -1.4), t), mix(new Vec3(-0.4, 1.9, 8.0), new Vec3(-0.2, 2.2, 7.0), t)});
         steps.add(Step.screenshot("triumph_feier"));
+        film(steps, y, "film_triumph_feuerwerk", 130, walk, t -> new Vec3[] {mix(new Vec3(-15.0, 3.2, -15.0), new Vec3(-17.0, 6.5, -18.0), t), mix(new Vec3(1.0, 7.5, 4.0), new Vec3(1.0, 11.0, 4.0), t)});
+        steps.add(Step.screenshot("triumph_feuerwerk"));
         steps.add(Step.server(level -> {
             KingdomsAtWar.LOGGER.info("[Showcase] Zug am Ende: {}", Triumph.progress(guest[0].getUUID()));
             ShowcaseGuest.leave(level, guest[0]);
@@ -453,6 +458,7 @@ final class HonourShowcase {
         mover.snapTo(OX + at.x, y, OZ + at.z, Mth.approachDegrees(mover.getYRot(), yaw, 10.0f), 0.0f);
         mover.setYHeadRot(mover.getYRot());
         mover.setYBodyRot(mover.getYRot());
+        mover.setOnGround(true);
         if (mover != lord) {
             lord.setYRot(mover.getYRot());
             lord.setYHeadRot(mover.getYRot());

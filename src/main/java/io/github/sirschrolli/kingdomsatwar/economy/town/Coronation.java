@@ -248,12 +248,17 @@ public final class Coronation {
 
     /** Eine Rakete im Kreis um {@code throne} ({@code t}: die wievielte, bestimmt Farbe und Ort). */
     public static void launchFirework(ServerLevel level, BlockPos throne, int t) {
+        launchFirework(level, throne, t, 2);
+    }
+
+    /** Wie oben; {@code flight}: wie hoch sie steigt (1: knapp über die Dächer). */
+    public static void launchFirework(ServerLevel level, BlockPos throne, int t, int flight) {
         int[][] colors = {{0xF2C23A, 0xFFFFFF}, {0xC0392B, 0xF2C23A}, {0x2E5CB8, 0xFFFFFF}, {0x8E44AD, 0xF2C23A}};
         int[] pick = colors[(t / 12) % colors.length];
         ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
         FireworkExplosion explosion = new FireworkExplosion(t % 24 == 0 ? FireworkExplosion.Shape.LARGE_BALL : FireworkExplosion.Shape.STAR,
                 IntList.of(pick[0]), IntList.of(pick[1]), true, true);
-        rocket.set(DataComponents.FIREWORKS, new Fireworks(2, List.of(explosion)));
+        rocket.set(DataComponents.FIREWORKS, new Fireworks(flight, List.of(explosion)));
         double a = t * 0.9;
         double x = throne.getX() + 0.5 + Mth.cos((float) a) * 8;
         double z = throne.getZ() + 0.5 + Mth.sin((float) a) * 8;
