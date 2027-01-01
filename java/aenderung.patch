@@ -828,10 +828,10 @@ index 298722d3..0abb6d76 100644
          CreeperLang.register(this::text);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Convoy.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Convoy.java
 new file mode 100644
-index 00000000..9eb939e9
+index 00000000..ae61caf4
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Convoy.java
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,180 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.festival.fair.RevellerEntity;
@@ -840,6 +840,7 @@ index 00000000..9eb939e9
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.util.Mth;
 +import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
 +
 +/**
 + * Ein kleiner Zug (seit 2.0): Vorn geht einer, den sein eigener Kopf führt; die beiden Träger mit der Truhe an ihren Stangen folgen genau seiner Spur – so bleibt keiner an einem Zaun hängen.
@@ -933,8 +934,46 @@ index 00000000..9eb939e9
 +        return this.trail.getLast();
 +    }
 +
++    /** Wohin der Erste gerade will, wie nah er schon war und wie lange er nicht näher kommt. */
++    private @Nullable Vec3 goal;
++    private double best;
++    private int idle;
++
++    /** Kommt er lange nicht näher, hängt er irgendwo fest (an einem Zaun, einer Mauer): Dann steht der Zug ein Stück weiter vorn, hinter dem Hindernis. */
++    private void unstick(ServerLevel level) {
++        Vec3 to = this.leader.way();
++        if (to == null) {
++            return;
++        }
++        Vec3 way = to.subtract(this.leader.position()).multiply(1.0, 0.0, 1.0);
++        double left = way.length();
++        if (to != this.goal || left < this.best - 0.8) {
++            this.goal = to;
++            this.best = left;
++            this.idle = 0;
++            return;
++        }
++        if (++this.idle < 120 || left < 2.0) {
++            return;
++        }
++        this.idle = 0;
++        for (double d = 2.5; d < Math.min(16.0, left); d += 1.0) {
++            Vec3 at = Embassies.ground(level, this.leader.position().add(way.normalize().scale(d)));
++            if (at != null && Embassies.open(level, at)) {
++                this.leader.getNavigation().stop();
++                this.leader.snapTo(at.x, at.y, at.z, this.leader.getYRot(), 0.0f);
++                this.lay(way);
++                this.best = left - d;
++                return;
++            }
++        }
++    }
++
 +    void tick() {
 +        if (this.carried) {
++            if (this.leader.level() instanceof ServerLevel level) {
++                this.unstick(level);
++            }
 +            Vec3 now = this.leader.position();
 +            if (now.distanceTo(this.trail.getFirst()) >= GRAIN) {
 +                this.trail.addFirst(now);
@@ -1293,10 +1332,10 @@ index 00000000..1b9c1137
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
 new file mode 100644
-index 00000000..45028b6a
+index 00000000..fcfff5b3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Embassies.java
-@@ -0,0 +1,586 @@
+@@ -0,0 +1,601 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -1419,6 +1458,21 @@ index 00000000..45028b6a
 +        return Court.ground(level, at.add(0.0, 0.2, 0.0), 4);
 +    }
 +
++    /** Unter freiem Himmel (oder unter Bäumen), auf dem Boden: weder in einem Haus noch auf einem Dach oder in einer Baumkrone. */
++    static boolean open(ServerLevel level, Vec3 at) {
++        int x = Mth.floor(at.x);
++        int z = Mth.floor(at.z);
++        if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > at.y + 0.6) {
++            return false;
++        }
++        var below = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
++        if (below.is(net.minecraft.tags.BlockTags.LOGS) || below.is(net.minecraft.tags.BlockTags.LEAVES)) {
++            return false;
++        }
++        Town town = Towns.of(level.getServer()).at(level.dimension(), BlockPos.containing(at));
++        return town == null || !town.overlaps(new net.minecraft.world.level.levelgen.structure.BoundingBox(BlockPos.containing(at)));
++    }
++
 +    // =====================================================================================
 +    // Wann jemand kommt
 +    // =====================================================================================
@@ -1513,7 +1567,7 @@ index 00000000..45028b6a
 +        for (double d : new double[] {3.4, 4.2, 5.0, 2.6, 6.0}) {
 +            for (double side : new double[] {0.0, 1.0, -1.0, 2.0, -2.0}) {
 +                Vec3 at = ground(level, banner.subtract(way.scale(d)).add(-way.z * side, 0.0, way.x * side));
-+                if (spot == null && at != null && Math.abs(at.y - banner.y) < 2.5) {
++                if (spot == null && at != null && Math.abs(at.y - banner.y) < 2.5 && open(level, at)) {
 +                    spot = at;
 +                }
 +            }
@@ -1568,7 +1622,7 @@ index 00000000..45028b6a
 +                }
 +                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 +                Vec3 at = Math.abs(y - town.banner().getY()) < 14 ? Court.ground(level, new Vec3(x + 0.5, y, z + 0.5), 1) : null;
-+                if (at != null && level.isPositionEntityTicking(BlockPos.containing(at))) {
++                if (at != null && level.isPositionEntityTicking(BlockPos.containing(at)) && open(level, at)) {
 +                    return at;
 +                }
 +            }
@@ -2635,10 +2689,10 @@ index 00000000..2322d700
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
 new file mode 100644
-index 00000000..fcc2f18b
+index 00000000..5e1870f3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/embassy/Smugglers.java
-@@ -0,0 +1,408 @@
+@@ -0,0 +1,411 @@
 +package io.github.sirschrolli.kingdomsatwar.embassy;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2773,9 +2827,12 @@ index 00000000..fcc2f18b
 +        Vec3 banner = Vec3.atBottomCenterOf(town.banner());
 +        double near = Math.min(Embassies.edge * 0.7, Math.max(17.0, town.radius() * 0.8));
 +        for (double a : new double[] {0.7, 1.4, 2.1}) {
-+            Vec3 at = Embassies.ground(level, banner.add(Math.cos(from + a * turn) * near, 0.0, Math.sin(from + a * turn) * near));
-+            if (at != null) {
-+                way.add(at);
++            for (double r : new double[] {near, near + 5.0, near - 4.0}) {
++                Vec3 at = Embassies.ground(level, banner.add(Math.cos(from + a * turn) * r, 0.0, Math.sin(from + a * turn) * r));
++                if (at != null && Embassies.open(level, at)) {
++                    way.add(at);
++                    break;
++                }
 +            }
 +        }
 +        Vec3 out = Embassies.border(level, town, from + 2.9 * turn);
@@ -3966,12 +4023,35 @@ index 7d8a98ee..dda891db 100644
      }
  
      @Override
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DiplomacyGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DiplomacyGameTests.java
+index f432521d..19967c5e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DiplomacyGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/DiplomacyGameTests.java
+@@ -10,6 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.item.ParoleItem;
+ import io.github.sirschrolli.kingdomsatwar.registry.Envoys;
+ import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
+ import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
++import io.github.sirschrolli.kingdomsatwar.war.Goodwill;
+ import io.github.sirschrolli.kingdomsatwar.war.Realm;
+ import io.github.sirschrolli.kingdomsatwar.war.RealmMap;
+ import io.github.sirschrolli.kingdomsatwar.war.RealmState;
+@@ -166,7 +167,9 @@ final class DiplomacyGameTests {
+         Diplomacy.war(level, realm, player.getUUID());
+         helper.assertTrue(state.atWar(realm, player.getUUID()), "kein Krieg");
+         Diplomacy.Option peace = option(level, player, realm, Diplomacy.Offer.PEACE);
+-        helper.assertTrue(peace != null && peace.enabled() && peace.price() == Diplomacy.peacePrice(level, realm), "kein Frieden angeboten");
++        // (wer den Krieg erklärt hat, den mag man dort nicht mehr: Das Sühnegeld ist entsprechend höher)
++        helper.assertTrue(peace != null && peace.enabled() && peace.price() == Goodwill.price(level, realm, player.getUUID(), Diplomacy.peacePrice(level, realm))
++                && peace.price() > Diplomacy.peacePrice(level, realm), "kein Frieden angeboten: " + peace);
+         int before = Coins.total(player);
+         act(helper, player, envoy, Diplomacy.Offer.PEACE);
+         helper.assertValueEqual(before - Coins.total(player), peace.price(), "Sühnegeld");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
 new file mode 100644
-index 00000000..bbe0cdfc
+index 00000000..306a96e6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
-@@ -0,0 +1,363 @@
+@@ -0,0 +1,364 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.Coins;
@@ -4037,7 +4117,7 @@ index 00000000..bbe0cdfc
 +        TownGameTests.own(event, WARD, "embassy_ward", 1600);
 +        TownGameTests.own(event, TREASON, "embassy_treason", 300);
 +        TownGameTests.own(event, PLEDGE, "embassy_pledge", 400);
-+        TownGameTests.own(event, EMBARGO, "embassy_embargo", 1600);
++        TownGameTests.own(event, EMBARGO, "embassy_embargo", 2400);
 +        TownGameTests.own(event, SMUGGLERS, "embassy_smugglers", 900);
 +    }
 +
@@ -4259,7 +4339,8 @@ index 00000000..bbe0cdfc
 +            ModGameTests.await(helper, () -> Embargoes.pressure(server, home.id(), REALM) > alone, 220, () -> "Es drückt nicht weiter", () -> {
 +                helper.assertTrue(Embargoes.pressure(server, home.id(), REALM) - alone > alone, "Zu zweit drückt es nicht mehr: " + alone + " " + Embargoes.pressure(server, home.id(), REALM));
 +                Embargoes.press(server, home.id(), REALM, 100);
-+                ModGameTests.await(helper, () -> Embassies.stage(home.id()).equals("WAITS"), 900, () -> "Niemand kommt, um nachzugeben: " + Embassies.stage(home.id()), () -> {
++                ModGameTests.await(helper, () -> Embassies.stage(home.id()).equals("WAITS"), 1700, () -> "Niemand kommt, um nachzugeben: " + Embassies.stage(home.id())
++                        + (Embassies.cast(home.id()).isEmpty() ? "" : " " + helper.relativeVec(Embassies.cast(home.id()).getFirst().position())), () -> {
 +                    RevellerEntity leader = (RevellerEntity) Embassies.cast(home.id()).getFirst();
 +                    Embassies.talk(home.host, leader);
 +                    Embassies.answered(home.host, leader, 1);
