@@ -161,9 +161,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         if (this.armed(mob)) {
             return null;
         }
-        if (mob.hasPose(Pose.SLEEPING)) {
-            return "steht";                                                                    // (die Arme an der Seite, nicht verschränkt)
-        }
+
         String told = mob.posture();
         if (told != null) {
             return told;

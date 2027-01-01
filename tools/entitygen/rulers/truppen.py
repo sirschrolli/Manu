@@ -1085,6 +1085,10 @@ def _folk(k: Kit) -> None:
     for h in BEARD:
         lords.BEARD[h](m)
         k.pieces[f"beard_{h}"] = [f"beard_{h}"]
+    # ---- die Lider: Alle paar Sekunden ein Lidschlag, und wer schläft oder tot ist, hat die Augen zu (sonst sind sie nicht zu sehen)
+    for s, sx in (("r", -1), ("l", 1)):
+        k.piece(f"lid_{s}")
+        sbox(m, k.on("head"), sx, 0.40, 2.60, -4.07, -2.94, -3.48, -3.3, "lid")
     # ---- Narben der Hauptleute (wer einmal entkam, trägt sie für immer) und die Augenklappe
     k.piece("scar_cheek")                                                                    # ein Hieb schräg über die Wange
     b = k.on("head", pivot=(-1.9, -2.6, -3.42), rotation=(0, 0, 24))

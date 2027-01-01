@@ -42,6 +42,8 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
     private static final float CROSSBOW_TICKS = 25.0f;
     /** So lange (Ticks) fällt einer und bleibt liegen. */
     private static final float FALL_TICKS = SoldierEntity.FALL_TICKS;
+    /** Wer schläft, tut das, wie alle es tun: ohne Waffe, Schild und Helm (siehe {@link TroopLook}). */
+    static final String ASLEEP = "alltag";
 
     final TroopModel folk;
     private final TroopModel extra;
@@ -158,18 +160,20 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
     @Override
     public void extractRenderState(T soldier, TroopRenderState state, float partialTicks) {
         super.extractRenderState(soldier, state, partialTicks);
-        String kind = this.motions(soldier);
-        String weapon = this.weapon(soldier);
+        boolean asleep = state.hasPose(Pose.SLEEPING);
+        String kind = asleep ? ASLEEP : this.motions(soldier);
+        String weapon = asleep ? "" : this.weapon(soldier);
         TroopLook look = this.dress(soldier, state, kind, weapon);
         RulerMotion motion = RulerMotion.of("troop_" + kind);
         state.look = look;
         state.motion = motion;
         state.near = state.distanceToCameraSq < TroopRenderer.CLOSE * TroopRenderer.CLOSE;
+        state.blink(soldier, partialTicks);
         state.loaded = CrossbowItem.isCharged(soldier.getMainHandItem());
         state.pavise = false;
         state.held.clear();
         state.heldStack = ItemStack.EMPTY;
-        if (weapon != null && weapon.isEmpty() && !soldier.getMainHandItem().isEmpty()) {
+        if (!asleep && weapon != null && weapon.isEmpty() && !soldier.getMainHandItem().isEmpty()) {
             state.heldStack = soldier.getMainHandItem();
             this.itemModelResolver.updateForLiving(state.held, state.heldStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, soldier);
         }
@@ -182,7 +186,6 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
             track.animator = new RulerAnimator(motion);
             track.clip = "";
         }
-        boolean asleep = state.hasPose(Pose.SLEEPING);
         boolean loops = this.move(soldier, state, track, motion, time, partialTicks, asleep);
         RulerAnimator.Input in = state.input;
         Vec3 at = soldier.getPosition(partialTicks);
@@ -202,7 +205,7 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
         in.broken = soldier.isAggressive() || soldier.hurtTime > 0;
         in.eases = true;
         in.gait = this.gait(soldier);
-        in.stance = this.stance(soldier);
+        in.stance = !asleep ? this.stance(soldier) : (soldier.getId() & 1) == 0 ? "schlaeft" : "schlaeft2";
         in.move = state.move;
         in.moveStart = soldier.deathTime > 0 ? -1 : track.count;
         in.moveTime = state.moveTime;

@@ -127,6 +127,7 @@ public class TroopRenderer extends MobRenderer<RealmWarriorEntity, TroopRenderSt
         }
         state.folk = TroopTextures.folk(look.people());
         state.near = state.distanceToCameraSq < FINE * FINE;
+        state.blink(entity, partialTicks);
         state.loaded = entity.isLoaded();
         state.pavise = entity.role() == WarriorRole.PAVISIER && !entity.hasPlanted();
         state.trail = ARGB.srgbLerp(0.22f, 0xFFFFFFFF, 0xFF000000 | entity.livery().color()) & 0xFFFFFF;

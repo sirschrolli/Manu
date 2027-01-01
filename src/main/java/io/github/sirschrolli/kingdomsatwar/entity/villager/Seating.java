@@ -33,7 +33,7 @@ public final class Seating {
     private static final int LOOK_AGAIN = 1200;
     /** Findet er in dieser Zeit nicht hin, lässt er es (gezählt in Aufrufen: Ziele denken jeden zweiten Tick). */
     private static final int PATIENCE = 250;
-    private static final double REACH = 1.75;
+    private static final double REACH = 2.0;
 
     private final Mob mob;
     private List<BlockPos> known = List.of();
@@ -168,7 +168,8 @@ public final class Seating {
         }
         if (--this.repath <= 0 || this.mob.getNavigation().isDone()) {
             this.repath = 20;
-            this.mob.getNavigation().moveTo(this.beside.getX() + 0.5, this.beside.getY(), this.beside.getZ() + 0.5, 0.55);
+            // bis genau auf das Feld daneben (sonst bleibt er eine Armlänge vor dem Stuhl stehen und kommt nie an)
+            this.mob.getNavigation().moveTo(this.mob.getNavigation().createPath(this.beside, 0), 0.55);
         }
         return true;
     }

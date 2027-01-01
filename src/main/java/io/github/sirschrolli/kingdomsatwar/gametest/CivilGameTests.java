@@ -172,8 +172,9 @@ final class CivilGameTests {
             villager.seating().rise();
             helper.assertTrue(!villager.isPassenger() && !villager.seated(), "Er steht nicht auf");
             ModGameTests.await(helper, () -> !SeatEntity.isOccupied(level, at), 60, () -> "Der Stuhl bleibt besetzt", () -> {
-                helper.assertTrue(SeatEntity.sit(level, at, 0.5625, Direction.NORTH, villager) && villager.isPassenger(), "Man kann ihn nicht hinsetzen");
-                ModGameTests.await(helper, () -> !villager.isPassenger(), 80, () -> "Ohne Grund bleibt er sitzen", helper::succeed);
+                // (wer eben erst aufstand, kann sich drei Sekunden lang nirgends wieder hinsetzen: darum der andere)
+                helper.assertTrue(SeatEntity.sit(level, at, 0.5625, Direction.NORTH, late) && late.isPassenger(), "Man kann ihn nicht hinsetzen");
+                ModGameTests.await(helper, () -> !late.isPassenger(), 80, () -> "Ohne Grund bleibt er sitzen", helper::succeed);
             });
         });
     }

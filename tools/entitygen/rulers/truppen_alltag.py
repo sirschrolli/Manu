@@ -303,10 +303,19 @@ def genuss() -> list[Clip]:
     return out
 
 
+def schlafen() -> list[Clip]:
+    """Auf dem Rücken im Bett (gezeichnet wird er gelegt): eine Hand auf dem Bauch oder beide gefaltet, der Kopf zur Seite gesunken, tiefe, langsame Atemzüge."""
+    lang = Rig(hip=(0, 0, 0), hipr=(0, 0, 0), belly=(1, 0, 0), chest=(1, 0, 0), fr=(-2.0, 0.1, 9, 0, 0), fl=(2.0, 0.1, 7, 0, 0), lhold=0.0,
+               rh=(-6.3, 12.3, -0.9), rup=(0.10, -0.05, -0.99), redge=(0.1, 0.99, 0.0), relb=(-0.9, 0.2, 0.5),
+               lh=(0.9, 8.4, -4.3), lup=(0.15, -0.97, -0.20), ledge=(-0.97, -0.05, 0.1), lelb=(0.95, 0.45, 0.1))
+    zu = lang.but(look=(3, -13, 0), rh=(-0.8, 7.9, -4.5), rup=(-0.15, -0.97, -0.20), redge=(0.97, -0.05, 0.1), relb=(-0.95, 0.45, 0.1), lh=(1.0, 6.3, -4.9), lup=(0.15, -0.97, -0.15))
+    return [breathe("schlaeft", lang.but(look=(3, 17, 0)), 92, amp=1.7, weapon=0.0, weight=0.0), breathe("schlaeft2", zu, 84, amp=1.7, weapon=0.0, weight=0.0)]
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

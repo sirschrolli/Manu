@@ -458,11 +458,19 @@ def scar(v: float, red: float):
     return paint
 
 
+def lid(ctx: Ctx):
+    """Ein geschlossenes Lid: Haut, ein Hauch Schatten in der Höhle, unten die Wimpern."""
+    p = P.Pos(ctx)
+    if ctx.face == "front" and p.v > 0.70:
+        return mix(tone(ctx.pal["hair"], 0.16), tone(ctx.pal["skin"], 0.22), 0.35)
+    return tone(ctx.pal["skin"], 0.50 + (0.06 if ctx.face == "front" and p.v < 0.3 else 0.0) + P.grain(ctx, 31) * 0.03)
+
+
 def folk_materials() -> dict:
     fix = lords.common_materials()
     keep = {f"face_{n}": lords._face_paint(n) for n in truppen.FACES}
     own = {k: fix[k] for k in ("skin", "nose_skin", "hair", "hair_low", "beard", "brow", "braid")}
-    return keep | own | {"scar": scar(0.86, 0.20), "scar_low": scar(0.62, 0.34), "patch": P.leather("tail", 0.20), "hair_ring": P.leather("tail", 0.6), "trim": P.leather("tail", 0.6), "gem": P.gem("blood"), "bare": bare_chest, "muscle": muscle, "bare_belly": bare_belly}
+    return keep | own | {"lid": lid, "scar": scar(0.86, 0.20), "scar_low": scar(0.62, 0.34), "patch": P.leather("tail", 0.20), "hair_ring": P.leather("tail", 0.6), "trim": P.leather("tail", 0.6), "gem": P.gem("blood"), "bare": bare_chest, "muscle": muscle, "bare_belly": bare_belly}
 
 
 # =============================================================================================

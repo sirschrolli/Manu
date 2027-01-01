@@ -1295,6 +1295,12 @@
   "beard_long": [
    "beard_long"
   ],
+  "lid_r": [
+   "lid_r_head"
+  ],
+  "lid_l": [
+   "lid_l_head"
+  ],
   "scar_cheek": [
    "scar_cheek_head"
   ],

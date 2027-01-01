@@ -32,7 +32,9 @@ def tief2(a, b):
 def tief3(a, b):
     return [(a + 10, SP + 'whale_far5', .55, 1.3)]
 def gesang(a, b):
-    return [(a + 2, SP + 'whale_song1', 1.0, 1.0), (a + 78, SP + 'whale_song5', .9, 1.0)]
+    return [(a + 2, SP + 'whale_song1', 1.0, 1.0)]
+def gesang2(a, b):
+    return [(a + 2, SP + 'whale_song5', .9, 1.0)]
 def arbeit(a, b):
     return [(t, SP + f'hammer_far{1 + i % 6}', .45, 1.0) for i, t in enumerate(range(a + 6, b, 26))]
 def nichts(a, b):
@@ -49,7 +51,8 @@ S = [(Q['meer'] + '/film_wal_sprung.mp4', 56, 146, 'Wale', 'Fünf Arten ziehen d
      (Q['tief'] + '/film_tiefe_blauwal.mp4', 20, 104, 'Unter Wasser', '', tief1),
      (Q['tief'] + '/film_tiefe_pottwal.mp4', 24, 88, 'Der Pottwal', 'Man hört ihn klicken', tief2),
      (Q['tief'] + '/film_tiefe_narwal.mp4', 24, 88, 'Narwale', 'Sie brechen Atemlöcher ins Eis und kreuzen die Hörner', tief3),
-     (Q['tief'] + '/film_tiefe_gesang.mp4', 10, 128, 'Der Gesang', 'Echte Aufnahmen, weit durchs Meer zu hören', gesang),
+     (Q['tief'] + '/film_tiefe_buckelwal.mp4', 40, 112, 'Der Gesang', 'Echte Aufnahmen, weit durchs Meer zu hören', gesang),
+     (Q['tief'] + '/film_tiefe_gesang.mp4@2.6', 113, 139, '', '', gesang2),
      (Q['leu'] + '/film_alltag_reihe1.mp4', 4, 106, 'Die Leute in 3D', 'Bürger: jeder Beruf mit eigenen Kleidern, jeder mit eigenem Gesicht', nichts),
      (Q['leu'] + '/film_alltag_reihe2.mp4', 4, 166, 'Das Dorf', '17 Berufe, Männer und Frauen', nichts),
      (Q['leu'] + '/film_alltag_reihe3.mp4', 4, 106, 'Händler, Pilger, Priester', 'Auch wer durchs Land zieht, ist neu', nichts),
@@ -62,18 +65,20 @@ S = [(Q['meer'] + '/film_wal_sprung.mp4', 56, 146, 'Wale', 'Fünf Arten ziehen d
 
 def main(ziel):
     tmp = Path('/tmp/vs/film20'); tmp.mkdir(exist_ok=True)
-    gesamt = sum((b - a) / 20 for _, a, b, *_ in S)
+    langsam = lambda f: float(f.split('@')[1]) if '@' in f else 1.0                       # (datei@2.5: zweieinhalbmal so langsam)
+    gesamt = sum((b - a) / 20 * langsam(f) for f, a, b, *_ in S)
     spur = Spur(gesamt)
     anfang, teile, marken = 0.0, [], []
     for i, (f, a, b, t, u, cues) in enumerate(S):
+        zeit = langsam(f); f = f.split('@')[0]
         if not Path(B + f).exists():
             print('fehlt', f); return
-        dauer = (b - a) / 20
+        dauer = (b - a) / 20 * zeit
         marken.append(anfang)
         for j, c in enumerate(cues(a, b) if cues else []):
             z, name, laut, hoch = c[:4]
             if laut <= 0 or not a - 3 <= z < b + 10: continue
-            spur.setze(anfang + (z - a) / 20, name, laut * .8, hoch, seite=((j * 37) % 7 - 3) * .06)
+            spur.setze(anfang + (z - a) / 20 * zeit, name, laut * .8, hoch, seite=((j * 37) % 7 - 3) * .06)
         im = Image.new('RGBA', (1280, 720), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         if t:
             hoch = 190
@@ -89,7 +94,8 @@ def main(ziel):
             bild = f"[0:v]{vor}scale=2560:1440,zoompan=z='1+0.05*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1280x720:fps=40,format=yuv420p[v];"
             ein = ['-i', B + f]
         else:
-            bild = f"[0:v]trim=start_frame={a*2}:end_frame={b*2},setpts=N/40/TB,fps=40,scale=1280:720,format=yuv420p[v];"
+            weich = f",minterpolate=fps=40:mi_mode=blend" if zeit > 1 else ''
+            bild = f"[0:v]trim=start_frame={a*2}:end_frame={b*2},setpts=N*{zeit}/40/TB{weich},fps=40,scale=1280:720,format=yuv420p[v];"
             ein = ['-i', B + f]
         fc = (bild + f"[1:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1,fade=t=out:st={ende}:d=0.4:alpha=1[t];"
               f"[v][t]overlay=0:0{'' if i == 0 else ',fade=t=in:st=0:d=0.2'},fade=t=out:st={dauer-.3}:d=0.3[o]")

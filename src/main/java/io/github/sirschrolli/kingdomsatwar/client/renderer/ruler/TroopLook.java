@@ -150,7 +150,7 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             }
         }
         if (who.asleep) {
-            wear.removeIf(piece -> piece.startsWith("h_") || piece.startsWith("x_") || piece.startsWith("wt_") || piece.startsWith("wp_") || piece.startsWith("k_") || piece.startsWith("p_"));
+            undress(wear);
         }
         List<String> faces = TroopData.CIVIL_FACES.get(sex);
         String face = faces.get(random.nextInt(faces.size()));
@@ -234,7 +234,16 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
                 }
             }
         }
+        if (who.moves.equals(WardrobeRenderer.ASLEEP)) {
+            undress(wear);
+        }
         return person(random, wear, who.moves, false, who.female, "");
+    }
+
+    /** Zum Schlafen legt er ab, was drückt: Helm oder Hut, Umhang, Schulterstücke, Waffe, Schild und Gepäck. */
+    private static void undress(List<String> wear) {
+        wear.removeIf(piece -> List.of("h_", "x_", "wt_", "wp_", "k_", "p_", "c_").contains(piece.substring(0, Math.min(piece.length(), piece.indexOf('_') + 1)))
+                || piece.equals("r_laurel") || piece.equals("r_shoulders"));
     }
 
     public static TroopLook of(WarriorRole role, Realm realm, int number) {

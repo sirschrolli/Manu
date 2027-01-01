@@ -52,6 +52,10 @@ public class TroopModel extends EntityModel<TroopRenderState> {
     private final String[] shownGroup;
     private final int[] shownStage;
     private final int pavise;
+    /** Die Lider: das rechte, das linke; und welche Knochen Gesichter sind (das mit der Augenklappe hat nur ein Lid). */
+    private final int[] lids;
+    private final int[] faces;
+    private final int patched;
     private @Nullable ModelPart[] parts = new ModelPart[0];
     private final Map<RulerMotion, @Nullable ModelPart[][]> links = new HashMap<>();
     private final Quaternionf turn = new Quaternionf();
@@ -76,6 +80,9 @@ public class TroopModel extends EntityModel<TroopRenderState> {
             this.shownStage[i] = staged ? name.charAt(name.length() - 1) - '0' : -1;
         }
         this.pavise = bones.indexOf("k_pavise_chest");
+        this.lids = part == Part.FOLK ? new int[] {bones.indexOf("lid_r_head"), bones.indexOf("lid_l_head")} : new int[0];
+        this.faces = java.util.stream.IntStream.range(0, part == Part.FOLK ? bones.size() : 0).filter(i -> bones.get(i).startsWith("face_")).toArray();
+        this.patched = bones.indexOf("face_m7");
     }
 
     private ModelPart[] parts(List<String> bones) {
@@ -111,6 +118,14 @@ public class TroopModel extends EntityModel<TroopRenderState> {
         }
         if (this.pavise >= 0) {
             this.options[this.pavise].visible = state.pavise;
+        }
+        if (state.shut && this.lids.length == 2 && this.lids[0] >= 0 && this.lids[1] >= 0) {
+            for (int face : this.faces) {
+                if (wear[face]) {
+                    this.options[this.lids[0]].visible = true;
+                    this.options[this.lids[1]].visible = face != this.patched;
+                }
+            }
         }
         for (ModelPart part : this.fine) {
             part.visible = state.near;

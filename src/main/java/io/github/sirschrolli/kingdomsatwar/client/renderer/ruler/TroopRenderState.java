@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
 /** Zeichenzustand eines Kriegers der Reiche (seit 2.0): was er trägt, seine ausgerechnete Haltung, die Spuren seiner Klingen. */
@@ -21,6 +23,8 @@ public class TroopRenderState extends LivingEntityRenderState {
     public @Nullable Identifier flag;
     /** Nah genug für kleine Teile? */
     public boolean near = true;
+    /** Sind seine Augen gerade zu (ein Lidschlag, der Schlaf, der Tod)? */
+    public boolean shut;
     /** Ist die Armbrust gespannt? */
     public boolean loaded = true;
     /** Sitzt er im Sattel? */
@@ -36,4 +40,24 @@ public class TroopRenderState extends LivingEntityRenderState {
     public RulerAnimator.Input input = new RulerAnimator.Input();
     public final List<List<float[]>> trails = new ArrayList<>();
     public int trail = 0xFFFFFF;
+
+    /** So nah (Blöcke) sieht man einen Lidschlag. */
+    private static final double SEEN = 28.0;
+
+    /** Alle paar Sekunden ein Lidschlag, manchmal zwei kurz nacheinander; wer schläft oder gefallen ist, hat die Augen zu. */
+    void blink(LivingEntity mob, float partialTicks) {
+        this.shut = false;
+        if (this.distanceToCameraSq > SEEN * SEEN) {
+            return;
+        }
+        if (this.hasPose(Pose.SLEEPING) || mob.deathTime > 9) {
+            this.shut = true;
+            return;
+        }
+        int own = Math.floorMod(mob.getId() * 31, 53);
+        float cycle = 68.0f + own;
+        float time = mob.tickCount + partialTicks + own * 11.0f;
+        float into = time % cycle;
+        this.shut = into < 2.6f || into > 5.4f && into < 8.0f && ((int) (time / cycle) + own) % 4 == 0;
+    }
 }

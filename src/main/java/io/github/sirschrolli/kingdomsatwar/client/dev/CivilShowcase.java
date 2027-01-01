@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
 import io.github.sirschrolli.kingdomsatwar.curse.PriestEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierType;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillageProfession;
 import io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity;
 import io.github.sirschrolli.kingdomsatwar.registry.Archaeology;
@@ -26,14 +27,18 @@ import java.util.function.DoubleFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
 
 /** Bürger, Dorfbewohner und Reisende in 3D (seit 2.0): wie verschieden sie aussehen, wie sie herumstehen und reden, ihre Arbeit, Priester, Wanderer, Vampire, Aufruhr. */
@@ -326,29 +331,6 @@ final class CivilShowcase {
             }
         }, t -> new Vec3[] {mix(new Vec3(-5.0, 1.7, 4.6), new Vec3(5.0, 1.7, 4.8), t), mix(new Vec3(-4.0, 0.95, 0.0), new Vec3(4.6, 1.05, 0.0), t)});
         steps.add(Step.screenshot("alltag_besonders"));
-        // in der Nacht: im Bett (ohne Hut und Gepäck)
-        steps.add(Step.server(level -> {
-            RulerShowcase.clear(level, stage);
-            level.removeBlock(BlockPos.containing(OX - 2.6, stage.y, OZ + 1.2), false);
-            for (int i = 0; i < 3; i++) {
-                BlockPos foot = BlockPos.containing(OX - 2.0 + i * 2, stage.y, OZ + 1.0);
-                var bed = (i == 0 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED) : i == 1 ? Blocks.BED.pick(net.minecraft.world.item.DyeColor.GREEN) : Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLUE)).defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
-                level.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 18);
-                level.setBlock(foot.north(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 18);
-                Mob sleeper = i == 1 ? citizen(level, stage, Profession.FARMER, true, 81, -2.0 + i * 2, 2.5, 0.0f, true) : villager(level, stage, i == 0 ? VillageProfession.SHEPHERD : VillageProfession.SCRIBE, false, 80 + i, -2.0 + i * 2, 2.5, 0.0f, true);
-                sleeper.startSleeping(foot.north());
-            }
-        }));
-        steps.add(RulerShowcase.at(stage, 2.4, 2.4, 4.0, 0.2, 0.4, 0.3));
-        steps.add(Step.waitTicks(30));
-        steps.add(Step.screenshot("alltag_schlaf"));
-        steps.add(Step.server(level -> {
-            RulerShowcase.clear(level, stage);
-            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(OX - 4.0, stage.y, OZ - 1.0), BlockPos.containing(OX + 4.0, stage.y, OZ + 2.0))) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
-            }
-        }));
         steps.add(Step.command("time set 18000"));
         steps.add(Step.server(level -> {
             RulerShowcase.clear(level, stage);
@@ -361,6 +343,58 @@ final class CivilShowcase {
         steps.add(RulerShowcase.at(stage, 0.0, 1.8, 6.0, 0.0, 1.1, 0.0));
         steps.add(Step.waitTicks(60));
         steps.add(Step.screenshot("alltag_vampire"));
+        steps.add(Step.command("time set 2200"));
+        steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
+    }
+
+    /** Nacht: Drei Leute und ein Ritter liegen im Bett, ohne Hut, Helm und Waffen; danach vier Gesichter aus der Nähe (sie blinzeln). */
+    static void night(Deque<Step> steps) {
+        Stage stage = new Stage();
+        RulerShowcase.prepare(steps, stage);
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.once(minecraft -> io.github.sirschrolli.kingdomsatwar.client.renderer.CitizenRenderer.quiet = true));
+        steps.add(Step.command("time set 1500"));
+        List<DyeColor> colors = List.of(DyeColor.RED, DyeColor.GREEN, DyeColor.BLUE, DyeColor.ORANGE);
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (int i = 0; i < 4; i++) {
+                BlockPos foot = BlockPos.containing(OX - 3.0 + i * 2, stage.y, OZ + 1.0);
+                var bed = Blocks.BED.pick(colors.get(i)).defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+                level.setBlock(foot, bed.setValue(BedBlock.PART, BedPart.FOOT), 18);
+                level.setBlock(foot.north(), bed.setValue(BedBlock.PART, BedPart.HEAD), 18);
+                Mob sleeper = (i == 3 ? ModEntities.SOLDIERS.get(SoldierType.KNIGHT).get() : i == 1 ? ModEntities.CITIZEN.get() : ModEntities.VILLAGER.get()).create(level, EntitySpawnReason.COMMAND);
+                sleeper.setUUID(new UUID(0x4C455554L, (80L + i) * 7919L + 13));
+                if (sleeper instanceof VillagerEntity villager) {
+                    villager.setProfession(i == 0 ? VillageProfession.SHEPHERD : VillageProfession.SCRIBE);
+                } else if (sleeper instanceof CitizenEntity citizen) {
+                    citizen.setProfession(Profession.FARMER);
+                    citizen.setVariant(Profession.FARMER.variants() - 1);
+                }
+                // (gleich dort, wo er liegen wird: sonst gleitet er noch hin)
+                RulerShowcase.place(level, sleeper, new Vec3(foot.getX() + 0.5, stage.y + 0.6875, foot.getZ() - 0.5), 0.0f, true);
+                sleeper.setCustomNameVisible(false);
+                sleeper.startSleeping(foot.north());
+            }
+        }));
+        steps.add(RulerShowcase.at(stage, 3.4, 3.0, 4.6, 0.4, 0.4, 0.6));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.screenshot("alltag_schlaf"));
+        steps.add(RulerShowcase.at(stage, 0.5, 2.3, 2.2, 0.0, 0.7, 0.5));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.screenshot("alltag_schlaf_nah"));
+        steps.add(Step.server(level -> {
+            RulerShowcase.clear(level, stage);
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(OX - 5.0, stage.y, OZ - 1.0), BlockPos.containing(OX + 5.0, stage.y, OZ + 2.0))) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
+            }
+            citizen(level, stage, Profession.values()[1], true, 311, -1.35, 0.0, 0.0f, true);
+            citizen(level, stage, Profession.values()[3], false, 312, -0.45, 0.0, 0.0f, true);
+            villager(level, stage, VillageProfession.values()[4], true, 313, 0.45, 0.0, 0.0f, true);
+            villager(level, stage, VillageProfession.values()[6], false, 314, 1.35, 0.0, 0.0f, true);
+        }));
+        steps.add(RulerShowcase.at(stage, 0.0, 1.62, 2.4, 0.0, 1.5, 0.0));
+        steps.add(Step.waitTicks(50));
+        film(steps, stage, "film_alltag_blinzeln", 120, f -> { }, t -> new Vec3[] {new Vec3(0.0, 1.62, 2.4), new Vec3(0.0, 1.52, 0.0)});
         steps.add(Step.command("time set 2200"));
         steps.add(Step.server(level -> RulerShowcase.clear(level, stage)));
     }

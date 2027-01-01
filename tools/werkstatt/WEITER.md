@@ -138,7 +138,7 @@ Zu 1.0.12 fragte ich: Geht der Rucksack in der Hand mit EINEM Klick auf? Ist er 
 Grundsätze von ihm: „Immer weiter bis du fertig bist.“ · „Nutze so viele Agenten wie möglich!“ · „Achte auf deine Limits und mach automatisch weiter“ · „Lieber zu schön als 8 mal Hässlich“ · Bestehende Welten müssen weiterlaufen · schwer, aber nicht zu viel ·
 Keine Nazirunen, Pentagramme, religiösen Zeichen · Bedrock 1:1 wie Java, der Quelltext von Java ist der Maßstab · Version 2.0 erst nach Bedrock.
 
-## 2.0 (pausiert): seine Auswahl
+## 2.0: seine Auswahl (der genaue Wortlaut der Karten steht in `WAHL_2_0.md`)
 R1 Kampf: Rüstung bricht sichtbar; Zeitlupe beim Todesstoß; Rapier; Kampfstab; Blasrohr; Donnerbüchse; Waffen aus Drachenknochen; Gegner blocken/kontern, holen Hilfe, lernen dazu. R2 Drachen: Sattel für zwei; Wappen am Drachen; Satteltaschen; Drache gegen Drache;
 Flugkunststücke; Abspringen im Kampf; feindliche Drachenreiter; eigener Charakter; Narben und Zeichen; Kristall-, Knochen-, Zwerg-, zweiköpfiger Drache; Drachenhorst als Bau; Drachenpfleger; Wilde überfallen Dörfer, horten Gold, kämpfen um Reviere; fremdfärben.
 R3 Krieg: Reiche gegen Reiche; Schlachtfelder bleiben; Mauern stürzen ein; Aushungern; Kanonen auf Türmen; Wachhunde; Fahnenträger; Kriegshunde; Streitwagen; Kampfmagier; Meuchler; Mut und Angst; Hauptleute mit Namen; Orden und Ehrungen; Gefallene ehren; Pulverfässer;

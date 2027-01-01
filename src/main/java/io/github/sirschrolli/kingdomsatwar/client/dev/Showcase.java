@@ -170,6 +170,7 @@ final class Showcase {
                 case "alltag_platz" -> CivilShowcase.square(steps);
                 case "alltag_arbeit" -> CivilShowcase.work(steps);
                 case "alltag_besonders" -> CivilShowcase.special(steps);
+                case "alltag_nacht" -> CivilShowcase.night(steps);
                 case "alltag_tempo" -> CivilShowcase.pace(steps);
                 case "alltag_taverne" -> CivilShowcase.tavern(steps);
                 case "alltag_film" -> CivilShowcase.parade(steps);
