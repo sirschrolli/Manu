@@ -727,14 +727,14 @@ index 00000000..249197bf
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 58f4c7b4..13f2a594 100644
+index 58f4c7b4..f1b9e59a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 @@ -165,6 +165,8 @@ final class Showcase {
                  case "triumph_feier" -> HonourShowcase.triumph(steps, false);
                  case "dorf_ruine" -> RuinShowcase.village(steps);
                  case "fluechtlinge" -> RuinShowcase.refugees(steps);
-+                case "hof" -> CourtShowcase.court(steps);
++                case "hof_halten" -> CourtShowcase.court(steps);
 +                case "herold" -> CourtShowcase.herald(steps);
                  case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                  case "truppen" -> RealmTroopShowcase.portraits(steps);
@@ -3807,14 +3807,14 @@ index 00000000..f5e9f45b
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
-index 052c0e46..557858a9 100644
+index 052c0e46..e9c58b0a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 @@ -664,6 +664,14 @@ final class ModAdvancements extends AdvancementSubProvider {
                  .text("A Roof over Their Heads", "Ein Dach über dem Kopf", "Take refugees into your settlement", "Nimm Flüchtlinge in deiner Siedlung auf");
          node("kingdoms/rebuilt", "kingdoms/refuge", vanilla(Items.SCAFFOLDING)).challenge().when("rebuilt", p -> granted())
                  .text("Out of the Ashes", "Aus der Asche", "Rebuild a village that was burnt down in the war", "Baue ein Dorf wieder auf, das im Krieg niedergebrannt wurde");
-+        node("kingdoms/court", "kingdoms/hot_meal", item(ModBlocks.THRONE)).when("held", p -> granted())
++        node("kingdoms/court", "kingdoms/hot_meal", () -> io.github.sirschrolli.kingdomsatwar.registry.ModBlocks.THRONE.get()).when("held", p -> granted())
 +                .text("The Audience Is Open", "Die Audienz ist eröffnet", "Sit down on your own throne in daylight and hear your people", "Setz dich bei Tag auf deinen eigenen Thron und hör deine Leute an");
 +        node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
 +                .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
