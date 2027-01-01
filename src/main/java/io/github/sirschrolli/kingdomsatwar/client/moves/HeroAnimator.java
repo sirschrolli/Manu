@@ -8,6 +8,8 @@ import io.github.sirschrolli.kingdomsatwar.client.dragon.DragonRiders;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
 import io.github.sirschrolli.kingdomsatwar.entity.SeatEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.dragon.DragonEntity;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.Choreography;
+import io.github.sirschrolli.kingdomsatwar.festival.fair.Revel;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
@@ -44,7 +46,9 @@ final class HeroAnimator {
 
     /** Wo er ist: Dazwischen wird übergeblendet. */
     private enum Ground {
-        LAND, CLIMB, WATER, SWIM, CRAWL, GLIDE, RIDE, DRAGON, SIT, FLAT, ROW, HANG;
+        LAND, CLIMB, WATER, SWIM, CRAWL, GLIDE, RIDE, DRAGON, SIT, FLAT, ROW, HANG,
+        /** Er macht auf dem Dorffest mit: im Reigen, im Sack, beim Wettessen. */
+        REVEL;
 
         boolean seated() {
             return this == RIDE || this == DRAGON || this == SIT || this == FLAT || this == ROW;
@@ -52,7 +56,7 @@ final class HeroAnimator {
 
         /** Beide Arme gehören der Bewegung, die Waffe geht nur mit. */
         boolean busy() {
-            return this == CLIMB || this == SWIM || this == CRAWL || this == GLIDE || this == HANG;
+            return this == CLIMB || this == SWIM || this == CRAWL || this == GLIDE || this == HANG || this == REVEL;
         }
     }
 
@@ -366,7 +370,7 @@ final class HeroAnimator {
         boolean stands = this.ground == Ground.LAND || this.ground == Ground.WATER;
         this.square += ((stands ? Math.max(aims, ready) : 0.0f) - this.square) * this.follow(dt, fresh, 0.35f);
         float share = this.follow(dt, fresh, 0.45f);
-        boolean flat = this.ground == Ground.SWIM || this.ground == Ground.CRAWL || this.ground == Ground.GLIDE;
+        boolean flat = this.ground == Ground.SWIM || this.ground == Ground.CRAWL || this.ground == Ground.GLIDE || this.ground == Ground.REVEL;
         this.yawShare += ((flat ? 0.0f : aims > 0.0f ? 1.0f : Mth.lerp(ready, 0.30f, 0.65f)) - this.yawShare) * share;
         this.pitchShare += ((flat ? 0.0f : aims > 0.0f ? this.use == Use.NONE && !points ? 0.75f : 1.0f : Mth.lerp(ready, 0.10f, 0.35f)) - this.pitchShare) * share;
         this.body.show(this.base, dt, fresh);
@@ -376,7 +380,10 @@ final class HeroAnimator {
     private void where(LivingEntity entity, HumanoidRenderState state, boolean fresh) {
         Ground was = this.ground;
         Entity vehicle = entity.getVehicle();
-        if (vehicle != null) {
+        this.revel = entity instanceof Player player ? Revel.of(player) : Revel.NONE;
+        if (!this.revel.is(Revel.Kind.NONE)) {
+            this.ground = Ground.REVEL;
+        } else if (vehicle != null) {
             this.ground = vehicle instanceof DragonEntity dragon ? dragon.grips() ? Ground.HANG : Ground.DRAGON
                     : vehicle instanceof AbstractBoat boat ? boat.getPaddleState(0) || boat.getPaddleState(1) ? Ground.ROW : Ground.FLAT
                     : vehicle instanceof SeatEntity ? Ground.SIT : vehicle instanceof AbstractMinecart || !(vehicle instanceof LivingEntity) ? Ground.FLAT : Ground.RIDE;
@@ -617,6 +624,7 @@ final class HeroAnimator {
             case CRAWL -> this.plain("kriecht", this.loop, this.base);
             case GLIDE -> this.plain("gleitet", this.loop, this.base);
             case HANG -> this.plain("faellt", this.loop, this.base);
+            case REVEL -> this.revels(entity, state);
             case RIDE -> {
                 this.plain("reitet", this.loop, this.base);
                 float fast = Mth.clamp((this.speed - 0.16f) / 0.14f, 0.0f, 1.0f);
@@ -645,6 +653,30 @@ final class HeroAnimator {
             clip(this.digging).sample(this.loop, this.act);
             this.over(this.act, this.legs());
         }
+    }
+
+    private Revel revel = Revel.NONE;
+    private String figure = "";
+
+    /** Auf dem Dorffest: im Takt der Musik, im Sack (am Boden oder in der Luft) oder über den Teller gebeugt. */
+    private void revels(LivingEntity entity, HumanoidRenderState state) {
+        double ticks = entity.level().getGameTime() - 1 + state.partialTick - this.revel.since();
+        String name;
+        float at = this.time;
+        switch (this.revel.kind()) {
+            case DANCE -> {
+                double beat = Choreography.beat(ticks);
+                name = Choreography.figure(beat).clip;
+                at = (float) Choreography.phase(beat) * clip(name).ticks;
+            }
+            case SACK -> name = entity.onGround() ? "sack_steht" : "sack_fliegt";
+            default -> name = ticks < 0.0 ? "steht" : "wettisst";
+        }
+        if (!name.equals(this.figure)) {
+            this.body.cut(4.0f);
+            this.figure = name;
+        }
+        this.plain(name, at, this.base);
     }
 
     /** Nimmt einen Arm samt dem, was er hält, aus {@code from}. */

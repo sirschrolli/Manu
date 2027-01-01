@@ -40,7 +40,7 @@ import org.joml.Vector3f;
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
 public class FestivalRenderer extends EntityRenderer<FestivalEntity, FestivalRenderer.State> {
-    private static final Identifier GARLAND = KingdomsAtWar.id("textures/entity/festival/garland.png");
+    static final Identifier GARLAND = KingdomsAtWar.id("textures/entity/festival/garland.png");
     /** Abstand der Wimpel an der Schnur, ihre Breite und Länge (in Blöcken). */
     private static final float SPACING = 0.6f;
     private static final float WIDTH = 0.44f;
@@ -186,8 +186,11 @@ public class FestivalRenderer extends EntityRenderer<FestivalEntity, FestivalRen
 
     /** Eine Kette von Mast zu Mast: die Schnur und daran die Wimpel. */
     private static void garland(PoseStack.Pose pose, VertexConsumer buffer, State state, Vec3 from, Vec3 to, int index, int light) {
-        Vec3 a = from.add(0.0, FestivalEntity.HANG, 0.0);
-        Vec3 b = to.add(0.0, FestivalEntity.HANG, 0.0);
+        string(pose, buffer, state, from.add(0.0, FestivalEntity.HANG, 0.0), to.add(0.0, FestivalEntity.HANG, 0.0), index, light);
+    }
+
+    /** Dieselbe zwischen zwei Punkten (auch über dem Ziel beim Sackhüpfen). */
+    static void string(PoseStack.Pose pose, VertexConsumer buffer, State state, Vec3 a, Vec3 b, int index, int light) {
         double span = a.distanceTo(b);
         double sag = FestivalEntity.sag(span);
         Vec3 flat = new Vec3(b.x - a.x, 0.0, b.z - a.z);

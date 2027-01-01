@@ -1327,6 +1327,7 @@ public final class ModEntities {
         event.put(Envoys.INSURGENT.get(), io.github.sirschrolli.kingdomsatwar.war.holding.InsurgentEntity.createAttributes().build());
         event.put(Uprooted.DISPLACED.get(), io.github.sirschrolli.kingdomsatwar.war.ruin.DisplacedEntity.createAttributes().build());
         event.put(Courtiers.COURTIER.get(), io.github.sirschrolli.kingdomsatwar.court.CourtierEntity.createAttributes().build());
+        event.put(Fairground.REVELLER.get(), io.github.sirschrolli.kingdomsatwar.court.CourtierEntity.createAttributes().build());
         event.put(Tourneys.TOURNEY_KNIGHT.get(), io.github.sirschrolli.kingdomsatwar.tourney.TourneyKnightEntity.createAttributes().build());
         event.put(CITIZEN.get(), io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.createAttributes().build());
         event.put(VILLAGER.get(), io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerEntity.createAttributes().build());

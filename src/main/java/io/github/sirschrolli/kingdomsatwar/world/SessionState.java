@@ -43,7 +43,7 @@ public final class SessionState {
             "war.holding.Uprisings: BARS",
             "war.honour.Triumph: RUNNING",
             "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
-            "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD",
+            "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD", "festival.fair.Fairs: FAIRS",
             "war.feud.RealmChart: JOBS",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",

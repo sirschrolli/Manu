@@ -152,6 +152,9 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
         return false;
     }
 
+    /** Steht er im Bild woanders als in der Welt, oder gibt ihm eine Musik den Takt vor? Dann kommt das hier dazu, bevor seine Haltung ausgerechnet wird. */
+    void adjust(T mob, TroopRenderState state, float partialTicks) {}
+
     /** Eine Geste, die er gerade macht ({@code null}: keine); {@code at[0]}: wie weit sie ist (0 bis 1). */
     @Nullable String gesture(T mob, float partialTicks, float[] at) {
         return null;
@@ -160,6 +163,7 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
     @Override
     public void extractRenderState(T soldier, TroopRenderState state, float partialTicks) {
         super.extractRenderState(soldier, state, partialTicks);
+        this.adjust(soldier, state, partialTicks);
         boolean asleep = state.hasPose(Pose.SLEEPING);
         String kind = asleep ? ASLEEP : this.motions(soldier);
         String weapon = asleep ? "" : this.weapon(soldier);
@@ -188,7 +192,7 @@ abstract class WardrobeRenderer<T extends Mob> extends MobRenderer<T, TroopRende
         }
         boolean loops = this.move(soldier, state, track, motion, time, partialTicks, asleep);
         RulerAnimator.Input in = state.input;
-        Vec3 at = soldier.getPosition(partialTicks);
+        Vec3 at = new Vec3(state.x, state.y, state.z);
         in.time = time;
         state.sitting = soldier.isPassenger();
         in.x = at.x;

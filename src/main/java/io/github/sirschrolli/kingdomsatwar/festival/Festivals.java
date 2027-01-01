@@ -199,6 +199,12 @@ public final class Festivals {
                 v -> !v.isVampire() && v.getVillageCenter() != null)) {
             squares.putIfAbsent(villager.getVillageCenter(), villager.getVillageName());
         }
+        // auch die eigene Siedlung feiert, rund um ihr Banner (seit 2.0)
+        for (io.github.sirschrolli.kingdomsatwar.economy.town.Town town : io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).all()) {
+            if (town.hasBanner() && town.dimension() == level.dimension() && town.banner().closerToCenterThan(player.position(), REACH)) {
+                squares.putIfAbsent(town.banner().below(), town.name());
+            }
+        }
         for (Map.Entry<BlockPos, String> square : squares.entrySet()) {
             BlockPos center = square.getKey();
             if (level.isLoaded(center) && level.getEntitiesOfClass(FestivalEntity.class, new AABB(center).inflate(8.0)).isEmpty()) {

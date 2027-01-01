@@ -671,7 +671,7 @@ public final class Court {
     }
 
     /** Fester Boden an dieser Stelle, höchstens {@code deep} Blöcke tiefer oder drei höher; draußen auch auf der Oberfläche. */
-    static @Nullable Vec3 ground(ServerLevel level, Vec3 at, int deep) {
+    public static @Nullable Vec3 ground(ServerLevel level, Vec3 at, int deep) {
         int x = Mth.floor(at.x);
         int z = Mth.floor(at.z);
         int y = Mth.floor(at.y + 0.01);

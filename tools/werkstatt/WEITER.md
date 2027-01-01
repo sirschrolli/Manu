@@ -1,9 +1,9 @@
-# Stand 1.1.2027, 8:35 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 22
+# Stand 1.1.2027, 11:30 – Bedrock-Addon 1.0.16, Java 1.1.6 und Java 2.0 Vorschau 25 (26 wird gerade gebaut)
 
-**Woran gerade gearbeitet wird:** Teil 10, der Krieg (`KRIEG_2_0.md`: seine Antworten, Bauplan, Stand; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`). Geschickt: Hauptleute und Kanonen (Vorschau 17), Reiche gegen Reiche (18), Aushungern (19), Burgen verwalten (21).
-**In Arbeit: Vorschau 23 „Flüchtlinge und Wiederaufbau“** (`war/ruin`: Ruin, Arson, Ruins, Refugees, DisplacedEntity; Fenster `client/army/RefugeeScreen`, `RuinScreen`; Texte `datagen/RuinLang`; Vorführung `RuinShowcase`, Szenen `dorf_ruine` in der echten Welt und `fluechtlinge`). **Danach Vorschau 24 „Hof halten“** (`court`: Audienz auf dem eigenen Thron, Gericht mit Zeugen, Beinamen, Herold), dann weiter aus Fragerunde 5 (`WAHL_2_0.md`): Adelsfamilien, Gefahren, Feste.
+**Woran gerade gearbeitet wird:** Das Königreich (`KOENIGREICH_2_0.md`; alle seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`). Der Krieg (Teil 10, `KRIEG_2_0.md`) ist mit Vorschau 23 ganz gebaut. Geschickt: Flüchtlinge und Wiederaufbau (23), Hof halten (24), Adel und Verrat (25).
+**In Arbeit: Vorschau 26 „Dorffest mit Tanz und Spielen“** (Paket `festival/fair`, Steuerung `client/festival/RevelClient`, Darstellung `client/renderer/festival`, Modelle `tools/kueche/rummel.py`, Musik `tools/audio/fest_music.py`, Bewegungen `tools/entitygen/rulers/truppen_alltag.py` und `held/feste.py`; Vorführungen `festtanz`, `festspiele`; Spieltests `fair_*`). **Danach** Vorschau 27 Jahrmarkt, 28 Hofball und Große Krönung, dann Diplomatie, Diebesgilde, Arena, Hängende Gärten.
 
-**Noch kein Urteil von ihm** zu Vorschau 16 bis 22 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zu Vorschau 16 bis 25 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,12 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 25 – Adel und Verrat** (1.1.2027, 10:34; Commit dd04f7c6, beide Läufe grün; `kingdomsatwar-2.0.0-vorschau25.jar`, 255 MB; dazu „Java 2.0 Vorschau 25 Adel und Verrat.mp4“).
+  `court/Nobles` (zehn Häuser, Eid, Abgaben, Forderungen, Treue), `court/Plots` (drei Verdächtige, drei Hinweise, Anklage, Attentäter), Fenster `client/army/NobleScreen`, `/kaw adel` (zum Ausprobieren `schwur <haus>`, `treue <haus> <wert>`, `verschwoerung`, `treffen`, `attentat`). Netzwerk-Fassung 45. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
+  **Lehre:** Wer 1,95 hoch ist, kommt hinter einer zwei Blöcke hohen Tür nicht auf einen Teppich (er müsste im Türrahmen den Kopf einziehen). In Vorschau 24 hingen die Gäste deshalb im Tor des Thronsaals. Menschen sind jetzt 1,85 hoch (`ModEntities.PERSON`), Spieltest `court_door`.
+- **Java 2.0 Vorschau 24 – Hof halten** (1.1.2027, 10:04; Commit 5152cd04, PR-Lauf 53114490795 grün; `kingdomsatwar-2.0.0-vorschau24.jar`; dazu „Java 2.0 Vorschau 24 Hof halten.mp4“, um 10:15 noch einmal ohne stehende Bilder geschickt). Audienz, Gericht, Herold, Beinamen (Paket `court`, `/kaw hof`). Netzwerk-Fassung 44. **Offen: sein Urteil.**
+- **Java 2.0 Vorschau 23 – Flüchtlinge und Wiederaufbau** (1.1.2027, 9:40; Commit 4d716240; `kingdomsatwar-2.0.0-vorschau23.jar`; dazu „Java 2.0 Vorschau 23 Flüchtlinge und Wiederaufbau.mp4“, um 10:15 noch einmal geschickt). Paket `war/ruin`. Netzwerk-Fassung 43. **Offen: sein Urteil.**
+  **Lehre:** Ein Filmplan, der länger ist als seine Aufnahme, lässt das letzte Bild stehen; `filmbau.py` kürzt solche Szenen jetzt selbst und sagt es.
 - **Java 2.0 Vorschau 22 – Orden, Ehrenmal und Triumphzug** (1.1.2027, 8:33; Commit b4d3bbe8, PR-Lauf 53104998410 grün; `kingdomsatwar-2.0.0-vorschau22.jar`, 254 MB; dazu „Java 2.0 Vorschau 22 Orden und Triumphzug.mp4“).
   Paket `war/honour`: fünf Heldentaten und Orden, Buch der Gefallenen, Gebäude Ehrenmal (Wächter aus Bronze, Namenstafeln, Feuerschalen), Triumphzug (`/kaw triumph`, zum Ausprobieren `/kaw triumph sieg`, `/kaw orden krone|schild|baer|schwerter|turm`). Netzwerk-Fassung 42. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil.**
   **Lehre:** Ob ein Mitspieler am Boden steht, erfährt der Client erst, wenn der sich bewegt; wer schon dastand, hing mit gebeugten Knien in der Luft (behoben mit Vorschau 23, `HeroAnimator.stands`).

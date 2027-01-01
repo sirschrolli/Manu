@@ -100,6 +100,10 @@ public final class RulerAnimator {
         public @Nullable String gait;
         /** Statt des gewöhnlichen Stehens dies (ein Gefangener kniet). */
         public @Nullable String stance;
+        /** Die Zeit in dieser Haltung, wenn sie im Takt einer Musik läuft (NaN: sein Alter). */
+        public float stanceTime = Float.NaN;
+        /** Er bleibt in seiner Haltung, auch wenn er dabei von der Stelle kommt (im Tanz, im Sack). */
+        public boolean still;
         /** So läuft er, wenn er es eilig hat ({@code null}: wie immer; gilt nicht, solange {@link #gait} einen eigenen Gang vorgibt). */
         public @Nullable String run;
         /** So lange (Ticks) geht eine Haltung in die nächste über. */
@@ -253,8 +257,8 @@ public final class RulerAnimator {
         float fz = Mth.cos(yaw);
         float ahead = (float) (in.dx * fx + in.dz * fz);
         float aside = (float) (in.dx * fz - in.dz * fx);
-        float speed = Mth.sqrt(ahead * ahead + aside * aside);
-        float follow = fresh ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.35f);
+        float speed = in.still ? 0.0f : Mth.sqrt(ahead * ahead + aside * aside);
+        float follow = fresh || in.still && this.moving < 0.02f ? 1.0f : 1.0f - (float) Math.exp(-dt * 0.35f);
         float want = Mth.clamp(speed / 0.05f, 0.0f, 1.0f);
         this.moving += (want - this.moving) * follow;
         this.running += (Mth.clamp((ahead - 0.17f) / 0.06f, 0.0f, 1.0f) - this.running) * follow;
@@ -285,7 +289,7 @@ public final class RulerAnimator {
         }
         this.gait = (this.gait + dt * speed / Math.max(0.4f, stride * in.scale)) % 1.0f;
 
-        idle.sample(in.time, this.base);
+        idle.sample(Float.isNaN(in.stanceTime) ? in.time : in.stanceTime, this.base);
         if (this.moving > 0.002f && total > 1.0e-3f) {
             float[] step = this.actBuffer();
             float done = 1.0f - this.moving;
@@ -613,6 +617,20 @@ public final class RulerAnimator {
         this.forward(this.pose);
         stack.translate(this.place[i].x / 16.0f, this.place[i].y / 16.0f, this.place[i].z / 16.0f);
         stack.rotate(this.turn[i]);
+    }
+
+    /** Wo dieser Knochen in einer Schleife nacheinander ist ({@code n} Stellen, im Rahmen des Modells) – die Hände eines Jongleurs. */
+    static Vector3f[] path(RulerMotion motion, String clip, String bone, int n) {
+        RulerAnimator probe = new RulerAnimator(motion);
+        RulerMotion.Clip move = motion.clip(clip, "steht");
+        int which = Math.max(0, motion.bone(bone));
+        Vector3f[] out = new Vector3f[n];
+        for (int i = 0; i < n; i++) {
+            move.sample(move.ticks * i / n, probe.pose);
+            probe.forward(probe.pose);
+            out[i] = new Vector3f(probe.place[which]);
+        }
+        return out;
     }
 
     /** Wo ein Knochen gerade ist (Blöcke, vom Fuß des Herrschers aus) – für Teilchen und Vorführungen. */

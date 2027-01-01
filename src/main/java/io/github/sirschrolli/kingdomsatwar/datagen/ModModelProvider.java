@@ -534,6 +534,10 @@ public class ModModelProvider extends ModelProvider {
         // Kanonenkugel und Pulverfass: im Inventar ein Bild, sonst das Ding selbst (tools/wesen/kanone_bilder.py)
         solid(items, ModItems.CANNONBALL.get());
         solid(items, io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL.get());
+        // die Preise vom Dorffest (seit 2.0): in der Hand plastisch, der Kranz nur auf dem Kopf
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.HORSESHOE.get(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART.get(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.FLOWER_WREATH.get(), true);
         solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
         Identifier plainBlueprint = ModelTemplates.FLAT_ITEM.create(ModItems.BLUEPRINT.get(), TextureMapping.layer0(ModItems.BLUEPRINT.get()),
@@ -1121,6 +1125,16 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(
                 new net.minecraft.client.renderer.item.properties.select.DisplayContext(), dish,
                 net.minecraft.client.data.models.model.ItemModelUtils.when(pictures, flat)));
+    }
+
+    /** Ein Preis vom Dorffest: das fertige 3D-Modell {@code item/fair/<name>} überall außer im Inventar – oder ({@code worn}) nur auf dem Kopf. */
+    private static void fair(ItemModelGenerators items, Item item, boolean worn) {
+        var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        var model = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(
+                KingdomsAtWar.id("item/fair/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath()));
+        var when = java.util.List.of(worn ? net.minecraft.world.item.ItemDisplayContext.HEAD : net.minecraft.world.item.ItemDisplayContext.GUI);
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(),
+                worn ? flat : model, net.minecraft.client.data.models.model.ItemModelUtils.when(when, worn ? model : flat)));
     }
 
     /** Im Inventar das gezeichnete Bild, überall sonst das fertige 3D-Modell {@code item/siege/<name>}. */

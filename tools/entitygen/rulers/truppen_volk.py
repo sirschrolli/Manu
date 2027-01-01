@@ -594,6 +594,7 @@ ROLES = {
     "minstrel": _rolle("gaukler samt kraut", ("t_waist v_vest a_puffy n_hands b_sash l_hose", "h_beret+x_feathers h_chaperon h_beret+x_feather"),
                        (f"t_bodice v_vest a_puffy n_hands b_sash {ROCK}", "h_beret+x_feathers h_beret+x_feather")),
     "juggler": _rolle("gaukler papagei", ("t_waist a_puffy n_hands b_sash l_hose h_jester",), ("t_waist a_puffy n_hands b_sash l_hose h_jester",)),
+    "fire_eater": _rolle("papagei gaukler", (f"t_waist v_vest {ARM} b_sash l_cuffs h_chaperon",), (f"t_waist v_vest {ARM} b_sash l_cuffs h_chaperon",)),
     "child": _rolle("ocker moos erde see", (f"t_tunic s_tunic b_rope {ARM} l_wraps", "- - h_felt"), (f"t_bodice {ARM} b_cord {ROCK}", "- - h_kerchief")),
     "drover": _rolle("hirte ocker moos", (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_felt h_fur h_straw"), (f"t_waist v_vest {ARM} b_wide l_cuffs k_purse", "h_kerchief h_straw")),
 }

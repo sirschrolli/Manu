@@ -1477,6 +1477,13 @@ final class ModAdvancements extends AdvancementSubProvider {
         node("adventure/festival_year", "adventure/village_festival", vanilla(Items.FIREWORK_ROCKET)).goal().when("year", p -> granted())
                 .text("A Year of Festivals", "Ein Jahr voller Feste", "Celebrate the May Day, Midsummer, Harvest and Lights festivals",
                         "Feiere Maifest, Sonnwendfest, Erntedankfest und Lichterfest");
+        // Tanz und Spiele (seit 2.0)
+        node("adventure/danced", "adventure/village_festival", vanilla(Items.POPPY)).when("danced", p -> granted())
+                .text("Two Left Feet", "Zwei linke Füße", "Join the round dance at a village fair", "Tanz auf einem Dorffest im Reigen mit");
+        node("adventure/fair_won", "adventure/village_festival", vanilla(Items.BELL)).when("won", p -> granted())
+                .text("Ding!", "Ding!", "Win a game at a village fair", "Gewinn ein Spiel auf einem Dorffest");
+        node("adventure/fair_champion", "adventure/fair_won", vanilla(Items.PUMPKIN_PIE)).challenge().when("all", p -> granted())
+                .text("King of the Fair", "Festkönig", "Win all four games on the same festival", "Gewinn auf demselben Fest alle vier Spiele");
         // Küche und Taverne
         node("adventure/home_cooking", "adventure/root", ModItems.VEGETABLE_STEW).any()
                 .when("stew", p -> p.eat(ModItems.VEGETABLE_STEW.get())).when("meat_pie", p -> p.eat(ModItems.MEAT_PIE.get()))

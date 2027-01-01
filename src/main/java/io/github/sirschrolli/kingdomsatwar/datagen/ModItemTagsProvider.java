@@ -598,6 +598,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         // die Küche der Welten (1.16)
         add(Tags.Items.FOODS_BREAD, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.PRETZEL, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.HARDTACK);
         add(Tags.Items.FOODS_CANDY, io.github.sirschrolli.kingdomsatwar.registry.Cuisine.STAR_CANDY);
+        add(Tags.Items.FOODS_COOKIE, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART);
         // die Rossharnische (2.5.1): gefärbt mit Schabracke, im Kessel wieder abzuwaschen
         for (var barding : io.github.sirschrolli.kingdomsatwar.registry.Knights.bardings()) {
             add(io.github.sirschrolli.kingdomsatwar.registry.ModTags.Items.BARDINGS, barding);

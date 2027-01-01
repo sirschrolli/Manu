@@ -26,9 +26,15 @@ final class CitizenGoals {
 
     /** Feierabend dieses Bürgers: der Baumeister am Abend, alle anderen am Nachmittag. */
     static long workUntil(CitizenEntity citizen) {
-        return citizen.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.BUILDER
-                ? CitizenEntity.BUILDER_UNTIL : CitizenEntity.WORK_UNTIL;
+        if (citizen.getProfession() == io.github.sirschrolli.kingdomsatwar.economy.town.Profession.BUILDER) {
+            return CitizenEntity.BUILDER_UNTIL;
+        }
+        // an einem Festtag wird nur am Vormittag gearbeitet, dann gehen alle zum Fest am Banner (seit 2.0)
+        return io.github.sirschrolli.kingdomsatwar.festival.Festivals.active(citizen.level()) != null ? Math.min(FESTIVE, CitizenEntity.WORK_UNTIL) : CitizenEntity.WORK_UNTIL;
     }
+
+    /** Bis wann an einem Festtag gearbeitet wird: halb zwölf. */
+    private static final long FESTIVE = 5500L;
 
     /** Arbeitszeit: vom Morgen bis zum Feierabend. */
     static boolean workHours(CitizenEntity citizen) {

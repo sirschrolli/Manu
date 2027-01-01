@@ -446,6 +446,17 @@ def tanz() -> list[Clip]:
                       lh=(9.6, 4.6, -3.2), lup=(0.55, -0.35, -0.75), lelb=(0.9, 0.3, 0.3), fr=(-2.6, 4.2, 22, 14, 0), fl=(2.6, -4.8, 6, 0, 0))
     c.to(5, weit, "strike").mark("hit", c.t - 1.0).hold(15, weit.but(hip=(0, 1.5, -1.6), chest=(9, 0, 0))).to(10, fackel).hold(4)
     out.append(c)
+    out.append(breathe("haelt_fackel", fackel, 58, amp=0.9, weapon=0.4, weight=0.5))
+    # Wettessen: über den Tisch gebeugt, abwechselnd mit beiden Händen vom Teller in den Mund
+    tisch = S.but(hip=(0, 0.9, 1.5), hipr=(13, 0, 0), belly=(7, 0, 0), chest=(11, 0, 0), look=(2, 0, 0), fr=(-2.6, 1.6, 16, 0, 0), fl=(2.6, 0.4, 12, 0, 0), rh=(-2.0, 2.0, -10.0), rup=(0.30, -0.60, -0.74), redge=(0, 0.7, -0.7), relb=(-0.95, 0.5, 0.1),
+                  lh=(2.0, 2.0, -10.0), lup=(-0.30, -0.60, -0.74), ledge=(0, 0.7, -0.7), lelb=(0.95, 0.5, 0.1))
+
+    def stopft(a):
+        r, l = 0.5 - 0.5 * math.cos(a), 0.5 + 0.5 * math.cos(a)
+        r, l = r * r * (3 - 2 * r), l * l * (3 - 2 * l)
+        weg = lambda k, sx: (sx * (1.0 - 1.4 * k), 3.4 - 6.0 * k, -2.2 + 4.6 * k - 1.6 * math.sin(math.pi * k))
+        return dict(rh=weg(r, -1), lh=weg(l, 1), look=(4 * math.cos(2 * a), 5 * math.sin(a), 3 * math.sin(a)), chest=(1.5 * math.cos(2 * a), 5 * math.sin(a), 0), hip=(0, 0.2 * math.cos(2 * a), 0))
+    out.append(kreis("wettisst", tisch, 10, stopft, amp=0.2))
     # im Sack: beide Beine zusammen, in die Knie, und hopp
     sack = S.but(hip=(0, 0.6, 0.2), hipr=(4, 0, 0), chest=(5, 0, 0), look=(-5, 0, 0), rh=(-5.6, 7.6, -4.6), rup=(0.18, -0.90, -0.40), redge=(0.95, 0.2, 0.0), relb=(-0.9, -0.2, 0.5),
                  lh=(5.6, 7.6, -4.6), lup=(-0.18, -0.90, -0.40), ledge=(-0.95, 0.2, 0.0), lelb=(0.9, -0.2, 0.5), fr=(-1.3, 0.0, 2, 0, 0), fl=(1.3, 0.0, 2, 0, 0))

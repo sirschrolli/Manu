@@ -246,11 +246,14 @@ public class FestivalEntity extends Entity {
             this.discard();
             return;
         }
+        // Tanz, Spiele und Gaukler (seit 2.0)
+        io.github.sirschrolli.kingdomsatwar.festival.fair.Fairs.tick(level, this);
         if (Festivals.time(level) >= Festivals.FIREWORKS && --this.nextRocket <= 0) {
             this.nextRocket = 70 + this.random.nextInt(150);
             this.firework(level, 1 + this.random.nextInt(2));
         }
     }
+
 
     /** Ist das Fest vorbei (oder schon ein anderer Tag)? */
     public boolean over(ServerLevel level) {

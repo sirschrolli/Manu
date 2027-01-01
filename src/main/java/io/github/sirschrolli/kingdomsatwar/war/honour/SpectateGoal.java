@@ -60,7 +60,10 @@ public class SpectateGoal extends Goal {
             this.cheer(0);
             if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
                 this.repath = 12;
-                this.citizen.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.25);                 // (etwas schneller als der Zug, sonst käme er nie nach vorn)
+                var path = this.citizen.getNavigation().createPath(net.minecraft.core.BlockPos.containing(spot), 0);
+                if (path != null) {
+                    this.citizen.getNavigation().moveTo(path, 1.25);                               // (etwas schneller als der Zug, sonst käme er nie nach vorn)
+                }
             }
             return;
         }

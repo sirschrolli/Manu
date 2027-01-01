@@ -169,6 +169,9 @@ final class Showcase {
                 case "ausrufer" -> CourtShowcase.herald(steps);
                 case "adel" -> NobleShowcase.houses(steps);
                 case "verrat" -> NobleShowcase.treason(steps);
+                case "festtanz" -> FairShowcase.dance(steps);
+                case "festspiele" -> FairShowcase.games(steps);
+                case "festhufeisen" -> FairShowcase.horseshoes(steps);
                 case "stadt_belagert" -> WarPlanShowcase.ring(steps);
                 case "truppen" -> RealmTroopShowcase.portraits(steps);
                 case "truppen_kampf" -> RealmTroopShowcase.attacks(steps);

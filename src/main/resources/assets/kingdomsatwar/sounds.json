@@ -22955,6 +22955,24 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.yeti.throw"
   },
+  "fair.ball": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:fair/ball",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.fair.ball"
+  },
+  "fair.dance": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:fair/dance",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.fair.dance"
+  },
   "hero.pat": {
     "subtitle": "subtitles.kingdomsatwar.hero.pat",
     "sounds": [

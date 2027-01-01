@@ -12,15 +12,23 @@ Gewählt: Audienz im Thronsaal „Leute bringen Bitten, du entscheidest“ · Ge
 - Los geht es auf jedem Thron im eigenen Land (oder in einer eroberten Burg), bei Tag. Jeden Tag neue Leute. Manche Antwort zeigt sich erst am nächsten Tag (`Promise`).
 - Zum Ausprobieren: `/kaw hof neu`, `/kaw hof bitte <id>`, `/kaw hof streit <id>`, `/kaw hof herold`.
 
-## 2. Adel und Verrat (Vorschau 25, geplant)
+## 2. Adel und Verrat (Vorschau 25)
 Gewählt: Adelsfamilien „Bringen Truppen, stellen aber Forderungen“ · Verschwörung „Finde den Verräter am Hof“ · Attentäter „Kommen nachts, Wachen können sie stoppen“.
 
-- Adelshäuser bieten in der Audienz ihre Treue an (Wappen, Gabe, Truppen). Alle paar Tage stellen sie eine Forderung (Fest, Geld, Amt, Partei ergreifen, Haus bauen). Treue steigt und fällt.
-- Sinkt die Treue eines Hauses zu tief, plant jemand am Hof deinen Sturz: ein Brief ohne Namen, drei Verdächtige, Spuren bei den Bürgern und nachts am Brunnen. Anklage auf dem Thron.
-- Wird der Verräter nicht gefunden (oder der Falsche beschuldigt), kommen nachts Attentäter (die vorhandenen `assassin` der Reiche). Soldaten in der Nähe entdecken sie.
+- `court/Nobles`: zehn Häuser (Wappen, Gabe, Leute, Preis des Eids), höchstens drei schwören; Abgaben jeden Tag, alle paar Tage eine Forderung in der Audienz, Treue 0 bis 100.
+- `court/Plots`: Sinkt die Treue eines Hauses zu tief, gibt es drei Verdächtige und drei Hinweise (Brief, Zeuge, nächtliches Treffen zum Anschleichen). Anklage auf dem Thron. Wird der Verräter nicht gefunden, kommen nachts zwei Attentäter; eigene Soldaten in der Nähe schlagen Alarm.
+- Fenster `client/army/NobleScreen` (`/kaw adel`), Texte `datagen/NobleLang`, Vorführungen `adel` und `verrat`, Spieltests `noble_oath`, `noble_plot`, `court_door`.
 
-## 3. Danach
-- Feste: Erntefest „Mit Spielen, Essen und Tanz“, Jahrmarkt „Buden, Gaukler und besondere Händler“, Hofball „Gäste aus allen Reichen im Schloss“, Große Krönung „Mit Umzug, Musik und Feuerwerk“.
+## 3. Dorffest mit Tanz und Spielen (Vorschau 26)
+Gewählt: Erntefest „Mit Spielen, Essen und Tanz“ (gilt für alle vier Dorffeste und an Festtagen auch für die eigene Siedlung, rund um ihr Banner).
+
+- `festival/fair/Fair` gehört zu einem Festplatz (`FestivalEntity`): sucht ebene, freie Stellen (`Ground`), baut nichts, verschwindet mit ihm. Wer dazugehört, wird nicht gespeichert.
+- Reigen (`Ring`, `Choreography`): acht Festgäste, drei Spielleute, Musik `fair.dance`; Server und Spiel rechnen dieselben Schritte nach dem Takt. Wer mittanzt (`Revel`, allen zugeschickt), wird von seinem eigenen Spiel geführt (`client/festival/RevelClient`), Schleichen hört auf.
+- Spiele: Hau den Lukas (`Striker`, Glühwürmchen), Sackhüpfen (`SackRace`, Takt beim Springen), Hufeisenwerfen (`Horseshoes`, `HorseshoeItem`, `HorseshoeEntity`), Wettessen (`PieContest`). Der erste Sieg je Spiel und Festtag bringt einen Preis (Lebkuchenherz, Blumenkranz, Hufeisen) und neun Bronze. Keine Rangliste (abgelehnt).
+- Zum Ausprobieren: `/kaw fest an` (oder `/kaw fest maifest|sonnwendfest|erntedankfest|lichterfest`), dann zu einem Dorf oder zum eigenen Banner.
+
+## 4. Danach
+- Feste: Jahrmarkt „Buden, Gaukler und besondere Händler“, Hofball „Gäste aus allen Reichen im Schloss“, Große Krönung „Mit Umzug, Musik und Feuerwerk“.
 - Diplomatie: Handelssperren „Druck machen ohne Krieg“, Geschenke und Geiseln „Frieden sichern wie im Mittelalter“, Reiche zerfallen „Alte Reiche gehen unter, neue entstehen“.
 - Gefahren: Diebesgilde „Bestehlen oder heimlich für dich arbeiten“.
 - Wunder: Große Arena „Kämpfe und Turniere vor Zuschauern“, Hängende Gärten „Terrassen voller Blumen und Wasser“.

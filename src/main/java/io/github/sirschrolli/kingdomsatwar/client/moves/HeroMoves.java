@@ -71,6 +71,7 @@ public final class HeroMoves {
             state.setRenderData(POSE, null);
             return;
         }
+        io.github.sirschrolli.kingdomsatwar.client.festival.RevelClient.stand(entity, human);
         Minecraft minecraft = Minecraft.getInstance();
         boolean viewed = entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson() && ModClientConfig.HERO_HANDS.get();
         state.setRenderData(POSE, ANIMATORS.computeIfAbsent(entity, HeroAnimator::new).update(entity, human, state.partialTick, viewed));

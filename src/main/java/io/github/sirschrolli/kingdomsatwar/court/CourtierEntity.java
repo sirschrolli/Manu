@@ -65,6 +65,8 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
         if (this.getNavigation() instanceof GroundPathNavigation navigation) {
             navigation.setCanOpenDoors(true);
         }
+        // (wer neben einem Thronsaal ankommt, muss erst an der Wand entlang zur Tür: So weit denkt ein Wesen sonst nicht voraus)
+        this.getNavigation().setMaxVisitedNodesMultiplier(4.0f);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -92,7 +94,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
     // Wer er ist
     // =====================================================================================
 
-    void become(String trade, String name, boolean female, @Nullable UUID lord) {
+    public void become(String trade, String name, boolean female, @Nullable UUID lord) {
         this.entityData.set(DATA_TRADE, trade);
         this.entityData.set(DATA_STATE, (byte) (female ? FEMALE : 0));
         this.personName = name;
@@ -185,7 +187,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
     }
 
     /** Eine einzelne Geste ({@link Townsfolk#ACTS}). */
-    void act(String gesture) {
+    public void act(String gesture) {
         int number = ACTS.indexOf(gesture);
         if (number >= 0) {
             this.entityData.set(DATA_ACT, ((this.act() >> 4) + 1 & 0xffffff) << 4 | number);
@@ -197,7 +199,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
     // =====================================================================================
 
     /** Geh dorthin ({@code null}: bleib, wo du bist). */
-    void send(@Nullable Vec3 to, double pace) {
+    public void send(@Nullable Vec3 to, double pace) {
         this.way = to;
         this.pace = pace;
         if (to != null) {
@@ -216,12 +218,12 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
         return this.pace;
     }
 
-    boolean there(double near) {
+    public boolean there(double near) {
         return JourneyGoal.there(this, near);
     }
 
     /** Er wendet sich dorthin, mit dem ganzen Leib. */
-    void face(Vec3 at) {
+    public void face(Vec3 at) {
         double dx = at.x - this.getX();
         double dz = at.z - this.getZ();
         if (dx * dx + dz * dz > 0.01) {
@@ -232,12 +234,17 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
         this.getLookControl().setLookAt(at.x, at.y, at.z, 30.0f, 30.0f);
     }
 
+    /** Wird er hier noch gebraucht? */
+    protected boolean wanted() {
+        return Court.knows(this) || Heralds.knows(this) || Plots.knows(this);
+    }
+
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (this.tickCount % 20 == 7) {
             // wer keinen Hof mehr hat (der Server ging aus, der Graf ist fort), geht seiner Wege
-            this.lost = Court.knows(this) || Heralds.knows(this) || Plots.knows(this) ? 0 : this.lost + 20;
+            this.lost = this.wanted() ? 0 : this.lost + 20;
             if (this.lost > 60) {
                 vanish(level, this);
             }
@@ -256,10 +263,15 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
             return super.mobInteract(player, hand);
         }
         if (player instanceof ServerPlayer server && hand == InteractionHand.MAIN_HAND) {
-            boolean opened = Court.talk(server, this);
+            boolean opened = this.talk(server);
             this.playSound(opened ? ModSounds.humanYes(this.isFeminine()) : ModSounds.humanNo(this.isFeminine()), 0.8f, this.getVoicePitch());
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Ein Spieler spricht ihn an; {@code false}: Er hat ihm nichts zu sagen. */
+    protected boolean talk(ServerPlayer player) {
+        return Court.talk(player, this);
     }
 
     @Override

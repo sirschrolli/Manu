@@ -364,6 +364,7 @@ public final class ModGameTests {
         HonourGameTests.init();     // seit 2.0, Teil 10: Orden und Ehrenmal
         CourtGameTests.init();      // seit 2.0: Audienz, Gericht und Herold
         NobleGameTests.init();      // seit 2.0: Adelshäuser und Verschwörung
+        FairGameTests.init();       // seit 2.0: Dorffest mit Tanz und Spielen
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
@@ -667,6 +668,7 @@ public final class ModGameTests {
         RuinGameTests.register(event);
         CourtGameTests.register(event);
         NobleGameTests.register(event);
+        FairGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

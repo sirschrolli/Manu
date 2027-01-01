@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.sirschrolli.kingdomsatwar.client.festival.RevelClient;
 import io.github.sirschrolli.kingdomsatwar.client.kitchen.ServePose;
 import io.github.sirschrolli.kingdomsatwar.client.model.ModModelLayers;
 import io.github.sirschrolli.kingdomsatwar.entity.realm.troop.TroopTimes;
@@ -198,7 +199,18 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
             return "steht_stab";
         }
         // mit Pinsel oder Laterne in der Hand verschränkt man nicht die Arme
-        return mob.getMainHandItem().isEmpty() ? this.habit(mob).idle : "steht";
+        if (!mob.getMainHandItem().isEmpty()) {
+            return "steht";
+        }
+        // beim Dorffest: Er schaut dem Reigen zu und klatscht im Takt
+        return !mob.isWorking() && RevelClient.claps(mob, 1.0f) >= 0.0f ? "klatscht" : this.habit(mob).idle;
+    }
+
+    @Override
+    void adjust(T mob, TroopRenderState state, float partialTicks) {
+        float claps = RevelClient.claps(mob, partialTicks);
+        RulerMotion.Clip clip = claps < 0.0f ? null : RulerMotion.of("troop_alltag").clip("klatscht");
+        state.input.stanceTime = clip == null || !"klatscht".equals(this.stance(mob)) ? Float.NaN : claps * clip.ticks;
     }
 
     @Override

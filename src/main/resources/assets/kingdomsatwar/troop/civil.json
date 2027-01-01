@@ -2089,6 +2089,34 @@
    "pick": [],
    "moves": "alltag"
   },
+  "fire_eater_m": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_sash",
+    "l_cuffs",
+    "h_chaperon"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "fire_eater_f": {
+   "wear": [
+    "t_waist",
+    "v_vest",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_sash",
+    "l_cuffs",
+    "h_chaperon"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
   "child_m": {
    "wear": [
     "t_tunic",
@@ -2362,6 +2390,10 @@
   "juggler": [
    "gaukler",
    "papagei"
+  ],
+  "fire_eater": [
+   "papagei",
+   "gaukler"
   ],
   "child": [
    "ocker",

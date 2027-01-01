@@ -24,6 +24,7 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
     private final T who;
     private final double pace;
     private int repath;
+    private int tries;
     private int late;
 
     public ListenGoal(T who, double pace) {
@@ -46,6 +47,7 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
     public void start() {
         this.who.stopRiding();
         this.repath = 0;
+        this.tries = 0;
         // (nicht alle jubeln im selben Augenblick)
         this.late = this.who.getRandom().nextInt(16);
     }
@@ -56,11 +58,17 @@ public class ListenGoal<T extends PathfinderMob & ListenGoal.Listener> extends G
         if (spot == null) {
             return;
         }
-        if (this.who.position().distanceToSqr(spot) > 1.3 * 1.3) {
+        double far = this.who.position().distanceToSqr(spot);
+        // (steht schon jemand auf seinem Platz, tut es auch der daneben)
+        if (far > 1.3 * 1.3 && (far > 2.8 * 2.8 || this.tries < 4)) {
             this.cheer(0);
             if (--this.repath <= 0 || this.who.getNavigation().isDone()) {
                 this.repath = 14;
-                this.who.getNavigation().moveTo(spot.x, spot.y, spot.z, this.pace);
+                this.tries = far < 2.8 * 2.8 ? this.tries + 1 : 0;
+                var path = this.who.getNavigation().createPath(net.minecraft.core.BlockPos.containing(spot), 0);
+                if (path != null) {
+                    this.who.getNavigation().moveTo(path, this.pace);
+                }
             }
             return;
         }
