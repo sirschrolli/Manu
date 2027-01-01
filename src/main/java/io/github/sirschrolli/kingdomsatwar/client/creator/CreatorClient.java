@@ -50,6 +50,7 @@ public final class CreatorClient {
     private static final Music BATTLE = music("music.creation_battle");
     private static final Music TRUE = music("music.creation_true");
     private static final Music ALMIGHTY = music("music.creation_almighty");
+    private static final Music ETERNAL = music("music.creation_eternal");
 
     private static @Nullable SchrolliEntity near;
     private static int lastAttack = -1;
@@ -66,6 +67,8 @@ public final class CreatorClient {
     /** Die Sonne des Allmächtigen am Himmel (0 – 1) und die Finsternis des Schwarzen Lochs davor (0 – 1). */
     private static float sunrise;
     private static float sunriseO;
+    private static float eternity;
+    private static float eternityO;
     private static float eclipse;
     private static float eclipseO;
     /** Er hat die Sonne verschlungen (seit 2.0): wie finster es ist (0 – 1). */
@@ -99,6 +102,11 @@ public final class CreatorClient {
         return Mth.lerp(partialTicks, sunriseO, sunrise);
     }
 
+    /** Wie weit der Himmel zum All geworden ist (das Sternenwesen, 0–1). */
+    public static float eternity(float partialTicks) {
+        return Mth.lerp(partialTicks, eternityO, eternity);
+    }
+
     public static float eclipse(float partialTicks) {
         return Mth.lerp(partialTicks, eclipseO, eclipse);
     }
@@ -115,6 +123,8 @@ public final class CreatorClient {
             return;
         }
         float far = Math.max(1.0f, event.getFarPlaneDistance());
+        // (erst wird der Dunst schwarz, dann rückt er heran: Sonst stünde alles einen Augenblick lang in seiner alten Farbe da)
+        d *= d;
         event.setFarPlaneDistance(1.0f / Mth.lerp(d, 1.0f / far, 1.0f / 13.0f));
         event.setNearPlaneDistance(Mth.lerp(d, event.getNearPlaneDistance(), -9.0f));
         FogData data = event.getFogData();
@@ -124,7 +134,14 @@ public final class CreatorClient {
 
     @SubscribeEvent
     static void onFogColor(ViewportEvent.ComputeFogColor event) {
-        float light = 1.0f - dark((float) event.getPartialTick());
+        float all = eternity((float) event.getPartialTick());
+        if (all > 0.002f) {
+            // im All verliert sich die Ferne in tiefem Blau
+            event.setRed(Mth.lerp(all, event.getRed(), 0.015f));
+            event.setGreen(Mth.lerp(all, event.getGreen(), 0.020f));
+            event.setBlue(Mth.lerp(all, event.getBlue(), 0.070f));
+        }
+        float light = 1.0f - Math.min(1.0f, 2.4f * dark((float) event.getPartialTick()));
         if (light < 0.998f) {
             event.setRed(event.getRed() * light);
             event.setGreen(event.getGreen() * light);
@@ -146,6 +163,7 @@ public final class CreatorClient {
         flashO = flash;
         revealO = reveal;
         sunriseO = sunrise;
+        eternityO = eternity;
         eclipseO = eclipse;
         darkO = dark;
         turningO = turning;
@@ -177,6 +195,7 @@ public final class CreatorClient {
         float night = 0.0f;
         float wantReveal = 0.0f;
         float wantSunrise = 0.0f;
+        float wantEternity = 0.0f;
         float wantEclipse = 0.0f;
         if (boss != null) {
             Attack attack = boss.currentAttack();
@@ -229,6 +248,20 @@ public final class CreatorClient {
                 flash(1.0f, 0xFFD090);
                 flare = 1.0f;
             }
+            if (attack == Attack.UNBIND && crossed(from, time, SchrolliEntity.UNBIND_BURST)) {
+                flash(1.0f, 0xE8FBFF);
+            }
+            if (attack == Attack.UNBIND && crossed(from, time, SchrolliEntity.UNBIND_REVEAL)) {
+                flash(0.9f, 0xC8ECFF);
+                flare = 1.0f;
+            }
+            if (attack == Attack.UNBIND && time > SchrolliEntity.UNBIND_CLEAR - 12 && time < SchrolliEntity.UNBIND_REVEAL + 10) {
+                // ehe er hervortritt, ist das All fast schwarz
+                night = 0.62f * Mth.clamp((SchrolliEntity.UNBIND_REVEAL + 10 - time) / 12.0f, 0.0f, 1.0f);
+            }
+            if (attack == Attack.ORBIT && crossed(from, time, 188.0f)) {
+                flash(0.5f, 0xFFE0F4);
+            }
             if (attack == Attack.SOLAR_JUDGMENT && crossed(from, time, SchrolliEntity.SOLAR_FINAL)) {
                 flash(0.95f, 0xFFC880);
                 flare = 1.0f;
@@ -243,11 +276,13 @@ public final class CreatorClient {
             lastAttack = ordinal;
             lastTime = time;
             wantReveal = boss.isTrueForm() ? 1.0f : attack == Attack.ASCEND ? boss.ascension(0.0f) * 0.8f : 0.0f;
-            wantSunrise = boss.transcendence(0.0f);
+            wantEternity = boss.eternity(0.0f);
+            wantSunrise = boss.transcendence(0.0f) * (1.0f - wantEternity);
             if (boss.deathTime > 0) {
                 float left = Math.max(0.0f, 1.0f - boss.deathTime / (float) SchrolliEntity.DEATH_TICKS);
                 wantReveal *= left;
                 wantSunrise *= left;
+                wantEternity *= left;
             }
         } else {
             lastAttack = -1;
@@ -257,7 +292,8 @@ public final class CreatorClient {
         dark = night;
         turning = back ? Math.min(1.0f, turning + 0.25f) : Math.max(0.0f, turning - 0.2f);
         reveal += (wantReveal - reveal) * 0.03f;
-        sunrise += (wantSunrise - sunrise) * 0.04f;
+        sunrise += (wantSunrise - sunrise) * (wantEternity > 0.5f ? 0.25f : 0.04f);
+        eternity += (wantEternity - eternity) * 0.12f;
         eclipse += (wantEclipse - eclipse) * (wantEclipse > eclipse ? 0.08f : 0.03f);
     }
 
@@ -343,6 +379,14 @@ public final class CreatorClient {
             stage = "sun_heart";
             light = 0xFFF1D2;
             ink = 0x8A3008;
+        } else if (attack == Attack.UNBIND) {
+            in = SchrolliEntity.UNBIND_WHITE;
+            full = SchrolliEntity.UNBIND_SHIFT - 2;
+            hold = SchrolliEntity.UNBIND_SHIFT + 22;
+            clear = SchrolliEntity.UNBIND_CLEAR + 14;
+            stage = "cosmos";
+            light = 0xF2FCFF;
+            ink = 0x0C1C4A;
         } else {
             return;
         }
@@ -398,7 +442,8 @@ public final class CreatorClient {
         }
         boolean truly = boss.isTrueForm() || boss.currentAttack() == Attack.ASCEND && boss.attackTime(0.0f) > SchrolliEntity.ASCEND_REVEAL;
         boolean almighty = boss.isAlmighty() || boss.currentAttack() == Attack.TRANSCEND && boss.attackTime(0.0f) > SchrolliEntity.TRANSCEND_SHIFT;
-        event.overrideMusic(almighty ? ALMIGHTY : truly ? TRUE : BATTLE);
+        boolean eternal = boss.eternity(0.0f) > 0.5f;
+        event.overrideMusic(eternal ? ETERNAL : almighty ? ALMIGHTY : truly ? TRUE : BATTLE);
     }
 
     /** Ist der Spieler in der Schöpfung? */

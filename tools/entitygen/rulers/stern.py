@@ -584,6 +584,37 @@ def vorschau(W: Wesen, aus: str, blicke=((24, 6, 9.0), (-150, 10, 9.0)), groesse
     o.save(aus, quality=90)
 
 
+def bildnis(groesse: int = 448):
+    """Kopf und Schultern auf durchsichtigem Grund (für seine Leiste)."""
+    from PIL import Image
+
+    from .. import stage as st
+    W = bauen()
+    nah = {n for n in W.nr if n in ("head", "neck", "chest", "arm_r", "arm_l", "herz", "herz_strahl", "auge_stirn", "flames") or n.startswith("flame")}
+    teile = [f for f in W.flaechen if W.knochen[f.knochen][0] in nah]
+    plaetze, bild, glanz = V.packen(teile, 512)
+    lage = lagen(W.knochen, {"head": euler(6, 0, 0)})
+    s = st.Stage(groesse, groesse, ss=2, sky=((6, 10, 30), (10, 16, 44)))
+    s.camera(yaw=20, pitch=2, dist=1.75, target=(0.0, -15.6, 0.0))
+    co, uv, nn = [], [], []
+    for f, (u, v, w, h) in zip(teile, plaetze):
+        r, t = lage[f.knochen]
+        co.append(np.array([f.p, f.p + f.a, f.p + f.a + f.b, f.p + f.b]) @ r.T + t)
+        uv.append([(u, v), (u + w, v), (u + w, v + h), (u, v + h)])
+        nn.append(r @ f.n)
+    co, uv, nn = np.array(co), np.array(uv, float), np.array(nn)
+    auge = s.target - s.cam.T @ np.array([0, 0, s.dist])
+    vorn = np.einsum("ni,ni->n", nn, co.mean(axis=1) - auge) < 0
+    s._emit(co[vorn], uv[vorn], np.ones((int(vorn.sum()), 3)), bild, None)
+    fest = (s.z > 0).copy()
+    s._emit(co[vorn], uv[vorn], np.ones((int(vorn.sum()), 3)), glanz, None, blend=1, opacity=0.9)
+    img = s.image().convert("RGBA")
+    hell = np.asarray(img.convert("L")).astype(float)
+    alpha = np.asarray(Image.fromarray((fest * 255).astype(np.uint8)).resize((groesse, groesse), Image.LANCZOS)).astype(float)
+    img.putalpha(Image.fromarray(np.maximum(alpha, np.clip((hell - 40) * 3.0, 0, 255)).astype(np.uint8)))
+    return img
+
+
 def main(was):
     W = bauen()
     aus = next((w[6:] for w in was if w.startswith("schau=")), None)

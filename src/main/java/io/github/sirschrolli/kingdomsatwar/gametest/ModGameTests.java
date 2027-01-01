@@ -262,6 +262,7 @@ public final class ModGameTests {
         BossArenaGameTests.init();    // die Kampfdimensionen der großen Bosse
         SchrolliGameTests.init();     // Schrolli der Schöpfer, Wahre Gestalt, Altar, Zepter, Schwingen, Gottbezwinger
         CreatorWonderGameTests.init(); // seine großen Künste und Tricks (seit 2.0)
+        CreatorStarGameTests.init(); // das Sternenwesen, seine vierte Gestalt (seit 2.0)
         AlmightyGameTests.init();     // seit 0.78: der Allmächtige, die drei Bühnen, die Ausrüstung, das bewahrte Hab und Gut
         UmbrerGameTests.init();   // und die der Umbrer
         EconomyGameTests.init();  // und die der Wirtschaft
@@ -523,6 +524,7 @@ public final class ModGameTests {
         BossArenaGameTests.register(event, environment);
         SchrolliGameTests.register(event, environment);
         CreatorWonderGameTests.register(event, environment);
+        CreatorStarGameTests.register(event, environment);
         AlmightyGameTests.register(event, environment);
         UmbrerGameTests.register(event, environment);
         EconomyGameTests.register(event, environment);

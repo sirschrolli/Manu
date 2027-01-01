@@ -206,7 +206,7 @@ final class CourtLife {
         Vec3 mid = near.lerp(far, 0.5);
         DivineFx.sound(level, mid, ModSounds.SCHROLLI_COLOSSUS_HIT.get(), 8.0f, 1.0f);
         SchrolliWonders.quake(level, mid, 1.9f, 26, 90.0);
-        int color = this.boss.isAlmighty() ? DivineFx.EMBER : this.boss.isTrueForm() ? DivineFx.COSMIC : DivineFx.GOLD;
+        int color = SchrolliWonders.light(this.boss);
         for (int k = 0; k <= 8; k++) {
             Vec3 p = this.boss.ground(near.lerp(far, k / 8.0));
             SchrolliAttacks.dust(this.boss, level, p, 3.0, 14);
@@ -374,6 +374,21 @@ final class CourtLife {
     }
 
     // ------------------------------------------------------------------ Wechsel und Ende
+
+    /** Die Ungeheuer am Himmel; sind sie (noch) nicht da, erscheinen sie. */
+    CreatorVistaEntity vista(ServerLevel level) {
+        if (this.vista == null || this.vista.isRemoved()) {
+            this.vista = CreatorVistaEntity.create(level, this.boss.center(), this.boss.phase());
+        }
+        return this.vista;
+    }
+
+    /** Die Augen am Himmel blicken wieder wie sonst. */
+    void calm() {
+        if (this.vista != null && !this.vista.isRemoved()) {
+            this.vista.stare(false);
+        }
+    }
 
     /** Die Bühne wechselt (zur Gestalt {@code form}): Die Kolosse der alten vergehen, die der neuen stellen sich auf, sobald er wieder kämpft. */
     void shift(int form) {

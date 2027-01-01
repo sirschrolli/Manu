@@ -504,6 +504,46 @@ def neue() -> list[K]:
     return out
 
 
+def sterne() -> list[K]:
+    """Das Sternenwesen (seine vierte Gestalt): die Entfesselung und seine vier eigenen Künste."""
+    out = []
+    schlaf = ENG.but(hip=(0, 0, 0), rh=(-5.6, -3.4, -9.4), lh=(5.6, -3.0, -9.4), look=(30, 0, 0))
+    bricht = BEIDE.but(chest=(-30, 0, 0), look=(-38, 0, 0), rh=(-16.0, -12.0, 2.0), lh=(16.0, -12.0, 2.0))
+    waechst = AUF.but(chest=(-24, 0, 0), look=(-26, 0, 0), rh=(-17.0, -11.0, -1.0), lh=(17.0, -11.0, -1.4))
+    c = K("unbind", L).to(14, ENG, "io2").to(10, bricht, "strike").hold(58, zittert(bricht, 3.0)).to(28, schlaf, "io2").hold(60).to(34, waechst, "io2").hold(46, zittert(waechst, 2.4)).to(4, BEIDE, "io2")
+    c = c.to(8, STOESST, "strike").mark("hit", 262).hold(16).bis(300, L, "io2")
+    out.append(c.f(14, VORN, 0.1).f(26, HOCH, 0.0).f(82, HOCH).f(110, VORN, 0.0).f(170, VORN).f(206, WEIT, 0.5).f(252, HOCH).f(263, TIEF, 0.3).f(300, OFFEN, 1.0).kugel(10, 1).kugel(276, 1).kugel(296, 0))
+    # Die Schlange stößt zu: Er ruft sie mit erhobenem Speer, weist die Bahn, und wenn sie hereinbricht, reißt er die Arme auf
+    ruft = EMPOR.but(lh=(14.0, -13.0, -3.0), lup=(0.2, -0.95, 0), look=(-30, 8, 0), chest=(-20, 8, 0))
+    weist_ab = WEIST.but(rh=(-6.6, -1.0, -14.0), rup=(0.08, 0.42, -0.90), look=(12, 0, 0))
+    fern = L.but(hip=(0, -0.6, 1.2), hipr=(-4, 20, 0), chest=(-10, 14, 0), look=(4, -12, 0), rh=(-14.0, -5.0, 3.0), rup=(-0.5, -0.85, 0.2), lh=(8.0, -7.0, -12.0), lup=(0, -0.8, -0.6))
+    out.append(luft("serpent", 210, [(10, ruft, "io2"), (18, zittert(ruft, 2.0), "lin"), (26, weist_ab, "strike"), (48, zittert(weist_ab), "lin"), (64, ENG, "io2"), (72, AUF, "strike"), (96, zittert(AUF, 2.0), "lin"), (100, AUF, "io"), (108, weist_ab, "strike"),
+                                     (118, fern, "io2"), (124, AUF, "io2"), (132, weist_ab, "strike"), (142, fern, "io2"), (148, AUF, "io2"), (156, weist_ab, "strike"), (168, fern, "io2"), (190, zittert(fern), "lin")],
+                    [(10, HOCH, 0.2), (26, WEIT, 0.5), (64, VORN, 0.1), (74, HOCH, 0.5), (100, WEIT, 0.8), (124, HOCH), (132, WEIT), (148, HOCH), (156, WEIT), (190, OFFEN, 1.0)], [(6, 1), (196, 1), (208, 0)], [72, 108, 132, 156]))
+    # Der Blick: Er hebt das Antlitz zu den Augen am Himmel, dann senkt er es, und mit ihm senken sich ihre Strahlen
+    hinauf = AUF.but(look=(-44, 0, 0), chest=(-26, 0, 0), rh=(-15.0, -4.0, -6.0), lh=(15.0, -4.0, -6.0), rup=(-0.25, -0.96, 0), lup=(0.25, -0.96, 0))
+    herab = AUF.but(look=(16, 0, 0), chest=(2, 0, 0), hipr=(6, 0, 0), rh=(-16.0, 1.0, -8.0), lh=(16.0, 1.0, -8.0))
+    out.append(luft("stare", 152, [(16, hinauf, "io2"), (28, zittert(hinauf, 1.6), "lin"), (34, herab, "strike"), (134, zittert(herab, 2.0), "lin"), (140, ENG, "io2")],
+                    [(16, HOCH, 0.1), (28, HOCH), (36, WEIT, 0.2), (134, WEIT), (152, OFFEN, 1.0)], [(8, 1), (138, 1), (150, 0)], [34]))
+    # Schwerelos: Langsam hebt er beide Arme, und alles steigt; bei jeder Glut stößt er hinab; zuletzt reißt er die Schwere zurück
+    tief = L.but(hip=(0, 1.0, 0), chest=(14, 0, 0), look=(20, 0, 0), rh=(-11.0, 8.0, -7.0), rup=(-0.2, -0.95, -0.2), lh=(11.0, 8.4, -7.0), lup=(0, 0.6, -0.8))
+    schwebt = BEIDE.but(hip=(0, -2.6, 0), rh=(-15.0, -13.6, -3.0), lh=(15.0, -13.6, -3.4))
+    schritte = [(8, tief, "io2"), (26, schwebt, "io2")]
+    for t in (66, 108, 150):
+        schritte += [(t - 10, zittert(schwebt, 1.6), "lin"), (t - 3, BEIDE, "io2"), (t, NIEDER, "strike"), (t + 6, NIEDER, "lin"), (t + 16, schwebt, "io2")]
+    schritte += [(168 - 0.5, BEIDE, "io2"), (172, tief, "strike"), (182, tief.but(chest=(20, 0, 0)), "lin")]
+    out.append(luft("weightless", 196, schritte, [(8, TIEF, 0.1), (26, HOCH, 0.1), (56, HOCH), (66, TIEF), (82, HOCH), (98, HOCH), (108, TIEF), (124, HOCH), (140, HOCH), (150, TIEF), (164, HOCH, 0.0), (172, TIEF, 0.3), (196, OFFEN, 1.0)], [(6, 1), (184, 1), (195, 0)], [66, 108, 150, 172]))
+    # Umlaufbahn: Er zieht weite Kreise mit beiden Armen, die Welten folgen ihnen; am Ende schlägt er die Hände zusammen
+    links = AUF.but(hipr=(-2, 30, 0), chest=(-8, 24, 0), rh=(-12.0, -2.0, 7.0), rup=(-0.3, -0.95, 0.1), lh=(6.0, -9.0, -14.0), lup=(0, -0.8, -0.6), look=(2, -14, 0))
+    rechts = AUF.but(hipr=(-2, -30, 0), chest=(-8, -24, 0), rh=(-5.0, -9.0, -14.0), rup=(-0.2, -0.97, -0.15), lh=(14.0, -2.0, 6.0), lup=(0.4, -0.8, 0.4), look=(2, 14, 0))
+    schritte = [(14, ENG, "io2"), (26, AUF, "strike")]
+    for i in range(6):
+        schritte.append((48 + i * 20, links if i % 2 == 0 else rechts, "io"))
+    schritte += [(172, BEIDE, "io2"), (184, zittert(BEIDE, 2.0), "lin"), (188, ENG, "strike"), (194, AUF, "strike")]
+    out.append(luft("orbit", 206, schritte, [(14, VORN, 0.1), (28, WEIT, 0.5), (150, WEIT), (172, HOCH, 0.2), (188, VORN), (194, WEIT, 0.3), (206, OFFEN, 1.0)], [(8, 1), (196, 1), (205, 0)], [26, 188]))
+    return out
+
+
 def alltag() -> list[Clip]:
     """Schweben und Stehen, am Boden gehen, weichen, zur Seite, rennen."""
     steht = breathe("steht", L, 70, amp=1.1, weapon=0.6, weight=0.7)
@@ -525,7 +565,7 @@ def alltag() -> list[Clip]:
 
 
 def clips() -> list[Clip]:
-    return [*alltag(), *luftkuenste(), *bodenkuenste(), *auftritte(), *neue()]
+    return [*alltag(), *luftkuenste(), *bodenkuenste(), *auftritte(), *neue(), *sterne()]
 
 
 def am_boden(c: Clip) -> bool:

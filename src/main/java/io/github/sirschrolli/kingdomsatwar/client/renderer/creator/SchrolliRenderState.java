@@ -16,7 +16,9 @@ public class SchrolliRenderState extends LivingEntityRenderState {
     /** Laufende Kunst (Ordinalzahl von {@code SchrolliEntity.Attack}) und Ticks darin. */
     public int attack;
     public float attackTime;
-    /** Die Gestalt: 1 der Schöpfer, 2 die Wahre Gestalt, 3 der Allmächtige. */
+    /** Der Stern in der Brust des Sternenwesens. */
+    @Nullable Vector3f heartAt;
+    /** Die Gestalt: 1 der Schöpfer, 2 die Wahre Gestalt, 3 der Allmächtige, 4 das Sternenwesen. */
     public int form = 1;
     /** Merker (Heiligenschein geworfen, Weltkugel geworfen, verborgen, Neuschöpfung, Taumeln, gleißende Augen). */
     public int flags;

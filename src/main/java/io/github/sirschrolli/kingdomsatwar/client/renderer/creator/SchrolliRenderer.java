@@ -7,6 +7,7 @@ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
 import io.github.sirschrolli.kingdomsatwar.client.beast.BeastView;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerAnimator;
 import io.github.sirschrolli.kingdomsatwar.client.renderer.ruler.RulerMotion;
+import io.github.sirschrolli.kingdomsatwar.client.renderer.sky.GlowRenderTypes;
 import io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorBody;
 import io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.creator.SchrolliEntity.Attack;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -50,25 +52,42 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
     public static volatile float debugTime;
     public static volatile float debugGround = 1.0f;
     public static volatile float debugWalk;
-    private static final Identifier[] BODY = {tex("schrolli_1"), tex("schrolli_2"), tex("schrolli_3")};
-    private static final RenderType[] GLOW = {RenderTypes.eyes(tex("schrolli_1_glow")), RenderTypes.eyes(tex("schrolli_2_glow")), RenderTypes.eyes(tex("schrolli_3_glow"))};
+    private static final Identifier[] BODY = {tex("schrolli_1"), tex("schrolli_2"), tex("schrolli_3"), tex("stern")};
+    private static final RenderType[] GLOW = {RenderTypes.eyes(tex("schrolli_1_glow")), RenderTypes.eyes(tex("schrolli_2_glow")), RenderTypes.eyes(tex("schrolli_3_glow")),
+            GlowRenderTypes.glow(tex("stern_glow"))};
     private static final RenderType WHITE = RenderTypes.eyes(tex("white"));
+    private static final RenderType RIM = GlowRenderTypes.glow(tex("white"));
     /** Farben je Gestalt: der Schein um ihn, die weiche Spur seiner Waffen, ihre gleißende Schneide. */
-    private static final int[] SHINE = {0xFFD890, 0xA890FF, 0xFFA040};
-    private static final int[] SOFT = {0xFFB030, 0xA050FF, 0xFF6A10};
-    private static final int[] CORE = {0xFFF4D0, 0xD8F8FF, 0xFFF0B0};
+    private static final int[] SHINE = {0xFFD890, 0xA890FF, 0xFFA040, 0x80D8FF};
+    private static final int[] SOFT = {0xFFB030, 0xA050FF, 0xFF6A10, 0x4090FF};
+    private static final int[] CORE = {0xFFF4D0, 0xD8F8FF, 0xFFF0B0, 0xF0FFFF};
     private static final int BRIGHT = 0xF000F0;
 
     /** Was sich jeder Schöpfer, den man sieht, von Bild zu Bild merkt. */
     private static final class Figure {
         final RulerAnimator animator = new RulerAnimator(CreatorBody.motion());
-        final CreatorPose pose = new CreatorPose(CreatorBody.motion());
-        final Ribbon[] wings = new Ribbon[6];
+        private @Nullable Leib leib;
         float time = Float.NaN;
         float ahead;
         float aside;
 
-        Figure() {
+        /** Sein Leib: der aus Fleisch und Gold, als Sternenwesen der aus Licht. */
+        Leib leib(boolean star) {
+            if (this.leib == null || this.leib.star != star) {
+                this.leib = new Leib(star);
+            }
+            return this.leib;
+        }
+    }
+
+    private static final class Leib {
+        final boolean star;
+        final CreatorPose pose;
+        final Ribbon[] wings = new Ribbon[6];
+
+        Leib(boolean star) {
+            this.star = star;
+            this.pose = new CreatorPose(CreatorBody.motion(), star ? "stern" : "schrolli");
             for (int i = 0; i < 6; i++) {
                 this.wings[i] = new Ribbon(this.pose.shape.bone("w" + (i / 2 + 1) + "_" + ((i & 1) == 0 ? "r" : "l") + "_p0"), this.pose.shape);
             }
@@ -148,6 +167,7 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
 
     private final Map<SchrolliEntity, Figure> figures = new WeakHashMap<>();
     private final CreatorModel shining = CreatorModel.create(true);
+    private final CreatorMesh mesh = new CreatorMesh();
     private final ItemModelResolver items;
 
     public SchrolliRenderer(EntityRendererProvider.Context context) {
@@ -178,6 +198,10 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
             glow = 1.0f;
         }
         RenderType type = GLOW[state.form - 1];
+        if (state.form == 4) {
+            this.stars(poses, collector, state, type, glow);
+            return;
+        }
         if (state.dark > 0.02f) {
             poses.pushPose();
             poses.last().pose().scaleLocal(0.04f);
@@ -196,6 +220,26 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
             int tint = state.form == 2 ? 0xE8D8FF : 0xFFF6E0;
             collector.order(3).submitModel(this.getParentModel(), state, poses, WHITE, BRIGHT, OverlayTexture.NO_OVERLAY,
                     ARGB.color(Math.round(Mth.clamp(state.flash * state.fade, 0.0f, 1.0f) * 255.0f), tint), null, state.outlineColor);
+        }
+    }
+
+    /**
+     * Das Sternenwesen: Sein Leib ist ein Loch in der Welt, hinter dem in der Tiefe Sterne ziehen; darüber Nebel, das Sternbild und seine Schwingen aus Licht, und wo man ihn
+     * nur noch streift, ein heller Rand.
+     */
+    private void stars(PoseStack poses, SubmitNodeCollector collector, SchrolliRenderState state, RenderType type, float glow) {
+        CreatorPose body = state.figure;
+        float t = state.ageInTicks;
+        if (state.fade > 0.5f) {
+            collector.submitCustomGeometry(poses, RenderTypes.endGateway(), (pose, buffer) -> this.mesh.draw(body, CreatorMesh.Part.NIGHT, pose, buffer, BRIGHT, OverlayTexture.NO_OVERLAY, -1));
+        }
+        int shine = ARGB.color(Math.round(255.0f * Mth.clamp(glow * 0.92f * state.fade, 0.0f, 1.0f)), 0xFFFFFF);
+        collector.order(1).submitCustomGeometry(poses, type, (pose, buffer) -> this.mesh.draw(body, CreatorMesh.Part.SHINING, pose, buffer, BRIGHT, OverlayTexture.NO_OVERLAY, shine));
+        int rim = ARGB.color(Math.round((215.0f + 30.0f * Mth.sin(t * 0.08f)) * state.fade), 0xA8E4FF);
+        collector.order(2).submitCustomGeometry(poses, RIM, (pose, buffer) -> this.mesh.draw(body, CreatorMesh.Part.RIM, pose, buffer, BRIGHT, OverlayTexture.NO_OVERLAY, rim));
+        if (state.flash > 0.01f) {
+            collector.order(3).submitModel(this.shining, state, poses, WHITE, BRIGHT, OverlayTexture.NO_OVERLAY,
+                    ARGB.color(Math.round(Mth.clamp(state.flash * state.fade, 0.0f, 1.0f) * 255.0f), 0xE0F8FF), null, state.outlineColor);
         }
     }
 
@@ -246,6 +290,7 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
                     : Mth.clamp(1.0f - (a - SchrolliEntity.ASCEND_REVEAL) / 40.0f, 0.0f, 1.0f);
             case TRANSCEND -> a < SchrolliEntity.TRANSCEND_COLLAPSE ? 0.8f * Mth.square(Mth.clamp(a / SchrolliEntity.TRANSCEND_COLLAPSE, 0.0f, 1.0f))
                     : Mth.clamp(1.0f - (a - SchrolliEntity.TRANSCEND_REVEAL) / 50.0f, 0.0f, 1.0f);
+            case UNBIND -> a < SchrolliEntity.UNBIND_BURST ? Mth.square(Mth.clamp(a / SchrolliEntity.UNBIND_BURST, 0.0f, 1.0f)) : Mth.clamp(1.0f - (a - SchrolliEntity.UNBIND_REVEAL) / 44.0f, 0.0f, 1.0f);
             case SOLAR_JUDGMENT -> Mth.clamp(1.0f - Math.abs(a - SchrolliEntity.SOLAR_FINAL) / 12.0f, 0.0f, 0.8f);
             case BLINK -> Math.max(Mth.clamp(1.0f - Math.abs(a - 4.0f) / 4.0f, 0.0f, 1.0f), Mth.clamp(1.0f - Math.abs(a - 16.0f) / 5.0f, 0.0f, 1.0f));
             case RECREATION -> 0.22f + Mth.sin(age * 0.25f) * 0.14f;
@@ -333,6 +378,7 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
     /** Rechnet seine Haltung aus. */
     private void move(SchrolliEntity entity, SchrolliRenderState state, Attack attack, float time, float ground, boolean grounded, float partialTicks, boolean shown) {
         Figure figure = this.figures.computeIfAbsent(entity, e -> new Figure());
+        Leib leib = figure.leib(state.form == 4);
         RulerMotion motion = figure.animator.motion();
         String name = entity.deathTime > 0 ? "faellt" : CreatorBody.clip(attack, state.form > 1);
         RulerMotion.Clip clip = name == null ? null : motion.clip(name);
@@ -404,7 +450,10 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
         if (state.copying > 0.0f) {
             look.sword *= 1.0f - state.copying;
         }
-        look.wheels = state.form < 2 ? 0.0f : attack == Attack.ASCEND ? grown(time - SchrolliEntity.ASCEND_REVEAL) : 1.0f;
+        look.wheels = state.form < 2 ? 0.0f : attack == Attack.ASCEND ? grown(time - SchrolliEntity.ASCEND_REVEAL) : attack == Attack.UNBIND && state.form == 4
+                ? grown(time - SchrolliEntity.UNBIND_REVEAL - 30.0f) : 1.0f;
+        look.unfolded = attack == Attack.UNBIND ? Mth.clamp((time - SchrolliEntity.UNBIND_REVEAL - 4.0f) / 62.0f, 0.0f, 1.0f) : 1.0f;
+        look.watcher.set(model(in, Minecraft.getInstance().gameRenderer.mainCamera().position().subtract(at)));
         look.crown = state.form < 3 ? 0.0f : attack == Attack.TRANSCEND ? grown(time - SchrolliEntity.TRANSCEND_REVEAL) : 1.0f;
         if (entity.deathTime > 0) {
             // im Vergehen sinken die Räder in sich zusammen, die Flammen erlöschen
@@ -415,14 +464,14 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
         float grow = attack == Attack.WORLD_BLADE ? swell(time, 6.0f, 32.0f, 100.0f, 128.0f) : attack == Attack.SUN_CLEAVE ? 0.4f * swell(time, 4.0f, 26.0f, 56.0f, 76.0f) : 0.0f;
         look.longer = 1.0f + grow * ((float) SchrolliEntity.WORLD_BLADE_REACH * CreatorBody.UNITS / Math.max(0.5f, state.scale) - 21.0f - 36.0f) / 36.0f;
         look.wider = 1.0f + 0.9f * grow;
-        CreatorPose body = figure.pose;
+        CreatorPose body = leib.pose;
         body.cull = BeastView.culls();
         body.smallest = (float) Math.sqrt(state.distanceToCameraSq) / 120.0f / Math.max(0.5f, state.scale);
         body.set(figure.animator, pose, look);
         state.figure = body;
 
         int trails = figure.animator.trailCount();
-        while (state.trails.size() < trails + figure.wings.length) {
+        while (state.trails.size() < trails + leib.wings.length) {
             state.trails.add(new ArrayList<>());
         }
         boolean there = entity.deathTime == 0 && !state.isInvisible;
@@ -430,8 +479,8 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
             state.trails.get(i).clear();
             if (there && i < trails) {
                 figure.animator.trail(i, in, state.trails.get(i));
-            } else if (i >= trails && i - trails < figure.wings.length) {
-                Ribbon wing = figure.wings[i - trails];
+            } else if (i >= trails && i - trails < leib.wings.length) {
+                Ribbon wing = leib.wings[i - trails];
                 wing.add(in.time, at, there ? feet(in, body.where(wing.bone, 0.0f, wing.length * 0.45f, 0.0f)) : null,
                         there ? feet(in, body.where(wing.bone, 0.0f, wing.length, 0.0f)) : null);
                 wing.draw(in.time, at, state.trails.get(i));
@@ -442,9 +491,17 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
         int head = body.shape.bone("head");
         state.leftEye = feet(in, body.where(head, 1.35f, -3.9f, -4.1f));
         state.rightEye = feet(in, body.where(head, -1.35f, -3.9f, -4.1f));
+        state.heartAt = feet(in, body.where(body.shape.bone("herz"), 0.0f, 0.0f, 0.0f));
         int light = body.shape.bone("light");
         state.bladeFrom = look.sword > 0.05f ? feet(in, body.where(light, 0.0f, 0.0f, 0.0f)) : null;
         state.bladeTo = look.sword > 0.05f ? feet(in, body.where(light, 0.0f, -37.0f, 0.0f)) : null;
+    }
+
+    /** Umgekehrt: aus dem Raum (Blöcke, von seinen Füßen aus) ins Modell. */
+    private static Vector3f model(RulerAnimator.Input in, Vec3 at) {
+        Vector3f v = new Vector3f((float) -at.x, (float) -at.y, (float) at.z);
+        new Quaternionf().rotationY(-(in.bodyYaw - 180.0f) * Mth.DEG_TO_RAD).transform(v);
+        return v.mul(16.0f / in.scale).add(0.0f, 24.016f, 0.0f);
     }
 
     private static float grown(float ticks) {
@@ -515,6 +572,16 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
                 }
                 poses.popPose();
             }
+        }
+        if (state.heartAt != null) {
+            // der Stern in seiner Brust, und um das ganze Wesen ein weiter, blasser Schein
+            float beat = 1.0f + 0.10f * Mth.sin(t * 0.5f);
+            poses.pushPose();
+            poses.translate(state.heartAt.x, state.heartAt.y, state.heartAt.z);
+            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 2.6f * s * beat, ARGB.color(Math.round(150 * fade), 0x9CE4FF), 0.0f);
+            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.STAR4, 2.0f * s * beat, ARGB.color(Math.round(170 * fade), 0xFFFFFF), t * 0.4f);
+            DivineShotRenderer.billboard(poses, collector, camera, DivineShotRenderer.GLOW_DISC, 13.0f * s, ARGB.color(Math.round(34 * fade), 0x6078FF), 0.0f);
+            poses.popPose();
         }
         if (state.orbAt != null) {
             poses.pushPose();
@@ -629,7 +696,7 @@ public class SchrolliRenderer extends MobRenderer<SchrolliEntity, SchrolliRender
     /** Schwingen, Speer und Räder ragen weit über ihn hinaus. */
     @Override
     protected AABB getBoundingBoxForCulling(SchrolliEntity entity, float partialTicks) {
-        double more = (entity.currentAttack() == Attack.WORLD_BLADE ? 24.0 : 6.0) * entity.getScale();
+        double more = (entity.currentAttack() == Attack.WORLD_BLADE ? 24.0 : entity.isEternal() ? 9.0 : 6.0) * entity.getScale();
         return super.getBoundingBoxForCulling(entity, partialTicks).inflate(more);
     }
 

@@ -59,6 +59,7 @@ PHASES = {
     "schrolli": (0.7, 0.4),              # erste Gestalt: zweimal schneller
     "schrolli_true": (0.6, 0.45, 0.25),  # Nova, Apokalypse, Neuschöpfung
     "schrolli_almighty": (0.66, 0.25),   # zweimal das Sonnengericht
+    "schrolli_eternal": (0.5,),          # bei der Hälfte kreisen die Welten
     "world_eater": (0.66, 0.5, 0.33),    # Ruf der Welten, Zorn, Ruf der Welten
     "ignara": (0.5,),                    # unter halber Kraft steigt sie als Phönix auf
     "phasmor": (0.5,),                   # unter halber Kraft setzt er die Krone auf (Phasensturm)
@@ -143,6 +144,12 @@ ELEMENTS = {
                           f0="#1a0838", f1="#5a2a9a", f2="#c870f0", f3="#ffffff", gold="#ffd86a", gold_dark="#8a6020",
                           feather="#4a2a92", feather_mid="#22125e", feather_dark="#0a0630", tip="#a0f0ff", gem_blue="#ffe07a",
                           gem_light="#fff8dc", ray="#e8d0ff", prism1="#ffa0a8", prism2="#e890ff", prism3="#80e0ff"),
+    # Schrolli der Ewige (vierte Gestalt, das Sternenwesen): tiefes Nachtblau mit einem Saum aus Eis, Schwingen aus Licht, deren Spitzen rosa schillern, ringsum Augen und Sterne;
+    # Füllung: eine Galaxie in Blau und Türkis
+    "schrolli_eternal": dict(m0="#04081e", m1="#24489a", m2="#dcf6ff", acc="#58c0ff", glow="#f4feff", deep="#02040e",
+                             f0="#06124a", f1="#1c58c8", f2="#58c8ff", f3="#ffffff", gold="#b8ecff", gold_dark="#2c5aa0",
+                             feather="#c8f4ff", feather_mid="#5aa4f0", feather_dark="#1c2c7c", tip="#f4a0f4", gem_blue="#ffb42a",
+                             gem_light="#fff0b8", ray="#d8f8ff", prism1="#ffa0e8", prism2="#a080ff", prism3="#70f0ff", iris="#a040e0"),
     # Schrolli der Allmächtige (dritte Gestalt): Weißgold mit Glutsaum; hinter dem Medaillon die Schwingen aus weißen Federn,
     # deren Spitzen in Flammen stehen, auf dem Rahmen eine Sonnenkrone aus Flammenzungen und Strahlen, darunter tropft
     # flüssiges Gold, als Spitze die Sonne; auf dem Ring des Medaillons sieben Sonnensteine; Füllung wie das Plasma einer
@@ -1537,6 +1544,19 @@ def deco_schrolli(img: Image.Image, pal: dict) -> None:
         quill(EMB_X + 12 + 3 * j, EMB_Y + 8 + j * 0.5, math.radians(38 - 20 * k), 14 + 9 * k, 2.8 - 0.3 * k, 20 + j)
 
     def spark(sx: int, sy: int, r: int, col, core):
+        if "iris" in pal:
+            # am Sternenwesen: statt der großen Sterne offene Augen, statt der kleinen einzelne Lichtpunkte
+            if r < 2:
+                put(px, img, sx, sy, core)
+                return
+            for dx in range(-3, 4):
+                for dy in (-1, 0, 1):
+                    if abs(dx) + abs(dy) <= 3:
+                        put(px, img, sx + dx, sy + dy, col if abs(dx) + abs(dy) == 3 else core)
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                put(px, img, sx + dx, sy + dy, c(pal, "iris") if (sx // 9) % 2 else c(pal, "gem_blue"))
+            put(px, img, sx, sy, OUTLINE)
+            return
         for k in range(-r, r + 1):
             shade = col if abs(k) < r else mix(col, OUTLINE, 0.25)
             put(px, img, sx + k, sy, shade)
@@ -4623,14 +4643,14 @@ def deco_dungeon_master(img: Image.Image, pal: dict) -> None:
     put(px, img, ex, ey + 1, f3)
 
 
-POST = {"schrolli": post_schrolli, "schrolli_true": post_schrolli, "schrolli_almighty": post_almighty,
+POST = {"schrolli": post_schrolli, "schrolli_true": post_schrolli, "schrolli_eternal": post_schrolli, "schrolli_almighty": post_almighty,
         "world_eater": post_world_eater, "kraken": post_kraken, "keeper": post_keeper, "sea_witch": post_sea_witch,
         "soul_shepherd": post_soul_shepherd, "star_weaver": post_star_weaver, "ignara": post_ignara, "phasmor": post_phasmor,
         "sordin": post_sordin, "robber_knight": post_robber_knight, "ventor": post_ventor, "quetzara": post_quetzara}
 BORDERS = {"world_eater": frame_border_stone, "keeper": frame_border_stone}
 
 
-DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_almighty": deco_almighty,
+DECOS = {"schrolli": deco_schrolli, "schrolli_true": deco_schrolli, "schrolli_eternal": deco_schrolli, "schrolli_almighty": deco_almighty,
          "world_eater": deco_world_eater, "anni": deco_anni, "anni2": deco_anni, "mystic": deco_mystic, "star": deco_star, "forge": deco_forge, "moth": deco_moth, "void": deco_void, "reef": deco_reef, "shadow": deco_shadow, "fire": deco_fire, "ice": deco_ice, "lightning": deco_lightning, "nature": deco_nature, "earth": deco_earth,
          "water": deco_water, "kraken": deco_kraken, "keeper": deco_keeper, "sea_witch": deco_sea_witch,
          "soul_shepherd": deco_soul_shepherd, "star_weaver": deco_star_weaver, "hour_warden": deco_hour_warden,
@@ -4769,7 +4789,7 @@ def fill_value(element: str, x: int, y: int) -> float:
         if hash01(x, y, 227) > 0.972:
             return 1.0
         return 0.88 if beam else flow
-    if element == "schrolli_true":
+    if element in ("schrolli_true", "schrolli_eternal"):
         # das Weltall: violette Nebel, die ziehen, Sterne und ab und zu ein heller Stern
         neb = 0.36 + 0.2 * math.sin(tau * x / 64 + 1.5 * math.sin(tau * y / 9)) + 0.12 * math.sin(tau * x / 32 + tau * y / 9)
         h = hash01(x, y, 229)
@@ -5075,6 +5095,10 @@ def schrolli_portrait(element: str) -> Image.Image:
     from entitygen.rulers import schrolli as model
     from entitygen.rulers.schrolli_export import TEX, modell
     from entitygen.stage import Mesh, Stage
+    if element == "schrolli_eternal":
+        # das Sternenwesen: ein Antlitz aus Nacht mit brennenden Augen, Flammen statt Haaren, das dritte Auge auf der Stirn
+        from entitygen.rulers import stern
+        return _round_portrait(stern.bildnis(448), 1.15)
     form = {"schrolli": 1, "schrolli_true": 2, "schrolli_almighty": 3}[element]
     m = modell()
     tex, glow = (Image.open(TEX / f"schrolli_{form}{a}.png").convert("RGBA") for a in ("", "_glow"))

@@ -99,6 +99,10 @@ final class SchrolliAttacks {
             case ECHOES -> SchrolliWonders.echoes(boss, level, target, t);
             case COPY_WEAPON -> SchrolliWonders.copyWeapon(boss, level, target, t);
             case SUN_EATER -> SchrolliWonders.sunEater(boss, level, target, t);
+            case SERPENT -> SchrolliStars.serpent(boss, level, target, t);
+            case STARE -> SchrolliStars.stare(boss, level, target, t);
+            case WEIGHTLESS -> SchrolliStars.weightless(boss, level, target, t);
+            case ORBIT -> SchrolliStars.orbit(boss, level, target, t);
             default -> {
             }
         }

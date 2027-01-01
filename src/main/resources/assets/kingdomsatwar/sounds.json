@@ -23954,6 +23954,14 @@
       }
     ]
   },
+  "music.creation_eternal": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/creation_eternal",
+        "stream": true
+      }
+    ]
+  },
   "music.creation_true": {
     "sounds": [
       {

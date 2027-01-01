@@ -616,12 +616,53 @@ final class SchrolliShowcase {
             if (boss(court(any.getServer()), s) instanceof SchrolliEntity boss) {
                 if (form == 2) {
                     boss.forceTrueForm();
-                } else {
+                } else if (form == 3) {
                     boss.forceAlmighty();
+                } else {
+                    boss.forceEternal();
                 }
                 boss.forceStage(form);
             }
         });
+    }
+
+    /** Das Sternenwesen ({@code creator_melee_stern}, seit 2.0): die Entfesselung, ein Flug um ihn herum und seine vier eigenen Künste. */
+    static void stars(Deque<Step> steps) {
+        Court s = new Court();
+        enter(steps, s);
+        steps.add(Step.server(any -> knight(court(any.getServer()), s)));
+        steps.add(Step.once(minecraft -> minecraft.options.fov().set(70)));
+        steps.add(Step.server(any -> hover(cam(any.getServer()))));
+        if (Step.wanted("film_entfesselung")) {
+            steps.add(becomes(s, 3));
+            steps.add(release(s));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(1600));
+            flight(steps, s, "film_entfesselung", 306, court -> {
+                clearEffects(court, s);
+                if (boss(court, s) instanceof SchrolliEntity boss) {
+                    boss.setNoAi(false);
+                    boss.forceAttack(Attack.NONE);
+                    boss.snapTo(s.c.x, s.c.y + 12.0, s.c.z, 0.0f, 0.0f);
+                    boss.setHealth(5.0f);
+                    boss.damageCooldownTime = 0;
+                    boss.hurtServer(court, court.damageSources().generic(), 1.0e6f);
+                }
+            }, (u, t) -> orbit(100.0 - 34.0 * ease(u), 42.0 - 6.0 * ease(u), 8.0 + 4.0 * ease(u), 0.0, 17.0, 0.0));
+        }
+        steps.add(becomes(s, 4));
+        steps.add(release(s));
+        steps.add(Step.waitTicks(60));
+        steps.add(pose(s, 8.0));
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.waitForChunks(1600));
+        flight(steps, s, "film_stern", 200, court -> { }, (u, t) -> orbit(128.0 - 110.0 * ease(u), 30.0 - 9.0 * Math.sin(Math.PI * u), 12.0 + 7.0 * u, 0.0, 15.0, 0.0));
+        steps.add(release(s));
+        film(steps, s, "film_schlangenstoss", 212, Attack.SERPENT, 30.0, 8.0, (t, b, k) -> new Vec3[] {k.add(40.0 - 10.0 * t, 15.0, 36.0), k.add(0.0, 7.0, 0.0)});
+        film(steps, s, "film_blick", 154, Attack.STARE, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(20.0 - 30.0 * ease(t), 3.0, 27.0), b.add(0.0, 15.0 - 9.0 * ease(t), 0.0)});
+        film(steps, s, "film_schwerelos", 198, Attack.WEIGHTLESS, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(26.0, 7.0 + 2.0 * t, 24.0 - 8.0 * t), k.add(0.0, 7.0, -4.0)});
+        film(steps, s, "film_umlauf", 208, Attack.ORBIT, 24.0, 9.0, (t, b, k) -> new Vec3[] {k.add(46.0 - 20.0 * ease(t), 26.0, 44.0), k.add(0.0, 2.0, -8.0)});
+        steps.add(Step.quit());
     }
 
     /** Ein Flug der Kamera: {@code eye} gibt zu jedem Augenblick (0 – 1, Ticks) Auge und Ziel an, von der Mitte des Hofs aus; {@code first} geschieht im ersten Tick. */
@@ -682,6 +723,8 @@ final class SchrolliShowcase {
                         boss.forceTrueForm();
                     } else if (form == 3) {
                         boss.forceAlmighty();
+                    } else if (form == 4) {
+                        boss.forceEternal();
                     }
                     boss.forceStage(form);
                 }
@@ -736,7 +779,7 @@ final class SchrolliShowcase {
                 float time = vista.isEmpty() ? (float) (double) t : vista.getFirst().tickCount + (float) (t - Math.floor(t));
                 Vec3 head = io.github.sirschrolli.kingdomsatwar.entity.creator.CreatorVistaEntity.serpent(26.0, time);
                 Vec3 side = new Vec3(head.x, 0.0, head.z).normalize();
-                return new Vec3[] {side.scale(34.0).add(side.z * -14.0, 6.0, side.x * 14.0), head};
+                return new Vec3[] {side.scale(24.0).add(side.z * -18.0, 34.0, side.x * 18.0), head};
             });
         }
         steps.add(Step.quit());
@@ -765,13 +808,21 @@ final class SchrolliShowcase {
         film(steps, s, "film_kopie", 142, Attack.COPY_WEAPON, 8.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 64.0 - 80.0 * ease(t), 13.0, 3.8), b.add(0.0, 2.8, 0.5)});
         steps.add(becomes(s, 2));
         steps.add(Step.waitTicks(10));
-        film(steps, s, "film_finster", 176, Attack.SUN_EATER, 15.0, 6.0, (t, b, k) -> new Vec3[] {k.add(0.0, 2.6, 0.0), b.add(0.0, 4.6, 0.0)});
+        film(steps, s, "film_finster", 176, Attack.SUN_EATER, 15.0, 6.0, (t, b, k) -> new Vec3[] {k.add(4.0, 4.2, 5.0), b.add(0.0, 4.6, 0.0)});
         film(steps, s, "film_haende_wahr", 150, Attack.LIGHT_HANDS, 16.0, 9.0, (t, b, k) -> new Vec3[] {k.add(-22.0 + 6.0 * ease(t), 8.0, 17.0), k.add(0.0, 7.0, 0.0)});
-        film(steps, s, "film_wahr", 140, Attack.NONE, 15.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, 40.0 - 80.0 * ease(t), 15.0 - 3.0 * t, 4.2), b.add(0.0, 4.4, 0.0)});
+        if (Step.wanted("film_wahr")) {
+            steps.add(pose(s, 2.5));
+        }
+        flight(steps, s, "film_wahr", 150, court -> { }, (u, t) -> orbit(136.0 - 92.0 * ease(u), 19.0 - 4.0 * Math.sin(Math.PI * u), 6.0 + 4.0 * u, 0.0, 7.2, 0.0));
+        steps.add(release(s));
         film(steps, s, "film_weltenklinge", 136, Attack.WORLD_BLADE, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, 56.0 - 20.0 * ease(t), 27.0, 9.0), b.add(0.0, 4.0, 4.0)});
         steps.add(becomes(s, 3));
         steps.add(Step.waitTicks(10));
-        film(steps, s, "film_allmacht", 140, Attack.NONE, 16.0, 2.5, (t, b, k) -> new Vec3[] {turned(b, -36.0 + 76.0 * ease(t), 17.0 - 3.0 * t, 4.8), b.add(0.0, 5.0, 0.0)});
+        if (Step.wanted("film_allmacht")) {
+            steps.add(pose(s, 2.5));
+        }
+        flight(steps, s, "film_allmacht", 150, court -> { }, (u, t) -> orbit(44.0 + 92.0 * ease(u), 21.0 - 4.0 * Math.sin(Math.PI * u), 10.0 - 4.0 * u, 0.0, 8.0, 0.0));
+        steps.add(release(s));
         film(steps, s, "film_allmacht_speer", 104, Attack.SPEAR_WHIRL, 14.0, 0.5, (t, b, k) -> new Vec3[] {turned(b, -58.0 + 24.0 * ease(t), 17.0, 4.6), b.add(0.0, 3.4, 1.5)});
         steps.add(Step.quit());
     }
@@ -787,7 +838,7 @@ final class SchrolliShowcase {
         steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
         steps.add(Step.once(minecraft -> {
             minecraft.options.renderDistance().set(16);
-            minecraft.options.gamma().set(1.0);
+            minecraft.options.gamma().set(0.5);
         }));
         for (String command : new String[] {"gamerule spawn_monsters false", "gamerule spawn_mobs false", "gamerule advance_time false",
                 "time set 6000", "weather clear", "difficulty normal", "clear", "gamemode spectator"}) {

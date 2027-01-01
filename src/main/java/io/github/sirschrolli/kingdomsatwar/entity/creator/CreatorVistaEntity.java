@@ -31,7 +31,7 @@ public class CreatorVistaEntity extends Entity {
     public static final int CALL = 110;
     private static final double RING = 152.0;
     /** So schnell (Blöcke je Tick) stößt sie über den Hof; so lange (Ticks) braucht sie, um vorher unter ihm zu verschwinden und danach wieder aufzusteigen. */
-    public static final double DIVE_SPEED = 5.2;
+    public static final double DIVE_SPEED = 6.4;
     public static final int SINK = 34;
     /** Wo ihr Kopf beim Stoß beginnt (Blöcke vor der Stelle, an der sie den Boden streift): tief unter dem Rand. */
     private static final double DIVE_FROM = -236.0;
@@ -145,9 +145,9 @@ public class CreatorVistaEntity extends Entity {
         Vector3fc at = this.entityData.get(DATA_DIVE_AT);
         double r = this.entityData.get(DATA_DIVE_YAW) * Mth.DEG_TO_RAD;
         double far = Math.abs(s);
-        double high = far < 96.0 ? 34.0 * smooth(far / 96.0) : 34.0 - 230.0 * Math.pow((far - 96.0) / 130.0, 1.6);
-        double sway = 5.0 * Math.sin(s * 0.045);
-        return new Vec3(at.x() - Math.sin(r) * s + Math.cos(r) * sway, at.y() + 4.6 + high, at.z() + Math.cos(r) * s + Math.sin(r) * sway);
+        // (gut dreißig Blöcke vor und hinter der Stelle liegt sie fast auf dem Boden auf)
+        double high = far < 96.0 ? 34.0 * smooth((far - 14.0) / 82.0) : 34.0 - 230.0 * Math.pow((far - 96.0) / 130.0, 1.6);
+        return new Vec3(at.x() - Math.sin(r) * s, at.y() + 4.6 + high, at.z() + Math.cos(r) * s);
     }
 
     private static double smooth(double u) {
@@ -175,7 +175,8 @@ public class CreatorVistaEntity extends Entity {
     public static Vec3 serpent(double back, float time) {
         double a = time * 0.0021 - back / RING;
         double r = RING + 9.0 * Math.sin(2.0 * a + 1.3) + 3.4 * Math.sin(back * 0.055 - time * 0.05);
-        double h = 40.0 + 50.0 * Math.sin(2.0 * a - 0.6) + 14.0 * Math.sin(5.0 * a) + 3.6 * Math.sin(back * 0.05 - time * 0.043);
+        // (meist über den Mauern: Die des Hofs sind bis zu siebzig Blöcke hoch)
+        double h = 66.0 + 44.0 * Math.sin(2.0 * a - 0.6) + 13.0 * Math.sin(5.0 * a) + 3.6 * Math.sin(back * 0.05 - time * 0.043);
         return new Vec3(Math.cos(a) * r, h, Math.sin(a) * r);
     }
 

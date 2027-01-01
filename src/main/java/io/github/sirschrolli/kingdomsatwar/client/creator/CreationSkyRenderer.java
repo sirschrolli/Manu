@@ -101,6 +101,32 @@ public final class CreationSkyRenderer {
             new Element(288, 58, 0, 120, 100, 12, 0.5f, 0.0f, 0.2f, false, true),
     };
 
+    /** Das All des Sternenwesens (seit 2.0): Galaxien, groß wie Gebirge, Nebel rundum und Haufen von Sternen; es dreht sich langsam. */
+    private static final Element[] STARS = {
+            new Element(330, 48, 20, 74, 74, 3, 1.0f, 0.5f, 0.10f, false, false),
+            new Element(150, 62, -35, 56, 56, 3, 0.9f, -0.7f, 0.12f, false, false),
+            new Element(240, 34, 60, 34, 34, 3, 0.8f, 1.1f, 0.14f, false, false),
+            new Element(60, 74, 10, 30, 30, 3, 0.7f, -0.9f, 0.16f, false, false),
+            new Element(0, 44, 35, 110, 80, 1, 0.9f, 0.0f, 0.12f, false, false),
+            new Element(90, 52, -20, 120, 84, 2, 0.95f, 0.0f, 0.10f, false, false),
+            new Element(180, 46, 15, 110, 80, 8, 0.9f, 0.0f, 0.14f, false, false),
+            new Element(270, 54, -40, 120, 84, 1, 0.9f, 0.0f, 0.11f, false, false),
+            new Element(45, 100, 10, 110, 60, 2, 0.8f, 0.0f, 0.12f, false, false),
+            new Element(165, 104, -10, 110, 60, 8, 0.8f, 0.0f, 0.13f, false, false),
+            new Element(285, 100, 5, 110, 60, 1, 0.8f, 0.0f, 0.10f, false, false),
+            new Element(0, 176, 0, 90, 90, 3, 1.0f, 0.8f, 0.10f, false, false),
+            new Element(20, 20, 0, 60, 60, 11, 1.0f, 0.3f, 0.15f, false, false),
+            new Element(110, 30, 0, 56, 56, 11, 1.0f, 0.2f, 0.20f, false, false),
+            new Element(200, 24, 0, 60, 60, 11, 1.0f, -0.3f, 0.18f, false, false),
+            new Element(300, 62, 0, 54, 54, 11, 1.0f, 0.2f, 0.16f, false, false),
+            new Element(30, 78, 0, 50, 50, 11, 1.0f, 0.0f, 0.22f, false, false),
+            new Element(130, 86, 0, 50, 50, 11, 1.0f, 0.0f, 0.19f, false, false),
+            new Element(230, 80, 0, 50, 50, 11, 1.0f, 0.0f, 0.21f, false, false),
+            new Element(75, 130, 0, 60, 60, 11, 0.9f, 0.0f, 0.15f, false, false),
+            new Element(255, 128, 0, 60, 60, 11, 0.9f, 0.0f, 0.17f, false, false),
+    };
+    private static final Element[] ALL = java.util.stream.Stream.concat(java.util.Arrays.stream(ELEMENTS), java.util.Arrays.stream(STARS)).toArray(Element[]::new);
+
     private static @Nullable GpuBuffer vertices;
 
     private CreationSkyRenderer() {}
@@ -122,6 +148,7 @@ public final class CreationSkyRenderer {
         float sunrise = CreatorClient.sunrise(partial);
         float eclipse = CreatorClient.eclipse(partial);
         float dark = CreatorClient.dark(partial);
+        float eternity = CreatorClient.eternity(partial);
         AbstractTexture texture = minecraft.getTextureManager().getTexture(TEXTURE);
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = indices.getBuffer(6);
@@ -135,15 +162,22 @@ public final class CreationSkyRenderer {
             pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
             pass.setVertexBuffer(0, vertices.slice());
             pass.setIndexBuffer(indexBuffer, indices.type());
-            for (int i = 0; i < ELEMENTS.length; i++) {
-                Element e = ELEMENTS[i];
+            for (int i = 0; i < ALL.length; i++) {
+                Element e = ALL[i];
+                boolean star = i >= ELEMENTS.length;
                 float glow = e.brightness() * (0.88f + 0.12f * Mth.sin(seconds * e.breathe() * 2.0f + i * 1.7f));
+                if (star) {
+                    glow *= eternity;
+                } else if (e.cell() == 0 || e.cell() == 7 || e.cell() == 12) {
+                    // im All gibt es weder das Sonnenrad noch das Licht am Horizont
+                    glow *= 1.0f - eternity;
+                }
                 if (e.sun()) {
                     glow *= sunrise;
                 } else if (e.revealed()) {
                     // der Allmächtige verbrennt das Auge der Wahren Gestalt
                     glow *= reveal * (1.0f - sunrise);
-                } else {
+                } else if (!star) {
                     // in der Wahren Gestalt leuchtet alles heller (das Sonnenrad flammt violett-weiß)
                     glow *= 1.0f + 0.35f * reveal;
                 }
@@ -173,7 +207,8 @@ public final class CreationSkyRenderer {
                     g = 1.0f - 0.25f * reveal * (1.0f - sunrise) - 0.2f * sunrise;
                     b = 1.0f - 0.5f * sunrise;
                 } else {
-                    // alles wird warm
+                    // alles wird warm (im All kühl)
+                    r = 1.0f - 0.22f * eternity;
                     g = 1.0f - 0.18f * sunrise;
                     b = 1.0f - 0.45f * sunrise;
                 }
@@ -190,9 +225,9 @@ public final class CreationSkyRenderer {
     }
 
     private static GpuBuffer build() {
-        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(ELEMENTS.length * 4 * DefaultVertexFormat.POSITION_TEX.getVertexSize())) {
+        try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(ALL.length * 4 * DefaultVertexFormat.POSITION_TEX.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
-            for (Element e : ELEMENTS) {
+            for (Element e : ALL) {
                 Matrix4f pose = new Matrix4f()
                         .rotateY(-e.yaw() * Mth.DEG_TO_RAD)
                         .rotateX(e.zenith() * Mth.DEG_TO_RAD)

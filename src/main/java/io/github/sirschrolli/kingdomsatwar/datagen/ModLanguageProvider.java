@@ -517,6 +517,7 @@ public class ModLanguageProvider extends LanguageProvider {
         text("kingdomsatwar.music.creation_battle", "Kingdoms at War – Schrolli the Creator", "Kingdoms at War – Schrolli der Schöpfer");
         text("kingdomsatwar.music.creation_true", "Kingdoms at War – The True Form", "Kingdoms at War – Die Wahre Gestalt");
         text("kingdomsatwar.music.creation_almighty", "Kingdoms at War – The Almighty", "Kingdoms at War – Der Allmächtige");
+        text("kingdomsatwar.music.creation_eternal", "Kingdoms at War – The Eternal", "Kingdoms at War – Der Ewige");
         // seit 4.0.11: die Musik der Kämpfe
         String battleMusicEn = "Battle music as soon as the health bar of one of the mod's bosses appears – fuller below half his health, and"
                 + " a victory fanfare when he falls.";
@@ -2758,6 +2759,9 @@ public class ModLanguageProvider extends LanguageProvider {
         text("boss.kingdomsatwar.schrolli_true.title", "The Creator reveals his true face", "Der Schöpfer zeigt sein wahres Antlitz");
         text("boss.kingdomsatwar.schrolli_almighty", "Schrolli the Almighty", "Schrolli der Allmächtige");
         text("boss.kingdomsatwar.schrolli_almighty.title", "The heart of the sun beats", "Das Herz der Sonne schlägt");
+        text("boss.kingdomsatwar.schrolli_eternal", "Schrolli the Eternal", "Schrolli der Ewige");
+        text("boss.kingdomsatwar.schrolli_eternal.title", "Nothing but light, wings and eyes", "Nur noch Licht, Flügel und Augen");
+        text("boss.kingdomsatwar.schrolli_eternal.named", "%s", "%s");
         // mit Namensschild: der Name, aber weiter die eigene Bossleiste
         text("boss.kingdomsatwar.schrolli.named", "%s", "%s");
         text("boss.kingdomsatwar.schrolli_true.named", "%s", "%s");
@@ -2768,6 +2772,8 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Der Hof zerbricht – unter euch das Himmelszelt");
         text("arena.kingdomsatwar.creation.sun_heart", "The Heart of the Sun", "Das Herz der Sonne");
         text("arena.kingdomsatwar.creation.sun_heart.subtitle", "He has pulled you into his sun", "Er hat euch in seine Sonne gerissen");
+        text("arena.kingdomsatwar.creation.cosmos", "The Cosmos", "Das All");
+        text("arena.kingdomsatwar.creation.cosmos.subtitle", "The sun has gone out – and the sky is looking at you", "Die Sonne ist erloschen – und der Himmel sieht euch an");
         text("boss.kingdomsatwar.schrolli.speaker", "[Schrolli]", "[Schrolli]");
         String[][] lines = {
                 {"awaken", "Who dares to disturb the peace of creation?", "Wer wagt es, die Ruhe der Schöpfung zu stören?"},
@@ -2803,6 +2809,13 @@ public class ModLanguageProvider extends LanguageProvider {
                         "Aus der Finsternis erhebe ich mich – als die Sonne selbst. Ich bin ALLMÄCHTIG!"},
                 {"sun_heart", "You stand in the heart of my sun – and still you fight?", "Ihr steht im Herzen meiner Sonne – und kämpft noch immer?"},
                 {"solar_judgment", "Be judged by the sun!", "Die Sonne richtet euch!"},
+                {"unbind", "This body was only ever a shell. I no longer need it.", "Dieser Leib war immer nur eine Hülle. Ich brauche ihn nicht mehr."},
+                {"eternal", "Behold what was before the first morning.", "Seht, was vor dem ersten Morgen war."},
+                {"eternal_half", "You count your hits. I count the stars.", "Ihr zählt eure Treffer. Ich zähle die Sterne."},
+                {"serpent", "Come, you who coils around the worlds!", "Komm, die du dich um die Welten windest!"},
+                {"stare", "The sky has a thousand eyes. Now they see you.", "Der Himmel hat tausend Augen. Jetzt sehen sie euch."},
+                {"weightless", "I take back the weight I gave you.", "Ich nehme euch die Schwere, die ich euch gab."},
+                {"orbit", "Turn, you worlds – as on the first day!", "Dreht euch, ihr Welten, wie am ersten Tag!"},
         };
         for (String[] l : lines) {
             text("entity.kingdomsatwar.schrolli.line." + l[0], l[1], l[2]);
@@ -2818,6 +2831,7 @@ public class ModLanguageProvider extends LanguageProvider {
         text("entity.kingdomsatwar.schrolli.grabs", "He has you in his grip! Strike him or hold %s to break free!",
                 "Er hat dich gepackt! Schlag nach ihm oder halte %s, um dich loszureißen!");
         text("entity.kingdomsatwar.schrolli.freed", "You broke free!", "Du hast dich losgerissen!");
+        text("entity.kingdomsatwar.schrolli.weightless", "You weigh nothing! Jump before the ground burns!", "Du wiegst nichts mehr! Spring, bevor der Boden brennt!");
         text("entity.kingdomsatwar.schrolli.stuck", "His blade is stuck in the ground – strike now!",
                 "Seine Klinge steckt im Boden – jetzt zuschlagen!");
         text("entity.kingdomsatwar.schrolli.blinded", "Blinded by the light!", "Vom Licht geblendet!");

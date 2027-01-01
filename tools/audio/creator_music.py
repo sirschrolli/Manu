@@ -275,6 +275,132 @@ def compose_battle(level: int, seed: int = 11) -> Score:
     return sc
 
 
+def compose_eternal(seed: int = 23) -> Score:
+    """Schrolli der Ewige, das Sternenwesen (seit 2.0): das Thema in doppelter Länge, von einem Chor in weiten Quinten gesungen, darüber ohne Ende die Sterne (Celesta und Harfe);
+    in der Mitte hält alles den Atem an, dann bricht das ganze Orchester herein. e-Moll mit der erniedrigten zweiten Stufe."""
+    semis = 2
+    sc = Score(104.0, seed)
+    sc.track("organ", 0, ORGAN, pan=64, volume=92)
+    sc.track("choir", 1, CHOIR, pan=64, volume=104)
+    sc.track("strings", 2, STRINGS, pan=40, volume=92)
+    sc.track("lowstr", 3, STRINGS, pan=88, volume=94)
+    sc.track("horns", 4, HORN, pan=76, volume=104)
+    sc.track("trumpets", 5, TRUMPET, pan=52, volume=88)
+    sc.track("brass", 6, BRASS, pan=64, volume=98)
+    sc.track("timpani", 7, TIMPANI, pan=64, volume=112)
+    sc.track("bells", 8, BELLS, pan=60, volume=84)
+    sc.track("drums", 9, 0, drums=True, pan=64, volume=104)
+    sc.track("bass", 10, CONTRABASS, pan=64, volume=98)
+    sc.track("hits", 11, HIT, pan=64, volume=92)
+    sc.track("voices", 12, VOICE, pan=64, volume=98)
+    sc.track("celesta", 13, CELESTA, pan=36, volume=92)
+    sc.track("harp", 14, HARP, pan=92, volume=90)
+
+    def T(note: str) -> int:
+        return n(note) + semis
+
+    intro = ["Dm", "Bb", "Eb", "Dm"]
+    weit = ["Dm", "Dm", "Bb", "Bb", "Gm", "Gm", "Eb", "A"] * 2
+    still = ["Gm", "Dm", "Eb", "Dm", "Bb", "F", "Eb", "A"]
+    voll = ["Dm", "Bb", "C", "Am", "Dm", "Gm", "Eb", "A"] * 2
+    ende = ["Bb", "C", "Dm", "Dm", "Eb", "Eb", "A", "A"]
+    takte = [(teil, i, raw) for teil, prog in (("intro", intro), ("weit", weit), ("still", still), ("voll", voll), ("ende", ende)) for i, raw in enumerate(prog)]
+    wirbel = (50, 48, 47, 45, 43, 41)
+    prev = None
+    sc.raster = []
+    for bar, (teil, i, raw) in enumerate(takte):
+        chord = transpose_chord(raw, semis)
+        b = bar * 4.0
+        sc.raster.append((b, b + 4.0, CHORDS[chord][0]))
+        voices = voice_chord(chord, prev, 55, 74, 4)
+        prev = voices
+        root = bass_note(chord, 36)
+        pcs = music.chord_pcs(chord)
+        laut = {"intro": 52, "weit": 88, "still": 50, "voll": 108, "ende": 112}[teil]
+        gross = teil in ("voll", "ende")
+        # die Sterne: Celesta und Harfe laufen gegeneinander, immer
+        hell = sorted({p for p in range(n("E5"), n("E7")) if p % 12 in pcs})
+        tief = sorted({p for p in range(n("E4"), n("E6")) if p % 12 in pcs})
+        for k in range(16):
+            welle = 0.5 + 0.5 * math.sin((bar * 16 + k) * 0.21)
+            sc.note("celesta", b + k * 0.25, 0.5, hell[(k * 3 + bar * 2) % len(hell)], 40 + int(26 * welle) + (k % 4 == 0) * 10)
+            if k % 2 == 0:
+                sc.note("harp", b + k * 0.25, 0.9, tief[(len(tief) - 1 - k // 2 + bar) % len(tief)], 46 + (k % 8 == 0) * 12)
+        # Orgel: eine tiefe Quinte, die nie aufhört; der Chor hält die Akkorde
+        sc.note("organ", b, 4.0, root - 12, 50 if teil == "still" else 72)
+        sc.note("organ", b, 4.0, root - 5, 40 if teil == "still" else 60)
+        for p in voices:
+            sc.note("choir", b, 4.0, p, laut - 14)
+            if gross:
+                sc.note("organ", b, 4.0, p - 12, 62)
+                sc.note("choir", b, 4.0, p + 12, laut - 26)
+        if teil == "intro":
+            for k in range(8):
+                sc.note("timpani", b + k * 0.5, 0.5, root - 12, 34 + i * 12 + k * 3)
+            continue
+        if teil == "still":
+            # nur noch tiefe Streicher; die Zeit scheint zu stehen
+            sc.note("lowstr", b, 4.0, root, 54)
+            sc.note("lowstr", b, 4.0, root + 7, 46)
+            if i == 7:
+                for k in range(16):
+                    sc.note("timpani", b + k * 0.25, 0.25, root - 12, 44 + k * 5)
+                for k, tom in enumerate(wirbel):
+                    sc.note("drums", b + 2.0 + k * 0.33, 0.3, tom, 86 + k * 5)
+            continue
+        # schwere Schritte im halben Tempo; im vollen Teil jagen die Streicher darüber
+        sc.note("timpani", b, 1.4, root - 12, 112)
+        sc.note("timpani", b + 2.5, 0.5, root - 12, 92)
+        sc.note("timpani", b + 3.0, 1.0, root - 5, 100)
+        for at in (0.0, 0.75, 1.5, 2.5, 3.25) if gross else (0.0, 2.5):
+            sc.note("drums", b + at, 0.3, 36, 112)
+        sc.note("drums", b + 2.0, 0.3, 38, 108)
+        if i % 4 == 0:
+            sc.note("drums", b, 1.0, 49, 112)
+            sc.note("hits", b, 0.5, voices[0], 96)
+            sc.note("bells", b, 4.0, voices[-1], 84)
+        schritte = ((0, 0.75), (0.75, 0.75), (1.5, 1.0), (2.5, 0.75), (3.25, 0.75)) if gross else ((0, 1.5), (1.5, 1.0), (2.5, 1.5))
+        for k, (at, d) in enumerate(schritte):
+            sc.note("bass", b + at, d, root, 92)
+            sc.note("lowstr", b + at, d, root + 12, 82)
+            for p in voices[:3]:
+                sc.note("brass", b + at, min(0.9, d), p - 12, laut - 10 + (k == 0) * 8)
+        if gross:
+            arp = sorted({p for p in range(n("A4") + semis - 3, n("E6") + semis) if p % 12 in pcs})
+            for k in range(16):
+                sc.note("strings", b + k * 0.25, 0.22, arp[min(len(arp) - 1, (0, 2, 1, 3, 2, 4, 3, 1)[k % 8])], 74 + (k % 4 == 0) * 14)
+                sc.note("drums", b + k * 0.25, 0.2, 42, 50 + (k % 4 == 0) * 16)
+        else:
+            for p in voices[1:]:
+                sc.note("strings", b, 4.0, p + 12, 62)
+        if i % 8 == 7:
+            for k, tom in enumerate(wirbel):
+                sc.note("drums", b + 2.0 + k * 0.33, 0.3, tom, 92 + k * 4)
+    # das Thema, doppelt so lang: Hörner und Chor in Quinten (Teil „weit“)
+    for beat, dur, note in THEME:
+        at = 16.0 + beat * 2.0
+        sc.note("horns", at, dur * 1.9, T(note) - 12, 104)
+        sc.note("voices", at, dur * 1.9, T(note), 100)
+        sc.note("voices", at, dur * 1.9, T(note) - 5, 78)
+    # die Stille: eine einzelne Stimme
+    for beat, dur, note in ((0, 3, "D5"), (3, 1, "F5"), (4, 4, "A5"), (8, 3, "G5"), (11, 1, "F5"), (12, 4, "D5"), (16, 3, "F5"), (19, 1, "G5"), (20, 3, "A5"), (23, 1, "C6"), (24, 4, "Bb5"), (28, 4, "A5")):
+        sc.note("voices", 80.0 + beat, dur * 0.97, T(note), 74)
+    # alles: das Thema zweimal in voller Kraft
+    for rep in (0, 1):
+        for beat, dur, note in THEME:
+            at = 112.0 + rep * 32.0 + beat
+            sc.note("horns", at, dur * 0.92, T(note), 112)
+            sc.note("voices", at, dur * 0.95, T(note) + 12, 100)
+            sc.note("trumpets", at, dur * 0.9, T(note), 94 + 8 * rep)
+    for beat, dur, note in THEME_B[:12]:
+        at = 176.0 + beat * 2.0
+        sc.note("voices", at, dur * 1.9, T(note), 108)
+        sc.note("horns", at, dur * 1.9, T(note) - 12, 108)
+        sc.note("trumpets", at, dur * 1.9, T(note), 92)
+    sc.ramp("choir", 0.0, 12.0, 40, 118, ctrl=11)
+    return sc
+
+
 # =====================================================================================
 # Mischung
 # =====================================================================================
@@ -303,12 +429,13 @@ def render(sc: Score, sf2: Path, name: str, target_lufs: float, rt60: float) -> 
         mix = filmorchester.filmmusik(sc, sf2, LEVELS, SENDS, kino, [], 2.5, rt60, 1.25)
         master = filmorchester.kino_master(mix, target_lufs, 0.4, 2.4, tiefen=0.5, hoehen=5.0, druck=0.3)
     else:
-        stufe = ("creation_battle", "creation_true", "creation_almighty").index(name)
-        # 4 Takte Einleitung, dann Teile zu 16, 16, 16 und 8 Takten; alle 8 Takte ein Einschnitt
-        schnitte = [float(b * 4) for b in range(4, 60, 8)]
-        dazwischen = [float(b * 4) for b in range(6, 60, 2) if (b - 4) % 8]
+        stufe = ("creation_battle", "creation_true", "creation_almighty", "creation_eternal").index(name)
+        # 4 Takte Einleitung, dann Teile zu 16, 16, 16 und 8 Takten; alle 8 Takte ein Einschnitt (das Sternenwesen: 16, 8, 16 und 8)
+        takte = 52 if stufe == 3 else 60
+        schnitte = [float(b * 4) for b in range(4, takte, 8) if stufe < 3 or b != 20]
+        dazwischen = [float(b * 4) for b in range(6, takte, 2) if (b - 4) % 8 and (stufe < 3 or not 20 <= b < 28)]
         kino = filmorchester.Kino(schnitte=[0.0, *schnitte] if stufe else schnitte, dazwischen=dazwischen, tief=-10.5 + 0.4 * stufe,
-                                  rufe=-9.5 + 0.5 * stufe, schwellen=-13.0, puls=(16.0, 240.0), pulspegel=-16.0 + stufe)
+                                  rufe=-9.5 + 0.5 * stufe, schwellen=-13.0, puls=(16.0, takte * 4.0), pulspegel=-16.0 + stufe)
         mix = filmorchester.filmmusik(sc, sf2, FILM, SENDS, kino, sc.raster, 2.5, rt60, 1.15)
         master = filmorchester.kino_master(mix, target_lufs, 0.02 if stufe else 0.3, 2.4, tiefen=1.0, hoehen=3.5)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -326,6 +453,7 @@ def main() -> None:
         "creation_battle": lambda: render(compose_battle(0), args.sf2, "creation_battle", -15.5, 2.8),
         "creation_true": lambda: render(compose_battle(1), args.sf2, "creation_true", -15.0, 2.6),
         "creation_almighty": lambda: render(compose_battle(2), args.sf2, "creation_almighty", -14.5, 2.5),
+        "creation_eternal": lambda: render(compose_eternal(), args.sf2, "creation_eternal", -14.5, 3.4),
     }
     for key, fn in todo.items():
         if not args.only or key in args.only:

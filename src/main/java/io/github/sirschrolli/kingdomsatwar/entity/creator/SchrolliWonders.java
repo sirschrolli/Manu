@@ -76,8 +76,8 @@ final class SchrolliWonders {
 
     private SchrolliWonders() {}
 
-    private static int light(SchrolliEntity boss) {
-        return boss.isAlmighty() ? DivineFx.EMBER : boss.isTrueForm() ? DivineFx.COSMIC : DivineFx.GOLD;
+    static int light(SchrolliEntity boss) {
+        return boss.isEternal() ? DivineFx.CYAN : boss.isAlmighty() ? DivineFx.EMBER : boss.isTrueForm() ? DivineFx.COSMIC : DivineFx.GOLD;
     }
 
     private static Vec3 toward(SchrolliEntity boss, Vec3 at) {
@@ -96,7 +96,7 @@ final class SchrolliWonders {
     }
 
     /** Ein Ring rollt über den Boden (springen!). */
-    private static void ring(SchrolliEntity boss, ServerLevel level, Vec3 ground, float speed, int life, float damage) {
+    static void ring(SchrolliEntity boss, ServerLevel level, Vec3 ground, float speed, int life, float damage) {
         Set<UUID> hit = new HashSet<>();
         DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, ground.add(0.0, 0.1, 0.0), light(boss), life, 1.6f).param(speed)
                 .onTick(fx -> SchrolliAttacks.ringHits(boss, level, fx, ground.y, damage, false, hit)).spawn();
@@ -111,7 +111,7 @@ final class SchrolliWonders {
     }
 
     /** Bis zu {@code max} Gegner, das Ziel zuerst. */
-    private static List<LivingEntity> victims(SchrolliEntity boss, ServerLevel level, @Nullable LivingEntity target, int max) {
+    static List<LivingEntity> victims(SchrolliEntity boss, ServerLevel level, @Nullable LivingEntity target, int max) {
         List<LivingEntity> out = new ArrayList<>();
         if (target != null) {
             out.add(target);
@@ -693,8 +693,8 @@ final class SchrolliWonders {
         double yaw = DivineFx.yaw(boss.position(), target.position()) + (row == 1 ? 70.0 : row == 2 ? -70.0 : 0.0);
         Vec3 f = DivineFx.dir(yaw);
         Vec3 side = new Vec3(-f.z, 0.0, f.x);
-        float width = 12.0f;
-        double step = width + 4.0;
+        float width = 17.0f;
+        double step = width + 5.0;
         double shift = (level.getRandom().nextDouble() - 0.5) * step;
         for (int i = -2; i <= 2; i++) {
             Vec3 start = boss.ground(target.position().subtract(f.scale(21.0)).add(side.scale(i * step + shift)));
@@ -703,7 +703,7 @@ final class SchrolliWonders {
                 Vec3 p = fx.position();
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(p, p).inflate(width * 0.5 + 1.0, 4.0, width * 0.5 + 1.0), boss::canStrike)) {
                     Vec3 rel = e.position().subtract(p);
-                    if (Math.abs(rel.dot(side)) < width * 0.5 && Math.abs(rel.dot(f)) < 1.3 && rel.y < 2.8 && rel.y > -1.5) {
+                    if (Math.abs(rel.dot(side)) < width * 0.5 && Math.abs(rel.dot(f)) < 1.6 && rel.y < 4.6 && rel.y > -1.5) {
                         if (hit.add(e.getUUID())) {
                             boss.strike(level, e, 12.0f, true);
                         }
@@ -742,8 +742,8 @@ final class SchrolliWonders {
         for (int i = 0; i < rays; i++) {
             double yaw = boss.sweepBase + (i - (rays - 1) / 2.0) * 19.0;
             Vec3 at = boss.ground(boss.aim.add(DivineFx.dir(yaw).scale(far)));
-            SpellFxEntity.create(level, SpellFxEntity.Kind.SPIKE, at, DragonType.ICE, 0x9FE8FF, 34, 1.5f + 0.06f * k).spawn();
-            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 1.0, at.z, 7, 0.5, 0.8, 0.5, 0.08);
+            SpellFxEntity.create(level, SpellFxEntity.Kind.CRYSTAL, at, DragonType.ICE, 0x9FE8FF, 34, 1.9f + 0.09f * k).spawn();
+            level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 1.0, at.z, 12, 0.6, 1.0, 0.6, 0.10);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.9, 3.2, 1.9), boss::canStrike)) {
                 if (DivineFx.flat(e.position(), at) < 1.9 && !boss.hitCooldown.containsKey(e.getUUID())) {
                     boss.hitCooldown.put(e.getUUID(), 12);

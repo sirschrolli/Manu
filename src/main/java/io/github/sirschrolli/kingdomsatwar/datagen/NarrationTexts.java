@@ -252,6 +252,9 @@ final class NarrationTexts {
         out.text("story.kingdomsatwar.narration.boss_schrolli_almighty",
                 "No more words. No way back. Only you and the Almighty.",
                 "Keine Worte mehr. Kein Zurück. Nur noch du und der Allmächtige.");
+        out.text("story.kingdomsatwar.narration.boss_schrolli_eternal",
+                "You have slain the man, the god and the sun. What is left has no name. It only looks at you.",
+                "Du hast den Mann besiegt, den Gott und die Sonne. Was bleibt, hat keinen Namen. Es sieht dich nur an.");
         out.text("story.kingdomsatwar.narration.boss_mage_fire",
                 "Ignatius. All his life he has spoken with the fire. Today, it speaks to you.",
                 "Ignatius. Ein Leben lang hat er mit dem Feuer gesprochen. Heute spricht es mit dir.");

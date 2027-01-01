@@ -30,7 +30,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class CreatorWorkEntity extends Entity implements CreatorGrip.Holder {
     public enum Kind {
-        HAND_LEFT, HAND_RIGHT, WORLD, ECHO
+        HAND_LEFT, HAND_RIGHT, WORLD, ECHO,
+        /** Eine Welt auf ihrer Bahn um die Mitte ({@code what}: welche, 1 bis 4). */
+        PLANET
     }
 
     /** Wie eine Hand ihre Finger hält. */
@@ -211,14 +213,15 @@ public class CreatorWorkEntity extends Entity implements CreatorGrip.Holder {
         this.turnO.set(this.turn);
         boolean first = this.tickCount <= 1;
         Kind kind = this.kind();
-        this.size += (this.wantedSize() - this.size) * (first ? kind == Kind.WORLD ? 1.0f : 0.25f : 0.22f);
+        boolean round = kind == Kind.WORLD || kind == Kind.PLANET;
+        this.size += (this.wantedSize() - this.size) * (first ? round ? 1.0f : 0.25f : 0.22f);
         this.fade = Mth.clamp(this.fade + (this.isGone() ? -1.0f / FADE : 0.16f), 0.0f, 1.0f);
         Fingers fingers = this.fingers();
         float curl = fingers == Fingers.FIST ? 1.0f : fingers == Fingers.GRIP ? 0.62f : fingers == Fingers.OPEN ? 0.12f : 0.0f;
         float spread = fingers == Fingers.OPEN ? 1.0f : fingers == Fingers.GRIP ? 0.5f : 0.0f;
         this.curl += (curl - this.curl) * 0.45f;
         this.spread += (spread - this.spread) * 0.35f;
-        if (kind == Kind.WORLD) {
+        if (round) {
             Vec3 way = this.position().subtract(this.xo, this.yo, this.zo).multiply(1.0, 0.0, 1.0);
             float far = (float) way.length();
             if (far > 1.0e-3f) {

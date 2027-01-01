@@ -147,6 +147,20 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     public static final int TRANSCEND_REVEAL = 150;
     public static final int TRANSCEND_FILLED = 226;
     public static final int TRANSCEND_BLAST = 240;
+    /**
+     * Die Entfesselung (seit 2.0): Sein Leib zerspringt zu Licht (hier), alles wird weiß, in ihm vergeht das Herz der Sonne; dann ist es still, nur das All ist da. Ein Auge nach dem
+     * anderen öffnet sich am Himmel, und aus einem Sternbild tritt das Sternenwesen hervor; die vierte Leiste füllt sich, und ein Ring aus Sternenlicht rollt über den Hof.
+     */
+    public static final int UNBIND_TICKS = 300;
+    public static final int UNBIND_BURST = 82;
+    public static final int UNBIND_WHITE = 80;
+    public static final int UNBIND_SHIFT = 98;
+    public static final int UNBIND_CLEAR = 128;
+    public static final int UNBIND_REVEAL = 176;
+    public static final int UNBIND_FILLED = 250;
+    public static final int UNBIND_BLAST = 262;
+    /** Das Sternenwesen ist noch einmal größer. */
+    public static final double STAR_GROWTH = 0.45;
     /** Gericht der Sonne: hier zerbirst die Sonne über dem ganzen Hof (nur in den vier Lichtkreisen ist man sicher). */
     public static final int SOLAR_FINAL = 214;
     public static final int DEATH_TICKS = 260;
@@ -252,7 +266,18 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         /** Deine Waffe kopieren: Er ficht mit dem, was sein Gegner in der Hand hält. */
         COPY_WEAPON(140),
         /** Die Sonne verschlingen (ab der Wahren Gestalt): Alles wird dunkel, und er jagt. */
-        SUN_EATER(170);
+        SUN_EATER(170),
+        // ---------------------------------------------------------------- Schrolli der Ewige, das Sternenwesen (seit 2.0, siehe SchrolliStars)
+        /** Die Entfesselung: ein Zustand wie der Aufstieg (er zerspringt zu Licht, das All, die vierte Leiste). */
+        UNBIND(UNBIND_TICKS),
+        /** Die Schlange stößt zu: Die Weltenschlange jagt quer über den Hof. */
+        SERPENT(SchrolliStars.SERPENT),
+        /** Der Blick: Alle Augen am Himmel starren herab, fünf Strahlen jagen die Gegner. */
+        STARE(SchrolliStars.STARE),
+        /** Schwerelos: Nichts wiegt mehr etwas, und dreimal steht der Boden in Flammen (springen!). */
+        WEIGHTLESS(SchrolliStars.DRIFT),
+        /** Umlaufbahn: Welten rollen auf drei Bahnen um die Mitte. */
+        ORBIT(SchrolliStars.ORBIT);
 
         public final int duration;
 
@@ -263,7 +288,12 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         /** Gehört diese Kunst nur der Wahren Gestalt (oder dem Allmächtigen)? */
         public boolean trueOnly() {
             return this.ordinal() >= PLANETS.ordinal() && this.ordinal() <= RECREATION.ordinal() || this == WORLD_BLADE || this == BLACK_HOLE || this == REWIND
-                    || this == SUN_EATER || this.almightyOnly();
+                    || this == SUN_EATER || this.almightyOnly() || this.eternalOnly();
+        }
+
+        /** Gehört diese Kunst nur dem Sternenwesen (seit 2.0)? */
+        public boolean eternalOnly() {
+            return this.ordinal() >= SERPENT.ordinal();
         }
 
         /** Gehört diese Kunst nur dem Allmächtigen (seit 0.78)? */
@@ -273,7 +303,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
 
         public boolean isArt() {
             return this.ordinal() >= LANCES.ordinal() && this.ordinal() <= RECREATION.ordinal() || this.melee() && this != COUNTER
-                    || this.ordinal() >= LIGHT_CAGE.ordinal() && this.ordinal() <= SOLAR_JUDGMENT.ordinal() || this == MIRAGES || this.ordinal() >= LIGHT_HANDS.ordinal();
+                    || this.ordinal() >= LIGHT_CAGE.ordinal() && this.ordinal() <= SOLAR_JUDGMENT.ordinal() || this == MIRAGES || this.ordinal() >= LIGHT_HANDS.ordinal() && this != UNBIND;
         }
 
         /** Eine Kunst am Boden, mit der Klinge (auch der Gegenschlag). */
@@ -282,9 +312,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
                     || this == GRAB || this == COPY_WEAPON;
         }
 
-        /** Aufstieg oder der Weg zum Allmächtigen: ein Wechsel der Gestalt (unverwundbar, schwebend). */
+        /** Aufstieg, der Weg zum Allmächtigen oder die Entfesselung: ein Wechsel der Gestalt (unverwundbar, schwebend). */
         public boolean shift() {
-            return this == ASCEND || this == TRANSCEND;
+            return this == ASCEND || this == TRANSCEND || this == UNBIND;
         }
     }
 
@@ -316,8 +346,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     private static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(SchrolliEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_ALMIGHTY = SynchedEntityData.defineId(SchrolliEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> DATA_COPIED = SynchedEntityData.defineId(SchrolliEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Boolean> DATA_ETERNAL = SynchedEntityData.defineId(SchrolliEntity.class, EntityDataSerializers.BOOLEAN);
     private static final Identifier GROWTH_ID = KingdomsAtWar.id("schrolli_true_form");
     private static final Identifier ALMIGHTY_ID = KingdomsAtWar.id("schrolli_almighty");
+    private static final Identifier ETERNAL_ID = KingdomsAtWar.id("schrolli_eternal");
     private static final Identifier PARTY_ID = KingdomsAtWar.id("schrolli_party");
 
     private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("boss.kingdomsatwar.schrolli"),
@@ -334,8 +366,15 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     private @Nullable Vec3 center;
     /** Ist er schon (oder gerade) in die Wahre Gestalt aufgestiegen? */
     private boolean ascended;
-    /** Ist er schon (oder gerade) zum Allmächtigen geworden? Dann stirbt er beim nächsten Mal wirklich. */
+    /** Ist er schon (oder gerade) zum Allmächtigen geworden? */
     private boolean transcended;
+    /** Ist er schon (oder gerade) zum Sternenwesen geworden? Dann stirbt er beim nächsten Mal wirklich. */
+    private boolean unbound;
+    /** Wem er gerade die Schwere genommen hat. */
+    final Set<UUID> floating = new HashSet<>();
+    private boolean said50Eternal;
+    private boolean serpentDone;
+    private boolean orbitDone;
     /** Wer ihn zuletzt traf, als er fiel (für die Beute am Ende der Todesfolge). */
     private java.util.@Nullable UUID victor;
     /** Das Gericht der Sonne (bei zwei Dritteln und einem Viertel) – schon geschehen? */
@@ -445,6 +484,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         builder.define(DATA_TRUE, false);
         builder.define(DATA_FLAGS, (byte) 0);
         builder.define(DATA_ALMIGHTY, false);
+        builder.define(DATA_ETERNAL, false);
         builder.define(DATA_COPIED, ItemStack.EMPTY);
     }
 
@@ -465,9 +505,27 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         return this.entityData.get(DATA_ALMIGHTY);
     }
 
-    /** Die Gestalt: 1 der Schöpfer, 2 die Wahre Gestalt, 3 der Allmächtige. */
+    /** Schrolli der Ewige, das Sternenwesen – die vierte Gestalt (seit 2.0); er ist dabei weiter auch der Allmächtige. */
+    public boolean isEternal() {
+        return this.entityData.get(DATA_ETERNAL);
+    }
+
+    /** Wie weit er (und mit ihm der Himmel) schon zum Sternenwesen geworden ist (0–1). */
+    public float eternity(float partialTicks) {
+        if (this.currentAttack() == Attack.UNBIND) {
+            return Mth.clamp((this.attackTime(partialTicks) - UNBIND_SHIFT + 6.0f) / 12.0f, 0.0f, 1.0f);
+        }
+        return this.isEternal() ? 1.0f : 0.0f;
+    }
+
+    /** Was um seinen Hof treibt (entsteht, falls es noch nicht da ist). */
+    CreatorVistaEntity vista(ServerLevel level) {
+        return this.courtLife.vista(level);
+    }
+
+    /** Die Gestalt: 1 der Schöpfer, 2 die Wahre Gestalt, 3 der Allmächtige, 4 das Sternenwesen. */
     public int phase() {
-        return this.isAlmighty() ? 3 : this.isTrueForm() ? 2 : 1;
+        return this.isEternal() ? 4 : this.isAlmighty() ? 3 : this.isTrueForm() ? 2 : 1;
     }
 
     public boolean hasFlag(int flag) {
@@ -519,7 +577,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         if (DATA_ATTACK.equals(key)) {
             this.clientAttackStart = this.tickCount;
         }
-        if (DATA_TRUE.equals(key) || DATA_ALMIGHTY.equals(key)) {
+        if (DATA_TRUE.equals(key) || DATA_ALMIGHTY.equals(key) || DATA_ETERNAL.equals(key)) {
             this.refreshDimensions();
         }
     }
@@ -648,6 +706,26 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         this.nameBossBar();
     }
 
+    /** Das Sternenwesen: nur noch Licht, Flügel und Augen; noch größer, neue Leiste, neuer Name. */
+    void becomeEternal() {
+        this.entityData.set(DATA_ETERNAL, true);
+        AttributeInstance scale = this.getAttribute(Attributes.SCALE);
+        if (scale != null && !scale.hasModifier(ETERNAL_ID)) {
+            scale.addPermanentModifier(new AttributeModifier(ETERNAL_ID, STAR_GROWTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        this.refreshDimensions();
+        this.nameBossBar();
+    }
+
+    /** Sofort das Sternenwesen mit voller Leiste (für Tests und die Vorführung). */
+    public void forceEternal() {
+        this.forceAlmighty();
+        this.unbound = true;
+        this.serpentDone = true;
+        this.becomeEternal();
+        this.setHealth(this.getMaxHealth());
+    }
+
     /** Die Wahre Gestalt: größer, neue Leiste, neuer Name. */
     void becomeTrue() {
         this.entityData.set(DATA_TRUE, true);
@@ -665,11 +743,11 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     }
 
     private void nameBossBar() {
-        String key = this.isAlmighty() ? "boss.kingdomsatwar.schrolli_almighty"
+        String key = this.isEternal() ? "boss.kingdomsatwar.schrolli_eternal" : this.isAlmighty() ? "boss.kingdomsatwar.schrolli_almighty"
                 : this.isTrueForm() ? "boss.kingdomsatwar.schrolli_true" : "boss.kingdomsatwar.schrolli";
         // mit Namensschild: sein Name, aber weiter seine eigene Leiste
         this.bossBar.setName(this.hasCustomName() ? Component.translatable(key + ".named", this.getDisplayName()) : Component.translatable(key));
-        this.bossBar.setColor(this.isAlmighty() ? BossEvent.BossBarColor.RED : this.isTrueForm() ? BossEvent.BossBarColor.PURPLE
+        this.bossBar.setColor(this.isEternal() ? BossEvent.BossBarColor.BLUE : this.isAlmighty() ? BossEvent.BossBarColor.RED : this.isTrueForm() ? BossEvent.BossBarColor.PURPLE
                 : BossEvent.BossBarColor.YELLOW);
     }
 
@@ -741,6 +819,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         }
         this.works.clear();
         this.rewound.clear();
+        if (this.level() instanceof ServerLevel level) {
+            SchrolliStars.settle(this, level, false);
+        }
+        this.courtLife.calm();
         if (this.sun != null && !this.sun.isRemoved()) {
             this.sun.discard();
         }
@@ -1159,7 +1241,13 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             level.addParticle(io.github.sirschrolli.kingdomsatwar.registry.ModParticles.DIVINE_FEATHER.get(), this.getRandomX(1.5),
                     this.getY(0.4 + this.random.nextDouble() * 0.4), this.getRandomZ(1.5), 0.0, -0.02, 0.0);
         }
-        if (this.isAlmighty()) {
+        if (this.isEternal()) {
+            // das Sternenwesen: Sternenstaub löst sich von seinem Schweif
+            for (int i = 0; i < 2; i++) {
+                level.addParticle(this.random.nextInt(4) == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, this.getRandomX(1.4), this.getY(-0.1 + this.random.nextDouble() * 0.9),
+                        this.getRandomZ(1.4), (this.random.nextDouble() - 0.5) * 0.05, -0.03, (this.random.nextDouble() - 0.5) * 0.05);
+            }
+        } else if (this.isAlmighty()) {
             // der Allmächtige glüht: Funken und Flammen steigen von ihm auf
             if (this.random.nextInt(2) == 0) {
                 level.addParticle(this.random.nextInt(3) == 0 ? ParticleTypes.FLAME : ParticleTypes.END_ROD, this.getRandomX(2.4),
@@ -1222,6 +1310,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             }
             case TRANSCEND -> {
                 this.tickTranscend(level);
+                return;
+            }
+            case UNBIND -> {
+                this.tickUnbind(level);
                 return;
             }
             case EXIT -> {
@@ -1409,6 +1501,11 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         } else if (!this.isAlmighty() && !this.said50True && k < 0.5f) {
             this.said50True = true;
             this.say(level, "stars");
+        } else if (this.isEternal()) {
+            if (!this.said50Eternal && k < 0.5f) {
+                this.said50Eternal = true;
+                this.say(level, "eternal_half");
+            }
         } else if (this.isAlmighty() && !this.said50Almighty && k < 0.5f) {
             this.said50Almighty = true;
             this.say(level, "sun_heart");
@@ -1424,6 +1521,18 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             return null;
         }
         float k = this.getHealth() / this.getMaxHealth();
+        if (this.isEternal()) {
+            // gleich zu Beginn ruft er die Schlange, bei der Hälfte lässt er die Welten kreisen
+            if (!this.serpentDone) {
+                this.serpentDone = true;
+                return Attack.SERPENT;
+            }
+            if (!this.orbitDone && k < 0.5f) {
+                this.orbitDone = true;
+                return Attack.ORBIT;
+            }
+            return null;
+        }
         if (this.isAlmighty()) {
             if (!this.solarDone && k < 0.66f) {
                 this.solarDone = true;
@@ -1456,14 +1565,48 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             return false;
         }
         float k = this.getHealth() / this.getMaxHealth();
+        if (this.isEternal()) {
+            return !this.serpentDone || !this.orbitDone && k < 0.5f;
+        }
         if (this.isAlmighty()) {
             return !this.solarDone && k < 0.66f || !this.solarDone2 && k < 0.25f;
         }
         return !this.novaDone && k < 0.6f || !this.apocalypseDone && k < 0.45f || !this.recreationDone && k < 0.25f;
     }
 
+    /** Das Sternenwesen schwebt immer: vor allem seine eigenen vier Künste, dazu die gewaltigsten der anderen Gestalten. */
+    private Attack chooseAmongStars() {
+        List<Attack> pool = new ArrayList<>();
+        add(pool, Attack.SERPENT, 5);
+        add(pool, Attack.STARE, 5);
+        add(pool, Attack.WEIGHTLESS, 4);
+        add(pool, Attack.ORBIT, 4);
+        add(pool, Attack.LANCES, 2);
+        add(pool, Attack.STARFALL, 2);
+        add(pool, Attack.CONSTELLATION, 2);
+        add(pool, Attack.BLADES, 2);
+        add(pool, Attack.EYE_BEAMS, 2);
+        add(pool, Attack.LIGHT_HANDS, 2);
+        add(pool, Attack.PRISM, 2);
+        add(pool, Attack.BLACK_HOLE, 1);
+        if (this.sinceGenesis > 5) {
+            add(pool, Attack.GENESIS, 1);
+        }
+        if (this.sinceRewind > 6) {
+            add(pool, Attack.REWIND, 2);
+        }
+        if (this.sinceEchoes > 6) {
+            add(pool, Attack.ECHOES, 2);
+        }
+        pool.removeIf(a -> this.recent.stream().limit(4).anyMatch(r -> r == a));
+        return pool.isEmpty() ? Attack.LANCES : Lessons.pick(this, pool);
+    }
+
     /** Wählt die nächste Kunst: nach Gestalt, Kraft und Abstand gewichtet, nie eine der letzten drei. */
     private Attack choose(LivingEntity target) {
+        if (this.isEternal()) {
+            return this.chooseAmongStars();
+        }
         float k = this.getHealth() / this.getMaxHealth();
         double distance = DivineFx.flat(this.position(), target.position());
         boolean truly = this.isTrueForm();
@@ -1683,7 +1826,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
 
     /** In der Wahren Gestalt trifft alles härter, als Allmächtiger noch härter. */
     float power() {
-        return this.isAlmighty() ? 1.6f : this.isTrueForm() ? 1.35f : 1.0f;
+        return this.isEternal() ? 1.75f : this.isAlmighty() ? 1.6f : this.isTrueForm() ? 1.35f : 1.0f;
     }
 
     /** Stößt ein Wesen von {@code from} fort. */
@@ -1824,7 +1967,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     /** Eine Zeile Schrollis, für alle im Hof (im Chat, golden), dazu ein Chorakkord. */
     void say(ServerLevel level, String line) {
         Component text = Component.empty()
-                .append(Component.translatable("boss.kingdomsatwar.schrolli.speaker").withColor(this.isAlmighty() ? 0xFF9A3A
+                .append(Component.translatable("boss.kingdomsatwar.schrolli.speaker").withColor(this.isEternal() ? 0x8CE4FF : this.isAlmighty() ? 0xFF9A3A
                         : this.isTrueForm() ? 0xD8A8FF : 0xFFD24A)
                         .withStyle(ChatFormatting.BOLD))
                 .append(Component.literal(" "))
@@ -1834,7 +1977,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
                 player.sendSystemMessage(text);
             }
         }
-        this.sound(level, ModSounds.SCHROLLI_VOICE.get(), 4.0f, this.isAlmighty() ? 0.7f : this.isTrueForm() ? 0.8f : 1.0f);
+        this.sound(level, ModSounds.SCHROLLI_VOICE.get(), 4.0f, this.isEternal() ? 0.58f : this.isAlmighty() ? 0.7f : this.isTrueForm() ? 0.8f : 1.0f);
     }
 
     /** Beim ersten Mal ein paar Worte (Landung, Weltenklinge, Trugbilder). */
@@ -2187,6 +2330,112 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         }
     }
 
+    /**
+     * Die Entfesselung (seit 2.0): Risse aus Licht laufen über seinen Leib, er bäumt sich auf und zerspringt. Im weißen Licht vergeht das Herz der Sonne – dann ist da nur noch
+     * das All, still und dunkel. Die Augen am Himmel öffnen sich, Sterne strömen zusammen, und das Sternenwesen breitet zwölf Schwingen aus (danach rollt ein Ring: springen!).
+     */
+    private void tickUnbind(ServerLevel level) {
+        int t = ++this.attackTick;
+        Vec3 c = this.center();
+        if (t == 1) {
+            this.sound(level, ModSounds.SCHROLLI_ASCEND.get(), 6.0f, 0.5f);
+            this.say(level, "unbind");
+            this.discardMinions(level);
+            this.setFlag(FLAG_HALO, false);
+            this.setFlag(FLAG_ORB, false);
+        }
+        if (t < UNBIND_BURST) {
+            float k = t / (float) UNBIND_BURST;
+            this.steer(c.add(0.0, 15.0 + 4.0 * k, 0.0), 0.05, 0.45);
+            Vec3 heart = this.position().add(0.0, this.getBbHeight() * 0.55, 0.0);
+            if (t % Math.max(2, 9 - t / 10) == 0) {
+                // wieder bricht irgendwo Licht aus ihm hervor
+                Vec3 at = heart.add((this.random.nextDouble() - 0.5) * 4.0, (this.random.nextDouble() - 0.5) * 7.0, (this.random.nextDouble() - 0.5) * 4.0);
+                DivineFx.flash(level, at, this.random.nextBoolean() ? DivineFx.CYAN : DivineFx.WHITE);
+                DivineFx.sparks(level, at, 16, 0.5, 0.3);
+                this.sound(level, ModSounds.SCHROLLI_BLAST.get(), 1.6f + 2.0f * k, 1.2f - 0.5f * k);
+            }
+            if (t % 2 == 0) {
+                DivineFx.gather(level, heart, 22.0 - 10.0 * k, 10);
+            }
+            if (t % 16 == 0) {
+                SchrolliWonders.quake(level, this.ground(c), 0.3f + 0.6f * k, 16, 120.0);
+            }
+        }
+        if (t == UNBIND_BURST) {
+            Vec3 heart = this.position().add(0.0, this.getBbHeight() * 0.55, 0.0);
+            this.setFlag(FLAG_HIDDEN, true);
+            for (int i = 0; i < 6; i++) {
+                DivineFx.flash(level, heart.add((this.random.nextDouble() - 0.5) * 5.0, (this.random.nextDouble() - 0.5) * 7.0, (this.random.nextDouble() - 0.5) * 5.0), i % 2 == 0 ? DivineFx.WHITE : DivineFx.CYAN);
+            }
+            DivineFx.sparks(level, heart, 500, 4.0, 1.1);
+            this.sound(level, ModSounds.SCHROLLI_SUPERNOVA.get(), 8.0f, 0.45f);
+        }
+        if (t == UNBIND_SHIFT - 3) {
+            this.raiseStage(level, io.github.sirschrolli.kingdomsatwar.arena.CreatorStages.Stage.COSMOS);
+        }
+        if (t == UNBIND_SHIFT) {
+            this.shiftArena(level, io.github.sirschrolli.kingdomsatwar.arena.CreatorStages.Stage.COSMOS, 11.0);
+        }
+        if (t > UNBIND_SHIFT && t < UNBIND_REVEAL) {
+            this.setDeltaMovement(Vec3.ZERO);
+            Vec3 heart = this.position().add(0.0, 7.0, 0.0);
+            if (t == UNBIND_CLEAR + 8) {
+                // die Augen öffnen sich
+                this.vista(level).stare(true);
+                DivineFx.sound(level, c.add(0.0, 50.0, 0.0), ModSounds.SCHROLLI_GAZE.get(), 9.0f, 0.7f);
+            }
+            if (t > UNBIND_CLEAR && t % 2 == 0) {
+                DivineFx.gather(level, heart, 30.0, 14);
+            }
+            if (t > UNBIND_CLEAR && t % 10 == 0) {
+                this.sound(level, ModSounds.SCHROLLI_CHARGE.get(), 3.0f, 0.5f + (t - UNBIND_CLEAR) * 0.012f);
+            }
+        }
+        if (t == UNBIND_REVEAL) {
+            this.becomeEternal();
+            this.setHealth(1.0f);
+            this.setFlag(FLAG_HIDDEN, false);
+            Vec3 heart = this.position().add(0.0, 7.0, 0.0);
+            DivineFx.flash(level, heart, DivineFx.CYAN);
+            DivineFx.flash(level, heart, DivineFx.WHITE);
+            DivineFx.flash(level, heart.add(0.0, 3.0, 0.0), DivineFx.ROSE);
+            DivineFx.sparks(level, heart, 400, 6.0, 0.7);
+            this.sound(level, ModSounds.SCHROLLI_SUPERNOVA.get(), 8.0f, 1.0f);
+            DivineFx.sound(level, c.add(0.0, 30.0, 0.0), ModSounds.SCHROLLI_SERPENT.get(), 9.0f, 0.8f);
+            this.say(level, "eternal");
+            this.announce(level, Component.translatable("boss.kingdomsatwar.schrolli_eternal").withColor(0x9CE8FF).withStyle(ChatFormatting.BOLD),
+                    Component.translatable("boss.kingdomsatwar.schrolli_eternal.title").withColor(0xE8D0FF), 90);
+        }
+        if (t > UNBIND_REVEAL && t <= UNBIND_FILLED) {
+            float k = (t - UNBIND_REVEAL) / (float) (UNBIND_FILLED - UNBIND_REVEAL);
+            this.setHealth(Math.max(1.0f, this.getMaxHealth() * k));
+            if (t % 3 == 0) {
+                DivineFx.gather(level, this.position().add(0.0, 7.0, 0.0), 16.0, 8);
+            }
+        }
+        if (t == UNBIND_BLAST) {
+            this.setHealth(this.getMaxHealth());
+            this.vista(level).stare(false);
+            this.sound(level, ModSounds.SCHROLLI_IMPACT.get(), 8.0f, 0.45f);
+            Vec3 g = this.ground(this.position());
+            Set<UUID> hit = new HashSet<>();
+            SpellFxEntity wave = DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, g.add(0.0, 0.1, 0.0), DivineFx.CYAN, 60, 2.0f).param(1.05f);
+            wave.onTick(fx -> SchrolliAttacks.ringHits(this, level, fx, g.y, 16.0f, false, hit)).spawn();
+            DivineFx.fx(level, SpellFxEntity.Kind.SHOCKWAVE, g.add(0.0, 0.15, 0.0), DivineFx.ROSE, 52, 1.4f).param(1.0f).spawn();
+            SchrolliWonders.quake(level, g, 1.4f, 18, 120.0);
+            DivineFx.flash(level, g.add(0.0, 1.0, 0.0), DivineFx.CYAN);
+        }
+        Player nearest = level.getNearestPlayer(this, 96.0);
+        if (nearest != null && t > UNBIND_REVEAL) {
+            this.face(nearest.position(), 8.0f);
+        }
+        if (t >= UNBIND_TICKS) {
+            this.begin(Attack.NONE);
+            this.cooldown = 12;
+        }
+    }
+
     /** Niemand mehr da (außerhalb seines Hofs): Er steigt in einer Säule aus Licht empor und ist fort. */
     private void tickExit(ServerLevel level) {
         int t = ++this.attackTick;
@@ -2264,14 +2513,15 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
     @Override
     public void die(DamageSource source) {
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.level() instanceof ServerLevel && !this.isRemoved()
-                && (!this.ascended || !this.transcended)) {
-            boolean first = !this.ascended;
+                && (!this.ascended || !this.transcended || !this.unbound)) {
+            Attack next = !this.ascended ? Attack.ASCEND : !this.transcended ? Attack.TRANSCEND : Attack.UNBIND;
             this.ascended = true;
-            this.transcended = !first;
+            this.transcended = next != Attack.ASCEND;
+            this.unbound = next == Attack.UNBIND;
             this.setHealth(1.0f);
             this.deathTime = 0;
             this.clearArtState();
-            this.begin(first ? Attack.ASCEND : Attack.TRANSCEND);
+            this.begin(next);
             return;
         }
         // wer ihn zuletzt traf: für die Beute (Kristalle beim ersten eigenen Sieg, siehe BossLoot)
@@ -2306,7 +2556,7 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         Vec3 heart = this.position().add(0.0, this.getBbHeight() * 0.55, 0.0);
         if (t % 8 == 0) {
             Vec3 at = heart.add((this.random.nextDouble() - 0.5) * 3.0, (this.random.nextDouble() - 0.5) * 4.0, (this.random.nextDouble() - 0.5) * 3.0);
-            DivineFx.flash(level, at, this.isAlmighty() ? DivineFx.EMBER : this.isTrueForm() ? DivineFx.COSMIC : DivineFx.HOLY);
+            DivineFx.flash(level, at, this.isEternal() ? DivineFx.CYAN : this.isAlmighty() ? DivineFx.EMBER : this.isTrueForm() ? DivineFx.COSMIC : DivineFx.HOLY);
             DivineFx.sparks(level, at, 20, 0.5, 0.15);
             this.sound(level, ModSounds.SCHROLLI_BLAST.get(), 1.5f + t / 100.0f, 1.4f - t / 400.0f);
         }
@@ -2420,6 +2670,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         output.putBoolean("TrueForm", this.isTrueForm() || this.attack == Attack.ASCEND);
         output.putBoolean("Transcended", this.transcended || this.attack == Attack.TRANSCEND);
         output.putBoolean("Almighty", this.isAlmighty() || this.attack == Attack.TRANSCEND);
+        output.putBoolean("Unbound", this.unbound || this.attack == Attack.UNBIND);
+        output.putBoolean("Eternal", this.isEternal() || this.attack == Attack.UNBIND);
+        output.putBoolean("SerpentDone", this.serpentDone);
+        output.putBoolean("OrbitDone", this.orbitDone);
         output.putBoolean("SolarDone", this.solarDone);
         output.putBoolean("SolarDone2", this.solarDone2);
         output.putBoolean("NovaDone", this.novaDone);
@@ -2441,6 +2695,9 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
             this.setGrounded(true);
         }
         this.transcended = input.getBooleanOr("Transcended", false);
+        this.unbound = input.getBooleanOr("Unbound", false);
+        this.serpentDone = input.getBooleanOr("SerpentDone", false);
+        this.orbitDone = input.getBooleanOr("OrbitDone", false);
         this.solarDone = input.getBooleanOr("SolarDone", false);
         this.solarDone2 = input.getBooleanOr("SolarDone2", false);
         if (input.getBooleanOr("TrueForm", false)) {
@@ -2449,6 +2706,10 @@ public class SchrolliEntity extends Monster implements io.github.sirschrolli.kin
         }
         if (input.getBooleanOr("Almighty", false)) {
             this.becomeAlmighty();
+            this.setHealth(Math.max(this.getHealth(), 1.0f));
+        }
+        if (input.getBooleanOr("Eternal", false)) {
+            this.becomeEternal();
             this.setHealth(Math.max(this.getHealth(), 1.0f));
         }
         this.nameBossBar();

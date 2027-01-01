@@ -192,7 +192,8 @@ def hand(f: float = 0.75) -> tuple[list, list]:
                 gelenk = (np.sqrt(x * x + y * y + (z - 0.4) ** 2) < dick * 1.16) & (z > -0.4)
                 kante = schiene & ((y < 1.8) | (y > ln - 1.7)) | gelenk & (np.abs(y) > dick * 0.86)
                 falte = (z < -0.8) & (np.abs(y - ln * 0.02) < 0.42)
-                return (voll | schiene | spitze | gelenk, *_licht(p, (z > 0.2), kante | falte))
+                # (auf den Fingern nur ein goldener Grat und goldene Knöchel: Ganz vergoldet sah die Faust aus wie ein Fass)
+                return (voll | schiene | spitze | gelenk, *_licht(p, (z > 0.2) & ((np.abs(x) < 0.85) | gelenk), kante | falte))
             vater = teil(f"f{i}{'abc'[j]}", vater, ort, drehung, (-4.5, -3.75, -4.5), (4.5, ln + 4.5, 4.5), glied)
             ort, drehung = (0.0, ln, 0.0), quat(euler((-14.0, -12.0)[min(j, 1)], 0.0, 0.0))
     vater, ort, drehung = hand_, (-8.0, 6.5, -1.2), quat(euler(-16.0, -28.0, 46.0))
@@ -274,7 +275,8 @@ def _faerben(ziel, staerke: float = 1.0):
     return fn
 
 
-FORMEN = {"_1": lambda a, b: (a, b), "_2": _faerben(_rgb("#1c0c48", "#4a28a0", "#8a5ce8", "#c8b0ff", "#ffffff")), "_3": _faerben(_rgb("#4a0a02", "#b83206", "#ff8a1c", "#ffd060", "#fffbe0"))}
+FORMEN = {"_1": lambda a, b: (a, b), "_2": _faerben(_rgb("#1c0c48", "#4a28a0", "#8a5ce8", "#c8b0ff", "#ffffff")), "_3": _faerben(_rgb("#4a0a02", "#b83206", "#ff8a1c", "#ffd060", "#fffbe0")),
+          "_4": _faerben(_rgb("#06123c", "#1c4ab0", "#4aa8ff", "#a8ecff", "#ffffff"))}
 
 
 def main(was):

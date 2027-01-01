@@ -29,6 +29,7 @@ public class CreatorWorkRenderer extends EntityRenderer<CreatorWorkEntity, Creat
     public static final float HAND_LENGTH = 40.0f;
     public static final float HAND_MIDDLE = 13.0f;
     private static final float WORLD_RADIUS = 24.0f;
+    private static final float PLANET_RADIUS = 11.0f;
     private static final int BRIGHT = 0xF000F0;
     private static final Identifier WORLD = tex("welt");
     private static final Identifier WORLD_GLOW = tex("welt_glow");
@@ -42,6 +43,8 @@ public class CreatorWorkRenderer extends EntityRenderer<CreatorWorkEntity, Creat
         float size = 1.0f;
         float fade = 1.0f;
         final Quaternionf turn = new Quaternionf();
+        /** Welche der fernen Welten (1 bis 4; 0: die Weltkugel selbst). */
+        int planet;
         @Nullable CreatorStance stance;
         @Nullable EchoImage image;
     }
@@ -81,18 +84,21 @@ public class CreatorWorkRenderer extends EntityRenderer<CreatorWorkEntity, Creat
             state.image.follow(work, partialTicks);
             return;
         }
-        boolean world = state.kind == Kind.WORLD;
-        CreatorStance stance = this.stances.computeIfAbsent(work, w -> new CreatorStance(CreatorShape.of(world ? "welt" : w.kind() == Kind.HAND_LEFT ? "hand_l" : "hand_r")));
+        state.planet = state.kind == Kind.PLANET ? Mth.clamp(work.what().isEmpty() ? 1 : work.what().charAt(0) - '0', 1, 4) : 0;
+        boolean world = state.kind == Kind.WORLD || state.planet > 0;
+        CreatorStance stance = this.stances.computeIfAbsent(work, w -> new CreatorStance(CreatorShape.of(w.kind() == Kind.PLANET ? "planet" : world ? "welt" : w.kind() == Kind.HAND_LEFT ? "hand_l" : "hand_r")));
         state.stance = stance;
         float t = state.ageInTicks;
         stance.form = world ? 1 : Math.min(3, state.form);
         stance.cull = BeastView.culls() && state.fade > 0.99f;
         if (world) {
+            boolean ringed = state.planet == 0;
             stance.pose((bone, name, turn, place) -> {
                 if (name.equals("wolken")) {
                     turn.rotateY(t * 0.011f);
                 } else if (name.equals("ring")) {
                     turn.rotateXYZ(0.30f + Mth.sin(t * 0.03f) * 0.06f, t * 0.045f, 0.22f);
+                    return ringed ? 1.0f : 0.0f;
                 }
                 return 1.0f;
             });
@@ -151,8 +157,8 @@ public class CreatorWorkRenderer extends EntityRenderer<CreatorWorkEntity, Creat
         if (stance == null) {
             return;
         }
-        boolean world = state.kind == Kind.WORLD;
-        float unit = world ? state.size * 16.0f / WORLD_RADIUS : state.size * 16.0f / HAND_LENGTH;
+        boolean world = state.kind == Kind.WORLD || state.planet > 0;
+        float unit = state.planet > 0 ? state.size * 16.0f / PLANET_RADIUS : world ? state.size * 16.0f / WORLD_RADIUS : state.size * 16.0f / HAND_LENGTH;
         // der Schein um das Ganze
         float halo = world ? state.size * 3.6f : state.size * 1.9f;
         poses.pushPose();
@@ -169,8 +175,8 @@ public class CreatorWorkRenderer extends EntityRenderer<CreatorWorkEntity, Creat
             poses.translate(0.0f, -HAND_MIDDLE / 16.0f, 0.0f);
         }
         String name = state.kind == Kind.HAND_LEFT ? "hand_l_" : "hand_r_";
-        Identifier body = world ? WORLD : tex(name + Math.min(3, form + 1));
-        Identifier glow = world ? WORLD_GLOW : tex(name + Math.min(3, form + 1) + "_glow");
+        Identifier body = state.planet > 0 ? tex("planet_" + state.planet) : world ? WORLD : tex(name + (form + 1));
+        Identifier glow = state.planet > 0 ? tex("planet_" + state.planet + "_glow") : world ? WORLD_GLOW : tex(name + (form + 1) + "_glow");
         int light = world ? state.lightCoords : BRIGHT;
         int white = ARGB.color(Math.round(255.0f * fade), 0xFFFFFF);
         RenderType type = fade > 0.99f ? RenderTypes.entityCutoutCull(body) : RenderTypes.entityTranslucent(body);

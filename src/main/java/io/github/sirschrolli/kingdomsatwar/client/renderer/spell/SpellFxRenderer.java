@@ -353,7 +353,9 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
     private void wave(SpellFxRenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
         float grow = ease(s.age / 5.0f);
         float fade = Mth.clamp((s.life - s.age) / 8.0f, 0.0f, 1.0f);
-        float height = 2.7f * grow * (0.4f + 0.6f * fade);
+        // (sehr breite Wellen sind auch höher: die Flut des Schöpfers)
+        float big = Math.max(1.0f, s.size / 9.0f);
+        float height = 2.7f * big * grow * (0.4f + 0.6f * fade);
         if (height <= 0.05f) {
             return;
         }

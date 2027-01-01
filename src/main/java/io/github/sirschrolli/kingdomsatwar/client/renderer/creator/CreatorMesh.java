@@ -10,10 +10,24 @@ final class CreatorMesh {
     private final Matrix3f linear = new Matrix3f();
     private final Matrix3f facing = new Matrix3f();
 
+    /** Merkmale eines Vierecks neben den Gestalten, in denen es leuchtet (siehe tools/entitygen/rulers/voxelnetz.py): Es ist nur Licht, es ist Nacht. */
+    private static final int ONLY_LIGHT = 8;
+    private static final int NIGHT = 16;
+
+    /** Was gezeichnet wird: alles Feste, was in dieser Gestalt leuchtet, die Nacht im Leib des Sternenwesens, ihr Rand (je flacher man auf ihn blickt, desto heller). */
+    enum Part {
+        SOLID, SHINING, NIGHT, RIM
+    }
+
     /** {@code shining}: nur, was in dieser Gestalt leuchtet. */
     void draw(CreatorStance now, boolean shining, PoseStack.Pose at, VertexConsumer out, int light, int overlay, int color) {
+        this.draw(now, shining ? Part.SHINING : Part.SOLID, at, out, light, overlay, color);
+    }
+
+    void draw(CreatorStance now, Part part, PoseStack.Pose at, VertexConsumer out, int light, int overlay, int color) {
         Matrix4f m = at.pose();
         int bit = 1 << now.form - 1;
+        int alpha = color >>> 24;
         float[] q = now.shape.quads;
         for (int b = 0; b < now.shape.bones.length; b++) {
             CreatorShape.Bone bone = now.shape.bones[b];
@@ -49,7 +63,13 @@ final class CreatorMesh {
             float fzz = this.facing.m22;
             int end = bone.first() + now.shape.larger(bone, now.smallest);
             for (int i = bone.first(); i < end; i++) {
-                if (shining && (now.shape.glow[i] & bit) == 0) {
+                int traits = now.shape.glow[i];
+                boolean skip = switch (part) {
+                    case SOLID -> (traits & (ONLY_LIGHT | NIGHT)) != 0;
+                    case SHINING -> (traits & bit) == 0;
+                    case NIGHT, RIM -> (traits & NIGHT) == 0;
+                };
+                if (skip) {
                     continue;
                 }
                 int o = i * CreatorShape.STEP;
@@ -65,8 +85,18 @@ final class CreatorMesh {
                 float nx = fxx * x + fyx * y + fzx * z;
                 float ny = fxy * x + fyy * y + fzy * z;
                 float nz = fxz * x + fyz * y + fzz * z;
-                if (now.cull && nx * ax + ny * ay + nz * az >= 0.0f) {
+                float front = nx * ax + ny * ay + nz * az;
+                if (now.cull && front >= 0.0f) {
                     continue;
+                }
+                int tint = color;
+                if (part == Part.RIM) {
+                    float flat = 1.0f - Math.min(1.0f, Math.abs(front) / (float) Math.sqrt(Math.max(1.0e-6f, ax * ax + ay * ay + az * az)));
+                    int edge = Math.round(alpha * flat * flat);
+                    if (edge < 6) {
+                        continue;
+                    }
+                    tint = edge << 24 | color & 0xFFFFFF;
                 }
                 x = q[o + 3];
                 y = q[o + 4];
@@ -84,10 +114,10 @@ final class CreatorMesh {
                 float v0 = q[o + 13];
                 float u1 = q[o + 14];
                 float v1 = q[o + 15];
-                out.addVertex(ax, ay, az, color, u0, v0, overlay, light, nx, ny, nz);
-                out.addVertex(ax + vx, ay + vy, az + vz, color, u0, v1, overlay, light, nx, ny, nz);
-                out.addVertex(ax + ux + vx, ay + uy + vy, az + uz + vz, color, u1, v1, overlay, light, nx, ny, nz);
-                out.addVertex(ax + ux, ay + uy, az + uz, color, u1, v0, overlay, light, nx, ny, nz);
+                out.addVertex(ax, ay, az, tint, u0, v0, overlay, light, nx, ny, nz);
+                out.addVertex(ax + vx, ay + vy, az + vz, tint, u0, v1, overlay, light, nx, ny, nz);
+                out.addVertex(ax + ux + vx, ay + uy + vy, az + uz + vz, tint, u1, v1, overlay, light, nx, ny, nz);
+                out.addVertex(ax + ux, ay + uy, az + uz, tint, u1, v0, overlay, light, nx, ny, nz);
             }
         }
     }

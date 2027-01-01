@@ -271,6 +271,9 @@ public final class BossBarRenderer {
         // Plasma einer Sonne; zweimal das Sonnengericht
         STYLES.put("schrolli_almighty", style("schrolli_almighty", 0xFFAA3C, new float[] {0.66f, 0.25f},
                 new Motes(Drift.EMBER, 6.0f, 0xFFFBEA, 0xFFC040, 0xF8600E), new Motes(Drift.SPARK, 1.5f, 0xFFF2B0)));
+        // Schrolli der Ewige (vierte Gestalt, das Sternenwesen): Nachtblau und Eis, offene Augen auf dem Rahmen, die Füllung eine Galaxie; bei der Hälfte kreisen die Welten
+        STYLES.put("schrolli_eternal", style("schrolli_eternal", 0x8CE4FF, new float[] {0.5f},
+                new Motes(Drift.TWINKLE, 6.0f, 0xFFFFFF, 0x8CE4FF, 0xF4A0F4)));
         // der Weltenfresser: Chaosgestein mit glühenden Fugen, Stücke verschlungener Welten, sein Gebiss; die Füllung die Glut
         // seines Schlunds; Ruf der Welten, Zorn, Ruf der Welten
         STYLES.put("world_eater", style("world_eater", 0xFF8A3A, new float[] {0.66f, 0.5f, 0.33f},

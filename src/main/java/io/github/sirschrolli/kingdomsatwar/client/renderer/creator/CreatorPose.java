@@ -15,15 +15,20 @@ import org.joml.Vector3f;
 final class CreatorPose extends CreatorStance {
     private static final float D = Mth.DEG_TO_RAD;
     /** Mittelpunkt des Leibs, Zahl der Hand- und Armschwingen je Paar, Ausschlag der Schwingen je Paar (Grad). */
-    private static final int[] PRIMARIES = {9, 8, 7};
-    private static final int[] SECONDARIES = {8, 7, 6};
-    private static final float[] BEAT = {13.0f, 10.0f, 7.0f};
+    private static final int[] PRIMARIES = {9, 8, 7, 8, 8, 7};
+    private static final int[] SECONDARIES = {8, 7, 6, 7, 7, 6};
+    private static final float[] BEAT = {13.0f, 10.0f, 7.0f, 7.0f, 6.0f, 5.0f};
+    /** Die drei hinteren Paare des Sternenwesens: ihre Ruhe (nach hinten, gehoben) – und die des vorderen Paars, dem sie halb folgen (wie OFFEN in schrolli_moves.py). */
+    private static final float[][] BEHIND = {{-14.0f, -84.0f}, {-16.0f, -36.0f}, {-16.0f, 12.0f}};
+    private static final float[][] BEFORE = {{-13.0f, -66.0f}, {-24.0f, -16.0f}, {-26.0f, 30.0f}};
     /** Neigung, Kippung und Tempo der drei Räder (Grad, Grad, Grad je Sekunde): Zwei kreisen flach um seine Mitte, das größte steht aufrecht hinter ihm. */
     private static final float[][] WHEELS = {{78.0f, 15.0f, 34.0f}, {84.0f, -17.0f, -27.0f}, {3.0f, 0.0f, 21.0f}};
 
     private enum Kind {
         /** Steht in der Bewegung / hängt im Umhang / sitzt fest an seinem Elternknochen. */
-        DRIVEN, LINK, REST, WING, ELBOW, WRIST, PRIMARY, SECONDARY, RAYS, INNER, WHEEL, WHEEL_SPIN, FLAME, ORB, ORB_RING, MOON, SPEAR, SWORD, LIGHT, HALO, FLAMES, FIST, PALM
+        DRIVEN, LINK, REST, WING, ELBOW, WRIST, PRIMARY, SECONDARY, RAYS, INNER, WHEEL, WHEEL_SPIN, FLAME, ORB, ORB_RING, MOON, SPEAR, SWORD, LIGHT, HALO, FLAMES, FIST, PALM,
+        /** Am Sternenwesen: ein Auge, das blinzelt; eins, das dem Betrachter nachblickt; sein Herz und dessen Strahlen; ein Glied seines Schweifs. */
+        BLINK, WATCH, HEART, HEART_RAYS, TAIL
     }
 
     /** Was sich an ihm gerade ändert (alles, was nicht in der Bewegung steht). */
@@ -44,6 +49,10 @@ final class CreatorPose extends CreatorStance {
         boolean orb = true;
         /** Ist die Linke offen (sonst eine Faust)? */
         boolean open = true;
+        /** Wie weit sich seine Schwingen schon entfaltet haben (das Sternenwesen entsteht, 0 – 1). */
+        float unfolded = 1.0f;
+        /** Wo das Auge des Betrachters ist (im Modell). */
+        final Vector3f watcher = new Vector3f(0.0f, 0.0f, -100.0f);
     }
 
     private final Kind[] kinds;
@@ -55,11 +64,16 @@ final class CreatorPose extends CreatorStance {
     private final int palm;
     private final int[] flight = new int[6];
     private final int beat;
-    private final float[] fold = new float[6];
-    private final float[] stroke = new float[6];
+    private final float[] fold = new float[12];
+    private final float[] stroke = new float[12];
+    private final boolean star;
+    private final Vector3f v = new Vector3f();
+    private final Vector3f w = new Vector3f();
 
-    CreatorPose(RulerMotion motion) {
-        super(CreatorShape.of("schrolli"));
+    /** {@code shape}: „schrolli“ oder „stern“ (das Sternenwesen, seine vierte Gestalt); die Knochen heißen bei beiden gleich. */
+    CreatorPose(RulerMotion motion, String shape) {
+        super(CreatorShape.of(shape));
+        this.star = shape.equals("stern");
         int n = this.shape.bones.length;
         this.kinds = new Kind[n];
         this.first = new int[n];
@@ -114,6 +128,14 @@ final class CreatorPose extends CreatorStance {
             this.first[i] = Integer.parseInt(name.substring(5, name.length() - 1));
             return Kind.FLAME;
         }
+        if (name.startsWith("auge_")) {
+            this.first[i] = i;
+            return name.startsWith("auge_b") ? Kind.WATCH : Kind.BLINK;
+        }
+        if (name.startsWith("schweif")) {
+            this.first[i] = Integer.parseInt(name.substring(7));
+            return Kind.TAIL;
+        }
         return switch (name) {
             case "halo" -> Kind.HALO;
             case "halo_rays" -> Kind.RAYS;
@@ -127,6 +149,8 @@ final class CreatorPose extends CreatorStance {
             case "light" -> Kind.LIGHT;
             case "fist_l" -> Kind.FIST;
             case "open_l" -> Kind.PALM;
+            case "herz" -> Kind.HEART;
+            case "herz_strahl" -> Kind.HEART_RAYS;
             default -> Kind.REST;
         };
     }
@@ -135,19 +159,24 @@ final class CreatorPose extends CreatorStance {
     /** Rechnet die Lage aller Knochen aus; {@code animator} hat die Bewegung dieses Augenblicks gerade gerechnet, {@code pose} ist, was er zurückgab. */
     void set(RulerAnimator animator, float[] pose, Look look) {
         RulerMotion motion = animator.motion();
-        this.form = look.form;
+        this.form = this.star ? 1 : look.form;
         int offsets = motion.bones.length * 4;
         int takt = offsets + motion.bones[this.beat].moved() * 3;
         float power = pose[takt];
         float aside = Mth.clamp(pose[takt + 1], 0.0f, 1.0f);
         float t = look.seconds;
-        for (int i = 0; i < 6; i++) {
-            int o = this.flight[i] * 4;
-            float f = (float) Mth.atan2(pose[o], pose[o + 3]) * 4.0f / Mth.PI;
+        for (int i = 0; i < (this.star ? 12 : 6); i++) {
+            int o = this.flight[i % 6] * 4;
+            float f = (float) Mth.atan2(pose[o], pose[o + 3]) * 4.0f / Mth.PI * (i < 6 ? 1.0f : 0.5f);
             float a = power * (1.0f - 0.6f * f);
             float ph = look.beat - 0.55f * (i >> 1);
             this.stroke[i] = a;
             this.fold[i] = Mth.clamp(f + a * (0.03f + 0.07f * Math.max(0.0f, Mth.cos(ph + 0.5f))), 0.0f, 1.0f);
+            if (look.unfolded < 1.0f) {
+                // er entsteht: Ein Paar nach dem anderen breitet sich aus
+                float u = Mth.clamp(look.unfolded * 2.2f - (i >> 1) * 0.24f, 0.0f, 1.0f);
+                this.fold[i] = Mth.lerp(u * u * (3.0f - 2.0f * u), 1.0f, this.fold[i]);
+            }
         }
         for (int b = 0; b < this.shape.bones.length; b++) {
             CreatorShape.Bone bone = this.shape.bones[b];
@@ -181,10 +210,19 @@ final class CreatorPose extends CreatorStance {
                     }
                 }
                 case WING -> {
-                    int o = offsets + motion.bones[this.flight[w]].moved() * 3;
+                    int o = offsets + motion.bones[this.flight[w % 6]].moved() * 3;
                     float a = this.stroke[w];
                     float ph = look.beat - 0.55f * k;
-                    this.euler(pose[o] * 4.0f, (pose[o + 1] * 4.0f - a * 7.0f * Mth.cos(ph)) * side, (pose[o + 2] * 4.0f + a * BEAT[k] * Mth.sin(ph)) * side);
+                    float rx = pose[o] * 4.0f;
+                    float ry = pose[o + 1] * 4.0f;
+                    float rz = pose[o + 2] * 4.0f;
+                    if (k > 2) {
+                        // die hinteren Paare folgen den vorderen nur halb, und sie wiegen sich langsam
+                        rx *= 0.4f;
+                        ry = BEHIND[k - 3][0] + 0.4f * (ry - BEFORE[k - 3][0]) + 2.5f * Mth.sin(t * 0.7f + k);
+                        rz = BEHIND[k - 3][1] + 0.4f * (rz - BEFORE[k - 3][1]) + 2.5f * Mth.sin(t * 0.9f + k * 1.7f);
+                    }
+                    this.euler(rx, (ry - a * 7.0f * Mth.cos(ph)) * side, (rz + a * BEAT[k] * Mth.sin(ph)) * side);
                 }
                 case ELBOW -> this.euler(0.0f, 0.0f, side * (26.0f + 98.0f * this.fold[w] + this.stroke[w] * 6.0f * Mth.sin(look.beat - 0.55f * k - 0.35f)));
                 case WRIST -> this.euler(0.0f, 0.0f, side * (this.stroke[w] * 9.0f * Mth.sin(look.beat - 0.55f * k - 0.7f) - 20.0f - 122.0f * this.fold[w]));
@@ -256,6 +294,44 @@ final class CreatorPose extends CreatorStance {
                     this.turns[b].set(this.q);
                     this.shapes[b].set(this.turns[b]);
                     continue;
+                }
+                case BLINK -> {
+                    // ab und zu schlägt es die Lider zu, jedes zu seiner Zeit
+                    float time = Mth.frac(t * (0.13f + 0.011f * (k % 7)) + k * 0.381f);
+                    sy = time < 0.045f ? 0.08f + 0.92f * Math.abs(time - 0.0225f) / 0.0225f : 1.0f;
+                    this.q.set(bone.qx(), bone.qy(), bone.qz(), bone.qw());
+                }
+                case WATCH -> {
+                    float time = Mth.frac(t * (0.11f + 0.013f * (k % 5)) + k * 0.271f);
+                    sy = time < 0.05f ? 0.08f + 0.92f * Math.abs(time - 0.025f) / 0.025f : 1.0f;
+                    // seine Achse zeigt zum Auge des Betrachters, oben bleibt oben
+                    Vector3f to = this.v.set(look.watcher).sub(at).normalize();
+                    Vector3f across = this.w.set(0.0f, 1.0f, 0.0f).cross(to);
+                    if (across.lengthSquared() < 1.0e-4f) {
+                        across.set(1.0f, 0.0f, 0.0f);
+                    }
+                    across.normalize();
+                    float ux = to.y * across.z - to.z * across.y;
+                    float uy = to.z * across.x - to.x * across.z;
+                    float uz = to.x * across.y - to.y * across.x;
+                    this.shown[b] = shown;
+                    this.turns[b].set(across.x, across.y, across.z, ux, uy, uz, to.x, to.y, to.z);
+                    this.shapes[b].set(this.turns[b]).scale(look.wheels, sy * look.wheels, look.wheels);
+                    continue;
+                }
+                case HEART -> {
+                    // es schlägt: zwei Schläge, eine Pause
+                    float time = Mth.frac(t * 0.8f);
+                    sx = sy = sz = 1.0f + 0.22f * Math.max(0.0f, 1.0f - Math.abs(time - 0.08f) / 0.08f) + 0.14f * Math.max(0.0f, 1.0f - Math.abs(time - 0.30f) / 0.09f);
+                    this.q.rotationY(t * 0.6f);
+                }
+                case HEART_RAYS -> {
+                    sx = sy = sz = 0.9f + 0.12f * Mth.sin(t * 2.3f);
+                    this.q.rotationY(-t * 0.6f).rotateZ(t * 0.25f);
+                }
+                case TAIL -> {
+                    float sway = t * 2.0f - k * 0.55f;
+                    this.euler((k == 0 ? 4.0f : 7.0f) + 4.5f * Mth.sin(sway), 0.0f, 5.5f * Mth.sin(t * 1.3f - k * 0.5f));
                 }
                 case ORB_RING -> this.euler(20.0f + 8.0f * Mth.sin(t), -24.0f * t, 14.0f);
                 case MOON -> this.euler(-14.0f, 50.0f + 46.0f * t, 0.0f);

@@ -460,7 +460,8 @@ def spielen(sc: music.Score, sf2: Path, n: int, seed: int = 3):
             yield spur.name, [(teil if huelle is None else teil * huelle[:, None], PLATZ[ort])
                               for teil, ort in ((aus, "taiko" if not spur.drums else "kit"), (becken, "becken")) if np.abs(teil).max() > 1e-4]
             continue
-        if spur.program in SOUNDFONT:
+        # (fehlt die echte Orgel in der Sammlung, spielt die aus dem Soundfont)
+        if spur.program in SOUNDFONT or spur.program == 19 and not sp.bib.gruppen.get(("organ", "sus")):
             allein = music.Score(sc.bpm, 1)
             allein.length_beats = sc.length_beats
             allein.tracks[spur.name] = spur

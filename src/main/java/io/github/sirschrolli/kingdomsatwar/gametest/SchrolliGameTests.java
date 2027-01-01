@@ -198,7 +198,7 @@ final class SchrolliGameTests {
      * Mehr Lebenskraft als jeder andere Gegner (3.200 je Gestalt, mit jedem weiteren Spieler ein Viertel mehr); beim Erscheinen
      * unverwundbar; der erste tödliche Treffer tötet ihn nicht – er steigt in die Wahre Gestalt auf (unverwundbar, größer,
      * neue volle Leiste); der zweite macht ihn zum Allmächtigen (seit 0.78: unverwundbar, noch größer, dritte Leiste); erst
-     * der dritte besiegt ihn. /kill beendet ihn sofort.
+     * seit 2.0 entfesselt ihn der dritte zum Sternenwesen (vierte Leiste), und erst der vierte besiegt ihn. /kill beendet ihn sofort.
      */
     private static void core(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -256,12 +256,25 @@ final class SchrolliGameTests {
                             helper.assertTrue(boss.getScale() > trueScale + 0.1f, "Der Allmächtige ist nicht größer: " + boss.getScale());
                             helper.assertTrue(boss.getHealth() >= boss.getMaxHealth() - 0.5f, "Die dritte Leiste ist nicht voll");
                             helper.assertTrue(boss.currentAttack() != Attack.TRANSCEND, "Der Weg zum Allmächtigen endet nicht");
+                            // seit 2.0 zerspringt er auch dann nur: Aus ihm wird das Sternenwesen; erst der vierte Fall ist sein Ende
+                            float almightyScale = boss.getScale();
                             boss.setHealth(5.0f);
                             boss.damageCooldownTime = 0;
                             boss.hurtServer(level, level.damageSources().generic(), 1.0e6f);
-                            helper.assertTrue(boss.isDeadOrDying(), "Ein drittes Mal steht er auf");
-                            field.close();
-                            helper.succeed();
+                            helper.assertFalse(boss.isDeadOrDying(), "Der dritte tödliche Treffer tötet ihn");
+                            helper.assertTrue(boss.currentAttack() == Attack.UNBIND, "Keine Entfesselung: " + boss.currentAttack());
+                            helper.runAfterDelay(SchrolliEntity.UNBIND_TICKS + 4, () -> {
+                                helper.assertTrue(boss.isEternal() && boss.phase() == 4, "Kein Sternenwesen");
+                                helper.assertTrue(boss.getScale() > almightyScale + 0.1f, "Das Sternenwesen ist nicht größer: " + boss.getScale());
+                                helper.assertTrue(boss.getHealth() >= boss.getMaxHealth() - 0.5f, "Die vierte Leiste ist nicht voll");
+                                helper.assertTrue(boss.currentAttack() != Attack.UNBIND, "Die Entfesselung endet nicht");
+                                boss.setHealth(5.0f);
+                                boss.damageCooldownTime = 0;
+                                boss.hurtServer(level, level.damageSources().generic(), 1.0e6f);
+                                helper.assertTrue(boss.isDeadOrDying(), "Ein viertes Mal steht er auf");
+                                field.close();
+                                helper.succeed();
+                            });
                         });
                     });
                 });
@@ -494,10 +507,10 @@ final class SchrolliGameTests {
                 helper.assertTrue(altar.state() == CreatorAltarBlockEntity.State.AWAKE, "Der Schöpfer kommt nicht: " + altar.state());
                 SchrolliEntity boss = level.getEntitiesOfClass(SchrolliEntity.class, field.area()).stream().findFirst().orElse(null);
                 helper.assertTrue(boss != null && altar.owns(boss), "Kein Schöpfer am Altar");
-                // dreimal gefällt: Aufstieg, der Allmächtige, dann Sieg
+                // viermal gefällt: Aufstieg, der Allmächtige, das Sternenwesen, dann Sieg
                 helper.assertTrue(boss.currentAttack() == Attack.AWAKEN, "Er erscheint nicht: " + boss.currentAttack());
                 boss.forceAttack(Attack.NONE);
-                boss.forceAlmighty();
+                boss.forceEternal();
                 boss.setHealth(5.0f);
                 boss.damageCooldownTime = 0;
                 boss.hurtServer(level, player.damageSources().playerAttack(player), 1.0e6f);
@@ -799,7 +812,12 @@ final class SchrolliGameTests {
         ((Mob) knight).goalSelector.removeAllGoals(goal -> true);
         ((Mob) knight).targetSelector.removeAllGoals(goal -> true);
         ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-creator-grab", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
-        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);                  // (sonst wählt er sich ihn als Ziel und greift in die falsche Richtung)
+        // (der Spieler soll nur zuschlagen: Sonst wählt er sich ihn als Ziel und greift in die falsche Richtung)
+        helper.onEachTick(() -> {
+            if (boss.currentAttack() == Attack.GRAB || boss.currentAttack() == Attack.GUARD) {
+                boss.setTarget(knight);
+            }
+        });
         player.connection.markClientLoaded();
         player.snapTo(field.origin().getX() + 30.5, field.origin().getY(), field.origin().getZ() + 30.5, 0.0f, 0.0f);
         List<String> problems = new ArrayList<>();
