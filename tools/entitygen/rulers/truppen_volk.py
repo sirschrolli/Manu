@@ -14,7 +14,7 @@ from pathlib import Path
 
 from ..geometry import Model
 from . import paint as P
-from . import truppen_eigen, truppen_farben as F, truppen_raeuber as R
+from . import truppen_ball, truppen_eigen, truppen_farben as F, truppen_raeuber as R
 from .parts import box, mirror, sbox
 from .rig import SHIN, skeleton
 from .truppen import Kit
@@ -493,6 +493,7 @@ def materials() -> dict:
         "schuerze": P.cloth("linen", 0.68, 0.13, 1.9), "schuerze_saum": P.cloth("linen", 0.68, 0.16, 1.6, hem=hem("b", 0.5, "field", 0.5)), "aermel": P.cloth("linen", 0.64, 0.18, 1.3),
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
         "streif_a": F.stripes("field", "charge", 1.15, 0.50), "streif_b": F.stripes("charge", "field", 1.15, 0.48),
+        **truppen_ball.materials(hem),
         "papier": R.ringel("linen", "bone", 0.9, 0.74), "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
     })
     return out
@@ -516,6 +517,9 @@ def build(alles: bool = False) -> tuple[Model, Kit]:
     beine(k)
     gepaeck(k)
     geraet(k)
+    truppen_ball.koepfe(k)
+    truppen_ball.kleider(k)
+    truppen_ball.geraet(k)
     eigen = set(k.pieces)
     R.hang(k)
     truppen_eigen.waffen(k)
@@ -677,6 +681,12 @@ LEUTE = {
     "tanzt": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_wreath", c=dict(field="blue", charge="red", border="white", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=1),
     "spielt": dict(wear="t_waist v_vest a_puffy n_hands b_sash l_hose h_beret x_feathers", c=dict(field="red", charge="yellow", leather="tan", hide="brown", cloth="night"), face="m6", hair="short", beard="goatee", people=0),
     "gaukelt": dict(wear="t_waist a_puffy n_hands b_sash l_hose h_jester", c=dict(field="red", charge="yellow", leather="tan", hide="brown", cloth="night"), face="m1", hair="short", beard="", people=4),
+    "dame1": dict(wear="t_gown a_bell n_hands s_gown p_train l_robe h_hennin", c=dict(field="blue", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="f1", hair="long", beard="", people=0),
+    "dame2": dict(wear="t_gown a_bell n_hands s_gown p_train l_robe h_escoffion", c=dict(field="wine", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="f2", hair="long", beard="", people=1),
+    "dame3": dict(wear="t_gown a_bell n_hands s_gown p_train l_robe h_circlet", c=dict(field="green", charge="white", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="f1", hair="long", beard="", people=2),
+    "herr1": dict(wear="t_houppe a_wide n_hands s_houppe l_hose h_coronet e_chain", c=dict(field="red", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="m1", hair="short", beard="full", people=0),
+    "herr2": dict(wear="t_houppe a_wide n_hands s_houppe l_hose h_chaperon", c=dict(field="night", charge="yellow", leather="tan", hide="brown", cloth="night", fur="white", trim="gold"), face="m8", hair="short", beard="", people=1),
+    "schenk": dict(wear="t_waist v_vest a_puffy n_hands b_sash l_hose k_tray", c=dict(field="wine", charge="yellow", leather="tan", hide="brown", cloth="night", trim="gold"), face="m8", hair="short", beard="", people=2),
     "maid": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe h_kerchief wt_broom", c=dict(field="night", charge="red", border="grey", leather="brown", hide="brown", cloth="brown"), face="f1", hair="long", beard="", people=0),
 }
 

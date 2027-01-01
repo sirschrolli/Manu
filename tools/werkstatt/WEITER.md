@@ -1,9 +1,9 @@
-# Stand 1.1.2027, 20:15 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 29 und der Trailer (geschickt)
+# Stand 1.1.2027, 22:33 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 30 und der Trailer (geschickt)
 
-**Woran gerade gearbeitet wird:** das **tiefe Urmeer** (Java 2.0 Vorschau 30): Entwurf und seine Antworten in `URMEER_SCHROLLI_2_0.md`. Neu im Arbeitsbaum: `registry/DeepBlocks`, `block/sea/Deep*`, `LanternKelp*`, `GiantTubeWorms*`, `urmeer/feature/*`, `tools/tiefsee_gestein.py`; Gelände, Biome und Mixin liegen vorbereitet in `tools/werkstatt/urmeer/java/`.
-- **Danach:** Hofball, Diplomatie, Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+**Woran gerade gearbeitet wird:** der **Hofball** (Java 2.0 Vorschau 31, seine Wahl „Gäste aus allen Reichen im Schloss“): Entwurf und Stand in `HOFBALL_2_0.md`; Kleider in `tools/entitygen/rulers/truppen_ball.py`, Bewegungen in `truppen_alltag.ball()`.
+- **Danach:** Diplomatie, Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
 
-**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 29 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 30 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 30 – Das tiefe Urmeer** (1.1.2027, 22:27; Commit cf4e1e22, Push-Lauf 53200143062 grün; `kingdomsatwar-2.0.0-vorschau30.jar`, 283 MB; dazu „Java 2.0 Vorschau 30 Tiefes Urmeer.mp4“, 22:33). 600 Blöcke tief, neue Landschaften, Tiefenschlinger, Blitzaal, eigene Klänge; alles dazu in
+  `URMEER_SCHROLLI_2_0.md` und `KLANG_2_0.md` (Teil 3). Das Urmeer wird beim ersten Start neu erschaffen (`urmeer/OldUrmeer`, alter Ordner unter `kingdomsatwar_alt`). Netzwerk-Fassung 50. Die erzeugten Dateien sind übernommen. **Offen: seine Note** (Tiefe und Fische, 1 bis 10).
+  **Lehre:** Aufnahmen vom Urmeer brauchen `DATEN=1`, solange die erzeugten Dateien im Repo älter sind als der Code; die ersten Bilder jeder Szene einzeln ansehen (steckt die Kamera in einem Block, sieht es aus wie über Wasser).
 - **Trailer** auf seinen Sound (1.1.2027, 20:11; „Kingdoms at War Trailer.mp4“, 17,3 Sekunden, 1920×1080, 60 Bilder je Sekunde, 59,5 MB). Alles dazu in `TRAILER.md`, Schnittprogramm und Plan in `tools/werkstatt/trailer/`. **Offen: seine Note.**
 - **Java 2.0 Vorschau 29 – Schrolli der Schöpfer und seine Beute** (1.1.2027, 19:03; Commit f0dba5b9, Push-Lauf 53174958870 grün; `kingdomsatwar-2.0.0-vorschau29.jar`, 279 MB; dazu „Java 2.0 Vorschau 29 Schrolli.mp4“ und „Java 2.0 Vorschau 29 Beute.mp4“).
   Neuer Leib mit Kopf B, eigene Bewegung für jede Kunst, alle Nahkampfkünste, großen Künste und Tricks, vier riesige Arenen (Hof, Firmament, Sonne, All) mit Kolossen, brechendem Boden und Weltenschlange, vierte Gestalt „Schrolli der Ewige“. Beute: jeder Sieg ein neues Stück (Flügelreif, Muskelpanzer, Kriegsrock, Flügelstiefel, Himmelsspeer, Lichtklinge, Weltkugel; `creator/CreatorTrophies`, `creator/CreatorArts`). Netzwerk-Fassung 49: Server und alle Spieler brauchen sie. Die erzeugten Dateien sind übernommen. **Offen: sein Urteil** (Leib, Arenen, Beute von 1 bis 10; sieht Schrolli ihm ähnlich?).

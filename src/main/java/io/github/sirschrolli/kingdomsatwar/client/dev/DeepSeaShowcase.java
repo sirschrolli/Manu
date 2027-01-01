@@ -420,12 +420,30 @@ final class DeepSeaShowcase {
         return best;
     }
 
-    /** Über den Rand des Schelfs und an der Wand entlang hinab in die Tiefe. */
+    /** Wie hoch die Kamera ist: erst langsam, dann immer schneller, unten fängt sie sich. */
+    private static double height(double k, double deep) {
+        double s = Math.pow(k, 1.25);
+        return Mth.lerp(s * s * (3.0 - 2.0 * s), UrmeerTerrain.SEA_LEVEL - 9.0, deep);
+    }
+
+    /** Ragt in diesem Umkreis etwas bis an die Kamera heran? */
+    private static boolean near(ServerLevel level, double x, double y, double z, double room) {
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI / 4.0;
+            double r = i == 8 ? 0.0 : room;
+            if (level.getHeight(Heightmap.Types.OCEAN_FLOOR, Mth.floor(x + Math.cos(a) * r), Mth.floor(z + Math.sin(a) * r)) > y - 4.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Über den Rand des Schelfs und an der Wand entlang hinab bis auf den Grund. */
     static void dive(Deque<Step> steps) {
         prepare(steps, 11);
         Stage stage = new Stage();
         double[] way = new double[2];
-        int ticks = 200;
+        int ticks = 230;
         double[][] path = new double[ticks * 2 + 2][];
         steps.add(Step.server(any -> {
             stage.ready = false;
@@ -460,36 +478,53 @@ final class DeepSeaShowcase {
         steps.add(Step.until(() -> stage.ready, 9000));
         steps.add(Step.command("effect give @s minecraft:night_vision infinite 0 true"));
         steps.add(Step.once(minecraft -> minecraft.player.connection.sendCommand(String.format(Locale.ROOT, "execute in kingdomsatwar:urmeer run tp @s %.1f %d %.1f",
-                stage.spot.getX() + way[0] * 24.0, 20, stage.spot.getZ() + way[1] * 24.0))));
+                stage.spot.getX() + way[0] * 60.0, -60, stage.spot.getZ() + way[1] * 60.0))));
         steps.add(Step.waitTicks(80));
         steps.add(Step.waitForChunks(5000));
         steps.add(Step.waitTicks(80));
         steps.add(Step.server(any -> {
             stage.ready = false;
             ServerLevel level = sea(any);
-            for (int i = 0; i < path.length; i++) {
-                double k = i / (double) (path.length - 1);
-                k = k * k * (3.0 - 2.0 * k);
-                double out = -14.0 + 62.0 * k;
-                double side = 16.0 - 30.0 * k;
-                double x = stage.spot.getX() + way[0] * out - way[1] * side;
-                double z = stage.spot.getZ() + way[1] * out + way[0] * side;
-                double y = Math.max(Mth.lerp(Math.pow(k, 1.15), UrmeerTerrain.SEA_LEVEL - 9.0, -128.0), level.getHeight(Heightmap.Types.OCEAN_FLOOR, Mth.floor(x), Mth.floor(z)) + 7.0);
-                double to = 10.0 + 26.0 * k;
-                double across = -12.0 + 6.0 * k;
-                path[i] = new double[] {x, y, z, stage.spot.getX() + way[0] * to - way[1] * across, y - 13.0 + 7.0 * k, stage.spot.getZ() + way[1] * to + way[0] * across};
+            int n = path.length;
+            // wie tief es vor der Wand ist (bis ganz hinab, mit Abstand zum Grund)
+            double deep = 0.0;
+            for (int out = 60; out <= 150; out += 6) {
+                deep = Math.min(deep, level.getHeight(Heightmap.Types.OCEAN_FLOOR, Mth.floor(stage.spot.getX() + way[0] * out + way[1] * 34.0), Mth.floor(stage.spot.getZ() + way[1] * out - way[0] * 34.0)) + 20.0);
             }
-            // (wo der Grund springt, darf die Kamera nicht springen)
-            for (int pass = 0; pass < 24; pass++) {
-                for (int i = 1; i < path.length - 1; i++) {
-                    path[i][1] = Math.max(path[i][1], (path[i - 1][1] + path[i + 1][1]) * 0.5);
+            double[] outs = new double[n];
+            double[] least = new double[n];
+            double out = -14.0;
+            for (int i = 0; i < n; i++) {
+                double k = i / (double) (n - 1);
+                double y = height(k, deep);
+                double side = 16.0 - 62.0 * k;
+                double room = Mth.lerp(k, 5.0, 15.0);
+                while (out < 170.0 && near(level, stage.spot.getX() + way[0] * out - way[1] * side, y, stage.spot.getZ() + way[1] * out + way[0] * side, room)) {
+                    out += 0.5;
+                }
+                least[i] = outs[i] = out;
+            }
+            // (wo die Wand vorspringt, darf die Kamera nicht springen)
+            for (int pass = 0; pass < 900; pass++) {
+                for (int i = 1; i < n - 1; i++) {
+                    outs[i] = Math.max(least[i], (outs[i - 1] + outs[i + 1]) * 0.5);
                 }
             }
+            for (int i = 0; i < n; i++) {
+                double k = i / (double) (n - 1);
+                double side = 16.0 - 62.0 * k;
+                double x = stage.spot.getX() + way[0] * outs[i] - way[1] * side;
+                double z = stage.spot.getZ() + way[1] * outs[i] + way[0] * side;
+                double a = 24.0 * (1.0 - 0.5 * k);
+                double c = -28.0;
+                path[i] = new double[] {x, height(k, deep), z, x + way[0] * a - way[1] * c, height(k, deep) - 13.0 - 9.0 * Math.sin(Math.PI * k), z + way[1] * a + way[0] * c};
+            }
+            KingdomsAtWar.LOGGER.info("[Showcase] hinab bis {}, {} Blöcke hinaus", (int) deep, (int) outs[n - 1]);
             stage.ready = true;
         }));
         steps.add(Step.until(() -> stage.ready, 2400));
         steps.add(Step.record("film_hinab", ticks, f -> { }, f -> 2, t -> {
-            double[] p = path[Math.min(path.length - 1, (int) Math.round(t * 2.0))];
+            double[] p = path[Math.clamp((int) Math.round(t * 2.0), 0, path.length - 1)];
             eye(new Vec3(p[0], p[1], p[2]), new Vec3(p[3], p[4], p[5]));
         }));
     }

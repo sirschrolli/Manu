@@ -530,10 +530,71 @@ def spielleute() -> list[Clip]:
     return out
 
 
+#: der Ball (tools/audio/fest_music.py, hofball): ein halber Takt des Schreittanzes (vier Achtel bei 168 in der Minute) und ein ganzer Takt des Springtanzes, in Ticks
+HALBTAKT = 4 * 60 / 168 * 20
+SPRINGTAKT = 6 * 0.62 * 60 / 168 * 20
+
+
+def ball() -> list[Clip]:
+    """Der Hofball: zu zweit schreiten (er hält ihre Linke hoch in seiner Rechten), umeinander gehen, der Springtanz mit seinen Sprüngen, auffordern, anstoßen – und der Mundschenk mit
+    dem Tablett."""
+    out = []
+    steif = dict(hip=(0, -0.2, 0), hipr=(-2, 0, 0), belly=(-2, 0, 0), chest=(-6, 0, 0), look=(-3, 0, 0), fr=(-1.8, 0.3, 12, 0, 0), fl=(1.8, -0.3, 10, 0, 0))
+    huefte_l = dict(lh=(6.3, 10.4, -0.2), lup=(-0.55, 0.20, -0.81), ledge=(-0.2, 0.9, 0.3), lelb=(0.99, 0.0, 0.25))
+    huefte_r = dict(rh=(-6.3, 10.4, -0.2), rup=(0.55, 0.20, -0.81), redge=(0.2, 0.9, 0.3), relb=(-0.99, 0.0, 0.25))
+    rock_r = dict(rh=(-9.9, 8.4, -2.2), rup=(-0.62, 0.38, -0.69), redge=(-0.5, 0.8, 0.0), relb=(-0.8, 0.2, 0.6))
+    rock_l = dict(lh=(9.9, 8.4, -2.2), lup=(0.62, 0.38, -0.69), ledge=(0.5, 0.8, 0.0), lelb=(0.8, 0.2, 0.6))
+    hoch_r = dict(rh=(-11.8, 0.6, -5.4), rup=(-0.70, -0.30, -0.65), redge=(-0.25, 0.90, -0.35), relb=(-0.55, 0.80, 0.25))
+    hoch_l = dict(lh=(11.8, 0.6, -5.4), lup=(0.70, -0.30, -0.65), ledge=(0.25, 0.90, -0.35), lelb=(0.55, 0.80, 0.25))
+    for name, arme, blick in (("schreitet_m", {**hoch_r, **huefte_l}, -14), ("schreitet_f", {**hoch_l, **rock_r}, 14)):
+        R = S.but(**steif).but(look=(-3, blick, 0), **arme)
+        out.append(gait(name, R, HALBTAKT, 18, width=1.5, lift=2.2, bob=0.7, sway=0.4, roll=1.0, twist=1.5, lean=0.3, carry=0.04))
+        out.append(breathe(name + "_steht", R, HALBTAKT * 2, amp=0.7, weapon=0.05, weight=0.3))
+    # umeinander: die Rechten berühren sich in der Mitte (wie „tanzt_paar“, aber im Takt des Balls)
+    for name, arme in (("umkreist_m", huefte_l), ("umkreist_f", rock_l)):
+        R = S.but(**steif).but(chest=(-5, -14, 0), look=(-3, -34, 0), rh=(-12.4, -2.0, -3.2), rup=(-0.10, -0.97, -0.20), redge=(-0.2, 0.2, -0.95), relb=(-0.75, 0.65, 0.15), **arme)
+        out.append(gait(name, R, HALBTAKT, 20, width=1.5, lift=2.3, bob=0.8, sway=0.5, roll=1.4, twist=2, lean=0.4, carry=0.04))
+    # der Springtanz: vier Beinwürfe, dann ein hoher Sprung mit beiden Füßen und die Landung
+    s = SPRINGTAKT / 6
+    for name, arme, wurf, luft in (("springt_m", {**huefte_r, **huefte_l}, 1.0, 5.2), ("springt_f", {**rock_r, **rock_l}, 0.62, 2.6)):
+        R = S.but(**steif).but(hip=(0, 0.5, 0), **arme)
+        rechts = R.but(hip=(0.8, 0.0, 0.5), hipr=(-7 * wurf, 8, 2), chest=(-6, -8, -2), look=(-4, 6, 2), fr=(-2.4, -8.4 * wurf, 8, -26 * wurf, 5.2 * wurf), fl=(1.0, 0.6, 10, 0, 0))
+        links = R.but(hip=(-0.8, 0.0, 0.5), hipr=(-7 * wurf, -8, -2), chest=(-6, 8, 2), look=(-4, -6, -2), fl=(2.4, -8.4 * wurf, 8, -26 * wurf, 5.2 * wurf), fr=(-1.0, 0.6, 10, 0, 0))
+        c = Clip(name, R, loop=True)
+        for bein in (rechts, links, rechts, links):
+            c.to(s * 0.55, bein, "out", air=luft * 0.28).to(s * 0.45, R.but(hip=(0, 1.0, 0.2)))
+        c.to(s * 0.35, R.but(hip=(0, 2.0, 0.4), hipr=(4, 0, 0), chest=(-1, 0, 0)))
+        c.to(s * 0.70, R.but(hip=(0, -0.4, 0), chest=(-9, 0, 0), look=(-7, 0, 0), fr=(-1.4, -2.6, 10, 30, 1.2), fl=(1.4, 3.0, 10, 34, 1.2)), "out", air=luft)
+        c.to(s * 0.55, R.but(hip=(0, 2.1, 0.5), hipr=(5, 0, 0), chest=(0, 0, 0))).to(s * 0.40, R)
+        out.append(c)
+    # eine Dame auffordern: einen Schritt vor, verneigen, die Hand anbieten
+    c = Clip("fordert_auf", S)
+    bitte = S.but(hip=(0, 1.6, 2.2), hipr=(13, 4, 0), belly=(9, 0, 0), chest=(9, 6, 0), look=(-6, 0, 0), rh=(-4.6, 3.6, -11.0), rup=(-0.15, 0.10, -0.98), redge=(-0.2, 0.97, 0.1), relb=(-0.85, 0.6, 0.3),
+                  lh=(2.4, 11.6, 5.0), lup=(-0.86, 0.12, 0.49), ledge=(-0.1, 0.95, -0.3), lelb=(0.95, 0.1, 0.45), fr=(-2.0, -4.2, 14, 0, 0), fl=(2.2, 3.8, 22, 10, 0))
+    c.to(8, bitte, "out").hold(22, bitte.but(hip=(0, 1.4, 2.0))).to(10, S)
+    out.append(c)
+    # anstoßen: der Kelch fährt hoch, dann an die Lippen
+    vorn = S.but(chest=(-3, 0, 0), look=(-2, 0, 0), rh=(-6.0, 5.4, -8.2), rup=(-0.05, -0.99, -0.10), redge=(0.0, 0.1, -0.99), relb=(-0.95, 0.4, 0.3))
+    c = Clip("stoesst_an", vorn)
+    c.to(7, vorn.but(hip=(0, -0.2, 0.4), chest=(-8, -8, 0), look=(-10, 0, 0), rh=(-6.6, -7.6, -10.2), rup=(-0.05, -0.99, -0.14)), "out").hold(9)
+    c.to(9, vorn.but(chest=(-9, 0, 0), look=(-20, 0, 0), rh=(-2.2, -3.4, -6.8), rup=(0.10, -0.72, 0.68), redge=(0.0, 0.68, 0.72), relb=(-0.95, 0.3, 0.1))).hold(10).to(9, vorn)
+    out.append(c)
+    out.append(breathe("haelt_kelch", vorn, 70, amp=0.8, weapon=0.1, weight=0.6))
+    # der Mundschenk: das Tablett auf der linken Hand neben der Schulter, die Rechte im Kreuz
+    tablett = S.but(**steif).but(look=(0, 0, 0), lh=(8.6, 0.4, -7.2), lup=(0.10, 0.06, -0.99), ledge=(0.35, 0.93, 0.08), lelb=(0.70, 0.90, 0.35),
+                                 rh=(-2.2, 11.8, 5.2), rup=(0.86, 0.12, 0.49), redge=(0.1, 0.95, -0.3), relb=(-0.95, 0.1, 0.45))
+    out.append(breathe("serviert", tablett, 72, amp=0.6, weapon=0.05, weight=0.2))
+    out.append(gait("serviert_geht", tablett, 24, 25, width=1.6, lift=2.2, bob=0.5, sway=0.3, roll=0.9, twist=1.5, lean=0.5, carry=0.0))
+    c = Clip("bietet_an", tablett)
+    c.to(8, tablett.but(hipr=(9, 0, 0), belly=(6, 0, 0), chest=(4, 8, 0), look=(0, -4, 0), lh=(7.2, 2.0, -9.4), lelb=(0.55, 0.98, 0.25)), "out").hold(20).to(9, tablett)
+    out.append(c)
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + ball() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden
