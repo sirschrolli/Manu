@@ -1054,10 +1054,10 @@ index 526e2c4a..d2c1068f 100644
          WildDragonLang.register(this::text);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/RuinLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/RuinLang.java
 new file mode 100644
-index 00000000..b870a95c
+index 00000000..8826e4b8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/RuinLang.java
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,97 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Texte zu Flüchtlingen und geplünderten Dörfern (Teil 10). */
@@ -1073,6 +1073,7 @@ index 00000000..b870a95c
 +        // ---------------------------------------------------------------- das Dorf
 +        text.add("ruin.kingdomsatwar.struck", "Warriors from %1$s are burning the village of %2$s in %3$s! (%4$s)", "Krieger aus %1$s brennen das Dorf %2$s in %3$s nieder! (%4$s)");
 +        text.add("ruin.kingdomsatwar.where", "%1$s blocks %2$s, near %3$s / %4$s", "%1$s Blöcke %2$s, bei %3$s / %4$s");
++        text.add("ruin.kingdomsatwar.enter", "%s lies in ruins. Talk to the village elder on the square.", "%s liegt in Trümmern. Sprich mit dem Dorfältesten auf dem Platz.");
 +        text.add("ruin.kingdomsatwar.in_the_way", "You are standing in the way – there will be a wall here in a moment.", "Du stehst im Weg – hier kommt gleich eine Wand hin.");
 +        text.add("ruin.kingdomsatwar.house_done", "A house in %1$s is standing again, the family is coming home. (%2$s to go)", "In %1$s steht ein Haus wieder, die Familie kehrt heim. (noch %2$s)");
 +        text.add("ruin.kingdomsatwar.last_house", "The last house in %1$s is standing again!", "In %1$s steht das letzte Haus wieder!");
@@ -1244,7 +1245,7 @@ index 8c03e899..5b7d73ac 100644
          CivilGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
 new file mode 100644
-index 00000000..b7dad0cd
+index 00000000..77f9c23d
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/RuinGameTests.java
 @@ -0,0 +1,177 @@
@@ -1392,7 +1393,7 @@ index 00000000..b7dad0cd
 +        int children = people(helper, DisplacedEntity.Role.CHILD).size();
 +        helper.assertTrue(adults >= 2 && children >= 1, adults + " Erwachsene, " + children + " Kinder");
 +        int points = Reputation.points(lord);
-+        ModGameTests.await(helper, () -> Refugees.first(level) == Refugees.Stage.ASKING, 1500, () -> "Sie kommen nicht an: " + Refugees.first(level), () -> {
++        ModGameTests.await(helper, () -> Refugees.first(level) == Refugees.Stage.ASKING, 1500, () -> "Sie kommen nicht an: " + Refugees.first(level) + " " + Refugees.describe(level), () -> {
 +            DisplacedEntity speaker = Refugees.speaker(level);
 +            helper.assertTrue(speaker != null && speaker.asks() && Math.sqrt(speaker.blockPosition().distSqr(town.banner())) < 12.0, "Der Sprecher steht nicht am Banner");
 +            lord.snapTo(speaker.getX() + 1.5, speaker.getY(), speaker.getZ(), 90.0f, 0.0f);
@@ -1405,7 +1406,7 @@ index 00000000..b7dad0cd
 +            helper.assertTrue(Reputation.points(lord) > points, "Kein Ansehen fürs Aufnehmen");
 +            // die nächsten bekommen zu essen und ziehen weiter
 +            helper.assertTrue(Refugees.force(level, town), "Die zweite Gruppe kommt nicht");
-+            ModGameTests.await(helper, () -> Refugees.first(level) == Refugees.Stage.ASKING, 900, () -> "Die zweite Gruppe kommt nicht an: " + Refugees.first(level), () -> {
++            ModGameTests.await(helper, () -> Refugees.first(level) == Refugees.Stage.ASKING, 900, () -> "Die zweite Gruppe kommt nicht an: " + Refugees.first(level) + " " + Refugees.describe(level), () -> {
 +                DisplacedEntity second = Refugees.speaker(level);
 +                lord.snapTo(second.getX() + 1.5, second.getY(), second.getZ(), 90.0f, 0.0f);
 +                int before = Reputation.points(lord);
@@ -1694,10 +1695,23 @@ index 00000000..b139cf28
 +            "refugee", DisplacedEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
-index ebebbc71..b2adb51c 100644
+index ebebbc71..78800b1c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmVillages.java
-@@ -270,6 +270,15 @@ public final class RealmVillages {
+@@ -100,6 +100,12 @@ public final class RealmVillages {
+         Realm owner = RealmMap.owner(level, village.center());
+         RealmState state = RealmState.of(level);
+         Component name = Component.literal(village.name().isEmpty() ? "?" : village.name());
++        // seit 2.0, Teil 10: Es wurde geplündert und wartet auf Hilfe
++        io.github.sirschrolli.kingdomsatwar.war.ruin.Ruin ruin = io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.at(level, village.center());
++        if (ruin != null && ruin.stage() == io.github.sirschrolli.kingdomsatwar.war.ruin.Ruin.Stage.BURNT) {
++            player.sendSystemMessage(Component.translatable("ruin.kingdomsatwar.enter", name).withStyle(ChatFormatting.RED), true);
++            return;
++        }
+         Component message;
+         // seit 3.0.1: ein Dorf im abgesteckten Land einer Siedlung gehört zu deren Land
+         io.github.sirschrolli.kingdomsatwar.economy.town.Town land = TownLand.at(level, village.center());
+@@ -270,6 +276,15 @@ public final class RealmVillages {
          if (!(trader.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
              return 0;
          }
@@ -2202,7 +2216,7 @@ index 00000000..87803bc2
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
 new file mode 100644
-index 00000000..edd67f5d
+index 00000000..06a21fa8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/DisplacedEntity.java
 @@ -0,0 +1,385 @@
@@ -2474,11 +2488,11 @@ index 00000000..edd67f5d
 +            if (to == null) {
 +                return;
 +            }
-+            if (--this.wait > 0 && !this.who.getNavigation().isDone()) {
++            if (--this.wait > 0 && (this.wait > 20 || !this.who.getNavigation().isDone())) {
 +                return;
 +            }
 +            this.wait = 30 + this.who.random.nextInt(10);
-+            this.stuck = this.who.position().distanceToSqr(this.last) < 0.5 ? this.stuck + 1 : 0;
++            this.stuck = this.who.position().distanceToSqr(this.last) < 0.3 ? this.stuck + 1 : 0;
 +            this.last = this.who.position();
 +            Vec3 away = to.subtract(this.who.position());
 +            double far = Math.hypot(away.x, away.z);
@@ -2593,10 +2607,10 @@ index 00000000..edd67f5d
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
 new file mode 100644
-index 00000000..e093689a
+index 00000000..ed4de35e
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/ruin/Refugees.java
-@@ -0,0 +1,750 @@
+@@ -0,0 +1,767 @@
 +package io.github.sirschrolli.kingdomsatwar.war.ruin;
 +
 +import com.mojang.serialization.Codec;
@@ -2895,6 +2909,9 @@ index 00000000..e093689a
 +                long time = Math.floorMod(now, 24_000L);
 +                if (now >= group.since && time > 400L && time < 11_000L && home(level, town) && !TownLife.alarm(level, town) && level.isPositionEntityTicking(town.banner())) {
 +                    arrive(level, group, town);
++                } else if (now - group.since > 6 * 24_000L) {
++                    book(level).groups.remove(group);                                          // es war nie jemand zuhause
++                    save(level);
 +                }
 +            }
 +            case ROAD -> {
@@ -3323,6 +3340,20 @@ index 00000000..e093689a
 +    /** Wie weit die erste Gruppe ist ({@code null}: keine unterwegs). */
 +    public static @Nullable Stage first(ServerLevel level) {
 +        return book(level).groups.isEmpty() ? null : book(level).groups.getFirst().stage;
++    }
++
++    /** Wo die Leute der ersten Gruppe gerade sind (für Fehlermeldungen der Prüfungen). */
++    public static String describe(ServerLevel level) {
++        if (book(level).groups.isEmpty()) {
++            return "keine Gruppe";
++        }
++        StringBuilder out = new StringBuilder();
++        for (Person person : book(level).groups.getFirst().people) {
++            DisplacedEntity who = entity(level, person);
++            out.append(person.child ? "Kind " : "Erwachsener ").append(who == null ? "fort" : who.way() == null ? "ohne Ziel" : Math.round(who.way().distanceTo(who.position()) * 10.0) / 10.0 + " vor dem Ziel "
++                    + BlockPos.containing(who.way()).toShortString() + " bei " + who.blockPosition().toShortString() + (who.getNavigation().isDone() ? " (steht)" : "")).append("; ");
++        }
++        return out.toString();
 +    }
 +
 +    /** Der Sprecher der ersten Gruppe. */
