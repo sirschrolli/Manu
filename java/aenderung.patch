@@ -716,7 +716,7 @@ index 00000000..5cf185e7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 new file mode 100644
-index 00000000..ffc35269
+index 00000000..fb871146
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/CourtShowcase.java
 @@ -0,0 +1,271 @@
@@ -972,7 +972,7 @@ index 00000000..ffc35269
 +            double yaw = Math.toRadians(crier == null ? 0.0 : crier.getYRot());
 +            Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
 +            Vec3 beside = new Vec3(ahead.z, 0.0, -ahead.x);
-+            return new Vec3[] {last[0].add(ahead.scale(2.9)).add(beside.scale(2.3 - 0.9 * t)).add(0.0, 1.5, 0.0), last[0].add(ahead.scale(0.4)).add(0.0, 1.5, 0.0)};
++            return new Vec3[] {last[0].add(ahead.scale(2.3 - 0.2 * t)).add(beside.scale(1.0 - 1.1 * t)).add(0.0, 1.75, 0.0), last[0].add(ahead.scale(0.3)).add(0.0, 1.5, 0.0)};
 +        });
 +        steps.add(Step.screenshot("herold_fanfare"));
 +        film(steps, y, "film_herold_rede", 150, t -> {
